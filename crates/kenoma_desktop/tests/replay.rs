@@ -18,8 +18,11 @@ use biomech_arm::tissue_definition::{SurfaceDefinition, TissueDefinition};
 use biomech_arm::tissue_recording::{
     Frame, RecordedBody, RecordedLoad, Recording, RecordingHeader, RunIdentity,
 };
-use biomech_arm::tissue_stress::{channels, BodyStress, BodySummary, StressBody, StressRecording};
+use biomech_arm::tissue_stress::{
+    channels, BodyStress, BodySummary, BrickLattice, StressBody, StressRecording, VolumeStress,
+};
 use kenoma_desktop::headless::{self, ReplayRequest, Subject};
+use kenoma_desktop::replay::inside::Inside;
 use kenoma_desktop::replay::player::{load_text, CutAxis};
 use kenoma_desktop::replay::run::LoadInfo;
 use kenoma_desktop::replay::{ReplayError, ReplayRun};
@@ -119,6 +122,7 @@ fn stress_for(recording: &Recording) -> Result<StressRecording, Box<dyn std::err
                         })
                         .collect(),
                     summary: BodySummary::default(),
+                    volume: None,
                 })
                 .collect()
         })
@@ -395,6 +399,7 @@ fn constant_stress_for_the_committed_run() -> Result<PathBuf, Box<dyn std::error
                 .map(|(m, body)| BodyStress {
                     channels: vec![vec![(m + 1) as f64 * 1.0e5; body.vertices]; count],
                     summary: BodySummary::default(),
+                    volume: None,
                 })
                 .collect()
         })
@@ -542,5 +547,126 @@ fn the_players_panels_keep_their_size_and_play_runs_through_the_frames() -> Test
     assert!(player.viewport().frames_rendered() >= 40);
     workbench.close_replay();
     assert!(workbench.replay().is_none());
+    Ok(())
+}
+
+/// A version 3 stress file for the committed recording (round P17): each
+/// muscle's lattice one brick around its whole surface in each frame, its
+/// recovered value `(m + 1) × 100 kPa` at every node and its raw value half
+/// as much again, for every volume channel.
+fn lattice_stress_for_the_committed_run() -> Result<PathBuf, Box<dyn std::error::Error>> {
+    let run = ReplayRun::open(&committed_recording(), None)?;
+    let recording = Recording::from_bytes(&std::fs::read(committed_recording())?)?;
+    let count = channels().len();
+    let bodies: Vec<StressBody> = recording
+        .header
+        .bodies
+        .iter()
+        .map(|b| StressBody {
+            name: b.name.clone(),
+            vertices: b.vertices,
+        })
+        .collect();
+    let volume_channels = biomech_arm::tissue_stress::RECORDED.len();
+    let frames = (0..recording.frames.len())
+        .map(|f| {
+            bodies
+                .iter()
+                .enumerate()
+                .map(|(m, body)| {
+                    let (mut low, mut high) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+                    for p in &run.muscles[m].positions[f] {
+                        for a in 0..3 {
+                            low[a] = low[a].min(f64::from(p[a]) - 1e-3);
+                            high[a] = high[a].max(f64::from(p[a]) + 1e-3);
+                        }
+                    }
+                    let value = (m + 1) as f64 * 1.0e5;
+                    BodyStress {
+                        channels: vec![vec![value; body.vertices]; count],
+                        summary: BodySummary::default(),
+                        volume: Some(VolumeStress {
+                            positions: (0..8)
+                                .map(|c| {
+                                    std::array::from_fn(|a| {
+                                        if (c >> a) & 1 == 1 {
+                                            high[a]
+                                        } else {
+                                            low[a]
+                                        }
+                                    })
+                                })
+                                .collect(),
+                            nodal: vec![vec![value; 8]; volume_channels],
+                            raw: vec![vec![1.5 * value]; volume_channels],
+                        }),
+                    }
+                })
+                .collect()
+        })
+        .collect();
+    let times = recording.frames.iter().map(|f| f.time).collect();
+    let lattices = bodies
+        .iter()
+        .map(|_| BrickLattice {
+            bricks: vec![[0, 1, 2, 3, 4, 5, 6, 7]],
+            fill: vec![1.0],
+        })
+        .collect();
+    let file =
+        StressRecording::new("a test".into(), bodies, times, frames)?.with_lattice(lattices)?;
+    let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("replay/lattice.kenstress");
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    std::fs::write(&path, file.to_bytes()?)?;
+    Ok(path)
+}
+
+#[test]
+fn a_version_3_stress_file_gives_the_cut_faces_the_stress_inside() -> TestResult {
+    let stress = lattice_stress_for_the_committed_run()?;
+    let run = ReplayRun::open(&committed_recording(), Some(&stress))?;
+    let track = run.stress.as_ref().ok_or("the stress file is not read")?;
+    let volume = track.volume.as_ref().ok_or("the lattice is not read")?;
+    assert_eq!(
+        volume.channel_of("fibre_active"),
+        Some(0),
+        "the volume channels are the recovered quantities"
+    );
+    assert_eq!(volume.channel_of("contact_bone"), None);
+    // The middle of each muscle's surface lies in its brick: the recovered
+    // value is the muscle's, the raw one half as much again.
+    for (m, muscle) in run.muscles.iter().enumerate() {
+        let points = &muscle.positions[20];
+        let middle: [f32; 3] =
+            std::array::from_fn(|a| points.iter().map(|p| p[a]).sum::<f32>() / points.len() as f32);
+        let locator = volume.locator(20, m).ok_or("no lattice in frame 20")?;
+        let place = locator.find(middle).ok_or("the middle is in no brick")?;
+        let value = (m + 1) as f32 * 1.0e5;
+        let recovered = locator
+            .value(place, 0, Inside::Recovered)
+            .ok_or("no value")?;
+        let raw = locator.value(place, 0, Inside::Raw).ok_or("no value")?;
+        // To the 1/255 of the file (here exact: one value a frame).
+        assert!(
+            (recovered / value - 1.0).abs() < 1e-5,
+            "{recovered} {value}"
+        );
+        assert!((raw / value - 1.5).abs() < 1e-5, "{raw} {value}");
+    }
+
+    // With a GPU: the player cut open and coloured by active fibre stress
+    // draws the faces coloured, and pointing at one reads both values.
+    let Some(_gpu) = common::gpu_or_skip("a_version_3_stress_file_gives_the_cut_faces") else {
+        return Ok(());
+    };
+    let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join("replay");
+    let mut cut = request(Some(stress), Subject::Viewport);
+    cut.cut = Some((CutAxis::Side, 50));
+    cut.colour = Some("fibre_active".into());
+    cut.pointer = None;
+    let shot = headless::replay_screenshot(&cut, &directory.join("view-cut-inside.png"))?;
+    assert!(common::distinct_colours(&shot.shot.rgba) > 50);
     Ok(())
 }

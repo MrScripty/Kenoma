@@ -360,14 +360,37 @@ fn read_stress(bytes: &[u8]) -> Result<StressRecording, ReplayError> {
     let header: StressHeader = serde_json::from_slice(text)
         .map_err(|error| TissueStressError::Header(error.to_string()))?;
     let channels = header.channels.len();
-    let per_frame = header.bodies.iter().try_fold(0usize, |sum, body| {
+    let surface = header.bodies.iter().try_fold(0usize, |sum, body| {
         channels
             .checked_mul(body.vertices.checked_add(8)?)
             .and_then(|size| sum.checked_add(size))
     });
+    // Version 3: the lattice once, and each frame's lattice stress
+    // (`biomech_arm::tissue_stress`, Layout).
+    let (lattice, volume) = match &header.volume {
+        None => (Some(0), Some(0)),
+        Some(volume) => {
+            let count = volume.channels.len();
+            let once = volume.bodies.iter().try_fold(0usize, |sum, body| {
+                body.bricks.checked_mul(36).and_then(|s| sum.checked_add(s))
+            });
+            let each = volume.bodies.iter().try_fold(0usize, |sum, body| {
+                let nodes = count.checked_mul(body.nodes.checked_add(8)?)?;
+                let bricks = count.checked_mul(body.bricks.checked_add(8)?)?;
+                let positions = body.nodes.checked_mul(6)?.checked_add(24)?;
+                sum.checked_add(nodes)?
+                    .checked_add(bricks)?
+                    .checked_add(positions)
+            });
+            (once, each)
+        }
+    };
+    let per_frame = surface.zip(volume).and_then(|(a, b)| a.checked_add(b));
     let needed = per_frame
         .and_then(|size| size.checked_mul(header.frames))
-        .and_then(|size| size.checked_add(16 + length));
+        .and_then(|size| size.checked_add(16 + length))
+        .zip(lattice)
+        .and_then(|(size, once)| size.checked_add(once));
     match needed {
         Some(needed) if needed == bytes.len() => Ok(StressRecording::from_bytes(bytes)?),
         Some(needed) if needed > bytes.len() => Err(TissueStressError::Truncated {

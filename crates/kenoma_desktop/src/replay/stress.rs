@@ -16,6 +16,7 @@ use biomech_arm::tissue_recording::Recording;
 use biomech_arm::tissue_stress::{Channel, StressRecording};
 use biomech_labs::view::ColourMap;
 
+use super::inside::VolumeTrack;
 use super::run::ReplayError;
 
 /// Lower and upper share of the values left out of the automatic range.
@@ -40,6 +41,8 @@ pub struct StressTrack {
     /// The robust range of each channel over the whole run, worked out the
     /// first time it is asked for.
     run_ranges: Vec<OnceCell<(f64, f64)>>,
+    /// The stress inside the bodies (version 3 files); `None` otherwise.
+    pub volume: Option<VolumeTrack>,
 }
 
 impl StressTrack {
@@ -79,6 +82,7 @@ impl StressTrack {
             }
         }
         let channel_count = file.header.channels.len();
+        let volume = VolumeTrack::of(&file);
         let values = file
             .frames
             .into_iter()
@@ -100,6 +104,7 @@ impl StressTrack {
             recovery: file.header.recovery,
             values,
             run_ranges: (0..channel_count).map(|_| OnceCell::new()).collect(),
+            volume,
         })
     }
 

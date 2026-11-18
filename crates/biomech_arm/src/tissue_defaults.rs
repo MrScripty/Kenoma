@@ -1,0 +1,114 @@
+//! The tissue simulation's default physics and solver path (round P17,
+//! approved by the owner on 2026-11-17), as items of a list such as the
+//! measurements' `TISSUE_PATH`.
+//!
+//! Until round P17 every technique was off unless named. Since then a run
+//! starts from [`DEFAULT_ITEMS`], the researched physics and the solver path
+//! measured with it:
+//!
+//! - `gravity`, `dynamics=bossak:0.5`, `start=consistent`: the tissue's own
+//!   weight and inertia (round P5), Bossak ρ∞ = 0.5 (R14j), a step from rest
+//!   started with its consistent acceleration (P15);
+//! - `matrix=prony`, `matrix-anisotropic`, `tendon=prony`, `damping=tendon`,
+//!   `voigt-rate=backward`: the muscle matrix's Prony series on Green
+//!   branches with an exact free energy (P14, P17), transversely isotropic
+//!   with each muscle's cross-fibre ratio (P17), the tendon fibres' Prony
+//!   branches (P14, R14d), Kelvin–Voigt damping of the tendon matrix with
+//!   the backward strain rate (P9);
+//! - `ncg`, `lm=100`: Newton–CG with a Levenberg–Marquardt shift (P11);
+//! - `estop=1e-6`, `balance-cap=0.01`, `volume-tolerance`: the balance's
+//!   stopping rule (P16, P17): an energy test near the balance, capped at
+//!   1 % of the smallest active muscle pull, and a force test per unit of
+//!   node volume.
+//!
+//! **The list a run takes** ([`resolve`]): the defaults, then the named
+//! items. A named item replaces the default of the same key (the text
+//! before `=`, or before `:` for an item without `=`), so `lm=200` or
+//! `damping=voigt:20` change one default; `-key` drops it (`-gravity`,
+//! `-estop`). **`legacy`** drops every default: the list is the named items
+//! alone, which restores the path before round P17 bit for bit (with the
+//! model of that time, `KENOMA_VARIANT=medial-114`).
+
+/// The default items (see the module description).
+pub const DEFAULT_ITEMS: [&str; 13] = [
+    "gravity",
+    "dynamics=bossak:0.5",
+    "start=consistent",
+    "matrix=prony",
+    "matrix-anisotropic",
+    "tendon=prony",
+    "damping=tendon",
+    "voigt-rate=backward",
+    "ncg",
+    "lm=100",
+    "estop=1e-6",
+    "balance-cap=0.01",
+    "volume-tolerance",
+];
+
+/// The item that drops every default.
+pub const LEGACY: &str = "legacy";
+
+/// The key of an item: the text before `=`, or before `:` when it has no
+/// `=`; the whole item otherwise.
+fn key(item: &str) -> &str {
+    match item.split_once('=') {
+        Some((key, _)) => key,
+        None => item.split_once(':').map_or(item, |(key, _)| key),
+    }
+}
+
+/// The items a run takes for the comma-separated list `named` (`None`
+/// when nothing is named): see the module description.
+pub fn resolve(named: Option<&str>) -> Vec<String> {
+    let named: Vec<&str> = named
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|item| !item.is_empty())
+        .collect();
+    if named.contains(&LEGACY) {
+        return named
+            .into_iter()
+            .filter(|item| *item != LEGACY)
+            .map(String::from)
+            .collect();
+    }
+    let mut items: Vec<String> = DEFAULT_ITEMS.iter().map(|item| item.to_string()).collect();
+    for item in named {
+        match item.strip_prefix('-') {
+            Some(dropped) => items.retain(|kept| key(kept) != key(dropped)),
+            None => {
+                items.retain(|kept| key(kept) != key(item));
+                items.push(item.to_string());
+            }
+        }
+    }
+    items
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn named_items_replace_or_drop_the_defaults_and_legacy_drops_them_all() {
+        assert_eq!(resolve(None), DEFAULT_ITEMS.to_vec());
+        assert_eq!(resolve(Some("")), DEFAULT_ITEMS.to_vec());
+        let items = resolve(Some("lm=200,-gravity,damping=voigt:20,ledger"));
+        assert!(items.contains(&"lm=200".to_string()));
+        assert!(!items
+            .iter()
+            .any(|item| item == "lm=100" || item == "gravity"));
+        assert!(items.contains(&"damping=voigt:20".to_string()));
+        assert!(!items.contains(&"damping=tendon".to_string()));
+        assert!(items.contains(&"ledger".to_string()));
+        assert_eq!(items.len(), DEFAULT_ITEMS.len() + 1 - 1);
+        let items = resolve(Some("matrix-anisotropic:0.5,matrix=prony-qlv"));
+        assert!(items.contains(&"matrix-anisotropic:0.5".to_string()));
+        assert!(!items.contains(&"matrix-anisotropic".to_string()));
+        assert!(items.contains(&"matrix=prony-qlv".to_string()));
+        assert_eq!(resolve(Some("legacy")), Vec::<String>::new());
+        assert_eq!(resolve(Some("ncg,legacy,lm=100")), vec!["ncg", "lm=100"]);
+    }
+}

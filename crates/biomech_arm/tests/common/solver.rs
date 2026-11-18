@@ -15,8 +15,9 @@ use biomech::tissue::near_balance::{self, StepKind};
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech::tissue::semismooth::{self, Semismooth};
 use biomech_arm::tissue_damping::TissueDamping;
+use biomech_arm::tissue_defaults;
 use biomech_arm::tissue_definition::TissueDefinition;
-use biomech_arm::tissue_elbow::StepControl;
+use biomech_arm::tissue_elbow::{BalanceCap, StepControl, ACTIVE};
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_surfaces::TissueSurfaces;
 
@@ -83,16 +84,26 @@ use biomech_arm::tissue_surfaces::TissueSurfaces;
 ///   `ptc=`, try the exact stiffness first below 1 N), `stretch` (below 1 N,
 ///   lengthen a shifted or positive step to the exact model's minimum along
 ///   it).
+/// - round P17: `balance-cap=F` (the energy stop taken only while no node's
+///   force exceeds F times the smallest active muscle pull, read by
+///   [`balance_cap`]), `volume-tolerance` or `volume-tolerance:floor` (the
+///   force test per unit of node volume, each node's share of the
+///   tolerance at least `floor`, [`VOLUME_FLOOR`] unless given).
+///
+/// Since round P17 the list is [`items`]: the defaults of
+/// `biomech_arm::tissue_defaults` with the named items over them, or with
+/// `legacy` the named items alone (the path before round P17).
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
+    let list = items();
+    if list.is_empty() {
         return Ok(path);
-    };
+    }
     let (mut adapt, mut remember) = (false, false);
     let mut interface_reach = 2.0e-3;
     let mut interface_inside = false;
     let mut interface_repairings = 0;
-    let (_, others) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    let (_, others) = TissueMass::from_items(list.iter().map(String::as_str))?;
     let (_, others) = TissueDamping::from_items(others)?;
     let (_, others) = TissueSurfaces::from_items(others)?;
     for item in others {
@@ -139,6 +150,13 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             None if item == "stretch" => path.newton.near.stretch = true,
             Some(("loose", force)) => path.newton.near.loose_updates = Some(force.parse()?),
             Some(("estop", energy)) => path.newton.near.energy_stop = Some(energy.parse()?),
+            Some(("balance-cap", _)) => {}
+            None if item == "volume-tolerance" => {
+                path.newton.near.volume_scaled = Some(VOLUME_FLOOR)
+            }
+            Some(("volume-tolerance", floor)) => {
+                path.newton.near.volume_scaled = Some(floor.parse()?)
+            }
             None if item == "ncg" => path.newton.fallback.newton_cg = true,
             None if item == "trust" => path.newton.fallback.trust = true,
             None if item == "negcurv" => path.newton.fallback.negative_curvature = true,
@@ -217,10 +235,8 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
 /// `dynamics=euler|trapezoidal|bdf2|bossak:R`, `consistent`; off unless
 /// named.
 pub fn tissue_mass() -> Result<TissueMass, Box<dyn Error>> {
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
-        return Ok(TissueMass::default());
-    };
-    let (mass, _) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    let list = items();
+    let (mass, _) = TissueMass::from_items(list.iter().map(String::as_str))?;
     if mass.any() {
         println!("tissue mass: {mass:?}");
     }
@@ -232,10 +248,8 @@ pub fn tissue_mass() -> Result<TissueMass, Box<dyn Error>> {
 /// `damping=voigt` or `damping=voigt:η` (Pa·s) and `ledger`; off unless
 /// named.
 pub fn tissue_damping() -> Result<TissueDamping, Box<dyn Error>> {
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
-        return Ok(TissueDamping::default());
-    };
-    let (damping, _) = TissueDamping::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    let list = items();
+    let (damping, _) = TissueDamping::from_items(list.iter().map(String::as_str))?;
     if damping.any() {
         println!("tissue damping: {damping:?}");
     }
@@ -248,13 +262,50 @@ pub fn tissue_damping() -> Result<TissueDamping, Box<dyn Error>> {
 /// surfaces (`models/arm/tissue-volume.json`); `surfaces=atlas`, or nothing,
 /// on the atlas's (`models/arm/tissue.json`).
 pub fn tissue_definition() -> Result<TissueDefinition, Box<dyn Error>> {
-    let list = std::env::var("TISSUE_PATH").unwrap_or_default();
-    let (surfaces, _) =
-        TissueSurfaces::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    let list = items();
+    let (surfaces, _) = TissueSurfaces::from_items(list.iter().map(String::as_str))?;
     if surfaces != TissueSurfaces::Atlas {
         println!("tissue surfaces: {surfaces:?}");
     }
     Ok(surfaces.definition()?)
+}
+
+/// The floor of each node's share of the force tolerance under
+/// `volume-tolerance` (round P17): a node with less than a tenth of a whole
+/// cube's tissue is held to a tenth of the tolerance (1 mN of 10 mN), not
+/// to less, so that a nearly empty corner of a cut cube can still meet it
+/// (a choice).
+pub const VOLUME_FLOOR: f64 = 0.1;
+
+/// The items of the tissue's path, physics and stopping rule a run takes
+/// (round P17, `biomech_arm::tissue_defaults::resolve`): the defaults with
+/// the items `TISSUE_PATH` names over them, or with `legacy` among them the
+/// named items alone. Printed once.
+pub fn items() -> Vec<String> {
+    let named = std::env::var("TISSUE_PATH").ok();
+    let items = tissue_defaults::resolve(named.as_deref());
+    static PRINTED: std::sync::Once = std::sync::Once::new();
+    PRINTED.call_once(|| println!("tissue items: {}", items.join(",")));
+    items
+}
+
+/// The cap on what a balance stopped by its energy test may leave
+/// unbalanced (`balance-cap=F`, round P17,
+/// `biomech_arm::tissue_elbow::BalanceCap`); `None` when not named.
+pub fn balance_cap() -> Result<Option<BalanceCap>, Box<dyn Error>> {
+    for item in items() {
+        if let Some(("balance-cap", fraction)) = item.split_once('=') {
+            let fraction: f64 = fraction.parse()?;
+            if !(fraction.is_finite() && fraction > 0.0) {
+                return Err(format!("TISSUE_PATH: {item}: the share must be positive").into());
+            }
+            return Ok(Some(BalanceCap {
+                fraction,
+                active: ACTIVE,
+            }));
+        }
+    }
+    Ok(None)
 }
 
 /// Writes the tissue's energy ledger to the file `TISSUE_LEDGER_OUT` names,
