@@ -166,7 +166,7 @@
 
 **Pronation** — a turn of the forearm that brings the palm to face down.
 
-**Proportional scaling** — fitting a model to a person of another size by multiplying every length by one number and every mass by another, which keeps the shape the same.
+**Proportional scaling** — fitting a model to a person of another size by multiplying every length by one number and every mass by another, which keeps the shape the same. The arm's scaling keeps its muscles' optimal fibre lengths out of the rule, as the chapter on fitting the arm to a person explains.
 
 **Redundant** — having more ways to act than demands to meet. A joint crossed by several muscles is redundant, because many activation patterns give the same torque.
 

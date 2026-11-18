@@ -85,4 +85,4 @@ The supination and flexion results the distal biceps tendon would be judged by a
 - A tendon body is tied to its muscle over the internal tendon, bonded to bone over its footprint, and may be split into subtendons that slide; unmeasured sliding is bracketed by a tied and a free run.
 - The free distal biceps tendon as a body of 768 bricks has about 3,500 unknowns, 17 times a rod's; the rod's resultants remain the check on it.
 
-**Next:** with sheets and tendons in place, the upper arm can be put together in its sleeve.
+**Next:** with sheets and tendons in place, how close is any of these answers to the truth? [How fine is fine enough?](../accuracy/convergence.md)

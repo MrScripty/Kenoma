@@ -79,7 +79,7 @@ fn print_the_tables() -> TestResult {
     }
     for rule in 0..4 {
         for step in [STEP_2_5, STEP_5, STEP_10] {
-            for viscosity in [0.0, 25.0, 50.0] {
+            for viscosity in [0.0, 20.0, 40.0] {
                 let frame = run(
                     "damped-wobble",
                     &[
@@ -97,7 +97,7 @@ fn print_the_tables() -> TestResult {
     }
     for rule in 0..4 {
         for step in [STEP_2_5, STEP_5] {
-            for viscosity in [0.0, 25.0] {
+            for viscosity in [0.0, 20.0] {
                 let frame = run(
                     "energy-ledger",
                     &[
@@ -167,12 +167,13 @@ fn without_damping_the_trapezoidal_rule_keeps_the_wobble_and_a_massless_block_ne
 
 #[test]
 fn damped_wobble_lab_reproduces_the_worked_example() -> TestResult {
-    // Bossak ρ∞ = 0.5 at 5 ms with η = 25 Pa·s: about 0.30 kept a period,
-    // a damping ratio near 0.19.
+    // Bossak ρ∞ = 0.5 at 5 ms with η = 20 Pa·s (R14c; 25 Pa·s before, which
+    // kept 0.302 a period at ζ 0.187 and 12.43 Hz): about 0.38 kept a
+    // period, a damping ratio near 0.15.
     let frame = run("damped-wobble", &[])?;
-    close(readout(&frame, "Amplitude kept per period")?, 0.302, 0.01)?;
-    close(readout(&frame, "Damping ratio ζ, measured")?, 0.187, 0.01)?;
-    close(readout(&frame, "Frequency")?, 12.43, 0.1)?;
+    close(readout(&frame, "Amplitude kept per period")?, 0.383, 0.01)?;
+    close(readout(&frame, "Damping ratio ζ, measured")?, 0.151, 0.01)?;
+    close(readout(&frame, "Frequency")?, 12.51, 0.1)?;
     Ok(())
 }
 
@@ -228,7 +229,7 @@ fn the_ledger_closes_and_shows_who_took_the_energy() -> TestResult {
     let work = readout(&euler, "Work done by the carriage")?;
     close(books(&euler)?, 0.0, 1e-6 * work)?;
     assert!(readout(&euler, "Lost by the integrator")? > 0.9 * work);
-    let damped = run("energy-ledger", &[("viscosity", 25.0)])?;
+    let damped = run("energy-ledger", &[("viscosity", 20.0)])?;
     let work = readout(&damped, "Work done by the carriage")?;
     close(books(&damped)?, 0.0, 1e-6 * work)?;
     assert!(readout(&damped, "Dissipated by the viscosity")? > 0.99 * work);

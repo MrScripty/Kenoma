@@ -196,8 +196,8 @@ A block of tissue stands on a smooth table against two smooth walls and is pulle
 
 ## What this model leaves out
 
-- **Stronger preconditioners.** There are preconditioners that look further than one corner, such as a factorisation with its fill-in thrown away ([Driscoll and Braun, section 8.8](../appendix/sources.md#driscoll-braun-fnc)). The simulator has none; where iteration would be slow it factorises.
-- **Bodies too large to factorise.** For a large enough body the factors, with all their fill-in, no longer fit in the computer's memory, and iteration is the only way left ([Shewchuk 1994, section 1](../appendix/sources.md#shewchuk-1994)). The bodies of this book are far smaller.
+- **Stronger preconditioners.** There are preconditioners that look further than one corner, such as a factorisation with its fill-in thrown away ([Driscoll and Braun, section 8.8](../appendix/sources.md#driscoll-braun-fnc)). The simulator's one stronger preconditioner, a multigrid, is in [Pressure as an unknown, and multigrid](multigrid.md); where iteration would be slow it factorises.
+- **Bodies too large to factorise.** For a large enough body the factors, with all their fill-in, no longer fit in the computer's memory, and iteration is the only way left ([Shewchuk 1994, section 1](../appendix/sources.md#shewchuk-1994)). The bodies of this book are far smaller: [Pressure as an unknown, and multigrid](multigrid.md) measures where the factorisation stops paying, with bricks between 3 and 2 mm on a block and, by estimate, 2.5 to 3 mm on the arm.
 - **Tissue tied to a moving skeleton.** Here the body stood alone. How its equations are joined to those of the skeleton is the subject of [Tissue and skeleton together](coupling.md).
 - **Shapes far from balance.** There the matrix may fail to be positive definite and the bowl is no longer a bowl. What the simulator does then is the subject of [Steps near a saddle](saddles.md).
 

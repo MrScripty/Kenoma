@@ -1009,13 +1009,14 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     assert!(radial.iter().zip(&ulnar).all(|(r, u)| r[1] > u[1]));
 
     // Holding 2 kg still: the joint carries many times the weight. At 110°
-    // it is the 218 N at which the curl of the arm's test ends. The chapter
+    // it is the 225 N at which the curl of the arm's test ends (218 N before
+    // round P17's 85 mm medial head of triceps). The chapter
     // also reads the lab at 60° and at 25°, about the bend at which the
     // joint force of that curl is greatest. Since modelling round M-A of the
     // arm's muscles (before: 212.8, 243.6 and 254.6 N; the chapter is to
     // follow).
     let weight = 2.0 * 9.80665;
-    for (bend, force) in [(110.0, 217.6), (60.0, 276.7), (25.0, 301.6)] {
+    for (bend, force) in [(110.0, 225.2), (60.0, 280.2), (25.0, 304.0)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
@@ -1026,9 +1027,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
             "at {bend}°: {held} N"
         );
     }
-    // From 10° to 140° the force stays between 213 N and 304 N: more than
+    // From 10° to 140° the force stays between 220 N and 305 N: more than
     // ten and no more than sixteen times the weight (207 N, 256 N and
-    // thirteen times before modelling round M-A).
+    // thirteen times before modelling round M-A; 212 N and 303 N before
+    // round P17).
     let curve = series(&lab.frame(), "force", "both pairs")?;
     let (least, most) = curve
         .iter()
@@ -1036,7 +1038,7 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
             (low.min(p[1]), high.max(p[1]))
         });
     assert!(
-        (least - 212.3).abs() < 1.5 && (most - 302.9).abs() < 1.5,
+        (least - 220.2).abs() < 1.5 && (most - 305.4).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
     assert!(least > 10.0 * weight && most < 15.6 * weight);
@@ -1049,7 +1051,7 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     let frame = lab.frame();
     let strained = readout(&frame, "Strain: posterior bundle")?;
     assert!(
-        (strained - 8.41).abs() < 0.05,
+        (strained - 8.33).abs() < 0.05,
         "holding at 140°: {strained} %"
     );
     assert!(

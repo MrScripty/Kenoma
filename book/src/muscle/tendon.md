@@ -129,9 +129,10 @@ The lab pulls on the biceps tendon. The lower strip shows the stretch alone, dra
 
 ## What this model leaves out
 
-- **Energy loss and creep.** The model tendon is perfectly elastic and its force depends only on its present length. Real tendon loses some energy in each cycle, and donor tendons loaded repeatedly grew a few percent longer ([Zhang et al. 2022, Table 1](../appendix/sources.md#zhang2022)). No chapter adds this.
+- **Energy loss and creep.** The model tendon is perfectly elastic and its force depends only on its present length. Real tendon loses some energy in each cycle, and donor tendons loaded repeatedly grew a few percent longer ([Zhang et al. 2022, Table 1](../appendix/sources.md#zhang2022)). The tissue arm's tendons lose energy: their fibres' stress relaxes through a few branches with time scales of their own, set to tendon's measured loss tangent of about 0.045, about 7 % of the energy put in each cycle ([Ker 1981](../appendix/sources.md#ker1981)); [Tissue that loses energy](../solving/damping.md) describes the law. Creep is not modelled.
 - **Breaking.** The curve has no end.
 - **Tendon inside the muscle.** The sheets of tendon within the belly are treated as rigid in [Fibres at an angle](pennation.md); only the outer tendon stretches.
+- **A cross-section.** The tendon here is a line. [Rods: a line and a frame](../interfaces/rods.md) gives it a frame that twists and bends, and [Tendons as bodies](../interfaces/tendon-volumes.md) a body of bricks.
 - **The path.** Here the tendon is a straight spring. Tendons that bend round bones are treated in [Leverage: moment arms and wrapping paths](moment-arms.md).
 - **Differences between tendons.** One curve shape and, by default, one strain at greatest force serve every muscle.
 

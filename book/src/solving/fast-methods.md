@@ -122,4 +122,4 @@ Macklin and colleagues show that both Gauss–Seidel and Jacobi iterations conve
 - None of the simulator's own speed-ups was faster over the whole curl, although two looked faster over twelve steps: each changes the path, and the path decides the next step's cost.
 - The fast methods' honest uses are previews, first guesses for Newton's method, and coarse levels inside a solver.
 
-**Next:** with the methods and their limits in hand, the book turns to the thing itself: [the arm, piece by piece](../arm/anatomy.md).
+**Next:** with the methods and their limits in hand, the book turns to the surfaces that bodies meet on, beginning with the triangles they are drawn with: [Even triangles](../interfaces/remeshing.md).

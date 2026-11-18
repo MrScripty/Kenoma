@@ -26,7 +26,7 @@ The fibre stress of the chapter on [fibres](fibres.md) was the one-dimensional m
 
 $$ P_f = \sigma_0\,\big[\,a\,f_l(\lambda)\,f_v(\widetilde v) + f_p(\lambda)\,\big] $$
 
-In words: **the stress along the fibres is the specific tension, times activation times length factor times speed factor, plus the passive factor.** The speed factor $f_v$ multiplies the active part only; the passive part pulls the same whether the fibre is moving or not. For the brick of the small example, $f_v(-0.25) = 0.471$: fully active at its optimal length, it carries less than half the stress it would carry held still.
+In words: **the stress along the fibres is the specific tension, times activation times length factor times speed factor, plus the passive factor.** The speed factor $f_v$ multiplies the active part only; the passive part pulls the same whether the fibre is moving or not. The ground substance in which the fibres lie has a resistance to speed of its own, described in [Tissue that loses energy](../solving/damping.md). For the brick of the small example, $f_v(-0.25) = 0.471$: fully active at its optimal length, it carries less than half the stress it would carry held still.
 
 ## One time step is one search for balance
 
@@ -36,7 +36,7 @@ Two things in that sentence need a word.
 
 The forces are worked out in the shape that is being looked for, not in the shape already known. That makes this an [implicit rule](../muscle/muscle-tendon-bone.md): the unknown shape appears on both sides of the question, and the step is an equation to be solved. The rule is the one that [Stiff equations and implicit steps](../solving/stiff-steps.md) calls backward Euler, which follows the rates at the end of the step ([Fjordholm 2022, equation 2.2](../appendix/sources.md#fjordholm-numerical-odes-2022)). That chapter shows why such a rule keeps its footing at long steps where simpler rules lose theirs.
 
-And the step is still a search for the lowest point of an energy. Within one step $\lambda_n$ and $\Delta t$ are plain numbers, already known. The stress above then depends on the one unknown $\lambda$, and a stress that depends on stretch alone is the slope of an energy: the area under it, from $\lambda_n$ to $\lambda$. So the whole apparatus of the chapter on [balance](equilibrium.md) is used unchanged, Newton's method and line search included. All that is carried from one step to the next is the shape. The tissue still has no mass.
+And the step is still a search for the lowest point of an energy. Within one step $\lambda_n$ and $\Delta t$ are plain numbers, already known. The stress above then depends on the one unknown $\lambda$, and a stress that depends on stretch alone is the slope of an energy: the area under it, from $\lambda_n$ to $\lambda$. So the whole apparatus of the chapter on [balance](equilibrium.md) is used unchanged, Newton's method and line search included. All that is carried from one step to the next is the shape. The tissue still has no mass. Given mass, as in the simulator's arm, the energy gains one more term, $\tfrac12 c\,(x - \hat x)^\mathsf{T} M (x - \hat x)$, a bowl centred on where the tissue would coast ([When tissue's own inertia matters](../solving/inertia.md)), and the step is still the search for its lowest point.
 
 Newton's method needs the curvature of that energy, which is the slope of the stress with the stretch. Two of the three factors in the active part change when $\lambda$ changes, the length factor directly and the speed factor through $\widetilde v$, and the change of a product is each factor's change times the other factor:
 
@@ -155,9 +155,9 @@ Nothing in this chapter was compared with a measurement directly. The block was 
 
 ## What this model leaves out
 
-- **Mass.** The tissue has none. All that takes time here is the fibres' dependence on speed. [Tissue and skeleton together](../solving/coupling.md) is where tissue meets bodies that do have mass.
+- **Mass.** The tissue here has none. All that takes time here is the fibres' dependence on speed. [Tissue and skeleton together](../solving/coupling.md) is where tissue meets bodies that do have mass, and [When tissue's own inertia matters](../solving/inertia.md) gives the tissue its own.
 - **Switching on.** The activation is given, and in the laboratories it jumps to its value in one step. A real muscle takes tens of milliseconds, as [Switching a muscle on and off](../muscle/activation.md) describes.
-- **Speed in anything but the fibres.** The ground substance is elastic and has no resistance to speed of its own, and neither has the passive part of the fibre stress.
+- **Speed in anything but the fibres.** The ground substance here is elastic and has no resistance to speed of its own, and neither has the passive part of the fibre stress. In the simulator's arm the ground substance of muscle and tendon and the tendon's fibres do resist speed ([Tissue that loses energy](../solving/damping.md)); the passive stress of the muscle's fibres still does not.
 - **Memory.** A fibre's stress depends on its stretch now and at the start of the step, and on nothing earlier. The limits of that were set out in [The fibre as a force generator](../muscle/hill-model.md).
 - **A limit for the whole body.** The longest time step was worked out for fibres alone. A block's own limit was 14 % shorter in one case here, and the simulator does not work it out in advance for a whole muscle.
 

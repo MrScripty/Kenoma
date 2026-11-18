@@ -773,9 +773,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     let quoted = Quoted {
         strayed: 0.30,
         ended: 0.01,
-        work: 9.85,
+        work: 9.88, // 9.85 before round P17's 85 mm medial head of triceps
         lost: 0.87,
-        gained: 8.98,
+        gained: 9.01, // 8.98
         tendons: 0.0,
         activations: [
             ("infraspinatus", 0.80),
@@ -829,10 +829,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     let quoted = Quoted {
         strayed: 1.67,
         ended: 0.11,
-        work: 10.51,
+        work: 10.55, // 10.51 before round P17's 85 mm medial head of triceps
         lost: 0.87,
-        gained: 9.65,
-        tendons: 0.46,
+        gained: 9.68,  // 9.65
+        tendons: 0.47, // 0.46
         activations: [
             ("infraspinatus", 0.78),
             ("deltoid_acromial", 0.68),

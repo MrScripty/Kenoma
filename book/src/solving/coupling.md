@@ -1,10 +1,10 @@
 # Tissue and skeleton together
 
-**The question.** A muscle with no mass of its own is fastened to bones that have mass and are moving. In one time step, what is worked out first, what passes between the two, and how can you tell that the result is right?
+**The question.** A muscle is fastened to bones that have mass and are moving. In one time step, what is worked out first, what passes between the two, and how can you tell that the result is right?
 
 The two halves of the problem wait on each other. The shape of the muscle, and so its pull, depends on where the bones are and how fast they got there. The bones' acceleration depends on that pull. A simulator has to break the circle somewhere in every step, and where it breaks it decides what each step costs, how long a step can be, and how far the answer can be trusted.
 
-By the end you will be able to take one step of a bone and a muscle by hand, say why the simulator solves the muscle once per step, work out the longest step that stays stable, and check a whole run by its account of work.
+This chapter takes the muscle's own mass to be nothing beside the bones', as the laboratory below does; the simulator's arm gives its tissue weight and inertia, and [When tissue's own inertia matters](inertia.md) shows what that adds to the step. By the end you will be able to take one step of a bone and a muscle by hand, say why the simulator solves the muscle once per step, work out the longest step that stays stable, and check a whole run by its account of work.
 
 ## The two halves
 
@@ -14,7 +14,7 @@ $$ \ddot q = \frac{\tau_t + \tau_w}{I} $$
 
 In words: the angular acceleration is the sum of the torques divided by the rotational inertia. To find it, the tissue's torque must already be known.
 
-**The muscle.** [Fibres that feel their own speed](../tissue/fibre-speed.md) turned one time step of tissue into one search for balance: find the shape at the end of the step in which the forces on every node balance, with every fibre's speed measured from the shape at the start of the step. The tissue has no mass, so nothing in that search needs an acceleration. What it does need is where the tissue is held.
+**The muscle.** [Fibres that feel their own speed](../tissue/fibre-speed.md) turned one time step of tissue into one search for balance: find the shape at the end of the step in which the forces on every node balance, with every fibre's speed measured from the shape at the start of the step. The tissue here has no mass, so nothing in that search needs an acceleration. With mass the search gains one more term, the inertia's bowl of [When tissue's own inertia matters](inertia.md), and needs the tissue's own velocity and acceleration at the start of the step; it is still one search. What it does need in either case is where the tissue is held.
 
 **What passes from the bone to the muscle.** A **bound node** is a node of a body of tissue that moves with a bone: its place in the bone's own [frame](../skeleton/rotation.md) is fixed, and the bone's pose puts it in the world. Give the bone its angle at the end of the step and every bound node has its position there. The search for balance holds those nodes still and moves the rest. That is all the bone tells the tissue, and it tells it how fast the bone moved as well: the bound nodes went from where the last step left them to where this one puts them, in the time of one step, and every fibre's speed is measured over the same change.
 
@@ -26,7 +26,7 @@ $$ \tau_t = -\frac{d\Pi}{dq} $$
 
 In words: the tissue's torque on the bone is minus the rate at which its potential energy changes as the hinge turns. Within a time step, $\Pi$ is the potential of the step, the one the search for balance minimises.
 
-One more consequence of masslessness: the forces the tissue applies to all the bones together, and their turning effects, add up to nothing. Whatever it pulls one bone with, it pulls the other back with.
+One more consequence of masslessness: the forces the tissue applies to all the bones together, and their turning effects, add up to nothing. Whatever it pulls one bone with, it pulls the other back with. A tissue with weight and inertia also hands the bones its weight, less what it spends on changing its own momentum.
 
 ## The step the simulator takes
 
@@ -40,7 +40,7 @@ The repair is to split the change of velocity in two halves, one on each side of
 
 1. **Half the change of velocity, with the acceleration at the start:** $\dot q_{1/2} = \dot q_0 + \tfrac12 h\,\ddot q_0$.
 2. **The whole move of the angle, with that velocity:** $q_1 = q_0 + h\,\dot q_{1/2} = q_0 + h\,\dot q_0 + \tfrac12 h^2\,\ddot q_0$.
-3. **One search for the tissue's balance,** with the bound nodes where the angle $q_1$ puts them, over a step of length $h$. It returns the tissue's torque $\tau_{t,1}$, and with the weight's torque at $q_1$ the acceleration $\ddot q_1 = (\tau_{t,1} + \tau_{w,1})/I$.
+3. **One search for the tissue's balance,** with the bound nodes where the angle $q_1$ puts them, over a step of length $h$. With the tissue's mass, this search is also the tissue's own step in time, by its own integrator. It returns the tissue's torque $\tau_{t,1}$, and with the weight's torque at $q_1$ the acceleration $\ddot q_1 = (\tau_{t,1} + \tau_{w,1})/I$.
 4. **The other half of the change of velocity, with the acceleration at the end:** $\dot q_1 = \dot q_{1/2} + \tfrac12 h\,\ddot q_1 = \dot q_0 + \tfrac12 h\,(\ddot q_0 + \ddot q_1)$.
 
 In words: the angle moves on as a stone would under the acceleration it had at the start of the step; the muscle is solved once, at that new angle; and the velocity is finished with the mean of the accelerations at the two ends of the step. Line 2 uses nothing that line 3 produces, and that is the point of the order. The angle at the end of the step is known before the muscle is solved, so the muscle is solved once per step, at a known pose. The search for the tissue's balance is nearly all the work of a step, so one search per step is the least a step can cost.
@@ -127,7 +127,7 @@ Both are far longer than any step that follows the swing closely. On this proble
 
 ## What a step costs
 
-Each step costs one search for the muscle's balance, and the search costs more the further the step goes from the last balance. The search starts from the shape carried on from the last two steps, so in a steady motion it starts close to its answer. Over the two seconds of the laboratory's run, the searches together took 1096 steps of [Newton's method](../tissue/equilibrium.md) with time steps of 4 ms, 722 with 8 ms and 444 with 16 ms: halving the time step doubles the number of searches but not the work, because each search has less far to go. With steps of 256 ms each search takes between 25 and 42 Newton steps. The same holds the other way on the arm built of tissue bodies curling 2 kg: letting the step grow from 5 ms to as much as 50 ms where the motion is smooth took 22 % fewer steps but 13 % more Newton steps, and the whole curl cost 1.17 times as much.
+Each step costs one search for the muscle's balance, and the search costs more the further the step goes from the last balance. The search starts from the shape carried on from the last two steps, so in a steady motion it starts close to its answer. Over the two seconds of the laboratory's run, the searches together took 1096 steps of [Newton's method](../tissue/equilibrium.md) with time steps of 4 ms, 722 with 8 ms and 444 with 16 ms: halving the time step doubles the number of searches but not the work, because each search has less far to go. With steps of 256 ms each search takes between 25 and 42 Newton steps. The same held the other way on the arm built of tissue bodies curling 2 kg, solved without the tissue's mass: letting the step grow from 5 ms to as much as 50 ms where the motion is smooth took 22 % fewer steps but 13 % more Newton steps, and the whole curl cost 1.17 times as much.
 
 When a step moves the bound nodes so far that the bricks beside them would be turned inside out, the simulator carries the bound nodes there in two halves, and each half again if need be; the intermediate shapes only lead the search, and the answer is the balance at the end of the step.
 
@@ -137,7 +137,7 @@ Energy gives two checks, and neither needs a formula for the motion.
 
 **The forearm's account.** By the [work–energy relation](../rigid/energy.md), the forearm's gain in kinetic and gravitational potential energy must equal the work the muscle did on it. The work is added up step by step with the trapezoidal rule, $\tfrac12(\tau_{t,0} + \tau_{t,1})(q_1 - q_0)$. With these the account closes to second order in the step: the share left unaccounted for should fall fourfold each time the step is halved.
 
-**The muscle's account.** The muscle has no mass, so it has nowhere to keep energy except in its passive structures: the ground substance, its change of volume, and the passive stretch of its fibres. The [work done by the active fibres](../muscle/muscle-on-bone.md) must therefore equal the work the muscle did on the forearm plus its gain in stored energy. The simulator adds the fibres' work up at every sample point of every brick: the mean active stress over the step, times the shortening of the fibre, times the volume the point stands for.
+**The muscle's account.** The muscle here has no mass, so it has nowhere to keep energy except in its passive structures: the ground substance, its change of volume, and the passive stretch of its fibres. The arm's tissue also keeps kinetic and gravitational energy, and loses energy to its own damping and to the stepping rule; [Keeping the books on energy](energy-ledger.md) adds those lines. The [work done by the active fibres](../muscle/muscle-on-bone.md) must therefore equal the work the muscle did on the forearm plus its gain in stored energy. The simulator adds the fibres' work up at every sample point of every brick: the mean active stress over the step, times the shortening of the fibre, times the volume the point stands for.
 
 Over the whole run with steps of 8 ms the muscle did 94.94 mJ of work on the forearm, and the forearm's gain differs from it by −0.0199 mJ, two parts in ten thousand. The fibres delivered 92.04 mJ and the stored energy fell by 2.90 mJ, so that the muscle's account closes to 0.0009 mJ. With steps of 4 ms and 16 ms the forearm's account is out by −0.004 97 and −0.0799 mJ: a quarter and four times as much, as a second-order rule should give. The muscle's account goes the same way, 0.000 22 and 0.003 65 mJ.
 
@@ -173,7 +173,7 @@ No measurement of a joint moved by a deformable muscle was compared with the mod
 
 ## What this model leaves out
 
-- **The muscle's own mass.** The tissue has none. In the arm its mass is counted in the bones'.
+- **The muscle's own mass.** The tissue here has none. The simulator's arm gives it weight and inertia: [When tissue's own inertia matters](inertia.md).
 - **Solving bone and muscle as one.** The muscle is solved once per step at a pose fixed in advance. The circle is never closed by repetition, for the reasons above.
 - **Activation that changes.** Here it is switched on before the forearm is let go. A real muscle takes tens of milliseconds to switch on, as [Switching a muscle on and off](../muscle/activation.md) describes, and a step in which activation changes much is taken in smaller parts.
 - **Bone that the muscle presses on.** A muscle that lies against a bone also pushes it, through the contact of [Tissues that touch](../tissue/contact.md). The simulator returns that push to the bone as it returns the pull of the bound nodes; nothing touches the block here.

@@ -147,7 +147,7 @@ Both carry the load's force. Only the recovered stress carries its moment: avera
 
 ## Check against measurement
 
-**Fibre stress.** The force a muscle makes per unit of its physiological cross-section is its **specific tension**, the measure a nominal fibre stress is compared with. A systematic review of whole human muscle in life put its quality-weighted median at 26.8 N/cm² (interquartile range 20–43 N/cm²), and that of the elbow flexors at 53.4 N/cm² ([Persad et al. 2024](../appendix/sources.md#persad2024)). In the simulator's arm lifting 2 kg, the mean nominal active fibre stress of the four elbow flexors, divided by their activation, is mostly 300–550 kPa (30–55 N/cm²): near the elbow-flexor value, which is what the model's specific tension of 50.8 N/cm² was fitted to.
+**Fibre stress.** The force a muscle makes per unit of its physiological cross-section is its **specific tension**, the measure a nominal fibre stress is compared with. A systematic review of whole human muscle in life put its quality-weighted median at 26.8 N/cm² (interquartile range 20–43 N/cm²), and that of the elbow flexors at 53.4 N/cm² ([Persad et al. 2024](../appendix/sources.md#persad2024)). In the simulator's arm lifting 2 kg, solved with a tissue without mass or rate dependence, the mean nominal active fibre stress of the four elbow flexors, divided by their activation, is mostly 300–550 kPa (30–55 N/cm²): near the elbow-flexor value, which is what the model's specific tension of 50.8 N/cm² was fitted to.
 
 **Pressure.** Pressure inside a muscle can be measured with a catheter. In the biceps, intramuscular pressure rises nearly in proportion to the load held at the wrist, though by amounts that differ between people and between places in one muscle ([Körner et al. 1984](../appendix/sources.md#korner1984-imp)). The simulator's pressure is not that quantity: its tissue has no fluid, and a fibre tension $t$ alone puts $-t/3$ into its pressure, so it reads negative where the fibres pull. A comparison needs a model of the fluid in muscle.
 
@@ -158,7 +158,7 @@ Both carry the load's force. Only the recovered stress carries its moment: avera
 - **Recovering the deformation and evaluating the law.** The simulator recovers the stress itself. Recovering $F$ and putting it through the law would give a recovered stress the material can actually carry.
 - **Stress in cut cubes.** At the edge of an [embedded](../tissue/bodies-from-surfaces.md) body, most cubes are partly empty, and sample points in nearly empty eighths are left out of the fit. How accurate the recovered stress is there has not been measured.
 - **Refinement where the map says.** The error map points to where bricks are too coarse; [Bricks of two sizes](refinement.md) refines them.
-- **Raw values in recordings.** A recorded run of the arm keeps the recovered stresses at the surface only, so the desktop's replay of a run shows recovered values and cannot set raw ones beside them; the laboratories can.
+- **Raw values on the surface of a recording.** A recorded run of the arm keeps, for every frame, the recovered stresses at the surface and, inside, both the recovered values at the bricks' corners and each brick's raw value. The desktop's replay colours a cut through a muscle by either, but its surface shows recovered values only. The arm's present curl, run with the tissue's weight, inertia and relaxing materials, writes such a file of about 8.6 MB.
 
 ## Summary
 
