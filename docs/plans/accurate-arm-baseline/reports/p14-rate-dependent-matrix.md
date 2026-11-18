@@ -24,7 +24,7 @@ Round P14, 2026-11-17. Base `feature/accurate-arm-baseline` at `0438c6de` (R14c 
   - **The ledger's matrix stored energy is unusable on the arm** (it reaches 4,300 J in nearly inverted bricks; section 5.1); on the blocks it closes.
   - R14d's own table fails its own T1 at 0.1 Hz (0.0415); the five weights were refitted.
 - **The slow 2 kg curl** (section 5.1): with the Prony matrix in place of Voigt the curl meets its claim with **24 % fewer Newton iterations** (3,434 against 4,507). It differs from the Voigt run by 0.21°, 0.16 N·m, 15 N of pull and surface medians up to 6 mm: more than I46's tolerances, as a change of material should; torque within 2 %. The tendon branches improve the tracking (largest stray 1.43° against 1.69–1.81°).
-- **The fast curl's stop:** __FASTSUMMARY__
+- **The fast curl's stop:** against a quasi-static run of the same laws, the bellies swing **7.7 mm** past it with the Prony matrix and tendon branches, against **10.5 mm** with Voigt 20 Pa·s (P9, older model: 9.5 mm with 25 Pa·s), at 20.2 Newton iterations a solve against 21.0 (section 5.2).
 - **Recommendation** (section 8): `matrix=prony,tendon=prony,damping=tendon,voigt-rate=backward` with weight and Bossak 0.5: the only combination that matches the measured rate dependence of muscle matrix and tendon, at no extra cost on the slow curl. Before it becomes the default the owner should settle R14c's decision 1 (5.23 kPa is the 300 Hz value), whether the matrix ledger must first be given a finite-strain free energy, and how the relaxed setup should be treated. If the elastic μ is kept: `damping=voigt:20,voigt-rate=backward,tendon=prony`.
 
 ## 2. What was built
@@ -177,6 +177,28 @@ C against B (the tendon branches): angle 0.41°, joint force 1.05 N·m, pull 22.
 
 **The ledger on the arm: a failure.** The Prony lines do not close usefully. The books close (residual 1.8–3.5 × 10⁻⁴ J = the unbalanced force's work), but the matrix branches' stored-energy estimate `Σ tr(C Q C Q)/(4g)` grows to 3,300–4,300 J during the move, and the Prony "dissipation" line goes to −3,735 J, with single steps of −175 J. The term's forces' work is sensible (0.72 J in B, 0.88 J in C): equilibrium storage plus dissipation. The estimate is exact only for small strain; on the arm it is dominated, by judgement, by the nearly inverted boundary bricks (volume ratio down to 0.008 at 110°), where the history `Q`, accumulated in the reference frame from `Ŝ ∝ J^{−2/3} C⁻¹`, is pushed forward by a very different `C`. On the blocks (strains of a few per cent) the same line is positive in every step and closes (section 4). A finite-strain free energy for the matrix branches (a multiplicative split, Reese & Govindjee 1998, with its own variational update) is the fix; it is not built. The same history enters the branches' stress, so in those bricks the Prony stress is also of uncertain accuracy at finite strain **(judgement)**; the runs converge, with fewer iterations than A.
 
+### 5.2 The fast curl's stop (P5's curl: 1 kg, 20° → 110° in 0.3 s after 0.1 s, held 0.3 s; R14d T9)
+
+Each dynamic run is compared, frame by frame, with a quasi-static run (weight, no inertia) of the **same material laws**, so the difference is the tissue's own motion. The recordings have 50 ms frames (P9's had 10 ms), so a peak between frames can be missed. A first Voigt run, started at the same time, was stopped to give the others the machine and run again later; the quasi-static Prony run was added when it was clear that the elastic reference starts from a different (unrelaxed) shape.
+
+| Largest surface difference from the quasi-static tissue of the same laws | During the move (to 0.35 s) | **The stop (0.40–0.50 s)** | After (0.55–0.70 s) | Whole run: angle / joint force / pull |
+|---|---|---|---|---|
+| P9 (older model, 10 ms frames): Voigt 25 Pa·s, backward rate | 10.6 mm | 9.5 mm | 8.2 mm | 0.43° / 1.04 N·m / 30.6 N |
+| A: Voigt 20 Pa·s, backward rate | 8.7 mm | **10.5 mm** (0.45 s) | 8.9 mm | 0.44° / 0.87 N·m / 31.1 N |
+| C: `matrix=prony,tendon=prony,damping=tendon` | 5.6 mm | **7.7 mm** (0.45 s) | 8.2 mm | 0.72° / 0.87 N·m / 24.6 N |
+
+| | Newton iterations a solve | wall time (load 7–15, 8 threads) | ledger: viscous; Prony forces' work | contact updates | tissue's largest kinetic energy |
+|---|---|---|---|---|---|
+| quasi-static, elastic | 34.7 | 10,511 s (load 30–200) | — | 2.44 J in place | — |
+| quasi-static, Prony and tendon | 23.4 | 2,627 s | — | — | — |
+| A: Voigt 20 | 21.0 | 2,918 s | 0.358 J; — | 1.27 J | 0.057 J |
+| C: Prony and tendon | 20.2 | 10,415 s (load 30–200) | 0.085 J (tendon matrix); 1.74 J | 1.16 J | 0.054 J |
+
+- **The stop's swing is 27 % smaller with the Prony matrix** (7.7 against 10.5 mm), and the swing during the move 36 % smaller. After the stop the two are alike (8.2 against 8.9 mm, in the rebound).
+- At the end (0.7 s), C against its reference: surface medians 0.16–2.3 mm by body, the largest 8.2 mm (biceps long head); A against its reference: medians 0.27–4.8 mm, the largest 8.9 mm.
+- **R14d T9, the tendon dissipation:** not separable from the matrix's in the ledger's one Prony line, and that line's stored energy fails on the arm (section 5.1). Measured instead: the term's forces did 1.74 J of work (matrix and tendon, storage and loss). R14d expected 0.05–0.2 J of tendon loss.
+- Both dynamic runs miss the claim, as every fast curl has (P5: the controller cannot follow the plan): the elbow peaks at 119.9° (C) and 120.6° (the elastic reference) and is still rebounding at the end.
+
 ## 6. Cost and accuracy per toggle (the curl's setup and 12 steps)
 
 `solver_cost.rs`, every run with `gravity,dynamics=bossak:0.5` ("gb", P9's comparison base), 8 mm cubes, 4 threads, two runs at a time on a machine at load 30–200: the wall times are indicative only, the iteration counts are the figures to use. "Surface" is the largest / the largest per-body median distance of the surface vertices from gb's at step 12 (`compare_two_states` on the `-surface` dumps).
@@ -217,6 +239,7 @@ Why, against the owner's rule to match the research:
 - R14d shows that tendon damps along its fibres (tan δ about 0.045, flat). `tendon=prony` meets R14d's tests, costs nothing measurable, and the curl tracks better with it.
 - P9's Voigt stays on the tendon matrix (R14d 9.4).
 - It is no dearer: the slow curl took 3,683 iterations against Voigt's 4,507.
+- At the fast curl's stop the bellies swing 7.7 mm past the quasi-static shape against Voigt's 10.5 mm, with slightly fewer iterations a solve (20.2 against 21.0).
 
 What argues against, or must be settled first:
 1. **The ledger's matrix stored energy fails at finite strain** (section 5.1). The forces are the law's, but the energy statement for the matrix cannot be made on the arm until a finite-strain free energy (or a better history measure) is built. If energy accounting is a condition for the default, this must come first.
