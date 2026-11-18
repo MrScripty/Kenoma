@@ -25,15 +25,24 @@ from arith import check, note, summary  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 ETTEMA = os.path.join(ROOT, "reference", "measurements", "a_ettema1998_table2_elbow_forearm_moment_arms.csv")
+# R14n withdrew 297 of the table's rows, among them most triceps rows, to the git-ignored local copy on
+# 2026-11-18 (tools/data/r14n_withdraw.py). The full table is read from that copy when it is present
+# ($KENOMA_LOCAL, default local/); without it section 1.3's means no longer match the report.
+LOCAL_ETTEMA = os.path.join(os.environ.get("KENOMA_LOCAL", os.path.join(ROOT, "local")), "r14n-withdrawn-2026-11-18",
+                            "reference", "measurements", os.path.basename(ETTEMA))
+if os.path.isfile(LOCAL_ETTEMA):
+    ETTEMA = LOCAL_ETTEMA
 
 with open(ETTEMA, "rb") as fh:
-    print("sha256", hashlib.sha256(fh.read()).hexdigest(), os.path.relpath(ETTEMA, ROOT))
+    print("sha256", hashlib.sha256(fh.read()).hexdigest(), ETTEMA)
 acc = collections.defaultdict(list)
 with open(ETTEMA, newline="", encoding="utf-8") as fh:
     for r in csv.DictReader(fh):
         if r["muscle"].startswith("triceps") and r["motion"] == "elbow flexion-extension":
             acc[(r["abbreviation"], int(r["joint_angle_orig"]))].append(-float(r["moment_arm_orig"]))
 
+if ETTEMA != LOCAL_ETTEMA:
+    sys.exit(f"section 1.3 needs the full ettema1998 table; no local copy at {LOCAL_ETTEMA}")
 print("-- section 1.3: mean extension moment arms, mm")
 PRINTED = {"TBlh": ("19.5", "24.5", "26.6"), "TBl-p": ("16.9", "25.5", "34.8"), "TBl-d": ("18.3", "25.9", "30.0"),
            "TBm-p": ("19.3", "24.3", "29.2"), "TBm-d": ("17.4", "24.2", "30.7")}
