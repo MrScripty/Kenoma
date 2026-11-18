@@ -404,6 +404,10 @@ fn muscle_definition(
             .as_ref()
             .map(|tendon| tendon.definition(&muscle.name))
             .transpose()?,
+        matrix_transverse_ratio: muscle
+            .matrix_transverse_ratio
+            .as_ref()
+            .map(ConstantSpec::constant),
     })
 }
 
@@ -600,6 +604,8 @@ struct ConstantsSpec {
     muscle_bulk_modulus: ConstantSpec,
     tendon_shear_modulus: ConstantSpec,
     tendon_bulk_modulus: ConstantSpec,
+    #[serde(default)]
+    matrix_transverse_ratio: Option<ConstantSpec>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -649,6 +655,11 @@ struct MuscleSpec {
     /// the fibres insert.
     #[serde(default)]
     internal_tendon: Option<InternalTendonSpec>,
+    /// This muscle's own cross-fibre over along-fibre shear modulus of the
+    /// ground substance, where one is measured or derived for it (round
+    /// P17); unset, the constants' `matrix_transverse_ratio` applies.
+    #[serde(default)]
+    matrix_transverse_ratio: Option<ConstantSpec>,
     #[serde(default)]
     note: String,
 }
@@ -1655,6 +1666,7 @@ fn build_from(
             },
             held_on: Vec::new(),
             internal_tendon: None,
+            matrix_transverse_ratio: None,
             note: "Constructed (tissue round 12; see the articularis section below).".into(),
         });
         articularis_note = Some(built.note);
@@ -1736,6 +1748,10 @@ fn build_from(
         muscle_bulk_modulus: constants.muscle_bulk_modulus.constant(),
         tendon_shear_modulus: constants.tendon_shear_modulus.constant(),
         tendon_bulk_modulus: constants.tendon_bulk_modulus.constant(),
+        matrix_transverse_ratio: constants
+            .matrix_transverse_ratio
+            .as_ref()
+            .map(ConstantSpec::constant),
     };
     let provisional = TissueDefinition {
         schema: TISSUE_SCHEMA,

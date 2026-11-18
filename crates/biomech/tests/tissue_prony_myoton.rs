@@ -28,7 +28,7 @@ use biomech::multibody::{Joint, LinkSpec, Multibody};
 use biomech::tissue::attached::Attachment;
 use biomech::tissue::coupled::{CoupledTissue, CouplingSettings, TissueBody};
 use biomech::tissue::dynamics::{InertiaOptions, Integrator, MassMatrix};
-use biomech::tissue::prony::{MatrixLaw, MatrixShape, PronySeries, PronyTerm};
+use biomech::tissue::prony::{BranchStrain, MatrixLaw, MatrixShape, PronySeries, PronyTerm};
 use biomech::tissue::solid::{Material, NewtonOptions, Solid};
 use nalgebra::{DVector, Matrix3, Vector3};
 
@@ -182,6 +182,7 @@ fn measure_the_myoton_tap_on_fat_over_muscle() -> TestResult {
             MatrixLaw {
                 series: law.clone(),
                 shape: MatrixShape::ISOTROPIC,
+                branches: BranchStrain::Green,
             },
             &vec![true; bricks],
         )),

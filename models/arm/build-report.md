@@ -88,7 +88,7 @@ Written by `cargo run -p arm_builder`. Do not edit.
 - **latissimus_dorsi_inferior** — path of 4 points taken from the model `seth2019`; its first point moved 84.0 mm back along its first segment; shaft of the humerus under the insertion: the bone's surface is 11.7 mm from its middle on average, the attachment area 11.7 mm, its centre 5.9 mm; the attachment is put 5.8 mm out and the cylinder has radius 11.5 mm; winds round the shaft, radius 11.5 mm (a negative turn of -22° in the atlas pose and -85° to 50° over the range of shoulder rotation, counted from -197°); path 323.9 mm in the atlas pose (centreline 323.9 mm); tendon slack length 63.2 mm.
 - **triceps_long** — origin: 5.6 cm² of surface on the scapula; insertion: 4.8 cm² of surface on the ulna (whole contact area); shoulder wrapping radius 28.2 mm (the head of the humerus 22.9 mm; the centreline passes its centre at 28.8 mm); elbow wrapping radius 21.8 mm (a positive turn of 90° in the atlas pose and 77° to 223° over the range of elbow flexion, counted from -30°); path 255.2 mm in the atlas pose (centreline 305.1 mm); tendon slack length 154.0 mm.
 - **triceps_lateral** — origin: 33.2 cm² of surface on the humerus; insertion: 2.3 cm² of surface on the ulna (whole contact area); elbow wrapping radius 21.3 mm (a positive turn of 95° in the atlas pose and 82° to 227° over the range of elbow flexion, counted from -25°); path 162.2 mm in the atlas pose (centreline 275.8 mm); tendon slack length 95.5 mm.
-- **triceps_medial** — origin: 58.0 cm² of surface on the humerus; insertion: 8.2 cm² of surface on the ulna (whole contact area); elbow wrapping radius 18.1 mm (a positive turn of 92° in the atlas pose and 79° to 225° over the range of elbow flexion, counted from -28°); path 88.0 mm in the atlas pose (centreline 274.4 mm); tendon slack length 3.8 mm.
+- **triceps_medial** — origin: 58.0 cm² of surface on the humerus; insertion: 8.2 cm² of surface on the ulna (whole contact area); elbow wrapping radius 18.1 mm (a positive turn of 92° in the atlas pose and 79° to 225° over the range of elbow flexion, counted from -28°); path 88.0 mm in the atlas pose (centreline 274.4 mm); tendon slack length 25.0 mm.
 
 ## How the model compares with measurements
 
@@ -163,7 +163,7 @@ Peak force is the specific tension, 50.8 N/cm² (source `saul2015`), times the m
 | latissimus_dorsi_inferior | none | 103.9 (stated) | 30.6 | 3.39 | 172.4 |
 | triceps_long | FJ1479 | 133.2 | 13.4 | 9.94 | 505.1 |
 | triceps_lateral | FJ1477 | 129.9 | 9.0 | 14.43 | 733.2 |
-| triceps_medial | FJ1480 | 64.1 | 11.4 | 5.63 | 285.8 |
+| triceps_medial | FJ1480 | 64.1 | 8.5 | 7.55 | 383.4 |
 
 The same, summed over the atlas surfaces that make up one muscle of the published tables. Measured volumes are the mean and standard deviation of ten young adults, five of them women, from magnetic resonance images (source `holzbaur2007vol`, Table 2); the published model's peak forces are those of a 50th-percentile man with a specific tension of 140 N/cm² at the shoulder and elbow and 45 N/cm² in the forearm and hand (source `holzbaur2005`, Table 1).
 
@@ -200,7 +200,7 @@ The same, summed over the atlas surfaces that make up one muscle of the publishe
 | PEC | pectoralis_major_clavicular, pectoralis_major_sternocostal, pectoralis_major_abdominal | 469.4 | 290.0 (169.0) | 1720.8 | 1270.3 (PMAJ1 + PMAJ2 + PMAJ3) |
 | CORACO | coracobrachialis | 21.1 | 25.2 (16.6) | 115.0 | 242.5 (CORB) |
 | LAT | latissimus_dorsi_superior, latissimus_dorsi_middle, latissimus_dorsi_inferior | — | 262.3 (147.2) | 502.0 | 1059.9 (LAT1 + LAT2 + LAT3) |
-| TRI | triceps_long, triceps_lateral, triceps_medial | 327.3 | 372.1 (177.3) | 1524.2 | 2047.1 (TRIlat + TRIlong + TRImed) |
+| TRI | triceps_long, triceps_lateral, triceps_medial | 327.3 | 372.1 (177.3) | 1621.7 | 2047.1 (TRIlat + TRIlong + TRImed) |
 
 ## Elbow flexion moment arms (mm), forearm pronation 0°
 
@@ -480,7 +480,7 @@ Fibre length divided by optimal fibre length with the tendon at its slack length
 | latissimus_dorsi_inferior | 0.84 | shoulder_flexion 12°, shoulder_abduction 0°, shoulder_rotation 58° | 1.15 | shoulder_flexion 12°, shoulder_abduction 180°, shoulder_rotation 8° |
 | triceps_long | 0.67 | shoulder_flexion -27°, shoulder_abduction 0°, shoulder_rotation -67°, elbow_flexion -1° | 1.66 | shoulder_flexion -27°, shoulder_abduction 150°, shoulder_rotation -92°, elbow_flexion 145° |
 | triceps_lateral | 0.71 | elbow_flexion -1° | 1.30 | elbow_flexion 145° |
-| triceps_medial | 0.72 | elbow_flexion -1° | 1.12 | elbow_flexion 145° |
+| triceps_medial | 0.71 | elbow_flexion -1° | 1.24 | elbow_flexion 145° |
 
 ## Paths and bones
 

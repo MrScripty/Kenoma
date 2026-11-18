@@ -94,6 +94,13 @@ pub struct TissueConstants {
     pub tendon_shear_modulus: Constant,
     /// Bulk modulus of tendon, in pascals.
     pub tendon_bulk_modulus: Constant,
+    /// Cross-fibre over along-fibre shear modulus of relaxed muscle's
+    /// ground substance, for the muscles that state none of their own
+    /// ([`TissueMuscleDefinition::matrix_transverse_ratio`]; round P17).
+    /// Read only by the transversely isotropic matrix law
+    /// (`biomech_arm::tissue_viscoelastic`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matrix_transverse_ratio: Option<Constant>,
 }
 
 /// A closed triangle surface in the world frame, in metres.
@@ -163,6 +170,22 @@ pub struct TissueMuscleDefinition {
     /// run from origin to insertion.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub internal_tendon: Option<InternalTendonDefinition>,
+    /// This muscle's own cross-fibre over along-fibre shear modulus of the
+    /// ground substance, where one is measured or derived for it (round
+    /// P17); `None` takes [`TissueConstants::matrix_transverse_ratio`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matrix_transverse_ratio: Option<Constant>,
+}
+
+impl TissueMuscleDefinition {
+    /// The cross-fibre ratio of this muscle's ground substance: its own, or
+    /// the definition's for every muscle; `None` when neither is stated.
+    pub fn transverse_ratio(&self, constants: &TissueConstants) -> Option<f64> {
+        self.matrix_transverse_ratio
+            .as_ref()
+            .or(constants.matrix_transverse_ratio.as_ref())
+            .map(|constant| constant.value)
+    }
 }
 
 /// Where a muscle's internal tendon lies inside its body.

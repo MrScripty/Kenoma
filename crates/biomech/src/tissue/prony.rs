@@ -63,10 +63,13 @@
 //! body's own: the term then also carries `(relaxed − 1) W∞`.
 //!
 //! **Energy.** The branches' stored (free) energy is booked by the ledger
-//! (`super::coupled::ledger`): for the matrix `Σᵢ tr(C Qᵢ C Qᵢ)/(4 gᵢ)` per
-//! unit reference volume, exact for small strain of an isotropic matrix
-//! (`|Q|²/(4g)` for a branch stress `2 g ε`), approximate at finite strain
-//! and for the anisotropic form; for the fibres, each branch a Maxwell
+//! (`super::coupled::ledger`): for the matrix's Green branches (round P17,
+//! [`BranchStrain::Green`], the default) `Σᵢ Qᵢ : 𝔸⁻¹ : Qᵢ / (4 gᵢ)` per unit
+//! reference volume, exact at any strain (the branch stress is linear in
+//! the deviatoric Green strain, so the update above is the exact solution
+//! of a Maxwell element in that strain); for round P14's isochoric
+//! branches `Σᵢ tr(C Qᵢ C Qᵢ)/(4 gᵢ)`, exact for small strain of an
+//! isotropic matrix only; for the fibres, each branch a Maxwell
 //! element in the curve's own stress, the gap of the curve's energy above
 //! its tangent at the branch's internal stretch (`branch_free_energy`;
 //! exact for the continuous law, never negative). What the branches' forces do over a step less
@@ -283,14 +286,107 @@ fn unit_stress(
     Ok((s + s.transpose()) * 0.5)
 }
 
+/// How a matrix branch measures the shape change it relaxes (round P17).
+///
+/// - [`BranchStrain::Green`]: each branch is a Maxwell element that is
+///   linear in the deviatoric Green strain, `Qᵢ = 2 gᵢ 𝔸 : (ε − εᵥ,ᵢ)` with
+///   `ε = dev E` (the reference frame's deviator) and `𝔸` the matrix
+///   shape's small-strain form ([`green_unit_stress`]). Its free energy
+///   `gᵢ (ε − εᵥ,ᵢ) : 𝔸 : (ε − εᵥ,ᵢ) = Qᵢ : 𝔸⁻¹ : Qᵢ / (4 gᵢ)` is exact at any
+///   strain, never negative, and its dissipation `Qᵢ : 𝔸⁻¹ : Qᵢ / (2 gᵢ τᵢ)`
+///   never negative (a quadratic branch energy is the case in which Simo's
+///   linear evolution equation is thermodynamically consistent at finite
+///   strain: Govindjee and Reese 1997; Holzapfel 2000 section 6.10). At
+///   small strain it is the isochoric form exactly (`Ŝ ≈ 2 dev ε`), so the
+///   spectrum of R14c is kept. The equilibrium part stays `μ∞ ψ̂(F)`.
+/// - [`BranchStrain::Isochoric`]: round P14's form, `Q̇ᵢ + Qᵢ/τᵢ = gᵢ Ṡ̂`
+///   with `Ŝ = 2 ∂ψ̂/∂C`. Its forces are those P14 measured; its stored
+///   energy (`tr(C Q C Q)/(4g)`) is exact only at small strain and fails on
+///   the arm's nearly inverted bricks (P14 section 5.1).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BranchStrain {
+    #[default]
+    Green,
+    Isochoric,
+}
+
+/// The transverse-shear part of a symmetric tensor `e` about the unit
+/// fibre `a`: `P_T e P_T − ½ tr(P_T e P_T) P_T`, `P_T = I − a aᵀ`, the
+/// orthogonal projection onto the shears in the plane normal to the fibre.
+fn transverse_shear(e: &Matrix3<f64>, a: &Vector3<f64>) -> Matrix3<f64> {
+    let p = Matrix3::identity() - a * a.transpose();
+    let et = p * e * p;
+    et - p * (0.5 * et.trace())
+}
+
+/// The unit fibre direction of a brick, or `None` when it has none.
+fn unit_fibre(a: &Vector3<f64>) -> Option<Vector3<f64>> {
+    let n = a.norm();
+    (n > 0.0 && n.is_finite()).then(|| a / n)
+}
+
+/// The Green branches' stress per unit modulus at Green strain `e`
+/// ([`BranchStrain::Green`]): `Ŝ_G = ∂φ/∂E = 2 dev e − 2(1 − r) T(e)` with
+/// `φ = |dev e|² − (1 − r)|T(e)|²` and `T` [`transverse_shear`]: shear
+/// modulus 1 in planes that contain the fibre, `r` in the plane across
+/// them, and the isotropic stiffness for an isochoric stretch along them
+/// (the same small-strain moduli as [`MatrixShape`]).
+pub fn green_unit_stress(
+    e: &Matrix3<f64>,
+    shape: MatrixShape,
+    fibre: &Vector3<f64>,
+) -> Matrix3<f64> {
+    let dev = e - Matrix3::identity() * (e.trace() / 3.0);
+    let r = shape.transverse_ratio;
+    match (r != 1.0).then(|| unit_fibre(fibre)).flatten() {
+        Some(a) => (dev - transverse_shear(e, &a) * (1.0 - r)) * 2.0,
+        None => dev * 2.0,
+    }
+}
+
+/// The Green branches' energy per unit modulus at `e`, `φ = ½ e : Ŝ_G(e)`.
+fn green_unit_energy(e: &Matrix3<f64>, shape: MatrixShape, fibre: &Vector3<f64>) -> f64 {
+    0.5 * e.component_mul(&green_unit_stress(e, shape, fibre)).sum()
+}
+
+/// A Green branch's free energy per unit volume, `Q : 𝔸⁻¹ : Q / (4g)`, for
+/// a branch stress `q` (deviatoric) of modulus `g` (Pa).
+fn green_branch_energy(q: &Matrix3<f64>, g: f64, shape: MatrixShape, fibre: &Vector3<f64>) -> f64 {
+    let dev = q - Matrix3::identity() * (q.trace() / 3.0);
+    let mut square = dev.norm_squared();
+    let r = shape.transverse_ratio;
+    if let Some(a) = (r != 1.0).then(|| unit_fibre(fibre)).flatten() {
+        square -= (1.0 - 1.0 / r) * transverse_shear(&dev, &a).norm_squared();
+    }
+    square / (4.0 * g)
+}
+
+/// The branch stress per unit modulus the step relaxes, by form.
+fn branch_unit_stress(
+    f: &Matrix3<f64>,
+    law: &MatrixLaw,
+    fibre: &Vector3<f64>,
+) -> Result<Matrix3<f64>, MaterialError> {
+    match law.branches {
+        BranchStrain::Isochoric => unit_stress(f, law.shape, fibre),
+        BranchStrain::Green => {
+            super::material::invertible(f)?;
+            let e = (f.transpose() * f - Matrix3::identity()) * 0.5;
+            Ok(green_unit_stress(&e, law.shape, fibre))
+        }
+    }
+}
+
 /// The Prony law of a body's ground substance ([`self`]): its series, per
-/// unit of each brick's reference modulus, and its shape.
+/// unit of each brick's reference modulus, its shape, and the branches'
+/// form.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MatrixLaw {
     /// The equilibrium modulus and the branches as fractions of the brick's
     /// reference modulus (its elastic shear modulus as built).
     pub series: PronySeries,
     pub shape: MatrixShape,
+    pub branches: BranchStrain,
 }
 
 /// The Prony law of a body's fibres ([`self`]): the branches' weights `γᵢ`
@@ -375,8 +471,12 @@ impl BodyState {
 /// `H` of the matrix and `h̃` of the fibres, and the step's scale factors.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BodyStep {
-    /// `μ∞ + Σ gᵢ βᵢ` per unit reference modulus.
+    /// `μ∞ + Σ gᵢ βᵢ` per unit reference modulus ([`BranchStrain::Isochoric`]),
+    /// `μ∞` alone ([`BranchStrain::Green`]).
     matrix_scale: f64,
+    /// `Σ gᵢ βᵢ` per unit reference modulus on the Green branches' energy
+    /// `φ` ([`BranchStrain::Green`]); zero otherwise.
+    branch_scale: f64,
     matrix_history: Vec<Matrix3<f64>>,
     /// `relaxed − 1 + relaxed · Σ γᵢ βᵢ`, on the body's own fibre energy.
     fibre_scale: f64,
@@ -460,15 +560,21 @@ impl BodyStep {
             .fibre
             .as_ref()
             .map_or_else(Vec::new, |m| m.series.factors(time_step));
-        let matrix_scale = law.matrix.as_ref().map_or(0.0, |m| {
-            m.series.equilibrium
-                + m.series
-                    .terms
-                    .iter()
-                    .zip(&matrix_factors)
-                    .map(|(t, (_, b))| t.modulus * b)
-                    .sum::<f64>()
-        });
+        let branch_sum = |m: &MatrixLaw| {
+            m.series
+                .terms
+                .iter()
+                .zip(&matrix_factors)
+                .map(|(t, (_, b))| t.modulus * b)
+                .sum::<f64>()
+        };
+        let (matrix_scale, branch_scale) =
+            law.matrix
+                .as_ref()
+                .map_or((0.0, 0.0), |m| match m.branches {
+                    BranchStrain::Isochoric => (m.series.equilibrium + branch_sum(m), 0.0),
+                    BranchStrain::Green => (m.series.equilibrium, branch_sum(m)),
+                });
         let fibre_scale = law.fibre.as_ref().map_or(0.0, |m| {
             m.relaxed - 1.0
                 + m.relaxed
@@ -497,7 +603,7 @@ impl BodyStep {
                     let p = 8 * index + g;
                     let f0 = deformation_gradient(&x0, grads);
                     if let (Some(m), true) = (&law.matrix, reference > 0.0 && nm > 0) {
-                        let s0 = unit_stress(&f0, m.shape, &element.fibre).map_err(wrap(index))?;
+                        let s0 = branch_unit_stress(&f0, m, &element.fibre).map_err(wrap(index))?;
                         let mut h = Matrix3::zeros();
                         for (i, (t, (a, b))) in
                             m.series.terms.iter().zip(&matrix_factors).enumerate()
@@ -521,6 +627,7 @@ impl BodyStep {
         }
         Ok(Self {
             matrix_scale,
+            branch_scale,
             matrix_history,
             fibre_scale,
             fibre_linear,
@@ -569,8 +676,8 @@ pub fn advance(
             let f0 = deformation_gradient(&x0, grads);
             let f1 = deformation_gradient(&x1, grads);
             if let (Some(m), true) = (&law.matrix, reference > 0.0) {
-                let ds = unit_stress(&f1, m.shape, &element.fibre).map_err(wrap(index))?
-                    - unit_stress(&f0, m.shape, &element.fibre).map_err(wrap(index))?;
+                let ds = branch_unit_stress(&f1, m, &element.fibre).map_err(wrap(index))?
+                    - branch_unit_stress(&f0, m, &element.fibre).map_err(wrap(index))?;
                 for (i, (t, (a, b))) in m.series.terms.iter().zip(&step.matrix_factors).enumerate()
                 {
                     next.matrix[p * nm + i] =
@@ -631,7 +738,12 @@ pub fn stored_energy(
                     let q = state.matrix[p * nm + i];
                     let g_i = reference * t.modulus;
                     if g_i > 0.0 {
-                        density += (c * q * c * q).trace() / (4.0 * g_i);
+                        density += match m.branches {
+                            BranchStrain::Isochoric => (c * q * c * q).trace() / (4.0 * g_i),
+                            BranchStrain::Green => {
+                                green_branch_energy(&q, g_i, m.shape, &element.fibre)
+                            }
+                        };
                     }
                 }
             }
@@ -818,7 +930,33 @@ impl ViscoelasticBody<'_> {
                 )
                 .map_err(wrap(index))?;
                 let mut energy = w;
-                if let Some(h) = self.step.matrix_history.get(p) {
+                if m.branches == BranchStrain::Green {
+                    // The Green branches: `c φ(E) + H : E` with `c = Σ gᵢ βᵢ`;
+                    // stress `F S`, `S = c Ŝ_G(E) + H`.
+                    let c = reference * self.step.branch_scale;
+                    let h = self.step.matrix_history.get(p).copied().unwrap_or_default();
+                    let e = (f.transpose() * f - Matrix3::identity()) * 0.5;
+                    let s = green_unit_stress(&e, m.shape, &element.fibre) * c + h;
+                    energy += c * green_unit_energy(&e, m.shape, &element.fibre)
+                        + h.component_mul(&e).sum();
+                    stress += f * s;
+                    if let Some(a) = stiffness.as_mut() {
+                        for k in 0..3 {
+                            for l in 0..3 {
+                                let mut df = Matrix3::zeros();
+                                df[(k, l)] = 1.0;
+                                let de = (df.transpose() * f + f.transpose() * df) * 0.5;
+                                let dp = df * s
+                                    + f * green_unit_stress(&de, m.shape, &element.fibre) * c;
+                                for i in 0..3 {
+                                    for j in 0..3 {
+                                        a[(3 * i + j, 3 * k + l)] += dp[(i, j)];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else if let Some(h) = self.step.matrix_history.get(p) {
                     // H : E, its stress F H and stiffness δ_ik H_lj.
                     let e = (f.transpose() * f - Matrix3::identity()) * 0.5;
                     energy += h.component_mul(&e).sum();

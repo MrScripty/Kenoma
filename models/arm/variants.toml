@@ -17,6 +17,17 @@
 # its own body).
 
 [[variants]]
+name = "medial-114"
+note = "The committed model before round P17 (2026-11-17): the medial head of triceps with holzbaur2005's 114 mm, copied from the lateral head. Since round P17 spec.toml has R14a2's 85 mm (medial-85 is now the committed model); this variant rebuilds the old arm.json, so that TISSUE_PATH=legacy with KENOMA_VARIANT=medial-114 reproduces the runs made before. It builds its own tissue.json (own_tissue): the shapes made free of overlap depend on the fibre lengths."
+own_tissue = true
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.114
+source = "holzbaur2005"
+locator = "Table 1, TRImed, which copies the 11.4 cm and 9 degrees holzbaur2005 gives the lateral head: COPIED, no measured medial head registered (murray2000 measured none; ruggiero2016's one donor of 104 years is too old and too few to set it); register finding triceps-medial-copied"
+
+[[variants]]
 name = "medial-85"
 note = "The medial head of triceps with the derived optimal fibre length of R14a2, 85 mm (range 70 to 100; it replaces R14a's composite 75 mm), in place of the 114 mm holzbaur2005 copies from the lateral head; at fixed volume its cross-section, and so its peak force, rises by 114/85 = 1.34. The tissue is the committed one: its fibres take the new length from the line muscle."
 
