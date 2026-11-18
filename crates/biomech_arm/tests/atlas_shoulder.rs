@@ -809,8 +809,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         );
     }
     // The medial head of triceps has a tendon 3.8 mm long (issue I10). It is
-    // stretched by 0.14 to 0.45 per cent, and its fibres stay between 0.72
-    // and 0.94 of their optimal length.
+    // stretched by 0.14 to 0.45 per cent. Since P17 set its optimal fibre
+    // length to 85 mm (reports r14a2 and p17; it was 114 mm), its fibres run from 0.711
+    // to 1.004 of optimal, so the upper limit is 1.01, not 1.0 (owner's
+    // decision, 2026-11-18).
     let medial = run
         .muscles
         .iter()
@@ -818,7 +820,7 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         .ok_or("no medial head of triceps")?;
     let (strain, fibre) = (run.strain[medial], run.fibre[medial]);
     assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
-    assert!(fibre.0 > 0.7 && fibre.1 < 1.0, "{fibre:?}");
+    assert!(fibre.0 > 0.7 && fibre.1 < 1.01, "{fibre:?}");
     // The numbers the chapter quotes for this run.
     // Since modelling round M-A and the I47 fix round's reckoning of each
     // tendon as stretching at its present rate (before M-A: 1.06°, 0.16°,
