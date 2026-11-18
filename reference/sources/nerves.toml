@@ -12,6 +12,7 @@ url = "https://github.com/AnatomicMaps/human-nerves"
 read = "full"
 verified = "2026-11-18"
 licence = "Apache-2.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 2. Geometry sources. Read depth as the reports record it: R18a: full (data)."
 
 [kwan1992]
@@ -21,6 +22,7 @@ url = "https://actaorthop.org/actao/article/download/21989/25918/70418"
 read = "full"
 verified = "2026-11-18"
 licence = "free access, licence not stated"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.1 Longitudinal tension; 3.2 Viscoelasticity and rate; 3.3 Transverse properties, layers and prestrain; 3.4 Composite parameter set. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [main2011]
@@ -30,6 +32,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3048925/"
 read = "full"
 verified = "2026-11-18"
 licence = "NIH manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a, R18g (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.3 Transverse properties, layers and prestrain; 3.4 Composite parameter set. Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel. Read depth as the reports record it: R18a: full (this round); R18g: P. Values in reference/measurements/k_multi_nerves_r18a.csv. Proposed by R14f; cited by R18a and R18g."
 
 [vasas2024]
@@ -39,6 +42,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11560341/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R18a: full."
 
 [giannessi2017]
@@ -48,6 +52,7 @@ url = "https://doi.org/10.7717/peerj.4005"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R18a: full."
 
 [majmudar2021]
@@ -56,6 +61,7 @@ url = "https://par.nsf.gov/servlets/purl/10337894"
 read = "full"
 verified = "2026-11-18"
 licence = "NSF accepted manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.2 Viscoelasticity and rate. Read depth as the reports record it: R18a: full."
 
 [singh2018plexus]
@@ -65,6 +71,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6133693/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.2 Viscoelasticity and rate; 3.4 Composite parameter set. Read depth as the reports record it: R18a: full."
 
 [singh2025nerve]
@@ -74,6 +81,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12711755/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R18a: full."
 
 [doman2021]
@@ -82,6 +90,7 @@ url = "https://discovery.ucl.ac.uk/id/eprint/10131238/"
 read = "full"
 verified = "2026-11-18"
 licence = "not checked"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension; 3.3 Transverse properties, layers and prestrain. Read depth as the reports record it: R18a: full (Tables 1.2–1.3)."
 
 [kerns2019]
@@ -91,6 +100,7 @@ url = "https://doi.org/10.1002/ar.24250"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [perruisseaucarrier2024]
@@ -100,6 +110,7 @@ url = "https://doi.org/10.1016/j.hansur.2024.101747"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [sunderland1961]
@@ -109,6 +120,7 @@ url = "https://doi.org/10.1093/brain/84.1.102"
 read = "not read"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R18a: secondary (`kwan1992`). Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
 
 [borschel2003]
@@ -118,6 +130,7 @@ url = "https://doi.org/10.1016/s0022-4804(03)00255-5"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [wall1991]
@@ -127,6 +140,7 @@ url = "https://doi.org/10.1016/s0363-5023(10)80149-2"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.2 Viscoelasticity and rate. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [wall1992]
@@ -136,6 +150,7 @@ url = "https://doi.org/10.1302/0301-620X.74B1.1732240"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [lundborg1973]
@@ -145,6 +160,7 @@ url = "https://doi.org/10.1302/0301-620X.55B2.390"
 read = "not read"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: secondary (`kwan1992`). Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [clark1992]
@@ -154,6 +170,7 @@ url = "https://doi.org/10.1016/0363-5023(92)90316-h"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.2 Viscoelasticity and rate. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [ogata1986]
@@ -163,6 +180,7 @@ url = "https://doi.org/10.1016/0266-7681(86)90003-3"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Listed in reports/r18a-nerves.md (Sources) without a section citing it by id. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kendall1979]
@@ -172,6 +190,7 @@ url = "https://doi.org/10.3109/17453677908991301"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.2 Viscoelasticity and rate. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [driscoll2002]
@@ -181,6 +200,7 @@ url = "https://doi.org/10.1016/S0736-0266(01)00104-8"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.2 Viscoelasticity and rate. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [phillips2004]
@@ -190,6 +210,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1665165/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.3 Transverse properties, layers and prestrain. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [georgeu2005]
@@ -199,6 +220,7 @@ url = "https://doi.org/10.1007/s00441-004-1031-2"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.3 Transverse properties, layers and prestrain; 3.4 Composite parameter set. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [ju2006]
@@ -208,6 +230,7 @@ url = "https://doi.org/10.1016/j.jbiomech.2004.10.026"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.3 Transverse properties, layers and prestrain. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [rydevik1981]
@@ -217,6 +240,7 @@ url = "https://doi.org/10.1016/s0363-5023(81)80003-2"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [dahlin1984]
@@ -226,6 +250,7 @@ url = "https://doi.org/10.1016/0014-4886(84)90003-7"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [lundborg1982]
@@ -235,6 +260,7 @@ url = "https://doi.org/10.1016/s0363-5023(82)80175-5"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [gelberman1983]
@@ -244,6 +270,7 @@ url = "https://doi.org/10.1097/00003086-198309000-00039"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
 
 [gelberman1981]
@@ -253,6 +280,7 @@ url = "https://doi.org/10.2106/00004623-198163030-00009"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 7. Validation targets. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
 
 [weiss1995]
@@ -262,6 +290,7 @@ url = "https://doi.org/10.2106/00004623-199511000-00008"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [gelberman1998]
@@ -271,6 +300,7 @@ url = "https://doi.org/10.2106/00004623-199804000-00005"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve; 7. Validation targets. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [millesi1990]
@@ -280,6 +310,7 @@ url = "https://doi.org/10.1016/s0753-9053(05)80485-5"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 6. Neurovascular bundles as units in the filler. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [millesi1995]
@@ -289,6 +320,7 @@ url = "https://doi.org/10.1097/00003086-199505000-00011"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 6. Neurovascular bundles as units in the filler. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
 
 [wright1996]
@@ -298,6 +330,7 @@ url = "https://doi.org/10.2106/00004623-199612000-00013"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.1 Median nerve; 4.4 What the numbers mean for a model. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [wright2001]
@@ -307,6 +340,7 @@ url = "https://doi.org/10.1053/jhsu.2001.26140"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.2 Ulnar nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [wright2005]
@@ -316,6 +350,7 @@ url = "https://doi.org/10.1016/j.jhsa.2005.06.008"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.3 Radial, PIN, plexus, axillary, musculocutaneous. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [dilley2007]
@@ -325,6 +360,7 @@ url = "https://doi.org/10.1016/j.clinbiomech.2007.04.004"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [julius2004]
@@ -334,6 +370,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC503391/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 2.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.1 Median nerve; 4.4 What the numbers mean for a model; 7. Validation targets. Read depth as the reports record it: R18a: full."
 
 [tomazin2026]
@@ -343,6 +380,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12969963/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.1 Median nerve; 7. Validation targets; 8. Proposed model representation and build steps. Read depth as the reports record it: R18a: full (main text). Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [coppieters2008]
@@ -352,6 +390,7 @@ url = "https://doi.org/10.1016/j.math.2006.12.008"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.4 What the numbers mean for a model; 10. Proposed book sections, labs and Lean statements. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [coppieters2009]
@@ -361,6 +400,7 @@ url = "https://doi.org/10.2519/jospt.2009.2913"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.1 Median nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [byl2002]
@@ -370,6 +410,7 @@ url = "https://doi.org/10.1053/jhsu.2002.35886"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.1 Median nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kleinrensink1995]
@@ -379,6 +420,7 @@ url = "https://doi.org/10.1016/0268-0033(95)99801-8"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Listed in reports/r18a-nerves.md (Sources) without a section citing it by id. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kleinrensink2000]
@@ -388,6 +430,7 @@ url = "https://doi.org/10.1016/s0268-0033(99)00042-x"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Listed in reports/r18a-nerves.md (Sources) without a section citing it by id. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [manvell2015]
@@ -397,6 +440,7 @@ url = "https://doi.org/10.2522/ptj.20130536"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 5. Do nerves matter mechanically?; 7. Validation targets. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [mihata2025]
@@ -406,6 +450,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12151652/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC 4.0 (numbers only)"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.3 Transverse properties, layers and prestrain; 3.4 Composite parameter set; 4.2 Ulnar nerve; 7. Validation targets; 8. Proposed model representation and build steps. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [nagashima2022]
@@ -415,6 +460,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9434914/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.2 Ulnar nerve; 7. Validation targets; 8. Proposed model representation and build steps. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [toby1998]
@@ -424,6 +470,7 @@ url = "https://doi.org/10.1016/S0363-5023(98)80005-1"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.2 Ulnar nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [grewal2000]
@@ -433,6 +480,7 @@ url = "https://doi.org/10.1054/jhsb.2000.0404"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.2 Ulnar nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [mahan2015]
@@ -442,6 +490,7 @@ url = "https://doi.org/10.1227/NEU.0000000000000705"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.2 Ulnar nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [novak2012]
@@ -451,6 +500,7 @@ url = "https://doi.org/10.1016/j.jhsa.2012.03.016"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.2 Ulnar nerve; 7. Validation targets; 8. Proposed model representation and build steps. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [vinitpairot2019]
@@ -460,6 +510,7 @@ url = "https://doi.org/10.1142/S2424835519500413"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [ochi2013]
@@ -469,6 +520,7 @@ url = "https://doi.org/10.1177/1753193412465234"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.2 Ulnar nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [miller2025ulnar]
@@ -478,6 +530,7 @@ url = "https://doi.org/10.1007/s10439-025-03733-y"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 5. Do nerves matter mechanically?. Read depth as the reports record it: R18a: abstract (snippet level). Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [vasilevskis2011]
@@ -486,6 +539,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/22186121/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.3 Radial, PIN, plexus, axillary, musculocutaneous. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kam2018]
@@ -495,6 +549,7 @@ url = "https://doi.org/10.1016/j.jse.2017.11.030"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.3 Radial, PIN, plexus, axillary, musculocutaneous. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [sangkamard2025]
@@ -504,6 +559,7 @@ url = "https://doi.org/10.1016/j.jse.2025.06.028"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.3 Radial, PIN, plexus, axillary, musculocutaneous. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [serranomateo2022]
@@ -513,6 +569,7 @@ url = "https://doi.org/10.1007/s00276-022-02929-4"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 4.3 Radial, PIN, plexus, axillary, musculocutaneous. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [deoliveira2025]
@@ -522,6 +579,7 @@ url = "https://doi.org/10.1080/09593985.2025.2508365"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 5. Do nerves matter mechanically?. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [bordachar2023]
@@ -531,6 +589,7 @@ url = "https://doi.org/10.1080/10669817.2022.2085849"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 5. Do nerves matter mechanically?. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [lin2022swe]
@@ -540,6 +599,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8958106/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 5. Do nerves matter mechanically?. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [alvarezgonzalez2024]
@@ -549,6 +609,7 @@ url = "https://doi.org/10.1016/j.jbmt.2024.07.050"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 5. Do nerves matter mechanically?. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [singh2020mcn]
@@ -558,6 +619,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7557702/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.1 Musculocutaneous nerve. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [rosen1998]
@@ -566,6 +628,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/9796711/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.1 Musculocutaneous nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [qawasmi2025lacn]
@@ -575,6 +638,7 @@ url = "https://doi.org/10.1016/j.jhsa.2024.04.018"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.1 Musculocutaneous nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [qawasmi2025pin]
@@ -584,6 +648,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12500735/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.4 Radial nerve, posterior interosseous and superficial radial. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [cox2010]
@@ -593,6 +658,7 @@ url = "https://doi.org/10.1002/ca.20951"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.4 Radial nerve, posterior interosseous and superficial radial. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [samarakoon2011]
@@ -602,6 +668,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3269985/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 2.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.4 Radial nerve, posterior interosseous and superficial radial; 2.3 Where they are coarse. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [folberg2009]
@@ -611,6 +678,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4783591/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.4 Radial nerve, posterior interosseous and superficial radial. Read depth as the reports record it: R18a: full."
 
 [caetano2020]
@@ -620,6 +688,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7048573/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.4 Radial nerve, posterior interosseous and superficial radial. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [ankolekar2021]
@@ -629,6 +698,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8521140/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [caetano2018ain]
@@ -638,6 +708,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6147764/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve. Read depth as the reports record it: R18a: full."
 
 [caetano2018fds]
@@ -647,6 +718,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6025501/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve; 6. Neurovascular bundles as units in the filler. Read depth as the reports record it: R18a: full."
 
 [contimica2016]
@@ -656,6 +728,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5096598/"
 read = "full"
 verified = "2026-11-18"
 licence = "all rights reserved (numbers only)"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve; 2.3 Where they are coarse. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [root2013]
@@ -665,6 +738,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3934360/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve; 2.3 Where they are coarse. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [odriscoll1991]
@@ -674,6 +748,7 @@ url = "https://doi.org/10.1302/0301-620X.73B4.2071645"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve. Read depth as the reports record it: R18a: abstract (snippet). Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
 
 [schuind1995]
@@ -683,6 +758,7 @@ url = "https://doi.org/10.1016/s0266-7681(05)80124-x"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [duan2022]
@@ -692,6 +768,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9531097/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve; 7. Validation targets. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [childress1975]
@@ -701,6 +778,7 @@ url = "https://doi.org/10.1097/00003086-197505000-00027"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [calfee2010]
@@ -710,6 +788,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2991068/"
 read = "full"
 verified = "2026-11-18"
 licence = "publisher copyright"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve. Read depth as the reports record it: R18a: full."
 
 [vandenberg2013]
@@ -718,6 +797,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/23625811/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [depukat2017]
@@ -727,6 +807,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5250657/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.3 Ulnar nerve. Read depth as the reports record it: R18a: full."
 
 [gulihar2008]
@@ -736,6 +817,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2840821/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.5 Axillary, medial brachial and medial antebrachial cutaneous nerves. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [ikemoto2015]
@@ -745,6 +827,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4544516/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.5 Axillary, medial brachial and medial antebrachial cutaneous nerves. Read depth as the reports record it: R18a: full."
 
 [kim2022macn]
@@ -754,6 +837,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9452293/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.5 Axillary, medial brachial and medial antebrachial cutaneous nerves. Read depth as the reports record it: R18a: full."
 
 [zaottini2025]
@@ -763,6 +847,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12605829/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.1 Musculocutaneous nerve; 1.5 Axillary, medial brachial and medial antebrachial cutaneous nerves. Read depth as the reports record it: R18a: full (qualitative)."
 
 [langenberg2023]
@@ -772,6 +857,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10184984/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.5 Axillary, medial brachial and medial antebrachial cutaneous nerves. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [pacek2010ct]
@@ -781,6 +867,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2820615/"
 read = "full"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve. Read depth as the reports record it: R18a: full. R18a suffixed the id because pacek2010 is registered for the same group's transverse carpal ligament paper (Hand 5(2):135-140). R18g section 1.2 cites carpal tunnel width, depth, length and area as `pacek2010`; those values look like this paper's (judgement; to be checked)."
 
 [skie1990]
@@ -790,6 +877,7 @@ url = "https://doi.org/10.1016/0363-5023(90)90019-n"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve; 7. Validation targets. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [vandoesburg2012]
@@ -799,6 +887,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3350490/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve; 7. Validation targets. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
 
 [li2023ct]
@@ -808,6 +897,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9839559/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve. Read depth as the reports record it: R18a: full (secondary values)."
 
 [barberio2019]
@@ -817,6 +907,7 @@ url = "https://doi.org/10.1016/j.medengphy.2018.12.009"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18a (consolidated 2026-11-18). Listed in reports/r18a-nerves.md (Sources) without a section citing it by id. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [ma2013nerve]
@@ -826,6 +917,7 @@ url = "https://doi.org/10.1002/jbm.a.34573"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.3 Transverse properties, layers and prestrain. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [orozco2021]
@@ -834,6 +926,7 @@ url = "https://par.nsf.gov/servlets/purl/10249417"
 read = "full"
 verified = "2026-11-18"
 licence = "NSF public-access accepted manuscript"
+licence_class = "unknown"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R14f: full (text read; sections on adult human nerves)."
 
 [paluch2018]
@@ -843,6 +936,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6223854/"
 read = "full"
 verified = "2026-11-18"
 licence = "open access (CC BY)"
+licence_class = "open"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18a (consolidated 2026-11-18). Listed in reports/r18a-nerves.md (Sources) without a section citing it by id. Read depth as the reports record it: R14f: full (methods, Table 2, Table 3)."
 
 [stouthandel2020]
@@ -852,6 +946,7 @@ url = "https://doi.org/10.1007/s12565-020-00535-1"
 read = "not read"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.1 Longitudinal tension. Read depth as the reports record it: R14f: as quoted in `orozco2021`. Not read in full, so its values are leads or second-hand, not acceptance targets. DOI from data-requests.md section 6 (Crossref, 2026-11-17); R14f printed none."
 
 [dilley2003]
@@ -861,6 +956,7 @@ url = "https://doi.org/10.1016/S0268-0033(03)00176-1"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Proposed in reports/r13c-tissue-interfaces.md and reused by R18a, R18b (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 4.1 Median nerve; 5. Do nerves matter mechanically?; 7. Validation targets. Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R13c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [yoshii2009]
@@ -870,4 +966,5 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2819388/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "NIH author manuscript"
+licence_class = "unknown"
 notes = "Proposed in reports/r13c-tissue-interfaces.md and reused by R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve. Read depth as the reports record it: R13c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."

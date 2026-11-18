@@ -14,6 +14,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13578567/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (atlas/review: 10 donors for H&E, 10 volunteers for US; no measurements of its own). Taken (qualitative or as quoted): brachial fascia adheres at the epicondyles, septa arise from it, radial nerve crosses the lateral septum about 10 cm above the elbow, triceps lateral-head expansions form the posterior elbow retinaculum, antebrachial fascia anchored to both styloids with muscle insertions proximally, deltoid fascia about 15 % elastic fibres, supraspinatus fascia 0.7 mm (Table 1). Thickness numbers in Table 2 are pirri2021's and were not re-entered."
 
 [choi2018]
@@ -23,6 +24,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6101443/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 12 fresh-frozen cadavers (8 F, 4 M, mean 84.5 y), 24 forearms. Taken: septum between FCU and FDS 17.5 cm long (16-25), 2.5 cm wide (2-3.8), 0.35 mm thick (0.3-0.45) (Results); thinning at the proximal two-thirds/distal third junction; extent toward ulnar artery and radius."
 
 [dasilva2025rn]
@@ -32,6 +34,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11876194/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 38 volunteers, 76 arms, 10 MHz US prone. Taken: radial nerve lateral crossing (RL) 6.7 +/- 0.8 cm above the lateral epicondyle, 21 % of humeral length (Table 2). Authors note this is not the septal entry point and quote a cadaver value of 10.9 cm. Id suffix rn because dasilva2025 is taken."
 
 [ferremartinez2023]
@@ -41,6 +44,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10093241/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 11 limbs of 8 cryopreserved donors (65-89 y). Taken (qualitative): medial septum blends with coracobrachialis tendon at mid-shaft and inserts on the medial epicondyle (as quoted), medial head of triceps arises along its whole length, brachial fascia forms an aponeurotic arch from medial epicondyle to olecranon. Nerve sizes not taken."
 
 [patra2026]
@@ -50,6 +54,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13291690/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Read in full. 46 limbs of 23 formalin-fixed cadavers (17 M, 6 F, 55-75 y). Taken: arcade present in 80.43 %, length 5.23 +/- 1.13 cm, 4.82 +/- 1.25 cm from the medial epicondyle, collagen 89.3 % in aponeurotic type (Results, Table 1)."
 
 [wegiel2023]
@@ -59,6 +64,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9925568/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Narrative review; read the lateral intermuscular septum and triceps sections. Taken: septum from the greater tubercle crest to the lateral epicondyle, inserting into the annular ligament (qualitative)."
 
 [bonaldi2023]
@@ -68,6 +74,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9952725/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 4 fresh-frozen donors (2 F, 2 M, 54-89 y), anterior thigh. Taken: Young's modulus per layer and direction (Table 1: stiffer layer along fibres 55.7-191.9 MPa, across 4.5-12.5 MPa), UTS 0.5-12 MPa, strain at break 16.4 % (8.4-23.2), stress relaxation to 55-57 % at 60 s and 42-44 % at 300 s with Prony constants (Table 2), HGO constants (Table 3). Layer thickness numbers it quotes from Stecco not re-entered."
 
 [aparicigil2025]
@@ -77,6 +84,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12009842/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read methods and results in full. Sheep fascia lata (animal analogue). Taken: uniaxial stress at stretch 1.055, 3.96 +/- 1.15 MPa longitudinal vs 0.60 +/- 0.50 transverse; anisotropy ratios 6.08/3.21/2.12 (Table 1). Fitted coupled-exponential constants not taken (authors warn they are not unique)."
 
 [pirri2024]
@@ -86,6 +94,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11639881/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 25 healthy women and 25 women with chronic lymphedema. Taken: deep fascia thickness of the healthy group by site (Tables 7, 9). Caution: the healthy minima/maxima are identical to pirri2021's ranges, so the data may overlap; several text sentences mislabel deep as superficial; one SD (0.6004) is a misprint."
 
 [drees2025]
@@ -95,6 +104,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12497538/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Read in full. 10 fresh-frozen upper limbs. Taken: pressures after 175.5 ml egg-white and 38 ml saline loading, and after fasciotomy (Results 3.1-3.2); crude incremental compliance computed here."
 
 [gillies2011]
@@ -104,6 +114,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3177172/"
 read = "full"
 verified = "2026-11-16"
 licence = "not stated (NIH author manuscript on PMC)"
+licence_class = "unknown"
 notes = "Read in full on PMC (Europe PMC XML refused). Taken: Table 1 single-fibre vs bundle moduli (human upper extremity 28.2 vs 462.5 kPa, as quoted from Lieber 2003), ECM about 5 % of bundle area, collagen 1-10 % of dry weight (as quoted)."
 
 [meyer2011]
@@ -113,6 +124,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3042517/"
 read = "full"
 verified = "2026-11-16"
 licence = "not stated (NIH author manuscript on PMC)"
+licence_class = "unknown"
 notes = "Read in full on PMC. Mouse 5th-toe EDL fibres, fibre groups and bundles. Taken: ECM quadratic modulus 692 kPa/um2 assuming 5 % ECM; bundle modulus about 6x fibres; fibre groups equal to fibres (Results, Fig. 2)."
 
 [purslow2020]
@@ -122,6 +134,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7248366/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Review read in full. Taken (as quoted): endomysial network 0.2-1.0 um thick, basement membrane 50 nm, perimysial collagen at +/-55 deg to fibres at rest, junction plates about 300 um apart, type III collagen shares by layer; statement that no measured IMCT shear modulus exists."
 
 [gao2008]
@@ -131,6 +144,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2248272/"
 read = "full"
 verified = "2026-11-16"
 licence = "not stated (NIH author manuscript on PMC)"
+licence_class = "unknown"
 notes = "Read in full on PMC. Rat tibialis anterior epimysium, 7 young and 11 old males. Taken: thickness 34.6 +/- 14.6 vs 29.7 +/- 8.6 um, linear-region stiffness +98 % with age, toe to stretch 1.2, layered fibril structure."
 
 [pirri2021crural]
@@ -140,6 +154,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7911860/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 15 healthy adults and 15 male basketball players. Taken: tibialis anterior epimysial fascia 0.35 +/- 0.08 mm in healthy (Table 2); crural fascia values given in the note only."
 
 [diong2019]
@@ -149,6 +164,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6377133/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 15 healthy adults. Taken: index force rise during passive thumb flexion 0.005-0.034 N (0-0.1 % MVC) and the authors' 0.17-1.17 % of passive FPL force estimate (Results, Discussion)."
 
 [zhao2024]
@@ -158,6 +174,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11129449/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. One woman, 49 y. Taken: pectoralis major-minor shear strain 1.09 +/- 0.18 (unaffected) vs 0.40 +/- 0.09 (painful) over five passive rotation cycles; definition Eq. 1."
 
 [bernabei2016]
@@ -167,6 +184,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5106516/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read methods and results. 14 male Wistar rats. Taken: lumped stiffness of intermuscular and neurovascular pathways (Table 1, mN/mm) and maximal epimuscular force share 7.7 % (17.7 % after mesh)."
 
 [maas2010]
@@ -176,6 +194,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2853902/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY (version not stated)"
+licence_class = "open"
 notes = "Review read in full. Taken (as quoted): rat EDL force changes +37/-39 % and up to 30 %, 5 % under physiological co-lengthening; cat soleus after tenotomy 45 % of normal moment; knee movement did not change soleus moment in intact cat."
 
 [huijing2011]
@@ -185,6 +204,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3224220/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Read in full. 5 healthy men, 3T MRI, knee 173 vs 150 deg, ankle fixed; 7 cadavers for global strain. Taken: soleus mean principal strains 8.5-9.4 % despite zero global strain; gastrocnemius about 10 %."
 
 [guimberteau2025]
@@ -194,6 +214,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12112776/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (descriptive). Taken: fibrils a few um thick, 20-100 um long, microvolumes 20-100 um (qualitative). No mechanical measurements."
 
 [stecco2008hist]
@@ -203,6 +224,7 @@ url = "https://europepmc.org/abstract/MED/19083678"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (paywalled). 72 specimens. Taken: mean thickness 1 mm, 2-3 layers of parallel collagen bundles separated by loose connective tissue permitting sliding."
 
 [stecco2009]
@@ -212,6 +234,7 @@ url = "https://europepmc.org/abstract/MED/19242635"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 10 dissections. Taken: crural fascia 924 um thick, three 277.6 um collagen layers, 43 um loose layers. Model constants in the full text (not read)."
 
 [stecco2008exp]
@@ -221,6 +244,7 @@ url = "https://europepmc.org/abstract/MED/18349526"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 30 shoulders of 15 unembalmed cadavers, MRI of 20 patients. Taken: expansions of pectoralis major, latissimus dorsi and deltoid onto the brachial fascia and septa, present in all. Sizes not in abstract."
 
 [stecco2007ins]
@@ -230,6 +254,7 @@ url = "https://europepmc.org/abstract/MED/17574470"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 30 upper limbs. Taken: list of constant tendinous insertions onto the deep fascia (qualitative). Traction-resistance values in the full text (not read)."
 
 [stecco2009pl]
@@ -239,6 +264,7 @@ url = "https://europepmc.org/abstract/MED/19208432"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 30 dissections. Taken: PL tendon perforates the antebrachial fascia 4.7 +/- 1.7 cm above the bistyloid line."
 
 [ortizmiguel2021]
@@ -248,6 +274,7 @@ url = "https://europepmc.org/abstract/MED/33818623"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 50 cryopreserved limbs. Taken: ECU, EDM, anconeus, FCR and FCU each isolated by the antebrachial fascia (qualitative)."
 
 [tubbs2009]
@@ -257,6 +284,7 @@ url = "https://europepmc.org/abstract/MED/19374501"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (paywalled). 50 sides of 25 fixed cadavers. Taken: septum 1.0 mm thick, radial nerve defect 1 cm, posterior antebrachial cutaneous nerve piercing 5 cm above the epicondyle, lower lateral brachial cutaneous nerve 3.2 cm below the septal origin; distal attachments; ECRB origin. Septum length and width are in the full text (not read)."
 
 [fleming2004]
@@ -266,6 +294,7 @@ url = "https://europepmc.org/abstract/MED/14695584"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 20 limbs. Taken: radial nerve enters the anterior compartment within 5 mm of the distal-third point of the epicondyle-acromion line."
 
 [won2011]
@@ -275,6 +304,7 @@ url = "https://europepmc.org/abstract/MED/21314267"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 100 arms. Taken: ulnar nerve pierces the medial septum in the middle third of the arm; three patterns. Distances in the full text (not read)."
 
 [gedailovich2023]
@@ -284,6 +314,7 @@ url = "https://europepmc.org/abstract/MED/36736655"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 8 fresh-frozen limbs. Taken: elbow extension by triceps loading kept while either cubital retinaculum is intact, lost when both are cut. Forces in the full text (not read)."
 
 [otsuka2018]
@@ -293,6 +324,7 @@ url = "https://europepmc.org/abstract/MED/29970229"
 read = "abstract"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0 per Elsevier's Crossref record for the version of record (https://api.crossref.org/works/10.1016/j.jbiomech.2018.06.018, read 2026-11-16); the publisher's page was not reachable (HTTP 403); the article was not read"
+licence_class = "non-commercial"
 notes = "Abstract only: the open publisher PDF was blocked by a bot check. 17 legs of 12 cadavers (6 M, 6 F, 75-92 y). Taken: thickness by site, moduli and stiffness ranges by direction, sex difference at the medial site."
 
 [stecco2014]
@@ -302,6 +334,7 @@ url = "https://europepmc.org/abstract/MED/23793789"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. One frozen donor. Taken: 40 % stress relaxation in 120 s; anterior stiffer than posterior; proximal-distal stiffer than medial-lateral."
 
 [eng2014]
@@ -311,6 +344,7 @@ url = "https://europepmc.org/abstract/MED/24647722"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (a submitted version is in the Harvard repository, not read). Goat fascia lata. Taken: longitudinal stiffer; perpendicular strain had no effect (qualitative)."
 
 [tharakan2016]
@@ -320,6 +354,7 @@ url = "https://europepmc.org/abstract/MED/25851687"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 41 children. Taken: uninjured-forearm pressures 9.66-12.9 mmHg by compartment."
 
 [lieber2003]
@@ -329,6 +364,7 @@ url = "https://europepmc.org/abstract/MED/14506719"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 21 normal and 9 spastic surgical patients. Taken: bundle and fibre tangent moduli, area fractions and derived ECM modulus, with the caution that the abstract prints MPa/GPa where gillies2011 prints kPa for the same numbers."
 
 [kreulen2003]
@@ -338,6 +374,7 @@ url = "https://europepmc.org/abstract/MED/12931805"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 10 CP patients. Taken: tenotomised FCU shortened 8 mm, then 17 mm more after dissection from its connections."
 
 [debruin2011]
@@ -347,6 +384,7 @@ url = "https://europepmc.org/abstract/MED/21470727"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 15 CP patients. Taken: wrist torque -18 % after tenotomy and a further -18 % after dissection."
 
 [smeulders2005]
@@ -356,6 +394,7 @@ url = "https://europepmc.org/abstract/MED/15937875"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 9 CP patients. Taken: FCU up to 40 % more active force in a flexed wrist position in 4 of 9."
 
 [maas2019]
@@ -365,6 +404,7 @@ url = "https://europepmc.org/abstract/MED/30605398"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (review). Taken: passive epimuscular forces up to 15 % of active optimal force in animals; weak human evidence."
 
 [yaman2013]
@@ -374,6 +414,7 @@ url = "https://europepmc.org/abstract/MED/23722229"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Taken: peak local strains in isometric lower-leg muscles 23-26 % after about 25 deg knee change."
 
 [tian2012]
@@ -383,6 +424,7 @@ url = "https://europepmc.org/abstract/MED/22723629"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 15 volunteers. Taken: estimated passive soleus force change < 5 N."
 
 [heroux2021]
@@ -392,6 +434,7 @@ url = "https://europepmc.org/abstract/MED/34468860"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (numbers are in formula images). 19 young adults. Taken: negligible hip-angle effect on VL slack angle."
 
 # --- Aponeuroses, epicondylar common origins and the interosseous membrane (agent B) -----------
@@ -405,6 +448,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Part 1: 8 forearms loaded transversely with sequential section of central band, proximal band and annular ligament; part 2: 12 forearms rotated cyclically with optical tracking. Taken qualitatively: equal shares under pure transverse load; only central band section gave significant radial head displacement in rotation."
 
 [archambault2023]
@@ -414,6 +458,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 7 upper limbs of 4 fresh cadavers; median nerve perineural pressure at the lacertus during automated elbow flexion by the biceps. Taken: maximal pressure 669.15 mmHg before vs 77.01 mmHg after lacertus release (mean fall 81.41 %)."
 
 [azizi2009biax]
@@ -423,6 +468,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2754367/"
 read = "full"
 verified = "2026-11-16"
 licence = "not stated (PMC free article)"
+licence_class = "unknown"
 notes = "Read in full (PMC HTML: Methods, Results, Table 1, figure captions). 4 adult female wild turkeys, lateral gastrocnemius in situ, isotonic contractions 10-100 % Po and passive sinusoidal stretch; biplanar fluoroscopy of surface markers. Taken: transverse strain about 4 x longitudinal in active contraction, plateau above ~20 % Po, transverse shortening in passive stretch, longitudinal stiffness higher in active (biaxial) loading (P = 0.004); aponeurosis 4.45-5.12 x 2.37-2.50 cm. Numbers otherwise only in figures."
 
 [binabdrazak2020]
@@ -432,6 +478,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 10 cadaveric forearms, motorised jig with torque sensor, DVRT on the central bundle. Taken qualitatively: strain greatest in pronation, smallest in supination; cutting the central bundle did not change torque."
 
 [blasi2019]
@@ -441,6 +488,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 50 cryopreserved cadaver elbows dissected for reference values, US validated one-to-one on 11, then 44 healthy volunteers scanned. Taken (dissection means): internal bicipital aponeurosis width 39.61 (SD 10.02) and thickness 0.75 (0.24) mm; external aponeurosis (lacertus) width 11.17 (5.84) and thickness 0.85 (0.28) mm. Distal tendon dimensions (8.38 and 2.73 mm) left to R10b. Volunteer values not in the abstract."
 
 [eng2018]
@@ -450,6 +498,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6139511/"
 read = "full"
 verified = "2026-11-16"
 licence = "not stated (PMC author manuscript)"
+licence_class = "unknown"
 notes = "Read in full (PMC HTML: Methods, Results). 7 wild turkeys (4.25 +/- 0.21 kg), lateral gastrocnemius in situ, isotonic contractions before and after aponeurosis incisions. Taken: high-force gear ratio 1.05 +/- 0.22 intact vs 0.82 +/- 0.15 after three full-length incisions (-19.1 %); no change at low force; Po fell 9.2 % on average."
 
 [forster1999]
@@ -459,6 +508,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 7 fresh-frozen cadavers, suture excursion for 25 graft placements. Taken: angles <= 20 deg to the ulna most isometric (9-38 deg acceptable); ulnar point at 25-30 % of ulnar length from the distal articular surface."
 
 [gabriel2004]
@@ -468,6 +518,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 10 cadaveric forearms, passive rotation, radius motion by spatial linkage, fibre-length change from insertion geometry. Taken qualitatively: strain greatest in supination (distal fibres), uniform in neutral, fibres slack in pronation."
 
 [grega2020]
@@ -477,6 +528,7 @@ url = "https://engrxiv.org/preprint/download/1072/2272"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY (engrXiv preprint)"
+licence_class = "open"
 notes = "Read in full in the engrXiv preprint (osf.io/r49a7) of the JMBBM article; the published version was not read. Porcine triceps brachii aponeurosis (abattoir): 20 dog-bone samples (4 shoulders) for stress relaxation, 9 cruciforms for planar equibiaxial tests with DIC, inverse FE fits in FEBio (k fixed 100 MPa), SEM. Taken: thickness, TI Ogden and two-fibre-family parameters (Table 3), stress and strain ratios, Prony QLV terms (Table 1), fibril dispersion 6.9-27.4 deg."
 
 [huang2013]
@@ -486,6 +538,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.3
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 12 fresh-frozen upper limbs, 100 N axial in three rotations; radial head resected in 6, central band cut in 6, then both. Taken qualitatively: IOM section alone does not change radial compressive stiffness; radial head resection does."
 
 [hulm2024]
@@ -495,6 +548,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11668723/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read the mechanical-properties section and Tables 3-5 (Europe PMC XML). Narrative review of lower-limb aponeuroses. Taken, as quoted: medial gastrocnemius aponeurosis longitudinal strain at 100 % MVIC (Arampatzis 2005), transverse strain at 60 % MVIC (Iwanuma 2011), tibialis anterior central aponeurosis apparent stiffness 30-134 N/mm (Raiteri 2018). Its Table 5 transcribes two of Shan 2019's modulus rows inconsistently with the original."
 
 [kholinne2020]
@@ -504,6 +558,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "CC BY-NC 4.0 per SAGE's Crossref record (https://api.crossref.org/works/10.1177/2309499020973481, version unspecified, read 2026-11-16); the publisher's page and PDF were not reachable (HTTP 403)"
+licence_class = "non-commercial"
 notes = "Abstract only (OA licence reported but full text not retrieved). 12 frozen specimens in a rotation jig with motion tracking. Taken: 'strain' printed in mm for CB 0.08 +/- 0.04, PB 0.83 +/- 0.47, DB 0.65 +/- 0.23; CB near-isometric."
 
 [kholinne2021]
@@ -513,6 +568,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 12 fresh-frozen specimens, proximal, central and distal bands in tension. Taken qualitatively: CB strongest and stiffest with the lowest ultimate strain."
 
 [konschake2017]
@@ -522,6 +578,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5681602/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Europe PMC XML). 100 healthy volunteers (50 F, 22.9 +/- 2.3 y; 50 M, 24.3 +/- 1.8 y; BMI 22.9 +/- 3.0), 18-6 MHz linear probe, sitting. Taken: aponeurosis visible in all, best during isometric contraction in 97/100; thickness always below 1 mm and deliberately not measured; it bridges brachial artery and median nerve and fades into the antebrachial fascia over pronator teres; a deep layer as described by Snoeck 2014 was seen (Methods, Results, Discussion)."
 
 [landa2009]
@@ -531,6 +588,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 4 matched pairs of fresh-frozen upper extremities; distal biceps repaired through a bony tunnel, one side with lacertus repair; pulled to failure. Taken: failure strength (to 15 mm) 250.2 vs 158.2 N, maximum strength 256.8 vs 164.5 N, stiffness 16.36 vs 13.8 N/mm (n.s.); all failed at the bone bridge."
 
 [lanting2013]
@@ -540,6 +598,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 6 cadaveric forearms in an in vitro forearm simulator: native, excised and metal radial head. Taken: IOM tension almost doubled after excision (p = 0.007); maximal in neutral (native, replaced) vs pronation (excised); faster rise under axial load after excision."
 
 [liang2025]
@@ -549,6 +608,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12187641/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read the FE methods, Table 1 and FE results (Europe PMC XML); the implant design and clinical parts not taken. One normal adult male forearm CT; IOM represented by the central band only, E 13.4 MPa, nu 0.3, 3.5 mm thick, tied to bone; 200 N split 160/40 N; normal IOM stress 1.55 MPa."
 
 [luo2024]
@@ -558,6 +618,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 6 healthy volunteers, right forearm CT at 5 rotation positions, ligament lengths between insertion points on 3D models. Taken qualitatively: proximal central band isometric; DOB taut in neutral."
 
 [malone2015]
@@ -567,6 +628,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 15 cadaveric specimens, Tekscan in DRUJ and PRUJ, MicroStrain on the IOL in 9, axial loads through pronosupination. Taken qualitatively: IOL lax in pronation, mid-IOL peaks mid-range, distal IOL peaks in supination, strain non-linear with axial load."
 
 [manson2000]
@@ -576,6 +638,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 5 cadaveric forearms under axial compression simulating power grip; strain over the whole IOL in neutral, supination, pronation. Taken qualitatively: highest strain in neutral; proximal region more strained in neutral and pronation, distal in supination."
 
 [ocran2025]
@@ -585,6 +648,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (journal closed). 8 fresh-frozen bicipital aponeuroses (82 +/- 12 y, 5 F, 5 right); three ~7 x 7 mm samples per aponeurosis (proximal, middle, distal); Cellscale planar biaxial tester, 10 preconditioning cycles at 9 % strain at 1 %/s, then to 12 % strain; modulus from the linear region. Taken: the protocol and the qualitative result that the longitudinal (collagen) modulus is significantly greater than the transverse. Moduli are not in the abstract."
 
 [ofuchi2001]
@@ -594,6 +658,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 4 fresh cadaveric arms, humeroradial pressure sensor during rotation, before and after the Sauve-Kapandji procedure and IOM incision. Taken qualitatively: capitellar force rose significantly beyond 35 deg supination after IOM incision."
 
 [otoshi2024]
@@ -603,6 +668,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10840570/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (Europe PMC XML). Case series of 10 elbows of 8 patients (2 M, 6 F; 42-53 y) with medial epicondylitis. Taken only the anatomy, quoted from Otoshi 2014 (registered otoshi2014): anterior common tendon from the intermuscular fascia of PT, FCR, PL and FDS; posterior common tendon between FDS and FCU; the PT-FCR septum as surgical landmark. Clinical outcomes not taken."
 
 [pfaeffle2000]
@@ -612,6 +678,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 14 cadaveric forearms loaded to 136 N through the hand with 3D load cells. Taken qualitatively: the IOL transfers load from radius to ulna and carries transverse force that keeps the bones from splaying. Shares not in the abstract."
 
 [pfaeffle2005]
@@ -621,6 +688,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 12 cadaveric forearms, central third dissected to bone-IOL-bone, 136 N to the hand, neutral rotation and varus-valgus. Taken: distal radius 94 +/- 3 % and proximal radius 75 +/- 2 % of hand load with the IOL intact; 92 +/- 2 % and unchanged after cutting; reconstructions 80 +/- 2 and 74 +/- 2 %; transverse IOL force about half the longitudinal."
 
 [pfaeffle2006]
@@ -630,6 +698,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 8 cadaveric forearms, 138 N to the hand; IOL intact, reconstructed, radial head excised, metal head, reconstruction cut. Taken: +400 % transverse force through the proximal radius after excision; +4.6 mm and +1 mm proximal migration; +50 % distal ulna and +25 % radial head load after cutting the reconstruction."
 
 [pfaeffle2006model]
@@ -639,6 +708,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Fibre-network (cloth) model of the IOL as a ruled surface along fibre directions on CT geometry, stresses from average tensile properties, uniform in situ strain tuned to the measured neutral force; compared with optical strain in neutral. Taken qualitatively (method and predicted distributions)."
 
 [rabinowitz1994]
@@ -648,6 +718,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Cadaveric forearms under axial compression with sequential IOM and TFCC section and radial head excision. Taken: up to 7 mm proximal radial migration after radial head excision; IOM midportion and TFCC both needed to restrain further migration."
 
 [raiteri2016]
@@ -657,6 +728,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4974924/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Europe PMC XML). 12 healthy young adults (6 M; 24 +/- 2 y; 175 +/- 7 cm; 69 +/- 10 kg), left tibialis anterior, 3D freehand ultrasound at rest and 5-50 % MVIC isometric dorsiflexion. Taken: central aponeurosis width and length change (Table 3), muscle thickness and width change (Table 2)."
 
 [sendur2019]
@@ -666,6 +738,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 60 common extensor tendons of 30 healthy volunteers (15 F, 15 M, mean 30.2 y); B-mode and shear-wave elastography by two observers. Taken: thickness 3.57 +/- 0.36 mm; stiffness 45.28 +/- 9.82 and 45.80 +/- 9.72 kPa; correlations with weight (r 0.281) and thickness (r 0.429)."
 
 [shan2019]
@@ -675,6 +748,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6368299/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Europe PMC XML: Methods, Results, Tables 1-3). 25 triceps surae units from 13 formalin-embalmed donors (6 M, 7 F; 82.2 +/- 10.1 y), specimens 2-4 cm square from 8 regions x 3 sites; calliper thickness; uniaxial cyclic tension longitudinal and transverse at 25 mm/min, third cycle analysed. Taken: thickness, structural stiffness, Young's modulus and hysteresis by region, site and direction. Per-site specimen counts not given."
 
 [shirato2017]
@@ -684,6 +758,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 8 fresh-frozen/thawed upper extremities; strain at the ECRB tendon origin under wrist and finger traction at 7 elbow angles in pronation, with or without gravity varus. Taken: maximum strain 5.30 (SD 1.73) % (middle finger plus wrist traction, 15 deg flexion, varus)."
 
 [stabile2004]
@@ -693,6 +768,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 20 IOL specimens tested along and across the fibres to failure, video strain. Taken: modulus 515 +/- 277 vs 1.82 +/- 2.93 MPa; strength 54.1 +/- 25.2 vs 0.18 +/- 0.20 MPa; ultimate strain 16 +/- 5 vs 34 +/- 32 %."
 
 [tomaino2003]
@@ -702,6 +778,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Cadaveric forearms (number not in the abstract), Achilles allograft IOL reconstruction with the radial head intact. Taken: the reconstruction transferred about half the force of the intact ligament."
 
 [watanabe2005]
@@ -711,6 +788,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 8 cadaveric forearms, muscles removed, instrumented probe in neutral and 60 deg pronation/supination with sequential IOM section. Taken qualitatively: distal IOM constrains the DRUJ in all positions; proximal IOM constrains the proximal radius only dorsally in pronation."
 
 [yamamoto2025]
@@ -720,6 +798,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "CC BY (publisher, per Europe PMC and Unpaywall)"
+licence_class = "open"
 notes = "Abstract only: the CC BY full text at Elsevier could not be fetched from this host (Cloudflare block), so it should be read later. 25 elbows of 18 Japanese cadavers (4 excluded), micro-CT, macroscopy, histology, chemically debrided bone. Taken: distal triceps = intramuscular tendon (between long and medial heads, curving medial to lateral, inserting via fibrocartilage on the proximal and lateral facets) plus a superficial aponeurosis (attached to the lateral and medial heads as printed, merging distally with the anconeus aponeurosis); thickness 2.2 +/- 0.4 vs 0.9 +/- 0.2 mm (micro-CT, 6 specimens)."
 
 [yamazaki2024]
@@ -729,6 +808,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 10 forearms of 5 fresh-frozen cadavers; bone-ligament-bone tests of DAB, CB and PAB along the fibres, force-strain and stress-strain. Taken qualitatively: PAB softer than CB and DAB. Numbers not in the abstract."
 
 [yamazaki2026]
@@ -738,6 +818,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-16"
 licence = "CC BY (publisher, per Europe PMC)"
+licence_class = "open"
 notes = "Abstract only (CC BY full text at Elsevier blocked from this host; read later). 7 fresh-frozen forearms with force sensors in radius and ulna, elbow 0-90 deg under varus or valgus. Taken: IOM load-transfer rate 24.4 +/- 14.8 % varus vs 10.1 +/- 7.9 % valgus; no flexion effect."
 
 [yin2024]
@@ -747,6 +828,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11743285/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read the FE methods and results (Europe PMC XML). Wrist-forearm FE from one volunteer's CT (MSC Patran, Tet4); interosseous ligaments as 1D springs; distal radioulnar ligament spring 50 N/mm (quoted from Guo 2007); DOB reconstruction tendon as a solid. Taken: how the IOM is modelled."
 
 [zhang2021]
@@ -756,6 +838,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7862152/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (Europe PMC XML: Methods, Tables 1-6). 20 fresh forearms (text: 7 M, 3 F, 43-79 y, 63.27 +/- 7.69 y), muscles removed leaving IOM, annular ligament and wrist; proximal radioulnar joint 'load' measured on an electronic testing machine while the radioulnar distance was increased 0.5-5 mm, in three rotations, intact, after proximal or central bundle resection and after reconstruction. Taken: loads at 5 mm (Tables 1, 2, 4) and the bundle dimensions printed in Methods. The loading direction and the source of the dimensions are unclear."
 
 [zoner2010]
@@ -765,6 +848,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 33 dried humeri and 10 cadaveric elbows (MRI with anatomic correlation). Taken: ECRB, EDC and EDM share an origin on the superior aspect of the lateral epicondyle; ECU arises posteroinferiorly; RCL and LUCL attachments indistinguishable; up to six osseous landmarks."
 
 # --- Open 3D datasets with the arm's soft tissues segmented, and their terms (agent D) ---------
@@ -779,6 +863,7 @@ url = "https://simtk.org/projects/multis ; http://archive.simtk.org/multisgamma/
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0 ('This data is made available under a Creative Commons Attribution 4.0 International License'; license.txt: 'Operation MULTIS ... is licensed under a Creative Commons Attribution 4.0 International License')"
+licence_class = "open"
 credit_to = "MULTIS (Reference Models for Multi-Layer Tissue Structures) on SimTK: A. Erdemir and colleagues"
 credit_for = "The MULTIS data on the anatomy and indentation of the tissue layers of the limbs (CC BY 4.0), processed for the fat thickness of the arm (reference/measurements/g_multi_arm_fat_thickness_open_data_r9b.csv, research round F2)."
 notes = "Read: project page, downloads page licence texts (CC BY 4.0 for InVitroTissueThickness, LayerEffectOnStiffness, Lumped Models), archive landing pages, TestingNotes.txt, directory listings for donor CMULTIS004-1 (CT, MRI, Registration, Configuration). In vitro donors CMULTIS004-1 to 012-1 (9). Per donor: CT/<id>_WA_CT.nii (whole arm, ~600 MB) and _seg_01.nii; MRI/<id>_WA_MRI_T1.nii, _FS.nii and _T1_seg_01.nii (~77 MB each). One segmentation file opened (see schimmoeller2020): fiducial-sized labels only. Open HTTP download; files committable under CC BY 4.0 (size aside)."
@@ -790,6 +875,7 @@ url = "https://cdn.humanatlas.io/digital-objects/ref-organ/blood-vasculature-mal
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, in the dataset metadata)"
+licence_class = "open"
 notes = "Read: JSON-LD metadata and crosswalk.csv (male 122 nodes, female 124). Named vessels stop at the brachiocephalic trunk, left subclavian artery and brachiocephalic veins; no axillary, brachial, radial, ulnar, cephalic or basilic vessel is in either crosswalk. No peripheral-nerve reference organ exists in the HRA ref-organ catalogue (listing read 2026-11-16). Not useful for arm vessels."
 
 [browne2024hraskin]
@@ -799,6 +885,7 @@ url = "https://cdn.humanatlas.io/digital-objects/ref-organ/skin-male/latest/inde
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0 (dataset metadata)"
+licence_class = "open"
 notes = "Read: metadata and crosswalk. One object, VH_M_skin (UBERON:0002097 skin of body), a whole-body skin surface from the Visible Human Male (and Female from VHF), edited (torso moved for the clavicles, space added for triceps surae, head adjusted). GLB files 3d-vh-m-skin.glb, 3d-vh-f-skin.glb. Arm coverage is inferred from 'skin of body' (not opened, U). Committable. Companion 'subcutaneous adipose tissue' organs (Schlehlein 2025, doi 10.48539/HBM344.KNDS.959 male, 10.48539/HBM747.MSDM.942 female, CC BY 4.0) contain only abdominal sampling patches (crosswalk: abdominal, LUQ, RUQ, umbilicus); no arm fat."
 
 [itis-vip]
@@ -808,6 +895,7 @@ url = "https://itis.swiss/virtual-population/virtual-population/vip3/ ; https://
 read = "full"
 verified = "2026-11-16"
 licence = "Proprietary. V2.0 'free license' that forbids distribution of the model data or derived works (clause 2.3.2); V3/V4 commercial or academic licence (terms per IT'IS, not read here; r10b reports Sim4Life licence or quote)"
+licence_class = "closed"
 notes = "Read: overview and ViP3/ViP4 pages (model table: Yoon-sun F 26 y 1.52 m 54.6 kg BMI 23.6; Jeduk M 33 y 1.62 m 64.5 kg; Duke M 34 y 1.77 m 70.2 kg; Ella F 26 y 1.63 m 57.3 kg; Glenn M 84 y; Fats M 37 y 119 kg; children), the V3.x tissue list (88 non-bone classes incl. Artery, Vein, Blood_vessel, Nerve, Fat, SAT, Skin, Muscle, Tendon_ligament as lumped classes) and the 1,144-line Yoon-sun V4-0 list. V4-0 names, per side: arteries axillary, brachial, radial, ulnar; veins axillary, brachial, basilic, cephalic, deep cephalic, median cubital, radial, ulnar; nerves brachial plexus, axillary, median, radial, ulnar (no musculocutaneous found by name search); individual arm muscles (biceps, brachialis, brachioradialis, triceps, anconeus, pronators, flexors, extensors); one Tendon_ligament class; SAT, Fat, Skin. Not present: any fascia, septum, aponeurosis, retinaculum, interosseous membrane, bursa or fat pad. MRI of living volunteers, 0.5 mm isotropic (page statement for V3.1). Not committable. Use: positions of arm vessels and nerves and SAT thickness in a few named subjects, under licence."
 
 [icrp2020]
@@ -816,6 +904,7 @@ url = "https://www.icrp.org/publication.asp?id=ICRP%20Publication%20145"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated (publication page and the README in the electronic files carry no licence; ICRP copyright assumed)"
+licence_class = "closed"
 notes = "Read: publication page abstract, the zip directory (by HTTP range requests, 1.88 GB, 25 entries) and README.txt; MRCP_AM.mtl (organ list) and MRCP_AM.obj (polygon mesh, cm units) were extracted and parsed here. Two phantoms, adult male and female (ICRP reference sizes 176 cm / 73 kg and 163 cm / 60 kg, as quoted by r10c; not read in this source). Arm-relevant objects: 12200 Skin_surface plus 50 and 100 um skin layers, 11600 RST (residual soft tissue, i.e. fat and everything unlabelled), 10600 Muscle (one object for the whole body), 900 Blood_in_large_arteries and 910 Blood_in_large_veins (each one merged object for the whole body), 10400 Lymphatic_nodes_arms, humeri, ulnae and radii, wrist and hand bones. Computed here from the male OBJ: arteries have 16,512 and veins 13,889 of their vertices lateral to |x| > 20 cm, i.e. they run down the arms (x range of arteries -27.9 to 26.4 cm vs hand bones -27.7 to 26.4 cm). Vessels are not separated or named; no nerves, fascia, septa or tendons. Formats: OBJ/MTL polygon, TetGen node/ele tetrahedral. Open download; do not commit (no licence)."
 
 [hamze2020forearm]
@@ -825,6 +914,7 @@ url = "https://zenodo.org/records/3728255"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0 (Zenodo licence field; no contrary text in the record)"
+licence_class = "open"
 notes = "Read: record and the full zip listing (1.7 MB, downloaded and parsed here). Contents: bones (radius, ulna, carpals, metacarpal; OBJ, mm units, radius 12,232 vertices), interosseous membrane ligaments as separate meshes (AB, CBD, CBP, DOAC, DOB, POC, PRUL1-2, DRUL1-2, PUCL1-3, DRCL1-2, RCAL, RCOL, SRLL, LRLL, UCL, ULL; e.g. CBD 1,254 vertices, 418 faces), landmark CSVs giving radial and ulnar insertion points of each band, TFCC disc and cartilage (pt609), a SOFA scene. The IOM bands were generated from insertion sites by the framework of hamze2022, not segmented from images. Subject: one patient-specific forearm 'pt609'; age, sex, size not reported. Committable. Use: IOM band layout and attachment lines for the forearm sheet."
 
 [hamze2020iom]
@@ -834,6 +924,7 @@ url = "https://zenodo.org/records/3749302"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0 (Zenodo licence field)"
+licence_class = "open"
 notes = "Read: record and Technical Report.pdf. 15 IOM ligaments (3 per forearm) of five fresh-frozen cadaver forearms as tetrahedral meshes, built from measured widths, thicknesses and attachment sites by the hamze2022 framework, plus SOFA stretch-test scenes. Uniform thickness per ligament (report notes real thickness varies). Donor age, sex and size not in the report (they belong to the partner cadaver study, carrillo2020). Committable."
 
 [hamze2022]
@@ -843,6 +934,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.3233
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated (not open access in Europe PMC)"
+licence_class = "unknown"
 notes = "Abstract only. Ligament shapes generated from insertion sites (statistical shape model + geometric algorithms), applied to the forearm IOM; compared with a cadaveric study of five forearms and 15 ligaments: mean square error 0.59 mm and Hausdorff distance < 7 mm with known insertion sites; insertion prediction from the SSM was unreliable (errors up to an order of magnitude larger). Lead, not a model input."
 
 [carrillo2020data]
@@ -852,6 +944,7 @@ url = "https://zenodo.org/records/3725911"
 read = "full"
 verified = "2026-11-16"
 licence = "Conflicting: Zenodo licence field 'cc-by-4.0', but the record text says '(c) The Balgrist 2019. Any redistribution or reproduction of part or all of the contents in any form is prohibited' except personal non-commercial use and research use with citation"
+licence_class = "non-commercial"
 notes = "Read: record. Five cadaveric forearms, micro-CT and standard CT; per specimen radius and ulna STL, radial and ulnar insertion points of each IOM ligament, and an STL of the whole interosseous membrane. Paper carrillo2020 is already registered. Do not commit until Balgrist confirms the CC BY 4.0 field overrides the text; use for in-house shape reference only."
 
 [peshin2023]
@@ -861,6 +954,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1101
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated in the record read"
+licence_class = "unknown"
 notes = "Abstract only: FE model of the carpal tunnel with nine flexor tendons, median nerve and connective tissue, driven by hand motion capture. Lead for the dataset peshin2023data."
 
 [peshin2023data]
@@ -870,6 +964,7 @@ url = "https://zenodo.org/records/8336963"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0 (Zenodo licence field)"
+licence_class = "open"
 notes = "Read: record, README.txt, 3D_model/README.txt; listed the OBJ groups of 3D_model/SYS.obj (archive deleted after reading). CAD of hand and carpal tunnel built from MRI (MRI.rar, 75 MB, not opened): groups Carp\\NERVE (median nerve), Carp\\SSCT (subsynovial connective tissue), Carp\\tend* (flexor tendons), Carp\\liga* (ligaments; which ones not stated, possibly the flexor retinaculum, U), F1-F5 phalanx bones. One subject presumed; age, sex, size not reported. Smoothed CAD, not a voxel segmentation. Committable. Use: median nerve and tendon layout inside the carpal tunnel at the wrist (distal edge of our arm)."
 
 [hohne2025sio]
@@ -879,6 +974,7 @@ url = "https://zenodo.org/records/15882019 ; https://www.virtual-body.org/sio/"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 credit_to = "Segmented Internal Organs of the Visible Human Male (SIO): K. H. Höhne, B. Pflesser, A. Pommert, M. Riemer, T. Schiemann, R. Schubert, U. Schumacher and U. Tiede"
 credit_for = "The SIO labels (CC BY 4.0), on which the thickness of the arm's subcutaneous layer was measured."
 notes = "Read: Zenodo record, SIO web page, FAQ, and 'SIO Object Labels.xlsx' (202 rows, parsed here). Torso volume 573 x 330 x 774 voxels of 1 mm (slices 1256-2029 of the VHM), cryosection RGB + frozen CT + 16-bit labels. Arm labels: skin of the left/right arm (7006/7009), muscles of the left/right arm (7007/7010, all arm muscles lumped), unclassified tissue of the left/right arm (7005/7008: fat, fascia, vessels, nerves together), humerus, radius, ulna, bones of the hand, subclavian veins. How far up and down the arm the volume reaches is inferred from these labels (U). No individual arm muscle, vessel, nerve or fascia. Committable with attribution. Use: skin surface and the skin-to-muscle (subcutaneous) layer of one adult male arm in its cadaveric pose, plus the aligned cryosection colour from which fascia could be traced in-house. Fat round F2 (2026-11-16): only the 774 label TIFFs (labels1256-2029.tif, 9 MB of the 395 MB zip, read by HTTP range) were fetched and processed; the arm labels span slices about 1405-1911, the humerus label only 1281-1493 (left) and 1295-1493 (right), the radius 1650-1787 and ulna 1687-1802 (right), so the distal humerus and proximal ulna are unlabelled. Skin-to-muscle-label distances are in g_multi_arm_fat_thickness_open_data_r9b (computed here); the lumped labels make them unfit as a fat map without re-segmentation. SIO is built on the NLM Visible Human Male, so what is derived from it is credited, besides SIO's CC BY 4.0 attribution, with NLM's requested credit (nlm-vhp-terms): Courtesy of the U.S. National Library of Medicine. Both are given on the book's credits page."
@@ -889,6 +985,7 @@ url = "https://www.virtual-body.org/3d-navigators/upper-limb/ ; https://www.virt
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0 (downloads page)"
+licence_class = "non-commercial"
 notes = "Read: product and download pages (the 2.3 GB program was not downloaded). About 320 3D objects of shoulder, arm and hand from the Visible Human Male: bones, muscles, arteries, nerves, tendons, ligaments, in 11 scenes; whether fascia, septa, aponeuroses or retinacula are separate objects is not stated (U). Windows program needing QuickTime; the underlying label volume is not released (only the torso SIO is). No derivatives may be distributed. Not committable. Use: visual cross-check of arm vessel and nerve courses."
 
 [noetscher2021]
@@ -898,6 +995,8 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8664205/fullTextXML"
 read = "abstract"
 verified = "2026-11-16"
 licence = "CC0 (article); models commercial via NEVA Electromagnetics (Data Availability: 'may be obtained via https://www.nevaelectromagnetics.com/')"
+licence_class = "open"
+data_licence_class = "closed"
 notes = "Read: abstract, model description, forearm validation case, data availability. VHP-Female v3-5 CAD: 249 non-intersecting 2-manifold meshes from the VHF cryosections; subject about 60 y, about 88 kg, BMI about 36. Forearm contains humerus, ulna, radius, extensor, flexor, biceps and triceps muscle groups, radial nerve, 'various arteries and veins', fat and skin. Fascia not mentioned. Not committable (commercial)."
 
 [zhang2023cda]
@@ -907,6 +1006,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10045417/fullTextXML"
 read = "abstract"
 verified = "2026-11-16"
 licence = "CC BY 4.0 (article); Data Availability 'Not applicable' (no data released)"
+licence_class = "open"
 notes = "Read: abstract, segmentation and reconstruction methods, discussion, data statement. Right arm from 727 of 1,756 Chinese Visible Human images, grey-threshold segmentation into skin, fat, muscle, bone, marrow; skin thickened by about 1 mm; vessels and nerves explicitly not modelled. No data released. Not useful."
 
 [wasserthal2023]
@@ -916,6 +1016,7 @@ url = "https://raw.githubusercontent.com/wasserth/TotalSegmentator/master/README
 read = "full"
 verified = "2026-11-16"
 licence = "Software Apache-2.0 for open tasks; tasks appendicular_bones, tissue_types, tissue_types_mr, tissue_4_types, thigh_shoulder_muscles need a licence (free for non-commercial use, commercial on request)"
+licence_class = "non-commercial"
 notes = "README read (paper not read). Open tasks relevant to the arm: 'body' (body, body_trunc, body_extremities, skin) on CT, 'body_mr' (body_trunc, body_extremities). Licensed tasks: tissue_types (subcutaneous_fat, torso_fat, skeletal_muscle), tissue_4_types (adds intermuscular_fat), thigh_shoulder_muscles (deltoid, rotator cuff, coracobrachialis, teres major, triceps brachii, ...). Vessels in 'total' stop at the subclavian arteries (classes 55-56) and brachiocephalic veins; no arm vessels, no peripheral nerves, no fascia. A tool, not a dataset: could produce skin and (non-commercial) subcutaneous-fat masks on the open MULTIS arm CTs; masks made with a non-commercial model should not be committed."
 
 [nlm-vhp-terms]
@@ -924,6 +1025,7 @@ url = "https://www.nlm.nih.gov/research/visible/visible_human.html ; https://www
 read = "full"
 verified = "2026-11-16"
 licence = "NLM Terms and Conditions: no fee; credit 'Courtesy of the U.S. National Library of Medicine'; do not imply endorsement; redistributors must keep data current or say it may not be; no warranty. Licence agreement no longer required since 2019."
+licence_class = "unknown"
 credit_to = "U.S. National Library of Medicine, Visible Human Project"
 credit_for = "The Visible Human Male, through the SIO labels, on which the thickness of the arm's subcutaneous layer was measured."
 credit = "Courtesy of the U.S. National Library of Medicine"
@@ -936,6 +1038,7 @@ url = "https://github.com/Z-Anatomy/Models-of-human-anatomy"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-SA 4.0 (Readme and License.txt), with bundled reference models under CC BY 4.0, CC BY-NC-SA 4.0 and CC BY-NC 4.0; BodyParts3D credited as CC BY-SA 2.1 JP"
+licence_class = "non-commercial"
 notes = "Read the public files only (the blend was not downloaded, as instructed). No public file lists the modelled structures: Anatomy-shortcuts.py is a Blender keymap, TA2.csv is the terminology list, the TO DO list asks to 'create and integrate the missing structures' and to validate the male model. Nothing in the public listing names brachial or antebrachial fascia, septa, bicipital aponeurosis, bursae, arm nerves or vessels. Shapes derive from BodyParts3D and hand modelling (r3 found hand-modelled display sheets). Share-alike: never copy or commit; visual cross-check only."
 
 [open3dmodel-anatomytool]
@@ -944,6 +1047,7 @@ url = "https://anatomytool.org/node/63920"
 read = "not read"
 verified = "2026-11-16"
 licence = "CC BY-SA (as given in web-search snippets of the model pages; page not opened because its TLS certificate had expired)"
+licence_class = "share-alike"
 notes = "Known only from search-result text (P): Dutch project building on BodyParts3D and Z-Anatomy; the arm-muscle model is said to include the lateral and medial intermuscular septa of the arm, the bicipital aponeurosis and bursae. Hand-modelled, share-alike. Visual cross-check only; never commit."
 
 [austinman-voxels]
@@ -952,6 +1056,7 @@ url = "https://web.corral.tacc.utexas.edu/AustinManEMVoxels/AustinMan/faq/index.
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 3.0 Unported; download password on request"
+licence_class = "non-commercial"
 notes = "Read: FAQ and conditions of use. Voxel models from the Visible Human Male and Female; 64 materials in AustinMan v2.3 (list not opened); boundaries within about 3 pixels (+-1 mm) except problem regions; 1-8 mm resolutions. Not committable. Whether arm vessels, nerves or fascia are separate materials was not checked (U)."
 
 [visible-korean-ajou]
@@ -961,6 +1066,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5890020/fullTextXML ;
 read = "abstract"
 verified = "2026-11-16"
 licence = "Articles CC BY-NC 3.0/4.0; data: no licence stated on the download page (read via a WebFetch summary); a 2026 Zenodo release of the Visible Korean male head (doi 10.5281/zenodo.22759852) is CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Read: the three articles' methods and download statements (Europe PMC XML) and the download page summary. Visible Korean male: 33 y, 1.64 m, 55 kg, cause of death pneumonia; 8,590 sections at 0.2 mm (0.2 mm pixel) whole body. 642 surface models of the whole body in a 73 MB PDF (structure table is an image, arm content not read, U); hand: sectioned and colour-filled images of skin, hand muscles and bones, surface models; volume model 'Male - Segmented images' (7 MB) downloadable. Kim SK, Hur MS, Park JS (2024) Surg Radiol Anat (doi 10.1007/s00276-024-03410-0, abstract) used right upper limb sectioned images at 0.5 mm interval and 0.06 mm pixel and annotated 59 structures. No licence for reuse: do not commit; cryosections show fascia and could serve as an in-house visual reference."
 
 [kim2024us]
@@ -970,6 +1076,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated (preprint version CC BY, doi 10.21203/rs.3.rs-3909650/v1)"
+licence_class = "unknown"
 notes = "Abstract: 28 ultrasound planes of a volunteer's right arm matched to Visible Korean right upper limb sectioned images (24-bit, 0.5 mm interval, 0.06 mm pixel); 59 structures annotated shoulder to fingers. Shows that a high-resolution Visible Korean upper-limb section set exists; release terms unknown."
 
 [dukan2021]
@@ -979,6 +1086,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract: vector mesh models of the upper limb from the Korean visible human slices embedded in a 3D PDF (Diva3d virtual dissection table, commercial). Structure list not in the abstract. The Ajou download page lists 'PDF surface models: Male, by JF Uhl (48 MB)'. Lead only."
 
 [cappelletti2022]
@@ -988,6 +1096,7 @@ url = "https://zenodo.org/records/7585136"
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated; Zenodo access restricted"
+licence_class = "unknown"
 notes = "Abstract in the Zenodo record: 30 volunteers, ultrasound cross-sectional areas of brachial and radial arteries and basilic and cephalic veins (basilic 21.5 +- 8.9 mm2, radial artery 3.4 +- 1.0 mm2). 2D sizes only, data restricted. Lead for vessel calibre, not shape. R18b (2026-11-18, reports/r18b-vessels.md) read the article itself in full: DOI 10.21037/qims-21-987 (the DOI above is the Zenodo record), licence CC BY-NC-ND 4.0, so only numbers are taken. Cephalic and basilic vein rows: reference/measurements/k_multi_vessels_r18b.csv."
 
 [lee2025cts]
@@ -997,6 +1106,8 @@ url = "https://zenodo.org/records/17408423"
 read = "registry"
 verified = "2026-11-16"
 licence = "CC BY 4.0 declared; access restricted (no files public)"
+licence_class = "open"
+data_licence_class = "closed"
 notes = "Record only: no description beyond the title, no public files. Wrist ultrasound (median nerve) presumably; unusable without access."
 
 [kaggle-nerveseg2016]
@@ -1005,6 +1116,7 @@ url = "https://www.kaggle.com/c/ultrasound-nerve-segmentation"
 read = "not read"
 verified = "2026-11-16"
 licence = "competition rules not read (web search did not return them)"
+licence_class = "unknown"
 notes = "Known from search results only: 2D ultrasound of the brachial plexus at the neck/interscalene level, binary masks. Outside the arm segment and 2D; competition data usually carry non-redistribution rules. Not useful for arm nerve shape."
 
 [lhdl-donor1]
@@ -1013,6 +1125,7 @@ url = "https://mobile.medimaging.net/radiography/articles/294730562/complete-hum
 read = "not read"
 verified = "2026-11-16"
 licence = "LHDL licence for non-profit research, commercial licence separate (as quoted in search results)"
+licence_class = "unknown"
 notes = "Search-result information only (P): bone surfaces of one donor; no soft-tissue segmentation found; current hosting unverified. Not useful for arm soft tissue."
 
 # --- Bursae, fat pads, retinacula and tendon sheaths, neurovascular bundles, and skin (agent C) ---
@@ -1024,6 +1137,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12463374/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-SA 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (methods, Tables 1-3, discussion). 40 healthy Japanese students (23 M, 17 F, 20 y), dominant arm, B-mode 8 MHz + particle image velocimetry during active extension from 90 deg. The article is CC BY-NC-SA 4.0, so its table values are not copied into the repository: k_multi_bursae_fat_pads_retinacula_r10a summarises in our words what the model can use (the posterior fat pad glides at about 0.4 to 0.7 cm/s during extension, first into the olecranon fossa and then proximally between the triceps and the humerus), and the rows transcribed in round R10a are kept only locally (reference/sources/README.md, Sources kept only locally). Fat-pad size not measured. Online 2024, issue 2025."
 
 [skaf1999]
@@ -1033,6 +1147,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1148
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 8 cadaveric elbows injected; bursa volume to extravasation 4 ml, size 1.8 x 2.5 cm, envelops the biceps tendon, no joint communication, septation 2/8. Full text (dimensions by forearm rotation) not read."
 
 [draghi2012]
@@ -1042,6 +1157,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=35580
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (PMC holds a scanned version). Bursa 2.4-3.9 cm, surrounds distal biceps tendon at the radial tuberosity, may communicate with the interosseous bursa. Source of range not given."
 
 [bhatia2021]
@@ -1051,6 +1167,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 20 fresh-frozen limbs, endoscopy and dissection: bursal sac attachment (13 dorsoradial, 7 volar), extends 3-5 cm proximally along the tendon, transverse radioulnar ligament as pulley, extrabursal fat pads."
 
 [chen1987]
@@ -1060,6 +1177,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.3109
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 63 cadavers; volume by methylene-blue syringe; no bursa under 7 y; volume rises with age, larger on the right. Volumes not in abstract (lead: full text)."
 
 [mercer2007]
@@ -1069,6 +1187,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1002
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 28 elbows of 17 embalmed adults: fat pads at olecranon, coronoid and radial fossae and fibroadipose meniscoids in all joints; deformable space fillers. Fat-pad dimensions, if any, in full text (not read)."
 
 [seiler1995]
@@ -1078,6 +1197,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Cadaver sections: tendon fills 85% of the proximal radioulnar space in full pronation; CT: radioulnar space at tuberosity falls 50% supination to pronation; hypovascular zone 2.14 cm. Specimen numbers not in abstract."
 
 [ivanoski2019]
@@ -1087,6 +1207,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6856779/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND (printed on the publisher's PDF without a version); the journal's instructions for authors (https://jultrason.pl/index.php/instructions-for-authors) and its DOAJ record give CC BY-NC-ND 4.0 (read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "Narrative review read in full. Taken: normal bursae barely visible; olecranon bursa most superficial, not visible when normal; SA-SD bursa walls up to 2 mm apart (as quoted); ~160 constant bursae (as quoted). No measurements of its own."
 
 [tamborrini2020]
@@ -1096,6 +1217,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7409543/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND (printed on the publisher's PDF without a version); the journal's instructions for authors (https://jultrason.pl/index.php/instructions-for-authors) give CC BY-NC-ND 4.0 (read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "Review read in full. Taken: the tendon winds round the radius and compresses the bicipitoradial bursa in pronation; bursa invisible unless fluid-filled. Tendon dimensions quoted there belong to R10b (not entered)."
 
 [shen2013]
@@ -1105,6 +1227,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3702590/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY"
+licence_class = "open"
 notes = "Read in full. 15 healthy men (30 y), Siemens VTIQ at the distal carpal tunnel. Taken: TCL SWV with/without compression, by region; thenar and palmar skin SWV."
 
 [mhanna2016]
@@ -1114,6 +1237,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4783057/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 20 healthy right-handed women (10 pianists, 10 controls), ARFI SWV of radial and ulnar TCL. Taken: control and pianist SWV. TCL thickness results are in figures (not tabulated, not taken)."
 
 [shen2012]
@@ -1123,6 +1247,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=33484
 read = "full"
 verified = "2026-11-16"
 licence = "NIH author manuscript in PMC (text-mining/fair-use terms; no CC licence stated)"
+licence_class = "unknown"
 notes = "Read in full. 8 fresh-frozen cadaver hands (US vs LVDT after dissection) and 8 male volunteers; 3 operators. Taken: pooled US thickness 1.54 mm, Table 1 dissection vs US. Quotes cadaver ranges of Tanzer 1959, Tanabe 1997, Cobb 1993, Pacek 2010."
 
 [pacek2010]
@@ -1132,6 +1257,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=28806
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (PMC returned abstract). Silicone casting of cadaveric TCLs: thickness 2.1 +/- 0.8 mm (1.3-3.0), regional pattern; no correlation with hand size. Specimen count and length/width in full text (not read)."
 
 [prantil2012]
@@ -1141,6 +1267,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=33243
 read = "full"
 verified = "2026-11-16"
 licence = "NIH author manuscript in PMC (text-mining/fair-use terms; no CC licence stated)"
+licence_class = "unknown"
 notes = "Read in full. 8 fresh-frozen hands (53 y); formalin-fixed, frozen; SALS of 20 um sections. Taken: transverse length distal/proximal, caliper thickness, fibre-orientation shares."
 
 [lakshminarayanan2019]
@@ -1150,6 +1277,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6530862/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY"
+licence_class = "open"
 notes = "Read in full. 20 healthy young adults (10 F, 10 M), right hand, US at distal and proximal carpal tunnel. Taken: arch width, height and area by sex."
 
 [mathers2016]
@@ -1159,6 +1287,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 22 fresh-frozen TCLs (13 M, 9 F), radial and ulnar samples, planar biaxial test: moduli 0.76-3.38 MPa; ML > PD; ulnar > radial; no sex difference. Per-group values, strain range and law not read."
 
 [osamura2007]
@@ -1168,6 +1297,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=20403
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. SSCT in shear: controls (10 specimens, 5 fresh-frozen cadavers) G 2.7 +/- 1.8 kPa, strength 23.3 +/- 10.7 kPa; CTS patients 22.8 and 54.6 kPa."
 
 [filius2014]
@@ -1177,6 +1307,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=38450
 read = "full"
 verified = "2026-11-16"
 licence = "NIH author manuscript in PMC (text-mining/fair-use terms; no CC licence stated)"
+licence_class = "unknown"
 notes = "Read in full (methods, results). 9 cadaver forearms, FDS3 excursion at 60 mm/s vs published 2 mm/s data: damage threshold 60% vs 90% of physiological excursion. Results are ratios and figures; absolute forces not tabulated."
 
 [festenschrier2018]
@@ -1186,6 +1317,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=59858
 read = "full"
 verified = "2026-11-16"
 licence = "NIH author manuscript in PMC (text-mining/fair-use terms; no CC licence stated)"
+licence_class = "unknown"
 notes = "Review read in full. Taken: SSCT structure (layer recruitment), thickness ~1 mm (as quoted Filius 2015). No primary data."
 
 [iwamoto2006]
@@ -1195,6 +1327,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 34 wrists (24 fresh-frozen, 10 embalmed); septal attachment areas, septum 1/2 failure 51.3 +/- 15.3 N, compartment strengths ranked. Septal dimensions in full text (not read)."
 
 [taleisnik1984]
@@ -1204,6 +1337,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Supra- and infratendinous layers, six compartments and septa inserting on the radius, ECU tunnel, linea jugata. Dimensions not in abstract."
 
 [klein1999]
@@ -1213,6 +1347,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1053
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Three-layer histology (gliding hyaluronan layer, collagen-elastin middle, loose vascular outer)."
 
 [palmer1985]
@@ -1222,6 +1357,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 65 cadaver specimens; function against bowstringing and side displacement; variable structure. Dimensions (if given) in full text, not read."
 
 [fisse2021]
@@ -1231,6 +1367,7 @@ url = "https://hss-opus.ub.ruhr-uni-bochum.de/opus4/files/11239/FisseAnnaLena.pd
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0 (printed on the published version, the Wiley PDF in the Ruhr-Universitaet Bochum repository, whose licence link is creativecommons.org/licenses/by-nc-nd/4.0; Crossref agrees; read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "Read in full (methods, Table 1, results, discussion); supplementary tables not read. 74 studies, 4186 healthy adults. Taken: pooled CSA of median, ulnar and radial nerves at 8 sites with 95% CI; regression findings. Ulnar upper-arm CI misprinted in source."
 
 [chen2014radial]
@@ -1240,6 +1377,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4239776/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-SA 3.0"
+licence_class = "non-commercial"
 notes = "Read in full except image tables (Table 1 sex counts). 200 healthy Chinese volunteers 18-75 y, 10 MHz. Taken: radial-nerve CSA 4 cm above the lateral epicondyle and mid-humerus, by sex; correlations with height and weight."
 
 [theeuwes2017]
@@ -1249,6 +1387,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5658097/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 20 arms of 10 embalmed specimens (6 F, 4 M, 57-89 y); wire-marked nerve on calibrated radiographs. Taken: levels (cm above medial epicondyle and CCT) of the radial nerve's posterior-lateral and lateral-anterior transitions and branching; humerus length. Per-arm table available."
 
 [maruhashi2017]
@@ -1258,6 +1397,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5778958/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY"
+licence_class = "open"
 notes = "Read methods and Table 1. 1033 Japanese adults (screening and outpatients, 70% hypertensive). Taken: baseline brachial artery diameter 4.10 +/- 0.65 mm. Not a healthy reference cohort. Id year from accepted 2017 (issue 2018)."
 
 [vandepol2016]
@@ -1267,6 +1407,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4927614/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Read in full. 33 healthy young adults (26 M, 7 F). Taken: proximal PCHA 3.7 mm and deep brachial artery 2.3 mm diameters, origin variation shares."
 
 [kim2015radial]
@@ -1276,6 +1417,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4339866/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 3.0"
+licence_class = "open"
 notes = "Read in full. 44 healthy young Koreans (23 M, 21 F). Taken: radial artery diameter and skin depth at the wrist pulse site and 3 proximal sites, both arms (Table 2)."
 
 [mukai2020]
@@ -1285,6 +1427,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7046143/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0 (the article's statement in the Europe PMC XML PMC7046143: 'Creative Commons Attribution-Non Commercial-No Derivatives License 4.0'; Crossref agrees; read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "Read in full; Tables 1-2 are images (numbers taken from text). 20 healthy volunteers (21.8 y), left arm, at the Hueter line. Taken: depth and diameter of basilic, median cubital and cephalic veins; vein-to-median-nerve and vein-to-brachial-artery distances; nerve-artery depth relation."
 
 [mahler2011]
@@ -1294,6 +1437,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3170581/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 2.0"
+licence_class = "open"
 notes = "Read in full. 96 basilic veins of 52 healthy volunteers (14 M, 38 F, 25 y), 2-4 cm above the medial epicondyle. Taken: baseline mean diameter 5.1 +/- 1.3 mm and maneuver effects."
 
 [wang2023skin]
@@ -1303,6 +1447,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9838783/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full. 189 healthy Chinese adults (85 M, 104 F, 22-75 y), 22 and 75 MHz at 13 sites. Taken: epidermis and dermis thickness at volar/dorsal forearm and anterior/posterior upper arm, by sex and age (Tables 2-4). Units printed mm but are um. Distinct from wang2025skin."
 
 [peperkamp2019]
@@ -1312,6 +1457,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6899597/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Read in full except Fig 3 (site map, image). 49 healthy adults (23 M, 26 F), dominant arm, 6 sites. Taken: pooled dermis thickness, range of location-mean suction modulus."
 
 [laurent2007]
@@ -1321,6 +1467,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. 342 adults (205 F, 137 M, 18-70 y, three ethnic groups), 20 MHz: deltoid skin 2.02 mm. SDs and subgroup values in full text (not read)."
 
 [diridollou2000]
@@ -1330,6 +1477,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1034
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only (Unpaywall lists a publisher copy that returned a challenge page). 10 men, volar forearm, suction + ultrasound, taut-membrane model: E 129 +/- 88 kPa, sigma0 13.5 +/- 5 kPa, UER 0.42."
 
 [zahouani2009]
@@ -1339,6 +1487,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1111
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Low-pressure indentation and friction in 20 subjects 55-70 y: E* 8.3 +/- 2.1 kPa, G* 2.8 +/- 0.8 kPa; site not stated in abstract. Pailler-Mattei 2008 (same group, forearm, two-layer model) found by search but its abstract gives no numbers."
 
 [hendriks2006]
@@ -1348,6 +1497,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Suction (1, 2, 6 mm apertures) + US + OCT, two-layer FE inverse fit; one subject identified: C10 0.11 kPa (upper layer) and 0.16 MPa (reticular dermis). Site and full law not read."
 
 [niannaidh2012]
@@ -1357,6 +1507,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "Publisher's version closed (Elsevier subscription; its Crossref record has text-and-data-mining terms only, read 2026-11-16); the accepted manuscript in the UCD Research Repository is CC BY-NC-ND 3.0 Ireland (OAI record oai:researchrepository.ucd.ie:10197/4616, read 2026-11-16). Not opened: human-verification wall"
+licence_class = "non-commercial"
 notes = "Abstract only. 56 back-skin samples, uniaxial tension with DIC: UTS 21.6 MPa, failure strain 54%, initial slope 1.18 MPa, modulus 83.3 MPa; Langer-line orientation dependence. Back, not arm."
 
 [agache1980]
@@ -1366,6 +1517,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Torsion, 138 people 3-89 y: modulus doubles with age; elasticity falls after 30 y. Numerical moduli (widely quoted) not read."
 
 [escoffier1989]
@@ -1375,4 +1527,5 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Abstract only. Forearm torsion with ultrasound thickness: thickness and extensibility stable to the seventh decade, elastic recovery falls early; no sex differences except thickness. Sample size not in abstract."

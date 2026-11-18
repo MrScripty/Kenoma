@@ -8,6 +8,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5888833/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "author list checked against the article page header; primary source for medial ligament footprints"
 
 [rahman2018mcl]
@@ -17,6 +18,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6316890/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Values read from it are in reference/joints: cartilage.csv; models.csv."
 
 [rahman2018msk]
@@ -26,6 +28,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6027184/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Values read from it are in reference/joints: cartilage.csv; joint_geometry.csv; ligaments.csv; models.csv; stability.csv."
 
 [labott2018]
@@ -35,6 +38,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6033709/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "review; values from it are marked SECONDARY"
 
 [terzini2017]
@@ -44,6 +48,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5908325/"
 read = "full"
 verified = "2026-11-13"
 licence = "Copyright 2017 CIC Edizioni Internazionali (no CC licence seen)"
+licence_class = "closed"
 notes = "author list truncated in the index record"
 
 [beason2025]
@@ -53,6 +58,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11822835/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [vantrigt2021]
@@ -62,6 +68,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8130712/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "review; values from it are marked SECONDARY"
 
 [nimura2024]
@@ -71,6 +78,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11064712/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "narrative review of the group's own cadaveric work Re-read in full on 2026-11-14 (R8). The UCL section (Figs 8-10, from Hoshika et al. 2019): the PT-FDS tendinous septum arises from the anterior wall of the medial epicondyle, runs to the anterior base of the sublime tubercle and turns into the FDS deep aponeurosis over the capsule; the medial part of the brachialis tendon joins its base; septum, brachialis tendon and FDS deep aponeurosis form one tendinous complex over the capsule, and the anterior bundle of the UCL is the grossly separated collagen of that complex and the capsule. The coronoid capsule numbers (6 mm from the tip, attachment 6 and 12 mm long) are the authors' own Shimura 2016 data (registered as shimura2016). The lateral capsule is a capsulo-aponeurotic membrane (from Fukai 2022, registered as fukai2022); its micro-CT thickness map is shown only as a colour figure."
 
 [kamineni2015]
@@ -80,6 +88,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4561978/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution License"
+licence_class = "open"
 notes = "Values read from it are in reference/joints: joint_geometry.csv; ligaments.csv."
 
 [tenhave2025]
@@ -89,6 +98,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12828208/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY"
+licence_class = "open"
 notes = "read; no quantitative values extracted"
 
 [carrillo2020]
@@ -98,6 +108,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156465/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "dataset at 10.5281/zenodo.3725911 (see geometry sources)"
 
 [jang2021]
@@ -107,6 +118,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8651595/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC 4.0 (the article's statement in the Europe PMC XML PMC8651595, linking creativecommons.org/licenses/by-nc/4.0; Crossref agrees; read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "title completed from index record (truncated there); specimen count not captured"
 
 [matthias2016]
@@ -116,6 +128,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4959899/"
 read = "full"
 verified = "2026-11-13"
 licence = "not captured"
+licence_class = "unknown"
 notes = "review read; no quantitative values extracted"
 
 [lamas2023]
@@ -125,6 +138,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10721496/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0 (the article's statement in the Europe PMC XML PMC10721496; Crossref agrees; read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "title ending completed from index record (truncated there) R18d (2026-11-18, reports/r18d-wrist-druj.md section 1.4) read Table 1 in full and found that the paper's text means (for example G1 4.3/5.9/7.9 mm) do not match its own Table 1, and that the 70/20/10 % load split (already in reference/joints/ligaments.csv) is not explained; R18d uses Table 1 and not the split. Table 1 control rows: reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [angelis2019]
@@ -134,6 +148,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6436668/"
 read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution License"
+licence_class = "open"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [hohenberger2023]
@@ -143,6 +158,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10709441/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "read; only relative-change results, not tabulated"
 
 [miyamura2019]
@@ -152,6 +168,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6766381/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "20 elderly, formalin-embalmed cadaveric elbows with normal cartilage. Each bone was laser-scanned with its cartilage, and again after the cartilage had been dissolved in hypochlorite; thickness is the minimum distance between the two surfaces. Main text: regional means for the capitellum, trochlea and intermediate region, the coronoid, olecranon and bare area, the radial notch, and the radial head dish and side (rows in reference/joints cartilage.csv). The supplementary material (https://links.lww.com/JBJSOA/A109, read as text on 2026-11-14 for R8): Appendix 1 defines the measurement grids (11 sagittal by 12 radial planes on the humerus; C1-C5, O1-O5 and planes 6-11 on the trochlear notch; a 4 x 4 grid on the proximal sigmoid notch; 12 radial planes by 5 circumferences on the radial head dish and 5 levels on its side). Appendix 2 validates against microscopy on 6 humeri (donors 74-95 y): absolute error 0.024 +/- 0.017 mm (1.80 +/- 1.65 %) at 24 points. Appendix 3 gives medians, IQRs and specimen ranges by region and zone (Tables I, II, IV, V) and partial correlations of thickness with position on the ulna (Table III: the radial notch thickens anteriorly and proximally). Appendix 3 does NOT contain per-point tables; per-point values appear only as colour maps. Median rows are in reference/measurements/i_elbow_cartilage.csv. Licence CC BY-NC-ND 4.0; numbers quoted from text."
 
 [carlson2023]
@@ -161,6 +178,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10601562/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "title ending completed from index record"
 
 [menze2025]
@@ -170,6 +188,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11983330/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY"
+licence_class = "open"
 notes = "Values read from it are in reference/joints: cartilage.csv; ligaments.csv."
 
 [huang2005]
@@ -179,6 +198,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3786419/"
 read = "full"
 verified = "2026-11-13"
 licence = "author manuscript in PMC (no open licence stated)"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: cartilage.csv. Data round 3 (2026-11-15): the pooled Discussion values (equilibrium aggregate modulus HA0 0.145 +/- 0.092 MPa; equilibrium tensile modulus 3.90 +/- 2.97 MPa) tabulated in reference/measurements/i_multi_cartilage_ligament_moduli_round3.csv as candidates on the cartilage modulus entries."
 
 [jones2015]
@@ -188,6 +208,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4707938/"
 read = "full"
 verified = "2026-11-13"
 licence = "author manuscript in PMC (licence text not shown)"
+licence_class = "unknown"
 notes = "direct download was blocked by a browser check; values came through the fetch tool's summariser - verify before citing"
 
 [schleich2017]
@@ -197,6 +218,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5358826/"
 read = "full"
 verified = "2026-11-13"
 licence = "not captured"
+licence_class = "unknown"
 notes = "values came through the fetch tool's summariser - verify before citing"
 
 [bei2004]
@@ -206,6 +228,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1680082/"
 read = "full"
 verified = "2026-11-13"
 licence = "author manuscript in PMC"
+licence_class = "unknown"
 notes = "elastic-foundation method reference (knee)"
 
 [zou2022]
@@ -215,6 +238,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9263270/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY"
+licence_class = "open"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [liu2022]
@@ -224,6 +248,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8848841/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "title may continue beyond what the index record showed"
 
 [griswold2023]
@@ -233,6 +258,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10328745/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0 (the article's statement in the Europe PMC XML PMC10328745; Crossref agrees; read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "title ending reconstructed from truncated index record ('a magnetic re...')"
 
 [naghdbishi2025]
@@ -242,6 +268,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12432824/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution-Noncommercial 4.0"
+licence_class = "non-commercial"
 notes = "Values read from it are in reference/joints: models.csv."
 
 [marques2021]
@@ -251,6 +278,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8819096/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY"
+licence_class = "open"
 notes = "model files at 10.5281/zenodo.5607291"
 
 [numaguchi2021]
@@ -260,6 +288,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8492740/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "title ending may be truncated"
 
 [miguel2017]
@@ -269,6 +298,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5331076/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Values read from it are in reference/joints: ligaments.csv; models.csv."
 
 [xu2022]
@@ -278,6 +308,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9627061/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Values read from it are in reference/joints: models.csv."
 
 [stylianou2021]
@@ -287,6 +318,7 @@ url = "https://aoj.amegroups.org/article/view/5964/html"
 read = "full"
 verified = "2026-11-13"
 licence = "not captured"
+licence_class = "unknown"
 notes = "review; values from it are marked SECONDARY"
 
 [yang2024]
@@ -296,6 +328,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11445982/fullTextXML"
 read = "not read"
 verified = "2026-11-13"
 licence = "not captured"
+licence_class = "unknown"
 notes = "candidate source for distal humerus dimensions R18h (2026-11-18, reports/r18h-elbow-followups.md section 2.3) read the full text (the Table, sagittal radii); its sagittal circle radii, halved from the printed diameters, are in reference/measurements/i_multi_elbow_r18h.csv."
 
 [fisk2007thesis]
@@ -305,6 +338,7 @@ url = "https://scholarscompass.vcu.edu/etd/1434/"
 read = "abstract"
 verified = "2026-11-13"
 licence = "(c) The Author"
+licence_class = "closed"
 notes = "PDF link exists but returned HTTP 403 to automated download; contains the ligament and contact parameter tables"
 
 [spratley2009thesis]
@@ -314,6 +348,7 @@ url = "https://scholarscompass.vcu.edu/etd/1998/"
 read = "abstract"
 verified = "2026-11-13"
 licence = "(c) The Author"
+licence_class = "closed"
 notes = "PDF returned HTTP 403 to automated download"
 
 [regan1991]
@@ -323,6 +358,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1914
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "key primary for elbow ligament stiffness/failure/taut arcs - table values NOT READ. Checked 2026-11-15 (data round 2): Unpaywall lists no open copy; no open thesis or manuscript reproducing its table was found. What open sources quote from it: vantrigt2021 Table 2 and text, 8 specimens (6 F, 2 M), bone-ligament-bone, preload then 100 % of initial length per second, anterior bundle failure 260.9 +/- 71.3 N, posterior bundle 158.9 +/- 40.1 N, anterior bundle stiffness printed as 1528 N (a unit of force, so probably force per unit strain); labott2018 Table 1, anterior bundle length 21.1 mm, width 7.6 mm, n 8; dehaan2011 only qualitative. 1528 N over 21.1 mm is 72.4 N/mm, within rounding of the 72.3 N/mm the line and solid models use (our arithmetic), so the models' anterior-bundle target is most likely this quoted number divided by the quoted length."
 
 [morrey1985]
@@ -332,6 +368,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:4064
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [morrey1983]
@@ -341,6 +378,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:6638
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [fuss1991]
@@ -349,6 +387,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2050
 read = "abstract"
 verified = "2026-11-13"
 licence = "free in PMC as scanned page images"
+licence_class = "unknown"
 notes = "PDF blocked by a browser check; body text is images only"
 
 [callaway1997]
@@ -358,6 +397,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9278
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [floris1998]
@@ -367,6 +407,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9752
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [dugas2007]
@@ -376,6 +417,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1758
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [camp2019]
@@ -385,6 +427,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3052
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "RCL and annular ligament footprints are in the full text - NOT READ"
 
 [frangiamore2018]
@@ -394,6 +437,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2926
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [hackl2016]
@@ -403,6 +447,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2724
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [moritomo2007]
@@ -412,6 +457,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1776
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [olsen1996]
@@ -421,6 +467,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8742
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv; stability.csv."
 
 [seki2002]
@@ -430,6 +477,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1184
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [dunning2001]
@@ -439,6 +487,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1174
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [bozkurt2005]
@@ -448,6 +497,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1561
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [tubbs2006]
@@ -456,6 +506,7 @@ url = "https://journals.viamedica.pl/folia_morphologica/article/download/16087/1
 read = "full"
 verified = "2026-11-14"
 licence = "not stated (Copyright 2006 Via Medica; free download)"
+licence_class = "closed"
 notes = "Read in full on 2026-11-14 for R8 (3 pages, text; publisher PDF). 30 formalin-fixed cadavers (60 sides), 50-85 y (mean 77). Anterior capsule opened, annular ligament transected and retracted, radius retracted laterally. Quadrate ligament present in all, distinct from the circumferential annular fibres, uniform in thickness (no anterior/middle/posterior difference), not cribriform. Length 11 mm (8-14), width 8 mm (4-11), thickness 1 mm (1-2). Attaches the medial neck of the radius to the lateral ulna just inferior to the radial notch; laterally blends into the annular ligament where that attaches to the anterior and posterior aspects of the notch. Most taut at a mean 95 deg (85-98) supination and 30 deg (20-35) pronation; after transection supination increased 12 deg mean (10-20) and pronation 6 deg (5-8); no side or sex difference. Quotes Kaplan 1964: 12-15 mm long, 8-10 mm wide (secondary). No distances to bony landmarks. Results, Discussion, Figs 1-2. Rows in reference/measurements/i_elbow_ligament_geometry.csv; earlier abstract-level rows in reference/joints ligaments.csv and stability.csv."
 
 [tubbs2007]
@@ -465,6 +516,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1668
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [reichel2013]
@@ -474,6 +526,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2320
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [sojbjerg1987]
@@ -483,6 +536,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3568
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [hotchkiss1987]
@@ -492,6 +546,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3625
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [morrey1991]
@@ -500,6 +555,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2009
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [safran2005]
@@ -509,6 +565,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1614
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: stability.csv."
 
 [hotchkiss1989]
@@ -518,6 +575,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2703
 read = "abstract"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0 per Elsevier's Crossref record for the version of record (https://api.crossref.org/works/10.1016/0363-5023(89)90017-8, from 2009-03-31, read 2026-11-16); the publisher's page was not reachable (HTTP 403) and Europe PMC marks the link 'Subscription required': either non-commercial or closed, not open to commercial use"
+licence_class = "non-commercial"
 notes = "Values read from it are in reference/joints: ligaments.csv; stability.csv."
 
 [pfaeffle1996]
@@ -527,6 +585,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8893
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [skahen1997]
@@ -536,6 +595,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9471
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [noda2009]
@@ -545,6 +605,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1921
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [moritomo2009]
@@ -554,6 +615,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1934
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [schuind1991]
@@ -563,6 +625,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1748
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [markolf1998]
@@ -572,6 +635,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9655
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [bigliani1992]
@@ -581,6 +645,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1740
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [ticker1996]
@@ -590,6 +655,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8872
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [boardman1996]
@@ -599,6 +665,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8872
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [obrien1990]
@@ -608,6 +675,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2252
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [soslowsky1994]
@@ -617,6 +685,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8020
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "issue number not shown in index record"
 
 [smith2008]
@@ -626,6 +695,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1803
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [carey2000]
@@ -635,6 +705,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1088
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "abstract view was truncated after the superior-anterior cartilage value"
 
 [savelberg1992]
@@ -644,6 +715,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1583
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [nowalk1991]
@@ -653,6 +725,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2020
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [feipel1997]
@@ -662,6 +735,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9253
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "abstract has no measurements"
 
 [schenck1994]
@@ -671,6 +745,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8119
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "the only elbow cartilage material-property source found; numbers NOT READ"
 
 [graichen2000]
@@ -680,6 +755,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1077
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: cartilage.csv."
 
 [springer1998]
@@ -689,6 +765,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9728
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "German-language article"
 
 [yeung2015]
@@ -698,6 +775,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2652
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: cartilage.csv."
 
 [giannicola2017]
@@ -707,6 +785,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2813
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: cartilage.csv; joint_geometry.csv."
 
 [soslowsky1992]
@@ -716,6 +795,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1446
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "abstract: mating radii within 2 mm in 88% and within 3 mm in all; sphericity deviation <1% of radius; thickness numbers not in abstract"
 
 [athanasiou1991]
@@ -725,6 +805,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2010
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "abstract has no numbers; no value recorded"
 
 [blankevoort1991]
@@ -734,6 +815,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1761
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "abstract has no numbers; method described qualitatively"
 
 [weiss2001]
@@ -743,6 +825,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1173
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "abstract has no numbers"
 
 [ericson2003]
@@ -752,6 +835,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1279
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [london1981]
@@ -760,6 +844,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7217
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [morrey1976]
@@ -769,6 +854,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1270
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [vanroy2005]
@@ -778,6 +864,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1633
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [an1984]
@@ -787,6 +874,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:6491
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [shiba1988]
@@ -796,6 +884,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3171
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [tay2010]
@@ -805,6 +894,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2048
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [king2001]
@@ -814,6 +904,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1117
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [sabo2011]
@@ -823,6 +914,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2145
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [morrey1988]
@@ -832,6 +924,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3343
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [goel1982]
@@ -841,6 +934,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7120
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [stormont1985]
@@ -850,6 +944,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:4008
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "abstract: silicone casting judged best technique; no numbers"
 
 [eckstein1995]
@@ -859,6 +954,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8579
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "title ending completed from truncated index record; part I (contact areas and pressures) NOT READ"
 
 [wiegner1986]
@@ -868,6 +964,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3783
 read = "abstract"
 verified = "2026-11-13"
 licence = "free in PMC as scanned page images"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv."
 
 [hayes1977]
@@ -877,6 +974,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:5983
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "index record has no abstract; nothing recorded"
 
 [fisk2009]
@@ -886,6 +984,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1915
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: models.csv."
 
 [spratley2011]
@@ -895,6 +994,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2113
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: models.csv; stability.csv."
 
 [rahman2016mep]
@@ -904,6 +1004,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2683
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "holds the zero-load lengths and specimen cartilage thicknesses reused by rahman2018mcl"
 
 [rahman2016jor]
@@ -913,6 +1014,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2676
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: models.csv."
 
 [renani2017]
@@ -922,6 +1024,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2889
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: models.csv."
 
 [willing2013]
@@ -931,6 +1034,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2366
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: models.csv."
 
 [kimmiller2016]
@@ -940,6 +1044,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2654
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Values read from it are in reference/joints: joint_geometry.csv; models.csv."
 
 [kusins2016]
@@ -949,6 +1054,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2695
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "validated on a linked implant phantom, not native joint contact"
 
 [spinner1970]
@@ -958,4 +1064,5 @@ url = "https://actaorthop.org/actao/article/download/29965/34841/83434"
 read = "full"
 verified = "2026-11-14"
 licence = "not stated (freely downloadable journal archive)"
+licence_class = "unknown"
 notes = "Read in full on 2026-11-14 for R8 (16 pages, text; Acta Orthopaedica free archive PDF; the Taylor & Francis DOI page returned HTTP 403 and was not used). 50 elbows, fresh and preserved, sequential sectioning and simulated Monteggia lesions, plus 25 clinical cases. Quadrate ligament (of Denuce): from the lateral side of the proximal ulna just distal to the proximal radio-ulnar joint to the radial neck just distal to the articular margin, the radial attachment in line with the bicipital tuberosity; anterior and posterior borders, the anterior denser and stronger, the centre thin. In full supination the anterior border is taut and wraps the neck, drawing the head into the notch, posterior slack; in full pronation the posterior fibres are taut, anterior slack; lax in neutral. Orbicular (annular) ligament reinforced by anterior and posterior components of the RCL. Anterior radial head dislocation with intact ulna required division of the orbicular ligament, the posterior quadrate border and the oblique cord with the proximal 1/3-1/2 of the interosseous membrane. One adult radial head measured 1 inch by 7/8 inch (Fig. 1). No ligament dimensions."

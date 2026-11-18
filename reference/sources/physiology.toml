@@ -16,6 +16,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1357553/"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (free to read in PubMed Central as scanned pages)"
+licence_class = "unknown"
 notes = "All 23 scanned pages were read as images. Used for: the plateau of tension between 2.05 and 2.2 µm and the steeper fall below about 1.67 µm (Summary, p. 176–177); the corners of the summary curve at 1.27, 1.67, 2.0, 2.25 and 3.65 µm with 84 % tension at 1.67 µm (Fig. 12); mean tensions near the plateau and the greatest tension of 2.2–3.4 kg/cm² at 3–4 °C (Table 1); filament lengths of 1.6 µm (thick) and 2.05 µm (thin, tip to tip through the Z line), a bridge-free zone of 0.15–0.2 µm and a Z line of 0.05 µm, taken by the authors from Page & H. E. Huxley 1963 and H. E. Huxley 1963 (p. 184); the stages of overlap (Fig. 14); tension in proportion to the number of bridges overlapped (p. 185); nearly constant speed of unloaded shortening between 3.10 and 1.95 µm (pp. 182–183). Frog fibres. Bibliographic details checked against the OpenAlex record for the DOI."
 
 [herbert1995]
@@ -28,6 +29,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1157912/"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (free to read in PubMed Central as scanned pages)"
+licence_class = "unknown"
 notes = "The nine text pages (523–531) were read as page images; the last page holds references only. Used for: resting pennation of brachialis 9.0 ± 2.0° (SD, eight subjects, ultrasound) and 22–30° (mean 24.7 ± 2.4°) in a maximal isometric contraction with the elbow at 90°; no effect of elbow angle on pennation in the relaxed muscle; the authors' own test of the constant-thickness planar model (30 % fibre shortening would raise pennation by only 4°, a quarter of what was seen; the observed change would need 61 % shortening); their observation that the muscle thickens as it contracts (p. 530)."
 
 [lieber2000]
@@ -39,6 +41,7 @@ url = "https://blog.ufes.br/lucasgf/files/2012/02/Functional-and-clinical-signif
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2000 John Wiley & Sons; read from an unofficial copy)"
+licence_class = "closed"
 notes = "Pages 1647–1653 were read (definitions of muscle architecture, experimental determination, the cross-sectional area equation and its verification, fibre rotation, fibre length); the sections on individual human muscles, motor units and adaptation were not. Used for concepts only, not for numbers: architecture as the arrangement of fibres relative to the axis of force generation; physiological cross-sectional area as muscle volume divided by fibre length, proportional to maximum force and almost never equal to a cross-section seen in an image; fibre length in proportion to excursion and to maximum shortening velocity; fibres rotating as a muscle shortens. The chapter 'What a muscle is' takes these further points, and three numbers, from the same pages: fibres are of much the same diameter from muscle to muscle, and a fibre may end inside its fascicle (p. 1648); fibre length is as a rule measured on bundles of 5 to 50 fibres, on preserved muscle, and normalised to one sarcomere length (p. 1649); in guinea-pig muscles the greatest force was in proportion to physiological cross-sectional area for every muscle except the soleus, with a slope of 22.5 N/cm² that the authors offer as a nominal specific tension for mammalian muscle (p. 1650, replotting Powell et al.); in single frog fibres the greatest shortening velocity is in direct proportion to fibre length, a cat muscle of two parts in series shortens at the sum of the parts' velocities, no comprehensive study had confirmed the relation of fibre length to velocity quantitatively in mammalian muscle, and fibres ending end to end may act as one fibre of the whole length (pp. 1651–1652); in human limb muscles fibre length is about 0.2 to 0.6 of muscle length (p. 1653)."
 
 [bolanos2022]
@@ -51,6 +54,7 @@ url = "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.20
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY (stated in the article)"
+licence_class = "open"
 notes = "A 32-page review. The abstract, section 2.1 (history), section 2.2 (the sequence of events) and the summary statements of section 3.1 on calcium transients were read; the remaining sections on molecular structure, mitochondria, store-operated entry and pharmacology were not. Used for: the chain from action potential through the tubular system to calcium release from the sarcoplasmic reticulum, calcium binding to troponin C on the thin filaments, and removal of calcium by the reticulum's pump; an action potential lasting 1.5–2.5 ms; calcium release peaking 2–3 ms after the action potential; contraction beginning 2–3 ms after release starts (room temperature); calcium transients that rise in 1.0–1.8 ms and decay over 13–25 ms in the fastest fibre types and up to 80 ms in the slowest, with the pump still working after 60 ms."
 
 [seiberl2015]
@@ -63,6 +67,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4463830/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0 (stated in the article)"
+licence_class = "open"
 notes = "Read as the article XML: abstract, introduction, methods, results with Tables 1–3, and discussion. Used for: the definitions of residual force enhancement (steady force after an active stretch higher than in a purely isometric contraction at the same length) and force depression (lower after active shortening); the measured sizes in the electrically stimulated human adductor pollicis, 14 men: 116.4 ± 7.4 % of the isometric reference after a 30° stretch and 84.7–91.0 % after 10–30° of shortening; the statement that the mechanisms are not entirely understood."
 
 [zhang2022]
@@ -75,4 +80,5 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9531057/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC 4.0 (stated in the article)"
+licence_class = "non-commercial"
 notes = "Read as the article XML: abstract, the biomechanical testing methods, Table 1, the mechanical results and the limitations; the histology and biochemistry sections were not read. Used for the untreated (fresh-frozen) control group only, ten human donor tendons pulled to failure at 2 mm/s: maximum strain 8.1 ± 2.1 %, maximum stress 54.2 ± 7.1 MPa, ultimate load 513.9 ± 164.1 N, elastic modulus 878 ± 217 MPa, cross-section 9.4 ± 2.2 mm² (mean ± SD). Caveats stated in the paper or evident from its methods: the tendons were not all from one anatomical site, and strain was measured between the clamps from the length under a 25 N preload."
