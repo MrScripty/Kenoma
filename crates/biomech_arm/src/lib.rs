@@ -9,10 +9,12 @@
 // basic operation of this code, and sizes are checked where data enters.
 #![allow(clippy::indexing_slicing)]
 
+pub mod capsule;
 pub mod cartilage_layers;
 pub mod definition;
 pub mod elbow_incongruity;
 pub mod elbow_seating;
+pub mod girdle;
 pub mod ligament_solids;
 pub mod radial_play;
 pub mod real_elbow;
@@ -29,6 +31,8 @@ pub mod tissue_stress;
 pub mod tissue_surfaces;
 pub mod tissue_viscoelastic;
 
+pub use girdle::Girdle;
+use girdle::{carry_on_girdle, girdle_link, girdle_skeleton};
 pub use scaling::SHORTEST_TENDON;
 
 use biomech::model::{Model, Muscle, Tendon};
@@ -82,6 +86,8 @@ pub enum ArmError {
     UnknownLandmark(String),
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
+    #[error("the girdle: {0}")]
+    Girdle(String),
 }
 
 /// A joint coordinate of the arm.
@@ -386,8 +392,32 @@ impl Arm {
         Self::from_json(ATLAS_ARM_JSON, tendon)
     }
 
-    /// Builds the skeleton and its muscles from a definition.
+    /// Builds the skeleton and its muscles from a definition, with the
+    /// collar bone and shoulder blade fixed to the thorax.
     pub fn assemble(definition: ArmDefinition, tendon: Tendon) -> Result<Self, ArmError> {
+        Self::assemble_with(definition, tendon, Girdle::Fixed)
+    }
+
+    /// The arm built from the anatomy atlas with its shoulder girdle
+    /// assembled as `girdle` says.
+    pub fn atlas_with(tendon: Tendon, girdle: Girdle) -> Result<Self, ArmError> {
+        Self::assemble_with(serde_json::from_str(ATLAS_ARM_JSON)?, tendon, girdle)
+    }
+
+    /// Builds the skeleton and its muscles from a definition, with the
+    /// shoulder girdle assembled as `girdle` says ([`girdle`]).
+    pub fn assemble_with(
+        definition: ArmDefinition,
+        tendon: Tendon,
+        girdle: Girdle,
+    ) -> Result<Self, ArmError> {
+        let moving = match (girdle, &definition.girdle) {
+            (Girdle::Fixed, _) => None,
+            (Girdle::Rhythm, Some(found)) => Some(found.clone()),
+            (Girdle::Rhythm, None) => {
+                return Err(ArmError::Girdle("the definition has no girdle".into()))
+            }
+        };
         if definition.schema != SCHEMA {
             return Err(ArmError::Schema {
                 found: definition.schema,
@@ -396,6 +426,8 @@ impl Arm {
         let mut links: Vec<LinkSpec> = Vec::new();
         let mut bodies: Vec<Body> = Vec::new();
         let mut coordinates = Vec::new();
+        let mut head_slides: Vec<usize> = Vec::new();
+        let mut head_centre: Option<Vector3<f64>> = None;
         for body in &definition.bodies {
             if bodies.iter().any(|known| known.name == body.name) {
                 return Err(ArmError::Duplicate {
@@ -423,6 +455,35 @@ impl Arm {
                     value: body.mass,
                 });
             }
+            let parent = match (&moving, parent) {
+                (Some(found), Some((link, origin)))
+                    if body.joints.iter().any(|j| j.coordinate == found.flexion) =>
+                {
+                    // The head of the humerus rides on the shoulder blade:
+                    // three driven slides carry the joint centre.
+                    let centre = vector(&body.joint_centre);
+                    for (step, axis) in [Vector3::x(), Vector3::y(), Vector3::z()]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        head_slides.push(links.len());
+                        links.push(girdle_link(
+                            format!("{}:glenohumeral:{step}", body.name),
+                            if step == 0 { link } else { links.len() - 1 },
+                            Joint::Prismatic { axis },
+                            Matrix3::identity(),
+                            if step == 0 {
+                                centre - origin
+                            } else {
+                                Vector3::zeros()
+                            },
+                        ));
+                    }
+                    head_centre = Some(centre);
+                    Some((links.len() - 1, centre))
+                }
+                (_, parent) => parent,
+            };
             links.extend(body_links(body, parent, links.len(), &mut coordinates)?);
             bodies.push(Body {
                 name: body.name.clone(),
@@ -431,11 +492,30 @@ impl Arm {
                 meshes: body.meshes.clone(),
             });
         }
-        let skeleton = Multibody::new(&links, vector(&definition.gravity))?;
+        let mut skeleton = Multibody::new(&links, vector(&definition.gravity))?;
+        let mut muscle_definitions = definition.muscles.clone();
+        if let Some(found) = &moving {
+            let centre = head_centre.ok_or_else(|| {
+                ArmError::Girdle(format!(
+                    "no body carries the coordinate `{}`",
+                    found.flexion
+                ))
+            })?;
+            skeleton = girdle_skeleton(
+                found,
+                &links,
+                &head_slides,
+                centre,
+                &coordinates,
+                &mut bodies,
+                vector(&definition.gravity),
+            )?;
+            carry_on_girdle(found, &mut muscle_definitions)?;
+        }
 
         let activation = &definition.activation;
-        let mut muscles = Vec::with_capacity(definition.muscles.len());
-        for muscle in &definition.muscles {
+        let mut muscles = Vec::with_capacity(muscle_definitions.len());
+        for muscle in &muscle_definitions {
             if muscles
                 .iter()
                 .any(|known: &Muscle| known.name == muscle.name)
@@ -474,8 +554,23 @@ impl Arm {
                 activation_smoothing: activation.smoothing,
             });
         }
+        let mut model = Model::new(skeleton, muscles, tendon);
+        if let Some(found) = &moving {
+            let lines = girdle::capsule_lines(found, &bodies)?;
+            if !lines.is_empty() {
+                model = model.with_elements(
+                    lines
+                        .into_iter()
+                        .map(|line| {
+                            std::sync::Arc::new(line)
+                                as std::sync::Arc<dyn biomech::joint::ForceElement>
+                        })
+                        .collect(),
+                );
+            }
+        }
         Ok(Self {
-            model: Model::new(skeleton, muscles, tendon),
+            model,
             coordinates,
             bodies,
             definition,

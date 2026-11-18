@@ -457,3 +457,42 @@ The atlas elbow, which the book's chapters and labs run, is unchanged, so nothin
   - The tie's lever is 8–19 mm, against the 31–37 mm R17 derives.
   - So the cut joint stays linear only to 4 N·m, at 0.58–0.64 N·m/° against `solitro2021`'s 1.26 ± 0.32. By 5 N·m the head is levered off the capitellum.
 - **Candidate new section** (R17 section 6, "Travel without stretch"): the 1 mm offset that gives the measured travel with no stretch of the ring is now a model fact the section can cite.
+
+## From round P21 (the two unexplained failures; `reports/p21-two-failures.md`)
+
+Nothing changes while `Tracking::stretch_from_present_pose` is off. If the owner makes it the default:
+
+- **`book/src/muscle/whole-arm-1d.md` line 301** ("The arm still follows its target, to within 0.22°"): becomes 0.040° on the dev build (re-measure on the lab's build). The fibre work (8.926 J) and the energy gained (8.221 J) are unchanged to three figures.
+- **Every chapter number from a stretching-tendon run that plans ahead** (whole arm in `atlas_shoulder.rs`, `real_elbow.rs`, the `weight_curl`, `reach_task` and `real_elbow` labs): re-measure. None was re-measured in P21.
+- **I47's explanation** wherever the book or the issues give the curl's stray as tendon-force lag: the cause was the controller finding the tendon's rate of stretch at the predicted pose's path length.
+
+## From joint round 5 (seating under valgus; `reports/joint-round5-seating.md`)
+
+The atlas elbow, which the chapters and labs run, changes only by the trochlea's curvature ramp beyond its crests:
+
+- **`book/src/joints/real-elbow.md`:42** ("At 30° it tips 29.2°"): 29.3°.
+- **`book/src/joints/real-elbow.md`:90–92** (anterior bundle cut): 29.23° → 29.31°, 13.46° → 13.47°, 8.54° → 8.53° (the gains 26.6°, 11.0°, 6.3° unchanged).
+- **`book/src/joints/real-elbow.md`:41 and :76, `book/src/joints/balance.md`:122** (varus at 60°, 3.68°): 3.69°.
+- **Wherever P20's stall at 139° is described** (if a chapter quotes it): the profile's second derivative is now continuous beyond the crests (a 2 mm ramp), and the lab's first search balances at every degree.
+
+If the seated elbow is adopted, joint round 4's proposals above change again:
+
+- **The seated curl's quoted numbers** (JR4's 0.669°, 9.430 J, 3499 steps): 0.185°, 9.369 J, 2755 steps; deepest overlap 62.9 %; peak joint force 354 N (253 ulnar, 120 radial); the ring is damped like the other ligaments (0.5 N·s/mm, `rahman2018mcl`).
+- **The radial head's travel** (JR4's 1.22 mm unloaded, 1.76–2.64 mm at 40–80 N): 1.18 mm unloaded and 1.17 mm at 10 N against `kim2011`; 1.59 and 2.44 mm at 40 and 80 N, leads beside `galik2007`'s 2.1 mm.
+- **The incongruity sentence:** at most 0.3 mm towards the notch's tips (`eckstein1993`); over the outline 4.2–14.8 % at 10 N and 57.3–62.8 % at 1280 N.
+- **The seated cartilage law:** the large-strain foundation (`bei2004`), which cannot be compressed through its thickness.
+- **Wherever the valgus restraint after the anterior bundle is cut is discussed** (e.g. `book/src/joints/ligaments-3d.md`): JR4's "the head is levered off the capitellum by 5 N·m" is replaced. The give-way was the olecranon tip sinking through linear cartilage; with the large-strain law the cut joint holds to 5 N·m at 0.54–0.56 N·m/° (`solitro2021` 1.26), with the posterior bundle at 174–177 N. Intact 1.47–1.50 N·m/° (1.52 measured).
+- **Candidate new sections** (R18h section 8): "Smooth to the second derivative" (the ramp and P20's stall, now a model fact) and "What a rig measures" (the closed chain: height held balances, height free does not).
+
+## From shoulder round 1 (2026-11-18)
+
+The girdle is built behind `Girdle::Rhythm` and is not yet the default, so no quoted number changes yet. When the owner makes it the default, these sentences change (`reports/shoulder-round1-girdle.md`):
+
+- `book/src/muscle/whole-arm-1d.md:28` "The model has five rigid parts: the shoulder blade and collar bone, which are fixed in space" -> seven parts; the clavicle and scapula move with the humerus by a measured rhythm.
+- `book/src/muscle/whole-arm-1d.md:274` shoulder strength against Holzbaur's men: abduction 0.41 -> 0.21, adduction 1.29 -> 1.22 (with the reason: the scapula's muscles are absent).
+- `book/src/muscle/whole-arm-1d.md:270` the Ackland comparison: still three of the other sign (subscapularis now in abduction at 94°) and nine far (teres major in flexion replaces subscapularis).
+- `book/src/muscle/whole-arm-1d.md:322` and `book/src/arm/anatomy.md:213` "The scapula and clavicle are fixed": the girdle moves by a rhythm; what stays left out is its own muscles and its free motion on the ribs.
+- `book/src/skeleton/joints.md:108` the shoulder blade and collar bone: add the SC and AC centres and the rhythm.
+- The whole-arm run's quoted numbers (0.30°, 9.88 J, 0.87 J, 9.01 J; infraspinatus 0.80, deltoid_acromial 0.68, deltoid_clavicular 0.56) -> 0.31°, 9.90 J, 0.87 J, 9.04 J; deltoid_clavicular 0.74, infraspinatus 0.68, deltoid_acromial 0.62.
+- `models/arm/spec.toml` findings ("The shoulder is a ball joint ... the shoulder blade and collar bone are fixed to the trunk"; shoulder strength) when the default changes.
+- New sections R18c proposes, now with a model to describe: "How the atlas was posed" (the rest-pose fit against the ribs) and "Ligaments that only work at the ends" (the capsule lines).

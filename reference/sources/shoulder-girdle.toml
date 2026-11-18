@@ -15,6 +15,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311/"
 read = "full"
 verified = "2026-11-14"
 licence = "not stated (copyright 2009 The Journal of Bone and Joint Surgery, Inc.; PMC copyright notice)"
+licence_class = "closed"
 notes = "Body text and Table I read in full on the PMC page. NOT read: the online Appendix (supp_91_2_378__1.pdf, 'specific data values during raising and lowering of the arm'), because PMC serves it only after a browser check; Figs. 5-A to 5-D are plots. 12 subjects, transcortical bone pins in clavicle, scapula and humerus, electromagnetic sensors; flexion, scapular plane abduction (40 deg anterior to the coronal plane) and coronal abduction; data analysed to 120 deg humerothoracic elevation, which all subjects reached; ISB-based axes. Taken by this project, in h_shoulder_rhythm_measured.csv: Table I (angles with the arm at the side, mean and SE); the start, end and change of each sternoclavicular, acromioclavicular, scapulothoracic and glenohumeral angle during elevation averaged over the three planes (Results text); the differences between planes (Results text); the ratio of glenohumeral elevation to scapular upward rotation, 2.1 (abduction), 2.4 (flexion), 2.2 (scapular plane) (Results, first paragraph). The 'end position' of the averaged changes is not tied to a stated humerothoracic angle."
 
 [kolz2021]
@@ -24,6 +25,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7924070/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0 (author manuscript, PMC7924070); data set CC BY 4.0 at Zenodo, doi 10.5281/zenodo.4289456 (not downloaded)"
+licence_class = "open"
 notes = "Body text and Table 1 read in full; Figures 3-7 are plots (captions read). 20 healthy subjects in two age groups (<35 y: 26 +/- 3 y; >45 y: 58 +/- 7 y; 5 M / 5 F each), right shoulders; biplane fluoroscopy at 100 Hz with CT bone models, torso by skin markers; HT and GH decomposed X-Z'-Y'' (elevation, plane, axial rotation), ST Y-X'-Z'' (ISB). Taken by this project, in h_shoulder_rhythm_measured.csv: Table 1 (start, end and range of every HT, ST and GH angle in scapular plane abduction and in external rotation with the arm at the side, both age groups, mean and SD); the text values for the behind-the-back poses (Results, Static Poses: about 10 deg more scapular medial rotation and 5 deg more anterior tilt than at rest); the incremental scapulohumeral rhythm near 2:1 (Figure 7 caption). The Zenodo data set holds subject-specific kinematic trajectories and is the open route to a rhythm fitted per degree of elevation (scapular plane only)."
 
 [seth2016]
@@ -33,6 +35,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4712143/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (body text, Tables 1-3; figures are plots). The scapulothoracic joint of the Seth 2019 model: four coordinates (abduction and elevation placing the scapular joint frame on a thoracic ellipsoid, upward rotation about the surface normal, winging); sternoclavicular joint a universal joint without axial rotation 'since axial rotation cannot be accurately measured and the conoid ligament limits axial rotation'; acromioclavicular joint a ball joint; segment dimensions and joint locations from Holzbaur 2005; Table 1 lists published girdle models by kind (regression rhythms: Holzbaur 2005, Dickerson 2007, Saul 2015). Fitted to one subject's bone-pin data from Ludewig's laboratory, mean marker error 1.9 mm. Taken by this project, in h_shoulder_rhythm_models.csv: the joint structure, the accuracy and the one-subject upward rotation peak; the critique that regression rhythms cannot represent shrugging or independent scapular motion."
 
 [stanford-va-upper-limb-model]
@@ -40,7 +43,8 @@ citation = "Holzbaur KRS, Murray WM, Delp SL. Stanford VA upper limb model, Open
 url = "https://raw.githubusercontent.com/hbwangxjtu/OpenSimPY/c66c3bb94d83d227149f07a575225646cbde6c9d/Original%20Files%20-%20UpperExtremityModel/Stanford%20VA%20upper%20limb%20model_0.osim ; official release https://simtk.org/frs/?group_id=324"
 read = "full"
 verified = "2026-11-14"
-licence = "BSD 3-Clause, with the request to cite Holzbaur et al. 2005 (SimTK release page, licence text in reference/_staging/opensim/models/licence-evidence/holzbaur2005_stanford-va-upper-limb_simtk.txt)"
+licence = "BSD 3-Clause, with the request to cite Holzbaur et al. 2005 (SimTK release page, licence text in reference/opensim/licence-evidence/holzbaur2005_stanford-va-upper-limb_simtk.txt)"
+licence_class = "open"
 credit_to = "OpenSim and SimTK, Stanford University"
 credit_for = "The Stanford VA upper limb model of Holzbaur, Murray and Delp (Stanford University and VA Palo Alto Health Care System), whose shoulder rhythm is recorded in the reference data."
 notes = "The model file of holzbaur2005, read from a third-party copy of the SimTK release (the official download needs a login); sha256 4fbc7224acf3a20d255d6d934c11cabc5cf33319aa4eb40c760f0d741475f056; not committed. Read in full for the girdle: joints sternoclavicular (two rotations, no clavicle axial rotation), unrotscap, acromioclavicular (three rotations), unrothum, shoulder0-2 (elv_angle, shoulder_elv, shoulder_rot); every girdle rotation is a straight-line function of shoulder_elv (two-point NaturalCubicSpline couplers), with slopes -0.242001 (sternoclavicular_r2), 0.102500 (sternoclavicular_r3), 0.178000 (acromioclavicular_r1), -0.049000 (acromioclavicular_r2) and 0.396000 (acromioclavicular_r3) rad per rad; the unrot joints undo these rotations so that the humerus angles are thoracohumeral and the girdle only carries the glenohumeral centre and the girdle's muscle points. Taken by this project: the joint locations, axes, couplers and coordinate ranges (h_shoulder_rhythm_models.csv) and the rhythm they imply in ISB angles, computed here (h_shoulder_rhythm_holzbaur_computed.csv). The file does not say which terms of de Groot and Brand 2001 were kept or at which plane of elevation the simplification was taken."
@@ -50,7 +54,8 @@ citation = "Saul KR, Hu X, Goehler CM, Vidt ME, Daly M, Velisar A, Murray WM. Mo
 url = "https://raw.githubusercontent.com/ross-wilkinson/moco-cycling-standing/debdcdbd1034a3c1da9f85063098930743042211/resources/MoBL-ARMS%20Upper%20Extremity%20Model/Benchmarking%20Simulations/4.1%20Model%20with%20Millard/MOBL_ARMS_module1_nomuscles.osim ; official release https://simtk.org/frs/?group_id=657"
 read = "full"
 verified = "2026-11-14"
-licence = "BSD 3-Clause for non-commercial use only; commercial use needs a licence (the SimTK release page https://simtk.org/frs/?group_id=657, read 2026-11-13: 'open sourced solely for non-commercial purposes ... under the BSD 3-Clause License'; text in reference/_staging/opensim/models/licence-evidence/mobl-arms_saul2015_simtk.txt)"
+licence = "BSD 3-Clause for non-commercial use only; commercial use needs a licence (the SimTK release page https://simtk.org/frs/?group_id=657, read 2026-11-13: 'open sourced solely for non-commercial purposes ... under the BSD 3-Clause License'; text in reference/opensim/licence-evidence/mobl-arms_saul2015_simtk.txt)"
+licence_class = "non-commercial"
 credit_to = "OpenSim and SimTK, Stanford University"
 credit_for = "The MoBL-ARMS upper limb model of Saul and co-authors (North Carolina State University and others), whose shoulder rhythm is recorded in the reference data."
 notes = "The model file of saul2015, read from a third-party copy of the SimTK release; sha256 fa0663e0959059b803fdc122694279dc24d187fba7860553fb6fa93ad1fc2188; not committed. Girdle joints, axes and the five girdle couplers are those of the Stanford VA file (end points equal to six digits); ranges elv_angle -95 to 130 deg, shoulder_elv 0 to 180 deg, shoulder_rot -90 to 120 deg, with elv_angle and shoulder_rot locked in this benchmarking file. Taken by this project: those facts, in h_shoulder_rhythm_models.csv. Because of the non-commercial clause nothing of this file is copied into the model."
@@ -61,6 +66,7 @@ doi = "10.1016/S0268-0033(01)00065-1"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11714550%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (journal closed; the TU Delft repository record refused automated access). 10 subjects, 23 humerus positions with the arm supported and a 20 N abduction or adduction force at the elbow; five linear regression equations predict clavicle and scapula orientation from humerus orientation, initial posture and force direction; morphology and gender did not contribute; validated on an independent group. The source of the Holzbaur 2005 and Saul 2015 rhythm (holzbaur2005, Joint Kinematics). No coefficient is taken from it; the coefficients used by those models are read from their files (stanford-va-upper-limb-model)."
 
 [mcclure2001]
@@ -69,6 +75,7 @@ doi = "10.1067/mse.2001.112954"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11408911%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 8 healthy volunteers, two bone pins in the scapular spine; scapular plane elevation: upward rotation 50 (SD 4.8) deg, posterior tilt 30 (SD 13.0) deg, external rotation 24 (SD 12.8) deg; mean ratio of glenohumeral to scapulothoracic motion 1.7:1. Leads in h_shoulder_rhythm_measured.csv (read_depth abstract)."
 
 [inman1944]
@@ -76,6 +83,7 @@ citation = "Inman VT, Saunders JB deC M, Abbott LC (1944). Observations on the f
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8804269%20AND%20SRC:MED&resultType=core"
 read = "registry"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Bibliographic record of the 1996 reprint only (no abstract, no open copy found). Cited by Ludewig 2009 as the first account of the combined clavicular, scapular and humeral contributions to arm elevation. Nothing taken; the often-quoted 2:1 ratio is not used from this source."
 
 [xu2014]
@@ -84,6 +92,7 @@ doi = "10.1016/j.jbiomech.2014.01.043"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24534377%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 38 participants, 118 static postures over the reach of the right hand; regression of clavicle and scapula Euler angles on humerus orientation (with or without age, gender, anthropometry); validation r^2 0.19-0.65, RMSE 6.62-11.13 deg. Lead in h_shoulder_rhythm_measured.csv; no coefficient is available from the abstract."
 
 [xu2016]
@@ -93,6 +102,7 @@ url = "https://uwspace.uwaterloo.ca/items/3b593f8b-be4f-4681-8850-0885954c9445"
 read = "abstract"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0: Elsevier's Crossref record for the version of record (https://api.crossref.org/works/10.1016/j.jelekin.2015.07.005, read 2026-11-16), and the UWSpace record of the manuscript ('This manuscript version is made available under the CC-BY-NC-ND 4.0 license'); the PDF was behind a bot check and was not read"
+licence_class = "non-commercial"
 notes = "Abstract (UWSpace record and Europe PMC). Six published regression rhythms evaluated on 14 participants and 118 postures: none consistently better; RMSE above 5 deg for every angle and rhythm; scapular lateral/medial rotation predicted best. Lead in h_shoulder_rhythm_measured.csv: the spread to expect from any regression rhythm."
 
 [grewal-dickerson-2013]
@@ -101,6 +111,7 @@ doi = "10.1016/j.jbiomech.2012.09.028"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23141955%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 28 participants, static postures at 0-180 deg elevation, three planes, three axial rotations; linear models for all scapular angles and all clavicular angles except elevation (quadratic); axial rotation did not influence scapular protraction; plane of elevation the largest contributor to protraction. The only rhythm found that includes humeral axial rotation; a lead, nothing taken."
 
 [braman2009]
@@ -109,6 +120,7 @@ doi = "10.1016/j.jse.2009.02.001"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19395283%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (PMC2841046 refused automated access). Bone-fixed sensors, unconstrained reaching: glenohumeral elevation to scapular upward rotation 2.3 raising, 2.7 lowering; 0.43 deg of upward rotation per deg of glenohumeral elevation raising; the scapula internally rotates until 125 deg of glenohumeral elevation, then externally. Leads in h_shoulder_rhythm_measured.csv."
 
 [lawrence2014-part1]
@@ -117,6 +129,7 @@ doi = "10.2519/jospt.2014.5339"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25103135%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (PMC4684907 refused automated access). Bone pins in 12 asymptomatic and 10 symptomatic people, three planes of elevation. Its appendix (pp. A1-A8) is the likely open source of per-angle sternoclavicular, acromioclavicular and scapulothoracic angles of asymptomatic shoulders; a lead to read."
 
 [lawrence2014-part2]
@@ -125,6 +138,7 @@ doi = "10.2519/jospt.2014.5556"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25103132%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (PMC4684908 refused automated access). Glenohumeral angles and translations from bone pins in the same subjects as part 1; a lead for per-angle glenohumeral elevation in three planes."
 
 [phadke2011]
@@ -133,6 +147,7 @@ doi = "10.1016/j.jbiomech.2010.10.042"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21185023%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. The ISB Y-X'-Y'' sequence describes glenohumeral motion with singularity problems at low elevation; X-Z'-Y'' recommended for glenohumeral motion (used by kolz2021). Taken: only the reason glenohumeral ranges from different studies are not directly comparable."
 
 [teece2008]
@@ -141,6 +156,7 @@ doi = "10.2519/jospt.2008.2386"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18434666%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (the indexed abstract is truncated after the reliability values). 30 subjects, surface electromagnetic sensors, scapular plane abduction to 90 deg; significant acromioclavicular motion during elevation. A lead; nothing taken."
 
 [poppen-walker-1976]
@@ -149,6 +165,7 @@ doi = "10.2106/00004623-197658020-00006"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1254624%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. Roentgenograms of 12 normal subjects, abduction in the scapular plane: ratio of glenohumeral to scapulothoracic movement 5:4 after about 30 deg; glenohumeral centre of rotation within 6 mm of the geometric centre of the humeral head. Leads in h_shoulder_rhythm_measured.csv."
 
 [freedman-munro-1966]
@@ -156,4 +173,5 @@ citation = "Freedman L, Munro RR (1966). Abduction of the arm in the scapular pl
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:5955639%20AND%20SRC:MED&resultType=core"
 read = "registry"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Bibliographic record only (no abstract indexed). Cited by Ludewig 2009 among the early studies of glenohumeral and scapulothoracic motion. Nothing taken."

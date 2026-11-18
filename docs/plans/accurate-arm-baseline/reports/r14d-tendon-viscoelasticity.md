@@ -432,7 +432,7 @@ What must be tested instead:
 | Kurdziel et al. 2015, J Orthop Res 33:1158 | 10.1002/jor.22895 | the only arm-region (long head of biceps) QLV constants | library |
 | Maganaris & Paul 2000, J Biomech 33:1723 | 10.1016/S0021-9290(00)00130-5 | the in vivo loop and its error handling | library |
 | Lichtwark & Wilson 2005, J Exp Biol 208:4715 | 10.1242/jeb.01950 | in vivo hysteresis method and distribution | JEB by browser (free) |
-| Holzapfel & Gasser 2001, CMAME 190:4379 | 10.1016/S0045-7825(01)00179-4 | separate fibre and matrix viscoelastic branches at finite strain: the reference formulation | library |
+| Holzapfel & Gasser 2001, CMAME 190:4379 | 10.1016/S0045-7825(00)00323-6 | separate fibre and matrix viscoelastic branches at finite strain: the reference formulation | library |
 | Limbert & Middleton 2004, Int J Solids Struct 41:4237 | 10.1016/j.ijsolstr.2004.02.057 (from memory, to check) | fibre-direction viscous potential | library |
 | Goldstein et al. 1987, J Biomech 20:1 | 10.1016/0021-9290(87)90261-2; Deep Blue PDF (fetch returned no text) | human FDP creep power-law constants | Deep Blue in a browser |
 
@@ -469,7 +469,7 @@ Existing registry ids used: `ker1981`, `bennett1986`, `maganaris2002`, `maganari
 | `hingorani2004` | Hingorani RV, Provenzano PP, Lakes RS, Escarcega A, Vanderby R (2004). Nonlinear viscoelasticity in rabbit medial collateral ligament. Ann Biomed Eng 32(2):306–312 | 10.1023/b:abme.0000012751.31686.70 | closed | abstract |
 | `vena2006` | Vena P, Gastaldi D, Contro R (2006). A constituent-based model for the nonlinear viscoelastic behavior of ligaments. J Biomech Eng 128(3):449–457 | 10.1115/1.2187046 | closed | abstract |
 | `limbert2006` | Limbert G, Middleton J (2006). A constitutive model of the posterior cruciate ligament. Med Eng Phys 28(2):99–113 | 10.1016/j.medengphy.2005.03.003 | closed | abstract |
-| `holzapfel-gasser-2001` | Holzapfel GA, Gasser TC (2001). A viscoelastic model for fiber-reinforced composites at finite strains: continuum basis, computational aspects and applications. Comput Methods Appl Mech Eng 190(34):4379–4403 | 10.1016/S0045-7825(01)00179-4 | closed | not read (from citing literature) |
+| `holzapfel-gasser-2001` | Holzapfel GA, Gasser TC (2001). A viscoelastic model for fiber-reinforced composites at finite strains: continuum basis, computational aspects and applications. Comput Methods Appl Mech Eng 190(34):4379–4403 | 10.1016/S0045-7825(00)00323-6 | closed | not read (from citing literature) |
 | `haeufle2014` | Haeufle DFB, Günther M, Bayer A, Schmitt S (2014). Hill-type muscle model with serial damping and eccentric force–velocity relation. J Biomech 47(6):1531–1536 | PMID 24612719 | closed | record |
 | `woo1987` | Woo SL, Lee TQ, Gomez MA, Sato S, Field FP (1987). Temperature dependent behavior of the canine medial collateral ligament. J Biomech Eng 109(1):68–71 | 10.1115/1.3138645 | closed | abstract |
 | `wilson1994` | Wilson AM, Goodship AE (1994). Exercise-induced hyperthermia as a possible mechanism for tendon degeneration. J Biomech 27(7):899–905 | 10.1016/0021-9290(94)90262-3 | closed | abstract |

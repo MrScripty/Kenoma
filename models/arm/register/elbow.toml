@@ -989,12 +989,22 @@ evidence = "not applicable"
 
 [[parameter]]
 key = "elbow-spec.toml:seated.incongruity.*"
-value = "gap zero at 55 and 150 deg of the notch's arc, 0.3 mm at +/-25 and +/-20 deg from them, at most 1.0 mm, times 2.45 at the notch's edges"
+value = "gap zero at 55 and 150 deg of the notch's arc, 0.3 mm at +/-25 and +/-20 deg from them, at most 1.0 mm, times 2.45 at the notch's edges; at most 0.3 mm beyond the sectors' middles towards the tips, edges included (tip_cap_mm, joint round 5)"
 unit = "deg, mm, 1"
 quantity = "The trochlear notch's measured incongruity in the seated elbow"
 derivation = "constructed"
 how = "R15 section 4.2: magnitudes from eckstein1993 (joint space at 10 N: < 0.3 mm front and back, 1.0 mm in the depth, 2.3 / 2.6 mm at the medial / lateral edges) and eckstein1994 (contact sectors at 80 N, 30-80 and 130-170 deg), both read in full and proposed by R15 for the registry; the quadratic shape is constructed."
-why = "Joint round 3 (owner's approval of 2026-11-17, on by default for the seated elbow): a congruent notch carries the axial load and holds the radial share at 0-33 % against 50-60 %."
+why = "Joint round 3 (owner's approval of 2026-11-17, on by default for the seated elbow): a congruent notch carries the axial load and holds the radial share at 0-33 % against 50-60 %. Joint round 5 (owner's approval of 2026-11-18; R18h section 3.3): the quadratic sectors grew past their outer edges to 1.0 mm at the coronoid tip and 0.68 mm at the olecranon tip (2.45 mm at the corners), against eckstein1993's under 0.3 mm at the front and back, so the gap is capped there."
+evidence = "constructed only"
+
+[[parameter]]
+key = "elbow-spec.toml:fit.profile_ramp_mm"
+value = 2.0
+unit = "mm"
+quantity = "Length of the curvature ramp that continues the trochlea's profile beyond its crests"
+derivation = "constructed"
+how = "R18h section 2.4 (computed there): the second derivative of the fitted profile falls linearly to zero over this length beyond each end, then the profile runs straight on (C2). R18h derives 1-2 mm; 2 mm follows the atlas bone best (lateral: 9.41 / 9.09 mm at 1 / 2 mm past the end against the atlas medians 9.5 / 8.7 mm; medial: within 0.1 mm of the 12.6 mm median for 3 mm; joint-round5-seating.md section 1)."
+why = "Joint round 5 (owner's approval of 2026-11-18): the straight continuation's step in curvature gave a step in the contact force that stalled P20's balance search at 139 deg; no paper measures the surface beyond the crests (R18h section 2.3)."
 evidence = "constructed only"
 
 [[parameter]]
@@ -1009,11 +1019,11 @@ evidence = "not applicable"
 
 [[parameter]]
 key = "elbow-spec.toml:seated.radial_play.*"
-value = "40 N moving the head 1.55 mm front to back and 0.7 mm sideways (25.8 and 57.1 N/mm); slides +/-6 mm; oval head 23.95 x 21.86 mm, its long axis at the notch at 33.46 deg of pronation; head centre 1.0 mm off the axis, lateral in neutral (0 deg)"
+value = "40 N moving the head 1.55 mm front to back and 0.7 mm sideways (25.8 and 57.1 N/mm); slides +/-6 mm; oval head 23.95 x 21.86 mm, its long axis at the notch at 33.46 deg of pronation; head centre 1.0 mm off the axis, lateral in neutral (0 deg); a parallel damper of 0.5 N s/mm (joint round 5)"
 unit = "N, mm, deg"
 quantity = "The radial head's play in its ring, on by default for the seated elbow"
 derivation = "constructed"
-how = "Stiffness: biewener2019 (read in full) whole-joint secants, R16 section 2. Oval and its orientation: deschrijver2019 (read in full; proposed for the registry), R17 section 1. Head-centre offset: 2 e sin(arc/2) with baeyens2006's 1.96 mm (abstract) over matsuki2010's 157 deg, R17 section 2.2; lateral of the axis from tay2010 (abstract), the pose (neutral) constructed. Slide range chosen not to bind."
+how = "Stiffness: biewener2019 (read in full) whole-joint secants, R16 section 2. Oval and its orientation: deschrijver2019 (read in full; proposed for the registry), R17 section 1. Head-centre offset: 2 e sin(arc/2) with baeyens2006's 1.96 mm (abstract) over matsuki2010's 157 deg, R17 section 2.2; lateral of the axis from tay2010 (abstract), the pose (neutral) constructed. Slide range chosen not to bind. Damper (joint round 5): the elbow's ligament damper, 0.5 N s/mm (rahman2018mcl, read in full; [ligament_law]), applied to the ring as to every other ligament."
 why = "Joint round 4 (the owner's approval of 2026-11-18): R17 recommendations 1 and 6; the rigid radius rim-loads off neutral and cannot give the measured travel of the head."
 evidence = "several sources"
 

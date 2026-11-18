@@ -9,6 +9,11 @@ CC BY 4.0. The exact terms and the required attribution are in
   as distributed (bones, muscles, the forearm interosseous membrane and the
   wrist flexor retinaculum). Units are millimetres; x is the subject's left,
   y posterior, z up.
+- `bodyparts3d/vessels_interim/` — 15 arm arteries and veins of release 4.0,
+  repaired into closed surfaces (and the cephalic vein resized to its measured
+  calibre) by `tools/meshes/repair_bp3d_vessels.py`, with their own manifest
+  and centrelines. Interim geometry, CC BY 4.0; see
+  `docs/plans/accurate-arm-baseline/reports/vessels-geometry-interim.md`.
 - `bodyparts3d/manifest.json` — every file's atlas id, anatomical name,
   size, hash, triangle count and bounds. It also lists the denser release 3.0
   files by id, hash and size; the files themselves are not stored here (see

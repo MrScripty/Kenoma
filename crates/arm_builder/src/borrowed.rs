@@ -33,23 +33,23 @@ use crate::spec::{BorrowedModel, FrameName};
 use crate::BuildError;
 
 /// Atlas files the thorax landmarks are found on.
-const MANUBRIUM: &str = "FJ3290";
-const XIPHOID: &str = "FJ3153";
-const SEVENTH_CERVICAL: &str = "FJ3172";
-const EIGHTH_THORACIC: &str = "FJ3174";
+pub(crate) const MANUBRIUM: &str = "FJ3290";
+pub(crate) const XIPHOID: &str = "FJ3153";
+pub(crate) const SEVENTH_CERVICAL: &str = "FJ3172";
+pub(crate) const EIGHTH_THORACIC: &str = "FJ3174";
 /// How close to the midline a point of the manubrium must be to count as
 /// lying in the jugular notch.
-const MIDLINE: f64 = 0.003;
+pub(crate) const MIDLINE: f64 = 0.003;
 
 /// A landmark frame: its origin, its axes (forward, up, right) as columns,
 /// and the length of its "up" segment.
-struct LandmarkFrame {
-    origin: Vector3<f64>,
-    axes: Matrix3<f64>,
+pub(crate) struct LandmarkFrame {
+    pub(crate) origin: Vector3<f64>,
+    pub(crate) axes: Matrix3<f64>,
     length: f64,
 }
 
-fn thorax_frame(
+pub(crate) fn thorax_frame(
     ij: &Vector3<f64>,
     c7: &Vector3<f64>,
     t8: &Vector3<f64>,

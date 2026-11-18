@@ -18,6 +18,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-16"
 licence = "Creative Commons Attribution 4.0 International (CC BY 4.0), with the CC0 waiver for the data made available in the article, as stated in the article"
+licence_class = "open"
 notes = "Values read from it are in reference/measurements: c_yoshii2015_text_wrist_torque_by_forearm_rotation.csv (Results, paragraph on Fig. 4). Twenty wrists (both sides) of 10 right-handed healthy men aged 22-31 (mean 25.5); height and mass not reported. Custom handle with a torque sensor (UTMII-20Nm, 0-20 N.m), rotation centre of the wrist aligned with the device; forearm strapped to a table, upper limb hanging down, elbow flexed 45 deg; wrist neutral; forearm pronated, neutral or supinated. Maximal isometric flexion and extension held 5 s; each measured twice a week apart and the two averaged; SD is over the 20 wrists. Flexion 8.0 (3.0), 8.3 (3.1), 11.9 (2.9) N.m and extension 4.6 (1.0), 6.5 (1.4), 5.5 (1.2) N.m in neutral, pronation and supination. Fig. 4 shows the same values as bars and was not digitised. One wrist posture only (neutral), so not a torque-angle dataset. The Discussion gives the range of earlier studies (flexion 5-20 N.m, extension 3-14 N.m) and cites delp1996 among them, without comparing the subjects."
 
 [seo2008]
@@ -27,6 +28,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-16"
 licence = "BioC record: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (author manuscript; no open licence)"
+licence_class = "closed"
 notes = "Values read from it are in reference/measurements: c_seo2008_wrist_strength_by_sex_and_grip.csv (Results, first paragraph; Table 1, wrist strength column only). Twelve right-handed healthy adults (6 men, 6 women), 18-35 years, mean 27.1 (5.4); height and mass not reported. Seated, right elbow about 90 deg, forearm semi-prone resting horizontally on a table, wrist neutral, hand in a power grip on a grip dynamometer; wrist moment = load-cell force x distance from the wrist joint to the centre of the grip dynamometer. Maximal isometric flexion and extension at five grip levels (minimum, 30%, preferred, 60%, maximum), each 5 s, twice; moment averaged over 2 s. Men: flexion 13.7 (3.5), extension 8.4 (2.8) N.m; women 6.8 (2.7) and 4.2 (1.1) N.m 'in the neutral posture'. The text does not say which grip condition these sex means are for; with equal groups the average of the two sex means (10.25 and 6.3 N.m) matches no Table 1 row exactly (nearest: the preferred grip, pooled 10.6 and 6.4 N.m). Flexion strength rose 34% from minimum to maximum grip; extension fell 10%. Flexion and extension only, one wrist angle."
 
 [ikeda2025]
@@ -36,6 +38,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-16"
 licence = "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0), as stated in the article"
+licence_class = "non-commercial"
 notes = "Values read from it are in reference/measurements: c_ikeda2025_text_wrist_maximum_torque.csv (Results, 'T-max and MVE'). Non-commercial, no-derivatives licence: only the two maximum-torque values and the subject description are transcribed, into this project's own table shape; no table or figure of the article is copied. Twenty healthy men, both upper limbs (40 limbs): age 29.2 (5.8) years, height 172.3 (5.1) cm, weight median 62.0 (IQR 59.0-71.3) kg, BMI median 21.1 (19.6-23.0), grip 42.2 (5.6) kgf. Same device family as yoshii2015 (Three-One Design handle, UTMII-20Nm torque sensor); seated, shoulder not elevated, elbow 90 deg, forearm neutral, wrist 20 deg extension and neutral radial-ulnar deviation, handle gripped; torque averaged each second and the highest 1-s value taken (T-max). Extension 8.2 (1.4) N.m, flexion 13.6 (2.8) N.m. The rest of the paper is EMG at 75% of T-max in three forearm positions."
 
 [peleg2025]
@@ -45,6 +48,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-16"
 licence = "Creative Commons Attribution 4.0 (CC BY 4.0), as stated in the article"
+licence_class = "open"
 notes = "Values read from it are in reference/measurements: c_peleg2025_table1_wrist_isokinetic_peak_moments.csv (Table 1, absolute values). ISOKINETIC, NOT ISOMETRIC: concentric and eccentric peak moments at 90 deg/s, so not directly comparable with an isometric maximum (concentric peak moment is expected to be below the isometric one). Kept because it is the only open full text found with radial and ulnar deviation moments of men and women with height and mass. 20 men (25.5 (2.3) y, 176.3 (7.3) cm, 74.3 (9.9) kg) and 20 women (25.8 (2.9) y, 163 (6.0) cm, 59.1 (8.9) kg, printed as 'kgf'), right-dominant, dominant side. Biodex System 4 Pro, axis aligned with the radiocarpal joint, cylindrical handle gripped, forearm neutral and strapped; flexion-extension standing with elbow 60-75 deg flexion; radial-ulnar deviation seated with backrest and shoulder straps. Range 5 deg extension to 40 deg flexion and 5 deg radial to 40 deg ulnar deviation; best of three; no gravity correction. Men concentric: flexion 17.0 (4.1), extension 8.8 (1.7), ulnar 26.5 (6.6), radial 14.9 (3.4) N.m. Order U > F > R > E in both sexes, against F > R > U > E in delp1996. The Discussion (seventh and eighth paragraphs) compares directly with delp1996: Delp's isometric values were 'much lower than those obtained in the present study' and in a different order (by their estimate Delp's F exceeds U by about 30%, while here U exceeds F by more than 50%). Explanations offered: Delp aligned the axis with the capitate rather than the radiocarpal joint (about 20 mm apart), the centre of rotation is fixed in an isometric test but moves in an isokinetic one, Delp's forearm was supinated while theirs was neutral, and both set-ups leave the extrinsic finger muscles out of the analysis though the hand grips a handle."
 
 # --- Secondary: a systematic review quoting paywalled primary studies ------------------------------
@@ -56,6 +60,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-16"
 licence = "Creative Commons Attribution 4.0 (CC BY 4.0; PeerJ open-access licence as stated in the article)"
+licence_class = "open"
 notes = "Values read from it are in reference/measurements: c_napper2023_tables3_6_ladelfa_plewa_wrist_strength.csv (Tables 3, 4, 5 and 6, the rows for La Delfa et al. 2015 and Plewa, Potvin & Dickey 2016 only). SECOND-HAND: the primary papers (ladelfa2015, plewa2016) are paywalled and were not read; Napper gives each study's n, sex, age, instrument, contraction type and mean (SD) per sex, but neither height, mass, nor wrist, elbow or shoulder posture. For La Delfa the values are split by forearm pronation and supination (angles not given). For Plewa a single value per sex and direction is given, although Plewa measured 18 postures; Napper does not say which posture or whether it is an average, and the Plewa flexion and extension values (men 4.13 and 3.03 N.m) are far below every other study, which suggests a mean over postures or a different lever; use with care. Spot check of Napper's transcription: its Holzbaur et al. 2007 rows (men flexion 25.6 (7), extension 14.0 (3.4); women 10.7 (2.7), 6.4 (0.9) N.m) agree with this project's c_holzbaur2007mom_table1 summary rows. Review findings: women produce about 60-70% of men's ulnar and radial deviation strength (range 48-80%). Table 5 also lists Crawford et al. 2002 (lid opening) and Miller et al. 2005 (disk twisting) under ulnar deviation; those are grip-limited twisting tasks, not wrist moments, and were not transcribed."
 
 [ladelfa2015]
@@ -64,6 +69,7 @@ doi = "10.1016/j.ergon.2014.12.012"
 read = "registry"
 verified = "2026-11-16"
 licence = "not stated (Elsevier journal; full text not openly available)"
+licence_class = "unknown"
 notes = "Lead, not read: bibliographic record from Crossref only; no abstract was found in Europe PMC or Crossref. Its maximum isometric flexion, extension, radial and ulnar deviation moments of 12 men and 12 women with the forearm pronated and supinated are known here only through napper2023 (Tables 3-6), from which they are transcribed in c_napper2023_tables3_6_ladelfa_plewa_wrist_strength.csv under source_id napper2023. Its authors' later model paper (La Delfa & Potvin 2017, CMBBE 20(13):1403-1411) builds on these data."
 
 [plewa2016]
@@ -73,4 +79,5 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016
 read = "abstract"
 verified = "2026-11-16"
 licence = "not stated (Elsevier journal; full text not openly available)"
+licence_class = "unknown"
 notes = "Lead: abstract read (Europe PMC record, PMID 26453535). Custom instrumented handle; maximum static isometric torque in flexion, extension, radial and ulnar deviation at 18 wrist postures (combinations of flexion-extension, radial-ulnar deviation and pronation-supination). Ulnar deviation torque was highest with the wrist neutral; for the other directions torque tended to be highest away from neutral; men exerted significantly larger torques in all directions. The abstract prints no values. One value per sex and direction (28 subjects, 14 men and 14 women) is known here only through napper2023, transcribed in c_napper2023_tables3_6_ladelfa_plewa_wrist_strength.csv under source_id napper2023; the posture those values belong to is not stated there. A web-search summary quoted a male ulnar deviation maximum of 9.30 (2.93) N.m in neutral, which could not be checked against the paper and is NOT recorded."

@@ -33,6 +33,135 @@ pub struct ArmDefinition {
     #[serde(default)]
     pub landmarks: Vec<LandmarkDefinition>,
     pub muscles: Vec<MuscleDefinition>,
+    /// The shoulder girdle as moving bones, used when the arm is assembled
+    /// with [`crate::Girdle::Rhythm`] ([`crate::girdle`]). Without it, or
+    /// assembled with [`crate::Girdle::Fixed`], the collar bone and
+    /// shoulder blade are part of the fixed thorax.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub girdle: Option<GirdleDefinition>,
+}
+
+/// The collar bone and shoulder blade turned by a shoulder rhythm: their
+/// orientations against the thorax are straight-line functions of how far
+/// the humerus is raised from the trunk ([`crate::girdle`]). Positions are
+/// world positions in the atlas pose; angles are radians.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GirdleDefinition {
+    /// The thorax's axes in the world (ISB: forward, up, right), each a
+    /// unit vector.
+    pub thorax_axes: [[f64; 3]; 3],
+    /// The point the collar bone turns about.
+    pub sternoclavicular_centre: [f64; 3],
+    /// The point the shoulder blade turns about, carried by the collar bone.
+    pub acromioclavicular_centre: [f64; 3],
+    pub clavicle: GirdleBoneDefinition,
+    pub scapula: GirdleBoneDefinition,
+    /// The coordinates whose angles give the humerus's elevation
+    /// `acos(cos f · cos a)`.
+    pub flexion: String,
+    pub abduction: String,
+    /// Their values in the pose at which the girdle is at rest; used too when
+    /// either is held.
+    pub rest_flexion: f64,
+    pub rest_abduction: f64,
+    /// Below this elevation the girdle follows the square of the elevation,
+    /// so that the rhythm is smooth where the arm hangs (radians).
+    pub linear_from: f64,
+    /// Flexion below zero (extension) counts as `f·exp(f/scale)`, which
+    /// returns to nothing: the girdle stays near rest in extension.
+    pub extension_scale: f64,
+    /// Path points that move with the collar bone or the shoulder blade
+    /// rather than the thorax.
+    pub carried: Vec<CarriedPointDefinition>,
+    /// Tendon slack lengths set again with the girdle at rest, for the
+    /// muscles whose calibration pose or range the girdle changes.
+    #[serde(default)]
+    pub tendon_slack_lengths: Vec<GirdleTendonDefinition>,
+    /// Surfaces fixed to the scapula that muscle lines pass under (the
+    /// coracoacromial arch).
+    #[serde(default)]
+    pub wraps: Vec<GirdleWrapDefinition>,
+    /// Lines of the glenohumeral capsule, from the scapula to the humerus,
+    /// that restrain the joint at the ends of its range.
+    #[serde(default)]
+    pub capsule: Vec<CapsuleLineDefinition>,
+    #[serde(default)]
+    pub provenance: Vec<Provenance>,
+}
+
+/// A surface on the scapula that a muscle's path passes around, placed
+/// before the muscle's own surfaces between the same two points.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GirdleWrapDefinition {
+    pub muscle: String,
+    pub after_point: usize,
+    pub surface: Surface,
+}
+
+/// One line of the glenohumeral capsule: from the glenoid's rim (on the
+/// scapula) to the humerus, around the head of the humerus.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CapsuleLineDefinition {
+    pub name: String,
+    /// World positions in the atlas pose.
+    pub glenoid: [f64; 3],
+    pub humerus: [f64; 3],
+    /// The sphere the line passes over, on the humerus.
+    pub head_centre: [f64; 3],
+    pub head_radius: f64,
+    /// Length at which the line starts to carry load, in metres.
+    pub zero_load_length: f64,
+    pub law: CapsuleLaw,
+    pub provenance: Vec<Provenance>,
+}
+
+/// The force law of a capsule line.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum CapsuleLaw {
+    /// Veronda–Westmann tissue, `W = C₁[e^{C₂(Ĩ₁−3)} − 1] − (C₁C₂/2)(Ĩ₂−3)`,
+    /// stretched along the line: `c1` in pascals, `c2` dimensionless, over a
+    /// cross-section `area` in square metres.
+    VerondaWestmann { c1: f64, c2: f64, area: f64 },
+    /// A measured structural stiffness in N/m past a toe region (the
+    /// ligament law of `biomech::ligament`).
+    Linear { stiffness: f64, toe_strain: f64 },
+}
+
+/// One girdle bone's orientation against the thorax, as ISB Y–X′–Z″ angles.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GirdleBoneDefinition {
+    /// Atlas files drawn with the bone.
+    pub meshes: Vec<String>,
+    /// The bone as drawn in the atlas.
+    pub atlas_angles: [f64; 3],
+    /// The bone at rest, when the humerus is at the rest elevation.
+    pub rest_angles: [f64; 3],
+    /// Change of each angle per radian of elevation.
+    pub rhythm: [f64; 3],
+}
+
+/// A path point carried by a girdle bone.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CarriedPointDefinition {
+    pub muscle: String,
+    pub point: usize,
+    /// `clavicle` or `scapula`.
+    pub bone: String,
+}
+
+/// A muscle's tendon slack length with the girdle moving, in metres.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GirdleTendonDefinition {
+    pub muscle: String,
+    pub tendon_slack_length: f64,
+    pub note: String,
 }
 
 /// A named point fixed to a body.

@@ -144,6 +144,12 @@ pub struct HumeroulnarDefinition {
     pub profile_centre: f64,
     pub profile_half_width: f64,
     pub profile_coefficients: Vec<f64>,
+    /// Length of the curvature ramp that continues the profile beyond each
+    /// end of its range (joint round 5, R18h section 2.4; see
+    /// [`Profile::ramp`]); absent, the profile runs straight on from its
+    /// ends.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile_ramp: Option<f64>,
     /// The notch covers the trochlea between these positions along the axis…
     pub notch_along: [f64; 2],
     /// …and between these angles about it, measured from `zero_direction`
@@ -857,6 +863,7 @@ impl RealElbow {
                 centre: pair.profile_centre,
                 half_width: pair.profile_half_width,
                 coefficients: pair.profile_coefficients.clone(),
+                ramp: pair.profile_ramp.unwrap_or(0.0),
             },
         };
         let notch_range = (
@@ -946,6 +953,7 @@ impl RealElbow {
                         centre: 0.0,
                         half_width: 1.0,
                         coefficients: vec![joint.radius],
+                        ramp: 0.0,
                     },
                 };
                 let notch = head.patch(

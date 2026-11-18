@@ -16,15 +16,20 @@ mod common;
 
 use std::error::Error;
 
+use biomech::geometry::bvh::Bvh;
+use biomech::geometry::mesh::TriangleMesh;
+use biomech::geometry::obj::parse_obj;
+use biomech::geometry::winding::WindingTree;
 use biomech::integrate::{tr_bdf2, ImplicitError, Tolerance};
 use biomech::model::{ModelError, PathMemo, Tendon};
 use biomech::task::{Target, Tracking};
-use biomech_arm::definition::ArmDefinition;
-use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use biomech_arm::definition::{ArmDefinition, GirdleDefinition};
+use biomech_arm::girdle::{capsule_lines, isb_angles, isb_rotation};
+use biomech_arm::{Arm, Girdle, ATLAS_ARM_JSON};
 use common::{
     measurements, moment_arm, norm_fibre_length, number, pose, scaled_atlas, strength, TestResult,
 };
-use nalgebra::DVector;
+use nalgebra::{DVector, Matrix3, Vector3};
 
 const SHOULDER: [&str; 15] = [
     "deltoid_clavicular",
@@ -175,7 +180,16 @@ fn shoulder_moment_arms_compared_with_ackland_2008() -> TestResult {
     // specimens moved; the model's does not (see the top of this file).
     // The model is compared at the same two angles of its humerus against
     // the trunk.
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let (wrong_way, far) = ackland_comparison(&Arm::atlas(Tendon::Rigid)?)?;
+    assert_eq!(wrong_way, EXPECTED_WRONG_WAY, "{wrong_way:?}");
+    assert_eq!(far, EXPECTED_FAR, "{far:?}");
+    Ok(())
+}
+
+/// Ackland et al. 2008's thirty largest moment arms against the model's at
+/// the same angles: the comparisons with the other sign (where the measured
+/// arm is 10 mm or more) and those more than 20 mm away.
+fn ackland_comparison(arm: &Arm) -> Result<(Vec<String>, Vec<String>), Box<dyn Error>> {
     let table = measurements("a_ackland2008_table1_shoulder_moment_arm_extrema.csv")?;
     let parts: [(&str, &str, &[&str]); 15] = [
         ("deltoid", "anterior", &["deltoid_clavicular"]),
@@ -233,8 +247,8 @@ fn shoulder_moment_arms_compared_with_ackland_2008() -> TestResult {
                 number(found, "angle_at_min_orig")?,
             );
             let (model_largest, model_smallest) = (
-                mean_arm(&arm, model, coordinate, at_largest)?,
-                mean_arm(&arm, model, coordinate, at_smallest)?,
+                mean_arm(arm, model, coordinate, at_largest)?,
+                mean_arm(arm, model, coordinate, at_smallest)?,
             );
             println!(
                 "{muscle} {part}, {motion}: {:.1} at {at_largest}° | {:.1}; {:.1} at {at_smallest}° | {:.1}",
@@ -256,9 +270,7 @@ fn shoulder_moment_arms_compared_with_ackland_2008() -> TestResult {
     }
     println!("acting the other way where the measured arm is largest: {wrong_way:?}");
     println!("more than 20 mm from the measured largest: {far:?}");
-    assert_eq!(wrong_way, EXPECTED_WRONG_WAY, "{wrong_way:?}");
-    assert_eq!(far, EXPECTED_FAR, "{far:?}");
-    Ok(())
+    Ok((wrong_way, far))
 }
 
 /// Of the thirty comparisons, the three in which the model's moment arm
@@ -380,6 +392,21 @@ fn shoulder_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
     // the abductors less and lengthens the adductors less than in the
     // model, whose humerus makes the whole 60° against a fixed shoulder
     // blade.
+    let (abduction, adduction) = holzbaur_ratios(Girdle::Fixed)?;
+    assert!(
+        (ABDUCTION_BAND.0..=ABDUCTION_BAND.1).contains(&abduction),
+        "abduction {abduction:.2}"
+    );
+    assert!(
+        (ADDUCTION_BAND.0..=ADDUCTION_BAND.1).contains(&adduction),
+        "adduction {adduction:.2}"
+    );
+    Ok(())
+}
+
+/// The mean ratios of the model's to the measured abduction and adduction
+/// moments of Holzbaur et al. 2007's five men, the model scaled to each.
+fn holzbaur_ratios(girdle: Girdle) -> Result<(f64, f64), Box<dyn Error>> {
     let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
     let (mut abduction_ratios, mut adduction_ratios) = (Vec::new(), Vec::new());
     println!("man: model abduction | measured | ratio; model adduction | measured | ratio (N·m)");
@@ -387,7 +414,15 @@ fn shoulder_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
         row.get("sex").map(String::as_str) == Some("male")
             && row.get("statistic").map(String::as_str) == Some("individual")
     }) {
-        let arm = scaled_atlas(number(man, "height_m")?, number(man, "body_mass_kg")?)?;
+        let arm = match girdle {
+            Girdle::Fixed => scaled_atlas(number(man, "height_m")?, number(man, "body_mass_kg")?)?,
+            Girdle::Rhythm => Arm::assemble_with(
+                serde_json::from_str::<ArmDefinition>(ATLAS_ARM_JSON)?
+                    .scaled(number(man, "height_m")?, number(man, "body_mass_kg")?)?,
+                Tendon::Rigid,
+                Girdle::Rhythm,
+            )?,
+        };
         let q = pose(&arm, &[("shoulder_abduction", 60.0)])?;
         let (abduction, adduction) = strength(&arm, "shoulder_abduction", &q)?;
         let (measured_abduction, measured_adduction) = (
@@ -406,15 +441,7 @@ fn shoulder_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
     let mean = |ratios: &[f64]| ratios.iter().sum::<f64>() / ratios.len() as f64;
     let (abduction, adduction) = (mean(&abduction_ratios), mean(&adduction_ratios));
     println!("mean ratio of model to measured: abduction {abduction:.2}, adduction {adduction:.2}");
-    assert!(
-        (ABDUCTION_BAND.0..=ABDUCTION_BAND.1).contains(&abduction),
-        "abduction {abduction:.2}"
-    );
-    assert!(
-        (ADDUCTION_BAND.0..=ADDUCTION_BAND.1).contains(&adduction),
-        "adduction {adduction:.2}"
-    );
-    Ok(())
+    Ok((abduction, adduction))
 }
 
 /// The model's shoulder abduction and adduction strength as a fraction of
@@ -544,9 +571,18 @@ impl Error for Stopped {}
 /// force when the tendons stretch: with its tendon as stretched as it is,
 /// or at slack length.
 fn whole_arm(tendon: Tendon, tendons_as_stretched: bool) -> Result<WholeArmRun, Box<dyn Error>> {
+    whole_arm_with(tendon, tendons_as_stretched, Girdle::Fixed)
+}
+
+/// [`whole_arm`] with the shoulder girdle assembled as `girdle` says.
+fn whole_arm_with(
+    tendon: Tendon,
+    tendons_as_stretched: bool,
+    girdle: Girdle,
+) -> Result<WholeArmRun, Box<dyn Error>> {
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let definition = definition.carrying("grip", 1.0)?;
-    let arm = Arm::assemble(definition, tendon)?;
+    let arm = Arm::assemble_with(definition, tendon, girdle)?;
     assert_eq!(arm.coordinates.len(), 7);
     let from = pose(&arm, &[])?;
     let to = pose(
@@ -845,6 +881,17 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
 }
 
 #[test]
+fn the_whole_arm_moves_a_held_kilogram_with_the_moving_girdle() -> TestResult {
+    // The same task with the girdle moving and the capsule's lines in
+    // place: the driven girdle joints are workless constraints, so the
+    // energy account must still close, and the controller must still hold
+    // every joint to the motion.
+    let run = whole_arm_with(Tendon::Rigid, true, Girdle::Rhythm)?;
+    check_whole_arm(&run, 0.1);
+    Ok(())
+}
+
+#[test]
 fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestResult {
     // The controller's reckoning before it could take the tendons as
     // stretched. Before modelling round M-A the run reached its end and the
@@ -944,3 +991,534 @@ fn check_quoted(run: &WholeArmRun, quoted: &Quoted) -> TestResult {
     }
     Ok(())
 }
+
+// The moving shoulder girdle (shoulder round 1, issue I21;
+// `reports/shoulder-round1-girdle.md`). The arm assembled with
+// `Girdle::Rhythm`: the clavicle and scapula re-posed to the measured
+// resting posture and turned with the humerus's elevation by r14m's
+// composite rhythm, the humeral head carried by the scapula.
+
+fn girdle_arm() -> Result<Arm, Box<dyn Error>> {
+    Ok(Arm::atlas_with(Tendon::Rigid, Girdle::Rhythm)?)
+}
+
+/// The thorax's ISB axes as columns, made exactly orthonormal as the
+/// rhythm makes them.
+fn thorax_axes(girdle: &GirdleDefinition) -> Matrix3<f64> {
+    let column = |k: usize| Vector3::from(girdle.thorax_axes[k]);
+    let x = column(0).normalize();
+    let z = x.cross(&column(1)).normalize();
+    Matrix3::from_columns(&[x, z.cross(&x), z])
+}
+
+/// The measured names of the girdle's posture in pose `q` (degrees):
+/// scapular protraction, upward rotation and posterior tilt, clavicle
+/// retraction and elevation.
+fn girdle_posture(arm: &Arm, q: &DVector<f64>) -> Result<[f64; 5], Box<dyn Error>> {
+    let girdle = arm.definition.girdle.as_ref().ok_or("no girdle")?;
+    let t = thorax_axes(girdle);
+    let kinematics = arm.model.skeleton().kinematics(q)?;
+    let angles = |name: &str, atlas: &[f64; 3]| -> Result<[f64; 3], Box<dyn Error>> {
+        let body = arm.body(name).ok_or("no girdle bone")?;
+        let turned = kinematics.rotation(body.link)?;
+        Ok(isb_angles(&(t.transpose() * turned * t * isb_rotation(atlas))).map(f64::to_degrees))
+    };
+    let s = angles("scapula", &girdle.scapula.atlas_angles)?;
+    let c = angles("clavicle", &girdle.clavicle.atlas_angles)?;
+    Ok([s[0], -s[1], s[2], -c[0], -c[1]])
+}
+
+/// The measured resting posture the girdle is fitted to (degrees, mean and
+/// pooled SD; `models/arm/spec.toml`, `[girdle.rest]`): ludewig2009 Table I
+/// (bone pins, n 12) and the kolz2021data static arm-at-side trials
+/// (biplane fluoroscopy, n 20; r14m section 3.2), weighted by number.
+const REST_COMPOSITE: [(&str, f64, f64); 5] = [
+    ("scapular protraction", 39.1, 9.9),
+    ("scapular upward rotation", -1.9, 7.9),
+    ("scapular posterior tilt", -11.6, 7.2),
+    ("clavicle retraction", 19.2, 6.6),
+    ("clavicle elevation", 5.9, 3.3),
+];
+
+#[test]
+fn the_girdle_rests_on_the_ribs_near_the_measured_posture() -> TestResult {
+    let arm = girdle_arm()?;
+    let girdle = arm.definition.girdle.as_ref().ok_or("no girdle")?;
+    let rest = arm.reference_pose();
+    let found = girdle_posture(&arm, &rest)?;
+    // The skeleton puts the bones where the definition says.
+    let wanted = [
+        girdle.scapula.rest_angles[0].to_degrees(),
+        -girdle.scapula.rest_angles[1].to_degrees(),
+        girdle.scapula.rest_angles[2].to_degrees(),
+        -girdle.clavicle.rest_angles[0].to_degrees(),
+        -girdle.clavicle.rest_angles[1].to_degrees(),
+    ];
+    println!("angle: model at rest | measured composite (SD) | z");
+    for (k, (name, mean, sd)) in REST_COMPOSITE.iter().enumerate() {
+        assert!(
+            (found[k] - wanted[k]).abs() < 1e-6,
+            "{name}: {} against {}",
+            found[k],
+            wanted[k]
+        );
+        let z = (found[k] - mean) / sd;
+        println!("{name}: {:.1} | {mean} ({sd}) | {z:+.2}", found[k]);
+        // The fit keeps the scapula on the ribs at the cost of protraction
+        // (-1.3 SD) and clavicle retraction (-1.2 SD); every angle stays
+        // within one and a half standard deviations of the people measured.
+        assert!(z.abs() < 1.5, "{name}: {z:+.2} SD");
+    }
+    // The fixed girdle's posture, for the record: protraction 15.5° (-2.4
+    // SD), upward rotation 17.1° (+2.4 SD), clavicle elevation 16.6° (+3.2
+    // SD) (R18c section 1.2).
+    Ok(())
+}
+
+#[test]
+fn the_girdle_follows_the_composite_rhythm() -> TestResult {
+    let arm = girdle_arm()?;
+    let upward = |abduction: f64| -> Result<f64, Box<dyn Error>> {
+        Ok(girdle_posture(&arm, &pose(&arm, &[("shoulder_abduction", abduction)])?)?[1])
+    };
+    println!("abduction: scapular upward rotation, protraction, tilt; clavicle retraction, elevation (degrees)");
+    for abduction in [0.0, 30.0, 60.0, 90.0, 120.0, 150.0] {
+        let p = girdle_posture(&arm, &pose(&arm, &[("shoulder_abduction", abduction)])?)?;
+        println!(
+            "{abduction}: {:.1}, {:.1}, {:.1}; {:.1}, {:.1}",
+            p[1], p[0], p[2], p[3], p[4]
+        );
+    }
+    // r14m section 3.3: 0.32 per degree (0.28 to 0.40).
+    let slope = (upward(120.0)? - upward(60.0)?) / 60.0;
+    assert!((slope - 0.32).abs() < 1e-9, "{slope}");
+    // kolz2021 Table 1: glenohumeral elevation 102° (SD 8) at 157° of
+    // humerothoracic elevation in the scapular plane. In the model, the
+    // humerus's long axis against the scapula's (ISB −Y), less that angle
+    // at rest, plus the measured rest value (ludewig2009, 0.8°).
+    let glenohumeral = |abduction: f64| -> Result<f64, Box<dyn Error>> {
+        let q = pose(&arm, &[("shoulder_abduction", abduction)])?;
+        let kinematics = arm.model.skeleton().kinematics(&q)?;
+        let mark = |name: &str| -> Result<Vector3<f64>, Box<dyn Error>> {
+            let found = arm
+                .definition
+                .landmarks
+                .iter()
+                .find(|m| m.name == name)
+                .ok_or("no landmark")?;
+            let body = arm.body(&found.body).ok_or("no body")?;
+            Ok(arm.carried(body, &Vector3::from(found.at), &kinematics)?)
+        };
+        let humerus = (mark("elbow_centre")? - mark("shoulder_centre")?).normalize();
+        let girdle = arm.definition.girdle.as_ref().ok_or("no girdle")?;
+        let t = thorax_axes(girdle);
+        let scapula = kinematics.rotation(arm.body("scapula").ok_or("no scapula")?.link)?
+            * t
+            * isb_rotation(&girdle.scapula.atlas_angles);
+        Ok((-scapula.column(1).into_owned())
+            .angle(&humerus)
+            .to_degrees())
+    };
+    let at_rest = glenohumeral(0.0)?;
+    let high = glenohumeral(157.0)? - at_rest + 0.8;
+    println!("glenohumeral elevation at 157° of abduction: {high:.1}° (102, SD 8, measured)");
+    assert!((high - 102.0).abs() < 2.0 * 8.0, "{high}");
+    Ok(())
+}
+
+/// The atlas surface `file`, in the model's world frame (metres).
+fn atlas_surface(file: &str) -> Result<TriangleMesh, Box<dyn Error>> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../models/atlas/bodyparts3d/original/release4.0_isa_obj99")
+        .join(format!("{file}.obj"));
+    let to_world = Matrix3::new(0.0, -1.0, 0.0, 0.0, 0.0, 1.0, -1.0, 0.0, 0.0) * 1e-3;
+    Ok(parse_obj(&std::fs::read_to_string(path)?)?.transformed(&to_world, &Vector3::zeros())?)
+}
+
+/// The least distance from the humerus to the underside of the acromion
+/// (R18c's rule: scapula triangles facing down that lie wholly above the
+/// head's top less 8 mm), in pose `q`, bone to bone, in metres.
+struct Subacromial {
+    acromion: Bvh,
+    humerus: Vec<Vector3<f64>>,
+}
+
+impl Subacromial {
+    fn new(arm: &Arm) -> Result<Self, Box<dyn Error>> {
+        let scapula = atlas_surface("FJ3384")?;
+        let humerus = atlas_surface("FJ3368")?;
+        let head = Vector3::from(arm.body("humerus").ok_or("no humerus")?.reference_origin);
+        let radius = 0.0229272454;
+        let mut triangles = Vec::new();
+        for (index, triangle) in scapula.triangles().iter().enumerate() {
+            let [a, b, c] = scapula.triangle(index);
+            let normal = (b - a).cross(&(c - a)).normalize();
+            if normal.y < -0.5 && a.y.min(b.y).min(c.y) > head.y + radius - 0.008 {
+                triangles.push(*triangle);
+            }
+        }
+        let underside = TriangleMesh::new(scapula.vertices().to_vec(), triangles)?;
+        Ok(Self {
+            acromion: Bvh::build(&underside).map_err(|e| format!("{e:?}"))?,
+            humerus: humerus
+                .vertices()
+                .iter()
+                .copied()
+                .filter(|v| (v - head).norm() < 0.045)
+                .collect(),
+        })
+    }
+
+    fn distance(&self, arm: &Arm, q: &DVector<f64>) -> Result<f64, Box<dyn Error>> {
+        let kinematics = arm.model.skeleton().kinematics(q)?;
+        let humerus = arm.body("humerus").ok_or("no humerus")?;
+        // The acromion moves with the scapula, or with the thorax when the
+        // girdle is fixed.
+        let (link, origin) = match arm.body("scapula") {
+            Some(scapula) => (scapula.link, scapula.reference_origin),
+            None => {
+                let thorax = arm.body("thorax").ok_or("no thorax")?;
+                (thorax.link, thorax.reference_origin)
+            }
+        };
+        let (turn, at) = (kinematics.rotation(link)?, kinematics.origin(link)?);
+        let mut least = f64::INFINITY;
+        for v in &self.humerus {
+            let world = arm.carried(humerus, v, &kinematics)?;
+            let in_atlas = origin + turn.transpose() * (world - at);
+            least = least.min(self.acromion.closest_point(&in_atlas).distance);
+        }
+        Ok(least)
+    }
+}
+
+#[test]
+fn subacromial_space_with_the_moving_girdle() -> TestResult {
+    // graichen1999 (abstract; 12 volunteers, open MRI): the least 3-D
+    // acromiohumeral distance 7.0 mm (SD 1.6) at 30° of abduction and 3.9 mm
+    // (SD 1.8) at 120°; petersson1984 (abstract; 175 shoulders, radiographs):
+    // 9 to 10 mm with the arm at the side.
+    let (fixed, moving) = (Arm::atlas(Tendon::Rigid)?, girdle_arm()?);
+    let space = Subacromial::new(&moving)?;
+    println!("abduction: least acromiohumeral distance, fixed girdle | moving girdle (mm)");
+    let mut found = Vec::new();
+    for abduction in [0.0, 30.0, 60.0, 90.0, 120.0] {
+        let (a, b) = (
+            space.distance(&fixed, &pose(&fixed, &[("shoulder_abduction", abduction)])?)?,
+            space.distance(
+                &moving,
+                &pose(&moving, &[("shoulder_abduction", abduction)])?,
+            )?,
+        );
+        println!("{abduction}: {:.1} | {:.1}", a * 1e3, b * 1e3);
+        found.push(b);
+    }
+    let rest = space.distance(&moving, &moving.reference_pose())?;
+    println!("moving girdle at rest: {:.1} mm", rest * 1e3);
+    // Within one SD of graichen1999 at 30 degrees and two at 120 (the model
+    // has no superior translation of the head, which closes the space in
+    // vivo; giphart2012, abstract: 2.6 mm at 83 degrees of scaption).
+    assert!(
+        (found[1] - 0.0070).abs() < 0.0016,
+        "{:.1} mm at 30",
+        found[1] * 1e3
+    );
+    assert!(
+        (found[4] - 0.0039).abs() < 2.0 * 0.0018,
+        "{:.1} mm at 120",
+        found[4] * 1e3
+    );
+    Ok(())
+}
+
+#[test]
+fn girdle_moment_arms_compared_with_ackland_2008() -> TestResult {
+    // As `shoulder_moment_arms_compared_with_ackland_2008`, with the girdle
+    // moving: Ackland's rig turned the scapula 1 degree for every 2 of the
+    // humerus beyond 30 degrees, as the composite rhythm does (2.1).
+    let (wrong_way, far) = ackland_comparison(&girdle_arm()?)?;
+    assert_eq!(wrong_way, GIRDLE_WRONG_WAY, "{wrong_way:?}");
+    assert_eq!(far, GIRDLE_FAR, "{far:?}");
+    Ok(())
+}
+
+#[test]
+fn girdle_shoulder_strength_compared_with_holzbaur_2007() -> TestResult {
+    let (abduction, adduction) = holzbaur_ratios(Girdle::Rhythm)?;
+    assert!(
+        (GIRDLE_ABDUCTION_BAND.0..=GIRDLE_ABDUCTION_BAND.1).contains(&abduction),
+        "abduction {abduction:.2}"
+    );
+    assert!(
+        (GIRDLE_ADDUCTION_BAND.0..=GIRDLE_ADDUCTION_BAND.1).contains(&adduction),
+        "adduction {adduction:.2}"
+    );
+    Ok(())
+}
+
+#[test]
+fn muscle_lines_under_the_coracoacromial_arch() -> TestResult {
+    // How deep the lines that pass under the acromion and the coracoid go
+    // into the scapula's bone above the head of the humerus, over flexion
+    // and abduction (0 to 150°, rotation 0), with the girdle moving. Path
+    // points are sampled every 2 mm.
+    let arm = girdle_arm()?;
+    let scapula = atlas_surface("FJ3384")?;
+    let inside = WindingTree::new(&scapula).map_err(|e| format!("{e:?}"))?;
+    let surface = Bvh::build(&scapula).map_err(|e| format!("{e:?}"))?;
+    let body = arm.body("scapula").ok_or("no scapula")?;
+    let head = arm.body("humerus").ok_or("no humerus")?.reference_origin;
+    println!("muscle: deepest point inside the acromion or coracoid (mm), and where");
+    let mut deepest_of = Vec::new();
+    for muscle in [
+        "supraspinatus",
+        "deltoid_acromial",
+        "deltoid_clavicular",
+        "deltoid_spinal",
+        "biceps_long",
+        "biceps_short",
+        "infraspinatus",
+        "subscapularis",
+        "coracobrachialis",
+    ] {
+        let index = arm.muscle(muscle).ok_or("no muscle")?;
+        // Deepest in one plane at a time (flexion or abduction alone, as
+        // measured arms move), and over the grid of both together.
+        let (mut plane, mut grid, mut at) = (0.0_f64, 0.0_f64, (0.0, 0.0));
+        let mut where_plane = Vector3::zeros();
+        for flexion in (0..=5).map(|k| f64::from(k) * 30.0) {
+            for abduction in (0..=5).map(|k| f64::from(k) * 30.0) {
+                let q = pose(
+                    &arm,
+                    &[
+                        ("shoulder_flexion", flexion),
+                        ("shoulder_abduction", abduction),
+                    ],
+                )?;
+                let kinematics = arm.model.skeleton().kinematics(&q)?;
+                let (turn, origin) = (
+                    kinematics.rotation(body.link)?,
+                    kinematics.origin(body.link)?,
+                );
+                let state = arm.model.muscles()[index].path.state_in(
+                    arm.model.skeleton(),
+                    &q,
+                    &kinematics,
+                )?;
+                for pair in state.points.windows(2) {
+                    let steps = ((pair[1] - pair[0]).norm() / 0.002).ceil().max(1.0) as usize;
+                    for step in 0..=steps {
+                        let world = pair[0] + (pair[1] - pair[0]) * (step as f64 / steps as f64);
+                        let p = body.reference_origin + turn.transpose() * (world - origin);
+                        // Over the head and lateral of the glenoid's neck:
+                        // the acromion, the coracoid and the arch between
+                        // them (the neck and the root of the spine, medial
+                        // of this, are issue I22's).
+                        let arch = p.y > head.y + 0.01 && p.z > head.z - 0.02;
+                        if arch && inside.inside(&p) {
+                            let depth = surface.closest_point(&p).distance;
+                            if depth > grid {
+                                (grid, at) = (depth, (flexion, abduction));
+                            }
+                            if (flexion == 0.0 || abduction == 0.0) && depth > plane {
+                                plane = depth;
+                                where_plane = (p - head) * 1e3;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        println!(
+            "{muscle}: {:.1} in one plane (at {:.0}, {:.0}, {:.0} mm from the head centre, atlas axes); {:.1} over both, at flexion {}°, abduction {}°",
+            plane * 1e3,
+            where_plane.x,
+            where_plane.y,
+            where_plane.z,
+            grid * 1e3,
+            at.0,
+            at.1
+        );
+        deepest_of.push((muscle, plane));
+    }
+    // The lines that pass under the arch stay out of it in one plane. The
+    // middle deltoid's origin is placed inside the acromion (I22's
+    // attachments inside their bone) and is reported only.
+    for (muscle, depth) in deepest_of {
+        if ["supraspinatus", "infraspinatus", "biceps_long"].contains(&muscle) {
+            assert!(depth < 0.001, "{muscle}: {:.1} mm", depth * 1e3);
+        }
+    }
+    Ok(())
+}
+
+/// Each capsule line's name and tension (N).
+type Tensions = Vec<(String, f64)>;
+
+/// The capsule lines' passive torque about `coordinate` in pose `q`, with
+/// each line's tension: positive turns the coordinate up.
+fn capsule_torque(
+    arm: &Arm,
+    coordinate: &str,
+    q: &DVector<f64>,
+) -> Result<(f64, Tensions), Box<dyn Error>> {
+    let girdle = arm.definition.girdle.as_ref().ok_or("no girdle")?;
+    let index = arm.coordinate(coordinate).ok_or("no coordinate")?;
+    let (mut torque, mut tensions) = (0.0, Vec::new());
+    for line in capsule_lines(girdle, &arm.bodies)? {
+        let state = line.path.state(arm.model.skeleton(), q)?;
+        let (tension, _) = line.tension(state.length);
+        torque += tension * state.moment_arms[index];
+        tensions.push((line.name.clone(), tension));
+    }
+    Ok((torque, tensions))
+}
+
+#[test]
+fn the_capsule_restrains_only_the_ends_of_the_range() -> TestResult {
+    let arm = girdle_arm()?;
+    // Silent in mid-range (R18c: in situ force 0 there; debski1999,
+    // sekiya2012): at rest no line pulls.
+    let (_, at_rest) = capsule_torque(&arm, "shoulder_rotation", &arm.reference_pose())?;
+    println!("tension at rest: {at_rest:?}");
+    assert!(at_rest.iter().all(|(_, t)| *t == 0.0), "{at_rest:?}");
+    // External rotation at 60 degrees of abduction: moore2010 (full, one
+    // male cadaver of 45 y) turned the joint to 52 degrees of external
+    // rotation with 3 N m; mccully2005 (partial) takes 4 N m as the end of
+    // range in vivo.
+    println!("external rotation at 60 deg abduction: capsule torque (N m), tensions (N)");
+    let mut at_three = None;
+    for external in (0..=18).map(|k| f64::from(k) * 5.0) {
+        let q = pose(
+            &arm,
+            &[
+                ("shoulder_abduction", 60.0),
+                ("shoulder_rotation", -external),
+            ],
+        )?;
+        let (torque, tensions) = capsule_torque(&arm, "shoulder_rotation", &q)?;
+        let pulling: Vec<String> = tensions
+            .iter()
+            .filter(|(_, t)| *t > 0.0)
+            .map(|(n, t)| format!("{n} {t:.0}"))
+            .collect();
+        println!("{external}: {torque:.2}; {}", pulling.join(", "));
+        if at_three.is_none() && torque >= 3.0 {
+            at_three = Some(external);
+        }
+    }
+    println!("3 N m reached at {at_three:?} deg of external rotation (52 measured, one cadaver)");
+    // Found: the lines engage from 55 to 65 degrees and hold 0.68 N m at 90
+    // degrees, short of moore2010's 3 N m at 52 degrees: the capsule is too
+    // lax here. Held so that a change is noticed (the report gives causes).
+    let q = pose(
+        &arm,
+        &[("shoulder_abduction", 60.0), ("shoulder_rotation", -90.0)],
+    )?;
+    let (at_ninety, _) = capsule_torque(&arm, "shoulder_rotation", &q)?;
+    assert!(
+        at_three.is_none() && (0.3..3.0).contains(&at_ninety),
+        "{at_ninety}"
+    );
+    // Internal rotation at 90 degrees of abduction (the posterior band,
+    // nourissat2024's 64 degrees).
+    println!("internal rotation at 90 deg abduction: capsule torque (N m)");
+    for internal in (0..=12).map(|k| f64::from(k) * 5.0) {
+        let q = pose(
+            &arm,
+            &[
+                ("shoulder_abduction", 90.0),
+                ("shoulder_rotation", internal),
+            ],
+        )?;
+        let (torque, _) = capsule_torque(&arm, "shoulder_rotation", &q)?;
+        println!("{internal}: {torque:.2}");
+    }
+    Ok(())
+}
+
+#[test]
+fn shoulder_fibre_lengths_with_the_moving_girdle() -> TestResult {
+    // The same grid and bounds as `shoulder_fibre_lengths_over_the_ranges_of_motion`.
+    let arm = girdle_arm()?;
+    println!("muscle: shortest to longest fibre length over optimal (moving girdle)");
+    let mut outside = Vec::new();
+    for muscle in SHOULDER {
+        let (mut shortest, mut longest) = (f64::INFINITY, f64::NEG_INFINITY);
+        let mut at_shortest = [0.0; 3];
+        for flexion in 0..6 {
+            for abduction in 0..6 {
+                for rotation in 0..6 {
+                    let mut q = DVector::zeros(arm.coordinates.len());
+                    let mut angles = [0.0; 3];
+                    for (k, (name, step)) in [
+                        ("shoulder_flexion", flexion),
+                        ("shoulder_abduction", abduction),
+                        ("shoulder_rotation", rotation),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        let index = arm.coordinate(name).ok_or("no coordinate")?;
+                        let [low, high] = arm.coordinates[index].range;
+                        q[index] = low + (high - low) * f64::from(step) / 5.0;
+                        angles[k] = q[index].to_degrees();
+                    }
+                    let length = norm_fibre_length(&arm, muscle, &q)?;
+                    if length < shortest {
+                        at_shortest = angles;
+                    }
+                    shortest = shortest.min(length);
+                    longest = longest.max(length);
+                }
+            }
+        }
+        println!(
+            "{muscle}: {shortest:.2} to {longest:.2} (shortest at flexion {:.0}°, abduction {:.0}°, rotation {:.0}°)",
+            at_shortest[0], at_shortest[1], at_shortest[2]
+        );
+        if !(shortest > 0.4 && longest < 1.7) {
+            outside.push(muscle);
+        }
+    }
+    assert!(outside.is_empty(), "{outside:?}");
+    Ok(())
+}
+
+/// With the girdle moving, the comparisons with the other sign: still three.
+/// The front of the deltoid at 120 degrees of flexion and the upper
+/// infraspinatus at 28 degrees of abduction as with the girdle fixed; the
+/// middle of subscapularis now in abduction at 94 degrees (0.7 mm against
+/// -12.7 mm measured) instead of at the start of flexion (4.4 mm against
+/// 24.2, now the right sign). The rhythm does not move a single line's
+/// position on the head, which is what these three come from
+/// (`reports/shoulder-round1-girdle.md`).
+const GIRDLE_WRONG_WAY: [&str; 3] = [
+    "deltoid anterior flexion",
+    "infraspinatus superior coronal-plane abduction",
+    "subscapularis middle coronal-plane abduction",
+];
+/// With the girdle moving, the nine more than 20 mm away: subscapularis in
+/// flexion leaves the list, teres major in flexion joins it (29.4 mm
+/// against 54.4 measured at 56 degrees).
+const GIRDLE_FAR: [&str; 9] = [
+    "deltoid anterior flexion",
+    "supraspinatus anterior flexion",
+    "supraspinatus posterior flexion",
+    "teres major  flexion",
+    "pectoralis major superior coronal-plane abduction",
+    "pectoralis major superior flexion",
+    "pectoralis major inferior flexion",
+    "latissimus dorsi middle flexion",
+    "latissimus dorsi inferior flexion",
+];
+/// With the girdle moving, the model holds a fifth of the men's abduction
+/// moment at 60 degrees (0.21; 0.41 with the girdle fixed). The muscles that
+/// cross the glenohumeral joint turn the humerus against the trunk only by
+/// the glenohumeral share of the elevation (about two thirds), and they also
+/// lift the girdle and the arm on it, because the muscles that turn the
+/// scapula (trapezius, serratus anterior) are not in the model. Held to what
+/// was found so that a change is noticed.
+const GIRDLE_ABDUCTION_BAND: (f64, f64) = (0.15, 0.3);
+/// Adduction 1.22 of the men's (1.29 with the girdle fixed).
+const GIRDLE_ADDUCTION_BAND: (f64, f64) = (1.1, 1.4);

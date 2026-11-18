@@ -222,6 +222,7 @@ fn rig(damped: bool, gravity: f64) -> Result<Rig, Box<dyn Error>> {
             centre: -0.006,
             half_width: 0.012,
             coefficients: vec![0.0085, -0.001, 0.0045, 0.0005, -0.0012],
+            ramp: 0.0,
         },
     };
     let (damping, damping_depth) = if damped { (5.0e8, 1e-4) } else { (0.0, 0.0) };
