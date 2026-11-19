@@ -979,3 +979,33 @@ On `worktree-agent-ac6beaaf7a5369e17` (base 7f60d8cf, merged with `feature/accur
 - **Default:** unchanged (`Fixed`): adduction 1.43, two Ackland signs, the 5.34 factor and the rest fit remain (report section 5).
 - **Checks:** workspace tests (measure profile, before merging 5b5452fe): 1,183 passed, 11 failed — the 9 known (wrist strength, supraspinatus fixed girdle, atlas curl, six chapter-number tests; the real-elbow curl's quoted numbers fail with the base arm.json too) plus the specific-tension refit (0.977 → 0.985, expectation updated after the run, now passes). After the merge: `atlas_shoulder` 19/20 (supraspinatus fixed, known), `carpus`, `muscle_dynamics` pass; arm.json rebuilt identical. Clippy clean (biomech_arm, arm_builder, biomech_labs); `sources.py check` passes (register entries added in `register/girdle.toml`); `./book/build.sh` built; labcheck 100/100.
 - **Book:** items in `book-pass-numbers.md` (fixed-arm changes now; default-flip list).
+
+## 2026-11-18 — Line-model round 2, wrist (lane W): ulnar deviation, the forearm's soft tissue, tendon friction in motion
+
+On `worktree-agent-acde7e500d7ae3fcb` (base `7f60d8cf`, then merged with `feature/accurate-arm-baseline` at `3dc05ea7`). Report: `reports/line-model-round2-wrist.md`.
+
+- **Tendon friction in the dynamics** (`46c85f0d`).
+  - `biomech::sheath_friction`, `Model::with_sheath_friction` (off by default), `TendonFriction::in_motion`.
+  - The capstan factor acts in `Model::evaluate`, with the direction of sliding smoothed over 1 mm/s (**chosen**). `Evaluation::friction_dissipation` records the heat.
+  - Off, the evaluation is the frictionless code path, bit for bit (test).
+  - The 2 kg curl is unchanged (0.0171°, 8.6865 J).
+  - In wrist motions with 2 kg held, the sheaths take 0.002–0.023 J, and fibre work changes by −0.8 % to +6 %.
+  - The controller does not know of friction, so the motions stray 0.14–0.75° without it and 0.20–2.21° with it.
+  - Toggle `TENDON_FRICTION` in `tests/tendon_friction_motion.rs`.
+- **Forearm soft tissue by the anatomy** (`09d42707`, `arm_builder::forearm_soft`).
+  - Atlas muscles are filled with cubes at 1060 kg/m³, and each goes to the bone it turns with. A crossing muscle is divided by a uniform twist (f²), and skin, fat and the rest twist as a sleeve (**derived**).
+  - Radius body 0.474 → 0.325 kg; centres 6.1 → 72.6 mm apart; pronation moment 4.59 → 2.92 kg·cm². The segment's totals are unchanged.
+  - Spec: `radius_share_of_forearm` is replaced by `muscle_density_kg_m3`, `forearm_skin_share` (0.084) and `forearm_fat_share` (0.236, `marfelljones1984`); register entries are added.
+- **Ulnar deviation:** researched, not changed (report section 1).
+  - FCU and ECU at their measured anatomy give 9.4 N·m, on `delp1996`'s mean.
+  - The +3.8 SD comes from the finger muscles, fully active under `common::strength` (4.6 N·m), and from the atlas's FCU volume (46.4 against 34.6 cm³ pooled in vivo).
+  - Eight new sources are listed in the report; the registry was not edited.
+- **Quoted numbers moved** (`atlas_shoulder.rs`, chapter to follow): rigid fibre work 9.91 → 9.90 J; stretching stray 1.69° → 1.66°, work 10.52 → 10.51 J, gained 9.65 → 9.64 J, front deltoid activation 0.65 → 0.64.
+- **Checks** (after the merge):
+  - Workspace tests (dev profile): 1,212 passed and 13 failed. That is the base's failures, plus `the_section_loads_balance_the_skeletons_inverse_dynamics` (bone round 1; see below), plus the two whole-arm quotes (now updated and passing).
+    - The base's failures: wrist strength, supraspinatus, the atlas curl, the real elbow's two, five `arm_part` chapter tables (`joint_levers_steps…` from shoulder round 2's deltoid).
+  - **New failure, not fixed:** bone round 1's balance check leaves 0.0098 N·m of 8.0 N·m unaccounted (limit 0.1 %).
+    - Its post-processor spreads each body's mass along the bone line, and the comment says it leaves out the spread across the bone.
+    - The anatomical split puts the radius body's centre 8.5 mm off the pronation axis, where the two bodies used to share one centre.
+    - The tolerance was not loosened: bone lane or owner.
+  - Clippy (workspace, all targets) is clean. `arm_builder --check` and `--variants --check` pass. `sources.py check` passes. `./book/build.sh` built (wasm). Labcheck: 100 laboratories, 0 failed.

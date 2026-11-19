@@ -822,7 +822,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // retinacula; 9.85 and 8.98 before round P17's 85 mm medial head of
         // triceps. 0.30°, 9.89 and 9.03 J before shoulder round 2 freed the
         // front of the deltoid from the humeral neck.
-        work: 9.91,
+        // 9.91 J of fibre work before line-model round 2 (wrist) divided the
+        // forearm's soft tissue by the anatomy.
+        work: 9.90,
         lost: 0.87,
         gained: 9.04,
         tendons: 0.0,
@@ -886,18 +888,21 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // 10.64 and 9.77 J with the ulna and radius sharing one centre of
         // mass, before the same round gave each its own bone. 1.57°, 0.08°,
         // 10.63, 9.76 and 0.54 J before shoulder round 2 freed the front of
-        // the deltoid from the humeral neck.
-        strayed: 1.69,
+        // the deltoid from the humeral neck. 1.69°, 10.52 and 9.65 J before
+        // line-model round 2 (wrist) divided the forearm's soft tissue by
+        // the anatomy.
+        strayed: 1.66,
         ended: 0.07,
-        work: 10.52,
+        work: 10.51,
         lost: 0.87,
-        gained: 9.65,
+        gained: 9.64,
         tendons: 0.41,
-        // 0.78, 0.68, 0.56 before shoulder round 2.
+        // 0.78, 0.68, 0.56 before shoulder round 2; the front of the
+        // deltoid 0.65 before line-model round 2 (wrist).
         activations: [
             ("infraspinatus", 0.60),
             ("deltoid_acromial", 0.76),
-            ("deltoid_clavicular", 0.65),
+            ("deltoid_clavicular", 0.64),
         ],
     };
     check_quoted(&run, &quoted)
