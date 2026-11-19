@@ -39,7 +39,7 @@
 //! it the same fibres travel `s` times as far along their force–length curve
 //! for the same turn of the joint, which changes the torque further.
 
-use crate::definition::{ArmDefinition, CapsuleLaw, Surface};
+use crate::definition::{ArmDefinition, CapsuleLaw, MuscleDefinition, Surface};
 use crate::ArmError;
 
 /// The shortest tendon slack length, in metres, that a muscle is given when
@@ -139,22 +139,32 @@ impl ArmDefinition {
             }
         }
         for muscle in &mut self.muscles {
-            // Fibres keep their length: volume over fibre length grows with
-            // the volume alone.
-            muscle.peak_force *= mass;
-            let fibres_along_path = muscle.optimal_fibre_length * muscle.pennation.cos();
-            // The path at the pose of optimal fibre length grows by
-            // `(length - 1)` times its atlas length, all of it tendon.
-            let at_optimum = muscle.tendon_slack_length + fibres_along_path;
-            muscle.tendon_slack_length =
-                (muscle.tendon_slack_length + (length - 1.0) * at_optimum).max(SHORTEST_TENDON);
-            for point in &mut muscle.points {
-                scale3(&mut point.at, length);
-            }
-            for wrap in &mut muscle.wraps {
-                scale_surface(&mut wrap.surface, length);
+            scale_muscle(muscle, length, mass);
+        }
+        if let Some(girdle) = &mut self.girdle {
+            for muscle in &mut girdle.muscles {
+                scale_muscle(muscle, length, mass);
             }
         }
         Ok(self)
+    }
+}
+
+/// A muscle for a person `length` times as tall and `mass` times as heavy.
+fn scale_muscle(muscle: &mut MuscleDefinition, length: f64, mass: f64) {
+    // Fibres keep their length: volume over fibre length grows with the
+    // volume alone.
+    muscle.peak_force *= mass;
+    let fibres_along_path = muscle.optimal_fibre_length * muscle.pennation.cos();
+    // The path at the pose of optimal fibre length grows by `(length - 1)`
+    // times its atlas length, all of it tendon.
+    let at_optimum = muscle.tendon_slack_length + fibres_along_path;
+    muscle.tendon_slack_length =
+        (muscle.tendon_slack_length + (length - 1.0) * at_optimum).max(SHORTEST_TENDON);
+    for point in &mut muscle.points {
+        scale3(&mut point.at, length);
+    }
+    for wrap in &mut muscle.wraps {
+        scale_surface(&mut wrap.surface, length);
     }
 }

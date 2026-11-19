@@ -6680,3 +6680,127 @@ derivation = "numerical"
 how = "2 mm."
 why = "A path point inside a wrapping surface is an error."
 evidence = "not applicable"
+
+# Carpus round 1 (2026-11-18): the two-row wrist, from R19a's analysis of the CC BY 4.0
+# Andreassen 2026 4-D CT data (reports/r19a-carpal-kinematics.md, reports/carpus-round1.md).
+
+[[parameter]]
+key = "spec.toml:carpus.fe_per_fe"
+value = 0.61
+unit = "1"
+quantity = "Proximal carpal row flexion per unit of wrist (capitate) flexion"
+derivation = "direct"
+how = "Pooled linear fit (one intercept per trial) of the mean of scaphoid and lunate on capitate FE and RUD over 60 4-D CT frames of two participants; computed in R19a section 3.1 (SE 0.02)."
+why = "The only open bone-by-bone in vivo data that separate FE from RUD; within the living-wrist literature's row fraction 0.58 to 0.84 (wolfe2000, rainbow2012). One pooled coefficient until the Brown database is obtained."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "andreassen2026data"
+value = "row 0.61 (lunate 0.45, scaphoid 0.77) of wrist FE"
+subjects = "2 healthy adults (F 39 y, F 29 y), right wrists"
+method = "4-D CT, 15 frames per motion, unresisted and resisted"
+used = true
+
+[[parameter.candidates]]
+source = "wolfe2000"
+value = "scaphoid / lunate 73 / 46 % of active flexion, 99 / 68 % of extension"
+subjects = "10 adults (5 M, 5 F), both wrists"
+method = "CT in neutral, flexion and extension"
+used = false
+note = "Abstract; ratios at the end of range, which mix in coupled deviation."
+
+[[parameter.candidates]]
+source = "rainbow2012"
+value = "scaphoid / lunate 70 / 46 % (flexion), 74 / 42 % (extension)"
+subjects = "12 young adults (6 M, 6 F)"
+method = "CT at extreme loaded poses, markerless registration"
+used = false
+
+[[parameter]]
+key = "spec.toml:carpus.fe_per_rud"
+value = -0.70
+unit = "1"
+quantity = "Proximal carpal row flexion per unit of ulnar deviation (negative: the row extends in ulnar deviation)"
+derivation = "direct"
+how = "Same pooled fit as carpus.fe_per_fe, R19a section 3.1 (SE 0.03)."
+why = "The strongest coupling in the data; its sign agrees with kaufmann2005 and the 4-D CT group description of Brinkhorst 2021; no second quantitative source."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "andreassen2026data"
+value = "row -0.70 (lunate -0.68, scaphoid -0.71) per degree of ulnar deviation"
+subjects = "2 healthy adults (F 39 y, F 29 y), right wrists"
+method = "4-D CT"
+used = true
+
+[[parameter]]
+key = "spec.toml:carpus.rud_per_fe"
+value = 0.0
+unit = "1"
+quantity = "Proximal carpal row ulnar deviation per unit of wrist flexion"
+derivation = "direct"
+how = "R19a's pooled -0.03 (SE 0.01), taken as 0 as R19a section 4.1 proposes."
+why = "Below the fit's residual (1.3 deg RMS) over the range measured."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "andreassen2026data"
+value = "row -0.03 per degree of flexion"
+subjects = "2 healthy adults"
+method = "4-D CT"
+used = true
+
+[[parameter]]
+key = "spec.toml:carpus.rud_per_rud"
+value = 0.32
+unit = "1"
+quantity = "Proximal carpal row ulnar deviation per unit of wrist ulnar deviation"
+derivation = "direct"
+how = "Same pooled fit, R19a section 3.1 (SE 0.01): midcarpal joint 68 per cent of deviation."
+why = "Inside the cadaver split, midcarpal 60 per cent of radial and 86 per cent of ulnar deviation (kaufmann2005), mean row 0.27."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "andreassen2026data"
+value = "row 0.32 (lunate 0.27, scaphoid 0.37)"
+subjects = "2 healthy adults"
+method = "4-D CT"
+used = true
+
+[[parameter.candidates]]
+source = "kaufmann2005"
+value = "midcarpal 60 % (radial), 86 % (ulnar) of deviation"
+subjects = "8 fresh-frozen wrists"
+method = "tendon-driven simulator, CT"
+used = false
+note = "Abstract."
+
+[[parameter]]
+key = "spec.toml:carpus.fe_per_fe_range"
+value = [0.45, 0.84]
+unit = "1"
+quantity = "Measured span of the row's flexion coupling, for sensitivity runs"
+derivation = "direct"
+how = "From the lunate alone (0.45, R19a) to the in vivo row in extension (0.84, composite of wolfe2000 and rainbow2012 computed in R19a)."
+why = "The spread over bones and studies; the population spread awaits the Brown database."
+evidence = "several sources"
+
+[[parameter]]
+key = "spec.toml:carpus.fe_per_rud_range"
+value = [-0.71, -0.65]
+unit = "1"
+quantity = "Measured span of the row's flexion per unit of ulnar deviation"
+derivation = "direct"
+how = "The span over bones and participants of R19a section 4.1."
+why = "One deviation participant only; the span is narrow because the data are few, not because the population is uniform."
+evidence = "one source"
+
+[[parameter]]
+key = "spec.toml:carpus.rud_per_rud_range"
+value = [0.14, 0.40]
+unit = "1"
+quantity = "Measured span of the row's deviation coupling"
+derivation = "direct"
+how = "From the cadaver ulnar (0.14) to radial (0.40) split of kaufmann2005, which contains R19a's 0.27 to 0.37."
+why = "The widest measured span."
+evidence = "several sources"

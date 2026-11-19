@@ -43,8 +43,21 @@ PARTICIPANTS = {  # andreassen2026 (full) Table 1 and section 2.1
 FILE_NAME = {("3", "Trapezium"): "Trapezoid", ("3", "Trapezoid"): "Trapezium"}
 
 
+# The CC BY 4.0 subset committed to the repository (carpal, radius and ulna smoothed meshes and every
+# transform CSV; models/ct/andreassen2026/manifest.json). Scripts read it when no data directory is given.
+COMMITTED = os.path.abspath(os.path.join(HERE, "..", "..", "..", "models", "ct", "andreassen2026"))
+
+
+def data_dir_from(args):
+    """The data directory named on the command line, or the committed copy."""
+    return args[0] if args else COMMITTED
+
+
 def _checked(data_dir, rel):
+    # A download by r19a_fetch.py keeps the files under extracted/; the committed copy under original/.
     p = os.path.join(data_dir, "extracted", rel)
+    if not os.path.exists(p):
+        p = os.path.join(data_dir, "original", rel)
     with open(p, "rb") as fh:
         b = fh.read()
     h = hashlib.sha256(b).hexdigest()

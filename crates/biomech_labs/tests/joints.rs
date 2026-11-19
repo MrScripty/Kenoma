@@ -814,13 +814,14 @@ fn opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement() -> T
     // Intact valgus and varus opening, and the opening with the anterior
     // bundle cut, as crates/biomech_arm/tests/real_elbow.rs prints them.
     for (bend, valgus, varus, cut) in [
-        // Joint round 5: the trochlea's curvature ramp beyond its crests
-        // moved the cut joint at 30° from 29.23° (60°: 13.46, 90°: 8.54;
-        // varus at 60° -3.68).
-        (30.0, 2.68, -3.86, 29.31),
-        (60.0, 2.46, -3.69, 13.47),
-        (90.0, 2.28, -3.30, 8.53),
-        (120.0, 1.75, -2.99, 4.29),
+        // Joint round 6: the large-strain cartilage law (bei2004) moved the
+        // varus openings from -3.86, -3.69, -3.30 and -2.99° and the cut
+        // joint from 29.31, 13.47, 8.53 and 4.29° (joint round 5's ramp had
+        // moved 29.23° to 29.31°); the intact valgus at 120° from 1.75°.
+        (30.0, 2.68, -3.80, 29.47),
+        (60.0, 2.46, -3.61, 12.93),
+        (90.0, 2.28, -3.25, 8.23),
+        (120.0, 1.74, -2.96, 4.15),
     ] {
         set_all(
             lab.as_mut(),
@@ -856,8 +857,9 @@ fn opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement() -> T
         let (_, notice) = opened(lab.as_mut())?;
         assert!(notice.starts_with("No balance exists"), "{notice}");
     }
-    // The gap between the surfaces sets how far the intact joint opens.
-    for (gap, valgus) in [(1.0, 1.39), (2.0, 2.22), (3.0, 2.82)] {
+    // The gap between the surfaces sets how far the intact joint opens
+    // (1.39 and 2.22° before joint round 6's large-strain law).
+    for (gap, valgus) in [(1.0, 1.38), (2.0, 2.21), (3.0, 2.82)] {
         set_all(
             lab.as_mut(),
             &[
@@ -886,8 +888,9 @@ fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult
             "Opening from rest (valgus is positive)",
         )?);
     }
-    // The values printed in the chapter.
-    for (found, printed) in opening.iter().zip([1.76, 2.28, 2.76, 3.19]) {
+    // The values printed in the chapter (3.19° at 4 N·m before joint round
+    // 6's large-strain law).
+    for (found, printed) in opening.iter().zip([1.76, 2.28, 2.76, 3.18]) {
         assert!(
             (found - printed).abs() < 0.006,
             "{found}° against {printed}°"
@@ -902,7 +905,8 @@ fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult
         (soft - 0.83).abs() < 0.38 && (soft - 0.81).abs() < 0.30,
         "{soft}"
     );
-    // From 2 to 4 N·m the joint is stiffer: 2.19 N·m per degree, beside 2.29
+    // From 2 to 4 N·m the joint is stiffer: 2.21 N·m per degree (2.19 before
+    // joint round 6's large-strain law), beside 2.29
     // (SD 0.57) and 2.16 (SD 0.88) N·m per degree in two groups of ten
     // elbows turned between 0° and 5° of valgus (Roth et al. 2021, Table 1).
     let stiff = 2.0 / (opening[3] - opening[1]);
@@ -910,7 +914,7 @@ fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult
         (stiff - 2.29).abs() < 0.57 && (stiff - 2.16).abs() < 0.88,
         "{stiff}"
     );
-    assert!((stiff - 2.19).abs() < 0.05, "{stiff}");
+    assert!((stiff - 2.21).abs() < 0.05, "{stiff}");
     // The gap between the joint surfaces was chosen with the measured
     // laxity in view. It sets the soft first slope (the play of the joint)
     // and leaves the slope beyond 2 N·m alone, so only the second is a
@@ -1080,8 +1084,9 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     assert!(readout(&lab.frame(), "Strain: posterior bundle")? < 8.7);
 
     // With the anterior bundle cut the joint opens far more than measured:
-    // 29.3° at 30° against a measured gain of a few degrees (29.2° before
-    // joint round 5's curvature ramp).
+    // 29.5° at 30° against a measured gain of a few degrees (29.2° before
+    // joint round 5's curvature ramp, 29.3° before joint round 6's
+    // large-strain law).
     set_all(
         lab.as_mut(),
         &[("load", 0.0), ("cut", 1.0), ("flexion", 30.0)],
@@ -1091,7 +1096,7 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         &frame,
         "Tip of the forearm from where it rests unloaded (valgus is positive)",
     )?;
-    assert!((cut - 29.31).abs() < 0.05, "cut at 30°: {cut}°");
+    assert!((cut - 29.47).abs() < 0.05, "cut at 30°: {cut}°");
     // There the model is far outside what it is good for, and says so.
     assert!(frame.notice.contains("beyond the strain") && frame.notice.contains("quarter"));
     let intact = series(&frame, "opening", "with every ligament intact")?;

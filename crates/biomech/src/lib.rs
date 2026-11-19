@@ -10,6 +10,7 @@
 #![allow(clippy::indexing_slicing)]
 
 pub mod anthropometry;
+pub mod bone;
 pub mod control;
 pub mod convergence;
 pub mod descent;

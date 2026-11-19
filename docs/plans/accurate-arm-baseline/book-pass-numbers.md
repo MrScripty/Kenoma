@@ -509,6 +509,26 @@ The girdle is built behind `Girdle::Rhythm` and is not yet the default, so no qu
 - `models/arm/spec.toml` findings ("The shoulder is a ball joint ... the shoulder blade and collar bone are fixed to the trunk"; shoulder strength) when the default changes.
 - New sections R18c proposes, now with a model to describe: "How the atlas was posed" (the rest-pose fit against the ribs) and "Ligaments that only work at the ends" (the capsule lines).
 
+## From shoulder round 2 (2026-11-18; `reports/shoulder-round2.md`)
+
+The default stays `Girdle::Fixed`. One change moves the default (fixed-girdle) arm: the front of the deltoid is no longer held at the humeral neck. These sentences change now:
+
+- `book/src/muscle/whole-arm-1d.md:150` (lab step 9, "A shoulder muscle that fails"): deltoid clavicular's flexion moment arm reads 9.4 mm at the side (15.69) and **21.3 mm** at 120° (−3.874), so the path no longer slips to the other side; the step needs a new example or a new point (the upper infraspinatus at 28° of abduction, −3.9 mm against 13.4 measured, still fails).
+- `book/src/muscle/whole-arm-1d.md:268` Ackland: **two** of the thirty have the other sign (the upper infraspinatus in abduction, the middle subscapularis at the start of flexion), **eight** differ by more than 20 mm (the front of the deltoid leaves the list); drop "The front of the deltoid has lost its forward leverage by 120°".
+- `book/src/muscle/whole-arm-1d.md:272` "The deltoid's turning leverage": the front part now turns the arm inward with **4.2 mm** at the side (20); the rear part's 43 mm stands.
+- `book/src/muscle/whole-arm-1d.md:274` Holzbaur strength (fixed girdle): abduction 0.41 → **0.44**, adduction 1.29 → **1.27**.
+- `book/src/muscle/whole-arm-1d.md:312–314` the whole-arm run (rigid tendons): 9.88 → **9.91 J**, 9.01 → **9.04 J**, stray 0.30° → **0.32°**; hardest-working muscles now the middle deltoid **0.76**, the front deltoid **0.65**, infraspinatus **0.61** (were infraspinatus 0.80, middle 0.68, front 0.56). With stretching tendons: stray **1.69°**, ended 0.07°, **10.52 J**, **9.65 J**, tendons **0.41 J**; activations 0.76 / 0.65 / 0.60.
+- The joint-levers lab (`biomech_labs/tests/arm_part.rs`, the chapter step that quotes "deltoid clavicular: moment arm −10.94"): now −30.52 mm in that step's pose (raising sideways from the side); the fit-to-person lab's M1 "raising sideways" 0.37 → 0.35 (re-measure every man's row).
+- The specific-tension refit (`muscle_dynamics.rs`, spec `[specific_tension]` note and findings "Strength"): 0.977 → **0.985** of 50.8, 49.6 → **50.0 N/cm²**; 50.8 is kept.
+- `models/arm/spec.toml` findings "Shoulder moment arms", "The deltoid's rotation leverage", "Shoulder strength" (0.40 / 1.25 → 0.44 / 1.27) and "The whole arm in motion" (as above): re-measure with the build.
+
+When the girdle becomes the default (not this round), replacing round 1's list above:
+
+- Strength against Holzbaur's men with the moving girdle and its muscles: abduction **0.54**, adduction **1.43** (round 1 listed 0.21 / 1.22); against Hughes 1999's young men in every direction, 1.03 on average (new paragraph; table in the report, section 1.2).
+- The rest posture: protraction 22.9°, upward rotation 9.4°, tilt −12.8°, clavicle retraction 15.1°, elevation 9.7°, against the ISB-frame composite 28.7 / 9.9 / −8.3 / 22.6 / 6.9 (round 1: 26.2 / 0.4 / −13.2 / 11.6 / 5.7 against 39.1 / −1.9 / −11.6 / 19.2 / 5.9). The proposed "How the atlas was posed" section should explain the frame difference (AC or glenoid centre against the acromial angle; `kolz2020`).
+- The capsule: 3.0 N·m at 54.7° of external rotation against the scapula at 60° of glenohumeral abduction, from 10–15° on; the 5.34 sheet factor.
+- The scapula's own muscles exist (`book/src/arm/anatomy.md:213`, `whole-arm-1d.md:322`); the moving-girdle whole-arm run: fibre work 9.49 J, the hardest-working muscle the lower serratus anterior (0.48).
+
 ## From tissue round 13 (the tissue bodies' anchorage on the default path; `reports/tissue-round13-anchorage.md`)
 
 The default tissue changed: the long head of biceps is bound to the humerus by its tendon of origin only, the lateral head of triceps only above the radial groove, and brachioradialis on the base of the styloid. The 2 kg curl was re-recorded.
@@ -542,6 +562,45 @@ Nothing on the default path changed (no Rust, model file or chapter). These are 
 - **`book/src/arm/scaling.md`, "Muscle volume"** (Holzbaur's shares): a sentence could add that the atlas man's own muscles depart from those shares. The biceps is 25 % of the elbow set's volume against 18.8 ± 1.7 %, the brachialis 11.5 % against 19.1 ± 2.3 % (P22 section 3.2). Scaling the atlas therefore keeps its own proportions, not the measured ones.
 - **`book/src/arm/anatomy.md`:94, "Brachialis … lies under biceps"**: stands. If the chapter gives sizes: the atlas's biceps is 2.2 times its brachialis by volume, where living young adults have them equal (`holzbaur2007vol`) and older men 1.6 to 1 (`vidt2012`).
 - **A future chapter on the labelled volume** (add to P13's list): where the atlas draws a muscle's insertion end inside bone, the overlap rule (bone, then ligament, wins) cuts that end back. The triceps medial head lost its olecranon insertion this way (0.47 against 6.77 cm²).
+
+## From carpus round 1 (the open 4-D CT data, the re-seated carpus, the two-row wrist; `reports/carpus-round1.md`)
+
+No chapter was changed. The default arm now has a driven proximal carpal row. The hand's motion and every muscle number are unchanged, bit for bit, so no quoted moment arm, strength or curl number moves.
+
+- **`book/src/arm/anatomy.md`:26** ("The model keeps the atlas's 27 bone surfaces of the wrist and hand and moves them as one body"): the hand now moves 23 of them. The scaphoid, lunate, triquetrum and pisiform form the **proximal row**, a sixth body with no freedom of its own. It turns 0.61 of the wrist's flexion and 0.32 of its ulnar deviation, and extends 0.70° per degree of ulnar deviation (R19a, `andreassen2026data`).
+- **`book/src/arm/anatomy.md`:30** ("Four joints connect the five bodies, and seven joint coordinates …") and **:222** ("The model has five bodies … two axes at the wrist: seven coordinates in all"): there are now six bodies and still seven coordinates. The wrist is described as two joints. The radiocarpal joint takes 61 % of flexion and 32 % of deviation; the midcarpal joint takes the rest. The hand still turns about one centre in the capitate head, where the measured axes cross.
+- **`book/src/muscle/whole-arm-1d.md`:66** ("The hand is one rigid piece in this model"): stands, since the hand still carries the distal row and the metacarpals. A clause could add that the proximal row moves with the hand's angles and that no muscle acts on it. Flexor carpi ulnaris pulls on the hand through the pisiform's ligaments.
+- **Glossary (`book/src/appendix/glossary/arm.md`):** new entries for **proximal carpal row**, **distal carpal row**, **radiocarpal joint**, **midcarpal joint**, **intercalated segment** and **coupling coefficient** (how many degrees a bone turns per degree the hand turns).
+- **R19a's proposed sections** ("Bones moved by their neighbours", "Finding the axis of a motion", "When is a group of bones one body?") and labs L1–L3 can now use the committed data in `models/ct/andreassen2026/` without a download.
+- **A future atlas or geometry chapter:** by the mean of three living wrists, the atlas's carpus sits 6.1 mm ulnar and 2.8 mm dorsal on its radius, and its hand 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal. Re-seated, every joint space falls inside the measured range (radiolunate 4.81 → 1.51 mm, against 0.78–1.55). See `carpus-round1.md` section 2.
+
+## From joint round 6 (the atlas elbow's large-strain cartilage law; `reports/joint-round6.md`)
+
+The atlas elbow, which the chapters and labs run, now uses `bei2004`'s large-strain foundation law. Values are old → new as the labs read them; the old values are joint round 5's, so these lines replace that section's where they overlap:
+
+- **`book/src/joints/real-elbow.md`:75–78** (varus column): −3.86° → −3.80°, −3.68° → −3.61°, −3.30° → −3.25°, −2.99° → −2.96°; valgus at 120° 1.75° → 1.74° (the others unchanged).
+- **`book/src/joints/real-elbow.md`:41** ("tips 3.68° inward"): 3.61°. **`book/src/joints/balance.md`:122** ("opens 3.68°"; ulna 39.2 N): 3.61°; 39.0 N.
+- **`book/src/joints/real-elbow.md`:42** ("tips 13.5° … At 30° it tips 29.2°"): 12.9°; 29.5°. **`book/src/joints/balance.md`:123** ("opens 13.5°, held by the posterior bundle with 105 N"): 12.9°, 103 N.
+- **`book/src/joints/real-elbow.md`:90–93** (anterior bundle cut): 29.23° → 29.47°, 13.46° → 12.93°, 8.54° → 8.23°, 4.29° → 4.15°; further opening 26.6° → 26.8°, 11.0° → 10.5°, 6.3° → 5.95°, 2.5° → 2.4°.
+- **`book/src/joints/real-elbow.md`:82 and `book/src/joints/balance.md`:125** (gap choices): 1.39° → 1.38°, 2.22° → 2.21°; 2.82° unchanged.
+- **`book/src/joints/real-elbow.md`:84** (90°, 1–4 N·m): 3.19° → 3.18°; the slope from 2 to 4 N·m 2.19 → 2.21 N·m per degree (the printed "2.2" and "within 0.03" stand).
+- **`book/src/joints/balance.md`:121** (4 N·m, 3.65°): 3.64°.
+- **`book/src/joints/contact.md`:162** ("The simulator has that law too and the elbow does not use it"): both elbows now use it; the lab's worked example, a quarter of the thinnest layer deep, is unchanged.
+- **`book/src/joints/real-elbow.md`:138–142 and :186** (the atlas curl): already stale before this round (the model gave 404.1 N and 1,750 steps against the printed 408 N and 1,753); with the law 404.4 N (radius 106.3 N), 1,782 steps, slides within 1.18 mm, deepest overlap 17.0 %, cartilage energy 23.8 mJ.
+- **`book/src/joints/real-elbow.md`:45 and :144** (holding 2 kg: 280 N at 60°, 304 N at 25°): already stale before this round (277.1 and 300.2 N); the law moves them by 0.1 N.
+- **If a chapter describes the notch's shape:** the bony notch spans about 180° about the trochlear centre (180 ± 15° in three CT arms; 182° on MRI, abstract), as the atlas's 191° does; cartilage runs on past the bone at both tips (a lead).
+
+## From bone round 1 (beam strain and the hand-position error budget; `reports/bone-round1-strain.md`)
+
+Nothing in the dynamics changed. These are sentences that would change or that a chapter would gain.
+
+- **`book/src/skeleton/rigid-body.md`:13** ("in everyday use it changes far less … treating its bones as rigid loses almost nothing"). This stands, and can now be given numbers.
+  - In the 2 kg curl the shaft strains peak at about 530 microstrain in the humerus and 1050 in the forearm. That is a quarter and a half of the 2000 microstrain measured in living bone in vigorous running (`burr1996`), and about a tenth of yield.
+  - The hand ends 2.4–4.4 mm from where rigid bones put it (2–6 mm over the range of wall thickness and modulus). That is an extra "joint" of 0.4–1.4° per segment.
+- **`book/src/skeleton/rigid-body.md`:116** (the limits of the rigid model; it lists only soft tissue). A bullet could be added: bones bend and twist too. The rigid model moves the hand by millimetres in daily tasks; impacts and throwing need elastic bone (R18f section 4.6).
+- **A future chapter "How much does a bone bend?"** (R18f section 10). Its worked numbers can come from `bone_strain.rs`:
+  - R18f's 2 kg hold gives 625 and 920 microstrain and 7.8 mm by R18f's hand method;
+  - the full free-body method gives 662 and 789 microstrain and 8.4 mm, with 0.38° and 0.52° of twist that the hand method leaves out.
 
 ## From line-model round 2, wrist (ulnar deviation, the forearm's soft tissue, tendon friction in motion; `reports/line-model-round2-wrist.md`)
 
