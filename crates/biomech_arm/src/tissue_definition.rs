@@ -145,6 +145,13 @@ pub struct AttachmentDefinition {
     pub area: f64,
     /// The rule that chose them.
     pub rule: String,
+    /// Tissue round 17: whether the end is a tendon held to the bone at its
+    /// enthesis, the footprint's surface, rather than through the whole
+    /// cubes that hold the footprint
+    /// ([`crate::tissue_arm::BodySettings::bind_reach`]). Written by the
+    /// builder from the footprint's `enthesis` (`models/arm/tissue-spec.toml`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub enthesis: bool,
 }
 
 /// One muscle modelled as a deformable body.

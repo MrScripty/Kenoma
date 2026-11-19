@@ -153,6 +153,8 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
                 _ => {}
             }
             settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
+            (settings.bind_reach, settings.bind_reach_everywhere) =
+                common::bind_reach(settings.bind_reach);
             settings
         },
         &SolveSettings {

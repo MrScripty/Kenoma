@@ -295,6 +295,16 @@ note = "A fleshy origin over most of the muscle's deep surface."
 [[footprints]]
 muscle = "brachialis"
 from = "coronoid_tip"
+# Tissue round 17 (reports/tissue-round17.md, section 1): the tendon is held
+# to the ulna at its enthesis, the footprint's surface (the cube corners
+# within half a cube edge of it), not through the whole cubes that hold the
+# footprint. On 8 mm cubes those cubes bound tissue up to a cube beyond the
+# footprint's proximal edge, over the coronoid and the anterior capsule's
+# insertion (cage1995: 6.4 mm from the tip), where the brachialis is not
+# attached; at 90 degrees the pull then left the ulna there, 16-17 mm from
+# the elbow's axis. Held at the enthesis it leaves 25-26 mm from the axis on
+# 8, 6 and 5 mm cubes (murray2002: 26 +/- 3 mm at its peak, 88 degrees).
+enthesis = true
 
 [footprints.start]
 value_mm = 11.0
