@@ -201,7 +201,8 @@ fn three_forearm_extensors_bend_the_elbow_at_a_right_angle() -> TestResult {
     let bent = pose(&arm, &[("elbow_flexion", 90.0)])?;
     for (muscle, at_right_angle) in [
         ("extensor_carpi_radialis_brevis", 15.8),
-        ("extensor_carpi_ulnaris", 3.9),
+        // 3.9 mm until carpus round 3 moved its wrist holds.
+        ("extensor_carpi_ulnaris", 4.0),
         ("extensor_digitorum", 6.7),
     ] {
         let extended = moment_arm(&arm, muscle, "elbow_flexion", &straight)?;
@@ -329,24 +330,23 @@ fn wrist_moment_arms_compared_with_measurements() -> TestResult {
             }
         }
     }
-    // Ten of the twelve are within two standard deviations of the measured
-    // mean. The two that are not are the flexion moment arms of the two
-    // tendons that lie beside the wrist, almost on its flexion axis:
+    // All twelve are within two standard deviations of the measured mean
+    // since carpus round 3. Until then two were not, the flexion moment arms
+    // of the two tendons that lie beside the wrist, where the atlas path
+    // disagreed with research:
     //
     // - Extensor carpi ulnaris was measured as a weak extensor (−4.0 mm, SD
-    //   0.9). The model holds its tendon on the head of the ulna, as its
-    //   sheath does, so its place relative to the hand changes as the
-    //   forearm turns: an extensor in supination, where the atlas draws it,
-    //   and a weak flexor in neutral rotation, where the measurement was
-    //   made.
+    //   0.9). Held only on the ulna, its tendon moved in front of the axis
+    //   as the forearm turned to neutral (+2.1 mm). It is now also held
+    //   over the triquetrum by the extensor retinaculum, which wraps the
+    //   ulna without attaching to it and turns with the carpus.
     // - Abductor pollicis longus was measured as a wrist flexor (6.8 mm, SD
-    //   1.9). The atlas draws its tendon 3 mm behind the flexion axis.
+    //   1.9). The atlas drew its tendon 5–9 mm behind the flexion axis; it is
+    //   now held at the radial styloid where MRI puts its line, 10.7 mm in
+    //   front of the axis (garland2018), and its excursion moment arm is
+    //   compared here, independently of that.
     let names: Vec<&str> = far.iter().map(|(name, _)| name.as_str()).collect();
-    assert_eq!(
-        names,
-        ["ECU flexion-extension", "APL flexion-extension"],
-        "{far:?}"
-    );
+    assert!(names.is_empty(), "{far:?}");
 
     // Loren et al. (1996) and Brand & Hollister (1993), as plotted by
     // Gonzalez, Buchanan & Delp (1997), figure 3: moment arms in the neutral

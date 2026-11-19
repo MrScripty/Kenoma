@@ -208,6 +208,9 @@ front_of_chest = { files = [
 ulna = { files = ["FJ3391"], body = "ulna" }
 radius = { files = ["FJ3349"], body = "radius" }
 pisiform = { files = ["FJ3382"], body = "hand" }
+# Carpus round 3: the triquetrum, on the proximal row, where the extensor
+# retinaculum holds the tendon of extensor carpi ulnaris to the carpus.
+triquetrum = { files = ["FJ3390"], body = "proximal_row" }
 first_metacarpal = { files = ["FJ3350"], body = "hand" }
 second_metacarpal = { files = ["FJ3352"], body = "hand" }
 third_metacarpal = { files = ["FJ3354"], body = "hand" }
@@ -395,7 +398,7 @@ note = "Brachialis, a fleshy origin on the front of the lower humerus and a broa
 [[muscles]]
 name = "brachioradialis"
 mesh = "FJ1487"
-origin = { bone = "humerus" }
+origin = { bone = "humerus", from_axis = { joint = "elbow", distance_mm = 78.8, source = "murray2002", note = "Carpus round 3 (research over the atlas, issue I9). The atlas surface lies on the humerus from 6 to 103 mm from the elbow axis, and the centre of that whole contact area is 53 mm from it, pulled towards the elbow by the surface that lies on the lateral epicondyle, where brachioradialis does not arise (gray1918: the upper two-thirds of the lateral supracondylar ridge; the lower third is extensor carpi radialis longus). In ten cadaver arms the peak elbow moment arm follows the shorter attachment distance Ds (peak = 0.957 Ds + 0.162 cm, r2 0.97, murray2002), and brachioradialis peaks at 7.7 (SD 0.7) cm (murray2000, n 10); so Ds = (7.7 - 0.162)/0.957 = 7.88 cm (derived). The origin is the part of the atlas contact furthest from the axis whose centre lies 78.8 mm from it." } }
 insertion = { bone = "radius", region = "end" }
 wraps = [{ surface = "elbow_front" }]
 fibres = { optimal_fibre_length_m = 0.173, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BRD" }
@@ -408,7 +411,7 @@ note = "Brachioradialis, from the ridge above the lateral epicondyle of the hume
 [[muscles]]
 name = "pronator_teres"
 mesh = "FJ1474"
-origin = { bone = "humerus" }
+origin = { bone = "humerus", from_axis = { joint = "elbow", distance_mm = 16.1, source = "murray2002", beyond_bone = "the medial intermuscular septum, from which the humeral head arises in 70.6 per cent of 68 limbs over a width of 28.4 (SD 11.4) mm (vymazalova2015) and in 72 per cent of 50 (olewnik2018)", note = "Carpus round 3 (research over the atlas, issue I9). The atlas surface lies on the humerus from 8 to 26 mm from the elbow axis (the medial epicondyle and the ridge above it, gray1918: the humeral head arises immediately above the medial epicondyle); the area-weighted centre of that contact is 10.7 mm from the axis. By murray2002 peak = 0.957 Ds + 0.162 cm with pronator teres peaking at 1.7 (SD 0.3) cm in ten arms (murray2000; men 1.9 (0.1), women 1.5 (0.2), murray2002), Ds = (1.7 - 0.162)/0.957 = 1.61 cm (derived, all ten arms: the composite). The origin is the part of the atlas contact furthest from the axis whose centre lies 16.1 mm from it." } }
 insertion = { bone = "radius", region = "end" }
 wraps = [{ surface = "elbow_front" }, { surface = "shaft", bone = "radius", about = "insertion", passes = "anterior" }]
 fibres = { optimal_fibre_length_m = 0.049, pennation_deg = 10.0, source = "holzbaur2005", locator = "Table 1, PT" }
@@ -498,7 +501,7 @@ name = "extensor_carpi_ulnaris"
 mesh = "FJ1472"
 origin = { bone = "humerus" }
 insertion = { bone = "fifth_metacarpal", region = "end" }
-via = [{ bone = "ulna", level = "ulnar_head", note = "sixth compartment, a sheath fixed to the head of the ulna" }]
+via = [{ bone = "ulna", level = "ulnar_styloid", note = "sixth compartment: the subsheath of extensor carpi ulnaris, a fibro-osseous tunnel over the ulnar groove fixed to the ulna, which ends 0.5 (SD 0.8) mm proximal to the tip of the ulnar styloid and reaches 10.2 (2.7) mm proximally (shoap2024, 12 fresh-frozen wrists); the tendon is held where it leaves it (carpus round 3; until then at the head of the ulna)" }, { bone = "triquetrum", level = "wrist_centre", note = "over the triquetrum, where the extensor retinaculum, which is not attached to the ulna but wraps its ulnar side to the triquetrum and pisiform (R18d section 7), holds the tendon to the carpus as the forearm turns (carpus round 3)" }]
 wraps = [{ surface = "wrist_side" }]
 fibres = { optimal_fibre_length_m = 0.041, pennation_deg = 4.0, source = "benoit2025", locator = "Pooled fibre length, weighted by number: 4.18 cm in 18 living adults by ultrasound, at rest with the forearm pronated, not normalised (benoit2025; our arithmetic on its per-image table), 4.56 cm in one donor of 87 years (mirakhorlo2016) and 2.3 cm in one of 104 (ruggiero2016), normalised: (4.18 x 18 + 4.56 + 2.3)/20 = 4.10 cm, in place of holzbaur2005's 6.2 cm (after Lieber 1990, not read), 4 SD above the living mean (register finding ecu-fibre-length). Pennation: holzbaur2005, Table 1, ECU" }
 operating = "middle"
@@ -511,7 +514,7 @@ name = "extensor_carpi_ulnaris_ulnar"
 mesh = "FJ1517"
 origin = { bone = "ulna" }
 insertion = { bone = "fifth_metacarpal", region = "end" }
-via = [{ bone = "ulna", level = "ulnar_head", note = "sixth compartment, a sheath fixed to the head of the ulna" }]
+via = [{ bone = "ulna", level = "ulnar_styloid", note = "sixth compartment: the subsheath of extensor carpi ulnaris, a fibro-osseous tunnel over the ulnar groove fixed to the ulna, which ends 0.5 (SD 0.8) mm proximal to the tip of the ulnar styloid and reaches 10.2 (2.7) mm proximally (shoap2024, 12 fresh-frozen wrists); the tendon is held where it leaves it (carpus round 3; until then at the head of the ulna)" }, { bone = "triquetrum", level = "wrist_centre", note = "over the triquetrum, where the extensor retinaculum, which is not attached to the ulna but wraps its ulnar side to the triquetrum and pisiform (R18d section 7), holds the tendon to the carpus as the forearm turns (carpus round 3)" }]
 wraps = [{ surface = "wrist_side" }]
 fibres = { optimal_fibre_length_m = 0.041, pennation_deg = 4.0, source = "benoit2025", locator = "As the humeral head (register finding ecu-fibre-length)" }
 operating = "middle"
@@ -566,7 +569,7 @@ note = "Ulnar head of flexor carpi ulnaris, a long fleshy origin on the back bor
 name = "palmaris_longus"
 mesh = "FJ1502"
 origin = { bone = "humerus" }
-insertion = { bone = "flexor_retinaculum" }
+insertion = { bone = "flexor_retinaculum", region = "end" }
 via = [{ bone = "radius", level = "pronator_quadratus", note = "bound among the flexor bellies above the pronator quadratus; free below it" }]
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.064, pennation_deg = 4.0, source = "holzbaur2005", locator = "Table 1, PL" }
@@ -712,7 +715,7 @@ name = "abductor_pollicis_longus"
 mesh = "FJ1484"
 origin = { bone = "radius" }
 insertion = { bone = "first_metacarpal", region = "end" }
-via = [{ bone = "radius", level = "ulnar_head", note = "first compartment under the extensor retinaculum, on the styloid process of the radius" }]
+via = [{ bone = "radius", level = "radial_styloid", palmar_of_wrist_axis = { mm = 10.7, source = "garland2018", note = "The tendon line passes 10.7 (SD 4.0) mm in front of the flexion axis by MRI in ten wrists (the anatomical moment arm); the atlas draws it 5 to 9 mm behind the axis at the radiocarpal level, against every measurement: the excursion moment arm 6.8 (1.9) mm flexing (garland2018), 7 mm (brand1993 as plotted by gonzalez1997), and an insertion on the base of the first metacarpal with slips to the trapezium (63 per cent) and the thenar muscles (83 per cent) in front of it (deivasigamani2023, 24 limbs)" }, note = "first compartment under the extensor retinaculum, on the styloid process of the radius, held at the styloid tip (carpus round 3; until then at the level of the head of the ulna, 20 mm above the wrist centre)" }]
 wraps = [{ surface = "wrist_side" }]
 fibres = { optimal_fibre_length_m = 0.038, pennation_deg = 8.0, source = "benoit2025", locator = "Pooled fibre length, weighted by number: 3.8 (SD 0.4) cm in 18 living young adults by ultrasound, at rest, not normalised (benoit2025), 5.01 cm in one donor of 87 years (mirakhorlo2016) and 3.4 cm in one of 104 (ruggiero2016), normalised: (3.8 x 18 + 5.01 + 3.4)/20 = 3.84 cm, in place of holzbaur2005's 7.1 cm (after Jacobson 1992, not read) (register finding thumb-extensor-abductor-fibre-length). Pennation: holzbaur2005, Table 1, APL" }
 operating = "middle"
