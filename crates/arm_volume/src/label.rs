@@ -1067,6 +1067,19 @@ pub fn build(
             .collect();
         bone_near.insert(bone, (field, centres));
     }
+    // Tissue round 17: the space of the neurovascular bundles of each
+    // around-bundles rule (crate::bundles).
+    let mut bundle_masks: Vec<Option<Vec<bool>>> = Vec::with_capacity(rules.gaps.len());
+    for gap in &rules.gaps {
+        if gap.placement != Placement::AroundBundles {
+            bundle_masks.push(None);
+            continue;
+        }
+        let bundles = crate::bundles::load(root, gap, &levels)?;
+        let sheath = gap.sheath_mm.as_ref().map_or(0.0, |s| s.value);
+        bundle_masks.push(Some(crate::bundles::mask(&grid, &bundles, sheath)));
+    }
+    let mut reserved = vec![0usize; grid.n[2]];
     let mut to_grow: Vec<usize> = Vec::new();
     for k in 0..grid.n[2] {
         let level = levels.level(z_of(k));
@@ -1107,6 +1120,12 @@ pub fn build(
                     Placement::GrowToBudget => {
                         to_grow.push(at);
                         assigned = Some(usize::MAX);
+                    }
+                    Placement::AroundBundles => {
+                        if bundle_masks[g].as_ref().is_some_and(|m| m[at]) {
+                            assigned = Some(g);
+                            reserved[k] += 1;
+                        }
                     }
                 }
                 if assigned.is_some() {
@@ -1155,6 +1174,7 @@ pub fn build(
                 levels: &levels,
                 atlas_voxels: &atlas_voxels,
                 margin_mm: rules.overlap.tendon_mm.value,
+                reserved: &reserved,
             },
             &rules.shares,
         )?;
@@ -1237,7 +1257,9 @@ pub fn build(
             if here.is_empty() {
                 continue;
             }
-            let keep = (budget * inside_area[k] as f64).round() as usize;
+            // The bundles' space counts toward the filler left (tissue
+            // round 17).
+            let keep = ((budget * inside_area[k] as f64).round() as usize).saturating_sub(reserved[k]);
             if filler == FillerChoice::Atlas || here.len() <= keep {
                 reach[k] = 0.0;
                 continue;

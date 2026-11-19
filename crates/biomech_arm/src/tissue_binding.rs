@@ -48,6 +48,74 @@ pub fn nodes_of_vertices(
         .collect()
 }
 
+/// Of `nodes` (chosen by either rule), those whose reference position lies
+/// within `reach` metres of the footprint's surface: of the triangles of
+/// `mesh` whose three corners are all in `footprint` (vertex indices of
+/// `mesh`), and of its vertices. A tendon is held to the bone at its
+/// enthesis, the footprint itself, not through the whole cube that holds a
+/// piece of it (tissue round 17,
+/// `docs/plans/accurate-arm-baseline/reports/tissue-round17.md`, section
+/// 1). When no node is that close, the nearest one is kept, so that the
+/// end stays bound. Sorted, without repeats.
+pub fn nodes_near_footprint(
+    lattice: &Lattice,
+    mesh: &TriangleMesh,
+    footprint: &[u32],
+    nodes: &[usize],
+    reach: f64,
+) -> Vec<usize> {
+    use biomech::geometry::distance::closest_point_on_triangle;
+    let mut inside = vec![false; mesh.vertices().len()];
+    for &vertex in footprint {
+        if let Some(slot) = inside.get_mut(vertex as usize) {
+            *slot = true;
+        }
+    }
+    let triangles: Vec<usize> = (0..mesh.triangles().len())
+        .filter(|&t| {
+            mesh.triangles()[t]
+                .iter()
+                .all(|&c| inside.get(c as usize).copied().unwrap_or(false))
+        })
+        .collect();
+    let points: Vec<_> = footprint
+        .iter()
+        .filter_map(|&v| mesh.vertices().get(v as usize).copied())
+        .collect();
+    let distance = |node: usize| {
+        let Some(x) = lattice.nodes().get(node) else {
+            return f64::INFINITY;
+        };
+        let to_vertices = points
+            .iter()
+            .map(|p| (p - x).norm())
+            .fold(f64::INFINITY, f64::min);
+        triangles
+            .iter()
+            .map(|&t| {
+                let [a, b, c] = mesh.triangle(t);
+                (closest_point_on_triangle(x, &a, &b, &c).point - x).norm()
+            })
+            .fold(to_vertices, f64::min)
+    };
+    let mut kept: Vec<usize> = nodes
+        .iter()
+        .copied()
+        .filter(|&node| distance(node) <= reach)
+        .collect();
+    if kept.is_empty() {
+        kept.extend(
+            nodes
+                .iter()
+                .copied()
+                .min_by(|&a, &b| distance(a).total_cmp(&distance(b))),
+        );
+    }
+    kept.sort_unstable();
+    kept.dedup();
+    kept
+}
+
 /// The share of a cube face of footprint area at which a cube's corners
 /// are bound when binding by area (`TISSUE_BIND=area`; not the default,
 /// `crate::tissue_arm::BodySettings::bind_by_area`). Chosen in tissue
@@ -146,4 +214,72 @@ pub fn nodes_by_area(
     nodes.sort_unstable();
     nodes.dedup();
     nodes
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use biomech::tissue::lattice::LatticeSettings;
+    use nalgebra::Vector3;
+
+    /// A closed box `size` metres on a side, its lowest corner at the
+    /// origin, its faces wound outward.
+    fn box_mesh(size: f64) -> Option<TriangleMesh> {
+        let v = |x: f64, y: f64, z: f64| Vector3::new(x * size, y * size, z * size);
+        let vertices = vec![
+            v(0.0, 0.0, 0.0),
+            v(1.0, 0.0, 0.0),
+            v(1.0, 1.0, 0.0),
+            v(0.0, 1.0, 0.0),
+            v(0.0, 0.0, 1.0),
+            v(1.0, 0.0, 1.0),
+            v(1.0, 1.0, 1.0),
+            v(0.0, 1.0, 1.0),
+        ];
+        let triangles = vec![
+            [0, 2, 1],
+            [0, 3, 2],
+            [4, 5, 6],
+            [4, 6, 7],
+            [0, 1, 5],
+            [0, 5, 4],
+            [1, 2, 6],
+            [1, 6, 5],
+            [2, 3, 7],
+            [2, 7, 6],
+            [3, 0, 4],
+            [3, 4, 7],
+        ];
+        TriangleMesh::new(vertices, triangles).ok()
+    }
+
+    #[test]
+    fn an_enthesis_binds_only_the_corners_next_to_its_footprint() {
+        let (spacing, size) = (0.008, 0.02);
+        let mesh = box_mesh(size).expect("a closed box");
+        let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))
+            .expect("a lattice");
+        let surface = lattice.embed_surface(&mesh).expect("embedded");
+        // The footprint: the bottom face (its four corners and two
+        // triangles), the plane z = 0 over the box's square.
+        let footprint = [0, 1, 2, 3];
+        let whole = nodes_of_vertices(&lattice, &surface, &footprint);
+        let reach = 0.5 * spacing;
+        let kept = nodes_near_footprint(&lattice, &mesh, &footprint, &whole, reach);
+        assert!(!kept.is_empty() && kept.len() < whole.len());
+        let outside = |c: f64| (-c).max(c - size).max(0.0);
+        for &node in &whole {
+            let x = lattice.nodes()[node];
+            let distance = (outside(x.x).powi(2) + outside(x.y).powi(2) + x.z.powi(2)).sqrt();
+            // A node exactly at the reach may fall either way by rounding.
+            if (distance - reach).abs() < 1e-9 {
+                continue;
+            }
+            assert_eq!(
+                kept.contains(&node),
+                distance < reach,
+                "node at {x:?}, {distance} m from the footprint"
+            );
+        }
+    }
 }

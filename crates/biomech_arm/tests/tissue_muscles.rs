@@ -149,6 +149,8 @@ fn body_settings(spacing: f64) -> BodySettings {
         _ => {}
     }
     settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
+    (settings.bind_reach, settings.bind_reach_everywhere) =
+        common::bind_reach(settings.bind_reach);
     settings
 }
 
@@ -965,16 +967,18 @@ fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
     let chosen = std::env::var("TISSUE_MUSCLES")
         .unwrap_or_else(|_| "biceps_long,brachialis,triceps_long".into());
     let muscles: Vec<&str> = chosen.split(',').map(str::trim).collect();
-    let spacings = [0.008, 0.005];
-    let angles = [11.9, 50.0, 90.0];
-    let activations = [RESTING, 0.5, 1.0];
+    // `TISSUE_SPACINGS`, `TISSUE_ANGLES` and `TISSUE_ACTIVATIONS` (numbers
+    // separated by commas) measure other cases (tissue round 17).
+    let spacings = numbers_from_env("TISSUE_SPACINGS", &[0.008, 0.005]);
+    let angles = numbers_from_env("TISSUE_ANGLES", &[11.9, 50.0, 90.0]);
+    let activations = numbers_from_env("TISSUE_ACTIVATIONS", &[RESTING, 0.5, 1.0]);
     type Outcome = Result<(Vec<Case>, f64, usize), String>;
     let mut outcomes: Vec<(usize, usize, Outcome)> = Vec::new();
     std::thread::scope(|scope| {
         let mut running = Vec::new();
         for (m, name) in muscles.iter().enumerate() {
             for (s, &spacing) in spacings.iter().enumerate() {
-                let tissue = &tissue;
+                let (tissue, angles, activations) = (&tissue, &angles, &activations);
                 running.push((
                     m,
                     s,
@@ -984,8 +988,8 @@ fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
                             tissue,
                             name,
                             spacing,
-                            &angles,
-                            &activations,
+                            angles,
+                            activations,
                             |_, _, _, _| {},
                         )
                         .map_err(|error| error.to_string())?;
@@ -2688,7 +2692,7 @@ fn turning_report(
     writeln!(
         text,
         "TURN {tag} | joint force {:+.3} N·m (contact {:+.3}) | insertion pull {:.1} N, (s, n, w) \
-         components ({:+.2}, {:+.2}, {:+.2}), moment {:+.3} N·m, lever {:+.1} mm, its bound nodes' \
+         components ({:+.2}, {:+.2}, {:+.2}), moment {:+.3} N·m, lever {:+.1} mm, its {} bound nodes' \
          centre at ({s:.1}, {nn:.1}, {w:.1}) mm |",
         load.joint_forces[0],
         load.contact_joint_forces[0],
@@ -2698,6 +2702,7 @@ fn turning_report(
         f_ins.dot(&u) / f_ins.norm(),
         m_ins,
         1e3 * m_ins / f_ins.norm(),
+        insertion.len(),
     )?;
     let mut forearm_moment = m_ins;
     for (bone, list) in forces.obstacles.iter().enumerate() {

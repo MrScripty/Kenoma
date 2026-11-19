@@ -14,6 +14,7 @@
 // `biomech` crate.
 #![allow(clippy::indexing_slicing)]
 
+pub mod bundles;
 pub mod file;
 pub mod grid;
 pub mod grow;

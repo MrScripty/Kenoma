@@ -35,6 +35,23 @@ pub fn bind_by_area(default: Option<f64>) -> Option<f64> {
     }
 }
 
+/// Tissue round 17's toggle `TISSUE_BIND_REACH` (`BodySettings::bind_reach`):
+/// cube edges from the footprint's surface within which a chosen cube's
+/// corners are bound, for the insertions held at their enthesis; `all:N`
+/// for every insertion on bone; `cube` binds every corner (the rule
+/// before). Unset, `default` stands. Returns the reach and whether it
+/// applies everywhere.
+pub fn bind_reach(default: Option<f64>) -> (Option<f64>, bool) {
+    match std::env::var("TISSUE_BIND_REACH").as_deref() {
+        Ok("cube") => (None, false),
+        Ok(text) => match text.strip_prefix("all:") {
+            Some(number) => (number.parse::<f64>().ok().or(default), true),
+            None => (text.parse::<f64>().ok().or(default), false),
+        },
+        Err(_) => (default, false),
+    }
+}
+
 /// Splits one line of comma-separated values, honouring double quotes.
 fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];

@@ -518,6 +518,12 @@ struct FootprintSpec {
     start: FootprintNumber,
     #[serde(default)]
     length: Option<FootprintNumber>,
+    /// Tissue round 17: the insertion's tendon is held to the bone at its
+    /// enthesis, the footprint's surface, not through the whole cubes that
+    /// hold the footprint (written to tissue.json as the attachment's
+    /// `enthesis`; `biomech_arm::tissue_arm::BodySettings::bind_reach`).
+    #[serde(default)]
+    enthesis: bool,
 }
 
 /// The end of a muscle a footprint belongs to.
@@ -544,6 +550,7 @@ fn muscle_definition(
         vertices: indices(vertices),
         area: rounded(area_of(vertices)),
         rule: rule.to_string(),
+        enthesis: false,
     };
     Ok(TissueMuscleDefinition {
         name: muscle.name.clone(),
@@ -697,7 +704,7 @@ fn footprint_note(
     Ok(format!(
         "**{name}** ({}) — measured from the {}: {} of the {} vertices of the contact area kept, \
          {:.0} of {:.0} mm²; they lie {:.1} to {:.1} mm along the {} from it and span {:.1} mm \
-         across; their centre lies {:.1} mm from the elbow's axis. {} ({})",
+         across; their centre lies {:.1} mm from the elbow's axis.{} {} ({})",
         match footprint.end {
             FootprintEnd::Origin => "origin",
             FootprintEnd::Insertion => "insertion",
@@ -712,6 +719,12 @@ fn footprint_note(
         landmark.axis_name,
         (right - left) * 1e3,
         from_axis * 1e3,
+        if footprint.enthesis {
+            " Held at its enthesis: the solver binds only the cube corners within half a cube \
+             edge of the footprint's surface (tissue round 17)."
+        } else {
+            ""
+        },
         footprint.notes(),
         footprint.sources()
     ))
@@ -2427,6 +2440,11 @@ fn build_from(
             }
         ));
         let mut definition = muscle_definition(muscle, surface, ends)?;
+        // Tissue round 17: an insertion whose footprint is held at its
+        // enthesis says so.
+        definition.insertion.enthesis = spec.footprints.iter().any(|f| {
+            f.muscle == muscle.name && f.end == FootprintEnd::Insertion && f.enthesis
+        });
         // Round P18: on the volume's surfaces the long head of biceps also
         // touches the humerus with its internal tendon and, above the
         // elbow, with its distal tendon; binding those took 117 of the 190 N
