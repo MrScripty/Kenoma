@@ -314,7 +314,9 @@ pub fn build(
             axis: list(&axis),
             reference_angle: round(drawn),
             range: [round(range[0]), round(range[1])],
-            source: grasp.range_note.clone(),
+            // A registry id: the functional range the chosen one rests on
+            // (the note goes to the grasp's provenance, "range").
+            source: "bain2015".into(),
         },
         mass: round(mass),
         centre_of_mass: list(&centroid),
@@ -328,6 +330,7 @@ pub fn build(
             radius,
             closure: round(closure),
             friction: grasp.friction,
+            wrap: grasp.wrap,
             stiffness: grasp.contact_stiffness,
             damping: round(damping),
         },
@@ -337,6 +340,12 @@ pub fn build(
                 kind: "derived".into(),
                 source: "deleva1996".into(),
                 note: grasp.mass_note.clone(),
+            },
+            Provenance {
+                of: "range".into(),
+                kind: "chosen".into(),
+                source: "bain2015".into(),
+                note: grasp.range_note.clone(),
             },
             Provenance {
                 of: "closure".into(),
@@ -352,14 +361,20 @@ pub fn build(
             },
             Provenance {
                 of: "friction".into(),
-                kind: "measured".into(),
-                source: "mcfarland2023".into(),
+                kind: "derived".into(),
+                source: "seo2010".into(),
                 note: grasp.friction_note.clone(),
             },
             Provenance {
+                of: "wrap".into(),
+                kind: "derived".into(),
+                source: "welcome2004".into(),
+                note: grasp.wrap_note.clone(),
+            },
+            Provenance {
                 of: "contact".into(),
-                kind: "chosen".into(),
-                source: String::new(),
+                kind: "measured".into(),
+                source: "dong2013".into(),
                 note: grasp.contact_note.clone(),
             },
         ],
