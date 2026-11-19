@@ -1133,3 +1133,28 @@ On `worktree-agent-a1ecc1f9fcd003279` (base `feature/accurate-arm-baseline` at `
 - **Numbers to re-check** after the lanes running now land: `book-pass-numbers.md`, the new section for this pass (tissue round 16 will change the whole-arm chapter's middle).
 - **Checks:** `proofs/check.sh`: 118 theorems, OK. `./book/build.sh` built; labcheck 109 laboratories, 0 failed. `cargo test -p biomech_labs --release`: everything passes but three failures that are not this pass's: the two weight-curl tests of the 9 kg lift (tissue round 14, for the owner) and `every_lab_source_is_in_the_registry`, which fails at the `grasp` lab because `models/arm/arm.json`'s grasp joint gives prose ("Chosen. Flexion at the knuckles ...") as its `source`, not a registry id. `biomech_arm` lib, `anchorage` and `volume_moment` pass with the moved vertex rule; the paired proof test passes. Clippy clean (biomech, biomech_arm, biomech_labs, all targets); rustfmt clean on the changed files; `sources.py check` 1,899 ok.
 - **For the owner:** (1) the grasp joint's `source` in `arm.json` breaks the lab registry test; (2) `whole-arm-3d.md` and `limits.md` carry dated statements and a mention of work under way, which AUTHORING's rule against "work still to be done" would forbid; the brief asked for them, so they stay, dated; (3) `tissue/muscle-3d.md` (Stage 5) is still a stub, and `attachment.md` points to it for the curl.
+
+## 2026-11-19 — Grasp round 3 (lane H): the grip follows the load (R19b's grip law)
+
+On `worktree-agent-af52210cb687e8f8c` (base `9b941036`, merged with `ebff1968`). The owner approved R19b's items on 2026-11-19. Report: `reports/grasp-round3-grip-control.md`.
+
+- **Grip law** (`biomech_arm::grasp::grip`, the default for every weight held in the grasp):
+  - N = clamp(S·L⊥/(2wμ) + |L∥|/2 + N₀, N_min, N_max), with S 1.67 and τ 0, planned from the motion and given to the controller as the grasp's target angle.
+  - N₀ from White 2015's digitised Figure 3: zero below 0.57 Hz, so zero in every test movement.
+  - N_min is **chosen** (unsourced). N_max is 341 N.
+  - Slip reflex: 70 ms latency, raised by the ratio of the loads; the 50 ms rise is chosen.
+  - `KENOMA_GRIP=constant` gives grasp round 2's constant squeeze.
+- **Handle:** μ 0.29 → 0.45 (palm composite); wrap 1.22 (new field); stiffness 200 → 27 N/mm (`dong2013`); damping 368 → 135 N·s/m. Rebuilt via the spec. Register entries updated.
+- **Item 4, real:** the load along the squeeze is 6–17 N in the curl, and the weaker contact governs. `planned_squeeze`, the margins and the law now add |L∥|/2. Half is right, not R19b's full L∥⁺, because the object is carried half at each contact. Round 2's own squeeze would have left the weaker contact at 0.79.
+- **White 2015** digitised reproducibly (`tools/research/grasp3/`: script, CSV, README). It reproduces the printed slopes within 0.08 N per step.
+- **Validation:** V1 met (hold 1.72–1.73), V2 met (r 0.9996), V3 met (leads by 11 ms), V5 met, V7 met (recovered in 81 ms). V4 is by construction. V6 is not testable.
+- **2 kg line-model curl:** least margin 1.59; FDS + FDP 33–125 N (round 2: 58–119); tension across the wrist up to 246 N and across the elbow up to 606 N; stray 0.019°.
+- **Real elbow:** peak 532 N at 31° (529), holding 269 N (272).
+- **Whole arm, 1 kg:** 0.37°; ECRB 0.146 (0.165).
+- **2 kg tissue curl: MET**, peak 110.2°, 0.14° off, stray 1.47° (0.98° in the lead-in), 0.40 / 0.40 mm, fibres 11.65 J. The recording is in `local/recordings/elbow-curl-grasp3.kenrun`.
+- **Lead's item:** the grasp joint's and the fingers body's `source` fields are now registry ids (`bain2015`, `deleva1996`). `every_lab_source_is_in_the_registry` passes.
+- **Checks:**
+  - workspace (measure profile) 1,251 passed and 10 failed. Of the ten, the 2 whole-arm runs were then fixed: their energy account now counts the handle's damping. Remaining: the 5 known model disagreements, this round's `grasp_reproduces_the_worked_example` (a chapter number), and `kenoma_desktop` headless ×2 ("shoulder-girdle has no labels", not this lane's, not verified on the base);
+  - clippy and fmt clean; `sources.py check` 1,899 ok; `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From grasp round 3".
+- **For the owner:** N_min's source; White's extrapolation to a 2 kg power grip; the reflex's step size; the laboratories still weld their weights (and the `grasp` lab has no wrap); register R19b's ids (`white2015`, `dong2013`, `welcome2004`, `seo2010`, `toma2020`, `gordon1991`, `willemet2025`); whether to replace the committed curl recording.
