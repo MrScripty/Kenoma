@@ -1,4 +1,4 @@
-# Sources from joint rounds 6 and 7 (the trochlear notch), shoulder round 2 and bone round 1,
+# Sources from joint rounds 6 and 7 (the trochlear notch), shoulder rounds 2 and 3 and bone round 1,
 # registered in the records round of 2026-11-19. Format: see reference/sources/README.md.
 # Read depth is as the reports record it: a part of a text, a search snippet or a congress abstract's
 # summary is entered as abstract unless the whole short text was read; values read only through
@@ -153,6 +153,33 @@ verified = "2026-11-19"
 licence = "public domain (published 1905)"
 licence_class = "open"
 notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/bone-round1-strain.md. Read depth as the reports record it: bone round 1: not read (textbook: equimomental systems of particles); to be checked before a chapter cites it. The 1905 seventh edition on the Internet Archive (record found 2026-11-19, not read)."
+
+[kuechle2000]
+citation = "Kuechle DK, Newman SR, Itoi E, Niebur GL, Morrey BF, An K-N (2000). The relevance of the moment arm of shoulder muscles with respect to axial rotation of the glenohumeral joint in four positions. Clinical Biomechanics 15(5):322-329."
+doi = "10.1016/s0268-0033(99)00081-9"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/shoulder-round3.md. Read depth as the reports record it: shoulder round 3: abstract. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/tests/atlas_shoulder.rs, models/arm/build-report.md, models/arm/spec.toml."
+
+[schwartz2013]
+citation = "Schwartz DG, Kang SH, Lynch TS, Edwards S, Nuber G, Zhang L-Q, Saltzman M (2013). The anterior deltoid's importance in reverse shoulder arthroplasty: a cadaveric biomechanical study. Journal of Shoulder and Elbow Surgery 22(3):357-364."
+doi = "10.1016/j.jse.2012.02.002"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/shoulder-round3.md. Read depth as the reports record it: shoulder round 3: abstract (no rotation values). Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/tests/atlas_shoulder.rs, models/arm/build-report.md, models/arm/spec.toml."
+
+[toledo2008]
+citation = "de Toledo JM, Krug RC, Castro MP, Ribeiro DC, Loss JF (2008). Torque and Force Production during Shoulder External Rotation: Differences between Transverse and Sagittal Planes. Journal of Applied Biomechanics 24(1):51-57."
+doi = "10.1123/jab.24.1.51"
+read = "full"
+verified = "2026-11-19"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/shoulder-round3.md. Read depth as the reports record it: shoulder round 3: full (it uses kuechle2000's moment arms; no value taken). Details checked against Crossref on 2026-11-19."
 
 [beser2014]
 citation = "Beşer CG, Demiryürek D, Özsoy H, Erçakmak B, Hayran M, Kızılay O, Özsoy A (2014). Redefining the proximal ulna anatomy. Surgical and Radiologic Anatomy 36(10):1023-1031."

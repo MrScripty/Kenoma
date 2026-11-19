@@ -254,12 +254,12 @@ notes = "A lead that was not read; no data table takes a value from it. A review
 [hik2019]
 citation = "Hik F, Ackland DC (2019). The moment arms of the muscles spanning the glenohumeral joint: a systematic review. Journal of Anatomy 234(1):1-15."
 doi = "10.1111/joa.12903"
-url = "none (in PMC as PMC6284439 but not in the BioC collection; not fetched through WebFetch)"
-read = "not read"
-verified = "2026-11-13"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6284439/"
+read = "abstract"
+verified = "2026-11-19"
 licence = "not stated"
 licence_class = "unknown"
-notes = "A lead that was not read; no data table takes a value from it. Systematic review of shoulder muscle moment arms; a candidate for a wider shoulder moment-arm set."
+notes = "A lead that was not read; no data table takes a value from it. Systematic review of shoulder muscle moment arms; a candidate for a wider shoulder moment-arm set. Shoulder round 3 (2026-11-19, reports/shoulder-round3.md) read its PMC page for the deltoid's rotation paragraph and Table 2 (the front deltoid's mean largest rotation arm, -22.2 mm, SE 6.2, internal; values the review compiles from other studies) and proposed 'partial (second-hand values)'; entered as abstract by the R18 rule for a partial read (records round, 2026-11-19)."
 
 [kotte2018]
 citation = "Kotte SHP, Viveen J, Koenraadt KLM, The B, Eygendaal D (2018). Normative values of isometric elbow strength in healthy adults: a systematic review. Shoulder & Elbow 10(3):207-215."
