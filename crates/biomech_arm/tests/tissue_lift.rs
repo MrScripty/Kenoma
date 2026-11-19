@@ -51,7 +51,7 @@ use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
-    line_definition, BodySettings, Contact, CubeDeformation, MuscleContact, SolveSettings,
+    held_line_definition, BodySettings, Contact, CubeDeformation, MuscleContact, SolveSettings,
     DISTORTED, NEAR_INVERTED,
 };
 use biomech_arm::tissue_elbow::{
@@ -169,6 +169,9 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
         },
         ElbowSettings {
             load,
+            // `KENOMA_HAND=welded` holds the weight fixed to the hand, as
+            // before grasp round 2.
+            hold: common::hand::hand(),
             // `TISSUE_STEP` (seconds) tries another step of skeleton and
             // tissue together than the 5 ms of the measurements.
             time_step: number("TISSUE_STEP", ElbowSettings::default().time_step),
@@ -241,9 +244,14 @@ fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
     let tissue = common::variant::atlas_tissue()?;
     let definition: ArmDefinition = common::variant::arm_definition()?;
     let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
-    let definition = line_definition(&definition, &tissue, &names)?
-        .holding(&HELD_JOINTS)
-        .carrying("grip", load)?;
+    let definition = held_line_definition(
+        &definition,
+        &tissue,
+        &names,
+        &HELD_JOINTS,
+        load,
+        common::hand::hand(),
+    )?;
     Ok(Arm::assemble(definition, Tendon::Rigid)?)
 }
 
@@ -882,7 +890,11 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             origin: [0.0; 3],
             step: 0.0,
             // The weight held at the grip, as `TissueElbow::new` adds it
-            // (`ArmDefinition::carrying`); no other external force.
+            // welded (`ArmDefinition::carrying`); no other external force.
+            // Held in the grasp (the default since grasp round 2), half of
+            // it is at the palm's contact with the handle and half at the
+            // fingers': their mean lies within 0.2 mm of `grip`, the
+            // handle's centre.
             load: Some(RecordedLoad::held_at(
                 &elbow.arm.definition,
                 "grip",

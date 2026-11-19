@@ -13,6 +13,7 @@ use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::{HandleContact, GRASP};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use common::hand::{every_10_ms, Hand};
 use common::{moment_arm, pose, strength, TestResult};
 use nalgebra::DVector;
 
@@ -23,6 +24,61 @@ fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
 /// The arm with the grasp added.
 fn grasping_arm() -> Result<Arm, Box<dyn Error>> {
     Ok(Arm::assemble(definition()?.with_grasp()?, Tendon::Rigid)?)
+}
+
+#[test]
+fn an_object_held_in_the_handle_sits_at_the_grip_and_closes_the_fingers_on_it() -> TestResult {
+    // Grasp round 2: `grasping` closes the fingers on the handle to the
+    // angle at which it pushes back with the squeeze, and carries the
+    // object half at each contact. Their mean is the handle's centre, the
+    // `grip` landmark at which the object was welded before, to within the
+    // squeeze's closing; the arm keeps its mass; and nothing but the
+    // reference angle of the grasp moves: with the fingers turned back to
+    // the drawn angle every muscle is as long as with the grasp alone.
+    let plain = definition()?;
+    let held = plain.clone().grasping(2.0)?;
+    let grasp = held.grasp.as_ref().ok_or("no grasp")?;
+    let object = grasp.held.ok_or("nothing held")?;
+    let grip = plain
+        .landmarks
+        .iter()
+        .find(|mark| mark.name == "grip")
+        .ok_or("no grip")?;
+    let mean = (grasp.palm_contact() + grasp.finger_contact()) / 2.0;
+    let off = (mean - nalgebra::Vector3::from(grip.at)).norm();
+    println!(
+        "squeeze {:.1} N; fingers closed to {:.3}°; the contacts' mean {:.3} mm from grip",
+        object.squeeze,
+        grasp.joint.reference_angle.to_degrees(),
+        off * 1e3
+    );
+    assert!(off < 2e-4, "{} mm", off * 1e3);
+    let mass =
+        |definition: &ArmDefinition| -> f64 { definition.bodies.iter().map(|b| b.mass).sum() };
+    assert!((mass(&held) - mass(&plain) - 2.0).abs() < 1e-12);
+    let (alone, closed) = (grasping_arm()?, Arm::assemble(held.clone(), Tendon::Rigid)?);
+    let drawn = alone.coordinates[alone.coordinate(GRASP).ok_or("no grasp")?].reference;
+    for degrees in [0.0, 15.8, 61.0, 90.0] {
+        let q = |arm: &Arm| with_grasp(arm, pose(arm, &[("elbow_flexion", 90.0)])?, degrees);
+        let (a, b) = (q(&alone)?, q(&closed)?);
+        for muscle in alone.model.muscles() {
+            let index = closed.muscle(&muscle.name).ok_or("no muscle")?;
+            let (la, lb) = (
+                muscle.path.state(alone.model.skeleton(), &a)?.length,
+                closed.model.muscles()[index]
+                    .path
+                    .state(closed.model.skeleton(), &b)?
+                    .length,
+            );
+            assert!(
+                (la - lb).abs() < 1e-9,
+                "{} at {degrees}°: {la} against {lb}",
+                muscle.name
+            );
+        }
+    }
+    assert!(grasp.joint.reference_angle > drawn);
+    Ok(())
 }
 
 /// `q` with the grasp at `degrees`.
@@ -322,149 +378,203 @@ fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn the_arm_curls_two_kilograms_held_by_friction() -> TestResult {
-    // The curl of `atlas_lift.rs` (elbow 20° to 110° in 1 s, held 0.5 s),
-    // with the object held in the handle instead of fixed to the hand: the
-    // grasp is free, the handle pushes the fingers open, and the controller
-    // keeps the fingers closed on it with the squeeze that the friction
-    // needs at the motion's largest load. The finger flexors are loaded,
-    // and the object never slips.
+/// What one curl of `atlas_lift.rs` did (rigid tendons).
+#[derive(Debug)]
+struct CurlRun {
+    /// Largest distance of the elbow from its target, and where it ended
+    /// from its last target, in degrees.
+    strayed: f64,
+    ended: f64,
+    /// Least squeeze over the squeeze friction needs then (1 is the edge of
+    /// slipping); `None` with the weight welded to the hand.
+    least_margin: Option<f64>,
+    /// Least and largest tension, in newtons: FDS (both parts) and FDP
+    /// together; FDS; FDP; the interossei; the long finger extensors.
+    flexors: (f64, f64),
+    superficialis: (f64, f64),
+    profundus: (f64, f64),
+    interossei: (f64, f64),
+    extensors: (f64, f64),
+    /// Largest sum of the tendon tensions of the muscles that cross the
+    /// wrist, and of those that cross the elbow, in newtons.
+    across_wrist: f64,
+    across_elbow: f64,
+    /// Largest elbow moment of the muscles that cross the wrist and the
+    /// knuckles (FDS's humeral head among them), N·m.
+    finger_muscles_at_elbow: (f64, f64),
+    steps: usize,
+}
+
+/// The muscles of the arm with the grasp whose moment arm about
+/// `coordinate` is not zero in the reference pose.
+fn crossing(coordinate: &str) -> Result<Vec<String>, Box<dyn Error>> {
+    let arm = grasping_arm()?;
+    let index = arm.coordinate(coordinate).ok_or("no coordinate")?;
+    let q = arm.reference_pose();
+    let kinematics = arm.model.skeleton().kinematics(&q)?;
+    let mut names = Vec::new();
+    for muscle in arm.model.muscles() {
+        let path = muscle
+            .path
+            .state_in(arm.model.skeleton(), &q, &kinematics)?;
+        if path.moment_arms[index].abs() > 1e-6 {
+            names.push(muscle.name.clone());
+        }
+    }
+    Ok(names)
+}
+
+/// The curl of `atlas_lift.rs` (elbow 20° to 110° in 1 s, held 0.5 s, every
+/// other joint of the arm held), the weight held as `hand` says. In the
+/// grasp the grasp is free: the controller that tracks every coordinate
+/// (`Model::track_ahead`) keeps the fingers closed on the handle with the
+/// squeeze planned for the motion's largest load, counting the handle's
+/// push (`HandleContact::counted_by_controller`).
+fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
     use biomech::integrate::{tr_bdf2, Tolerance};
     use biomech::joint::SkeletonState;
     use biomech::model::{ModelError, PathMemo};
-    use biomech::task::{Target, Tracking};
-    use nalgebra::Vector3;
-    use std::sync::Arc;
+    use biomech::task::{minimum_jerk, Target, Tracking};
+    use biomech_arm::grasp::planned_squeeze;
+    use biomech_arm::ArmError;
 
     const LOAD: f64 = 2.0;
-    let definition = definition()?
-        .holding(&[
-            "shoulder_flexion",
-            "shoulder_abduction",
-            "shoulder_rotation",
-            "forearm_pronation",
-            "wrist_flexion",
-            "wrist_deviation",
-        ])
-        .grasping(LOAD)?;
+    let (duration, hold) = (1.0, 0.5);
+    let (from, to) = (20.0_f64.to_radians(), 110.0_f64.to_radians());
+    let held = definition()?.holding(&[
+        "shoulder_flexion",
+        "shoulder_abduction",
+        "shoulder_rotation",
+        "forearm_pronation",
+        "wrist_flexion",
+        "wrist_deviation",
+    ]);
+    let motion = move |arm: &Arm, t: f64| -> Result<DVector<f64>, ArmError> {
+        let mut q = arm.reference_pose();
+        let elbow = arm
+            .coordinate("elbow_flexion")
+            .ok_or_else(|| ArmError::Grasp("no elbow".into()))?;
+        q[elbow] = from + (to - from) * minimum_jerk(t / duration).0;
+        Ok(q)
+    };
+    let definition = match hand {
+        Hand::Welded => held.carrying("grip", LOAD)?,
+        Hand::Grasp => held.grasping_through(LOAD, motion, &every_10_ms(duration + hold))?,
+    };
     let arm = Arm::assemble(definition, Tendon::Rigid)?;
-    assert_eq!(arm.coordinates.len(), 2);
-    let (elbow, grasp) = (
-        arm.coordinate("elbow_flexion").ok_or("no elbow")?,
-        arm.coordinate(GRASP).ok_or("no grasp")?,
-    );
-    let handle = HandleContact::of(&arm)?;
+    let coordinates = arm.coordinates.len();
+    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
+    let handle = match hand {
+        Hand::Grasp => Some(HandleContact::of(&arm)?),
+        Hand::Welded => None,
+    };
     let model = arm
         .model
         .clone()
-        .with_damping(DVector::from_element(2, 0.2))?
-        .with_elements(vec![Arc::new(handle.clone())]);
-    let held = arm.definition.grasp.as_ref().ok_or("no grasp")?;
-    let closure = held.handle.closure;
-    let hand = arm.body("hand").ok_or("no hand")?;
-    let (duration, hold) = (1.0, 0.5);
-    let (from, to) = (20.0_f64.to_radians(), 110.0_f64.to_radians());
-    let gravity = Vector3::new(0.0, -9.80665, 0.0);
-    // The squeeze friction needs, from the object's weight and its
-    // acceleration along the planned path.
-    let needed_at = |t: f64| -> Result<f64, Box<dyn Error>> {
-        let place = |time: f64| -> Result<(Vector3<f64>, Vector3<f64>), Box<dyn Error>> {
-            let target = Target::minimum_jerk(
-                &DVector::from_element(1, from),
-                &DVector::from_element(1, to),
-                duration,
-                time,
-            );
-            let mut angles = DVector::zeros(2);
-            angles[elbow] = target.q[0];
-            angles[grasp] = closure;
-            let kinematics = arm.model.skeleton().kinematics(&angles)?;
-            let point = arm.carried(hand, &Vector3::from(held.handle.centre), &kinematics)?;
-            let normal = kinematics.rotation(hand.link)? * Vector3::from(held.handle.normal);
-            Ok((point, normal))
-        };
-        let h = 1e-3;
-        let ((before, _), (here, normal), (after, _)) = (place(t - h)?, place(t)?, place(t + h)?);
-        let load = ((after - 2.0 * here + before) / (h * h) - gravity) * LOAD;
-        Ok(handle.needed_squeeze((load - normal * load.dot(&normal)).norm()))
-    };
-    let mut planned: f64 = 0.0;
-    for step in 0..=150 {
-        planned = planned.max(needed_at(f64::from(step) * 0.01)?);
-    }
-    let closed = closure + handle.closing_for(planned, lever(&arm)?);
-    println!(
-        "planned squeeze {planned:.1} N; grasp held at {:.3}°",
-        closed.to_degrees()
-    );
-    let mut start_q = DVector::zeros(2);
-    start_q[elbow] = from;
-    start_q[grasp] = closed;
-    let mut end_q = start_q.clone();
-    end_q[elbow] = to;
-
+        .with_damping(DVector::from_element(coordinates, 0.2))?;
+    let start_q = motion(&arm, 0.0)?;
+    let end_q = motion(&arm, duration)?;
     let tracking = Tracking::critically_damped(20.0, 0.02).with_tendons_as_stretched();
-    // Both coordinates tracked, by the controller that counts the passive
-    // elements' forces (`track_ahead` leaves them out, and would not push
-    // the fingers into the handle).
-    let both = [elbow.min(grasp), elbow.max(grasp)];
     let count = model.muscles().len();
-    let guess = model.pack(&start_q, &DVector::zeros(2), &vec![0.02; count], &[])?;
+    let rest = DVector::zeros(coordinates);
+    let guess = model.pack(&start_q, &rest, &vec![0.02; count], &[])?;
     let still = Target::hold(start_q.clone());
     let holding = model
-        .track_coordinates_ahead(&guess, &both, &still, &still, tracking)?
+        .track_ahead(&guess, &still, &still, tracking)?
         .wanted_activations;
-    let start = model.pack(&start_q, &DVector::zeros(2), &holding, &[])?;
+    let start = model.pack(&start_q, &rest, &holding, &[])?;
     let mut paths = PathMemo::new(&model);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let target = Target::minimum_jerk(&start_q, &end_q, duration, t);
         let ahead =
             Target::minimum_jerk(&start_q, &end_q, duration, t + tracking.activation_horizon);
-        let command = paths.track_coordinates_ahead(y, &both, &target, &ahead, tracking)?;
+        let command = paths.track_ahead(y, &target, &ahead, tracking)?;
         Ok(paths.evaluate(y, &command.excitations)?.derivative)
     };
-    let (mut least_margin, mut largest_error) = (f64::INFINITY, 0.0_f64);
-    let (mut flexors_most, mut extensors_most) = (0.0_f64, 0.0_f64);
     let names: Vec<String> = model.muscles().iter().map(|m| m.name.clone()).collect();
+    let (wrist, elbow_crossing) = (crossing("wrist_flexion")?, crossing("elbow_flexion")?);
+    let fingers = crossing(GRASP)?;
+    let span = |(low, high): (f64, f64), value: f64| (low.min(value), high.max(value));
+    let empty = (f64::INFINITY, f64::NEG_INFINITY);
+    let mut run = CurlRun {
+        strayed: 0.0,
+        ended: 0.0,
+        least_margin: handle.as_ref().map(|_| f64::INFINITY),
+        flexors: empty,
+        superficialis: empty,
+        profundus: empty,
+        interossei: empty,
+        extensors: empty,
+        across_wrist: 0.0,
+        across_elbow: 0.0,
+        finger_muscles_at_elbow: empty,
+        steps: 0,
+    };
     let mut failure: Option<String> = None;
-    let mut next_print = 0.0;
     let mut observe = |t: f64, y: &DVector<f64>| {
         let mut check = || -> Result<(), Box<dyn Error>> {
             let parts = model.unpack(y)?;
-            let kinematics = model.skeleton().kinematics(&parts.q)?;
-            let state = SkeletonState {
-                skeleton: model.skeleton(),
-                q: &parts.q,
-                kinematics: &kinematics,
-                motion: None,
-            };
-            let squeeze = handle.state(&state)?.normal_force;
-            least_margin = least_margin.min(squeeze / needed_at(t.min(duration + hold))?);
             let target = Target::minimum_jerk(&start_q, &end_q, duration, t);
-            largest_error = largest_error.max((parts.q[elbow] - target.q[elbow]).abs());
+            run.strayed = run
+                .strayed
+                .max((parts.q[elbow] - target.q[elbow]).abs().to_degrees());
+            if let (Some(handle), Some(margin)) = (&handle, run.least_margin.as_mut()) {
+                let kinematics = model.skeleton().kinematics(&parts.q)?;
+                let state = SkeletonState {
+                    skeleton: model.skeleton(),
+                    q: &parts.q,
+                    kinematics: &kinematics,
+                    motion: None,
+                };
+                let squeeze = handle.state(&state)?.normal_force;
+                let needed = planned_squeeze(&arm, LOAD, |time| motion(&arm, time), &[t])?;
+                *margin = margin.min(squeeze / needed);
+            }
             let report = model.evaluate(y, &vec![0.0; count])?;
-            let force = |prefix: &str| -> f64 {
+            let tension = |pick: &dyn Fn(&str) -> bool| -> f64 {
                 names
                     .iter()
                     .zip(&report.muscles)
-                    .filter(|(name, _)| name.starts_with(prefix))
+                    .filter(|(name, _)| pick(name))
                     .map(|(_, muscle)| muscle.state.tendon_force)
                     .sum()
             };
-            flexors_most = flexors_most.max(force("flexor_digitorum"));
-            extensors_most = extensors_most.max(force("extensor_digitorum"));
-            if t >= next_print {
-                println!(
-                    "t {t:.2}: elbow {:.2}°, grasp {:.3}°, squeeze {squeeze:.1} N, FDS+FDP {:.1} N, ED {:.1} N, interossei {:.1} N",
-                    parts.q[elbow].to_degrees(),
-                    parts.q[grasp].to_degrees(),
-                    force("flexor_digitorum"),
-                    force("extensor_digitorum"),
-                    force("interossei")
-                );
-                next_print += 0.1;
+            let fds = tension(&|name| name.starts_with("flexor_digitorum_superficialis"));
+            let fdp = tension(&|name| name == "flexor_digitorum_profundus");
+            run.flexors = span(run.flexors, fds + fdp);
+            run.superficialis = span(run.superficialis, fds);
+            run.profundus = span(run.profundus, fdp);
+            run.interossei = span(run.interossei, tension(&|name| name == "interossei"));
+            run.extensors = span(
+                run.extensors,
+                tension(&|name| {
+                    [
+                        "extensor_digitorum",
+                        "extensor_indicis",
+                        "extensor_digiti_minimi",
+                    ]
+                    .contains(&name)
+                }),
+            );
+            run.across_wrist = run
+                .across_wrist
+                .max(tension(&|name| wrist.iter().any(|w| w == name)));
+            run.across_elbow = run
+                .across_elbow
+                .max(tension(&|name| elbow_crossing.iter().any(|w| w == name)));
+            let path_states = model.muscles().iter().map(|muscle| {
+                muscle
+                    .path
+                    .state(model.skeleton(), &parts.q)
+                    .map(|path| path.moment_arms[elbow])
+            });
+            let mut at_elbow = 0.0;
+            for ((name, muscle), arm_about) in names.iter().zip(&report.muscles).zip(path_states) {
+                if fingers.iter().any(|f| f == name) {
+                    at_elbow += muscle.state.tendon_force * arm_about?;
+                }
             }
+            run.finger_muscles_at_elbow = span(run.finger_muscles_at_elbow, at_elbow);
             Ok(())
         };
         if let Err(error) = check() {
@@ -486,24 +596,58 @@ fn the_arm_curls_two_kilograms_held_by_friction() -> TestResult {
     if let Some(error) = failure {
         return Err(error.into());
     }
-    let finished = model.unpack(&end)?;
-    println!(
-        "elbow strayed {:.3}°, ended {:.4}° off; grasp ended {:.3}°; least friction margin \
-         {least_margin:.2}; FDS + FDP up to {flexors_most:.1} N, extensor digitorum up to \
-         {extensors_most:.1} N; {} steps",
-        largest_error.to_degrees(),
-        (finished.q[elbow] - to).to_degrees(),
-        finished.q[grasp].to_degrees(),
-        work.accepted_steps
+    run.ended = (model.unpack(&end)?.q[elbow] - to).to_degrees();
+    run.steps = work.accepted_steps;
+    Ok(run)
+}
+
+#[test]
+fn the_arm_curls_two_kilograms_held_by_friction() -> TestResult {
+    // The curl of `atlas_lift.rs` with the object held in the handle, the
+    // default since grasp round 2, beside the same curl with the weight
+    // welded to the hand (`KENOMA_HAND=welded` elsewhere). In the grasp the
+    // finger flexors are loaded, by the controller that tracks every
+    // coordinate, and the object never slips.
+    let grasped = curl(Hand::Grasp)?;
+    let welded = curl(Hand::Welded)?;
+    for (name, run) in [("grasp", &grasped), ("welded", &welded)] {
+        println!(
+            "{name}: elbow strayed {:.3}°, ended {:+.4}°; least friction margin {:?}; \
+             FDS + FDP {:.1}-{:.1} N (FDS {:.1}-{:.1}, FDP {:.1}-{:.1}); interossei {:.1}-{:.1} N; \
+             long finger extensors {:.1}-{:.1} N; tension across the wrist up to {:.1} N, \
+             across the elbow up to {:.1} N; finger muscles' elbow moment {:.3} to {:.3} N·m; {} steps",
+            run.strayed,
+            run.ended,
+            run.least_margin,
+            run.flexors.0,
+            run.flexors.1,
+            run.superficialis.0,
+            run.superficialis.1,
+            run.profundus.0,
+            run.profundus.1,
+            run.interossei.0,
+            run.interossei.1,
+            run.extensors.0,
+            run.extensors.1,
+            run.across_wrist,
+            run.across_elbow,
+            run.finger_muscles_at_elbow.0,
+            run.finger_muscles_at_elbow.1,
+            run.steps
+        );
+    }
+    let margin = grasped.least_margin.ok_or("no handle")?;
+    assert!(margin >= 1.0, "the object slipped (margin {margin:.3})");
+    assert!(grasped.strayed < 0.1, "strayed {:.3}°", grasped.strayed);
+    assert!(
+        grasped.flexors.0 > 20.0,
+        "the finger flexors carry {:.1} N",
+        grasped.flexors.0
     );
     assert!(
-        least_margin >= 1.0,
-        "the object slipped (margin {least_margin:.2})"
-    );
-    assert!(largest_error.to_degrees() < 1.0);
-    assert!(
-        flexors_most > 20.0,
-        "the finger flexors carry {flexors_most:.1} N"
+        grasped.flexors.0 > welded.flexors.1,
+        "the welded hand loads the finger flexors as much ({:.1} N)",
+        welded.flexors.1
     );
     Ok(())
 }
