@@ -1690,8 +1690,10 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     // 9 kg: 9.8 N·m; 9.9 N·m before the line-model round wrist-hand held
     // the wrist's tendons (the elbow-crossing wrist muscles' slack lengths
     // moved).
-    // 8.3 N·m before the cleanup pass of 2026-11-19.
-    assert!(end.notice.contains("fall 2.9 N·m short"), "{}", end.notice);
+    // 8.3 N·m before the cleanup pass of 2026-11-19; 2.9 N·m before carpus
+    // round 3 put brachioradialis and pronator teres at their measured
+    // attachment distances (more leverage, so less short in the too-fast move).
+    assert!(end.notice.contains("fall 2.3 N·m short"), "{}", end.notice);
     quotes.result()
 }
 

@@ -13,7 +13,7 @@
   ],
   "activation": {
     "activation_time_s": 0.015,
-    "deactivation_time_s": 0.075,
+    "deactivation_time_s": 0.068,
     "smoothing": 10.0,
     "source": "arney2025"
   },

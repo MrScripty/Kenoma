@@ -44,12 +44,15 @@ pub enum Group {
     /// (judgement).
     FingerFlexorDeep,
     /// The long extensors of the fingers and thumb, taken as extensor
-    /// digitorum (judgement for the thumb's).
+    /// digitorum (judgement for the thumb's). Since carpus round 3 abductor
+    /// pollicis longus is among them: a thumb muscle in the first
+    /// compartment beside extensor pollicis brevis, for which no EMG in a
+    /// maximal wrist effort was found, so R19c's judged rule for the thumb's
+    /// and fingers' muscles drives it (judged), not the wrist's prime movers'
+    /// voluntary activation. Held in front of the flexion axis, where research
+    /// puts it, it flexes the wrist.
     DigitExtensor,
-    /// The wrist's own muscles and the other forearm muscles, abductor
-    /// pollicis longus among them: it ends on the first metacarpal's base,
-    /// crosses no joint of the thumb's phalanges, and deviates the wrist
-    /// radially (judgement).
+    /// The wrist's own muscles and the other forearm muscles.
     Forearm,
     /// Every muscle that crosses only the shoulder.
     Shoulder,
@@ -79,6 +82,7 @@ impl Group {
             "extensor_digiti_minimi",
             "extensor_indicis",
             "extensor_pollicis",
+            "abductor_pollicis_longus",
         ]
         .iter()
         .any(|prefix| name.starts_with(prefix))
@@ -90,7 +94,6 @@ impl Group {
             "palmaris",
             "supinator",
             "pronator_quadratus",
-            "abductor_pollicis_longus",
         ]
         .iter()
         .any(|prefix| name.starts_with(prefix))
@@ -550,7 +553,7 @@ mod tests {
         assert_eq!(Group::of("extensor_pollicis_brevis"), Group::DigitExtensor);
         assert_eq!(Group::of("extensor_carpi_ulnaris_ulnar"), Group::Forearm);
         assert_eq!(Group::of("pronator_quadratus"), Group::Forearm);
-        assert_eq!(Group::of("abductor_pollicis_longus"), Group::Forearm);
+        assert_eq!(Group::of("abductor_pollicis_longus"), Group::DigitExtensor);
         assert_eq!(Group::of("supraspinatus"), Group::Shoulder);
     }
 }

@@ -260,8 +260,20 @@ fn friction_in_the_two_kilogram_curl() -> TestResult {
         &[110.0],
         1.0,
     )?;
+    println!(
+        "  stray difference {:.3e}°, sheath heat {:.3e} J",
+        on.stray - off.stray,
+        on.friction
+    );
     assert!(on.friction.abs() < 1e-9);
-    assert!((on.stray - off.stray).abs() < 1e-6);
+    // Equal up to rounding. The sheaths' forces cancel within the forearm
+    // and hand only to rounding (heat -1.1e-18 J since carpus round 3), and
+    // that can change the adaptive step sequence by one step (703 against
+    // 704), which moves the stray by 1.4e-6°. The bound is 1e-5°: a
+    // thousandth of the stray itself, and five orders below what friction
+    // does in the wrist's motions (0.7 to 1.4°). Before carpus round 3 the
+    // two runs happened to take the same steps and the bound was 1e-6°.
+    assert!((on.stray - off.stray).abs() < 1e-5);
     Ok(())
 }
 
