@@ -1058,6 +1058,33 @@ Applied in this round with the tests that quote them (each test's comments keep 
   - **annular ligament**: the ring on the ulna that holds the radial head.
 - **No chapter number changes with the defaults:** the paths stay options.
 
+## From shoulder round 5 (the middle serratus on its measured origin, infraspinatus on its measured footprint; `reports/shoulder-round5.md`)
+
+These apply on top of the items "From shoulder round 4", which the book has not taken yet.
+
+- **`book/src/muscle/whole-arm-1d.md`, "Leverage at the shoulder"** (line 276):
+  - The upper part of infraspinatus raises the arm sideways at 28° with **9.4 mm** (was 8.6), against 13.4 measured.
+  - New sentence: both parts of infraspinatus insert across a footprint of the measured mean size (24.6 × 12.8 mm over 144 shoulders), placed on the greater tuberosity lateral of the capsule's band (`momma2018`). The upper part ends on its front, the highest impression (`mochizuki2008`).
+  - Line 278, "The parts of the cuff all end on the tendon's narrow end": no longer true for either cuff muscle. Both now end on measured footprints.
+- **Same chapter, "Strength at the shoulder"** (line 282): fixed-girdle abduction **0.51** (round 4: 0.52) and adduction 1.20.
+  - New sentence: at 60° the model raises the arm as hard as Hughes's young men (0.99) and half as hard as Holzbaur's men, who are 1.6 times as strong as Hughes's in that test.
+  - New sentence: the long head of triceps, driven as a prime mover with the elbow braced straight, gives 16 of the model's 89 N·m of adduction.
+- **Same chapter, "All seven joints at once"** (lines 322–326):
+  - Grasp, rigid tendons: stray **0.38°**, fibres **9.46 J**, gained **8.59 J**. Activations: front deltoid **0.61**, middle deltoid **0.49**, upper infraspinatus **0.47**.
+  - Grasp, stretching tendons: stray **0.30°**, end **0.04°**, fibres **10.04 J**, gained **9.17 J**, tendons 0.41 J. "0.55 J more work than with rigid tendons" becomes **0.58 J**.
+  - Welded, rigid: 0.31°, 9.52 J, 8.65 J. Welded, stretching: 0.38°, 10.15 J, 9.28 J, tendons 0.45 J.
+- **`book/src/arm/shoulder-girdle.md`:**
+  - **Line 47** (the blade's own muscles): the middle part of serratus anterior also arises where Klein Breteler's cadaver's does, and works at her measured 1.09 of optimal length at the side. The upper part's origin is hers too. Its measured 0.89 cannot be held on a line, because her own straight span is shorter than her fibres.
+  - **Lines 79–87** ("Built, but not the default"):
+    - the round-4 replacement bullet on the serratus: "the upper and middle parts sit at 0.73 and 0.95" becomes "the middle part at 1.09 as measured; the upper at **0.70** against 0.89";
+    - strength against Holzbaur's men: **0.60 / 1.21** (round 4: 0.59 / 1.23);
+    - the whole-arm task's passive fibres give up **3.29 J** (round 4: 3.13).
+  - **Line 100** (summary): Hughes mean 1.12, unchanged.
+  - **New paragraph (optional):** why a kinematic rhythm credits the shoulder blade's own muscles with arm torque in a held-arm test. Under the rhythm they add 21 N·m of abduction through the gearing, while a dynamometer measures the moment about the glenohumeral joint.
+- **`book/src/arm/anatomy.md`**, the infraspinatus rows: the forces are unchanged (same volumes). The text that the parts' insertion bands are cut from the atlas tendon's end now holds for neither cuff muscle.
+- **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab. Step 2's range is now **0.42 to 0.69** (round 4: 0.43 to 0.70; the chapter 0.44 to 0.71), and M1 raising sideways is 0.45 in the lab against the chapter's 0.43.
+- **Glossary:** **capsule band** (the strip of bone between the cartilage and a cuff tendon's footprint, where the joint capsule attaches), if wanted.
+
 ## From carpus round 3 (forearm attachments and wrist paths from research, the pulley check in series; `reports/carpus-round3.md`)
 
 Every elbow-flexor number that involves brachioradialis or pronator teres moves, and so do the wrist numbers that involve APL or ECU. Section 6 of the report lists the quoted tests that were re-measured.

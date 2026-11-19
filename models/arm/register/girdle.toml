@@ -590,11 +590,11 @@ evidence = "constructed only"
 
 [[parameter]]
 key = "spec.toml:girdle.muscles[*].origin.measured.at"
-value = "serratus_anterior_inferior (0.1446, 1.1723, 0.1396) m"
+value = "serratus_anterior_inferior (0.1446, 1.1723, 0.1396) m; serratus_anterior_middle (0.1183, 1.2872, 0.1066) m; serratus_anterior_superior (0.0882, 1.3288, 0.0883) m"
 unit = "m"
-quantity = "The lower serratus's rib attachment, mapped from a measured cadaver onto the atlas thorax"
+quantity = "The serratus anterior's rib attachments, mapped from a measured cadaver onto the atlas thorax"
 derivation = "constructed"
-how = "PCSA-weighted centre of Klein Breteler's parts 1-3 rib nodes (l1091_2024.dsp nodes 129, 132, 135), mapped by a similarity fit of the seven landmarks the file holds (IJ, SC, AC, GH, AA, TS, AI; scale 0.902, RMS 11.8 mm); on the atlas gliding surface (elliptic radius 1.02). tools/research/shoulder4/serratus_origin.py; reports/shoulder-round4.md section 1.2."
+how = "PCSA-weighted centre of each division's rib nodes in Klein Breteler's file (l1091_2024.dsp; lower: parts 1-3, nodes 129, 132, 135; middle: parts 4-9, nodes 138 to 153; upper: parts 10-12, nodes 156, 159, 162), mapped by a similarity fit of the seven landmarks the file holds (IJ, SC, AC, GH, AA, TS, AI; scale 0.902, RMS 11.8 mm). Elliptic radii on the atlas gliding surface 1.02, 0.96 and 0.97. tools/research/shoulder4/serratus_origin.py (lower, reports/shoulder-round4.md section 1.2) and tools/research/shoulder5/serratus_origins.py (middle and upper, reports/shoulder-round5.md section 1)."
 why = "The atlas surface's band of digitations put the origin 55.5 mm higher and further back, leaving the path 105 mm at rest against the cadaver's 154-160 mm (research beats the atlas, owner 2026-11-19)."
 evidence = "one source"
 
@@ -622,3 +622,38 @@ value = "0.96 (0.95-0.97), Table C2"
 subjects = "1 embalmed man, 56 y, right side, humerus 6.4 deg from the anatomical position"
 method = "laser diffraction of sarcomere lengths"
 used = true
+
+[[parameter]]
+key = "spec.toml:operating.serratus_middle.norm_fibre_length"
+value = 1.09
+unit = "1"
+quantity = "Middle serratus anterior fibre length over optimal with the arm at the side"
+derivation = "direct"
+how = "Laser-diffraction sarcomere lengths of parts 4-9 (means 2.43 to 3.33 micrometres) over 2.7, PCSA-weighted; the builder sets the tendon slack so the fibres are at this length in the reference pose with the girdle at rest (shoulder round 5)."
+why = "The only measured serratus operating length; on Klein Breteler's mapped rib attachment the path (122.8 mm at the side) can hold it, with a 7.0 mm tendon against her 0 to 11 mm."
+evidence = "one source"
+sensitivity = "Sets the middle serratus's tendon slack (7.0 mm) and its range over the shoulder's ranges (0.90-1.09)."
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "1.09 (0.90-1.23 over parts), Table C2"
+subjects = "1 embalmed man, 56 y, right side, humerus 6.4 deg from the anatomical position"
+method = "laser diffraction of sarcomere lengths"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.serratus_superior.norm_fibre_length"
+value = 0.89
+unit = "1"
+quantity = "Upper serratus anterior fibre length over optimal with the arm at the side (recorded, not used)"
+derivation = "direct"
+how = "Laser-diffraction sarcomere lengths of parts 10-12 (means 2.20 to 2.77 micrometres) over 2.7, PCSA-weighted."
+why = "Recorded for the owner: on the mapped rib attachment the upper part's path is 54.8 mm at the side, and 0.89 needs about 72 mm. The cadaver's own straight span (64.3 mm) is shorter than its fibres there (7.5 cm), so a line cannot carry it; the upper part keeps the middle-of-range rule (0.70 at the side; reports/shoulder-round5.md section 1)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "0.89 (0.81-1.03 over parts), Table C2"
+subjects = "1 embalmed man, 56 y, right side, humerus 6.4 deg from the anatomical position"
+method = "laser diffraction of sarcomere lengths"
+used = false
