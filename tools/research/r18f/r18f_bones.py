@@ -5,7 +5,8 @@ docs/plans/accurate-arm-baseline/reports/r18f-bone-tissue.md.
     python3 -I tools/research/r18f/r18f_bones.py            # check against the report (about 3 s)
     python3 -I tools/research/r18f/r18f_bones.py --print    # print values only, no checks
 
-Inputs (all committed, sha256 checked where they are files):
+Inputs (all committed, sha256 checked where they are files; arm.json and the csv are read as they
+were in commit 68328eee, the one this script was written against, through `git show`):
 - BodyParts3D release 4.0 meshes FJ3368 (humerus), FJ3391 (ulna), FJ3349 (radius), CC BY 4.0,
   checked against models/atlas/bodyparts3d/manifest.json by tools/research/r14/atlas_obj.py;
 - models/arm/arm.json (body masses, inertia, joint centres, muscle peak forces and points);
@@ -17,9 +18,11 @@ the result at both ends of each range where it matters.
 """
 import csv
 import hashlib
+import io
 import json
 import math
 import os
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,14 +49,37 @@ SHA = {
     "reference/measurements/c_holzbaur2007mom_table1_max_isometric_moments.csv":
         "fdb069bed26f722b6fc2bf1ec2d5ba50aade8c63844cbfba484651b1fea68338",
 }
-for rel, want in SHA.items():
-    with open(os.path.join(ROOT, rel), "rb") as fh:
-        got = hashlib.sha256(fh.read()).hexdigest()
-    if got != want:
-        raise SystemExit(f"{rel}: sha256 {got} differs from {want}; the report's numbers used the latter")
+# The commit R18f was written against (68328eee, 2026-11-18). The model files
+# have changed since (bone round 2, 2026-11-19, owner's item 5): each input is
+# read as it was in this commit, by `git show`, so that the report's numbers
+# stay reproducible. A working-tree file is used only if it still has the
+# sha256 the report used (for example in an export without git history).
+WRITTEN_AGAINST = "68328eee856d24195162203b0ebd002c40d6e9da"
 
-with open(os.path.join(ROOT, "models/arm/arm.json")) as fh:
-    ARM = json.load(fh)
+
+def committed(rel):
+    """The bytes of `rel` with the sha256 the report used."""
+    want = SHA[rel]
+    path = os.path.join(ROOT, rel)
+    if os.path.exists(path):
+        with open(path, "rb") as fh:
+            data = fh.read()
+        if hashlib.sha256(data).hexdigest() == want:
+            return data
+    try:
+        data = subprocess.run(
+            ["git", "-C", ROOT, "show", f"{WRITTEN_AGAINST}:{rel}"],
+            check=True, capture_output=True).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"{rel}: not as the report used it, and git cannot give the version of "
+                         f"{WRITTEN_AGAINST[:8]} ({error})")
+    got = hashlib.sha256(data).hexdigest()
+    if got != want:
+        raise SystemExit(f"{rel} at {WRITTEN_AGAINST[:8]}: sha256 {got} differs from {want}")
+    return data
+
+
+ARM = json.loads(committed("models/arm/arm.json"))
 BODY = {b["name"]: b for b in ARM["bodies"]}
 MUS = {m["name"]: m for m in ARM["muscles"]}
 
@@ -294,8 +320,8 @@ for (b, ue), (pt, pd) in PRS.items():
 
 # ---------------------------------------------------------------- 6. a load held in the hand, humerus vertical, forearm horizontal
 note("6. a load held in the hand: bending moments, strains and rotations")
-with open(os.path.join(ROOT, "reference/measurements/c_holzbaur2007mom_table1_max_isometric_moments.csv")) as fh:
-    rows = list(csv.DictReader(fh))
+rows = list(csv.DictReader(io.StringIO(committed(
+    "reference/measurements/c_holzbaur2007mom_table1_max_isometric_moments.csv").decode("utf-8"))))
 M_FLEX = float([r for r in rows if r["subject"] == "mean male" and r["statistic"] == "mean"][0]["elbow_flexion_moment_Nm"])
 check("holzbaur2007mom: male mean maximal elbow flexion moment (N m)", M_FLEX, "79.5")
 elbow = BODY["ulna"]["joint_centre"]

@@ -1,0 +1,248 @@
+bone,group,quantity,mean,sd,lowest,highest,n_donors,sections
+humerus,0-40 mm from the distal end,wall_mm,3.829,0.548,3.018,4.698,8,21
+humerus,0-40 mm from the distal end,t_eq_mm,2.076,0.267,1.815,2.503,8,21
+humerus,0-40 mm from the distal end,cortical_share,0.3985,0.0604,0.3186,0.5015,8,21
+humerus,0-40 mm from the distal end,area_mm2,586.681,144.906,345.433,785.550,8,21
+humerus,0-40 mm from the distal end,perimeter_mm,117.547,17.327,96.950,138.955,8,21
+humerus,0-40 mm from the distal end,cortical_area_mm2,223.779,38.810,169.500,277.200,8,21
+humerus,0-40 mm from the distal end,wall_p10_mm,1.987,0.448,1.494,2.674,8,21
+humerus,0-40 mm from the distal end,wall_p90_mm,5.027,0.450,4.049,5.433,8,21
+humerus,40-80 mm from the distal end,wall_mm,4.280,0.736,3.015,5.350,9,73
+humerus,40-80 mm from the distal end,t_eq_mm,3.412,0.486,2.374,3.951,9,73
+humerus,40-80 mm from the distal end,cortical_share,0.6114,0.0751,0.4950,0.7101,9,73
+humerus,40-80 mm from the distal end,area_mm2,371.306,116.406,209.867,556.237,9,73
+humerus,40-80 mm from the distal end,perimeter_mm,75.926,14.150,55.483,95.126,9,73
+humerus,40-80 mm from the distal end,cortical_area_mm2,219.926,62.542,149.244,320.375,9,73
+humerus,40-80 mm from the distal end,wall_p10_mm,3.281,0.508,2.394,3.857,9,73
+humerus,40-80 mm from the distal end,wall_p90_mm,5.271,0.982,3.612,6.781,9,73
+humerus,60-200 mm from the distal end,wall_mm,4.157,0.929,2.684,5.583,9,257
+humerus,60-200 mm from the distal end,t_eq_mm,3.856,0.842,2.461,5.072,9,257
+humerus,60-200 mm from the distal end,cortical_share,0.6265,0.0782,0.4545,0.7367,9,257
+humerus,60-200 mm from the distal end,area_mm2,347.328,89.055,226.810,482.103,9,257
+humerus,60-200 mm from the distal end,perimeter_mm,68.023,9.161,54.499,80.654,9,257
+humerus,60-200 mm from the distal end,cortical_area_mm2,217.094,67.023,140.724,323.617,9,257
+humerus,60-200 mm from the distal end,wall_p10_mm,3.396,0.794,2.203,4.617,9,257
+humerus,60-200 mm from the distal end,wall_p90_mm,4.893,1.063,3.233,6.505,9,257
+humerus,80-120 mm from the distal end,wall_mm,4.223,0.944,2.828,5.645,9,75
+humerus,80-120 mm from the distal end,t_eq_mm,3.952,0.802,2.683,5.104,9,75
+humerus,80-120 mm from the distal end,cortical_share,0.6529,0.0690,0.5066,0.7611,9,75
+humerus,80-120 mm from the distal end,area_mm2,320.611,84.031,208.150,455.167,9,75
+humerus,80-120 mm from the distal end,perimeter_mm,64.948,9.328,52.311,78.838,9,75
+humerus,80-120 mm from the distal end,cortical_area_mm2,210.692,65.481,133.838,309.122,9,75
+humerus,80-120 mm from the distal end,wall_p10_mm,3.505,0.828,2.390,4.806,9,75
+humerus,80-120 mm from the distal end,wall_p90_mm,4.919,1.096,3.296,6.481,9,75
+humerus,120-160 mm from the distal end,wall_mm,4.217,0.975,2.672,5.658,9,73
+humerus,120-160 mm from the distal end,t_eq_mm,4.005,0.935,2.470,5.330,9,73
+humerus,120-160 mm from the distal end,cortical_share,0.6349,0.0872,0.4412,0.7512,9,73
+humerus,120-160 mm from the distal end,area_mm2,346.753,83.482,228.825,474.675,9,73
+humerus,120-160 mm from the distal end,perimeter_mm,67.326,8.303,54.706,78.921,9,73
+humerus,120-160 mm from the distal end,cortical_area_mm2,220.954,67.453,142.750,326.738,9,73
+humerus,120-160 mm from the distal end,wall_p10_mm,3.488,0.829,2.167,4.741,9,73
+humerus,120-160 mm from the distal end,wall_p90_mm,4.899,1.074,3.294,6.461,9,73
+humerus,160-200 mm from the distal end,wall_mm,3.928,0.972,2.407,5.460,9,72
+humerus,160-200 mm from the distal end,t_eq_mm,3.670,0.983,2.169,5.216,9,72
+humerus,160-200 mm from the distal end,cortical_share,0.5758,0.0951,0.3830,0.7042,9,72
+humerus,160-200 mm from the distal end,area_mm2,384.837,99.157,248.713,515.688,9,72
+humerus,160-200 mm from the distal end,perimeter_mm,71.604,8.965,57.250,81.797,9,72
+humerus,160-200 mm from the distal end,cortical_area_mm2,221.125,71.040,145.350,340.238,9,72
+humerus,160-200 mm from the distal end,wall_p10_mm,3.120,0.864,1.897,4.588,9,72
+humerus,160-200 mm from the distal end,wall_p90_mm,4.688,1.059,3.022,6.378,9,72
+humerus,200-240 mm from the distal end,wall_mm,3.441,0.820,2.497,4.926,9,70
+humerus,200-240 mm from the distal end,t_eq_mm,3.256,0.801,2.289,4.687,9,70
+humerus,200-240 mm from the distal end,cortical_share,0.5064,0.0835,0.3775,0.6462,9,70
+humerus,200-240 mm from the distal end,area_mm2,412.951,109.368,265.512,564.837,9,70
+humerus,200-240 mm from the distal end,perimeter_mm,73.700,9.732,59.570,86.180,9,70
+humerus,200-240 mm from the distal end,cortical_area_mm2,207.900,64.015,132.537,314.075,9,70
+humerus,200-240 mm from the distal end,wall_p10_mm,2.756,0.731,1.775,4.218,9,70
+humerus,200-240 mm from the distal end,wall_p90_mm,4.136,0.843,3.182,5.467,9,70
+humerus,240-280 mm from the distal end,wall_mm,3.119,0.614,2.271,4.006,7,45
+humerus,240-280 mm from the distal end,t_eq_mm,2.992,0.583,2.193,3.828,7,45
+humerus,240-280 mm from the distal end,cortical_share,0.4366,0.0702,0.3637,0.5308,7,45
+humerus,240-280 mm from the distal end,area_mm2,488.945,96.992,338.600,583.611,7,45
+humerus,240-280 mm from the distal end,perimeter_mm,79.786,8.077,66.760,87.102,7,45
+humerus,240-280 mm from the distal end,cortical_area_mm2,210.416,46.525,131.300,269.467,7,45
+humerus,240-280 mm from the distal end,wall_p10_mm,2.547,0.496,1.921,3.248,7,45
+humerus,240-280 mm from the distal end,wall_p90_mm,3.776,0.782,2.572,4.925,7,45
+humerus,280-320 mm from the distal end,wall_mm,2.739,0.240,2.554,3.087,4,16
+humerus,280-320 mm from the distal end,t_eq_mm,2.647,0.263,2.425,3.028,4,16
+humerus,280-320 mm from the distal end,cortical_share,0.3622,0.0388,0.3305,0.4149,4,16
+humerus,280-320 mm from the distal end,area_mm2,592.094,133.730,406.500,718.229,4,16
+humerus,280-320 mm from the distal end,perimeter_mm,87.577,9.929,73.270,95.966,4,16
+humerus,280-320 mm from the distal end,cortical_area_mm2,209.840,38.640,168.700,261.029,4,16
+humerus,280-320 mm from the distal end,wall_p10_mm,2.279,0.103,2.198,2.427,4,16
+humerus,280-320 mm from the distal end,wall_p90_mm,3.276,0.441,2.914,3.914,4,16
+ulna,0.2-0.3,wall_mm,3.611,0.805,2.137,4.790,9,46
+ulna,0.2-0.3,t_eq_mm,3.246,0.697,2.066,4.095,9,46
+ulna,0.2-0.3,cortical_share,0.6565,0.1201,0.3817,0.7594,9,46
+ulna,0.2-0.3,area_mm2,232.144,60.392,160.025,331.050,9,46
+ulna,0.2-0.3,perimeter_mm,56.424,7.600,46.160,69.197,9,46
+ulna,0.2-0.3,cortical_area_mm2,148.844,39.455,111.325,229.950,9,46
+ulna,0.2-0.3,wall_p10_mm,2.792,0.600,1.778,3.560,9,46
+ulna,0.2-0.3,wall_p90_mm,4.492,1.020,2.642,6.138,9,46
+ulna,0.3-0.4,wall_mm,3.633,0.700,2.522,4.653,9,50
+ulna,0.3-0.4,t_eq_mm,3.158,0.615,2.397,3.941,9,50
+ulna,0.3-0.4,cortical_share,0.7270,0.0971,0.5159,0.8068,9,50
+ulna,0.3-0.4,area_mm2,174.292,45.139,124.280,259.017,9,50
+ulna,0.3-0.4,perimeter_mm,49.596,6.354,41.188,61.970,9,50
+ulna,0.3-0.4,cortical_area_mm2,125.315,33.269,90.620,193.433,9,50
+ulna,0.3-0.4,wall_p10_mm,2.671,0.493,2.063,3.467,9,50
+ulna,0.3-0.4,wall_p90_mm,4.434,0.893,2.893,5.965,9,50
+ulna,0.4-0.5,wall_mm,3.776,0.565,2.977,4.837,9,48
+ulna,0.4-0.5,t_eq_mm,2.996,0.556,2.262,3.964,9,48
+ulna,0.4-0.5,cortical_share,0.7757,0.0639,0.6532,0.8406,9,48
+ulna,0.4-0.5,area_mm2,151.013,39.784,101.980,226.067,9,48
+ulna,0.4-0.5,perimeter_mm,48.163,5.970,38.136,58.342,9,48
+ulna,0.4-0.5,cortical_area_mm2,116.654,31.192,83.780,181.900,9,48
+ulna,0.4-0.5,wall_p10_mm,2.638,0.476,2.004,3.426,9,48
+ulna,0.4-0.5,wall_p90_mm,4.577,0.636,3.724,5.749,9,48
+ulna,0.5-0.6,wall_mm,3.615,0.478,2.801,4.468,9,50
+ulna,0.5-0.6,t_eq_mm,2.880,0.481,2.130,3.711,9,50
+ulna,0.5-0.6,cortical_share,0.7774,0.0497,0.6913,0.8365,9,50
+ulna,0.5-0.6,area_mm2,137.256,37.910,90.760,204.929,9,50
+ulna,0.5-0.6,perimeter_mm,45.649,6.177,35.840,55.043,9,50
+ulna,0.5-0.6,cortical_area_mm2,106.314,28.736,75.900,161.043,9,50
+ulna,0.5-0.6,wall_p10_mm,2.701,0.384,1.984,3.254,9,50
+ulna,0.5-0.6,wall_p90_mm,4.273,0.642,3.353,5.471,9,50
+ulna,0.6-0.7,wall_mm,3.279,0.492,2.509,4.161,9,50
+ulna,0.6-0.7,t_eq_mm,2.811,0.446,2.121,3.478,9,50
+ulna,0.6-0.7,cortical_share,0.7650,0.0495,0.6808,0.8374,9,50
+ulna,0.6-0.7,area_mm2,122.344,34.349,78.840,182.250,9,50
+ulna,0.6-0.7,perimeter_mm,41.616,5.748,32.992,51.805,9,50
+ulna,0.6-0.7,cortical_area_mm2,93.365,26.089,64.500,142.233,9,50
+ulna,0.6-0.7,wall_p10_mm,2.619,0.356,2.006,3.120,9,50
+ulna,0.6-0.7,wall_p90_mm,3.729,0.602,2.843,4.862,9,50
+ulna,0.7-0.8,wall_mm,2.694,0.402,2.126,3.180,9,46
+ulna,0.7-0.8,t_eq_mm,2.514,0.375,1.885,2.902,9,46
+ulna,0.7-0.8,cortical_share,0.6979,0.0600,0.6144,0.7983,9,46
+ulna,0.7-0.8,area_mm2,111.561,32.793,69.600,160.117,9,46
+ulna,0.7-0.8,perimeter_mm,38.313,5.742,30.242,46.908,9,46
+ulna,0.7-0.8,cortical_area_mm2,77.312,21.404,54.050,109.367,9,46
+ulna,0.7-0.8,wall_p10_mm,2.272,0.319,1.774,2.641,9,46
+ulna,0.7-0.8,wall_p90_mm,3.091,0.429,2.581,3.688,9,46
+ulna,diaphysis 0.2-0.8,wall_mm,3.439,0.517,2.654,4.351,9,290
+ulna,diaphysis 0.2-0.8,t_eq_mm,2.936,0.488,2.196,3.672,9,290
+ulna,diaphysis 0.2-0.8,cortical_share,0.7344,0.0674,0.6096,0.8028,9,290
+ulna,diaphysis 0.2-0.8,area_mm2,154.416,41.311,103.493,226.635,9,290
+ulna,diaphysis 0.2-0.8,perimeter_mm,46.592,6.116,37.371,57.152,9,290
+ulna,diaphysis 0.2-0.8,cortical_area_mm2,111.204,28.786,80.993,169.422,9,290
+ulna,diaphysis 0.2-0.8,wall_p10_mm,2.619,0.392,1.980,3.141,9,290
+ulna,diaphysis 0.2-0.8,wall_p90_mm,4.103,0.634,3.283,5.317,9,290
+ulna,shaft 0.25-0.75,wall_mm,3.501,0.532,2.686,4.464,9,248
+ulna,shaft 0.25-0.75,t_eq_mm,2.959,0.501,2.210,3.737,9,248
+ulna,shaft 0.25-0.75,cortical_share,0.7482,0.0660,0.6288,0.8191,9,248
+ulna,shaft 0.25-0.75,area_mm2,149.571,39.992,100.663,220.090,9,248
+ulna,shaft 0.25-0.75,perimeter_mm,46.208,6.023,37.091,56.742,9,248
+ulna,shaft 0.25-0.75,cortical_area_mm2,110.439,29.110,79.462,169.235,9,248
+ulna,shaft 0.25-0.75,wall_p10_mm,2.643,0.397,2.000,3.183,9,248
+ulna,shaft 0.25-0.75,wall_p90_mm,4.166,0.655,3.295,5.445,9,248
+radius,0.2-0.3,wall_mm,3.070,0.537,2.079,3.742,9,43
+radius,0.2-0.3,t_eq_mm,2.911,0.524,1.962,3.687,9,43
+radius,0.2-0.3,cortical_share,0.6880,0.0827,0.5078,0.8034,9,43
+radius,0.2-0.3,area_mm2,151.610,46.464,96.000,225.840,9,43
+radius,0.2-0.3,perimeter_mm,44.416,7.670,35.784,59.168,9,43
+radius,0.2-0.3,cortical_area_mm2,103.084,30.549,69.740,151.650,9,43
+radius,0.2-0.3,wall_p10_mm,2.557,0.518,1.696,3.366,9,43
+radius,0.2-0.3,wall_p90_mm,3.559,0.691,2.476,4.766,9,43
+radius,0.3-0.4,wall_mm,3.544,0.467,2.642,4.073,9,46
+radius,0.3-0.4,t_eq_mm,2.928,0.532,1.962,3.749,9,46
+radius,0.3-0.4,cortical_share,0.7549,0.0803,0.5985,0.8675,9,46
+radius,0.3-0.4,area_mm2,145.096,41.646,92.425,214.380,9,46
+radius,0.3-0.4,perimeter_mm,46.106,6.590,37.830,57.938,9,46
+radius,0.3-0.4,cortical_area_mm2,108.235,28.531,77.975,158.320,9,46
+radius,0.3-0.4,wall_p10_mm,2.685,0.482,1.806,3.372,9,46
+radius,0.3-0.4,wall_p90_mm,4.117,0.601,3.129,4.985,9,46
+radius,0.4-0.5,wall_mm,3.850,0.477,3.088,4.596,9,42
+radius,0.4-0.5,t_eq_mm,2.933,0.517,2.136,3.865,9,42
+radius,0.4-0.5,cortical_share,0.7985,0.0566,0.7002,0.8749,9,42
+radius,0.4-0.5,area_mm2,138.634,40.089,91.700,206.033,9,42
+radius,0.4-0.5,perimeter_mm,46.498,6.962,37.165,57.178,9,42
+radius,0.4-0.5,cortical_area_mm2,109.977,30.457,78.825,165.150,9,42
+radius,0.4-0.5,wall_p10_mm,2.754,0.518,1.923,3.688,9,42
+radius,0.4-0.5,wall_p90_mm,4.295,0.676,3.399,5.233,9,42
+radius,0.5-0.6,wall_mm,3.675,0.631,2.633,4.741,9,44
+radius,0.5-0.6,t_eq_mm,3.066,0.596,2.117,4.136,9,44
+radius,0.5-0.6,cortical_share,0.7985,0.0707,0.6646,0.8788,9,44
+radius,0.5-0.6,area_mm2,131.823,41.015,86.300,204.050,9,44
+radius,0.5-0.6,perimeter_mm,43.575,7.145,34.752,53.590,9,44
+radius,0.5-0.6,cortical_area_mm2,104.865,33.258,72.600,167.900,9,44
+radius,0.5-0.6,wall_p10_mm,2.881,0.636,2.013,3.954,9,44
+radius,0.5-0.6,wall_p90_mm,4.132,0.754,2.943,5.370,9,44
+radius,0.6-0.7,wall_mm,3.324,0.599,2.369,4.272,9,46
+radius,0.6-0.7,t_eq_mm,3.040,0.562,2.151,3.940,9,46
+radius,0.6-0.7,cortical_share,0.7670,0.0780,0.6402,0.8560,9,46
+radius,0.6-0.7,area_mm2,127.694,41.477,82.220,204.740,9,46
+radius,0.6-0.7,perimeter_mm,41.203,6.827,33.172,52.506,9,46
+radius,0.6-0.7,cortical_area_mm2,97.230,31.516,67.100,158.040,9,46
+radius,0.6-0.7,wall_p10_mm,2.793,0.583,1.994,3.650,9,46
+radius,0.6-0.7,wall_p90_mm,3.737,0.622,2.728,4.789,9,46
+radius,0.7-0.8,wall_mm,2.855,0.456,2.176,3.595,9,43
+radius,0.7-0.8,t_eq_mm,2.617,0.438,2.048,3.289,9,43
+radius,0.7-0.8,cortical_share,0.6765,0.0757,0.5329,0.7680,9,43
+radius,0.7-0.8,area_mm2,135.830,42.609,90.000,219.267,9,43
+radius,0.7-0.8,perimeter_mm,42.572,6.396,34.998,54.215,9,43
+radius,0.7-0.8,cortical_area_mm2,90.524,26.631,68.925,141.417,9,43
+radius,0.7-0.8,wall_p10_mm,2.435,0.452,1.825,3.145,9,43
+radius,0.7-0.8,wall_p90_mm,3.238,0.482,2.491,4.065,9,43
+radius,diaphysis 0.2-0.8,wall_mm,3.387,0.498,2.535,4.144,9,264
+radius,diaphysis 0.2-0.8,t_eq_mm,2.918,0.513,2.065,3.762,9,264
+radius,diaphysis 0.2-0.8,cortical_share,0.7477,0.0693,0.6217,0.8430,9,264
+radius,diaphysis 0.2-0.8,area_mm2,138.261,41.035,92.235,211.229,9,264
+radius,diaphysis 0.2-0.8,perimeter_mm,44.027,6.619,35.769,53.679,9,264
+radius,diaphysis 0.2-0.8,cortical_area_mm2,102.288,29.280,74.058,157.015,9,264
+radius,diaphysis 0.2-0.8,wall_p10_mm,2.687,0.517,1.892,3.498,9,264
+radius,diaphysis 0.2-0.8,wall_p90_mm,3.849,0.560,2.930,4.637,9,264
+radius,shaft 0.25-0.75,wall_mm,3.480,0.518,2.598,4.301,9,226
+radius,shaft 0.25-0.75,t_eq_mm,2.960,0.535,2.078,3.863,9,226
+radius,shaft 0.25-0.75,cortical_share,0.7636,0.0698,0.6369,0.8567,9,226
+radius,shaft 0.25-0.75,area_mm2,136.413,40.638,91.014,208.207,9,226
+radius,shaft 0.25-0.75,perimeter_mm,43.999,6.636,35.737,53.567,9,226
+radius,shaft 0.25-0.75,cortical_area_mm2,103.322,30.009,74.533,159.900,9,226
+radius,shaft 0.25-0.75,wall_p10_mm,2.732,0.536,1.917,3.597,9,226
+radius,shaft 0.25-0.75,wall_p90_mm,3.948,0.587,2.980,4.815,9,226
+
+donor,sex,age_years,height_cm,mass_kg,bone,group,length_mm,wall_mm,t_eq_mm,cortical_share,area_mm2,sections
+004,Female,56.0,157.48,58.97,humerus,60-200 mm from the distal end,,2.684,2.461,0.4545,326.4,28
+005,Male,65.0,162.6,63.5,humerus,60-200 mm from the distal end,,3.891,3.699,0.6307,302.9,29
+006,Male,55.0,177.8,77.1,humerus,60-200 mm from the distal end,,4.574,4.271,0.6315,414.3,28
+007,Female,55.0,157.5,61.7,humerus,60-200 mm from the distal end,,3.774,3.602,0.6857,227.1,28
+008,Female,62.0,180.3,68.0,humerus,60-200 mm from the distal end,,3.880,3.637,0.6126,321.4,29
+009,Male,44.0,188.0,68.0,humerus,60-200 mm from the distal end,,4.294,3.899,0.5902,423.9,29
+010,Female,44.0,145.0,45.0,humerus,60-200 mm from the distal end,,3.335,3.066,0.6244,226.8,29
+011,Male,46.0,177.8,78.9,humerus,60-200 mm from the distal end,,5.583,5.072,0.7367,401.0,28
+012,Male,39.0,198.1,90.7,humerus,60-200 mm from the distal end,,5.400,5.000,0.6723,482.1,29
+004,Female,56.0,157.48,58.97,ulna,diaphysis 0.2-0.8,232.7,2.654,2.196,0.6471,127.4,28
+005,Male,65.0,162.6,63.5,ulna,diaphysis 0.2-0.8,259.3,3.246,2.445,0.7389,125.4,32
+006,Male,55.0,177.8,77.1,ulna,diaphysis 0.2-0.8,262.2,3.540,3.040,0.7113,178.2,32
+007,Female,55.0,157.5,61.7,ulna,diaphysis 0.2-0.8,237.0,3.199,2.860,0.8020,103.5,28
+008,Female,62.0,180.3,68.0,ulna,diaphysis 0.2-0.8,288.7,3.786,3.266,0.8028,143.7,36
+009,Male,44.0,188.0,68.0,ulna,diaphysis 0.2-0.8,287.6,2.998,2.644,0.6096,198.0,35
+010,Female,44.0,145.0,45.0,ulna,diaphysis 0.2-0.8,234.7,3.256,2.782,0.7721,116.5,28
+011,Male,46.0,177.8,78.9,ulna,diaphysis 0.2-0.8,283.6,3.924,3.518,0.7750,170.4,34
+012,Male,39.0,198.1,90.7,ulna,diaphysis 0.2-0.8,295.0,4.351,3.672,0.7510,226.6,37
+004,Female,56.0,157.48,58.97,ulna,shaft 0.25-0.75,232.7,2.686,2.210,0.6605,121.6,24
+005,Male,65.0,162.6,63.5,ulna,shaft 0.25-0.75,259.3,3.295,2.424,0.7479,122.4,28
+006,Male,55.0,177.8,77.1,ulna,shaft 0.25-0.75,262.2,3.590,3.088,0.7250,173.4,28
+007,Female,55.0,157.5,61.7,ulna,shaft 0.25-0.75,237.0,3.238,2.872,0.8123,100.7,24
+008,Female,62.0,180.3,68.0,ulna,shaft 0.25-0.75,288.7,3.867,3.273,0.8191,137.5,30
+009,Male,44.0,188.0,68.0,ulna,shaft 0.25-0.75,287.6,3.081,2.686,0.6288,188.3,29
+010,Female,44.0,145.0,45.0,ulna,shaft 0.25-0.75,234.7,3.324,2.805,0.7876,113.2,24
+011,Male,46.0,177.8,78.9,ulna,shaft 0.25-0.75,283.6,3.963,3.538,0.7817,168.9,30
+012,Male,39.0,198.1,90.7,ulna,shaft 0.25-0.75,295.0,4.464,3.737,0.7707,220.1,31
+004,Female,56.0,157.48,58.97,radius,diaphysis 0.2-0.8,212.1,2.535,2.065,0.6217,121.3,25
+005,Male,65.0,162.6,63.5,radius,diaphysis 0.2-0.8,237.2,2.993,2.578,0.7436,108.0,29
+006,Male,55.0,177.8,77.1,radius,diaphysis 0.2-0.8,236.0,3.534,3.118,0.7432,152.3,28
+007,Female,55.0,157.5,61.7,radius,diaphysis 0.2-0.8,219.3,3.401,2.904,0.8430,93.4,26
+008,Female,62.0,180.3,68.0,radius,diaphysis 0.2-0.8,261.3,3.392,2.904,0.7743,122.1,32
+009,Male,44.0,188.0,68.0,radius,diaphysis 0.2-0.8,260.2,3.312,2.631,0.6610,178.4,32
+010,Female,44.0,145.0,45.0,radius,diaphysis 0.2-0.8,214.3,3.128,2.746,0.8055,92.2,26
+011,Male,46.0,177.8,78.9,radius,diaphysis 0.2-0.8,264.2,4.044,3.551,0.7909,165.5,32
+012,Male,39.0,198.1,90.7,radius,diaphysis 0.2-0.8,272.1,4.144,3.762,0.7457,211.2,34
+004,Female,56.0,157.48,58.97,radius,shaft 0.25-0.75,212.1,2.598,2.078,0.6369,117.7,21
+005,Male,65.0,162.6,63.5,radius,shaft 0.25-0.75,237.2,3.048,2.599,0.7531,107.6,25
+006,Male,55.0,177.8,77.1,radius,shaft 0.25-0.75,236.0,3.645,3.187,0.7640,148.8,24
+007,Female,55.0,157.5,61.7,radius,shaft 0.25-0.75,219.3,3.478,2.919,0.8567,92.0,22
+008,Female,62.0,180.3,68.0,radius,shaft 0.25-0.75,261.3,3.481,2.934,0.7893,120.5,28
+009,Male,44.0,188.0,68.0,radius,shaft 0.25-0.75,260.2,3.393,2.657,0.6744,176.6,28
+010,Female,44.0,145.0,45.0,radius,shaft 0.25-0.75,214.3,3.245,2.812,0.8274,91.0,22
+011,Male,46.0,177.8,78.9,radius,shaft 0.25-0.75,264.2,4.128,3.587,0.8016,165.1,28
+012,Male,39.0,198.1,90.7,radius,shaft 0.25-0.75,272.1,4.301,3.863,0.7689,208.2,28

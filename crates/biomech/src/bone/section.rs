@@ -76,13 +76,19 @@ pub fn solid(mesh: &TriangleMesh) -> Result<Solid, BoneError> {
     })
 }
 
-/// The cortical wall of a long bone (R18f section 1.3).
+/// The cortical wall of a long bone (R18f section 1.3; bone round 2).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Wall {
-    /// Wall thickness over the diaphysis, metres.
+    /// Mean wall thickness over the diaphysis, metres.
     pub shaft: f64,
     /// Thickness of the shell round the trabecular ends, metres.
     pub end: f64,
+    /// How the wall varies along the diaphysis: points `(fraction of the
+    /// bone's length from its proximal end, thickness over the diaphysis's
+    /// mean)`, in increasing order of fraction. The thickness between points
+    /// is linear, and flat beyond the first and last. `None` is a uniform
+    /// wall, as R18f had.
+    pub profile: Option<&'static [(f64, f64)]>,
 }
 
 impl Wall {
@@ -91,15 +97,49 @@ impl Wall {
     /// Length over which the wall tapers from shaft to end, as a fraction.
     pub const TAPER: f64 = 0.1;
 
-    /// Thickness at `fraction` of the bone's length from either end.
+    /// A wall of the same thickness all along the diaphysis.
+    pub const fn uniform(shaft: f64, end: f64) -> Self {
+        Self {
+            shaft,
+            end,
+            profile: None,
+        }
+    }
+
+    /// The profile's factor at `fraction`, 1 without a profile.
+    fn shape(&self, fraction: f64) -> f64 {
+        let Some(points) = self.profile else {
+            return 1.0;
+        };
+        let (Some(first), Some(last)) = (points.first(), points.last()) else {
+            return 1.0;
+        };
+        if fraction <= first.0 {
+            return first.1;
+        }
+        if fraction >= last.0 {
+            return last.1;
+        }
+        points
+            .windows(2)
+            .find_map(|pair| {
+                let [(x0, y0), (x1, y1)] = [pair[0], pair[1]];
+                (x0 <= fraction && fraction <= x1 && x1 > x0)
+                    .then(|| y0 + (y1 - y0) * (fraction - x0) / (x1 - x0))
+            })
+            .unwrap_or(1.0)
+    }
+
+    /// Thickness at `fraction` of the bone's length from its proximal end.
     pub fn thickness(&self, fraction: f64) -> f64 {
         let [low, high] = Self::DIAPHYSIS;
+        let shaft = |at: f64| self.shaft * self.shape(at);
         if (low..=high).contains(&fraction) {
-            self.shaft
+            shaft(fraction)
         } else if low - Self::TAPER < fraction && fraction < low {
-            self.end + (self.shaft - self.end) * (fraction - (low - Self::TAPER)) / Self::TAPER
+            self.end + (shaft(low) - self.end) * (fraction - (low - Self::TAPER)) / Self::TAPER
         } else if high < fraction && fraction < high + Self::TAPER {
-            self.end + (self.shaft - self.end) * ((high + Self::TAPER) - fraction) / Self::TAPER
+            self.end + (shaft(high) - self.end) * ((high + Self::TAPER) - fraction) / Self::TAPER
         } else {
             self.end
         }
@@ -489,10 +529,7 @@ mod tests {
     fn a_cylinder_cut_square_gives_a_circular_tube() -> Result<(), BoneError> {
         let (r, length) = (0.01, 0.3);
         let mesh = cylinder(r, length, 720);
-        let wall = Wall {
-            shaft: 0.002,
-            end: 0.002,
-        };
+        let wall = Wall::uniform(0.002, 0.002);
         let geometry = SegmentGeometry::new(
             &[Member { mesh, wall }],
             &Vector3::z(),
@@ -522,15 +559,33 @@ mod tests {
 
     #[test]
     fn the_wall_tapers_from_shaft_to_end() {
-        let wall = Wall {
-            shaft: 4.0,
-            end: 1.0,
-        };
+        let wall = Wall::uniform(4.0, 1.0);
         assert_eq!(wall.thickness(0.5), 4.0);
         assert_eq!(wall.thickness(0.2), 4.0);
         assert!((wall.thickness(0.15) - 2.5).abs() < 1e-12);
         assert!((wall.thickness(0.85) - 2.5).abs() < 1e-12);
         assert_eq!(wall.thickness(0.05), 1.0);
         assert_eq!(wall.thickness(0.95), 1.0);
+    }
+
+    #[test]
+    fn a_wall_profile_scales_the_shaft_and_its_tapers() {
+        const PROFILE: [(f64, f64); 2] = [(0.25, 1.2), (0.75, 0.8)];
+        let wall = Wall {
+            shaft: 3.0,
+            end: 1.0,
+            profile: Some(&PROFILE),
+        };
+        // Flat before the first point and after the last, linear between.
+        assert!((wall.thickness(0.2) - 3.6).abs() < 1e-12);
+        assert!((wall.thickness(0.25) - 3.6).abs() < 1e-12);
+        assert!((wall.thickness(0.5) - 3.0).abs() < 1e-12);
+        assert!((wall.thickness(0.8) - 2.4).abs() < 1e-12);
+        // The tapers start from the profile's value at the diaphysis's edge.
+        assert!((wall.thickness(0.15) - 2.3).abs() < 1e-12);
+        assert!((wall.thickness(0.85) - 1.7).abs() < 1e-12);
+        assert_eq!(wall.thickness(0.05), 1.0);
+        // No profile is a uniform wall.
+        assert_eq!(Wall::uniform(3.0, 1.0).thickness(0.3), 3.0);
     }
 }
