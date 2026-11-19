@@ -752,6 +752,28 @@ Written on `feature/accurate-arm-baseline` at `9b941036`. Other lanes change the
   - `solving/coupling.md` defines the bound node; `tissue/attachment.md`, earlier in reading order, now defines it first. The glossary entry stays in `glossary/solving.md`; move it to `glossary/tissue.md` if the glossary is to follow first use.
   - `tissue/muscle-3d.md` (Stage 5, a stub, not this pass's) is linked from `attachment.md` as the chapter of the 2 kg curl.
 
+## From joint round 7 (the notch's cartilage outline, T6's film threshold, the notch on MULTIS; `reports/joint-round7.md`)
+
+Only the seated elbow changed. The chapters run the atlas elbow, so no printed lab number moves. The sentences below would change or could be added.
+
+- **`book/src/joints/surfaces.md`:188** ("the notch of the ulna is the trochlea's cartilage surface again, moved outward by a small gap, over the half turn and the width that the atlas ulna covers"). For the seated elbow the notch now runs on past the bony tips by the cartilage that covers them: 6° at the olecranon and 9° at the coronoid (`giannicola2015`, abstract), 206° in all. The atlas elbow is unchanged.
+- **`book/src/joints/surfaces.md`:182** (the cartilage of the two bones together is 1.87 mm, `miyamura2019`). A check could be added: on fat-suppressed MRI of three donated arms (MULTIS), the cartilage between the olecranon and the back of the trochlea is 1.5 mm (1.1–1.8). That is `miyamura2019`'s 0.78 + 0.82 mm for that part of the joint. The model's 1.87 mm is its mean over the whole notch.
+- **If a chapter describes the notch's size:** on CT of the same three arms the bony notch is 19–23 mm wide and 744–1,120 mm² in area. That is 11–12 times the square of its groove's radius; the model's is 9 times. The model's notch stops 6.7 mm lateral of the groove, where the real one runs on 9.5–11.5 mm.
+- **If a chapter quotes `smithson2021`'s contact areas (76–77 mm²):** they were read by a pressure film that registers only above a threshold. For the film used, at its listed range and default setting, that is 162 kPa (3 of 255 counts of 2,000 psi). The seated model's area above it is 12–30 % less than its whole contact.
+
+## From the muscle round, lane M (the weight curl's heaviest weight and the evoked twitch; `reports/muscle-round-twitch-curl.md`)
+
+- **`book/src/muscle/whole-arm-1d.md`:304** (step 7 of "Try it: raising a weight"). The lab's heaviest weight is now **8.5 kg** (was 9 kg). The step should say:
+  - at 8.5 kg, the heaviest the laboratory offers, the arm raises the weight in 1 s (rigid tendons);
+  - the fibres do **33.34 J**, and the arm strays at most **0.04°**;
+  - the long head of biceps is fully active for **a fifth** of the lift (0.20 s);
+  - no muscle is fully active in the hold, and brachialis ends highest, at **0.77**;
+  - in 0.5 s the run stops at 0.02 s, **8.3 N·m** short.
+  - Why 8.5 kg (R19d): the mean of `freylaw2012`'s young men, scaled to the model's size, could move about **8.8 kg** in this move (6.3 kg for a man 1 SD weaker). He is limited mid-way, where the move is fastest; the model is limited near the start, where its leverage is least (9 kg stops at 0.20 s, 0.2 N·m short).
+  - Drop "Lighten the weight a little at a time: the arm raises 8.7 kg in 1 s, and at 8.8 kg it stops at 0.25 s": the slider's 0.5 kg steps no longer reach 8.7 or 8.8 kg. Those two weights can stay as a statement about the model, not as a step.
+- **`book/src/muscle/activation.md`:111** (the twitch fit of the deactivation time). The test now stimulates **biceps and brachialis** (`todd2003`), in `arney2025`'s posture (shoulder flexed 50°). The twitch is potentiated by 1.58 (`kohn2018`) and is compared at **0.201** of the young men's voluntary maximum (96 % activation), not 0.228. A 3.4 ms pulse reaches that share. With the arm's 85 ms the twitch relaxes to half in **72.0 ms**, not 76.9 ms. The test fails, and the re-fit (96.9 ms) waits for the owner. Rewrite this sentence only after the owner decides. In every case, "an evoked twitch of its biceps" should become "of its biceps and brachialis".
+- **Proposed new section, "What a twitch measures"** (R19d): which muscles the current reaches, potentiation, and what the twitch is divided by. Write it after the re-fit decision.
+
 ## From bone round 2 (measured forearm walls, the range beside every run, the forearm as a joined frame; `reports/bone-round2.md`)
 
 Measured on `feature/accurate-arm-baseline` at `ebff1968` with bone round 2 merged. The lab test `bone_bending_reproduces_the_worked_example` (`crates/biomech_labs/tests/arm_catchup.rs`) quotes the old numbers and fails until the chapter and the test are updated together.

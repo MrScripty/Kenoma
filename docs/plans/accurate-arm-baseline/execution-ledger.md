@@ -1134,6 +1134,53 @@ On `worktree-agent-a1ecc1f9fcd003279` (base `feature/accurate-arm-baseline` at `
 - **Checks:** `proofs/check.sh`: 118 theorems, OK. `./book/build.sh` built; labcheck 109 laboratories, 0 failed. `cargo test -p biomech_labs --release`: everything passes but three failures that are not this pass's: the two weight-curl tests of the 9 kg lift (tissue round 14, for the owner) and `every_lab_source_is_in_the_registry`, which fails at the `grasp` lab because `models/arm/arm.json`'s grasp joint gives prose ("Chosen. Flexion at the knuckles ...") as its `source`, not a registry id. `biomech_arm` lib, `anchorage` and `volume_moment` pass with the moved vertex rule; the paired proof test passes. Clippy clean (biomech, biomech_arm, biomech_labs, all targets); rustfmt clean on the changed files; `sources.py check` 1,899 ok.
 - **For the owner:** (1) the grasp joint's `source` in `arm.json` breaks the lab registry test; (2) `whole-arm-3d.md` and `limits.md` carry dated statements and a mention of work under way, which AUTHORING's rule against "work still to be done" would forbid; the brief asked for them, so they stay, dated; (3) `tissue/muscle-3d.md` (Stage 5) is still a stub, and `attachment.md` points to it for the curl.
 
+## 2026-11-19 — Joint round 7 (lane J): the notch's cartilage outline, T6 at the film's threshold, the notch measured on MULTIS
+
+On `worktree-agent-a3db3697dae514b44` (base `9b941036`). Report: `reports/joint-round7.md`. The owner approved three items on 2026-11-19.
+
+- **Item 1, built (on):** the seated notch is its cartilage outline: `[seated.outline] tip_cartilage_deg = [6, 9]`, past the olecranon and the coronoid tips (`arm_builder` `elbow/seating.rs`). The arc grows 191.4° → 206.4°, the incongruity is mapped over it, and the outline grows from 584 to 594 cells.
+  - **Our own measurement of the tips failed.** The open MULTIS fat-suppressed MRI (donors 005–007; 220 MB by range requests in `local/research-data/multis-mri/`) has slices 3 mm apart, about 16° of the arc at the olecranon tip. The values are `giannicola2015`'s medians (abstract; proposed for the registry).
+  - **The same MRI gives the combined cartilage** at the olecranon part: 1.5 mm (slice medians 1.1–1.8), matching `miyamura2019`'s 1.60 mm. The two layers cannot be separated at 0.47 mm pixels: **FAIL** for separate trochlea and notch thicknesses.
+  - **Solitro's rig, height held, cut: FAIL**, 0.64 / 0.88 N·m/° (was 0.07 / 0.56) against 0.94–1.58. The angle at 5 N·m and the posterior bundle's tension now pass.
+- **Item 2, built:** T6 counts the area above the film's threshold, 162 kPa: Tekscan 4041, 2,000 psi, default noise threshold 3 of 255 counts. Smithson states none. **6 of 12 pass: FAIL.** The threshold removes 12–30 % of the area. The failures are where T4's radial share is lowest.
+- **Item 3, measured and tried:** on the MULTIS CT the bony notch is 19–23 mm wide (arcs ≥ 90°) and 744–1,120 mm², or 11.0–12.4 r0². The model's notch is 8.9 r0², short laterally (0.67 r0 against 1.0–1.35 r0). Eckstein's 1,090 mm² is typical.
+  - Widening was staged as `ELBOW_VARIANT=lateral:D` and **not adopted**: at 2.5 and 5 mm no test entered its band, T4 fell to 32.9 % and T6 lost a pass.
+  - **Re-tests on the new default:** T1 at 90° 25.1° (FAIL), T2 1 of 8 (FAIL), T4 34.6 % (FAIL), T6 6 of 12 (FAIL), Geyer +2.83 mm (FAIL), Roth's intact secant with slides free 1.50 N·m/° (FAIL, 1.25–1.42; was 1.24), Solitro intact 1.77 (pass), cut 0.94 just under the band (FAIL).
+- **Scripts:** `tools/research/jr7/` (`run_jr7.sh` reproduces everything).
+- **Book:** items in `book-pass-numbers.md` (the seated elbow only; no chapter number moves). **Roadmap:** the elbow rows and the follow-ups line.
+- **Checks:**
+  - workspace tests (release, all but `kenoma_desktop`): 1,100 passed and 6 failed. Five are the known model disagreements (wrist strength, supraspinatus, evoked twitch, the two 9 kg weight-curl tests). The sixth, `every_lab_source_is_in_the_registry`, fails on the grasp lab's note, not this round's;
+  - the seated elbow's other ignored tests (`real_elbow_seating`, `real_elbow_round4`) pass and fail as before, run with both JSONs;
+  - clippy (`biomech_arm`, `arm_builder`, all targets) clean; `arm_builder --check` passes; `sources.py check` passes (1,899 ok; `tip_cartilage_deg` registered); `./book/build.sh` built; labcheck 106 laboratories, 0 failed.
+- **For the owner:** report section 7: a source for the olecranon cap; T6 at 162 kPa; a lateral refit of the trochlea before widening the notch; a regional cartilage layer.
+
+## 2026-11-19 — Muscle round, lane M: the weight curl's heaviest weight and a like-for-like evoked twitch
+
+On `worktree-agent-ac4c31e08d6303f11` (base `feature/accurate-arm-baseline` at `d4b9d12a`). The owner approved R19d's items 1 and 2 on 2026-11-19. Report: `reports/muscle-round-twitch-curl.md`.
+
+- **Weight curl:** the heaviest weight is 8.5 kg (was 9 kg). The basis is `freylaw2012`'s mean man scaled to the atlas man, who moves 8.8 kg in the default move (R19d 1.6). The code comment gives the evidence and the near-extension disagreement. The two failing weight-curl tests now check the real 8.5 kg lift:
+  - it finishes;
+  - 33.34 J of fibre work, at most 0.04° from the target;
+  - biceps long fully active for 0.20 s;
+  - brachialis 0.77 at the end of the hold;
+  - in 0.5 s it stops, 8.3 N·m short.
+  - All 7 `weight_curl_*` tests pass.
+- **Evoked twitch:** rebuilt like for like:
+  - biceps and brachialis stimulated (`todd2003`), in `arney2025`'s posture;
+  - potentiation of 1.58 (`kohn2018`), as the new `biomech::muscle::activation::Potentiation`, which is off everywhere in the model;
+  - a target of 0.201 (0.191–0.228), the young men's own share;
+  - a voluntary maximum at 96 % activation.
+  - A 3.4 ms pulse reaches the share. It needed 149 ms before.
+  - **Still FAILING**: half-relaxation 72.0 ms against the pooled 76.9 ms. The 85 ms deactivation was fitted to the old comparison; the re-fit gives 96.9 ms. Not applied (not tuned).
+- **Checks:**
+  - Workspace (measure profile): 1,243 passed, 6 failed. The six are wrist strength, shoulder fibre lengths (supraspinatus) and the evoked twitch, which are known, plus `every_lab_source_is_in_the_registry` (grasp's knuckle-range note) and the two `kenoma_desktop` headless tests ("shoulder-girdle has no labels"). Those three are outside this lane; not checked on the base.
+  - Clippy clean on biomech, biomech_arm and biomech_labs; fmt clean; `./book/build.sh` built; labcheck checked 106 laboratories, 0 failed.
+- **For the owner:**
+  - re-fit the deactivation time to 96.9 ms, and update `spec.toml` `[activation]` and `register/arm.toml`:134, which still describe the biceps-only 0.228 fit;
+  - choose the half-relaxation target: pooled 76.9 ms or the young men's 66.1 ms;
+  - potentiation's cap at full activation is an assumption.
+- Book items: `book-pass-numbers.md`, "From the muscle round, lane M".
+
 ## 2026-11-19 — Bone round 2 (lane B): measured forearm walls, the range and hand error beside every run, the forearm as a joined frame
 
 On `worktree-agent-a951ab703dcc43fb7` (base `feature/accurate-arm-baseline` at `9b941036`, merged with `ebff1968`). Brief: the implementation common brief and its updates; the owner's five items of 2026-11-19. Report: `reports/bone-round2.md`.

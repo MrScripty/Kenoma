@@ -1,0 +1,4 @@
+donor,width_arc_ge_90_mm,width_arc_ge_140_mm,area_arc_ge_90_mm2,area_arc_ge_90_smoothed_15deg_mm2,area_arc_ge_90_without_r_theta_mm2,area_arc_ge_90_cylindrical_mm2,area_all_sections_mm2,r0_min_mm
+d005,21.0,17.0,1054.0,994.0,921.0,739.0,1397.0,9.2
+d006,23.0,17.0,1120.0,1104.0,1070.0,917.0,1325.0,10.01
+d007,19.0,16.0,744.0,744.0,712.0,602.0,860.0,7.75

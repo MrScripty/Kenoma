@@ -1018,6 +1018,24 @@ why = "R17 section 4: eckstein1994 divided by the notch's articular outline, not
 evidence = "not applicable"
 
 [[parameter]]
+key = "elbow-spec.toml:seated.outline.tip_cartilage_deg"
+value = [6.0, 9.0]
+unit = "deg"
+quantity = "Cartilage of the trochlear notch past its bony tips, olecranon then coronoid, about the trochlear centre: the seated notch's patch is lengthened by these (the cartilage's outline, not the bone's)"
+derivation = "direct"
+how = "Medians of giannicola2015 (MRI, 39 healthy elbows of 78, 28 y; abstract only; not yet in the registry, proposed in reports/joint-round7.md): 6 deg (2-12) at the olecranon, 9 deg (2-16) at the coronoid. Joint round 7 tried to measure them on the open MULTIS MRI (tools/research/jr7) and could not: the slices are 3 mm apart along the arm, about 16 deg of the arc at the olecranon tip."
+why = "The owner's approval of 2026-11-19: the notch is modelled as its cartilage's outline (bone plus the cartilage past the bone at the tips)."
+evidence = "one source"
+sensitivity = "The cut joint's slope in Solitro's height-held rig rises about 0.06 N m/deg per degree at the olecranon end; the coronoid end does nothing there (joint rounds 6 and 7)."
+
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "not resolved: 3 mm slices; the combined cartilage at the olecranon part of the notch is 1.5 mm (1.1-1.8), three donors"
+subjects = "MULTIS in vitro donors 005-007 (cadaver arms)"
+method = "fat-suppressed MRI, 0.47 x 0.47 x 3 mm, measured in joint round 7"
+used = false
+
+[[parameter]]
 key = "elbow-spec.toml:seated.radial_play.*"
 value = "40 N moving the head 1.55 mm front to back and 0.7 mm sideways (25.8 and 57.1 N/mm); slides +/-6 mm; oval head 23.95 x 21.86 mm, its long axis at the notch at 33.46 deg of pronation; head centre 1.0 mm off the axis, lateral in neutral (0 deg); a parallel damper of 0.5 N s/mm (joint round 5)"
 unit = "N, mm, deg"
