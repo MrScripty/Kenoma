@@ -189,8 +189,8 @@ The remaining excess lies in the finger and thumb muscles, which the strength ru
   - `carpus.rs` (5, all pass), rewritten for the new default: the series form has no path inside a cylinder; the seated placements and the 5.25 mm move are checked; and beside the row every path but FCU's equals the rigid wrist's, bit for bit.
   - `tools/research/carpus2/joint_spaces.py`: 17 of 17.
   - `carpus_reseat.py`, re-run with `--write`, changes only the poses' precision.
-- **Workspace** (measure profile, after merging the base at `426142cc`): 1,247 passed and 24 failed. The first run, on `8b5a3289`, gave 1,223 and 25; the lab-registry failure listed below has since been fixed in the base.
-  - **Known model disagreements (3):**
+- **Workspace** (measure profile, after merging the base at `56884e3e`): 1,261 passed and 26 failed. Earlier runs gave 1,223 and 25 on `8b5a3289`, and 1,247 and 24 on `426142cc`, where the base had fixed the lab-registry failure listed below. Shoulder round 3, merged with `56884e3e`, brought two failures of its own: the specific-tension refit, now 1.203 with this round (its quote updated, failing as designed on the owner's open decision), and `shoulder_girdle_reproduces_the_worked_example`, a chapter number.
+  - **Known model disagreements (4, with the specific-tension refit from shoulder round 3):**
     - `wrist_strength_compared_with_measurements`: now only on where flexion peaks; the ulnar check passes.
     - `shoulder_fibre_lengths_over_the_ranges_of_motion` (supraspinatus 0.38).
     - `an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured`.
@@ -214,8 +214,8 @@ The remaining excess lies in the finger and thumb muscles, which the strength ru
 
     One is a claim rather than a number: `a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings`. In series a held tendon's moment arm about the hand's coordinate can exceed its cylinder's radius, because the cylinder rides on a row that turns about another centre. The chapter's "like a pulley" needs that qualification.
   - **Quotes re-measured and updated in this round:**
-    - the whole-arm runs (`atlas_shoulder.rs`, on the base merged at `426142cc`, with grasp round 3's grip law): stray 0.37 → 0.40° and 0.26 → 0.29°, 10.09 → 10.10 J, 9.22 → 9.23 J, 10.70 → 10.71 J, 9.83 → 9.84 J, infraspinatus 0.60 → 0.59, deltoid 0.73 → 0.72 and 0.60 → 0.59;
-    - the real elbow's curl (`real_elbow.rs`): 24 values, for example fibre work 8.939 → 9.050 J and peak joint force 532 → 541 N. The triceps' long and medial heads now differ from the hinged arm by 2.5 and 2.1 mm at 20°;
+    - the whole-arm runs (`atlas_shoulder.rs`, on the base merged at `56884e3e`, with grasp round 3's grip law and shoulder round 3's shares): rigid stray 0.39 → 0.43°, 9.03 → 9.04 J, middle and front deltoid 0.54 → 0.53 and 0.69 → 0.68; stretching stray 0.32 → 0.31°, 10.49 → 10.50 J, 9.62 → 9.64 J, front deltoid 0.69 → 0.68;
+    - the real elbow's curl (`real_elbow.rs`): 24 values, for example fibre work 8.939 → 9.050 J, 897 → 902 time steps and peak joint force 532 → 541 N. The triceps' long and medial heads now differ from the hinged arm by 2.5 and 2.1 mm at 20°;
     - R18f's lever (`bone_strain.rs`): reproduced with R18f's own 0.314 m. The model's lever is now 0.3157 m.
 - **Other checks:**
   - `cargo clippy --workspace --all-targets`: clean.

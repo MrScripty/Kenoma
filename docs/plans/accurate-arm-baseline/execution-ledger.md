@@ -1331,7 +1331,7 @@ On `worktree-agent-a716df4f4d56c5439` (base `6f6233ab`, then `9527ee13` merged).
 
 ## 2026-11-19 — Carpus round 2 (lane K): the seated hand, the wrist in series, the pisiform as its own body
 
-On `worktree-agent-acc9c52b9a3cd023f`, base `9b941036`, merged with `8b5a3289` and `426142cc`. Commits: `18ed0a6b`, `b4eab089`, `3277d6b2` (the quotes on the merged model), the records, and the merges `e84f05ca` and `8b3ceb4e`. Report: `reports/carpus-round2.md`. The owner approved the six items on 2026-11-19.
+On `worktree-agent-acc9c52b9a3cd023f`, base `9b941036`, merged with `8b5a3289`, `426142cc` and `56884e3e`. Commits: `18ed0a6b`, `b4eab089`, `3277d6b2` (the quotes on the merged model), the records, and the merges `e84f05ca` and `8b3ceb4e`. Report: `reports/carpus-round2.md`. The owner approved the six items on 2026-11-19.
 
 - **Hand seated (default):** `arm_builder::hand_seat`.
   - The atlas hand moved 5.25 mm (4.3 radial, 2.4 volar, 1.8 distal), and the carpals sit at their adopted poses, the distal row's re-posing kept.
@@ -1350,7 +1350,7 @@ On `worktree-agent-acc9c52b9a3cd023f`, base `9b941036`, merged with `8b5a3289` a
   - `wrist_strength_compared_with_measurements` now fails only on the flexion peak's angle.
   - FCU and ECU give 8.05 N·m of the ulnar 15.0. The finger and thumb muscles, fully activated by the strength rule, give 7.4 (R19c).
 - **Checks:**
-  - Workspace (measure, base `426142cc` merged): 1,247 passed, 24 failed.
+  - Workspace (measure, base `56884e3e` merged): 1,261 passed, 26 failed. This includes shoulder round 3's own two: the specific-tension refit, whose quote is now 1.203 with this round, and the shoulder-girdle chapter number.
     - 3 known model disagreements: wrist flexion peak, supraspinatus, twitch.
     - 2 failing already with the base's `arm.json`: the headless renders of the shoulder-girdle lab, which have no labels.
     - 2 new model failures: palmaris longus 0.398 in series; triceps tissue body 0.825 after `tissue.json` changed through ECRL.

@@ -593,7 +593,10 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
     // residual 17.0 N·m (23.7 before). 50.8 is now 3.3 standard errors from
     // the refit, so the assertion below fails: whether to refit the specific
     // tension is the owner's decision (reports/shoulder-round3.md section 3).
-    assert!((factor - 1.197).abs() < 0.005, "factor {factor}");
+    // Carpus round 2 (the hand seated and hung from the proximal row,
+    // flexor carpi ulnaris at its measured volume and through the
+    // pisiform): 1.203.
+    assert!((factor - 1.203).abs() < 0.005, "factor {factor}");
     assert!(
         (factor - 1.0).abs() < standard_error,
         "factor {factor}, standard error {standard_error}"
