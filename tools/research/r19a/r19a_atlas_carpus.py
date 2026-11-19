@@ -225,8 +225,8 @@ def load_atlas(name):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not args:
-        raise SystemExit(__doc__)
-    data = args[0]
+        print("no data directory given: reading the committed copy, models/ct/andreassen2026/")
+    data = L.data_dir_from(args)
     atl = {b: load_atlas(b) for b in ATLAS}
     ds = {p: {b: L.load_stl(data, p, b) for b in list(ATLAS)} for p in "123"}
 

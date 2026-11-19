@@ -101,6 +101,8 @@ struct Contact {
     notch_grid: [usize; 2],
     dish_grid: [usize; 2],
     large_strain: bool,
+    /// Why the foundation's law is the one chosen (joint round 6).
+    large_strain_note: String,
     material: Material,
     damping: Damping,
     thickness: Thickness,
@@ -1657,6 +1659,12 @@ fn definition(
                 "assumed",
                 &contact.damping.source,
                 &contact.damping.note,
+            ),
+            provenance(
+                "cartilage pressure law",
+                "measured",
+                "bei2004",
+                &contact.large_strain_note,
             ),
             provenance(
                 "ranges of the added coordinates",

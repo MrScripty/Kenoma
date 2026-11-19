@@ -3,6 +3,7 @@
 
 #![allow(dead_code)] // each test file uses its own subset
 
+pub mod elbow_variant;
 pub mod solver;
 pub mod variant;
 
