@@ -27,7 +27,7 @@ Commits: `18ed0a6b` (all model items), then the records.
 - **Hand bones:** the metacarpals, the phalanges and the flexor retinaculum move with the capitate by a translation: (−4.41, −2.83, −0.38) atlas mm, 5.25 mm in all. The capitate is not turned by the seating, and the builder checks this.
 - **Muscles that end on the hand or carpus:** these are the surfaces of the muscles whose insertion bone is carried by the hand. They take a share w of the hand's move. The share grows linearly along the forearm, from 0 at the lunate's proximal pole (the radiocarpal joint, −9.1 mm from the atlas's radiocarpal centre) to 1 at the midcarpal centre (+2.4 mm). The reasoning is that the extensor retinaculum and the flexor bellies hold the tendons to the radius above the wrist, and the tendons ride with the carpus beyond it **(judgement: no source measures how the soft tissue over the carpus follows a re-seated hand)**. A vertex with w = 0 is returned unchanged, bit for bit.
 - **Everything else as drawn:** the forearm and arm bones, and the muscles that end on the forearm. A first version also moved those muscles' surfaces near the wrist. It shifted brachioradialis's tendon on the radial styloid (its contact area fell from 222 to 195 vertices), so they are now excluded.
-- **Volumes:** a muscle's volume, and so its peak force, comes from its surface as drawn (`Atlas::mesh_as_drawn`). The shear over the carpus changed ECRL's enclosed volume by 0.03 %. Moving a tendon must not change a muscle's strength.
+- **Volumes:** a muscle's volume, and so its peak force, comes from its surface as drawn (`Atlas::mesh_as_drawn`). Moving a tendon must not change a muscle's strength. The shear over the carpus stretches a tendon along the forearm and changed ECRL's enclosed volume by 0.03 %. A sheared surface is therefore scaled back to its drawn volume. The scaling is centred on its moved part and applied in proportion to each vertex's share of the move, so a vertex the seat leaves stays bit for bit (`HandSeat::seat_mesh`). Without this correction the tissue test `the_tissue_definition_belongs_to_the_arm` failed on ECRL by 3e-4.
 
 **Drawing.** `carpus.hand_seated` and `carpus.seated` now list the placement of every moved bone: the eight carpals and the 19 other hand bones. The labs place each surface there (`biomech_labs::labs::arm::bones`, `placed_asset`), and so does the desktop replay, which uses the same surfaces.
 
@@ -184,7 +184,43 @@ The remaining excess lies in the finger and thumb muscles, which the strength ru
 
 ## 7. Tests and checks
 
-SEE-TESTS
+- **New and changed tests:**
+  - `crates/biomech_arm/tests/carpus_round2.rs` (3, all pass): the forms side by side, the pisiform as its own body, and the ulnar moment by muscle.
+  - `carpus.rs` (5, all pass), rewritten for the new default: the series form has no path inside a cylinder; the seated placements and the 5.25 mm move are checked; and beside the row every path but FCU's equals the rigid wrist's, bit for bit.
+  - `tools/research/carpus2/joint_spaces.py`: 17 of 17.
+  - `carpus_reseat.py`, re-run with `--write`, changes only the poses' precision.
+- **Workspace** (measure profile, after merging the base at `8b5a3289`): 1,223 passed and 25 failed.
+  - **Known model disagreements (3):**
+    - `wrist_strength_compared_with_measurements`: now only on where flexion peaks; the ulnar check passes.
+    - `shoulder_fibre_lengths_over_the_ranges_of_motion` (supraspinatus 0.38).
+    - `an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured`.
+  - **Failing already with the base's `arm.json` (3; checked by building the labs and the desktop on it):**
+    - `every_lab_source_is_in_the_registry`: the grasp's knuckle range note is written as a joint's source.
+    - `kenoma_desktop` headless `every_lab_renders_to_a_png…` and `every_lab_renders_as_a_whole_window`: "shoulder-girdle has no labels".
+  - **Caused by this round, model (2):**
+    - `fibre_lengths_stay_within_reach_over_the_ranges_of_motion`: palmaris longus reaches 0.398 in series (section 2.3).
+    - `tissue_muscles::a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone`: the triceps tissue body pulls 0.825 of its line muscle half active at 11.9°, against more than 0.85. The cause runs as follows:
+      - `tissue.json` changed because ECRL's tissue body inserts on the moved second metacarpal;
+      - the builder relaxes every tissue body's overlap together, so the long head's surface changed too (a first version of the seat, without the volume correction, passed it);
+      - this tissue test was among the known failures until 2026-11-18.
+
+      For the tissue lane.
+  - **Caused by this round, chapter numbers and a lab claim (17, all in `biomech_labs`):** these tests quote numbers the hand's move changes, and the book pass updates them (`book-pass-numbers.md`). They are:
+    - `arm`: `weight_curl_gives_the_numbers_its_chapter_quotes`;
+    - `arm_catchup`: the bone-bending, beside-the-bodies, grasp and held-tendons worked examples, and `grip_strength_against_measurement_and_the_flexed_wrist`;
+    - `arm_part`: the chapter tables (FCU's force), joint levers (2) and fit to person (3);
+    - `interfaces_remesh`: the median edge, 4.06 against 4.05 ± 0.005 mm;
+    - `joints`: the real elbow's chapter numbers (3).
+
+    One is a claim rather than a number: `a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings`. In series a held tendon's moment arm about the hand's coordinate can exceed its cylinder's radius, because the cylinder rides on a row that turns about another centre. The chapter's "like a pulley" needs that qualification.
+  - **Quotes re-measured and updated in this round:**
+    - the whole-arm runs (`atlas_shoulder.rs`): stray 0.37 → 0.41° and 0.26 → 0.29°, 10.10 → 10.11 J, 9.23 → 9.24 J, 10.72 → 10.73 J, 9.85 → 9.86 J, deltoid 0.73 → 0.72 and 0.60 → 0.59;
+    - the real elbow's curl (`real_elbow.rs`): 24 values, for example fibre work 8.966 → 9.078 J and peak joint force 529 → 537 N. The triceps' long and medial heads now differ from the hinged arm by 2.5 and 2.1 mm at 20°;
+    - R18f's lever (`bone_strain.rs`): reproduced with R18f's own 0.314 m. The model's lever is now 0.3157 m.
+- **Other checks:**
+  - `cargo clippy --workspace --all-targets`: clean.
+  - `arm_builder --check`: passes.
+  - `./book/build.sh` and labcheck: see the execution ledger.
 
 ## 8. For the owner
 
@@ -196,8 +232,8 @@ SEE-TESTS
    The test is not loosened.
 2. **The pisiform's motion.** It rides on the triquetrum by default. The sliding rule is too coarse to fit with the model's linear drives (5.8 mm RMS). The Brown database (`akhbari2019`, which the owner is obtaining) would measure the pisiform's motion directly. Whichever rule is used, FCU's deviation moment arm is about 11 mm.
 3. **Soft tissue over the carpus.** The tendons of the muscles that end on the hand take the hand's move linearly over the carpus, from the radiocarpal to the midcarpal joint. This is a judgement. With it, FPL is at 0.51 of the published models' moment arm, a borderline pass.
-4. **The tissue bodies.** `tissue.json` changed because ECRL's tissue body inserts on the moved second metacarpal, and the overlap relaxation couples every body. The committed tissue curl quotes were re-checked in the workspace run (section 7).
-5. **Strength rule (R19c).** The ulnar check now passes, but the model is still +2.5 SD against `delp1996`. The finger muscles' full activation is the largest remaining term.
+4. **The tissue bodies.** `tissue.json` changed because ECRL's tissue body inserts on the moved second metacarpal, and the overlap relaxation couples every body. The triceps body's pull test now fails: 0.825 of the line muscle, against more than 0.85. The tissue curl was not re-run this round: it is `#[ignore]`d and takes 18 minutes.
+5. **Strength rule (R19c, now merged).** The ulnar check now passes, but the model is still +2.5 SD against `delp1996`. The finger muscles' full activation is the largest remaining term: 7.4 of the 15.0 N·m. R19c reads `delp1996` as recording no finger EMG in its deviation trials, so full activation there is an assumption, not a measurement.
 
 ## Sources
 
