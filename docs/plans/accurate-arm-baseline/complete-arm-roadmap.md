@@ -27,8 +27,8 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 | Hand intrinsic muscles, finger joints, extensor hood | ✓ r18e | ◐ H1 lumped grasp: fingers body, knuckle pulleys, lumped interossei, handle (line-model round wrist-hand) | ◐ H1 as a toggle (`with_grasp`), validated on grip, tenodesis, a curl held by friction; FDP:FDS and FPL not met | ○ | ○ | ○ |
 | Tendons and aponeuroses | ✓ | ✓ | ✓ (Prony damping) | ◐ | ◐ | ✓ |
 | Tendon sheaths, paratenon, retinacula, pulleys | ✓ r18g (+ r18d, r18e) | ◐ wrist retinacula and tunnels as held wraps (default); sheath friction coefficients on them | ◐ line model: held wraps on; capstan friction an option, static only | ○ | ○ | ○ |
-| Elbow ligaments and capsule | ✓ (+ r18h) | ✓ (joint round 5: ring damper) | ✓ (joint labs, seated elbow; valgus after the anterior bundle is cut still fails, 0.55 against 1.26 N·m/°) | ✓ | ◐ | ✓ |
-| Elbow cartilage | ✓ (+ r18h) | ✓ (joint round 5: trochlear ramp, notch tip cap, seated large-strain law) | ✓ | ✓ | ◐ | ✓ |
+| Elbow ligaments and capsule | ✓ (+ r18h) | ✓ (joint round 5: ring damper) | ✓ (joint labs, seated elbow; valgus after the anterior bundle is cut still fails, 0.56 against 1.26 N·m/° in Solitro's height-held rig; joint round 6: the notch's bony arc matches measurement, the cartilage overhang at the tips is a lead) | ✓ | ◐ | ✓ |
+| Elbow cartilage | ✓ (+ r18h) | ✓ (joint round 5: trochlear ramp, notch tip cap, seated large-strain law; joint round 6: large-strain law in the atlas elbow too) | ✓ | ✓ | ◐ | ✓ |
 | Shoulder joints: capsule, GH ligaments, labrum, cartilage, AC/SC | ✓ r18c | ◐ six GH capsule lines (1-D, too lax in external rotation against moore2010) and a coracoacromial arch surface, with the moving girdle; labrum, cartilage and AC/SC ligaments not built (koh2005 constants recorded) | ◐ (1-D, girdle mode) | ○ | ○ | ○ |
 | Wrist, DRUJ, TFCC, carpal ligaments, interosseous membrane | ✓ r18d | ◐ IOM label | ○ | ○ | ○ | ○ |
 | Deep fascia, septa, aponeurotic sheets | ✓ r14g, r14g2 | ◐ volume label | ◐ (membrane variants; sliding sleeve queued) | ○ | ○ | ◐ |
@@ -66,7 +66,7 @@ Each step lists what it waits for. Agents work in worktrees. The lead merges in 
 - the solver round on halved-move searches;
 - the re-timing of the P3/P11/P16 figures;
 - the stress viewer republished from the new recording;
-- the elbow follow-ups: joint round 5 done (`reports/joint-round5-seating.md`); next, research on the notch's arc and tip geometry and the trochlea's cartilage thickness map.
+- the elbow follow-ups: joint rounds 5 and 6 done (`reports/joint-round5-seating.md`, `reports/joint-round6.md`); next, the owner's decisions on the notch's cartilage tips and T6's target, then research on the notch's width, coronal profile and area (one notch 1090 mm² against the model's 663 mm²).
 
 **For each step,** a book agent writes the chapter, labs and proofs once the model's behaviour is settled. Chapters follow the existing parts: `book/src/tissue`, `joints`, `interfaces`, `arm`.
 
@@ -81,7 +81,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
 - **R18g:** there is no synovial sheath at the elbow (distal biceps and triceps have paratenon only); sheaths need interface laws chosen per pair of surfaces, and Coulomb friction on a tied interface is the one new law, needed later. *The line model's capstan option added (off, static; line-model round wrist-hand).*
 - **R18b and R18a:** arterial vessels as rods that go slack and buckle (a calibrated GOH law with contact) and veins as compressible channels in the filler; nerves as sliding lines through tied rings, coupled one way (they read the tissue's motion and push nothing back; their force is under 3 % of the gravity moment). *Owner decision pending.*
 - **P22:** the 2 kg curl on the volume's surfaces fails at 98.6°. The cause is the triceps medial head's distal end: the volume's overlap rule cut its olecranon insertion (0.47 against 6.77 cm²), and it is pressed into the humerus at the olecranon fossa. The biceps–brachialis contact is not the cause. Tissue round V1 (step 2) should therefore start with the triceps insertion fix in the volume's rules: the medial head keeps its insertion and its deep fibres into the capsule, and the common tendon becomes one label. Then one curl on the rebuilt surfaces. On both surface sets, the atlas's elbow flexors are out of measured proportion: biceps +3.9 SD and brachialis −3.3 SD as shares of the elbow set (`holzbaur2007vol`). Scaling them to measured shares needs a choice of reference subject. *Owner decision pending.* `surfaces=atlas` stays the default.
-- **R18h:** a curvature ramp to continue the trochlea's profile beyond its crests; a 0.3 mm cap on the constructed notch incongruity beyond its sector edges (`eckstein1993`); the valgus failure retargeted from the posterior bundle to joint seating; Solitro's rig modelled as a closed chain. *Approved 2026-11-18; built in joint round 5. Cut-joint slope still fails; atlas large-strain law pending.*
+- **R18h:** a curvature ramp to continue the trochlea's profile beyond its crests; a 0.3 mm cap on the constructed notch incongruity beyond its sector edges (`eckstein1993`); the valgus failure retargeted from the posterior bundle to joint seating; Solitro's rig modelled as a closed chain. *Approved 2026-11-18; built in joint round 5. Cut-joint slope still fails; atlas large-strain law built in joint round 6.*
 
 ## Rules carried by every round
 
