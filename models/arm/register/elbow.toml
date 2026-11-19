@@ -1159,3 +1159,230 @@ source = "barco2017"
 value = "posterior capsule olecranon footprint 21.9 mm wide, 6.8 mm long, 4 mm from the tip"
 subjects = "10 limbs"
 method = "dissection"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.notch_lateral_in_r0"
+value = [1.03, 1.15, 1.35]
+unit = "1"
+quantity = "Lateral extent of the trochlear notch from the groove, in groove radii of the notch's bone (MULTIS donors 005-007); the seated notch is widened to their mean, 1.18"
+derivation = "direct"
+how = "Joint round 7 (computed there, tools/research/jr7/ct_notch_map.py and notch_shape.py): sections of the MULTIS CT whose notch arc is at least 90 deg about each donor's fitted trochlear axis reach 9.5, 11.5 and 10.5 mm lateral of the groove (r0 9.2, 10.0, 7.75 mm). On the humerus's own scale 1.21, 1.21 and 1.33 (tools/research/jr8/humerus_profile.py)."
+why = "The owner's approval of 2026-11-19 (joint round 8): widen the notch laterally to its measured extent, after refitting the trochlea's lateral side. The model's notch stopped at the fitted lateral crest, 0.67 r0."
+evidence = "one source"
+sensitivity = "Joint round 8: widening (with the flank) lowers T4's radial share (34.6 % to 31.9 %) and T3's 1280 N fraction over the outline."
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.outline_x_in_r0"
+value = [0.7, 0.8, 0.9, 1.0, 1.1, 1.2]
+unit = "1"
+quantity = "Lateral positions (groove radii from the groove) at which the MULTIS notch's tip retreats are given"
+derivation = "numerical"
+how = "Knots of tools/research/jr8/notch_outline.py, where the donors' retreats are interpolated."
+why = "The widened part of the notch spans 0.67-1.18 r0."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.coronoid_retreat_deg"
+value = [31.0, 37.3, 41.7, 44.3, 42.1, 43.6]
+unit = "deg"
+quantity = "How far the notch's coronoid tip retreats towards its middle at the outline knots (MULTIS mean)"
+derivation = "direct"
+how = "tools/research/jr8/notch_outline.py on joint round 7's sections (multis_notch_sections.csv): each donor's coronoid-tip angle against its value at the groove, mean of the donors that reach that far (3 to 0.9 r0, 2 at 1.0, 1 beyond)."
+why = "The measured notch narrows laterally; the widened part keeps only the cells inside the measured outline."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.olecranon_retreat_deg"
+value = [3.0, 7.0, 13.0, 20.2, 30.9, 37.7]
+unit = "deg"
+quantity = "How far the notch's olecranon tip retreats towards its middle at the outline knots (MULTIS mean)"
+derivation = "direct"
+how = "As coronoid_retreat_deg, for the olecranon tip."
+why = "As coronoid_retreat_deg."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.fit_beyond_mm"
+value = 3.0
+unit = "mm"
+quantity = "How far beyond the widened notch's lateral edge the trochlea's flank is fitted"
+derivation = "chosen"
+how = "Room for the ulna's slides in the tests (up to about 1.2 mm) before the flank's linear run-on, which diverges from the bone."
+why = "With 1.5 mm the run-on reached 30-50 mm in the posterior-proximal sector 2 mm past the fitted end (tools/research/jr8/model_flank.py)."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.flank_powers"
+value = 3.0
+unit = "1"
+quantity = "Number of powers of position (x^3, x^4, x^5) in the trochlea's lateral flank"
+derivation = "numerical"
+how = "The lowest power 3 keeps radius, slope and curvature continuous at the crest; three powers fit the atlas to 0.37 mm (tools/research/jr8, prototype: two powers 0.47, four 0.36)."
+why = "The fit's resolution, about the profile's own misfit (0.26 mm)."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.flank_order"
+value = 3.0
+unit = "1"
+quantity = "Fourier order in angle of the trochlea's lateral flank"
+derivation = "numerical"
+how = "Order 3 with three powers fits the atlas surface past the crest to 0.32-0.37 mm (order 1: 0.43, order 2: 0.39; tools/research/jr8)."
+why = "The fit's resolution."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.sample_mm"
+value = 0.3
+unit = "mm"
+quantity = "Spacing at which the atlas humerus's triangles are sampled for the flank's fit"
+derivation = "numerical"
+how = "The atlas mesh's vertices are about 2 mm apart, too few on a 6-8 mm flank; its triangles are read as a surface."
+why = "Numerical resolution."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.lateral.excluded_sector_deg"
+value = [70.0, 110.0]
+unit = "deg"
+quantity = "Sector of angle (from anterior towards proximal) left out of the flank's fit: the humeral shaft above the fossae"
+derivation = "chosen"
+how = "Past the crest the atlas surface in that sector is the shaft's front (13-15 mm about the axis), not articular; the posterior-proximal sectors (120-160 deg), the lateral pillar of the olecranon fossa where the olecranon lies in extension, are kept (tools/research/jr8/trochlea_refit.py)."
+why = "Left in, the shaft's front distorts a low-order Fourier fit."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.zone_angles_deg"
+value = [30.0, -60.0, -150.0]
+unit = "deg"
+quantity = "Centres of miyamura2019's anterior, inferior and posterior zones about the trochlear axis (from anterior towards proximal)"
+derivation = "constructed"
+how = "miyamura2019 names zones by radial planes at 30-90, 120-180 and 210-270 deg; taken with 0 deg along the humeral shaft, the centres are 60, 150 and 240 deg, i.e. 30 deg proximal of anterior, 60 deg distal of anterior and 150 deg round. Appendix 1, which defines the planes, was not available."
+why = "The cartilage map's angular zones (owner's approval of 2026-11-19, joint round 8)."
+evidence = "constructed only"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.trochlea_mm"
+value = [0.91, 1.12, 0.82]
+unit = "mm"
+quantity = "Trochlear cartilage, anterior / inferior / posterior zones"
+derivation = "direct"
+how = "miyamura2019 (read in full), Results: 0.91 +/- 0.15, 1.12 +/- 0.20, 0.82 +/- 0.16 mm; 20 elderly embalmed elbows, laser scans."
+why = "The owner's approval of 2026-11-19: cartilage that varies across the joint."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.intermediate_mm"
+value = [1.34, 1.40, 1.06]
+unit = "mm"
+quantity = "Cartilage of the intermediate region (lateral trochlear ridge and capitulotrochlear groove), anterior / inferior / posterior"
+derivation = "direct"
+how = "miyamura2019 (read in full), Results: 1.34 +/- 0.16, 1.40 +/- 0.24, 1.06 +/- 0.18 mm, the thickest region of the distal humerus."
+why = "As trochlea_mm."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.capitellum_mm"
+value = [1.05, 1.23, 0.67]
+unit = "mm"
+quantity = "Capitellar cartilage, anterior / inferior / posterior zones (medians)"
+derivation = "direct"
+how = "miyamura2019, Appendix 3 Table II (medians; read in full): 1.05 (0.88-1.13), 1.23 (1.14-1.36), 0.67 (0.48-0.79) mm."
+why = "As trochlea_mm."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.dish_fractions"
+value = [0.0, 0.25, 0.5, 0.75, 1.0]
+unit = "1"
+quantity = "Positions on the radial head's dish (deepest point 0, rim 1) of miyamura2019's circumferences"
+derivation = "direct"
+how = "miyamura2019 measures the dish at its deepest point and at 25, 50 and 75 % of the way to the rim, and at the rim."
+why = "Knots of the dish's layer."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.dish_mm"
+value = [0.73, 0.73, 0.77, 0.86, 1.10]
+unit = "mm"
+quantity = "Cartilage of the radial head's dish from its deepest point to its rim"
+derivation = "direct"
+how = "miyamura2019, Results paragraph 3 (read in full): 0.73, 0.73, 0.77, 0.86 and 1.10 mm (SD 0.14-0.17)."
+why = "As trochlea_mm."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.lateral_edge_from_groove_mm"
+value = 26.0
+unit = "mm"
+quantity = "Lateral edge of the capitellum's articular surface from the trochlear groove, along the axis (atlas)"
+derivation = "direct"
+how = "tools/research/jr8/trochlea_refit.py: on the atlas humerus the capitellum's radius about the trochlear axis stays near 10 mm to 25 mm lateral of the groove and falls away at 26-27 mm."
+why = "One end of the ten sagittal planes over which miyamura2019's regions are laid."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.planes"
+value = 10.0
+unit = "1"
+quantity = "Number of equally spaced sagittal planes across the distal humerus (capitellum 1-3, intermediate 4-6, trochlea 7-10)"
+derivation = "constructed"
+how = "miyamura2019's main text groups its sagittal planes 1-3, 4-6 and 7-10; equal spacing from the capitellum's lateral edge to the medial flange's crest is assumed (Appendix 1 not available)."
+why = "Places the step from the trochlea's thickness to the intermediate region's."
+evidence = "constructed only"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.intermediate_planes"
+value = [4.0, 6.0]
+unit = "1"
+quantity = "The intermediate region's sagittal planes"
+derivation = "direct"
+how = "miyamura2019, Methods: the intermediate region is planes 4 through 6."
+why = "As planes."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.coronoid_mm"
+value = 1.04
+unit = "mm"
+quantity = "Mean cartilage of the notch's coronoid part"
+derivation = "direct"
+how = "miyamura2019, Results paragraph 2 (read in full): 1.04 +/- 0.51 mm, thickening laterally and anteriorly."
+why = "The map's coronoid part has this mean."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.coronoid_peak_mm"
+value = 2.20
+unit = "mm"
+quantity = "Cartilage at the coronoid part's anterolateral edge"
+derivation = "direct"
+how = "miyamura2019, Results paragraph 2: peak 2.20 +/- 0.39 mm at the anterolateral edge. The coronoid part is built bilinear in arc and across, from 0.65 mm at its medial and bare-area edges to this peak (constructed shape)."
+why = "As coronoid_mm."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.bare_mm"
+value = 0.27
+unit = "mm"
+quantity = "Cartilage of the notch's bare area"
+derivation = "direct"
+how = "miyamura2019, Results paragraph 2: 0.27 +/- 0.14 mm. Placed where the incongruity reaches its 1.0 mm depth (100.6-113.5 deg from the coronoid tip; constructed)."
+why = "As coronoid_mm."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.layers.olecranon_combined_mm"
+value = 1.5
+unit = "mm"
+quantity = "Combined cartilage between the notch's olecranon part and the trochlea"
+derivation = "direct"
+how = "Joint round 7 (computed there, tools/research/jr7/mri_cartilage.py): the bright band on the MULTIS fat-suppressed MRI, 1.5 mm (slice medians 1.1-1.8; three donors, 39-65 y). The notch's olecranon layer is set to 1.5 - 0.82 = 0.68 mm."
+why = "The owner's approval of 2026-11-19 names this value; miyamura2019's 0.78 + 0.82 = 1.60 mm is from donors over 80."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "miyamura2019"
+value = "olecranon part 0.78 +/- 0.30 mm + posterior trochlea 0.82 +/- 0.16 mm = 1.60 mm"
+subjects = "20 elderly embalmed elbows"
+method = "laser scans before and after dissolving the cartilage"

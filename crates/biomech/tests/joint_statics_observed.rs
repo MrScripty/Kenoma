@@ -64,6 +64,7 @@ fn ball_on_layer() -> Result<Rig, Box<dyn Error>> {
         foundation,
         damping: 0.0,
         damping_depth: 0.0,
+        layers: None,
     });
     // π k R δ² = m g, with k the layer's stiffness per unit area and depth.
     let k = foundation.confined_modulus() / thickness;

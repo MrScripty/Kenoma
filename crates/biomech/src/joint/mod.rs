@@ -19,6 +19,8 @@
 //! - [`statics`]: the pose in which all forces balance.
 
 pub mod contact;
+pub mod flank;
+pub mod layers;
 pub mod ligament;
 pub mod solid_ligament;
 pub mod statics;

@@ -1154,6 +1154,41 @@ On `worktree-agent-a3db3697dae514b44` (base `9b941036`). Report: `reports/joint-
   - clippy (`biomech_arm`, `arm_builder`, all targets) clean; `arm_builder --check` passes; `sources.py check` passes (1,899 ok; `tip_cartilage_deg` registered); `./book/build.sh` built; labcheck 106 laboratories, 0 failed.
 - **For the owner:** report section 7: a source for the olecranon cap; T6 at 162 kPa; a lateral refit of the trochlea before widening the notch; a regional cartilage layer.
 
+## 2026-11-19 — Joint round 8 (lane J): the trochlea's lateral flank, the notch widened to its measured extent, a cartilage map
+
+On `worktree-agent-ab118cd7dbaa7e431` (base `5f505a72`). Report: `reports/joint-round8.md`. The owner approved four items on 2026-11-19.
+
+- **Item 1, measured and built (on, seated elbow):**
+  - Past its lateral crest the atlas trochlea is not a solid of revolution: it climbs behind to 13–15 mm and falls into the capitulotrochlear sulcus in front, 6.2–6.7 mm (`tools/research/jr8/`). The MULTIS humeri climb behind the notch the same way.
+  - The constructed continuation missed it by 3.95 mm root mean square. A flank (`biomech::joint::flank`) is now fitted to the atlas surface, misfit 0.37 mm (`[seated.lateral]`).
+  - The capitellum's ball already fits (0.41 mm); not changed.
+  - The notch is widened from 0.67 to 1.18 groove radii (MULTIS mean, +5.0 mm). The widened part keeps only MULTIS's narrowing outline.
+  - The atlas ulna stops at 0.6–0.9 r0, so the widened part's surface is constructed: the flank's mate, laid where the flank stands highest through the flexion range. A seated-pose mate let bone pass through bone in extension (T4 at 0° fell to 1.6 %).
+- **Item 2, built (on, seated elbow):** cartilage thickness by region (`biomech::joint::layers`, `[seated.layers]`):
+  - `miyamura2019` zones on the trochlea, the intermediate region, the capitellum, the notch's coronoid part (to 2.20 mm anterolaterally) and bare area (0.27 mm), and the dish;
+  - the olecranon part set so that the combined layer there is the MULTIS MRI's 1.5 mm.
+  - Forces follow the energy's gradient (tested).
+- **Item 3, re-tests: every failing test still fails.** New default against JR7's:
+  - T1 at 90° 25.1 → 24.4° (FAIL);
+  - T2 1 of 8 (FAIL);
+  - T4 34.6 → 36.4 % (FAIL, 50–60);
+  - T6 6 → 4 of 12 (FAIL);
+  - Geyer +2.83 → +2.87 mm (FAIL);
+  - Roth intact, slides free, 1.50 → 1.58 N·m/° (FAIL);
+  - Solitro intact 1.69–1.78 (pass); cut, height held, 0.64 / 0.88 → 0.67 / 0.93 (FAIL); round 3's flexion-held cut 0.94 → 0.99 (pass);
+  - T3 1,280 N 49.3 → 43.8 % (FAIL); over the outline (`real_elbow_round4`) it now FAILS (46.7–50.0 %, was 53.8–58.2 %, pass).
+
+  The cartilage map alone (`ELBOW_VARIANT=narrow+flat`) gives T4 36.5 %, T1 23.6°, T6 5 of 12. The widening helps nothing.
+- **Item 4:** `giannicola2015`'s 6° and 9° overhang unchanged, still labelled abstract-only.
+- **Toggles:** `ELBOW_VARIANT=flat | narrow | rectangle | uniform` (`tests/common/elbow_variant.rs`). `narrow+flat+uniform` reproduces JR7's numbers exactly. With the new definition fields absent, the code paths are the old ones.
+- **Scripts:** `tools/research/jr8/` (`run_jr8.sh`). **Register:** 22 new entries in `models/arm/register/elbow.toml`.
+- **Book:** items in `book-pass-numbers.md` (the seated elbow only; no chapter number moves). **Roadmap:** the elbow rows and the follow-ups line.
+- **Checks:**
+  - workspace tests (release, all but `kenoma_desktop`, before merging the newer base): 1,115 passed and 6 failed, the same six as joint round 7 (wrist strength, supraspinatus fibre range, evoked twitch, the two 9 kg weight-curl tests, `every_lab_source_is_in_the_registry` on the grasp lab's note);
+  - the seated elbow's other ignored tests (`real_elbow_seating`, `real_elbow_round4`), run with both JSONs: as before, except `t3_against_eckstein_over_the_articular_outline`, which now FAILS at 1,280 N;
+  - clippy (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, all targets) clean; `arm_builder --check` passes; `sources.py check` passes (1,900 ok); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+- **For the owner:** report section 7: keep the widening (beyond the atlas ulna, no test helped); a helical trochlea; `miyamura2019`'s Appendix 1 (paywalled); the radial share.
+
 ## 2026-11-19 — Muscle round, lane M: the weight curl's heaviest weight and a like-for-like evoked twitch
 
 On `worktree-agent-ac4c31e08d6303f11` (base `feature/accurate-arm-baseline` at `d4b9d12a`). The owner approved R19d's items 1 and 2 on 2026-11-19. Report: `reports/muscle-round-twitch-curl.md`.

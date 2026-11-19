@@ -118,7 +118,7 @@
     "profile_ramp": 0.002,
     "notch_along": [
       -0.0187525,
-      0.000635
+      0.0056306027
     ],
     "notch_angles": [
       -2.053729721,
@@ -130,7 +130,7 @@
       0.0970915278
     ],
     "notch_grid": [
-      16,
+      20,
       40
     ],
     "clearance": 0.0002571541,
@@ -284,6 +284,7 @@
       154,
       155,
       156,
+      157,
       160,
       161,
       162,
@@ -679,6 +680,7 @@
       556,
       557,
       558,
+      561,
       562,
       563,
       564,
@@ -716,6 +718,7 @@
       596,
       597,
       598,
+      601,
       602,
       603,
       604,
@@ -751,8 +754,270 @@
       634,
       635,
       636,
-      637
-    ]
+      637,
+      641,
+      642,
+      643,
+      644,
+      645,
+      646,
+      647,
+      648,
+      649,
+      650,
+      651,
+      652,
+      653,
+      654,
+      655,
+      656,
+      657,
+      658,
+      659,
+      660,
+      661,
+      662,
+      663,
+      664,
+      665,
+      666,
+      667,
+      668,
+      669,
+      670,
+      671,
+      672,
+      681,
+      682,
+      683,
+      684,
+      685,
+      686,
+      687,
+      688,
+      689,
+      690,
+      691,
+      692,
+      693,
+      694,
+      695,
+      696,
+      697,
+      698,
+      699,
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707,
+      708,
+      709,
+      710,
+      711,
+      722,
+      723,
+      724,
+      725,
+      726,
+      727,
+      728,
+      729,
+      730,
+      731,
+      732,
+      733,
+      734,
+      735,
+      736,
+      737,
+      738,
+      739,
+      740,
+      741,
+      742,
+      743,
+      744,
+      745,
+      746,
+      747,
+      748,
+      749,
+      750,
+      766,
+      767,
+      768,
+      769,
+      770,
+      771,
+      772,
+      773,
+      774,
+      775,
+      776,
+      777,
+      778,
+      779,
+      780,
+      781,
+      782,
+      783,
+      784,
+      785,
+      786,
+      787,
+      788,
+      789,
+      790,
+      791
+    ],
+    "flank": {
+      "zero_direction": [
+        0.9938392497,
+        -0.0006350371,
+        0.1108293396
+      ],
+      "start": 0.000635,
+      "side": 1.0,
+      "length": 0.0079956027,
+      "coefficients": [
+        [
+          0.0862221748,
+          -0.1197254682,
+          0.0946379798,
+          -0.0401651562,
+          -0.0314881252,
+          0.0417259464,
+          -0.0188513443
+        ],
+        [
+          -0.1866727128,
+          0.2407286781,
+          -0.2263003341,
+          0.1110545874,
+          0.0759574098,
+          -0.1014127719,
+          0.0460306865
+        ],
+        [
+          0.1075688366,
+          -0.1268057206,
+          0.1376206505,
+          -0.0729188646,
+          -0.0485422032,
+          0.0619878524,
+          -0.0270710744
+        ]
+      ],
+      "mate_turns": [
+        -0.2216556696,
+        2.3160530628
+      ]
+    },
+    "notch_along_fitted": [
+      -0.0187525,
+      0.000635
+    ],
+    "outline": {
+      "coronoid_angle": 1.5477799067,
+      "from": 0.000635,
+      "along": [
+        0.0008973067,
+        0.0018903058,
+        0.002883305,
+        0.0038763042,
+        0.0048693033,
+        0.0058623025
+      ],
+      "coronoid_retreat": [
+        0.5410520681,
+        0.651007811,
+        0.7278022981,
+        0.7731808586,
+        0.7347836151,
+        0.7609635539
+      ],
+      "olecranon_retreat": [
+        0.0523598776,
+        0.1221730476,
+        0.2268928028,
+        0.3525565089,
+        0.5393067389,
+        0.657989128
+      ]
+    },
+    "layers": {
+      "coronoid_angle": 1.5477799067,
+      "arcs": [
+        0.0,
+        99.6435464588,
+        100.6435464588,
+        113.485162833,
+        114.485162833,
+        180.0
+      ],
+      "across": [
+        -1.0,
+        1.0
+      ],
+      "ulnar": [
+        0.0006533333,
+        0.0022,
+        0.0006533333,
+        0.0006533333,
+        0.00027,
+        0.00027,
+        0.00027,
+        0.00027,
+        0.00068,
+        0.00068,
+        0.00068,
+        0.00068
+      ],
+      "humeral": {
+        "point": [
+          0.068982116,
+          1.0452680978,
+          0.21670071
+        ],
+        "axis": [
+          -0.1091998752,
+          0.1653269865,
+          0.9801746654
+        ],
+        "zero_direction": [
+          0.9938392497,
+          -0.0006350371,
+          0.1108293396
+        ],
+        "along": [
+          -0.0058528958,
+          -0.0015530278
+        ],
+        "angles": [
+          -4.1887902048,
+          -2.617993878,
+          -1.0471975512,
+          0.5235987756,
+          2.0943951024
+        ],
+        "values": [
+          0.000865,
+          0.00082,
+          0.00112,
+          0.00091,
+          0.000865,
+          0.0012,
+          0.00106,
+          0.0014,
+          0.00134,
+          0.0012
+        ]
+      }
+    }
   },
   "humeroradial": {
     "centre": [
@@ -792,6 +1057,56 @@
         -0.8872922086,
         0.2112265346
       ]
+    },
+    "layers": {
+      "fractions": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "dish": [
+        0.00073,
+        0.00073,
+        0.00077,
+        0.00086,
+        0.0011
+      ],
+      "humeral": {
+        "point": [
+          0.067349671,
+          1.0477395952,
+          0.231353485
+        ],
+        "axis": [
+          -0.1091998752,
+          0.1653269865,
+          0.9801746654
+        ],
+        "zero_direction": [
+          0.9938392497,
+          -0.0006350371,
+          0.1108293396
+        ],
+        "along": [
+          0.0
+        ],
+        "angles": [
+          -4.1887902048,
+          -2.617993878,
+          -1.0471975512,
+          0.5235987756,
+          2.0943951024
+        ],
+        "values": [
+          0.00086,
+          0.00067,
+          0.00123,
+          0.00105,
+          0.00086
+        ]
+      }
     }
   },
   "ligaments": [
@@ -2781,6 +3096,30 @@
       "kind": "measured",
       "source": "giannicola2015",
       "note": "Measured, abstract only (joint round 7; the owner's approval of 2026-11-19 to model the notch as its cartilage outline). On MRI of 39 healthy elbows (78 elbows in all, 28 y) the cartilage runs on past the bone by a median 6 degrees (range 2-12) at the olecranon tip and 9 degrees (2-16) at the coronoid tip, the angle taken at the trochlear centre; the articular arc is 198 degrees (167-222) against 182 degrees (153-204) bone to bone (giannicola2015, abstract). Joint round 7 measured the open MULTIS MRI (multis-simtk; tools/research/jr7) and could not resolve the caps: its slices are 3 mm apart along the arm, about 16 degrees of the notch's arc at the olecranon tip, which runs through the slices. The same images give the combined cartilage at the olecranon part of the notch, 1.5 mm (1.1-1.8; three donors), against miyamura2019's 1.60 mm (0.78 + 0.82), which the model uses. The bony notch of the seated atlas ulna spans 191 degrees, inside every measured bony range (joint round 6), and the patch is lengthened by these caps at its two ends; the incongruity (eckstein1993, eckstein1994: casts of the cartilage) is mapped over the lengthened arc and the articular outline widened by the caps."
+    },
+    {
+      "of": "lateral flank of the trochlea",
+      "kind": "measured",
+      "source": "bodyparts3d-2009",
+      "note": "Measured on the atlas (joint round 8; tools/research/jr8/trochlea_refit.py; the owner's approval of 2026-11-19 to refit the trochlea's lateral side from measurement). Past the crest of its lateral ridge the atlas trochlea (BodyParts3D 4.0, FJ3368) is not a solid of revolution: about the fitted axis, behind (posterior sectors) its bone climbs from 10.0 mm at 1 mm past the crest to 13 mm at 5 mm past it, the lateral wall of the olecranon fossa; in front and below it falls into the capitulotrochlear sulcus, 6.2-6.7 mm at 5-6 mm past the crest, before the capitellum rises. The profile's continuation (the curvature ramp of joint round 5, then straight at about 9.46 mm) was constructed and stands near the average of the two. The MULTIS CT humeri show the same climb behind the notch (posterior-inferior sector, 1.13-1.16 r0 at 1.0 r0 lateral of the groove, 1.28-1.29 at 1.2; humerus_profile.py). The surface beyond the crest is the continuation plus terms x^3 to x^5 in position (x from 0 at the crest to 1 at the fitted end; the lowest power keeps radius, slope and curvature continuous at the crest) times Fourier terms in angle about the axis to order 3 (angle from the humerus's anterior direction towards proximal), fitted by least squares to the atlas's triangles sampled 0.3 mm apart, inside 16 mm of the axis, from the crest to 3 mm beyond the widened notch's edge (room for the ulna's slides, up to about 1.2 mm in the tests, before the linear run-on) (fit window and orders chosen; the sector 70-110 degrees, the front of the humeral shaft above the fossae, left out: past the crest the posterior-proximal sectors, 120-160 degrees, are the lateral pillar of the olecranon fossa, climbing to 15 mm, where the olecranon's lateral part lies in extension, and are fitted; points further than the fit's trim distance from a first fit dropped, as for the profile). Beyond the fitted end the flank runs on linearly. The cartilage surface is the flanked bone plus the trochlea's mean layer, as within the crests."
+    },
+    {
+      "of": "lateral extent of the trochlear notch",
+      "kind": "measured",
+      "source": "multis-simtk",
+      "note": "Measured (joint round 7, computed there: tools/research/jr7/ct_notch_map.py and notch_shape.py; joint round 8, the owner's approval of 2026-11-19 to widen the notch laterally to its measured extent). On the CT of three MULTIS in vitro arms (CC BY 4.0; schimmoeller2020) the bony notch, sections whose arc is at least 90 degrees about the fitted trochlear axis, reaches 1.03, 1.15 and 1.35 times the groove's bony radius r0 lateral of the groove (9.5, 11.5 and 10.5 mm); medially 1.25, 1.15 and 1.10 r0, which the model's notch already matches (1.28 r0). The model's notch stopped at the atlas trochlea's fitted lateral crest, 0.67 r0. The patch is widened to the donors' mean, 1.18 r0 of the model's groove (r0 = the trochlea's bony groove radius plus its cartilage, the clearance and the notch's mean cartilage, as joint round 7 measured the model). On the humerus's own scale the donors' notches reach 1.21, 1.21 and 1.33 times the humerus's groove radius (tools/research/jr8/humerus_profile.py), the same within the spread. Measured (joint round 8, tools/research/jr8/notch_outline.py, from joint round 7's sections of the MULTIS CT). Lateral of the groove the real notch narrows: its coronoid tip retreats towards the middle by 31 degrees at 0.7 groove radii, 42 at 0.9 and about 44 at 1.0-1.2; its olecranon tip by 3, 13 and 20-38 degrees (mean of donors 005-007, 3 donors to 0.9 r0, 2 at 1.0, 1 beyond). The atlas ulna narrows likewise and ends at about 0.6-0.9 r0 (tools/research/jr8/atlas_ulna_width.py: its surface facing the trochlea spans 195 degrees at the groove, 135 at 0.6 r0, 45 at 0.9 r0). Where the notch's patch was widened past the fitted trochlea, its cells beyond the retreated tips (taken from the patch's ends, which include the cartilage past the bony tips) carry no area, and the cells inside are counted in the articular outline; the fitted part keeps its rectangle and its outline from the atlas ulna (joint round 4)."
+    },
+    {
+      "of": "cartilage thickness map",
+      "kind": "measured",
+      "source": "miyamura2019",
+      "note": "Measured thickness by region, constructed map (joint round 8; the owner's approval of 2026-11-19 to make the cartilage vary across the joint). miyamura2019 (read in full; 20 elderly embalmed elbows, laser scans before and after dissolving the cartilage, 0.024 mm error against microscopy): trochlea anterior 0.91 +/- 0.15, inferior 1.12 +/- 0.20, posterior 0.82 +/- 0.16 mm; the intermediate region (sagittal planes 4-6, between the capitellum, planes 1-3, and the trochlea, planes 7-10), the thickest, 1.34 / 1.40 / 1.06 mm; capitellum medians 1.05 / 1.23 / 0.67 mm (Appendix 3 Table II); zones by radial planes at 30-90, 120-180 and 210-270 degrees (anterior, inferior, posterior), taken with 0 degrees along the humeral shaft, so centred 30 degrees proximal of anterior, 60 degrees distal of anterior and 150 degrees round (constructed: Appendix 1, which defines the planes, was not available; the main text names the zones). Across the humerus the ten planes are taken equally spaced from the capitellum's lateral edge (26 mm lateral of the groove on the atlas, where the capitellum's radius about the axis falls away; trochlea_refit.py) to the medial flange's crest, so the trochlea's zones meet the intermediate region's half-way between planes 6 and 7, the step smoothed over one plane's spacing. In angle the zones' values are interpolated between their centres (smoothstep, flat at the centres) and the turn is closed through the fossae, where nothing bears, at the mean of the anterior and posterior values. Notch (main text): coronoid part 1.04 +/- 0.51 mm, thickening laterally and anteriorly to 2.20 +/- 0.39 mm at its anterolateral edge; bare area 0.27 +/- 0.14 mm; olecranon part 0.78 +/- 0.30 mm, evenly distributed. The coronoid part is built bilinear in arc and across, from a base at its medial and bare-area edges to the peak at the anterolateral corner, with the base set so that its mean is 1.04 mm (base 0.65 mm; constructed shape, measured mean and peak). The bare area is placed where eckstein1993's casts stand furthest off, the arc over which the incongruity reaches its 1.0 mm depth (100.6-113.5 degrees from the coronoid tip; constructed). The olecranon part is set so that it and the posterior trochlea make the combined 1.5 mm measured between the olecranon and the trochlea on the MULTIS MRI (joint round 7: slice medians 1.1-1.8 mm, three donors 39-65 y, fat-suppressed, 0.47 mm pixels; multis-simtk), 0.68 mm, against miyamura2019's 0.78 mm in donors over 80 (1.60 mm combined). Dish of the radial head (main text): 0.73 mm at its deepest point and at 25 %, 0.77 at 50 %, 0.86 at 75 %, 1.10 at the rim. The foundation's combined thickness at a patch point is its own layer plus the humeral layer where it lies over the humerus, so it changes as the joint moves; the surfaces' shapes are not changed (the trochlea and the capitellum keep their mean layers, 0.96 and 1.08 mm). The combined thicknesses printed in the definition stay as the means, for reports."
+    },
+    {
+      "of": "combined cartilage at the olecranon part of the notch",
+      "kind": "measured",
+      "source": "multis-simtk",
+      "note": "Measured thickness by region, constructed map (joint round 8; the owner's approval of 2026-11-19 to make the cartilage vary across the joint). miyamura2019 (read in full; 20 elderly embalmed elbows, laser scans before and after dissolving the cartilage, 0.024 mm error against microscopy): trochlea anterior 0.91 +/- 0.15, inferior 1.12 +/- 0.20, posterior 0.82 +/- 0.16 mm; the intermediate region (sagittal planes 4-6, between the capitellum, planes 1-3, and the trochlea, planes 7-10), the thickest, 1.34 / 1.40 / 1.06 mm; capitellum medians 1.05 / 1.23 / 0.67 mm (Appendix 3 Table II); zones by radial planes at 30-90, 120-180 and 210-270 degrees (anterior, inferior, posterior), taken with 0 degrees along the humeral shaft, so centred 30 degrees proximal of anterior, 60 degrees distal of anterior and 150 degrees round (constructed: Appendix 1, which defines the planes, was not available; the main text names the zones). Across the humerus the ten planes are taken equally spaced from the capitellum's lateral edge (26 mm lateral of the groove on the atlas, where the capitellum's radius about the axis falls away; trochlea_refit.py) to the medial flange's crest, so the trochlea's zones meet the intermediate region's half-way between planes 6 and 7, the step smoothed over one plane's spacing. In angle the zones' values are interpolated between their centres (smoothstep, flat at the centres) and the turn is closed through the fossae, where nothing bears, at the mean of the anterior and posterior values. Notch (main text): coronoid part 1.04 +/- 0.51 mm, thickening laterally and anteriorly to 2.20 +/- 0.39 mm at its anterolateral edge; bare area 0.27 +/- 0.14 mm; olecranon part 0.78 +/- 0.30 mm, evenly distributed. The coronoid part is built bilinear in arc and across, from a base at its medial and bare-area edges to the peak at the anterolateral corner, with the base set so that its mean is 1.04 mm (base 0.65 mm; constructed shape, measured mean and peak). The bare area is placed where eckstein1993's casts stand furthest off, the arc over which the incongruity reaches its 1.0 mm depth (100.6-113.5 degrees from the coronoid tip; constructed). The olecranon part is set so that it and the posterior trochlea make the combined 1.5 mm measured between the olecranon and the trochlea on the MULTIS MRI (joint round 7: slice medians 1.1-1.8 mm, three donors 39-65 y, fat-suppressed, 0.47 mm pixels; multis-simtk), 0.68 mm, against miyamura2019's 0.78 mm in donors over 80 (1.60 mm combined). Dish of the radial head (main text): 0.73 mm at its deepest point and at 25 %, 0.77 at 50 %, 0.86 at 75 %, 1.10 at the rim. The foundation's combined thickness at a patch point is its own layer plus the humeral layer where it lies over the humerus, so it changes as the joint moves; the surfaces' shapes are not changed (the trochlea and the capitellum keep their mean layers, 0.96 and 1.08 mm). The combined thicknesses printed in the definition stay as the means, for reports."
     },
     {
       "of": "play of the radial head in its ring",
