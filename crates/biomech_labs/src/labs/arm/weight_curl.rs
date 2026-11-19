@@ -304,13 +304,20 @@ impl WeightCurlLab {
                 "weight",
                 "Weight in the hand",
                 "kg",
-                // The heaviest weight is a teaching choice: the heaviest the
-                // default move (20° to 110° in 1 s, rigid tendons) raises,
-                // only just. 10 kg until modelling round M-A; since, the
-                // arm's measured fibre and tendon inputs leave it 0.6 N·m
-                // short at 10 kg and 0.2 N·m at 9.5 kg near the start, where
-                // the elbow is nearly straight.
-                (0.0, 9.0, 0.5),
+                // The heaviest weight is measured: the strength of the mean
+                // of freylaw2012's 30 young men by elbow angle and speed,
+                // scaled to the atlas man's size by the model's rule
+                // (÷ 1.313), moves 8.8 kg in the default move (20° to 110°
+                // in 1 s); 1 SD weaker, 6.3 kg (R19d, section 1.6). 8.5 kg is
+                // the slider's step at or below that and below the model's
+                // own limit (8.7 kg raised, 9 kg 0.2 N·m short at 0.20 s).
+                // The two reach about the same weight in different places:
+                // the men are limited mid-way, at the move's fastest; the
+                // model near the start, where its flexors' leverage is
+                // small (a recorded model disagreement, register finding
+                // `elbow-flexion-near-extension`). 10 kg until modelling
+                // round M-A, 9 kg until tissue round 14.
+                (0.0, 8.5, 0.5),
                 2.0,
                 true,
             )

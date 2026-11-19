@@ -1118,3 +1118,30 @@ On `worktree-agent-a664064b4efec0329` (base `feature/accurate-arm-baseline` at `
 - **Sources:** `reference/sources/book-arm-catchup.toml` (hiramatsu2015, westling1984, johansson1987, kolz2020, matsumura2020, hughes1999; records checked against Crossref); two lab constants added to `models/arm/register/labs.toml`.
 - **Checks:** `cargo test -p biomech_labs --release`: all pass but the two weight-curl tests of the 9 kg lift (a model change, left failing). The expected model disagreements still fail (wrist ulnar deviation, supraspinatus with the fixed girdle, evoked twitch, 9 kg lift). Clippy clean (biomech, biomech_arm, biomech_labs), fmt clean, `sources.py check` 1,899 ok, `./book/build.sh` built, labcheck 106 laboratories, 0 failed.
 - **For the owner:** the weight-curl lab's heaviest weight (9 kg fails, 8.7 kg is raised); whether the elbow flexors' operating-length calibration should be revisited (best band now 1.09–1.15, the model's 1.23 just passes); `whole-arm-3d.md`, `limits.md` and `tissue/attachment.md` are still stubs.
+
+## 2026-11-19 — Muscle round, lane M: the weight curl's heaviest weight and a like-for-like evoked twitch
+
+On `worktree-agent-ac4c31e08d6303f11` (base `feature/accurate-arm-baseline` at `d4b9d12a`). The owner approved R19d's items 1 and 2 on 2026-11-19. Report: `reports/muscle-round-twitch-curl.md`.
+
+- **Weight curl:** the heaviest weight is 8.5 kg (was 9 kg). The basis is `freylaw2012`'s mean man scaled to the atlas man, who moves 8.8 kg in the default move (R19d 1.6). The code comment gives the evidence and the near-extension disagreement. The two failing weight-curl tests now check the real 8.5 kg lift:
+  - it finishes;
+  - 33.34 J of fibre work, at most 0.04° from the target;
+  - biceps long fully active for 0.20 s;
+  - brachialis 0.77 at the end of the hold;
+  - in 0.5 s it stops, 8.3 N·m short.
+  - All 7 `weight_curl_*` tests pass.
+- **Evoked twitch:** rebuilt like for like:
+  - biceps and brachialis stimulated (`todd2003`), in `arney2025`'s posture;
+  - potentiation of 1.58 (`kohn2018`), as the new `biomech::muscle::activation::Potentiation`, which is off everywhere in the model;
+  - a target of 0.201 (0.191–0.228), the young men's own share;
+  - a voluntary maximum at 96 % activation.
+  - A 3.4 ms pulse reaches the share. It needed 149 ms before.
+  - **Still FAILING**: half-relaxation 72.0 ms against the pooled 76.9 ms. The 85 ms deactivation was fitted to the old comparison; the re-fit gives 96.9 ms. Not applied (not tuned).
+- **Checks:**
+  - Workspace (measure profile): 1,243 passed, 6 failed. The six are wrist strength, shoulder fibre lengths (supraspinatus) and the evoked twitch, which are known, plus `every_lab_source_is_in_the_registry` (grasp's knuckle-range note) and the two `kenoma_desktop` headless tests ("shoulder-girdle has no labels"). Those three are outside this lane; not checked on the base.
+  - Clippy clean on biomech, biomech_arm and biomech_labs; fmt clean; `./book/build.sh` built; labcheck checked 106 laboratories, 0 failed.
+- **For the owner:**
+  - re-fit the deactivation time to 96.9 ms, and update `spec.toml` `[activation]` and `register/arm.toml`:134, which still describe the biceps-only 0.228 fit;
+  - choose the half-relaxation target: pooled 76.9 ms or the young men's 66.1 ms;
+  - potentiation's cap at full activation is an assumption.
+- Book items: `book-pass-numbers.md`, "From the muscle round, lane M".
