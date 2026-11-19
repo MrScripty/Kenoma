@@ -149,12 +149,8 @@ impl Atlas {
         let mut mesh = parse_obj(&text)
             .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))?;
         if let Some(seat) = &self.seat {
-            let vertices = mesh
-                .vertices()
-                .iter()
-                .map(|x| seat.place(file_id, x))
-                .collect();
-            mesh = TriangleMesh::new(vertices, mesh.triangles().to_vec())
+            mesh = seat
+                .seat_mesh(file_id, &mesh)
                 .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))?;
         }
         mesh.transformed(&(to_world_axes() * 1e-3), &Vector3::zeros())

@@ -37,11 +37,11 @@ use std::collections::BTreeMap;
 use std::f64::consts::{PI, TAU};
 
 use biomech::model::Tendon;
+use biomech_arm::carpus::{PISIFORM, PROXIMAL_ROW};
 use biomech_arm::definition::{
     ArmDefinition, MuscleDefinition, PointDefinition, Provenance, Surface as WrapSurface,
     WrapDefinition, WrapSense,
 };
-use biomech_arm::carpus::{PISIFORM, PROXIMAL_ROW};
 use biomech_arm::Arm;
 use nalgebra::{DVector, Vector3};
 

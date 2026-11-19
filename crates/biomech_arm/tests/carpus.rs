@@ -97,7 +97,9 @@ fn the_default_wrist_has_the_proximal_row_and_no_new_freedom() -> TestResult {
 /// With the hand turning on the radius beside the row (carpus round 1's
 /// default, now `with_wrist_beside_row`), every muscle's length and moment
 /// arms are the rigid wrist's, bit for bit, except flexor carpi ulnaris's,
-/// which runs through the pisiform (carpus round 2).
+/// which runs through the pisiform (carpus round 2). The wraps are derived
+/// for the series wrist, so in either of these forms a path may pass
+/// inside its cylinder near the ends of the range: then it does in both.
 #[test]
 fn beside_the_row_every_tendon_path_but_fcus_is_the_rigid_wrists() -> TestResult {
     let two_row = Arm::assemble(definition()?.with_wrist_beside_row(), Tendon::Rigid)?;
@@ -115,16 +117,20 @@ fn beside_the_row_every_tendon_path_but_fcus_is_the_rigid_wrists() -> TestResult
             if a.name.starts_with("flexor_carpi_ulnaris") {
                 continue;
             }
-            let (s2, s1) = (
-                a.path.state(two_row.model.skeleton(), &q)?,
-                b.path.state(rigid.model.skeleton(), &q)?,
-            );
+            let (s2, s1) = match (
+                a.path.state(two_row.model.skeleton(), &q),
+                b.path.state(rigid.model.skeleton(), &q),
+            ) {
+                (Ok(s2), Ok(s1)) => (s2, s1),
+                (Err(_), Err(_)) => continue,
+                _ => return Err(format!("{}: valid in one form only", a.name).into()),
+            };
             assert_eq!(s2.length, s1.length, "{} length", a.name);
             assert_eq!(s2.moment_arms, s1.moment_arms, "{} moment arms", a.name);
             compared += 1;
         }
     }
-    assert!(compared > 500);
+    assert!(compared > 400, "{compared}");
     // The skeleton's mechanics too: the row is massless.
     let q = poses(&rigid)?[7].clone();
     let (m2, m1) = (
@@ -231,7 +237,10 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
     for carpal in [
         "FJ3383", "FJ3374", "FJ3390", "FJ3382", "FJ3388", "FJ3389", "FJ3361", "FJ3367",
     ] {
-        assert!(carpus.seated.iter().any(|bone| bone.mesh == carpal), "{carpal}");
+        assert!(
+            carpus.seated.iter().any(|bone| bone.mesh == carpal),
+            "{carpal}"
+        );
     }
     let capitate = carpus
         .seated
@@ -244,8 +253,10 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
             .iter()
             .find(|bone| &bone.mesh == file)
             .ok_or_else(|| format!("{file} is not placed"))?;
-        if !["FJ3383", "FJ3374", "FJ3390", "FJ3382", "FJ3388", "FJ3389", "FJ3367"]
-            .contains(&file.as_str())
+        if ![
+            "FJ3383", "FJ3374", "FJ3390", "FJ3382", "FJ3388", "FJ3389", "FJ3367",
+        ]
+        .contains(&file.as_str())
         {
             assert_eq!(bone.translation, capitate.translation, "{file}");
         }

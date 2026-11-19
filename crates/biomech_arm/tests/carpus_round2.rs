@@ -161,3 +161,47 @@ fn the_pisiform_is_its_own_body() -> TestResult {
     );
     Ok(())
 }
+
+/// Owner item 6 (carpus round 2): where the ulnar deviation moment of the
+/// committed model comes from at its peak, muscle by muscle, as
+/// `common::strength` reckons it (every muscle with an ulnar moment arm
+/// fully active, the others at rest). Line-model round 2 found the finger
+/// muscles' share to be the rest of the excess; R19c studies how far they
+/// are active in a maximal wrist effort.
+#[test]
+fn where_the_ulnar_deviation_moment_comes_from() -> TestResult {
+    let arm = Arm::assemble(definition()?, Tendon::Rigid)?;
+    let (_, at, _, _) = largest(&arm, "wrist_deviation")?;
+    let q = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_deviation", at)])?;
+    let index = arm.coordinate("wrist_deviation").ok_or("no deviation")?;
+    let kinematics = arm.model.skeleton().kinematics(&q)?;
+    let (mut wrist, mut others, mut total) = (0.0, 0.0, 0.0);
+    println!("ulnar deviation at {at}°: muscle, moment arm (mm), moment (N·m)");
+    for muscle in arm.model.muscles() {
+        let path = muscle
+            .path
+            .state_in(arm.model.skeleton(), &q, &kinematics)?;
+        let lever = path.moment_arms[index];
+        let activation = if lever > 0.0 { 1.0 } else { 0.01 };
+        let force = muscle
+            .parameters
+            .equilibrium(path.length, 0.0, activation)
+            .map_err(|e| format!("{}: {e}", muscle.name))?
+            .tendon_force;
+        let moment = lever * force;
+        total += moment;
+        if lever > 0.0 {
+            println!("{}: {:.1}, {moment:.2}", muscle.name, lever * 1e3);
+            if muscle.name.contains("carpi") {
+                wrist += moment;
+            } else {
+                others += moment;
+            }
+        }
+    }
+    println!(
+        "total {total:.2} N·m; FCU and ECU {wrist:.2}; the finger, thumb and other muscles {others:.2}"
+    );
+    assert!(wrist > 0.0 && others > 0.0);
+    Ok(())
+}

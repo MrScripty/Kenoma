@@ -135,17 +135,15 @@ fn geometry(atlas: &Atlas, frames: &Frames) -> Result<Geometry, BuildError> {
 }
 
 /// Where the rule puts the pisiform's vertices in the pose `q`.
-fn by_rule(
-    arm: &Arm,
-    g: &Geometry,
-    q: &DVector<f64>,
-) -> Result<Vec<Vector3<f64>>, BuildError> {
+fn by_rule(arm: &Arm, g: &Geometry, q: &DVector<f64>) -> Result<Vec<Vector3<f64>>, BuildError> {
     let fail = |e: biomech::multibody::MultibodyError| error(e.to_string());
     let k = arm.model.skeleton().kinematics(q).map_err(fail)?;
     let row = arm
         .body(PROXIMAL_ROW)
         .ok_or_else(|| error("the arm has no proximal row"))?;
-    let hand = arm.body("hand").ok_or_else(|| error("the arm has no hand"))?;
+    let hand = arm
+        .body("hand")
+        .ok_or_else(|| error("the arm has no hand"))?;
     let rotation = *k.rotation(row.link).map_err(fail)?;
     let carried = |x: &Vector3<f64>| arm.carried(row, x, &k).map_err(|e| error(e.to_string()));
     let end = arm
@@ -252,7 +250,14 @@ pub fn build(
         let centre = centre_of(c);
         let coefficients = [c[0], c[1], c[2], c[3]];
         for (pose, target) in poses.iter().zip(&targets) {
-            let found = by_turns(&g, &coefficients, &centre, (&axes.0, &axes.1), reference, *pose);
+            let found = by_turns(
+                &g,
+                &coefficients,
+                &centre,
+                (&axes.0, &axes.1),
+                reference,
+                *pose,
+            );
             for (a, b) in found.iter().zip(target) {
                 out.extend_from_slice((a - b).as_slice());
             }
@@ -303,7 +308,15 @@ pub fn build(
     };
     let midcarpal = (Vector3::from(carpus.midcarpal_centre) - radiocarpal) * 1e3;
     let starts = [
-        [row.fe_per_fe, row.fe_per_rud, row.rud_per_fe, row.rud_per_rud, 0.0, 0.0, 0.0],
+        [
+            row.fe_per_fe,
+            row.fe_per_rud,
+            row.rud_per_fe,
+            row.rud_per_rud,
+            0.0,
+            0.0,
+            0.0,
+        ],
         [1.0, 0.0, 0.0, 1.0, midcarpal.x, midcarpal.y, midcarpal.z],
         [
             (1.0 + row.fe_per_fe) / 2.0,
@@ -325,11 +338,7 @@ pub fn build(
     let (fitted, _) = best.ok_or_else(|| error("no fit"))?;
     // Without `slides` (the default) the pisiform rides on the triquetrum
     // with the proximal row (R19a section 5.5): the fit is reported only.
-    let c = if slides {
-        fitted
-    } else {
-        starts[0]
-    };
+    let c = if slides { fitted } else { starts[0] };
     let centre = centre_of(&c);
     let stats = |c: &[f64; 7]| {
         let r = residual(c);

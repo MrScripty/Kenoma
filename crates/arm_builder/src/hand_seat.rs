@@ -35,6 +35,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use biomech::geometry::mesh::TriangleMesh;
 use biomech::geometry::obj::parse_obj;
 use nalgebra::{Matrix3, Vector3};
 use serde_json::Value;
@@ -149,7 +150,13 @@ impl HandSeat {
                 "the seated capitate is turned; the hand is moved by translation only",
             ));
         }
-        let mut hand: BTreeSet<String> = spec.meshes.get("hand").cloned().unwrap_or_default().into_iter().collect();
+        let mut hand: BTreeSet<String> = spec
+            .meshes
+            .get("hand")
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .collect();
         for bone in spec.bones.values().filter(|bone| bone.body == "hand") {
             hand.extend(bone.files.iter().cloned());
         }
@@ -242,6 +249,62 @@ impl HandSeat {
         } else {
             x + self.translation * w
         }
+    }
+
+    /// The surface `file` where the seated wrist puts it (atlas
+    /// millimetres). The shear over the carpus stretches a tendon along the
+    /// forearm and so changes the volume its surface encloses (by 0.03 % for
+    /// ECRL); a muscle is not made larger by the hand's move, so a moved
+    /// muscle surface is then scaled back to its volume as drawn, about the
+    /// centre of its moved part and in proportion to each vertex's share of
+    /// the move (a vertex the seat leaves stays bit for bit; the largest
+    /// shift is a few hundredths of a millimetre).
+    pub fn seat_mesh(
+        &self,
+        file: &str,
+        mesh: &TriangleMesh,
+    ) -> Result<TriangleMesh, biomech::geometry::mesh::MeshError> {
+        let moved: Vec<Vector3<f64>> = mesh
+            .vertices()
+            .iter()
+            .map(|x| self.place(file, x))
+            .collect();
+        if !self.soft.contains(file) {
+            return TriangleMesh::new(moved, mesh.triangles().to_vec());
+        }
+        let shares: Vec<f64> = mesh.vertices().iter().map(|x| self.share(x)).collect();
+        let carried: Vec<&Vector3<f64>> = moved
+            .iter()
+            .zip(&shares)
+            .filter(|(_, w)| **w > 0.0)
+            .map(|(x, _)| x)
+            .collect();
+        if carried.is_empty() {
+            return TriangleMesh::new(moved, mesh.triangles().to_vec());
+        }
+        let centre = carried.iter().copied().sum::<Vector3<f64>>() / carried.len() as f64;
+        let target = mesh.signed_volume();
+        let at = |k: f64| -> Result<TriangleMesh, biomech::geometry::mesh::MeshError> {
+            let vertices = moved
+                .iter()
+                .zip(&shares)
+                .map(|(x, w)| x + (x - centre) * ((k - 1.0) * w))
+                .collect();
+            TriangleMesh::new(vertices, mesh.triangles().to_vec())
+        };
+        // The secant method on the volume as a function of the scale.
+        let (mut k0, mut k1) = (1.0, 1.0 + 1e-4);
+        let (mut v0, mut v1) = (at(k0)?.signed_volume(), at(k1)?.signed_volume());
+        for _ in 0..20 {
+            if (v1 - target).abs() <= 1e-13 * target.abs() || v1 == v0 {
+                break;
+            }
+            let k2 = k1 - (v1 - target) * (k1 - k0) / (v1 - v0);
+            (k0, v0) = (k1, v1);
+            k1 = k2;
+            v1 = at(k1)?.signed_volume();
+        }
+        at(k1)
     }
 
     /// The rigid placement of every bone the seat moves, by atlas file, in

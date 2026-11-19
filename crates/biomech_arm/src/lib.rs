@@ -601,10 +601,13 @@ impl Arm {
             .as_ref()
             .and_then(|found| found.pisiform.as_ref().map(|p| (found, p)))
         {
+            // The body that carries the wrist, or, with both wrist
+            // coordinates held, the hand (its turns are then constant).
             let hand = definition
                 .bodies
                 .iter()
                 .find(|body| body.parent.is_some() && carpus::carries_wrist(found, body))
+                .or_else(|| definition.bodies.iter().find(|body| body.name == "hand"))
                 .ok_or_else(|| ArmError::Carpus("no body carries the wrist".into()))?;
             let parent_name = hand.parent.clone().unwrap_or_default();
             let on = bodies

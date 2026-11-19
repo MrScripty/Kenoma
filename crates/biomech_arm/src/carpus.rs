@@ -199,12 +199,15 @@ impl CarpusDefinition {
         if !self.hand_seated {
             return None;
         }
-        self.seated.iter().find(|bone| bone.mesh == mesh).map(|bone| {
-            (
-                Matrix3::from_fn(|i, j| bone.rotation[i][j]),
-                Vector3::from(bone.translation),
-            )
-        })
+        self.seated
+            .iter()
+            .find(|bone| bone.mesh == mesh)
+            .map(|bone| {
+                (
+                    Matrix3::from_fn(|i, j| bone.rotation[i][j]),
+                    Vector3::from(bone.translation),
+                )
+            })
     }
 }
 

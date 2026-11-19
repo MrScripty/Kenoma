@@ -871,16 +871,19 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // muscles balance their pull at the wrist, and the fingers curl round
     // the handle. The welded hand's numbers (`KENOMA_HAND=welded`) follow.
     let grasped = Quoted {
-        strayed: 0.37,
+        // 0.37° before carpus round 2 seated the hand and hung it from the
+        // proximal row (and 10.10 and 9.23 J).
+        strayed: 0.41,
         ended: 0.00,
-        work: 10.10,
+        work: 10.11,
         lost: 0.87,
-        gained: 9.23,
+        gained: 9.24,
         tendons: 0.0,
         activations: [
             ("infraspinatus", 0.60),
-            ("deltoid_acromial", 0.73),
-            ("deltoid_clavicular", 0.60),
+            // 0.73 and 0.60 before carpus round 2.
+            ("deltoid_acromial", 0.72),
+            ("deltoid_clavicular", 0.59),
         ],
     };
     let welded = Quoted {
@@ -967,17 +970,20 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     // welded hand's numbers follow.
     let grasped = Quoted {
         // 0.25° before line-model round 2 (wrist) divided the forearm's soft
-        // tissue by the anatomy.
-        strayed: 0.26,
+        // tissue by the anatomy; 0.26°, 10.72 and 9.85 J before carpus
+        // round 2 seated the hand and hung it from the proximal row.
+        strayed: 0.29,
         ended: 0.02,
-        work: 10.72,
+        work: 10.73,
         lost: 0.87,
-        gained: 9.85,
+        gained: 9.86,
         tendons: 0.49,
         activations: [
             ("infraspinatus", 0.59),
-            ("deltoid_acromial", 0.73),
-            ("deltoid_clavicular", 0.60),
+            // 0.73 before carpus round 2.
+            ("deltoid_acromial", 0.72),
+            // 0.60 before carpus round 2.
+            ("deltoid_clavicular", 0.59),
         ],
     };
     let welded = Quoted {

@@ -797,8 +797,15 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
             "{name} at {angle}°: {:.2} mm from the hinged arm",
             1e3 * difference
         );
+        // Carpus round 2 (the hand seated and hung from the proximal row,
+        // which moves the load the forearm's loose coordinates settle
+        // under): the long and medial heads of triceps at 20°, 2.51 and
+        // 2.09 mm.
+        let triceps_near_extension = name.starts_with("triceps")
+            && *angle == 20.0
+            && (2e-3..2.7e-3).contains(difference);
         assert!(
-            *angle == 120.0 && (-3.5e-3..-2e-3).contains(difference),
+            triceps_near_extension || (*angle == 120.0 && (-3.5e-3..-2e-3).contains(difference)),
             "{name} at {angle}°: {difference} m from the hinged arm"
         );
     }
@@ -806,6 +813,8 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
     assert_eq!(
         names,
         [
+            "triceps_long",
+            "triceps_medial",
             "flexor_carpi_radialis",
             "flexor_carpi_ulnaris",
             "palmaris_longus",
@@ -1173,6 +1182,10 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // friction (the values above are the welded hand's, `KENOMA_HAND=welded`):
     // the finger flexors hold the fingers closed on it, and the humeral head
     // of FDS pulls across the elbow with them. The joint carries more.
+    // Re-measured after carpus round 2 seated the hand and hung it from the
+    // proximal row (before: 0.018, 0.021, 8.966 and 9.048 J, 741 and 2117
+    // steps, 1.14 mm, 2.4°, 20.5 %, 529 N at 30°, 471 and 74 N, 272 N,
+    // 27.0, 13.9, 0.705 and 0.004 J, 8.339 J, 2.3 and 31.7 mJ).
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1180,30 +1193,30 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.021,
+            0.022,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 8.966),
-        ("real elbow: fibre work, J", 9.048),
-        ("hinged arm: time steps", 741.0), // 739 as grasp round 2 measured it (book catch-up pass)
-        ("real elbow: time steps", 2117.0), // 2121 as grasp round 2 measured it (book catch-up pass)
-        ("largest slide, mm", 1.14),
-        ("largest tip or twist, °", 2.4),
-        ("deepest overlap, % of the cartilage", 20.5),
-        ("peak joint force, N", 529.0),
+        ("hinged arm: fibre work, J", 9.078),
+        ("real elbow: fibre work, J", 9.155),
+        ("hinged arm: time steps", 736.0),
+        ("real elbow: time steps", 2214.0),
+        ("largest slide, mm", 1.13),
+        ("largest tip or twist, °", 2.5),
+        ("deepest overlap, % of the cartilage", 20.9),
+        ("peak joint force, N", 537.0),
         ("bend at the peak, °", 30.0),
-        ("ulna on humerus at the peak, N", 471.0),
-        ("radius on humerus at the peak, N", 74.0),
+        ("ulna on humerus at the peak, N", 481.0),
+        ("radius on humerus at the peak, N", 73.0),
         ("joint force holding at the end, N", 272.0),
-        ("peak over the weight", 27.0),
+        ("peak over the weight", 27.4),
         ("holding over the weight", 13.9),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.004),
-        ("left over, J", 8.339),
-        ("energy gained, J", 8.339),
-        ("stored in the ligaments, mJ", 2.3),
-        ("stored in the cartilage, mJ", 31.7),
+        ("left over, J", 8.446),
+        ("energy gained, J", 8.446),
+        ("stored in the ligaments, mJ", 2.4),
+        ("stored in the cartilage, mJ", 30.1),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {
