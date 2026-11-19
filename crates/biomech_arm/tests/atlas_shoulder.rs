@@ -832,8 +832,10 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // 0.56 before shoulder round 2; 0.61, 0.76 and 0.65 after it, before
         // tissue round 14.
         activations: [
+            // 0.74 before line-model round 2 (wrist) divided the forearm's
+            // soft tissue by the anatomy.
             ("infraspinatus", 0.60),
-            ("deltoid_acromial", 0.74),
+            ("deltoid_acromial", 0.73),
             ("deltoid_clavicular", 0.60),
         ],
     };
@@ -892,10 +894,12 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // the deltoid from the humeral neck; 1.69°, 0.07°, 10.52, 9.65 and
         // 0.41 J after it, before tissue round 14 found each tendon's rate of
         // stretch in the present pose (P21) and set the elbow muscles at
-        // their measured shares.
-        strayed: 0.32,
+        // their measured shares. 0.32°, 10.81 J and a front deltoid of 0.61
+        // before line-model round 2 (wrist) divided the forearm's soft tissue
+        // by the anatomy.
+        strayed: 0.36,
         ended: 0.02,
-        work: 10.81,
+        work: 10.80,
         lost: 0.87,
         gained: 9.94,
         tendons: 0.52,
@@ -904,7 +908,7 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         activations: [
             ("infraspinatus", 0.59),
             ("deltoid_acromial", 0.73),
-            ("deltoid_clavicular", 0.61),
+            ("deltoid_clavicular", 0.60),
         ],
     };
     check_quoted(&run, &quoted)

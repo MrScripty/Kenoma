@@ -189,7 +189,7 @@ See "Tests" below: the whole-arm runs' quoted energies and strays moved with the
 ## Tests
 
 - New: `biomech::sheath_friction` (2 unit tests); `arm_builder::forearm_soft` (5 unit tests); `crates/biomech_arm/tests/tendon_friction_motion.rs` (3 tests). `forearm_mass`'s split test renamed and adapted.
-- Workspace, after merging the base at `3dc05ea7`: 1,212 passed and 13 failed. Ten of the failures are the base's. Two were the whole-arm quotes, which are now updated and pass (rigid fibre work 9.91 → 9.90 J; stretching stray 1.69° → 1.66°, work 10.52 → 10.51 J, gained 9.65 → 9.64 J, front deltoid 0.65 → 0.64).
+- Workspace, after merging the base at `3dc05ea7`: 1,212 passed and 13 failed. Ten of the failures are the base's. Two were the whole-arm quotes, which are now updated and pass (after merging tissue round 14 (`24657581`): rigid, middle deltoid's activation 0.74 → 0.73; stretching, stray 0.32° → 0.36°, work 10.81 → 10.80 J, front deltoid 0.61 → 0.60. Against `3dc05ea7` they had been: rigid work 9.91 → 9.90 J; stretching stray 1.69° → 1.66°, work 10.52 → 10.51 J, gained 9.65 → 9.64 J).
 - **One new failure, left for the bone lane or the owner:** `bone_strain.rs::the_section_loads_balance_the_skeletons_inverse_dynamics`, 0.0098 N·m unaccounted of 8.0 N·m (its limit is 0.1 %).
   - Bone round 1's post-processor spreads each body's mass along its bone line, leaving out its spread across the bone.
   - With the anatomical split, the radius body's centre lies 8.5 mm off the pronation axis and 72.6 mm from the ulna body's. Before, the two bodies shared nearly one centre.
