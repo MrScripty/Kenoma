@@ -1,0 +1,534 @@
+# Sources for grip-force control, skin friction and hand-handle contact, from research round R19b (reports/r19b-grip-force-control.md) and grasp round 3,
+# registered in the records round of 2026-11-19. Format: see reference/sources/README.md.
+# Read depth is as the reports record it: a part of a text, a search snippet or a congress abstract's
+# summary is entered as abstract unless the whole short text was read; values read only through
+# another paper as not read. A source read by a round's research helper (a subagent) says so.
+# Citations, DOIs and titles were checked against Crossref, Europe PMC or DataCite on 2026-11-19.
+
+[johansson1984]
+citation = "Johansson RS, Westling G (1984). Roles of glabrous skin receptors and sensorimotor memory in automatic control of precision grip when lifting rougher or more slippery objects. Experimental Brain Research 56(3):550-564."
+doi = "10.1007/bf00237997"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/src/grasp/grip.rs."
+
+[westling1987]
+citation = "Westling G, Johansson RS (1987). Responses in glabrous skin mechanoreceptors during precision grip in humans. Experimental Brain Research 66(1):128-140."
+doi = "10.1007/bf00236209"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[flanagan1993a]
+citation = "Flanagan JR, Tresilian J, Wing AM (1993). Coupling of grip force and load force during arm movements with grasped objects. Neuroscience Letters 152(1-2):53-56."
+doi = "10.1016/0304-3940(93)90481-Y"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[flanagan1993b]
+citation = "Flanagan JR, Wing A (1993). Modulation of grip force with load force during point-to-point arm movements. Experimental Brain Research 95(1):131-143."
+doi = "10.1007/bf00229662"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/src/grasp/grip.rs."
+
+[flanagan1994]
+citation = "Flanagan JR, Tresilian JR (1994). Grip-load force coupling: A general control strategy for transporting objects. Journal of Experimental Psychology: Human Perception and Performance 20(5):944-957."
+doi = "10.1037/0096-1523.20.5.944"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[flanagan1995]
+citation = "Flanagan JR, Wing A (1995). The stability of precision grip forces during cyclic arm movements with a hand-held load. Experimental Brain Research 105(3):455-464."
+doi = "10.1007/bf00233045"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19. Crossref's record gives the year 1990; volume 105 of Exp Brain Res is 1995, as R19b prints."
+
+[flanagan1997]
+citation = "Flanagan JR, Wing AM (1997). The Role of Internal Models in Motion Planning and Control: Evidence from Grip Force Adjustments during Movements of Hand-Held Loads. The Journal of Neuroscience 17(4):1519-1528."
+doi = "10.1523/JNEUROSCI.17-04-01519.1997"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6793733/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "CC BY-NC-SA 4.0 (PMC copy)"
+licence_class = "non-commercial"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (the PMC full text was not reachable by the tools this round). Details checked against Crossref on 2026-11-19."
+
+[wing1997]
+citation = "Wing AM, Flanagan JR, Richardson J (1997). Anticipatory postural adjustments in stance and grip. Experimental Brain Research 116(1):122-130."
+doi = "10.1007/PL00005732"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[forssberg1991]
+citation = "Forssberg H, Eliasson AC, Kinoshita H, Johansson RS, Westling G (1991). Development of human precision grip I: Basic coordination of force. Experimental Brain Research 85(2):451-457."
+doi = "10.1007/bf00229422"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[gordon1991]
+citation = "Gordon AM, Forssberg H, Johansson RS, Westling G (1991). Visual size cues in the programming of manipulative forces during precision grip. Experimental Brain Research 83(3):477-482."
+doi = "10.1007/bf00229824"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md, reports/grasp-round3-grip-control.md. Read depth as the reports record it: R19b: abstract; grasp round 3: V7's scenario. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/tests/grasp.rs."
+
+[burstedt1999]
+citation = "Burstedt MKO, Flanagan JR, Johansson RS (1999). Control of Grasp Stability in Humans Under Different Frictional Conditions During Multidigit Manipulation. Journal of Neurophysiology 82(5):2393-2405."
+doi = "10.1152/jn.1999.82.5.2393"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed (free to read at the publisher)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[white2015]
+citation = "White O (2015). The brain adjusts grip forces differently according to gravity and inertia: a parabolic flight experiment. Frontiers in Integrative Neuroscience 9:7."
+doi = "10.3389/fnint.2015.00007"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4324077/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md, reports/grasp-round3-grip-control.md. Read depth as the reports record it: R19b: full; grasp round 3: full, Figure 3 digitised (N0; V4). Details checked against Crossref on 2026-11-19."
+
+[toma2020]
+citation = "Toma S, Caputo V, Santello M (2020). Visual Feedback of Object Motion Direction Influences the Timing of Grip Force Modulation During Object Manipulation. Frontiers in Human Neuroscience 14:198."
+doi = "10.3389/fnhum.2020.00198"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7272672/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md, reports/grasp-round3-grip-control.md. Read depth as the reports record it: R19b: full; grasp round 3: tau; V3. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/src/grasp/grip.rs, crates/biomech_arm/tests/grasp.rs."
+
+[takamuku2019]
+citation = "Takamuku S, Gomi H (2019). Better grip force control by attending to the controlled object: Evidence for direct force estimation from visual motion. Scientific Reports 9(1):13114."
+doi = "10.1038/s41598-019-49359-8"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6739397/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full. Details checked against Crossref on 2026-11-19."
+
+[jaric2013]
+citation = "Jaric S, Uygur M (2013). Assessment of Hand Function Through the Coordination of Contact Forces in Manipulation Tasks. Journal of Human Kinetics 36(1):5-15."
+doi = "10.2478/hukin-2013-0001"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3661894/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 3.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full. Details checked against Crossref on 2026-11-19. Crossref and Europe PMC give volume 36, pages 5-15 (Crossref's page field reads 5-160); R19b printed 37:7-15."
+
+[zatsiorsky2008]
+citation = "Zatsiorsky VM, Latash ML (2008). Multifinger Prehension: An Overview. Journal of Motor Behavior 40(5):446-476."
+doi = "10.3200/JMBR.40.5.446-476"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2659677/"
+read = "full"
+verified = "2026-11-19"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full. Details checked against Crossref on 2026-11-19."
+
+[zatsiorsky2005]
+citation = "Zatsiorsky VM, Gao F, Latash ML (2005). Motor control goes beyond physics: differential effects of gravity and inertia on finger forces during manipulation of hand-held objects. Experimental Brain Research 162(3):300-308."
+doi = "10.1007/s00221-004-2152-2"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2845181/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (PMC blocked automated access). Details checked against Crossref on 2026-11-19."
+
+[gao2005]
+citation = "Gao F, Latash ML, Zatsiorsky VM (2005). Internal forces during object manipulation. Experimental Brain Research 165(1):69-83."
+doi = "10.1007/s00221-005-2282-1"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2847586/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[willemet2025]
+citation = "Willemet L, Roël F, Abbink D, Birznieks I, Wiertlewski M (2025). Grip force control under sudden change of friction. The Journal of Physiology 603(2):411-422."
+doi = "10.1113/JP286486"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11737538/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0 (Crossref licence deposit)"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md, reports/grasp-round3-grip-control.md. Read depth as the reports record it: R19b: full; grasp round 3: V7's range. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/tests/grasp.rs."
+
+[danion2004]
+citation = "Danion F (2004). How dependent are grip force and arm actions during holding an object? Experimental Brain Research 158(1):109-119."
+doi = "10.1007/s00221-004-1882-5"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[kinoshita1996a]
+citation = "Kinoshita H, Kawai S, Ikuta K, Teraoka T (1996). Individual finger forces acting on a grasped object during shaking actions. Ergonomics 39(2):243-256."
+doi = "10.1080/00140139608964455"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[kinoshita1996b]
+citation = "Kinoshita H, Murase T, Bandou T (1996). Grip posture and forces during holding cylindrical objects with circular grips. Ergonomics 39(9):1163-1176."
+doi = "10.1080/00140139608964536"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[cole1991]
+citation = "Cole KJ (1991). Grasp Force Control in Older Adults. Journal of Motor Behavior 23(4):251-258."
+doi = "10.1080/00222895.1991.9942036"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[cole1999]
+citation = "Cole KJ, Rotella DL, Harper JG (1999). Mechanisms for Age-Related Changes of Fingertip Forces during Precision Gripping and Lifting in Adults. The Journal of Neuroscience 19(8):3238-3247."
+doi = "10.1523/JNEUROSCI.19-08-03238.1999"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6782297/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "CC BY-NC-SA 4.0 (PMC copy)"
+licence_class = "non-commercial"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[augurelle2003]
+citation = "Augurelle A-S, Smith AM, Lejeune T, Thonnard J-L (2003). Importance of Cutaneous Feedback in Maintaining a Secure Grip During Manipulation of Hand-Held Objects. Journal of Neurophysiology 89(2):665-671."
+doi = "10.1152/jn.00249.2002"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[defreitas2009]
+citation = "de Freitas PB, Uygur M, Jaric S (2009). Grip force adaptation in manipulation activities performed under different coating and grasping conditions. Neuroscience Letters 457(1):16-20."
+doi = "10.1016/j.neulet.2009.03.108"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[emge2013]
+citation = "Emge N, Prebeg G, Uygur M, Jaric S (2013). Effects of muscle fatigue on grip and load force coordination and performance of manipulation tasks. Neuroscience Letters 550:46-50."
+doi = "10.1016/j.neulet.2013.07.008"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[gao2012]
+citation = "Gao F (2012). Power grip force is modulated in repeated elbow movement. Ergonomics 55(4):489-499."
+doi = "10.1080/00140139.2011.646320"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[li2023]
+citation = "Li L, Li S (2023). Grip force makes wrist joint position sense worse. Frontiers in Human Neuroscience 17:1193937."
+doi = "10.3389/fnhum.2023.1193937"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10264640/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[cadoret1996]
+citation = "Cadoret G, Smith AM (1996). Friction, not texture, dictates grip forces used during object manipulation. Journal of Neurophysiology 75(5):1963-1969."
+doi = "10.1152/jn.1996.75.5.1963"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[smith1997]
+citation = "Smith AM, Cadoret G, St-Amour D (1997). Scopolamine increases prehensile force during object manipulation by reducing palmar sweating and decreasing skin friction. Experimental Brain Research 114(3):578-583."
+doi = "10.1007/PL00005666"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract. Details checked against Crossref on 2026-11-19."
+
+[buchholz1988]
+citation = "Buchholz B, Frederick LJ, Armstrong TJ (1988). An investigation of human palmar skin friction and the effects of materials, pinch force and moisture. Ergonomics 31(3):317-325."
+doi = "10.1080/00140138808966676"
+url = "https://stacks.cdc.gov/view/cdc/185560"
+read = "full"
+verified = "2026-11-19"
+licence = "Taylor & Francis copyright; CDC Stacks copy"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19. Cited in models/arm/arm.json, models/arm/register/arm.toml, models/arm/spec.toml."
+
+[seo2005]
+citation = "Seo NJ, Armstrong TJ, Drinkaus P (2005). Methods to measure static coefficient of friction between hand and other materials. ISB XXth Congress - ASB 29th Annual Meeting, Cleveland, abstract 602."
+url = "https://media.isbweb.org/images/conf/2005/abstracts/0602.pdf"
+read = "full"
+verified = "2026-11-19"
+licence = "conference abstract; no licence stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (the one-page conference abstract; read by R19b's research helper (a subagent), not re-read by the lead)."
+
+[seo2008b]
+citation = "Seo NJ, Armstrong TJ (2008). Investigation of Grip Force, Normal Force, Contact Area, Hand Size, and Handle Size for Cylindrical Handles. Human Factors: The Journal of the Human Factors and Ergonomics Society 50(5):734-744."
+doi = "10.1518/001872008X354192"
+url = "https://stacks.cdc.gov/view/cdc/249579"
+read = "full"
+verified = "2026-11-19"
+licence = "closed (CDC Stacks copy)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19. Cited in models/arm/register/arm.toml."
+
+[seo2009a]
+citation = "Seo NJ (2009). Dependence of safety margins in grip force on isometric push force levels in lateral pinch. Ergonomics 52(7):840-847."
+doi = "10.1080/00140130802578555"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8853688/"
+read = "full"
+verified = "2026-11-19"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19. Crossref and Europe PMC list Seo NJ as the only author; R19b printed 'Seo NJ, Armstrong TJ et al.'"
+
+[seo2009b]
+citation = "Seo NJ, Armstrong TJ (2009). Friction coefficients in a longitudinal direction between the finger pad and selected materials for different normal forces and curvatures. Ergonomics 52(5):609-616."
+doi = "10.1080/00140130802471595"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6756432/"
+read = "full"
+verified = "2026-11-19"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19. Cited in models/arm/arm.json, models/arm/register/arm.toml, models/arm/spec.toml."
+
+[seo2009c]
+citation = "Seo NJ, Armstrong TJ, Drinkaus P (2009). A comparison of two methods of measuring static coefficient of friction at low normal forces: a pilot study. Ergonomics 52(1):121-135."
+doi = "10.1080/00140130802238622"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[seo2010]
+citation = "Seo NJ, Armstrong TJ, Young JG (2010). Effects of handle orientation, gloves, handle friction and elbow posture on maximum horizontal pull and push forces. Ergonomics 53(1):92-101."
+doi = "10.1080/00140130903389035"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8855308/"
+read = "full"
+verified = "2026-11-19"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md, reports/grasp-round3-grip-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead); grasp round 3: palm friction (composite 0.45). Details checked against Crossref on 2026-11-19. Cited in crates/arm_builder/src/grasp.rs, models/arm/arm.json, models/arm/register/arm.toml."
+
+[bobjer1993]
+citation = "Bobjer O, Johansson S-E, Piguet S (1993). Friction between hand and handle. Effects of oil and lard on textured and non-textured surfaces; perception of discomfort. Applied Ergonomics 24(3):190-202."
+doi = "10.1016/0003-6870(93)90007-V"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[tomlinson2009]
+citation = "Tomlinson SE (2009). Understanding the friction between human fingers and contacting surfaces. PhD thesis, University of Sheffield."
+url = "https://etheses.whiterose.ac.uk/150/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "repository copy; licence not checked"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: chapter 4 read in full by the helper, the rest of the thesis not read (read by R19b's research helper (a subagent), not re-read by the lead); entered as abstract because only part was read. Cited in models/arm/arm.json, models/arm/register/arm.toml, models/arm/spec.toml."
+
+[tomlinson2011]
+citation = "Tomlinson SE, Lewis R, Liu X, Texier C, Carré MJ (2011). Understanding the Friction Mechanisms Between the Human Finger and Flat Contacting Surfaces in Moist Conditions. Tribology Letters 41(1):283-294."
+doi = "10.1007/s11249-010-9709-y"
+url = "https://eprints.whiterose.ac.uk/42900/"
+read = "full"
+verified = "2026-11-19"
+licence = "author copy (White Rose repository)"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[adams2013]
+citation = "Adams MJ, Johnson SA, Lefèvre P, Lévesque V, Hayward V, André T, Thonnard J-L (2013). Finger pad friction and its role in grip and touch. Journal of The Royal Society Interface 10(80):20120467."
+doi = "10.1098/rsif.2012.0467"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3565724/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "© the authors, all rights reserved (not CC BY)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: the first part read in full by the helper, the rest not read (read by R19b's research helper (a subagent), not re-read by the lead); entered as abstract because only part was read. Details checked against Crossref on 2026-11-19."
+
+[pasumarty2011]
+citation = "Pasumarty SM, Johnson SA, Watson SA, Adams MJ (2011). Friction of the Human Finger Pad: Influence of Moisture, Occlusion and Velocity. Tribology Letters 44(2):117-137."
+doi = "10.1007/s11249-011-9828-0"
+read = "not read"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: secondary, through adams2013. Details checked against Crossref on 2026-11-19."
+
+[comaish1971]
+citation = "Comaish S, Bottoms E (1971). The skin and friction: deviations from Amonton's laws, and the effects of hydration and lubrication. British Journal of Dermatology 84(1):37-43."
+doi = "10.1111/j.1365-2133.1971.tb14194.x"
+read = "not read"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: secondary, through buchholz1988. Details checked against Crossref on 2026-11-19."
+
+[andre2009]
+citation = "André T, Lefèvre P, Thonnard J-L (2009). A continuous measure of fingertip friction during precision grip. Journal of Neuroscience Methods 179(2):224-229."
+doi = "10.1016/j.jneumeth.2009.01.031"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[andre2010]
+citation = "André T, Lefèvre P, Thonnard J-L (2010). Fingertip Moisture Is Optimally Modulated During Object Manipulation. Journal of Neurophysiology 103(1):402-408."
+doi = "10.1152/jn.00901.2009"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (read by R19b's research helper (a subagent), not re-read by the lead); R19b asked for the details to be checked. Details checked against Crossref on 2026-11-19. Correction: R19b printed the title 'Effect of skin hydration on the dynamics of fingertip gripping contact' and the authors André, Lévesque, Hayward, Lefèvre and Thonnard, which are those of André et al. 2011, J R Soc Interface 8:1574-1583 (10.1098/rsif.2011.0086). Its DOI, 10.1152/jn.00901.2009, is this 2010 paper (Crossref), whose finding (grip lowest at the friction-optimal moisture, which fingertip moisture tends towards) is the one R19b uses. R19b asked for the details to be checked."
+
+[savescu2008]
+citation = "Savescu AV, Latash ML, Zatsiorsky VM (2008). A Technique to Determine Friction at the Fingertips. Journal of Applied Biomechanics 24(1):43-50."
+doi = "10.1123/jab.24.1.43"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2827180/"
+read = "full"
+verified = "2026-11-19"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full, table (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[derler2012]
+citation = "Derler S, Gerhardt LC (2012). Tribology of Skin: Review and Analysis of Experimental Results for the Friction Coefficient of Human Skin. Tribology Letters 45(1):1-27."
+doi = "10.1007/s11249-011-9854-y"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[sivamani2003]
+citation = "Sivamani RK, Goodman J, Gitis NV, Maibach HI (2003). Coefficient of friction: tribological studies in man – an overview. Skin Research and Technology 9(3):227-234."
+doi = "10.1034/j.1600-0846.2003.02366.x"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[jindrich2003]
+citation = "Jindrich DL, Zhou Y, Becker T, Dennerlein JT (2003). Non-linear viscoelastic models predict fingertip pulp force-displacement characteristics during voluntary tapping. Journal of Biomechanics 36(4):497-503."
+doi = "10.1016/S0021-9290(02)00438-4"
+url = "https://stacks.cdc.gov/view/cdc/214532"
+read = "full"
+verified = "2026-11-19"
+licence = "closed (CDC Stacks copy)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[perezgonzalez2013]
+citation = "Pérez-González A, Vergara M, Sancho-Bru JL (2013). Stiffness map of the grasping contact areas of the human hand. Journal of Biomechanics 46(15):2644-2650."
+doi = "10.1016/j.jbiomech.2013.08.005"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed (an author copy exists)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: abstract (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[spartacus2021]
+citation = "Spartacus V, Shojaeizadeh M, Raffault V, Shoults J, Van Wieren K, Sparrey CJ (2021). In vivo soft tissue compressive properties of the human hand. PLOS ONE 16(12):e0261008."
+doi = "10.1371/journal.pone.0261008"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8668133/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19."
+
+[dong2013]
+citation = "Dong RG, Welcome DE, McDowell TW, Wu JZ (2013). Modeling of the biodynamic responses distributed at the fingers and palm of the hand in three orthogonal directions. Journal of Sound and Vibration 332(4):1125-1140."
+doi = "10.1016/j.jsv.2012.10.003"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4656148/"
+read = "full"
+verified = "2026-11-19"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md, reports/grasp-round3-grip-control.md. Read depth as the reports record it: R19b: full, tables (read by R19b's research helper (a subagent), not re-read by the lead); grasp round 3: contact stiffness 27 N/mm. Details checked against Crossref on 2026-11-19. Cited in crates/arm_builder/src/grasp.rs, models/arm/arm.json, models/arm/register/arm.toml."
+
+[welcome2004]
+citation = "Welcome D, Rakheja S, Dong R, Wu JZ, Schopper AW (2004). An investigation on the relationship between grip, push and contact forces applied to a tool handle. International Journal of Industrial Ergonomics 34(6):507-518."
+doi = "10.1016/j.ergon.2004.06.005"
+url = "https://stacks.cdc.gov/view/cdc/196862"
+read = "full"
+verified = "2026-11-19"
+licence = "closed (CDC Stacks copy)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md, reports/grasp-round3-grip-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead); grasp round 3: wrap 1.22. Details checked against Crossref on 2026-11-19. R19b asked for the details to be checked: the title, the five authors, journal, volume and pages match Crossref (2026-11-19), and the CDC Stacks record (196862) has the same title. Cited in crates/arm_builder/src/grasp.rs, crates/biomech_arm/src/grasp.rs, crates/biomech_arm/src/grasp/grip.rs."
+
+[aldien2005]
+citation = "Aldien Y, Welcome D, Rakheja S, Dong R, Boileau PE (2005). Contact pressure distribution at hand–handle interface: role of hand forces and handle size. International Journal of Industrial Ergonomics 35(3):267-286."
+doi = "10.1016/j.ergon.2004.09.005"
+url = "https://stacks.cdc.gov/view/cdc/197083"
+read = "full"
+verified = "2026-11-19"
+licence = "closed (CDC Stacks copy)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Details checked against Crossref on 2026-11-19. R19b asked for the details to be checked: the title, the five authors, journal, volume and pages match Crossref (2026-11-19)."
+
+[welcome2001]
+citation = "Welcome D, Rakheja S, Dong RG, Westfall B, Schopper AW (2001). A preliminary study of the relationship of hand grip and push forces to total coupling forces. 36th United Kingdom Group Meeting on Human Responses to Vibration, Centre for Human Sciences, Farnborough, September 2001 (CDC Stacks 198775)."
+url = "https://stacks.cdc.gov/view/cdc/198775"
+read = "full"
+verified = "2026-11-19"
+licence = "public (CDC Stacks); no licence stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Correction: R19b printed the title 'Relationship between hand-handle contact area, grip and push forces'. The CDC Stacks record it cites (198775) has the title above, the same five authors and the date 2001-09-12 (publisher: Centre for Human Sciences, Farnborough); its abstract covers the contact area, grip and push forces on a 40 mm handle (12 men). Not in Crossref (no DOI); the pages 368-375 are R19b's and were not checked. R19b asked for the details to be checked."

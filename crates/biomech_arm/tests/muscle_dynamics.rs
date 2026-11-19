@@ -11,7 +11,7 @@ mod common;
 use std::error::Error;
 
 use biomech::model::Tendon;
-use biomech::muscle::activation::activation_rate;
+use biomech::muscle::activation::{activation_rate, Potentiation};
 use biomech::muscle::curves::{force_velocity, ForceVelocity};
 use biomech::muscle::derived::hill_force_velocity;
 use biomech::muscle::unit::MuscleParameters;
@@ -83,14 +83,32 @@ const STEP: f64 = 1e-4;
 /// Length of a simulated twitch, s.
 const DURATION: f64 = 0.4;
 
-/// The elbow flexors of the atlas arm with the elbow at 90°, the forearm
-/// supinated and the arm at the side, as arney2025 measured: each with its
-/// path length and its moment arm about elbow flexion. The two heads of
-/// biceps are stimulated (arney2025 stimulated biceps directly).
+/// The share of the elbow flexors' full strength that arney2025's young men
+/// reached in their maximal voluntary efforts: voluntary activation 96.0
+/// (SD 3.7) %, by transcranial magnetic stimulation (arney2025, Table 3).
+const VOLUNTARY_ACTIVATION: f64 = 0.96;
+
+/// The muscles arney2025's doublet reaches. The cathode lay over the biceps
+/// belly, midway between the front edge of the deltoid and the elbow crease,
+/// the anode over the distal biceps tendon (arney2025, section 2.2.4);
+/// todd2003 describes the same placement as stimulating "intramuscular nerve
+/// fibres innervating biceps and brachialis". Brachialis lies under the
+/// distal half of biceps, beneath the cathode. Brachioradialis, lateral and
+/// distal, is not described as reached (R19d, section 2.1).
+const STIMULATED: [&str; 3] = ["biceps_long", "biceps_short", "brachialis"];
+
+/// The elbow flexors of the atlas arm in arney2025's posture: shoulder
+/// flexed 50°, elbow at 90°, forearm fully supinated; each with its path
+/// length, its moment arm about elbow flexion and whether the doublet
+/// reaches it ([`STIMULATED`]).
 fn elbow_flexors(arm: &Arm) -> Result<Vec<Held>, Box<dyn Error>> {
     let q = pose(
         arm,
-        &[("elbow_flexion", 90.0), ("forearm_pronation", -75.0)],
+        &[
+            ("shoulder_flexion", 50.0),
+            ("elbow_flexion", 90.0),
+            ("forearm_pronation", -75.0),
+        ],
     )?;
     let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
     let kinematics = arm.model.skeleton().kinematics(&q)?;
@@ -106,7 +124,7 @@ fn elbow_flexors(arm: &Arm) -> Result<Vec<Held>, Box<dyn Error>> {
                 parameters: muscle.parameters,
                 length: path.length,
                 moment_arm: path.moment_arms[elbow],
-                stimulated: muscle.name.starts_with("biceps"),
+                stimulated: STIMULATED.contains(&muscle.name.as_str()),
             });
         }
     }
@@ -115,20 +133,24 @@ fn elbow_flexors(arm: &Arm) -> Result<Vec<Held>, Box<dyn Error>> {
 
 /// A twitch of the stimulated muscles: excitation 1 for `pulse` seconds from
 /// rest, then back to rest; stretching tendons, the joint held still, the
-/// activation dynamics of the arm with deactivation time `deactivation`.
+/// activation dynamics of the arm with deactivation time `deactivation`, and
+/// the stimulated fibres' active state raised by `potentiation`. The maximum
+/// it is compared with is the voluntary one: every flexor at
+/// [`VOLUNTARY_ACTIVATION`].
 fn twitch(
     held: &[Held],
     activation_time: f64,
     deactivation: f64,
     smoothing: f64,
     pulse: f64,
+    potentiation: Potentiation,
 ) -> Result<Twitch, Box<dyn Error>> {
     let maximum: f64 = held
         .iter()
         .map(|muscle| {
             muscle
                 .parameters
-                .equilibrium(muscle.length, 0.0, 1.0)
+                .equilibrium(muscle.length, 0.0, VOLUNTARY_ACTIVATION)
                 .map(|state| muscle.moment_arm * state.tendon_force)
         })
         .sum::<Result<f64, _>>()?;
@@ -141,7 +163,7 @@ fn twitch(
         .map(|muscle| {
             muscle
                 .parameters
-                .equilibrium(muscle.length, 0.0, REST)
+                .equilibrium(muscle.length, 0.0, potentiation.active_state(REST))
                 .map(|found| {
                     (
                         REST,
@@ -167,7 +189,7 @@ fn twitch(
                 let (force_rate, _) = muscle.parameters.tendon_force_rate(
                     muscle.length,
                     0.0,
-                    activation,
+                    potentiation.active_state(activation),
                     force.max(0.0),
                 )?;
                 Ok((
@@ -238,9 +260,19 @@ fn twitch(
     })
 }
 
-/// Doublet peak torque over maximal voluntary torque of arney2025's men:
-/// 15.1 N·m (young men, SD 4.0) over 66.1 N·m (all men, SD 17.0).
-fn doublet_share() -> Result<f64, Box<dyn Error>> {
+/// The young men's own maximal voluntary torque, derived (R19d, section
+/// 2.2): arney2025 prints the doublet of its 14 young men but only pooled
+/// maximal torques (young adults 54.9, all men 66.1, older adults 43.7 N·m).
+/// The four group means that satisfy the pooled ones, with age lowering
+/// strength by the same factor in both sexes (0.78), put the young men at
+/// 75.3 N·m; older men at 0.7 of them give 79.1, at 1.0 give 66.1 N·m.
+const YOUNG_MEN_MAXIMAL_TORQUE: f64 = 75.3;
+const YOUNG_MEN_MAXIMAL_TORQUE_BOUNDS: (f64, f64) = (79.1, 66.1);
+
+/// Doublet peak torque over maximal voluntary torque of arney2025's young
+/// men: 15.1 N·m (SD 4.0) over their derived 75.3 N·m, 0.201, with the
+/// bounds 0.191 and 0.228 from [`YOUNG_MEN_MAXIMAL_TORQUE_BOUNDS`].
+fn doublet_share() -> Result<(f64, f64, f64), Box<dyn Error>> {
     let table = measurements("e_multi_muscle_dynamics_human_round3.csv")?;
     let value = |quantity: &str, group: &str| -> Result<f64, Box<dyn Error>> {
         let found = table
@@ -254,30 +286,45 @@ fn doublet_share() -> Result<f64, Box<dyn Error>> {
         number(found, "value")
     };
     let doublet = value("potentiated doublet peak torque", "young men")?;
-    // The table gives the men's mean voluntary torque in the row's notes;
-    // the row's own value is that of all young adults.
-    let men = 66.1;
-    Ok(doublet / men)
+    let (low, high) = YOUNG_MEN_MAXIMAL_TORQUE_BOUNDS;
+    Ok((
+        doublet / YOUNG_MEN_MAXIMAL_TORQUE,
+        doublet / low,
+        doublet / high,
+    ))
 }
 
-/// The pulse that makes the twitch's peak `share` of the maximal torque,
-/// with deactivation time `deactivation`, by bisection.
+/// A twitch of pulse `pulse` with the arm's activation dynamics and
+/// deactivation time `deactivation`.
+fn twitch_of_pulse(
+    held: &[Held],
+    arm: &Arm,
+    deactivation: f64,
+    pulse: f64,
+    potentiation: Potentiation,
+) -> Result<Twitch, Box<dyn Error>> {
+    let activation = &arm.definition.activation;
+    twitch(
+        held,
+        activation.activation_time_s,
+        deactivation,
+        activation.smoothing,
+        pulse,
+        potentiation,
+    )
+}
+
+/// The pulse that makes the twitch's peak `share` of the voluntary maximal
+/// torque, with deactivation time `deactivation`, by bisection between
+/// 0.1 and 50 ms.
 fn twitch_of_share(
     held: &[Held],
     arm: &Arm,
     deactivation: f64,
     share: f64,
+    potentiation: Potentiation,
 ) -> Result<(f64, Twitch), Box<dyn Error>> {
-    let activation = &arm.definition.activation;
-    let run = |pulse: f64| {
-        twitch(
-            held,
-            activation.activation_time_s,
-            deactivation,
-            activation.smoothing,
-            pulse,
-        )
-    };
+    let run = |pulse: f64| twitch_of_pulse(held, arm, deactivation, pulse, potentiation);
     let (mut low, mut high) = (1e-4, 0.05);
     for _ in 0..18 {
         let middle = 0.5 * (low + high);
@@ -300,17 +347,49 @@ const POOLED_HALF_RELAXATION: f64 = (0.0661 * 14.0 + 0.1055 * 14.0 + 0.063 * 18.
 #[test]
 fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
     // The deactivation time of the arm is fitted (see the ignored test
-    // below) so that a twitch of biceps whose peak is the share of maximal
-    // torque that arney2025's doublets reached relaxes to half in the
-    // pooled time of the young adults measured.
+    // below) so that a twitch whose peak is the share of maximal torque
+    // that arney2025's doublets reached relaxes to half in the pooled time
+    // of the young adults measured.
+    //
+    // Like for like with arney2025's measurement (R19d, section 2.4; the
+    // owner's ruling of 2026-11-19): biceps and brachialis are stimulated
+    // (todd2003), in arney2025's posture; the twitch is potentiated, as
+    // arney2025's resting doublets just after each maximal effort were, by
+    // kohn2018's measured 1.58; the target is the young men's own share,
+    // 0.201 (0.191 to 0.228); and the maximum divided by is voluntary, at
+    // arney2025's 96 % activation.
     let arm = Arm::atlas(Tendon::Rigid)?;
     let held = elbow_flexors(&arm)?;
-    let share = doublet_share()?;
+    let (share, lowest, highest) = doublet_share()?;
     let deactivation = arm.definition.activation.deactivation_time_s;
-    let (pulse, found) = twitch_of_share(&held, &arm, deactivation, share)?;
+    let potentiated = Potentiation::AFTER_MAXIMAL_EFFORT;
+    // The model's value for pulses of a few lengths, rested and potentiated.
+    for pulse in [0.002, 0.005, 0.010, 0.020] {
+        let rested = twitch_of_pulse(&held, &arm, deactivation, pulse, Potentiation::NONE)?;
+        let found = twitch_of_pulse(&held, &arm, deactivation, pulse, potentiated)?;
+        println!(
+            "pulse {:.0} ms: rested {:.3}, potentiated {:.3} of the voluntary maximum (gain \
+             {:.2}); half-relaxation {:.1} ms",
+            pulse * 1e3,
+            rested.peak / rested.maximum,
+            found.peak / found.maximum,
+            found.peak / rested.peak,
+            found.half_relaxation * 1e3
+        );
+    }
+    for (what, target) in [("lower bound", lowest), ("upper bound", highest)] {
+        let (pulse, found) = twitch_of_share(&held, &arm, deactivation, target, potentiated)?;
+        println!(
+            "{what} {target:.3}: pulse {:.1} ms, half-relaxation {:.1} ms",
+            pulse * 1e3,
+            found.half_relaxation * 1e3
+        );
+    }
+    let (pulse, found) = twitch_of_share(&held, &arm, deactivation, share, potentiated)?;
     println!(
-        "deactivation {:.3} s: pulse {:.1} ms gives a peak of {:.2} N·m, {:.3} of the maximal \
-         {:.1} N·m (arney2025: {share:.3}); half-relaxation {:.1} ms against {:.1} ms pooled",
+        "deactivation {:.3} s: pulse {:.1} ms gives a peak of {:.2} N·m, {:.3} of the voluntary \
+         maximal {:.1} N·m (arney2025's young men: {share:.3}); half-relaxation {:.1} ms against \
+         {:.1} ms pooled",
         deactivation,
         pulse * 1e3,
         found.peak,
@@ -319,13 +398,13 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
         found.half_relaxation * 1e3,
         POOLED_HALF_RELAXATION * 1e3
     );
-    // FAILING since tissue round 14, a measured disagreement until its
-    // cause is settled: with the elbow muscles at their measured shares
-    // (holzbaur2007vol) biceps holds less of the flexors' maximal moment,
-    // and a twitch of biceps alone reaches 0.176 of it with the longest
-    // pulse searched (50 ms; 0.228 needs 149 ms, no longer a twitch, and
-    // then relaxes to half in 67.9 ms). Whether arney2025's stimulation
-    // reached brachialis too is not recorded in the registry.
+    // Like for like, the share is reached by a twitch-length pulse, 3.4 ms
+    // (it needed 149 ms of biceps alone against the old target). FAILING:
+    // that twitch relaxes to half in 72.0 ms, 4.9 ms short of the pooled
+    // 76.9 ms (within 1 SD of the young men's own 66.1 (10.6) ms). The
+    // deactivation time, 85 ms, was fitted to the old comparison; the
+    // ignored fit below gives 96.9 ms for the new one. Not re-fitted: the
+    // re-fit waits for the owner (muscle-round-twitch-curl.md).
     assert!((found.peak / found.maximum - share).abs() < 0.005);
     assert!(
         (found.half_relaxation - POOLED_HALF_RELAXATION).abs() < 0.002,
@@ -333,7 +412,7 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
         found.half_relaxation * 1e3
     );
     // With the muscle model's published 60 ms the same twitch relaxes faster.
-    let (_, published) = twitch_of_share(&held, &arm, 0.060, share)?;
+    let (_, published) = twitch_of_share(&held, &arm, 0.060, share, potentiated)?;
     println!(
         "deactivation 0.060 s: half-relaxation {:.1} ms",
         published.half_relaxation * 1e3
@@ -347,11 +426,17 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
 fn fit_the_deactivation_time_to_the_pooled_half_relaxation() -> TestResult {
     let arm = Arm::atlas(Tendon::Rigid)?;
     let held = elbow_flexors(&arm)?;
-    let share = doublet_share()?;
+    let (share, _, _) = doublet_share()?;
     let (mut low, mut high) = (0.03, 0.3);
     for _ in 0..16 {
         let middle = 0.5 * (low + high);
-        let (_, found) = twitch_of_share(&held, &arm, middle, share)?;
+        let (_, found) = twitch_of_share(
+            &held,
+            &arm,
+            middle,
+            share,
+            Potentiation::AFTER_MAXIMAL_EFFORT,
+        )?;
         println!(
             "deactivation {middle:.4} s: half-relaxation {:.2} ms",
             found.half_relaxation * 1e3
@@ -502,7 +587,13 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
     // (more abduction leverage high up): 0.985, 50.0 N/cm², from 0.977.
     // Tissue round 14 set the elbow muscles at their measured shares: 0.981,
     // 49.9 N/cm² (SE 3.6), still inside one standard error; not refitted.
-    assert!((factor - 0.981).abs() < 0.005, "factor {factor}");
+    // Shoulder round 3 gave the shoulder's muscles their measured shares
+    // (pectoralis major 0.57 times the atlas's, so adduction fell from 1.27
+    // to 0.93 of the men's): 1.197, 60.8 N/cm² (SE 3.0), root-mean-square
+    // residual 17.0 N·m (23.7 before). 50.8 is now 3.3 standard errors from
+    // the refit, so the assertion below fails: whether to refit the specific
+    // tension is the owner's decision (reports/shoulder-round3.md section 3).
+    assert!((factor - 1.197).abs() < 0.005, "factor {factor}");
     assert!(
         (factor - 1.0).abs() < standard_error,
         "factor {factor}, standard error {standard_error}"

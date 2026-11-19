@@ -18,11 +18,14 @@
 //! A held object ([`ArmDefinition::grasping`]) is carried at its two
 //! contacts, half at the palm and half at the fingers, and the handle
 //! ([`HandleContact`]) pushes the fingers open in proportion to how far they
-//! close into it. The friction at the two contacts can carry the object's
-//! load only while the squeeze, the normal force, is at least the load
-//! across the squeeze over twice the friction coefficient
-//! ([`HandleContact::slip_margin`]): the finger flexors must hold the
-//! fingers closed on the handle, which is what loads them.
+//! close into it. The friction at the two contacts, with the hand's wrap
+//! round the handle, can carry the object's load only while the squeeze,
+//! the normal force, is at least the load across the squeeze over 2 w μ,
+//! plus half the load along it ([`HandleContact::contact_margin`]): the
+//! finger flexors must hold the fingers closed on the handle, which is what
+//! loads them. How hard they squeeze through a motion is R19b's grip law
+//! ([`grip`], grasp round 3): a safety factor above that need, following
+//! the load as it is planned.
 
 use std::sync::Arc;
 
@@ -37,6 +40,9 @@ use crate::definition::{
     Surface, WrapDefinition,
 };
 use crate::{Arm, ArmError};
+
+pub mod grip;
+pub use grip::{GripLaw, GripPlan, GripReflex};
 
 /// The name of the fingers' body and of the grasp's coordinate.
 pub const FINGERS: &str = "fingers";
@@ -130,6 +136,14 @@ pub struct HandleDefinition {
     pub closure: f64,
     /// Coulomb friction coefficient of skin on the handle.
     pub friction: f64,
+    /// How many times the two contacts' friction the whole hand's wrap round
+    /// the handle holds: the normal force round a cylinder held in a power
+    /// grip is 2.43 times the grip a split handle measures (`welcome2004`),
+    /// so the friction capacity is 2.43 μ N against the two contacts' 2 μ N,
+    /// a factor of 1.22 (R19b section 1.3, derived). 1 when absent (the two
+    /// contacts alone, as before grasp round 3).
+    #[serde(default = "no_wrap")]
+    pub wrap: f64,
     /// Normal stiffness of the contact, N/m, and its damping, N·s/m.
     pub stiffness: f64,
     pub damping: f64,
@@ -170,6 +184,10 @@ impl GraspDefinition {
         let axis = Unit::new_normalize(vec3(&self.joint.axis));
         centre + Rotation3::from_axis_angle(&axis, angle) * (point - centre)
     }
+}
+
+fn no_wrap() -> f64 {
+    1.0
 }
 
 fn vec3(v: &[f64; 3]) -> Vector3<f64> {
@@ -253,7 +271,9 @@ impl ArmDefinition {
             centre_of_mass: grasp.centre_of_mass,
             inertia: grasp.inertia,
             meshes: grasp.meshes.clone(),
-            source: "derived; see the grasp's provenance".into(),
+            // A registry id: the hand segment's mass the fingers' share is
+            // derived from (the grasp's provenance, "mass", says how).
+            source: "deleva1996".into(),
         });
         // The long finger tendons: their points on the hand give way to one
         // held point before the knuckles, the pulley there and the end on
@@ -367,24 +387,49 @@ impl ArmDefinition {
     }
 
     /// The same arm, with the grasp added, holding an object of `mass`
-    /// kilograms in the handle still, in whatever orientation: the squeeze
-    /// is the one friction needs to hold the whole weight across it
-    /// ([`HandleContact::needed_squeeze`]). A motion needs more: see
-    /// [`ArmDefinition::grasping_through`].
+    /// kilograms in the handle still, in whatever orientation, with the
+    /// grip law's squeeze ([`GripLaw::static_squeeze`], R19b: the safety
+    /// factor over the weight's worst orientation). A motion whose squeeze
+    /// follows its load: [`ArmDefinition::grasping_with`].
     pub fn grasping(self, mass: f64) -> Result<Self, ArmError> {
         let grasp = self
             .grasp
             .as_ref()
             .ok_or_else(|| invalid("the definition has no grasp"))?;
         let weight = mass * vec3(&self.gravity).norm();
-        let squeeze = weight / (2.0 * grasp.handle.friction);
+        let squeeze = GripLaw::default().static_squeeze(&grasp.handle, weight);
         self.grasping_squeezing(mass, squeeze)
     }
 
     /// The same arm, with the grasp added, holding an object of `mass`
-    /// kilograms through a motion: the squeeze is the largest the friction
-    /// needs at `times` (seconds) of the motion whose coordinates `motion`
-    /// gives, on the arm with the grasp added ([`planned_squeeze`]).
+    /// kilograms through a motion with the squeeze the grip law `law` plans
+    /// for it ([`GripLaw::plan`]): the fingers closed, in the reference pose,
+    /// on the squeeze the plan gives at the first of `times`, and the plan,
+    /// whose [`GripPlan::steer`] gives the controller the grasp's target as
+    /// the squeeze follows the load.
+    pub fn grasping_with(
+        self,
+        mass: f64,
+        motion: impl Fn(&Arm, f64) -> Result<DVector<f64>, ArmError>,
+        times: &[f64],
+        law: &GripLaw,
+    ) -> Result<(Self, GripPlan), ArmError> {
+        let grasped = if self.bodies.iter().any(|body| body.name == FINGERS) {
+            self.clone()
+        } else {
+            self.clone().with_grasp()?
+        };
+        let planning = Arm::assemble(grasped, Tendon::Rigid)?;
+        let plan = law.plan(&planning, mass, |t| motion(&planning, t), times)?;
+        let first = plan.planned_squeeze(plan.start());
+        Ok((self.grasping_squeezing(mass, first)?, plan))
+    }
+
+    /// The same arm, with the grasp added, holding an object of `mass`
+    /// kilograms through a motion at a constant squeeze, as grasp round 2
+    /// did: the largest the friction needs at `times` (seconds) of the
+    /// motion whose coordinates `motion` gives, on the arm with the grasp
+    /// added ([`planned_squeeze`]), with no safety margin.
     pub fn grasping_through(
         self,
         mass: f64,
@@ -502,19 +547,55 @@ fn fingers_inertia(arm: &ArmDefinition) -> Result<[[f64; 3]; 3], ArmError> {
 }
 
 /// The squeeze that holds an object of `mass` kilograms by friction
-/// through a motion: the largest, at `times` (seconds), of the object's
-/// load across the squeeze, its weight less its mass times its
-/// acceleration, over twice the friction coefficient
-/// ([`HandleContact::needed_squeeze`]). The acceleration is that of the
-/// handle's centre, carried by the hand, by central differences 1 ms
-/// apart; `pose` gives the arm's coordinates at a time. `arm` must have the
-/// grasp's definition and a hand; the grasp itself need not be added.
+/// through a motion with no margin: the largest, at `times` (seconds), of
+/// [`HandleContact::needed_squeeze_with`] the object's load across and
+/// along the squeeze ([`handle_load`]). `pose` gives the arm's coordinates
+/// at a time. `arm` must have the grasp's definition and a hand; the grasp
+/// itself need not be added.
+///
+/// Since grasp round 3 the load along the squeeze counts (R19b section
+/// 1.3; item 4 of the owner's list): the object is carried half at each
+/// contact, so the handle's contact force is the mean of the palm's and the
+/// fingers' normal forces, which differ by that load; the weaker contact
+/// has half of it less, and must still hold its share.
 pub fn planned_squeeze(
     arm: &Arm,
     mass: f64,
     pose: impl Fn(f64) -> Result<DVector<f64>, ArmError>,
     times: &[f64],
 ) -> Result<f64, ArmError> {
+    let grasp = arm
+        .definition
+        .grasp
+        .as_ref()
+        .ok_or_else(|| invalid("the definition has no grasp"))?;
+    let mut largest: f64 = 0.0;
+    for &time in times {
+        let (across, along) = handle_load(arm, mass, &pose, time)?;
+        largest = largest.max(needed(&grasp.handle, across, along));
+    }
+    Ok(largest)
+}
+
+/// The squeeze, the mean of the two contacts' normal forces, at which the
+/// weaker contact holds its half of `across` by friction (with the wrap):
+/// `across / (2 w μ) + |along| / 2`.
+pub(crate) fn needed(handle: &HandleDefinition, across: f64, along: f64) -> f64 {
+    across / (2.0 * handle.wrap * handle.friction) + along.abs() / 2.0
+}
+
+/// The load an object of `mass` kilograms puts on the handle at `time` of
+/// the motion `pose`, in newtons: the force the hand must apply to it, its
+/// mass times its acceleration less gravity, as its part across the squeeze
+/// (which friction must hold) and its part along it (palm to fingers
+/// positive). The acceleration is that of the handle's centre, carried by
+/// the hand, by central differences 1 ms apart.
+pub fn handle_load(
+    arm: &Arm,
+    mass: f64,
+    pose: impl Fn(f64) -> Result<DVector<f64>, ArmError>,
+    time: f64,
+) -> Result<(f64, f64), ArmError> {
     let grasp = arm
         .definition
         .grasp
@@ -531,15 +612,11 @@ pub fn planned_squeeze(
         Ok((point, normal))
     };
     const H: f64 = 1e-3;
-    let mut largest: f64 = 0.0;
-    for &time in times {
-        let ((before, _), (here, normal), (after, _)) =
-            (place(time - H)?, place(time)?, place(time + H)?);
-        let load = ((after - 2.0 * here + before) / (H * H) - gravity) * mass;
-        let across = (load - normal * load.dot(&normal)).norm();
-        largest = largest.max(across / (2.0 * grasp.handle.friction));
-    }
-    Ok(largest)
+    let ((before, _), (here, normal), (after, _)) =
+        (place(time - H)?, place(time)?, place(time + H)?);
+    let load = ((after - 2.0 * here + before) / (H * H) - gravity) * mass;
+    let along = load.dot(&normal);
+    Ok(((load - normal * along).norm(), along))
 }
 
 /// The force elements of a held object, for an arm assembled with the
@@ -578,6 +655,7 @@ pub struct HandleContact {
     stiffness: f64,
     damping: f64,
     friction: f64,
+    wrap: f64,
 }
 
 /// What the handle does in one state.
@@ -619,6 +697,7 @@ impl HandleContact {
             stiffness: handle.stiffness,
             damping: handle.damping,
             friction: handle.friction,
+            wrap: handle.wrap,
         })
     }
 
@@ -674,14 +753,30 @@ impl HandleContact {
 
     /// How many times over the squeeze `normal_force` can hold a load whose
     /// part across the squeeze is `across` newtons, by friction at both
-    /// contacts: `2 μ N / across` (1 is the edge of slipping).
+    /// contacts and the hand's wrap: `2 w μ N / across` (1 is the edge of
+    /// slipping). With a load along the squeeze as well, see
+    /// [`HandleContact::contact_margin`].
     pub fn slip_margin(&self, normal_force: f64, across: f64) -> f64 {
-        2.0 * self.friction * normal_force / across
+        2.0 * self.wrap * self.friction * normal_force / across
+    }
+
+    /// The slip margin of the weaker contact, the safety factor of R19b,
+    /// when the load has a part `along` the squeeze as well: that contact's
+    /// normal force is the squeeze less half of it,
+    /// `2 w μ (N − |along| / 2) / across`.
+    pub fn contact_margin(&self, normal_force: f64, across: f64, along: f64) -> f64 {
+        2.0 * self.wrap * self.friction * (normal_force - along.abs() / 2.0) / across
     }
 
     /// The squeeze needed to hold a load `across` newtons by friction.
     pub fn needed_squeeze(&self, across: f64) -> f64 {
-        across / (2.0 * self.friction)
+        across / (2.0 * self.wrap * self.friction)
+    }
+
+    /// The squeeze needed when the load has a part `along` the squeeze as
+    /// well ([`planned_squeeze`]).
+    pub fn needed_squeeze_with(&self, across: f64, along: f64) -> f64 {
+        self.needed_squeeze(across) + along.abs() / 2.0
     }
 
     /// The grasp angle past the closure at which the contact squeezes with

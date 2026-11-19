@@ -12,7 +12,7 @@ read = "full"
 verified = "2026-11-19"
 licence = "CC BY 4.0"
 licence_class = "open"
-notes = "Read in full by research round R19b (docs/plans/accurate-arm-baseline/reports/r19b-grip-force-control.md, sections 1 and 6); record checked here. Healthy adults keep a grip some 20-50 % above the force at which the object would slip (a safety factor of 1.25-2.0 by R19b's arithmetic); 17 adults lifting 6-200 g objects kept 40-50 % at 100 g and more. Used in arm/grasp.md for the margin the model does not yet keep."
+notes = "Read in full by research round R19b (docs/plans/accurate-arm-baseline/reports/r19b-grip-force-control.md, sections 1 and 6); record checked here. Healthy adults keep a grip some 20-50 % above the force at which the object would slip (a safety factor of 1.25-2.0 by R19b's arithmetic); 17 adults lifting 6-200 g objects kept 40-50 % at 100 g and more. Used in arm/grasp.md for the margin the model does not yet keep. R19b (2026-11-19): its grip, friction and safety-margin values at 200 g are in reference/measurements/i_multi_grip_control_contact_r19b.csv."
 
 [westling1984]
 citation = "Westling G, Johansson RS (1984). Factors influencing the force control during precision grip. Experimental Brain Research 53(2):277-284."
@@ -32,7 +32,7 @@ read = "abstract"
 verified = "2026-11-19"
 licence = "publisher's copyright"
 licence_class = "closed"
-notes = "Abstract read by R19b (section 1.1); record checked here. A slip of the object in the fingers raises the grip by reflex about 74 ms later. A lead for arm/grasp.md."
+notes = "Abstract read by R19b (section 1.1); record checked here. A slip of the object in the fingers raises the grip by reflex about 74 ms later. A lead for arm/grasp.md. R19b (2026-11-19): the 74 +/- 9 ms slip-response latency from the abstract is a cited fact in reference/measurements/i_multi_grip_control_contact_r19b.csv."
 
 [kolz2020]
 citation = "Kolz CW, Sulkar HJ, Aliaj K, Tashjian RZ, Chalmers PN, Qiu Y, Zhang Y, Foreman KB, Anderson AE, Henninger HB (2020). Reliable interpretation of scapular kinematics depends on coordinate system definition. Gait & Posture 81:183-190."

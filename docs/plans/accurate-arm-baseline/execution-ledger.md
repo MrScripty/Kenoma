@@ -1188,3 +1188,143 @@ On `worktree-agent-ab118cd7dbaa7e431` (base `5f505a72`). Report: `reports/joint-
   - the seated elbow's other ignored tests (`real_elbow_seating`, `real_elbow_round4`), run with both JSONs: as before, except `t3_against_eckstein_over_the_articular_outline`, which now FAILS at 1,280 N;
   - clippy (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, all targets) clean; `arm_builder --check` passes; `sources.py check` passes (1,900 ok); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
 - **For the owner:** report section 7: keep the widening (beyond the atlas ulna, no test helped); a helical trochlea; `miyamura2019`'s Appendix 1 (paywalled); the radial share.
+
+## 2026-11-19 — Muscle round, lane M: the weight curl's heaviest weight and a like-for-like evoked twitch
+
+On `worktree-agent-ac4c31e08d6303f11` (base `feature/accurate-arm-baseline` at `d4b9d12a`). The owner approved R19d's items 1 and 2 on 2026-11-19. Report: `reports/muscle-round-twitch-curl.md`.
+
+- **Weight curl:** the heaviest weight is 8.5 kg (was 9 kg). The basis is `freylaw2012`'s mean man scaled to the atlas man, who moves 8.8 kg in the default move (R19d 1.6). The code comment gives the evidence and the near-extension disagreement. The two failing weight-curl tests now check the real 8.5 kg lift:
+  - it finishes;
+  - 33.34 J of fibre work, at most 0.04° from the target;
+  - biceps long fully active for 0.20 s;
+  - brachialis 0.77 at the end of the hold;
+  - in 0.5 s it stops, 8.3 N·m short.
+  - All 7 `weight_curl_*` tests pass.
+- **Evoked twitch:** rebuilt like for like:
+  - biceps and brachialis stimulated (`todd2003`), in `arney2025`'s posture;
+  - potentiation of 1.58 (`kohn2018`), as the new `biomech::muscle::activation::Potentiation`, which is off everywhere in the model;
+  - a target of 0.201 (0.191–0.228), the young men's own share;
+  - a voluntary maximum at 96 % activation.
+  - A 3.4 ms pulse reaches the share. It needed 149 ms before.
+  - **Still FAILING**: half-relaxation 72.0 ms against the pooled 76.9 ms. The 85 ms deactivation was fitted to the old comparison; the re-fit gives 96.9 ms. Not applied (not tuned).
+- **Checks:**
+  - Workspace (measure profile): 1,243 passed, 6 failed. The six are wrist strength, shoulder fibre lengths (supraspinatus) and the evoked twitch, which are known, plus `every_lab_source_is_in_the_registry` (grasp's knuckle-range note) and the two `kenoma_desktop` headless tests ("shoulder-girdle has no labels"). Those three are outside this lane; not checked on the base.
+  - Clippy clean on biomech, biomech_arm and biomech_labs; fmt clean; `./book/build.sh` built; labcheck checked 106 laboratories, 0 failed.
+- **For the owner:**
+  - re-fit the deactivation time to 96.9 ms, and update `spec.toml` `[activation]` and `register/arm.toml`:134, which still describe the biceps-only 0.228 fit;
+  - choose the half-relaxation target: pooled 76.9 ms or the young men's 66.1 ms;
+  - potentiation's cap at full activation is an assumption.
+- Book items: `book-pass-numbers.md`, "From the muscle round, lane M".
+
+## 2026-11-19 — Grasp round 3 (lane H): the grip follows the load (R19b's grip law)
+
+On `worktree-agent-af52210cb687e8f8c` (base `9b941036`, merged with `ebff1968`). The owner approved R19b's items on 2026-11-19. Report: `reports/grasp-round3-grip-control.md`.
+
+- **Grip law** (`biomech_arm::grasp::grip`, the default for every weight held in the grasp):
+  - N = clamp(S·L⊥/(2wμ) + |L∥|/2 + N₀, N_min, N_max), with S 1.67 and τ 0, planned from the motion and given to the controller as the grasp's target angle.
+  - N₀ from White 2015's digitised Figure 3: zero below 0.57 Hz, so zero in every test movement.
+  - N_min is **chosen** (unsourced). N_max is 341 N.
+  - Slip reflex: 70 ms latency, raised by the ratio of the loads; the 50 ms rise is chosen.
+  - `KENOMA_GRIP=constant` gives grasp round 2's constant squeeze.
+- **Handle:** μ 0.29 → 0.45 (palm composite); wrap 1.22 (new field); stiffness 200 → 27 N/mm (`dong2013`); damping 368 → 135 N·s/m. Rebuilt via the spec. Register entries updated.
+- **Item 4, real:** the load along the squeeze is 6–17 N in the curl, and the weaker contact governs. `planned_squeeze`, the margins and the law now add |L∥|/2. Half is right, not R19b's full L∥⁺, because the object is carried half at each contact. Round 2's own squeeze would have left the weaker contact at 0.79.
+- **White 2015** digitised reproducibly (`tools/research/grasp3/`: script, CSV, README). It reproduces the printed slopes within 0.08 N per step.
+- **Validation:** V1 met (hold 1.72–1.73), V2 met (r 0.9996), V3 met (leads by 11 ms), V5 met, V7 met (recovered in 81 ms). V4 is by construction. V6 is not testable.
+- **2 kg line-model curl:** least margin 1.59; FDS + FDP 33–125 N (round 2: 58–119); tension across the wrist up to 246 N and across the elbow up to 606 N; stray 0.019°.
+- **Real elbow:** peak 532 N at 31° (529), holding 269 N (272).
+- **Whole arm, 1 kg:** 0.37°; ECRB 0.146 (0.165).
+- **2 kg tissue curl: MET**, peak 110.2°, 0.14° off, stray 1.47° (0.98° in the lead-in), 0.40 / 0.40 mm, fibres 11.65 J. The recording is in `local/recordings/elbow-curl-grasp3.kenrun`.
+- **Lead's item:** the grasp joint's and the fingers body's `source` fields are now registry ids (`bain2015`, `deleva1996`). `every_lab_source_is_in_the_registry` passes.
+- **Checks:**
+  - workspace (measure profile) 1,251 passed and 10 failed. Of the ten, the 2 whole-arm runs were then fixed: their energy account now counts the handle's damping. Remaining: the 5 known model disagreements, this round's `grasp_reproduces_the_worked_example` (a chapter number), and `kenoma_desktop` headless ×2 ("shoulder-girdle has no labels", not this lane's, not verified on the base);
+  - clippy and fmt clean; `sources.py check` 1,899 ok; `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From grasp round 3".
+- **For the owner:** N_min's source; White's extrapolation to a 2 kg power grip; the reflex's step size; the laboratories still weld their weights (and the `grasp` lab has no wrap); register R19b's ids (`white2015`, `dong2013`, `welcome2004`, `seo2010`, `toma2020`, `gordon1991`, `willemet2025`); whether to replace the committed curl recording.
+## 2026-11-19 — Bone round 2 (lane B): measured forearm walls, the range and hand error beside every run, the forearm as a joined frame
+
+On `worktree-agent-a951ab703dcc43fb7` (base `feature/accurate-arm-baseline` at `9b941036`, merged with `ebff1968`). Brief: the implementation common brief and its updates; the owner's five items of 2026-11-19. Report: `reports/bone-round2.md`.
+
+- **Item 2, the walls (research, then build).**
+  - **Data:** the whole-arm CT of the nine MULTIS in vitro donors (CC BY 4.0), every 8th slice by range request, 700 MB in the main checkout's `local/research-data/bone2-ct/`.
+  - **Scripts:** `tools/research/bone2/` (standard library, `python3 -I`). Segmentation and tracking; ends picked by eye on slice strips; tilt correction; FWHM rays; the model-equivalent wall `t_eq` (`A_c = P t − π t²`). A synthetic self-test recovers 2–4 mm walls within 0.11 mm. `run.sh` re-creates both csv files byte for byte.
+  - **Results:** ulna 2.94 ± 0.49 mm (2.20–3.67), radius 2.92 ± 0.51 mm (2.07–3.76) over 20–80 % of length, with profiles; humerus 3.86 ± 0.84 mm 60–200 mm above its distal end. The donors' metadata are kept per row.
+  - **Model:** `BoneAssumptions` now has `ulna_wall`, `radius_wall` (central = donors' mean, soft/stiff = thinnest/thickest donor) and the measured profiles (`Wall::profile`). The humerus stays at 4.4 mm (owner).
+  - **Imaging check:** the atlas forearm is 17–22 % smaller in section than the donors at about their mean length.
+- **Effect on the committed 2 kg curl** (soft / central / stiff):
+  - forearm −1484 / −1044 / −819 µε (was −1804 / −1098 / −825);
+  - humerus unchanged, −733 / −513 / −395;
+  - hand 5.45 / 3.71 / 2.56 mm (was 5.67 / 3.76 / 2.56).
+  - Line curl: forearm −1048 / −737 / −579 µε, hand 5.18 / 4.33 / 2.77 mm.
+- **Items 1 and 3, the range and the budget by default.** `bone_strain::BoneRange` (`of_run`, `report`, `record`), `recording_states`, `BoneTexts::read`.
+  - The tissue curl prints the report in its summary and writes `RecordingHeader::bone_error`: each set's peaks and the grip's displacement per frame. The field is optional; absent, it is not written, so older files read and write unchanged.
+  - The hook is about 12 lines in `tissue_lift.rs`; one-line literals in `tissue_recording.rs`'s test and `kenoma_desktop/tests/replay.rs`.
+- **Item 4, the forearm as a joined frame (built: `biomech::bone::frame`).** A finite-element frame of the two bones: the ulna clamped; the radial head held but free to turn; the DRUJ at 18–24 N/mm; the membrane's central band at 34–44 N/mm (or slack); pronation held distally or proximally.
+  - Per N·m at the wrist, central: parallel tubes 1.31°, rigid ends 0.93° (0.71×), anatomical 3.05° held distally (2.33×) and 2.01° held proximally (1.54×). The membrane and the DRUJ hardly change it.
+  - **Bone round 1's "upper bound" label for the twist was wrong**, and the report text now says so. The budget still uses the tubes; the plan to use the frame (once the pronators hold pronation) is in the report, section 4.3.
+- **Item 5.** `r18f_bones.py` reads `arm.json` and the Holzbaur csv as at `68328eee` through `git show`: 146 of 146 match.
+- **Checks:**
+  - Workspace tests (release, all crates but `kenoma_desktop`): 1,111 passed, 7 failed. Five are the base's known failures: wrist ulnar deviation, supraspinatus with the fixed girdle, the evoked twitch, and the two 9 kg weight-curl tests. `every_lab_source_is_in_the_registry` fails on the base too (book pass, 2026-11-19). `bone_bending_reproduces_the_worked_example` quotes the chapter's 789 µε against the lab's 759 now, and is for the book pass with the chapter.
+  - `kenoma_desktop` tests compile (`cargo check --tests`). Clippy clean (biomech, biomech_arm, biomech_labs, all targets); rustfmt on the changed files.
+  - `./book/build.sh` built (WASM); labcheck 109 laboratories, 0 failed.
+  - The 2 kg tissue curl was run once with the hook, to `TISSUE_RECORDING_OUT` (the committed recording untouched). MET, 110.2°, 2,098 s single-threaded under load. The summary printed the range, as above. The new recording's frames are byte-identical to the committed one's, and its header differs only by the added `bone_error`: three sets, 35 frames each.
+- **Book:** `book-pass-numbers.md`, "From bone round 2" (`arm/bone-bending.md` :33, :54, :55, :57, :66, :85; `arm/limits.md` :90–95).
+- **For the owner:**
+  1. The humerus's wall: `tingart2003`'s 4.4 mm or the CT's 3.86 mm.
+  2. Where pronation is held for the frame, and building the frame into the budget.
+  3. The lab test that waits for the book pass.
+
+## 2026-11-19 — Shoulder round 3 (lane E): cuff parts, measured shares, the gliding surface, the front deltoid
+
+On `worktree-agent-a372600f9e41c2e0c` (base `feature/accurate-arm-baseline` at `9b941036`). The owner approved items 1–6 on 2026-11-19. Report: `reports/shoulder-round3.md`.
+
+- **1. Capsule sheet factor:** kept and labelled as calibrated in the provenance and the build report. The steeper tilt (item 4) moved it from 5.34 to **5.02**. A capsule membrane to replace it is on the roadmap.
+- **2. Cuff parts:**
+  - Infraspinatus is two lines and subscapularis three, from equal-area bands of the atlas origin and insertion areas (`muscle_parts.rs`; `part` in `spec.toml`; volume 1/n, after `vanbeesel2025`).
+  - The upper infraspinatus's wrong sign is fixed with both girdles (8.6 / 8.0 mm against 13.4).
+  - Against `ackland2008` (34 comparisons): fixed girdle 2 wrong signs (the middle and lower subscapularis in flexion) and 10 far; moving girdle 4 wrong and 11 far.
+  - The moving girdle's middle subscapularis reaches 0.37 of optimal at one corner of the grid.
+- **3. Measured shares:**
+  - The shoulder set's eight rows take `holzbaur2007vol`'s shares (`size_shares.rs`, register entries): pectoralis major ×0.570, subscapularis ×3.551, deltoid ×1.194, supraspinatus ×1.487.
+  - Holzbaur, fixed girdle: abduction 0.48, adduction **0.93** (were 0.44 and 1.27).
+  - Holzbaur, moving girdle: abduction 0.84, adduction **1.03** (were 0.54 and 1.43).
+  - Hughes mean 1.14 (adduction at 30°: 1.30, was 1.91).
+- **4. Gliding surface:**
+  - An ellipsoid on the ribs' outer surface (bearings 45–170°, enveloping 95 %), in `girdle.scapulothoracic`.
+  - Serratus wraps its section through the new `Obstacle::EllipticCylinder` (`biomech::wrap`, two unit tests); the origins are moved onto the surface.
+  - Serratus depth inside the ribs: 3.1 / 5.5 / 1.2 mm (was 7.3 / 10.0 / 17.0).
+  - Posterior tilt is 0.20 °/° (top of the measured range, was 0.10), which keeps AI 1.6–17.8 mm and TS 6.4–8.0 mm off the surface over 0–150° (AI rose to 38.9 mm before).
+  - Consequence: the lower serratus's excursion is now 25.6–108.6 mm and its fibres sit at 1.59 at rest. The moving-girdle whole-arm task releases 10.7 J passive (fibre work 1.60 J); it passes.
+- **5. Front deltoid:**
+  - `hik2019` (second-hand, of `kuechle2000` and `schwartz2013`): its internal-rotation arm grows with external rotation, peaks 16–28 mm.
+  - Check restored at −40° in `shoulder_muscles_act_as_anatomy_says`. The muscle now winds round the humerus's shaft: 3.0 mm at 40° ER, 4.8 at the side; its flexion at 120° is kept (21.2 mm).
+  - The model's trend is still the wrong way and the values are 3–9 times smaller.
+- **6. Default:** `Girdle::Fixed` stays. Blockers: the four cuff signs with the girdle moving, the lower serratus at rest, the middle subscapularis's corner, the rest fit. Supraspinatus passes moving (0.42–1.47) and fails fixed (0.38, known).
+- **Whole-arm task (fixed girdle) re-quoted:** grasp 0.39° / 9.90 J and 0.32° / 10.49 J (re-measured after merging grasp round 3 at `426142cc`); welded 0.34° / 9.96 J and 0.46° / 10.60 J; front deltoid 0.69, middle 0.54, upper infraspinatus 0.54.
+- **Checks:** after merging the base at `8b5a3289`:
+  - **Workspace (measure profile):** 1,250 passed, 12 failed.
+    - Known model disagreements: wrist strength, supraspinatus with the fixed girdle, the evoked twitch.
+    - New and intended: the specific-tension refit (1.197, outside one SE; owner's decision).
+    - Chapter numbers that moved (book pass): `shoulder_girdle_reproduces_the_worked_example`, `every_path_is_in_the_chapter_tables…`, `joint_levers_steps…` (no readout for `subscapularis`, now three paths), `fit_to_person_shows…` and `fit_to_person_steps…`.
+    - Not this round's, as far as checked: `every_lab_source_is_in_the_registry` (the grasp coordinate's provenance text, unchanged by this round). The same text is in the base's `arm.json`.
+    - Not resolved: the two `kenoma_desktop` headless renders fail on the shoulder-girdle lab (corner pixel not background, no labels). The browser labcheck renders the same lab correctly. Whether the steeper tilt causes it was not established.
+  - **Other checks:** `arm_builder --check` OK; clippy clean; `cargo fmt` clean on every touched file (`elbow/seating.rs` was already unformatted); `sources.py check` 1,899 ok; `./book/build.sh` built; labcheck 109, 0 failed.
+- **For the owner:**
+  - the serratus's operating length or fibre bound;
+  - insertion bands over the whole cuff footprint, or `vanbeesel2025`'s meshes;
+  - whether tilt 0.20 (chosen within the measured range for the gliding surface) is acceptable;
+  - the default.
+
+## 2026-11-19 — Records round: R19a–R20a and the model rounds' sources, rows and access items
+
+On `worktree-agent-a716df4f4d56c5439` (base `6f6233ab`, then `9527ee13` merged). Reports R19a–R19d, R20a, joint rounds 6–7, carpus round 1, line-model round 2 (wrist), shoulder rounds 2–3, grasp round 3, bone round 1, the muscle round (twitch and curl); volume round 2, tissue rounds 14–15 and bone round 2 list no new sources. Carpus round 2 is not merged. No model, spec, book or code changed.
+
+- **Registry:** 137 new entries in five new files (`reference/sources/carpal-kinematics.toml`, `grip-control.toml`, `strength-activation.toml`, `joint-rounds.toml`, `earlier-proposals.toml`):
+  - 113 from the Sources and new-sources tables (with `tsunoda1993`, named in R19d's text and its access table), among them `white2015`, `dong2013`, `welcome2004`, `seo2010`, `toma2020`, `gordon1991` and `willemet2025`;
+  - 24 ids that R13a, R14a, R14a2, R14d, R14g, R14g2, R14l, R14m and R15–R17 proposed and that `models/` or `crates/` cite (`akima2020`, `benes2024`, `deschrijver2019`, `geyer2025`, `luenam2021`, `huang2009`, `szotek2024`, …). A scan of `models/`, `crates/` and `book/` now finds no unregistered source id except `dutton2019` (below).
+  - Every DOI and title was checked against Crossref, Europe PMC or DataCite. The DOIs the reports did not print were completed (`eng2007`, `eckstein1994`, `harbo2012`, `vanzuylen1988`, `kuxhaus2009`, `stanescu2004`, `rafehi2012`, `bexkens2019`, …). Joint round 6's eight ids given only as names were identified by author, year and topic, one match each.
+  - R19b's four helper citations: `welcome2004` and `aldien2005` confirmed; `andre2010`'s printed title and two authors are André et al. 2011's (the DOI is the 2010 paper, registered under its own title); `welcome2001`'s CDC Stacks record carries another title (registered under it, no DOI). Also corrected: `jaric2013` volume, `seo2009a` authors, `kuxhaus2009` author order, `delapaz2023` licence (CC BY-NC-ND). All in `data-requests.md` section 6.
+  - Read depth as the reports record it; a helper's read says so; partial reads (`adams2013`, `tomlinson2009`, `todd2003`, `mechtenberg2022`, `stanescu2004`'s snippet) are entered as abstract. No id collision with the registry. `hik2019` raised from not read to abstract (shoulder round 3); notes added to `murray1995`, `seo2008`, `delp1996`, `freylaw2012`, `arney2025`, `hiramatsu2015`, `johansson1987`.
+  - Not registered: `bredt1896` (no online record to cite), `dutton2019` (only inside the register's note on `ikezu2020`; not identified), `uygur2010` (R19b's text only; not identified).
+- **Measurements:** 5 new tables, 99 rows: `h_multi_carpal_kinematics_r19a` (computed from the CC BY 4-D CT), `i_multi_grip_control_contact_r19b`, `c_multi_strength_test_activation_r19c`, `c_multi_curl_capacity_twitch_r19d`, `a_murray1995_fig4_flexion_moment_arms` (R20a's figure readings). Closed or unlicensed sources only as cited facts, summarised ranges or our readings; R19b's per-material friction tables were reduced to ranges. 23 new subject records (`subjects/r19-strength-grip-carpus.toml`); `seo2008`, `delp1996`, `freylaw2012-men`, `arney2025-young-men`, `murray1995` extended. `sources.py licences` lists none of the new rows as unclassified.
+- **Data requests:** 23 rows added from R19a–R19d and R20a, 3 merged (Berger & Landsmeer 1990 into the Berger row; Tomlinson 2007 and Derler 2012; Miller 2025 gains R20a); carpal cartilage thickness added to the open searches. The 2026-11-19 Giannicola, Smithson and R20a rows untouched. Counts in the header.
+- **Checks:** `python3 tools/book/sources.py check` passes (2,037 sources); `cargo test -p biomech_labs --test labs every_lab_source_is_in_the_registry` passes (the grasp provenance's ids are now registered).

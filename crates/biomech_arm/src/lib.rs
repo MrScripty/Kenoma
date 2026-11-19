@@ -335,6 +335,26 @@ pub fn path_on(
                     }
                 }
             }
+            Surface::EllipticCylinder {
+                point,
+                axis,
+                major,
+                radii,
+            } => {
+                let axis = vector(axis).normalize();
+                // The major direction made exactly perpendicular to the axis.
+                let major = vector(major);
+                let major = (major - axis * axis.dot(&major)).normalize();
+                Obstacle::EllipticCylinder {
+                    point: vector(point) - body.reference_origin,
+                    axis,
+                    major,
+                    radii: (
+                        positive(owner, "an elliptic cylinder's radius", radii[0])?,
+                        positive(owner, "an elliptic cylinder's radius", radii[1])?,
+                    ),
+                }
+            }
         };
         wraps.push(PathWrap {
             after_point: wrap.after_point,

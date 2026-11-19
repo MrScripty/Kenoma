@@ -27,8 +27,10 @@ mod girdle_muscles;
 mod grasp;
 mod ligaments;
 mod look;
+mod muscle_parts;
 mod muscles;
 mod report;
+mod scapulothoracic;
 #[cfg(test)]
 mod size_shares;
 mod skeleton;
