@@ -1321,16 +1321,20 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
     // table's (models/arm/register/arm.toml): muscle, the published row it
     // replaces, fibre length (m) and pennation (degrees), each `None` where
     // the published value is kept.
-    let derived: [(&str, &str, Option<f64>, Option<f64>); 14] = [
+    let derived: [(&str, &str, Option<f64>, Option<f64>); 17] = [
         ("brachialis", "BRA", None, Some(9.0)),
         ("extensor_carpi_ulnaris", "ECU", Some(0.041), None),
         ("extensor_carpi_ulnaris_ulnar", "ECU", Some(0.041), None),
         ("extensor_pollicis_brevis", "EPB", Some(0.037), None),
         ("abductor_pollicis_longus", "APL", Some(0.038), None),
         ("supraspinatus", "SUPRA", Some(0.055), Some(17.0)),
-        ("infraspinatus", "INFRA", None, Some(20.0)),
+        // Shoulder round 3: infraspinatus and subscapularis as parts.
+        ("infraspinatus_superior", "INFRA", None, Some(20.0)),
+        ("infraspinatus_inferior", "INFRA", None, Some(20.0)),
         ("teres_minor", "TMIN", None, Some(22.0)),
-        ("subscapularis", "SUBSCAP", Some(0.062), Some(21.0)),
+        ("subscapularis_superior", "SUBSCAP", Some(0.062), Some(21.0)),
+        ("subscapularis_middle", "SUBSCAP", Some(0.062), Some(21.0)),
+        ("subscapularis_inferior", "SUBSCAP", Some(0.062), Some(21.0)),
         ("teres_major", "TMAJ", Some(0.109), None),
         ("triceps_lateral", "TRIlat", Some(0.090), None),
         // R14a2's derived 85 mm in place of the 114 mm the published table
@@ -1391,11 +1395,87 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
     }
     let set_volume: f64 = groups.iter().map(|g| g.2).sum();
     let set_fraction: f64 = groups.iter().map(|g| g.3).sum();
-    let size_factor = |name: &str| -> f64 {
-        groups
+    // Shoulder round 3: the shoulder set likewise, every row scaled. Each
+    // row's surface is counted once (the first member); the parts of one
+    // surface share its factor.
+    let shoulder_set: [(&str, &[&str]); 8] = [
+        (
+            "DELT",
+            &["deltoid_clavicular", "deltoid_acromial", "deltoid_spinal"],
+        ),
+        ("SUPRA", &["supraspinatus"]),
+        ("INFRA", &["infraspinatus_superior"]),
+        ("TMIN", &["teres_minor"]),
+        ("SUBSCAP", &["subscapularis_superior"]),
+        ("TMAJ", &["teres_major"]),
+        (
+            "PEC",
+            &[
+                "pectoralis_major_clavicular",
+                "pectoralis_major_sternocostal",
+                "pectoralis_major_abdominal",
+            ],
+        ),
+        ("CORACO", &["coracobrachialis"]),
+    ];
+    let mut shoulder = Vec::new();
+    for (row_name, members) in shoulder_set {
+        let volume = members
             .iter()
-            .find(|g| g.0 != "TRI" && g.1.contains(&name))
-            .map_or(1.0, |g| set_volume * g.3 / set_fraction / g.2)
+            .map(|name| atlas_volume(name))
+            .sum::<Result<f64, _>>()?;
+        let fraction = number(
+            row(&fractions, "abbreviation", row_name)?,
+            "volume_fraction_mean_frac",
+        )?;
+        shoulder.push((row_name, volume, fraction));
+    }
+    let shoulder_volume: f64 = shoulder.iter().map(|g| g.1).sum();
+    let shoulder_fraction: f64 = shoulder.iter().map(|g| g.2).sum();
+    let row_of = |name: &str| -> Option<String> {
+        arm.definition
+            .muscles
+            .iter()
+            .find(|m| m.name == name)
+            .and_then(|m| {
+                m.provenance
+                    .iter()
+                    .find(|entry| entry.of == "peak_force: size")
+                    .map(|entry| entry.note.clone())
+            })
+    };
+    let size_factor = |name: &str| -> f64 {
+        if let Some(g) = groups.iter().find(|g| g.0 != "TRI" && g.1.contains(&name)) {
+            return set_volume * g.3 / set_fraction / g.2;
+        }
+        // A shoulder muscle names its row in its size note.
+        let note = row_of(name).unwrap_or_default();
+        shoulder
+            .iter()
+            .find(|g| {
+                note.contains(&format!("the {} row", g.0)) || note.contains(&format!("({}", g.0))
+            })
+            .map_or(1.0, |g| shoulder_volume * g.2 / shoulder_fraction / g.1)
+    };
+    // A part of a broad muscle takes 1/n of its surface's volume.
+    let part_share = |name: &str| -> f64 {
+        arm.definition
+            .muscles
+            .iter()
+            .find(|m| m.name == name)
+            .and_then(|m| {
+                m.provenance
+                    .iter()
+                    .find(|e| e.of == "path, peak_force: part")
+            })
+            .and_then(|e| {
+                e.note
+                    .split(" of the atlas surface")
+                    .next()
+                    .and_then(|head| head.rsplit(' ').next())
+                    .and_then(|n| n.parse::<f64>().ok())
+            })
+            .map_or(1.0, |n| 1.0 / n)
     };
     for muscle in &arm.definition.muscles {
         let note = |of: &str| {
@@ -1540,7 +1620,8 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
         let text = std::fs::read_to_string(atlas.join(format!("{file}.obj")))?;
         // The atlas is in millimetres.
         let volume = parse_obj(&text)?.welded().signed_volume().abs() * 1e-9;
-        let expected = tension * volume * size_factor(&muscle.name) / muscle.optimal_fibre_length;
+        let expected = tension * volume * size_factor(&muscle.name) * part_share(&muscle.name)
+            / muscle.optimal_fibre_length;
         // The specification states the size factors to four decimals.
         let tolerance = if size_factor(&muscle.name) == 1.0 {
             1e-6

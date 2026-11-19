@@ -102,11 +102,11 @@ used = true
 
 [[parameter]]
 key = "spec.toml:girdle.rhythm.*"
-value = "upward rotation 0.32, protraction 0.02, posterior tilt 0.10, clavicle retraction 0.15, elevation 0.07, posterior axial rotation 0.25"
+value = "upward rotation 0.32, protraction 0.02, posterior tilt 0.20, clavicle retraction 0.15, elevation 0.07, posterior axial rotation 0.25"
 unit = "deg/deg"
 quantity = "The shoulder rhythm: change of each girdle angle per degree of humerothoracic elevation"
 derivation = "pooled"
-how = "r14m section 3.3's composite (judgement) from kolz2021 (0.30), ludewig2009 (0.29-0.32 and the changes over the range), holzbaur2005's file (0.32), robertlachaine2013 (proposed id) and kolz2021data (0.38, upper bound)."
+how = "r14m section 3.3's composite (judgement) from kolz2021 (0.30), ludewig2009 (0.29-0.32 and the changes over the range), holzbaur2005's file (0.32), robertlachaine2013 (proposed id) and kolz2021data (0.38, upper bound). Posterior tilt: shoulder round 3 (2026-11-19) takes 0.20, the top of the composite's measured range (0.03-0.20), in place of 0.10, chosen so that the scapula's inferior angle and the root of its spine stay on the scapulothoracic gliding surface (RMS change of their distances from it over 0-150 degrees 3.5 mm, against 12.7 with 0.10; reports/shoulder-round3.md section 4)."
 why = "I21, approved 2026-11-16; owner's 2026-11-18 instruction to use r14m's composite."
 evidence = "several sources"
 sensitivity = "Any regression rhythm misses individual angles by 6 to 21 degrees RMS (xu2016)."

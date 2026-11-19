@@ -587,7 +587,13 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
     // (more abduction leverage high up): 0.985, 50.0 N/cm², from 0.977.
     // Tissue round 14 set the elbow muscles at their measured shares: 0.981,
     // 49.9 N/cm² (SE 3.6), still inside one standard error; not refitted.
-    assert!((factor - 0.981).abs() < 0.005, "factor {factor}");
+    // Shoulder round 3 gave the shoulder's muscles their measured shares
+    // (pectoralis major 0.57 times the atlas's, so adduction fell from 1.27
+    // to 0.93 of the men's): 1.197, 60.8 N/cm² (SE 3.0), root-mean-square
+    // residual 17.0 N·m (23.7 before). 50.8 is now 3.3 standard errors from
+    // the refit, so the assertion below fails: whether to refit the specific
+    // tension is the owner's decision (reports/shoulder-round3.md section 3).
+    assert!((factor - 1.197).abs() < 0.005, "factor {factor}");
     assert!(
         (factor - 1.0).abs() < standard_error,
         "factor {factor}, standard error {standard_error}"
