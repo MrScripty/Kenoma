@@ -252,3 +252,22 @@ verified = "2026-11-19"
 licence = "closed"
 licence_class = "closed"
 notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 named this id only ('as the helper listed them'); identified here by a Europe PMC search on first author, year and topic, the only elbow-anatomy match; the registered giannicola2016 is the same group's 2016 radial-head paper. Details checked against Crossref on 2026-11-19."
+
+[veeger2024-4tu]
+citation = "Veeger HEJ, van der Helm FCT (2024). Anatomical parameters for modeling of the human shoulder, anthropometric data collected in dissection studies. 4TU.ResearchData (dataset)."
+doi = "10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1"
+url = "https://doi.org/10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1"
+read = "full"
+verified = "2026-11-19"
+licence = "CC0 1.0 (DataCite rights record for this DOI, checked 2026-11-19)"
+licence_class = "open"
+notes = "The citation path for Klein Breteler's shoulder cadaver data and the VU dissection study (owner, 2026-11-19): cite their values through this CC0 deposit, not through the paywalled journal papers. A 2011 page inside the deposit's VU.zip says 'non-commercial use only'. It conflicts with the deposit's CC0 licence and is recorded as an open question for the authors (data-requests.md, listed, not sent). Contains Klein Breteler's 1996 research report (Leiden.zip) and the VU seven-cadaver study. Used by R21a."
+
+[kleinbreteler1996]
+citation = "Klein Breteler MD (1996). Measuring muscle and joint geometry parameters for a shoulder model. Research report, Vrije Universiteit Amsterdam; published in the CC0 deposit veeger2024-4tu (Leiden.zip)."
+url = "https://doi.org/10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1"
+read = "full"
+verified = "2026-11-19"
+licence = "CC0 1.0, through veeger2024-4tu"
+licence_class = "open"
+notes = "Table C2 gives each serratus part's sarcomere, fibre-bundle, tendon and muscle lengths for one embalmed man of 56 y (cadaver l1091r). DAS3's (chadwick2014) serratus fibres equal these to the digit. Cite these values via veeger2024-4tu, the CC0 path, rather than the journal paper kleinbreteler1999 (R21a)."
