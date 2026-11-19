@@ -12,7 +12,7 @@ Lane T2, 2026-11-18. Base `feature/accurate-arm-baseline` at `6c0d1dd7` (grasp r
 | No double counting | The nine bodies stay bodies only. The selection skips any muscle with a tissue body, and a fast test checks this. |
 | The controller | Its line model has the nine bodies' line muscles and the 22. With the grasp, the grasp is free there and held on the handle by the finger muscles, as in the line model's own curl (`atlas_lift.rs`). The skeleton the tissue moves still holds the grasp. |
 | Toggle | `ElbowSettings::line_muscles` (default `true`). `TISSUE_PATH=line-muscles=omit` leaves them out. **Omitted, the run is bit-exact with grasp round 2:** the recording is byte for byte the committed one (2,015,408 bytes, `cmp` equal), and every printed number matches. |
-| 2 kg tissue curl | **MET**: peak 110.2°, ends 0.12° off, stray 1.48° (lead-in 0.98°). Re-recorded. |
+| 2 kg tissue curl | **MET**: peak 110.2°, ends 0.12° off, stray 1.48° (lead-in 0.98°) on the base. After merging the newest base (`71b294d3`, wrist round 2's forearm mass split), it ends 0.15° off with the same stray. That run is the recording. |
 | Moments of the added muscles | Elbow −0.27 to +1.19 N·m together over the move. Forearm rotation +0.32 to +0.40 N·m (pronating), which the held forearm joint carries. Per muscle in section 3. |
 | Remaining limit | The line muscles have no volume. They press on no body and no bone, and nothing presses on them, until roadmap step 5 gives them bodies. |
 
@@ -61,7 +61,24 @@ Lane T2, 2026-11-18. Base `feature/accurate-arm-baseline` at `6c0d1dd7` (grasp r
 
 **Activations of the bodies at the end** (with line muscles against omitted): biceps long 0.323 against 0.369, biceps short 0.278 against 0.317, brachialis 0.324 against 0.371, brachioradialis 0.362 against 0.415, ECRL 0.138 against 0.157. Halfway through the move they are 9–14 % lower. The forearm muscles take about 1.15 N·m of the holding moment at 110° (section 3), so the bodies are asked for less. The elbow holds the same path: the stray is 0.01° smaller and the lead-in stray 0.09° larger. The skeleton's account closes to 0.0001 J in both runs, with the line muscles' work in it.
 
-The recording is rewritten (`models/arm/recordings/elbow-curl.kenrun`, 2,015,407 bytes). The format records the bodies' surfaces, not the line muscles. No stress file was asked for.
+### 2.1 After merging the newest base (recorded)
+
+The base moved to `71b294d3` during the round. Wrist round 2 split the forearm's soft tissue by bone, which changes the ulna's and radius's mass properties; volume round 2 does not touch the curl's inputs. The default curl was run once more on the merged tree. Same command; 16:51 wall.
+
+| | Merged tree (recorded) | Base `6c0d1dd7` (above) |
+|---|---|---|
+| Claim | **MET**, peak 110.2°, 0.15° off (−0.023 rad/s) | MET, 110.2°, 0.12° off |
+| Largest stray (lead-in) | 1.48° (0.98°) | 1.48° (0.98°) |
+| Moment at the end: tissue; nine line muscles; the 22 | 5.78; 13.59; +1.15 N·m | 5.81; 13.61; +1.15 N·m |
+| Into bone; between paired muscles; deepest overlap | 0.40; 0.39; 2.02 mm | 0.40; 0.40; 2.04 mm |
+| Newton iterations (searches; per solve) | 5,275 (536; 8.2) | 5,573 (561; 8.3) |
+| Fibre work; tissue and line muscles on the skeleton | 11.658; 10.333 and 0.745 J | 11.659; 10.331 and 0.744 J |
+| The 22's elbow moment; forearm moment | −0.268 to +1.190; +0.315 to +0.400 N·m | −0.268 to +1.186; +0.315 to +0.400 N·m |
+| Steps; whole run; peak memory | 782 s; 1,011 s; 367 MB | 855 s; 1,086 s; 388 MB |
+
+Section 3's per-muscle values move by at most 0.002 N·m (ECRB's largest 0.3787 → 0.3803 N·m). The omitted run was made on `6c0d1dd7` only.
+
+The recording is rewritten from the merged run (`models/arm/recordings/elbow-curl.kenrun`, 2,015,407 bytes). The format records the bodies' surfaces, not the line muscles. No stress file was asked for.
 
 ## 3. Each added muscle's moments over the curl (measured)
 
@@ -128,6 +145,7 @@ These come from the default run. Each muscle's moment is its moment arm times it
 | Smoke: 0.05 s lead-in, 0.1 s move (to scratch) | `TISSUE_LEAD_IN=0.05 TISSUE_MOVE=0.1 TISSUE_HOLD=0`; the move is too fast to follow (NOT MET, as expected), and the account closes to +0.0010 J | 9 min |
 | **The curl, line muscles (recorded)** | as above | 18:23 |
 | The curl, omitted (to scratch) | `TISSUE_PATH=line-muscles=omit TISSUE_RECORDING_OUT=…` | 19:59 |
+| **The curl after merging `71b294d3` (recorded)** | as the first | 16:51 |
 
 **Checks** (base `6c0d1dd7`):
 
@@ -135,6 +153,7 @@ These come from the default run. Each muscle's moment is its moment arm times it
 - **Bit for bit with the toggle off:** the omitted curl's recording is byte-identical to grasp round 2's committed one. `held_line_definition` is JSON-equal to its earlier construction (fast test).
 - **Clippy** (`biomech`, `biomech_arm`, all targets): clean. rustfmt: clean on the changed files.
 - `./book/build.sh` (WASM and mdBook): built. **labcheck:** 100 laboratories, 0 failed.
+- **After merging `71b294d3`:** workspace tests: **1,221 passed, 10 failed**. The two new failures come from the merged rounds, not this one: bone round 1's `the_section_loads_balance_the_skeletons_inverse_dynamics`, which wrist round 2's ledger reports, and the real elbow's quoted step counts (hinged 741 against the quoted 739, real 2,117 against 2,121; `real_elbow.rs`, a line-model test this round does not touch). Clippy is clean. The book and labcheck were not rerun after the merge.
 
 ## Sources
 

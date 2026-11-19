@@ -682,9 +682,9 @@ Nothing on the default (atlas) path changed; `tissue.json` is unchanged (`arm_bu
 The tissue arm now has the 22 forearm and hand muscles without bodies as line muscles beside its nine bodies. This is the default. `TISSUE_PATH=line-muscles=omit` gives grasp round 2's numbers, which the item above quotes. These items replace that item's tissue-curl numbers.
 
 - **`book/src/solving/inertia.md`:106** (the tissue curl):
-  - the curl peaks at **110.2°** and ends **0.12°** off, at most **1.48°** from the path (0.98° in the lead-in);
-  - at the end the tissue gives **5.81 N·m** and the forearm's line muscles **1.15 N·m** more;
-  - **5,573** Newton steps (8.3 a solve); 0.40 / 0.40 mm;
+  - the curl peaks at **110.2°** and ends **0.15°** off, at most **1.48°** from the path (0.98° in the lead-in);
+  - at the end the tissue gives **5.78 N·m** and the forearm's line muscles **1.15 N·m** more;
+  - **5,275** Newton steps (8.2 a solve); 0.40 / 0.39 mm;
   - fibres **11.66 J**; on the skeleton, **10.33 J** from the tissue and 0.74 J from the line muscles.
   - A sentence should say that the forearm's other muscles have no bodies yet: they pull beside the bodies as the line model's muscles and touch nothing.
 - **Wherever the tissue arm is described as nine muscles moving the elbow** (`solving/coupling.md`:130, and the tissue chapters that introduce the arm of bodies): the elbow is moved by the nine bodies and the forearm's 22 line muscles. The line muscles carry up to 1.2 N·m of the elbow moment, about a sixth of the holding moment at 110°, and pronate the held forearm by 0.3–0.4 N·m.
