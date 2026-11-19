@@ -148,7 +148,7 @@ fn body_settings(spacing: f64) -> BodySettings {
         Ok("own") => settings.own_fibre_lengths = true,
         _ => {}
     }
-    settings.bind_by_area = common::bind_by_area();
+    settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
     settings
 }
 
@@ -553,7 +553,20 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
             muscle.name
         );
         // The arm definition's own peak force follows the same rule, on the
-        // surface before its coordinates were rounded for the tissue file.
+        // surface before its coordinates were rounded for the tissue file,
+        // times the volume factor of a muscle the line model takes at its
+        // measured size (tissue round 14; the tissue bodies keep the atlas
+        // sizes).
+        let factor: f64 = match line.provenance.iter().find(|p| p.of == "peak_force: size") {
+            Some(size) => size
+                .note
+                .strip_prefix("Volume factor ")
+                .and_then(|rest| rest.split(':').next())
+                .ok_or("the size's note gives no factor")?
+                .parse()?,
+            None => 1.0,
+        };
+        let force = force * factor;
         assert!(
             (line.peak_force / force - 1.0).abs() < 1e-4,
             "{}: the arm definition says {} N, the atlas volume gives {force} N",

@@ -135,16 +135,16 @@ Written in the specification; each statement is held by a test in `crates/biomec
 
 ## Muscle strength
 
-Peak force is the specific tension, 50.8 N/cm² (source `saul2015`), times the muscle's cross-section: the volume enclosed by its atlas surface divided by its optimal fibre length. Calibrated by the source's method. Saul et al. 2015 fitted one specific tension, 50.8 N/cm², for all 50 muscle-tendon units of their model to the muscle volumes and joint moments of the same five living young men (holzbaur2007vol, holzbaur2007mom), with cross-section defined as volume over optimal fibre length. Refitted the same way to this model in modelling round M-A (2026-11-16), after its fibre lengths, pennation, operating lengths and tendon strains were derived from the measurements: the one value that brings the model's shoulder abduction and adduction, elbow flexion and extension and wrist flexion and extension moments, scaled to each of the five men, closest in N·m to the 30 moments they produced (least squares; crates/biomech_arm/tests/muscle_dynamics.rs) is 1.0045 times 50.8, 51.0 N/cm², with a standard error of 0.075 (3.8 N/cm²) and a root-mean-square residual of 24.3 N·m against a mean moment of 57.9 N·m. The refit does not differ from 50.8 by more than a sixteenth of its own standard error, so 50.8 is kept (and with it the same constant of the tissue specification). The residual is set by the joints, not by this constant: the model holds 0.40 of the men's shoulder abduction and 1.25 of their adduction, 0.89 and 0.63 of elbow flexion and extension, 0.98 and 0.67 of wrist flexion and extension. Weighting each moment by its own size instead (least squares on the ratios) gives 55.6 N/cm². Measured whole-muscle values are lower (persad2024's quality-weighted median 26.8, IQR 20 to 43; corrected voluntary contractions 27 to 36), which with this model's cross-sections would halve its strength against these men (register finding specific-tension-by-method); the fibre-length corrections did not move the refit toward them. The atlas surface of a muscle includes whatever tendon the atlas draws as part of it, so the volume of a muscle with a long tendon, and with it its force, is somewhat too large.
+Peak force is the specific tension, 50.8 N/cm² (source `saul2015`), times the muscle's cross-section: the volume enclosed by its atlas surface (times its size factor where `spec.toml` gives one, tissue round 14) divided by its optimal fibre length. Calibrated by the source's method. Saul et al. 2015 fitted one specific tension, 50.8 N/cm², for all 50 muscle-tendon units of their model to the muscle volumes and joint moments of the same five living young men (holzbaur2007vol, holzbaur2007mom), with cross-section defined as volume over optimal fibre length. Refitted the same way to this model in modelling round M-A (2026-11-16), after its fibre lengths, pennation, operating lengths and tendon strains were derived from the measurements: the one value that brings the model's shoulder abduction and adduction, elbow flexion and extension and wrist flexion and extension moments, scaled to each of the five men, closest in N·m to the 30 moments they produced (least squares; crates/biomech_arm/tests/muscle_dynamics.rs) is 1.0045 times 50.8, 51.0 N/cm², with a standard error of 0.075 (3.8 N/cm²) and a root-mean-square residual of 24.3 N·m against a mean moment of 57.9 N·m. The refit does not differ from 50.8 by more than a sixteenth of its own standard error, so 50.8 is kept (and with it the same constant of the tissue specification). The residual is set by the joints, not by this constant: the model holds 0.40 of the men's shoulder abduction and 1.25 of their adduction, 0.89 and 0.63 of elbow flexion and extension, 0.98 and 0.67 of wrist flexion and extension. Weighting each moment by its own size instead (least squares on the ratios) gives 55.6 N/cm². Measured whole-muscle values are lower (persad2024's quality-weighted median 26.8, IQR 20 to 43; corrected voluntary contractions 27 to 36), which with this model's cross-sections would halve its strength against these men (register finding specific-tension-by-method); the fibre-length corrections did not move the refit toward them. The atlas surface of a muscle includes whatever tendon the atlas draws as part of it, so the volume of a muscle with a long tendon, and with it its force, is somewhat too large.
 
 | muscle | atlas surface | volume (cm³) | optimal fibre length (cm) | cross-section (cm²) | peak force (N) |
 |---|---|---|---|---|---|
-| biceps_long | FJ1478 | 95.5 | 11.6 | 8.23 | 418.0 |
-| biceps_short | FJ1512 | 74.0 | 13.2 | 5.61 | 284.8 |
-| brachialis | FJ1486 | 76.7 | 8.6 | 8.92 | 453.1 |
-| brachioradialis | FJ1487 | 79.1 | 17.3 | 4.57 | 232.3 |
-| pronator_teres | FJ1474 | 12.1 | 4.9 | 2.48 | 125.9 |
-| pronator_teres_ulnar | FJ1516 | 4.9 | 4.9 | 1.01 | 51.2 |
+| biceps_long | FJ1478 × 0.7426 | 70.9 | 11.6 | 6.11 | 310.4 |
+| biceps_short | FJ1512 × 0.7426 | 55.0 | 13.2 | 4.16 | 211.5 |
+| brachialis | FJ1486 × 1.6697 | 128.1 | 8.6 | 14.89 | 756.6 |
+| brachioradialis | FJ1487 × 0.7102 | 56.2 | 17.3 | 3.25 | 164.9 |
+| pronator_teres | FJ1474 × 1.9734 | 24.0 | 4.9 | 4.89 | 248.4 |
+| pronator_teres_ulnar | FJ1516 × 1.9734 | 9.7 | 4.9 | 1.99 | 101.0 |
 | pronator_quadratus | FJ1503 | 6.6 | 2.8 | 2.34 | 118.9 |
 | supinator | FJ1505 | 11.3 | 3.3 | 3.42 | 173.9 |
 | anconeus | FJ1485 | 7.5 | 4.4 | 1.70 | 86.2 |
@@ -187,12 +187,12 @@ Peak force is the specific tension, 50.8 N/cm² (source `saul2015`), times the m
 
 The same, summed over the atlas surfaces that make up one muscle of the published tables. Measured volumes are the mean and standard deviation of ten young adults, five of them women, from magnetic resonance images (source `holzbaur2007vol`, Table 2); the published model's peak forces are those of a 50th-percentile man with a specific tension of 140 N/cm² at the shoulder and elbow and 45 N/cm² in the forearm and hand (source `holzbaur2005`, Table 1).
 
-| muscle | atlas surfaces | atlas volume (cm³) | measured volume (cm³) | model peak force (N) | published model's peak force (N) |
+| muscle | atlas surfaces | volume (cm³; the atlas's times any size factor) | measured volume (cm³) | model peak force (N) | published model's peak force (N) |
 |---|---|---|---|---|---|
-| BIC | biceps_long, biceps_short | 169.5 | 143.7 (68.7) | 702.8 | 1059.9 (BIClong + BICshort) |
-| BRA | brachialis | 76.7 | 143.7 (63.7) | 453.1 | 987.3 (BRA) |
-| BRD | brachioradialis | 79.1 | 65.1 (36.0) | 232.3 | 261.3 (BRD) |
-| PT | pronator_teres, pronator_teres_ulnar | 17.1 | 38.4 (17.2) | 177.1 | 566.2 (PT) |
+| BIC | biceps_long, biceps_short | 125.8 | 143.7 (68.7) | 521.9 | 1059.9 (BIClong + BICshort) |
+| BRA | brachialis | 128.1 | 143.7 (63.7) | 756.6 | 987.3 (BRA) |
+| BRD | brachioradialis | 56.2 | 65.1 (36.0) | 164.9 | 261.3 (BRD) |
+| PT | pronator_teres, pronator_teres_ulnar | 33.7 | 38.4 (17.2) | 349.4 | 566.2 (PT) |
 | PQ | pronator_quadratus | 6.6 | 11.2 (5.8) | 118.9 | 75.5 (PQ) |
 | SUP | supinator | 11.3 | 19.7 (8.4) | 173.9 | 476.0 (SUP) |
 | ANC | anconeus | 7.5 | 10.8 (5.2) | 86.2 | 350.0 (ANC) |

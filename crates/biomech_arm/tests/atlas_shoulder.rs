@@ -814,24 +814,27 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // Since modelling round M-A (before: 0.33°, 0.01°, 11.01, 0.87 and
     // 10.14 J, 0.82, 0.70 and 0.60); the chapter is to follow.
     let quoted = Quoted {
-        strayed: 0.32,
+        strayed: 0.35,
         ended: 0.01,
         // 9.90 J with the ulna and radius sharing one centre of mass (until
         // the line-model round wrist-hand gave each its own bone); 9.88 and
         // 9.01 J before that round held the wrist tendons under their
         // retinacula; 9.85 and 8.98 before round P17's 85 mm medial head of
         // triceps. 0.30°, 9.89 and 9.03 J before shoulder round 2 freed the
-        // front of the deltoid from the humeral neck.
-        work: 9.91,
+        // front of the deltoid from the humeral neck; with that round, 0.30°,
+        // 9.91 and 9.04 J before tissue round 14 set the elbow muscles at
+        // their measured shares.
+        work: 10.16,
         lost: 0.87,
-        gained: 9.04,
+        gained: 9.29,
         tendons: 0.0,
         // Infraspinatus 0.80, the middle and front of the deltoid 0.68 and
-        // 0.56 before shoulder round 2.
+        // 0.56 before shoulder round 2; 0.61, 0.76 and 0.65 after it, before
+        // tissue round 14.
         activations: [
-            ("infraspinatus", 0.61),
-            ("deltoid_acromial", 0.76),
-            ("deltoid_clavicular", 0.65),
+            ("infraspinatus", 0.60),
+            ("deltoid_acromial", 0.74),
+            ("deltoid_clavicular", 0.60),
         ],
     };
     check_quoted(&run, &quoted)
@@ -886,18 +889,22 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // 10.64 and 9.77 J with the ulna and radius sharing one centre of
         // mass, before the same round gave each its own bone. 1.57°, 0.08°,
         // 10.63, 9.76 and 0.54 J before shoulder round 2 freed the front of
-        // the deltoid from the humeral neck.
-        strayed: 1.69,
-        ended: 0.07,
-        work: 10.52,
+        // the deltoid from the humeral neck; 1.69°, 0.07°, 10.52, 9.65 and
+        // 0.41 J after it, before tissue round 14 found each tendon's rate of
+        // stretch in the present pose (P21) and set the elbow muscles at
+        // their measured shares.
+        strayed: 0.32,
+        ended: 0.02,
+        work: 10.81,
         lost: 0.87,
-        gained: 9.65,
-        tendons: 0.41,
-        // 0.78, 0.68, 0.56 before shoulder round 2.
+        gained: 9.94,
+        tendons: 0.52,
+        // 0.78, 0.68, 0.56 before shoulder round 2; 0.60, 0.76, 0.65 after
+        // it, before tissue round 14.
         activations: [
-            ("infraspinatus", 0.60),
-            ("deltoid_acromial", 0.76),
-            ("deltoid_clavicular", 0.65),
+            ("infraspinatus", 0.59),
+            ("deltoid_acromial", 0.73),
+            ("deltoid_clavicular", 0.61),
         ],
     };
     check_quoted(&run, &quoted)

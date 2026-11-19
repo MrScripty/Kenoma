@@ -100,7 +100,10 @@ pub struct Strength {
     pub name: String,
     /// The atlas surface and the volume it encloses, in m³; `None` for a
     /// muscle the atlas does not draw.
+    /// Since tissue round 14 the volume is the atlas's times `size_factor`.
     pub surface: Option<(String, f64)>,
+    /// The volume factor of `spec.toml` (`size`), 1 without one.
+    pub size_factor: f64,
     /// For a muscle the atlas does not draw: the volume stated for it in
     /// the specification, in m³, if its peak force is made from one.
     pub stated_volume: Option<f64>,
@@ -1321,9 +1324,22 @@ pub fn build(
 
         // Peak force from the volume the surface encloses.
         let fibres = &muscle.fibres;
+        // Tissue round 14: a muscle of the atlas scaled to its measured
+        // size keeps its fibre length, so its cross-section and peak force
+        // scale with its volume (PCSA = V / L0, holzbaur2007vol).
+        let factor = muscle.size.as_ref().map_or(1.0, |size| size.volume_factor);
+        if muscle.size.is_some() && surface.is_none() {
+            return Err(spec_error(
+                muscle,
+                "a size factor scales an atlas surface's volume, and this muscle has none",
+            ));
+        }
+        let atlas_volume = surface
+            .as_ref()
+            .map(|(_, surface)| surface.mesh.signed_volume().abs());
         let volume = surface
             .as_ref()
-            .map(|(file, surface)| (file.clone(), surface.mesh.signed_volume().abs()));
+            .map(|(file, surface)| (file.clone(), surface.mesh.signed_volume().abs() * factor));
         let peak_force = match (
             volume.as_ref().map(|(_, v)| *v),
             fibres.peak_force_n,
@@ -1348,6 +1364,7 @@ pub fn build(
         strengths.push(Strength {
             name: muscle.name.clone(),
             surface: volume.clone(),
+            size_factor: factor,
             stated_volume: fibres.volume_m3,
             optimal_fibre_length: fibres.optimal_fibre_length_m,
             peak_force,
@@ -1447,8 +1464,25 @@ pub fn build(
                 source: fibres.source.clone(),
                 note: fibres.locator.clone(),
             },
-            match &volume {
-                Some((file, volume)) => Provenance {
+            match (&volume, &muscle.size) {
+                (Some((file, volume)), Some(size)) => Provenance {
+                    of: "peak_force".into(),
+                    kind: "derived".into(),
+                    source: spec.specific_tension.source.clone(),
+                    note: format!(
+                        "Specific tension {} N/cm² times the cross-section, which is the volume \
+                         over the optimal fibre length. The volume is {:.1} cm³: the {:.1} cm³ \
+                         enclosed by the atlas surface {file} (with whatever tendon the atlas \
+                         draws as part of it) times {:.4}, its measured size (tissue round 14): \
+                         {}",
+                        (spec.specific_tension.pa * 1e-3).round() / 10.0,
+                        volume * 1e6,
+                        atlas_volume.unwrap_or_default() * 1e6,
+                        size.volume_factor,
+                        size.locator
+                    ),
+                },
+                (Some((file, volume)), None) => Provenance {
                     of: "peak_force".into(),
                     kind: "derived".into(),
                     source: spec.specific_tension.source.clone(),
@@ -1460,7 +1494,7 @@ pub fn build(
                         volume * 1e6
                     ),
                 },
-                None if fibres.volume_m3.is_some() => Provenance {
+                (None, _) if fibres.volume_m3.is_some() => Provenance {
                     of: "peak_force".into(),
                     kind: "derived".into(),
                     source: fibres.volume_source.clone().unwrap_or_default(),
@@ -1474,7 +1508,7 @@ pub fn build(
                         fibres.volume_note.clone().unwrap_or_default()
                     ),
                 },
-                None => Provenance {
+                (None, _) => Provenance {
                     of: "peak_force".into(),
                     kind: "measured".into(),
                     source: fibres.source.clone(),
@@ -1524,6 +1558,15 @@ pub fn build(
                 note: tendon.note.clone(),
             },
         ];
+        // Tissue round 14: where the size factor comes from.
+        if let Some(size) = &muscle.size {
+            definition.provenance.push(Provenance {
+                of: "peak_force: size".into(),
+                kind: "derived".into(),
+                source: size.source.clone(),
+                note: format!("Volume factor {}: {}", size.volume_factor, size.locator),
+            });
+        }
         report.push(format!("**{}** — {}.", muscle.name, notes.join("; ")));
         measured.insert(muscle.name.clone(), found);
         muscles.push(definition);

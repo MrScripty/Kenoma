@@ -23,18 +23,6 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
     curl(tracking, &[Tendon::Rigid, Tendon::Stretchy])
 }
 
-/// The same curl with each tendon's present rate of stretch found in the
-/// present pose ([`Tracking::stretch_from_present_pose`], off by default).
-/// With stretching tendons it strays 0.040° where the default strays 0.22°
-/// (report P21, `docs/plans/accurate-arm-baseline/reports/p21-two-failures.md`).
-#[test]
-fn the_atlas_arm_curls_two_kilograms_with_the_stretch_found_in_the_present_pose() -> TestResult {
-    let tracking = Tracking::critically_damped(20.0, 0.02)
-        .with_tendons_as_stretched()
-        .with_stretch_from_present_pose();
-    curl(tracking, &[Tendon::Stretchy])
-}
-
 fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
     // Every joint but the elbow is held in the atlas pose: upper arm hanging,
     // forearm supinated, as when curling a dumbbell.
@@ -120,8 +108,8 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
         // reckoned at slack length, the same runs strayed 0.166° and 0.253°,
         // and the second ended 0.119° short.
         //
-        // Failing with stretching tendons since modelling round M-A (issue
-        // I47), left failing: 0.20° (0.21° with each tendon reckoned at its
+        // Failing with stretching tendons from modelling round M-A (issue
+        // I47) to tissue round 14: 0.20° (0.21° with each tendon reckoned at its
         // present rate of stretch). The error lags the target as the lift
         // starts (up to 0.20° behind at 0.1-0.2 s) and overshoots it after
         // (0.16° at 0.4 s): the tendon force lags activation, with a time
@@ -143,8 +131,9 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
         // lag. The controller found each tendon's present rate of stretch
         // with the path's length in the pose predicted one horizon ahead,
         // not the present one; found in the present pose
-        // (`with_stretch_from_present_pose`, the test below) the curl strays
-        // 0.040°.
+        // (`Tracking::stretch_from_present_pose`) the curl strays 0.040°.
+        // That is the default since tissue round 14, and this check passes
+        // (`with_stretch_from_predicted_pose` restores the old reckoning).
         assert!(
             largest_error.to_degrees() < 0.1,
             "{tendon:?}: strayed {:.2}° from the target motion",

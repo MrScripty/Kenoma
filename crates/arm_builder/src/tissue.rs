@@ -85,8 +85,13 @@ struct TissueSpec {
     fascia: Vec<FasciaSpec>,
 }
 
+mod size;
 mod triceps;
 pub use triceps::Options;
+
+/// Tissue round 14: each muscle's volume factor from `spec.toml`
+/// (`size.volume_factor`), by name; a muscle not named keeps its atlas size.
+pub type Sizes = BTreeMap<String, f64>;
 
 /// An intermuscular septum, constructed as a rigid sheet carried by its
 /// bone (`tissue-spec.toml`; R10a's stage 1). It runs up the ridge of the
@@ -267,15 +272,25 @@ fn section(
     for index in 0..mesh.triangles().len() {
         let corners = mesh.triangle(index);
         let heights = corners.map(|p| height(&p));
-        // The segment where the plane cuts the triangle, in the order its
-        // edges run, so that every segment of a closed section turns the
-        // same way.
+        // The segment where the plane cuts the triangle.
         let mut cut = Vec::new();
         for k in 0..3 {
             let (a, b) = (k, (k + 1) % 3);
             if (heights[a] < 0.0) != (heights[b] < 0.0) {
                 let t = heights[a] / (heights[a] - heights[b]);
                 cut.push(corners[a] + (corners[b] - corners[a]) * t);
+            }
+        }
+        // Tissue round 14: turned by the triangle's own orientation (along
+        // axis × normal), so that every segment of a closed section turns
+        // the same way. The order the edges run in, used before, turns a
+        // segment one way or the other depending on which corner lies alone
+        // on its side of the plane; the sections of the atlas surfaces then
+        // partly cancelled (brachialis's largest 3.5 cm² for 7.2 cm²).
+        let normal = (corners[1] - corners[0]).cross(&(corners[2] - corners[0]));
+        if let [p, q] = cut.as_mut_slice() {
+            if (*q - *p).dot(&axis.cross(&normal)) < 0.0 {
+                std::mem::swap(p, q);
             }
         }
         if let [p, q] = cut.as_slice() {
@@ -932,6 +947,7 @@ pub fn build(
     atlas: &Atlas,
     arm_directory: &Path,
     arm: &ArmDefinition,
+    sizes: &Sizes,
     check: bool,
 ) -> Result<(), BuildError> {
     build_from(
@@ -942,6 +958,7 @@ pub fn build(
         &Options::new(),
         check,
         &Surfaces::Atlas,
+        sizes,
     )
     .map(|_| ())
 }
@@ -963,6 +980,7 @@ pub fn build_variant(
     out_directory: &Path,
     arm: &ArmDefinition,
     options: &Options,
+    sizes: &Sizes,
     check: bool,
 ) -> Result<TissueExtras, BuildError> {
     build_from(
@@ -973,6 +991,7 @@ pub fn build_variant(
         options,
         check,
         &Surfaces::Atlas,
+        sizes,
     )
 }
 
@@ -1010,6 +1029,10 @@ pub fn build_volume(
         &Options::new(),
         check,
         &Surfaces::Volume(file),
+        // Tissue round 14 scales the atlas surfaces only: the volume's
+        // shared surfaces belong to the volume's own rules (`arm_volume`),
+        // and scaling one would open gaps against its neighbours.
+        &Sizes::new(),
     )
     .map(|_| ())
 }
@@ -1053,6 +1076,7 @@ fn build_from(
     options: &Options,
     check: bool,
     source: &Surfaces,
+    sizes: &Sizes,
 ) -> Result<TissueExtras, BuildError> {
     let mut extras = TissueExtras::default();
     let mut spec: TissueSpec = toml::from_str(&read(&arm_directory.join("tissue-spec.toml"))?)?;
@@ -1508,7 +1532,9 @@ fn build_from(
         let (origin, origin_rule) = if matches!(from.on, AttachedTo::Bone { .. })
             && !measured_origin
         {
-            let volume = rounded(surface.mesh.signed_volume() * 1e3) / 1e3;
+            // At the size the line muscle has (tissue round 14).
+            let volume = rounded(surface.mesh.signed_volume() * 1e3) / 1e3
+                * sizes.get(&muscle.name).copied().unwrap_or(1.0);
             let line = arm
                 .muscles
                 .iter()
@@ -1777,6 +1803,59 @@ fn build_from(
         articularis_note = Some(built.note);
     }
     let arm = &arm_with;
+
+    // Tissue round 14: muscles scaled to their measured size, after their
+    // ends were found on the atlas surface, with the ends (and any held
+    // area) unmoved ([`size`]).
+    let mut size_notes = Vec::new();
+    for (index, muscle) in spec.muscles.iter().enumerate() {
+        let Some(&factor) = sizes.get(&muscle.name) else {
+            continue;
+        };
+        let ends = &prepared[index];
+        let surface = &surfaces[index];
+        let mut fixed = vec![false; surface.mesh.vertices().len()];
+        for &vertex in ends
+            .origin
+            .iter()
+            .chain(&ends.insertion)
+            .chain(ends.held.iter().flat_map(|(_, vertices, _)| vertices))
+        {
+            fixed[vertex] = true;
+        }
+        let (Some(from), Some(to)) = (
+            surface.centre_of(&ends.origin),
+            surface.centre_of(&ends.insertion),
+        ) else {
+            return Err(spec_error(muscle, "a scaled muscle needs both ends"));
+        };
+        let bone_distance: Vec<f64> = surface
+            .mesh
+            .vertices()
+            .iter()
+            .map(|p| {
+                bones
+                    .values()
+                    .map(|(bone, _)| bone.signed_distance(p))
+                    .fold(f64::INFINITY, f64::min)
+            })
+            .collect();
+        let found = size::scaled(surface, &fixed, &bone_distance, reach, &from, &to, factor)?;
+        size_notes.push(format!(
+            "**{}** — volume factor {factor:.4}: {:.1} → {:.1} cm³; belly scaled {:.4} across \
+             the line from origin to insertion; largest section {:.2} → {:.2} cm²; largest \
+             move {:.1} mm; {} end and held vertices unmoved",
+            muscle.name,
+            found.volume_before * 1e6,
+            found.volume_after * 1e6,
+            found.belly_scale,
+            found.largest_before * 1e4,
+            found.largest_after * 1e4,
+            found.largest_move * 1e3,
+            fixed.iter().filter(|&&f| f).count(),
+        ));
+        surfaces[index] = Surface::new(found.mesh);
+    }
 
     // The surfaces made free of overlap with the bones the bodies are kept
     // out of and with each other, outside the muscles' ends (issue I46).
@@ -2382,6 +2461,26 @@ fn build_from(
             report.push('\n');
         }
     }
+    if !size_notes.is_empty() {
+        report.push_str(&format!(
+            "\n## Muscles scaled to their measured size (tissue round 14)\n\nThe volume factors \
+             of `spec.toml` (`size`), which also scale the line muscles' peak forces. Each \
+             surface is scaled across the line from its origin's centre to its insertion's, \
+             fully where a section is at least {:.0} % of the largest and not at all below {:.0} \
+             % (the free tendons), each vertex about its section's centre, and less near bone: \
+             none within the contact reach, fully beyond {:.0} mm more, so that a face lying on \
+             bone stays on it; the ends are unmoved; one belly scale is bisected to the volume. \
+             Constructed (`crates/arm_builder/src/tissue/size.rs`).\n\n",
+            size::BELLY_SHARE * 100.0,
+            size::TENDON_SHARE * 100.0,
+            size::BONE_BAND * 1e3,
+        ));
+        for note in &size_notes {
+            report.push_str("- ");
+            report.push_str(note);
+            report.push('\n');
+        }
+    }
     if !tendon_notes.is_empty() {
         report.push_str("\n## Tendons thinned to their measured size\n\n");
         for note in &tendon_notes {
@@ -2475,7 +2574,8 @@ mod tests {
         let atlas = Atlas::open(&root.join("models").join("atlas").join("bodyparts3d"))?;
         let arm: ArmDefinition = serde_json::from_str(&read(&arm_directory.join("arm.json"))?)?;
         let check = std::env::var("KENOMA_TISSUE_WRITE").is_err();
-        build(&atlas, &arm_directory, &arm, check)?;
+        // The committed tissue keeps the atlas sizes (tissue round 14).
+        build(&atlas, &arm_directory, &arm, &Sizes::new(), check)?;
         Ok(())
     }
 }

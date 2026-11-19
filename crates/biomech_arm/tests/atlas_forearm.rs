@@ -818,17 +818,8 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     let (found, _) = strength(&arm, "wrist_flexion", &at_measured_peak)?;
     println!("flexion at 40° of flexion: {found:.1} N·m | {mean} ({sd})");
     assert!(((found - mean) / sd).abs() < 1.0, "{found:.1} N·m at 40°");
-    // The peak lies in extension, at 50° (it has since modelling round M-A;
-    // this check, written when the peak was at full extension, asked for
-    // more than 50° and went unchecked behind the failing extension check).
-    assert!(
-        (-60.0..=-40.0).contains(&at_flexion),
-        "the model's flexion peak is at {at_flexion}°"
-    );
-    assert!(
-        (1.5..=2.5).contains(&deviations[0]),
-        "flexion {deviations:?}"
-    );
+    // The flexion peak itself is checked against the measurement at the end
+    // of this test (tissue round 14).
     let full_extension = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", -79.0)])?;
     let (passive_flexion, _) = passive(&arm, "wrist_flexion", &full_extension)?;
     println!("passive flexion moment at full extension: {passive_flexion:.1} N·m | 1.2 measured");
@@ -839,6 +830,24 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     // deviation axis, 19 mm, is at the upper end of those measured (12 to
     // 24 mm).
     assert!((1.5..=3.0).contains(&deviations[3]), "ulnar {deviations:?}");
+    // The flexion peak against the measurement (restored in tissue round 14
+    // at the owner's direction; checked last so that it hides none of the
+    // checks above). The ten men's mean flexion moment peaked at 40° of
+    // flexion (delp1996, abstract); the model's peak must lie within one
+    // 10° step of it and within one standard deviation of their peak, as
+    // extension is held. FAILING, a measured disagreement until its cause
+    // is fixed: the model's flexion moment rises as the wrist extends, to
+    // 19.3 N·m at 50° of extension (+1.9 SD), because its flexors are near
+    // optimal length with the wrist straight and their leverage hardly
+    // changes with angle (see the flexion comment above). The line-model
+    // round wrist-hand had re-baselined these checks to the model's own
+    // peak (40–60° of extension, 1.5–2.5 SD); they are not to be loosened
+    // to fit the model.
+    assert!(
+        (30.0..=50.0).contains(&at_flexion),
+        "the model's flexion peak is at {at_flexion}° (measured: 40° of flexion)"
+    );
+    assert!(deviations[0].abs() < 1.0, "flexion {deviations:?}");
     Ok(())
 }
 
@@ -1332,6 +1341,62 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
     ];
     let atlas = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../models/atlas/bodyparts3d/original/release4.0_isa_obj99");
+    // The atlas volume of a muscle, from its path's note.
+    let atlas_volume = |name: &str| -> Result<f64, Box<dyn Error>> {
+        let muscle = arm
+            .definition
+            .muscles
+            .iter()
+            .find(|m| m.name == name)
+            .ok_or_else(|| format!("no muscle {name}"))?;
+        let note = &muscle
+            .provenance
+            .iter()
+            .find(|entry| entry.of == "path")
+            .ok_or("no path provenance")?
+            .note;
+        let file = note
+            .strip_prefix("Atlas surface ")
+            .and_then(|rest| rest.split('.').next())
+            .ok_or("the path's note does not name the atlas surface")?;
+        let text = std::fs::read_to_string(atlas.join(format!("{file}.obj")))?;
+        Ok(parse_obj(&text)?.welded().signed_volume().abs() * 1e-9)
+    };
+    // Tissue round 14: the elbow flexors at holzbaur2007vol's measured
+    // shares of the elbow set, the set keeping the atlas's total (triceps,
+    // at its share already, is not scaled): each factor recomputed here
+    // from the atlas surfaces and Table 2's volume fractions.
+    let elbow_set: [(&str, &[&str]); 5] = [
+        ("BIC", &["biceps_long", "biceps_short"]),
+        ("BRA", &["brachialis"]),
+        ("BRD", &["brachioradialis"]),
+        ("PT", &["pronator_teres", "pronator_teres_ulnar"]),
+        (
+            "TRI",
+            &["triceps_long", "triceps_lateral", "triceps_medial"],
+        ),
+    ];
+    let fractions = measurements("b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv")?;
+    let mut groups = Vec::new();
+    for (row_name, members) in elbow_set {
+        let volume = members
+            .iter()
+            .map(|name| atlas_volume(name))
+            .sum::<Result<f64, _>>()?;
+        let fraction = number(
+            row(&fractions, "abbreviation", row_name)?,
+            "volume_fraction_mean_frac",
+        )?;
+        groups.push((row_name, members, volume, fraction));
+    }
+    let set_volume: f64 = groups.iter().map(|g| g.2).sum();
+    let set_fraction: f64 = groups.iter().map(|g| g.3).sum();
+    let size_factor = |name: &str| -> f64 {
+        groups
+            .iter()
+            .find(|g| g.0 != "TRI" && g.1.contains(&name))
+            .map_or(1.0, |g| set_volume * g.3 / set_fraction / g.2)
+    };
     for muscle in &arm.definition.muscles {
         let note = |of: &str| {
             muscle
@@ -1475,9 +1540,15 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
         let text = std::fs::read_to_string(atlas.join(format!("{file}.obj")))?;
         // The atlas is in millimetres.
         let volume = parse_obj(&text)?.welded().signed_volume().abs() * 1e-9;
-        let expected = tension * volume / muscle.optimal_fibre_length;
+        let expected = tension * volume * size_factor(&muscle.name) / muscle.optimal_fibre_length;
+        // The specification states the size factors to four decimals.
+        let tolerance = if size_factor(&muscle.name) == 1.0 {
+            1e-6
+        } else {
+            1e-4
+        };
         assert!(
-            (muscle.peak_force - expected).abs() < 1e-6 * expected,
+            (muscle.peak_force - expected).abs() < tolerance * expected,
             "{}: peak force {} N against {expected} N",
             muscle.name,
             muscle.peak_force
