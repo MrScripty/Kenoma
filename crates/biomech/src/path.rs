@@ -165,6 +165,17 @@ impl MusclePath {
                 ends,
                 held,
             },
+            Obstacle::EllipticCylinder {
+                point,
+                axis,
+                major,
+                radii,
+            } => Obstacle::EllipticCylinder {
+                point: kinematics.point(item.link, &point)?,
+                axis: rotation * axis,
+                major: rotation * major,
+                radii,
+            },
         })
     }
 

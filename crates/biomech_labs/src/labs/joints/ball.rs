@@ -95,6 +95,7 @@ impl BallOnLayer {
             foundation,
             damping: 0.0,
             damping_depth: 0.0,
+            layers: None,
         });
         Ok(Self {
             skeleton,

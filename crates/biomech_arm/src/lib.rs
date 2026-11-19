@@ -15,6 +15,7 @@ pub mod carpus;
 pub mod cartilage_layers;
 pub mod definition;
 pub mod elbow_incongruity;
+pub mod elbow_layers;
 pub mod elbow_seating;
 pub mod girdle;
 pub mod grasp;
@@ -332,6 +333,26 @@ pub fn path_on(
                         ends: ends.map(|[low, high]| (low, high)),
                         held: *held,
                     }
+                }
+            }
+            Surface::EllipticCylinder {
+                point,
+                axis,
+                major,
+                radii,
+            } => {
+                let axis = vector(axis).normalize();
+                // The major direction made exactly perpendicular to the axis.
+                let major = vector(major);
+                let major = (major - axis * axis.dot(&major)).normalize();
+                Obstacle::EllipticCylinder {
+                    point: vector(point) - body.reference_origin,
+                    axis,
+                    major,
+                    radii: (
+                        positive(owner, "an elliptic cylinder's radius", radii[0])?,
+                        positive(owner, "an elliptic cylinder's radius", radii[1])?,
+                    ),
                 }
             }
         };

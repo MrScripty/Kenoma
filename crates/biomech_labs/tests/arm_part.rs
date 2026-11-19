@@ -112,7 +112,8 @@ fn chapter(path: &str) -> Result<String, Failure> {
 // The arm, piece by piece
 
 /// Each muscle of the model and the paths it is drawn with, sorted as the
-/// chapter sorts them: 15 paths at the shoulder, 8 at the elbow, 4 turning
+/// chapter sorts them: 18 paths at the shoulder (infraspinatus in two parts
+/// and subscapularis in three since shoulder round 3), 8 at the elbow, 4 turning
 /// the forearm, 8 at the wrist and 10 for the fingers and thumb.
 const MUSCLES: [(&str, &[&str]); 32] = [
     (
@@ -120,9 +121,19 @@ const MUSCLES: [(&str, &[&str]); 32] = [
         &["deltoid_clavicular", "deltoid_acromial", "deltoid_spinal"],
     ),
     ("supraspinatus", &["supraspinatus"]),
-    ("infraspinatus", &["infraspinatus"]),
+    (
+        "infraspinatus",
+        &["infraspinatus_superior", "infraspinatus_inferior"],
+    ),
     ("teres minor", &["teres_minor"]),
-    ("subscapularis", &["subscapularis"]),
+    (
+        "subscapularis",
+        &[
+            "subscapularis_superior",
+            "subscapularis_middle",
+            "subscapularis_inferior",
+        ],
+    ),
     ("teres major", &["teres_major"]),
     (
         "pectoralis major",
@@ -212,19 +223,19 @@ fn the_model_has_the_bones_joints_muscles_and_ligaments_the_chapter_names() -> T
         .find(|body| body.name == "hand")
         .ok_or("no hand")?;
     assert_eq!(hand.meshes.len(), 27, "bone surfaces of the wrist and hand");
-    // 32 muscles on 45 paths, every path in exactly one muscle.
+    // 32 muscles on 48 paths, every path in exactly one muscle.
     let paths: BTreeSet<&str> = arm
         .model
         .muscles()
         .iter()
         .map(|muscle| muscle.name.as_str())
         .collect();
-    assert_eq!(paths.len(), 45);
+    assert_eq!(paths.len(), 48);
     let listed: Vec<&str> = MUSCLES
         .iter()
         .flat_map(|(_, paths)| paths.iter().copied())
         .collect();
-    assert_eq!(listed.len(), 45);
+    assert_eq!(listed.len(), 48);
     assert_eq!(listed.iter().copied().collect::<BTreeSet<_>>(), paths);
     // Five ligament bundles at the real elbow, three medial and two lateral.
     let elbow: ElbowDefinition = serde_json::from_str(ATLAS_ELBOW_JSON)?;
@@ -533,7 +544,9 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
     // Step 5: turning the arm inward and outward.
     let turning = lab("joint-levers", &[("joint", joint("shoulder_rotation")?)])?.frame();
     for path in [
-        "subscapularis",
+        "subscapularis superior",
+        "subscapularis middle",
+        "subscapularis inferior",
         "deltoid clavicular",
         "pectoralis major clavicular",
         "pectoralis major sternocostal",
@@ -547,7 +560,12 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
             "{path}"
         );
     }
-    for path in ["infraspinatus", "teres minor", "latissimus dorsi inferior"] {
+    for path in [
+        "infraspinatus superior",
+        "infraspinatus inferior",
+        "teres minor",
+        "latissimus dorsi inferior",
+    ] {
         assert!(
             readout(&turning, &format!("{path}: moment arm"))? < 0.0,
             "{path}"

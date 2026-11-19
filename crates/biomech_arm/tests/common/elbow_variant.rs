@@ -11,7 +11,15 @@
 //! - `olecranon:D` / `coronoid:D`: the notch's arc lengthened by D degrees
 //!   at that tip (joint round 6);
 //! - `lateral:D` / `medial:D`: the notch widened by D mm at that edge
-//!   (joint round 7).
+//!   (joint round 7);
+//! - `flat`: the trochlea's profile continuation instead of its fitted
+//!   lateral flank (joint round 8);
+//! - `narrow`: the notch at its fitted width, not widened laterally to
+//!   MULTIS's extent (joint round 8);
+//! - `rectangle`: the widened part's whole rectangle bears, not only the
+//!   measured outline (joint round 8);
+//! - `uniform`: one combined cartilage thickness per pair, not the map
+//!   (joint round 8).
 //!
 //! Unset, the definition is unchanged.
 
@@ -39,6 +47,24 @@ pub fn apply(definition: &mut ElbowDefinition) -> String {
             "rigid" => definition.radial_play = None,
             "congruent" => definition.humeroulnar.incongruity = None,
             "thin" => definition.humeroulnar.cartilage.thickness *= 0.5,
+            // Joint round 8's parts, each off by its own name.
+            "flat" => definition.humeroulnar.flank = None,
+            "uniform" => {
+                definition.humeroulnar.layers = None;
+                definition.humeroradial.layers = None;
+            }
+            "rectangle" => definition.humeroulnar.outline = None,
+            "narrow" => {
+                let notch = &mut definition.humeroulnar;
+                if let Some(fitted) = notch.notch_along_fitted.take() {
+                    let share =
+                        (fitted[1] - fitted[0]) / (notch.notch_along[1] - notch.notch_along[0]);
+                    notch.notch_grid[0] = (notch.notch_grid[0] as f64 * share).round() as usize;
+                    notch.notch_along = fitted;
+                    notch.outline = None;
+                    notch.articular_cells = None;
+                }
+            }
             other => match other.split_once(':') {
                 // `olecranon:D` / `coronoid:D`: the notch's arc lengthened
                 // (or, negative, shortened) by D degrees at that tip (joint

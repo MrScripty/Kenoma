@@ -288,8 +288,8 @@ fn measure(
         .filter(|d| d.is_finite())
         .fold(0.0, f64::max);
 
-    let (insertion, limit) = match &muscle.insertion.same_as {
-        Some(name) => (other(name)?.insertion, furthest),
+    let (insertion, limit, chosen_insertion) = match &muscle.insertion.same_as {
+        Some(name) => (other(name)?.insertion, furthest, Vec::new()),
         None => {
             let touching: Vec<usize> = surface
                 .touching(bone(&muscle.insertion.bone)?, reach)
@@ -326,7 +326,7 @@ fn measure(
                 .iter()
                 .map(|&v| distance[v])
                 .fold(f64::INFINITY, f64::min);
-            (centre, start.min(furthest))
+            (centre, start.min(furthest), chosen)
         }
     };
 
@@ -349,6 +349,54 @@ fn measure(
         .map(|(along, _)| *along)
         .fold(0.0, f64::max);
     let mut centreline = surface.centreline(&from_tip, BAND, end);
+    // Shoulder round 3: one part of a broad muscle runs between its bands of
+    // the origin and insertion areas; the centreline stays the whole
+    // muscle's (it sets the shoulder sphere the muscle lies on).
+    let (origin, insertion) = match &muscle.part {
+        None => (origin, insertion),
+        Some(part) => {
+            let (Some(whole_origin), Some(_)) =
+                (patches.get(&End::Origin), patches.get(&End::Insertion))
+            else {
+                return Err(spec_error(
+                    muscle,
+                    "a part needs its own origin and insertion areas",
+                ));
+            };
+            let way = crate::muscle_parts::across(whole_origin, &(insertion - origin))
+                .ok_or_else(|| spec_error(muscle, "no direction across its origin area"))?;
+            let (at, area) = (surface.mesh.vertices(), &surface.area);
+            let mut ends = Vec::new();
+            for (end, vertices) in [(End::Origin, &sources), (End::Insertion, &chosen_insertion)] {
+                let chosen = crate::muscle_parts::band(vertices, at, area, &way, part);
+                let centre = surface
+                    .centre_of(&chosen)
+                    .ok_or_else(|| spec_error(muscle, "an empty band"))?;
+                let band_area: f64 = chosen.iter().map(|&v| area[v]).sum();
+                notes.push(format!(
+                    "part {} of {}: {:.1} cm² of the {} area, its centre {:.1} mm from the whole \
+                     area's",
+                    part.index + 1,
+                    part.of,
+                    band_area * 1e4,
+                    match end {
+                        End::Origin => "origin",
+                        End::Insertion => "insertion",
+                    },
+                    (centre
+                        - match end {
+                            End::Origin => origin,
+                            End::Insertion => insertion,
+                        })
+                    .norm()
+                        * 1e3
+                ));
+                patches.insert(end, patch(&chosen));
+                ends.push(centre);
+            }
+            (ends[0], ends[1])
+        }
+    };
     centreline.push(insertion);
     Ok((
         Measured {
@@ -1332,7 +1380,8 @@ pub fn build(
                             .iter()
                             .filter_map(|wrap| match wrap.surface {
                                 WrapSurface::Sphere { radius, .. } => Some(radius),
-                                WrapSurface::Cylinder { .. } => None,
+                                WrapSurface::Cylinder { .. }
+                                | WrapSurface::EllipticCylinder { .. } => None,
                             })
                             .fold(head_radius, f64::max);
                         let top = (frames.shoulder - cylinder.point).dot(&cylinder.axis) - ball;
@@ -1384,7 +1433,10 @@ pub fn build(
         // Tissue round 14: a muscle of the atlas scaled to its measured
         // size keeps its fibre length, so its cross-section and peak force
         // scale with its volume (PCSA = V / L0, holzbaur2007vol).
-        let factor = muscle.size.as_ref().map_or(1.0, |size| size.volume_factor);
+        // Shoulder round 3: a part of a broad muscle takes its share of the
+        // surface's volume (`muscle_parts.rs`).
+        let factor = muscle.size.as_ref().map_or(1.0, |size| size.volume_factor)
+            * crate::muscle_parts::share(muscle.part.as_ref());
         if muscle.size.is_some() && surface.is_none() {
             return Err(spec_error(
                 muscle,
@@ -1619,6 +1671,27 @@ pub fn build(
                 note: tendon.note.clone(),
             },
         ];
+        // Shoulder round 3: the part of a broad muscle this line stands for.
+        if let Some(part) = &muscle.part {
+            definition.provenance.push(Provenance {
+                of: "path, peak_force: part".into(),
+                kind: "derived".into(),
+                source: part.source.clone(),
+                note: format!(
+                    "Part {} of {} of the atlas surface {}: from band {} of {} bands of equal area \
+                     of its origin area to the same band of its insertion area, counted from the \
+                     highest across its line of pull, with 1/{} of the surface's volume (the \
+                     volume stated under peak_force is this part's). {}",
+                    part.index + 1,
+                    part.of,
+                    muscle.mesh.as_deref().unwrap_or_default(),
+                    part.index + 1,
+                    part.of,
+                    part.of,
+                    part.note
+                ),
+            });
+        }
         // Tissue round 14: where the size factor comes from.
         if let Some(size) = &muscle.size {
             definition.provenance.push(Provenance {

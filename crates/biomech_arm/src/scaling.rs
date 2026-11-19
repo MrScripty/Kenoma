@@ -66,6 +66,12 @@ fn scale_surface(surface: &mut Surface, length: f64) {
                 *end *= length;
             }
         }
+        Surface::EllipticCylinder { point, radii, .. } => {
+            scale3(point, length);
+            for radius in radii {
+                *radius *= length;
+            }
+        }
     }
 }
 

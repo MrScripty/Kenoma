@@ -3001,9 +3001,9 @@
     },
     {
       "name": "deltoid_clavicular",
-      "peak_force": 285.068760691,
+      "peak_force": 340.372100265,
       "optimal_fibre_length": 0.098,
-      "tendon_slack_length": 0.0375318271,
+      "tendon_slack_length": 0.0331364565,
       "pennation": 0.3839724354,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -3018,9 +3018,9 @@
         {
           "body": "humerus",
           "at": [
-            0.0816117775,
-            1.2124849764,
-            0.2007600221
+            0.0816473399,
+            1.2124895413,
+            0.2007877139
           ]
         }
       ],
@@ -3029,13 +3029,24 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
-            "sphere": {
-              "centre": [
-                0.0755013737,
-                1.3147194006,
-                0.164417474
+            "cylinder": {
+              "point": [
+                0.0721202671,
+                1.2112666209,
+                0.1933691502
               ],
-              "radius": 0.0280414744
+              "axis": [
+                0.0224038174,
+                0.9814208892,
+                -0.1905547355
+              ],
+              "radius": 0.0118938147,
+              "sense": "negative",
+              "least_turn": -0.9443648373,
+              "ends": [
+                -0.1799331929,
+                0.0841961024
+              ]
             }
           }
         }
@@ -3051,7 +3062,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1468 (55.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 65.7 cm³: the 55.0 cm³ enclosed by the atlas surface FJ1468 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3063,19 +3074,25 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 80.3 to 176.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 80.3 to 167.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.194: Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "deltoid_acromial",
-      "peak_force": 438.2448154863,
+      "peak_force": 523.2643096907,
       "optimal_fibre_length": 0.108,
       "tendon_slack_length": 0.0371589176,
       "pennation": 0.2617993878,
@@ -3133,7 +3150,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1467 (93.2 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 111.2 cm³: the 93.2 cm³ enclosed by the atlas surface FJ1467 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3152,12 +3169,18 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.194: Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "deltoid_spinal",
-      "peak_force": 631.3491846253,
+      "peak_force": 753.8309264426,
       "optimal_fibre_length": 0.137,
       "tendon_slack_length": 0.0729255759,
       "pennation": 0.3141592654,
@@ -3215,7 +3238,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1513 (170.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 203.3 cm³: the 170.3 cm³ enclosed by the atlas surface FJ1513 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3234,12 +3257,18 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.194: Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "supraspinatus",
-      "peak_force": 310.7873734585,
+      "peak_force": 462.0475881207,
       "optimal_fibre_length": 0.055,
       "tendon_slack_length": 0.0339337734,
       "pennation": 0.2967059728,
@@ -3289,7 +3318,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1506 (33.6 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 50.0 cm³: the 33.6 cm³ enclosed by the atlas surface FJ1506 (with whatever tendon the atlas draws as part of it) times 1.4867, its measured size (tissue round 14): Supraspinatus (SUPRA): atlas 33.65 cm3; share 0.0469 (2.0 of the set's 42.6 per cent); factor 1.4867. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.2 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3308,31 +3337,37 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.4867: Supraspinatus (SUPRA): atlas 33.65 cm3; share 0.0469 (2.0 of the set's 42.6 per cent); factor 1.4867. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.2 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
-      "name": "infraspinatus",
-      "peak_force": 710.377015975,
+      "name": "infraspinatus_superior",
+      "peak_force": 401.2564574735,
       "optimal_fibre_length": 0.076,
-      "tendon_slack_length": 0.027644524,
+      "tendon_slack_length": 0.0155309768,
       "pennation": 0.3490658504,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.0196963486,
-            1.2703100742,
-            0.0956214792
+            0.026308954,
+            1.2983497655,
+            0.1003471188
           ]
         },
         {
           "body": "humerus",
           "at": [
-            0.0671662519,
-            1.3189762613,
-            0.184077593
+            0.0689984468,
+            1.322468944,
+            0.1837023102
           ]
         }
       ],
@@ -3347,7 +3382,7 @@
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.0213387073
+              "radius": 0.0213416999
             }
           }
         }
@@ -3363,13 +3398,13 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1500 (106.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 60.0 cm³: the 106.3 cm³ enclosed by the atlas surface FJ1500 (with whatever tendon the atlas draws as part of it) times 1.1297, its measured size (tissue round 14): Infraspinatus (INFRA; every part of the one atlas surface): atlas 106.28 cm3; share 0.1127 (4.8 of the set's 42.6 per cent); factor 1.1297. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.8 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
           "kind": "derived",
           "source": "bodyparts3d-2009",
-          "note": "Atlas surface FJ1500. Infraspinatus, from the hollow below the spine of the shoulder blade round the back of the head of the humerus to its greater tubercle."
+          "note": "Atlas surface FJ1500. Superior part of infraspinatus (1 of 2, from the upper half of its origin in the hollow below the spine of the shoulder blade, by area, round the back of the head of the humerus to the upper half of its footprint on the greater tubercle)."
         },
         {
           "of": "tendon_slack_length",
@@ -3382,12 +3417,110 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "path, peak_force: part",
+          "kind": "derived",
+          "source": "ackland2008",
+          "note": "Part 1 of 2 of the atlas surface FJ1500: from band 1 of 2 bands of equal area of its origin area to the same band of its insertion area, counted from the highest across its line of pull, with 1/2 of the surface's volume (the volume stated under peak_force is this part's). ackland2008 measured the moment arms of a superior and an inferior part of infraspinatus (eight shoulders); its boundary between them is not reproduced, and the parts here are of equal origin area (judgement; origin area predicts the volume of the large cuff muscles, vanbeesel2025). Shoulder round 3: one line through the whole muscle's centre passed below the joint centre and adducted at 28 degrees of abduction, where the superior part was measured to abduct with 13.4 mm."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.1297: Infraspinatus (INFRA; every part of the one atlas surface): atlas 106.28 cm3; share 0.1127 (4.8 of the set's 42.6 per cent); factor 1.1297. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.8 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        }
+      ]
+    },
+    {
+      "name": "infraspinatus_inferior",
+      "peak_force": 401.2564574735,
+      "optimal_fibre_length": 0.076,
+      "tendon_slack_length": 0.0437345268,
+      "pennation": 0.3490658504,
+      "tendon_strain_at_peak_force": 0.049,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0131449859,
+            1.2425300733,
+            0.0909396062
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0653398059,
+            1.3154945375,
+            0.1844516984
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0220277416
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, INFRA (fibre length, within the measured series: 6.57, 7.60 and 6.97 cm; register finding cuff-fibre-length-series). Pennation 20 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 19 (register finding cuff-pennation-by-method)"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 60.0 cm³: the 106.3 cm³ enclosed by the atlas surface FJ1500 (with whatever tendon the atlas draws as part of it) times 1.1297, its measured size (tissue round 14): Infraspinatus (INFRA; every part of the one atlas surface): atlas 106.28 cm3; share 0.1127 (4.8 of the set's 42.6 per cent); factor 1.1297. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.8 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1500. Inferior part of infraspinatus (2 of 2, from the lower half of its origin in the hollow below the spine of the shoulder blade, by area, round the back of the head of the humerus to the lower half of its footprint on the greater tubercle)."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "measured",
+          "source": "ward2006cuff",
+          "note": "The path length in the stated pose less the fibres at 1.178 of optimal length. Sarcomere length 3.18 micrometres in ten cadaver shoulders fixed with the arm at the side (no abduction, flexion or rotation), divided by the 2.70 micrometres the source normalises fibre lengths to, which is also the sarcomere length the fibre-length table is normalised to (Table 1 of the source)."
+        },
+        {
+          "of": "tendon_strain_at_peak_force",
+          "kind": "assumed",
+          "source": "degroote2016",
+          "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "path, peak_force: part",
+          "kind": "derived",
+          "source": "ackland2008",
+          "note": "Part 2 of 2 of the atlas surface FJ1500: from band 2 of 2 bands of equal area of its origin area to the same band of its insertion area, counted from the highest across its line of pull, with 1/2 of the surface's volume (the volume stated under peak_force is this part's). ackland2008 measured the moment arms of a superior and an inferior part of infraspinatus (eight shoulders); its boundary between them is not reproduced, and the parts here are of equal origin area (judgement; origin area predicts the volume of the large cuff muscles, vanbeesel2025). Shoulder round 3: one line through the whole muscle's centre passed below the joint centre and adducted at 28 degrees of abduction, where the superior part was measured to abduct with 13.4 mm."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.1297: Infraspinatus (INFRA; every part of the one atlas surface): atlas 106.28 cm3; share 0.1127 (4.8 of the set's 42.6 per cent); factor 1.1297. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.8 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "teres_minor",
-      "peak_force": 225.0426103807,
+      "peak_force": 188.8782628925,
       "optimal_fibre_length": 0.074,
       "tendon_slack_length": 0.0188471863,
       "pennation": 0.3839724354,
@@ -3437,7 +3570,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1508 (32.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 27.5 cm³: the 32.8 cm³ enclosed by the atlas surface FJ1508 (with whatever tendon the atlas draws as part of it) times 0.8393, its measured size (tissue round 14): Teres minor (TMIN): atlas 32.78 cm3; share 0.0258 (1.1 of the set's 42.6 per cent); factor 0.8393. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +0.7 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3456,31 +3589,37 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.8393: Teres minor (TMIN): atlas 32.78 cm3; share 0.0258 (1.1 of the set's 42.6 per cent); factor 0.8393. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +0.7 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
-      "name": "subscapularis",
-      "peak_force": 380.9195588887,
+      "name": "subscapularis_superior",
+      "peak_force": 450.881784538,
       "optimal_fibre_length": 0.062,
-      "tendon_slack_length": 0.0479765703,
+      "tendon_slack_length": 0.0411427314,
       "pennation": 0.3665191429,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.0306680154,
-            1.2883706622,
-            0.084998337
+            0.0333307007,
+            1.3125757729,
+            0.0791234132
           ]
         },
         {
           "body": "humerus",
           "at": [
-            0.0958084063,
-            1.319215988,
-            0.157883324
+            0.0927158193,
+            1.3238129172,
+            0.1528691728
           ]
         }
       ],
@@ -3495,7 +3634,7 @@
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.0213651235
+              "radius": 0.0221833654
             }
           }
         }
@@ -3511,13 +3650,13 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1504 (46.5 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
           "kind": "derived",
           "source": "bodyparts3d-2009",
-          "note": "Atlas surface FJ1504. Subscapularis, from the front of the shoulder blade across the front of the head of the humerus to its lesser tubercle."
+          "note": "Atlas surface FJ1504. Superior part of subscapularis (1 of 3, from the upper third of its origin on the front of the shoulder blade, by area, across the front of the head of the humerus to the upper third of its footprint on the lesser tubercle)."
         },
         {
           "of": "tendon_slack_length",
@@ -3530,12 +3669,196 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "path, peak_force: part",
+          "kind": "derived",
+          "source": "ackland2008",
+          "note": "Part 1 of 3 of the atlas surface FJ1504: from band 1 of 3 bands of equal area of its origin area to the same band of its insertion area, counted from the highest across its line of pull, with 1/3 of the surface's volume (the volume stated under peak_force is this part's). ackland2008 measured the moment arms of a superior, a middle and an inferior part of subscapularis (eight shoulders); its boundaries are not reproduced, and the parts here are of equal origin area (judgement; origin area predicts the volume of the large cuff muscles, vanbeesel2025). Shoulder round 3: one line through the whole muscle's centre passed the joint centre on the wrong side for the middle part in flexion at the start."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 3.551: Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        }
+      ]
+    },
+    {
+      "name": "subscapularis_middle",
+      "peak_force": 450.881784538,
+      "optimal_fibre_length": 0.062,
+      "tendon_slack_length": 0.0476549634,
+      "pennation": 0.3665191429,
+      "tendon_strain_at_peak_force": 0.049,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0321863328,
+            1.2894709308,
+            0.084521509
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0963057292,
+            1.3197713342,
+            0.1580410931
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0218915741
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "zhang2024",
+          "note": "Fibre length pooled, weighted by number: 6.00 cm (ward2006cuff, n 10), 6.36 (mathewson2014, n 12) and 6.18 (zhang2024, n 20): (6.00 x 10 + 6.36 x 12 + 6.18 x 20)/42 = 6.19 cm, in place of holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (register finding cuff-fibre-length-series). Pennation 21 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 20 (register finding cuff-pennation-by-method)"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1504. Middle part of subscapularis (2 of 3, from the middle third of its origin on the front of the shoulder blade, by area, across the front of the head of the humerus to the middle third of its footprint on the lesser tubercle)."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "measured",
+          "source": "ward2006cuff",
+          "note": "The path length in the stated pose less the fibres at 0.933 of optimal length. Sarcomere length 2.52 micrometres in ten cadaver shoulders fixed with the arm at the side (no abduction, flexion or rotation), divided by the 2.70 micrometres the source normalises fibre lengths to, which is also the sarcomere length the fibre-length table is normalised to (Table 1 of the source)."
+        },
+        {
+          "of": "tendon_strain_at_peak_force",
+          "kind": "assumed",
+          "source": "degroote2016",
+          "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "path, peak_force: part",
+          "kind": "derived",
+          "source": "ackland2008",
+          "note": "Part 2 of 3 of the atlas surface FJ1504: from band 2 of 3 bands of equal area of its origin area to the same band of its insertion area, counted from the highest across its line of pull, with 1/3 of the surface's volume (the volume stated under peak_force is this part's). ackland2008 measured the moment arms of a superior, a middle and an inferior part of subscapularis (eight shoulders); its boundaries are not reproduced, and the parts here are of equal origin area (judgement; origin area predicts the volume of the large cuff muscles, vanbeesel2025). Shoulder round 3: one line through the whole muscle's centre passed the joint centre on the wrong side for the middle part in flexion at the start."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 3.551: Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        }
+      ]
+    },
+    {
+      "name": "subscapularis_inferior",
+      "peak_force": 450.881784538,
+      "optimal_fibre_length": 0.062,
+      "tendon_slack_length": 0.0588857095,
+      "pennation": 0.3665191429,
+      "tendon_strain_at_peak_force": 0.049,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.026389276,
+            1.2627603307,
+            0.0914337422
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0984898821,
+            1.3138203822,
+            0.1629371893
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0225925816
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "zhang2024",
+          "note": "Fibre length pooled, weighted by number: 6.00 cm (ward2006cuff, n 10), 6.36 (mathewson2014, n 12) and 6.18 (zhang2024, n 20): (6.00 x 10 + 6.36 x 12 + 6.18 x 20)/42 = 6.19 cm, in place of holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (register finding cuff-fibre-length-series). Pennation 21 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 20 (register finding cuff-pennation-by-method)"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1504. Inferior part of subscapularis (3 of 3, from the lower third of its origin on the front of the shoulder blade, by area, across the front of the head of the humerus to the lower third of its footprint on the lesser tubercle)."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "measured",
+          "source": "ward2006cuff",
+          "note": "The path length in the stated pose less the fibres at 0.933 of optimal length. Sarcomere length 2.52 micrometres in ten cadaver shoulders fixed with the arm at the side (no abduction, flexion or rotation), divided by the 2.70 micrometres the source normalises fibre lengths to, which is also the sarcomere length the fibre-length table is normalised to (Table 1 of the source)."
+        },
+        {
+          "of": "tendon_strain_at_peak_force",
+          "kind": "assumed",
+          "source": "degroote2016",
+          "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "path, peak_force: part",
+          "kind": "derived",
+          "source": "ackland2008",
+          "note": "Part 3 of 3 of the atlas surface FJ1504: from band 3 of 3 bands of equal area of its origin area to the same band of its insertion area, counted from the highest across its line of pull, with 1/3 of the surface's volume (the volume stated under peak_force is this part's). ackland2008 measured the moment arms of a superior, a middle and an inferior part of subscapularis (eight shoulders); its boundaries are not reproduced, and the parts here are of equal origin area (judgement; origin area predicts the volume of the large cuff muscles, vanbeesel2025). Shoulder round 3: one line through the whole muscle's centre passed the joint centre on the wrong side for the middle part in flexion at the start."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 3.551: Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "teres_major",
-      "peak_force": 174.4871053046,
+      "peak_force": 151.5420509571,
       "optimal_fibre_length": 0.109,
       "tendon_slack_length": 0.0364694841,
       "pennation": 0.2792526803,
@@ -3596,7 +3919,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1507 (37.4 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 32.5 cm³: the 37.4 cm³ enclosed by the atlas surface FJ1507 (with whatever tendon the atlas draws as part of it) times 0.8685, its measured size (tissue round 14): Teres major (TMAJ): atlas 37.44 cm3; share 0.0305 (1.3 of the set's 42.6 per cent); factor 0.8685. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +0.7 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3615,14 +3938,20 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.8685: Teres major (TMAJ): atlas 37.44 cm3; share 0.0305 (1.3 of the set's 42.6 per cent); factor 0.8685. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +0.7 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "pectoralis_major_clavicular",
-      "peak_force": 166.624433408,
+      "peak_force": 94.9925894859,
       "optimal_fibre_length": 0.144,
-      "tendon_slack_length": 0.0218247701,
+      "tendon_slack_length": 0.0105435513,
       "pennation": 0.2967059728,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -3648,20 +3977,6 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
-            "sphere": {
-              "centre": [
-                0.0755013737,
-                1.3147194006,
-                0.164417474
-              ],
-              "radius": 0.0471044599
-            }
-          }
-        },
-        {
-          "after_point": 0,
-          "body": "humerus",
-          "surface": {
             "cylinder": {
               "point": [
                 0.0748924416,
@@ -3678,7 +3993,7 @@
               "least_turn": -1.6100757716,
               "ends": [
                 -0.2110409108,
-                0.0289111699
+                0.0530883844
               ]
             }
           }
@@ -3695,7 +4010,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1447 (47.2 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 26.9 cm³: the 47.2 cm³ enclosed by the atlas surface FJ1447 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3707,21 +4022,27 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 95.6 to 223.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 95.6 to 200.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.5701: Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "pectoralis_major_sternocostal",
-      "peak_force": 1461.8070315658,
+      "peak_force": 833.3761886957,
       "optimal_fibre_length": 0.138,
-      "tendon_slack_length": 0.0954464,
+      "tendon_slack_length": 0.0814897917,
       "pennation": 0.436332313,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -3747,20 +4068,6 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
-            "sphere": {
-              "centre": [
-                0.0755013737,
-                1.3147194006,
-                0.164417474
-              ],
-              "radius": 0.0517109824
-            }
-          }
-        },
-        {
-          "after_point": 0,
-          "body": "humerus",
-          "surface": {
             "cylinder": {
               "point": [
                 0.0760296937,
@@ -3777,7 +4084,7 @@
               "least_turn": -2.1049514166,
               "ends": [
                 -0.2247646394,
-                0.0105809188
+                0.0393646558
               ]
             }
           }
@@ -3794,7 +4101,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1464 (397.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 226.4 cm³: the 397.1 cm³ enclosed by the atlas surface FJ1464 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3806,21 +4113,27 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 155.1 to 285.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 155.1 to 258.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.5701: Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "pectoralis_major_abdominal",
-      "peak_force": 92.4138958387,
+      "peak_force": 52.6851620176,
       "optimal_fibre_length": 0.138,
-      "tendon_slack_length": 0.1467991304,
+      "tendon_slack_length": 0.1338562604,
       "pennation": 0.436332313,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -3846,20 +4159,6 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
-            "sphere": {
-              "centre": [
-                0.0755013737,
-                1.3147194006,
-                0.164417474
-              ],
-              "radius": 0.0467860103
-            }
-          }
-        },
-        {
-          "after_point": 0,
-          "body": "humerus",
-          "surface": {
             "cylinder": {
               "point": [
                 0.0765007827,
@@ -3876,7 +4175,7 @@
               "least_turn": -2.7123165772,
               "ends": [
                 -0.2403556879,
-                -0.0000851577
+                0.0237736073
               ]
             }
           }
@@ -3893,7 +4192,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1446 (25.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 14.3 cm³: the 25.1 cm³ enclosed by the atlas surface FJ1446 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3905,19 +4204,25 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 212.1 to 331.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 212.1 to 305.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.5701: Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "coracobrachialis",
-      "peak_force": 115.0012512941,
+      "peak_force": 122.9708380087,
       "optimal_fibre_length": 0.093,
       "tendon_slack_length": 0.059926064,
       "pennation": 0.471238898,
@@ -3967,7 +4272,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1488 (21.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 22.5 cm³: the 21.1 cm³ enclosed by the atlas surface FJ1488 (with whatever tendon the atlas draws as part of it) times 1.0693, its measured size (tissue round 14): Coracobrachialis (CORACO): atlas 21.05 cm3; share 0.0211 (0.9 of the set's 42.6 per cent); factor 1.0693. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.2 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3986,6 +4291,12 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.0693: Coracobrachialis (CORACO): atlas 21.05 cm3; share 0.0211 (0.9 of the set's 42.6 per cent); factor 1.0693. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.2 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
@@ -5015,7 +5326,7 @@
       "rhythm": [
         0.02,
         -0.32,
-        0.1
+        0.2
       ]
     },
     "flexion": "shoulder_flexion",
@@ -5056,7 +5367,12 @@
         "bone": "scapula"
       },
       {
-        "muscle": "infraspinatus",
+        "muscle": "infraspinatus_superior",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "infraspinatus_inferior",
         "point": 0,
         "bone": "scapula"
       },
@@ -5066,7 +5382,12 @@
         "bone": "scapula"
       },
       {
-        "muscle": "subscapularis",
+        "muscle": "subscapularis_superior",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "subscapularis_inferior",
         "point": 0,
         "bone": "scapula"
       },
@@ -5094,93 +5415,108 @@
     "tendon_slack_lengths": [
       {
         "muscle": "biceps_long",
-        "tendon_slack_length": 0.2195407631,
-        "note": "The fixed-girdle value 215.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+4.5 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
+        "tendon_slack_length": 0.2194012925,
+        "note": "The fixed-girdle value 215.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+4.4 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
       },
       {
         "muscle": "biceps_short",
-        "tendon_slack_length": 0.1720693249,
-        "note": "The fixed-girdle value 168.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.1 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
+        "tendon_slack_length": 0.1717613352,
+        "note": "The fixed-girdle value 168.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.8 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
       },
       {
         "muscle": "deltoid_clavicular",
-        "tendon_slack_length": 0.047727084,
-        "note": "The fixed-girdle value 37.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+10.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0405413502,
+        "note": "The fixed-girdle value 33.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+7.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "deltoid_acromial",
-        "tendon_slack_length": 0.0371521039,
-        "note": "The fixed-girdle value 37.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.0 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0369571804,
+        "note": "The fixed-girdle value 37.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "deltoid_spinal",
-        "tendon_slack_length": 0.072457085,
-        "note": "The fixed-girdle value 72.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0729491943,
+        "note": "The fixed-girdle value 72.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+0.0 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "supraspinatus",
-        "tendon_slack_length": 0.0302092367,
-        "note": "The fixed-girdle value 33.9 mm changed by the change the moving girdle makes to its length in the calibration pose (-3.7 mm), so that the fibres keep the operating length of the calibration (`supraspinatus`)."
+        "tendon_slack_length": 0.0301559078,
+        "note": "The fixed-girdle value 33.9 mm changed by the change the moving girdle makes to its length in the calibration pose (-3.8 mm), so that the fibres keep the operating length of the calibration (`supraspinatus`)."
       },
       {
-        "muscle": "infraspinatus",
-        "tendon_slack_length": 0.0259860162,
-        "note": "The fixed-girdle value 27.6 mm changed by the change the moving girdle makes to its length in the calibration pose (-1.7 mm), so that the fibres keep the operating length of the calibration (`infraspinatus`)."
+        "muscle": "infraspinatus_superior",
+        "tendon_slack_length": 0.0122382746,
+        "note": "The fixed-girdle value 15.5 mm changed by the change the moving girdle makes to its length in the calibration pose (-3.3 mm), so that the fibres keep the operating length of the calibration (`infraspinatus`)."
+      },
+      {
+        "muscle": "infraspinatus_inferior",
+        "tendon_slack_length": 0.0430767246,
+        "note": "The fixed-girdle value 43.7 mm changed by the change the moving girdle makes to its length in the calibration pose (-0.7 mm), so that the fibres keep the operating length of the calibration (`infraspinatus`)."
       },
       {
         "muscle": "teres_minor",
-        "tendon_slack_length": 0.0197443723,
+        "tendon_slack_length": 0.0197443492,
         "note": "The fixed-girdle value 18.8 mm changed by the change the moving girdle makes to its length in the calibration pose (+0.9 mm), so that the fibres keep the operating length of the calibration (`teres_minor`)."
       },
       {
-        "muscle": "subscapularis",
-        "tendon_slack_length": 0.050062397,
-        "note": "The fixed-girdle value 48.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.1 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
+        "muscle": "subscapularis_superior",
+        "tendon_slack_length": 0.0423460858,
+        "note": "The fixed-girdle value 41.1 mm changed by the change the moving girdle makes to its length in the calibration pose (+1.2 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
+      },
+      {
+        "muscle": "subscapularis_middle",
+        "tendon_slack_length": 0.0592773574,
+        "note": "The fixed-girdle value 47.7 mm changed by the change the moving girdle makes to its length in the calibration pose (+11.6 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
+      },
+      {
+        "muscle": "subscapularis_inferior",
+        "tendon_slack_length": 0.0620190471,
+        "note": "The fixed-girdle value 58.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.1 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
       },
       {
         "muscle": "teres_major",
-        "tendon_slack_length": 0.0366189128,
-        "note": "The fixed-girdle value 36.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+0.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0363535733,
+        "note": "The fixed-girdle value 36.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_clavicular",
-        "tendon_slack_length": 0.0204546936,
-        "note": "The fixed-girdle value 21.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-1.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0045214424,
+        "note": "The fixed-girdle value 10.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-6.0 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_sternocostal",
-        "tendon_slack_length": 0.0948075153,
-        "note": "The fixed-girdle value 95.4 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.6 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0779119832,
+        "note": "The fixed-girdle value 81.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.6 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_abdominal",
-        "tendon_slack_length": 0.1429637016,
-        "note": "The fixed-girdle value 146.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.8 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.131658591,
+        "note": "The fixed-girdle value 133.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-2.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "coracobrachialis",
-        "tendon_slack_length": 0.0654392444,
-        "note": "The fixed-girdle value 59.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+5.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0683757378,
+        "note": "The fixed-girdle value 59.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+8.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_superior",
-        "tendon_slack_length": 0.0415807785,
-        "note": "The fixed-girdle value 37.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+4.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0442568195,
+        "note": "The fixed-girdle value 37.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+7.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_middle",
-        "tendon_slack_length": 0.0497552785,
-        "note": "The fixed-girdle value 44.3 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+5.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.051514776,
+        "note": "The fixed-girdle value 44.3 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+7.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_inferior",
-        "tendon_slack_length": 0.0664619809,
-        "note": "The fixed-girdle value 63.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+3.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0676688696,
+        "note": "The fixed-girdle value 63.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+4.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "triceps_long",
-        "tendon_slack_length": 0.1578053572,
-        "note": "The fixed-girdle value 154.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.8 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
+        "tendon_slack_length": 0.1579564817,
+        "note": "The fixed-girdle value 154.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.9 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
       }
     ],
     "wraps": [
@@ -5209,7 +5545,31 @@
         }
       },
       {
-        "muscle": "infraspinatus",
+        "muscle": "infraspinatus_superior",
+        "after_point": 0,
+        "surface": {
+          "cylinder": {
+            "point": [
+              0.0349199245,
+              1.3496643889,
+              0.1592670954
+            ],
+            "axis": [
+              0.9833771265,
+              -0.1239808326,
+              -0.1326581329
+            ],
+            "radius": 0.0045,
+            "sense": "shortest",
+            "ends": [
+              0.0,
+              0.0736404153
+            ]
+          }
+        }
+      },
+      {
+        "muscle": "infraspinatus_inferior",
         "after_point": 0,
         "surface": {
           "cylinder": {
@@ -5242,9 +5602,9 @@
           0.1369504708
         ],
         "humerus": [
-          0.0932374835,
-          1.3289525458,
-          0.1569769727
+          0.0932526617,
+          1.3289599053,
+          0.1570274218
         ],
         "head_centre": [
           0.0755013737,
@@ -5276,9 +5636,9 @@
           0.136351
         ],
         "humerus": [
-          0.0836501825,
-          1.3364883804,
-          0.158741075
+          0.0835723231,
+          1.3364604021,
+          0.1585266593
         ],
         "head_centre": [
           0.0755013737,
@@ -5286,7 +5646,7 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0477602043,
+        "zero_load_length": 0.0450590573,
         "law": {
           "linear": {
             "stiffness": 36700.0,
@@ -5320,12 +5680,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0359670693,
+        "zero_load_length": 0.0362641277,
         "law": {
           "veronda_westmann": {
             "c1": 360000.0,
             "c2": 4.6,
-            "area": 0.000157745257244568
+            "area": 0.00014831409574900798
           }
         },
         "provenance": [
@@ -5339,7 +5699,7 @@
             "of": "area",
             "kind": "calibrated",
             "source": "moore2010",
-            "note": "The band's cross-section times 5.34, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
+            "note": "The band's cross-section times 5.02, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
           }
         ]
       },
@@ -5361,12 +5721,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0473757688,
+        "zero_load_length": 0.0477219313,
         "law": {
           "veronda_westmann": {
             "c1": 360000.0,
             "c2": 4.6,
-            "area": 0.00013466058545268
+            "area": 0.00012660959393208
           }
         },
         "provenance": [
@@ -5380,7 +5740,7 @@
             "of": "area",
             "kind": "calibrated",
             "source": "moore2010",
-            "note": "The band's cross-section times 5.34, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
+            "note": "The band's cross-section times 5.02, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
           }
         ]
       },
@@ -5392,9 +5752,9 @@
           0.1482085105
         ],
         "humerus": [
-          0.0520585825,
-          1.3101453932,
-          0.1658412248
+          0.0520579673,
+          1.3101423958,
+          0.1658213245
         ],
         "head_centre": [
           0.0755013737,
@@ -5402,12 +5762,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0482266366,
+        "zero_load_length": 0.0482644997,
         "law": {
           "veronda_westmann": {
             "c1": 160000.0,
             "c2": 9.3,
-            "area": 0.0000854987844144
+            "area": 0.0000803870437664
           }
         },
         "provenance": [
@@ -5421,13 +5781,13 @@
             "of": "zero_load_length",
             "kind": "derived",
             "source": "nourissat2024",
-            "note": "Its shortest length where nourissat2024 found it fully taut, 48.2 mm, over one plus 0.000, the strain at which the anterior band is fully taut at that study's angles when its zero-load length is its length in moore2010's strain-free posture."
+            "note": "Its shortest length where nourissat2024 found it fully taut, 48.3 mm, over one plus 0.000, the strain at which the anterior band is fully taut at that study's angles when its zero-load length is its length in moore2010's strain-free posture."
           },
           {
             "of": "area",
             "kind": "calibrated",
             "source": "moore2010",
-            "note": "The band's cross-section times 5.34, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
+            "note": "The band's cross-section times 5.02, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
           }
         ]
       },
@@ -5449,12 +5809,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0366556479,
+        "zero_load_length": 0.0348095201,
         "law": {
           "veronda_westmann": {
             "c1": 340000.0,
             "c2": 8.5,
-            "area": 0.00023725912674996003
+            "area": 0.00022307404645176
           }
         },
         "provenance": [
@@ -5468,7 +5828,7 @@
             "of": "area",
             "kind": "calibrated",
             "source": "moore2010",
-            "note": "The band's cross-section times 5.34, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
+            "note": "The band's cross-section times 5.02, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
           }
         ]
       }
@@ -5531,7 +5891,7 @@
         "name": "trapezius_transverse",
         "peak_force": 220.1327106991,
         "optimal_fibre_length": 0.1015,
-        "tendon_slack_length": 0.0529778522,
+        "tendon_slack_length": 0.0542603552,
         "pennation": 0.0,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
@@ -5576,7 +5936,7 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 131.0 to 177.9 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 133.6 to 177.9 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       },
@@ -5584,7 +5944,7 @@
         "name": "trapezius_ascending",
         "peak_force": 596.5616262793,
         "optimal_fibre_length": 0.119,
-        "tendon_slack_length": 0.051777551,
+        "tendon_slack_length": 0.0524489588,
         "pennation": 0.0,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
@@ -5629,7 +5989,7 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 161.7 to 179.9 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 162.8 to 180.1 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       },
@@ -5637,7 +5997,7 @@
         "name": "rhomboid_minor",
         "peak_force": 27.402398197,
         "optimal_fibre_length": 0.0986,
-        "tendon_slack_length": 0.0429552874,
+        "tendon_slack_length": 0.0440841941,
         "pennation": 0.0,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
@@ -5682,15 +6042,15 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 108.0 to 175.1 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 107.8 to 177.6 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       },
       {
         "name": "rhomboid_major",
-        "peak_force": 89.5529686544,
-        "optimal_fibre_length": 0.1159288958,
-        "tendon_slack_length": 0.0407317742,
+        "peak_force": 89.9536618203,
+        "optimal_fibre_length": 0.1154124975,
+        "tendon_slack_length": 0.040550337,
         "pennation": 0.0,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
@@ -5723,7 +6083,7 @@
             "of": "optimal_fibre_length",
             "kind": "measured",
             "source": "chadwick2014",
-            "note": "das3.osim, rhomboid_2 to _5, the elements down the medial border below the spine (383 N; 0.1077 to 0.1267 m), force-weighted: 0.120 m, from kleinbreteler1999. ruggiero2016 measured 5.8 cm fascicle pieces in one donor of 104 years. Pennation 0 (ruggiero2016, measured) Bounded by the atlas path: 12.0 cm is longer than 0.74 of the path's middle length 156.7 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 11.6 cm (derived)."
+            "note": "das3.osim, rhomboid_2 to _5, the elements down the medial border below the spine (383 N; 0.1077 to 0.1267 m), force-weighted: 0.120 m, from kleinbreteler1999. ruggiero2016 measured 5.8 cm fascicle pieces in one donor of 104 years. Pennation 0 (ruggiero2016, measured) Bounded by the atlas path: 12.0 cm is longer than 0.74 of the path's middle length 156.0 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 11.5 cm (derived)."
           },
           {
             "of": "peak_force",
@@ -5735,7 +6095,7 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 117.8 to 195.6 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 117.6 to 194.3 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       },
@@ -5743,7 +6103,7 @@
         "name": "levator_scapulae",
         "peak_force": 46.0640768309,
         "optimal_fibre_length": 0.143,
-        "tendon_slack_length": 0.0223889202,
+        "tendon_slack_length": 0.0236586499,
         "pennation": 0.0,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
@@ -5788,24 +6148,24 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 134.4 to 196.4 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 134.1 to 199.2 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       },
       {
         "name": "serratus_anterior_superior",
-        "peak_force": 145.9340692821,
-        "optimal_fibre_length": 0.0722872526,
-        "tendon_slack_length": 0.0052441958,
+        "peak_force": 146.6560667626,
+        "optimal_fibre_length": 0.0719313777,
+        "tendon_slack_length": 0.0052183783,
         "pennation": 0.2932153143,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
           {
             "body": "thorax",
             "at": [
-              0.0923242871,
-              1.3174415159,
-              0.0951977292
+              0.0927653566,
+              1.3174515612,
+              0.0987866355
             ]
           },
           {
@@ -5822,22 +6182,25 @@
             "after_point": 0,
             "body": "thorax",
             "surface": {
-              "cylinder": {
+              "elliptic_cylinder": {
                 "point": [
-                  0.0719188281,
-                  1.3221056761,
-                  0.0534066726
+                  0.0801133854,
+                  1.3238184711,
+                  0.0028763151
                 ],
                 "axis": [
                   -0.1276603525,
                   0.9917338753,
                   0.0129133619
                 ],
-                "radius": 0.0393663394,
-                "sense": "shortest",
-                "ends": [
-                  -0.25,
-                  0.25
+                "major": [
+                  0.9918172981,
+                  0.1276643097,
+                  0.0005208002
+                ],
+                "radii": [
+                  0.0704914011,
+                  0.09536746
                 ]
               }
             }
@@ -5848,13 +6211,13 @@
             "of": "path",
             "kind": "derived",
             "source": "bodyparts3d-2009",
-            "note": "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018). From the centre of 2.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3334, FJ3336, on each bone only its 20 mm furthest from the insertion) to the centre of 5.1 cm² on the scapula between 0.8 and 1 of the scapula's height from its inferior angle; round a cylinder about the thorax's long axis, radius 39.4 mm (the right ribs at its level fit a circle of 40.2 mm; 0.98 of the least of that and the two ends' distances from its axis). This part stands for 0.146 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (9.5, 10.4, 16.4 cm): 12.35, 22.88 and 49.2, of 84.43 (our arithmetic)."
+            "note": "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018). From the centre of 2.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3334, FJ3336, on each bone only its 20 mm furthest from the insertion) to the centre of 5.1 cm² on the scapula between 0.8 and 1 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 70.5 mm forward and 95.4 mm right (71.9 mm and 97.3 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.963 of the way out to the surface, is moved 3.6 mm out onto it. This part stands for 0.146 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (9.5, 10.4, 16.4 cm): 12.35, 22.88 and 49.2, of 84.43 (our arithmetic)."
           },
           {
             "of": "optimal_fibre_length",
             "kind": "measured",
             "source": "chadwick2014",
-            "note": "das3.osim, serr_ant_10 to _12, the elements from the upper ribs to the superior angle, dominated by serr_ant_12 (112 N, 0.0945 m); seth2019 takes 0.0945 m for its superior part; from kleinbreteler1999. Pennation 16.8 degrees, measured for the whole muscle in one donor (ruggiero2016) Bounded by the atlas path: 9.5 cm is longer than 0.971 of the path's middle length 74.4 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 7.2 cm (derived)."
+            "note": "das3.osim, serr_ant_10 to _12, the elements from the upper ribs to the superior angle, dominated by serr_ant_12 (112 N, 0.0945 m); seth2019 takes 0.0945 m for its superior part; from kleinbreteler1999. Pennation 16.8 degrees, measured for the whole muscle in one donor (ruggiero2016) Bounded by the atlas path: 9.5 cm is longer than 0.971 of the path's middle length 74.1 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 7.2 cm (derived)."
           },
           {
             "of": "peak_force",
@@ -5866,24 +6229,24 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 54.8 to 94.0 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 55.9 to 92.3 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       },
       {
         "name": "serratus_anterior_middle",
-        "peak_force": 209.275427912,
-        "optimal_fibre_length": 0.0935656864,
-        "tendon_slack_length": 0.0110360091,
+        "peak_force": 207.5546146008,
+        "optimal_fibre_length": 0.0943414296,
+        "tendon_slack_length": 0.0111275074,
         "pennation": 0.2932153143,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
           {
             "body": "thorax",
             "at": [
-              0.0925166394,
-              1.3046549849,
-              0.0987690522
+              0.0945747813,
+              1.304660527,
+              0.1186900316
             ]
           },
           {
@@ -5900,22 +6263,25 @@
             "after_point": 0,
             "body": "thorax",
             "surface": {
-              "cylinder": {
+              "elliptic_cylinder": {
                 "point": [
-                  0.0809373061,
-                  1.290293566,
-                  0.0552963995
+                  0.084284821,
+                  1.2914125289,
+                  0.0024543574
                 ],
                 "axis": [
                   -0.1276603525,
                   0.9917338753,
                   0.0129133619
                 ],
-                "radius": 0.0443997784,
-                "sense": "shortest",
-                "ends": [
-                  -0.25,
-                  0.25
+                "major": [
+                  0.9918172981,
+                  0.1276643097,
+                  0.0005208002
+                ],
+                "radii": [
+                  0.0848885216,
+                  0.1148452515
                 ]
               }
             }
@@ -5926,13 +6292,13 @@
             "of": "path",
             "kind": "derived",
             "source": "bodyparts3d-2009",
-            "note": "Middle division of serratus anterior, from the lower slip of the second rib and the third rib to the medial border of the scapula (webb2018). From the centre of 7.4 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3336, FJ3338, on each bone only its 20 mm furthest from the insertion) to the centre of 24.0 cm² on the scapula between 0.3 and 0.8 of the scapula's height from its inferior angle; round a cylinder about the thorax's long axis, radius 44.4 mm (the right ribs at its level fit a circle of 56.2 mm; 0.98 of the least of that and the two ends' distances from its axis). This part stands for 0.271 of the surface's volume (see the superior division)."
+            "note": "Middle division of serratus anterior, from the lower slip of the second rib and the third rib to the medial border of the scapula (webb2018). From the centre of 7.4 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3336, FJ3338, on each bone only its 20 mm furthest from the insertion) to the centre of 24.0 cm² on the scapula between 0.3 and 0.8 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 84.9 mm forward and 114.8 mm right (86.6 mm and 117.2 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.828 of the way out to the surface, is moved 20.0 mm out onto it. This part stands for 0.271 of the surface's volume (see the superior division)."
           },
           {
             "of": "optimal_fibre_length",
             "kind": "measured",
             "source": "chadwick2014",
-            "note": "das3.osim, serr_ant_4 to _11, the elements to the medial border (559 N; 0.066 to 0.129 m), force-weighted: 0.104 m, from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle) Bounded by the atlas path: 10.4 cm is longer than 0.93 of the path's middle length 100.6 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 9.4 cm (derived)."
+            "note": "das3.osim, serr_ant_4 to _11, the elements to the medial border (559 N; 0.066 to 0.129 m), force-weighted: 0.104 m, from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle) Bounded by the atlas path: 10.4 cm is longer than 0.93 of the path's middle length 101.4 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 9.4 cm (derived)."
           },
           {
             "of": "peak_force",
@@ -5944,24 +6310,24 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 89.9 to 111.3 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 95.1 to 107.8 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       },
       {
         "name": "serratus_anterior_inferior",
-        "peak_force": 552.3635128604,
-        "optimal_fibre_length": 0.0762621645,
-        "tendon_slack_length": 0.0087313973,
+        "peak_force": 673.0276986014,
+        "optimal_fibre_length": 0.0625894554,
+        "tendon_slack_length": 0.0071659834,
         "pennation": 0.2932153143,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
           {
             "body": "thorax",
             "at": [
-              0.0960694558,
-              1.1847190575,
-              0.1156466315
+              0.0956204259,
+              1.1842738069,
+              0.1454023849
             ]
           },
           {
@@ -5978,22 +6344,25 @@
             "after_point": 0,
             "body": "thorax",
             "surface": {
-              "cylinder": {
+              "elliptic_cylinder": {
                 "point": [
-                  0.0960309912,
-                  1.2049593722,
-                  0.0587802401
+                  0.0953288059,
+                  1.2056169492,
+                  0.0013372136
                 ],
                 "axis": [
                   -0.1276603525,
                   0.9917338753,
                   0.0129133619
                 ],
-                "radius": 0.0560341017,
-                "sense": "shortest",
-                "ends": [
-                  -0.25,
-                  0.25
+                "major": [
+                  0.9918172981,
+                  0.1276643097,
+                  0.0005208002
+                ],
+                "radii": [
+                  0.1045730129,
+                  0.1414763001
                 ]
               }
             }
@@ -6004,13 +6373,13 @@
             "of": "path",
             "kind": "derived",
             "source": "bodyparts3d-2009",
-            "note": "Inferior division of serratus anterior, from the fourth to the ninth ribs to the costal surface of the inferior angle (webb2018). From the centre of 14.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3340, FJ3342, FJ3344, FJ3346, FJ3347, FJ3348, on each bone only its 20 mm furthest from the insertion) to the centre of 22.4 cm² on the scapula between 0 and 0.3 of the scapula's height from its inferior angle; round a cylinder about the thorax's long axis, radius 56.0 mm (the right ribs at its level fit a circle of 79.6 mm; 0.98 of the least of that and the two ends' distances from its axis). This part stands for 0.583 of the surface's volume (see the superior division)."
+            "note": "Inferior division of serratus anterior, from the fourth to the ninth ribs to the costal surface of the inferior angle (webb2018). From the centre of 14.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3340, FJ3342, FJ3344, FJ3346, FJ3347, FJ3348, on each bone only its 20 mm furthest from the insertion) to the centre of 22.4 cm² on the scapula between 0 and 0.3 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 104.6 mm forward and 141.5 mm right (106.7 mm and 144.4 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.794 of the way out to the surface, is moved 29.8 mm out onto it. This part stands for 0.583 of the surface's volume (see the superior division)."
           },
           {
             "of": "optimal_fibre_length",
             "kind": "measured",
             "source": "chadwick2014",
-            "note": "das3.osim, serr_ant_1 to _3, the elements from the lower ribs to the inferior angle (276 N; 0.162 to 0.167 m), force-weighted: 0.164 m; seth2019's inferior part 0.1587 m; from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle) Bounded by the atlas path: 16.4 cm is longer than 0.933 of the path's middle length 81.7 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 7.6 cm (derived)."
+            "note": "das3.osim, serr_ant_1 to _3, the elements from the lower ribs to the inferior angle (276 N; 0.162 to 0.167 m), force-weighted: 0.164 m; seth2019's inferior part 0.1587 m; from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle) Bounded by the atlas path: 16.4 cm is longer than 0.933 of the path's middle length 67.1 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 6.3 cm (derived)."
           },
           {
             "of": "peak_force",
@@ -6022,15 +6391,15 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 69.6 to 93.9 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 25.6 to 108.6 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       },
       {
         "name": "pectoralis_minor",
-        "peak_force": 236.9115153649,
-        "optimal_fibre_length": 0.0798336866,
-        "tendon_slack_length": 0.0282983231,
+        "peak_force": 232.5810475721,
+        "optimal_fibre_length": 0.0813201241,
+        "tendon_slack_length": 0.0288252146,
         "pennation": 0.2059488517,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
@@ -6063,7 +6432,7 @@
             "of": "optimal_fibre_length",
             "kind": "measured",
             "source": "chadwick2014",
-            "note": "das3.osim, pect_min_1 to _4 (307 N; 0.0765 to 0.1381 m), force-weighted: 0.108 m, from kleinbreteler1999; ruggiero2016 measured 9.0 cm (normalised to 2.7 micrometres) in one donor of 104 years. Pennation 11.8 degrees (ruggiero2016, measured) Bounded by the atlas path: 10.8 cm is longer than 0.75 of the path's middle length 106.4 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 8.0 cm (derived)."
+            "note": "das3.osim, pect_min_1 to _4 (307 N; 0.0765 to 0.1381 m), force-weighted: 0.108 m, from kleinbreteler1999; ruggiero2016 measured 9.0 cm (normalised to 2.7 micrometres) in one donor of 104 years. Pennation 11.8 degrees (ruggiero2016, measured) Bounded by the atlas path: 10.8 cm is longer than 0.75 of the path's middle length 108.4 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 8.1 cm (derived)."
           },
           {
             "of": "peak_force",
@@ -6075,11 +6444,52 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 90.6 to 122.3 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 90.5 to 126.3 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       }
     ],
+    "scapulothoracic": {
+      "centre": [
+        0.1027438849,
+        1.1480126512,
+        0.0005871483
+      ],
+      "axes": [
+        [
+          0.9918172981,
+          0.1276643097,
+          0.0005208002
+        ],
+        [
+          -0.1276603525,
+          0.9917338753,
+          0.0129133619
+        ],
+        [
+          0.0011320802,
+          -0.0128741813,
+          0.9999164834
+        ]
+      ],
+      "radii": [
+        0.1101526681,
+        0.234065994,
+        0.1490249874
+      ],
+      "scapula_points": [
+        [
+          0.00540148,
+          1.18396,
+          0.0948473
+        ],
+        [
+          0.0109567,
+          1.298,
+          0.0570538
+        ]
+      ]
+    },
     "provenance": [
       {
         "of": "rhythm",
@@ -6134,6 +6544,12 @@
         "kind": "derived",
         "source": "",
         "note": "Atlas 16.6°; measured composite 6.9° (SD 3.9): matsumura2020 standing 7 (SD 4, n 100) and ludewig2009 5.9 (SE 1, n 11), weighted by number; adopted 9.7°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+      },
+      {
+        "of": "scapulothoracic",
+        "kind": "derived",
+        "source": "seth2016",
+        "note": "The scapulothoracic gliding surface (shoulder round 3; crates/arm_builder/src/scapulothoracic.rs): an ellipsoid with its axes along the thorax's, as seth2016 fits one to each subject's ribs, fitted by least squares to the outer surface of the atlas right ribs FJ3334, FJ3336, FJ3338, FJ3340, FJ3342, FJ3344, FJ3346, FJ3347, FJ3348 (the vertex furthest from the cage's long axis in each 10 mm by 5 degree bin, 541 points), its centre held to the midline as only the right ribs are drawn, then enlarged 1.068 times about its centre so that 95 per cent of those points lie within it (chosen: a path wrapped on it then stays outside the ribs). Semi-axes 110.2 mm forward, 234.1 mm up and 149.0 mm right; RMS radial residual of the least-squares fit 10.8 mm, largest 46.3 mm."
       }
     ]
   },

@@ -28,9 +28,11 @@ mod grasp;
 mod hand_seat;
 mod ligaments;
 mod look;
+mod muscle_parts;
 mod muscles;
 mod pisiform;
 mod report;
+mod scapulothoracic;
 #[cfg(test)]
 mod size_shares;
 mod skeleton;

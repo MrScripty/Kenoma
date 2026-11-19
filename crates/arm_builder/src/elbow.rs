@@ -1363,6 +1363,10 @@ fn definition(
         cartilage: cartilage(thickness.trochlea_mm + notch_layer),
         incongruity: None,
         articular_cells: None,
+        flank: None,
+        notch_along_fitted: None,
+        outline: None,
+        layers: None,
     };
     let ball = humeral.capitellum_radius + thickness.capitellum_mm * MM;
     let humeroradial = HumeroradialDefinition {
@@ -1375,6 +1379,7 @@ fn definition(
         clearance: radial_clearance,
         cartilage: cartilage(thickness.capitellum_mm + dish_layer),
         dish: None,
+        layers: None,
     };
 
     // The six freedoms: slides along the humerus's own directions at the
