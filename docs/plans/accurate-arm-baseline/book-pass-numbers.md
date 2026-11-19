@@ -1034,8 +1034,8 @@ Applied in this round with the tests that quote them (each test's comments keep 
 - **`book/src/arm/anatomy.md`**, the subscapularis rows (79–81): the forces are unchanged (same volumes). Where the text says the parts' insertion bands are cut from the atlas tendon's end, subscapularis's now come from a measured footprint.
   - **Step 4** (line 195) quotes subscapularis's raise-sideways leverage at the side as 10.65, 7.719 and 2.339 mm. The superior part now reads **3.109 mm**; re-read the middle and inferior parts from the lab. `joint_levers_steps_read_as_the_chapter_says` fails until the step is re-quoted. Whether subscapularis is still "on the positive side" at the side should be checked; the sentence may need rewording.
 - **`book/src/arm/scaling.md`**, the Holzbaur table (lines 122–129) and step 2 (line 112):
-  - every man's "Shoulder: raising sideways" and "pulling down" columns moved, because the subscapularis adducts more. M1 raising sideways is **0.47** in the lab against 0.46 in the chapter's test row.
-  - Step 2's range "between 0.46 and 0.74" is now **0.45 to 0.73**.
+  - every man's "Shoulder: raising sideways" and "pulling down" columns moved, because the subscapularis adducts more. After the merge with the labs at 0.96 activation, M1 raising sideways is **0.45** in the lab against the chapter's 0.44.
+  - Step 2's range (0.44 to 0.71 in the chapter after the merged lab fixes) is now **0.43 to 0.70**.
   - `fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold` and `fit_to_person_steps_read_as_the_chapter_says` fail until the table and step 2 are re-read from the lab.
 - **Glossary:** **footprint** (the area on a bone where a tendon attaches) and **registration** (the move, turn and scale that lays one bone's surface on another's), if not there.
 - **Sources appendix:** `kleinbreteler1996` and `veeger2024-4tu` where serratus is cited; never `kleinbreteler1999` (owner).

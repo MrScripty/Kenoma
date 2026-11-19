@@ -260,7 +260,7 @@ The two Holzbaur tests compare with a measurement and are left failing, not loos
 - 3 chapter-quote tests that wait for the book pass:
   - `joint_levers_steps_read_as_the_chapter_says`: the superior subscapularis reads 3.109 mm, the chapter 10.65;
   - `fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold`;
-  - `fit_to_person_steps_read_as_the_chapter_says`: shoulder ratios 0.45–0.73, the chapter 0.46–0.74.
+  - `fit_to_person_steps_read_as_the_chapter_says`: shoulder ratios 0.43–0.70, the chapter 0.44–0.71 (after merging the base at ee5edd33, whose labs run at 0.96 activation). After that merge `atlas_shoulder.rs` gives the same 21 passed and 3 failed, and the welded whole-arm runs pass.
 
 **Other checks:**
 
