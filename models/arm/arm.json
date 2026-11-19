@@ -523,7 +523,7 @@
         {
           "of": "peak_force",
           "kind": "derived",
-          "source": "saul2015; holzbaur2007vol",
+          "source": "saul2015",
           "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 70.9 cm³: the 95.5 cm³ enclosed by the atlas surface FJ1478 (with whatever tendon the atlas draws as part of it) times 0.7426, its measured size (tissue round 14): Biceps (both heads, the BIC row): atlas 169.46 cm3; share 0.1879 (5.6 of the set's 29.8 per cent); factor 0.7426. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
@@ -543,6 +543,12 @@
           "kind": "measured",
           "source": "calkins2026",
           "note": "Measured: the distal biceps tendon of 8 living young women elongates 9.0 to 11.3 mm (SD 3.0) at maximal voluntary elbow flexion over a resting length of about 79 mm, 11.4 to 14.3 per cent (registry id calkins2026, our arithmetic on the means); the lower end, 11 per cent, is used because the displacement of the muscle-tendon junction includes some stretch of the aponeurosis. Used for both heads, whose common tendon it is."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.7426: Biceps (both heads, the BIC row): atlas 169.46 cm3; share 0.1879 (5.6 of the set's 29.8 per cent); factor 0.7426. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         }
       ]
     },
@@ -643,7 +649,7 @@
         {
           "of": "peak_force",
           "kind": "derived",
-          "source": "saul2015; holzbaur2007vol",
+          "source": "saul2015",
           "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 74.0 cm³ enclosed by the atlas surface FJ1512 (with whatever tendon the atlas draws as part of it) times 0.7426, its measured size (tissue round 14): Biceps (both heads, the BIC row): atlas 169.46 cm3; share 0.1879 (5.6 of the set's 29.8 per cent); factor 0.7426. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
@@ -663,6 +669,12 @@
           "kind": "measured",
           "source": "calkins2026",
           "note": "Measured: the distal biceps tendon of 8 living young women elongates 9.0 to 11.3 mm (SD 3.0) at maximal voluntary elbow flexion over a resting length of about 79 mm, 11.4 to 14.3 per cent (registry id calkins2026, our arithmetic on the means); the lower end, 11 per cent, is used because the displacement of the muscle-tendon junction includes some stretch of the aponeurosis. Used for both heads, whose common tendon it is."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.7426: Biceps (both heads, the BIC row): atlas 169.46 cm3; share 0.1879 (5.6 of the set's 29.8 per cent); factor 0.7426. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         }
       ]
     },
@@ -724,7 +736,7 @@
         {
           "of": "peak_force",
           "kind": "derived",
-          "source": "saul2015; holzbaur2007vol",
+          "source": "saul2015",
           "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 128.1 cm³: the 76.7 cm³ enclosed by the atlas surface FJ1486 (with whatever tendon the atlas draws as part of it) times 1.6697, its measured size (tissue round 14): Brachialis (BRA): atlas 76.71 cm3; share 0.1913 (5.7 of 29.8 per cent); factor 1.6697. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
@@ -744,6 +756,12 @@
           "kind": "assumed",
           "source": "degroote2016",
           "note": "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.6697: Brachialis (BRA): atlas 76.71 cm3; share 0.1913 (5.7 of 29.8 per cent); factor 1.6697. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         }
       ]
     },
@@ -805,7 +823,7 @@
         {
           "of": "peak_force",
           "kind": "derived",
-          "source": "saul2015; holzbaur2007vol",
+          "source": "saul2015",
           "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 56.2 cm³: the 79.1 cm³ enclosed by the atlas surface FJ1487 (with whatever tendon the atlas draws as part of it) times 0.7102, its measured size (tissue round 14): Brachioradialis (BRD): atlas 79.10 cm3; share 0.0839 (2.5 of 29.8 per cent); factor 0.7102. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
@@ -825,6 +843,12 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.7102: Brachioradialis (BRD): atlas 79.10 cm3; share 0.0839 (2.5 of 29.8 per cent); factor 0.7102. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         }
       ]
     },
@@ -911,7 +935,7 @@
         {
           "of": "peak_force",
           "kind": "derived",
-          "source": "saul2015; holzbaur2007vol",
+          "source": "saul2015",
           "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 24.0 cm³: the 12.1 cm³ enclosed by the atlas surface FJ1474 (with whatever tendon the atlas draws as part of it) times 1.9734, its measured size (tissue round 14): Pronator teres (both heads, the PT row): atlas 17.08 cm3; share 0.0503 (1.5 of 29.8 per cent); factor 1.9734. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
@@ -931,6 +955,12 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.9734: Pronator teres (both heads, the PT row): atlas 17.08 cm3; share 0.0503 (1.5 of 29.8 per cent); factor 1.9734. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         }
       ]
     },
@@ -996,7 +1026,7 @@
         {
           "of": "peak_force",
           "kind": "derived",
-          "source": "saul2015; holzbaur2007vol",
+          "source": "saul2015",
           "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.7 cm³: the 4.9 cm³ enclosed by the atlas surface FJ1516 (with whatever tendon the atlas draws as part of it) times 1.9734, its measured size (tissue round 14): Pronator teres (both heads, the PT row): atlas 17.08 cm3; share 0.0503 (1.5 of 29.8 per cent); factor 1.9734. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
@@ -1016,6 +1046,12 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.9734: Pronator teres (both heads, the PT row): atlas 17.08 cm3; share 0.0503 (1.5 of 29.8 per cent); factor 1.9734. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         }
       ]
     },

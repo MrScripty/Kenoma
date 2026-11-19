@@ -274,11 +274,12 @@ pub struct BodySettings {
     /// this share of a cube face of it, [`crate::tissue_binding`]) instead
     /// of by the cubes its vertices fall in. `None` (the default in
     /// [`Self::with_spacing`]) builds the bodies as before. Tissue round 14
-    /// tried it as the default, at [`crate::tissue_binding::DEFAULT_SHARE`]:
-    /// the 2 kg curl did not hold (it peaked at 81.5° with the muscles at
-    /// their measured sizes, against 102.4° with the vertex rule), and
-    /// extensor carpi radialis longus pulled 0.15 of its line muscle fully
-    /// active, against 0.44–0.48 with the vertex rule
+    /// tried it as the default, at [`crate::tissue_binding::DEFAULT_SHARE`],
+    /// with the builder's relaxation binding the same way: the 2 kg curl
+    /// did not hold (it peaked at 107.0° and ended 8.5° short on the atlas
+    /// sizes, where the vertex rule meets the claim), and extensor carpi
+    /// radialis longus, alone and fully active, pulled 0.15 of its line
+    /// muscle, against 0.44–0.48 with the vertex rule (on the scaled shapes)
     /// (`docs/plans/accurate-arm-baseline/reports/tissue-round14-defaults.md`).
     pub bind_by_area: Option<f64>,
 }

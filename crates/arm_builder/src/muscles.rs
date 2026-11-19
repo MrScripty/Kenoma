@@ -1468,7 +1468,7 @@ pub fn build(
                 (Some((file, volume)), Some(size)) => Provenance {
                     of: "peak_force".into(),
                     kind: "derived".into(),
-                    source: format!("{}; {}", spec.specific_tension.source, size.source),
+                    source: spec.specific_tension.source.clone(),
                     note: format!(
                         "Specific tension {} N/cm² times the cross-section, which is the volume \
                          over the optimal fibre length. The volume is {:.1} cm³: the {:.1} cm³ \
@@ -1558,6 +1558,15 @@ pub fn build(
                 note: tendon.note.clone(),
             },
         ];
+        // Tissue round 14: where the size factor comes from.
+        if let Some(size) = &muscle.size {
+            definition.provenance.push(Provenance {
+                of: "peak_force: size".into(),
+                kind: "derived".into(),
+                source: size.source.clone(),
+                note: format!("Volume factor {}: {}", size.volume_factor, size.locator),
+            });
+        }
         report.push(format!("**{}** — {}.", muscle.name, notes.join("; ")));
         measured.insert(muscle.name.clone(), found);
         muscles.push(definition);

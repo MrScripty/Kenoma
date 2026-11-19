@@ -807,21 +807,23 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // Since modelling round M-A (before: 0.33°, 0.01°, 11.01, 0.87 and
     // 10.14 J, 0.82, 0.70 and 0.60); the chapter is to follow.
     let quoted = Quoted {
-        strayed: 0.30,
+        strayed: 0.32,
         ended: 0.01,
         // 9.90 J with the ulna and radius sharing one centre of mass (until
         // the line-model round wrist-hand gave each its own bone); 9.88 and
         // 9.01 J before that round held the wrist tendons under their
         // retinacula; 9.85 and 8.98 before round P17's 85 mm medial head of
-        // triceps.
-        work: 9.89,
+        // triceps. Tissue round 14 (the elbow muscles at their measured
+        // shares) moved them from 0.30°, 9.89 and 9.03 J.
+        work: 10.15,
         lost: 0.87,
-        gained: 9.03,
+        gained: 9.28,
         tendons: 0.0,
         activations: [
-            ("infraspinatus", 0.80),
-            ("deltoid_acromial", 0.68),
-            ("deltoid_clavicular", 0.56),
+            // 0.80, 0.68 and 0.56 before tissue round 14.
+            ("infraspinatus", 0.76),
+            ("deltoid_acromial", 0.66),
+            ("deltoid_clavicular", 0.54),
         ],
     };
     check_quoted(&run, &quoted)
@@ -874,17 +876,22 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // wrist-hand held the wrist tendons under their retinacula; 10.51,
         // 9.65 and 0.46 J before round P17's 85 mm medial head of triceps.
         // 10.64 and 9.77 J with the ulna and radius sharing one centre of
-        // mass, before the same round gave each its own bone.
-        strayed: 1.57,
-        ended: 0.08,
-        work: 10.63,
+        // mass, before the same round gave each its own bone. Tissue round
+        // 14 found each tendon's rate of stretch in the present pose (P21)
+        // and set the elbow muscles at their measured shares: before, 1.57°
+        // (not re-measured since the line-model round), 0.08°, 10.63, 9.76
+        // and 0.54 J.
+        strayed: 0.33,
+        ended: 0.03,
+        work: 10.93,
         lost: 0.87,
-        gained: 9.76,
-        tendons: 0.54,
+        gained: 10.06,
+        tendons: 0.66,
         activations: [
-            ("infraspinatus", 0.78),
-            ("deltoid_acromial", 0.68),
-            ("deltoid_clavicular", 0.56),
+            // 0.78, 0.68 and 0.56 before tissue round 14.
+            ("infraspinatus", 0.75),
+            ("deltoid_acromial", 0.66),
+            ("deltoid_clavicular", 0.54),
         ],
     };
     check_quoted(&run, &quoted)

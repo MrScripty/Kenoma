@@ -1316,7 +1316,9 @@ fn weight_curl_raises_its_heaviest_weight_with_muscles_at_full_activation() -> T
     // The heaviest weight the control allows is within the model's strength
     // for the default move, but only just: muscles reach full activation on
     // the way. The run must still finish, follow its target and keep its
-    // energy account.
+    // energy account. FAILING since tissue round 14: with the elbow muscles
+    // at their measured shares the run stops at 0.20 s, 0.2 N·m short (see
+    // `weight_curl_gives_the_numbers_its_chapter_quotes`, step 7).
     let mut lab = create("weight-curl")?;
     lab.set("weight", 9.0)?;
     let end = run_to_the_end(lab.as_mut())?;
@@ -1528,11 +1530,11 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     quotes.check("largest distance from the target, °", strayed, 0.02, 2); // 0.01
     quotes.check("height, J", readout(&end, "Gained as height")?, 10.45, 2); // 10.54
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("fibre work, J", work, 8.69, 2); // 8.67 before the line-model round wrist-hand; // 9.51; 8.58 before P17's 85 mm medial head
+    quotes.check("fibre work, J", work, 8.95, 2); // 8.69 before tissue round 14; 8.67 before the line-model round wrist-hand; // 9.51; 8.58 before P17's 85 mm medial head
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("stretch, J", stretch, -2.47, 2); // -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("stretch, J", stretch, -2.20, 2); // -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
-    quotes.check("energy gained, J", gained, 7.98, 2); // 7.96 before the line-model round wrist-hand; // 8.80; 7.87
+    quotes.check("energy gained, J", gained, 8.25, 2); // 7.98 before tissue round 14; 7.96 before the line-model round wrist-hand; // 8.80; 7.87
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("damping loss, J", lost, 0.71, 2);
     // The account, by the section "Check: the energy account".
@@ -1545,28 +1547,35 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let brachioradialis = activation_of(&end, "brachioradialis")?;
     let brachialis = activation_of(&end, "brachialis")?;
     let (biceps_start, biceps_end) = ends(biceps)?;
-    quotes.check("biceps long at 20°", biceps_start, 0.08, 2); // 0.12
+    quotes.check("biceps long at 20°", biceps_start, 0.07, 2); // 0.08 before tissue round 14; 0.12
+                                                               // The muscle that starts the lift most active: the long head of biceps
+                                                               // until tissue round 14; with the elbow muscles at their measured
+                                                               // shares (holzbaur2007vol), brachialis.
+    let mut first = ("", f64::NEG_INFINITY);
     for series in &plot(&end, "activation")?.series {
-        if series.label != "biceps long" {
-            assert!(ends(series)?.0 < biceps_start, "{}", series.label);
+        let start = ends(series)?.0;
+        println!("{} at 20°: {start:.4}", series.label);
+        if start > first.1 {
+            first = (series.label.as_str(), start);
         }
     }
-    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.32, 2); // 0.29; 0.3150, written 0.32 in round M-A; 0.31 before P17
+    assert_eq!(first.0, "brachialis", "{first:?}");
+    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.30, 2); // 0.32 before tissue round 14; 0.29; 0.3150, written 0.32 in round M-A; 0.31 before P17
     let radial = peak(brachioradialis, 0.0, 1.0);
-    quotes.check("brachioradialis in the lift", radial, 0.18, 2); // 0.28; 0.17
-    quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.18, 2); // 0.28
-    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.16, 2); // 0.22
-    quotes.check("biceps long at 110°", biceps_end, 0.17, 2); // 0.16 before the line-model round wrist-hand; // 0.09
+    quotes.check("brachioradialis in the lift", radial, 0.12, 2); // 0.18 before tissue round 14; 0.28; 0.17
+    quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.12, 2); // 0.18 before tissue round 14; 0.28
+    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.25, 2); // 0.16 before tissue round 14; 0.22
+    quotes.check("biceps long at 110°", biceps_end, 0.12, 2); // 0.17 before tissue round 14; 0.16 before the line-model round wrist-hand; // 0.09
 
     // Step 4: no weight.
     lab.set("weight", 0.0)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("no weight: fibre work, J", work, 1.18, 2); // 1.16 before the line-model round wrist-hand; // 2.00; 1.07
+    quotes.check("no weight: fibre work, J", work, 1.45, 2); // 1.18 before tissue round 14; 1.16 before the line-model round wrist-hand; // 2.00; 1.07
     let height = readout(&end, "Gained as height")?;
     quotes.check("no weight: height, J", height, 2.95, 2); // 3.04
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("no weight: stretch, J", stretch, -2.47, 2); // -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("no weight: stretch, J", stretch, -2.20, 2); // -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("no weight: damping loss, J", lost, 0.70, 2);
 
@@ -1575,26 +1584,30 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     lab.set("duration", 0.5)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("fast: fibre work, J", work, 9.41, 2); // 9.39 before the line-model round wrist-hand; // 10.22; 9.30
+    quotes.check("fast: fibre work, J", work, 9.68, 2); // 9.41 before tissue round 14; 9.39 before the line-model round wrist-hand; // 10.22; 9.30
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("fast: damping loss, J", lost, 1.43, 2); // 1.42
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("fast: largest distance, °", strayed, 0.61, 2); // 0.16; 0.62
+    quotes.check("fast: largest distance, °", strayed, 0.75, 2); // 0.61 before tissue round 14; 0.16; 0.62
     let biceps = peak(activation_of(&end, "biceps long")?, 0.0, 1.0);
-    quotes.check("fast: biceps long", biceps, 0.91, 2); // 0.71; 0.90
+    quotes.check("fast: biceps long", biceps, 0.77, 2); // 0.91 before tissue round 14; 0.71; 0.90
 
     // Step 6: stretching tendons.
     lab.set("duration", 1.0)?;
     choose(lab.as_mut(), "tendon", "stretching")?;
     let end = reported_run(lab.as_mut())?;
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("stretching: largest distance, °", strayed, 0.22, 2); // 0.21 before P17; 0.06; 0.20 with each tendon reckoned as held still
+    quotes.check("stretching: largest distance, °", strayed, 0.03, 2); // 0.22 before tissue round 14 (P21 reckoning); 0.21 before P17; 0.06; 0.20 with each tendon reckoned as held still
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("stretching: fibre work, J", work, 8.94, 2); // 8.92 before the line-model round wrist-hand; // 8.83 before P17; 9.61; 8.84 with each tendon reckoned as held still
+    quotes.check("stretching: fibre work, J", work, 9.14, 2); // 8.94 before tissue round 14; 8.92 before the line-model round wrist-hand; // 8.83 before P17; 9.61; 8.84 with each tendon reckoned as held still
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
-    quotes.check("stretching: energy gained, J", gained, 8.24, 2); // 8.22 before the line-model round wrist-hand; // 8.91; 8.13
+    quotes.check("stretching: energy gained, J", gained, 8.44, 2); // 8.24 before tissue round 14; 8.22 before the line-model round wrist-hand; // 8.91; 8.13
 
-    // Step 7: the limit.
+    // Step 7: the limit. FAILING since tissue round 14: with the elbow
+    // muscles at their measured shares the arm is weaker near extension
+    // (Frey-Law's men scaled: 29.6 against 30.4 N·m at 15°), and the run
+    // with 9 kg stops at 0.20 s, 0.2 N·m short. The lab's heaviest weight
+    // and this step's numbers are for the owner and the book pass.
     choose(lab.as_mut(), "tendon", "rigid")?;
     lab.set("weight", 9.0)?;
     let end = reported_run(lab.as_mut())?;
