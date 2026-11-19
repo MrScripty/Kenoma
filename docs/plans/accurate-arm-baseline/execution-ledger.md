@@ -1237,3 +1237,15 @@ On `worktree-agent-a951ab703dcc43fb7` (base `feature/accurate-arm-baseline` at `
   1. The humerus's wall: `tingart2003`'s 4.4 mm or the CT's 3.86 mm.
   2. Where pronation is held for the frame, and building the frame into the budget.
   3. The lab test that waits for the book pass.
+
+## 2026-11-19 — Lab labels fix: every lab names what it draws in the desktop viewer
+
+On `worktree-agent-a21abd3b70f430d35` (base `feature/accurate-arm-baseline` at `8b5a3289`, merged up to `426142cc`). The `kenoma_desktop` headless tests `every_lab_renders_to_a_png_of_the_requested_size_that_is_not_flat` and `every_lab_renders_as_a_whole_window` require each lab to draw at least one label and to show all of them in its default view. The tests are unchanged.
+
+- **Cause:** `shoulder-girdle` and `beside-the-bodies` drew bones and muscles but no `Item::Label` or `Item::Callouts`, unlike the labs that pass (`two-row-wrist`, `held-tendons` and `whole-arm` use `support::callouts`). With those fixed, `bone-bending` failed next: its view (`Figure::view_of`) held only the bones, so its weight arrow's label (19.6 N) hung below the view and was not drawn (1 of 2 shown).
+- **Fixes, in `crates/biomech_labs/src/labs/arm/`:**
+  - `shoulder_girdle.rs`: callouts for the collar bone, shoulder blade and humerus at each bone's centre, as `two-row-wrist` labels its rows.
+  - `beside_the_bodies.rs`: each group's first muscle is drawn on its own and labelled at its path's midpoint ("…: a body of tissue", "…: a line"); the rest of each group is drawn as before, and the callouts keep clear of every muscle point.
+  - `bone_bending.rs`: the view also holds the grip and the weight arrow's tip (new `weight_tip`, the arrow's existing 4 mm per newton up to 100 N).
+- **The 2026-11-18/19 labs,** checked with a scratch test (removed) in both themes, viewport and window, labels shown of labels drawn: shoulder-girdle 3/3, held-tendons 1/1, two-row-wrist 2/2, grasp 3/3, bone-bending 2/2, beside-the-bodies 2/2, binding-rules 8/8, elbow-set-sizes 1/1.
+- **Checks (after merging `426142cc`):** `cargo test -p kenoma_desktop` all pass (headless 6 of 6). `cargo test -p biomech_labs` fails 2, both known from the merged rounds and not touched here: `grasp_reproduces_the_worked_example` (grasp round 3, a chapter number) and `bone_bending_reproduces_the_worked_example` (bone round 2, waits for the book pass). The fix changes only scenes and views, not readouts. `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
