@@ -1635,3 +1635,4 @@ On `worktree-agent-aab054d190a779374` (base `58c8da5b`, `87a9aab0` merged). Repo
   - ECU's share is measured; its hold and BR's position across the ridge are derived.
   - Anconeus full texts requested.
   - Friction curl bound set at rounding.
+  - Final workspace on `fdb92627` (base `787ed9e4` merged): 1,287 passed, 18 failed. That is the 8 base failures (4 wrist, PL, supraspinatus, triceps body; shoulder round 4's two shoulder-strength windows) plus 10 lab chapter numbers or claims for the book pass (joint levers ×4, fit to person ×4, beside the bodies, the real elbow's holding force). Clippy is clean, the book built, labcheck 109/0.
