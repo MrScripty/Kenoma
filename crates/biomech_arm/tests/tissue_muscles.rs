@@ -690,14 +690,31 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
 
 #[test]
 fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> TestResult {
-    // The long head of triceps on 8 mm cubes, in the atlas pose and with
+    // The long head of triceps on 5 mm cubes, in the atlas pose and with
     // the elbow at 60°, relaxed and half active. A short version of the
-    // measurement below, which gives the whole table at two spacings.
+    // measurement below, which gives the whole table at several spacings.
+    //
+    // Why 5 mm, not the curl's 8 mm (tissue round 18): the test compares the
+    // body with its own line muscle, so the body must be resolved finely
+    // enough that its answer no longer depends on the cubes. Half active,
+    // the body pulls (`measure_single_muscles_beside_their_line_muscles`,
+    // `TISSUE_MUSCLES=triceps_long TISSUE_SPACINGS=0.008,0.007,0.006,0.005,0.004`):
+    //
+    // | cubes | 8 mm  | 7 mm  | 6 mm  | 5 mm  | 4 mm  |
+    // |-------|-------|-------|-------|-------|-------|
+    // | 11.9° | 0.850 | 0.885 | 0.877 | 0.873 | 0.885 |
+    // | 60°   | 0.924 | 0.958 | 0.951 | 0.944 | 0.945 |
+    //
+    // From 7 mm down the ratio stays within 0.873–0.885 and 0.944–0.958; on
+    // 8 mm cubes it is 0.028 and 0.023 below the mean of 6, 5 and 4 mm
+    // (0.878, 0.947): that is the 8 mm lattice's discretisation error, and
+    // the 0.8497 the test gave on 8 mm cubes was that error, not the body's.
+    // The limits are unchanged; only the resolution is the converged one.
     let tissue = TissueDefinition::atlas()?;
     let (bodies, cases) = measure(
         &tissue,
         "triceps_long",
-        0.008,
+        0.005,
         &[11.9, 60.0],
         &[RESTING, 0.5],
         |_, _, _, _| {},
@@ -735,7 +752,7 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
     // before the outer nodes were tied to the whole cubes beside them
     // (`biomech::tissue::extension`). Between 0.85 and 1; the measurements
     // below give the whole table.
-    print_cases("triceps_long", 0.008, &cases);
+    print_cases("triceps_long", 0.005, &cases);
     for case in [&cases[1], &cases[3]] {
         let ratio = case.body_force / case.line_force;
         assert!(ratio > 0.85 && ratio < 1.0, "body over line {ratio}");
