@@ -4,6 +4,7 @@
 #![allow(dead_code)] // each test file uses its own subset
 
 pub mod elbow_variant;
+pub mod hand;
 pub mod solver;
 pub mod variant;
 
@@ -106,6 +107,12 @@ pub fn wanted(var: &str, value: &str) -> bool {
 /// A pose with the named coordinates set (degrees) and all others zero.
 pub fn pose(arm: &Arm, degrees: &[(&str, f64)]) -> Result<DVector<f64>, Box<dyn Error>> {
     let mut q = DVector::zeros(arm.coordinates.len());
+    // The lumped grasp, when the arm has one, at its reference angle: as
+    // the atlas draws the fingers, or closed on the handle that holds an
+    // object (grasp round 2).
+    if let Some(index) = arm.coordinate(biomech_arm::grasp::GRASP) {
+        q[index] = arm.coordinates[index].reference;
+    }
     for (name, value) in degrees {
         let index = arm
             .coordinate(name)

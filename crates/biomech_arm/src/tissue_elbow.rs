@@ -85,8 +85,9 @@ use nalgebra::DVector;
 use biomech::multibody::Multibody;
 
 use crate::definition::ArmDefinition;
+use crate::grasp::Hold;
 use crate::tissue_arm::{
-    line_definition, BodySettings, Contact, SolveSettings, TissueArm, TissueArmError,
+    held_line_definition, BodySettings, Contact, SolveSettings, TissueArm, TissueArmError,
 };
 use crate::tissue_definition::TissueDefinition;
 use crate::tissue_mass::{give_mass, SegmentShare, TissueMass, TissueMassError};
@@ -110,8 +111,13 @@ pub const HELD_JOINTS: [&str; 6] = [
 /// How the tissue-driven elbow is run. Every value here is a choice.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ElbowSettings {
-    /// Mass held at the landmark `grip`, in kilograms.
+    /// Mass held in the hand, in kilograms.
     pub load: f64,
+    /// How it is held: in the lumped grasp's handle, the fingers closed on
+    /// it and held with the wrist (the default since grasp round 2), or
+    /// welded to the hand at `grip`
+    /// ([`crate::tissue_arm::held_line_definition`]).
+    pub hold: Hold,
     /// Viscous damping of the elbow, in N·m·s/rad (0.2 in the line model's
     /// curl, `tests/atlas_lift.rs`).
     pub joint_damping: f64,
@@ -148,6 +154,7 @@ impl Default for ElbowSettings {
     fn default() -> Self {
         Self {
             load: 2.0,
+            hold: Hold::Grasp,
             joint_damping: 0.2,
             tracking: Tracking::critically_damped(20.0, 0.02).with_tendons_as_stretched(),
             time_step: 0.005,
@@ -358,9 +365,14 @@ impl TissueElbow {
             .iter()
             .map(|muscle| muscle.name.as_str())
             .collect();
-        let line = line_definition(definition, tissue, &names)?
-            .holding(&HELD_JOINTS)
-            .carrying("grip", settings.load)?;
+        let line = held_line_definition(
+            definition,
+            tissue,
+            &names,
+            &HELD_JOINTS,
+            settings.load,
+            settings.hold,
+        )?;
         let arm = Arm::assemble(line, Tendon::Rigid)?;
         if arm.coordinates.len() != 1 {
             return Err(ElbowError::NotAnElbow {

@@ -554,3 +554,66 @@ fn a_path_memo_plans_ahead_for_some_coordinates_as_the_model_does() -> TestResul
     }
     Ok(())
 }
+
+/// A steady upward push on the load, counted by the controller that tracks
+/// every coordinate or not.
+#[derive(Debug)]
+struct Push {
+    counted: bool,
+}
+
+impl biomech::joint::ForceElement for Push {
+    fn name(&self) -> &str {
+        "push"
+    }
+
+    fn kind(&self) -> biomech::joint::ElementKind {
+        biomech::joint::ElementKind::Contact
+    }
+
+    fn apply(
+        &self,
+        state: &biomech::joint::SkeletonState<'_>,
+        forces: &mut [nalgebra::Vector6<f64>],
+    ) -> Result<biomech::joint::ElementLoad, biomech::joint::ElementError> {
+        let load = state.skeleton.link_count() - 1;
+        let at = state.kinematics.point(load, &Vector3::zeros())?;
+        forces[load] += state
+            .kinematics
+            .force_on_link(load, &Vector3::new(0.0, 5.0, 0.0), &at)?;
+        Ok(biomech::joint::ElementLoad::default())
+    }
+
+    fn counted_by_controller(&self) -> bool {
+        self.counted
+    }
+}
+
+#[test]
+fn the_controller_of_every_coordinate_counts_only_the_elements_that_ask() -> TestResult {
+    // Grasp round 2. An element that does not ask leaves `track_ahead`
+    // exactly as it was without it; one that asks is counted as
+    // `track_coordinates_ahead` counts every element, and lowers the joint
+    // force the muscles are asked for by the element's own.
+    use std::sync::Arc;
+    let from = DVector::from_element(1, 40.0_f64.to_radians());
+    let tracking = Tracking::critically_damped(25.0, 0.02);
+    let bare = loaded_arm(Tendon::Rigid)?;
+    let count = bare.muscles().len();
+    let state = bare.pack(&from, &DVector::zeros(1), &vec![0.05; count], &[])?;
+    let still = Target::hold(from.clone());
+    let with = |counted: bool| bare.clone().with_elements(vec![Arc::new(Push { counted })]);
+    let wanted = |model: &Model| -> Result<f64, ModelError> {
+        Ok(model
+            .track_ahead(&state, &still, &still, tracking)?
+            .wanted_joint_forces[0])
+    };
+    let (alone, ignored, counted) = (wanted(&bare)?, wanted(&with(false))?, wanted(&with(true))?);
+    assert_eq!(alone.to_bits(), ignored.to_bits());
+    let every = with(true)
+        .track_coordinates_ahead(&state, &[0], &still, &still, tracking)?
+        .wanted_joint_forces[0];
+    assert!((counted - every).abs() < 1e-12, "{counted} against {every}");
+    assert!(counted < alone - 0.1, "{counted} against {alone}");
+    Ok(())
+}
