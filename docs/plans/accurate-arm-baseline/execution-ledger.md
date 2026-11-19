@@ -979,3 +979,30 @@ On `worktree-agent-ac6beaaf7a5369e17` (base 7f60d8cf, merged with `feature/accur
 - **Default:** unchanged (`Fixed`): adduction 1.43, two Ackland signs, the 5.34 factor and the rest fit remain (report section 5).
 - **Checks:** workspace tests (measure profile, before merging 5b5452fe): 1,183 passed, 11 failed — the 9 known (wrist strength, supraspinatus fixed girdle, atlas curl, six chapter-number tests; the real-elbow curl's quoted numbers fail with the base arm.json too) plus the specific-tension refit (0.977 → 0.985, expectation updated after the run, now passes). After the merge: `atlas_shoulder` 19/20 (supraspinatus fixed, known), `carpus`, `muscle_dynamics` pass; arm.json rebuilt identical. Clippy clean (biomech_arm, arm_builder, biomech_labs); `sources.py check` passes (register entries added in `register/girdle.toml`); `./book/build.sh` built; labcheck 100/100.
 - **Book:** items in `book-pass-numbers.md` (fixed-arm changes now; default-flip list).
+
+## 2026-11-18 — Volume round 2 (lane V): the triceps at the olecranon, sizes by share, the wider box, the volume curl
+
+On `worktree-agent-ac216c26eef538e70` (base `7f60d8cf`; merged with `feature/accurate-arm-baseline` at `3dc05ea7` before hand-back). Report: `reports/volume-round2.md`. Files: `crates/arm_volume` (new `grow.rs` and `obstacle.rs`), `models/arm/volume/`, `models/arm/tissue-volume.json` and its report, and the volume path of `crates/arm_builder/src/tissue.rs`. The default (atlas) path is unchanged (`arm_builder --check`).
+
+- **Triceps:**
+  - The medial head's own deep insertion: its end follows the ulna where the atlas draws it into the bone, up to 12.9 mm from the tip (`wegmann2022`). It keeps its capsule overlap. Footprint 3.68 cm², 7.5–13.8 mm, 25.2 mm across, 82 bound nodes (P22: 0.47 cm², 12 nodes).
+  - The common tendon is one label (`triceps_tendon`, from 30 mm above the epicondyles, `barco2017`). The long head's body carries it; the lateral head is tied to it over 1.4 cm².
+  - The olecranon fossa's fat pad is a rigid obstacle on the humerus (0.79 cm³; `mercer2007`, `kato2025`, `yamamoto2026` 9.6 mm). A deformable fat body remains to be built.
+- **Growth by measured share:**
+  - The elbow set at Holzbaur's fractions, with the same factors as S1. Biceps 125.8, brachialis 128.1, brachioradialis 65.3, pronator teres 33.7 cm³ of voxels; all shares within 0.4 SD (were 2.0–3.9 SD).
+  - The forearm muscles grow up to their share and from their bellies only. Without that limit ECRL grew round its tendon, and the first balance failed.
+- **Box:** z 660–1365 mm, round the scapula, the clavicle and every muscle; none cut. A build takes 79 s at 1.36 GB.
+- **P22's geometry script:** the shares and places are within 2 SD; Vidt's old men give brachialis +2.7 (the young-adult reference was chosen).
+- **The 2 kg curl on `surfaces=volume`: FAILED.**
+  - On the committed surfaces it diverged from about 70°: the biceps pressed up to 7.2 mm into the grown brachialis, the tissue moment stayed at 5–6 N·m, and it was stopped at 83.2° after 1 h 21 min.
+  - Diagnostic variant with the elbow set as drawn: 110° reached, passing P22's 98.6°, with the medial head never more than 0.46 mm in the humerus. It diverged in the hold at t 1.50 s (triceps heads into each other by up to 4.5 mm) and was stopped after 1 h 51 min.
+  - No solver option was changed. There is no atlas comparison, because no volume curl completed.
+- **Checks:**
+  - workspace tests: 1,182 passed, 9 failed, the known nine;
+  - clippy clean; rustfmt on the changed files;
+  - `arm_volume --check`, `arm_builder --volume --check` and `--check` pass after the merge;
+  - `./book/build.sh` built; labcheck 100/100.
+- **Book:** items in `book-pass-numbers.md`.
+- **Owner:**
+  - whether to keep the elbow-flexor resize on the volume before the brachialis's aponeurosis follows the moved interface;
+  - next rounds: the brachialis aponeurosis, then the triceps' shared sheets on the volume.
