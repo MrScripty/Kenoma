@@ -135,27 +135,33 @@ fn near(value: f64, expected: f64, tolerance: f64, what: &str) {
 fn the_laboratory_reproduces_the_chapter() -> TestResult {
     let mut lab = create("remesh")?;
     // At rest the laboratory shows its default: 4 mm, five iterations,
-    // the attachments kept.
+    // the attachments kept. Re-measured in the cleanup pass of 2026-11-19:
+    // the lab rebuilds the surface the tissue arm uses, and since the
+    // owner's ruling of that day the bodies have the line muscles' measured
+    // sizes, so the long head of biceps is the atlas's surface narrowed
+    // across its axis to 70.9 cm³ (95.5 cm³ before; 2630 triangles, 4.05
+    // and 6.25 mm, 52.3°, 1.29 %, 2.64 mm, −2.49 %, 0.132 mm and −11.4 % on
+    // the atlas-sized surface).
     let frame = lab.frame();
     near(readout(&frame, "Iteration shown")?, 5.0, 0.0, "iteration");
     let triangles = readout(&frame, "Triangles")?;
-    near(triangles, 2630.0, 0.0, "triangles");
+    near(triangles, 2344.0, 0.0, "triangles");
     near(readout(&frame, "Median edge")?, 4.05, 0.005, "median edge");
     near(
         readout(&frame, "Longest edge")?,
-        6.25,
+        6.38,
         0.005,
         "longest edge",
     );
     near(
         readout(&frame, "Median smallest angle")?,
-        52.3,
+        51.7,
         0.05,
         "median angle",
     );
     near(
         readout(&frame, "Triangles with smallest angle under 20°")?,
-        1.29,
+        1.71,
         0.005,
         "under 20°",
     );
@@ -164,27 +170,27 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
             &frame,
             "Farthest distance between the new and the atlas surface",
         )?,
-        2.64,
+        2.99,
         0.005,
         "distance",
     );
-    near(readout(&frame, "Change of volume")?, -2.49, 0.005, "volume");
+    near(readout(&frame, "Change of volume")?, -3.33, 0.005, "volume");
     near(
         readout(
             &frame,
             "Offset of the whole surface that would restore the volume",
         )?,
-        0.132,
+        0.148,
         0.0005,
         "offset",
     );
     near(
         readout(&frame, "Change of the area of the insertion on the radius")?,
-        -11.4,
+        -11.5,
         0.05,
         "insertion",
     );
-    // The worked example: a surface of 189.1 cm² in equilateral triangles
+    // The worked example: a surface of 169.0 cm² in equilateral triangles
     // of side 4 mm needs area ÷ (√3/4 × 16 mm²) triangles. The remeshed
     // surface comes within 5 % of that count.
     let mut atlas = create("remesh")?;
@@ -198,26 +204,26 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     );
     near(
         readout(&first, "Longest edge")?,
-        49.30,
+        48.30,
         0.005,
         "atlas longest edge",
     );
     near(
         readout(&first, "Triangles with smallest angle under 10°")?,
-        50.4,
+        52.7,
         0.05,
         "atlas under 10°",
     );
     near(
         readout(&first, "Triangles with smallest angle under 20°")?,
-        78.5,
+        80.2,
         0.05,
         "atlas under 20°",
     );
     let area = 100.0 * readout(&first, "Area of the surface")?; // mm²
-    near(area, 18_913.0, 1.0, "atlas area");
+    near(area, 16_905.0, 1.0, "atlas area");
     let ideal = area / (3f64.sqrt() / 4.0 * 16.0);
-    near(ideal, 2730.0, 1.0, "ideal count");
+    near(ideal, 2440.0, 1.0, "ideal count");
     assert!((triangles - ideal).abs() < 0.05 * ideal);
     // Step 3: with the boundaries free the insertion's triangles are lost.
     lab.set("attachments", 1.0)?;
@@ -230,7 +236,7 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     );
     near(
         readout(&free, "Triangles with smallest angle under 20°")?,
-        0.40,
+        0.45,
         0.005,
         "free under 20°",
     );
@@ -240,7 +246,7 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     let coarse = lab.frame();
     near(
         readout(&coarse, "Change of volume")?,
-        -8.3,
+        -11.8,
         0.05,
         "volume at 8 mm",
     );
@@ -249,7 +255,7 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
             &coarse,
             "Farthest distance between the new and the atlas surface",
         )?,
-        5.63,
+        7.02,
         0.005,
         "distance at 8 mm",
     );

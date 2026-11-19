@@ -72,13 +72,13 @@ Energy gives the same picture in one sentence. Squeezed cartilage and stretched 
 
 **Counting.** A free ulna has 6 freedoms. A hinge leaves 1, so the joint surfaces and the ligaments between them have 5 to resist.
 
-**What one degree means at the hand.** In the arm this book models, the wrist lies 25.3 cm from the centre of the elbow. A turn carries a point along an arc whose length is the distance from the axis multiplied by the angle in [radians](../math/derivatives.md).
+**What one degree means at the hand.** In the arm this book models, the wrist lies 25.4 cm from the centre of the elbow. A turn carries a point along an arc whose length is the distance from the axis multiplied by the angle in [radians](../math/derivatives.md).
 
 | Quantity | Calculation | Result |
 |---|---|---|
 | 2° in radians | $2 \times \pi \div 180$ | 0.0349 rad |
-| Wrist travel for 2° of tip | $253 \times 0.0349$ | 8.8 mm |
-| Wrist travel for the measured 3.6° | $253 \times 0.0628$ | 15.9 mm |
+| Wrist travel for 2° of tip | $254 \times 0.0349$ | 8.9 mm |
+| Wrist travel for the measured 3.6° | $254 \times 0.0628$ | 16.0 mm |
 | Wrist travel for a 0.5 mm slide | the slide itself | 0.5 mm |
 
 A laxity of a few degrees is a movement of a centimetre or more at the hand. A slide of half a millimetre is invisible at the hand, and it is more than a quarter of the thickness of the cartilage between the ulna and the humerus.
@@ -89,7 +89,7 @@ The lab shows the right elbow of the arm model with the hinge removed. For each 
 
 <kenoma-lab name="six-freedoms"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens bent to 90° and tipped 2° outward. The wrist reads 8.82 mm from its resting place. The joint pushes back along the tip with −1.55 N·m: a torque that tries to close the tip. Two of the five ligament bundles are under tension and 26.9 mJ is stored in them.
+1. **Check the worked example.** The lab opens bent to 90° and tipped 2° outward. The wrist reads 8.88 mm from its resting place. The joint pushes back along the tip with −1.55 N·m: a torque that tries to close the tip. Two of the five ligament bundles are under tension and 26.9 mJ is stored in them.
 2. **Let it rest.** Set the tip to 0°. The wrist reads 0, and the push along the tip is 0: this is the resting pose. A little is still stored, 3.0 mJ in ligaments and 0.2 mJ in cartilage, because at rest three bundles are slightly stretched and hold the surfaces together with 12 N.
 3. **Predict, then check.** Choose "slide towards the shoulder" as the moved freedom and slide the ulna 0.5 mm that way, into the humerus. Half a millimetre: how hard will the joint push back? The cartilage overlap rises to 0.38 mm and the push through cartilage to 581 N, the weight of a light adult. The energy stored in cartilage is 92.5 mJ.
 4. **Slide the other way.** Set the same slider to −0.5 mm. The push along the slide is now 21 N in the other direction. Pulling the bones apart is resisted twenty-five times less at this distance than pushing them together: the cartilage no longer stands in the way, and the ligaments that hold on are still in the soft first part of their stretch.
