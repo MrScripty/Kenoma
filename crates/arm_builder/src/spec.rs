@@ -447,6 +447,11 @@ pub struct FootprintSpec {
     pub name: String,
     /// Registry id of the measurement.
     pub source: String,
+    /// Shoulder round 5: cut the parts' bands along the footprint's own
+    /// length (its longest spread, front end first) in place of the
+    /// direction across the muscle.
+    #[serde(default)]
+    pub bands_along_length: bool,
 }
 
 /// A point the path is held at, on the muscle's centreline.

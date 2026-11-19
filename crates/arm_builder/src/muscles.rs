@@ -398,7 +398,23 @@ fn measure(
                     let at: Vec<Vector3<f64>> = points.iter().map(|(p, _)| *p).collect();
                     let area: Vec<f64> = points.iter().map(|(_, a)| *a).collect();
                     let all: Vec<usize> = (0..points.len()).collect();
-                    let chosen = crate::muscle_parts::band(&all, &at, &area, &way, part);
+                    // Shoulder round 5: bands along the footprint's length,
+                    // front first, where the spec asks.
+                    let along = muscle
+                        .insertion
+                        .footprint
+                        .as_ref()
+                        .filter(|f| f.bands_along_length)
+                        .map(|_| crate::muscle_parts::along_length(points))
+                        .map(|w| w.ok_or_else(|| spec_error(muscle, "its footprint has no length")))
+                        .transpose()?;
+                    let chosen = crate::muscle_parts::band(
+                        &all,
+                        &at,
+                        &area,
+                        along.as_ref().unwrap_or(&way),
+                        part,
+                    );
                     let band_area: f64 = chosen.iter().map(|&v| area[v]).sum();
                     if band_area <= 0.0 {
                         return Err(spec_error(muscle, "an empty band of its footprint"));
