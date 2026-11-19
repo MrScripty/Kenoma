@@ -59,6 +59,12 @@ Each step lists what it waits for. Agents work in worktrees. The lead merges in 
 2a. **Volume round 2** (2026-11-18, `reports/volume-round2.md`): done in the volume's rules.
     - **Built:** the medial head's own deep insertion (3.68 cm², 7.5–13.8 mm from the olecranon tip); the common tendon as one label, carried by the long head, with the lateral head tied to it; the olecranon fossa's fat pad as a rigid obstacle carried by the humerus; growth by measured share (elbow set at Holzbaur's shares, the same as S1's; the forearm muscles up to their share); the box widened so that no muscle is cut.
     - **The volume curl still fails** (see the findings below). The atlas stays the default.
+2b. **Tissue round 16** (2026-11-19, `reports/tissue-round16.md`):
+    - **Default:** the wrist balanced in the tissue curl's controller (`wrist=held` restores the old); the 2 kg curl is met (merged base: stray 1.49°, re-recorded).
+    - **The tissue at measured sizes completes the 2 kg curl** (`sizes-tissue`; merged base: stray 1.21°, brachialis at 0.75). *Proposed to the owner as the tissue default.*
+    - **Brachialis:** no sheet rebuild beats the committed one on the atlas; a 110 mm sheet helps on the volume (option). Every body's moment arm at 90° is 16–20 mm against the line's 26.8 mm. Next: the two heads (R13a rank 4).
+    - **Volume:** both curls fail at the front of the elbow (96.7° with the 110 mm sheet; 99.4° with the triceps sheets on the drawn set, whose heads stayed apart but never reached the hold). `surfaces=atlas` stays the default.
+    - **V1, built as options:** the medial septum as a rigid slab with the medial head's band (contact check fails: the head still lies 13 mm in the short head of biceps, from the first balance); the biceps tendon sliding in its groove. **Not built:** the sliding sleeve and membranes, the forearm fascia and lacertus (wait for step 5's bodies), the articularis capsule ties (no capsule body), the filler minimum round the bundles (no vessel reader in `arm_volume`).
 2. **Tissue round V1 on the volume surfaces:** the sliding fascia sleeve; the aponeurosis membrane; the triceps shared sheets; the common tendon as one label; the articularis capsule ties; the filler minimum round neurovascular bundles; fascia and skin as membranes. Waits for P18.
 3. **Filler, fat and fat pads as simulated solids** (r14f, r14i). Waits for V1.
 4. **Skin and subcutaneous fat**, stage S1 (r14h), with an IPC barrier for impacts and outside contact. Waits for step 3.

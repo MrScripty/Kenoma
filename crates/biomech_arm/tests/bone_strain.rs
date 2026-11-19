@@ -726,6 +726,9 @@ fn the_budget_rides_in_the_recordings_header() -> TestResult {
     for set in &record.sets {
         assert_eq!(set.hand_error.len(), recording.frames.len());
     }
+    // Since tissue round 16 the committed recording is written by a curl
+    // that carries the budget already; take it off for the "without" case.
+    recording.header.bone_error = None;
     let without = recording.to_bytes()?;
     recording.header.bone_error = Some(record.clone());
     let with = recording.to_bytes()?;

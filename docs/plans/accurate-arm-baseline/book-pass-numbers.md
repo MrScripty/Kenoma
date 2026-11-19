@@ -889,3 +889,13 @@ The default arm changed in the wrist and hand, so every wrist number moves. The 
 - **`whole-arm-1d.md`, fibre lengths:** palmaris longus now shortens to 0.398 of its optimal length with the elbow and wrist fully flexed. The test fails by 0.002; this is an owner decision.
 - **Spec findings** "Wrist strength" and "Wrist moment arms" (`models/arm/spec.toml`): they still carry the base numbers and need re-measuring in the book pass.
 - **Glossary:** **sesamoid** (a bone inside a tendon, such as the pisiform or the patella), and the **pisohamate and pisometacarpal ligaments**.
+
+## From tissue round 16 (the wrist balanced, the brachialis at its measured size; `reports/tissue-round16.md`)
+
+The tissue curl's controller now balances the wrist (`Wrist::Balanced`, the default; `TISSUE_PATH=wrist=held` gives tissue round 15's controller). The recording is re-made on the merged base (after carpus round 2).
+
+- **`book/src/solving/inertia.md`:106** (the tissue curl): peak **110.1°**, **0.08°** off, at most **1.49°** from the path (1.08° in the lead-in); at the end the tissue gives **5.77 N·m** and the 22 line muscles up to **1.31 N·m**; **8,556** Newton iterations (12.6 a solve); 0.40 / 0.40 mm; fibres **11.67 J**; on the skeleton **10.13 J** (tissue) and **1.03 J** (line muscles); about 24 minutes.
+- **`solving/line-and-tissue.md`** (lab `beside-the-bodies`) and wherever the controller is said to hold the wrist: the controller now holds the wrist still with the muscles that cross it, as a real arm does, and may use the wrist's muscles for the elbow only within that balance; a held wrist would carry 0.03 N·m at the end of the curl. The line muscles' elbow moment over the curl is −0.64 to +1.31 N·m, their pronating moment +0.30 to +0.75 N·m.
+- **Where the tissue's sizes are discussed** (`solving/line-and-tissue.md`, or the tissue chapters that say the bodies keep the atlas sizes): the 2 kg curl with the bodies at the measured shares (`holzbaur2007vol`, variant `sizes-tissue`) is met (stray 1.21°, brachialis at 0.75 activation at the end), but they are not yet the default (owner's decision).
+- **A future chapter on the labelled volume:** no curl on the volume's surfaces completes yet: with the brachialis sheet at 110 mm the curl reaches 96.7°, with the elbow set as drawn and the triceps sheets 99.4°; both stall at the front of the elbow.
+- **Glossary:** **intermuscular septum** (a sheet of fascia from the deep fascia to the bone that divides the arm's muscles into front and back compartments).
