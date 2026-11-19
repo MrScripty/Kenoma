@@ -225,7 +225,12 @@ The seated capitate is 4.3 mm radial, 2.4 mm volar and 1.8 mm distal of the atla
 - `arm_builder` rebuilt: only `arm.json` changed, by the added `carpus` section; `arm_builder --check` passes.
 - `sources.py check` passes.
 - `cargo clippy -p biomech_arm -p arm_builder --all-targets`: clean.
-- Workspace tests, the WASM book build and labcheck: see the execution-ledger entry.
+- **Workspace tests** (measure profile): 1,189 pass and 9 fail, the base's nine. They are wrist strength (ulnar deviation), the supraspinatus fibre range, the atlas 2 kg curl (stray 0.22°, as at the base), the two real-elbow tests (fibre work 8.686 against the quoted 8.667 J) and four chapter worked-example tests in `biomech_labs`.
+  - The first run found eight more failures caused by this round, now fixed:
+    - `every_arm_lab_draws_each_bone_of_the_model_file_once`: the row is now listed just after the radius, so the meshes keep the model file's order;
+    - seven `kenoma_desktop` replay tests: recordings made before this round build arms without the row. The new `Arm::carrier` places the row's bones with the hand there, used by the labs' bone placement and the replay.
+  - The affected targets were re-run and pass (`biomech_labs --test arm` 21, `kenoma_desktop --test replay` 7, `carpus` 5).
+- **Other checks:** `cargo clippy --workspace --all-targets` is clean; `./book/build.sh` (WASM) built; labcheck: 100 laboratories, 0 failed.
 
 ## 6. For the owner
 

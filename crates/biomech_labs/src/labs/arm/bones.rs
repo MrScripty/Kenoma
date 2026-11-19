@@ -265,7 +265,7 @@ impl Bones {
                 continue;
             }
             let link = arm
-                .body(body)
+                .carrier(body)
                 .ok_or_else(|| LabError::Model(format!("the arm has no body `{body}`")))?
                 .link;
             let rotation = kinematics.rotation(link).map_err(skeleton_error)?;
@@ -300,7 +300,7 @@ impl Bones {
     ) -> Result<(), LabError> {
         for (asset, body) in self.assets.iter().zip(&self.bodies) {
             let link = arm
-                .body(body)
+                .carrier(body)
                 .ok_or_else(|| LabError::Model(format!("the arm has no body `{body}`")))?
                 .link;
             let rotation = kinematics.rotation(link).map_err(skeleton_error)?;

@@ -573,12 +573,21 @@ impl Arm {
                 if let Some(known) = bodies.iter_mut().find(|known| known.name == hand.name) {
                     known.meshes.retain(|mesh| !found.row_meshes.contains(mesh));
                 }
-                bodies.push(Body {
-                    name: carpus::PROXIMAL_ROW.into(),
-                    link: rows.row_link,
-                    reference_origin: vector(&found.radiocarpal_centre),
-                    meshes: found.row_meshes.clone(),
-                });
+                // Listed just after its parent, so that the bodies' meshes
+                // keep the model file's order.
+                let at = bodies
+                    .iter()
+                    .position(|known| known.name == parent_name)
+                    .map_or(bodies.len(), |i| i + 1);
+                bodies.insert(
+                    at,
+                    Body {
+                        name: carpus::PROXIMAL_ROW.into(),
+                        link: rows.row_link,
+                        reference_origin: vector(&found.radiocarpal_centre),
+                        meshes: found.row_meshes.clone(),
+                    },
+                );
             }
         }
         let mut skeleton = Multibody::new(&links, vector(&definition.gravity))?;

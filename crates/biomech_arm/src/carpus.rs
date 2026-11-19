@@ -183,6 +183,22 @@ impl ArmDefinition {
     }
 }
 
+impl crate::Arm {
+    /// The body that carries `name`'s bones in this arm: the body itself,
+    /// or, for the proximal row in an arm with the rigid wrist (an arm
+    /// built from a definition older than the carpus, such as a recording's),
+    /// the hand, which drew the row's bones before.
+    pub fn carrier(&self, name: &str) -> Option<&crate::Body> {
+        self.body(name).or_else(|| {
+            if name == PROXIMAL_ROW {
+                self.body("hand")
+            } else {
+                None
+            }
+        })
+    }
+}
+
 /// A driven coordinate that is a fixed linear function of free ones.
 #[derive(Clone, Debug)]
 struct LinearDrive {
