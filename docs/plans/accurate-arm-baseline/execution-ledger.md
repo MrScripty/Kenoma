@@ -1240,7 +1240,7 @@ On `worktree-agent-a951ab703dcc43fb7` (base `feature/accurate-arm-baseline` at `
 
 ## 2026-11-19 — Carpus round 2 (lane K): the seated hand, the wrist in series, the pisiform as its own body
 
-On `worktree-agent-acc9c52b9a3cd023f`, base `9b941036`, merged with `8b5a3289`. Commits: `18ed0a6b`, `b4eab089`, the records, and the merge `e84f05ca`. Report: `reports/carpus-round2.md`. The owner approved the six items on 2026-11-19.
+On `worktree-agent-acc9c52b9a3cd023f`, base `9b941036`, merged with `8b5a3289` and `426142cc`. Commits: `18ed0a6b`, `b4eab089`, `3277d6b2` (the quotes on the merged model), the records, and the merges `e84f05ca` and `8b3ceb4e`. Report: `reports/carpus-round2.md`. The owner approved the six items on 2026-11-19.
 
 - **Hand seated (default):** `arm_builder::hand_seat`.
   - The atlas hand moved 5.25 mm (4.3 radial, 2.4 volar, 1.8 distal), and the carpals sit at their adopted poses, the distal row's re-posing kept.
@@ -1259,9 +1259,9 @@ On `worktree-agent-acc9c52b9a3cd023f`, base `9b941036`, merged with `8b5a3289`. 
   - `wrist_strength_compared_with_measurements` now fails only on the flexion peak's angle.
   - FCU and ECU give 8.05 N·m of the ulnar 15.0. The finger and thumb muscles, fully activated by the strength rule, give 7.4 (R19c).
 - **Checks:**
-  - Workspace (measure): 1,223 passed, 25 failed.
+  - Workspace (measure, base `426142cc` merged): 1,247 passed, 24 failed.
     - 3 known model disagreements: wrist flexion peak, supraspinatus, twitch.
-    - 3 failing already with the base's `arm.json`: the lab registry's grasp note, and two headless renders, shoulder-girdle labels.
+    - 2 failing already with the base's `arm.json`: the headless renders of the shoulder-girdle lab, which have no labels.
     - 2 new model failures: palmaris longus 0.398 in series; triceps tissue body 0.825 after `tissue.json` changed through ECRL.
     - 17 `biomech_labs` chapter-number tests and one lab claim (held tendons in series), for the book pass.
   - Quotes re-measured: the whole-arm runs, the real elbow's curl, R18f's lever.

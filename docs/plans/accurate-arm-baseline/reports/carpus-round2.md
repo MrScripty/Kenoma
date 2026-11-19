@@ -189,13 +189,13 @@ The remaining excess lies in the finger and thumb muscles, which the strength ru
   - `carpus.rs` (5, all pass), rewritten for the new default: the series form has no path inside a cylinder; the seated placements and the 5.25 mm move are checked; and beside the row every path but FCU's equals the rigid wrist's, bit for bit.
   - `tools/research/carpus2/joint_spaces.py`: 17 of 17.
   - `carpus_reseat.py`, re-run with `--write`, changes only the poses' precision.
-- **Workspace** (measure profile, after merging the base at `8b5a3289`): 1,223 passed and 25 failed.
+- **Workspace** (measure profile, after merging the base at `426142cc`): 1,247 passed and 24 failed. The first run, on `8b5a3289`, gave 1,223 and 25; the lab-registry failure listed below has since been fixed in the base.
   - **Known model disagreements (3):**
     - `wrist_strength_compared_with_measurements`: now only on where flexion peaks; the ulnar check passes.
     - `shoulder_fibre_lengths_over_the_ranges_of_motion` (supraspinatus 0.38).
     - `an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured`.
-  - **Failing already with the base's `arm.json` (3; checked by building the labs and the desktop on it):**
-    - `every_lab_source_is_in_the_registry`: the grasp's knuckle range note is written as a joint's source.
+  - **Failing already with the base's `arm.json` (2; checked by building the labs and the desktop on it):**
+    - `every_lab_source_is_in_the_registry` failed on `8b5a3289` (the grasp's knuckle range note written as a joint's source). It passes on `426142cc`.
     - `kenoma_desktop` headless `every_lab_renders_to_a_png…` and `every_lab_renders_as_a_whole_window`: "shoulder-girdle has no labels".
   - **Caused by this round, model (2):**
     - `fibre_lengths_stay_within_reach_over_the_ranges_of_motion`: palmaris longus reaches 0.398 in series (section 2.3).
@@ -214,8 +214,8 @@ The remaining excess lies in the finger and thumb muscles, which the strength ru
 
     One is a claim rather than a number: `a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings`. In series a held tendon's moment arm about the hand's coordinate can exceed its cylinder's radius, because the cylinder rides on a row that turns about another centre. The chapter's "like a pulley" needs that qualification.
   - **Quotes re-measured and updated in this round:**
-    - the whole-arm runs (`atlas_shoulder.rs`): stray 0.37 → 0.41° and 0.26 → 0.29°, 10.10 → 10.11 J, 9.23 → 9.24 J, 10.72 → 10.73 J, 9.85 → 9.86 J, deltoid 0.73 → 0.72 and 0.60 → 0.59;
-    - the real elbow's curl (`real_elbow.rs`): 24 values, for example fibre work 8.966 → 9.078 J and peak joint force 529 → 537 N. The triceps' long and medial heads now differ from the hinged arm by 2.5 and 2.1 mm at 20°;
+    - the whole-arm runs (`atlas_shoulder.rs`, on the base merged at `426142cc`, with grasp round 3's grip law): stray 0.37 → 0.40° and 0.26 → 0.29°, 10.09 → 10.10 J, 9.22 → 9.23 J, 10.70 → 10.71 J, 9.83 → 9.84 J, infraspinatus 0.60 → 0.59, deltoid 0.73 → 0.72 and 0.60 → 0.59;
+    - the real elbow's curl (`real_elbow.rs`): 24 values, for example fibre work 8.939 → 9.050 J and peak joint force 532 → 541 N. The triceps' long and medial heads now differ from the hinged arm by 2.5 and 2.1 mm at 20°;
     - R18f's lever (`bone_strain.rs`): reproduced with R18f's own 0.314 m. The model's lever is now 0.3157 m.
 - **Other checks:**
   - `cargo clippy --workspace --all-targets`: clean.
