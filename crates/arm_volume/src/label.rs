@@ -1154,6 +1154,7 @@ pub fn build(
                 budget: rules.gaps[g].budget.as_ref().map_or(0.0, |b| b.value),
                 levels: &levels,
                 atlas_voxels: &atlas_voxels,
+                margin_mm: rules.overlap.tendon_mm.value,
             },
             &rules.shares,
         )?;

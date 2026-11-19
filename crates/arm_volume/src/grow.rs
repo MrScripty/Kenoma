@@ -15,7 +15,9 @@
 //!   gives voxels.
 //!
 //! The growth is one front from every muscle that may still grow, nearest
-//! voxel first (the geodesic distance through the space it grows into, as
+//! voxel first. Beyond a margin (the tendon rule's 3 mm, so that a tendon
+//! drawn short of its bone still reaches it) only a muscle's fleshy part
+//! grows, and only within the levels of its belly (the geodesic distance through the space it grows into, as
 //! in round P13). In each section the muscles take the gap only until the
 //! measured share of filler is left. A muscle with no share grows as in
 //! P13. A voxel of the gap that no muscle below its share can reach is
@@ -43,6 +45,9 @@ pub struct Space<'a> {
     pub levels: &'a ArmLevels,
     /// Each body's atlas-surface volume, in voxels.
     pub atlas_voxels: &'a BTreeMap<u8, f64>,
+    /// How far (mm) any part of a muscle, its tendon too, may grow into the
+    /// gap; beyond it only its belly grows (see [`by_share`]).
+    pub margin_mm: f64,
 }
 
 /// One member as grown, for the report.
@@ -104,11 +109,13 @@ struct Member {
     count: usize,
     /// Per layer, how many voxels it may still give: in its belly (the
     /// layers where its section is at least a quarter of its largest, the
-    /// tissue builder's rule) its surplus shared in proportion to the
-    /// section, so that it shrinks evenly along its length and keeps the
-    /// shape of its profile; none elsewhere, so that its tendons and their
-    /// attachments stay.
+    /// tissue builder's rule) where a member below its share has its belly
+    /// too, its surplus shared in proportion to the section, so that it
+    /// shrinks evenly along that length and keeps the shape of its profile;
+    /// none elsewhere, so that its tendons and their attachments stay.
     allowance: Vec<usize>,
+    /// Its section in each layer of its belly (0 elsewhere).
+    belly: Vec<usize>,
 }
 
 const STEPS: usize = 26;
@@ -249,24 +256,14 @@ pub fn by_share(
                 .iter()
                 .map(|&a| if 4 * a >= largest { a } else { 0 })
                 .collect();
-            let in_belly: usize = belly.iter().sum();
-            let surplus = (before as f64 - target).max(0.0);
             members.push(Member {
                 group: g,
                 basis: rule.basis,
                 fixed: m.fixed,
                 target,
                 count: before,
-                allowance: belly
-                    .iter()
-                    .map(|&a| {
-                        if in_belly == 0 {
-                            0
-                        } else {
-                            (surplus * a as f64 / in_belly as f64).ceil() as usize
-                        }
-                    })
-                    .collect(),
+                allowance: Vec::new(),
+                belly,
             });
             logs.push(ShareLog {
                 group: rule.name.clone(),
@@ -282,6 +279,47 @@ pub fn by_share(
                 given: 0,
             });
         }
+    }
+
+    // What each member above its share may give, layer by layer: only where
+    // a member of its group below its share has its belly as well.
+    let allowances: Vec<Vec<usize>> = members
+        .iter()
+        .map(|giver| {
+            let surplus = (giver.count as f64 - giver.target).max(0.0);
+            if giver.basis != ShareBasis::Atlas || giver.fixed || surplus <= 0.0 {
+                return vec![0; grid.n[2]];
+            }
+            let open: Vec<usize> = (0..grid.n[2])
+                .map(|k| {
+                    let taker = members.iter().any(|r| {
+                        r.group == giver.group
+                            && r.basis == ShareBasis::Atlas
+                            && !r.fixed
+                            && (r.count as f64) < r.target
+                            && r.belly[k] > 0
+                    });
+                    if taker {
+                        giver.belly[k]
+                    } else {
+                        0
+                    }
+                })
+                .collect();
+            let total: usize = open.iter().sum();
+            open.iter()
+                .map(|&a| {
+                    if total == 0 {
+                        0
+                    } else {
+                        (surplus * a as f64 / total as f64).ceil() as usize
+                    }
+                })
+                .collect()
+        })
+        .collect();
+    for (member, allowance) in members.iter_mut().zip(allowances) {
+        member.allowance = allowance;
     }
 
     // May `source` still grow? Any muscle with no share may.
@@ -305,6 +343,26 @@ pub fn by_share(
             && (giver.count as f64) > giver.target
     };
 
+    // Each muscle grows only from its fleshy part and only within the levels
+    // of its belly (the layers where its section is at least a quarter of
+    // its largest, the tissue builder's rule): muscle does not form round a
+    // tendon, and a tendon grown fat would become belly in the builder.
+    let mut sections = vec![vec![0usize; grid.n[2]]; table.len()];
+    for (at, &l) in labels.iter().enumerate() {
+        if is_muscle[l as usize] {
+            sections[l as usize][at / layer_size] += 1;
+        }
+    }
+    let fleshy: Vec<Vec<bool>> = sections
+        .iter()
+        .map(|areas| {
+            let largest = areas.iter().copied().max().unwrap_or(0);
+            areas.iter().map(|&a| a > 0 && 4 * a >= largest).collect()
+        })
+        .collect();
+    drop(sections);
+    let in_belly = |source: u8, at: usize| fleshy[source as usize][at / layer_size];
+    let margin = space.margin_mm;
     let neighbours = steps();
     let mut done = vec![false; len];
     let mut heap = BinaryHeap::new();
@@ -323,7 +381,12 @@ pub fn by_share(
                 continue;
             };
             let source = labels[next];
-            if source == labels[at] || !is_muscle[source as usize] || !can_grow(&members, source) {
+            let fleshy_seed = !space.thin[next] && in_belly(source, at);
+            if source == labels[at]
+                || !is_muscle[source as usize]
+                || (!fleshy_seed && (!growable[at] || length * h > margin))
+                || !can_grow(&members, source)
+            {
                 continue;
             }
             if growable[at] || can_give(&members, at, labels, source) {
@@ -378,12 +441,13 @@ pub fn by_share(
             let Some(next) = step(grid, ijk, *d) else {
                 continue;
             };
-            if done[next] {
+            let through = distance + length * h;
+            if done[next] || (!in_belly(source, next) && (!growable[next] || through > margin)) {
                 continue;
             }
             if growable[next] || can_give(&members, next, labels, source) {
                 heap.push(Entry {
-                    distance: distance + length * h,
+                    distance: through,
                     index: next,
                     source,
                 });
@@ -401,7 +465,10 @@ pub fn by_share(
         let ijk = grid.ijk(at);
         for (d, length) in &neighbours {
             if let Some(next) = step(grid, ijk, *d) {
-                if is_muscle[labels[next] as usize] && !growable[next] {
+                if is_muscle[labels[next] as usize]
+                    && !growable[next]
+                    && ((!space.thin[next] && in_belly(labels[next], at)) || length * h <= margin)
+                {
                     fill.push(Entry {
                         distance: length * h,
                         index: at,
@@ -433,7 +500,10 @@ pub fn by_share(
         let ijk = grid.ijk(index);
         for (d, length) in &neighbours {
             if let Some(next) = step(grid, ijk, *d) {
-                if growable[next] && !done[next] {
+                if growable[next]
+                    && !done[next]
+                    && (in_belly(source, next) || distance + length * h <= margin)
+                {
                     fill.push(Entry {
                         distance: distance + length * h,
                         index: next,
