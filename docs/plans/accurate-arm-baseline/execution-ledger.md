@@ -1432,3 +1432,23 @@ On `worktree-agent-a43940e00c6a3a4c1` (base `9b941036`; `feature/accurate-arm-ba
 - **Proposals for the owner:** the measured sizes as the tissue default; the atlas surfaces stay the default (no volume curl completes).
 - **Checks:** workspace tests (measure profile, merged base): 1,265 passed, 26 failed; one was this round's (the bone-strain header test read the re-recorded curl, which now carries the bone budget; the test now clears it for its "without" case, and passes), leaving 25, the merged base's own (carpus round 2's ledger lists 26 on its merge; this round adds four passing tests); `a_muscle_held_at_both_ends_pulls…` among them; clippy (`biomech_arm`, `arm_builder`, all targets) clean; rustfmt clean on the changed files; `arm_builder --check` passes on the merged base, `--volume --check` after the rebuild; `sources.py check` ok (four register entries added for the new options); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
 - Book items: `book-pass-numbers.md`, "From tissue round 16".
+
+## 2026-11-19 — Cleanup pass (lane C): the owner's rulings applied, the failing tests resolved
+
+On `worktree-agent-a0cab3f72720155fa` (base `d8021c61`). Report: `reports/cleanup-2026-11-19.md`. One helper did the book part.
+
+- **Rulings applied:**
+  - the tissue bodies at the line muscles' measured sizes by default (`sizes-atlas` keeps the atlas sizes); the tissue's specific tension 58.7 N/cm²; `tissue.json` and `tissue-volume.json` rebuilt;
+  - the deactivation time re-fitted like for like to `arney2025`'s young men (66.1 ms): 0.085 → 0.075 s (66.3 ms); the potentiation cap registered as an assumption;
+  - the specific-tension check is the fit to every study; Holzbaur alone (1.178) a printed finding;
+  - R19c's judged finger activations registered as judged;
+  - `Tracking::maximum_activation` (bit-exact at its default 1.0); the weight-curl lab capped at 0.96;
+  - the seated notch's widening off by default (`ELBOW_VARIANT=widened`), the flank and map on; its long re-tests reproduce joint round 8's `narrow` row;
+  - the humerus wall 3.86 mm (MULTIS CT), `tingart2003` the cross-check;
+  - `miyamura2019`'s Appendix 1 in `data-requests.md`.
+- **The 2 kg tissue curl, re-recorded: MET** (peak 111.1°, 1.06° off at the end, stray 1.71°; 7,252 iterations; 0.40 / 0.40 mm). The atlas sizes ended 0.13° off. Stress file in the main checkout's `local/recordings/cleanup-2kg-curl.kenstress`.
+- **Tests:** before, 1,261 passed and 35 failed; after, **1,288 passed and 8 failed**. Re-pinned (model-value windows): Holzbaur elbow extension (0.6–0.8), Hughes mean (1.15–1.4), the nine bodies' volume (686.7 cm³). The moving girdle's energy check is now measured against the account's largest flow at 5e-6 (it was relative to a fibre work of −0.16 J). The book pass applied every pending item of `book-pass-numbers.md`, re-measured (12 Done lines).
+- **Still failing:** seven model disagreements (wrist extension across studies −1.50 SD with radial +1.09; wrist flexion plateau 16.1 N·m at 40°; Holzbaur wrist flexion 0.85; supraspinatus 0.38 with the girdle fixed; palmaris longus 0.398; the triceps body 0.8497 of its line; the held ECRB's leverage 4.2 % over ±45° since carpus round 2) and one lab framing (`weight_curl_stays_in_view…`, 60 % fill).
+- **Flagged (ruling 2), not changed:** tests that accept the atlas where research disagrees: APL's and ECU's wrist paths, brachioradialis's and pronator teres's elbow attachments, the notch's lateral extent (owner's ruling), the forearm bones' sections, anconeus's origin.
+- **Checks:** clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` passes; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; `proofs/check.sh` OK (118).
+- **For the owner:** the soft/stiff humerus walls (Tingart ±1 SD or the CT range); the curl's larger end error at measured sizes; the flagged atlas cases; the held-tendon radius bound with two wrist joints; labs that still drive muscles fully (`grasp`, `fit-to-person`, `elbow-strength`), `muscle-cross-section`'s hard-coded 50.8 and `two-row-wrist`'s pisiform (helper's findings).
