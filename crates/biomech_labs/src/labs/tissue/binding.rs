@@ -2,7 +2,7 @@
 //! rule, which binds every cube that holds a vertex of the footprint, against
 //! binding by area, which binds every cube that holds enough of the
 //! footprint's area. Both rules are the tissue arm's own
-//! (`biomech_arm::tissue_binding`); the lab applies them to a block of
+//! (`biomech_arm::tissue_binding`); the lab applies them to a sheet of
 //! muscle whose lower face is its footprint on a bone, triangulated more or
 //! less finely.
 
@@ -263,11 +263,11 @@ impl Lab for BindingLab {
         Description {
             name: "binding-rules".into(),
             title: "Binding an attachment by vertex or by area".into(),
-            summary: "A block of muscle lies on a bone with its whole lower face as its \
+            summary: "A sheet of muscle lies on a bone with its whole lower face as its \
                       footprint. The default rule binds the corners of every 8 mm cube that holds \
                       a corner of the face's triangles, so how many nodes it binds depends on how \
                       finely the face is triangulated; binding by area binds every cube that \
-                      holds enough of the face's area. The block is not solved here: the lab \
+                      holds enough of the face's area. The sheet is not solved here: the lab \
                       shows only which nodes each rule holds to the bone."
                 .into(),
             controls: self.panel.controls(),
