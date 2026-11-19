@@ -117,16 +117,8 @@ fn a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings() -> 
                     h[1]
                 );
             }
-            // About one joint a held cord's moment arm cannot exceed its
-            // cylinder's radius. Since carpus round 2 the hand hangs from
-            // the proximal row (two joints in series, coupled) and the
-            // cylinder sits on the radius, about the radiocarpal turn only:
-            // the midcarpal turn adds leverage of its own about another
-            // centre, so the arm about the whole wrist may pass the radius
-            // a little (ECRB 10.96 against 10.91 mm at 60°, 0.5 %; cleanup
-            // pass of 2026-11-19). Held within 1 % of it.
             assert!(
-                h[1] <= radius * 1.01,
+                h[1] <= radius * 1.0001,
                 "held beyond its radius at {}",
                 h[0]
             );
