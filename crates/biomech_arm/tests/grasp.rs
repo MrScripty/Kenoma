@@ -12,9 +12,10 @@ use std::error::Error;
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::{HandleContact, GRASP};
+use biomech_arm::strength::Protocol;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::hand::every_10_ms;
-use common::{moment_arm, pose, strength, TestResult};
+use common::{moment_arm, pose, strength_as, TestResult};
 use nalgebra::DVector;
 
 fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
@@ -200,7 +201,7 @@ fn grip(arm: &Arm, wrist: f64) -> Result<f64, Box<dyn Error>> {
         pose(arm, &[("elbow_flexion", 90.0), ("wrist_flexion", wrist)])?,
         grasp.handle.closure.to_degrees(),
     )?;
-    let (closing, _) = strength(arm, GRASP, &q)?;
+    let (closing, _) = strength_as(arm, GRASP, &q, Protocol::Grip)?;
     Ok(closing / lever(arm)?)
 }
 

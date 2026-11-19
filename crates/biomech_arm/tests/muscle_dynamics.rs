@@ -16,8 +16,9 @@ use biomech::muscle::curves::{force_velocity, ForceVelocity};
 use biomech::muscle::derived::hill_force_velocity;
 use biomech::muscle::unit::MuscleParameters;
 use biomech_arm::definition::ArmDefinition;
+use biomech_arm::strength::Protocol;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
-use common::{measurements, number, pose, scaled_atlas, strength, TestResult};
+use common::{measurements, number, pose, scaled_atlas, strength_as, TestResult};
 
 /// Hill's a/F₀ that the arm's force–velocity curve is fitted to
 /// (`models/arm/spec.toml`, `[fibre_dynamics]`; jones2006).
@@ -472,17 +473,19 @@ fn moments_of_holzbaurs_men() -> Result<Vec<Moment>, Box<dyn Error>> {
     }) {
         let arm = scaled_atlas(number(man, "height_m")?, number(man, "body_mass_kg")?)?;
         let shoulder = pose(&arm, &[("shoulder_abduction", 60.0)])?;
-        let (abduction, adduction) = strength(&arm, "shoulder_abduction", &shoulder)?;
+        let (abduction, adduction) =
+            strength_as(&arm, "shoulder_abduction", &shoulder, Protocol::Shoulder)?;
         let elbow = pose(
             &arm,
             &[("elbow_flexion", 90.0), ("forearm_pronation", -75.0)],
         )?;
-        let (flexion, extension) = strength(&arm, "elbow_flexion", &elbow)?;
+        let (flexion, extension) = strength_as(&arm, "elbow_flexion", &elbow, Protocol::Elbow)?;
         let wrist = pose(
             &arm,
             &[("elbow_flexion", 90.0), ("forearm_pronation", 70.0)],
         )?;
-        let (wrist_flexion, wrist_extension) = strength(&arm, "wrist_flexion", &wrist)?;
+        let (wrist_flexion, wrist_extension) =
+            strength_as(&arm, "wrist_flexion", &wrist, Protocol::HandleGripped)?;
         for (action, model) in [
             ("shoulder_abduction", abduction),
             ("shoulder_adduction", adduction),
@@ -596,7 +599,18 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
     // Carpus round 2 (the hand seated and hung from the proximal row,
     // flexor carpi ulnaris at its measured volume and through the
     // pisiform): 1.203.
-    assert!((factor - 1.203).abs() < 0.005, "factor {factor}");
+    // Muscle refit round (2026-11-19): each comparison driven as its study
+    // drove the muscles (crates/biomech_arm/src/strength.rs), brachialis on
+    // its 15.6 mm lever, and the specific tension refitted to every
+    // strength study together, 58.7 N/cm² (tests/strength_refit.rs): on
+    // Holzbaur's five men alone the factor is now 1.178 (SE 0.060) on the
+    // new value. Holzbaur's men are 1.18 times as strong as the composite
+    // of all the studies, mostly in elbow extension and shoulder abduction,
+    // so the assertion below, that the specification's value is the fit to
+    // these five men alone, still fails (3.0 standard errors). Whether this
+    // test is retired in favour of the fit to every study is the owner's
+    // decision (reports/muscle-refit-round.md).
+    assert!((factor - 1.178).abs() < 0.005, "factor {factor}");
     assert!(
         (factor - 1.0).abs() < standard_error,
         "factor {factor}, standard error {standard_error}"
@@ -636,7 +650,7 @@ fn worst_against_frey_law(definition: &ArmDefinition) -> Result<f64, Box<dyn Err
                     ("forearm_pronation", -75.0),
                 ],
             )?;
-            let (flexion, extension) = strength(&arm, "elbow_flexion", &q)?;
+            let (flexion, extension) = strength_as(&arm, "elbow_flexion", &q, Protocol::Elbow)?;
             let model = if direction == "flexion" {
                 flexion
             } else {

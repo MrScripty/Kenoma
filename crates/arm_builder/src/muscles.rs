@@ -616,6 +616,65 @@ fn shaft(
     ))
 }
 
+/// Where a line first crosses the plane through `centre` across `along`
+/// (the joint line), interpolated between its points.
+fn joint_line_crossing(
+    line: &[Vector3<f64>],
+    centre: &Vector3<f64>,
+    along: &Vector3<f64>,
+) -> Option<Vector3<f64>> {
+    line.windows(2).find_map(|pair| {
+        let (a, b) = ((pair[0] - centre).dot(along), (pair[1] - centre).dot(along));
+        (a * b <= 0.0 && a != b).then(|| pair[0] + (pair[1] - pair[0]) * (a / (a - b)))
+    })
+}
+
+/// How far the bone's surface reaches from the joint's axis (through
+/// `centre` along `axis`) towards `at`, on the joint line, as the layer was
+/// measured on MRI (tools/research/refit/brachialis_mri.py): over the middle
+/// half of the condyle's width, in 1 mm stations along the axis, the
+/// furthest vertex within 2 mm of the joint line's plane (across `along`)
+/// and within 20° of `at`'s bearing round the axis; the median of the
+/// stations.
+fn bone_reach(
+    bone: &Bone,
+    centre: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    along: &Vector3<f64>,
+    at: &Vector3<f64>,
+) -> Option<f64> {
+    let toward = across(&(at - centre), axis).normalize();
+    let slab: Vec<Vector3<f64>> = bone
+        .vertices()
+        .map(|vertex| vertex - centre)
+        .filter(|r| r.dot(along).abs() <= 0.002)
+        .collect();
+    let (low, high) = slab
+        .iter()
+        .map(|r| r.dot(axis))
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), s| {
+            (low.min(s), high.max(s))
+        });
+    let quarter = 0.25 * (high - low);
+    let stations = ((high - low - 2.0 * quarter) / 0.001).floor() as usize;
+    let mut reach: Vec<f64> = (0..=stations)
+        .filter_map(|k| {
+            let station = low + quarter + 0.001 * k as f64;
+            slab.iter()
+                .filter(|r| {
+                    let out = across(r, axis);
+                    (r.dot(axis) - station).abs() <= 0.0005
+                        && out.norm() > 0.0
+                        && out.normalize().dot(&toward) >= 20.0_f64.to_radians().cos()
+                })
+                .map(|r| across(r, axis).norm())
+                .reduce(f64::max)
+        })
+        .collect();
+    reach.sort_by(f64::total_cmp);
+    reach.get(reach.len() / 2).copied()
+}
+
 /// Points along a line no more than a millimetre apart, its own points among them.
 fn finely(line: &[Vector3<f64>]) -> Vec<Vector3<f64>> {
     let mut points = Vec::new();
@@ -1128,12 +1187,89 @@ pub fn build(
                             })?,
                         (None, Some(name)) => atlas.fitted_radius(name)?,
                         (None, None) => {
-                            CLEARANCE
-                                * found
-                                    .centreline
-                                    .iter()
-                                    .map(from_axis)
-                                    .fold(f64::INFINITY, f64::min)
+                            // Muscle refit round: the lever is taken where the
+                            // muscle crosses the joint line (the plane through
+                            // the axis across the humerus), not at its closest
+                            // approach anywhere; with a measured layer, from
+                            // the bone's surface there plus the gap and half
+                            // the measured thickness.
+                            let along = (frames.shoulder - frames.elbow).normalize();
+                            let crossing = joint_line_crossing(
+                                &finely(&found.centreline),
+                                &frames.elbow,
+                                &along,
+                            );
+                            match (&wrap.layer, crossing) {
+                                (Some(layer), Some(at)) => {
+                                    let humerus = bones.get("humerus").ok_or_else(|| {
+                                        spec_error(muscle, "no humerus to measure a layer on")
+                                    })?;
+                                    let front = bone_reach(
+                                        humerus,
+                                        &frames.elbow,
+                                        &frames.elbow_axis,
+                                        &along,
+                                        &at,
+                                    )
+                                    .ok_or_else(|| {
+                                        spec_error(
+                                            muscle,
+                                            "no humerus surface where it crosses the joint line",
+                                        )
+                                    })?;
+                                    let measured =
+                                        front + 1e-3 * (layer.gap_mm + 0.5 * layer.thickness_mm);
+                                    notes.push(format!(
+                                        "elbow lever from its measured layer where it crosses the joint line: \
+                                         the humerus's surface {:.1} mm from the axis, then {:.1} mm to the \
+                                         muscle and half its {:.1} mm thickness ({}): {:.1} mm (the atlas \
+                                         centreline crosses there {:.1} mm from the axis). {}",
+                                        front * 1e3,
+                                        layer.gap_mm,
+                                        layer.thickness_mm,
+                                        layer.source,
+                                        measured * 1e3,
+                                        from_axis(&at) * 1e3,
+                                        layer.note
+                                    ));
+                                    match (layer.interim_radius_mm, layer.interim_sd_mm) {
+                                        (Some(interim), Some(sd)) => {
+                                            let interim = interim * 1e-3;
+                                            if (measured - interim).abs() > sd * 1e-3 {
+                                                return Err(spec_error(
+                                                    muscle,
+                                                    format!(
+                                                        "its layer gives {:.1} mm, more than {sd} mm from \
+                                                         the interim {:.1} mm",
+                                                        measured * 1e3,
+                                                        interim * 1e3
+                                                    ),
+                                                ));
+                                            }
+                                            notes.push(format!(
+                                                "interim elbow lever {:.1} mm ({}), used until the layer rests \
+                                                 on more arms; the layer's {:.1} mm is {:+.2} of its {sd} mm \
+                                                 spread from it",
+                                                interim * 1e3,
+                                                layer.interim_source.as_deref().unwrap_or("unstated"),
+                                                measured * 1e3,
+                                                (measured - interim) * 1e3 / sd
+                                            ));
+                                            interim
+                                        }
+                                        _ => measured,
+                                    }
+                                }
+                                (None, Some(at)) => CLEARANCE * from_axis(&at),
+                                (_, None) => {
+                                    CLEARANCE
+                                        * found
+                                            .centreline
+                                            .iter()
+                                            .map(from_axis)
+                                            .fold(f64::INFINITY, f64::min)
+                                }
+                            }
                         }
                     };
                     let ends = (&points[after_point], &points[after_point + 1]);

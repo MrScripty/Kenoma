@@ -14,10 +14,11 @@ use std::error::Error;
 
 use biomech::geometry::obj::parse_obj;
 use biomech::model::Tendon;
+use biomech_arm::strength::{Protocol, SeoGrip};
 use biomech_arm::Arm;
 use common::{
     mean_moment_arm, measurements, moment_arm, norm_fibre_length, number, pose, row, scaled_atlas,
-    strength, TestResult,
+    strength_as, TestResult,
 };
 use nalgebra::DVector;
 
@@ -696,8 +697,26 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     // Delp, Grierson & Buchanan (1996): the largest isometric wrist moments
     // of ten men over the range of motion, shoulder abducted 90°, elbow at
     // 90°. The men's size is not recorded, so the model is not scaled: it
-    // stands for a man of 1.72 m and 65 kg.
+    // stands for a man of 1.72 m and 65 kg. Each muscle is driven as the
+    // men drove theirs (muscle refit round, R19c): in flexion and
+    // extension the finger muscles of the working side with the wrist's
+    // (the men were told to include them), the agonists' drive falling to
+    // 0.4 at the end of the range where they are longest, the wrist
+    // extensors co-contracting at 0.25 in mid-range flexion; in deviation
+    // the fingers free, their muscles at R19c's judged 0.30 (flexors) and
+    // 0.15 (extensors), the radial deviators at 0.26 in ulnar pulls and the
+    // finger extensors at 0.63 in radial pulls (rezende2023).
     let arm = Arm::atlas(Tendon::Rigid)?;
+    let protocol = |coordinate: &str| {
+        if coordinate == "wrist_deviation" {
+            Protocol::Delp1996Deviation
+        } else {
+            Protocol::Delp1996FlexionExtension
+        }
+    };
+    let strength = |arm: &Arm, coordinate: &str, q: &DVector<f64>| {
+        strength_as(arm, coordinate, q, protocol(coordinate))
+    };
     let table = measurements("c_delp1996_wrist_isometric_moments.csv")?;
     let peak = |group: &str| -> Result<(f64, f64, f64, f64), Box<dyn Error>> {
         let found = table
@@ -824,12 +843,14 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     let (passive_flexion, _) = passive(&arm, "wrist_flexion", &full_extension)?;
     println!("passive flexion moment at full extension: {passive_flexion:.1} N·m | 1.2 measured");
     assert!((0.8..=2.0).contains(&passive_flexion));
-    // Ulnar deviation: above the strongest of the ten men. Three quarters
-    // of it is flexor carpi ulnaris, whose two atlas surfaces enclose 46 cm³
-    // (37 cm³, SD 14, in ten living adults) and whose moment arm about the
-    // deviation axis, 19 mm, is at the upper end of those measured (12 to
-    // 24 mm).
-    assert!((1.5..=3.0).contains(&deviations[3]), "ulnar {deviations:?}");
+    // Ulnar deviation. With every muscle fully active it was above the
+    // strongest of the ten men (+3.8 SD; +2.5 after carpus round 2), and
+    // the window here held that excess (1.5 to 3.0 SD) so that a change
+    // was noticed. With the fingers free and their muscles driven as R19c
+    // judges (muscle refit round) the excess was the finger muscles' (7.4
+    // N·m of 15.0), and the check is the measured one, within one standard
+    // deviation, as extension's.
+    assert!(deviations[3].abs() < 1.0, "ulnar {deviations:?}");
     // The flexion peak against the measurement (restored in tissue round 14
     // at the owner's direction; checked last so that it hides none of the
     // checks above). The ten men's mean flexion moment peaked at 40° of
@@ -869,7 +890,11 @@ fn wrist_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
             &scaled,
             &[("elbow_flexion", 90.0), ("forearm_pronation", 70.0)],
         )?;
-        let (model_flexion, model_extension) = strength(&scaled, "wrist_flexion", &q)?;
+        // The hand's task is not recorded; a handle gripped, as the Biodex
+        // wrist attachment has one (judgement), with seo2008's preferred
+        // grip (muscle refit round).
+        let (model_flexion, model_extension) =
+            strength_as(&scaled, "wrist_flexion", &q, Protocol::HandleGripped)?;
         let (measured_flexion, measured_extension) = (
             number(man, "wrist_flexion_moment_Nm")?,
             number(man, "wrist_extension_moment_Nm")?,
@@ -955,7 +980,18 @@ fn wrist_strength_compared_with_every_isometric_study_of_men() -> TestResult {
                     (coordinate, angle),
                 ],
             )?;
-            let (positive, negative) = strength(&atlas, coordinate, &q)?;
+            // Each study's hand (muscle refit round, R19c): seo2008 at its
+            // preferred grip (the men's grip level is not stated), the
+            // others a handle gripped; a deviation with the fingers'
+            // muscles as delp1996's (judgement for a gripped handle).
+            let protocol = if coordinate == "wrist_deviation" {
+                Protocol::Delp1996Deviation
+            } else if file.starts_with("c_seo2008") {
+                Protocol::Seo2008(SeoGrip::Preferred)
+            } else {
+                Protocol::HandleGripped
+            };
+            let (positive, negative) = strength_as(&atlas, coordinate, &q, protocol)?;
             let model = match direction.as_str() {
                 "flexion" | "ulnar deviation" => positive,
                 _ => negative,
@@ -989,7 +1025,7 @@ fn wrist_strength_compared_with_every_isometric_study_of_men() -> TestResult {
                 ("shoulder_flexion", 30.0),
             ],
         )?;
-        let (flexion, extension) = strength(&arm, "wrist_flexion", &q)?;
+        let (flexion, extension) = strength_as(&arm, "wrist_flexion", &q, Protocol::Decostre2015)?;
         let direction = found.get("direction").cloned().unwrap_or_default();
         let model = if direction == "flexion" {
             flexion
@@ -1053,16 +1089,15 @@ fn wrist_strength_compared_with_every_isometric_study_of_men() -> TestResult {
     // took the leverage they gained by bowstringing; register finding
     // wrist-strength-across-studies).
     assert!(extension.abs() < 1.0, "extension {extension:+.2}");
-    // Flexion and ulnar deviation are above every one of these studies; a
-    // known disagreement, held here so that a change is noticed (the
-    // register finding gives the drivers).
-    for (study, direction, _, mean, _, model) in &compared {
-        if direction == "flexion" || direction == "ulnar deviation" {
-            assert!(model > mean, "{study}: {direction}");
-        }
-    }
-    assert!((1.5..3.5).contains(&flexion), "flexion {flexion:+.2}");
-    assert!(ulnar > 3.0, "ulnar deviation {ulnar:+.2}");
+    // With every muscle fully active, flexion and ulnar deviation were
+    // above every one of these studies (+2.5 and +5.5 SD on average), and
+    // windows here held that excess so that a change was noticed. With
+    // each study's hand and co-contraction (muscle refit round) the
+    // comparison is the measured one, within one standard deviation on
+    // average, as extension's, in every direction.
+    assert!(flexion.abs() < 1.0, "flexion {flexion:+.2}");
+    assert!(ulnar.abs() < 1.0, "ulnar deviation {ulnar:+.2}");
+    assert!(radial.abs() < 1.0, "radial deviation {radial:+.2}");
     Ok(())
 }
 

@@ -23,6 +23,7 @@ pub mod ligament_solids;
 pub mod radial_play;
 pub mod real_elbow;
 mod scaling;
+pub mod strength;
 pub mod tendon_friction;
 pub mod tissue_arm;
 pub mod tissue_binding;
