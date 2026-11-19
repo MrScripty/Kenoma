@@ -105,10 +105,16 @@ pub struct Segments {
     /// joint-centre length from the elbow, in place of the source's.
     pub forearm_com_fraction: f64,
     pub forearm_com_note: String,
-    /// Share of the forearm segment's mass carried by the radius (the part
-    /// that turns in pronation); the rest is carried by the ulna.
-    pub radius_share_of_forearm: f64,
-    pub radius_share_note: String,
+    /// Density of muscle, in kg/m³, at which the atlas muscles' tissue in
+    /// the forearm is weighed to divide the soft tissue between the ulna and
+    /// radius bodies (`crate::forearm_soft`).
+    pub muscle_density_kg_m3: f64,
+    /// Skin's and subcutaneous fat's shares of the forearm segment's mass,
+    /// reported beside the division (they are divided as the rest of the
+    /// tissue outside the muscles is).
+    pub forearm_skin_share: f64,
+    pub forearm_fat_share: f64,
+    pub forearm_soft_note: String,
     /// The masses of the ulna and radius bones themselves, in kilograms,
     /// which each body carries at its atlas bone's centroid with its
     /// inertia; the rest of the forearm segment is soft tissue.

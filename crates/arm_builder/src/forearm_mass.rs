@@ -7,11 +7,12 @@
 //! at the atlas bone's centroid with the atlas bone's inertia, and a share
 //! of the rest of the segment (the soft tissue). The soft tissue is what is
 //! left when both bones are taken out of the segment: its mass, centre of
-//! mass and inertia follow from the segment's less the bones'. The two
-//! bodies together therefore have exactly the segment's mass, centre of
-//! mass and inertia in the atlas pose; only the division between them
-//! changes. Before, both bodies had the segment's centre of mass, 54 mm
-//! from where the two bones' centroids lie apart (R18f section 3).
+//! mass and inertia follow from the segment's less the bones'. How it
+//! divides between the bodies is derived from the anatomy in
+//! `crate::forearm_soft` (line-model round 2, wrist; before, in the bones'
+//! volume ratio, placed for both at the soft tissue's centre). The two
+//! bodies together have exactly the segment's mass, centre of mass and
+//! inertia in the atlas pose.
 
 use biomech::geometry::mesh::TriangleMesh;
 use nalgebra::{Matrix3, Vector3};
@@ -54,6 +55,7 @@ fn shifted(mass: f64, offset: &Vector3<f64>) -> Matrix3<f64> {
 }
 
 /// A body made of `parts` (each about its own centre of mass).
+#[cfg(test)]
 fn combined(parts: &[MassProperties]) -> MassProperties {
     let mass: f64 = parts.iter().map(|part| part.0).sum();
     let centre = parts.iter().map(|(m, c, _)| c * *m).sum::<Vector3<f64>>() / mass;
@@ -64,15 +66,15 @@ fn combined(parts: &[MassProperties]) -> MassProperties {
     (mass, centre, inertia)
 }
 
-/// The ulna and radius bodies: `segment` is the whole forearm, `bones` the
-/// ulna's and the radius's bone (mass in kilograms, and the atlas surface
-/// whose shape places it), `radius_share` the share of the segment's mass
-/// carried by the radius.
-pub fn split(
+/// The ulna's and the radius's bone and the soft tissue of the forearm:
+/// `segment` is the whole forearm, `bones` the ulna's and the radius's bone
+/// (mass in kilograms, and the atlas surface whose shape places it). The
+/// soft tissue is the segment less both bones in mass, centre of mass and
+/// inertia; how it divides between the two bodies is `crate::forearm_soft`'s.
+pub fn bones_and_soft(
     segment: &MassProperties,
     bones: [(f64, &TriangleMesh); 2],
-    radius_share: f64,
-) -> Result<[MassProperties; 2], BuildError> {
+) -> Result<([MassProperties; 2], MassProperties), BuildError> {
     let bone = |(mass, mesh): (f64, &TriangleMesh)| -> Result<MassProperties, BuildError> {
         let (volume, centroid, unit) = solid(mesh)?;
         Ok((mass, centroid, unit * (mass / volume)))
@@ -95,22 +97,7 @@ pub fn split(
                 .into(),
         ));
     }
-    let carried = [(1.0 - radius_share) * total, radius_share * total];
-    let mut bodies = [(0.0, Vector3::zeros(), Matrix3::zeros()); 2];
-    for (index, body) in bodies.iter_mut().enumerate() {
-        let soft = carried[index] - bones[index].0;
-        if soft <= 0.0 {
-            return Err(BuildError::Spec(format!(
-                "a forearm body's share of the segment ({:.3} kg) is less than its bone",
-                carried[index]
-            )));
-        }
-        *body = combined(&[
-            bones[index],
-            (soft, soft_centre, soft_inertia * (soft / soft_mass)),
-        ]);
-    }
-    Ok(bodies)
+    Ok((bones, (soft_mass, soft_centre, soft_inertia)))
 }
 
 #[cfg(test)]
@@ -162,7 +149,7 @@ mod tests {
     }
 
     #[test]
-    fn the_two_bodies_together_are_the_segment() -> Result<(), BuildError> {
+    fn the_bones_and_the_soft_tissue_together_are_the_segment() -> Result<(), BuildError> {
         // A forearm-like segment and two thin bones side by side.
         let length = 0.25;
         let segment = (
@@ -178,13 +165,13 @@ mod tests {
             Vector3::new(0.018, -0.006, 0.02),
             Vector3::new(0.03, 0.006, length),
         );
-        let [u, r] = split(&segment, [(0.057, &ulna), (0.058, &radius)], 0.45)?;
-        let whole = combined(&[u, r]);
+        let ([u, r], soft) = bones_and_soft(&segment, [(0.057, &ulna), (0.058, &radius)])?;
+        let whole = combined(&[u, r, soft]);
         assert!((whole.0 - segment.0).abs() < 1e-14);
         assert!((whole.1 - segment.1).norm() < 1e-14);
         assert!((whole.2 - segment.2).norm() < 1e-14);
-        assert!((r.0 - 0.45 * 1.05).abs() < 1e-14);
-        // Each body's centre lies towards its own bone.
+        assert!((soft.0 - (1.05 - 0.115)).abs() < 1e-14);
+        // The bones lie on either side of the segment's centre.
         assert!(r.1.x > segment.1.x && u.1.x < segment.1.x);
         Ok(())
     }

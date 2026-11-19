@@ -553,42 +553,63 @@ method = "cadaver muscle architecture; isolated muscle or fibre experiment"
 note = "abstract only"
 
 [[parameter]]
-key = "spec.toml:segments.radius_share_of_forearm"
-value = 0.45
-unit = "1"
-quantity = "Share of the forearm's mass carried by the radius (the part that turns in pronation)"
+key = "spec.toml:segments.muscle_density_kg_m3"
+value = 1060.0
+unit = "kg/m3"
+quantity = "Density at which the atlas muscles within the forearm segment are weighed, to divide the forearm's soft tissue between the ulna and radius bodies"
 derivation = "constructed"
-how = "The radius's share of the two forearm bones' volume: malone2016 0.45 (44 dry pairs, water displacement) and hong2021 0.46 (132 donors, CT), weighted by number 0.46, rounded down to malone2016's mass-matched 0.45 (our arithmetic); the forearm's soft tissue is assumed to divide as the bone does. Modelling round M-A, 2026-11-16 (finding radius-share-bone-volume); before, 0.1745, the ratio of the radius and ulna masses of saul2015's model."
-why = "A measured split of the bones replaces a ratio of model masses; no measured split of the soft tissue is registered."
+how = "Fresh skeletal muscle 1.0597 g/cm3 (ward2005-density, abstract, after Mendez and Keys 1960, as quoted), rounded to 1.06 g/cm3; mirakhorlo2016 used 1.0567. Line-model round 2, wrist, 2026-11-18 (reports/line-model-round2-wrist.md section 2)."
+why = "Only the division between the bodies depends on it (the segment's totals are de Leva's); a 0.3 per cent difference between the two values moves no reported number."
 evidence = "several sources"
-sensitivity = "Sets the inertia of forearm rotation (0.0015 kg m2 in the whole-arm run, spec findings), the joint that strayed most under the lagging controller."
+sensitivity = "The muscles' share of the forearm (0.447 kg) and so the radius body's mass (0.325 kg) and its inertia about the pronation axis."
 
 [[parameter.candidates]]
-source = "saul2015"
-value = "radius 0.23359 kg, ulna 1.1053 kg (Table 1)"
-subjects = "model inertial parameters for a nominal 50th-percentile male"
-method = "model parameters as published"
-cohort = "saul2015"
-
-[[parameter.candidates]]
-source = "deleva1996"
-value = "forearm as one segment (mass fraction of body mass; Table 4)"
-subjects = "100 male and 15 female Caucasian students (Zatsiorsky data), mean ages 24 and 19 y"
-method = "anthropometry (gamma-ray scanning, as adjusted)"
-note = "Gives the whole forearm, not the split."
-[[parameter.candidates]]
-source = "malone2016"
-cohort = "malone2016-dry-bones-volumes"
-value = "dry-bone radius:ulna volume 0.81 (n = 44 pairs), i.e. the radius is 0.45 of the two bones' volume; 1.04 with the olecranon excluded"
-subjects = "dry bones (volumes): skeletal (dry bone) (44 forearms (matched radius-ulna pairs)); fresh-frozen forearms (joint surface areas): 24 cadaveric fresh-frozen"
-method = "cadaver dissection measurement; cadaver imaging"
+source = "ward2005-density"
+value = "fresh skeletal muscle 1.0597 g/cm3 (after Mendez and Keys 1960, as quoted); fixed 1.112 and 1.055"
+subjects = "54 samples (fixed values)"
+method = "density measurement"
+note = "abstract only"
 used = true
 [[parameter.candidates]]
-source = "hong2021"
-cohort = "hong2021-women"
-value = "CT bone volumes, men: radius 45.99 (SD 6.83), ulna 53.23 (6.89) cm3, radius 0.46 of the two bones"
-subjects = "women: 61 cadaveric, preservation not reported, 0 M, 61 F, 62 y; men: 71 cadaveric, preservation not reported, 71 M, 0 F, 60 y"
-method = "cadaver imaging"
+source = "mirakhorlo2016"
+value = "1.0567 g/cm3 used for PCSA"
+subjects = "one donor"
+method = "cadaver muscle architecture"
+
+[[parameter]]
+key = "spec.toml:segments.forearm_skin_share"
+value = 0.084
+unit = "1"
+quantity = "Skin's share of the forearm segment's mass (reported in the build report beside the division of the soft tissue; divided by the sleeve rule with the rest)"
+derivation = "pooled"
+how = "Mean of the two forearms' means over six embalmed Brussels cadavers, 9.0 (SD 1.8) left and 7.7 (SD 2.3) right per cent (marfelljones1984, read in full; our arithmetic)."
+why = "The only registered dissection of the forearm into its tissues."
+evidence = "one source"
+sensitivity = "None on the model: skin is divided by the same rule as the rest of the tissue outside the muscles; it is recorded so that the rest's make-up is stated."
+
+[[parameter.candidates]]
+source = "marfelljones1984"
+value = "skin 9.0 (1.8) per cent left, 7.7 (2.3) right"
+subjects = "6 embalmed cadavers, 3 M, 3 F, 16-79 y"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "spec.toml:segments.forearm_fat_share"
+value = 0.236
+unit = "1"
+quantity = "Adipose tissue's share of the forearm segment's mass (reported in the build report; divided by the sleeve rule with the rest)"
+derivation = "pooled"
+how = "Mean of the two forearms' means over six embalmed Brussels cadavers, 25.3 (SD 14.9) left and 21.8 (SD 9.9) right per cent (marfelljones1984, read in full; our arithmetic); the one young man, 21.1 and 20.1."
+why = "The only registered dissection of the forearm into its tissues."
+evidence = "one source"
+sensitivity = "None on the model, as skin."
+
+[[parameter.candidates]]
+source = "marfelljones1984"
+value = "adipose 25.3 (14.9) per cent left, 21.8 (9.9) right; cadaver 4 (male, 16 y) 21.1 and 20.1"
+subjects = "6 embalmed cadavers, 3 M, 3 F, 16-79 y"
+method = "cadaver dissection measurement"
 used = true
 
 [[parameter]]
@@ -6040,7 +6061,7 @@ changes = "As specific-tension-by-method."
 
 [[finding]]
 id = "radius-share-model-only"
-parameters = ["spec.toml:segments.radius_share_of_forearm"]
+parameters = ["spec.toml:segments.muscle_density_kg_m3"]
 kind = "evidence argues for another value"
 text = "The radius's share, 0.1745, is the ratio of two model masses (saul2015, whose ulna body carries the ulna and, in that model, more of the forearm than the bone); no measured split of forearm mass between radius and ulna is registered, so the number rests on a modelling convention, not on tissue. It is recorded as a gap rather than a conflict."
 [finding.proposal]
@@ -6315,10 +6336,10 @@ changes = "Every muscle's peak force scales with it: all strength comparisons (e
 [[finding]]
 id = "radius-share-bone-volume"
 kind = "evidence argues for another value"
-parameters = ["spec.toml:segments.radius_share_of_forearm"]
+parameters = ["spec.toml:segments.muscle_density_kg_m3"]
 text = "Two bone studies now measure the split between radius and ulna: dry radius 23 ml against ulna 28 ml, ratio 0.81 (r 0.95), radius 0.45 of the two (malone2016, 44 matched pairs, water displacement; 1.04 with the olecranon excluded), and by CT radius 45.99 (SD 6.83) against ulna 53.23 (SD 6.89) cm3 in men, ratio 0.86 in both sexes, radius share 0.46 (hong2021, 132 Korean donors). The model's 0.1745 (radius to ulna 0.21, from MoBL-ARMS model masses) is less than half of the bones' share. These are bone volumes, not segment masses: no measured split of the forearm's soft tissue between the two bodies was found."
 [finding.proposal]
-status = "applied, 2026-11-16: 0.1745 to 0.45"
+status = "applied, 2026-11-16: 0.1745 to 0.45; superseded 2026-11-18 (line-model round 2, wrist) by the anatomical division of the soft tissue (spec.toml segments.forearm_soft_note), radius 0.308 of the segment"
 value = "0.45, the radius's share of the two bones' volume."
 basis = "Constructed: n-weighted bone-volume share, (0.45*44 + 0.46*132)/176 = 0.46, rounded down to 0.45 because malone2016 measured mass-matched dry pairs (our arithmetic); it assumes the forearm's soft tissue divides between the bodies as the bone does, which no source measures."
 population = "44 dry radius-ulna pairs (malone2016; donors not reported) and 132 Korean donors (71 M, 61 F; 60-62 y; CT; hong2021)."
