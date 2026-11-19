@@ -104,6 +104,8 @@ fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
         // Without a play asked for, the radius is rigid (joint round 4 put
         // the play in the seated definition).
         rigid_radius: setup.play.is_none(),
+        // Joint round 9's forearm paths, `FOREARM_PATHS` (off unset).
+        forearm: common::forearm_variant::paths(),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
@@ -190,6 +192,8 @@ fn axial_free(elbow: &RealElbow, valgus: bool) -> Vec<usize> {
     if let Some(slides) = c.radius_slides {
         free.extend(slides);
     }
+    // Joint round 9's axial slide, when FOREARM_PATHS asks for it.
+    free.extend(c.radius_axial);
     free
 }
 
@@ -595,14 +599,27 @@ fn t3_notch_incongruity_against_eckstein() -> TestResult {
 #[test]
 #[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round3-radial-head.md"]
 fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
-    // R15 T4: as the cadaver experiments (markolf1998, shepard2001jbjs,
-    // smithson2021), varus-valgus free, at 0/30/60/90° and three rotations,
-    // 100 N along the forearm (and 1000 N at 0°). Band: 50-60 % in the mean,
-    // 39-75 % per condition (smithson2021, kahmann2023, asik2022). With and
-    // without the incongruity. T6: ulnotrochlear area at 100 N with the
-    // incongruity, 77 ± 33 mm² (smithson2021; band 44-110), counted as the
-    // film counts it: where the pressure reaches its threshold
-    // (FILM_THRESHOLD, joint round 7).
+    // R15 T4, re-stated as built (joint round 9, after R21d): varus-valgus
+    // free, at 0/30/60/90° and three rotations, 100 N along the forearm put
+    // on the ulna on a line through the trochlea's axis point (and 1000 N at
+    // 0°). No cadaver rig loaded the elbow this way (R21d section 1: the
+    // sources fixed the bones, kahmann2023, or loaded the hand, smithson2021,
+    // asik2022, markolf1998), so no measured share applies. With the turn
+    // free and the collaterals slack, statics sets the share by the lever
+    // rule: the load line lies 14.9 mm medial of the capitellum's centre,
+    // and with the ulnar resultant in the medial half of the notch (from its
+    // middle to its medial end) the radial share is 30.5-55.6 % (R21d
+    // section 2, derived; tools/research/r21/r21d_radial_share.py). The mean
+    // is judged against that band. The measured bands (50-60 % in the mean,
+    // 39-75 % per condition) moved to the like-for-like tests of
+    // real_elbow_round9.rs (T4k, Kahmann's rig; T4h, the hand-loaded rig).
+    // Per condition the share is printed against the statics cap of 55.6 %,
+    // which a cell exceeds only with ligament moment (its valgus turn is
+    // printed beside it). With and without the incongruity. T6: ulnotrochlear
+    // area at 100 N with the incongruity, 77 ± 33 mm² (smithson2021; band
+    // 44-110), counted as the film counts it: where the pressure reaches its
+    // threshold (FILM_THRESHOLD, joint round 7). smithson2021 loaded the
+    // hand, so T6 is also judged in that rig (real_elbow_round9.rs, T6h).
     let mut passed = true;
     for play in plays() {
         for congruent in [false, true] {
@@ -658,18 +675,20 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
                                     area_above(&elbow, &q, FILM_THRESHOLD_RANGE[0])?,
                                     area_above(&elbow, &q, FILM_THRESHOLD_RANGE[1])?,
                                 );
-                                let in_band = (39.0..=75.0).contains(&share);
+                                // Printed only (see above): the statics cap.
+                                let capped = share <= STATICS_BAND[1];
                                 println!(
-                                "T4 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: radial share {share:.1} % (39-75) {}; valgus turned {turned:+.2}°; area radiocapitellar {:.0} mm², ulnotrochlear {ulnar:.0} mm² (whole contact; T6 above), on the articular outline {}; peak {:.2} / {:.2} MPa",
-                                mark(in_band),
+                                "T4 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: radial share {share:.1} % ({}); valgus turned {turned:+.2}°; area radiocapitellar {:.0} mm², ulnotrochlear {ulnar:.0} mm² (whole contact; T6 above), on the articular outline {}; peak {:.2} / {:.2} MPa",
+                                if capped {
+                                    "within the statics cap of 55.6"
+                                } else {
+                                    "above the statics cap of 55.6: ligament moment"
+                                },
                                 state.humeroradial.map_or(0.0, |c| c.area * 1e6),
                                 outlined.map_or("-".into(), |a| format!("{a:.0} mm²")),
                                 state.humeroradial.map_or(0.0, |c| c.peak_pressure * 1e-6),
                                 state.humeroulnar.peak_pressure * 1e-6
                             );
-                                if !congruent {
-                                    passed &= in_band;
-                                }
                                 shares.push(share);
                             }
                             None => {
@@ -683,9 +702,11 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
                 }
             }
             let mean = shares.iter().sum::<f64>() / shares.len().max(1) as f64;
-            let ok = (50.0..=60.0).contains(&mean);
+            let ok = (STATICS_BAND[0]..=STATICS_BAND[1]).contains(&mean);
             println!(
-                "T4 {label}: mean radial share {mean:.1} % (50-60) {}",
+                "T4 {label}: mean radial share {mean:.1} % ({:.1}-{:.1}, statics, derived) {}",
+                STATICS_BAND[0],
+                STATICS_BAND[1],
                 mark(ok)
             );
             if !congruent {
@@ -696,6 +717,13 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
     assert!(passed);
     Ok(())
 }
+
+/// T4's derived band (R21d section 2, `tools/research/r21/r21d_radial_share.py`):
+/// the lever rule's radial share with T4's load line 14.9 mm medial of the
+/// capitellum's centre and the ulnar resultant on the trochlear axis from
+/// the notch's middle (−6.5 mm from the line: 30.5 %) to its medial end
+/// (−18.7 mm: 55.6 %, the most a moment-free forearm allows).
+const STATICS_BAND: [f64; 2] = [30.5, 55.6];
 
 /// The pressure below which `smithson2021`'s film does not register
 /// (joint round 7; the owner's approval of 2026-11-19 to compare like with
@@ -719,11 +747,23 @@ fn area_above(elbow: &RealElbow, q: &DVector<f64>, threshold: f64) -> Result<f64
     let k = elbow.arm.model.skeleton().kinematics(q)?;
     let (rotation, origin) = (k.rotation(pair.surface_link)?, k.origin(pair.surface_link)?);
     let mut area = 0.0;
-    for point in &pair.points {
+    for (index, point) in pair.points.iter().enumerate() {
         let world = k.point(pair.patch_link, &point.position)?;
         let local = rotation.transpose() * (world - origin);
         let (gap, _) = pair.surface.gap(&local);
-        if pair.foundation.pressure(-gap).0 >= threshold {
+        // The pair's own pressure: with joint round 8's cartilage map, at
+        // the point's combined thickness (joint round 9; before, the
+        // foundation's one thickness was used here though the pair bears
+        // with the map).
+        let pressure = match &pair.layers {
+            None => pair.foundation.pressure(-gap).0,
+            Some(layers) if -gap > 0.0 => {
+                let thickness = layers.patch[index] + layers.surface.at(&local).0;
+                pair.foundation.pressure_at(-gap, thickness).0
+            }
+            Some(_) => 0.0,
+        };
+        if pressure >= threshold {
             area += point.area;
         }
     }
