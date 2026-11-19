@@ -13,13 +13,13 @@ Lane T, 2026-11-19. Base `feature/accurate-arm-baseline` at `9b941036`. The owne
 
 | Step | Outcome |
 |---|---|
-| 0. The wrist balanced | **Built, the default.** The controller holds the wrist still with the muscles that cross it; its model-error correction acts at the elbow alone. 2 kg curl **MET** (stray 1.21°; held 1.48°); a held wrist would carry 0.02 N·m at the end. On the merged base, recorded: MET, stray 1.49°. |
-| 1. The brachialis at measured size | Rebuilds of its sheet and origin measured body by body on both surface sets: none beats the committed sheet on the atlas; on the volume a 110 mm sheet lifts its pull at 90° from 0.28 to 0.40 of its line muscle (option, chosen). The shortfall common to all is the moment arm at 90° (16–20 mm against 26.8 mm). **The curl at measured sizes on the atlas surfaces: MET**, for the first time (merged base: stray 1.21°, brachialis at 0.75 activation). **The volume curl: FAILED** (stopped at 96.7°, diverging; round 2: 83.2°). |
+| 0. The wrist balanced | **Built, the default.** The controller holds the wrist still with the muscles that cross it; its model-error correction acts at the elbow alone. 2 kg curl **MET** (stray 1.21°; held 1.48°); a held wrist would carry 0.02 N·m at the end. On the newest base, recorded: MET, stray 1.37°. |
+| 1. The brachialis at measured size | Rebuilds of its sheet and origin measured body by body on both surface sets: none beats the committed sheet on the atlas; on the volume a 110 mm sheet lifts its pull at 90° from 0.28 to 0.40 of its line muscle (option, chosen). The shortfall common to all is the moment arm at 90° (16–20 mm against 26.8 mm). **The curl at measured sizes on the atlas surfaces: MET**, for the first time (newest base: stray 1.75°, brachialis at 0.80 activation). **The volume curl: FAILED** (stopped at 96.7°, diverging; round 2: 83.2°). |
 | 2. Triceps sheets on the volume | Built (`--volume --options`). On the drawn elbow set **FAILED**: stalled at 99.4° at the front of the elbow (pronator teres in brachialis); the heads stayed apart but the hold was never reached. |
 | 3. V1 | Built as options, each with a curl: the medial septum (rigid slab) with the medial head's band (**contact check FAILED**: the head still 13 mm in the short head of biceps); the biceps tendon sliding in its groove (MET, but stray 3.53° and 3.3 times the iterations). Not built, with reasons: the sliding sleeve and membranes, the forearm fascia and lacertus, the articularis ties, the filler minimum. |
-| Proposals | Make the measured sizes the tissue default (curl met twice). Keep the atlas surfaces the default (no volume curl completes). |
+| Proposals | Make the measured sizes the tissue default (curl met three times, on each base). Keep the atlas surfaces the default (no volume curl completes). |
 
-Curls run: eight full or partial 2 kg curls, all reported (section 7).
+Curls run: eleven full or partial 2 kg curls, all reported (section 7).
 
 ## 1. Step 0: the wrist balanced in the controller
 
@@ -51,7 +51,7 @@ At 20° holding 2 kg still, the balanced controller asks the wrist for +0.875 N�
 | Skeleton gained; unaccounted | 10.356; +0.0001 J | 10.347; −0.0000 J | 10.349; −0.0000 J |
 | Steps; whole run; peak memory | 782 s; 1,011 s; 367 MB | 1,017 s; 1,260 s; 409 MB | 1,052 s; 1,347 s; 400 MB |
 
-**C: the default after merging the newest base** (`a41a02f0` and after: carpus round 2 seated the hand and moved ECRL's insertion, `arm.json` and `tissue.json` changed; grasp round 3, bone round 2, shoulder round 3, joint round 8). This run is the recording (`models/arm/recordings/elbow-curl.kenrun`, 2,024,572 bytes):
+**C: the default after merging the newest base** (`a41a02f0` and after: carpus round 2 seated the hand and moved ECRL's insertion, `arm.json` and `tissue.json` changed; grasp round 3, bone round 2, shoulder round 3, joint round 8):
 
 - **MET**: peak 110.1°, 0.08° off (0.005 rad/s); largest stray **1.49°** (lead-in 1.08°);
 - at the end: wanted 6.93, model-error estimate −8.94, tissue 5.77, nine line muscles in the same state 14.66 N·m; the 22 line muscles −0.64 to +1.31 N·m at the elbow and +0.30 to +0.75 N·m pronating;
@@ -61,6 +61,15 @@ At 20° holding 2 kg still, the balanced controller asks the wrist for +0.875 N�
 - steps 1,234 s, whole run 1,464 s, 403 MB.
 
 The merge, not this round, moved the iterations and the unpaired overlap (C against B, same code of this round).
+
+**D: the default after merging the muscle re-fit** (`a30523d0`: per-study activation rules, elbow levers at the joint line, specific tension 58.7 N/cm²; `tissue-volume.json` rebuilt, `tissue.json` unchanged by it). **This run is the recording** (`models/arm/recordings/elbow-curl.kenrun`, 2,024,576 bytes):
+
+- **MET**: peak 110.2°, 0.13° off (0.004 rad/s); largest stray **1.37°** (lead-in 1.18°);
+- at the end: wanted 6.84, model-error estimate −8.29, tissue 5.49, nine line muscles in the same state 13.71 N·m; the 22 line muscles −0.69 to +1.55 N·m at the elbow and +0.32 to +0.77 N·m pronating;
+- a held wrist would carry +0.05 N·m at the end (largest −1.10 N·m during the move);
+- into bone 0.39 mm, between paired muscles 0.39 mm; deepest overlap of any two surfaces 3.76 mm (biceps long in brachioradialis, unpaired);
+- 8,272 Newton iterations (648 searches, 11.5 a solve); fibres 11.47 J; on the skeleton 10.02 J (tissue) and 1.14 J (line muscles); damping 0.72 J; skeleton gained 10.447 J (unaccounted −0.0001 J);
+- steps 1,190 s, whole run 1,376 s, 399 MB.
 
 Activations at the end (B against A): biceps long 0.330 / 0.304, brachialis 0.330 / 0.303, brachioradialis 0.369 / 0.339, ECRL 0.163 / 0.134. With the wrist balanced the controller can no longer take ECRB's, FCU's and ED's flexing moment for nothing: it pays for the wrist moments they make, and leans a little more on the bodies.
 
@@ -137,6 +146,8 @@ Bodies at the end (activation; pull of the body, of its line muscle in the same 
 | ECRL | 0.163; 22.1, 24.5 N | 0.257; 34.9, 37.2 N |
 
 **On the merged base** (carpus round 2 and after; `sizes-tissue` rebuilt from the merged `tissue-spec.toml` and `arm.json`), the same curl again: **MET**, peak 110.2°, ends 0.02° off (turning at 0.058 rad/s); largest stray **1.21°** (lead-in 0.90°); overlap at the start 0.28 mm with bone and **0.31 mm** between paired muscles (the rebuilt scaled shapes relax cleanly now); into bone 0.39 mm, between paired muscles 0.39 mm, deepest overlap of any two surfaces 0.37 mm (triceps lateral in long); at the end wanted 6.66, model-error estimate −15.86, tissue 5.70, nine line muscles in the same state 21.29 N·m; the 22 line muscles −0.50 to +1.51 N·m; a held wrist would carry +0.05 N·m at the end; 8,792 iterations (612 searches, 14.2 a solve); fibres 12.26 J, on the skeleton 10.00 J (tissue) and 1.14 J (lines), stored 1.50 J, unaccounted −0.0001 J; steps 1,203 s, whole run 1,329 s, 411 MB. Bodies at the end: biceps long 0.340 (48.5 against 63.2 N), biceps short 0.291 (20.7, 47.2 N), **brachialis 0.748 (320.5, 485.2 N)**, brachioradialis 0.362 (50.2, 62.9 N), pronator teres 0.078 (28.5, 24.1 N), ECRL 0.209 (28.8, 30.8 N).
+
+**After the muscle re-fit merged** (`a30523d0`), once more: **MET**, peak 110.1°, 0.13° off (0.063 rad/s); stray **1.75°** (lead-in 1.14°); 0.40 / 0.40 mm, deepest overlap 0.39 mm; at the end wanted 6.33, model-error estimate −17.86, tissue 5.03, line muscles in the same state 22.53 N·m; brachialis 0.798 (287.7 against 501.6 N); 8,028 iterations (607 searches, 12.0 a solve; the default 8,272); fibres 12.25 J, on the skeleton 9.86 J and 1.29 J, stored 2.32 J; steps 1,151 s, whole run 1,266 s, 402 MB.
 
 On the merged base the measured-size curl is as close to its path as the atlas-size default (1.21° against 1.49°), at 1.03 times its iterations, and the brachialis ends at 0.75 activation.
 
@@ -223,7 +234,7 @@ Freed, the long head stops delivering its pull: halfway through the move it is d
 
 ## 5. For the owner
 
-1. **Proposal: make the measured sizes the tissue's default** (`tissue_sizes` for the committed `tissue.json`, as `sizes-tissue` builds it), closing the mismatch between the line model (at `holzbaur2007vol`'s shares since tissue round 14) and the tissue (still at the atlas's sizes). For: the 2 kg curl at the measured sizes is met twice (before the merge: stray 1.99°, brachialis at 0.93; on the merged base: stray 1.21°, brachialis at 0.75, 8,792 iterations against the atlas sizes' 8,556), with the contact within its limits. Against: the controller's estimate of the model's error is twice the atlas sizes' (−15.9 against −8.9 N·m on the merged base), because the bodies, and the brachialis most, deliver much less than their line muscles at 90° and beyond (section 2.2). What would change with it: `tissue.json` and its report, the recording, the curl's quoted numbers (book items) and the tests that quote body volumes. **I did not switch it**: the brief asks for a proposal.
+1. **Proposal: make the measured sizes the tissue's default** (`tissue_sizes` for the committed `tissue.json`, as `sizes-tissue` builds it), closing the mismatch between the line model (at `holzbaur2007vol`'s shares since tissue round 14) and the tissue (still at the atlas's sizes). For: the 2 kg curl at the measured sizes is met three times (before the merge: stray 1.99°, brachialis at 0.93; after carpus round 2: 1.21°, 0.75; after the muscle re-fit: 1.75°, 0.80, 8,028 iterations against the atlas sizes' 8,272), with the contact within its limits. Against: the controller's estimate of the model's error is twice the atlas sizes' (−17.9 against −8.3 N·m on the newest base), because the bodies, and the brachialis most, deliver much less than their line muscles at 90° and beyond (section 2.2). What would change with it: `tissue.json` and its report, the recording, the curl's quoted numbers (book items) and the tests that quote body volumes. **I did not switch it**: the brief asks for a proposal.
 2. **Proposal: keep the atlas surfaces the default; the volume's surfaces cannot become it yet.** No curl on the volume's surfaces has completed: this round's two stopped at 96.7° (measured shares, 110 mm sheet) and 99.4° (shares as drawn, triceps sheets). Both stall at the front of the elbow, the tissue's moment falling to 2–4 N·m against line estimates of 40–45 N·m, with pronator teres pressing into the brachialis and the ulna. What the volume needs first **(judgement)**: the brachialis in two heads with their own tendons (R13a rank 4), and a look at pronator teres at its grown size (twice the atlas's), then the sliding interfaces of P10 on its gap-free surfaces.
 3. **The wrist balanced is now the default** (approved step 0; met). `wrist=held` restores the old controller.
 4. **The brachialis rebuild:** on the atlas surfaces no change of its sheet beats the committed one; on the volume the 110 mm sheet helps (0.28 → 0.40 of its line muscle at 90°; the curl 13.5° further) and stays an option, chosen, not measured. The common shortfall is the moment arm at 90° (16–20 mm against the line's 26.8 mm), which no sheet changes. Next for this muscle: the two heads.
@@ -256,10 +267,12 @@ Every curl: `cargo test --profile measure --features biomech/parallel -p biomech
 | measured sizes | `9b941036` | `KENOMA_VARIANT=sizes-tissue` | **MET**, stray 1.99° | 28:30 |
 | volume, 110 mm sheet | `9b941036` | `KENOMA_VARIANT=volume+brachialis_aponeurosis_110`, `TISSUE_VERBOSE=1` | **FAILED**, stopped at 96.7° | 1:13 (stopped) |
 | volume, drawn set, triceps sheets | `9b941036` | `KENOMA_VARIANT=volume-drawn+triceps_sheets`, `TISSUE_VERBOSE=1 TISSUE_TRACE=1` | **FAILED**, stopped at 99.4° | 0:46 (stopped) |
-| C: the default, recorded | merged | defaults; `models/arm/recordings/elbow-curl.kenrun` | **MET**, stray 1.49° | 24:24 |
+| C: the default | merged | defaults | **MET**, stray 1.49° | 24:24 |
 | measured sizes | merged | `KENOMA_VARIANT=sizes-tissue` | **MET**, stray 1.21° | 22:09 |
 | medial septum | merged | `KENOMA_VARIANT=septum` | motion met; **contact check FAILED** (1.74 mm) | 31:09 |
 | biceps groove slide | merged | `KENOMA_VARIANT=biceps-slide` | MET, stray 3.53° | 1:00:49 |
+| D: the default, recorded | newest (`a30523d0`) | defaults; `models/arm/recordings/elbow-curl.kenrun` | **MET**, stray 1.37° | 22:56 |
+| measured sizes | newest | `KENOMA_VARIANT=sizes-tissue` | **MET**, stray 1.75° | 21:06 |
 
 Other measurements: brachialis alone (`tissue_muscles.rs`, `measure_where_each_body_loses_force_and_moment`, `TISSUE_MUSCLES=brachialis`, `TISSUE_ANGLES=11.9,90` or `19.4,90`) on 13 tissues, about 1–3 min each; the medial head alone on `septum`; `measure_where_the_recorded_bodies_overlap` on the septum run's recording; builds: `arm_builder --variants` (sizes-tissue, sizes-origin, atlas-origin, septum, biceps-slide, sheets), `--volume --options` (three), `arm_volume --out` (the drawn set: the rules edited in place for the build and restored with `git checkout`).
 
