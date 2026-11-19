@@ -4604,10 +4604,10 @@ cohort = "wu2024"
 note = "normalised fibre lengths only plotted; the deep region's fibres are 21-35 % shorter than the superficial regions'"
 
 [[parameter]]
-key = "spec.toml:muscles[infraspinatus].fibres.optimal_fibre_length_m"
+key = "spec.toml:muscles[infraspinatus_superior].fibres.optimal_fibre_length_m"
 value = 0.076
 unit = "m"
-quantity = "Optimal fibre length of infraspinatus"
+quantity = "(Superior part, shoulder round 3; every part takes the whole muscle's value) Optimal fibre length of infraspinatus"
 derivation = "direct"
 how = "holzbaur2005 Table 1, INFRA, as printed (architecture from Langenderfer et al. 2004, renormalised by holzbaur2005 to 2.7 um)."
 why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
@@ -4675,10 +4675,128 @@ cohort = "zhang2024"
 note = "measured in vivo at rest with the arm at the side, not normalised to sarcomere length"
 
 [[parameter]]
-key = "spec.toml:muscles[infraspinatus].fibres.pennation_deg"
+key = "spec.toml:muscles[infraspinatus_inferior].fibres.optimal_fibre_length_m"
+value = 0.076
+unit = "m"
+quantity = "(Inferior part, shoulder round 3; every part takes the whole muscle's value) Optimal fibre length of infraspinatus"
+derivation = "direct"
+how = "holzbaur2005 Table 1, INFRA, as printed (architecture from Langenderfer et al. 2004, renormalised by holzbaur2005 to 2.7 um)."
+why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
+evidence = "one source"
+sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "INFRA: 7.6 cm (Table 1; architecture from Langenderfer et al. 2004)"
+subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+used = true
+
+[[parameter.candidates]]
+source = "langenderfer2004"
+value = "the cadaver measurement holzbaur2005 cites (Langenderfer et al. 2004); not read here (abstract)"
+subjects = "cadavers; table not read"
+method = "cadaver muscle architecture"
+cohort = "langenderfer2004"
+note = "Second-hand: the value is seen only as holzbaur2005 prints it."
+
+[[parameter.candidates]]
+source = "saul2015"
+value = "INFRA: 7.6 cm"
+subjects = "MoBL-ARMS model parameters; fibre lengths and pennation copied from holzbaur2005"
+method = "model parameters as published"
+cohort = "saul2015"
+note = "Not independent: copied from holzbaur2005."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "whole-muscle length of infraspinatus 14.0 (SD 1.0) cm by MRI (an upper bound on fibre length, not a fibre length)"
+subjects = "10 healthy young adults (5 men, 5 women), MRI"
+method = "in vivo imaging"
+cohort = "holzbaur2007vol"
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "infraspinatus (printed 'Infraspiantus') 4.2 (SD 0.8) cm (Table 2)"
+subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
+method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
+cohort = "ruggiero2016"
+
+[[parameter.candidates]]
+source = "ward2006cuff"
+value = "normalised fibre length 6.57 +/- 0.33 cm (mean +/- SE, Table 1)"
+subjects = "10 fresh-frozen cadaver shoulders (5 M, 5 F; 89 +/- 12 y), formalin-fixed at 0 deg"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; surface pennation)"
+cohort = "ward2006cuff"
+
+[[parameter.candidates]]
+source = "mathewson2014"
+value = "normalised fibre length 75.98 +/- 4.06 mm (mean +/- SEM, human rows of Table 1)"
+subjects = "12 formalin-fixed cadaver shoulders (donor age and sex not reported)"
+method = "cadaver muscle architecture (laser diffraction, normalised to the optimal sarcomere length; regional surface pennation)"
+cohort = "mathewson2014"
+
+[[parameter.candidates]]
+source = "zhang2024"
+value = "fascicle length 69.7 +/- 11.7 mm (SD, n 16) (Table 2)"
+subjects = "20 healthy living adults (11 M, 9 F; 28 +/- 6 y), right shoulder"
+method = "in vivo imaging (DTI tractography, arms at the side; not normalised; 3D angle to the aponeurosis)"
+cohort = "zhang2024"
+note = "measured in vivo at rest with the arm at the side, not normalised to sarcomere length"
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_superior].fibres.pennation_deg"
 value = 20.0
 unit = "deg"
-quantity = "Pennation at optimal fibre length of infraspinatus"
+quantity = "(Superior part, shoulder round 3; every part takes the whole muscle's value) Pennation at optimal fibre length of infraspinatus"
+derivation = "direct"
+how = "zhang2024's 3-D angle to the aponeurosis by DTI in 20 living adults of 28 y, 20 deg (SD 2-3); before, holzbaur2005's 19 deg (after Langenderfer 2004) (finding cuff-pennation-by-method). Modelling round M-A, 2026-11-16."
+why = "Chosen by population: the composite arm is a living adult; the cadaver series measure surface angles on fixed muscle of very old donors."
+evidence = "one source"
+sensitivity = "Enters the force along the tendon through its cosine (cos 13 deg = 0.97, cos 25 deg = 0.91); small for most muscles."
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "INFRA: 19 deg (Table 1; from Langenderfer et al. 2004)"
+subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "infraspinatus 17.5 deg (Table 2, at optimal length)"
+subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
+method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
+cohort = "ruggiero2016"
+
+[[parameter.candidates]]
+source = "ward2006cuff"
+value = "surface pennation 1.4 +/- 0.4 deg (mean +/- SE, Table 1)"
+subjects = "10 fresh-frozen cadaver shoulders (5 M, 5 F; 89 +/- 12 y), formalin-fixed at 0 deg"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; surface pennation)"
+cohort = "ward2006cuff"
+
+[[parameter.candidates]]
+source = "mathewson2014"
+value = "regional surface pennation 11.81 +/- 2.75 deg (mean +/- SEM, Table 1)"
+subjects = "12 formalin-fixed cadaver shoulders (donor age and sex not reported)"
+method = "cadaver muscle architecture (laser diffraction, normalised to the optimal sarcomere length; regional surface pennation)"
+cohort = "mathewson2014"
+
+[[parameter.candidates]]
+source = "zhang2024"
+value = "3D pennation to the aponeurosis 20 +/- 2 deg (SD, Table 2)"
+subjects = "20 healthy living adults (11 M, 9 F; 28 +/- 6 y), right shoulder"
+method = "in vivo imaging (DTI tractography, arms at the side; not normalised; 3D angle to the aponeurosis)"
+cohort = "zhang2024"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_inferior].fibres.pennation_deg"
+value = 20.0
+unit = "deg"
+quantity = "(Inferior part, shoulder round 3; every part takes the whole muscle's value) Pennation at optimal fibre length of infraspinatus"
 derivation = "direct"
 how = "zhang2024's 3-D angle to the aponeurosis by DTI in 20 living adults of 28 y, 20 deg (SD 2-3); before, holzbaur2005's 19 deg (after Langenderfer 2004) (finding cuff-pennation-by-method). Modelling round M-A, 2026-11-16."
 why = "Chosen by population: the composite arm is a living adult; the cadaver series measure surface angles on fixed muscle of very old donors."
@@ -4840,10 +4958,10 @@ cohort = "zhang2024"
 used = true
 
 [[parameter]]
-key = "spec.toml:muscles[subscapularis].fibres.optimal_fibre_length_m"
+key = "spec.toml:muscles[subscapularis_superior].fibres.optimal_fibre_length_m"
 value = 0.062
 unit = "m"
-quantity = "Optimal fibre length of subscapularis"
+quantity = "(Superior part, shoulder round 3; every part takes the whole muscle's value) Optimal fibre length of subscapularis"
 derivation = "pooled"
 how = "Pooled, n-weighted: ward2006cuff 6.00 (n 10), mathewson2014 6.36 (n 12), zhang2024 6.18 cm (n 20): 6.19 cm (our arithmetic); before, holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (finding cuff-fibre-length-series). Modelling round M-A, 2026-11-16."
 why = "The three largest series, weighted by number."
@@ -4913,10 +5031,250 @@ note = "measured in vivo at rest with the arm at the side, not normalised to sar
 used = true
 
 [[parameter]]
-key = "spec.toml:muscles[subscapularis].fibres.pennation_deg"
+key = "spec.toml:muscles[subscapularis_middle].fibres.optimal_fibre_length_m"
+value = 0.062
+unit = "m"
+quantity = "(Middle part, shoulder round 3; every part takes the whole muscle's value) Optimal fibre length of subscapularis"
+derivation = "pooled"
+how = "Pooled, n-weighted: ward2006cuff 6.00 (n 10), mathewson2014 6.36 (n 12), zhang2024 6.18 cm (n 20): 6.19 cm (our arithmetic); before, holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (finding cuff-fibre-length-series). Modelling round M-A, 2026-11-16."
+why = "The three largest series, weighted by number."
+evidence = "several sources"
+sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "SUBSCAP: 8.7 cm (Table 1; architecture from Langenderfer et al. 2004)"
+subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+
+[[parameter.candidates]]
+source = "langenderfer2004"
+value = "the cadaver measurement holzbaur2005 cites (Langenderfer et al. 2004); not read here (abstract)"
+subjects = "cadavers; table not read"
+method = "cadaver muscle architecture"
+cohort = "langenderfer2004"
+note = "Second-hand: the value is seen only as holzbaur2005 prints it."
+
+[[parameter.candidates]]
+source = "saul2015"
+value = "SUBSCAP: 8.7 cm"
+subjects = "MoBL-ARMS model parameters; fibre lengths and pennation copied from holzbaur2005"
+method = "model parameters as published"
+cohort = "saul2015"
+note = "Not independent: copied from holzbaur2005."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "whole-muscle length of subscapularis 12.6 (SD 1.4) cm by MRI (an upper bound on fibre length, not a fibre length)"
+subjects = "10 healthy young adults (5 men, 5 women), MRI"
+method = "in vivo imaging"
+cohort = "holzbaur2007vol"
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "subscapularis 3.8 (SD 0.8) cm (Table 2)"
+subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
+method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
+cohort = "ruggiero2016"
+
+[[parameter.candidates]]
+source = "ward2006cuff"
+value = "normalised fibre length 6.0 +/- 0.47 cm (mean +/- SE, Table 1)"
+subjects = "10 fresh-frozen cadaver shoulders (5 M, 5 F; 89 +/- 12 y), formalin-fixed at 0 deg"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; surface pennation)"
+cohort = "ward2006cuff"
+used = true
+
+[[parameter.candidates]]
+source = "mathewson2014"
+value = "normalised fibre length 63.64 +/- 3.67 mm (mean +/- SEM, human rows of Table 1)"
+subjects = "12 formalin-fixed cadaver shoulders (donor age and sex not reported)"
+method = "cadaver muscle architecture (laser diffraction, normalised to the optimal sarcomere length; regional surface pennation)"
+cohort = "mathewson2014"
+used = true
+
+[[parameter.candidates]]
+source = "zhang2024"
+value = "fascicle length 61.8 +/- 8.7 mm (SD, n 20) (Table 2)"
+subjects = "20 healthy living adults (11 M, 9 F; 28 +/- 6 y), right shoulder"
+method = "in vivo imaging (DTI tractography, arms at the side; not normalised; 3D angle to the aponeurosis)"
+cohort = "zhang2024"
+note = "measured in vivo at rest with the arm at the side, not normalised to sarcomere length"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_inferior].fibres.optimal_fibre_length_m"
+value = 0.062
+unit = "m"
+quantity = "(Inferior part, shoulder round 3; every part takes the whole muscle's value) Optimal fibre length of subscapularis"
+derivation = "pooled"
+how = "Pooled, n-weighted: ward2006cuff 6.00 (n 10), mathewson2014 6.36 (n 12), zhang2024 6.18 cm (n 20): 6.19 cm (our arithmetic); before, holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (finding cuff-fibre-length-series). Modelling round M-A, 2026-11-16."
+why = "The three largest series, weighted by number."
+evidence = "several sources"
+sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "SUBSCAP: 8.7 cm (Table 1; architecture from Langenderfer et al. 2004)"
+subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+
+[[parameter.candidates]]
+source = "langenderfer2004"
+value = "the cadaver measurement holzbaur2005 cites (Langenderfer et al. 2004); not read here (abstract)"
+subjects = "cadavers; table not read"
+method = "cadaver muscle architecture"
+cohort = "langenderfer2004"
+note = "Second-hand: the value is seen only as holzbaur2005 prints it."
+
+[[parameter.candidates]]
+source = "saul2015"
+value = "SUBSCAP: 8.7 cm"
+subjects = "MoBL-ARMS model parameters; fibre lengths and pennation copied from holzbaur2005"
+method = "model parameters as published"
+cohort = "saul2015"
+note = "Not independent: copied from holzbaur2005."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "whole-muscle length of subscapularis 12.6 (SD 1.4) cm by MRI (an upper bound on fibre length, not a fibre length)"
+subjects = "10 healthy young adults (5 men, 5 women), MRI"
+method = "in vivo imaging"
+cohort = "holzbaur2007vol"
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "subscapularis 3.8 (SD 0.8) cm (Table 2)"
+subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
+method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
+cohort = "ruggiero2016"
+
+[[parameter.candidates]]
+source = "ward2006cuff"
+value = "normalised fibre length 6.0 +/- 0.47 cm (mean +/- SE, Table 1)"
+subjects = "10 fresh-frozen cadaver shoulders (5 M, 5 F; 89 +/- 12 y), formalin-fixed at 0 deg"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; surface pennation)"
+cohort = "ward2006cuff"
+used = true
+
+[[parameter.candidates]]
+source = "mathewson2014"
+value = "normalised fibre length 63.64 +/- 3.67 mm (mean +/- SEM, human rows of Table 1)"
+subjects = "12 formalin-fixed cadaver shoulders (donor age and sex not reported)"
+method = "cadaver muscle architecture (laser diffraction, normalised to the optimal sarcomere length; regional surface pennation)"
+cohort = "mathewson2014"
+used = true
+
+[[parameter.candidates]]
+source = "zhang2024"
+value = "fascicle length 61.8 +/- 8.7 mm (SD, n 20) (Table 2)"
+subjects = "20 healthy living adults (11 M, 9 F; 28 +/- 6 y), right shoulder"
+method = "in vivo imaging (DTI tractography, arms at the side; not normalised; 3D angle to the aponeurosis)"
+cohort = "zhang2024"
+note = "measured in vivo at rest with the arm at the side, not normalised to sarcomere length"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_superior].fibres.pennation_deg"
 value = 21.0
 unit = "deg"
-quantity = "Pennation at optimal fibre length of subscapularis"
+quantity = "(Superior part, shoulder round 3; every part takes the whole muscle's value) Pennation at optimal fibre length of subscapularis"
+derivation = "direct"
+how = "zhang2024's 3-D angle to the aponeurosis by DTI in 20 living adults of 28 y, 21 deg (SD 2-3); before, holzbaur2005's 20 deg (after Langenderfer 2004) (finding cuff-pennation-by-method). Modelling round M-A, 2026-11-16."
+why = "Chosen by population: the composite arm is a living adult; the cadaver series measure surface angles on fixed muscle of very old donors."
+evidence = "one source"
+sensitivity = "Enters the force along the tendon through its cosine (cos 13 deg = 0.97, cos 25 deg = 0.91); small for most muscles."
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "SUBSCAP: 20 deg (Table 1; from Langenderfer et al. 2004)"
+subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "subscapularis 15.5 deg (Table 2, at optimal length)"
+subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
+method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
+cohort = "ruggiero2016"
+
+[[parameter.candidates]]
+source = "ward2006cuff"
+value = "surface pennation 0 +/- 0 deg (mean +/- SE, Table 1)"
+subjects = "10 fresh-frozen cadaver shoulders (5 M, 5 F; 89 +/- 12 y), formalin-fixed at 0 deg"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; surface pennation)"
+cohort = "ward2006cuff"
+
+[[parameter.candidates]]
+source = "mathewson2014"
+value = "regional surface pennation 13.33 +/- 2.44 deg (mean +/- SEM, Table 1)"
+subjects = "12 formalin-fixed cadaver shoulders (donor age and sex not reported)"
+method = "cadaver muscle architecture (laser diffraction, normalised to the optimal sarcomere length; regional surface pennation)"
+cohort = "mathewson2014"
+
+[[parameter.candidates]]
+source = "zhang2024"
+value = "3D pennation to the aponeurosis 21 +/- 2 deg (SD, Table 2)"
+subjects = "20 healthy living adults (11 M, 9 F; 28 +/- 6 y), right shoulder"
+method = "in vivo imaging (DTI tractography, arms at the side; not normalised; 3D angle to the aponeurosis)"
+cohort = "zhang2024"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_middle].fibres.pennation_deg"
+value = 21.0
+unit = "deg"
+quantity = "(Middle part, shoulder round 3; every part takes the whole muscle's value) Pennation at optimal fibre length of subscapularis"
+derivation = "direct"
+how = "zhang2024's 3-D angle to the aponeurosis by DTI in 20 living adults of 28 y, 21 deg (SD 2-3); before, holzbaur2005's 20 deg (after Langenderfer 2004) (finding cuff-pennation-by-method). Modelling round M-A, 2026-11-16."
+why = "Chosen by population: the composite arm is a living adult; the cadaver series measure surface angles on fixed muscle of very old donors."
+evidence = "one source"
+sensitivity = "Enters the force along the tendon through its cosine (cos 13 deg = 0.97, cos 25 deg = 0.91); small for most muscles."
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "SUBSCAP: 20 deg (Table 1; from Langenderfer et al. 2004)"
+subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "subscapularis 15.5 deg (Table 2, at optimal length)"
+subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
+method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
+cohort = "ruggiero2016"
+
+[[parameter.candidates]]
+source = "ward2006cuff"
+value = "surface pennation 0 +/- 0 deg (mean +/- SE, Table 1)"
+subjects = "10 fresh-frozen cadaver shoulders (5 M, 5 F; 89 +/- 12 y), formalin-fixed at 0 deg"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; surface pennation)"
+cohort = "ward2006cuff"
+
+[[parameter.candidates]]
+source = "mathewson2014"
+value = "regional surface pennation 13.33 +/- 2.44 deg (mean +/- SEM, Table 1)"
+subjects = "12 formalin-fixed cadaver shoulders (donor age and sex not reported)"
+method = "cadaver muscle architecture (laser diffraction, normalised to the optimal sarcomere length; regional surface pennation)"
+cohort = "mathewson2014"
+
+[[parameter.candidates]]
+source = "zhang2024"
+value = "3D pennation to the aponeurosis 21 +/- 2 deg (SD, Table 2)"
+subjects = "20 healthy living adults (11 M, 9 F; 28 +/- 6 y), right shoulder"
+method = "in vivo imaging (DTI tractography, arms at the side; not normalised; 3D angle to the aponeurosis)"
+cohort = "zhang2024"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_inferior].fibres.pennation_deg"
+value = 21.0
+unit = "deg"
+quantity = "(Inferior part, shoulder round 3; every part takes the whole muscle's value) Pennation at optimal fibre length of subscapularis"
 derivation = "direct"
 how = "zhang2024's 3-D angle to the aponeurosis by DTI in 20 living adults of 28 y, 21 deg (SD 2-3); before, holzbaur2005's 20 deg (after Langenderfer 2004) (finding cuff-pennation-by-method). Modelling round M-A, 2026-11-16."
 why = "Chosen by population: the composite arm is a living adult; the cadaver series measure surface angles on fixed muscle of very old donors."
@@ -6383,7 +6741,7 @@ changes = "Latissimus 36 % weaker: shoulder adduction and extension in shoulder_
 
 [[finding]]
 id = "cuff-fibre-length-series"
-parameters = ["spec.toml:muscles[supraspinatus].fibres.optimal_fibre_length_m", "spec.toml:muscles[subscapularis].fibres.optimal_fibre_length_m", "spec.toml:muscles[infraspinatus].fibres.optimal_fibre_length_m", "spec.toml:muscles[teres_minor].fibres.optimal_fibre_length_m"]
+parameters = ["spec.toml:muscles[supraspinatus].fibres.optimal_fibre_length_m", "spec.toml:muscles[subscapularis_superior].fibres.optimal_fibre_length_m", "spec.toml:muscles[subscapularis_middle].fibres.optimal_fibre_length_m", "spec.toml:muscles[subscapularis_inferior].fibres.optimal_fibre_length_m", "spec.toml:muscles[infraspinatus_superior].fibres.optimal_fibre_length_m", "spec.toml:muscles[infraspinatus_inferior].fibres.optimal_fibre_length_m", "spec.toml:muscles[teres_minor].fibres.optimal_fibre_length_m"]
 kind = "evidence argues for another value"
 text = "Supraspinatus 6.8 cm and subscapularis 8.7 cm (holzbaur2005 after langenderfer2004, whose table was not read) are longer than every other series now registered. Supraspinatus: ward2006cuff 4.50 +/- 0.32 cm (SE, n 10, so SD about 1.0; normalised, 89 y), mathewson2014 5.65 +/- 0.28 cm (SEM, n 12; normalised), zhang2024 5.98 +/- 0.72 cm (SD, n 20 living, 28 y; DTI, not normalised, arm at the side), ruggiero2016 5.0 cm (one donor, 104 y). Subscapularis: 6.0 +/- 0.47 (SE), 6.36 +/- 0.37 (SEM), 6.18 +/- 0.87 (SD) and 3.8 cm. The model is 0.8-2.3 cm above the highest of these means, more than one SD of any series; the two normalised cadaver series measure sarcomeres longer than 2.7 um in supraspinatus at the side (3.11-3.23 um), so normalising does not explain a longer optimal length. Infraspinatus (7.6 cm against 6.57, 7.60, 6.97 cm) and teres minor (7.4 against 6.09, 7.25 cm cadaveric; zhang2024's 4.19 cm is the authors' least reliable) lie within the spread. Peak force is volume over optimal fibre length, so a supraspinatus of 5.0-5.7 cm would be 19-36 % stronger and a subscapularis of 6.0-6.4 cm 36-45 % stronger (our arithmetic), and their fibre-length ranges over the shoulder's motion would widen in proportion."
 [finding.proposal]
@@ -6395,7 +6753,7 @@ changes = "Supraspinatus 23 % and subscapularis 41 % stronger (peak force is vol
 
 [[finding]]
 id = "cuff-pennation-by-method"
-parameters = ["spec.toml:muscles[supraspinatus].fibres.pennation_deg", "spec.toml:muscles[infraspinatus].fibres.pennation_deg", "spec.toml:muscles[teres_minor].fibres.pennation_deg", "spec.toml:muscles[subscapularis].fibres.pennation_deg"]
+parameters = ["spec.toml:muscles[supraspinatus].fibres.pennation_deg", "spec.toml:muscles[infraspinatus_superior].fibres.pennation_deg", "spec.toml:muscles[infraspinatus_inferior].fibres.pennation_deg", "spec.toml:muscles[teres_minor].fibres.pennation_deg", "spec.toml:muscles[subscapularis_superior].fibres.pennation_deg", "spec.toml:muscles[subscapularis_middle].fibres.pennation_deg", "spec.toml:muscles[subscapularis_inferior].fibres.pennation_deg"]
 kind = "conflict"
 text = "Rotator-cuff pennation depends on how and in whom it is measured, beyond every series' spread. The model's 7, 19, 24 and 20 deg (supraspinatus, infraspinatus, teres minor, subscapularis; holzbaur2005 after langenderfer2004) sit between surface goniometry on fixed cadaver muscle (ward2006cuff 5.1, 1.4, 0.6, 0 deg, SE 0-0.8, 89 y; mathewson2014 8.0, 11.8, 6.8, 13.3 deg, SEM 0.9-2.8; ruggiero2016 0, 17.5, 0, 15.5 deg) and 3D angles to the aponeurosis in living young adults by DTI (zhang2024 17, 20, 22, 21 deg, SD 2-3). wu2024 shows a threefold regional range within one supraspinatus (deep 3.3, anterior 7.6, posterior 11.0 deg). zhang2024 attribute the difference to age and to the 3D definition. Teres minor's 24 deg is above both cadaveric series (0.6 and 6.8 deg) though near the in vivo 22 deg. The force along the tendon changes at most by the cosine (cos 24 deg = 0.91, cos 0 = 1), so the consequence is under 10 %."
 [finding.proposal]
@@ -6572,6 +6930,47 @@ value = "Keep 5.5 cm. Read shoulder_fibre_lengths_over_the_ranges_of_motion (fai
 basis = "Chosen: the fibre length is the n-weighted mean of three measured series; the shortest length is reached only where the fixed blade makes the glenohumeral joint go beyond its range."
 population = "ward2006cuff (10 cadaver shoulders), mathewson2014 (12), zhang2024 (20 living adults, DTI); shoulder rhythm from ludewig2009 and kolz2021 (living adults, bone pins and imaging)."
 changes = "shoulder_fibre_lengths_over_the_ranges_of_motion (atlas_shoulder.rs)."
+
+# ---------------------------------------------------------------------------
+# Carpus round 2 (2026-11-19; reports/carpus-round2.md section 4): flexor carpi
+# ulnaris at its volume measured in living adults (owner's decision, item 4).
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_carpi_ulnaris].size.volume_factor"
+value = 0.7463
+unit = "1"
+quantity = "Volume of the humeral head of flexor carpi ulnaris (both heads share the FCU row) relative to its atlas surface's, so that the muscle takes its volume measured in living adults"
+derivation = "pooled"
+how = "34.61 cm3, the in-vivo MRI volumes weighted by number: 37.1 (SD 13.6) cm3 in 10 young adults (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 (smeulders2010, abstract; proposed id, not registered) and 45.8 cm3 in one man of 27 (greybe2013, full; proposed id, not registered), (37.1 x 10 + 31.0 x 10 + 45.8)/21; over the atlas's 26.05 + 20.32 = 46.37 cm3 (line-model round 2, wrist, section 1; our arithmetic). Both heads take one factor and keep the atlas's split between them."
+why = "The atlas FCU is 1.25 of holzbaur2007vol's mean where the atlas's other forearm muscles are 0.80, about +2.5 SD of the measured volume fraction; the owner chose measured volumes for it on 2026-11-19."
+evidence = "several sources"
+sensitivity = "Its peak force falls by a quarter (259.5 + 202.4 to 193.6 + 151.0 N); with the hand seated and in series and FCU through the pisiform, ulnar deviation strength is 15.0 N-m against delp1996's 9.5 (2.2) (carpus-round2.md section 6). The tissue bodies keep the atlas sizes."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FCU: 37.1 (SD 13.6) cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_carpi_ulnaris_ulnar].size.volume_factor"
+value = 0.7463
+unit = "1"
+quantity = "Volume of the ulnar head of flexor carpi ulnaris relative to its atlas surface's (the same factor as the humeral head)"
+derivation = "pooled"
+how = "As spec.toml:muscles[flexor_carpi_ulnaris].size.volume_factor: 34.61 cm3 pooled in vivo over the atlas's 46.37 cm3 for both heads."
+why = "One factor for the muscle; the measured split of the heads (liu2014, dissection, proposed id) is not applied."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FCU: 37.1 (SD 13.6) cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
 
 # ---------------------------------------------------------------------------
 # Line-model round wrist-hand (2026-11-18; reports/line-model-round-wrist-hand.md):
@@ -6792,30 +7191,40 @@ evidence = "constructed only"
 
 [[parameter]]
 key = "spec.toml:grasp.friction"
-value = 0.29
+value = 0.45
 unit = "1"
 quantity = "Coulomb friction coefficient of skin on the handle"
-derivation = "direct"
-how = "mcfarland2023 Table I, citing Tomlinson 2007, Li 2012 and Pawlaczyk 2013 (secondary; R18e section 5.2)."
-why = "The one value read; its primaries are not registered."
-evidence = "one source"
+derivation = "pooled"
+how = "R19b's composite (section 3.3; judgement) for dry or natural palm and fingers on smooth metal or hard plastic, static: 0.45, range 0.3 to 0.8. Bare palm on aluminium 0.80 (seo2010, tilt, 8 adults), fingertip pulp static 0.33 to 0.6 (buchholz1988, seo2009b), sliding 0.25 to 0.34 (tomlinson2009); those ids are proposed by R19b and not yet registered. Grasp round 3, owner's decision of 2026-11-19."
+why = "Before grasp round 3 the model used 0.29 (mcfarland2023 Table I, secondary), a sliding fingertip value at the low end; the handle is held by the palm and the whole fingers, statically."
+evidence = "several sources"
 
 [[parameter.candidates]]
 source = "mcfarland2023"
-value = "skin-dynamometer friction 0.29"
+value = "skin-dynamometer friction 0.29 (the value before grasp round 3)"
 subjects = "model parameter from earlier skin studies"
 method = "secondary"
-used = true
+used = false
+
+[[parameter]]
+key = "spec.toml:grasp.wrap"
+value = 1.22
+unit = "1"
+quantity = "Factor on the two contacts' friction capacity for the whole hand wrapped round the handle"
+derivation = "direct"
+how = "The normal forces round a 48 mm cylinder held in a power grip sum to 2.43 times the grip a split handle measures (welcome2004, 10 men; 2.3 times on 38 to 83 mm, seo2008b): 2.43 mu N against the two contacts' 2 mu N, a factor of 1.22 (R19b section 1.3, derived). welcome2004 is proposed by R19b and not yet registered."
+why = "The grasp keeps its two-contact picture; the wrap is folded into the friction capacity, not into the safety factor (R19b's judgement)."
+evidence = "one source"
 
 [[parameter]]
 key = "spec.toml:grasp.contact_stiffness"
-value = 2.0e5
+value = 2.7e4
 unit = "N/m"
 quantity = "Normal stiffness of the handle contact (palm and finger pads)"
-derivation = "chosen"
-how = "200 N/mm: the fingers sink 2 mm into the handle at the mean measured grip of 402 N; no measured pad stiffness against a handle was found (R18e section 5.2)."
-why = "Stiff against the muscles so that the squeeze follows the flexors' force."
-evidence = "constructed only"
+derivation = "direct"
+how = "dong2013 (vibration-identified, linear) on a cylinder handle at 30 N grip: palm side 35.9 to 37.7 N/mm, finger side 100 to 114 N/mm; in series 27.4 N/mm, taken as 27 N/mm, range 20 to 60 (R19b section 4). dong2013 is proposed by R19b and not yet registered. Grasp round 3, owner's decision of 2026-11-19."
+why = "Measured on the whole hand against a handle, where 200 N/mm (before grasp round 3) was chosen; dynamic, so the quasi-static stiffness is probably lower (judgement)."
+evidence = "one source"
 
 [[parameter]]
 key = "spec.toml:grasp.tendon_end_m"
@@ -6960,3 +7369,536 @@ derivation = "direct"
 how = "From the cadaver ulnar (0.14) to radial (0.40) split of kaufmann2005, which contains R19a's 0.27 to 0.37."
 why = "The widest measured span."
 evidence = "several sources"
+
+# ---------------------------------------------------------------- shoulder round 3
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_superior].part.index"
+value = 0
+unit = "1"
+quantity = "Which band (from the highest) of the 2 equal-area bands of infraspinatus's origin and insertion areas this line runs between"
+derivation = "chosen"
+how = "2 parts because ackland2008 measured the moment arms of 2 parts of infraspinatus (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "infraspinatus: 2 sub-regions measured (superior, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_superior].part.of"
+value = 2
+unit = "1"
+quantity = "How many lines infraspinatus is modelled as"
+derivation = "chosen"
+how = "2 parts because ackland2008 measured the moment arms of 2 parts of infraspinatus (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "infraspinatus: 2 sub-regions measured (superior, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_inferior].part.index"
+value = 1
+unit = "1"
+quantity = "Which band (from the highest) of the 2 equal-area bands of infraspinatus's origin and insertion areas this line runs between"
+derivation = "chosen"
+how = "2 parts because ackland2008 measured the moment arms of 2 parts of infraspinatus (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "infraspinatus: 2 sub-regions measured (superior, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_inferior].part.of"
+value = 2
+unit = "1"
+quantity = "How many lines infraspinatus is modelled as"
+derivation = "chosen"
+how = "2 parts because ackland2008 measured the moment arms of 2 parts of infraspinatus (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "infraspinatus: 2 sub-regions measured (superior, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_superior].part.index"
+value = 0
+unit = "1"
+quantity = "Which band (from the highest) of the 3 equal-area bands of subscapularis's origin and insertion areas this line runs between"
+derivation = "chosen"
+how = "3 parts because ackland2008 measured the moment arms of 3 parts of subscapularis (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "subscapularis: 3 sub-regions measured (superior, middle, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_superior].part.of"
+value = 3
+unit = "1"
+quantity = "How many lines subscapularis is modelled as"
+derivation = "chosen"
+how = "3 parts because ackland2008 measured the moment arms of 3 parts of subscapularis (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "subscapularis: 3 sub-regions measured (superior, middle, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_middle].part.index"
+value = 1
+unit = "1"
+quantity = "Which band (from the highest) of the 3 equal-area bands of subscapularis's origin and insertion areas this line runs between"
+derivation = "chosen"
+how = "3 parts because ackland2008 measured the moment arms of 3 parts of subscapularis (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "subscapularis: 3 sub-regions measured (superior, middle, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_middle].part.of"
+value = 3
+unit = "1"
+quantity = "How many lines subscapularis is modelled as"
+derivation = "chosen"
+how = "3 parts because ackland2008 measured the moment arms of 3 parts of subscapularis (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "subscapularis: 3 sub-regions measured (superior, middle, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_inferior].part.index"
+value = 2
+unit = "1"
+quantity = "Which band (from the highest) of the 3 equal-area bands of subscapularis's origin and insertion areas this line runs between"
+derivation = "chosen"
+how = "3 parts because ackland2008 measured the moment arms of 3 parts of subscapularis (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "subscapularis: 3 sub-regions measured (superior, middle, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_inferior].part.of"
+value = 3
+unit = "1"
+quantity = "How many lines subscapularis is modelled as"
+derivation = "chosen"
+how = "3 parts because ackland2008 measured the moment arms of 3 parts of subscapularis (eight cadaver shoulders, tendon excursion), so that each line can be compared with a measured part. The bands are of equal origin area across the line of pull (crates/arm_builder/src/muscle_parts.rs); ackland2008's own boundaries are not reproduced. Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 2; owner's approval of 2026-11-19)."
+why = "One line through the whole muscle's centre passed 2 to 4 mm on the other side of the joint centre from the upper parts and gave two of ackland2008's moment arms the wrong sign (shoulder round 2, section 1.3). Equal origin areas give equal volumes, as origin area predicts the volume of the large cuff muscles (vanbeesel2025, r = 0.95 on logarithms)."
+evidence = "one source"
+sensitivity = "Sets each line's origin, insertion and volume share; see reports/shoulder-round3.md section 2 for the moment arms against ackland2008."
+
+[[parameter.candidates]]
+source = "ackland2008"
+value = "subscapularis: 3 sub-regions measured (superior, middle, inferior)"
+subjects = "8 cadaver shoulders"
+method = "tendon excursion, scapula moved by a rig"
+cohort = "ackland2008"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_clavicular].size.volume_factor"
+value = 1.1940
+unit = "1"
+quantity = "Volume of deltoid clavicular (the DELT row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the DELT row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 15.2 of the set's 42.6 per cent = 0.3568, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 318.43 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -2.5 SD from the measured one (the fraction's SD 1.0 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "DELT: volume fraction 15.2 per cent (SD 1.0) of the arm's muscle volume; 380.5 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_acromial].size.volume_factor"
+value = 1.1940
+unit = "1"
+quantity = "Volume of deltoid acromial (the DELT row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the DELT row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 15.2 of the set's 42.6 per cent = 0.3568, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 318.43 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -2.5 SD from the measured one (the fraction's SD 1.0 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "DELT: volume fraction 15.2 per cent (SD 1.0) of the arm's muscle volume; 380.5 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_spinal].size.volume_factor"
+value = 1.1940
+unit = "1"
+quantity = "Volume of deltoid spinal (the DELT row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the DELT row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 15.2 of the set's 42.6 per cent = 0.3568, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 318.43 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -2.5 SD from the measured one (the fraction's SD 1.0 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "DELT: volume fraction 15.2 per cent (SD 1.0) of the arm's muscle volume; 380.5 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[supraspinatus].size.volume_factor"
+value = 1.4867
+unit = "1"
+quantity = "Volume of supraspinatus (the SUPRA row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the SUPRA row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 2.0 of the set's 42.6 per cent = 0.0469, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 33.65 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -2.2 SD from the measured one (the fraction's SD 0.3 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "SUPRA: volume fraction 2.0 per cent (SD 0.3) of the arm's muscle volume; 50.0 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "SUPRA: 36.5 cm3 measured (Table 2)"
+subjects = "1 man, 81 y (UZ Gent), dissection with surface scans"
+method = "muscle volume from surface scans"
+note = "n = 1: a shape reference, not a population share; not used."
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_superior].size.volume_factor"
+value = 1.1297
+unit = "1"
+quantity = "Volume of infraspinatus superior (the INFRA row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the INFRA row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 4.8 of the set's 42.6 per cent = 0.1127, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 106.28 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -0.8 SD from the measured one (the fraction's SD 0.7 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "INFRA: volume fraction 4.8 per cent (SD 0.7) of the arm's muscle volume; 118.6 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "INFRA: 77.6 cm3 measured (Table 2)"
+subjects = "1 man, 81 y (UZ Gent), dissection with surface scans"
+method = "muscle volume from surface scans"
+note = "n = 1: a shape reference, not a population share; not used."
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_inferior].size.volume_factor"
+value = 1.1297
+unit = "1"
+quantity = "Volume of infraspinatus inferior (the INFRA row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the INFRA row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 4.8 of the set's 42.6 per cent = 0.1127, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 106.28 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -0.8 SD from the measured one (the fraction's SD 0.7 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "INFRA: volume fraction 4.8 per cent (SD 0.7) of the arm's muscle volume; 118.6 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "INFRA: 77.6 cm3 measured (Table 2)"
+subjects = "1 man, 81 y (UZ Gent), dissection with surface scans"
+method = "muscle volume from surface scans"
+note = "n = 1: a shape reference, not a population share; not used."
+
+[[parameter]]
+key = "spec.toml:muscles[teres_minor].size.volume_factor"
+value = 0.8393
+unit = "1"
+quantity = "Volume of teres minor (the TMIN row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the TMIN row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 1.1 of the set's 42.6 per cent = 0.0258, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 32.78 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is +0.7 SD from the measured one (the fraction's SD 0.3 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "TMIN: volume fraction 1.1 per cent (SD 0.3) of the arm's muscle volume; 28.0 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "TMIN: 17.2 cm3 measured (Table 2)"
+subjects = "1 man, 81 y (UZ Gent), dissection with surface scans"
+method = "muscle volume from surface scans"
+note = "n = 1: a shape reference, not a population share; not used."
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_superior].size.volume_factor"
+value = 3.5510
+unit = "1"
+quantity = "Volume of subscapularis superior (the SUBSCAP row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the SUBSCAP row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 6.6 of the set's 42.6 per cent = 0.1549, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 46.49 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -5.9 SD from the measured one (the fraction's SD 0.8 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "SUBSCAP: volume fraction 6.6 per cent (SD 0.8) of the arm's muscle volume; 164.5 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "SUBSCAP: 109.2 cm3 measured (Table 2)"
+subjects = "1 man, 81 y (UZ Gent), dissection with surface scans"
+method = "muscle volume from surface scans"
+note = "n = 1: a shape reference, not a population share; not used."
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_middle].size.volume_factor"
+value = 3.5510
+unit = "1"
+quantity = "Volume of subscapularis middle (the SUBSCAP row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the SUBSCAP row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 6.6 of the set's 42.6 per cent = 0.1549, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 46.49 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -5.9 SD from the measured one (the fraction's SD 0.8 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "SUBSCAP: volume fraction 6.6 per cent (SD 0.8) of the arm's muscle volume; 164.5 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "SUBSCAP: 109.2 cm3 measured (Table 2)"
+subjects = "1 man, 81 y (UZ Gent), dissection with surface scans"
+method = "muscle volume from surface scans"
+note = "n = 1: a shape reference, not a population share; not used."
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_inferior].size.volume_factor"
+value = 3.5510
+unit = "1"
+quantity = "Volume of subscapularis inferior (the SUBSCAP row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the SUBSCAP row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 6.6 of the set's 42.6 per cent = 0.1549, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 46.49 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -5.9 SD from the measured one (the fraction's SD 0.8 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "SUBSCAP: volume fraction 6.6 per cent (SD 0.8) of the arm's muscle volume; 164.5 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "SUBSCAP: 109.2 cm3 measured (Table 2)"
+subjects = "1 man, 81 y (UZ Gent), dissection with surface scans"
+method = "muscle volume from surface scans"
+note = "n = 1: a shape reference, not a population share; not used."
+
+[[parameter]]
+key = "spec.toml:muscles[teres_major].size.volume_factor"
+value = 0.8685
+unit = "1"
+quantity = "Volume of teres major (the TMAJ row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the TMAJ row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 1.3 of the set's 42.6 per cent = 0.0305, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 37.44 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is +0.7 SD from the measured one (the fraction's SD 0.3 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "TMAJ: volume fraction 1.3 per cent (SD 0.3) of the arm's muscle volume; 32.7 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "TMAJ: 64.4 cm3 measured (Table 2)"
+subjects = "1 man, 81 y (UZ Gent), dissection with surface scans"
+method = "muscle volume from surface scans"
+note = "n = 1: a shape reference, not a population share; not used."
+
+[[parameter]]
+key = "spec.toml:muscles[pectoralis_major_clavicular].size.volume_factor"
+value = 0.5701
+unit = "1"
+quantity = "Volume of pectoralis major clavicular (the PEC row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the PEC row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 10.7 of the set's 42.6 per cent = 0.2512, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 469.44 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is +4.0 SD from the measured one (the fraction's SD 2.0 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "PEC: volume fraction 10.7 per cent (SD 2.0) of the arm's muscle volume; 290.0 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[pectoralis_major_sternocostal].size.volume_factor"
+value = 0.5701
+unit = "1"
+quantity = "Volume of pectoralis major sternocostal (the PEC row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the PEC row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 10.7 of the set's 42.6 per cent = 0.2512, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 469.44 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is +4.0 SD from the measured one (the fraction's SD 2.0 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "PEC: volume fraction 10.7 per cent (SD 2.0) of the arm's muscle volume; 290.0 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[pectoralis_major_abdominal].size.volume_factor"
+value = 0.5701
+unit = "1"
+quantity = "Volume of pectoralis major abdominal (the PEC row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the PEC row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 10.7 of the set's 42.6 per cent = 0.2512, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 469.44 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is +4.0 SD from the measured one (the fraction's SD 2.0 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "PEC: volume fraction 10.7 per cent (SD 2.0) of the arm's muscle volume; 290.0 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[coracobrachialis].size.volume_factor"
+value = 1.0693
+unit = "1"
+quantity = "Volume of coracobrachialis (the CORACO row) relative to its atlas surface's, so that it takes its measured share of the shoulder set"
+derivation = "calibrated"
+how = "Set so that the CORACO row's share of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis) equals holzbaur2007vol's: volume fraction 0.9 of the set's 42.6 per cent = 0.0211, the set keeping the atlas man's 1065.6 cm3; the row's atlas volume is 21.05 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Shoulder round 3, 2026-11-19 (reports/shoulder-round3.md section 3; owner's approval of 2026-11-19, the rule of tissue round 14)."
+why = "The atlas share is -0.2 SD from the measured one (the fraction's SD 0.3 over the set's 42.6 per cent). Shares are size free, so no body-size scaling enters, and the atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept); see reports/shoulder-round3.md section 3 for the strength in every direction."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "CORACO: volume fraction 0.9 per cent (SD 0.3) of the arm's muscle volume; 25.2 cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true

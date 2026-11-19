@@ -1091,3 +1091,14 @@ rust_item = "biomech::bone::section::BoneSection::hollow_factor"
 rust_test = "a_hollow_section_keeps_at_least_its_area_share_of_stiffness"
 hypotheses = "Hollow ratio between 0 and 1."
 
+# ------------------------------------------------------------ attachment ----
+
+[[claim]]
+id = "attachment.bind-by-area.count"
+lean = "Kenoma.Attachment.bound_cubes_area_bound"
+file = "Kenoma/Attachment.lean"
+statement = "Binding by area binds every cube holding at least t of the footprint's area; the number of cubes bound times t is at most the footprint's whole area, whatever the triangles."
+rust_item = "biomech_arm::tissue_binding::nodes_by_area"
+rust_test = "binding_by_area_binds_at_most_the_footprint_over_the_threshold"
+hypotheses = "Each cube's share of the area not negative. The rule's fallback, binding the one cube holding the most when none reaches t, is outside the statement."
+

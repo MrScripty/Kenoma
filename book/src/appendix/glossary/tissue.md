@@ -2,9 +2,15 @@
 
 **Beam theory** — the description of a slender bar by the bending of its centre line alone; it gives the deflection of a bar fixed at one end and loaded at the other as $F\,L^3/(3\,E\,I)$.
 
+**Binding by area** — binding an attachment's nodes by sharing its patch of surface among the cubes it passes through and binding the corners of every cube that holds at least a set share of a cube's face.
+
+**Binding by vertex** — binding an attachment's nodes by binding the corners of every cube that holds a corner of a triangle of its patch of surface; the simulator's default.
+
 **Brick** — an element with six faces and eight corners.
 
 **Bulk modulus** — the pressure needed for each unit of the fraction of volume lost, written $\kappa$, in pascals; a large value means a material that is hard to squeeze.
+
+**Contact reach** — the distance, 2 mm in the arm, within which a muscle's surface counts as lying on a bone; the part of the surface within it is where an attachment is looked for.
 
 **Converged** — said of a search for balance that has stopped because its residual is below the tolerance.
 
@@ -26,7 +32,15 @@
 
 **Fibre stretch** — the stretch ratio of the fibres: the length of what the deformation gradient makes of the fibre direction, $\lambda_f = |F\,\mathbf{a}_0|$.
 
+**Fibre-span rule** — cutting a muscle's attachment down to the part of its surface at least as far from the insertion as the muscle's fibres are long.
+
+**Fibrocartilaginous enthesis** — an attachment at which a tendon passes through a layer of cartilage-like tissue, part of it mineralised, before it reaches the bone.
+
+**Fibrous enthesis** — an attachment at which a tendon or muscle is fastened to the shaft of a bone directly or through the periosteum.
+
 **Finite element method** — the way of describing a deformable body by cutting it into elements and keeping only the positions of their nodes as unknowns.
+
+**Fleshy origin** — an origin at which a muscle's fibres arise straight from the periosteum over a broad area, without a tendon.
 
 **Ground substance** — the soft material in which the fibres of a tissue lie; in the simulator, a neo-Hookean solid.
 
@@ -47,6 +61,8 @@
 **Node** — a corner of an element; neighbouring elements share the nodes where they meet.
 
 **Nominal stress** — force divided by the cross-section that carries it in the reference shape, in pascals.
+
+**Periosteum** — the thin two-layered sheet that covers the outside of a bone except where cartilage covers it.
 
 **Potential energy** — for a body and its loads, the stored energy of the body minus, for each loaded node, the load times how far the node has gone along it; written $\Pi$, in joules.
 

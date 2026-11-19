@@ -143,7 +143,7 @@ basis = "Registry notes; Material and methods re-read 2026-11-15 from the journa
 
 [murray1995]
 source = "murray1995"
-tables = ["a_murray1995_table1_specimens", "a_murray1995_table2_moment_arm_variation", "a_murray1995_table3_biceps_supination_moment_arm", "a_murray1995_text_values"]
+tables = ["a_murray1995_table1_specimens", "a_murray1995_table2_moment_arm_variation", "a_murray1995_table3_biceps_supination_moment_arm", "a_murray1995_text_values", "a_murray1995_fig4_flexion_moment_arms"]
 rows = "Rows of the male and female specimens and of both specimens together; the computer-model rows are in murray1995-model."
 provenance = "primary"
 read = "full"
@@ -422,7 +422,7 @@ population = "French volunteers recruited by advertisement and through the Frenc
 
 [delp1996]
 source = "delp1996"
-tables = ["c_delp1996_wrist_isometric_moments"]
+tables = ["c_delp1996_wrist_isometric_moments", "c_multi_strength_test_activation_r19c"]
 provenance = "primary"
 read = "full"
 n_subjects = 10
@@ -444,7 +444,7 @@ basis = "Registry notes (image-only scan read visually)."
 
 [freylaw2012-men]
 source = "freylaw2012"
-tables = ["c_freylaw2012_table1_subjects", "c_freylaw2012_table4_5_elbow_torque_angle_velocity"]
+tables = ["c_freylaw2012_table1_subjects", "c_freylaw2012_table4_5_elbow_torque_angle_velocity", "c_multi_curl_capacity_twitch_r19d"]
 rows = "Rows of the men."
 provenance = "primary"
 read = "full"
@@ -583,7 +583,7 @@ basis = "Methods (participants, apparatus, wrist torque measurement) read 2026-1
 
 [seo2008]
 source = "seo2008"
-tables = ["c_seo2008_wrist_strength_by_sex_and_grip"]
+tables = ["c_seo2008_wrist_strength_by_sex_and_grip", "c_multi_strength_test_activation_r19c"]
 rows = "All rows: the four sex rows (6 men, 6 women) and the pooled Table 1 rows (all 12)."
 provenance = "primary"
 read = "full"
@@ -1938,7 +1938,7 @@ population = "Stanford, USA"
 
 [arney2025-young-men]
 source = "arney2025"
-tables = ["e_multi_muscle_dynamics_human_round3"]
+tables = ["e_multi_muscle_dynamics_human_round3", "c_multi_curl_capacity_twitch_r19d"]
 rows = "rows with group 'young men' (and rows for all groups)"
 provenance = "primary"
 read = "full"

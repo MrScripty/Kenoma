@@ -43,7 +43,8 @@ use crate::cartilage_layers::{
 use crate::definition::{
     ArmDefinition, JointDefinition, JointKind, PointDefinition, Provenance, Surface, WrapDefinition,
 };
-use crate::elbow_incongruity::NotchIncongruity;
+use crate::elbow_incongruity::{notch_cells, NotchIncongruity};
+use crate::elbow_layers::{DishLayers, FlankDefinition, NotchLayers, NotchOutline};
 use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
@@ -171,6 +172,24 @@ pub struct HumeroulnarDefinition {
     /// only; absent when not measured.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub articular_cells: Option<Vec<usize>>,
+    /// The trochlea beyond the crest of its lateral ridge as fitted to the
+    /// atlas humerus by position and angle (joint round 8); absent, the
+    /// profile's continuation ([`HumeroulnarDefinition::profile_ramp`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flank: Option<FlankDefinition>,
+    /// `notch_along` before the notch was widened laterally to its measured
+    /// extent (joint round 8), for experiments; absent when not widened.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notch_along_fitted: Option<[f64; 2]>,
+    /// The notch's measured outline where it was widened (joint round 8):
+    /// cells beyond its retreating tips carry no area; absent, the whole
+    /// rectangle bears.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outline: Option<NotchOutline>,
+    /// Cartilage of varying thickness (joint round 8); absent, the
+    /// combined [`CartilageDefinition::thickness`] acts everywhere.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layers: Option<NotchLayers>,
 }
 
 /// The capitellum, a ball on the humerus, and the dish of the radial head.
@@ -194,6 +213,10 @@ pub struct HumeroradialDefinition {
     /// Absent: the dish is the ball's surface moved out by the clearance.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dish: Option<DishDefinition>,
+    /// Cartilage of varying thickness (joint round 8); absent, the
+    /// combined [`CartilageDefinition::thickness`] acts everywhere.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layers: Option<DishLayers>,
 }
 
 /// A dish of the radial head with a curvature of its own: the part of a
@@ -865,6 +888,7 @@ impl RealElbow {
                 coefficients: pair.profile_coefficients.clone(),
                 ramp: pair.profile_ramp.unwrap_or(0.0),
             },
+            flank: pair.flank.as_ref().map(FlankDefinition::flank),
         };
         let notch_range = (
             (pair.notch_along[0], pair.notch_along[1]),
@@ -873,7 +897,7 @@ impl RealElbow {
             (pair.notch_grid[0], pair.notch_grid[1]),
             options.clearance.unwrap_or(pair.clearance),
         );
-        let notch = match (&pair.incongruity, options.congruent_notch) {
+        let mut notch = match (&pair.incongruity, options.congruent_notch) {
             (Some(gap), false) => gap.patch(
                 &trochlea,
                 notch_range.0,
@@ -890,6 +914,23 @@ impl RealElbow {
                 notch_range.4,
             ),
         };
+        if let Some(outline) = &pair.outline {
+            outline.trim(
+                &mut notch,
+                pair.notch_along,
+                pair.notch_angles,
+                pair.notch_grid,
+            );
+        }
+        let layers = pair.layers.as_ref().map(|layers| {
+            let cells = notch_cells(
+                layers.coronoid_angle,
+                notch_range.0,
+                notch_range.1,
+                notch_range.3,
+            );
+            layers.layers(&cells, &humerus_origin)
+        });
         let (viscous, depth) = damping(&pair.cartilage);
         let humeroulnar = Arc::new(ContactPair {
             name: "humeroulnar".into(),
@@ -903,6 +944,7 @@ impl RealElbow {
             foundation: foundation(&pair.cartilage),
             damping: viscous,
             damping_depth: depth,
+            layers,
         });
 
         let pair = &elbow.humeroradial;
@@ -926,6 +968,13 @@ impl RealElbow {
                 pair.dish_half_angle,
                 (pair.dish_grid[0], pair.dish_grid[1]),
             );
+            let layers = pair.layers.as_ref().map(|layers| {
+                layers.layers(
+                    &dish,
+                    (&dish_centre, &middle, pair.dish_half_angle),
+                    &humerus_origin,
+                )
+            });
             let (viscous, depth) = damping(&pair.cartilage);
             Some(Arc::new(ContactPair {
                 name: "humeroradial".into(),
@@ -939,6 +988,7 @@ impl RealElbow {
                 foundation: foundation(&pair.cartilage),
                 damping: viscous,
                 damping_depth: depth,
+                layers,
             }))
         } else {
             None
@@ -955,6 +1005,7 @@ impl RealElbow {
                         coefficients: vec![joint.radius],
                         ramp: 0.0,
                     },
+                    flank: None,
                 };
                 let notch = head.patch(
                     (joint.notch_along[0], joint.notch_along[1]),
@@ -976,6 +1027,7 @@ impl RealElbow {
                     foundation: foundation(&joint.cartilage),
                     damping: viscous,
                     damping_depth: depth,
+                    layers: None,
                 }))
             }
             None => None,

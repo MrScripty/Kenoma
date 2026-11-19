@@ -28,6 +28,7 @@ Every chapter follows the same order.
 - Show derivations step by step. Do not write "it can be shown".
 - Say what something is. Do not list what it is not, except in the "leaves out" section.
 - The text is about the subject only. Do not mention tests, proofs counts, build steps, branches, earlier editions, or work still to be done. Do not leave instructions to an author in the text.
+  - **One exception (owner, 2026-11-19):** `arm/limits.md` is a living, dated chapter. It states openly what the model lacks, which checks fail and why, and what is calibrated rather than measured. Other chapters may carry a dated table of the model's defaults, but point to `limits.md` for open work instead of describing it themselves.
 - Mathematics is written with `$…$` inline and `$$…$$` on its own line.
 - Cross-references are ordinary Markdown links to the other chapter's file.
 

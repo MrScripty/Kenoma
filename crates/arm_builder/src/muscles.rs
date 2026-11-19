@@ -37,6 +37,7 @@ use std::collections::BTreeMap;
 use std::f64::consts::{PI, TAU};
 
 use biomech::model::Tendon;
+use biomech_arm::carpus::{PISIFORM, PROXIMAL_ROW};
 use biomech_arm::definition::{
     ArmDefinition, MuscleDefinition, PointDefinition, Provenance, Surface as WrapSurface,
     WrapDefinition, WrapSense,
@@ -287,8 +288,8 @@ fn measure(
         .filter(|d| d.is_finite())
         .fold(0.0, f64::max);
 
-    let (insertion, limit) = match &muscle.insertion.same_as {
-        Some(name) => (other(name)?.insertion, furthest),
+    let (insertion, limit, chosen_insertion) = match &muscle.insertion.same_as {
+        Some(name) => (other(name)?.insertion, furthest, Vec::new()),
         None => {
             let touching: Vec<usize> = surface
                 .touching(bone(&muscle.insertion.bone)?, reach)
@@ -325,7 +326,7 @@ fn measure(
                 .iter()
                 .map(|&v| distance[v])
                 .fold(f64::INFINITY, f64::min);
-            (centre, start.min(furthest))
+            (centre, start.min(furthest), chosen)
         }
     };
 
@@ -348,6 +349,54 @@ fn measure(
         .map(|(along, _)| *along)
         .fold(0.0, f64::max);
     let mut centreline = surface.centreline(&from_tip, BAND, end);
+    // Shoulder round 3: one part of a broad muscle runs between its bands of
+    // the origin and insertion areas; the centreline stays the whole
+    // muscle's (it sets the shoulder sphere the muscle lies on).
+    let (origin, insertion) = match &muscle.part {
+        None => (origin, insertion),
+        Some(part) => {
+            let (Some(whole_origin), Some(_)) =
+                (patches.get(&End::Origin), patches.get(&End::Insertion))
+            else {
+                return Err(spec_error(
+                    muscle,
+                    "a part needs its own origin and insertion areas",
+                ));
+            };
+            let way = crate::muscle_parts::across(whole_origin, &(insertion - origin))
+                .ok_or_else(|| spec_error(muscle, "no direction across its origin area"))?;
+            let (at, area) = (surface.mesh.vertices(), &surface.area);
+            let mut ends = Vec::new();
+            for (end, vertices) in [(End::Origin, &sources), (End::Insertion, &chosen_insertion)] {
+                let chosen = crate::muscle_parts::band(vertices, at, area, &way, part);
+                let centre = surface
+                    .centre_of(&chosen)
+                    .ok_or_else(|| spec_error(muscle, "an empty band"))?;
+                let band_area: f64 = chosen.iter().map(|&v| area[v]).sum();
+                notes.push(format!(
+                    "part {} of {}: {:.1} cm² of the {} area, its centre {:.1} mm from the whole \
+                     area's",
+                    part.index + 1,
+                    part.of,
+                    band_area * 1e4,
+                    match end {
+                        End::Origin => "origin",
+                        End::Insertion => "insertion",
+                    },
+                    (centre
+                        - match end {
+                            End::Origin => origin,
+                            End::Insertion => insertion,
+                        })
+                    .norm()
+                        * 1e3
+                ));
+                patches.insert(end, patch(&chosen));
+                ends.push(centre);
+            }
+            (ends[0], ends[1])
+        }
+    };
     centreline.push(insertion);
     Ok((
         Measured {
@@ -373,7 +422,7 @@ struct Rig {
 impl Rig {
     fn new(skeleton: &ArmDefinition) -> Result<Self, BuildError> {
         let arm = Arm::assemble(skeleton.clone(), Tendon::Rigid)?;
-        let chain = skeleton
+        let mut chain: Vec<(String, Vec<usize>)> = skeleton
             .bodies
             .iter()
             .map(|body| {
@@ -385,6 +434,23 @@ impl Rig {
                 (body.name.clone(), coordinates)
             })
             .collect();
+        // The carpus's driven bodies (carpus round 2) lie between the
+        // radius and the hand and move with the wrist's coordinates.
+        if let Some(carpus) = &skeleton.carpus {
+            let wrist: Vec<usize> = [&carpus.flexion, &carpus.deviation]
+                .iter()
+                .filter_map(|name| arm.coordinate(name))
+                .collect();
+            if let Some(hand) = chain.iter().position(|(name, _)| name == "hand") {
+                let mut carried = vec![(PROXIMAL_ROW.to_string(), wrist.clone())];
+                if carpus.pisiform.is_some() {
+                    carried.push((PISIFORM.to_string(), wrist));
+                }
+                for (offset, entry) in carried.into_iter().enumerate() {
+                    chain.insert(hand + offset, entry);
+                }
+            }
+        }
         Ok(Self { arm, chain })
     }
 
@@ -399,13 +465,17 @@ impl Rig {
     /// The coordinates of the joints between two bodies.
     fn between(&self, a: &str, b: &str) -> Result<Vec<usize>, BuildError> {
         let (a, b) = (self.rank(a)?, self.rank(b)?);
-        Ok(self
+        let mut found: Vec<usize> = self
             .chain
             .iter()
             .enumerate()
             .filter(|(rank, _)| *rank > a.min(b) && *rank <= a.max(b))
             .flat_map(|(_, (_, coordinates))| coordinates.iter().copied())
-            .collect())
+            .collect();
+        // The carpus's bodies share the wrist's coordinates.
+        let mut seen = std::collections::BTreeSet::new();
+        found.retain(|coordinate| seen.insert(*coordinate));
+        Ok(found)
     }
 
     /// Poses that cover the ranges of the given coordinates on a grid, every
@@ -992,6 +1062,34 @@ pub fn build(
             body: body_of(muscle, &muscle.insertion.bone)?,
             at: list(&found.insertion),
         });
+        // A sesamoid with its own body (carpus round 2): the insertion lies
+        // on it, and the path runs on from its distal pole along its
+        // ligaments to the hand.
+        let pisiform = skeleton
+            .carpus
+            .as_ref()
+            .and_then(|carpus| carpus.pisiform.as_ref());
+        if let (Some(sesamoid), Some(pisiform)) = (&muscle.sesamoid, pisiform) {
+            let hand = points
+                .last()
+                .map(|point| point.body.clone())
+                .unwrap_or_default();
+            if let Some(last) = points.last_mut() {
+                last.body = PISIFORM.into();
+            }
+            points.push(PointDefinition {
+                body: PISIFORM.into(),
+                at: pisiform.distal_pole,
+            });
+            points.push(PointDefinition {
+                body: hand,
+                at: pisiform.ligament_end,
+            });
+            notes.push(format!(
+                "inserts on the pisiform as its own body, then runs on from its distal pole along the \
+                 pisohamate and pisometacarpal ligaments to the hand ({sesamoid})"
+            ));
+        }
 
         // Wrapping surfaces.
         let ranks = points
@@ -1146,12 +1244,19 @@ pub fn build(
                         .min_by(|a, b| a.norm().total_cmp(&b.norm()))
                         .ok_or_else(|| spec_error(muscle, "its centreline is empty"))?;
                     let ends = (&points[after_point], &points[after_point + 1]);
+                    // In series (carpus round 2) the cylinder rides on the
+                    // proximal row (`biomech_arm::carpus::carry_wraps`): it
+                    // must clear the path's points as both joints turn.
+                    let carrier = match &skeleton.carpus {
+                        Some(carpus) if carpus.series => PROXIMAL_ROW,
+                        _ => "radius",
+                    };
                     let mut radius = CLEARANCE * offset.norm();
                     for end in [ends.0, ends.1] {
                         radius = radius.min(
                             CLEARANCE
                                 * rig.least_distance(
-                                    "radius",
+                                    carrier,
                                     &frames.wrist,
                                     Some(&axis),
                                     None,
@@ -1172,7 +1277,7 @@ pub fn build(
                     let winding = Winding::measure(
                         &rig,
                         &Wound {
-                            body: "radius",
+                            body: carrier,
                             point: &frames.wrist,
                             axis: &axis,
                             ends,
@@ -1275,7 +1380,8 @@ pub fn build(
                             .iter()
                             .filter_map(|wrap| match wrap.surface {
                                 WrapSurface::Sphere { radius, .. } => Some(radius),
-                                WrapSurface::Cylinder { .. } => None,
+                                WrapSurface::Cylinder { .. }
+                                | WrapSurface::EllipticCylinder { .. } => None,
                             })
                             .fold(head_radius, f64::max);
                         let top = (frames.shoulder - cylinder.point).dot(&cylinder.axis) - ball;
@@ -1327,19 +1433,26 @@ pub fn build(
         // Tissue round 14: a muscle of the atlas scaled to its measured
         // size keeps its fibre length, so its cross-section and peak force
         // scale with its volume (PCSA = V / L0, holzbaur2007vol).
-        let factor = muscle.size.as_ref().map_or(1.0, |size| size.volume_factor);
+        // Shoulder round 3: a part of a broad muscle takes its share of the
+        // surface's volume (`muscle_parts.rs`).
+        let factor = muscle.size.as_ref().map_or(1.0, |size| size.volume_factor)
+            * crate::muscle_parts::share(muscle.part.as_ref());
         if muscle.size.is_some() && surface.is_none() {
             return Err(spec_error(
                 muscle,
                 "a size factor scales an atlas surface's volume, and this muscle has none",
             ));
         }
-        let atlas_volume = surface
-            .as_ref()
-            .map(|(_, surface)| surface.mesh.signed_volume().abs());
+        // The volume of the surface as the atlas draws it: moving the
+        // tendon with a seated hand (carpus round 2) does not change it.
+        let atlas_volume = match &surface {
+            Some((file, _)) => Some(atlas.mesh_as_drawn(file)?.signed_volume().abs()),
+            None => None,
+        };
         let volume = surface
             .as_ref()
-            .map(|(file, surface)| (file.clone(), surface.mesh.signed_volume().abs() * factor));
+            .zip(atlas_volume)
+            .map(|((file, _), volume)| (file.clone(), volume * factor));
         let peak_force = match (
             volume.as_ref().map(|(_, v)| *v),
             fibres.peak_force_n,
@@ -1558,6 +1671,27 @@ pub fn build(
                 note: tendon.note.clone(),
             },
         ];
+        // Shoulder round 3: the part of a broad muscle this line stands for.
+        if let Some(part) = &muscle.part {
+            definition.provenance.push(Provenance {
+                of: "path, peak_force: part".into(),
+                kind: "derived".into(),
+                source: part.source.clone(),
+                note: format!(
+                    "Part {} of {} of the atlas surface {}: from band {} of {} bands of equal area \
+                     of its origin area to the same band of its insertion area, counted from the \
+                     highest across its line of pull, with 1/{} of the surface's volume (the \
+                     volume stated under peak_force is this part's). {}",
+                    part.index + 1,
+                    part.of,
+                    muscle.mesh.as_deref().unwrap_or_default(),
+                    part.index + 1,
+                    part.of,
+                    part.of,
+                    part.note
+                ),
+            });
+        }
         // Tissue round 14: where the size factor comes from.
         if let Some(size) = &muscle.size {
             definition.provenance.push(Provenance {

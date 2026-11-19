@@ -1,6 +1,9 @@
-//! The two-row wrist (carpus round 1): the proximal carpal row driven by the
-//! hand's two angles, checked against the measured coupling and the targets
-//! of report R19a, and against the rigid wrist it replaces.
+//! The two-row wrist (carpus rounds 1 and 2): the proximal carpal row driven
+//! by the hand's two angles, checked against the measured coupling and the
+//! targets of report R19a, and against the rigid wrist it replaces. Since
+//! carpus round 2 the hand hangs from the row (two joints in series) by
+//! default, the pisiform is its own body and the hand sits where three
+//! living wrists put it on the radius.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
@@ -8,7 +11,7 @@ use std::error::Error;
 
 use biomech::model::Tendon;
 use biomech::spatial::rotation_about;
-use biomech_arm::carpus::{CarpusDefinition, PROXIMAL_ROW};
+use biomech_arm::carpus::{CarpusDefinition, PISIFORM, PROXIMAL_ROW};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use nalgebra::{DVector, Matrix3, Rotation3, Vector3};
@@ -76,23 +79,30 @@ fn the_default_wrist_has_the_proximal_row_and_no_new_freedom() -> TestResult {
         two_row.model.skeleton().coordinate_count(),
         rigid.model.skeleton().coordinate_count()
     );
-    // The row's four bones are drawn with the row, not the hand.
+    // The row's three bones are drawn with the row and the pisiform with
+    // its own body, not the hand.
     let row = two_row.body(PROXIMAL_ROW).ok_or("no row")?;
+    let pisiform = two_row.body(PISIFORM).ok_or("no pisiform")?;
     let hand = two_row.body("hand").ok_or("no hand")?;
-    assert_eq!(row.meshes, ["FJ3383", "FJ3374", "FJ3390", "FJ3382"]);
+    assert_eq!(row.meshes, ["FJ3383", "FJ3374", "FJ3390"]);
+    assert_eq!(pisiform.meshes, ["FJ3382"]);
     assert!(row.meshes.iter().all(|m| !hand.meshes.contains(m)));
     assert_eq!(
-        hand.meshes.len() + row.meshes.len(),
+        hand.meshes.len() + row.meshes.len() + pisiform.meshes.len(),
         rigid.body("hand").ok_or("no hand")?.meshes.len()
     );
     Ok(())
 }
 
-/// The hand turns on the radius as in the rigid wrist, so every muscle's
-/// length and moment arms are the rigid wrist's, bit for bit.
+/// With the hand turning on the radius beside the row (carpus round 1's
+/// default, now `with_wrist_beside_row`), every muscle's length and moment
+/// arms are the rigid wrist's, bit for bit, except flexor carpi ulnaris's,
+/// which runs through the pisiform (carpus round 2). The wraps are derived
+/// for the series wrist, so in either of these forms a path may pass
+/// inside its cylinder near the ends of the range: then it does in both.
 #[test]
-fn every_tendon_path_is_the_rigid_wrists() -> TestResult {
-    let two_row = Arm::atlas(Tendon::Rigid)?;
+fn beside_the_row_every_tendon_path_but_fcus_is_the_rigid_wrists() -> TestResult {
+    let two_row = Arm::assemble(definition()?.with_wrist_beside_row(), Tendon::Rigid)?;
     let rigid = Arm::assemble(definition()?.with_rigid_wrist(), Tendon::Rigid)?;
     let mut compared = 0;
     for q in poses(&rigid)? {
@@ -104,16 +114,23 @@ fn every_tendon_path_is_the_rigid_wrists() -> TestResult {
         assert_eq!(k2.rotation(h2)?, k1.rotation(h1)?);
         assert_eq!(k2.origin(h2)?, k1.origin(h1)?);
         for (a, b) in two_row.model.muscles().iter().zip(rigid.model.muscles()) {
-            let (s2, s1) = (
-                a.path.state(two_row.model.skeleton(), &q)?,
-                b.path.state(rigid.model.skeleton(), &q)?,
-            );
+            if a.name.starts_with("flexor_carpi_ulnaris") {
+                continue;
+            }
+            let (s2, s1) = match (
+                a.path.state(two_row.model.skeleton(), &q),
+                b.path.state(rigid.model.skeleton(), &q),
+            ) {
+                (Ok(s2), Ok(s1)) => (s2, s1),
+                (Err(_), Err(_)) => continue,
+                _ => return Err(format!("{}: valid in one form only", a.name).into()),
+            };
             assert_eq!(s2.length, s1.length, "{} length", a.name);
             assert_eq!(s2.moment_arms, s1.moment_arms, "{} moment arms", a.name);
             compared += 1;
         }
     }
-    assert!(compared > 500);
+    assert!(compared > 400, "{compared}");
     // The skeleton's mechanics too: the row is massless.
     let q = poses(&rigid)?[7].clone();
     let (m2, m1) = (
@@ -213,8 +230,41 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
     );
     assert!((0.0015..=0.0045).contains(&apart));
     assert_eq!(carpus.midcarpal_centre, hand.joint_centre);
-    // The re-seated bones are rigid motions.
-    assert_eq!(carpus.seated.len(), 8);
+    // The re-seated bones are rigid motions: the eight carpals at their
+    // adopted poses and, with the hand seated (carpus round 2), every other
+    // bone of the hand moved with the capitate.
+    assert!(carpus.hand_seated);
+    for carpal in [
+        "FJ3383", "FJ3374", "FJ3390", "FJ3382", "FJ3388", "FJ3389", "FJ3361", "FJ3367",
+    ] {
+        assert!(
+            carpus.seated.iter().any(|bone| bone.mesh == carpal),
+            "{carpal}"
+        );
+    }
+    let capitate = carpus
+        .seated
+        .iter()
+        .find(|bone| bone.mesh == "FJ3361")
+        .ok_or("no capitate")?;
+    for file in &hand.meshes {
+        let bone = carpus
+            .seated
+            .iter()
+            .find(|bone| &bone.mesh == file)
+            .ok_or_else(|| format!("{file} is not placed"))?;
+        if ![
+            "FJ3383", "FJ3374", "FJ3390", "FJ3382", "FJ3388", "FJ3389", "FJ3367",
+        ]
+        .contains(&file.as_str())
+        {
+            assert_eq!(bone.translation, capitate.translation, "{file}");
+        }
+    }
+    // The hand moved 5.25 mm (carpus round 1, section 2.3).
+    let moved = Vector3::from(capitate.translation).norm();
+    println!("the hand moved {:.2} mm", moved * 1e3);
+    assert!((moved * 1e3 - 5.25).abs() < 0.05);
     for bone in &carpus.seated {
         let r = Matrix3::from_fn(|i, j| bone.rotation[i][j]);
         assert!((r.transpose() * r - Matrix3::identity()).abs().max() < 1e-3);
@@ -223,12 +273,14 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
     Ok(())
 }
 
-/// The series option: the hand hangs from the row. Its orientation is still
-/// exactly its coordinates'; its centre travels with the row, up to 2.4 mm
-/// over the poses tested.
+/// The series wrist (the default since carpus round 2): the hand hangs from
+/// the row. Its orientation is still exactly its coordinates'; its centre
+/// travels with the row, up to 2.5 mm over the poses tested; and with the
+/// wraps re-derived for the two joints no path passes inside a cylinder.
 #[test]
 fn in_series_the_hand_keeps_its_orientation_and_its_centre_travels() -> TestResult {
-    let series = Arm::assemble(definition()?.with_series_wrist(), Tendon::Rigid)?;
+    let series = Arm::atlas(Tendon::Rigid)?;
+    assert!(definition()?.carpus.ok_or("no carpus")?.series);
     let rigid = Arm::assemble(definition()?.with_rigid_wrist(), Tendon::Rigid)?;
     let mut travel = 0.0_f64;
     let mut inside = Vec::new();
@@ -254,16 +306,10 @@ fn in_series_the_hand_keeps_its_orientation_and_its_centre_travels() -> TestResu
     );
     // At most 2·|c_mc − c_rc|·sin(row angle / 2): 2.9 mm at 70 degrees.
     assert!(travel > 1e-4 && travel < 0.003);
-    // With the builder's wrap radii these hand points pass inside their
-    // cylinders somewhere in the range; the series option needs its wraps
-    // re-derived first (carpus round 1, section 3).
-    assert_eq!(
-        inside,
-        [
-            "flexor_carpi_ulnaris",
-            "flexor_digitorum_superficialis",
-            "flexor_digitorum_superficialis_radial"
-        ]
-    );
+    // Carpus round 1 found FCU and both parts of FDS inside their
+    // cylinders with radii derived for one joint. Re-derived for the two
+    // joints (the builder clears every pose of both), and FCU running
+    // through the pisiform with no cylinder, none is.
+    assert!(inside.is_empty(), "{inside:?}");
     Ok(())
 }

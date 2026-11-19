@@ -24,13 +24,14 @@ mod common;
 use std::error::Error;
 use std::path::{Path, PathBuf};
 
+use biomech::bone::frame::{forearm_twist, parallel_tubes_twist, Joining, PronationHold};
 use biomech::bone::loads::path_point_forces;
-use biomech::bone::material::IN_VIVO_CEILING;
 use biomech::bone::section::{solid, station_fractions, Member, SegmentGeometry, Torsion, Wall};
 use biomech::model::Tendon;
 use biomech_arm::bone_strain::{
-    atlas_bone, differentiate, ArmBones, BoneAssumptions, BoneFiles, BoneFrame, HUMERUS_FILE,
-    RADIUS_FILE, ULNA_FILE,
+    atlas_bone, differentiate, recording_states, ArmBones, ArmState, BoneAssumptions, BoneFrame,
+    BoneRange, BoneTexts, RunPeaks, HUMERUS_FILE, RADIUS_FILE, RADIUS_WALL_PROFILE, ULNA_FILE,
+    ULNA_WALL_PROFILE,
 };
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::held_line_definition;
@@ -40,66 +41,17 @@ use biomech_arm::tissue_recording::Recording;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::{DVector, Vector3};
-use sha2::{Digest, Sha256};
 
 fn workspace() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
 }
 
-/// sha256 of each file in `models/atlas/bodyparts3d/manifest.json`.
-const ATLAS_SHA256: [(&str, &str); 3] = [
-    (
-        HUMERUS_FILE,
-        "85f5445a11ecb029b027db0b9b34933982836d442b19ff531d1ca35a3bc3a237",
-    ),
-    (
-        ULNA_FILE,
-        "0aad73148e036c980ab24dfa675fcc1f109e5c60d82c12f3696420cf93cb4a98",
-    ),
-    (
-        RADIUS_FILE,
-        "0f824e639b13ea02959734a0d9bd8d7ca67d0b51f531a138d769e1d3b22e0c98",
-    ),
-];
-
-struct Texts {
-    humerus: String,
-    ulna: String,
-    radius: String,
-}
+struct Texts;
 
 impl Texts {
-    fn read() -> Result<Self, Box<dyn Error>> {
-        let directory = workspace().join("models/atlas/bodyparts3d/original/release4.0_isa_obj99");
-        let read = |id: &str| -> Result<String, Box<dyn Error>> {
-            let bytes = std::fs::read(directory.join(format!("{id}.obj")))?;
-            let digest: String = Sha256::digest(&bytes)
-                .iter()
-                .map(|b| format!("{b:02x}"))
-                .collect();
-            let want = ATLAS_SHA256
-                .iter()
-                .find(|(file, _)| *file == id)
-                .map(|(_, sha)| *sha)
-                .ok_or("unknown atlas file")?;
-            if digest != want {
-                return Err(format!("{id}.obj: sha256 {digest}, the manifest says {want}").into());
-            }
-            Ok(String::from_utf8(bytes)?)
-        };
-        Ok(Self {
-            humerus: read(HUMERUS_FILE)?,
-            ulna: read(ULNA_FILE)?,
-            radius: read(RADIUS_FILE)?,
-        })
-    }
-
-    fn files(&self) -> BoneFiles<'_> {
-        BoneFiles {
-            humerus: &self.humerus,
-            ulna: &self.ulna,
-            radius: &self.radius,
-        }
+    /// The atlas files, each checked against the manifest's sha256.
+    fn read() -> Result<BoneTexts, Box<dyn Error>> {
+        Ok(BoneTexts::read(&workspace())?)
     }
 }
 
@@ -122,10 +74,7 @@ fn alone(
     Ok(SegmentGeometry::new(
         &[Member {
             mesh,
-            wall: Wall {
-                shaft: wall,
-                end: 1.0e-3,
-            },
+            wall: Wall::uniform(wall, 1.0e-3),
         }],
         &(-Vector3::y()),
         fractions,
@@ -321,11 +270,15 @@ fn the_two_kilogram_hold_matches_r18f_on_these_sections() -> TestResult {
             .find(|b| b.name == name)
             .ok_or("no body")
     };
-    let lever = (Vector3::from(body("ulna")?.joint_centre)
+    let model_lever = (Vector3::from(body("ulna")?.joint_centre)
         - Vector3::from(body("hand")?.centre_of_mass))
     .norm();
-    println!("lever, elbow centre to the hand's centre of mass: {lever:.4} m (R18f 0.314)");
-    assert!((lever - 0.314).abs() < 0.0015);
+    println!("lever, elbow centre to the hand's centre of mass: {model_lever:.4} m (R18f 0.314)");
+    // R18f took the lever of the atlas hand. Carpus round 2 moved the hand
+    // 1.8 mm distal to its seated place (and 4.9 mm across), so the model's
+    // lever is 0.3157 m; R18f's own numbers are reproduced with its lever.
+    assert!((model_lever - 0.314).abs() < 0.0025);
+    let lever = 0.314;
     let e = 17.9e9;
     let w = 2.0 * 9.80665;
     let (len_h, a) = (humerus.length, 0.5 * (ulna.length + radius.length));
@@ -420,10 +373,36 @@ fn the_whole_post_processor_holds_two_kilograms_near_r18f() -> TestResult {
     // the grip, the section loads from the free bodies beyond each cut, the
     // forearm cut square to its own axis with both bones in the plane, and
     // bending in whatever direction the load bends it. Within 15 % of
-    // R18f's 625 and 920 microstrain, and of its 7.8 mm.
+    // R18f's 625 and 920 microstrain, and of its 7.8 mm, on R18f's own
+    // assumptions (a uniform 2.5 mm forearm wall); then with the walls
+    // measured in bone round 2.
     let texts = Texts::read()?;
     let arm = weight_alone(2.0)?;
-    let bones = ArmBones::new(&arm, &texts.files(), BoneAssumptions::central())?;
+    let r18f = BoneAssumptions::r18f(BoneAssumptions::central(), 2.5e-3);
+    for (name, assumptions) in BoneAssumptions::range() {
+        let measured = hold(
+            &arm,
+            &ArmBones::new(&arm, &texts.files(), assumptions)?,
+            90.0_f64.to_radians(),
+        )?;
+        println!(
+            "measured forearm walls, {name}: humerus peak {:+.0}/{:+.0} µε, rotation {:.3}°; \
+             forearm peak {:+.0}/{:+.0} µε ({}), rotation {:.3}°, hand {:.2} mm",
+            measured.humerus_peak.tension * 1e6,
+            measured.humerus_peak.compression * 1e6,
+            measured.humerus_peak.rotation.to_degrees(),
+            measured.forearm_peak.tension * 1e6,
+            measured.forearm_peak.compression * 1e6,
+            if measured.forearm_peak.member == 0 {
+                "ulna"
+            } else {
+                "radius"
+            },
+            measured.forearm_peak.rotation.to_degrees(),
+            measured.hand_error.norm() * 1e3
+        );
+    }
+    let bones = ArmBones::new(&arm, &texts.files(), r18f)?;
     let frame = hold(&arm, &bones, 90.0_f64.to_radians())?;
     let (h, f) = (frame.humerus_peak, frame.forearm_peak);
     let h_strain = h.tension.max(-h.compression);
@@ -449,7 +428,7 @@ fn the_whole_post_processor_holds_two_kilograms_near_r18f() -> TestResult {
     assert!((f.joint_force - 2.0 * 9.80665).abs() < 1e-3);
     // Twice the load, twice everything (the post-processor is linear).
     let heavier = weight_alone(4.0)?;
-    let bones4 = ArmBones::new(&heavier, &texts.files(), BoneAssumptions::central())?;
+    let bones4 = ArmBones::new(&heavier, &texts.files(), r18f)?;
     let twice = hold(&heavier, &bones4, 90.0_f64.to_radians())?;
     assert!((twice.hand_error.norm() / frame.hand_error.norm() - 2.0).abs() < 1e-6);
     Ok(())
@@ -558,76 +537,6 @@ fn the_section_loads_balance_the_skeletons_inverse_dynamics() -> TestResult {
     Ok(())
 }
 
-/// Peaks of a run, with the time they happen.
-#[derive(Default)]
-struct RunPeaks {
-    humerus: (f64, f64),
-    forearm: (f64, f64),
-    hand: (f64, f64),
-    humerus_rotation: (f64, f64),
-    forearm_rotation: (f64, f64),
-    humerus_twist: (f64, f64),
-    forearm_twist: (f64, f64),
-    humerus_shear: f64,
-    forearm_shear: f64,
-}
-
-fn larger(slot: &mut (f64, f64), value: f64, time: f64) {
-    if value.abs() > slot.0.abs() {
-        *slot = (value, time);
-    }
-}
-
-impl RunPeaks {
-    fn add(&mut self, time: f64, frame: &BoneFrame) {
-        let (h, f) = (frame.humerus_peak, frame.forearm_peak);
-        larger(
-            &mut self.humerus,
-            if h.tension >= -h.compression {
-                h.tension
-            } else {
-                h.compression
-            },
-            time,
-        );
-        larger(
-            &mut self.forearm,
-            if f.tension >= -f.compression {
-                f.tension
-            } else {
-                f.compression
-            },
-            time,
-        );
-        larger(&mut self.hand, frame.hand_error.norm(), time);
-        larger(&mut self.humerus_rotation, h.rotation, time);
-        larger(&mut self.forearm_rotation, f.rotation, time);
-        larger(&mut self.humerus_twist, h.twist, time);
-        larger(&mut self.forearm_twist, f.twist, time);
-        self.humerus_shear = self.humerus_shear.max(h.shear);
-        self.forearm_shear = self.forearm_shear.max(f.shear);
-    }
-
-    fn print(&self, label: &str) {
-        println!(
-            "{label}: humerus {:+.0} µε at {:.2} s, forearm {:+.0} µε at {:.2} s; shear {:.0} / {:.0} µε; \
-             hand {:.2} mm at {:.2} s; rotation {:.3}° / {:.3}°, twist {:+.3}° / {:+.3}°",
-            self.humerus.0 * 1e6,
-            self.humerus.1,
-            self.forearm.0 * 1e6,
-            self.forearm.1,
-            self.humerus_shear * 1e6,
-            self.forearm_shear * 1e6,
-            self.hand.0 * 1e3,
-            self.hand.1,
-            self.humerus_rotation.0.to_degrees(),
-            self.forearm_rotation.0.to_degrees(),
-            self.humerus_twist.0.to_degrees(),
-            self.forearm_twist.0.to_degrees(),
-        );
-    }
-}
-
 fn print_frame(time: f64, q: f64, frame: &BoneFrame) {
     let (h, f) = (frame.humerus_peak, frame.forearm_peak);
     println!(
@@ -654,76 +563,105 @@ fn print_frame(time: f64, q: f64, frame: &BoneFrame) {
     );
 }
 
-const ASSUMPTIONS: [(&str, BoneAssumptions); 3] = [
-    ("central", BoneAssumptions::central()),
-    ("soft", BoneAssumptions::soft()),
-    ("stiff", BoneAssumptions::stiff()),
-];
+fn print_peaks(label: &str, p: &RunPeaks) {
+    println!(
+        "{label}: humerus {:+.0} µε at {:.2} s, forearm {:+.0} µε ({}) at {:.2} s; shear {:.0} / {:.0} µε; \
+         hand {:.2} mm at {:.2} s; rotation {:.3}° / {:.3}°, twist {:+.3}° / {:+.3}°",
+        p.humerus.0 * 1e6,
+        p.humerus.1,
+        p.forearm.0 * 1e6,
+        p.forearm_bone(),
+        p.forearm.1,
+        p.humerus_shear * 1e6,
+        p.forearm_shear * 1e6,
+        p.hand.0 * 1e3,
+        p.hand.1,
+        p.humerus_rotation.0.to_degrees(),
+        p.forearm_rotation.0.to_degrees(),
+        p.humerus_twist.0.to_degrees(),
+        p.forearm_twist.0.to_degrees(),
+    );
+}
 
-fn check_run(peaks: &RunPeaks) {
-    // Nothing near yield, and every number finite.
-    for value in [peaks.humerus.0, peaks.forearm.0, peaks.hand.0] {
-        assert!(value.is_finite());
+/// R18f's (bone round 1's) three sets, with its judged forearm walls: 2.5 mm
+/// central, 1.5 soft, 3.5 stiff, uniform along the shaft.
+fn r18f_sets() -> [(&'static str, BoneAssumptions); 3] {
+    [
+        (
+            "soft",
+            BoneAssumptions::r18f(BoneAssumptions::soft(), 1.5e-3),
+        ),
+        (
+            "central",
+            BoneAssumptions::r18f(BoneAssumptions::central(), 2.5e-3),
+        ),
+        (
+            "stiff",
+            BoneAssumptions::r18f(BoneAssumptions::stiff(), 3.5e-3),
+        ),
+    ]
+}
+
+fn check_range(range: &BoneRange) {
+    // Nothing near yield, and every number finite; the soft set strains and
+    // displaces at least as much as the central, the central as the stiff.
+    for peaks in &range.peaks {
+        for value in [peaks.humerus.0, peaks.forearm.0, peaks.hand.0] {
+            assert!(value.is_finite());
+        }
+        assert!(peaks.humerus.0.abs() < 0.0067 && peaks.forearm.0.abs() < 0.0067);
     }
-    assert!(peaks.humerus.0.abs() < 0.0067 && peaks.forearm.0.abs() < 0.0067);
+    assert_eq!(range.names, vec!["soft", "central", "stiff"]);
+    for pair in range.peaks.windows(2) {
+        assert!(pair[0].forearm.0.abs() >= pair[1].forearm.0.abs());
+        assert!(pair[0].hand.0 >= pair[1].hand.0);
+    }
+}
+
+/// The committed 2 kg curl's states on its line model.
+fn recorded_curl() -> Result<(Arm, Vec<ArmState>), Box<dyn Error>> {
+    let path = workspace().join("models/arm/recordings/elbow-curl.kenrun");
+    let recording = Recording::from_bytes(&std::fs::read(path)?)?;
+    let load = recording.header.load.as_ref().map_or(2.0, |l| l.mass);
+    let arm = line_model(load)?;
+    let states = recording_states(&arm, &recording)?;
+    Ok((arm, states))
 }
 
 #[test]
 fn the_recorded_tissue_curl() -> TestResult {
     // The committed 2 kg curl (`models/arm/recordings/elbow-curl.kenrun`):
     // the elbow angle of each frame, its speed and acceleration by central
-    // differences, and each body's pull applied along its line muscle.
+    // differences, and each body's pull applied along its line muscle. The
+    // soft, central and stiff sets side by side, as every tissue run now
+    // prints them; then R18f's judged forearm walls for comparison.
     let texts = Texts::read()?;
-    let path = workspace().join("models/arm/recordings/elbow-curl.kenrun");
-    let recording = Recording::from_bytes(&std::fs::read(path)?)?;
-    let load = recording.header.load.as_ref().map_or(2.0, |l| l.mass);
-    let arm = line_model(load)?;
-    let index: Vec<usize> = recording
-        .header
-        .bodies
-        .iter()
-        .map(|b| {
-            arm.muscle(&b.name)
-                .ok_or_else(|| format!("no line muscle {}", b.name))
-        })
-        .collect::<Result<_, _>>()?;
-    let times: Vec<f64> = recording.frames.iter().map(|f| f.time).collect();
-    let angles: Vec<f64> = recording.frames.iter().map(|f| f.q[0]).collect();
-    let motion = differentiate(&times, &angles);
-    for (label, assumptions) in ASSUMPTIONS {
-        let bones = ArmBones::new(&arm, &texts.files(), assumptions)?;
-        let mut peaks = RunPeaks::default();
-        if label == "central" {
-            println!("time  elbow  | humerus tension/compression ... | forearm ... | hand error");
-        }
-        for (frame, &(qd, qdd)) in recording.frames.iter().zip(&motion) {
-            let mut tensions = vec![0.0; arm.model.muscles().len()];
-            for (&muscle, &pull) in index.iter().zip(&frame.pulls) {
-                tensions[muscle] = pull;
-            }
-            let found = bones.analyse(
-                &arm,
-                &DVector::from_element(1, frame.q[0]),
-                &DVector::from_element(1, qd),
-                &DVector::from_element(1, qdd),
-                &tensions,
-            )?;
-            if label == "central" {
-                print_frame(frame.time, frame.q[0], &found);
-            }
-            peaks.add(frame.time, &found);
-        }
-        peaks.print(&format!("tissue curl, {label}"));
-        check_run(&peaks);
-        if label == "central" {
-            println!(
-                "in vivo ceiling {:.0} µε: humerus at {:.0} %, forearm at {:.0} %",
-                IN_VIVO_CEILING * 1e6,
-                100.0 * peaks.humerus.0.abs() / IN_VIVO_CEILING,
-                100.0 * peaks.forearm.0.abs() / IN_VIVO_CEILING
-            );
-        }
+    let (arm, states) = recorded_curl()?;
+    let bones = ArmBones::new(&arm, &texts.files(), BoneAssumptions::central())?;
+    println!("time  elbow  | humerus tension/compression ... | forearm ... | hand error");
+    for state in &states {
+        let frame = bones.analyse(&arm, &state.q, &state.qd, &state.qdd, &state.tensions)?;
+        print_frame(state.time, state.q[0], &frame);
     }
+    let range = BoneRange::of_run(&arm, &texts.files(), &states)?;
+    print!("{}", range.report());
+    for (name, peaks) in range.names.iter().zip(&range.peaks) {
+        print_peaks(&format!("tissue curl, {name}"), peaks);
+    }
+    check_range(&range);
+    let before = BoneRange::with_sets(&arm, &texts.files(), &states, &r18f_sets())?;
+    for (name, peaks) in before.names.iter().zip(&before.peaks) {
+        print_peaks(&format!("tissue curl, R18f's forearm walls, {name}"), peaks);
+    }
+    // The measured walls are thicker than R18f's 2.5 mm: the forearm strains
+    // less.
+    let (now, then) = (
+        range.set("central").ok_or("no central set")?,
+        before.set("central").ok_or("no central set")?,
+    );
+    assert!(now.forearm.0.abs() < then.forearm.0.abs());
+    // The humerus is not changed by the forearm's walls.
+    assert!((now.humerus.0 - then.humerus.0).abs() < 1e-12);
     Ok(())
 }
 
@@ -743,24 +681,189 @@ fn the_line_model_curl() -> TestResult {
     let times: Vec<f64> = samples.iter().map(|s| s.time).collect();
     let speeds: Vec<f64> = samples.iter().map(|s| s.qd).collect();
     let accelerations = differentiate(&times, &speeds);
-    for (label, assumptions) in ASSUMPTIONS {
+    let states: Vec<ArmState> = samples
+        .iter()
+        .zip(&accelerations)
+        .map(|(sample, &(qdd, _))| ArmState {
+            time: sample.time,
+            q: DVector::from_element(1, sample.q),
+            qd: DVector::from_element(1, sample.qd),
+            qdd: DVector::from_element(1, qdd),
+            tensions: sample.pulls.clone(),
+        })
+        .collect();
+    let bones = ArmBones::new(&arm, &texts.files(), BoneAssumptions::central())?;
+    for state in states.iter().step_by(10) {
+        let frame = bones.analyse(&arm, &state.q, &state.qd, &state.qdd, &state.tensions)?;
+        print_frame(state.time, state.q[0], &frame);
+    }
+    let range = BoneRange::of_run(&arm, &texts.files(), &states)?;
+    print!("{}", range.report());
+    for (name, peaks) in range.names.iter().zip(&range.peaks) {
+        print_peaks(&format!("line curl, {name}"), peaks);
+    }
+    check_range(&range);
+    let before = BoneRange::with_sets(&arm, &texts.files(), &states, &r18f_sets())?;
+    for (name, peaks) in before.names.iter().zip(&before.peaks) {
+        print_peaks(&format!("line curl, R18f's forearm walls, {name}"), peaks);
+    }
+    Ok(())
+}
+
+#[test]
+fn the_budget_rides_in_the_recordings_header() -> TestResult {
+    // The committed recording with the budget in its header: written and
+    // read back unchanged, and a recording without it still reads as before.
+    let texts = Texts::read()?;
+    let path = workspace().join("models/arm/recordings/elbow-curl.kenrun");
+    let bytes = std::fs::read(path)?;
+    let mut recording = Recording::from_bytes(&bytes)?;
+    let (arm, states) = recorded_curl()?;
+    let range = BoneRange::of_run(&arm, &texts.files(), &states)?;
+    let record = range.record();
+    assert_eq!(record.sets.len(), 3);
+    assert_eq!(record.times.len(), recording.frames.len());
+    for set in &record.sets {
+        assert_eq!(set.hand_error.len(), recording.frames.len());
+    }
+    let without = recording.to_bytes()?;
+    recording.header.bone_error = Some(record.clone());
+    let with = recording.to_bytes()?;
+    let read = Recording::from_bytes(&with)?;
+    assert_eq!(read.header.bone_error.as_ref(), Some(&record));
+    // Without a budget nothing is written for it.
+    assert!(!String::from_utf8_lossy(&without).contains("bone_error"));
+    assert_eq!(Recording::from_bytes(&without)?.header.bone_error, None);
+    let report = range.report();
+    for word in ["soft / central / stiff", "hand error", "µε"] {
+        assert!(report.contains(word), "{report}");
+    }
+    Ok(())
+}
+
+#[test]
+fn the_forearm_twists_as_a_joined_frame() -> TestResult {
+    // Bone round 2, owner's item 4: the forearm's twist at the wrist per
+    // N·m about its axis, as the post-processor's parallel tubes and as a
+    // frame of the two bones joined as the anatomy joins them (R18d's laws).
+    let texts = Texts::read()?;
+    let arm = line_model(2.0)?;
+    println!(
+        "| set | parallel tubes (°/N·m) | rigid ends | anatomical, held distally: DRUJ 18 / 21 / 24 \
+         N/mm, IOM 39 N/mm | DRUJ 21, IOM slack | held proximally, DRUJ 21, IOM 39 |\n\
+         |---|---|---|---|---|---|"
+    );
+    for (name, assumptions) in BoneAssumptions::range() {
         let bones = ArmBones::new(&arm, &texts.files(), assumptions)?;
-        let mut peaks = RunPeaks::default();
-        for (k, (sample, &(qdd, _))) in samples.iter().zip(&accelerations).enumerate() {
-            let found = bones.analyse(
-                &arm,
-                &DVector::from_element(1, sample.q),
-                &DVector::from_element(1, sample.qd),
-                &DVector::from_element(1, qdd),
-                &sample.pulls,
-            )?;
-            if label == "central" && k % 10 == 0 {
-                print_frame(sample.time, sample.q, &found);
-            }
-            peaks.add(sample.time, &found);
+        let geometry = &bones.forearm.geometry;
+        let settings = &assumptions.beam;
+        let deg = |rad: f64| rad.to_degrees();
+        let tubes = parallel_tubes_twist(geometry, settings)?;
+        let rigid = forearm_twist(geometry, settings, &Joining::RigidEnds)?;
+        let anatomical = |druj: f64, membrane: f64, hold: PronationHold| {
+            forearm_twist(
+                geometry,
+                settings,
+                &Joining::Anatomical {
+                    druj,
+                    membrane,
+                    hold,
+                },
+            )
+        };
+        let distal: Vec<f64> = [18e3, 21e3, 24e3]
+            .iter()
+            .map(|&k| anatomical(k, 39e3, PronationHold::Distal))
+            .collect::<Result<_, _>>()?;
+        let slack = anatomical(21e3, 0.0, PronationHold::Distal)?;
+        let proximal = anatomical(21e3, 39e3, PronationHold::Proximal)?;
+        println!(
+            "| {name} | {:.3} | {:.3} ({:.2}×) | {:.3} / {:.3} / {:.3} ({:.2}×) | {:.3} | {:.3} ({:.2}×) |",
+            deg(tubes),
+            deg(rigid),
+            rigid / tubes,
+            deg(distal[0]),
+            deg(distal[1]),
+            deg(distal[2]),
+            distal[1] / tubes,
+            deg(slack),
+            deg(proximal),
+            proximal / tubes
+        );
+        // Joined rigidly at both ends, the frame is stiffer than the tubes;
+        // every twist is finite and positive.
+        assert!(rigid > 0.0 && rigid < tubes);
+        for twist in distal.iter().chain([&slack, &proximal]) {
+            assert!(twist.is_finite() && *twist > 0.0);
         }
-        peaks.print(&format!("line curl, {label}"));
-        check_run(&peaks);
+    }
+    Ok(())
+}
+
+/// One number of `tools/research/bone2/multis_walls_summary.csv`: the
+/// `column` of the row for `bone`, `group` and `quantity`.
+fn summary_value(
+    rows: &[Vec<String>],
+    bone: &str,
+    group: &str,
+    quantity: &str,
+    column: usize,
+) -> Result<f64, Box<dyn Error>> {
+    let row = rows
+        .iter()
+        .find(|r| r.len() > column && r[0] == bone && r[1] == group && r[2] == quantity)
+        .ok_or_else(|| format!("no row {bone}, {group}, {quantity}"))?;
+    Ok(row[column].parse()?)
+}
+
+#[test]
+fn the_forearm_walls_are_the_measured_ones() -> TestResult {
+    // The constants in `bone_strain` are the CT measurements of bone round
+    // 2 (`tools/research/bone2/`, reproduced by its `run.sh`): the donors'
+    // mean model-equivalent wall over 20–80 % of each bone (central), the
+    // thinnest and thickest donor (soft, stiff), and each tenth's mean over
+    // the six tenths' mean (the profile), to the digits written.
+    let text =
+        std::fs::read_to_string(workspace().join("tools/research/bone2/multis_walls_summary.csv"))?;
+    let rows: Vec<Vec<String>> = text
+        .lines()
+        .map(|line| line.split(',').map(str::to_owned).collect())
+        .collect();
+    let diaphysis = "diaphysis 0.2-0.8";
+    for (bone, central, soft, stiff, profile) in [
+        (
+            "ulna",
+            BoneAssumptions::central().ulna_wall,
+            BoneAssumptions::soft().ulna_wall,
+            BoneAssumptions::stiff().ulna_wall,
+            &ULNA_WALL_PROFILE,
+        ),
+        (
+            "radius",
+            BoneAssumptions::central().radius_wall,
+            BoneAssumptions::soft().radius_wall,
+            BoneAssumptions::stiff().radius_wall,
+            &RADIUS_WALL_PROFILE,
+        ),
+    ] {
+        let mean = summary_value(&rows, bone, diaphysis, "t_eq_mm", 3)?;
+        let lowest = summary_value(&rows, bone, diaphysis, "t_eq_mm", 5)?;
+        let highest = summary_value(&rows, bone, diaphysis, "t_eq_mm", 6)?;
+        println!("{bone}: central {mean} mm, lowest {lowest}, highest {highest}");
+        assert!((central * 1e3 - mean).abs() < 0.005);
+        assert!((soft * 1e3 - lowest).abs() < 0.005);
+        assert!((stiff * 1e3 - highest).abs() < 0.005);
+        let tenths: Vec<f64> = (2..8)
+            .map(|k| {
+                let group = format!("{:.1}-{:.1}", f64::from(k) / 10.0, f64::from(k + 1) / 10.0);
+                summary_value(&rows, bone, &group, "t_eq_mm", 3)
+            })
+            .collect::<Result<_, _>>()?;
+        let average = tenths.iter().sum::<f64>() / tenths.len() as f64;
+        for ((at, factor), tenth) in profile.iter().zip(&tenths) {
+            println!("{bone} at {at}: {tenth} mm, factor {factor}");
+            assert!((factor - tenth / average).abs() < 5e-4);
+        }
     }
     Ok(())
 }

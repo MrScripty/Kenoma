@@ -431,6 +431,12 @@ def r4(x):
     return round(x, 4)
 
 
+def r9(x):
+    """Poses to 1e-9: the bones lie up to 1 m from the atlas origin, so a rotation rounded to 1e-4 moves their
+    surfaces by up to 0.1 mm, enough to take a joint space at the edge of its window outside it (carpus round 2)."""
+    return round(x, 9)
+
+
 def seat(carried, still, atl, meshes, mc, centroid, target, targets, RRm, windows, cmc_windows,
          before_atlas, before_cmc, in_rcs):
     """Steps 5a-5c and 6 for one choice of which bones move as one body and which stay."""
@@ -549,8 +555,8 @@ def seat(carried, still, atl, meshes, mc, centroid, target, targets, RRm, window
     return {
         "moved_as_one": carried, "fixed": still,
         "one_body_translation_rcs_mm": [round(x, 2) for x in in_rcs(shift)],
-        "bones": {b: {"atlas_file_id": ATLAS[b], "rotation": [[r4(x) for x in row] for row in pose[b][0]],
-                      "translation": [r4(x) for x in pose[b][1]], **moved[b], "attitude_error": attitude[b]}
+        "bones": {b: {"atlas_file_id": ATLAS[b], "rotation": [[r9(x) for x in row] for row in pose[b][0]],
+                      "translation": [r9(x) for x in pose[b][1]], **moved[b], "attitude_error": attitude[b]}
                   for b in L.CARPALS},
         "capitate_proximal_pole": [r4(x) for x in pole],
         "radiocarpal_centre": [r4(x) for x in rc],

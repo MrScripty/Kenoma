@@ -723,3 +723,169 @@ The tissue arm now has the 22 forearm and hand muscles without bodies as line mu
 - **A future section on the grasp:** in the tissue curl FDS + FDP carry up to 98.5 N halfway through the move, and FDS's pull across the elbow is at most 0.14 N·m. Most of the forearm muscles' elbow moment comes from the wrist flexors and extensors that arise at the epicondyles.
 
 **Done** (book catch-up pass 2026-11-19): `solving/inertia.md`:106 re-measured by running `measure_the_tissue_elbow_curling_a_two_kilogram_weight` (`--profile measure --features biomech/parallel`, 12 threads, the recording written to the scratchpad, not committed): MET, peak 110.2°, 0.15° off, stray 1.48° (0.98° in the lead-in), 5.78 N·m from the tissue and 1.15 N·m from the 22 line muscles at the end, 5,275 Newton iterations, 8.2 a solve, 0.40 and 0.39 mm, fibres 11.66 J, 10.33 J and 0.74 J on the skeleton, 1,063 s ("about 18 minutes"); the sentence on the forearm's muscles without bodies, with a link to `solving/line-and-tissue.md`; the comparison with the recording from before P17 dropped, keeping the amplification's tenth of a degree. `coupling.md`:130: checked, no change: it does not describe the arm as nine muscles (its numbers are of the arm without the tissue's mass). No other tissue chapter calls the arm nine muscles. The grasp section: covered by `arm/grasp.md`.
+
+## From the book pass on the three stub chapters (2026-11-19; `arm/whole-arm-3d.md`, `arm/limits.md`, `tissue/attachment.md`)
+
+Written on `feature/accurate-arm-baseline` at `9b941036`. Other lanes change the model at the same time (tissue round 16 resizes the bodies), so every number below must be re-checked against the code after they land. Numbers marked **(lab)** are read from a lab and held by `crates/biomech_labs/tests/arm_whole_and_attachment.rs`, which fails if they move; the rest are quoted from reports and the committed files.
+
+- **`arm/whole-arm-3d.md`**
+  - **(lab, `elbow-set-sizes`)** the worked example and steps: biceps 169.5 cm³, 25.1 % of the tissue arm's set (674.4 cm³), 703 N; line model 70.9 + 55.0 = 125.8 cm³ of 671.1 cm³, 18.75 %, 522 N (310.4 N, 116 mm; 211.5 N, 132 mm); measured 18.8 ± 1.68 %, +3.8 SD; brachialis 76.7 cm³, 11.4 % against 19.1 %, −3.3 SD, 453 N against 757 N; brachioradialis 11.7 / 8.4 %, +2.0 SD; pronator teres 3.2 / 5.0 %, −2.7 SD; triceps 327.3 cm³, 48.5 / 48.8 / 48.7 %. **When tissue round 16 gives the bodies their measured sizes, the section "Two arms, two sets of sizes", the worked example, the lab's purpose and the summary's third bullet change**: the lab's tissue shares come from `tissue.json`'s volumes through `line_peak_force`.
+  - `tissue.json`: 9,578 surface corners, 690 cm³ in the nine bodies; the atlas biceps 2.2 times brachialis.
+  - The 2 kg curl (tissue round 15, the recorded run): 110.2°, 0.15° off, stray 1.48°; 0.40 / 0.39 mm; deepest overlap 2.02 mm (biceps long in brachioradialis); 5.78 + 1.15 = 6.93 N·m against 7.13 N·m to hold (`beside-the-bodies`); stand-ins 13.59 N·m; 11.66 J, 10.33 J, 0.74 J; 0.0001 J; lines −0.27 to +1.19 N·m. The controller's finger flexors 118.5 N at 20°.
+  - Resized bodies (tissue round 14): stall at 81.5° and 102.4°; brachialis +51 cm³, pronator teres +12 cm³.
+  - Stress recording: eleven quantities, about 8.6 MB for the curl (tissue round 13).
+  - Kobayashi: biceps's largest section 14.1 cm², +2.7 SD; brachialis −0.4 SD (P22).
+  - The table "The default model, 19 November 2026" must follow every change of default.
+- **`arm/limits.md`** (a living chapter: change the date of each section with its content)
+  - The tissue table follows `complete-arm-roadmap.md`'s status table of 2026-11-18.
+  - Failing comparisons: wrist ulnar deviation 17.9 against 9.5 (2.2) N·m, +3.8 SD; fingers 4.6 of 16.8 N·m; FCU 46.4 against 37.1 cm³, 18.6 against 11.7 (4.2) mm, pooled 15.4 N·m (+2.7 SD); flexion 19.2 N·m at 50° of extension; supraspinatus 0.38 fixed, 0.47–1.47 moving; twitch 0.176 against 0.228 (`arney2025`), 85 ms; weight curl 9 kg stops at 0.20 s, 0.2 N·m short, 8.8 kg at 0.25 s, 8.7 kg raised. **If the owner lowers the weight-curl lab's maximum, the "Try it" steps and failure 4 change.** If `Girdle::Rhythm` becomes the default, failure 2 goes.
+  - Other disagreements: the cut elbow 10.5° against 2.8° (`joints/balance.md`); shoulder 0.42 / 1.27 fixed, 0.53 / 1.43 moving (`arm/shoulder-girdle.md`).
+  - Calibrations: 5.34; 1.23 (1.02–1.24 pass, best 1.09–1.15); the elbow's gap; 85 ms; the girdle's rest within 1.3 SD; 50.8 N/cm².
+  - TARO: 22 y, 172.8 cm, 65.0 kg (`nagaoka2002`).
+- **`tissue/attachment.md`**
+  - **(lab, `binding-rules`)** sheet 66 × 44 × 4 mm, 8 mm cubes, 24 mm triangles: 12 corners; by vertex 12 cubes, 96 nodes; by area 54 cubes, 140 nodes; 6.4 mm²; 2 mm triangles 140 / 140; by vertex 140 nodes to 20 mm (20 cubes at 20 mm), 96 from 22 mm; share 0.5: 50 cubes, 134 nodes; footprint face 2,904 mm².
+  - From tissue round 13: 19 bound areas; lateral head 32.2 → 17.2 cm², relaxed 35.9 / 47.1 N against line 34.6 / 47.3 N (was 88.0 / 127.7 N); brachioradialis 17–31 mm from the styloid tip; brachialis origin 35.9 cm², 73.5–169.5 mm; 141 / 214 nodes by vertex, 187 / 197 by area on footprints of 35.86 / 36.86 cm² (re-run of `anchorage.rs`'s audit on `9b941036`: volume round 2 moved the volume surface's numbers from round 13's 208 and 187), up to 32 % (132 → 174); node distances 5.3–7.7 mm mean, 13.1 mm largest (the audit re-run; round 13 had 13.7), 13.9 mm diagonal; the medial head: 30.0 cm², 11.8 cm² above the groove, lowest 25 mm; band 18.2 cm², 54.6–118.3 mm, 20.5 / 26.3 N, 1.2 times; 8.6 mm and 12.8 mm inside the short head of biceps; 19 pairs kept apart; 15–22 times (rounds 9, 10, 12).
+  - From tissue round 14: binding by area, curl peak 107.0°, 8.5° short; ECRL 0.15 against 0.44–0.48 (scaled shapes).
+  - Footprint stress: 310.4 + 211.5 = 521.9 N; 4.8 to 3.3 MPa; 22.7 MPa in the tendon (23.0 mm², `smart2021`); 4.7 to 6.8 times; the tissue arm's 703 N, 6.5 to 4.5 MPa. `reports/r18f-bone-tissue.md` section 6 quotes 703 N for the line model's biceps, the size before tissue round 14; the line model's is now 521.9 N.
+- **Sentences elsewhere to change**
+  - `muscle/whole-arm-1d.md` ≈ line 322: "[What the model leaves out](../arm/limits.md) sorts everything below by how far each part of the model can be trusted" → "gathers everything below with the model's failing comparisons and calibrations". The chapter groups by kind (missing tissues, failing comparisons, calibrations, one person, imaging); it does not rank by trust.
+  - `solving/coupling.md` defines the bound node; `tissue/attachment.md`, earlier in reading order, now defines it first. The glossary entry stays in `glossary/solving.md`; move it to `glossary/tissue.md` if the glossary is to follow first use.
+  - `tissue/muscle-3d.md` (Stage 5, a stub, not this pass's) is linked from `attachment.md` as the chapter of the 2 kg curl.
+
+## From joint round 7 (the notch's cartilage outline, T6's film threshold, the notch on MULTIS; `reports/joint-round7.md`)
+
+Only the seated elbow changed. The chapters run the atlas elbow, so no printed lab number moves. The sentences below would change or could be added.
+
+- **`book/src/joints/surfaces.md`:188** ("the notch of the ulna is the trochlea's cartilage surface again, moved outward by a small gap, over the half turn and the width that the atlas ulna covers"). For the seated elbow the notch now runs on past the bony tips by the cartilage that covers them: 6° at the olecranon and 9° at the coronoid (`giannicola2015`, abstract), 206° in all. The atlas elbow is unchanged.
+- **`book/src/joints/surfaces.md`:182** (the cartilage of the two bones together is 1.87 mm, `miyamura2019`). A check could be added: on fat-suppressed MRI of three donated arms (MULTIS), the cartilage between the olecranon and the back of the trochlea is 1.5 mm (1.1–1.8). That is `miyamura2019`'s 0.78 + 0.82 mm for that part of the joint. The model's 1.87 mm is its mean over the whole notch.
+- **If a chapter describes the notch's size:** on CT of the same three arms the bony notch is 19–23 mm wide and 744–1,120 mm² in area. That is 11–12 times the square of its groove's radius; the model's is 9 times. The model's notch stops 6.7 mm lateral of the groove, where the real one runs on 9.5–11.5 mm.
+- **If a chapter quotes `smithson2021`'s contact areas (76–77 mm²):** they were read by a pressure film that registers only above a threshold. For the film used, at its listed range and default setting, that is 162 kPa (3 of 255 counts of 2,000 psi). The seated model's area above it is 12–30 % less than its whole contact.
+
+## From joint round 8 (the trochlea's lateral flank, the notch widened to its measured extent, a cartilage map; `reports/joint-round8.md`)
+
+Only the seated elbow changed. The chapters run the atlas elbow, so no printed lab number moves. The sentences below would change or could be added.
+
+- **`book/src/joints/contact.md`:66** ("For the thickness the model adds the mean thickness of the two layers of each pair … 1.87 mm together; … 1.85 mm together"). True of the atlas elbow. For the seated elbow the thickness now varies over the joint, from `miyamura2019`'s regions:
+  - the trochlea 0.82–1.12 mm by zone, its lateral ridge and the groove beside the capitellum 1.06–1.40 mm;
+  - the notch's coronoid part rising to 2.20 mm at its front outer corner, its bare middle 0.27 mm, its olecranon part 0.68 mm;
+  - the capitellum 0.67–1.23 mm, the dish 0.73 mm at its middle to 1.10 mm at its rim.
+
+  Where the olecranon meets the back of the trochlea the two layers make 1.5 mm, the value measured on MRI of three donated arms (MULTIS). A sentence could add that the force then also pushes the bones towards thinner cartilage, because the stored energy depends on where the point lies.
+- **`book/src/joints/surfaces.md`:188** ("the notch of the ulna is the trochlea's cartilage surface again … over the half turn and the width that the atlas ulna covers"). For the seated elbow:
+  - Past the crest of its lateral ridge the trochlea is no longer a solid of revolution. It climbs behind and falls into the groove beside the capitellum in front, as the atlas bone does (fitted to 0.37 mm).
+  - The notch runs on laterally to the width measured on CT of three donated arms, 1.18 times its groove's radius from the groove (the atlas ulna stops at 0.6–0.9), keeping only the part of that widening the measured notch covers.
+  - That part's surface is built to clear the humerus through the whole range of bending.
+- **If a chapter describes the trochlea as a solid of revolution** (`book/src/joints/real-elbow.md`:14, "a profile of degree 6 turned about the fitted axis"): true of the atlas elbow and of the seated elbow's trochlea between its crests. Lateral of the lateral crest the seated elbow adds a flank that varies with angle.
+
+## From the muscle round, lane M (the weight curl's heaviest weight and the evoked twitch; `reports/muscle-round-twitch-curl.md`)
+
+- **`book/src/muscle/whole-arm-1d.md`:304** (step 7 of "Try it: raising a weight"). The lab's heaviest weight is now **8.5 kg** (was 9 kg). The step should say:
+  - at 8.5 kg, the heaviest the laboratory offers, the arm raises the weight in 1 s (rigid tendons);
+  - the fibres do **33.34 J**, and the arm strays at most **0.04°**;
+  - the long head of biceps is fully active for **a fifth** of the lift (0.20 s);
+  - no muscle is fully active in the hold, and brachialis ends highest, at **0.77**;
+  - in 0.5 s the run stops at 0.02 s, **8.3 N·m** short.
+  - Why 8.5 kg (R19d): the mean of `freylaw2012`'s young men, scaled to the model's size, could move about **8.8 kg** in this move (6.3 kg for a man 1 SD weaker). He is limited mid-way, where the move is fastest; the model is limited near the start, where its leverage is least (9 kg stops at 0.20 s, 0.2 N·m short).
+  - Drop "Lighten the weight a little at a time: the arm raises 8.7 kg in 1 s, and at 8.8 kg it stops at 0.25 s": the slider's 0.5 kg steps no longer reach 8.7 or 8.8 kg. Those two weights can stay as a statement about the model, not as a step.
+- **`book/src/muscle/activation.md`:111** (the twitch fit of the deactivation time). The test now stimulates **biceps and brachialis** (`todd2003`), in `arney2025`'s posture (shoulder flexed 50°). The twitch is potentiated by 1.58 (`kohn2018`) and is compared at **0.201** of the young men's voluntary maximum (96 % activation), not 0.228. A 3.4 ms pulse reaches that share. With the arm's 85 ms the twitch relaxes to half in **72.0 ms**, not 76.9 ms. The test fails, and the re-fit (96.9 ms) waits for the owner. Rewrite this sentence only after the owner decides. In every case, "an evoked twitch of its biceps" should become "of its biceps and brachialis".
+- **Proposed new section, "What a twitch measures"** (R19d): which muscles the current reaches, potentiation, and what the twitch is divided by. Write it after the re-fit decision.
+
+## From grasp round 3 (the grip follows the load; `reports/grasp-round3-grip-control.md`)
+
+The handle's squeeze now follows the load by R19b's grip law (safety factor 1.67, the load along the squeeze counted, a 70 ms slip reflex). The handle's friction is 0.45 (palm composite), with a wrap factor of 1.22, and its stiffness 27 N/mm (measured). `KENOMA_GRIP=constant` gives grasp round 2's constant squeeze on the new handle; `KENOMA_HAND=welded` is unchanged. The laboratories still weld their weights, but the `grasp` lab reads μ from the arm, so its default is now 0.45. Its test `grasp_reproduces_the_worked_example` (biomech_labs, `arm_catchup.rs`) fails until the chapter and the test are updated together.
+
+- **`book/src/arm/grasp.md`**
+  - :37–43, the worked example: the lab now opens at μ = 0.45. With no margin: 19.61/(2 × 0.45) = 21.8 N, 0.74 N·m. With the law: 29.8 N, 1.01 N·m, FDS 37.2 N, FDP 36.3 N, interossei 19.9 N, **3.74 N per newton** held (inside R18e's 1.5–3.9 band; the 4.2 was above it). Re-measure the lab's readouts. The lab has no wrap factor: either add it (the model's 2wμ) or say the lab's two contacts leave it out.
+  - :51 and :54, steps 1 and 4: as above. Step 4's "raise the friction to 0.45" is now the default.
+  - :64, the curl: least margin **1.59** (weaker contact; the law plans 1.67, the hold gives 1.72–1.73); stray 0.019°; FDS + FDP **33–125 N** (was 58–119), most at 0.3 s with the forearm low, 33–38 N with it raised; tension across the wrist up to 246 N, across the elbow 606 N.
+  - :68–73, "How hard people squeeze … a law … not built": **built**. The squeeze follows the planned load (table in the report, section 3.1), leads it by 11 ms (V3, `toma2020` −12 to +17 ms), and a slip reflex recovers an object heavier than expected in 81 ms (V7).
+  - :81, "Soft pads … 200 N/mm, chosen": 27 N/mm, measured on a cylinder handle (`dong2013`, palm and fingers in series). The fingers close 2.0° past the handle's surface for 2 kg held still (was 0.29°).
+  - :86–90, the summary: N ≥ L⊥/(2wμ) + |L∥|/2; 3.74 N per newton; 33–125 N in the curl; "a law planned … not built" → built.
+  - New point for the chapter: the load along the squeeze. The weaker of the two contacts governs; in the curl the along-load is 6–17 N. With round 2's constant squeeze, the weaker contact's margin would have been 0.79 at 0.3 s.
+- **`book/src/joints/real-elbow.md`:131–146 and :184**, the curl: hinged and real strays 0.019° and 0.024° (0.018°, 0.021°); fibre work 8.939 and 9.023 J (8.966, 9.048); steps **907 and 2,125** (741, 2,117); slides 1.14 mm, tip or twist 2.5° (2.4°); peak **532 N at 31°** (529 at 30°), 477 N ulnar and 73 N radial (471, 74); holding 269 N (272); 27.1 and 13.7 times the weight (27.0, 13.9); deepest overlap 21.0 % (20.5); the energy table 8.313 J (8.339); stored 2.5 mJ in ligaments, 28.9 mJ in cartilage and **11.7 mJ** in the handle (2.3, 31.7, 3.1). :144: "about 40 N of it comes from the finger muscles" becomes about 44 N (532 − 488).
+- **`book/src/muscle/whole-arm-1d.md`:314–316**, the whole-arm runs (1 kg): rigid stray 0.37°, fibre work 10.09 J, gained 9.22 J; stretching stray 0.26°, 10.70 J, 9.83 J, tendons 0.48 J (re-measure after the merge; section 6 of the report). The grip sentence: the radial wrist extensors reach 0.14–0.15 (was 0.16), FDP 0.11 (0.12), the interossei 0.22 (0.27).
+- **`appendix/glossary/arm.md`**: add "slip margin" (the weaker contact's), "grip law" and "slip reflex".
+- **The tissue curl** (`solving/inertia.md`:106, `solving/line-and-tissue.md`): MET, peak 110.2°, **0.14°** off (0.15°), stray 1.47° (0.98° in the lead-in), 0.40 and 0.40 mm, fibres 11.65 J, 10.31 J and 0.74 J on the skeleton, 5.77 N·m from the tissue at the end, 9.0 iterations a solve (389 solves); FDS + FDP halfway **103 N** (98.5). Re-measure the time on a quiet machine (1,399 s here, at a load of 15–20). The fingers close 1.97° past the handle (was 0.29°), which changes only the hand's mass distribution in the tissue arm.
+## From bone round 2 (measured forearm walls, the range beside every run, the forearm as a joined frame; `reports/bone-round2.md`)
+
+Measured on `feature/accurate-arm-baseline` at `ebff1968` with bone round 2 merged. The lab test `bone_bending_reproduces_the_worked_example` (`crates/biomech_labs/tests/arm_catchup.rs`) quotes the old numbers and fails until the chapter and the test are updated together.
+
+- **`arm/bone-bending.md`**
+  - :33 "the forearm bones' is taken as 2.5 mm, within 1.5 to 3.5 mm" → measured on the CT of nine donors (MULTIS, `multis-simtk`): ulna 2.94 mm and radius 2.92 mm on average over the middle three fifths, 2.1 to 3.8 mm from the thinnest donor to the thickest. The ulna thins towards the wrist (3.25 to 2.51 mm), and the model follows each bone's measured profile. The humerus stays 4.4 mm (`tingart2003`); the CT gives 3.86 ± 0.84 mm, and the owner is to decide.
+  - :54 (lab, worked example, 2 kg alone at 90°): humerus 662 µε and 0.82° unchanged; forearm 789 → **759 µε**; forearm turn 1.37° → **1.33°**; hand 8.4 → **8.2 mm**.
+  - :55 (lab, the range): soft forearm 1272 → **1066 µε**, hand 14.3 → **13.5 mm**; stiff 604 → **603 µε**, 5.4 mm unchanged. "The forearm's wall, known least well, moves the answer most" → the forearm's wall is now measured; the modulus moves the answer most.
+  - :57 (lab, the arm's own weight): 11.5 mm, **re-measure** in the lab.
+  - :66 (the 2 kg curls): tissue curl forearm 1098 → **1044 µε** (humerus 513 unchanged), hand at most 3.8 → **3.7 mm**, range 2.6 to 5.7 → **2.6 to 5.5 mm**; line curl forearm 775 → **737 µε**, hand 4.4 → **4.3 mm**.
+  - :85 "so the forearm's twist here is an upper bound" → it is not. Joined as the anatomy joins them (pivots at both radioulnar joints, the membrane, pronation held), the two bones twist 1.5 to 2.3 times as much per N·m as two tubes side by side, because the pivots stop them sharing the torque. Only bones rigidly joined at both ends would be stiffer (0.71 times). The membrane hardly resists twist.
+  - New, if wanted: every tissue run now prints the bones' strain and the hand error in the soft, central and stiff sets and records them with the run (`RecordingHeader::bone_error`).
+- **`arm/limits.md`**
+  - :95 "Not yet compared: the bones' shapes and lengths against CT of many people" → the long bones' cortical walls, sections and lengths have been compared with the CT of nine donors (bone round 2): the atlas forearm bones are 17–22 % smaller in section at mid-length than the donors' mean, at about their mean length. The rest of the sentence stands.
+  - :90–95 (cross-check against imaging): add the bone comparison as a third item.
+
+## From shoulder round 3 (cuff parts, measured shares, the gliding surface; `reports/shoulder-round3.md`)
+
+- **`book/src/arm/anatomy.md`:223 and the chapter's tables:** 32 muscles on **48** paths (was 45), **18 at the shoulder** (was 15). Infraspinatus is two paths (superior, inferior) and subscapularis three (superior, middle, inferior). Every shoulder row's peak force moved with the measured shares (pectoralis major ×0.57, subscapularis ×3.55, deltoid ×1.19, supraspinatus ×1.49, infraspinatus ×1.13, teres minor ×0.84, teres major ×0.87, coracobrachialis ×1.07). `every_path_is_in_the_chapter_tables…` and the chapter-count tests will fail until the tables follow.
+- **`book/src/muscle/whole-arm-1d.md`, "Leverage at the shoulder":**
+  - Seventeen parts, 34 comparisons (was fifteen and thirty).
+  - Two have the other sign: the middle and lower subscapularis at the start of flexion. The upper infraspinatus is now right (8.6 mm against 13.4).
+  - Ten are more than 20 mm off.
+  - The paragraph's "a broad muscle is one line here" should say infraspinatus and subscapularis are now in Ackland's parts.
+- **Same chapter, "The deltoid's turning leverage":**
+  - The front deltoid winds round the shaft of the humerus.
+  - It turns the arm inward with 4.8 mm at the side and 3.0 mm turned 40° out.
+  - Measured shoulders have 16 to 28 mm at their peaks, rising with external rotation (`hik2019`, second-hand). The model's falls a little.
+  - The rear deltoid's 43 mm is unchanged.
+- **Same chapter, "Strength at the shoulder"** (and `book/src/arm/scaling.md`:127's shoulder columns): against Holzbaur's men, abduction **0.48** and adduction **0.93** (were 0.42 and 1.27). Each man's row in `scaling.md` moves (`shoulder_strength_compared_with_each_man_of_holzbaur_2007` prints them).
+- **Same chapter, "All seven joints at once"** (grasp, the default hand):
+  - Rigid tendons (with grasp round 3's grip law merged): stray **0.39°** (0.38° in the text), fibres **9.90 J**, energy gained 9.03 J. The hardest-working muscles are the front deltoid 0.69, the middle deltoid 0.54 and the upper infraspinatus 0.53.
+  - Stretching tendons: **0.32°**, **10.49 J**, 9.62 J, tendons 0.49 J.
+  - Real elbow (grasp): fibre work 8.939 / 9.023 J, 897 / 2094 steps; welded 727 / 2003 steps.
+  - Welded hand: 0.34°, 9.96 J; and 0.46°, 10.60 J, tendons 0.53 J.
+- **`book/src/arm/shoulder-girdle.md`:**
+  - Line 71: abduction with the girdle fixed is **0.48** (0.42). With it moving: **0.84** and adduction **1.03**.
+  - Line 79: "adduction is too strong" no longer holds (1.03; Hughes at 30°: 1.30, was 1.91). Replace it with the measured-shares paragraph.
+  - Line 81: the capsule factor is **5.02**. It is still a calibration, kept by the owner's decision until a capsule membrane replaces it.
+  - Line 97: Hughes mean **1.14** (was 1.02/1.03). Adduction is no longer the first of four reasons.
+  - New material:
+    - the gliding surface (an ellipsoid fitted to the ribs' outer surface, enlarged to envelope 95 % of it);
+    - serratus over its elliptic section (3.1, 5.5, 1.2 mm inside the ribs, were 7.3, 10.0, 17.0);
+    - posterior tilt 0.20 °/° to keep the scapula on the surface (AI 1.6–17.8 mm off it over 0–150°, against 38.9 mm at 150° before);
+    - the reasons the default is still fixed (report section 6).
+  - The lab `shoulder-girdle` quotes these numbers and should be re-checked.
+- **A future section on the rhythm:** the posterior tilt is no longer r14m's composite 0.10 but 0.20, the top of the measured range, chosen for the gliding surface.
+- **`book/src/arm/anatomy.md`:**
+  - Line 60 says "in the model each is one path". Infraspinatus is now two paths and subscapularis three, the parts Ackland measured. The upper infraspinatus's failure is gone; the subscapularis parts still miss in flexion.
+  - The atlas subscapularis is no longer "far smaller than the measured average": its volume is scaled to the measured share (×3.55).
+  - Line 78 and every shoulder row of the tables have new forces.
+  - Step 4 (line 192) quotes "subscapularis, 7.340 mm" raising the arm at the side. The lab now shows three subscapularis paths. `joint_levers_steps_read_as_the_chapter_says` fails with "no readout `subscapularis: moment arm`" until the step names a part.
+- **`book/src/arm/scaling.md`** (`fit_to_person…` tests): every man's shoulder columns moved; M1's "raising sideways" is 0.35, was 0.41.
+- **`book/src/arm/shoulder-girdle.md`, worked example:** "Head of the humerus moved from rest" is no longer 25.5 mm, because the rest posture's scapula is unchanged but the rhythm's tilt is 0.20. `shoulder_girdle_reproduces_the_worked_example` fails until the chapter takes the lab's new value.
+- **Specific tension** (`spec.toml` findings, "Strength"; `muscle/anatomy.md` wherever the refit is quoted): with the shoulder's measured shares the refit to Holzbaur's men is **1.197 × 50.8 = 60.8 N/cm²** (SE 3.0; RMS residual 17.0 N·m, was 23.7). 50.8 is now 3.3 SE from the refit. `the_specific_tension_is_the_best_fit…` fails on that standard-error check; refitting is the owner's decision.
+
+## From carpus round 2 (the seated hand, the wrist in series, the pisiform as its own body; `reports/carpus-round2.md`)
+
+The default arm changed in the wrist and hand, so every wrist number moves. The elbow and shoulder numbers move only through the hand's 5 mm shift; section 7 of the report lists the quoted tests that moved.
+
+- **`book/src/arm/carpus.md`:28** ("one body carrying the atlas surfaces of the scaphoid, lunate, triquetrum and pisiform"): the row now carries three surfaces. The **pisiform** is its own body, the sesamoid in the tendon of flexor carpi ulnaris. It rides on the triquetrum with the row, by its own driven turns with the row's coupling.
+- **`arm/carpus.md`:34** ("No tendon is attached to it, so every muscle path, moment arm and strength of the arm is unchanged"): no longer true.
+  - The hand hangs from the row: two joints in series.
+  - FCU runs through the pisiform and on along the pisohamate and pisometacarpal ligaments to the hand.
+  - FCU's deviation moment arm is 11.0 mm, where it was 18.7 (`garland2018`: 11.7, SD 4.2).
+- **`arm/carpus.md`:72** ("The re-seated bones are kept for drawing and for the eight-bone wrist; the model's hand is …"): the hand now sits at its seated place, moved 5.25 mm (4.3 radial, 2.4 volar, 1.8 distal). Every bone is drawn there, and all 17 joint spaces of the built model lie inside the CT range.
+- **`arm/carpus.md`:78** ("The hand hung from the row … is built but not used: three tendons … would pass inside their wrapping cylinders"): this form is now the default. The cylinders were re-derived for the two joints, and no path passes inside one.
+- **`arm/carpus.md`, "What this model leaves out":** add two items.
+  - The pisiform's own motion: its ligaments' stretch is counted as the tendon's.
+  - How the soft tissue shares the hand's move: a linear rule over the carpus, a judgement.
+- **`book/src/arm/anatomy.md`:142–143** (FCU peak forces 259 and 202 N): now 193.6 and 151.0 N. They come from the volume measured in living adults (34.6 cm³, three MRI series pooled), not the atlas's 46.4 cm³.
+- **`arm/anatomy.md`:11, :26, :30, :222** (six rigid parts, five joints, six bodies): there are now seven bodies, counting the pisiform. The hand carries 23 surfaces, the row 3 and the pisiform 1. There are still seven coordinates.
+- **`book/src/muscle/whole-arm-1d.md`:258–264** (the wrist strength table: 7.6, 11.8, 17.9 and 15.7 N·m):
+  - extension 8.2 N·m (at 45° of extension);
+  - radial deviation 11.6 (at 40° of ulnar deviation);
+  - ulnar deviation **15.0** (+2.5 SD, inside the test's window);
+  - flexion 14.8 at 40° of flexion; the flexion peak is 17.1 N·m at 35° of extension (it was 19.3 at 50°).
+
+  The sentence on ulnar deviation should name the main remaining excess: the strength rule activates the finger muscles fully (R19c).
+- **`whole-arm-1d.md`:252** (ten of twelve Garland moment arms within 2 SD): the count is unchanged. The values move: FCU deviation 10.8 mm, ECU 25.2 mm, ECRL −15.5 mm.
+- **`whole-arm-1d.md`, fibre lengths:** palmaris longus now shortens to 0.398 of its optimal length with the elbow and wrist fully flexed. The test fails by 0.002; this is an owner decision.
+- **Spec findings** "Wrist strength" and "Wrist moment arms" (`models/arm/spec.toml`): they still carry the base numbers and need re-measuring in the book pass.
+- **Glossary:** **sesamoid** (a bone inside a tendon, such as the pisiform or the patella), and the **pisohamate and pisometacarpal ligaments**.

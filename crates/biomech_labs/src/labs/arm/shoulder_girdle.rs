@@ -10,8 +10,8 @@ use nalgebra::{DVector, Matrix3, Vector3};
 
 use super::figure::Figure;
 use super::support::{
-    arm_error, cite, landmark, measured_series, model_series, model_sources, plot_spec, readout,
-    sweep,
+    arm_error, callouts, cite, landmark, measured_series, model_series, model_sources, plot_spec,
+    readout, sweep, Tag,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, MeshAsset, PlotData};
@@ -287,6 +287,21 @@ impl Lab for ShoulderGirdleLab {
                 .kinematics(&q)
                 .map_err(|error| LabError::Model(error.to_string()))?;
             self.figure.bones(&mut scene, &self.arm, &kinematics)?;
+            let mut tags = Vec::new();
+            for (body, text) in [
+                ("clavicle", "collar bone (clavicle)"),
+                ("scapula", "shoulder blade (scapula)"),
+                ("humerus", "humerus"),
+            ] {
+                if let Some(names) = self.figure.centre(&self.arm, &kinematics, body) {
+                    tags.push(Tag {
+                        text: text.into(),
+                        names,
+                    });
+                }
+            }
+            let clear: Vec<_> = tags.iter().map(|tag| tag.names).collect();
+            callouts(&mut scene, tags, &clear);
             let [protraction, upward, tilt, retraction, elevation] = posture(&self.arm, &q)?;
             readouts.push(readout("Shoulder blade: protraction", protraction, "°"));
             readouts.push(readout("Shoulder blade: upward rotation", upward, "°"));

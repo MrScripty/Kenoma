@@ -10,8 +10,8 @@ use nalgebra::DVector;
 
 use super::figure::Figure;
 use super::support::{
-    arm_error, atlas_arm, cite, coordinate, exact_series, model_series, model_sources, plot_spec,
-    readout, skeleton_error, sweep, words, ELBOW,
+    arm_error, atlas_arm, callouts, cite, coordinate, exact_series, midpoint, model_series,
+    model_sources, plot_spec, readout, skeleton_error, sweep, words, Tag, ELBOW,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, MeshAsset, PlotData, Role};
@@ -261,13 +261,37 @@ impl Lab for BesideTheBodiesLab {
                 .kinematics(&q)
                 .map_err(skeleton_error)?;
             self.figure.bones(&mut scene, &self.arm, &kinematics)?;
-            let mut which: Vec<(&str, Role)> = self
-                .bodies
-                .iter()
-                .map(|name| (name.as_str(), Role::Muscle))
-                .collect();
-            which.extend(self.lines.iter().map(|name| (name.as_str(), Role::Tendon)));
-            Figure::muscles(&mut scene, &self.arm, &q, &kinematics, &which);
+            // Each group's first muscle is drawn on its own, so that its
+            // label can name it; the rest of the group follows.
+            let mut tags = Vec::new();
+            let mut clear = Vec::new();
+            for (group, role, kind) in [
+                (&self.bodies, Role::Muscle, "a body of tissue"),
+                (&self.lines, Role::Tendon, "a line"),
+            ] {
+                let Some((first, rest)) = group.split_first() else {
+                    continue;
+                };
+                let points =
+                    Figure::muscles(&mut scene, &self.arm, &q, &kinematics, &[(first, role)]);
+                if let Some(names) = midpoint(&points) {
+                    tags.push(Tag {
+                        text: format!("{}: {kind}", words(first)),
+                        names,
+                    });
+                }
+                clear.extend(points);
+                let rest: Vec<(&str, Role)> =
+                    rest.iter().map(|name| (name.as_str(), role)).collect();
+                clear.extend(Figure::muscles(
+                    &mut scene,
+                    &self.arm,
+                    &q,
+                    &kinematics,
+                    &rest,
+                ));
+            }
+            callouts(&mut scene, tags, &clear);
             Ok(())
         });
         if let Err(error) = drawn {

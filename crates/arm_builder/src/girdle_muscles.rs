@@ -16,8 +16,9 @@
 //!   the scapula, where asked only between two heights of the scapula
 //!   (fractions of its height from the inferior angle).
 //! - **Path**: a straight line; a muscle that lies on the rib cage passes
-//!   round a cylinder about the thorax's long axis fitted to the right ribs
-//!   at its level.
+//!   round the scapulothoracic gliding surface's horizontal section at its
+//!   level, an elliptic cylinder (shoulder round 3, `scapulothoracic.rs`;
+//!   round 2 used a circle fitted to the right ribs' vertices there).
 //! - **Peak force**: specific tension times volume over optimal fibre length,
 //!   the rule of every other muscle; a muscle drawn as one surface and
 //!   modelled in parts gives each part its stated share of the volume.
@@ -30,7 +31,7 @@ use biomech::geometry::mesh::TriangleMesh;
 use biomech::model::Tendon;
 use biomech_arm::definition::{
     ArmDefinition, MuscleDefinition, PointDefinition, Provenance, Surface as WrapSurface,
-    WrapDefinition, WrapSense,
+    WrapDefinition,
 };
 use biomech_arm::{Arm, Girdle, SHORTEST_TENDON};
 use nalgebra::{DVector, Matrix3, Vector3};
@@ -115,6 +116,8 @@ pub struct GirdleFrame<'a> {
     pub clavicle: &'a TriangleMesh,
     /// The right ribs the scapula lies over.
     pub ribs: &'a [String],
+    /// The scapulothoracic gliding surface fitted to them.
+    pub gliding: &'a crate::scapulothoracic::Gliding,
 }
 
 fn mm(v: f64) -> String {
@@ -215,7 +218,7 @@ pub fn build(
         }
         // Not the vertices that are also the insertion's.
         arising.retain(|v| !inserting.contains(v));
-        let origin = surface
+        let mut origin = surface
             .centre_of(&arising)
             .ok_or_else(|| error("its surface does not touch its origin".into()))?;
         let origin_area: f64 = arising.iter().map(|&v| surface.area[v]).sum();
@@ -225,33 +228,56 @@ pub fn build(
         let mut wraps = Vec::new();
         let mut path_note = "a straight line".to_string();
         if muscle.on_ribs {
+            // The gliding surface's section at the muscle's level, shrunk
+            // where needed so that both ends lie outside it (0.98 of the
+            // least of 1 and each end's elliptic radius, the rule of the
+            // other wrapping surfaces).
             let level = (origin + insertion) / 2.0;
-            let (centre, fitted) = rib_circle(&rib_vertices, frame.thorax, &level, 0.02)
-                .ok_or_else(|| error("no ribs at its level".into()))?;
-            let across = |p: &Vector3<f64>| {
+            let (centre, forward, right) = frame
+                .gliding
+                .section(&level)
+                .ok_or_else(|| error("the gliding surface does not reach its level".into()))?;
+            let (ahead, side) = (
+                frame.thorax.column(0).into_owned(),
+                frame.thorax.column(2).into_owned(),
+            );
+            let elliptic = |p: &Vector3<f64>| {
                 let r = p - centre;
-                (r - up * up.dot(&r)).norm()
+                (r.dot(&ahead) / forward).hypot(r.dot(&side) / right)
             };
-            let radius = 0.98 * fitted.min(across(&origin)).min(across(&insertion));
+            // The centre of a band of digitations over several curved ribs
+            // lies inside the cage: the origin is put on the surface,
+            // straight out from its axis at the same height (derived).
+            let before = elliptic(&origin);
+            let mut moved = 0.0;
+            if before < 1.0 {
+                let r = origin - centre;
+                let along = up * up.dot(&r);
+                let placed = centre + along + (r - along) / before;
+                moved = (placed - origin).norm();
+                origin = placed;
+            }
+            let shrink = 0.98 * 1.0_f64.min(elliptic(&origin)).min(elliptic(&insertion));
             path_note = format!(
-                "round a cylinder about the thorax's long axis, radius {} (the right ribs at its \
-                 level fit a circle of {}; 0.98 of the least of that and the two ends' distances \
-                 from its axis)",
-                mm(radius),
-                mm(fitted)
+                "round the scapulothoracic gliding surface's horizontal section at its level, an \
+                 elliptic cylinder of semi-axes {} forward and {} right ({} and {} at that \
+                 height, times {shrink:.3}: 0.98 of the least of 1 and the two ends' elliptic \
+                 radii); the origin's centre, {before:.3} of the way out to the surface, is \
+                 moved {} out onto it",
+                mm(forward * shrink),
+                mm(right * shrink),
+                mm(forward),
+                mm(right),
+                mm(moved)
             );
             wraps.push(WrapDefinition {
                 after_point: 0,
                 body: "thorax".into(),
-                surface: WrapSurface::Cylinder {
+                surface: WrapSurface::EllipticCylinder {
                     point: list(&centre),
                     axis: list(&up),
-                    radius: round(radius),
-                    sense: WrapSense::Shortest,
-                    least_turn: 0.0,
-                    ends: Some([-0.25, 0.25]),
-                    held: false,
-                    friction: 0.0,
+                    major: list(&ahead),
+                    radii: [round(forward * shrink), round(right * shrink)],
                 },
             });
         }
@@ -481,41 +507,6 @@ fn grid(arm: &Arm, shoulder: &[usize]) -> Vec<DVector<f64>> {
             .collect();
     }
     poses
-}
-
-/// The centre (on the thorax's long axis through `level`) and radius of
-/// the circle fitted by least squares (Kåsa) to the rib vertices within
-/// `half` of `level` along the thorax's up axis, in its horizontal plane.
-pub fn rib_circle(
-    ribs: &[Vector3<f64>],
-    thorax: &Matrix3<f64>,
-    level: &Vector3<f64>,
-    half: f64,
-) -> Option<(Vector3<f64>, f64)> {
-    let (forward, up, right) = (
-        thorax.column(0).into_owned(),
-        thorax.column(1).into_owned(),
-        thorax.column(2).into_owned(),
-    );
-    let points: Vec<(f64, f64)> = ribs
-        .iter()
-        .filter(|v| (*v - level).dot(&up).abs() <= half)
-        .map(|v| ((v - level).dot(&forward), (v - level).dot(&right)))
-        .collect();
-    if points.len() < 10 {
-        return None;
-    }
-    // x² + y² = 2a x + 2b y + c.
-    let mut m = nalgebra::Matrix3::<f64>::zeros();
-    let mut r = Vector3::<f64>::zeros();
-    for &(x, y) in &points {
-        let row = Vector3::new(2.0 * x, 2.0 * y, 1.0);
-        m += row * row.transpose();
-        r += row * (x * x + y * y);
-    }
-    let s = m.lu().solve(&r)?;
-    let radius = (s.z + s.x * s.x + s.y * s.y).sqrt();
-    Some((level + forward * s.x + right * s.y, radius))
 }
 
 /// Signed distance of `point` from the nearest rib vertex, negative when it

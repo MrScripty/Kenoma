@@ -1,0 +1,514 @@
+# Subject and method records for the tables added on 2026-11-19 from R19a, R19b, R19c and R19d
+# (h_multi_carpal_kinematics_r19a, i_multi_grip_control_contact_r19b, c_multi_strength_test_activation_r19c,
+# c_multi_curl_capacity_twitch_r19d). Schema: README.md. The records of seo2008, delp1996, freylaw2012-men,
+# arney2025-young-men and murray1995 (muscle-tendon-and-body.toml) were extended to the new tables instead.
+
+[andreassen2026data]
+source = "andreassen2026data"
+tables = ["h_multi_carpal_kinematics_r19a"]
+provenance = "primary"
+read = "full"
+n_subjects = 3
+n_specimens = 3
+subject_type = ["living"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 29, max = 39, note = "P1 39 y, P2 38 y, P3 29 y" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 1, female = 2, unit = "subjects" }
+side = "right"
+dominance = "right dominant (R19a)"
+condition = "healthy volunteers (as R19a records from andreassen2026 Table 1)"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "Static CT and four-dimensional CT (15 frames at 66 ms) of wrist flexion-extension, radial-ulnar deviation and grip, unresisted and resisted; bone transforms in the data set."
+basis = "R19a report rows and text (sections 2 and 4.3; participant metadata re-read in andreassen2026 Table 1 by R19a), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+notes = "P1 F 39 y (RUD trials), P2 M 38 y (grip), P3 F 29 y (FE trials); CC BY 4.0 data, values computed by R19a."
+
+[brinkhorst2020]
+source = "brinkhorst2020"
+tables = ["h_multi_carpal_kinematics_r19a"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 40
+subject_type = ["living"]
+age_y = { mean = 27, sd = 4, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 11, female = 9, unit = "subjects" }
+side = "both wrists"
+dominance = "not recorded"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "Four-dimensional CT of wrist flexion-extension and radial-ulnar deviation; scaphoid, lunate and capitate kinematics; test-retest on both wrists."
+basis = "R19a report rows and text (section 4.3, Table 2), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[hiramatsu2015]
+source = "hiramatsu2015"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 17
+n_specimens = 17
+subject_type = ["living"]
+age_y = { mean = 22.2, sd = "not recorded", min = 18, max = 30 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 9, female = 8, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Precision grip lift and hold of low-mass objects (rayon and sandpaper surfaces); slip force by slow release; grip and load force transducers."
+basis = "R19b report rows and text (section 6.3), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[toma2020]
+source = "toma2020"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 19
+n_specimens = 19
+subject_type = ["living"]
+age_y = { mean = 24.2, sd = 5.1, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Vertical point-to-point moves of a 400 g instrumented object (30 cm) with visual feedback; grip-load cross-correlation lag."
+basis = "R19b report rows and text (section 6.3), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+notes = "R19b writes '15 M' beside the 19 participants; the sex split was not recorded beyond that."
+
+[white2015]
+source = "white2015"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = { mean = 25.3, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 1, female = 5, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults (parabolic flight experiment)"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Cyclic vertical oscillation (30 cm, 0.66-1.66 Hz) of 0.24-0.66 kg held in a precision grip, in normal gravity and in parabolic flight; grip against load force."
+basis = "R19b report rows and text (section 6.3; grasp round 3 digitised Figure 3), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[johansson1987]
+source = "johansson1987"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Microneurography of tactile afferents of the fingers with grip force during precision grip; latency of the grip response to slips."
+basis = "R19b report rows and text (section 6.3), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[buchholz1988]
+source = "buchholz1988"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["living"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 23, max = 41 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 4, female = 3, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Thumb-index pulp pinch (not the palm) on seven materials, dry and moist (dipped and shaken), 9-55 N; static friction at slip onset."
+basis = "R19b report rows and text (section 3.1; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[seo2010]
+source = "seo2010"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = 26, sd = 5, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 4, female = 4, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Static friction of the bare palm (and gloves) on aluminium and rubber by the tilt method with a 30 N object."
+basis = "R19b report rows and text (section 3.1; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[seo2009b]
+source = "seo2009b"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = "10 or 12 (the paper differs between sections)"
+n_specimens = "not recorded"
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults, washed hands"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Middle-finger pad on flat and curved aluminium and rubber hoses at 1, 10 and 20 N; static friction at slip onset."
+basis = "R19b report rows and text (section 3.1; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[tomlinson2009]
+source = "tomlinson2009"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not recorded"
+dominance = "not recorded"
+condition = "one subject for the materials series; a 32-volunteer subset for age and sex"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Sliding friction of a finger on metals, rigid plastics and elastomers at 2-20 N, skin moisture held at 45-65 a.u. (thesis chapter 4)."
+basis = "R19b report rows and text (section 3.1; chapter 4 read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[savescu2008]
+source = "savescu2008"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 6, female = 6, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Fingertip sliding at 6 mm/s on sandpaper and four fabrics at 4-12 N."
+basis = "R19b report rows and text (section 3.1; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[dong2013]
+source = "dong2013"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = "not recorded"
+subject_type = ["model"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["model fit"]
+method_detail = "Lumped biodynamic model of the fingers and palm on a cylinder handle (30 N grip, 50 N push) identified from vibration measurements in three directions; stiffness and damping per side."
+basis = "R19b report rows and text (section 4; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+notes = "The subjects behind the identified model were not recorded in R19b."
+
+[welcome2004]
+source = "welcome2004"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy men, glove size 9"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Pressure-sensing grid on a 48 mm handle; contact area and force against grip (0-75 N) and push force."
+basis = "R19b report rows and text (section 4; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[aldien2005]
+source = "aldien2005"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy men (the same group as welcome2004, as R19b records)"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Pressure-sensing grid on handles of several sizes; peak and distributed contact pressure against grip (15-75 N) and push force."
+basis = "R19b report rows and text (section 4; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[jindrich2003]
+source = "jindrich2003"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 27, max = 38 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 4, female = 4, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Index finger pulp force and displacement during voluntary tapping; non-linear viscoelastic fits."
+basis = "R19b report rows and text (section 4; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[spartacus2021]
+source = "spartacus2021"
+tables = ["i_multi_grip_control_contact_r19b"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = { mean = 26.5, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 8, female = 7, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["in vivo elastography", "other"]
+method_detail = "Flat 3 mm indenter on the palm over the trapezium at 0.2 and 20 Hz, small and large strain; compressive stiffness."
+basis = "R19b report rows and text (section 4; read by R19b's helper), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[rezende2023]
+source = "rezende2023"
+tables = ["c_multi_strength_test_activation_r19c"]
+provenance = "primary"
+read = "full"
+n_subjects = 22
+n_specimens = 22
+subject_type = ["living"]
+age_y = { mean = 24.5, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 8, female = 14, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Maximal voluntary contractions of forearm muscles (flexion, extension, radial and ulnar pulls on a vertical handle, elbow on a table) with surface EMG of FDS, EDC, FCU, FCR, ECU."
+basis = "R19c report rows and text (Proposed CSV rows), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[bazzucchi2006]
+source = "bazzucchi2006"
+tables = ["c_multi_strength_test_activation_r19c"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 12, female = 0, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Isometric and isokinetic elbow flexion and extension with surface EMG of the antagonists."
+basis = "R19c report rows and text (Proposed CSV rows), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[cadigan2017]
+source = "cadigan2017"
+tables = ["c_multi_strength_test_activation_r19c"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 25.5, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "resistance-trained men"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Elbow flexor MVCs with transcranial magnetic and motor-point stimulation before and after fatigue; biceps and triceps EMG."
+basis = "R19c report rows and text (Proposed CSV rows), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[kohn2018]
+source = "kohn2018"
+tables = ["c_multi_strength_test_activation_r19c", "c_multi_curl_capacity_twitch_r19d"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 23, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 11, female = 0, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy young men"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Elbow flexor MVCs and evoked twitches (biceps-belly or motor-point stimulation) with the forearm supinated, neutral and pronated, elbow at 110 deg included; voluntary activation and potentiation."
+basis = "R19c and R19d report rows and text (Proposed CSV rows), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[nuzzo2023]
+source = "nuzzo2023"
+tables = ["c_multi_curl_capacity_twitch_r19d"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = { mean = 30.2, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = { mean = 1.806, sd = "not recorded", min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 83.8, sd = "not recorded", min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 12, female = 0, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "resistance-trained men (the men's group of the study)"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "One-arm dumbbell curl 1RM standing, supinated, 0.5-1 kg increments; repetitions to failure at 60 and 80 % 1RM."
+basis = "R19d report rows and text (Proposed CSV rows; methods and Table 1 read), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+notes = "The study also tested women; only the men's rows are in the table."
+
+[parpa2025]
+source = "parpa2025"
+tables = ["c_multi_curl_capacity_twitch_r19d"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 25.4, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = { mean = 1.774, sd = "not recorded", min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 86.9, sd = "not recorded", min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 11, female = 0, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "trained men"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Dumbbell biceps curl 1RM, standing, supinated."
+basis = "R19d report rows and text (Proposed CSV rows; methods and Table 1 read), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."
+
+[massini2022]
+source = "massini2022"
+tables = ["c_multi_curl_capacity_twitch_r19d"]
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = 30
+subject_type = ["living"]
+age_y = { mean = 23.7, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = { mean = 1.787, sd = "not recorded", min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 78.7, sd = "not recorded", min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 30, female = 0, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "well-trained young men"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Arm curl 1RM with a bar (both arms) among other single- and multi-joint lifts."
+basis = "R19d report rows and text (Proposed CSV rows; Table 2 and participants read), consolidated 2026-11-19; the source was not re-read for this record, so a field the report does not state is 'not recorded' (read in full) or 'not read' (abstract)."

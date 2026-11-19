@@ -1316,11 +1316,13 @@ fn weight_curl_raises_its_heaviest_weight_with_muscles_at_full_activation() -> T
     // The heaviest weight the control allows is within the model's strength
     // for the default move, but only just: muscles reach full activation on
     // the way. The run must still finish, follow its target and keep its
-    // energy account. FAILING since tissue round 14: with the elbow muscles
-    // at their measured shares the run stops at 0.20 s, 0.2 N·m short (see
-    // `weight_curl_gives_the_numbers_its_chapter_quotes`, step 7).
+    // energy account. The heaviest weight is 8.5 kg since the owner's ruling
+    // of 2026-11-19, on R19d's measured basis (see `weight_curl.rs`); 9 kg
+    // stopped at 0.20 s, 0.2 N·m short, from tissue round 14.
     let mut lab = create("weight-curl")?;
-    lab.set("weight", 9.0)?;
+    lab.set("weight", 8.5)?;
+    // The control goes no higher.
+    assert!(lab.set("weight", 9.0).is_err());
     let end = run_to_the_end(lab.as_mut())?;
     assert!((end.time - 1.5).abs() < 1e-9, "{}", end.notice);
     assert!(end.notice.contains("Reset"), "{}", end.notice);
@@ -1352,7 +1354,7 @@ fn weight_curl_raises_its_heaviest_weight_with_muscles_at_full_activation() -> T
 
 #[test]
 fn weight_curl_stays_in_view_with_its_labels_apart_through_the_run() -> TestResult {
-    for (weight, from, to) in [(2.0, 20.0, 110.0), (9.0, 5.0, 130.0), (0.0, 60.0, 65.0)] {
+    for (weight, from, to) in [(2.0, 20.0, 110.0), (8.5, 5.0, 130.0), (0.0, 60.0, 65.0)] {
         let mut lab = create("weight-curl")?;
         lab.set("weight", weight)?;
         lab.set("from", from)?;
@@ -1603,18 +1605,26 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
     quotes.check("stretching: energy gained, J", gained, 8.44, 2); // 8.24 before tissue round 14; 8.22 before the line-model round wrist-hand; // 8.91; 8.13
 
-    // Step 7: the limit. FAILING since tissue round 14: with the elbow
-    // muscles at their measured shares the arm is weaker near extension
-    // (Frey-Law's men scaled: 29.6 against 30.4 N·m at 15°), and the run
-    // with 9 kg stops at 0.20 s, 0.2 N·m short. The lab's heaviest weight
-    // and this step's numbers are for the owner and the book pass.
+    // Step 7: the limit, 8.5 kg since the owner's ruling of 2026-11-19 (R19d:
+    // the mean of freylaw2012's men, scaled to the atlas man, moves 8.8 kg
+    // in this move). 9 kg until then, which stops at 0.20 s, 0.2 N·m short,
+    // since tissue round 14.
     choose(lab.as_mut(), "tendon", "rigid")?;
-    lab.set("weight", 9.0)?;
+    lab.set("weight", 8.5)?;
     let end = reported_run(lab.as_mut())?;
+    assert!((end.time - 1.5).abs() < 1e-9, "{}", end.notice);
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("9 kg: fibre work, J", work, 34.95, 2); // 34.93 before the line-model round wrist-hand; // 10 kg: 39.52; 34.84 before P17
-                                                         // The long head of biceps is fully on for a third of the lift, and
-                                                         // brachioradialis for most of the hold, to its end.
+    // 9 kg: 34.95; 34.93 before the line-model round wrist-hand; 10 kg:
+    // 39.52; 34.84 before P17.
+    quotes.check("8.5 kg: fibre work, J", work, 33.34, 2);
+    quotes.check(
+        "8.5 kg: largest distance, °",
+        readout(&end, "Largest distance from the target so far")?,
+        0.04,
+        2,
+    );
+    // The long head of biceps is fully on for a fifth of the lift (a third
+    // at 9 kg before tissue round 14).
     let full = |series: &Series, from: f64, to: f64| -> f64 {
         series
             .points
@@ -1625,30 +1635,36 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
             .sum()
     };
     let biceps = full(activation_of(&end, "biceps long")?, 0.0, 1.0);
-    println!("9 kg: biceps long fully on for {biceps:.3} s of the lift");
-    assert!((biceps - 1.0 / 3.0).abs() < 0.05, "{biceps} s");
+    println!("8.5 kg: biceps long fully on for {biceps:.3} s of the lift");
+    assert!((biceps - 0.2).abs() < 0.05, "{biceps} s");
     // At 10 kg (before the arm's fibres and tendons were derived from the
     // measurements in modelling round M-A) brachioradialis was also fully on
-    // for most of the hold, to its end; at 9 kg no muscle is fully on in the
-    // hold, brachioradialis ending highest at 0.59.
+    // for most of the hold, to its end; at 9 kg before tissue round 14, and
+    // at 8.5 kg, no muscle is fully on in the hold. Brachialis ends highest
+    // at 8.5 kg (brachioradialis at 0.59 at 9 kg before tissue round 14).
+    let mut highest = ("", f64::NEG_INFINITY);
     for series in &plot(&end, "activation")?.series {
         let held = full(series, 1.0, 1.5);
         let (_, last) = ends(series)?;
         println!(
-            "9 kg: {} fully on for {held:.3} s of the hold, {last:.2} at its end",
+            "8.5 kg: {} fully on for {held:.3} s of the hold, {last:.2} at its end",
             series.label
         );
-        assert!(held < 1e-9 && last < 0.6, "{}", series.label);
+        assert!(held < 1e-9, "{}", series.label);
+        if last > highest.1 {
+            highest = (series.label.as_str(), last);
+        }
     }
-    let (_, last) = ends(activation_of(&end, "brachioradialis")?)?;
-    quotes.check("9 kg: brachioradialis at the end", last, 0.59, 2);
+    assert_eq!(highest.0, "brachialis", "{highest:?}");
+    quotes.check("8.5 kg: brachialis at the end", highest.1, 0.77, 2);
     lab.set("duration", 0.5)?;
     let end = reported_run(lab.as_mut())?;
-    println!("9 kg in 0.5 s: {}", end.notice);
+    println!("8.5 kg in 0.5 s: {}", end.notice);
     assert!(end.time < 0.1, "stopped at {}", end.time);
-    // 9.9 N·m before the line-model round wrist-hand held the wrist's
-    // tendons (the elbow-crossing wrist muscles' slack lengths moved).
-    assert!(end.notice.contains("fall 9.8 N·m short"), "{}", end.notice);
+    // 9 kg: 9.8 N·m; 9.9 N·m before the line-model round wrist-hand held
+    // the wrist's tendons (the elbow-crossing wrist muscles' slack lengths
+    // moved).
+    assert!(end.notice.contains("fall 8.3 N·m short"), "{}", end.notice);
     quotes.result()
 }
 

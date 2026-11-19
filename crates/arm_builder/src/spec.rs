@@ -200,6 +200,10 @@ pub struct GraspSpec {
     pub handle_note: String,
     pub friction: f64,
     pub friction_note: String,
+    /// The whole hand's wrap round the handle, as a factor on the two
+    /// contacts' friction capacity.
+    pub wrap: f64,
+    pub wrap_note: String,
     /// Normal stiffness of the handle contact, N/m.
     pub contact_stiffness: f64,
     pub contact_note: String,
@@ -341,7 +345,32 @@ pub struct MuscleSpec {
     /// body's surface alike. `None` keeps the atlas's size.
     #[serde(default)]
     pub size: Option<SizeSpec>,
+    /// Carpus round 2: the insertion is a sesamoid with its own body (the
+    /// pisiform, `crate::pisiform`); the path runs on through it along its
+    /// ligaments to the hand. Without the pisiform body in `[carpus]` the
+    /// muscle inserts on the sesamoid as on the hand.
+    #[serde(default)]
+    pub sesamoid: Option<String>,
+    /// Shoulder round 3: this line is one part of a broad muscle drawn as
+    /// one atlas surface (`muscle_parts.rs`). `None` is the whole muscle.
+    #[serde(default)]
+    pub part: Option<PartSpec>,
     /// The anatomy the entries above encode, in words.
+    pub note: String,
+}
+
+/// One part of a broad muscle drawn as one atlas surface (shoulder round
+/// 3): the origin and insertion areas are each cut into `of` bands of
+/// equal area across the muscle's line of pull, highest first, and this
+/// line runs from band `index` of the one to band `index` of the other,
+/// with `1 / of` of the surface's volume.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PartSpec {
+    pub index: usize,
+    pub of: usize,
+    /// Registry id of the source the division follows.
+    pub source: String,
     pub note: String,
 }
 

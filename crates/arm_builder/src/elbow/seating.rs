@@ -26,6 +26,7 @@
 
 use biomech::joint::contact::sphere_cap_patch;
 use biomech_arm::elbow_incongruity::NotchIncongruity;
+use biomech_arm::elbow_layers::NotchOutline;
 use biomech_arm::elbow_seating::{RigidMove, SeatingDefinition};
 use biomech_arm::radial_play::{HeadCentre, OvalHead, RadialPlay};
 use biomech_arm::real_elbow::{DishDefinition, HumeroulnarDefinition};
@@ -37,11 +38,14 @@ use super::*;
 /// patch points, that have one of the ulna's notch surface points
 /// (`samples`, in the definition's pose) within `reach` of their middle,
 /// measured along the trochlea's axis and round the arc at the sample's
-/// distance from the axis.
+/// distance from the axis. Each row's span is widened further by `caps`
+/// (radians) at the notch's first and last angle: the cartilage that runs
+/// on past the bone at the tips (joint round 7).
 fn articular_cells(
     notch: &HumeroulnarDefinition,
     samples: &[Vector3<f64>],
     reach: f64,
+    caps: [f64; 2],
 ) -> Vec<usize> {
     let axis = Vector3::from(notch.axis).normalize();
     let zero = Vector3::from(notch.zero_direction).normalize();
@@ -76,6 +80,7 @@ fn articular_cells(
                 let widen = reach / r.max(reach);
                 (low.min(ap - widen), high.max(ap + widen))
             });
+        let (low, high) = (low - caps[0], high + caps[1]);
         for j in 0..around {
             let a = a_first + (j as f64 + 0.5) * da;
             if (low..=high).contains(&a) {
@@ -86,6 +91,7 @@ fn articular_cells(
     cells
 }
 
+mod lateral;
 mod pb_wrap;
 
 // ---------------------------------------------------------------------------
@@ -109,6 +115,11 @@ pub(super) struct SeatedSpec {
     pb_wrap: pb_wrap::PbWrapSpec,
     extensor: ExtensorSpec,
     capsule: CapsuleSpec,
+    /// The trochlea's lateral flank and the notch's measured width (joint
+    /// round 8).
+    lateral: lateral::LateralSpec,
+    /// Cartilage of varying thickness (joint round 8).
+    layers: lateral::LayersSpec,
 }
 
 #[derive(Debug, Deserialize)]
@@ -160,6 +171,12 @@ struct OutlineSpec {
     /// the notch (along the axis and round the arc).
     reach_mm: f64,
     note: String,
+    /// The cartilage's outline past the bone at the olecranon and the
+    /// coronoid tip, in degrees about the trochlear axis (joint round 7):
+    /// the notch's patch is lengthened by these at its ends.
+    tip_cartilage_deg: [f64; 2],
+    tip_source: String,
+    tip_note: String,
 }
 
 /// The radial head's play in its ring, on for the seated elbow (joint
@@ -853,6 +870,26 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             last
         }
     };
+    // The notch's patch stands for the cartilage's outline, not the bone's
+    // (joint round 7): it runs on past the bone at each tip by the stated
+    // angles. The incongruity is mapped over the cartilage's arc, tip to tip.
+    let [olecranon_cap, coronoid_cap] = seated_spec.outline.tip_cartilage_deg.map(f64::to_radians);
+    let coronoid_is_last = coronoid_angle == definition.humeroulnar.notch_angles[1];
+    let caps = if coronoid_is_last {
+        [olecranon_cap, coronoid_cap]
+    } else {
+        [coronoid_cap, olecranon_cap]
+    };
+    let bony_angles = definition.humeroulnar.notch_angles;
+    definition.humeroulnar.notch_angles = [
+        round(bony_angles[0] - caps[0]),
+        round(bony_angles[1] + caps[1]),
+    ];
+    let coronoid_angle = if coronoid_is_last {
+        definition.humeroulnar.notch_angles[1]
+    } else {
+        definition.humeroulnar.notch_angles[0]
+    };
     definition.humeroulnar.incongruity = Some(NotchIncongruity {
         coronoid_angle,
         sector_middles: gap_spec.sector_middles_deg,
@@ -862,18 +899,119 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         edge_factor: gap_spec.edge_factor,
         tip_cap: Some(round(gap_spec.tip_cap_mm * MM)),
     });
+    // The trochlea beyond its lateral crest, fitted to the atlas by position
+    // and angle, and the notch widened laterally to its measured extent
+    // (joint round 8). The notch's grid keeps its cells' size.
+    let lateral_spec = &seated_spec.lateral;
+    let (groove_s, groove_r) = lateral::groove(c.humeral);
+    let notch_r0 = groove_r + thickness.trochlea_mm * MM + ulnar_clearance + notch_layer * MM;
+    let lateral_ratio = mean(&lateral_spec.notch_lateral_in_r0)?;
+    let fitted_along = definition.humeroulnar.notch_along;
+    let lateral_end = (groove_s + lateral_ratio * notch_r0).max(fitted_along[1]);
+    let flank_fit = lateral::fit_flank(
+        c.humerus,
+        c.humeral,
+        &triad,
+        &spec.fit,
+        lateral_spec,
+        lateral_end,
+    )?;
+    {
+        let notch = &mut definition.humeroulnar;
+        // The notch, built as the trochlea's mate, must clear the flank
+        // through the whole range of flexion, not only in the seated pose:
+        // bone does not pass through bone.
+        let mut flank = flank_fit.flank.clone();
+        flank.mate_turns = Some(
+            c.hinge
+                .range
+                .map(|end| round(end - c.hinge.reference_angle)),
+        );
+        notch.flank = Some(flank);
+        notch.notch_along_fitted = Some(fitted_along);
+        notch.notch_along = [fitted_along[0], round(lateral_end)];
+        let widened = (lateral_end - fitted_along[0]) / (fitted_along[1] - fitted_along[0]);
+        notch.notch_grid[0] = (notch.notch_grid[0] as f64 * widened).round() as usize;
+        // The measured notch narrows laterally: past the fitted range the
+        // cells beyond its retreating tips carry no area.
+        notch.outline = Some(NotchOutline {
+            coronoid_angle,
+            from: fitted_along[1],
+            along: lateral_spec
+                .outline_x_in_r0
+                .iter()
+                .map(|x| round(groove_s + x * notch_r0))
+                .collect(),
+            coronoid_retreat: lateral_spec
+                .coronoid_retreat_deg
+                .iter()
+                .map(|d| round(d.to_radians()))
+                .collect(),
+            olecranon_retreat: lateral_spec
+                .olecranon_retreat_deg
+                .iter()
+                .map(|d| round(d.to_radians()))
+                .collect(),
+        });
+    }
+    let mut notch_samples = built.notch.samples.clone();
+    let extension = lateral::extension_samples(
+        &ulna,
+        &definition.humeroulnar,
+        fitted_along[1],
+        spec.fit.notch_reach_mm * MM,
+        spec.fit.notch_facing,
+        thickness.trochlea_mm * MM,
+    );
+    notch_samples.extend(extension.iter().copied());
     // The notch's articular outline (joint round 4): the grid cells with one
     // of the seated ulna's notch surface points near their middle.
-    let outline = articular_cells(
+    let mut outline = articular_cells(
         &definition.humeroulnar,
-        &built.notch.samples,
+        &notch_samples,
         seated_spec.outline.reach_mm * MM,
+        caps,
     );
+    // Where the notch was widened past the atlas ulna, the measured outline
+    // (MULTIS) is the articular surface.
+    {
+        let notch = &definition.humeroulnar;
+        let (grid, along, angles) = (notch.notch_grid, notch.notch_along, notch.notch_angles);
+        let ds = (along[1] - along[0]) / grid[0] as f64;
+        let da = (angles[1] - angles[0]) / grid[1] as f64;
+        if let Some(widened) = &notch.outline {
+            for i in 0..grid[0] {
+                let s = along[0] + (i as f64 + 0.5) * ds;
+                if s <= fitted_along[1] {
+                    continue;
+                }
+                for j in 0..grid[1] {
+                    let angle = angles[0] + (j as f64 + 0.5) * da;
+                    let cell = i * grid[1] + j;
+                    if widened.keeps(s, angle, angles) && !outline.contains(&cell) {
+                        outline.push(cell);
+                    }
+                }
+            }
+            outline.sort_unstable();
+        }
+    }
     let outline_share = (
         outline.len(),
         definition.humeroulnar.notch_grid[0] * definition.humeroulnar.notch_grid[1],
     );
     definition.humeroulnar.articular_cells = Some(outline);
+    // Cartilage of varying thickness (joint round 8).
+    let layers_spec = &seated_spec.layers;
+    let incongruity = definition
+        .humeroulnar
+        .incongruity
+        .clone()
+        .ok_or_else(|| BuildError::Spec("the seated notch has no incongruity".into()))?;
+    let (notch_layers, dish_layers) =
+        lateral::layers(layers_spec, &definition, c.humeral, &triad, &incongruity);
+    definition.humeroulnar.layers = Some(notch_layers);
+    definition.humeroradial.layers = Some(dish_layers);
     // The radial head's play in its ring, on for the seated elbow.
     let play_spec = &seated_spec.radial_play;
     definition.radial_play = Some(RadialPlay {
@@ -941,6 +1079,36 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         "derived",
         "bodyparts3d-2009",
         &seated_spec.outline.note,
+    ));
+    definition.provenance.push(provenance(
+        "cartilage of the trochlear notch past its bony tips",
+        "measured",
+        &seated_spec.outline.tip_source,
+        &seated_spec.outline.tip_note,
+    ));
+    definition.provenance.push(provenance(
+        "lateral flank of the trochlea",
+        "measured",
+        "bodyparts3d-2009",
+        &lateral_spec.flank_note,
+    ));
+    definition.provenance.push(provenance(
+        "lateral extent of the trochlear notch",
+        "measured",
+        &lateral_spec.notch_source,
+        &format!("{} {}", lateral_spec.notch_note, lateral_spec.outline_note),
+    ));
+    definition.provenance.push(provenance(
+        "cartilage thickness map",
+        "measured",
+        &layers_spec.source,
+        &layers_spec.note,
+    ));
+    definition.provenance.push(provenance(
+        "combined cartilage at the olecranon part of the notch",
+        "measured",
+        &layers_spec.olecranon_source,
+        &layers_spec.note,
     ));
     definition.provenance.push(provenance(
         "play of the radial head in its ring",
@@ -1109,12 +1277,66 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             coronoid_angle,
         ),
         format!(
-            "Notch articular outline (joint round 4; R17 section 4, the denominator of `eckstein1994`'s contact fraction): {} of the {} cells of the notch's grid lie inside the arc spanned by the {} seated notch surface points within {:.1} mm of their row (along the axis), widened by that distance at each end; {:.0} % of the patch's area. Used by tests only.",
+            "Notch articular outline (joint round 4; R17 section 4, the denominator of `eckstein1994`'s contact fraction): {} of the {} cells of the notch's grid lie inside the arc spanned by the {} seated notch surface points within {:.1} mm of their row (along the axis), widened by that distance at each end and by the cartilage past the bony tips; {:.0} % of the patch's area. Used by tests only. The patch is the cartilage's outline (joint round 7): it runs {:.1}° past the bone at the olecranon tip and {:.1}° at the coronoid tip.",
             outline_share.0,
             outline_share.1,
-            built.notch.samples.len(),
+            notch_samples.len(),
             seated_spec.outline.reach_mm,
             100.0 * outline_share.0 as f64 / outline_share.1.max(1) as f64,
+            seated_spec.outline.tip_cartilage_deg[0],
+            seated_spec.outline.tip_cartilage_deg[1],
+        ),
+        format!(
+            "Trochlea's lateral flank (joint round 8; `tools/research/jr8/`): past the crest of the lateral ridge ({:+.2} mm along the axis, {:.2} mm lateral of the groove) the atlas surface is fitted, over {:.2} mm, as the profile's continuation plus x³-x^{} terms in position times Fourier terms to order {} in angle about the axis (from anterior), to {} surface points sampled {:.2} mm apart (all angles but the humeral shaft above the fossae): root mean square {:.2} mm, against {:.2} mm for the continuation alone. The notch is widened laterally from {:+.2} to {:+.2} mm along the axis ({:.2} mm lateral of the groove, {:.2} times the groove's bony radius of the notch, {:.2} mm; MULTIS donors {}), and its grid to {} × {} cells; {} surface points of the seated ulna face the flank within reach.",
+            mm(flank_fit.flank.start),
+            mm(flank_fit.flank.start - groove_s),
+            mm(flank_fit.flank.length),
+            lateral_spec.flank_powers + 2,
+            lateral_spec.flank_order,
+            flank_fit.points,
+            lateral_spec.sample_mm,
+            mm(flank_fit.rms),
+            mm(flank_fit.rms_continuation),
+            mm(fitted_along[1]),
+            mm(lateral_end),
+            mm(lateral_end - groove_s),
+            lateral_ratio,
+            mm(notch_r0),
+            lateral_spec
+                .notch_lateral_in_r0
+                .iter()
+                .map(|v| format!("{v:.2}"))
+                .collect::<Vec<_>>()
+                .join(", "),
+            definition.humeroulnar.notch_grid[0],
+            definition.humeroulnar.notch_grid[1],
+            extension.len(),
+        ),
+        format!(
+            "Cartilage thickness map (joint round 8; `{}`, `{}`): the trochlea's layer {:.2} / {:.2} / {:.2} mm in its anterior, inferior and posterior zones, the intermediate region's (lateral ridge and capitulotrochlear groove) {:.2} / {:.2} / {:.2} mm, the capitellum's {:.2} / {:.2} / {:.2} mm; the notch's coronoid part rising from {:.2} mm to {:.2} mm at its anterolateral edge (mean {:.2} mm), a bare area of {:.2} mm, an olecranon part of {:.2} mm (so that it and the posterior trochlea make the MRI's {:.2} mm); the dish {} mm from its middle to its rim. The surfaces' shapes are unchanged: the map sets the foundation's thickness point by point.",
+            layers_spec.source,
+            layers_spec.olecranon_source,
+            layers_spec.trochlea_mm[0],
+            layers_spec.trochlea_mm[1],
+            layers_spec.trochlea_mm[2],
+            layers_spec.intermediate_mm[0],
+            layers_spec.intermediate_mm[1],
+            layers_spec.intermediate_mm[2],
+            layers_spec.capitellum_mm[0],
+            layers_spec.capitellum_mm[1],
+            layers_spec.capitellum_mm[2],
+            (layers_spec.coronoid_mm - 0.25 * layers_spec.coronoid_peak_mm) / 0.75,
+            layers_spec.coronoid_peak_mm,
+            layers_spec.coronoid_mm,
+            layers_spec.bare_mm,
+            layers_spec.olecranon_combined_mm - layers_spec.trochlea_mm[2],
+            layers_spec.olecranon_combined_mm,
+            layers_spec
+                .dish_mm
+                .iter()
+                .map(|v| format!("{v:.2}"))
+                .collect::<Vec<_>>()
+                .join(" / "),
         ),
         format!(
             "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}° (derived from `baeyens2006` and `matsuki2010`, R17; the direction constructed from `tay2010`).",

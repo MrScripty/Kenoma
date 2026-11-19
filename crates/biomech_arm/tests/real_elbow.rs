@@ -18,6 +18,7 @@ use biomech::model::{ModelError, PathMemo, Tendon};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
+use biomech_arm::grasp::GripPlan;
 use biomech_arm::grasp::{HandleContact, GRASP};
 use biomech_arm::real_elbow::{
     screw_between, BodyForce, ElbowDefinition, ElbowError, ElbowOptions, Loads, RealElbow,
@@ -110,8 +111,9 @@ fn at_flexion(elbow: &RealElbow, degrees: f64) -> DVector<f64> {
 
 /// `arm` holding the curl's weight in the hand as `KENOMA_HAND` says (in
 /// the grasp by default), the squeeze planned for the curl from 20° to 110°
-/// in 1 s on the hinged arm.
-fn held_weight(arm: ArmDefinition) -> Result<ArmDefinition, Box<dyn Error>> {
+/// in 1 s on the hinged arm (following the load by the grip law since grasp
+/// round 3: the plan, when there is one, steers the grasp's target).
+fn held_weight(arm: ArmDefinition) -> Result<(ArmDefinition, Option<GripPlan>), Box<dyn Error>> {
     let (duration, hold) = (1.0, 0.5);
     holding_weight(
         arm,
@@ -121,7 +123,20 @@ fn held_weight(arm: ArmDefinition) -> Result<ArmDefinition, Box<dyn Error>> {
             reference_with(arm, &[("elbow_flexion", bend)])
         },
         &every_10_ms(duration + hold),
+        duration,
     )
+}
+
+/// `target` (of the tracked coordinates, the grasp at `slot`) with the
+/// grasp's angle the grip plan gives at `time`.
+fn steered(grip: &Option<GripPlan>, mut target: Target, slot: usize, time: f64) -> Target {
+    if let Some(plan) = grip {
+        let (q, qd, qdd) = plan.angle(time, None);
+        target.q[slot] = q;
+        target.qd[slot] = qd;
+        target.qdd[slot] = qdd;
+    }
+    target
 }
 
 /// Settled poses at each flexion angle (degrees), each started from the last.
@@ -797,8 +812,14 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
             "{name} at {angle}°: {:.2} mm from the hinged arm",
             1e3 * difference
         );
+        // Carpus round 2 (the hand seated and hung from the proximal row,
+        // which moves the load the forearm's loose coordinates settle
+        // under): the long and medial heads of triceps at 20°, 2.51 and
+        // 2.09 mm.
+        let triceps_near_extension =
+            name.starts_with("triceps") && *angle == 20.0 && (2e-3..2.7e-3).contains(difference);
         assert!(
-            *angle == 120.0 && (-3.5e-3..-2e-3).contains(difference),
+            triceps_near_extension || (*angle == 120.0 && (-3.5e-3..-2e-3).contains(difference)),
             "{name} at {angle}°: {difference} m from the hinged arm"
         );
     }
@@ -806,6 +827,8 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
     assert_eq!(
         names,
         [
+            "triceps_long",
+            "triceps_medial",
             "flexor_carpi_radialis",
             "flexor_carpi_ulnaris",
             "palmaris_longus",
@@ -850,9 +873,12 @@ fn tolerance() -> Tolerance {
 /// The curl of `atlas_lift.rs` on the hinged arm with rigid tendons.
 fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
     let (arm, _) = definitions()?;
-    let arm = Arm::assemble(held_weight(arm.holding(&HELD))?, Tendon::Rigid)?;
+    let (held, grip) = held_weight(arm.holding(&HELD))?;
+    let arm = Arm::assemble(held, Tendon::Rigid)?;
     let dof = arm.coordinates.len();
     let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
+    let grasp = arm.coordinate(GRASP).unwrap_or(0);
+    let steer = |target: Target, t: f64| steered(&grip, target, grasp, t);
     let (from, to) = (
         reference_with(&arm, &[("elbow_flexion", 20.0)])?,
         reference_with(&arm, &[("elbow_flexion", 110.0)])?,
@@ -874,8 +900,9 @@ fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
     let mut paths = PathMemo::new(&model);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
-        let target = Target::minimum_jerk(&from, &to, duration, t);
-        let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking().activation_horizon);
+        let target = steer(Target::minimum_jerk(&from, &to, duration, t), t);
+        let horizon = t + tracking().activation_horizon;
+        let ahead = steer(Target::minimum_jerk(&from, &to, duration, horizon), horizon);
         let command = paths.track_ahead(&state, &target, &ahead, tracking())?;
         let evaluation = paths.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 2);
@@ -917,8 +944,9 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     let hinged = hinged_curl()?;
 
     let (arm, definition) = definitions()?;
+    let (held, grip) = held_weight(arm.holding(&HELD))?;
     let mut elbow = RealElbow::assemble(
-        held_weight(arm.holding(&HELD))?,
+        held,
         definition,
         Tendon::Rigid,
         &grouped(&ElbowOptions::default()),
@@ -986,8 +1014,16 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     let mut paths = PathMemo::new(model);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
-        let target = Target::minimum_jerk(&from, &to, duration, t);
-        let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking().activation_horizon);
+        // The grasp, second of the tracked coordinates, follows the
+        // planned squeeze (grasp round 3).
+        let target = steered(&grip, Target::minimum_jerk(&from, &to, duration, t), 1, t);
+        let horizon = t + tracking().activation_horizon;
+        let ahead = steered(
+            &grip,
+            Target::minimum_jerk(&from, &to, duration, horizon),
+            1,
+            horizon,
+        );
         let command =
             paths.track_coordinates_ahead(&state, &tracked, &target, &ahead, tracking())?;
         largest_shortfall = largest_shortfall.max(command.shortfall.amax());
@@ -1078,7 +1114,8 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     let (measured, _) = published("joint_force_weight_in_hand")?;
     let (per_load, _) = published("joint_force_per_hand_load")?;
     // The model's contact energy holds the handle's as well when the weight
-    // is in the grasp (2.9 mJ for the 34 N squeeze): the cartilage's is the
+    // is in the grasp (11.7 mJ for the 25 N squeeze at 27 N/mm since grasp
+    // round 3; 2.9 mJ for 34 N at 200 N/mm before): the cartilage's is the
     // rest.
     let handle_energy = match grasp {
         Some(_) => {
@@ -1145,8 +1182,8 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         ("hinged arm: fibre work, J", hinged.work, 8.953, 3), // 8.667 before tissue round 14; 9.507; 8.579 before P17
         ("real elbow: fibre work, J", real.work, 9.053, 3), // 8.770 before tissue round 14; 9.593; 8.693 before P17
-        ("hinged arm: time steps", hinged.steps as f64, 723.0, 0), // 714 before tissue round 14; 725; 715
-        ("real elbow: time steps", real.steps as f64, 2020.0, 0), // 2012 as grasp round 2 measured it, 2020 on the merged tree (book catch-up pass); 1753 before tissue round 14; 2410; 1735
+        ("hinged arm: time steps", hinged.steps as f64, 727.0, 0), // 723 before shoulder round 3; 714 before tissue round 14; 725; 715
+        ("real elbow: time steps", real.steps as f64, 2003.0, 0), // 2020 before shoulder round 3; 2012 as grasp round 2 measured it, 2020 on the merged tree (book catch-up pass); 1753 before tissue round 14; 2410; 1735
         ("largest slide, mm", 1e3 * slide, 1.15, 2), // 1.19 before tissue round 14; 1.00; 1.17
         ("largest tip or twist, °", turn.to_degrees(), 2.5, 1), // 1.8 before tissue round 14; 2.6
         (
@@ -1173,6 +1210,22 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // friction (the values above are the welded hand's, `KENOMA_HAND=welded`):
     // the finger flexors hold the fingers closed on it, and the humeral head
     // of FDS pulls across the elbow with them. The joint carries more.
+    // Since grasp round 3 the squeeze follows the load (R19b's grip law, μ
+    // 0.45, 27 N/mm); grasp round 2's constant squeeze gave the values in
+    // the comments (`KENOMA_GRIP=constant` now gives that squeeze on the new
+    // handle, not those values).
+    // Re-measured after carpus round 2 seated the hand and hung it from the
+    // proximal row, with grasp round 3's grip law and shoulder round 3's
+    // shares (before carpus round 2: 0.019, 0.024, 8.939 and 9.023 J, 897
+    // and 2094 steps, 1.14 mm, 2.5°,
+    // 21.0 %, 532 N at 31°, 477 and 73 N, 269 N, 27.1, 13.7, 0.705 and
+    // 0.004 J, 8.313 J, 2.5 and 28.9 mJ).
+    // Re-measured after carpus round 2 seated the hand and hung it from the
+    // proximal row, with grasp round 3's grip law and shoulder round 3's
+    // shares (before carpus round 2: 0.019, 0.024, 8.939 and 9.023 J, 897
+    // and 2094 steps, 1.14 mm, 2.5°,
+    // 21.0 %, 532 N at 31°, 477 and 73 N, 269 N, 27.1, 13.7, 0.705 and
+    // 0.004 J, 8.313 J, 2.5 and 28.9 mJ).
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1180,30 +1233,30 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.021,
+            0.025,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 8.966),
-        ("real elbow: fibre work, J", 9.048),
-        ("hinged arm: time steps", 741.0), // 739 as grasp round 2 measured it (book catch-up pass)
-        ("real elbow: time steps", 2117.0), // 2121 as grasp round 2 measured it (book catch-up pass)
-        ("largest slide, mm", 1.14),
-        ("largest tip or twist, °", 2.4),
-        ("deepest overlap, % of the cartilage", 20.5),
-        ("peak joint force, N", 529.0),
+        ("hinged arm: fibre work, J", 9.050),
+        ("real elbow: fibre work, J", 9.130),
+        ("hinged arm: time steps", 902.0),
+        ("real elbow: time steps", 2153.0),
+        ("largest slide, mm", 1.13),
+        ("largest tip or twist, °", 2.6),
+        ("deepest overlap, % of the cartilage", 21.5),
+        ("peak joint force, N", 541.0),
         ("bend at the peak, °", 30.0),
-        ("ulna on humerus at the peak, N", 471.0),
-        ("radius on humerus at the peak, N", 74.0),
-        ("joint force holding at the end, N", 272.0),
-        ("peak over the weight", 27.0),
-        ("holding over the weight", 13.9),
+        ("ulna on humerus at the peak, N", 487.0),
+        ("radius on humerus at the peak, N", 72.0),
+        ("joint force holding at the end, N", 269.0),
+        ("peak over the weight", 27.6),
+        ("holding over the weight", 13.7),
         ("damping loss, J", 0.705),
-        ("heat in ligaments and cartilage, J", 0.004),
-        ("left over, J", 8.339),
-        ("energy gained, J", 8.339),
-        ("stored in the ligaments, mJ", 2.3),
-        ("stored in the cartilage, mJ", 31.7),
+        ("heat in ligaments and cartilage, J", 0.005),
+        ("left over, J", 8.420),
+        ("energy gained, J", 8.420),
+        ("stored in the ligaments, mJ", 2.7),
+        ("stored in the cartilage, mJ", 27.5),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {
