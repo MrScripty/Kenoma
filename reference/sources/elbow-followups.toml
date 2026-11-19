@@ -153,3 +153,13 @@ verified = "2026-11-18"
 licence = "© Springer-Verlag 1993; open-access repository copy, no licence stated"
 licence_class = "closed"
 notes = "Proposed in reports/r15-radial-head-dish.md and reused by R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 3.3 What carries Solitro's slope, then; 3.4 Recommendation. Read depth as the reports record it: R15: full."
+
+[giannicola2015]
+citation = "Giannicola G, Sedati P, Cinotti G, Bullitta G, Polimanti D (2015). The ulnar greater sigmoid notch “coverage angle”: bone and cartilage contribution. Magnetic resonance imaging anatomic study on 78 elbows. J Shoulder Elbow Surg 24(12):1934–1938."
+doi = "10.1016/j.jse.2015.06.006"
+url = "https://doi.org/10.1016/j.jse.2015.06.006"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed (Elsevier); numbers only"
+licence_class = "closed"
+notes = "Joint round 7 adopted its median cartilage overhangs past the bony notch (6° at the olecranon, 9° at the coronoid) as model inputs, because the MULTIS MRI (3 mm slices) could not resolve them. Read at abstract depth only (joint round 6 reported 39 healthy elbows; the title says 78 elbows), so this is a one-source, abstract-level input: obtain the full text (data-requests) or a sub-millimetre cartilage scan to confirm. Register: models/arm/register/elbow.toml."

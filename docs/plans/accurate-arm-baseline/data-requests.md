@@ -33,6 +33,7 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 
 | Citation | DOI | What it would give us | Reports | Route |
 |---|---|---|---|---|
+| Giannicola G, Sedati P, Cinotti G, Bullitta G, Polimanti D (2015). J Shoulder Elbow Surg 24(12):1934–1938 | [10.1016/j.jse.2015.06.006](https://doi.org/10.1016/j.jse.2015.06.006) | **Now a model input at abstract depth:** the cartilage overhang past the bony trochlear notch (6° olecranon, 9° coronoid medians) and its spread over 78 elbows; MULTIS MRI (3 mm slices) cannot resolve it | jr6, jr7 | library; or the corresponding author |
 | Langenderfer J et al. (2004). Clin Biomech 19(7):664–670 | [10.1016/j.clinbiomech.2004.04.009](https://doi.org/10.1016/j.clinbiomech.2004.04.009) | Per-head triceps and brachialis fibre, sarcomere and muscle lengths (settles the 14.5 cm and the medial head's 114 mm target), plus the shoulder architecture behind Holzbaur's deltoid, cuff, pectoralis and latissimus values | 13a, 14a, 14k | library; or the corresponding author (Hughes group, University of Michigan) |
 | Lieber RL, Jacobson MD, Fazeli BM, Abrams RA, Botte MJ (1992). J Hand Surg Am 17:787–798 | [10.1016/0363-5023(92)90444-T](https://doi.org/10.1016/0363-5023(92)90444-T) | Architecture of 21 forearm muscles, 154 specimens: the main forearm composite | 14k | library |
 | Regan WD et al. (1991). Clin Orthop 271:170–179 | [10.1097/00003086-199110000-00023](https://doi.org/10.1097/00003086-199110000-00023) | Per-ligament stiffness, failure load, dimensions and taut arcs. Also which lateral ligaments were tested, and the unit of "1528 N" (issue I4). Both reference models cite it | 14l | library (no open copy exists) |
@@ -54,6 +55,7 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 
 | Citation | DOI | What it would give us | Reports | Route |
 |---|---|---|---|---|
+| Akagi R et al. (2012), elbow-flexor moment arms in vivo at 50–110° (`akagi2012`); and the cadaver flexor moment-arm studies R20a could not read: Amis 1979, Pigeon 1996, van Zuylen 1988, An 1981, Kawakami 1994, Kuxhaus 2009 (open repository, blocked to automated download) | see R20a Access needed | Whether the model's remaining flexion weakness near extension is the model's or Frey-Law's; in vivo against cadaver flexor levers | R20a | library; Kuxhaus by browser |
 | Akima H et al. (2020). J Electromyogr Kinesiol 54:102452 | [10.1016/j.jelekin.2020.102452](https://doi.org/10.1016/j.jelekin.2020.102452) | Medial head resting fascicle length and pennation at 60, 90 and 120° | 13a, 14a | library |
 | Kawakami Y et al. (1993). J Appl Physiol 74(6):2740–2744 | [10.1152/jappl.1993.74.6.2740](https://doi.org/10.1152/jappl.1993.74.6.2740) | Medial head pennation and thickness per subject | 13a, 14a | APS may be free after embargo; else library |
 | Rudroff T, Staudenmann D, Enoka RM (2008). J Appl Physiol | [10.1152/japplphysiol.01058.2007](https://doi.org/10.1152/japplphysiol.01058.2007) | Brachialis thickness and pennation by elbow angle and time | 13a, 14b | APS in a browser; else library |
@@ -288,6 +290,7 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 
 | Pri | Who | What to ask for | Why | Reports |
 |---|---|---|---|---|
+| medium | Corresponding author, Smithson et al. 2021 (elbow contact with Tekscan pressure film) | The film model and the sensitivity or noise-threshold setting used, and the per-specimen contact areas | T6 compares the model's contact area above the film's threshold; the paper states no threshold, so 162 kPa is inferred from Tekscan's specification. Owner 2026-11-19: listed, not sent | jr7 |
 | high | Corresponding author, Fukuda et al. 2024 (NICT CiNet, Osaka) | Expert-20 label volumes with image geometry; then the Tool-87 labels, the two templates, per-participant metadata, per-element accuracy, and reuse terms. The full draft is in `reports/fukuda2024-data-request.md` | The largest arm segmentation found (88 men): the only route to statistics of upper-limb muscle shape for personalisation | fukuda, 14k |
 | high | Myoton AS (Tallinn), the manufacturer | The MyotonPRO probe's moving mass; the instrument's own decrement on an elastic reference body; what m_probe is in S = a·m/Δl | Without it the tissue's own damping ratio cannot be separated from the probe's; settles R14c section 4 without the Myoton-3 proxy | 13b, 14c |
 | high | Delp lab, Stanford NMBL (Pappas et al. 2002) | The raw cine phase-contrast MRI of the upper arm, if brachialis is visible in the same oblique-sagittal plane as biceps | The first biceps–brachialis slip estimate, from existing data | 14i |
@@ -322,6 +325,7 @@ Nothing found in the literature for these. Each line names the report with the p
 
 | Pri | Study | Report |
 |---|---|---|
+| high | In vivo elbow-flexor moment arms (biceps, brachialis, brachioradialis, pronator teres) at 0–30° of flexion, at rest and contracting (MRI or ultrasound with tendon excursion); and brachialis thickness in front of the humerus at the joint line. Owner 2026-11-19: listed, not sent | R20a, R19d |
 | high | Longitudinal ultrasound speckle tracking of biceps sliding over brachialis: passive flexion 20–120° at 10 and 60°/s, forearm rotation at 100° and 160°, selective NMES of biceps; 10–15 adults of both sexes; repeat for brachioradialis beside brachialis | R14i section 6 item 1; R13c section 8 |
 | high | Regional fascicle lengths of the triceps medial head (proximal-septal, superficial distal, deep distal) by extended-field-of-view ultrasound, Nelson 2016 protocol at three sites; and of brachialis (SH, DH, distal DH) | R14a "What to measure" item 4; R13a "What to measure" item 1 |
 | high | Fascia prestrain: 5 mm dot grid on brachial fascia in fresh-frozen arms, stereo DIC, then incision; ideally after pressurising the compartment to 8 mmHg | R14g2 section 3 |

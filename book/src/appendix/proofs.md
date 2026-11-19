@@ -269,3 +269,11 @@ Proofs: [Bone.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/
 - **For a round tube, the simulator's hollow factor is exact.** A hollow of radius $sR$, with $s = \sqrt{1 - A_c/A}$, leaves exactly the wall's area $A_c$, and the tube's second moment is the solid disc's times $1 - s^4$. *Used for:* every bone section's stiffness, worked out from its outline and its wall.
 - **A hollow section keeps at least its area's share of the stiffness, and less the thinner its wall.** $1 - s^2 \le 1 - s^4 \le 1$, and $1 - s^4$ falls as $s$ grows.
 
+
+## Binding tissue to bone
+
+An attachment holds the nodes of a body of tissue to a bone. Binding by area holds the corners of every cube that holds at least a set area $t$ of the attachment ([Tissue pulling on bone](../tissue/attachment.md)).
+
+Proofs: [Attachment.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Attachment.lean)
+
+- **Binding by area binds no more cubes than the attachment's area allows.** If the cubes hold areas $a_c \ge 0$ adding up to $A$, the number $n$ of cubes holding at least $t$ satisfies $n\,t \le A$. *Used for:* the number of cubes an attachment binds is bounded by its area and the size of the cubes, however finely its surface is cut into triangles.
