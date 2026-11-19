@@ -1039,3 +1039,21 @@ Applied in this round with the tests that quote them (each test's comments keep 
   - `fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold` and `fit_to_person_steps_read_as_the_chapter_says` fail until the table and step 2 are re-read from the lab.
 - **Glossary:** **footprint** (the area on a bone where a tendon attaches) and **registration** (the move, turn and scale that lays one bone's surface on another's), if not there.
 - **Sources appendix:** `kleinbreteler1996` and `veeger2024-4tu` where serratus is cited; never `kleinbreteler1999` (owner).
+
+## From joint round 10 (the forearm's paths from measured anatomy; `reports/joint-round10.md`)
+
+- **`joints/real-elbow.md`** ("Who carries the load", the item from joint round 9):
+  - Name T4k (Kahmann's potted rig) as the acceptance test.
+  - The default reads 44.6 % at 1,000 N in 60° pronation. With the forearm's measured paths (options) it reads 50.2 %.
+  - The hand-loaded rig reads 73.4 % with the paths (Smithson 57.8 ± 13.0), not 71.5 %.
+- **The forearm-as-load-path paragraph** (joint round 9's item; only once the paths are the default). Replace its numbers:
+  - membrane 7.8 % (not 10.5), TFCC 7.6 % (not 6.4), proximal radius 77.6 % (not 76.2) at neutral alignment, 90°, 134 N;
+  - Shepard's gap closes at 95 N (not 109; 89 measured).
+- **Add to that paragraph:**
+  - The wrist's split depends on how the wrist is loaded. Through the hand with the radial head seated, about 6 % crosses to the ulna (`pfaeffle2005`, `markolf1998`). Through the wrist's tendons, 15–18 % does (`palmer1984`, `ekenstam1984`).
+  - The radius rides about 0.02 mm per degree towards the elbow as the forearm pronates (`fu2009`, `shiode2024`).
+  - The central band runs about 21° to the forearm's axis (`skahen1997`). The atlas's bones stand too close for that angle, so the model's rods stand for the measured width.
+- **Glossary** (check `glossary/joints.md` first):
+  - **ulnar variance**: how far the ulna's end reaches past the radius's at the wrist; it rises as the forearm pronates.
+  - **annular ligament**: the ring on the ulna that holds the radial head.
+- **No chapter number changes with the defaults:** the paths stay options.
