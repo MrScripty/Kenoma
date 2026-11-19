@@ -28,9 +28,9 @@ In words: the tissue's moment and each line muscle's moment are simply added; ne
 
 At 110° of elbow bend, with every other joint as the atlas draws it:
 
-- **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 40.5 N·m, the 22 lines with 11.8 N·m: 23 % of the total.
-- **The load.** Holding the forearm, the hand and 2 kg still at 110° takes 7.13 N·m.
-- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 5.78 N·m and the line muscles 1.15 N·m, together 6.93 N·m. The lines carried $1.15 / 6.93 = 0.17$, about a sixth: less than their 23 % share of the strength.
+- **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 46.2 N·m, the 22 lines with 13.3 N·m: 22 % of the total.
+- **The load.** Holding the forearm, the hand and 2 kg still at 110° takes 7.15 N·m.
+- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 4.62 N·m and the line muscles 1.43 N·m, together 6.05 N·m. The lines carried $1.43 / 6.05 = 0.24$, about a quarter: close to their 22 % share of the strength. The two together are less than the 7.15 N·m that holds the arm still, because at the end the elbow is still moving, 1.1° past 110° and turning back.
 
 ## Try it
 
@@ -38,17 +38,18 @@ The laboratory draws the nine muscles that have bodies in one colour and the 22 
 
 <kenoma-lab name="beside-the-bodies"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens at 110°: 40.5 N·m for the bodies, 11.8 N·m for the lines, 7.13 N·m to hold.
-2. **Predict, then check: a straight elbow.** Before you set 20°, predict whether the lines' share will rise or fall. It falls to 7 %: 1.7 N·m against 23.9. The forearm's muscles arise round the elbow's epicondyles, close to its axis, and their leverage about it grows as it bends.
+1. **Check the worked example.** The lab opens at 110°: 46.2 N·m for the bodies, 13.3 N·m for the lines, 7.15 N·m to hold.
+2. **Predict, then check: a straight elbow.** Before you set 20°, predict whether the lines' share will rise or fall. It falls to 6 %: 2.0 N·m against 30.9. The forearm's muscles arise round the elbow's epicondyles, close to its axis, and their leverage about it grows as it bends.
 3. **Who among the lines.** Read the three line muscles with the largest moment arms. At 110° they are extensor carpi radialis brevis (17.8 mm), flexor carpi radialis (11.1 mm) and extensor digitorum (9.7 mm): muscles of the wrist, from the epicondyles. The finger flexors that hold the handle have almost no leverage about the elbow.
 
 ## Check against the run
 
-The simulator's 2 kg curl, with the line muscles beside the bodies, met its aim: the elbow peaked at 110.2° and ended 0.15° from 110°, never more than 1.48° from the wanted path ([When tissue's own inertia matters](inertia.md)).
+The simulator's 2 kg curl, with the line muscles beside the bodies and the bodies at the line muscles' measured sizes, met its aim: the elbow peaked at 111.1° and ended 1.06° from 110°, never more than 1.71° from the wanted path once the move had begun ([When tissue's own inertia matters](inertia.md)).
 
-- **The lines' moment.** Together the 22 gave the elbow between −0.27 and +1.19 N·m over the move, and turned the held forearm toward pronation by 0.32 to 0.40 N·m.
-- **Who gave it.** Most came from the muscles of the epicondyles: extensor carpi radialis brevis up to 0.38 N·m, flexor carpi radialis up to 0.24 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.14 N·m, while it and flexor digitorum profundus together carried 98.7 N halfway through the move to hold the handle.
-- **The energy.** The fibres of the bodies did 11.66 J of work; on the skeleton, the tissue did 10.33 J and the line muscles 0.74 J.
+- **The wrist.** The wrist is held in the curl, but the controller does not lean on the hold. It keeps the wrist balanced with the muscles that cross it, as a living arm must, and may use the wrist's muscles for the elbow only within that balance. A held wrist then carries little: at most 0.58 N·m of flexion and 0.19 N·m of tilt over the move.
+- **The lines' moment.** Together the 22 gave the elbow between −0.49 and +1.70 N·m over the move, and turned the held forearm toward pronation by 0.33 to 0.61 N·m.
+- **Who gave it.** Most came from the muscles of the epicondyles: extensor carpi radialis brevis up to 0.56 N·m, flexor carpi radialis up to 0.48 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.18 N·m, while it and flexor digitorum profundus together carried 110 N halfway through the move to hold the handle.
+- **The energy.** The fibres of the bodies did 12.47 J of work; on the skeleton, the tissue did 10.01 J and the line muscles 1.25 J.
 
 ## What this model leaves out
 
@@ -62,6 +63,6 @@ The simulator's 2 kg curl, with the line muscles beside the bodies, met its aim:
 - A skeleton feels only the total force on each bone, so the tissue's moment and the line muscles' moments, tension times moment arm, simply add.
 - The tissue arm takes as lines the 22 muscles without bodies that touch the ulna or beyond; a muscle with a body is never a line.
 - The lines' joint force is evaluated wherever the step evaluates the acceleration, and their work is in the energy ledger.
-- At 110° the lines hold 23 % of the elbow's bending strength; in the 2 kg curl they carried about a sixth of the holding moment.
+- At 110° the lines hold 22 % of the elbow's bending strength; at the end of the 2 kg curl they carried about a quarter of the elbow's moment.
 
 **Next:** [When tissue's own inertia matters](inertia.md) gives the tissue a mass of its own.
