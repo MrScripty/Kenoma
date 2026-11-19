@@ -127,7 +127,10 @@ impl MusclePath {
     }
 
     /// The obstacle of a wrap in world coordinates.
-    fn world_obstacle(item: &PathWrap, kinematics: &Kinematics) -> Result<Obstacle, PathError> {
+    pub(crate) fn world_obstacle(
+        item: &PathWrap,
+        kinematics: &Kinematics,
+    ) -> Result<Obstacle, PathError> {
         let rotation = kinematics.rotation(item.link)?;
         Ok(match item.obstacle {
             Obstacle::Sphere { center, radius } => Obstacle::Sphere {

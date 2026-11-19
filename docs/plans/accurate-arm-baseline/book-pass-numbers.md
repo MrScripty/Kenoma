@@ -569,3 +569,15 @@ The atlas elbow, which the chapters and labs run, now uses `bei2004`'s large-str
 - **`book/src/joints/real-elbow.md`:138–142 and :186** (the atlas curl): already stale before this round (the model gave 404.1 N and 1,750 steps against the printed 408 N and 1,753); with the law 404.4 N (radius 106.3 N), 1,782 steps, slides within 1.18 mm, deepest overlap 17.0 %, cartilage energy 23.8 mJ.
 - **`book/src/joints/real-elbow.md`:45 and :144** (holding 2 kg: 280 N at 60°, 304 N at 25°): already stale before this round (277.1 and 300.2 N); the law moves them by 0.1 N.
 - **If a chapter describes the notch's shape:** the bony notch spans about 180° about the trochlear centre (180 ± 15° in three CT arms; 182° on MRI, abstract), as the atlas's 191° does; cartilage runs on past the bone at both tips (a lead).
+
+## From bone round 1 (beam strain and the hand-position error budget; `reports/bone-round1-strain.md`)
+
+Nothing in the dynamics changed. These are sentences that would change or that a chapter would gain.
+
+- **`book/src/skeleton/rigid-body.md`:13** ("in everyday use it changes far less … treating its bones as rigid loses almost nothing"). This stands, and can now be given numbers.
+  - In the 2 kg curl the shaft strains peak at about 530 microstrain in the humerus and 1050 in the forearm. That is a quarter and a half of the 2000 microstrain measured in living bone in vigorous running (`burr1996`), and about a tenth of yield.
+  - The hand ends 2.4–4.4 mm from where rigid bones put it (2–6 mm over the range of wall thickness and modulus). That is an extra "joint" of 0.4–1.4° per segment.
+- **`book/src/skeleton/rigid-body.md`:116** (the limits of the rigid model; it lists only soft tissue). A bullet could be added: bones bend and twist too. The rigid model moves the hand by millimetres in daily tasks; impacts and throwing need elastic bone (R18f section 4.6).
+- **A future chapter "How much does a bone bend?"** (R18f section 10). Its worked numbers can come from `bone_strain.rs`:
+  - R18f's 2 kg hold gives 625 and 920 microstrain and 7.8 mm by R18f's hand method;
+  - the full free-body method gives 662 and 789 microstrain and 8.4 mm, with 0.38° and 0.52° of twist that the hand method leaves out.

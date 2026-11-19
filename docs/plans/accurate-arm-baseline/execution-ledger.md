@@ -933,3 +933,36 @@ On `worktree-agent-ae14c7f86037f021d` (base `7f60d8cf`). Report: `reports/joint-
 - **Item 3, found:** the tip cap, not the law, made T1 at 90° (19.8° → 23.9°), T2 (3 → 1 of 8 pass) and T6 (2 → 7 of 12 over) worse. The cap is kept (`eckstein1993`, read in full: "everywhere less than 0.3 mm" front and back); T6's Tekscan target is left to the owner. T1, T2, T4 and T6 still fail.
 - **Item 4:** P20's second try kept; the 1° sweep passes.
 - **Checks:** workspace tests (release, all crates but `kenoma_desktop`): 1,040 passed, 9 failed, the nine known (wrist strength, supraspinatus fibre range, the atlas 2 kg curl, `the_real_elbow_curls_the_weight…`, `the_real_elbow_agrees…` and four `arm_part` chapter tables); clippy (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, all targets) clean; `arm_builder --check` passes; `sources.py check` passes; `./book/build.sh` built; labcheck: 100 laboratories, 0 failed.
+
+## 2026-11-18 — Bone round 1 (lane B1): beam strain in the long bones and the hand-position error budget
+
+On `worktree-agent-a6767eea4f6945ab6` (base `7f60d8cf`). Report: `reports/bone-round1-strain.md`. This builds R18f's recommendation, approved by the owner on 2026-11-18.
+
+- **Built:**
+  - `biomech::bone`, new, with four modules:
+    - `section`: atlas sections, the hollow cortex, Bredt and polar torsion;
+    - `loads`: section loads from free bodies beyond each cut, muscle forces at fixed and tangent points, equimomental distal bodies, accelerations from the kinematics;
+    - `beam`: axial, bending and shear strain, and the moment-area error budget in 3-D;
+    - `material`: cortical bone, central, soft and stiff.
+  - `biomech_arm::bone_strain`, new: the humerus and the forearm (ulna and radius) of an arm, built from the atlas files `FJ3368`, `FJ3391` and `FJ3349`.
+  - Hooks: `MusclePath::world_obstacle` is now `pub(crate)`, and one `pub mod` line was added to each crate root.
+  - No dynamics changed, so every run is bit for bit as before, and no toggle was needed.
+- **Agreement with R18f:**
+  - every atlas section value of `r18f_bones.py` (volumes, lengths, areas, perimeters, I, cortical shares, Bredt J);
+  - the 2 kg hold, R18f's way: 625.5 and 920.4 microstrain (R18f 625 and 920), 7.84 mm (7.8);
+  - the same hold through the whole post-processor: 662 and 789 microstrain, 8.38 mm (within 15 %).
+  - R18f's script itself stops at its `arm.json` sha256 check, because `arm.json` has changed since. The geometric values were reproduced from the atlas files directly.
+- **The committed 2 kg tissue curl** (central): peaks of −529 microstrain (humerus) and −1054 (forearm), 26 % and 53 % of the 2000-microstrain in vivo ceiling, 11 % of yield or less. The hand error is at most 3.74 mm. The range is 792–1731 microstrain and 2.5–5.9 mm.
+- **The line curl:** −451 and −772 microstrain, 4.40 mm (range 580–1269 microstrain, 2.8–5.7 mm).
+- **Inverse-dynamics check:** the moment across the elbow about its axis equals the damping torque to 0.0038 N·m, against 8.0 N·m of muscle torque.
+- **Cost:** all seven tests run in 0.45 s.
+- **Planned, not built:** an elastic bone (modes on a floating frame, or a Timoshenko rod), toggle `BONE_ELASTIC`, with its validation order (report section 7).
+- **Book:** items in `book-pass-numbers.md` (`skeleton/rigid-body.md`:13 and :116).
+- **Roadmap:** the bone row and the R18f finding updated.
+- **Owner decisions:** listed in report section 8 (report a range or the central value; write the budget beside each tissue run; forearm torsion as a frame).
+- **Checks:**
+  - workspace tests (dev profile, `--no-fail-fast`): 1,196 passed and 9 failed, the 9 known (wrist strength, supraspinatus fibre range, the atlas 2 kg curl, the real elbow's two comparisons with it, four chapter-table tests). The 14 new tests pass;
+  - clippy (`biomech`, `biomech_arm`, all targets) clean; rustfmt on the new files;
+  - `./book/build.sh` built (`biomech` still builds for wasm32);
+  - labcheck: 100 laboratories, 0 failed;
+  - after merging `5b5452fe` (carpus round 1, joint round 6) the bone tests give the same numbers.
