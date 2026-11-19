@@ -26,29 +26,29 @@
 //! angles about the hand's own flexion and deviation axes through the
 //! radiocarpal centre (2 mm distal to the capitate's proximal pole, where the
 //! scaphoid's and lunate's measured axes pass; R19a 3.5 and 4.1). Two ways of
-//! joining the hand are built:
+//! joining the hand are built, chosen by [`CarpusDefinition::series`]:
 //!
-//! - **Beside the hand (the default).** The hand keeps turning on the radius
-//!   about its own centre, the capitate head, which is where the hand's
-//!   measured axes against the radius cross (4.0–4.7 mm distal to the pole,
-//!   median scatter 1.5–2.1 mm, R19a 3.5): the measurement is of a nearly
-//!   fixed centre. The row's driven turns hang from the radius. The
-//!   midcarpal joint is the row's motion relative to the hand, which follows.
-//!   The hand's motion and every tendon path are those of the rigid wrist,
-//!   bit for bit; the row's pose is new. What this leaves out is the load
-//!   path through the row (the hand's joint force reaches the radius
-//!   directly), which the full carpus with cartilage contact supplies.
-//! - **In series** ([`CarpusDefinition::series`], off). The hand hangs from
+//! - **In series (the default since carpus round 2).** The hand hangs from
 //!   the row: at the midcarpal centre two driven turns undo the row's turn
 //!   and the hand's two free turns follow, so the hand's orientation against
 //!   the radius is still exactly what its coordinates say, and its centre
-//!   travels with the row by `(Φ − I)(c_mc − c_rc)`, up to 2.4 mm. The wrist's
-//!   wrapping cylinders centred on the hand's joint are carried by the row.
-//!   With the builder's wrap radii (each the atlas tendon's closest approach
-//!   to the wrist axis) the hand points of flexor carpi ulnaris and both
-//!   parts of flexor digitorum superficialis then pass inside their
-//!   cylinders near the ends of the range (carpus round 1, section 3), so
-//!   this option needs its wraps re-derived first.
+//!   travels with the row by `(Φ − I)(c_mc − c_rc)`, up to 2.5 mm. The
+//!   wrist's wrapping cylinders centred on the hand's joint are carried by
+//!   the row ([`carry_wraps`]); the builder derives their radii for the two
+//!   joints, so that no path point comes inside one in any pose of both.
+//! - **Beside the hand** ([`ArmDefinition::with_wrist_beside_row`], carpus
+//!   round 1's default). The hand keeps turning on the radius about its own
+//!   centre, the capitate head, where the hand's measured axes against the
+//!   radius cross (4.0–4.7 mm distal to the pole, median scatter 1.5–2.1 mm,
+//!   R19a 3.5); the row's driven turns hang from the radius. Every tendon
+//!   path that does not run through the pisiform is then the rigid wrist's,
+//!   bit for bit; what it leaves out is the load path through the row.
+//!
+//! **The pisiform** ([`PisiformDefinition`], carpus round 2) is its own
+//! body, the sesamoid in the tendon of flexor carpi ulnaris, by two driven
+//! turns of its own from the radius; by default those are the row's (it
+//! rides on the triquetrum). The tendon runs through it and on along the
+//! pisohamate and pisometacarpal ligaments to the hand.
 //!
 //! The row is massless: its bones (about 4 cm³, under 2 % of the hand's mass)
 //! stay in the hand segment's mass, which is de Leva's whole hand.
@@ -70,6 +70,40 @@ use crate::ArmError;
 
 /// Name of the proximal-row body in the assembled arm.
 pub const PROXIMAL_ROW: &str = "proximal_row";
+/// Name of the pisiform's body in the assembled arm (carpus round 2).
+pub const PISIFORM: &str = "pisiform";
+
+/// The pisiform as its own body (carpus round 2, item 5): a sesamoid in the
+/// tendon of flexor carpi ulnaris, held against the triquetrum's facet and
+/// tied to the hand by the pisohamate and pisometacarpal ligaments. It
+/// turns from the radius by two driven turns, as the proximal row does,
+/// with its own coefficients and centre: by default the row's (it rides on
+/// the triquetrum, R19a section 5.5), or, with the builder's
+/// `pisiform_slides`, fitted to a rule that slides it on the facet to keep
+/// its ligaments' length (`arm_builder::pisiform`).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PisiformDefinition {
+    /// Its atlas surface, drawn with it instead of the proximal row.
+    pub mesh: String,
+    /// The centre of its two turns (world, reference pose).
+    pub centre: [f64; 3],
+    /// Its angles from the hand's two angles, as the row's.
+    pub coupling: RowCoupling,
+    /// Where flexor carpi ulnaris's tendon leaves it along the ligaments
+    /// (its distal pole), and where the ligaments end on the hand: the
+    /// middle of the hook of the hamate and the base of the fifth
+    /// metacarpal (world, reference pose).
+    pub distal_pole: [f64; 3],
+    pub ligament_end: [f64; 3],
+    /// How far its turns leave the pisiform's vertices from where the
+    /// sliding rule of `arm_builder::pisiform` would put them, root mean
+    /// square and greatest, metres (with the default turns, the row's: how
+    /// far the rule would move it).
+    pub fit_rms: f64,
+    pub fit_greatest: f64,
+    pub note: String,
+}
 
 /// How the proximal row's two angles follow the hand's (radians per radian).
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
@@ -125,18 +159,28 @@ pub struct CarpusDefinition {
     /// Where the hand turns on the proximal row.
     pub midcarpal_centre: [f64; 3],
     pub coupling: RowCoupling,
-    /// How the row is joined (see the module documentation). `false` (the
-    /// default): the hand turns on the radius about its own centre and the
-    /// row is driven beside it, so the hand's motion and every tendon path
-    /// are those of the rigid wrist. `true`: the hand hangs from the row
-    /// and turns about the midcarpal centre, two joints in series.
+    /// How the row is joined (see the module documentation). `true` (the
+    /// builder's default since carpus round 2): the hand hangs from the row
+    /// and turns about the midcarpal centre, two joints in series. `false`:
+    /// the hand turns on the radius about its own centre and the row is
+    /// driven beside it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub series: bool,
     /// The measured span of each coefficient, for tests and sensitivity runs.
     pub coupling_range: RowCouplingRange,
     /// Atlas files drawn with the proximal row instead of the hand.
     pub row_meshes: Vec<String>,
-    /// The re-seated carpal bones (carpus round 1, item 2), for drawing.
+    /// Whether the hand sits where the seated wrist puts it (carpus round
+    /// 2, item 1): every surface of the wrist and hand was then measured
+    /// moved, and is drawn at its placement in [`Self::seated`].
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub hand_seated: bool,
+    /// The pisiform as its own body (carpus round 2); without it the
+    /// pisiform is drawn with the proximal row.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pisiform: Option<PisiformDefinition>,
+    /// The re-seated bones: the carpals (carpus round 1, item 2) and, with
+    /// the hand seated, every bone of the hand.
     #[serde(default)]
     pub seated: Vec<SeatedBone>,
     #[serde(default)]
@@ -145,6 +189,26 @@ pub struct CarpusDefinition {
 
 fn is_false(value: &bool) -> bool {
     !*value
+}
+
+impl CarpusDefinition {
+    /// Where the surface `mesh` is drawn: `(R, t)` with a point `x` of the
+    /// atlas surface in the reference pose at `R x + t`; `None` where it is
+    /// drawn as the atlas has it.
+    pub fn placement(&self, mesh: &str) -> Option<(Matrix3<f64>, Vector3<f64>)> {
+        if !self.hand_seated {
+            return None;
+        }
+        self.seated
+            .iter()
+            .find(|bone| bone.mesh == mesh)
+            .map(|bone| {
+                (
+                    Matrix3::from_fn(|i, j| bone.rotation[i][j]),
+                    Vector3::from(bone.translation),
+                )
+            })
+    }
 }
 
 /// Measured spans of the coupling coefficients (R19a section 4.1).
@@ -161,11 +225,39 @@ impl ArmDefinition {
     /// radius and the hand, the model before carpus round 1.
     pub fn with_rigid_wrist(mut self) -> Self {
         self.carpus = None;
+        // The pisiform rides with the hand again.
+        for point in self.muscles.iter_mut().flat_map(|m| m.points.iter_mut()) {
+            if point.body == PISIFORM {
+                point.body = "hand".into();
+            }
+        }
+        self
+    }
+
+    /// The same arm with the pisiform riding with the proximal row (as in
+    /// carpus round 1) instead of its own driven turns: its points move
+    /// with the row.
+    pub fn with_pisiform_on_row(mut self) -> Self {
+        if let Some(carpus) = &mut self.carpus {
+            if let Some(pisiform) = &mut carpus.pisiform {
+                pisiform.coupling = carpus.coupling;
+                pisiform.centre = carpus.radiocarpal_centre;
+            }
+        }
+        self
+    }
+
+    /// The same arm with the hand turning on the radius beside the
+    /// proximal row (carpus round 1's default) instead of hanging from it.
+    pub fn with_wrist_beside_row(mut self) -> Self {
+        if let Some(carpus) = &mut self.carpus {
+            carpus.series = false;
+        }
         self
     }
 
     /// The same arm with the hand hanging from the proximal row (two joints
-    /// in series; see the module documentation for why it is off).
+    /// in series; the default of the committed model since carpus round 2).
     pub fn with_series_wrist(mut self) -> Self {
         if let Some(carpus) = &mut self.carpus {
             carpus.series = true;
@@ -190,8 +282,8 @@ impl crate::Arm {
     /// the hand, which drew the row's bones before.
     pub fn carrier(&self, name: &str) -> Option<&crate::Body> {
         self.body(name).or_else(|| {
-            if name == PROXIMAL_ROW {
-                self.body("hand")
+            if name == PROXIMAL_ROW || name == PISIFORM {
+                self.body(PROXIMAL_ROW).or_else(|| self.body("hand"))
             } else {
                 None
             }
@@ -289,23 +381,16 @@ pub(crate) fn wrist_indices(
     (index(&carpus.flexion), index(&carpus.deviation))
 }
 
-/// Appends the proximal row's two driven turns on `parent` (the radius)
-/// and, in series ([`CarpusDefinition::series`]), the two driven turns that
-/// undo them at the midcarpal centre, from which the hand then hangs.
-/// `free` holds the wrist coordinates' free indices.
-pub(crate) fn row_links(
+/// Each of the two angles a coupling gives, as constant + Σ coefficient·q
+/// over the free wrist coordinates; a held coordinate contributes its
+/// reference angle.
+fn coupled(
     carpus: &CarpusDefinition,
-    parent: (usize, Vector3<f64>),
+    coupling: &RowCoupling,
     free: (Option<usize>, Option<usize>),
-    links: &mut Vec<LinkSpec>,
-) -> Result<RowLinks, ArmError> {
-    let flexion_axis = unit(&carpus.flexion, &carpus.flexion_axis)?;
-    let deviation_axis = unit(&carpus.deviation, &carpus.deviation_axis)?;
+) -> [LinearDrive; 2] {
     let (i_f, i_d) = free;
     let [ref_f, ref_d] = carpus.reference_angles;
-    let c = &carpus.coupling;
-    // Each row angle as constant + Σ coefficient·q over the free wrist
-    // coordinates; a held coordinate contributes its reference angle.
     let linear = |per_f: f64, per_d: f64| {
         let mut terms = Vec::new();
         let mut constant = 0.0;
@@ -319,46 +404,80 @@ pub(crate) fn row_links(
         }
         LinearDrive { terms, constant }
     };
-    let negated = |drive: &LinearDrive| LinearDrive {
-        terms: drive.terms.iter().map(|&(i, k)| (i, -k)).collect(),
-        constant: -drive.constant,
-    };
-    let row_f = linear(c.fe_per_fe, c.fe_per_rud);
-    let row_d = linear(c.rud_per_fe, c.rud_per_rud);
+    [
+        linear(coupling.fe_per_fe, coupling.fe_per_rud),
+        linear(coupling.rud_per_fe, coupling.rud_per_rud),
+    ]
+}
+
+/// Appends two driven turns on `parent` about the hand's flexion and then
+/// deviation axes through `centre`, by `coupling`'s angles; returns the
+/// second link. Each link is parallel to the world in the reference pose
+/// (as in `body_links`): its fixed rotation turns back the reference value.
+#[allow(clippy::too_many_arguments)]
+fn driven_pair(
+    carpus: &CarpusDefinition,
+    name: &str,
+    coupling: &RowCoupling,
+    centre: Vector3<f64>,
+    parent: (usize, Vector3<f64>),
+    free: (Option<usize>, Option<usize>),
+    links: &mut Vec<LinkSpec>,
+    drives: &mut Vec<(usize, Arc<dyn Drive>)>,
+) -> Result<usize, ArmError> {
+    let flexion_axis = unit(&carpus.flexion, &carpus.flexion_axis)?;
+    let deviation_axis = unit(&carpus.deviation, &carpus.deviation_axis)?;
+    let [ref_f, ref_d] = carpus.reference_angles;
+    let [drive_f, drive_d] = coupled(carpus, coupling, free);
+    let [phi_f, phi_d] = coupling.row(ref_f, ref_d);
+    let (parent_link, parent_origin) = parent;
+    drives.push((links.len(), Arc::new(drive_f)));
+    links.push(massless(
+        format!("{name}:{}", carpus.flexion),
+        parent_link,
+        flexion_axis,
+        rotation_about(&flexion_axis, -phi_f),
+        centre - parent_origin,
+    ));
+    drives.push((links.len(), Arc::new(drive_d)));
+    links.push(massless(
+        name.into(),
+        links.len() - 1,
+        deviation_axis,
+        rotation_about(&deviation_axis, -phi_d),
+        Vector3::zeros(),
+    ));
+    Ok(links.len() - 1)
+}
+
+/// Appends the proximal row's two driven turns on `parent` (the radius)
+/// and, in series ([`CarpusDefinition::series`]), the two driven turns that
+/// undo them at the midcarpal centre, from which the hand then hangs.
+/// `free` holds the wrist coordinates' free indices.
+pub(crate) fn row_links(
+    carpus: &CarpusDefinition,
+    parent: (usize, Vector3<f64>),
+    free: (Option<usize>, Option<usize>),
+    links: &mut Vec<LinkSpec>,
+) -> Result<RowLinks, ArmError> {
+    let flexion_axis = unit(&carpus.flexion, &carpus.flexion_axis)?;
+    let deviation_axis = unit(&carpus.deviation, &carpus.deviation_axis)?;
+    let [ref_f, ref_d] = carpus.reference_angles;
+    let c = &carpus.coupling;
     let [phi_f, phi_d] = c.row(ref_f, ref_d);
     let radiocarpal = Vector3::from(carpus.radiocarpal_centre);
     let midcarpal = Vector3::from(carpus.midcarpal_centre);
-    let (parent_link, parent_origin) = parent;
     let mut drives: Vec<(usize, Arc<dyn Drive>)> = Vec::with_capacity(4);
-    // Each link is parallel to the world in the reference pose (as in
-    // `body_links`): its fixed rotation turns back the reference value.
-    let mut push = |links: &mut Vec<LinkSpec>, spec: LinkSpec, drive: LinearDrive| {
-        drives.push((links.len(), Arc::new(drive)));
-        links.push(spec);
-        links.len() - 1
-    };
-    let first = push(
+    let row_link = driven_pair(
+        carpus,
+        PROXIMAL_ROW,
+        c,
+        radiocarpal,
+        parent,
+        free,
         links,
-        massless(
-            format!("{PROXIMAL_ROW}:{}", carpus.flexion),
-            parent_link,
-            flexion_axis,
-            rotation_about(&flexion_axis, -phi_f),
-            radiocarpal - parent_origin,
-        ),
-        row_f.clone(),
-    );
-    let row_link = push(
-        links,
-        massless(
-            PROXIMAL_ROW.into(),
-            first,
-            deviation_axis,
-            rotation_about(&deviation_axis, -phi_d),
-            Vector3::zeros(),
-        ),
-        row_d.clone(),
-    );
+        &mut drives,
+    )?;
     if !carpus.series {
         return Ok(RowLinks {
             drives,
@@ -366,33 +485,63 @@ pub(crate) fn row_links(
             hand_parent: None,
         });
     }
-    let undo_d = push(
-        links,
-        massless(
-            format!("{PROXIMAL_ROW}:midcarpal:{}", carpus.deviation),
-            row_link,
-            deviation_axis,
-            rotation_about(&deviation_axis, phi_d),
-            midcarpal - radiocarpal,
-        ),
-        negated(&row_d),
-    );
-    let undo_f = push(
-        links,
-        massless(
-            format!("{PROXIMAL_ROW}:midcarpal:{}", carpus.flexion),
-            undo_d,
-            flexion_axis,
-            rotation_about(&flexion_axis, phi_f),
-            Vector3::zeros(),
-        ),
-        negated(&row_f),
-    );
+    let negated = |drive: &LinearDrive| LinearDrive {
+        terms: drive.terms.iter().map(|&(i, k)| (i, -k)).collect(),
+        constant: -drive.constant,
+    };
+    let [row_f, row_d] = coupled(carpus, c, free);
+    drives.push((links.len(), Arc::new(negated(&row_d))));
+    links.push(massless(
+        format!("{PROXIMAL_ROW}:midcarpal:{}", carpus.deviation),
+        row_link,
+        deviation_axis,
+        rotation_about(&deviation_axis, phi_d),
+        midcarpal - radiocarpal,
+    ));
+    let undo_d = links.len() - 1;
+    drives.push((links.len(), Arc::new(negated(&row_f))));
+    links.push(massless(
+        format!("{PROXIMAL_ROW}:midcarpal:{}", carpus.flexion),
+        undo_d,
+        flexion_axis,
+        rotation_about(&flexion_axis, phi_f),
+        Vector3::zeros(),
+    ));
+    let undo_f = links.len() - 1;
     Ok(RowLinks {
         drives,
         row_link,
         hand_parent: Some((undo_f, midcarpal)),
     })
+}
+
+/// Driven links and their drives, by link index.
+pub(crate) type Drives = Vec<(usize, Arc<dyn Drive>)>;
+
+/// Appends the pisiform's two driven turns on `parent` (the radius), if
+/// the carpus has the pisiform as its own body; returns its drives and
+/// link.
+pub(crate) fn pisiform_links(
+    carpus: &CarpusDefinition,
+    parent: (usize, Vector3<f64>),
+    free: (Option<usize>, Option<usize>),
+    links: &mut Vec<LinkSpec>,
+) -> Result<Option<(Drives, usize)>, ArmError> {
+    let Some(pisiform) = &carpus.pisiform else {
+        return Ok(None);
+    };
+    let mut drives = Vec::with_capacity(2);
+    let link = driven_pair(
+        carpus,
+        PISIFORM,
+        &pisiform.coupling,
+        Vector3::from(pisiform.centre),
+        parent,
+        free,
+        links,
+        &mut drives,
+    )?;
+    Ok(Some((drives, link)))
 }
 
 /// Carries the wrist's wrapping cylinders on the proximal row: every

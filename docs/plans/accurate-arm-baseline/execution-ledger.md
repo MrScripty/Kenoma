@@ -1340,3 +1340,39 @@ On `worktree-agent-a21abd3b70f430d35` (base `feature/accurate-arm-baseline` at `
   - `bone_bending.rs`: the view also holds the grip and the weight arrow's tip (new `weight_tip`, the arrow's existing 4 mm per newton up to 100 N).
 - **The 2026-11-18/19 labs,** checked with a scratch test (removed) in both themes, viewport and window, labels shown of labels drawn: shoulder-girdle 3/3, held-tendons 1/1, two-row-wrist 2/2, grasp 3/3, bone-bending 2/2, beside-the-bodies 2/2, binding-rules 8/8, elbow-set-sizes 1/1.
 - **Checks (after merging `426142cc`):** `cargo test -p kenoma_desktop` all pass (headless 6 of 6). `cargo test -p biomech_labs` fails 2, both known from the merged rounds and not touched here: `grasp_reproduces_the_worked_example` (grasp round 3, a chapter number) and `bone_bending_reproduces_the_worked_example` (bone round 2, waits for the book pass). The fix changes only scenes and views, not readouts. `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+
+## 2026-11-19 — Carpus round 2 (lane K): the seated hand, the wrist in series, the pisiform as its own body
+
+On `worktree-agent-acc9c52b9a3cd023f`, base `9b941036`, merged with `8b5a3289`, `426142cc` and `56884e3e`. Commits: `18ed0a6b`, `b4eab089`, `3277d6b2` (the quotes on the merged model), the records, and the merges `e84f05ca` and `8b3ceb4e`. Report: `reports/carpus-round2.md`. The owner approved the six items on 2026-11-19.
+
+- **Hand seated (default):** `arm_builder::hand_seat`.
+  - The atlas hand moved 5.25 mm (4.3 radial, 2.4 volar, 1.8 distal), and the carpals sit at their adopted poses, the distal row's re-posing kept.
+  - The muscles that end on the hand take the move over the carpus, linearly from the radiocarpal to the midcarpal joint (judgement), and keep their drawn volume.
+  - Every bone is drawn at its placement (`carpus.seated`, labs `placed_asset`).
+  - 17 of 17 joint spaces lie inside the CT range on the built model (`tools/research/carpus2/joint_spaces.py`). This needed `carpus_seating.json`'s poses to 1e-9: at 1e-4 three were 0.02–0.04 mm outside.
+- **Series (default):** the carpus is built before the muscles, and the wrist cylinders are re-derived on the row over both joints. No path passes inside a cylinder (round 1 had FCU and both FDS parts inside). The hand's centre travels up to 2.45 mm. Toggle: `with_wrist_beside_row`.
+- **Pisiform body (default):** the `pisiform` body has its own driven turns, riding on the triquetrum.
+  - FCU inserts on it and runs on along the pisohamate and pisometacarpal ligaments to the hand; FCU has no wrist cylinder.
+  - A sliding rule (`pisiform_slides`, off) moves the pisiform up to 18 mm. Linear drives fit it to only 5.8 mm RMS, and it changes FCU's moment arm by less than 1 mm.
+- **FCU volume:** factor 0.7463 (34.61 cm³ pooled in vivo).
+- **Results:**
+  - FCU's deviation moment arm 18.7 → 11.0 mm (`garland2018` 11.7, SD 4.2); flexion 14.1 mm (+1.3 SD).
+  - Garland: 10 of 12 within 2 SD, as before.
+  - Wrist strength: ulnar deviation 17.9 → 15.0 N·m (+3.8 → +2.5 SD, inside the check's window), radial 11.6, extension 8.2, flexion 14.8 at 40° of flexion and 17.1 at 35° of extension.
+  - `wrist_strength_compared_with_measurements` now fails only on the flexion peak's angle.
+  - FCU and ECU give 8.05 N·m of the ulnar 15.0. The finger and thumb muscles, fully activated by the strength rule, give 7.4 (R19c).
+- **Checks:**
+  - Workspace (measure, base `56884e3e` merged): 1,261 passed, 26 failed. This includes shoulder round 3's own two: the specific-tension refit, whose quote is now 1.203 with this round, and the shoulder-girdle chapter number.
+    - 3 known model disagreements: wrist flexion peak, supraspinatus, twitch.
+    - 2 failing already with the base's `arm.json`: the headless renders of the shoulder-girdle lab, which have no labels.
+    - 2 new model failures: palmaris longus 0.398 in series; triceps tissue body 0.825 after `tissue.json` changed through ECRL.
+    - 17 `biomech_labs` chapter-number tests and one lab claim (held tendons in series), for the book pass.
+  - Quotes re-measured: the whole-arm runs, the real elbow's curl, R18f's lever.
+  - Clippy clean; `arm_builder --check` passes; `./book/build.sh` built (two register entries for FCU's volume factor); labcheck: 109 laboratories, 0 failed.
+- **For the owner:**
+  - palmaris longus's fibre range in series;
+  - the pisiform's motion (the Brown database);
+  - the soft-tissue rule over the carpus;
+  - the triceps tissue test after the tissue bodies moved;
+  - R19c's strength rule.
+- Book items: `book-pass-numbers.md`, "From carpus round 2".

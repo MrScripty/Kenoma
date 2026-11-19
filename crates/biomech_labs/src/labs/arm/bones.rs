@@ -79,7 +79,19 @@ fn to_world(atlas: [f64; 3]) -> Vector3<f64> {
 /// Reads one surface file into an asset whose positions are relative to
 /// `origin` (world metres). Corners at the same position are merged, so the
 /// surface is shaded smoothly, and triangles that collapse are dropped.
+#[cfg(test)]
 fn asset(name: &str, text: &str, origin: &Vector3<f64>) -> Result<MeshAsset, LabError> {
+    placed_asset(name, text, origin, None)
+}
+
+/// As [`asset`], with the surface first moved to where the model places it
+/// (`R x + t` in the world frame; the seated wrist of carpus round 2).
+fn placed_asset(
+    name: &str,
+    text: &str,
+    origin: &Vector3<f64>,
+    placement: Option<&(nalgebra::Matrix3<f64>, Vector3<f64>)>,
+) -> Result<MeshAsset, LabError> {
     let malformed = || LabError::Model(format!("the bone surface {name} is malformed"));
     let mut vertices: Vec<[f64; 3]> = Vec::new();
     let mut merged: HashMap<[i64; 3], u32> = HashMap::new();
@@ -97,7 +109,9 @@ fn asset(name: &str, text: &str, origin: &Vector3<f64>) -> Result<MeshAsset, Lab
                         .and_then(|token| token.parse().ok())
                         .ok_or_else(malformed)?;
                 }
-                let local = to_world(atlas) - origin;
+                let world = to_world(atlas);
+                let world = placement.map_or(world, |(r, t)| r * world + t);
+                let local = world - origin;
                 let key = [local.x, local.y, local.z]
                     .map(|value| (value * STEPS_PER_METRE).round() as i64);
                 let next = vertices.len() as u32;
@@ -237,7 +251,17 @@ impl Bones {
                             body.name
                         ))
                     })?;
-                assets.push(asset(file, text, &body.reference_origin)?);
+                let placement = atlas
+                    .definition
+                    .carpus
+                    .as_ref()
+                    .and_then(|carpus| carpus.placement(file));
+                assets.push(placed_asset(
+                    file,
+                    text,
+                    &body.reference_origin,
+                    placement.as_ref(),
+                )?);
                 bodies.push(body.name.clone());
             }
         }

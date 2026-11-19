@@ -144,6 +144,23 @@ impl ArmDefinition {
                 }
             }
         }
+        // The carpus's centres and placements are lengths too (carpus round
+        // 2: the pisiform carries muscle points and the series wrist hangs
+        // the hand from the row, so they must scale with the bones).
+        if let Some(carpus) = &mut self.carpus {
+            scale3(&mut carpus.radiocarpal_centre, length);
+            scale3(&mut carpus.midcarpal_centre, length);
+            for bone in &mut carpus.seated {
+                scale3(&mut bone.translation, length);
+            }
+            if let Some(pisiform) = &mut carpus.pisiform {
+                scale3(&mut pisiform.centre, length);
+                scale3(&mut pisiform.distal_pole, length);
+                scale3(&mut pisiform.ligament_end, length);
+                pisiform.fit_rms *= length;
+                pisiform.fit_greatest *= length;
+            }
+        }
         for muscle in &mut self.muscles {
             scale_muscle(muscle, length, mass);
         }

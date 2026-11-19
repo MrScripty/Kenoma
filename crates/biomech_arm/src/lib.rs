@@ -562,13 +562,15 @@ impl Arm {
             }
             let body = moved.as_ref().unwrap_or(body);
             links.extend(body_links(body, parent, links.len(), &mut coordinates)?);
+            // The row is listed before the hand (as beside it, after its
+            // parent), so that the bodies' meshes keep the model file's order.
+            bodies.extend(row);
             bodies.push(Body {
                 name: body.name.clone(),
                 link: links.len() - 1,
                 reference_origin: vector(&body.joint_centre),
                 meshes: body.meshes.clone(),
             });
-            bodies.extend(row);
         }
         // The two-row wrist as measured (the default, [`carpus`]): the hand
         // keeps turning on the radius about its own centre, and the
@@ -608,6 +610,52 @@ impl Arm {
                         link: rows.row_link,
                         reference_origin: vector(&found.radiocarpal_centre),
                         meshes: found.row_meshes.clone(),
+                    },
+                );
+            }
+        }
+        // The pisiform as its own body (carpus round 2): two driven turns
+        // from the hand's parent (the radius), after every other link,
+        // listed just after the proximal row.
+        if let Some((found, pisiform)) = definition
+            .carpus
+            .as_ref()
+            .and_then(|found| found.pisiform.as_ref().map(|p| (found, p)))
+        {
+            // The body that carries the wrist, or, with both wrist
+            // coordinates held, the hand (its turns are then constant).
+            let hand = definition
+                .bodies
+                .iter()
+                .find(|body| body.parent.is_some() && carpus::carries_wrist(found, body))
+                .or_else(|| definition.bodies.iter().find(|body| body.name == "hand"))
+                .ok_or_else(|| ArmError::Carpus("no body carries the wrist".into()))?;
+            let parent_name = hand.parent.clone().unwrap_or_default();
+            let on = bodies
+                .iter()
+                .find(|known| known.name == parent_name)
+                .map(|known| (known.link, known.reference_origin))
+                .ok_or_else(|| ArmError::Carpus(format!("no body `{parent_name}`")))?;
+            let free = (
+                coordinates.iter().position(|c| c.name == found.flexion),
+                coordinates.iter().position(|c| c.name == found.deviation),
+            );
+            if let Some((drives, link)) = carpus::pisiform_links(found, on, free, &mut links)? {
+                carpus_drives.extend(drives);
+                for known in &mut bodies {
+                    known.meshes.retain(|mesh| *mesh != pisiform.mesh);
+                }
+                let at = bodies
+                    .iter()
+                    .position(|known| known.name == carpus::PROXIMAL_ROW)
+                    .map_or(bodies.len(), |i| i + 1);
+                bodies.insert(
+                    at,
+                    Body {
+                        name: carpus::PISIFORM.into(),
+                        link,
+                        reference_origin: vector(&pisiform.centre),
+                        meshes: vec![pisiform.mesh.clone()],
                     },
                 );
             }

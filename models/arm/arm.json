@@ -170,27 +170,27 @@
           "source": "cdc-normal-rom"
         }
       ],
-      "mass": 0.7281599196,
+      "mass": 0.7272911004,
       "centre_of_mass": [
-        0.0865986042,
-        0.9615546518,
-        0.2284884997
+        0.0876225049,
+        0.9614628587,
+        0.2300701431
       ],
       "inertia": [
         [
-          0.0024170621,
-          0.0003533516,
-          -0.0000188777
+          0.0024383595,
+          0.0003701985,
+          -0.0000267127
         ],
         [
-          0.0003533516,
-          0.00081024,
-          0.0001879648
+          0.0003701985,
+          0.000834741,
+          0.0002085285
         ],
         [
-          -0.0000188777,
-          0.0001879648,
-          0.0021842295
+          -0.0000267127,
+          0.0002085285,
+          0.0021989683
         ]
       ],
       "meshes": [
@@ -222,27 +222,27 @@
           "source": "cdc-normal-rom"
         }
       ],
-      "mass": 0.3248400804,
+      "mass": 0.3257088996,
       "centre_of_mass": [
-        0.1016314976,
-        0.8924149545,
-        0.244672091
+        0.1031971735,
+        0.8921313873,
+        0.2470274721
       ],
       "inertia": [
         [
-          0.0013930437,
-          0.0002268467,
-          -0.0000109119
+          0.0014097802,
+          0.000247559,
+          -0.0000188729
         ],
         [
-          0.0002268467,
-          0.0003233325,
-          0.0001242335
+          0.000247559,
+          0.0003428215,
+          0.0001531109
         ],
         [
-          -0.0000109119,
-          0.0001242335,
-          0.0013220214
+          -0.0000188729,
+          0.0001531109,
+          0.0013404981
         ]
       ],
       "meshes": [
@@ -254,19 +254,19 @@
       "name": "hand",
       "parent": "radius",
       "joint_centre": [
-        0.1203737051,
-        0.8007479615,
-        0.2557054872
+        0.1231799603,
+        0.8002627443,
+        0.2599813033
       ],
       "joints": [
         {
           "coordinate": "wrist_flexion",
           "axis": [
-            0.1088911718,
-            0.1448558131,
-            0.9834426807
+            0.106798812,
+            0.1532022724,
+            0.982406778
           ],
-          "reference_angle": 0.0038760517,
+          "reference_angle": -0.0017889426,
           "range": [
             -1.3788101091,
             1.5184364492
@@ -276,11 +276,11 @@
         {
           "coordinate": "wrist_deviation",
           "axis": [
-            0.9732531941,
-            0.1857912153,
-            -0.1351289922
+            0.9727799965,
+            0.188265651,
+            -0.1351115205
           ],
-          "reference_angle": 0.0334656147,
+          "reference_angle": 0.0420512311,
           "range": [
             -0.4188790205,
             0.6981317008
@@ -290,25 +290,25 @@
       ],
       "mass": 0.3965,
       "centre_of_mass": [
-        0.1328312747,
-        0.7408983723,
-        0.2631416517
+        0.135821202,
+        0.7406321045,
+        0.2679062078
       ],
       "inertia": [
         [
-          0.0009234526,
-          0.0001056564,
-          -0.0000476031
+          0.0009194061,
+          0.0001067101,
+          -0.0000479143
         ],
         [
-          0.0001056564,
-          0.0004120373,
-          0.0000210071
+          0.0001067101,
+          0.0004116419,
+          0.0000227217
         ],
         [
-          -0.0000476031,
-          0.0000210071,
-          0.0006362578
+          -0.0000479143,
+          0.0000227217,
+          0.0006333988
         ]
       ],
       "meshes": [
@@ -366,27 +366,27 @@
       "name": "wrist_centre",
       "body": "hand",
       "at": [
-        0.1203737051,
-        0.8007479615,
-        0.2557054872
+        0.1231799603,
+        0.8002627443,
+        0.2599813033
       ]
     },
     {
       "name": "knuckle",
       "body": "hand",
       "at": [
-        0.1361427805,
-        0.7249889878,
-        0.2651183537
+        0.1391815321,
+        0.7247809218,
+        0.270012828
       ]
     },
     {
       "name": "grip",
       "body": "hand",
       "at": [
-        0.1574558386,
-        0.7684422111,
-        0.2563580507
+        0.1603641461,
+        0.7681698026,
+        0.2609437201
       ]
     },
     {
@@ -1310,7 +1310,7 @@
       "name": "extensor_carpi_radialis_longus",
       "peak_force": 158.5542256488,
       "optimal_fibre_length": 0.081,
-      "tendon_slack_length": 0.2066198897,
+      "tendon_slack_length": 0.2080878448,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -1325,17 +1325,17 @@
         {
           "body": "radius",
           "at": [
-            0.1090911872,
-            0.8186506696,
-            0.2732279132
+            0.1090001281,
+            0.8191250835,
+            0.2731940607
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1184820997,
-            0.7828709902,
-            0.2753098555
+            0.1212737333,
+            0.7826005923,
+            0.2797066753
           ]
         }
       ],
@@ -1357,7 +1357,7 @@
               ],
               "radius": 0.0049433496,
               "sense": "negative",
-              "least_turn": -0.89767683
+              "least_turn": -0.8976759242
             }
           }
         },
@@ -1367,18 +1367,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0097665451,
+              "radius": 0.0098652555,
               "sense": "positive",
-              "least_turn": -0.9283448946,
+              "least_turn": -0.8663393275,
               "held": true,
               "friction": 0.03
             }
@@ -1422,7 +1422,7 @@
       "name": "extensor_carpi_radialis_brevis",
       "peak_force": 170.2492143796,
       "optimal_fibre_length": 0.059,
-      "tendon_slack_length": 0.2191486835,
+      "tendon_slack_length": 0.2194025294,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1437,17 +1437,17 @@
         {
           "body": "radius",
           "at": [
-            0.107105521,
-            0.8178033852,
-            0.2705138018
+            0.107139494,
+            0.8182542284,
+            0.2705787047
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1136958641,
-            0.7806627557,
-            0.2638217596
+            0.1164899143,
+            0.7805775997,
+            0.2683071288
           ]
         }
       ],
@@ -1458,18 +1458,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0105760442,
+              "radius": 0.0109097126,
               "sense": "positive",
-              "least_turn": -1.1061983478,
+              "least_turn": -1.1363669284,
               "held": true,
               "friction": 0.03
             }
@@ -1513,7 +1513,7 @@
       "name": "extensor_carpi_ulnaris",
       "peak_force": 127.4148393156,
       "optimal_fibre_length": 0.041,
-      "tendon_slack_length": 0.2409448873,
+      "tendon_slack_length": 0.2423943019,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1528,17 +1528,17 @@
         {
           "body": "ulna",
           "at": [
-            0.1052542905,
-            0.8116622112,
-            0.2343997593
+            0.1053513137,
+            0.8115166802,
+            0.2346330178
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1231935975,
-            0.7778076702,
-            0.2352408462
+            0.1259693382,
+            0.7775123215,
+            0.2396452709
           ]
         }
       ],
@@ -1549,18 +1549,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.9732531941,
-                0.1857912153,
-                -0.1351289922
+                0.9727799965,
+                0.188265651,
+                -0.1351115205
               ],
-              "radius": 0.0116677433,
+              "radius": 0.0168435558,
               "sense": "negative",
-              "least_turn": -1.8410361733
+              "least_turn": -2.2528531393
             }
           }
         }
@@ -1588,7 +1588,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 259.8 to 303.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 260.6 to 306.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -1602,32 +1602,32 @@
       "name": "extensor_carpi_ulnaris_ulnar",
       "peak_force": 78.4450909575,
       "optimal_fibre_length": 0.041,
-      "tendon_slack_length": 0.074182495,
+      "tendon_slack_length": 0.0756514012,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "ulna",
           "at": [
-            0.0866164501,
-            0.893527695,
-            0.2271774828
+            0.0866497745,
+            0.8933914949,
+            0.2271918463
           ]
         },
         {
           "body": "ulna",
           "at": [
-            0.1073924892,
-            0.8122576877,
-            0.235333582
+            0.1074096885,
+            0.8120946685,
+            0.235342589
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1218401019,
-            0.780510964,
-            0.2347173135
+            0.124640363,
+            0.7801769532,
+            0.2391236292
           ]
         }
       ],
@@ -1638,18 +1638,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.9732531941,
-                0.1857912153,
-                -0.1351289922
+                0.9727799965,
+                0.188265651,
+                -0.1351115205
               ],
-              "radius": 0.0132039546,
+              "radius": 0.0169389287,
               "sense": "negative",
-              "least_turn": -1.8601899017
+              "least_turn": -2.3070659281
             }
           }
         }
@@ -1677,7 +1677,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 100.9 to 129.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 101.9 to 131.2 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -1691,7 +1691,7 @@
       "name": "flexor_carpi_radialis",
       "peak_force": 177.0922066977,
       "optimal_fibre_length": 0.063,
-      "tendon_slack_length": 0.2091369871,
+      "tendon_slack_length": 0.2114535835,
       "pennation": 0.0523598776,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1706,17 +1706,17 @@
         {
           "body": "radius",
           "at": [
-            0.1232687179,
-            0.8761997836,
-            0.2409082212
+            0.123265703,
+            0.8765893736,
+            0.2408543793
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1315973989,
-            0.7836389653,
-            0.2677776809
+            0.1343654108,
+            0.7827929406,
+            0.2723504878
           ]
         }
       ],
@@ -1727,18 +1727,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.013103102,
+              "radius": 0.0131900998,
               "sense": "negative",
-              "least_turn": -0.6539193938,
+              "least_turn": -0.5632012353,
               "held": true,
               "friction": 0.03
             }
@@ -1768,7 +1768,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 235.9 to 308.2 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 238.4 to 310.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -1780,9 +1780,9 @@
     },
     {
       "name": "flexor_carpi_ulnaris",
-      "peak_force": 259.490680372,
+      "peak_force": 193.6578947616,
       "optimal_fibre_length": 0.051,
-      "tendon_slack_length": 0.2130666077,
+      "tendon_slack_length": 0.2272957247,
       "pennation": 0.2094395102,
       "tendon_strain_at_peak_force": 0.05,
       "points": [
@@ -1797,43 +1797,37 @@
         {
           "body": "ulna",
           "at": [
-            0.1073794776,
-            0.8697280007,
-            0.2211239582
+            0.10738812,
+            0.8696239774,
+            0.2211766324
+          ]
+        },
+        {
+          "body": "pisiform",
+          "at": [
+            0.1359783529,
+            0.799287783,
+            0.2406944096
+          ]
+        },
+        {
+          "body": "pisiform",
+          "at": [
+            0.1358893269,
+            0.793159352,
+            0.2422676
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1326849133,
-            0.7972798961,
-            0.2350169877
+            0.1332299927,
+            0.7863655976,
+            0.2476417449
           ]
         }
       ],
-      "wraps": [
-        {
-          "after_point": 1,
-          "body": "radius",
-          "surface": {
-            "cylinder": {
-              "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
-              ],
-              "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
-              ],
-              "radius": 0.013879108,
-              "sense": "negative",
-              "least_turn": -1.7116476734
-            }
-          }
-        }
-      ],
+      "wraps": [],
       "provenance": [
         {
           "of": "optimal_fibre_length, pennation",
@@ -1845,7 +1839,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1473 (26.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 19.4 cm³: the 26.1 cm³ enclosed by the atlas surface FJ1473 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
         },
         {
           "of": "path",
@@ -1857,21 +1851,27 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 233.7 to 292.2 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 248.6 to 305.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. 3.68 (SD 0.31) per cent at a load of the muscle's cross-section times 22.5 N/cm2, the largest of the five wrist movers measured (registry id loren1995; abstract only); 8.3 per cent at the model's peak force in proportion, an upper bound; 5 per cent, the high end of the range set for the forearm's tendons, is used."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.7463: Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
         }
       ]
     },
     {
       "name": "flexor_carpi_ulnaris_ulnar",
-      "peak_force": 202.4356781031,
+      "peak_force": 151.0777465683,
       "optimal_fibre_length": 0.051,
-      "tendon_slack_length": 0.1393705466,
+      "tendon_slack_length": 0.1545568548,
       "pennation": 0.2094395102,
       "tendon_strain_at_peak_force": 0.05,
       "points": [
@@ -1886,43 +1886,37 @@
         {
           "body": "ulna",
           "at": [
-            0.1073794776,
-            0.8697280007,
-            0.2211239582
+            0.10738812,
+            0.8696239774,
+            0.2211766324
+          ]
+        },
+        {
+          "body": "pisiform",
+          "at": [
+            0.1359783529,
+            0.799287783,
+            0.2406944096
+          ]
+        },
+        {
+          "body": "pisiform",
+          "at": [
+            0.1358893269,
+            0.793159352,
+            0.2422676
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1326849133,
-            0.7972798961,
-            0.2350169877
+            0.1332299927,
+            0.7863655976,
+            0.2476417449
           ]
         }
       ],
-      "wraps": [
-        {
-          "after_point": 1,
-          "body": "radius",
-          "surface": {
-            "cylinder": {
-              "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
-              ],
-              "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
-              ],
-              "radius": 0.0125396762,
-              "sense": "negative",
-              "least_turn": -1.7116476734
-            }
-          }
-        }
-      ],
+      "wraps": [],
       "provenance": [
         {
           "of": "optimal_fibre_length, pennation",
@@ -1934,7 +1928,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1518 (20.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 15.2 cm³: the 20.3 cm³ enclosed by the atlas surface FJ1518 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
         },
         {
           "of": "path",
@@ -1946,13 +1940,19 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 166.1 to 212.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 181.0 to 227.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. 3.68 (SD 0.31) per cent at a load of the muscle's cross-section times 22.5 N/cm2, the largest of the five wrist movers measured (registry id loren1995; abstract only); 8.3 per cent at the model's peak force in proportion, an upper bound; 5 per cent, the high end of the range set for the forearm's tendons, is used."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.7463: Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
         }
       ]
     },
@@ -1960,7 +1960,7 @@
       "name": "palmaris_longus",
       "peak_force": 124.9737019039,
       "optimal_fibre_length": 0.064,
-      "tendon_slack_length": 0.198098463,
+      "tendon_slack_length": 0.199665515,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1975,17 +1975,17 @@
         {
           "body": "radius",
           "at": [
-            0.1229118896,
-            0.8744121428,
-            0.2301570704
+            0.122876106,
+            0.874607605,
+            0.230111432
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1395077089,
-            0.793962013,
-            0.2538228367
+            0.14231147,
+            0.7936851899,
+            0.2582195523
           ]
         }
       ],
@@ -1996,18 +1996,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0175290608,
+              "radius": 0.0174215173,
               "sense": "negative",
-              "least_turn": -1.4284383086
+              "least_turn": -1.3992068685
             }
           }
         }
@@ -2035,7 +2035,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 223.1 to 300.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 224.4 to 302.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2049,7 +2049,7 @@
       "name": "flexor_digitorum_superficialis",
       "peak_force": 320.7233759007,
       "optimal_fibre_length": 0.0755,
-      "tendon_slack_length": 0.3024817421,
+      "tendon_slack_length": 0.3040399662,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2064,25 +2064,25 @@
         {
           "body": "radius",
           "at": [
-            0.1171676459,
-            0.8734830839,
-            0.2318574642
+            0.1171346705,
+            0.873647664,
+            0.2318277691
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1330413379,
-            0.7947365769,
-            0.251829206
+            0.1358665031,
+            0.7943662294,
+            0.2564352329
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1631527539,
-            0.68368853,
-            0.2844394523
+            0.16597874,
+            0.6834451084,
+            0.2888419411
           ]
         }
       ],
@@ -2093,18 +2093,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0122185208,
+              "radius": 0.0112755677,
               "sense": "negative",
-              "least_turn": -1.3302672884,
+              "least_turn": -1.2728366137,
               "held": true,
               "friction": 0.03
             }
@@ -2134,7 +2134,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 352.7 to 402.5 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 355.1 to 403.2 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2148,7 +2148,7 @@
       "name": "flexor_digitorum_superficialis_radial",
       "peak_force": 112.8097229605,
       "optimal_fibre_length": 0.0755,
-      "tendon_slack_length": 0.2226496685,
+      "tendon_slack_length": 0.2242076013,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2163,25 +2163,25 @@
         {
           "body": "radius",
           "at": [
-            0.1171676459,
-            0.8734830839,
-            0.2318574642
+            0.1171346705,
+            0.873647664,
+            0.2318277691
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1330413379,
-            0.7947365769,
-            0.251829206
+            0.1358665031,
+            0.7943662294,
+            0.2564352329
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1631527539,
-            0.68368853,
-            0.2844394523
+            0.16597874,
+            0.6834451084,
+            0.2888419411
           ]
         }
       ],
@@ -2192,18 +2192,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0122185208,
+              "radius": 0.0112755677,
               "sense": "negative",
-              "least_turn": -1.3302672884,
+              "least_turn": -1.2728366137,
               "held": true,
               "friction": 0.03
             }
@@ -2233,7 +2233,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 277.6 to 318.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 280.0 to 318.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2247,7 +2247,7 @@
       "name": "flexor_digitorum_profundus",
       "peak_force": 348.8063858652,
       "optimal_fibre_length": 0.0786,
-      "tendon_slack_length": 0.2112240298,
+      "tendon_slack_length": 0.2126685402,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2262,25 +2262,25 @@
         {
           "body": "radius",
           "at": [
-            0.1101783258,
-            0.8729379352,
-            0.2375995887
+            0.1101243949,
+            0.8731220649,
+            0.2375863305
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1298012591,
-            0.794076494,
-            0.2519445641
+            0.132703265,
+            0.7937355995,
+            0.2567358538
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1801000734,
-            0.6714391973,
-            0.2738434087
+            0.1828858779,
+            0.6711506084,
+            0.2782286584
           ]
         }
       ],
@@ -2291,18 +2291,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0090648885,
+              "radius": 0.0085364093,
               "sense": "negative",
-              "least_turn": -1.0940248338,
+              "least_turn": -1.0058125959,
               "held": true,
               "friction": 0.03
             }
@@ -2332,7 +2332,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 272.7 to 305.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 274.7 to 306.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2346,40 +2346,40 @@
       "name": "flexor_pollicis_longus",
       "peak_force": 50.3379862722,
       "optimal_fibre_length": 0.055,
-      "tendon_slack_length": 0.1393322498,
+      "tendon_slack_length": 0.1403438047,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
         {
           "body": "radius",
           "at": [
-            0.0956557095,
-            0.9047209419,
-            0.2528459757
+            0.0955357084,
+            0.9050664526,
+            0.2528077816
           ]
         },
         {
           "body": "radius",
           "at": [
-            0.1032676463,
-            0.8744001741,
-            0.2558366822
+            0.103131618,
+            0.8747954042,
+            0.2557820262
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1314514523,
-            0.7962196251,
-            0.2664289284
+            0.1341242588,
+            0.7958531543,
+            0.2704026463
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1625610448,
-            0.7390278715,
-            0.3118026575
+            0.1654045088,
+            0.7386285701,
+            0.3162292568
           ]
         }
       ],
@@ -2390,18 +2390,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.008305671,
+              "radius": 0.0078594694,
               "sense": "negative",
-              "least_turn": -0.9676695206,
+              "least_turn": -0.8812655382,
               "held": true,
               "friction": 0.03
             }
@@ -2431,7 +2431,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 176.5 to 211.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 179.0 to 210.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2445,7 +2445,7 @@
       "name": "extensor_digitorum",
       "peak_force": 218.4881249403,
       "optimal_fibre_length": 0.0677,
-      "tendon_slack_length": 0.3263310437,
+      "tendon_slack_length": 0.3262126637,
       "pennation": 0.0506145483,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -2460,25 +2460,25 @@
         {
           "body": "radius",
           "at": [
-            0.102880743,
-            0.8139835091,
-            0.2520797426
+            0.1028737009,
+            0.8140567299,
+            0.2521123811
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1327314463,
-            0.7232897738,
-            0.2571572159
+            0.1355927579,
+            0.7229318257,
+            0.2618239314
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1570941753,
-            0.6834324635,
-            0.2792239186
+            0.1596277412,
+            0.6836598959,
+            0.2834471508
           ]
         }
       ],
@@ -2489,18 +2489,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0120938304,
+              "radius": 0.0119683027,
               "sense": "positive",
-              "least_turn": -0.6694283717,
+              "least_turn": -0.7033158607,
               "held": true,
               "friction": 0.03
             }
@@ -2530,7 +2530,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 368.6 to 419.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 368.4 to 419.2 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2544,7 +2544,7 @@
       "name": "extensor_digiti_minimi",
       "peak_force": 50.1392849309,
       "optimal_fibre_length": 0.068,
-      "tendon_slack_length": 0.2676615988,
+      "tendon_slack_length": 0.268119316,
       "pennation": 0.0523598776,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -2559,17 +2559,17 @@
         {
           "body": "radius",
           "at": [
-            0.1052481538,
-            0.8127046443,
-            0.2409499627
+            0.1052927517,
+            0.8126274171,
+            0.2409993136
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1404280396,
-            0.7274196015,
-            0.2299582883
+            0.1431330422,
+            0.7277313457,
+            0.2345417075
           ]
         }
       ],
@@ -2580,18 +2580,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0081506143,
+              "radius": 0.0083246915,
               "sense": "positive",
-              "least_turn": -0.316260273,
+              "least_turn": -0.4448109371,
               "held": true,
               "friction": 0.03
             }
@@ -2621,7 +2621,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 309.5 to 361.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 310.6 to 361.5 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2635,7 +2635,7 @@
       "name": "extensor_indicis",
       "peak_force": 25.9978772274,
       "optimal_fibre_length": 0.059,
-      "tendon_slack_length": 0.14871094,
+      "tendon_slack_length": 0.1577243714,
       "pennation": 0.1047197551,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -2650,25 +2650,25 @@
         {
           "body": "radius",
           "at": [
-            0.1070355105,
-            0.8149071969,
-            0.2524295345
+            0.1070227645,
+            0.8150127505,
+            0.2523583229
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1284495302,
-            0.725694589,
-            0.2836856061
+            0.1304319511,
+            0.7252975512,
+            0.2878568928
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1702795758,
-            0.6704010676,
-            0.3060920383
+            0.1786261023,
+            0.6644953953,
+            0.3117882646
           ]
         }
       ],
@@ -2679,18 +2679,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0119386702,
+              "radius": 0.0131697513,
               "sense": "positive",
-              "least_turn": -0.6053624698,
+              "least_turn": -0.648248473,
               "held": true,
               "friction": 0.03
             }
@@ -2720,7 +2720,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 187.7 to 227.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 195.0 to 237.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2734,7 +2734,7 @@
       "name": "extensor_pollicis_longus",
       "peak_force": 46.9599139096,
       "optimal_fibre_length": 0.054,
-      "tendon_slack_length": 0.1516052691,
+      "tendon_slack_length": 0.1550880983,
       "pennation": 0.1047197551,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -2749,17 +2749,17 @@
         {
           "body": "radius",
           "at": [
-            0.1020717473,
-            0.8153489587,
-            0.2617097442
+            0.1018832869,
+            0.8154970017,
+            0.2615071044
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1596012617,
-            0.7367494528,
-            0.3179543674
+            0.1622824684,
+            0.7365773238,
+            0.3222414592
           ]
         }
       ],
@@ -2770,18 +2770,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.1088911718,
-                0.1448558131,
-                0.9834426807
+                0.106798812,
+                0.1532022724,
+                0.982406778
               ],
-              "radius": 0.0106070534,
+              "radius": 0.0106761561,
               "sense": "positive",
-              "least_turn": -0.4012038341,
+              "least_turn": -0.478464131,
               "held": true,
               "friction": 0.03
             }
@@ -2811,7 +2811,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 184.9 to 225.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 190.2 to 227.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2825,7 +2825,7 @@
       "name": "extensor_pollicis_brevis",
       "peak_force": 50.3979660894,
       "optimal_fibre_length": 0.037,
-      "tendon_slack_length": 0.0802790697,
+      "tendon_slack_length": 0.0830168965,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -2840,17 +2840,17 @@
         {
           "body": "radius",
           "at": [
-            0.1040784569,
-            0.8176300307,
-            0.2733945084
+            0.1038196337,
+            0.8179710441,
+            0.2731115854
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1448159059,
-            0.7619706051,
-            0.3089512996
+            0.1475671061,
+            0.7617078401,
+            0.3132902292
           ]
         }
       ],
@@ -2861,18 +2861,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.9732531941,
-                0.1857912153,
-                -0.1351289922
+                0.9727799965,
+                0.188265651,
+                -0.1351115205
               ],
-              "radius": 0.0100247002,
+              "radius": 0.0133348824,
               "sense": "positive",
-              "least_turn": -1.9297433503
+              "least_turn": -1.5486546103
             }
           }
         }
@@ -2900,7 +2900,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 98.7 to 135.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 102.2 to 137.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2914,32 +2914,32 @@
       "name": "abductor_pollicis_longus",
       "peak_force": 213.0424901248,
       "optimal_fibre_length": 0.038,
-      "tendon_slack_length": 0.0796382626,
+      "tendon_slack_length": 0.0839019178,
       "pennation": 0.1396263402,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "radius",
           "at": [
-            0.090340575,
-            0.8943868434,
-            0.2514519133
+            0.0899246578,
+            0.8958489322,
+            0.2509926811
           ]
         },
         {
           "body": "radius",
           "at": [
-            0.1100956835,
-            0.8194155942,
-            0.276711516
+            0.1098821926,
+            0.8199045111,
+            0.2765109391
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.128241472,
-            0.7919873638,
-            0.2870226211
+            0.1310736477,
+            0.791609914,
+            0.2914326858
           ]
         }
       ],
@@ -2950,18 +2950,18 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1203737051,
-                0.8007479615,
-                0.2557054872
+                0.1231799603,
+                0.8002627443,
+                0.2599813033
               ],
               "axis": [
-                0.9732531941,
-                0.1857912153,
-                -0.1351289922
+                0.9727799965,
+                0.188265651,
+                -0.1351115205
               ],
-              "radius": 0.0150456979,
+              "radius": 0.017713809,
               "sense": "positive",
-              "least_turn": -1.9525556374
+              "least_turn": -1.9578763139
             }
           }
         }
@@ -2989,7 +2989,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 102.8 to 131.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 107.8 to 135.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4879,18 +4879,18 @@
   ],
   "grasp": {
     "joint_centre": [
-      0.1367671104,
-      0.7285983608,
-      0.2574397613
+      0.1396054801,
+      0.7282433791,
+      0.2618958052
     ],
     "joint": {
       "coordinate": "grasp",
       "axis": [
-        -0.1067490906,
-        0.1006829846,
-        0.9891751959
+        -0.1099105652,
+        0.1080122053,
+        0.9880551762
       ],
-      "reference_angle": 0.2759981117,
+      "reference_angle": 0.2706877238,
       "range": [
         0.0,
         1.5707963268
@@ -4899,9 +4899,9 @@
     },
     "mass": 0.1122894781,
     "centre_of_mass": [
-      0.1539306508,
-      0.6998789025,
-      0.2644197166
+      0.1567610986,
+      0.6995035593,
+      0.2688288699
     ],
     "inertia": [
       [
@@ -4938,26 +4938,26 @@
       {
         "muscle": "flexor_digitorum_superficialis",
         "on_hand": [
-          0.1330413379,
-          0.7947365769,
-          0.251829206
+          0.1358665031,
+          0.7943662294,
+          0.2564352329
         ],
         "on_fingers": [
-          0.1590350427,
-          0.7126494047,
-          0.2629896009
+          0.1617602359,
+          0.7123739454,
+          0.2682788652
         ],
         "knuckle": {
           "cylinder": {
             "point": [
-              0.1367671104,
-              0.7285983608,
-              0.2574397613
+              0.1396054801,
+              0.7282433791,
+              0.2618958052
             ],
             "axis": [
-              -0.1067490906,
-              0.1006829846,
-              0.9891751959
+              -0.1099105652,
+              0.1080122053,
+              0.9880551762
             ],
             "radius": 0.0124,
             "sense": "negative",
@@ -4972,26 +4972,26 @@
       {
         "muscle": "flexor_digitorum_superficialis_radial",
         "on_hand": [
-          0.1330413379,
-          0.7947365769,
-          0.251829206
+          0.1358665031,
+          0.7943662294,
+          0.2564352329
         ],
         "on_fingers": [
-          0.1590350427,
-          0.7126494047,
-          0.2629896009
+          0.1617602359,
+          0.7123739454,
+          0.2682788652
         ],
         "knuckle": {
           "cylinder": {
             "point": [
-              0.1367671104,
-              0.7285983608,
-              0.2574397613
+              0.1396054801,
+              0.7282433791,
+              0.2618958052
             ],
             "axis": [
-              -0.1067490906,
-              0.1006829846,
-              0.9891751959
+              -0.1099105652,
+              0.1080122053,
+              0.9880551762
             ],
             "radius": 0.0124,
             "sense": "negative",
@@ -5006,26 +5006,26 @@
       {
         "muscle": "flexor_digitorum_profundus",
         "on_hand": [
-          0.1298012591,
-          0.794076494,
-          0.2519445641
+          0.132703265,
+          0.7937355995,
+          0.2567358538
         ],
         "on_fingers": [
-          0.1581996643,
-          0.7122662368,
-          0.263336282
+          0.1609030323,
+          0.7120142593,
+          0.2688063887
         ],
         "knuckle": {
           "cylinder": {
             "point": [
-              0.1367671104,
-              0.7285983608,
-              0.2574397613
+              0.1396054801,
+              0.7282433791,
+              0.2618958052
             ],
             "axis": [
-              -0.1067490906,
-              0.1006829846,
-              0.9891751959
+              -0.1099105652,
+              0.1080122053,
+              0.9880551762
             ],
             "radius": 0.0115,
             "sense": "negative",
@@ -5040,26 +5040,26 @@
       {
         "muscle": "extensor_digitorum",
         "on_hand": [
-          0.1301566599,
-          0.7219176624,
-          0.257019012
+          0.1330013536,
+          0.7215543517,
+          0.2616862481
         ],
         "on_fingers": [
-          0.1417826669,
-          0.7031577452,
-          0.2601831332
+          0.1445555028,
+          0.702835667,
+          0.2650178125
         ],
         "knuckle": {
           "cylinder": {
             "point": [
-              0.1367671104,
-              0.7285983608,
-              0.2574397613
+              0.1396054801,
+              0.7282433791,
+              0.2618958052
             ],
             "axis": [
-              -0.1067490906,
-              0.1006829846,
-              0.9891751959
+              -0.1099105652,
+              0.1080122053,
+              0.9880551762
             ],
             "radius": 0.0074,
             "sense": "positive",
@@ -5074,26 +5074,26 @@
       {
         "muscle": "extensor_indicis",
         "on_hand": [
-          0.1270013914,
-          0.7249228715,
-          0.283607876
+          0.1296510534,
+          0.7248824611,
+          0.2878154031
         ],
         "on_fingers": [
-          0.1389067994,
-          0.7058701891,
-          0.2868319484
+          0.1416379536,
+          0.7057028247,
+          0.2912454968
         ],
         "knuckle": {
           "cylinder": {
             "point": [
-              0.1367671104,
-              0.7285983608,
-              0.2574397613
+              0.1396054801,
+              0.7282433791,
+              0.2618958052
             ],
             "axis": [
-              -0.1067490906,
-              0.1006829846,
-              0.9891751959
+              -0.1099105652,
+              0.1080122053,
+              0.9880551762
             ],
             "radius": 0.0074,
             "sense": "positive",
@@ -5108,26 +5108,26 @@
       {
         "muscle": "extensor_digiti_minimi",
         "on_hand": [
-          0.1309881919,
-          0.7223890784,
-          0.2294515964
+          0.1336204135,
+          0.7226748601,
+          0.2340362942
         ],
         "on_fingers": [
-          0.1446980171,
-          0.7004080621,
-          0.2331684564
+          0.1475524004,
+          0.6998905314,
+          0.2380768157
         ],
         "knuckle": {
           "cylinder": {
             "point": [
-              0.1367671104,
-              0.7285983608,
-              0.2574397613
+              0.1396054801,
+              0.7282433791,
+              0.2618958052
             ],
             "axis": [
-              -0.1067490906,
-              0.1006829846,
-              0.9891751959
+              -0.1099105652,
+              0.1080122053,
+              0.9880551762
             ],
             "radius": 0.0074,
             "sense": "positive",
@@ -5151,17 +5151,17 @@
         {
           "body": "hand",
           "at": [
-            0.1355050334,
-            0.7657136729,
-            0.2535257873
+            0.1382290547,
+            0.7652911258,
+            0.2576927074
           ]
         },
         {
           "body": "fingers",
           "at": [
-            0.1494839069,
-            0.7185433527,
-            0.2598355701
+            0.1522997162,
+            0.7181880517,
+            0.2644071313
           ]
         }
       ],
@@ -5172,14 +5172,14 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.1367671104,
-                0.7285983608,
-                0.2574397613
+                0.1396054801,
+                0.7282433791,
+                0.2618958052
               ],
               "axis": [
-                -0.1067490906,
-                0.1006829846,
-                0.9891751959
+                -0.1099105652,
+                0.1080122053,
+                0.9880551762
               ],
               "radius": 0.0066,
               "sense": "negative",
@@ -5200,21 +5200,21 @@
     },
     "handle": {
       "centre": [
-        0.1574558386,
-        0.7684422111,
-        0.2563580507
+        0.1603641461,
+        0.7681698026,
+        0.2609437201
       ],
       "normal": [
-        0.9732531942,
-        0.1857912155,
-        -0.1351289909
+        0.9727799967,
+        0.1882656512,
+        -0.1351115194
       ],
       "radius": 0.024,
       "closure": 1.0646508437,
       "friction": 0.45,
       "wrap": 1.22,
       "stiffness": 27000.0,
-      "damping": 135.1252501219
+      "damping": 135.6358029681
     },
     "provenance": [
       {
@@ -6557,28 +6557,28 @@
     "flexion": "wrist_flexion",
     "deviation": "wrist_deviation",
     "flexion_axis": [
-      0.1088911718,
-      0.1448558131,
-      0.9834426807
+      0.106798812,
+      0.1532022724,
+      0.982406778
     ],
     "deviation_axis": [
-      0.9732531941,
-      0.1857912153,
-      -0.1351289922
+      0.9727799965,
+      0.188265651,
+      -0.1351115205
     ],
     "reference_angles": [
-      0.0038760517,
-      0.0334656147
+      -0.0017889426,
+      0.0420512311
     ],
     "radiocarpal_centre": [
-      0.119034,
-      0.8021377,
-      0.2541118
+      0.1218645,
+      0.8017624,
+      0.258521
     ],
     "midcarpal_centre": [
-      0.1203737051,
-      0.8007479615,
-      0.2557054872
+      0.1231799603,
+      0.8002627443,
+      0.2599813033
     ],
     "coupling": {
       "fe_per_fe": 0.61,
@@ -6586,6 +6586,7 @@
       "rud_per_fe": 0.0,
       "rud_per_rud": 0.32
     },
+    "series": true,
     "coupling_range": {
       "fe_per_fe": [
         0.45,
@@ -6603,10 +6604,537 @@
     "row_meshes": [
       "FJ3383",
       "FJ3374",
-      "FJ3390",
-      "FJ3382"
+      "FJ3390"
     ],
+    "hand_seated": true,
+    "pisiform": {
+      "mesh": "FJ3382",
+      "centre": [
+        0.1218645,
+        0.8017624,
+        0.258521
+      ],
+      "coupling": {
+        "fe_per_fe": 0.61,
+        "fe_per_rud": -0.7,
+        "rud_per_fe": 0.0,
+        "rud_per_rud": 0.32
+      },
+      "distal_pole": [
+        0.1358893269,
+        0.793159352,
+        0.2422676
+      ],
+      "ligament_end": [
+        0.1332299927,
+        0.7863655976,
+        0.2476417449
+      ],
+      "fit_rms": 0.0063478991,
+      "fit_greatest": 0.0183622295,
+      "note": "Derived (carpus round 2, item 5; crates/arm_builder/src/pisiform.rs). The pisiform is its own body, the sesamoid of flexor carpi ulnaris: FCU inserts on it and runs on from its distal pole along the pisohamate and pisometacarpal ligaments, 0.0 mm, to the middle of the hook of the hamate and the palmar base of the fifth metacarpal (8.9 mm apart) on the hand (R18d section 4.1). It rides on the triquetrum with the proximal row (R19a section 5.5), by the row's coupling about the radiocarpal centre; the path's ligament stretch is taken as the tendon's. Sensitivity (judgement: the pisiform's motion is not in the open data; akhbari2019 would give it): if the pisiform kept the triquetrum's attitude and its contact with the pisotriquetral facet (9 triquetrum vertices within 3 mm of it) and slid on the facet as far as keeps the ligaments at their length, it would move up to 18.4 mm from the row over four fifths of the wrist's ranges (81 poses); two driven turns fitted to that rule (flexion 0.566 per degree of wrist flexion and -0.373 per degree of ulnar deviation, ulnar deviation 0.162 and 0.550, about a centre 6.8 mm from the radiocarpal centre) leave its vertices 5.90 mm (root mean square) and 15.69 mm (greatest) from the rule."
+    },
     "seated": [
+      {
+        "mesh": "FJ1471",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3193",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3194",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3196",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3197",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3198",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3292",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3303",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3304",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3306",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3322",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3323",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3325",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3326",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3327",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3350",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3352",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3354",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3356",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
+      {
+        "mesh": "FJ3358",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
+        ]
+      },
       {
         "mesh": "FJ3361",
         "rotation": [
@@ -6627,34 +7155,34 @@
           ]
         ],
         "translation": [
-          0.0028304,
-          -0.0003753,
-          0.0044092
+          0.0028304478,
+          -0.0003753432,
+          0.0044091533
         ]
       },
       {
         "mesh": "FJ3367",
         "rotation": [
           [
-            0.9706,
-            0.2231,
-            -0.0899
+            0.970628127,
+            0.223149404,
+            -0.089918756
           ],
           [
-            -0.2168,
-            0.9733,
-            0.0755
+            -0.216770854,
+            0.97329986,
+            0.075483642
           ],
           [
-            0.1044,
-            -0.0538,
-            0.9931
+            0.104362042,
+            -0.05377478,
+            0.993084507
           ]
         ],
         "translation": [
-          -0.1480623,
-          0.0285467,
-          0.0357639
+          -0.1480622541,
+          0.0285466597,
+          0.0357639444
         ]
       },
       {
@@ -6677,109 +7205,109 @@
           ]
         ],
         "translation": [
-          0.0026147,
-          0.0022343,
-          0.0079418
+          0.0026147366,
+          0.0022343291,
+          0.007941793
         ]
       },
       {
         "mesh": "FJ3382",
         "rotation": [
           [
-            0.995,
-            -0.0961,
-            -0.0276
+            0.994990119,
+            -0.096090102,
+            -0.027592684
           ],
           [
-            0.0996,
-            0.9294,
-            0.3553
+            0.099611338,
+            0.929413966,
+            0.35534105
           ],
           [
-            -0.0085,
-            -0.3563,
-            0.9343
+            -0.008499732,
+            -0.356309378,
+            0.934329376
           ]
         ],
         "translation": [
-          0.0870349,
-          -0.0382632,
-          0.3058766
+          0.0870349273,
+          -0.0382632054,
+          0.3058765911
         ]
       },
       {
         "mesh": "FJ3383",
         "rotation": [
           [
-            0.755,
-            -0.2615,
-            0.6013
+            0.755030082,
+            -0.261481164,
+            0.601296247
           ],
           [
-            0.4143,
-            0.901,
-            -0.1284
+            0.414295112,
+            0.901041506,
+            -0.128389111
           ],
           [
-            -0.5082,
-            0.3461,
-            0.7886
+            -0.508221542,
+            0.346051737,
+            0.788643811
           ]
         ],
         "translation": [
-          0.0864098,
-          0.0629835,
-          -0.1563117
+          0.0864097879,
+          0.0629835337,
+          -0.1563117284
         ]
       },
       {
         "mesh": "FJ3388",
         "rotation": [
           [
-            0.9235,
-            0.3835,
-            -0.0104
+            0.923475941,
+            0.383515141,
+            -0.010407784
           ],
           [
-            -0.3808,
-            0.9195,
-            0.0973
+            -0.38078208,
+            0.91953459,
+            0.09726842
           ],
           [
-            0.0469,
-            -0.0859,
-            0.9952
+            0.04687423,
+            -0.085861948,
+            0.995203764
           ]
         ],
         "translation": [
-          -0.2897746,
-          0.0862089,
-          0.0707772
+          -0.2897745874,
+          0.0862089153,
+          0.0707771751
         ]
       },
       {
         "mesh": "FJ3389",
         "rotation": [
           [
-            0.9356,
-            0.353,
-            0.0117
+            0.935551844,
+            0.352994376,
+            0.011735298
           ],
           [
-            -0.3531,
-            0.9356,
-            0.0034
+            -0.353053753,
+            0.935596945,
+            0.003376951
           ],
           [
-            -0.0098,
-            -0.0073,
-            0.9999
+            -0.009787464,
+            -0.007302504,
+            0.999925437
           ]
         ],
         "translation": [
-          -0.2712081,
-          0.0954493,
-          0.012354
+          -0.2712080716,
+          0.0954493228,
+          0.0123540199
         ]
       },
       {
@@ -6802,9 +7330,9 @@
           ]
         ],
         "translation": [
-          0.0015865,
-          0.0030528,
-          0.0057846
+          0.0015865476,
+          0.0030528453,
+          0.0057845541
         ]
       }
     ],
@@ -6819,13 +7347,25 @@
         "of": "radiocarpal_centre, midcarpal_centre",
         "kind": "derived",
         "source": "andreassen2026data",
-        "note": "Measured (computed). Radiocarpal centre 2 mm and midcarpal centre 4.5 mm distal to the capitate's proximal pole along the radius' long axis, scaled 0.95 to the atlas carpus: the scaphoid's and lunate's helical axes pass 1.6 to 3.6 mm from that pole, and the hand's flexion axes cross 4.0 to 4.7 mm distal to it, median scatter 1.5 to 2.1 mm (andreassen2026data; R19a sections 3.5 and 4.1; rainbow2012). Placed on the capitate as the hand carries it (carpus_seating.json, line_model). The midcarpal centre is the hand's joint centre of the rigid wrist (the capitate head), 1.6 mm from the measured one and within the axes' median scatter; it lies 2.5 mm from the radiocarpal centre."
+        "note": "Measured (computed). Radiocarpal centre 2 mm and midcarpal centre 4.5 mm distal to the capitate's proximal pole along the radius' long axis, scaled 0.95 to the atlas carpus: the scaphoid's and lunate's helical axes pass 1.6 to 3.6 mm from that pole, and the hand's flexion axes cross 4.0 to 4.7 mm distal to it, median scatter 1.5 to 2.1 mm (andreassen2026data; R19a sections 3.5 and 4.1; rainbow2012). Placed on the capitate as the hand carries it (carpus_seating.json, line_model). The midcarpal centre is the hand's joint centre of the rigid wrist (the capitate head), 1.5 mm from the measured one and within the axes' median scatter; it lies 2.5 mm from the radiocarpal centre."
       },
       {
         "of": "seated",
         "kind": "derived",
         "source": "andreassen2026data",
-        "note": "Each carpal bone moved onto the mean relation of three living wrists' static CT to their radius, carried to the atlas hand's posture by the coupling, with every joint space inside the participants' range (tools/research/carpus1/carpus_reseat.py; carpus-round1.md section 2). For drawing and for the full carpus; the line model's hand is not moved."
+        "note": "Each carpal bone moved onto the mean relation of three living wrists' static CT to their radius, carried to the atlas hand's posture by the coupling, with every joint space inside the participants' range (tools/research/carpus1/carpus_reseat.py; carpus-round1.md section 2)."
+      },
+      {
+        "of": "hand_seated",
+        "kind": "derived",
+        "source": "andreassen2026data",
+        "note": "Derived (carpus round 2, item 1, the owner's approval of 2026-11-19; reports/carpus-round2.md section 1). The atlas hand sits 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal of where three living wrists' static CT put it on the radius (andreassen2026data; carpus-round1.md section 2.3). Every surface is measured where the seated wrist has it (crates/arm_builder/src/hand_seat.rs): each carpal bone at its adopted pose (carpus_seating.json, adopted; the scaphoid, pisiform, trapezium, trapezoid and hamate re-posed), the metacarpals, phalanges and flexor retinaculum moved with the capitate by 5.25 mm, the forearm bones as drawn, and the surfaces of the muscles that end on the hand or the carpus moved by a share of the hand's move that rises linearly along the forearm from none at the lunate's proximal pole (the radiocarpal joint) to all at the midcarpal centre (judgement: no source measures how the soft tissue over the carpus follows a re-seated hand); every other surface as drawn. A muscle's volume, and so its peak force, is that of its surface as drawn. The wrist centre, the knuckle, the tendons' attachments on the hand and every surface measured on the hand follow. The hand moved by (-4.41, -2.83, -0.38) mm in atlas axes (5.25 mm); the muscles ending on the hand take the move from -9.1 to 2.4 mm along the forearm from the atlas's radiocarpal centre."
+      },
+      {
+        "of": "series",
+        "kind": "derived",
+        "source": "andreassen2026data",
+        "note": "Derived (carpus round 2, item 2, the owner's approval of 2026-11-19; reports/carpus-round2.md section 2). The hand hangs from the proximal row: two driven turns at the midcarpal centre undo the row's turn and the hand's two free turns follow, so the hand's orientation is exactly its coordinates' and its centre travels with the row (up to 2.5 mm over the wrist's range), as the radiocarpal and midcarpal joints are in series in the wrist (R18d section 4.1). The wrist's cylinders ride on the row and are re-derived for the two joints by the builder's own rule, each as large as clears every path point on either side of it in every pose of both joints (crates/arm_builder/src/muscles.rs); flexor carpi ulnaris has no cylinder and runs through the pisiform. Validated before it was made the default (crates/biomech_arm/tests/carpus.rs, carpus_round2.rs, atlas_forearm.rs)."
       }
     ]
   }

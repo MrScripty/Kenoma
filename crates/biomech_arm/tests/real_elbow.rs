@@ -812,8 +812,14 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
             "{name} at {angle}°: {:.2} mm from the hinged arm",
             1e3 * difference
         );
+        // Carpus round 2 (the hand seated and hung from the proximal row,
+        // which moves the load the forearm's loose coordinates settle
+        // under): the long and medial heads of triceps at 20°, 2.51 and
+        // 2.09 mm.
+        let triceps_near_extension =
+            name.starts_with("triceps") && *angle == 20.0 && (2e-3..2.7e-3).contains(difference);
         assert!(
-            *angle == 120.0 && (-3.5e-3..-2e-3).contains(difference),
+            triceps_near_extension || (*angle == 120.0 && (-3.5e-3..-2e-3).contains(difference)),
             "{name} at {angle}°: {difference} m from the hinged arm"
         );
     }
@@ -821,6 +827,8 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
     assert_eq!(
         names,
         [
+            "triceps_long",
+            "triceps_medial",
             "flexor_carpi_radialis",
             "flexor_carpi_ulnaris",
             "palmaris_longus",
@@ -1206,42 +1214,49 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // 0.45, 27 N/mm); grasp round 2's constant squeeze gave the values in
     // the comments (`KENOMA_GRIP=constant` now gives that squeeze on the new
     // handle, not those values).
+    // Re-measured after carpus round 2 seated the hand and hung it from the
+    // proximal row, with grasp round 3's grip law and shoulder round 3's
+    // shares (before carpus round 2: 0.019, 0.024, 8.939 and 9.023 J, 897
+    // and 2094 steps, 1.14 mm, 2.5°,
+    // 21.0 %, 532 N at 31°, 477 and 73 N, 269 N, 27.1, 13.7, 0.705 and
+    // 0.004 J, 8.313 J, 2.5 and 28.9 mJ).
+    // Re-measured after carpus round 2 seated the hand and hung it from the
+    // proximal row, with grasp round 3's grip law and shoulder round 3's
+    // shares (before carpus round 2: 0.019, 0.024, 8.939 and 9.023 J, 897
+    // and 2094 steps, 1.14 mm, 2.5°,
+    // 21.0 %, 532 N at 31°, 477 and 73 N, 269 N, 27.1, 13.7, 0.705 and
+    // 0.004 J, 8.313 J, 2.5 and 28.9 mJ).
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
-            0.019, // 0.018
+            0.018,
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.024, // 0.021
+            0.025,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        // Grasp round 3's grip law and shoulder round 3's measured shares,
-        // re-measured together: 8.966 and 9.048 J at grasp round 2's
-        // constant squeeze; 741 and 2117 steps before both rounds (739 and
-        // 2121 as grasp round 2 measured them), 907 and 2125 after grasp
-        // round 3 alone, 729 and 2100 after shoulder round 3 alone.
-        ("hinged arm: fibre work, J", 8.939),
-        ("real elbow: fibre work, J", 9.023),
-        ("hinged arm: time steps", 897.0),
-        ("real elbow: time steps", 2094.0),
-        ("largest slide, mm", 1.14),
-        ("largest tip or twist, °", 2.5),              // 2.4
-        ("deepest overlap, % of the cartilage", 21.0), // 20.5
-        ("peak joint force, N", 532.0),                // 529
-        ("bend at the peak, °", 31.0),                 // 30
-        ("ulna on humerus at the peak, N", 477.0),     // 471
-        ("radius on humerus at the peak, N", 73.0),    // 74
-        ("joint force holding at the end, N", 269.0),  // 272
-        ("peak over the weight", 27.1),                // 27.0
-        ("holding over the weight", 13.7),             // 13.9
+        ("hinged arm: fibre work, J", 9.050),
+        ("real elbow: fibre work, J", 9.130),
+        ("hinged arm: time steps", 902.0),
+        ("real elbow: time steps", 2153.0),
+        ("largest slide, mm", 1.13),
+        ("largest tip or twist, °", 2.6),
+        ("deepest overlap, % of the cartilage", 21.5),
+        ("peak joint force, N", 541.0),
+        ("bend at the peak, °", 30.0),
+        ("ulna on humerus at the peak, N", 487.0),
+        ("radius on humerus at the peak, N", 72.0),
+        ("joint force holding at the end, N", 269.0),
+        ("peak over the weight", 27.6),
+        ("holding over the weight", 13.7),
         ("damping loss, J", 0.705),
-        ("heat in ligaments and cartilage, J", 0.004),
-        ("left over, J", 8.313),               // 8.339
-        ("energy gained, J", 8.313),           // 8.339
-        ("stored in the ligaments, mJ", 2.5),  // 2.3
-        ("stored in the cartilage, mJ", 28.9), // 31.7
+        ("heat in ligaments and cartilage, J", 0.005),
+        ("left over, J", 8.420),
+        ("energy gained, J", 8.420),
+        ("stored in the ligaments, mJ", 2.7),
+        ("stored in the cartilage, mJ", 27.5),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {

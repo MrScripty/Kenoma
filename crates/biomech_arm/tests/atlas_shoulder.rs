@@ -919,16 +919,19 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // the middle and front of the deltoid 0.73 and 0.60. Re-measured with
     // both rounds merged.
     let grasped = Quoted {
-        strayed: 0.39,
+        // 0.39° and 9.03 J before carpus round 2 seated the hand and hung
+        // it from the proximal row.
+        strayed: 0.43,
         ended: 0.01,
         work: 9.90,
         lost: 0.87,
-        gained: 9.03,
+        gained: 9.04,
         tendons: 0.0,
         activations: [
             ("infraspinatus_superior", 0.53),
-            ("deltoid_acromial", 0.54),
-            ("deltoid_clavicular", 0.69),
+            // 0.54 and 0.69 before carpus round 2.
+            ("deltoid_acromial", 0.53),
+            ("deltoid_clavicular", 0.68),
         ],
     };
     let welded = Quoted {
@@ -1022,16 +1025,19 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // grasp round 3's grip law.
         // 0.26°, 10.72, 9.85 and 0.49 J, and 0.59, 0.73, 0.60, before
         // shoulder round 3. Re-measured with both rounds merged.
-        strayed: 0.32,
+        // 0.32°, 10.49 and 9.62 J before carpus round 2 seated the hand and
+        // hung it from the proximal row.
+        strayed: 0.31,
         ended: 0.03,
-        work: 10.49,
+        work: 10.50,
         lost: 0.87,
-        gained: 9.62,
+        gained: 9.64,
         tendons: 0.49,
         activations: [
             ("infraspinatus_superior", 0.52),
             ("deltoid_acromial", 0.54),
-            ("deltoid_clavicular", 0.69),
+            // 0.69 before carpus round 2.
+            ("deltoid_clavicular", 0.68),
         ],
     };
     let welded = Quoted {

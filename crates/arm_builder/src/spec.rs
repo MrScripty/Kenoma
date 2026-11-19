@@ -345,6 +345,12 @@ pub struct MuscleSpec {
     /// body's surface alike. `None` keeps the atlas's size.
     #[serde(default)]
     pub size: Option<SizeSpec>,
+    /// Carpus round 2: the insertion is a sesamoid with its own body (the
+    /// pisiform, `crate::pisiform`); the path runs on through it along its
+    /// ligaments to the hand. Without the pisiform body in `[carpus]` the
+    /// muscle inserts on the sesamoid as on the hand.
+    #[serde(default)]
+    pub sesamoid: Option<String>,
     /// Shoulder round 3: this line is one part of a broad muscle drawn as
     /// one atlas surface (`muscle_parts.rs`). `None` is the whole muscle.
     #[serde(default)]

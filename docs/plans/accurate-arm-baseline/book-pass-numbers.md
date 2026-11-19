@@ -861,3 +861,31 @@ Measured on `feature/accurate-arm-baseline` at `ebff1968` with bone round 2 merg
 - **`book/src/arm/scaling.md`** (`fit_to_person…` tests): every man's shoulder columns moved; M1's "raising sideways" is 0.35, was 0.41.
 - **`book/src/arm/shoulder-girdle.md`, worked example:** "Head of the humerus moved from rest" is no longer 25.5 mm, because the rest posture's scapula is unchanged but the rhythm's tilt is 0.20. `shoulder_girdle_reproduces_the_worked_example` fails until the chapter takes the lab's new value.
 - **Specific tension** (`spec.toml` findings, "Strength"; `muscle/anatomy.md` wherever the refit is quoted): with the shoulder's measured shares the refit to Holzbaur's men is **1.197 × 50.8 = 60.8 N/cm²** (SE 3.0; RMS residual 17.0 N·m, was 23.7). 50.8 is now 3.3 SE from the refit. `the_specific_tension_is_the_best_fit…` fails on that standard-error check; refitting is the owner's decision.
+
+## From carpus round 2 (the seated hand, the wrist in series, the pisiform as its own body; `reports/carpus-round2.md`)
+
+The default arm changed in the wrist and hand, so every wrist number moves. The elbow and shoulder numbers move only through the hand's 5 mm shift; section 7 of the report lists the quoted tests that moved.
+
+- **`book/src/arm/carpus.md`:28** ("one body carrying the atlas surfaces of the scaphoid, lunate, triquetrum and pisiform"): the row now carries three surfaces. The **pisiform** is its own body, the sesamoid in the tendon of flexor carpi ulnaris. It rides on the triquetrum with the row, by its own driven turns with the row's coupling.
+- **`arm/carpus.md`:34** ("No tendon is attached to it, so every muscle path, moment arm and strength of the arm is unchanged"): no longer true.
+  - The hand hangs from the row: two joints in series.
+  - FCU runs through the pisiform and on along the pisohamate and pisometacarpal ligaments to the hand.
+  - FCU's deviation moment arm is 11.0 mm, where it was 18.7 (`garland2018`: 11.7, SD 4.2).
+- **`arm/carpus.md`:72** ("The re-seated bones are kept for drawing and for the eight-bone wrist; the model's hand is …"): the hand now sits at its seated place, moved 5.25 mm (4.3 radial, 2.4 volar, 1.8 distal). Every bone is drawn there, and all 17 joint spaces of the built model lie inside the CT range.
+- **`arm/carpus.md`:78** ("The hand hung from the row … is built but not used: three tendons … would pass inside their wrapping cylinders"): this form is now the default. The cylinders were re-derived for the two joints, and no path passes inside one.
+- **`arm/carpus.md`, "What this model leaves out":** add two items.
+  - The pisiform's own motion: its ligaments' stretch is counted as the tendon's.
+  - How the soft tissue shares the hand's move: a linear rule over the carpus, a judgement.
+- **`book/src/arm/anatomy.md`:142–143** (FCU peak forces 259 and 202 N): now 193.6 and 151.0 N. They come from the volume measured in living adults (34.6 cm³, three MRI series pooled), not the atlas's 46.4 cm³.
+- **`arm/anatomy.md`:11, :26, :30, :222** (six rigid parts, five joints, six bodies): there are now seven bodies, counting the pisiform. The hand carries 23 surfaces, the row 3 and the pisiform 1. There are still seven coordinates.
+- **`book/src/muscle/whole-arm-1d.md`:258–264** (the wrist strength table: 7.6, 11.8, 17.9 and 15.7 N·m):
+  - extension 8.2 N·m (at 45° of extension);
+  - radial deviation 11.6 (at 40° of ulnar deviation);
+  - ulnar deviation **15.0** (+2.5 SD, inside the test's window);
+  - flexion 14.8 at 40° of flexion; the flexion peak is 17.1 N·m at 35° of extension (it was 19.3 at 50°).
+
+  The sentence on ulnar deviation should name the main remaining excess: the strength rule activates the finger muscles fully (R19c).
+- **`whole-arm-1d.md`:252** (ten of twelve Garland moment arms within 2 SD): the count is unchanged. The values move: FCU deviation 10.8 mm, ECU 25.2 mm, ECRL −15.5 mm.
+- **`whole-arm-1d.md`, fibre lengths:** palmaris longus now shortens to 0.398 of its optimal length with the elbow and wrist fully flexed. The test fails by 0.002; this is an owner decision.
+- **Spec findings** "Wrist strength" and "Wrist moment arms" (`models/arm/spec.toml`): they still carry the base numbers and need re-measuring in the book pass.
+- **Glossary:** **sesamoid** (a bone inside a tendon, such as the pisiform or the patella), and the **pisohamate and pisometacarpal ligaments**.
