@@ -3618,24 +3618,24 @@
       "name": "subscapularis_superior",
       "peak_force": 520.999227409,
       "optimal_fibre_length": 0.062,
-      "tendon_slack_length": 0.0411427314,
+      "tendon_slack_length": 0.0297267202,
       "pennation": 0.3665191429,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.0333307007,
-            1.3125757729,
-            0.0791234132
+            0.045515002,
+            1.316459541,
+            0.0899205126
           ]
         },
         {
           "body": "humerus",
           "at": [
-            0.0927158193,
-            1.3238129172,
-            0.1528691728
+            0.0964061252,
+            1.3167636992,
+            0.1584634093
           ]
         }
       ],
@@ -3650,7 +3650,7 @@
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.0221833654
+              "radius": 0.0213954151
             }
           }
         }
@@ -3693,6 +3693,12 @@
           "note": "Part 1 of 3 of the atlas surface FJ1504: from band 1 of 3 bands of equal area of its origin area to the same band of its insertion area, counted from the highest across its line of pull, with 1/3 of the surface's volume (the volume stated under peak_force is this part's). ackland2008 measured the moment arms of a superior, a middle and an inferior part of subscapularis (eight shoulders); its boundaries are not reproduced, and the parts here are of equal origin area (judgement; origin area predicts the volume of the large cuff muscles, vanbeesel2025). Shoulder round 3: one line through the whole muscle's centre passed the joint centre on the wrong side for the middle part in flexion at the start."
         },
         {
+          "of": "path: insertion",
+          "kind": "measured",
+          "source": "vanbeesel2025",
+          "note": "The insertion band is cut from the measured footprint `subscapularis` in models/arm/footprints/vanbeesel2025-cuff.json in place of the atlas tendon's far end: van Beesel, Melillo and Vereecke's (2025) humeral patch of specimen 36 (Zenodo 10.5281/zenodo.14063538, CC BY 4.0), carried onto the atlas humerus by a similarity fit of the proximal humerus and scaled in its plane to the measured mean size (the file's `scaled_to`; tools/research/shoulder4/cuff_footprints.py)."
+        },
+        {
           "of": "peak_force: size",
           "kind": "derived",
           "source": "holzbaur2007vol",
@@ -3704,24 +3710,24 @@
       "name": "subscapularis_middle",
       "peak_force": 520.999227409,
       "optimal_fibre_length": 0.062,
-      "tendon_slack_length": 0.0476549634,
+      "tendon_slack_length": 0.0453978166,
       "pennation": 0.3665191429,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.0321863328,
-            1.2894709308,
-            0.084521509
+            0.0278392433,
+            1.290098888,
+            0.0829548216
           ]
         },
         {
           "body": "humerus",
           "at": [
-            0.0963057292,
-            1.3197713342,
-            0.1580410931
+            0.0934641857,
+            1.3067749546,
+            0.1589972183
           ]
         }
       ],
@@ -3736,7 +3742,7 @@
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.0218915741
+              "radius": 0.01996787
             }
           }
         }
@@ -3779,6 +3785,12 @@
           "note": "Part 2 of 3 of the atlas surface FJ1504: from band 2 of 3 bands of equal area of its origin area to the same band of its insertion area, counted from the highest across its line of pull, with 1/3 of the surface's volume (the volume stated under peak_force is this part's). ackland2008 measured the moment arms of a superior, a middle and an inferior part of subscapularis (eight shoulders); its boundaries are not reproduced, and the parts here are of equal origin area (judgement; origin area predicts the volume of the large cuff muscles, vanbeesel2025). Shoulder round 3: one line through the whole muscle's centre passed the joint centre on the wrong side for the middle part in flexion at the start."
         },
         {
+          "of": "path: insertion",
+          "kind": "measured",
+          "source": "vanbeesel2025",
+          "note": "The insertion band is cut from the measured footprint `subscapularis` in models/arm/footprints/vanbeesel2025-cuff.json in place of the atlas tendon's far end: van Beesel, Melillo and Vereecke's (2025) humeral patch of specimen 36 (Zenodo 10.5281/zenodo.14063538, CC BY 4.0), carried onto the atlas humerus by a similarity fit of the proximal humerus and scaled in its plane to the measured mean size (the file's `scaled_to`; tools/research/shoulder4/cuff_footprints.py)."
+        },
+        {
           "of": "peak_force: size",
           "kind": "derived",
           "source": "holzbaur2007vol",
@@ -3790,24 +3802,24 @@
       "name": "subscapularis_inferior",
       "peak_force": 520.999227409,
       "optimal_fibre_length": 0.062,
-      "tendon_slack_length": 0.0588857095,
+      "tendon_slack_length": 0.0530870572,
       "pennation": 0.3665191429,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.026389276,
-            1.2627603307,
-            0.0914337422
+            0.0195673682,
+            1.2599465844,
+            0.0824774286
           ]
         },
         {
           "body": "humerus",
           "at": [
-            0.0984898821,
-            1.3138203822,
-            0.1629371893
+            0.0866044898,
+            1.2969825247,
+            0.1611078191
           ]
         }
       ],
@@ -3822,7 +3834,7 @@
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.0225925816
+              "radius": 0.0207618908
             }
           }
         }
@@ -3863,6 +3875,12 @@
           "kind": "derived",
           "source": "ackland2008",
           "note": "Part 3 of 3 of the atlas surface FJ1504: from band 3 of 3 bands of equal area of its origin area to the same band of its insertion area, counted from the highest across its line of pull, with 1/3 of the surface's volume (the volume stated under peak_force is this part's). ackland2008 measured the moment arms of a superior, a middle and an inferior part of subscapularis (eight shoulders); its boundaries are not reproduced, and the parts here are of equal origin area (judgement; origin area predicts the volume of the large cuff muscles, vanbeesel2025). Shoulder round 3: one line through the whole muscle's centre passed the joint centre on the wrong side for the middle part in flexion at the start."
+        },
+        {
+          "of": "path: insertion",
+          "kind": "measured",
+          "source": "vanbeesel2025",
+          "note": "The insertion band is cut from the measured footprint `subscapularis` in models/arm/footprints/vanbeesel2025-cuff.json in place of the atlas tendon's far end: van Beesel, Melillo and Vereecke's (2025) humeral patch of specimen 36 (Zenodo 10.5281/zenodo.14063538, CC BY 4.0), carried onto the atlas humerus by a similarity fit of the proximal humerus and scaled in its plane to the measured mean size (the file's `scaled_to`; tools/research/shoulder4/cuff_footprints.py)."
         },
         {
           "of": "peak_force: size",
@@ -5403,6 +5421,11 @@
         "bone": "scapula"
       },
       {
+        "muscle": "subscapularis_middle",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
         "muscle": "subscapularis_inferior",
         "point": 0,
         "bone": "scapula"
@@ -5476,18 +5499,18 @@
       },
       {
         "muscle": "subscapularis_superior",
-        "tendon_slack_length": 0.0423460858,
-        "note": "The fixed-girdle value 41.1 mm changed by the change the moving girdle makes to its length in the calibration pose (+1.2 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
+        "tendon_slack_length": 0.032314549,
+        "note": "The fixed-girdle value 29.7 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.6 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
       },
       {
         "muscle": "subscapularis_middle",
-        "tendon_slack_length": 0.0592773574,
-        "note": "The fixed-girdle value 47.7 mm changed by the change the moving girdle makes to its length in the calibration pose (+11.6 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
+        "tendon_slack_length": 0.0489509459,
+        "note": "The fixed-girdle value 45.4 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.6 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
       },
       {
         "muscle": "subscapularis_inferior",
-        "tendon_slack_length": 0.0620190471,
-        "note": "The fixed-girdle value 58.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.1 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
+        "tendon_slack_length": 0.0568967496,
+        "note": "The fixed-girdle value 53.1 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.8 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
       },
       {
         "muscle": "teres_major",
@@ -6170,9 +6193,9 @@
       },
       {
         "name": "serratus_anterior_superior",
-        "peak_force": 169.4628173024,
-        "optimal_fibre_length": 0.0719313777,
-        "tendon_slack_length": 0.0052183783,
+        "peak_force": 128.1444751711,
+        "optimal_fibre_length": 0.0847,
+        "tendon_slack_length": 0.001,
         "pennation": 0.2932153143,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
@@ -6227,19 +6250,19 @@
             "of": "path",
             "kind": "derived",
             "source": "bodyparts3d-2009",
-            "note": "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018). From the centre of 2.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3334, FJ3336, on each bone only its 20 mm furthest from the insertion) to the centre of 5.1 cm² on the scapula between 0.8 and 1 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 70.5 mm forward and 95.4 mm right (71.9 mm and 97.3 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.963 of the way out to the surface, is moved 3.6 mm out onto it. This part stands for 0.146 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (9.5, 10.4, 16.4 cm): 12.35, 22.88 and 49.2, of 84.43 (our arithmetic)."
+            "note": "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018). From the centre of 2.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3334, FJ3336, on each bone only its 20 mm furthest from the insertion) to the centre of 5.1 cm² on the scapula between 0.8 and 1 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 70.5 mm forward and 95.4 mm right (71.9 mm and 97.3 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.963 of the way out to the surface, is moved 3.6 mm out onto it. This part stands for 0.130 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (8.47, 11.02, 16.43 cm): 11.01, 24.24 and 49.29, of 84.55 (our arithmetic; shoulder round 4, before 0.146, 0.271 and 0.583 with DAS3's 9.5, 10.4 and 16.4)."
           },
           {
             "of": "optimal_fibre_length",
             "kind": "measured",
-            "source": "chadwick2014",
-            "note": "das3.osim, serr_ant_10 to _12, the elements from the upper ribs to the superior angle, dominated by serr_ant_12 (112 N, 0.0945 m); seth2019 takes 0.0945 m for its superior part; from kleinbreteler1999. Pennation 16.8 degrees, measured for the whole muscle in one donor (ruggiero2016) Bounded by the atlas path: 9.5 cm is longer than 0.971 of the path's middle length 74.1 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 7.2 cm (derived)."
+            "source": "kleinbreteler1996",
+            "note": "Measured, cited through the CC0 deposit veeger2024-4tu (doi 10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1): Klein Breteler's cadaver l1091r (one embalmed man of 56, right side), Table C2, parts 10 to 12 (the superior angle's), optimal fibre length from three bundles each by ruler and laser-diffraction sarcomere lengths normalised to 2.7 micrometres, PCSA-weighted with the Delft parameter file's PCSA: 8.47 cm (6.60 to 9.45; R21a, tools/research/r21/r21a_serratus_fibres.py). Shoulder round 4: before, 0.095 m from serr_ant_12 alone, though the note named 10 to 12, and bounded to 7.19 cm by the atlas path. DAS3 (chadwick2014) and seth2019 carry the same cadaver's values. Pennation 16.8 degrees, measured for the whole muscle in one donor (ruggiero2016); the Delft file gives none"
           },
           {
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (20.8 cm³, 0.146 of the whole surface's) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (18.5 cm³, 0.130 of the whole surface's) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -6251,9 +6274,9 @@
       },
       {
         "name": "serratus_anterior_middle",
-        "peak_force": 239.8318086037,
-        "optimal_fibre_length": 0.0943414296,
-        "tendon_slack_length": 0.0111275074,
+        "peak_force": 217.4404043339,
+        "optimal_fibre_length": 0.1102,
+        "tendon_slack_length": 0.001,
         "pennation": 0.2932153143,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
@@ -6308,19 +6331,19 @@
             "of": "path",
             "kind": "derived",
             "source": "bodyparts3d-2009",
-            "note": "Middle division of serratus anterior, from the lower slip of the second rib and the third rib to the medial border of the scapula (webb2018). From the centre of 7.4 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3336, FJ3338, on each bone only its 20 mm furthest from the insertion) to the centre of 24.0 cm² on the scapula between 0.3 and 0.8 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 84.9 mm forward and 114.8 mm right (86.6 mm and 117.2 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.828 of the way out to the surface, is moved 20.0 mm out onto it. This part stands for 0.271 of the surface's volume (see the superior division)."
+            "note": "Middle division of serratus anterior, from the lower slip of the second rib and the third rib to the medial border of the scapula (webb2018). From the centre of 7.4 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3336, FJ3338, on each bone only its 20 mm furthest from the insertion) to the centre of 24.0 cm² on the scapula between 0.3 and 0.8 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 84.9 mm forward and 114.8 mm right (86.6 mm and 117.2 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.828 of the way out to the surface, is moved 20.0 mm out onto it. This part stands for 0.287 of the surface's volume (see the superior division)."
           },
           {
             "of": "optimal_fibre_length",
             "kind": "measured",
-            "source": "chadwick2014",
-            "note": "das3.osim, serr_ant_4 to _11, the elements to the medial border (559 N; 0.066 to 0.129 m), force-weighted: 0.104 m, from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle) Bounded by the atlas path: 10.4 cm is longer than 0.93 of the path's middle length 101.4 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 9.4 cm (derived)."
+            "source": "kleinbreteler1996",
+            "note": "Measured, cited through the CC0 deposit veeger2024-4tu (doi 10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1): cadaver l1091r, Table C2, parts 4 to 9 (the medial border's), PCSA-weighted: 11.02 cm (8.00 to 12.89; R21a). Shoulder round 4: before, 0.104 m from DAS3's serr_ant_4 to _11, which counted parts 10 and 11 in the superior division too, bounded to 9.43 cm by the atlas path. Pennation 16.8 degrees (ruggiero2016, whole muscle)"
           },
           {
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (38.5 cm³, 0.271 of the whole surface's) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (40.8 cm³, 0.287 of the whole surface's) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -6332,18 +6355,18 @@
       },
       {
         "name": "serratus_anterior_inferior",
-        "peak_force": 777.6914548799,
-        "optimal_fibre_length": 0.0625894554,
-        "tendon_slack_length": 0.0071659834,
+        "peak_force": 296.2585794464,
+        "optimal_fibre_length": 0.1643,
+        "tendon_slack_length": 0.0057228,
         "pennation": 0.2932153143,
         "tendon_strain_at_peak_force": 0.049,
         "points": [
           {
             "body": "thorax",
             "at": [
-              0.0956204259,
-              1.1842738069,
-              0.1454023849
+              0.1446,
+              1.1723,
+              0.1396
             ]
           },
           {
@@ -6362,9 +6385,9 @@
             "surface": {
               "elliptic_cylinder": {
                 "point": [
-                  0.0953288059,
-                  1.2056169492,
-                  0.0013372136
+                  0.0964906752,
+                  1.1965909274,
+                  0.0012196858
                 ],
                 "axis": [
                   -0.1276603525,
@@ -6377,8 +6400,8 @@
                   0.0005208002
                 ],
                 "radii": [
-                  0.1045730129,
-                  0.1414763001
+                  0.1055593648,
+                  0.1428107306
                 ]
               }
             }
@@ -6389,13 +6412,13 @@
             "of": "path",
             "kind": "derived",
             "source": "bodyparts3d-2009",
-            "note": "Inferior division of serratus anterior, from the fourth to the ninth ribs to the costal surface of the inferior angle (webb2018). From the centre of 14.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3340, FJ3342, FJ3344, FJ3346, FJ3347, FJ3348, on each bone only its 20 mm furthest from the insertion) to the centre of 22.4 cm² on the scapula between 0 and 0.3 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 104.6 mm forward and 141.5 mm right (106.7 mm and 144.4 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.794 of the way out to the surface, is moved 29.8 mm out onto it. This part stands for 0.583 of the surface's volume (see the superior division)."
+            "note": "Inferior division of serratus anterior, from the fourth to the ninth ribs to the costal surface of the inferior angle (webb2018). From the centre of 14.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3340, FJ3342, FJ3344, FJ3346, FJ3347, FJ3348, on each bone only its 20 mm furthest from the insertion) to the centre of 22.4 cm² on the scapula between 0 and 0.3 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 105.6 mm forward and 142.8 mm right (107.7 mm and 145.7 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 1.039 of the way out to the surface, is moved 0.0 mm out onto it. This part stands for 0.583 of the surface's volume (see the superior division)."
           },
           {
             "of": "optimal_fibre_length",
             "kind": "measured",
-            "source": "chadwick2014",
-            "note": "das3.osim, serr_ant_1 to _3, the elements from the lower ribs to the inferior angle (276 N; 0.162 to 0.167 m), force-weighted: 0.164 m; seth2019's inferior part 0.1587 m; from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle) Bounded by the atlas path: 16.4 cm is longer than 0.933 of the path's middle length 67.1 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 6.3 cm (derived)."
+            "source": "kleinbreteler1996",
+            "note": "Measured, cited through the CC0 deposit veeger2024-4tu (doi 10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1): cadaver l1091r, Table C2, parts 1 to 3 (the inferior angle's), PCSA-weighted: 16.43 cm (16.22 to 16.67; R21a). Shoulder round 4: no longer bounded by the atlas path (it was 6.26 cm, at 1.59 of optimal at rest). Pennation 16.8 degrees (ruggiero2016, whole muscle)"
           },
           {
             "of": "peak_force",
@@ -6405,9 +6428,15 @@
           },
           {
             "of": "tendon_slack_length",
-            "kind": "chosen",
-            "source": "ward2009",
-            "note": "The path is 25.6 to 108.6 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "kind": "measured",
+            "source": "kleinbreteler1996",
+            "note": "The path is 72.4 to 159.6 mm long over the shoulder's ranges with the girdle moving and 156.1 mm with the arm at the side; that length less the fibres at 0.96 of optimal length. Sarcomere lengths by laser diffraction in Klein Breteler's cadaver l1091r (one embalmed man of 56, right side, the humerus 6.4 degrees from the anatomical position), parts 1 to 3, three fibres each: means 2.57, 2.57 and 2.63 micrometres over 2.7, PCSA-weighted 0.96 (0.95 to 0.97); cited through the CC0 deposit veeger2024-4tu (R21a). One body; no in vivo serratus operating length was found. The fibres then run 0.50 to 0.98 of optimal over the ranges (rigid tendon)."
+          },
+          {
+            "of": "path: origin",
+            "kind": "measured",
+            "source": "kleinbreteler1996",
+            "note": "Shoulder round 4 (the owner's approval of 2026-11-19: research beats the atlas). The rib attachment of Klein Breteler's parts 1 to 3 (cadaver l1091r, cited through the CC0 deposit veeger2024-4tu; the Delft parameter file l1091_2024.dsp, nodes 129, 132 and 135, PCSA-weighted), mapped onto the atlas by a similarity fit of the seven landmarks the file holds (IJ, the sternoclavicular, acromioclavicular and glenohumeral centres, AA, TS, AI; scale 0.902, RMS 11.8 mm; tools/research/shoulder4/serratus_origin.py). It lies on the atlas gliding surface, 72 degrees from forward. The atlas surface's band of digitations on ribs 4 to 9 has its centre higher and further back, which left the path 105 mm long at rest against 154 to 160 mm straight in the cadaver (R21a). The atlas surface's contact centre, which it replaces, lay 55.5 mm away ((96.1, 1184.7, 115.6) mm)."
           }
         ]
       },
@@ -6511,7 +6540,7 @@
         "of": "rhythm",
         "kind": "derived",
         "source": "kolz2021",
-        "note": "r14m section 3.3's composite (judgement): scapular upward rotation 0.32 (range 0.28-0.40; kolz2021 0.30, ludewig2009 0.29-0.32, holzbaur2005 file 0.32, robertlachaine2013 0.34 (proposed id, not in the registry), kolz2021data 0.38 upper bound); protraction 0.02 (-0.02 to 0.17); posterior tilt 0.10 (0.03-0.20); clavicle retraction 0.15 (0.12-0.24); elevation 0.07 (0.05-0.12); clavicle posterior axial rotation 0.25 (0-0.3; ludewig2009 31 degrees over the range). One rhythm for every plane of elevation (ludewig2009 measured differences between planes of up to 15 degrees); any regression rhythm misses individual angles by 6 to 21 degrees RMS (xu2016)."
+        "note": "r14m section 3.3's composite (judgement): scapular upward rotation 0.32 (range 0.28-0.40; kolz2021 0.30, ludewig2009 0.29-0.32, holzbaur2005 file 0.32, robertlachaine2013 0.34 (proposed id, not in the registry), kolz2021data 0.38 upper bound); protraction 0.02 (-0.02 to 0.17); posterior tilt 0.10 (0.03-0.20), used at 0.20, the top of that range, since shoulder round 3, an interim value (owner, 2026-11-19) chosen to keep the scapula on the scapulothoracic gliding surface until the rest posture and the rhythm are fitted together; clavicle retraction 0.15 (0.12-0.24); elevation 0.07 (0.05-0.12); clavicle posterior axial rotation 0.25 (0-0.3; ludewig2009 31 degrees over the range). One rhythm for every plane of elevation (ludewig2009 measured differences between planes of up to 15 degrees); any regression rhythm misses individual angles by 6 to 21 degrees RMS (xu2016)."
       },
       {
         "of": "elevation",

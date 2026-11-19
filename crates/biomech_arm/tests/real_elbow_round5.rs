@@ -65,6 +65,8 @@ fn model(cut: &[&str], groups: &[&str]) -> Result<RealElbow, Box<dyn Error>> {
     let options = ElbowOptions {
         cut: cut.iter().map(|n| n.to_string()).collect(),
         ligament_groups: groups.iter().map(|g| g.to_string()).collect(),
+        // `FOREARM_PATHS` (joint round 10).
+        forearm: common::forearm_variant::paths(),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
@@ -386,6 +388,8 @@ fn rig_model(chain: Chain, cut: &[&str]) -> Result<RealElbow, Box<dyn Error>> {
     let options = ElbowOptions {
         cut: cut.iter().map(|n| n.to_string()).collect(),
         ligament_groups: groups,
+        // `FOREARM_PATHS` (joint round 10).
+        forearm: common::forearm_variant::paths(),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(

@@ -253,8 +253,8 @@ Each column adds one step. "Base" is the committed model before this round. APL 
 - `carpus.rs`: beside the row, ECU is exempt as FCU is (it is held on the row).
 - `atlas_shoulder.rs`:
   - whole-arm quotes re-measured:
-    - rigid: 0.37°, 9.35 and 8.48 J, deltoid 0.48 and 0.61;
-    - stretching: 0.24°, 0.01°, 9.88, 9.01 and 0.35 J, deltoid 0.48 and 0.61;
+    - rigid: 0.37°, 9.52 and 8.65 J, deltoid 0.50 and 0.62 (with shoulder round 4 merged);
+    - stretching: 0.30°, 0.01°, 10.06, 9.19 and 0.36 J, deltoid 0.50 and 0.62;
   - `tendons_reckoned_at_slack_length…` re-pinned: the documented failing run now stops at 1.78 s instead of before 1.5 s (a regression window, not a measurement).
 - `real_elbow.rs`: the grasped curl's 24 quotes re-measured. For example, fibre work 8.754 → 8.612 J and peak joint force 516 → 492 N.
 

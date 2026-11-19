@@ -47,8 +47,8 @@ use crate::elbow_incongruity::{notch_cells, NotchIncongruity};
 use crate::elbow_layers::{DishLayers, FlankDefinition, NotchLayers, NotchOutline};
 use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
 use crate::forearm_paths::{
-    AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, AXIAL_RANGE, MEMBRANE_STIFFNESS,
-    MEMBRANE_TOE, RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS,
+    AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, SeatRotation, AXIAL_RANGE,
+    MEMBRANE_STIFFNESS, MEMBRANE_TOE, PRONATION, RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS,
 };
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
@@ -770,7 +770,7 @@ fn forearm_elements(
     if !paths.any() {
         return Ok((None, Vec::new()));
     }
-    if paths.seat_height != 0.0 && !paths.slide {
+    if (paths.seat_height != 0.0 || paths.seat_rotation != [0.0; 2]) && !paths.slide {
         return Err(ElbowError::SeatNeedsSlide);
     }
     let definition = ForearmPathsDefinition::atlas()?;
@@ -782,6 +782,27 @@ fn forearm_elements(
     let (radius, radius_origin) = body(&elbow.radius)?;
     let (ulna, ulna_origin) = body(&elbow.ulna)?;
     let head = vector(&definition.ulnar_head);
+    // The rest's dependence on rotation (joint round 10), about the
+    // rotation joint's own axis in the seated arm.
+    let rotation = if paths.seat_rotation == [0.0; 2] {
+        None
+    } else {
+        let coordinate = arm
+            .coordinate(PRONATION)
+            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
+        let joint = arm
+            .definition
+            .bodies
+            .iter()
+            .flat_map(|body| body.joints.iter())
+            .find(|joint| joint.coordinate == PRONATION)
+            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
+        Some(SeatRotation {
+            coordinate,
+            axis_in_ulna: vector(&joint.axis).normalize(),
+            slope: paths.seat_rotation,
+        })
+    };
     let axial = paths.slide.then(|| {
         Arc::new(AxialSpring {
             name: "radioulnar_axial".into(),
@@ -792,6 +813,7 @@ fn forearm_elements(
             axis_in_ulna: vector(&elbow.joints[5].axis).normalize(),
             stiffness: RESIDUAL_STIFFNESS,
             rest: paths.seat_height,
+            rotation,
         })
     });
     let mut membrane = Vec::new();

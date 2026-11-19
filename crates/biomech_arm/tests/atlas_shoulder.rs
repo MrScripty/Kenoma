@@ -968,20 +968,22 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // it from the proximal row.
         // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
         // deactivation time 0.075 s); before it 0.43°, 9.90 and 9.04 J, 0.53, 0.53 and 0.68.
-        // Carpus round 3 (brachioradialis and pronator teres at their measured
-        // attachment distances; APL and ECU held where research puts them):
-        // before it 0.38°, 9.50 and 8.63 J.
+        // Shoulder round 4 (subscapularis on its measured footprint): before
+        // it 0.38°, 9.50 and 8.63 J, 0.46, 0.47 and 0.59. With carpus round
+        // 3 (brachioradialis and pronator teres at their measured attachment
+        // distances; APL and ECU held where research puts them) merged: before
+        // it 9.67 and 8.81 J.
         strayed: 0.37,
         ended: 0.01,
-        work: 9.35,
+        work: 9.52,
         lost: 0.87,
-        gained: 8.48,
+        gained: 8.65,
         tendons: 0.0,
         activations: [
-            ("infraspinatus_superior", 0.46),
+            ("infraspinatus_superior", 0.48),
             // 0.54 and 0.69 before carpus round 2.
-            ("deltoid_acromial", 0.48),   // 0.47 before carpus round 3
-            ("deltoid_clavicular", 0.61), // 0.59 before carpus round 3
+            ("deltoid_acromial", 0.50),
+            ("deltoid_clavicular", 0.62), // 0.60 before carpus round 3 was merged
         ],
     };
     let welded = Quoted {
@@ -996,11 +998,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // 0.35°, 0.01°, 10.16 and 9.29 J before shoulder round 3.
         // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
         // deactivation time 0.075 s); before it 0.34°, 9.96 and 9.09 J, 0.54, 0.54 and 0.69.
-        strayed: 0.30,
+        // Shoulder round 4 (subscapularis on its measured footprint): before
+        // it 0.30°, 9.57 and 8.70 J, 0.46, 0.47 and 0.60.
+        strayed: 0.34,
         ended: 0.01,
-        work: 9.57,
+        work: 9.74,
         lost: 0.87,
-        gained: 8.70,
+        gained: 8.87,
         tendons: 0.0,
         // Infraspinatus 0.80, the middle and front of the deltoid 0.68 and
         // 0.56 before shoulder round 2; 0.61, 0.76 and 0.65 after it, before
@@ -1009,8 +1013,8 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             // 0.74 before line-model round 2 (wrist) divided the forearm's
             // soft tissue by the anatomy; 0.60, 0.73 and 0.60 before
             // shoulder round 3.
-            ("infraspinatus_superior", 0.46),
-            ("deltoid_acromial", 0.47),
+            ("infraspinatus_superior", 0.48),
+            ("deltoid_acromial", 0.50),
             ("deltoid_clavicular", 0.60),
         ],
     };
@@ -1081,18 +1085,20 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // hung it from the proximal row.
         // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
         // deactivation time 0.075 s); before it 0.31°, 10.50, 9.64 and 0.49 J, 0.52, 0.54 and 0.68.
-        // Carpus round 3: before it 0.26°, 0.03°, 10.05, 9.18 and 0.40 J.
-        strayed: 0.24,
+        // Shoulder round 4 (subscapularis on its measured footprint): before
+        // it 0.26°, 10.05, 9.18 and 0.40 J, 0.45, 0.47 and 0.60. With carpus
+        // round 3 merged: before it 0.32°, 0.03°, 10.23, 9.36 and 0.41 J.
+        strayed: 0.30,
         ended: 0.01,
-        work: 9.88,
+        work: 10.06,
         lost: 0.87,
-        gained: 9.01,
-        tendons: 0.35,
+        gained: 9.19,
+        tendons: 0.36,
         activations: [
-            ("infraspinatus_superior", 0.45),
-            ("deltoid_acromial", 0.48), // 0.47 before carpus round 3
+            ("infraspinatus_superior", 0.47),
+            ("deltoid_acromial", 0.50),
             // 0.69 before carpus round 2.
-            ("deltoid_clavicular", 0.61), // 0.60 before carpus round 3
+            ("deltoid_clavicular", 0.62), // 0.60 before carpus round 3
         ],
     };
     let welded = Quoted {
@@ -1111,17 +1117,19 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // 0.36°, 10.80, 9.94 and 0.52 J before shoulder round 3.
         // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
         // deactivation time 0.075 s); before it 0.46°, 10.60, 9.73 and 0.53 J, 0.52, 0.54 and 0.70.
-        strayed: 0.34,
-        ended: 0.02,
-        work: 10.16,
+        // Shoulder round 4 (subscapularis on its measured footprint): before
+        // it 0.34°, 0.02°, 10.16, 9.29 and 0.44 J, 0.45, 0.47 and 0.60.
+        strayed: 0.37,
+        ended: 0.03,
+        work: 10.34,
         lost: 0.87,
-        gained: 9.29,
-        tendons: 0.44,
+        gained: 9.47,
+        tendons: 0.45,
         // 0.78, 0.68, 0.56 before shoulder round 2; 0.60, 0.76, 0.65 after
         // it, before tissue round 14.
         activations: [
-            ("infraspinatus_superior", 0.45),
-            ("deltoid_acromial", 0.47),
+            ("infraspinatus_superior", 0.47),
+            ("deltoid_acromial", 0.50),
             ("deltoid_clavicular", 0.60),
         ],
     };
@@ -1777,12 +1785,12 @@ fn shoulder_fibre_lengths_with_the_moving_girdle() -> TestResult {
             outside.push(muscle);
         }
     }
-    // Since shoulder round 3 split subscapularis, its middle part shortens
-    // to 0.37 at one corner of the grid: 66 degrees of extension with the
-    // arm abducted to 180 degrees and turned 62 degrees out, a posture the
-    // glenohumeral joint cannot reach (see the spec's findings on the
-    // ranges); the whole muscle's line stayed above 0.4.
-    assert_eq!(outside, ["subscapularis_middle"], "{outside:?}");
+    // Shoulder round 3's split left the middle subscapularis at 0.37 at one
+    // corner of the grid (66 degrees of extension, 180 of abduction, 62 of
+    // external rotation). Since shoulder round 4 inserts it on the measured
+    // footprint (vanbeesel2025, scaled to gabardo2024) it runs 0.58 to
+    // 1.33, and no muscle is outside.
+    assert!(outside.is_empty(), "{outside:?}");
     Ok(())
 }
 
@@ -1798,10 +1806,18 @@ fn shoulder_fibre_lengths_with_the_moving_girdle() -> TestResult {
 /// (-8.7 against 10.4). Each part's line runs from its band of the origin
 /// to its band of the tendon's footprint, which is narrow, so the parts'
 /// lines converge on the head (`reports/shoulder-round3.md` section 2).
-const GIRDLE_WRONG_WAY: [&str; 4] = [
+///
+/// Shoulder round 4: three of thirty-four. With subscapularis inserting
+/// across van Beesel's footprint scaled to gabardo2024's mean
+/// (`reports/shoulder-round4.md` section 2), its middle and lower parts
+/// adduct at 90 to 94 degrees as measured (-3.8 and -9.4 mm against -12.7
+/// and -16.6), but the middle part now extends at the start of flexion
+/// (-4.8 against 24.2; it flexed 5.4 before), as the lower part still does
+/// (-12.7 against 10.4). The lower infraspinatus is unchanged (-4.6 against
+/// 10.9).
+const GIRDLE_WRONG_WAY: [&str; 3] = [
     "infraspinatus inferior coronal-plane abduction",
-    "subscapularis middle coronal-plane abduction",
-    "subscapularis inferior coronal-plane abduction",
+    "subscapularis middle flexion",
     "subscapularis inferior flexion",
 ];
 /// With the girdle moving, the eleven more than 20 mm away: the fixed
@@ -1809,13 +1825,16 @@ const GIRDLE_WRONG_WAY: [&str; 4] = [
 /// the front of the deltoid in flexion (7.8 mm against 40 at 120 degrees),
 /// the middle deltoid in abduction (7.4 against 29.1 at 86 degrees; the
 /// scapula's steeper posterior tilt since round 3) and teres major in
-/// flexion (32 against 54 at 56 degrees).
-const GIRDLE_FAR: [&str; 11] = [
+/// flexion (32 against 54 at 56 degrees). Shoulder round 4 adds the middle
+/// and lower subscapularis in flexion, now of the wrong sign (above).
+const GIRDLE_FAR: [&str; 13] = [
     "deltoid anterior flexion",
     "deltoid middle coronal-plane abduction",
     "supraspinatus anterior flexion",
     "supraspinatus posterior flexion",
     "subscapularis superior flexion",
+    "subscapularis middle flexion",
+    "subscapularis inferior flexion",
     "teres major  flexion",
     "pectoralis major superior coronal-plane abduction",
     "pectoralis major superior flexion",
@@ -1989,7 +2008,13 @@ fn shoulder_strength_in_every_direction_against_hughes_1999() -> TestResult {
     // (abduction at 90°), 1.26 on average, so the window 1.0–1.25 about
     // 1.14 becomes 1.15–1.4 about 1.26. Against the measurement the model
     // is 26 % too strong here on average (reported, not asserted).
-    assert!((1.15..1.4).contains(&mean), "{mean}");
+    // Re-pinned in shoulder round 4 (a window on the model's value, which
+    // moved towards the measurement): serratus anterior with Klein
+    // Breteler's measured fibres (296 N for its lower part, 778 N when its
+    // fibres were bounded by the atlas path) and subscapularis on its
+    // measured footprint give 1.12 on average, so the window 1.15-1.4
+    // becomes 1.0-1.25.
+    assert!((1.0..1.25).contains(&mean), "{mean}");
     assert!(rows.iter().all(|r| (0.45..2.1).contains(r)), "{rows:?}");
     Ok(())
 }
@@ -2115,5 +2140,75 @@ fn the_scapula_slides_on_the_gliding_surface() -> TestResult {
     for (low, high) in spread {
         assert!(low > 0.0 && high < 0.020, "{low} to {high}");
     }
+    Ok(())
+}
+
+// Shoulder round 4 (`reports/shoulder-round4.md`).
+
+#[test]
+fn the_lower_serratus_works_where_klein_breteler_measured_it() -> TestResult {
+    // kleinbreteler1996 (cited through the CC0 deposit veeger2024-4tu):
+    // laser-diffraction sarcomere lengths in one embalmed man with the arm
+    // at the side put parts 1 to 3, the lower serratus, at 0.95 to 0.97 of
+    // optimal length (PCSA-weighted 0.96), with fibres of 16.43 cm and a
+    // muscle 16.5 to 18.1 cm long. Before this round the lower serratus's
+    // fibres were bounded by the atlas path to 6.26 cm and sat at 1.59.
+    let arm = girdle_arm()?;
+    let rest = arm.reference_pose();
+    let lower = "serratus_anterior_inferior";
+    let at_side = norm_fibre_length(&arm, lower, &rest)?;
+    let length = common::path_length(&arm, lower, &rest)?;
+    println!(
+        "{lower}: {at_side:.3} of optimal at the side, path {:.1} mm",
+        length * 1e3
+    );
+    assert!((0.95..=0.97).contains(&at_side), "{at_side}");
+    // The path at rest lies between the cadaver's straight spans (15.4 to
+    // 16.0 cm) less a centimetre and its wrapped lengths (16.5 to 17.2 cm)
+    // plus one.
+    assert!((0.144..=0.182).contains(&length), "{length}");
+    // Each division's operating point and parameters, for the report.
+    for muscle in [
+        "serratus_anterior_superior",
+        "serratus_anterior_middle",
+        "serratus_anterior_inferior",
+    ] {
+        let index = arm.muscle(muscle).ok_or("no muscle")?;
+        let p = &arm.model.muscles()[index].parameters;
+        println!(
+            "{muscle}: optimal fibre {:.2} cm, tendon {:.1} mm, {:.2} of optimal at the side",
+            p.optimal_fiber_length * 1e2,
+            p.tendon_slack_length * 1e3,
+            norm_fibre_length(&arm, muscle, &rest)?
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn the_subscapularis_parts_insert_across_the_measured_footprint() -> TestResult {
+    // gabardo2024: the subscapularis footprint is 37.3 (SD 4.6) mm from top
+    // to bottom in 12 shoulders. Shoulder round 3's three bands, cut from
+    // the atlas tendon's far end, had their end centres 15.3 mm apart; van
+    // Beesel's footprint (vanbeesel2025) carried onto the atlas humerus and
+    // scaled to gabardo2024's mean puts them 18 to 30 mm apart.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let insertion = |name: &str| -> Result<Vector3<f64>, Box<dyn Error>> {
+        let muscle = arm
+            .definition
+            .muscles
+            .iter()
+            .find(|m| m.name == name)
+            .ok_or("no muscle")?;
+        let last = muscle.points.last().ok_or("no points")?;
+        Ok(Vector3::from(last.at))
+    };
+    let span =
+        (insertion("subscapularis_superior")? - insertion("subscapularis_inferior")?).norm();
+    println!(
+        "subscapularis insertion bands: {:.1} mm apart end to end",
+        span * 1e3
+    );
+    assert!((0.018..=0.030).contains(&span), "{span}");
     Ok(())
 }

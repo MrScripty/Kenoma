@@ -30,6 +30,7 @@
 //! bending near it (R18f section 4.3).
 
 use biomech::bone::beam::{BeamSettings, StationStrain};
+use biomech::bone::frame::{ForearmFrame, Joining, PronationHold};
 use biomech::bone::loads::{
     muscle_point_loads, Accelerations, BoneSegment, SegmentLinks, SegmentState,
 };
@@ -109,6 +110,39 @@ pub const RADIUS_WALL_PROFILE: [(f64, f64); 6] = [
     (0.75, 0.898),
 ];
 
+/// How the forearm's twist is found for the hand-position error.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ForearmTorsion {
+    /// The ulna and radius as two tubes in parallel, `T / (G Σ J)` at each
+    /// station (bone rounds 1–2).
+    Tubes,
+    /// The two bones as a joined frame (`biomech::bone::frame`, bone round
+    /// 2; built into the budget in bone round 3): ulna clamped at the elbow,
+    /// radial head held in place, the DRUJ and the membrane's central band
+    /// as springs (N/m), and pronation held where the model's pronation
+    /// joint is (its centre, at the radial head). Each station's torque is
+    /// applied to the bone that carries it (the hand's to the radius), and
+    /// the hand turns with the radius.
+    Frame { druj: f64, membrane: f64 },
+}
+
+/// The frame's joint stiffnesses, N/m: the DRUJ's transverse stiffness
+/// (`lamas2023` Table 1, 18–24 N/mm, R18d) and the membrane's central band
+/// (`carrillo2020`, 34–44 N/mm on its linear branch, R18d); the middle of
+/// each range for the central set, its ends for the soft and stiff sets.
+pub const FRAME_CENTRAL: ForearmTorsion = ForearmTorsion::Frame {
+    druj: 21e3,
+    membrane: 39e3,
+};
+pub const FRAME_SOFT: ForearmTorsion = ForearmTorsion::Frame {
+    druj: 18e3,
+    membrane: 34e3,
+};
+pub const FRAME_STIFF: ForearmTorsion = ForearmTorsion::Frame {
+    druj: 24e3,
+    membrane: 44e3,
+};
+
 /// Wall thicknesses and material: one end of the range of what is known.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BoneAssumptions {
@@ -117,7 +151,9 @@ pub struct BoneAssumptions {
     /// round 2), the central value since the owner's ruling of 2026-11-19;
     /// `tingart2003`'s 4.4 ± 1.0 mm (radiographs, proximal diaphysis, 19
     /// cadaver humeri; abstract only) is the cross-check and agrees within
-    /// its SD. The soft and stiff ends keep Tingart's ±1 SD, 3.4 and 5.4 mm.
+    /// its SD. Since bone round 3 the soft and stiff ends are the CT's
+    /// thinnest and thickest, 2.46 and 5.07 mm, as the forearm walls are;
+    /// Tingart's ±1 SD (3.4–5.4 mm) is the cross-check.
     pub humerus_wall: f64,
     /// Ulna and radius diaphyseal cortex, the mean over 20–80 % of the
     /// length. Measured in bone round 2 (MULTIS CT, nine donors); R18f's
@@ -130,6 +166,10 @@ pub struct BoneAssumptions {
     /// Shell round the trabecular ends (R18f judgement, 1 mm, 0.5–2).
     pub end_wall: f64,
     pub beam: BeamSettings,
+    /// How the forearm twists for the hand error: the joined frame since
+    /// bone round 3 ([`ForearmTorsion::Frame`]); the strains still share
+    /// the torque as parallel tubes.
+    pub forearm_torsion: ForearmTorsion,
 }
 
 impl BoneAssumptions {
@@ -150,14 +190,17 @@ impl BoneAssumptions {
                 material: CorticalBone::central(),
                 torsion: Torsion::Bredt,
             },
+            forearm_torsion: FRAME_CENTRAL,
         }
     }
 
-    /// Everything at its soft end: thin walls, E 14 GPa, Bredt. The forearm
-    /// walls are the thinnest donor's (ulna 2.20, radius 2.07 mm; donor 004).
+    /// Everything at its soft end: thin walls, E 14 GPa, Bredt. The walls
+    /// are the thinnest donor's: humerus 2.46 mm, ulna 2.20, radius 2.07 mm
+    /// (forearm: donor 004). The frame's springs at the soft end of their
+    /// ranges.
     pub const fn soft() -> Self {
         Self {
-            humerus_wall: 3.4e-3,
+            humerus_wall: 2.46e-3,
             ulna_wall: 2.20e-3,
             radius_wall: 2.07e-3,
             forearm_profiles: true,
@@ -166,15 +209,17 @@ impl BoneAssumptions {
                 material: CorticalBone::soft(),
                 torsion: Torsion::Bredt,
             },
+            forearm_torsion: FRAME_SOFT,
         }
     }
 
     /// Everything at its stiff end: thick walls, E 22 GPa, G 6.07 GPa, the
-    /// polar moment. The forearm walls are the thickest donor's (ulna 3.67,
-    /// radius 3.76 mm; donor 012).
+    /// polar moment. The walls are the thickest donor's: humerus 5.07 mm,
+    /// ulna 3.67, radius 3.76 mm (forearm: donor 012). The frame's springs
+    /// at the stiff end of their ranges.
     pub const fn stiff() -> Self {
         Self {
-            humerus_wall: 5.4e-3,
+            humerus_wall: 5.07e-3,
             ulna_wall: 3.67e-3,
             radius_wall: 3.76e-3,
             forearm_profiles: true,
@@ -183,6 +228,7 @@ impl BoneAssumptions {
                 material: CorticalBone::stiff(),
                 torsion: Torsion::Polar,
             },
+            forearm_torsion: FRAME_STIFF,
         }
     }
 
@@ -203,6 +249,24 @@ impl BoneAssumptions {
             ulna_wall: forearm_wall,
             radius_wall: forearm_wall,
             forearm_profiles: false,
+            ..set
+        }
+    }
+
+    /// `set` with the forearm twisting as two parallel tubes (bone rounds
+    /// 1–2), to compare with the joined frame.
+    pub const fn tubes(set: Self) -> Self {
+        Self {
+            forearm_torsion: ForearmTorsion::Tubes,
+            ..set
+        }
+    }
+
+    /// `set` with bone round 2's humerus ends, `tingart2003`'s ±1 SD (3.4
+    /// and 5.4 mm), for the cross-check.
+    pub const fn tingart(set: Self, humerus_wall: f64) -> Self {
+        Self {
+            humerus_wall,
             ..set
         }
     }
@@ -261,6 +325,9 @@ pub struct ArmBones {
     /// `grip` on the hand (link, point in its frame).
     pub hand: (usize, Vector3<f64>),
     pub assumptions: BoneAssumptions,
+    /// The forearm as a joined frame, factorised, when
+    /// [`BoneAssumptions::forearm_torsion`] asks for it.
+    pub forearm_frame: Option<ForearmFrame>,
 }
 
 /// One segment's peaks in one state, over the shaft ([`SHAFT`]).
@@ -416,6 +483,26 @@ impl ArmBones {
             .find(|mark| mark.name == "grip")
             .ok_or_else(|| BoneStrainError::NoLandmark("grip".into()))?;
         let grip_body = body(&grip.body)?;
+        let forearm_frame = match assumptions.forearm_torsion {
+            ForearmTorsion::Tubes => None,
+            ForearmTorsion::Frame { druj, membrane } => {
+                // The pronation joint's centre (at the radial head) along
+                // the segment's axis.
+                let geometry = &forearm_segment.geometry;
+                let joint = centre("radius")? - ulna.reference_origin - geometry.origin;
+                Some(ForearmFrame::new(
+                    geometry,
+                    &assumptions.beam,
+                    &Joining::Anatomical {
+                        druj,
+                        membrane,
+                        hold: PronationHold::Joint {
+                            position: joint.dot(&geometry.axis),
+                        },
+                    },
+                )?)
+            }
+        };
         Ok(Self {
             humerus: humerus_segment,
             forearm: forearm_segment,
@@ -424,7 +511,56 @@ impl ArmBones {
                 Vector3::from(grip.at) - grip_body.reference_origin,
             ),
             assumptions,
+            forearm_frame,
         })
+    }
+
+    /// The twist about the forearm's axis at each station (rad) in the
+    /// joined frame, for `state`'s carried torques: each carrier's torque
+    /// increment between stations is applied as a moment about the axis to
+    /// the node of its bone at the station's distal side (the links beyond,
+    /// the hand, are carried by the radius). The twist the hand follows is
+    /// the ulna's up to the radius's first node and the radius's from there.
+    fn frame_twist(
+        &self,
+        frame: &ForearmFrame,
+        state: &SegmentState,
+    ) -> Result<Vec<f64>, BoneStrainError> {
+        let count = state.carried_torques.len();
+        let nodes = [frame.stations(0), frame.stations(1)];
+        let nearest = |bone: usize, station: usize| -> usize {
+            nodes[bone]
+                .iter()
+                .enumerate()
+                .min_by_key(|(_, &s)| s.abs_diff(station))
+                .map_or(0, |(node, _)| node)
+        };
+        let mut moments = [vec![0.0; nodes[0].len()], vec![0.0; nodes[1].len()]];
+        for (carrier, bone) in [(0, 0), (1, 1), (2, 1)] {
+            for station in 0..count {
+                let here = state.carried_torques[station]
+                    .get(carrier)
+                    .copied()
+                    .unwrap_or(0.0);
+                let next = state
+                    .carried_torques
+                    .get(station + 1)
+                    .and_then(|t| t.get(carrier).copied())
+                    .unwrap_or(0.0);
+                // Loads between this station and the next are on the next
+                // one's side; the last station carries all beyond it.
+                let at = (station + 1).min(count - 1);
+                moments[bone][nearest(bone, at)] += here - next;
+            }
+        }
+        let turns = frame.turns(&moments)?;
+        let radius_start = nodes[1].first().copied().unwrap_or(0);
+        Ok((0..count)
+            .map(|station| {
+                let bone = usize::from(station >= radius_start);
+                turns[bone][nearest(bone, station)]
+            })
+            .collect())
     }
 
     /// The bones in the state `(q, q̇, q̈)` of `arm` with muscle tensions
@@ -445,9 +581,14 @@ impl ArmBones {
         let humerus = self
             .humerus
             .analyse(&motion, &gravity, &loads, settings, Some(self.hand))?;
-        let forearm = self
-            .forearm
-            .analyse(&motion, &gravity, &loads, settings, Some(self.hand))?;
+        let mut forearm =
+            self.forearm
+                .analyse(&motion, &gravity, &loads, settings, Some(self.hand))?;
+        if let Some(frame) = &self.forearm_frame {
+            let twist = self.frame_twist(frame, &forearm)?;
+            self.forearm
+                .redeflect(&motion, &mut forearm, self.hand, &twist)?;
+        }
         let hand_error = humerus.world_displacement + forearm.world_displacement;
         Ok(BoneFrame {
             humerus_peak: peak(&self.humerus, &humerus),
@@ -738,7 +879,7 @@ impl BoneRange {
         let _ = writeln!(
             out,
             "Bone strain and hand-position error budget (rigid bones; beam post-processor, bone \
-             rounds 1-2), {names}:"
+             rounds 1-3), {names}:"
         );
         let _ = writeln!(
             out,
@@ -781,8 +922,7 @@ impl BoneRange {
         let _ = writeln!(
             out,
             "  rotation across the humerus / forearm, peak: {} ° / {} °; forearm twist (the bones \
-             as parallel tubes; joined as the anatomy joins them they twist 1.5-2.3 times as \
-             much, bone round 2) {} °",
+             joined as a frame, pronation held at its joint; bone round 3) {} °",
             row(&|p| p.humerus_rotation.0, 180.0 / std::f64::consts::PI, 2),
             row(&|p| p.forearm_rotation.0, 180.0 / std::f64::consts::PI, 2),
             row(&|p| p.forearm_twist.0, 180.0 / std::f64::consts::PI, 2),
@@ -793,14 +933,16 @@ impl BoneRange {
     /// The budget as it is written into a recording's header.
     pub fn record(&self) -> RecordedBoneBudget {
         RecordedBoneBudget {
-            method: "Bone rounds 1-2 (docs/plans/accurate-arm-baseline/reports/bone-round2.md): \
-                     bones rigid in the run; afterwards, Euler-Bernoulli beam strain in the \
-                     humerus, ulna and radius from the section loads of each state (the \
-                     recorded pulls applied along the line muscles), and the displacement of \
-                     the landmark `grip` from where rigid bones put it. Forearm walls measured \
-                     on the MULTIS CT (nine donors). The forearm twists as two parallel \
-                     tubes; joined by their pivots and the membrane the bones twist 1.5-2.3 \
-                     times as much (biomech::bone::frame), not yet in these numbers."
+            method: "Bone rounds 1-3 (docs/plans/accurate-arm-baseline/reports/bone-round2.md, \
+                     round-bone3-grasp4-labs.md): bones rigid in the run; afterwards, \
+                     Euler-Bernoulli beam strain in the humerus, ulna and radius from the \
+                     section loads of each state (the recorded pulls applied along the line \
+                     muscles), and the displacement of the landmark `grip` from where rigid \
+                     bones put it. Walls measured on the MULTIS CT (nine donors; soft and \
+                     stiff the thinnest and thickest). The hand's twist comes from the \
+                     forearm as a joined frame (biomech::bone::frame: pivots, DRUJ, membrane, \
+                     pronation held at its joint); the strains share the torque as parallel \
+                     tubes."
                 .into(),
             times: self.times.clone(),
             sets: self

@@ -318,23 +318,6 @@ method = "cadaver imaging"
 used = true
 
 [[parameter]]
-key = "code:crates/biomech_labs/src/labs/muscle/anatomy.rs::SPECIFIC_TENSION"
-value = 50.8
-unit = "N/cm2"
-quantity = "Specific tension the anatomy lab applies, as the model"
-derivation = "calibrated"
-how = "saul2015's best fit, as spec.toml:specific_tension.pa (finding specific-tension-spread)."
-why = "Same value as the model."
-evidence = "several sources"
-[[parameter.candidates]]
-source = "saul2015"
-cohort = "saul2015"
-value = "50.8 N/cm2 best fit"
-subjects = "5 young men (holzbaur2007vol subset)"
-method = "model fit"
-used = true
-
-[[parameter]]
 key = "code:crates/biomech_labs/src/labs/muscle/fibre_load.rs::HILL_CURVATURE"
 value = 0.25
 unit = "1 (a/P0)"

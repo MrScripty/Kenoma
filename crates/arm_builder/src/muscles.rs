@@ -517,11 +517,60 @@ fn measure(
                     "a part needs its own origin and insertion areas",
                 ));
             };
-            let way = crate::muscle_parts::across(whole_origin, &(insertion - origin))
+            // Shoulder round 4: a measured footprint in place of the atlas
+            // tendon's far end; the line of pull then ends at its centre.
+            let footprint = match &muscle.insertion.footprint {
+                Some(spec) => Some(crate::muscle_parts::footprint(spec)?),
+                None => None,
+            };
+            let pull_end = match &footprint {
+                Some(points) => {
+                    let total: f64 = points.iter().map(|(_, a)| a).sum();
+                    let centre = points.iter().map(|(p, a)| p * *a).sum::<Vector3<f64>>() / total;
+                    notes.push(format!(
+                        "insertion from the measured footprint `{}` ({}): {:.1} cm², its centre \
+                         {:.1} mm from the atlas tendon end's",
+                        muscle.insertion.footprint.as_ref().map_or("", |f| f.name.as_str()),
+                        muscle
+                            .insertion
+                            .footprint
+                            .as_ref()
+                            .map_or("", |f| f.source.as_str()),
+                        total * 1e4,
+                        (centre - insertion).norm() * 1e3
+                    ));
+                    centre
+                }
+                None => insertion,
+            };
+            let way = crate::muscle_parts::across(whole_origin, &(pull_end - origin))
                 .ok_or_else(|| spec_error(muscle, "no direction across its origin area"))?;
             let (at, area) = (surface.mesh.vertices(), &surface.area);
             let mut ends = Vec::new();
             for (end, vertices) in [(End::Origin, &sources), (End::Insertion, &chosen_insertion)] {
+                if let (End::Insertion, Some(points)) = (end, &footprint) {
+                    let at: Vec<Vector3<f64>> = points.iter().map(|(p, _)| *p).collect();
+                    let area: Vec<f64> = points.iter().map(|(_, a)| *a).collect();
+                    let all: Vec<usize> = (0..points.len()).collect();
+                    let chosen = crate::muscle_parts::band(&all, &at, &area, &way, part);
+                    let band_area: f64 = chosen.iter().map(|&v| area[v]).sum();
+                    if band_area <= 0.0 {
+                        return Err(spec_error(muscle, "an empty band of its footprint"));
+                    }
+                    let centre =
+                        chosen.iter().map(|&v| at[v] * area[v]).sum::<Vector3<f64>>() / band_area;
+                    notes.push(format!(
+                        "part {} of {}: {:.1} cm² of the measured footprint, its centre {:.1} mm \
+                         from the footprint's",
+                        part.index + 1,
+                        part.of,
+                        band_area * 1e4,
+                        (centre - pull_end).norm() * 1e3
+                    ));
+                    patches.insert(end, chosen.iter().map(|&v| (at[v], area[v])).collect());
+                    ends.push(centre);
+                    continue;
+                }
                 let chosen = crate::muscle_parts::band(vertices, at, area, &way, part);
                 let centre = surface
                     .centre_of(&chosen)
@@ -2021,6 +2070,24 @@ pub fn build(
                     part.of,
                     part.of,
                     part.note
+                ),
+            });
+        }
+        // Shoulder round 4: a measured footprint in place of the atlas
+        // tendon's far end.
+        if let Some(footprint) = &muscle.insertion.footprint {
+            definition.provenance.push(Provenance {
+                of: "path: insertion".into(),
+                kind: "measured".into(),
+                source: footprint.source.clone(),
+                note: format!(
+                    "The insertion band is cut from the measured footprint `{}` in {} in place of \
+                     the atlas tendon's far end: van Beesel, Melillo and Vereecke's (2025) humeral \
+                     patch of specimen 36 (Zenodo 10.5281/zenodo.14063538, CC BY 4.0), carried \
+                     onto the atlas humerus by a similarity fit of the proximal humerus and \
+                     scaled in its plane to the measured mean size (the file's `scaled_to`; \
+                     tools/research/shoulder4/cuff_footprints.py).",
+                    footprint.name, footprint.file
                 ),
             });
         }

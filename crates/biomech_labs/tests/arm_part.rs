@@ -21,11 +21,12 @@ use std::collections::BTreeSet;
 
 use biomech::model::Tendon;
 use biomech_arm::real_elbow::{ElbowDefinition, ATLAS_ELBOW_JSON};
+use biomech_arm::strength::VOLUNTARY;
 use biomech_arm::Arm;
 use biomech_labs::view::{Camera, ControlKind, Frame, Item, PlotData};
 use biomech_labs::{create, Lab};
 use common::{
-    measurements, number, peak_elbow_moment_arm, pose, row, scaled_atlas, strength, TestResult,
+    measurements, number, peak_elbow_moment_arm, pose, row, scaled_atlas, strength_at, TestResult,
 };
 use layout::{
     bounding_box, check_labels_fit, check_view_in, in_pixels, label_items, overlap, phone_view,
@@ -879,22 +880,22 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
     quoted(&frame, "Every maximum isometric force ×", "1.117")?;
     // The values below were re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm² since the muscle
     // refit round; before it 56.67, 63.42, 0.811, 31.65, 35.48 and 0.569).
-    quoted(&frame, "Elbow: bending: model at its own size", "64.67")?; // 55.82 before tissue round 14; 55.92 before P17
-    quoted(&frame, "Elbow: bending: model", "72.37")?; // 62.43 before tissue round 14
+    quoted(&frame, "Elbow: bending: model at its own size", "62.29")?; // since round 4 at the voluntary ceiling, 0.96; 64.67 fully active; 55.82 before tissue round 14; 55.92 before P17
+    quoted(&frame, "Elbow: bending: model", "69.70")?; // 72.37 fully active; 62.43 before tissue round 14
     quoted(&frame, "Elbow: bending: measured", "78.20")?;
-    quoted(&frame, "Elbow: bending: model ÷ measured", "0.925")?; // 0.798 before tissue round 14
+    quoted(&frame, "Elbow: bending: model ÷ measured", "0.891")?; // 0.925 fully active; 0.798 before tissue round 14
     quoted(
         &frame,
         "Elbow: straightening: model at its own size",
-        "36.61", // 31.55 before tissue round 14; 29.67 before P17
+        "35.12", // 36.61 fully active; 31.55 before tissue round 14; 29.67 before P17
     )?;
-    quoted(&frame, "Elbow: straightening: model", "41.04")?; // 35.37 before tissue round 14
-    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.659")?; // 0.568 before tissue round 14
+    quoted(&frame, "Elbow: straightening: model", "39.37")?; // 41.04 fully active; 35.37 before tissue round 14
+    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.632")?; // 0.659 fully active; 0.568 before tissue round 14
                                                                         // The chapter's estimate by hand, the model's torque at its own size
                                                                         // times body mass times stature: 62.60 and 35.38 N·m.
     for (name, own, estimate) in [
-        ("Elbow: bending", 64.67, "72.53"),
-        ("Elbow: straightening", 36.61, "41.06"),
+        ("Elbow: bending", 62.29, "69.86"),
+        ("Elbow: straightening", 35.12, "39.39"),
     ] {
         let by_hand = own * 1.117 * 1.004;
         assert_eq!(format!("{by_hand:.2}"), estimate, "{name}");
@@ -922,11 +923,27 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
     assert!((own.definition.subject.stature_m - 1.72).abs() < 1e-12);
     assert!((own.definition.subject.body_mass_kg - 65.0).abs() < 1e-12);
     let body_mass_ratio = mass / own.definition.subject.body_mass_kg;
+    // The lab drives the muscles at the voluntary ceiling (round 4).
     for (name, coordinate, positive, posture) in MOTIONS {
         let pick = |(up, down): (f64, f64)| if positive { up } else { down };
-        let model = pick(strength(&scaled, coordinate, &pose(&scaled, posture)?)?);
-        let at_own_size = pick(strength(&own, coordinate, &pose(&own, posture)?)?);
-        let at_own_mass = pick(strength(&tall, coordinate, &pose(&tall, posture)?)?);
+        let model = pick(strength_at(
+            &scaled,
+            coordinate,
+            &pose(&scaled, posture)?,
+            VOLUNTARY,
+        )?);
+        let at_own_size = pick(strength_at(
+            &own,
+            coordinate,
+            &pose(&own, posture)?,
+            VOLUNTARY,
+        )?);
+        let at_own_mass = pick(strength_at(
+            &tall,
+            coordinate,
+            &pose(&tall, posture)?,
+            VOLUNTARY,
+        )?);
         assert!(
             (readout(&frame, &format!("{name}: model"))? - model).abs() < 1e-9,
             "{name}"
@@ -1026,7 +1043,7 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     let high = raising.iter().copied().fold(0.0, f64::max);
     assert_eq!(
         (format!("{low:.2}"), format!("{high:.2}")),
-        ("0.46".to_string(), "0.74".to_string())
+        ("0.44".to_string(), "0.71".to_string()) // 0.46 to 0.74 fully active (round 4)
     );
     // In four of six motions the model errs the same way for all five men;
     // in bending the wrist towards the palm only M5 is on the other side,
@@ -1041,11 +1058,14 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         // the wrist towards the palm, every man but M3 (M5 alone before);
         // bending the elbow, M2, M3 and M5 (M2 and M5 since tissue round 14,
         // M2 alone before); straightening it, M3 (none before).
+        // Round 4, at the voluntary ceiling (0.96): pulling down, M1, M2
+        // and M5 (all five fully active); bending the wrist towards the
+        // palm, M4 and M5; bending the elbow, M2 and M5; straightening it,
+        // none.
         let expected = match motion {
-            "Shoulder: pulling down" => 5,
-            "Wrist: bending toward the palm" => 4,
-            "Elbow: bending" => 3,
-            "Elbow: straightening" => 1,
+            "Shoulder: pulling down" => 3,
+            "Wrist: bending toward the palm" => 2,
+            "Elbow: bending" => 2,
             _ => 0,
         };
         assert_eq!(above, expected, "{motion}");
@@ -1068,8 +1088,8 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     // 62.46 N·m for both with fibre lengths
     // scaled with stature, when stature dropped out).
     // re-measured in the cleanup pass of 2026-11-19 (63.42 and 64.31 N·m at 50.8 N/cm²).
-    quoted(&men[0], "Elbow: bending: model", "72.37")?; // 62.43 before tissue round 14
-    quoted(&men[3], "Elbow: bending: model", "73.35")?; // 63.02 before tissue round 14
+    quoted(&men[0], "Elbow: bending: model", "69.70")?; // 72.37 fully active; 62.43 before tissue round 14
+    quoted(&men[3], "Elbow: bending: model", "70.66")?; // 73.35 fully active; 63.02 before tissue round 14
     quoted(&men[3], "Elbow: bending: measured", "82.10")?;
     let gain =
         readout(&men[3], "Elbow: bending: model")? / readout(&men[0], "Elbow: bending: model")?;
@@ -1078,9 +1098,9 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     assert_eq!(format!("{:.3}", 1.778 / 1.727), "1.030");
     // Step 4: F5 is M4's size, so the model holds the same for her.
     let f5 = person(9, 0.0)?;
-    quoted(&f5, "Elbow: bending: model", "73.35")?; // re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
+    quoted(&f5, "Elbow: bending: model", "70.66")?; // 73.35 fully active; re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
     quoted(&f5, "Elbow: bending: measured", "30.30")?;
-    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.42"); // re-measured in the cleanup pass of 2026-11-19; 2.12 at 50.8 N/cm²; 2.08 before tissue round 14; 2.06 before
+    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.33"); // 2.42 fully active; re-measured in the cleanup pass of 2026-11-19; 2.12 at 50.8 N/cm²; 2.08 before tissue round 14; 2.06 before
                                                                          // Every woman bends the elbow less hard than the model made her size.
     for index in 5..10 {
         assert!(ratio(&person(index, 0.0)?, "Elbow: bending")? > 1.0);
@@ -1108,20 +1128,20 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     }
     // Step 6: muscle volume with stature cubed.
     // re-measured in the cleanup pass of 2026-11-19 (1.081, 0.887, 0.916 and 0.810 at 50.8 N/cm²).
-    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.233")?; // 1.062 before tissue round 14; 1.057 before the ruling, 1.064 before P17
+    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.188")?; // 1.233 fully active; 1.062 before tissue round 14; 1.057 before the ruling, 1.064 before P17
     let cubed: Vec<Frame> = (0..5)
         .map(|index| person(index, 1.0))
         .collect::<Result<_, _>>()?;
-    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "1.011")?; // 0.871 before tissue round 14; 0.867; 0.872
+    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.974")?; // 1.011 fully active; 0.871 before tissue round 14; 0.867; 0.872
     quoted(
         &men[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "1.045", // 0.897 before tissue round 14; 0.889; 0.899
+        "1.006", // 1.045 fully active; 0.897 before tissue round 14; 0.889; 0.899
     )?;
     quoted(
         &cubed[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.924", // 0.793 before tissue round 14; 0.786; 0.795
+        "0.890", // 0.924 fully active; 0.793 before tissue round 14; 0.786; 0.795
     )?;
     // All five men are heavier for their height than the atlas man, so the
     // second rule gives every one of them less muscle.

@@ -907,9 +907,10 @@ fn an_object_heavier_than_it_looks_slips_and_the_reflex_recovers_the_grip() -> T
     // kept. Here the grip is planned for 1 kg while 2 kg is held
     // (gordon1991: forces are first scaled to the expected weight). The
     // margin starts below 1; the reflex fires on the first accepted step,
-    // raises the squeeze by the ratio of the loads after 70 ms over 50 ms
-    // (chosen), and the margin must be back above 1 within 70-200 ms of the
-    // slip (willemet2025: a median of 192 ms to a load step).
+    // raises the squeeze by the ratio of the loads after 70 ms over 150 ms
+    // (grasp round 4: the middle of cole1988's 100-200 ms), and the margin
+    // must be back above 1 within 70-200 ms of the slip (willemet2025: a
+    // median of 192 ms to a load step).
     let run = curl(Squeeze::Expecting(1.0))?;
     print_curl("expecting 1 kg", &run);
     print_trace(&run);
