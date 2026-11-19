@@ -1194,21 +1194,29 @@ pub fn build(
                             // the bone's surface there plus the gap and half
                             // the measured thickness.
                             let along = (frames.shoulder - frames.elbow).normalize();
-                            let crossing =
-                                joint_line_crossing(&finely(&found.centreline), &frames.elbow, &along);
+                            let crossing = joint_line_crossing(
+                                &finely(&found.centreline),
+                                &frames.elbow,
+                                &along,
+                            );
                             match (&wrap.layer, crossing) {
                                 (Some(layer), Some(at)) => {
                                     let humerus = bones.get("humerus").ok_or_else(|| {
                                         spec_error(muscle, "no humerus to measure a layer on")
                                     })?;
-                                    let front =
-                                        bone_reach(humerus, &frames.elbow, &frames.elbow_axis, &along, &at)
-                                            .ok_or_else(|| {
-                                                spec_error(
-                                                    muscle,
-                                                    "no humerus surface where it crosses the joint line",
-                                                )
-                                            })?;
+                                    let front = bone_reach(
+                                        humerus,
+                                        &frames.elbow,
+                                        &frames.elbow_axis,
+                                        &along,
+                                        &at,
+                                    )
+                                    .ok_or_else(|| {
+                                        spec_error(
+                                            muscle,
+                                            "no humerus surface where it crosses the joint line",
+                                        )
+                                    })?;
                                     let measured =
                                         front + 1e-3 * (layer.gap_mm + 0.5 * layer.thickness_mm);
                                     notes.push(format!(

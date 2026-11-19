@@ -51,7 +51,7 @@ Written by `cargo run -p arm_builder`. Do not edit.
 - Capsule sheet factor (calibrated; kept by the owner's decision of 2026-11-19 until a capsule membrane replaces it): the tissue-law lines' cross-sections times 5.02, so that the lines hold 3 N·m at 60° of glenohumeral abduction and 54.7° of external rotation (model pose: shoulder abduction 94.1°, rotation -14.5°; the strain-free reference, 10° of external rotation there, is shoulder abduction 94.1°, rotation 30.2°). At the reference pose the humerus stands at 3.5° of abduction and -37.9° of internal rotation against the scapula.
 - Capsule torque against external rotation at 60° of glenohumeral abduction (N·m, external rotation against the scapula): 0° 0.00, 5° 0.00, 10° 0.00, 15° 0.12, 20° 0.28, 25° 0.46, 30° 0.70, 35° 0.99, 40° 1.36, 45° 1.82, 50° 2.40, 55° 3.04, 60° 3.72, 65° 4.44, 70° 5.19, 75° 5.96, 80° 6.75, 85° 7.53, 90° 8.30; measured 3 N·m at 54.7° (moore2010).
 - Scapulothoracic gliding surface: ellipsoid centre (102.7, 1148.0, 0.6) mm, semi-axes 110.2 mm forward, 234.1 mm up, 149.0 mm right, fitted to 541 outer rib points (RMS 10.8 mm, largest 46.3 mm) and enlarged 1.068 times. AI lies 8.6 mm and TS 3.0 mm outside it in the atlas pose.
-- Girdle muscles: trapezius_descending: origin 28.6 cm², insertion 14.0 cm², 78.0 cm³, peak force 350 N, path 130.0 to 161.1 mm, tendon 32.3 mm, deepest inside the rib cage over the shoulder's ranges 0.0 mm; trapezius_transverse: origin 19.3 cm², insertion 11.9 cm², 44.0 cm³, peak force 220 N, path 133.6 to 177.9 mm, tendon 54.3 mm, deepest inside the rib cage over the shoulder's ranges 0.0 mm; trapezius_ascending: origin 60.0 cm², insertion 10.0 cm², 139.7 cm³, peak force 597 N, path 162.8 to 180.1 mm, tendon 52.4 mm, deepest inside the rib cage over the shoulder's ranges 8.2 mm; rhomboid_minor: origin 2.9 cm², insertion 2.9 cm², 5.3 cm³, peak force 27 N, path 107.8 to 177.6 mm, tendon 44.1 mm, deepest inside the rib cage over the shoulder's ranges 1.6 mm; rhomboid_major: origin 12.2 cm², insertion 10.7 cm², 20.4 cm³, peak force 90 N, path 117.6 to 194.3 mm, tendon 40.6 mm, deepest inside the rib cage over the shoulder's ranges 10.7 mm; levator_scapulae: origin 2.1 cm², insertion 4.5 cm², 13.0 cm³, peak force 46 N, path 134.1 to 199.2 mm, tendon 23.7 mm, deepest inside the rib cage over the shoulder's ranges 0.0 mm; serratus_anterior_superior: origin 2.3 cm², insertion 5.1 cm², 20.8 cm³, peak force 147 N, path 55.9 to 92.3 mm, tendon 5.2 mm, deepest inside the rib cage over the shoulder's ranges 3.1 mm; serratus_anterior_middle: origin 7.4 cm², insertion 24.0 cm², 38.5 cm³, peak force 208 N, path 95.1 to 107.8 mm, tendon 11.1 mm, deepest inside the rib cage over the shoulder's ranges 5.5 mm; serratus_anterior_inferior: origin 14.3 cm², insertion 22.4 cm², 82.9 cm³, peak force 673 N, path 25.6 to 108.6 mm, tendon 7.2 mm, deepest inside the rib cage over the shoulder's ranges 1.2 mm; pectoralis_minor: origin 28.5 cm², insertion 2.3 cm², 37.2 cm³, peak force 233 N, path 90.5 to 126.3 mm, tendon 28.8 mm, deepest inside the rib cage over the shoulder's ranges 4.2 mm.
+- Girdle muscles: trapezius_descending: origin 28.6 cm², insertion 14.0 cm², 78.0 cm³, peak force 404 N, path 130.0 to 161.1 mm, tendon 32.3 mm, deepest inside the rib cage over the shoulder's ranges 0.0 mm; trapezius_transverse: origin 19.3 cm², insertion 11.9 cm², 44.0 cm³, peak force 254 N, path 133.6 to 177.9 mm, tendon 54.3 mm, deepest inside the rib cage over the shoulder's ranges 0.0 mm; trapezius_ascending: origin 60.0 cm², insertion 10.0 cm², 139.7 cm³, peak force 689 N, path 162.8 to 180.1 mm, tendon 52.4 mm, deepest inside the rib cage over the shoulder's ranges 8.2 mm; rhomboid_minor: origin 2.9 cm², insertion 2.9 cm², 5.3 cm³, peak force 32 N, path 107.8 to 177.6 mm, tendon 44.1 mm, deepest inside the rib cage over the shoulder's ranges 1.6 mm; rhomboid_major: origin 12.2 cm², insertion 10.7 cm², 20.4 cm³, peak force 104 N, path 117.6 to 194.3 mm, tendon 40.6 mm, deepest inside the rib cage over the shoulder's ranges 10.7 mm; levator_scapulae: origin 2.1 cm², insertion 4.5 cm², 13.0 cm³, peak force 53 N, path 134.1 to 199.2 mm, tendon 23.7 mm, deepest inside the rib cage over the shoulder's ranges 0.0 mm; serratus_anterior_superior: origin 2.3 cm², insertion 5.1 cm², 20.8 cm³, peak force 169 N, path 55.9 to 92.3 mm, tendon 5.2 mm, deepest inside the rib cage over the shoulder's ranges 3.1 mm; serratus_anterior_middle: origin 7.4 cm², insertion 24.0 cm², 38.5 cm³, peak force 240 N, path 95.1 to 107.8 mm, tendon 11.1 mm, deepest inside the rib cage over the shoulder's ranges 5.5 mm; serratus_anterior_inferior: origin 14.3 cm², insertion 22.4 cm², 82.9 cm³, peak force 778 N, path 25.6 to 108.6 mm, tendon 7.2 mm, deepest inside the rib cage over the shoulder's ranges 1.2 mm; pectoralis_minor: origin 28.5 cm², insertion 2.3 cm², 37.2 cm³, peak force 269 N, path 90.5 to 126.3 mm, tendon 28.8 mm, deepest inside the rib cage over the shoulder's ranges 4.2 mm.
 - Rhythm (r14m's composite, °/°): scapular upward rotation 0.32, protraction 0.02, posterior tilt 0.2; clavicle retraction 0.15, elevation 0.07, posterior axial rotation 0.25. Flexion and abduction enter through e = acos(cos f · cos a); quadratic below 10.0°; extension counted as f·exp(f/10.0°). Humeral head centre's travel from rest with abduction: 30° 5.2 mm, 60° 14.4 mm, 90° 25.0 mm, 120° 37.0 mm, 150° 50.4 mm.
 - Activation: time constants 0.015 s and 0.085 s (source `arney2025`). The activation time (15 ms) and the form of the dynamics are the muscle model's (degroote2016); the electromechanical delay of 11.1 (SD 1.7) ms (lacourpaille2013) is consistent with it. The deactivation time is calibrated: with it, an evoked twitch of the model's biceps, held at 90 degrees of elbow flexion with the forearm supinated and the tendons stretching, whose excitation pulse is set so that its peak is 0.228 of the elbow flexors' maximal torque (arney2025's young men: doublet 15.1 N m against 66.1 N m for the men's maximal voluntary torque), relaxes from its peak to half in 76.9 ms, the half-relaxation of the young adults' evoked twitches pooled by number (arney2025: elbow flexors, young men 66.1 ms, n 14, young women 105.5 ms, n 14; zoughaib2026: triceps, 63 ms, n 18; our arithmetic). The fit (crates/biomech_arm/tests/muscle_dynamics.rs) gives 0.085 s, against 0.060 s in the muscle model (degroote2016), with which the same twitch relaxes to half in 57 ms. It lies just below the 0.09 to 0.11 s the register's proposal expected, because the model's twitch relaxes more slowly than its activation alone (the fibres are stretched as the tendon recoils), which the proposal's first-order reckoning left out. Women and older adults relax more slowly (arney2025); the value is for the composite young adult.
 - Force–velocity curve (source `jones2006`): constants [-0.2429146223, -20.0826789806, -0.4612120138, 0.8915987161]. The muscle model's form fitted to Hill's hyperbola with a/F0 = 0.22 over the shortening side, with the published curve's 1.794 at the maximum lengthening velocity. Measured: a/F0 = 0.22 (SE 0.02) for the stimulated adductor pollicis of living adults at 37 degrees C (registry id jones2006; earlier human values of 0.14 to 0.23 are quoted there), the one human value at body temperature registered; Hill's frog sartorius gives 0.25 (hill1938-paper), the upper end of the range; human skinned fibres at 15 degrees C are more curved (degens2025) and are left out for temperature. The muscle model's published curve (degroote2016) behaves like a/F0 of 0.42 to 0.48 and gives 0.41 of the isometric force at 0.3 of the maximum shortening velocity, against about 0.30 on this one. The lengthening side keeps the published curve's 1.79 at the maximum lengthening velocity, which no registered human measurement contradicts. The published curve itself is kept for the comparisons with OpenSim (crates/biomech/tests/opensim_arm.rs). No elbow-flexor curvature has been read.
@@ -140,95 +140,95 @@ Written in the specification; each statement is held by a test in `crates/biomec
 
 ## Muscle strength
 
-Peak force is the specific tension, 50.8 N/cm² (source `saul2015`), times the muscle's cross-section: the volume enclosed by its atlas surface (times its size factor where `spec.toml` gives one, tissue round 14) divided by its optimal fibre length. Calibrated by the source's method. Saul et al. 2015 fitted one specific tension, 50.8 N/cm², for all 50 muscle-tendon units of their model to the muscle volumes and joint moments of the same five living young men (holzbaur2007vol, holzbaur2007mom), with cross-section defined as volume over optimal fibre length. Refitted the same way to this model in modelling round M-A (2026-11-16), after its fibre lengths, pennation, operating lengths and tendon strains were derived from the measurements: the one value that brings the model's shoulder abduction and adduction, elbow flexion and extension and wrist flexion and extension moments, scaled to each of the five men, closest in N·m to the 30 moments they produced (least squares; crates/biomech_arm/tests/muscle_dynamics.rs) is 1.0045 times 50.8, 51.0 N/cm², with a standard error of 0.075 (3.8 N/cm²) and a root-mean-square residual of 24.3 N·m against a mean moment of 57.9 N·m. The refit does not differ from 50.8 by more than a sixteenth of its own standard error, so 50.8 is kept (and with it the same constant of the tissue specification). The residual is set by the joints, not by this constant: the model holds 0.40 of the men's shoulder abduction and 1.25 of their adduction, 0.89 and 0.63 of elbow flexion and extension, 0.98 and 0.67 of wrist flexion and extension. Weighting each moment by its own size instead (least squares on the ratios) gives 55.6 N/cm². Refitted again with the elbow muscles at their measured shares (tissue round 14; re-measured in the book catch-up pass of 2026-11-19): 0.981 of 50.8, 49.9 N/cm², standard error 0.071 (3.6 N/cm²), root-mean-square residual 23.7 N·m over the same 30 moments; the model then holds 0.42 and 1.27 of shoulder abduction and adduction, 0.92 and 0.69 of elbow flexion and extension and 1.02 and 0.66 of wrist flexion and extension; on the ratios, 1.062 of 50.8 (54.0 N/cm²). 50.8 is kept. Measured whole-muscle values are lower (persad2024's quality-weighted median 26.8, IQR 20 to 43; corrected voluntary contractions 27 to 36), which with this model's cross-sections would halve its strength against these men (register finding specific-tension-by-method); the fibre-length corrections did not move the refit toward them. The atlas surface of a muscle includes whatever tendon the atlas draws as part of it, so the volume of a muscle with a long tendon, and with it its force, is somewhat too large.
+Peak force is the specific tension, 58.7 N/cm² (source `saul2015`), times the muscle's cross-section: the volume enclosed by its atlas surface (times its size factor where `spec.toml` gives one, tissue round 14) divided by its optimal fibre length. Refitted in the muscle refit round (2026-11-19), with each strength comparison driven as its study drove the muscles (crates/biomech_arm/src/strength.rs; R19c), brachialis on its interim 15.6 mm elbow lever and every elbow lever taken where the muscle crosses the joint line: the one factor on 50.8 that brings the model's moments closest, in each comparison's own standard deviations, to all 67 comparisons of 9 strength studies of men together (freylaw2012, holzbaur2007mom, delp1996, yoshii2015, seo2008, ikeda2025, ladelfa2015 and plewa2016 by way of napper2023, decostre2015 and grip by way of mcfarland2023; plewa2016's flexion and extension shown, not fitted), each study counted once, is 1.155 (standard error 0.117), 58.7 N/cm² (SE 5.9; crates/biomech_arm/tests/strength_refit.rs); every point counted once, 1.266 (SE 0.049); holzbaur2007mom's 30 moments alone, 1.442 (SE 0.071). The root-mean-square z-score of the 67 falls from 2.19 to 1.89. Shoulder round 3 had found 1.197 to 1.203 on Holzbaur's men alone under the earlier rule (least squares in N·m). Before this round: Calibrated by the source's method. Saul et al. 2015 fitted one specific tension, 50.8 N/cm², for all 50 muscle-tendon units of their model to the muscle volumes and joint moments of the same five living young men (holzbaur2007vol, holzbaur2007mom), with cross-section defined as volume over optimal fibre length. Refitted the same way to this model in modelling round M-A (2026-11-16), after its fibre lengths, pennation, operating lengths and tendon strains were derived from the measurements: the one value that brings the model's shoulder abduction and adduction, elbow flexion and extension and wrist flexion and extension moments, scaled to each of the five men, closest in N·m to the 30 moments they produced (least squares; crates/biomech_arm/tests/muscle_dynamics.rs) is 1.0045 times 50.8, 51.0 N/cm², with a standard error of 0.075 (3.8 N/cm²) and a root-mean-square residual of 24.3 N·m against a mean moment of 57.9 N·m. The refit does not differ from 50.8 by more than a sixteenth of its own standard error, so 50.8 is kept (and with it the same constant of the tissue specification). The residual is set by the joints, not by this constant: the model holds 0.40 of the men's shoulder abduction and 1.25 of their adduction, 0.89 and 0.63 of elbow flexion and extension, 0.98 and 0.67 of wrist flexion and extension. Weighting each moment by its own size instead (least squares on the ratios) gives 55.6 N/cm². Refitted again with the elbow muscles at their measured shares (tissue round 14; re-measured in the book catch-up pass of 2026-11-19): 0.981 of 50.8, 49.9 N/cm², standard error 0.071 (3.6 N/cm²), root-mean-square residual 23.7 N·m over the same 30 moments; the model then holds 0.42 and 1.27 of shoulder abduction and adduction, 0.92 and 0.69 of elbow flexion and extension and 1.02 and 0.66 of wrist flexion and extension; on the ratios, 1.062 of 50.8 (54.0 N/cm²). 50.8 is kept. Measured whole-muscle values are lower (persad2024's quality-weighted median 26.8, IQR 20 to 43; corrected voluntary contractions 27 to 36), which with this model's cross-sections would halve its strength against these men (register finding specific-tension-by-method); the fibre-length corrections did not move the refit toward them. The atlas surface of a muscle includes whatever tendon the atlas draws as part of it, so the volume of a muscle with a long tendon, and with it its force, is somewhat too large.
 
 | muscle | atlas surface | volume (cm³) | optimal fibre length (cm) | cross-section (cm²) | peak force (N) |
 |---|---|---|---|---|---|
-| biceps_long | FJ1478 × 0.7426 | 70.9 | 11.6 | 6.11 | 310.4 |
-| biceps_short | FJ1512 × 0.7426 | 55.0 | 13.2 | 4.16 | 211.5 |
-| brachialis | FJ1486 × 1.6697 | 128.1 | 8.6 | 14.89 | 756.6 |
-| brachioradialis | FJ1487 × 0.7102 | 56.2 | 17.3 | 3.25 | 164.9 |
-| pronator_teres | FJ1474 × 1.9734 | 24.0 | 4.9 | 4.89 | 248.4 |
-| pronator_teres_ulnar | FJ1516 × 1.9734 | 9.7 | 4.9 | 1.99 | 101.0 |
-| pronator_quadratus | FJ1503 | 6.6 | 2.8 | 2.34 | 118.9 |
-| supinator | FJ1505 | 11.3 | 3.3 | 3.42 | 173.9 |
-| anconeus | FJ1485 | 7.5 | 4.4 | 1.70 | 86.2 |
-| extensor_carpi_radialis_longus | FJ1490 | 25.3 | 8.1 | 3.12 | 158.6 |
-| extensor_carpi_radialis_brevis | FJ1489 | 19.8 | 5.9 | 3.35 | 170.2 |
-| extensor_carpi_ulnaris | FJ1472 | 10.3 | 4.1 | 2.51 | 127.4 |
-| extensor_carpi_ulnaris_ulnar | FJ1517 | 6.3 | 4.1 | 1.54 | 78.4 |
-| flexor_carpi_radialis | FJ1496 | 22.0 | 6.3 | 3.49 | 177.1 |
-| flexor_carpi_ulnaris | FJ1473 × 0.7463 | 19.4 | 5.1 | 3.81 | 193.7 |
-| flexor_carpi_ulnaris_ulnar | FJ1518 × 0.7463 | 15.2 | 5.1 | 2.97 | 151.1 |
-| palmaris_longus | FJ1502 | 15.7 | 6.4 | 2.46 | 125.0 |
-| flexor_digitorum_superficialis | FJ1475 | 47.7 | 7.5 | 6.31 | 320.7 |
-| flexor_digitorum_superficialis_radial | FJ1499 | 16.8 | 7.5 | 2.22 | 112.8 |
-| flexor_digitorum_profundus | FJ1497 | 54.0 | 7.9 | 6.87 | 348.8 |
-| flexor_pollicis_longus | FJ1498 | 5.4 | 5.5 | 0.99 | 50.3 |
-| extensor_digitorum | FJ1492 | 29.1 | 6.8 | 4.30 | 218.5 |
-| extensor_digiti_minimi | FJ1491 | 6.7 | 6.8 | 0.99 | 50.1 |
-| extensor_indicis | FJ1493 | 3.0 | 5.9 | 0.51 | 26.0 |
-| extensor_pollicis_longus | FJ1495 | 5.0 | 5.4 | 0.92 | 47.0 |
-| extensor_pollicis_brevis | FJ1494 | 3.7 | 3.7 | 0.99 | 50.4 |
-| abductor_pollicis_longus | FJ1484 | 15.9 | 3.8 | 4.19 | 213.0 |
-| deltoid_clavicular | FJ1468 × 1.1940 | 65.7 | 9.8 | 6.70 | 340.4 |
-| deltoid_acromial | FJ1467 × 1.1940 | 111.2 | 10.8 | 10.30 | 523.3 |
-| deltoid_spinal | FJ1513 × 1.1940 | 203.3 | 13.7 | 14.84 | 753.8 |
-| supraspinatus | FJ1506 × 1.4867 | 50.0 | 5.5 | 9.10 | 462.0 |
-| infraspinatus_superior | FJ1500 × 0.5648 | 60.0 | 7.6 | 7.90 | 401.3 |
-| infraspinatus_inferior | FJ1500 × 0.5648 | 60.0 | 7.6 | 7.90 | 401.3 |
-| teres_minor | FJ1508 × 0.8393 | 27.5 | 7.4 | 3.72 | 188.9 |
-| subscapularis_superior | FJ1504 × 1.1837 | 55.0 | 6.2 | 8.88 | 450.9 |
-| subscapularis_middle | FJ1504 × 1.1837 | 55.0 | 6.2 | 8.88 | 450.9 |
-| subscapularis_inferior | FJ1504 × 1.1837 | 55.0 | 6.2 | 8.88 | 450.9 |
-| teres_major | FJ1507 × 0.8685 | 32.5 | 10.9 | 2.98 | 151.5 |
-| pectoralis_major_clavicular | FJ1447 × 0.5701 | 26.9 | 14.4 | 1.87 | 95.0 |
-| pectoralis_major_sternocostal | FJ1464 × 0.5701 | 226.4 | 13.8 | 16.41 | 833.4 |
-| pectoralis_major_abdominal | FJ1446 × 0.5701 | 14.3 | 13.8 | 1.04 | 52.7 |
-| coracobrachialis | FJ1488 × 1.0693 | 22.5 | 9.3 | 2.42 | 123.0 |
-| latissimus_dorsi_superior | none | 53.4 (stated) | 21.1 | 2.53 | 128.6 |
-| latissimus_dorsi_middle | none | 105.1 (stated) | 26.6 | 3.96 | 201.0 |
-| latissimus_dorsi_inferior | none | 103.9 (stated) | 30.6 | 3.39 | 172.4 |
-| triceps_long | FJ1479 | 133.2 | 13.4 | 9.94 | 505.1 |
-| triceps_lateral | FJ1477 | 129.9 | 9.0 | 14.43 | 733.2 |
-| triceps_medial | FJ1480 | 64.1 | 8.5 | 7.55 | 383.4 |
+| biceps_long | FJ1478 × 0.7426 | 70.9 | 11.6 | 6.11 | 358.7 |
+| biceps_short | FJ1512 × 0.7426 | 55.0 | 13.2 | 4.16 | 244.4 |
+| brachialis | FJ1486 × 1.6697 | 128.1 | 8.6 | 14.89 | 874.3 |
+| brachioradialis | FJ1487 × 0.7102 | 56.2 | 17.3 | 3.25 | 190.6 |
+| pronator_teres | FJ1474 × 1.9734 | 24.0 | 4.9 | 4.89 | 287.1 |
+| pronator_teres_ulnar | FJ1516 × 1.9734 | 9.7 | 4.9 | 1.99 | 116.7 |
+| pronator_quadratus | FJ1503 | 6.6 | 2.8 | 2.34 | 137.4 |
+| supinator | FJ1505 | 11.3 | 3.3 | 3.42 | 200.9 |
+| anconeus | FJ1485 | 7.5 | 4.4 | 1.70 | 99.6 |
+| extensor_carpi_radialis_longus | FJ1490 | 25.3 | 8.1 | 3.12 | 183.2 |
+| extensor_carpi_radialis_brevis | FJ1489 | 19.8 | 5.9 | 3.35 | 196.7 |
+| extensor_carpi_ulnaris | FJ1472 | 10.3 | 4.1 | 2.51 | 147.2 |
+| extensor_carpi_ulnaris_ulnar | FJ1517 | 6.3 | 4.1 | 1.54 | 90.6 |
+| flexor_carpi_radialis | FJ1496 | 22.0 | 6.3 | 3.49 | 204.6 |
+| flexor_carpi_ulnaris | FJ1473 × 0.7463 | 19.4 | 5.1 | 3.81 | 223.8 |
+| flexor_carpi_ulnaris_ulnar | FJ1518 × 0.7463 | 15.2 | 5.1 | 2.97 | 174.6 |
+| palmaris_longus | FJ1502 | 15.7 | 6.4 | 2.46 | 144.4 |
+| flexor_digitorum_superficialis | FJ1475 | 47.7 | 7.5 | 6.31 | 370.6 |
+| flexor_digitorum_superficialis_radial | FJ1499 | 16.8 | 7.5 | 2.22 | 130.4 |
+| flexor_digitorum_profundus | FJ1497 | 54.0 | 7.9 | 6.87 | 403.0 |
+| flexor_pollicis_longus | FJ1498 | 5.4 | 5.5 | 0.99 | 58.2 |
+| extensor_digitorum | FJ1492 | 29.1 | 6.8 | 4.30 | 252.5 |
+| extensor_digiti_minimi | FJ1491 | 6.7 | 6.8 | 0.99 | 57.9 |
+| extensor_indicis | FJ1493 | 3.0 | 5.9 | 0.51 | 30.0 |
+| extensor_pollicis_longus | FJ1495 | 5.0 | 5.4 | 0.92 | 54.3 |
+| extensor_pollicis_brevis | FJ1494 | 3.7 | 3.7 | 0.99 | 58.2 |
+| abductor_pollicis_longus | FJ1484 | 15.9 | 3.8 | 4.19 | 246.2 |
+| deltoid_clavicular | FJ1468 × 1.1940 | 65.7 | 9.8 | 6.70 | 393.3 |
+| deltoid_acromial | FJ1467 × 1.1940 | 111.2 | 10.8 | 10.30 | 604.6 |
+| deltoid_spinal | FJ1513 × 1.1940 | 203.3 | 13.7 | 14.84 | 871.1 |
+| supraspinatus | FJ1506 × 1.4867 | 50.0 | 5.5 | 9.10 | 533.9 |
+| infraspinatus_superior | FJ1500 × 0.5648 | 60.0 | 7.6 | 7.90 | 463.7 |
+| infraspinatus_inferior | FJ1500 × 0.5648 | 60.0 | 7.6 | 7.90 | 463.7 |
+| teres_minor | FJ1508 × 0.8393 | 27.5 | 7.4 | 3.72 | 218.3 |
+| subscapularis_superior | FJ1504 × 1.1837 | 55.0 | 6.2 | 8.88 | 521.0 |
+| subscapularis_middle | FJ1504 × 1.1837 | 55.0 | 6.2 | 8.88 | 521.0 |
+| subscapularis_inferior | FJ1504 × 1.1837 | 55.0 | 6.2 | 8.88 | 521.0 |
+| teres_major | FJ1507 × 0.8685 | 32.5 | 10.9 | 2.98 | 175.1 |
+| pectoralis_major_clavicular | FJ1447 × 0.5701 | 26.9 | 14.4 | 1.87 | 109.8 |
+| pectoralis_major_sternocostal | FJ1464 × 0.5701 | 226.4 | 13.8 | 16.41 | 963.0 |
+| pectoralis_major_abdominal | FJ1446 × 0.5701 | 14.3 | 13.8 | 1.04 | 60.9 |
+| coracobrachialis | FJ1488 × 1.0693 | 22.5 | 9.3 | 2.42 | 142.1 |
+| latissimus_dorsi_superior | none | 53.4 (stated) | 21.1 | 2.53 | 148.6 |
+| latissimus_dorsi_middle | none | 105.1 (stated) | 26.6 | 3.96 | 232.3 |
+| latissimus_dorsi_inferior | none | 103.9 (stated) | 30.6 | 3.39 | 199.2 |
+| triceps_long | FJ1479 | 133.2 | 13.4 | 9.94 | 583.7 |
+| triceps_lateral | FJ1477 | 129.9 | 9.0 | 14.43 | 847.2 |
+| triceps_medial | FJ1480 | 64.1 | 8.5 | 7.55 | 443.0 |
 
 The same, summed over the atlas surfaces that make up one muscle of the published tables. Measured volumes are the mean and standard deviation of ten young adults, five of them women, from magnetic resonance images (source `holzbaur2007vol`, Table 2); the published model's peak forces are those of a 50th-percentile man with a specific tension of 140 N/cm² at the shoulder and elbow and 45 N/cm² in the forearm and hand (source `holzbaur2005`, Table 1).
 
 | muscle | atlas surfaces | volume (cm³; the atlas's times any size factor) | measured volume (cm³) | model peak force (N) | published model's peak force (N) |
 |---|---|---|---|---|---|
-| BIC | biceps_long, biceps_short | 125.8 | 143.7 (68.7) | 521.9 | 1059.9 (BIClong + BICshort) |
-| BRA | brachialis | 128.1 | 143.7 (63.7) | 756.6 | 987.3 (BRA) |
-| BRD | brachioradialis | 56.2 | 65.1 (36.0) | 164.9 | 261.3 (BRD) |
-| PT | pronator_teres, pronator_teres_ulnar | 33.7 | 38.4 (17.2) | 349.4 | 566.2 (PT) |
-| PQ | pronator_quadratus | 6.6 | 11.2 (5.8) | 118.9 | 75.5 (PQ) |
-| SUP | supinator | 11.3 | 19.7 (8.4) | 173.9 | 476.0 (SUP) |
-| ANC | anconeus | 7.5 | 10.8 (5.2) | 86.2 | 350.0 (ANC) |
-| ECRL | extensor_carpi_radialis_longus | 25.3 | 37.5 (19.0) | 158.6 | 304.9 (ECRL) |
-| ECRB | extensor_carpi_radialis_brevis | 19.8 | 21.6 (9.1) | 170.2 | 100.5 (ECRB) |
-| ECU | extensor_carpi_ulnaris, extensor_carpi_ulnaris_ulnar | 16.6 | 17.0 (7.4) | 205.9 | 93.2 (ECU) |
-| FCR | flexor_carpi_radialis | 22.0 | 34.8 (17.1) | 177.1 | 74.0 (FCR) |
-| FCU | flexor_carpi_ulnaris, flexor_carpi_ulnaris_ulnar | 34.6 | 37.1 (13.6) | 344.7 | 128.9 (FCU) |
-| PL | palmaris_longus | 15.7 | 10.0 (3.9) | 125.0 | 26.7 (PL) |
-| FDS | flexor_digitorum_superficialis, flexor_digitorum_superficialis_radial | 64.4 | 74.2 (27.4) | 433.5 | 226.6 (FDSI + FDSL + FDSM + FDSR) |
-| FDP | flexor_digitorum_profundus | 54.0 | 91.6 (39.3) | 348.8 | 293.8 (FDPI + FDPL + FDPM + FDPR) |
-| FPL | flexor_pollicis_longus | 5.4 | 17.1 (6.3) | 50.3 | 77.2 (FPL) |
-| EDC | extensor_digitorum | 29.1 | 28.6 (12.7) | 218.5 | 100.7 (EDCI + EDCL + EDCM + EDCR) |
-| EDM | extensor_digiti_minimi | 6.7 | 7.0 (3.4) | 50.1 | 25.3 (EDM) |
-| EIP | extensor_indicis | 3.0 | 4.2 (1.6) | 26.0 | 21.7 (EIP) |
-| EPL | extensor_pollicis_longus | 5.0 | 6.6 (3.4) | 47.0 | 39.5 (EPL) |
-| EPB | extensor_pollicis_brevis | 3.7 | 4.4 (2.2) | 50.4 | 14.2 (EPB) |
-| APL | abductor_pollicis_longus | 15.9 | 11.9 (5.7) | 213.0 | 59.5 (APL) |
-| DELT | deltoid_clavicular, deltoid_acromial, deltoid_spinal | 380.2 | 380.5 (157.7) | 1617.5 | 2545.1 (DELT1 + DELT2 + DELT3) |
-| SUPRA | supraspinatus | 50.0 | 50.0 (20.4) | 462.0 | 487.8 (SUPRA) |
-| INFRA | infraspinatus_superior, infraspinatus_inferior | 120.1 | 118.6 (46.7) | 802.5 | 1210.8 (INFRA) |
-| TMIN | teres_minor | 27.5 | 28.0 (13.9) | 188.9 | 354.3 (TMIN) |
-| SUBSCAP | subscapularis_superior, subscapularis_middle, subscapularis_inferior | 165.1 | 164.5 (63.9) | 1352.6 | 1377.8 (SUBSCAP) |
-| TMAJ | teres_major | 32.5 | 32.7 (16.3) | 151.5 | 425.4 (TMAJ) |
-| PEC | pectoralis_major_clavicular, pectoralis_major_sternocostal, pectoralis_major_abdominal | 267.6 | 290.0 (169.0) | 981.1 | 1270.3 (PMAJ1 + PMAJ2 + PMAJ3) |
-| CORACO | coracobrachialis | 22.5 | 25.2 (16.6) | 123.0 | 242.5 (CORB) |
-| LAT | latissimus_dorsi_superior, latissimus_dorsi_middle, latissimus_dorsi_inferior | — | 262.3 (147.2) | 502.0 | 1059.9 (LAT1 + LAT2 + LAT3) |
-| TRI | triceps_long, triceps_lateral, triceps_medial | 327.3 | 372.1 (177.3) | 1621.7 | 2047.1 (TRIlat + TRIlong + TRImed) |
+| BIC | biceps_long, biceps_short | 125.8 | 143.7 (68.7) | 603.1 | 1059.9 (BIClong + BICshort) |
+| BRA | brachialis | 128.1 | 143.7 (63.7) | 874.3 | 987.3 (BRA) |
+| BRD | brachioradialis | 56.2 | 65.1 (36.0) | 190.6 | 261.3 (BRD) |
+| PT | pronator_teres, pronator_teres_ulnar | 33.7 | 38.4 (17.2) | 403.8 | 566.2 (PT) |
+| PQ | pronator_quadratus | 6.6 | 11.2 (5.8) | 137.4 | 75.5 (PQ) |
+| SUP | supinator | 11.3 | 19.7 (8.4) | 200.9 | 476.0 (SUP) |
+| ANC | anconeus | 7.5 | 10.8 (5.2) | 99.6 | 350.0 (ANC) |
+| ECRL | extensor_carpi_radialis_longus | 25.3 | 37.5 (19.0) | 183.2 | 304.9 (ECRL) |
+| ECRB | extensor_carpi_radialis_brevis | 19.8 | 21.6 (9.1) | 196.7 | 100.5 (ECRB) |
+| ECU | extensor_carpi_ulnaris, extensor_carpi_ulnaris_ulnar | 16.6 | 17.0 (7.4) | 237.9 | 93.2 (ECU) |
+| FCR | flexor_carpi_radialis | 22.0 | 34.8 (17.1) | 204.6 | 74.0 (FCR) |
+| FCU | flexor_carpi_ulnaris, flexor_carpi_ulnaris_ulnar | 34.6 | 37.1 (13.6) | 398.3 | 128.9 (FCU) |
+| PL | palmaris_longus | 15.7 | 10.0 (3.9) | 144.4 | 26.7 (PL) |
+| FDS | flexor_digitorum_superficialis, flexor_digitorum_superficialis_radial | 64.4 | 74.2 (27.4) | 501.0 | 226.6 (FDSI + FDSL + FDSM + FDSR) |
+| FDP | flexor_digitorum_profundus | 54.0 | 91.6 (39.3) | 403.0 | 293.8 (FDPI + FDPL + FDPM + FDPR) |
+| FPL | flexor_pollicis_longus | 5.4 | 17.1 (6.3) | 58.2 | 77.2 (FPL) |
+| EDC | extensor_digitorum | 29.1 | 28.6 (12.7) | 252.5 | 100.7 (EDCI + EDCL + EDCM + EDCR) |
+| EDM | extensor_digiti_minimi | 6.7 | 7.0 (3.4) | 57.9 | 25.3 (EDM) |
+| EIP | extensor_indicis | 3.0 | 4.2 (1.6) | 30.0 | 21.7 (EIP) |
+| EPL | extensor_pollicis_longus | 5.0 | 6.6 (3.4) | 54.3 | 39.5 (EPL) |
+| EPB | extensor_pollicis_brevis | 3.7 | 4.4 (2.2) | 58.2 | 14.2 (EPB) |
+| APL | abductor_pollicis_longus | 15.9 | 11.9 (5.7) | 246.2 | 59.5 (APL) |
+| DELT | deltoid_clavicular, deltoid_acromial, deltoid_spinal | 380.2 | 380.5 (157.7) | 1869.0 | 2545.1 (DELT1 + DELT2 + DELT3) |
+| SUPRA | supraspinatus | 50.0 | 50.0 (20.4) | 533.9 | 487.8 (SUPRA) |
+| INFRA | infraspinatus_superior, infraspinatus_inferior | 120.1 | 118.6 (46.7) | 927.3 | 1210.8 (INFRA) |
+| TMIN | teres_minor | 27.5 | 28.0 (13.9) | 218.3 | 354.3 (TMIN) |
+| SUBSCAP | subscapularis_superior, subscapularis_middle, subscapularis_inferior | 165.1 | 164.5 (63.9) | 1563.0 | 1377.8 (SUBSCAP) |
+| TMAJ | teres_major | 32.5 | 32.7 (16.3) | 175.1 | 425.4 (TMAJ) |
+| PEC | pectoralis_major_clavicular, pectoralis_major_sternocostal, pectoralis_major_abdominal | 267.6 | 290.0 (169.0) | 1133.6 | 1270.3 (PMAJ1 + PMAJ2 + PMAJ3) |
+| CORACO | coracobrachialis | 22.5 | 25.2 (16.6) | 142.1 | 242.5 (CORB) |
+| LAT | latissimus_dorsi_superior, latissimus_dorsi_middle, latissimus_dorsi_inferior | — | 262.3 (147.2) | 580.1 | 1059.9 (LAT1 + LAT2 + LAT3) |
+| TRI | triceps_long, triceps_lateral, triceps_medial | 327.3 | 372.1 (177.3) | 1873.9 | 2047.1 (TRIlat + TRIlong + TRImed) |
 
 ## Elbow flexion moment arms (mm), forearm pronation 0°
 

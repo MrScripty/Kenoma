@@ -420,7 +420,7 @@
   "muscles": [
     {
       "name": "biceps_long",
-      "peak_force": 310.431208358,
+      "peak_force": 358.706927768,
       "optimal_fibre_length": 0.116,
       "tendon_slack_length": 0.215043108,
       "pennation": 0.0,
@@ -524,7 +524,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 70.9 cm³: the 95.5 cm³ enclosed by the atlas surface FJ1478 (with whatever tendon the atlas draws as part of it) times 0.7426, its measured size (tissue round 14): Biceps (both heads, the BIC row): atlas 169.46 cm3; share 0.1879 (5.6 of the set's 29.8 per cent); factor 0.7426. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 70.9 cm³: the 95.5 cm³ enclosed by the atlas surface FJ1478 (with whatever tendon the atlas draws as part of it) times 0.7426, its measured size (tissue round 14): Biceps (both heads, the BIC row): atlas 169.46 cm3; share 0.1879 (5.6 of the set's 29.8 per cent); factor 0.7426. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
           "of": "path",
@@ -554,7 +554,7 @@
     },
     {
       "name": "biceps_short",
-      "peak_force": 211.4995333543,
+      "peak_force": 244.3902088169,
       "optimal_fibre_length": 0.132,
       "tendon_slack_length": 0.1689464478,
       "pennation": 0.0,
@@ -650,7 +650,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 74.0 cm³ enclosed by the atlas surface FJ1512 (with whatever tendon the atlas draws as part of it) times 0.7426, its measured size (tissue round 14): Biceps (both heads, the BIC row): atlas 169.46 cm3; share 0.1879 (5.6 of the set's 29.8 per cent); factor 0.7426. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 74.0 cm³ enclosed by the atlas surface FJ1512 (with whatever tendon the atlas draws as part of it) times 0.7426, its measured size (tissue round 14): Biceps (both heads, the BIC row): atlas 169.46 cm3; share 0.1879 (5.6 of the set's 29.8 per cent); factor 0.7426. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
           "of": "path",
@@ -680,7 +680,7 @@
     },
     {
       "name": "brachialis",
-      "peak_force": 756.5933608652,
+      "peak_force": 874.2525646218,
       "optimal_fibre_length": 0.086,
       "tendon_slack_length": 0.0197313074,
       "pennation": 0.1570796327,
@@ -737,7 +737,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 128.1 cm³: the 76.7 cm³ enclosed by the atlas surface FJ1486 (with whatever tendon the atlas draws as part of it) times 1.6697, its measured size (tissue round 14): Brachialis (BRA): atlas 76.71 cm3; share 0.1913 (5.7 of 29.8 per cent); factor 1.6697. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 128.1 cm³: the 76.7 cm³ enclosed by the atlas surface FJ1486 (with whatever tendon the atlas draws as part of it) times 1.6697, its measured size (tissue round 14): Brachialis (BRA): atlas 76.71 cm3; share 0.1913 (5.7 of 29.8 per cent); factor 1.6697. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
           "of": "path",
@@ -767,7 +767,7 @@
     },
     {
       "name": "brachioradialis",
-      "peak_force": 164.9483090911,
+      "peak_force": 190.5997193632,
       "optimal_fibre_length": 0.173,
       "tendon_slack_length": 0.0537566421,
       "pennation": 0.0,
@@ -824,7 +824,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 56.2 cm³: the 79.1 cm³ enclosed by the atlas surface FJ1487 (with whatever tendon the atlas draws as part of it) times 0.7102, its measured size (tissue round 14): Brachioradialis (BRD): atlas 79.10 cm3; share 0.0839 (2.5 of 29.8 per cent); factor 0.7102. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 56.2 cm³: the 79.1 cm³ enclosed by the atlas surface FJ1487 (with whatever tendon the atlas draws as part of it) times 0.7102, its measured size (tissue round 14): Brachioradialis (BRD): atlas 79.10 cm3; share 0.0839 (2.5 of 29.8 per cent); factor 0.7102. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
           "of": "path",
@@ -854,7 +854,7 @@
     },
     {
       "name": "pronator_teres",
-      "peak_force": 248.4450637505,
+      "peak_force": 287.0812055542,
       "optimal_fibre_length": 0.049,
       "tendon_slack_length": 0.0733519855,
       "pennation": 0.1745329252,
@@ -936,7 +936,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 24.0 cm³: the 12.1 cm³ enclosed by the atlas surface FJ1474 (with whatever tendon the atlas draws as part of it) times 1.9734, its measured size (tissue round 14): Pronator teres (both heads, the PT row): atlas 17.08 cm3; share 0.0503 (1.5 of 29.8 per cent); factor 1.9734. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 24.0 cm³: the 12.1 cm³ enclosed by the atlas surface FJ1474 (with whatever tendon the atlas draws as part of it) times 1.9734, its measured size (tissue round 14): Pronator teres (both heads, the PT row): atlas 17.08 cm3; share 0.0503 (1.5 of 29.8 per cent); factor 1.9734. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
           "of": "path",
@@ -966,7 +966,7 @@
     },
     {
       "name": "pronator_teres_ulnar",
-      "peak_force": 100.998915547,
+      "peak_force": 116.7054398151,
       "optimal_fibre_length": 0.049,
       "tendon_slack_length": 0.0441921721,
       "pennation": 0.1745329252,
@@ -1027,7 +1027,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.7 cm³: the 4.9 cm³ enclosed by the atlas surface FJ1516 (with whatever tendon the atlas draws as part of it) times 1.9734, its measured size (tissue round 14): Pronator teres (both heads, the PT row): atlas 17.08 cm3; share 0.0503 (1.5 of 29.8 per cent); factor 1.9734. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.7 cm³: the 4.9 cm³ enclosed by the atlas surface FJ1516 (with whatever tendon the atlas draws as part of it) times 1.9734, its measured size (tissue round 14): Pronator teres (both heads, the PT row): atlas 17.08 cm3; share 0.0503 (1.5 of 29.8 per cent); factor 1.9734. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as the atlas body is a young man): each muscle of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) given its measured share of the set, the set keeping the atlas man's total of 669.6 cm3 (report P22, sections 3.4 and 3.5; reports/tissue-round14-defaults.md). The atlas (BodyParts3D) draws a biceps 2.2 times its brachialis (169.5 against 76.7 cm3), 3.9 SD above and 3.3 SD below their measured shares; these young adults have them equal (143.7 and 143.7 cm3). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Triceps is at its share already (48.9 against 48.7 per cent) and is not scaled. Checked by crates/arm_builder/src/size_shares.rs. Variant vidt-men uses the shares of vidt2012's older men instead."
         },
         {
           "of": "path",
@@ -1057,7 +1057,7 @@
     },
     {
       "name": "pronator_quadratus",
-      "peak_force": 118.9015053951,
+      "peak_force": 137.3920938325,
       "optimal_fibre_length": 0.028,
       "tendon_slack_length": 0.001,
       "pennation": 0.1745329252,
@@ -1118,7 +1118,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1503 (6.6 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1503 (6.6 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -1142,7 +1142,7 @@
     },
     {
       "name": "supinator",
-      "peak_force": 173.8751104364,
+      "peak_force": 200.9147437523,
       "optimal_fibre_length": 0.033,
       "tendon_slack_length": 0.001,
       "pennation": 0.0,
@@ -1203,7 +1203,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1505 (11.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1505 (11.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -1227,7 +1227,7 @@
     },
     {
       "name": "anconeus",
-      "peak_force": 86.1865260464,
+      "peak_force": 99.5895487977,
       "optimal_fibre_length": 0.044,
       "tendon_slack_length": 0.0305460107,
       "pennation": 0.2268928028,
@@ -1284,7 +1284,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1485 (7.5 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1485 (7.5 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -1308,7 +1308,7 @@
     },
     {
       "name": "extensor_carpi_radialis_longus",
-      "peak_force": 158.5542256488,
+      "peak_force": 183.2112804249,
       "optimal_fibre_length": 0.081,
       "tendon_slack_length": 0.2079107847,
       "pennation": 0.0,
@@ -1396,7 +1396,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1490 (25.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1490 (25.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -1420,7 +1420,7 @@
     },
     {
       "name": "extensor_carpi_radialis_brevis",
-      "peak_force": 170.2492143796,
+      "peak_force": 196.7249780331,
       "optimal_fibre_length": 0.059,
       "tendon_slack_length": 0.2194025294,
       "pennation": 0.1570796327,
@@ -1487,7 +1487,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1489 (19.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1489 (19.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -1511,7 +1511,7 @@
     },
     {
       "name": "extensor_carpi_ulnaris",
-      "peak_force": 127.4148393156,
+      "peak_force": 147.2293517289,
       "optimal_fibre_length": 0.041,
       "tendon_slack_length": 0.2423943019,
       "pennation": 0.0698131701,
@@ -1576,7 +1576,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1472 (10.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1472 (10.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -1600,7 +1600,7 @@
     },
     {
       "name": "extensor_carpi_ulnaris_ulnar",
-      "peak_force": 78.4450909575,
+      "peak_force": 90.6442291182,
       "optimal_fibre_length": 0.041,
       "tendon_slack_length": 0.0756514012,
       "pennation": 0.0698131701,
@@ -1665,7 +1665,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1517 (6.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1517 (6.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -1689,7 +1689,7 @@
     },
     {
       "name": "flexor_carpi_radialis",
-      "peak_force": 177.0922066977,
+      "peak_force": 204.6321364794,
       "optimal_fibre_length": 0.063,
       "tendon_slack_length": 0.2114535835,
       "pennation": 0.0523598776,
@@ -1756,7 +1756,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1496 (22.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1496 (22.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -1780,7 +1780,7 @@
     },
     {
       "name": "flexor_carpi_ulnaris",
-      "peak_force": 193.6578947616,
+      "peak_force": 223.773984695,
       "optimal_fibre_length": 0.051,
       "tendon_slack_length": 0.2272957247,
       "pennation": 0.2094395102,
@@ -1839,7 +1839,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 19.4 cm³: the 26.1 cm³ enclosed by the atlas surface FJ1473 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 19.4 cm³: the 26.1 cm³ enclosed by the atlas surface FJ1473 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
         },
         {
           "of": "path",
@@ -1869,7 +1869,7 @@
     },
     {
       "name": "flexor_carpi_ulnaris_ulnar",
-      "peak_force": 151.0777465683,
+      "peak_force": 174.5721205426,
       "optimal_fibre_length": 0.051,
       "tendon_slack_length": 0.1545568548,
       "pennation": 0.2094395102,
@@ -1928,7 +1928,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 15.2 cm³: the 20.3 cm³ enclosed by the atlas surface FJ1518 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 15.2 cm³: the 20.3 cm³ enclosed by the atlas surface FJ1518 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
         },
         {
           "of": "path",
@@ -1958,7 +1958,7 @@
     },
     {
       "name": "palmaris_longus",
-      "peak_force": 124.9737019039,
+      "peak_force": 144.4085886173,
       "optimal_fibre_length": 0.064,
       "tendon_slack_length": 0.199665515,
       "pennation": 0.0698131701,
@@ -2023,7 +2023,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1502 (15.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1502 (15.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2047,7 +2047,7 @@
     },
     {
       "name": "flexor_digitorum_superficialis",
-      "peak_force": 320.7233759007,
+      "peak_force": 370.5996489246,
       "optimal_fibre_length": 0.0755,
       "tendon_slack_length": 0.3040399662,
       "pennation": 0.1012290966,
@@ -2122,7 +2122,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1475 (47.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1475 (47.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2146,7 +2146,7 @@
     },
     {
       "name": "flexor_digitorum_superficialis_radial",
-      "peak_force": 112.8097229605,
+      "peak_force": 130.3529672792,
       "optimal_fibre_length": 0.0755,
       "tendon_slack_length": 0.2242076013,
       "pennation": 0.1012290966,
@@ -2221,7 +2221,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1499 (16.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1499 (16.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2245,7 +2245,7 @@
     },
     {
       "name": "flexor_digitorum_profundus",
-      "peak_force": 348.8063858652,
+      "peak_force": 403.0498986277,
       "optimal_fibre_length": 0.0786,
       "tendon_slack_length": 0.2126685402,
       "pennation": 0.1221730476,
@@ -2320,7 +2320,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1497 (54.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1497 (54.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2344,7 +2344,7 @@
     },
     {
       "name": "flexor_pollicis_longus",
-      "peak_force": 50.3379862722,
+      "peak_force": 58.1661376807,
       "optimal_fibre_length": 0.055,
       "tendon_slack_length": 0.1403438047,
       "pennation": 0.1221730476,
@@ -2419,7 +2419,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1498 (5.4 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1498 (5.4 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2443,7 +2443,7 @@
     },
     {
       "name": "extensor_digitorum",
-      "peak_force": 218.4881249403,
+      "peak_force": 252.465608937,
       "optimal_fibre_length": 0.0677,
       "tendon_slack_length": 0.3262126637,
       "pennation": 0.0506145483,
@@ -2518,7 +2518,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1492 (29.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1492 (29.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2542,7 +2542,7 @@
     },
     {
       "name": "extensor_digiti_minimi",
-      "peak_force": 50.1392849309,
+      "peak_force": 57.936535934,
       "optimal_fibre_length": 0.068,
       "tendon_slack_length": 0.268119316,
       "pennation": 0.0523598776,
@@ -2609,7 +2609,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1491 (6.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1491 (6.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2633,7 +2633,7 @@
     },
     {
       "name": "extensor_indicis",
-      "peak_force": 25.9978772274,
+      "peak_force": 30.0408541978,
       "optimal_fibre_length": 0.059,
       "tendon_slack_length": 0.1577243714,
       "pennation": 0.1047197551,
@@ -2708,7 +2708,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1493 (3.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1493 (3.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2732,7 +2732,7 @@
     },
     {
       "name": "extensor_pollicis_longus",
-      "peak_force": 46.9599139096,
+      "peak_force": 54.2627351672,
       "optimal_fibre_length": 0.054,
       "tendon_slack_length": 0.1550880983,
       "pennation": 0.1047197551,
@@ -2799,7 +2799,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1495 (5.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1495 (5.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2823,7 +2823,7 @@
     },
     {
       "name": "extensor_pollicis_brevis",
-      "peak_force": 50.3979660894,
+      "peak_force": 58.2354450678,
       "optimal_fibre_length": 0.037,
       "tendon_slack_length": 0.0830168965,
       "pennation": 0.1221730476,
@@ -2888,7 +2888,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1494 (3.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1494 (3.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -2912,7 +2912,7 @@
     },
     {
       "name": "abductor_pollicis_longus",
-      "peak_force": 213.0424901248,
+      "peak_force": 246.1731135891,
       "optimal_fibre_length": 0.038,
       "tendon_slack_length": 0.0839019178,
       "pennation": 0.1396263402,
@@ -2977,7 +2977,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1484 (15.9 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1484 (15.9 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -3001,7 +3001,7 @@
     },
     {
       "name": "deltoid_clavicular",
-      "peak_force": 340.372100265,
+      "peak_force": 393.3039819991,
       "optimal_fibre_length": 0.098,
       "tendon_slack_length": 0.0331364565,
       "pennation": 0.3839724354,
@@ -3062,7 +3062,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 65.7 cm³: the 55.0 cm³ enclosed by the atlas surface FJ1468 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 65.7 cm³: the 55.0 cm³ enclosed by the atlas surface FJ1468 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3092,7 +3092,7 @@
     },
     {
       "name": "deltoid_acromial",
-      "peak_force": 523.2643096907,
+      "peak_force": 604.6380901347,
       "optimal_fibre_length": 0.108,
       "tendon_slack_length": 0.0371589176,
       "pennation": 0.2617993878,
@@ -3150,7 +3150,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 111.2 cm³: the 93.2 cm³ enclosed by the atlas surface FJ1467 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 111.2 cm³: the 93.2 cm³ enclosed by the atlas surface FJ1467 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3180,7 +3180,7 @@
     },
     {
       "name": "deltoid_spinal",
-      "peak_force": 753.8309264426,
+      "peak_force": 871.0605390193,
       "optimal_fibre_length": 0.137,
       "tendon_slack_length": 0.0729255759,
       "pennation": 0.3141592654,
@@ -3238,7 +3238,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 203.3 cm³: the 170.3 cm³ enclosed by the atlas surface FJ1513 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 203.3 cm³: the 170.3 cm³ enclosed by the atlas surface FJ1513 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3268,7 +3268,7 @@
     },
     {
       "name": "supraspinatus",
-      "peak_force": 462.0475881207,
+      "peak_force": 533.9014453285,
       "optimal_fibre_length": 0.055,
       "tendon_slack_length": 0.0339337734,
       "pennation": 0.2967059728,
@@ -3318,7 +3318,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 50.0 cm³: the 33.6 cm³ enclosed by the atlas surface FJ1506 (with whatever tendon the atlas draws as part of it) times 1.4867, its measured size (tissue round 14): Supraspinatus (SUPRA): atlas 33.65 cm3; share 0.0469 (2.0 of the set's 42.6 per cent); factor 1.4867. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.2 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 50.0 cm³: the 33.6 cm³ enclosed by the atlas surface FJ1506 (with whatever tendon the atlas draws as part of it) times 1.4867, its measured size (tissue round 14): Supraspinatus (SUPRA): atlas 33.65 cm3; share 0.0469 (2.0 of the set's 42.6 per cent); factor 1.4867. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.2 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3348,7 +3348,7 @@
     },
     {
       "name": "infraspinatus_superior",
-      "peak_force": 401.2564574735,
+      "peak_force": 463.6565758601,
       "optimal_fibre_length": 0.076,
       "tendon_slack_length": 0.0155309768,
       "pennation": 0.3490658504,
@@ -3398,7 +3398,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 60.0 cm³: the 106.3 cm³ enclosed by the atlas surface FJ1500 (with whatever tendon the atlas draws as part of it) times 1.1297, its measured size (tissue round 14): Infraspinatus (INFRA; every part of the one atlas surface): atlas 106.28 cm3; share 0.1127 (4.8 of the set's 42.6 per cent); factor 1.1297. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.8 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 60.0 cm³: the 106.3 cm³ enclosed by the atlas surface FJ1500 (with whatever tendon the atlas draws as part of it) times 1.1297, its measured size (tissue round 14): Infraspinatus (INFRA; every part of the one atlas surface): atlas 106.28 cm3; share 0.1127 (4.8 of the set's 42.6 per cent); factor 1.1297. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.8 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3434,7 +3434,7 @@
     },
     {
       "name": "infraspinatus_inferior",
-      "peak_force": 401.2564574735,
+      "peak_force": 463.6565758601,
       "optimal_fibre_length": 0.076,
       "tendon_slack_length": 0.0437345268,
       "pennation": 0.3490658504,
@@ -3484,7 +3484,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 60.0 cm³: the 106.3 cm³ enclosed by the atlas surface FJ1500 (with whatever tendon the atlas draws as part of it) times 1.1297, its measured size (tissue round 14): Infraspinatus (INFRA; every part of the one atlas surface): atlas 106.28 cm3; share 0.1127 (4.8 of the set's 42.6 per cent); factor 1.1297. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.8 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 60.0 cm³: the 106.3 cm³ enclosed by the atlas surface FJ1500 (with whatever tendon the atlas draws as part of it) times 1.1297, its measured size (tissue round 14): Infraspinatus (INFRA; every part of the one atlas surface): atlas 106.28 cm3; share 0.1127 (4.8 of the set's 42.6 per cent); factor 1.1297. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.8 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3520,7 +3520,7 @@
     },
     {
       "name": "teres_minor",
-      "peak_force": 188.8782628925,
+      "peak_force": 218.2510636179,
       "optimal_fibre_length": 0.074,
       "tendon_slack_length": 0.0188471863,
       "pennation": 0.3839724354,
@@ -3570,7 +3570,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 27.5 cm³: the 32.8 cm³ enclosed by the atlas surface FJ1508 (with whatever tendon the atlas draws as part of it) times 0.8393, its measured size (tissue round 14): Teres minor (TMIN): atlas 32.78 cm3; share 0.0258 (1.1 of the set's 42.6 per cent); factor 0.8393. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +0.7 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 27.5 cm³: the 32.8 cm³ enclosed by the atlas surface FJ1508 (with whatever tendon the atlas draws as part of it) times 0.8393, its measured size (tissue round 14): Teres minor (TMIN): atlas 32.78 cm3; share 0.0258 (1.1 of the set's 42.6 per cent); factor 0.8393. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +0.7 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3600,7 +3600,7 @@
     },
     {
       "name": "subscapularis_superior",
-      "peak_force": 450.881784538,
+      "peak_force": 520.999227409,
       "optimal_fibre_length": 0.062,
       "tendon_slack_length": 0.0411427314,
       "pennation": 0.3665191429,
@@ -3650,7 +3650,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3686,7 +3686,7 @@
     },
     {
       "name": "subscapularis_middle",
-      "peak_force": 450.881784538,
+      "peak_force": 520.999227409,
       "optimal_fibre_length": 0.062,
       "tendon_slack_length": 0.0476549634,
       "pennation": 0.3665191429,
@@ -3736,7 +3736,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3772,7 +3772,7 @@
     },
     {
       "name": "subscapularis_inferior",
-      "peak_force": 450.881784538,
+      "peak_force": 520.999227409,
       "optimal_fibre_length": 0.062,
       "tendon_slack_length": 0.0588857095,
       "pennation": 0.3665191429,
@@ -3822,7 +3822,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 55.0 cm³: the 46.5 cm³ enclosed by the atlas surface FJ1504 (with whatever tendon the atlas draws as part of it) times 3.5510, its measured size (tissue round 14): Subscapularis (SUBSCAP; every part of the one atlas surface): atlas 46.49 cm3; share 0.1549 (6.6 of the set's 42.6 per cent); factor 3.5510. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -5.9 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3858,7 +3858,7 @@
     },
     {
       "name": "teres_major",
-      "peak_force": 151.5420509571,
+      "peak_force": 175.1086297476,
       "optimal_fibre_length": 0.109,
       "tendon_slack_length": 0.0364694841,
       "pennation": 0.2792526803,
@@ -3919,7 +3919,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 32.5 cm³: the 37.4 cm³ enclosed by the atlas surface FJ1507 (with whatever tendon the atlas draws as part of it) times 0.8685, its measured size (tissue round 14): Teres major (TMAJ): atlas 37.44 cm3; share 0.0305 (1.3 of the set's 42.6 per cent); factor 0.8685. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +0.7 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 32.5 cm³: the 37.4 cm³ enclosed by the atlas surface FJ1507 (with whatever tendon the atlas draws as part of it) times 0.8685, its measured size (tissue round 14): Teres major (TMAJ): atlas 37.44 cm3; share 0.0305 (1.3 of the set's 42.6 per cent); factor 0.8685. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +0.7 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3949,7 +3949,7 @@
     },
     {
       "name": "pectoralis_major_clavicular",
-      "peak_force": 94.9925894859,
+      "peak_force": 109.7650591107,
       "optimal_fibre_length": 0.144,
       "tendon_slack_length": 0.0105435513,
       "pennation": 0.2967059728,
@@ -4010,7 +4010,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 26.9 cm³: the 47.2 cm³ enclosed by the atlas surface FJ1447 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 26.9 cm³: the 47.2 cm³ enclosed by the atlas surface FJ1447 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -4040,7 +4040,7 @@
     },
     {
       "name": "pectoralis_major_sternocostal",
-      "peak_force": 833.3761886957,
+      "peak_force": 962.9760290637,
       "optimal_fibre_length": 0.138,
       "tendon_slack_length": 0.0814897917,
       "pennation": 0.436332313,
@@ -4101,7 +4101,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 226.4 cm³: the 397.1 cm³ enclosed by the atlas surface FJ1464 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 226.4 cm³: the 397.1 cm³ enclosed by the atlas surface FJ1464 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -4131,7 +4131,7 @@
     },
     {
       "name": "pectoralis_major_abdominal",
-      "peak_force": 52.6851620176,
+      "peak_force": 60.8783269771,
       "optimal_fibre_length": 0.138,
       "tendon_slack_length": 0.1338562604,
       "pennation": 0.436332313,
@@ -4192,7 +4192,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 14.3 cm³: the 25.1 cm³ enclosed by the atlas surface FJ1446 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 14.3 cm³: the 25.1 cm³ enclosed by the atlas surface FJ1446 (with whatever tendon the atlas draws as part of it) times 0.5701, its measured size (tissue round 14): Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -4222,7 +4222,7 @@
     },
     {
       "name": "coracobrachialis",
-      "peak_force": 122.9708380087,
+      "peak_force": 142.0942557306,
       "optimal_fibre_length": 0.093,
       "tendon_slack_length": 0.059926064,
       "pennation": 0.471238898,
@@ -4272,7 +4272,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 22.5 cm³: the 21.1 cm³ enclosed by the atlas surface FJ1488 (with whatever tendon the atlas draws as part of it) times 1.0693, its measured size (tissue round 14): Coracobrachialis (CORACO): atlas 21.05 cm3; share 0.0211 (0.9 of the set's 42.6 per cent); factor 1.0693. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.2 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 22.5 cm³: the 21.1 cm³ enclosed by the atlas surface FJ1488 (with whatever tendon the atlas draws as part of it) times 1.0693, its measured size (tissue round 14): Coracobrachialis (CORACO): atlas 21.05 cm3; share 0.0211 (0.9 of the set's 42.6 per cent); factor 1.0693. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -0.2 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -4302,7 +4302,7 @@
     },
     {
       "name": "latissimus_dorsi_superior",
-      "peak_force": 128.6258890469,
+      "peak_force": 148.6287339972,
       "optimal_fibre_length": 0.2109,
       "tendon_slack_length": 0.0370584723,
       "pennation": 0.0,
@@ -4387,7 +4387,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "holzbaur2007vol",
-          "note": "Specific tension 50.8 N/cm² (source `saul2015`) times the cross-section, which is a volume of 53.4 cm³ divided by the optimal fibre length. The atlas does not draw this muscle; the volume is stated in the specification. The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.2035 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 201.6 N (register finding latissimus-force-rule)"
+          "note": "Specific tension 58.7 N/cm² (source `saul2015`) times the cross-section, which is a volume of 53.4 cm³ divided by the optimal fibre length. The atlas does not draw this muscle; the volume is stated in the specification. The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.2035 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 201.6 N (register finding latissimus-force-rule)"
         },
         {
           "of": "path",
@@ -4411,7 +4411,7 @@
     },
     {
       "name": "latissimus_dorsi_middle",
-      "peak_force": 201.0195783133,
+      "peak_force": 232.280496988,
       "optimal_fibre_length": 0.2656,
       "tendon_slack_length": 0.044282132,
       "pennation": 0.0,
@@ -4496,7 +4496,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "holzbaur2007vol",
-          "note": "Specific tension 50.8 N/cm² (source `saul2015`) times the cross-section, which is a volume of 105.1 cm³ divided by the optimal fibre length. The atlas does not draw this muscle; the volume is stated in the specification. The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.4005 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 315.0 N (register finding latissimus-force-rule)"
+          "note": "Specific tension 58.7 N/cm² (source `saul2015`) times the cross-section, which is a volume of 105.1 cm³ divided by the optimal fibre length. The atlas does not draw this muscle; the volume is stated in the specification. The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.4005 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 315.0 N (register finding latissimus-force-rule)"
         },
         {
           "of": "path",
@@ -4520,7 +4520,7 @@
     },
     {
       "name": "latissimus_dorsi_inferior",
-      "peak_force": 172.374918354,
+      "peak_force": 199.1812540823,
       "optimal_fibre_length": 0.3062,
       "tendon_slack_length": 0.0632459751,
       "pennation": 0.0,
@@ -4597,7 +4597,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "holzbaur2007vol",
-          "note": "Specific tension 50.8 N/cm² (source `saul2015`) times the cross-section, which is a volume of 103.9 cm³ divided by the optimal fibre length. The atlas does not draw this muscle; the volume is stated in the specification. The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.3960 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 270.2 N (register finding latissimus-force-rule)"
+          "note": "Specific tension 58.7 N/cm² (source `saul2015`) times the cross-section, which is a volume of 103.9 cm³ divided by the optimal fibre length. The atlas does not draw this muscle; the volume is stated in the specification. The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.3960 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 270.2 N (register finding latissimus-force-rule)"
         },
         {
           "of": "path",
@@ -4621,7 +4621,7 @@
     },
     {
       "name": "triceps_long",
-      "peak_force": 505.1390231224,
+      "peak_force": 583.6941074269,
       "optimal_fibre_length": 0.134,
       "tendon_slack_length": 0.1540121668,
       "pennation": 0.2094395102,
@@ -4692,7 +4692,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1479 (133.2 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1479 (133.2 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -4716,7 +4716,7 @@
     },
     {
       "name": "triceps_lateral",
-      "peak_force": 733.1712801341,
+      "peak_force": 847.1880736983,
       "optimal_fibre_length": 0.09,
       "tendon_slack_length": 0.095461828,
       "pennation": 0.1570796327,
@@ -4773,7 +4773,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1477 (129.9 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1477 (129.9 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -4797,7 +4797,7 @@
     },
     {
       "name": "triceps_medial",
-      "peak_force": 383.3698669134,
+      "peak_force": 442.988409209,
       "optimal_fibre_length": 0.085,
       "tendon_slack_length": 0.025048137,
       "pennation": 0.1570796327,
@@ -4854,7 +4854,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1480 (64.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1480 (64.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
         },
         {
           "of": "path",
@@ -5142,7 +5142,7 @@
     ],
     "intrinsic": {
       "name": "interossei",
-      "peak_force": 340.868,
+      "peak_force": 393.877,
       "optimal_fibre_length": 0.025,
       "tendon_slack_length": 0.025,
       "pennation": 0.0,
@@ -5194,7 +5194,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "jacobson1992",
-          "note": "Cadaver PCSA of the seven interossei summed, 6.71 cm² times 50.800000000000004 N/cm² (saul2015) = 341 N. The seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). Fibre length about 25 mm and MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out."
+          "note": "Cadaver PCSA of the seven interossei summed, 6.71 cm² times 58.7 N/cm² (saul2015) = 394 N. The seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). Fibre length about 25 mm and MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out."
         }
       ]
     },
@@ -5836,7 +5836,7 @@
     "muscles": [
       {
         "name": "trapezius_descending",
-        "peak_force": 349.9985182557,
+        "peak_force": 404.4274216853,
         "optimal_fibre_length": 0.1132465157,
         "tendon_slack_length": 0.0323145585,
         "pennation": 0.0,
@@ -5877,7 +5877,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1521 encloses (78.0 cm³) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1521 encloses (78.0 cm³) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -5889,7 +5889,7 @@
       },
       {
         "name": "trapezius_transverse",
-        "peak_force": 220.1327106991,
+        "peak_force": 254.3659472054,
         "optimal_fibre_length": 0.1015,
         "tendon_slack_length": 0.0542603552,
         "pennation": 0.0,
@@ -5930,7 +5930,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1554 encloses (44.0 cm³) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1554 encloses (44.0 cm³) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -5942,7 +5942,7 @@
       },
       {
         "name": "trapezius_ascending",
-        "peak_force": 596.5616262793,
+        "peak_force": 689.3340051692,
         "optimal_fibre_length": 0.119,
         "tendon_slack_length": 0.0524489588,
         "pennation": 0.0,
@@ -5983,7 +5983,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1520 encloses (139.7 cm³) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1520 encloses (139.7 cm³) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -5995,7 +5995,7 @@
       },
       {
         "name": "rhomboid_minor",
-        "peak_force": 27.402398197,
+        "peak_force": 31.663794767,
         "optimal_fibre_length": 0.0986,
         "tendon_slack_length": 0.0440841941,
         "pennation": 0.0,
@@ -6036,7 +6036,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1537 encloses (5.3 cm³) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1537 encloses (5.3 cm³) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -6048,7 +6048,7 @@
       },
       {
         "name": "rhomboid_major",
-        "peak_force": 89.9536618203,
+        "peak_force": 103.9425186782,
         "optimal_fibre_length": 0.1154124975,
         "tendon_slack_length": 0.040550337,
         "pennation": 0.0,
@@ -6089,7 +6089,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1536 encloses (20.4 cm³) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1536 encloses (20.4 cm³) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -6101,7 +6101,7 @@
       },
       {
         "name": "levator_scapulae",
-        "peak_force": 46.0640768309,
+        "peak_force": 53.227584842,
         "optimal_fibre_length": 0.143,
         "tendon_slack_length": 0.0236586499,
         "pennation": 0.0,
@@ -6142,7 +6142,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1532 encloses (13.0 cm³) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1532 encloses (13.0 cm³) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -6154,7 +6154,7 @@
       },
       {
         "name": "serratus_anterior_superior",
-        "peak_force": 146.6560667626,
+        "peak_force": 169.4628173024,
         "optimal_fibre_length": 0.0719313777,
         "tendon_slack_length": 0.0052183783,
         "pennation": 0.2932153143,
@@ -6223,7 +6223,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (20.8 cm³, 0.146 of the whole surface's) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (20.8 cm³, 0.146 of the whole surface's) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -6235,7 +6235,7 @@
       },
       {
         "name": "serratus_anterior_middle",
-        "peak_force": 207.5546146008,
+        "peak_force": 239.8318086037,
         "optimal_fibre_length": 0.0943414296,
         "tendon_slack_length": 0.0111275074,
         "pennation": 0.2932153143,
@@ -6304,7 +6304,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (38.5 cm³, 0.271 of the whole surface's) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (38.5 cm³, 0.271 of the whole surface's) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -6316,7 +6316,7 @@
       },
       {
         "name": "serratus_anterior_inferior",
-        "peak_force": 673.0276986014,
+        "peak_force": 777.6914548799,
         "optimal_fibre_length": 0.0625894554,
         "tendon_slack_length": 0.0071659834,
         "pennation": 0.2932153143,
@@ -6385,7 +6385,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (82.9 cm³, 0.583 of the whole surface's) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (82.9 cm³, 0.583 of the whole surface's) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
@@ -6397,7 +6397,7 @@
       },
       {
         "name": "pectoralis_minor",
-        "peak_force": 232.5810475721,
+        "peak_force": 268.7501474898,
         "optimal_fibre_length": 0.0813201241,
         "tendon_slack_length": 0.0288252146,
         "pennation": 0.2059488517,
@@ -6438,7 +6438,7 @@
             "of": "peak_force",
             "kind": "derived",
             "source": "saul2015",
-            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1456 encloses (37.2 cm³) over the optimal fibre length."
+            "note": "Specific tension 58.7 N/cm² times the cross-section, the volume the atlas surface FJ1456 encloses (37.2 cm³) over the optimal fibre length."
           },
           {
             "of": "tendon_slack_length",
