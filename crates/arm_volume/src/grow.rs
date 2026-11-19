@@ -15,9 +15,11 @@
 //!   gives voxels.
 //!
 //! The growth is one front from every muscle that may still grow, nearest
-//! voxel first. Beyond a margin (the tendon rule's 3 mm, so that a tendon
-//! drawn short of its bone still reaches it) only a muscle's fleshy part
-//! grows, and only within the levels of its belly (the geodesic distance through the space it grows into, as
+//! voxel first. Into the gap, beyond a margin (the tendon rule's 3 mm, so
+//! that a tendon drawn short of its bone still reaches it), only a muscle's
+//! fleshy part grows, and only within the levels of its belly: muscle does
+//! not form round a tendon. Into a member that gives, any fleshy voxel of
+//! the taker grows (the geodesic distance through the space it grows into, as
 //! in round P13). In each section the muscles take the gap only until the
 //! measured share of filler is left. A muscle with no share grows as in
 //! P13. A voxel of the gap that no muscle below its share can reach is
@@ -109,10 +111,10 @@ struct Member {
     count: usize,
     /// Per layer, how many voxels it may still give: in its belly (the
     /// layers where its section is at least a quarter of its largest, the
-    /// tissue builder's rule) where a member below its share has its belly
-    /// too, its surplus shared in proportion to the section, so that it
-    /// shrinks evenly along that length and keeps the shape of its profile;
-    /// none elsewhere, so that its tendons and their attachments stay.
+    /// tissue builder's rule) its surplus shared in proportion to the
+    /// section, so that it shrinks evenly along its length and keeps the
+    /// shape of its profile; none elsewhere, so that its tendons and their
+    /// attachments stay.
     allowance: Vec<usize>,
     /// Its section in each layer of its belly (0 elsewhere).
     belly: Vec<usize>,
@@ -281,8 +283,8 @@ pub fn by_share(
         }
     }
 
-    // What each member above its share may give, layer by layer: only where
-    // a member of its group below its share has its belly as well.
+    // What each member above its share may give, layer by layer, over its
+    // belly in proportion to its section.
     let allowances: Vec<Vec<usize>> = members
         .iter()
         .map(|giver| {
@@ -290,22 +292,7 @@ pub fn by_share(
             if giver.basis != ShareBasis::Atlas || giver.fixed || surplus <= 0.0 {
                 return vec![0; grid.n[2]];
             }
-            let open: Vec<usize> = (0..grid.n[2])
-                .map(|k| {
-                    let taker = members.iter().any(|r| {
-                        r.group == giver.group
-                            && r.basis == ShareBasis::Atlas
-                            && !r.fixed
-                            && (r.count as f64) < r.target
-                            && r.belly[k] > 0
-                    });
-                    if taker {
-                        giver.belly[k]
-                    } else {
-                        0
-                    }
-                })
-                .collect();
+            let open = &giver.belly;
             let total: usize = open.iter().sum();
             open.iter()
                 .map(|&a| {
@@ -381,10 +368,16 @@ pub fn by_share(
                 continue;
             };
             let source = labels[next];
-            let fleshy_seed = !space.thin[next] && in_belly(source, at);
+            // Into the gap: from the belly, or within the margin; from
+            // another member: from any of the muscle's fleshy voxels.
+            let allowed = if growable[at] {
+                (!space.thin[next] && in_belly(source, at)) || length * h <= margin
+            } else {
+                !space.thin[next]
+            };
             if source == labels[at]
                 || !is_muscle[source as usize]
-                || (!fleshy_seed && (!growable[at] || length * h > margin))
+                || !allowed
                 || !can_grow(&members, source)
             {
                 continue;
@@ -442,7 +435,7 @@ pub fn by_share(
                 continue;
             };
             let through = distance + length * h;
-            if done[next] || (!in_belly(source, next) && (!growable[next] || through > margin)) {
+            if done[next] || (growable[next] && !in_belly(source, next) && through > margin) {
                 continue;
             }
             if growable[next] || can_give(&members, next, labels, source) {
