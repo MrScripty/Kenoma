@@ -540,6 +540,9 @@ struct WholeArmRun {
     /// the tendons, in joules.
     work: f64,
     lost: f64,
+    /// Energy the force elements' damping took (the grasp's handle, whose
+    /// squeeze follows the load since grasp round 3), joules.
+    elements_lost: f64,
     gained: f64,
     raised: f64,
     tendon_gained: f64,
@@ -673,7 +676,7 @@ fn whole_arm_with(
     let start = model.pack(&from, &DVector::zeros(dof), &holding, &balanced(&holding)?)?;
 
     let n = start.len();
-    let mut augmented = DVector::zeros(n + 2);
+    let mut augmented = DVector::zeros(n + 3);
     augmented.rows_mut(0, n).copy_from(&start);
     let mut shortfall = vec![0.0_f64; dof];
     // Each pose's muscle paths are found once, for both calls and for the
@@ -691,10 +694,11 @@ fn whole_arm_with(
             *largest = largest.max(command.shortfall[joint].abs());
         }
         let evaluation = paths.evaluate(&state, &command.excitations)?;
-        let mut dy = DVector::zeros(n + 2);
+        let mut dy = DVector::zeros(n + 3);
         dy.rows_mut(0, n).copy_from(&evaluation.derivative);
         dy[n] = evaluation.active_power;
         dy[n + 1] = evaluation.damping_power;
+        dy[n + 2] = evaluation.element_dissipation;
         Ok(dy)
     };
     let mut strayed = vec![0.0_f64; dof];
@@ -768,6 +772,7 @@ fn whole_arm_with(
         shortfall,
         work: end[n],
         lost: end[n + 1],
+        elements_lost: end[n + 2],
         gained: after.total() - before.total(),
         raised: after.gravitational - before.gravitational,
         tendon_gained: after.tendon - before.tendon,
@@ -789,14 +794,15 @@ fn whole_arm_with(
     println!(
         "fibre work {:.3} J, damping loss {:.4} J, energy gained {:.3} J (of which raising the \
          arm and the weight {:.3} J, passively stretched fibres {:.3} J, tendons {:.3} J), \
-         unaccounted {:.2e} J; {} steps in {:.1} s",
+         handle damping {:.2e} J, unaccounted {:.2e} J; {} steps in {:.1} s",
         run.work,
         run.lost,
         run.gained,
         run.raised,
         after.passive_fibre - before.passive_fibre,
         run.tendon_gained,
-        run.gained - (run.work - run.lost),
+        run.elements_lost,
+        run.gained - (run.work - run.lost - run.elements_lost),
         work_done.accepted_steps,
         started.elapsed().as_secs_f64()
     );
@@ -878,12 +884,14 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // friction: the finger muscles hold the fingers closed on it, the wrist
     // muscles balance their pull at the wrist, and the fingers curl round
     // the handle. The welded hand's numbers (`KENOMA_HAND=welded`) follow.
+    // Since grasp round 3 the squeeze follows the load (R19b's grip law,
+    // μ 0.45, 27 N/mm): 10.10 and 9.23 J at grasp round 2's constant one.
     let grasped = Quoted {
         strayed: 0.37,
         ended: 0.00,
-        work: 10.10,
+        work: 10.09,
         lost: 0.87,
-        gained: 9.23,
+        gained: 9.22,
         tendons: 0.0,
         activations: [
             ("infraspinatus", 0.60),
@@ -976,12 +984,14 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     let grasped = Quoted {
         // 0.25° before line-model round 2 (wrist) divided the forearm's soft
         // tissue by the anatomy.
+        // 10.72, 9.85 and 0.49 J at grasp round 2's constant squeeze, before
+        // grasp round 3's grip law.
         strayed: 0.26,
-        ended: 0.02,
-        work: 10.72,
+        ended: 0.03,
+        work: 10.70,
         lost: 0.87,
-        gained: 9.85,
-        tendons: 0.49,
+        gained: 9.83,
+        tendons: 0.48,
         activations: [
             ("infraspinatus", 0.59),
             ("deltoid_acromial", 0.73),
@@ -1125,7 +1135,7 @@ fn check_quoted(run: &WholeArmRun, quoted: &Quoted) -> TestResult {
         );
     }
     // The chapter gives the account as closing to within 0.00001 J.
-    let unaccounted = run.gained - (run.work - run.lost);
+    let unaccounted = run.gained - (run.work - run.lost - run.elements_lost);
     assert!(unaccounted.abs() < 1e-5, "unaccounted {unaccounted} J");
     for (name, said) in quoted.activations {
         let muscle = run
