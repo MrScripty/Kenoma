@@ -6574,6 +6574,47 @@ population = "ward2006cuff (10 cadaver shoulders), mathewson2014 (12), zhang2024
 changes = "shoulder_fibre_lengths_over_the_ranges_of_motion (atlas_shoulder.rs)."
 
 # ---------------------------------------------------------------------------
+# Carpus round 2 (2026-11-19; reports/carpus-round2.md section 4): flexor carpi
+# ulnaris at its volume measured in living adults (owner's decision, item 4).
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_carpi_ulnaris].size.volume_factor"
+value = 0.7463
+unit = "1"
+quantity = "Volume of the humeral head of flexor carpi ulnaris (both heads share the FCU row) relative to its atlas surface's, so that the muscle takes its volume measured in living adults"
+derivation = "pooled"
+how = "34.61 cm3, the in-vivo MRI volumes weighted by number: 37.1 (SD 13.6) cm3 in 10 young adults (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 (smeulders2010, abstract; proposed id, not registered) and 45.8 cm3 in one man of 27 (greybe2013, full; proposed id, not registered), (37.1 x 10 + 31.0 x 10 + 45.8)/21; over the atlas's 26.05 + 20.32 = 46.37 cm3 (line-model round 2, wrist, section 1; our arithmetic). Both heads take one factor and keep the atlas's split between them."
+why = "The atlas FCU is 1.25 of holzbaur2007vol's mean where the atlas's other forearm muscles are 0.80, about +2.5 SD of the measured volume fraction; the owner chose measured volumes for it on 2026-11-19."
+evidence = "several sources"
+sensitivity = "Its peak force falls by a quarter (259.5 + 202.4 to 193.6 + 151.0 N); with the hand seated and in series and FCU through the pisiform, ulnar deviation strength is 15.0 N-m against delp1996's 9.5 (2.2) (carpus-round2.md section 6). The tissue bodies keep the atlas sizes."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FCU: 37.1 (SD 13.6) cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_carpi_ulnaris_ulnar].size.volume_factor"
+value = 0.7463
+unit = "1"
+quantity = "Volume of the ulnar head of flexor carpi ulnaris relative to its atlas surface's (the same factor as the humeral head)"
+derivation = "pooled"
+how = "As spec.toml:muscles[flexor_carpi_ulnaris].size.volume_factor: 34.61 cm3 pooled in vivo over the atlas's 46.37 cm3 for both heads."
+why = "One factor for the muscle; the measured split of the heads (liu2014, dissection, proposed id) is not applied."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FCU: 37.1 (SD 13.6) cm3 (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+# ---------------------------------------------------------------------------
 # Line-model round wrist-hand (2026-11-18; reports/line-model-round-wrist-hand.md):
 # the forearm bones' own masses, sheath friction, and the lumped grasp (H1).
 

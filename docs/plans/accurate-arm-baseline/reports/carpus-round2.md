@@ -15,7 +15,7 @@ Lane K, 2026-11-19. Base `feature/accurate-arm-baseline` at `9b941036`. Source r
 | 5. The pisiform as its own body | `PISIFORM` body with its own driven turns and mesh. FCU inserts on it and runs on from its distal pole along the pisohamate and pisometacarpal ligaments to the hand. | **on**: it rides on the triquetrum with the row | FCU's deviation moment arm is 11.0 mm against 11.7 (4.2) measured (−0.2 SD). The rigid hand gave 17.3 (+1.3 SD) and the base 18.7 (+1.7 SD). |
 | 6. The ulnar deviation check | Reported, not loosened. | — | 17.9 → **15.0 N·m**, +3.8 → **+2.5 SD**. This is now **inside** the test's window (1.5–3.0 SD). The test still fails, but only on its last check, where flexion peaks: −35° against 40° measured. That failure was already there, hidden behind the ulnar check. See section 6 for what the rest of the excess is made of. |
 
-Commits: `18ed0a6b` (all model items), then the records.
+Commits: `18ed0a6b` (all model items), `b4eab089` (the held wrist, volume kept, quotes re-measured), the records, and the merge of the base at `8b5a3289` (`e84f05ca`).
 
 ## 1. The hand at its seated place
 
@@ -220,7 +220,8 @@ The remaining excess lies in the finger and thumb muscles, which the strength ru
 - **Other checks:**
   - `cargo clippy --workspace --all-targets`: clean.
   - `arm_builder --check`: passes.
-  - `./book/build.sh` and labcheck: see the execution ledger.
+  - `./book/build.sh` built, after two register entries were added for FCU's volume factor (`models/arm/register/arm.toml`).
+  - labcheck: 109 laboratories, 0 failed.
 
 ## 8. For the owner
 
