@@ -195,6 +195,7 @@ use nalgebra::{DVector, Vector3};
 
 use crate::definition::ArmDefinition;
 use crate::grasp::{Hold, GRASP};
+use crate::tissue_binding::nodes_of_vertices;
 use crate::tissue_definition::{
     AponeurosisDefinition, AttachedTo, AttachmentDefinition, FasciaDefinition,
     InternalTendonDefinition, InternalTendonFace, TissueDefinition, TissueDefinitionError,
@@ -722,19 +723,6 @@ pub fn line_facts_with_force(
         norm_tendon_length: 1.0 + state.tendon_strain,
         fibre_span: path.length - state.tendon_length,
     })
-}
-
-/// The nodes of the cubes that hold the given surface vertices, in
-/// ascending order.
-fn nodes_of_vertices(lattice: &Lattice, surface: &EmbeddedSurface, vertices: &[u32]) -> Vec<usize> {
-    let mut chosen = vec![false; lattice.nodes().len()];
-    for &vertex in vertices {
-        let cell = surface.points[vertex as usize].cell;
-        for &node in &lattice.cells()[cell].nodes {
-            chosen[node] = true;
-        }
-    }
-    (0..chosen.len()).filter(|&node| chosen[node]).collect()
 }
 
 impl MuscleBody {

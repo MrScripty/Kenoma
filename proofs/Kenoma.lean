@@ -22,3 +22,4 @@ import Kenoma.Elements
 import Kenoma.Lattice
 import Kenoma.Newton
 import Kenoma.Bone
+import Kenoma.Attachment
