@@ -965,3 +965,77 @@ The tissue curl's controller now balances the wrist (`Wrist::Balanced`, the defa
 - **A new section** (R21d's proposal, "Where the load line crosses the joint"): the lever rule (x − u)/(r − u) for two contacts on a free body, T4's statics band of 30.5–55.6 % (the model's mean 36.5 %), and why T4's earlier 50–60 % target could not be met.
 - **A new paragraph on the forearm as a load path** (`joints/real-elbow.md`, or a forearm chapter after R18d): the radius rides up on the ulna under a hand load. The interosseous membrane's central band (toe to 1 mm, then 43.5 N/mm) and the TFCC carry part of the load to the ulna. In the model at neutral alignment, 90°, 134 N: 76.2 % reaches the proximal radius (`pfaeffle2005`: 75 ± 2), the membrane carries 10.5 % (19 %) and the TFCC 6.4 % (6 %). Shepard's gap closes at 109 N (89 N measured). Only once these paths are the default.
 - **Glossary:** **interosseous membrane** (the fibrous sheet between radius and ulna whose central band runs from the radius down to the ulna; check `glossary/joints.md` first); **lever rule** (the share of a load that two supports take, set by where its line falls between them); **pressure film** (a thin sensor between joint surfaces that records pressure above a threshold; the force it reports is the sum of pressure times area where it registers).
+
+## From bone round 3, grasp round 4 and the lab fixes (lane X; `reports/round-bone3-grasp4-labs.md`)
+
+Applied in this round with the tests that quote them (each test's comments keep the old value). Listed here for the book pass to check, and for the items still open.
+
+- **`muscle/anatomy.md`** (lab `muscle-cross-section`, which now reads the arm's 58.7 N/cm²):
+  - :148 the specific tension is the arm's own, 58.7 N/cm², Saul et al.'s method refitted;
+  - :156–:159 the worked example's table, 8.23 × 58.7 = 483 N, about 49 kg; 418 N with the published 50.8;
+  - :169–:176 the steps: 483.0 N; at half the fibre length 966.1 N; 721.0 to 337.8 N over 67–143 %; brachialis 523.6 N; brachioradialis 268.4 N;
+  - :194 the brachialis at 58.7: 524 N (atlas) and 981 N (measured mean);
+  - :215 "This chapter found 483 N"; :232 the summary's 483 N.
+- **`arm/grasp.md`** (lab `grasp`, prime movers at 0.96):
+  - :54 the strongest squeeze 327 N (was 340), the weight 7 % of it;
+  - :55 285 N at 40° of flexion, 379 N at its strongest (were 296 and 394);
+  - :61 the laboratory's curve is driven as a person drives a maximal effort; fully active it would be 394 N;
+  - :82 the reflex raises the squeeze over 150 ms; V7's margin is back above 1 after 122 ms (was 81);
+  - :89 the reflex's rise is the middle of the 100–200 ms that triggered pinch-grip responses last. **Open:** cite `cole1988` with a link once it is registered.
+- **`arm/scaling.md`** (lab `fit-to-person`, at 0.96):
+  - :92–:99 the worked example: 62.29, 69.86, 69.70 N·m, 0.891; 35.12, 39.39, 39.37 N·m, 0.632;
+  - :103 the lab's rule (0.96, no co-contraction);
+  - :111–:116 steps 1–4 and 6: 69.70 against 78.20 N·m (0.891); raising sideways 0.44–0.71, pulling down 0.96–1.11; M4 70.66 N·m (1.014 times M1's); F5 2.33; M2 1.188 → 0.974, the mean 1.006 → 0.890;
+  - :124–:143 the men's and women's tables (every ratio about 4 % lower);
+  - :131 "What the table shows": too weak for all five in raising sideways, straightening the elbow and bending the wrist back. Pulling down, bending the wrist towards the palm and bending the elbow are mixed (M3 and M4; M1–M3; M1, M3 and M4 stronger than the model). Before, pulling down was the same-direction column and straightening the mixed one;
+  - :181 the summary bullet.
+- **`muscle/whole-arm-1d.md`** (lab `elbow-strength`, at 0.96):
+  - :195 the laboratories' rule;
+  - :221–:223 steps 1–3: 74.80 N·m bending (+1.15 SD), 47.20 N·m straightening (−0.30 SD); 58.69 N·m at the model's own size (0.785); 71.63 N·m at 1.6 m;
+  - :229 the strength table's second column stays fully active, now said not to be what the lab shows. Step 4's shares (38 / 24 / 18 %; 38 / 19 %) are unchanged.
+- **`arm/bone-bending.md`** (lab `bone-bending`; the frame in the hand error; the humerus's CT ends):
+  - :33 the soft and stiff humerus walls 2.46 and 5.07 mm, Tingart's ±1 SD the cross-check;
+  - :54 the forearm's turn 1.41° (was 1.31°);
+  - :55 soft 1092 / 1077 µε, 14.6 mm; stiff 530 / 609 µε, 5.5 mm;
+  - :66 the tissue curl's hand at most 4.1 mm (2.8–6.4 across the range), the line curl's 5.1 mm;
+  - :85 the frame bullet: the hand's twist now comes from the frame held at the joint, 1.6 times the tubes' per N·m.
+- **Elsewhere:** no other chapter quotes the tissue curl's bone budget (searched). The run summary's central hand error on the committed recording is 4.12 mm (was 4.01).
+- **Glossary:** none new. "Slip reflex" (`appendix/glossary/arm.md`:167) could add "over 150 ms".
+
+## From shoulder round 4 (serratus from Klein Breteler's cadaver, subscapularis on its measured footprint; `reports/shoulder-round4.md`)
+
+- **`book/src/muscle/whole-arm-1d.md`, "Leverage at the shoulder"** (line 276):
+  - With the girdle fixed, still two of 34 have the opposite sign (the middle and lower subscapularis at the start of flexion), and ten are more than 20 mm off.
+  - Subscapularis's parts at the start of flexion are now **2, −7 and −14 mm** (were 5, −2 and −12).
+  - New sentence: the parts insert across a measured footprint (`vanbeesel2025`, scaled to `gabardo2024`). Raising the arm sideways near 90°, they now pull it down with 8, 11 and 17 mm, against Ackland's 10, 13 and 17.
+- **Same chapter, "Strength at the shoulder"** (line 282): with the girdle fixed, abduction **0.52** and adduction **1.20** (were 0.53 and 1.03).
+  - The sentence that adduction agrees no longer holds. The subscapularis now adducts with its measured leverage at 60°, and the test fails as a model disagreement.
+  - The summary at line 350 quotes 0.53: now 0.52.
+- **Same chapter, "All seven joints at once"** (lines 322–326), the grasp:
+  - Rigid tendons: stray **0.37°**, fibres **9.67 J**, gained **8.81 J**. The hardest-working muscles are the front deltoid **0.60**, the middle deltoid **0.50** and the upper infraspinatus **0.48**.
+  - Stretching tendons: **0.32°**, **10.23 J**, 9.36 J, tendons 0.41 J.
+  - Welded hand: 0.34°, 9.74 J and 8.87 J; stretching 0.37°, 10.34 J, 9.47 J, tendons 0.45 J.
+- **`book/src/arm/shoulder-girdle.md`:**
+  - **Line 47** (the blade's own muscles): serratus anterior's fibres are now Klein Breteler's measured lengths (`kleinbreteler1996`), and its lower part arises where her cadaver's does.
+  - **Line 73** (strength):
+    - fixed girdle 0.52 and 1.20 (were 0.53 and 1.03);
+    - moving girdle **0.59 and 1.23** (were 0.94 and 1.14);
+    - Hughes mean **1.12** (was 1.26), from 0.61 (internal rotation at 90°) to 1.76 (external rotation at 15°). Abduction against Hughes is now 0.95, 0.97 and 1.22 at 30, 60 and 90° (the 1.91 is gone).
+    - New sentence: the moving girdle's abduction against Holzbaur fell because the lower serratus's 778 N came from a fibre bounded by a short atlas path. At its measured cross-section it gives 296 N.
+  - **Lines 79–87** ("Built, but not the default"):
+    - "its tests pass" no longer holds: both Holzbaur tests fail.
+    - "Four moment arms have the wrong sign" becomes **three**: the lower infraspinatus raising sideways, and the middle and lower subscapularis at the start of raising forward. With the girdle fixed, two.
+    - Delete the bullet on the stretched lower serratus. Replace it with: it now runs 0.50–0.98 of optimal, 0.96 at the side as measured, and the whole-arm task's passive fibres give up 3.13 J (was 10.7). The upper and middle parts sit at 0.73 and 0.95 at the side against 0.89 and 1.09 measured, because their atlas paths are short.
+    - Delete the bullet on the middle subscapularis's 0.37 (now 0.58–1.33).
+    - Add: the strength against Holzbaur's men (0.59 / 1.23).
+  - **Line 98** (summary, the rhythm): the 0.20 of posterior tilt is **interim**, kept by the owner until the rest posture and the rhythm are fitted together.
+  - **Line 100** (summary): "averages 1.26" becomes **1.12**; "four cuff moment arms with the wrong sign, a stretched serratus" becomes "three cuff moment arms with the wrong sign, strength against Holzbaur's men".
+  - The lab `shoulder-girdle` should be re-checked. The girdle's angles are unchanged, but readouts of muscle forces may move.
+- **`book/src/arm/anatomy.md`**, the subscapularis rows (79–81): the forces are unchanged (same volumes). Where the text says the parts' insertion bands are cut from the atlas tendon's end, subscapularis's now come from a measured footprint.
+  - **Step 4** (line 195) quotes subscapularis's raise-sideways leverage at the side as 10.65, 7.719 and 2.339 mm. The superior part now reads **3.109 mm**; re-read the middle and inferior parts from the lab. `joint_levers_steps_read_as_the_chapter_says` fails until the step is re-quoted. Whether subscapularis is still "on the positive side" at the side should be checked; the sentence may need rewording.
+- **`book/src/arm/scaling.md`**, the Holzbaur table (lines 122–129) and step 2 (line 112):
+  - every man's "Shoulder: raising sideways" and "pulling down" columns moved, because the subscapularis adducts more. After the merge with the labs at 0.96 activation, M1 raising sideways is **0.45** in the lab against the chapter's 0.44.
+  - Step 2's range (0.44 to 0.71 in the chapter after the merged lab fixes) is now **0.43 to 0.70**.
+  - `fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold` and `fit_to_person_steps_read_as_the_chapter_says` fail until the table and step 2 are re-read from the lab.
+- **Glossary:** **footprint** (the area on a bone where a tendon attaches) and **registration** (the move, turn and scale that lays one bone's surface on another's), if not there.
+- **Sources appendix:** `kleinbreteler1996` and `veeger2024-4tu` where serratus is cited; never `kleinbreteler1999` (owner).

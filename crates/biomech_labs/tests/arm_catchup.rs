@@ -216,7 +216,7 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     ));
     assert!(quoted(
         readout(&frame, "Strongest squeeze in this posture")?,
-        340.0,
+        327.0, // 340 N at full activation, before the 0.96 ceiling (round 4)
         1.0
     ));
     // Step 4: R19b's margin, 1.67, at the arm's friction; step 5: the
@@ -250,9 +250,10 @@ fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
     println!("strongest {strongest:.0} N; at 40° {flexed:.0} N");
     assert!(((strongest - 402.1) / 131.4).abs() < 1.0);
     // Quotes, re-measured in the cleanup pass of 2026-11-19 (341 and 253 N
-    // before it, at 50.8 N/cm²). The lab's curve is at full activation.
-    assert!(quoted(strongest, 394.0, 1.0));
-    assert!(quoted(flexed, 296.0, 1.0));
+    // before it, at 50.8 N/cm²). Since round 4 the lab's curve is at the
+    // voluntary ceiling, 0.96 (arney2025): 394 and 296 N fully active.
+    assert!(quoted(strongest, 379.0, 1.0));
+    assert!(quoted(flexed, 285.0, 1.0));
     let weaker = 1.0 - flexed / strongest;
     assert!((0.2..0.3).contains(&weaker), "{weaker}");
     // The flexors' load is linear in the weight.
@@ -379,10 +380,14 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     ));
     assert!(quoted(
         readout(&frame, "Forearm: turn of the wrist end on the elbow end")?,
-        1.31,
+        1.41,
         0.01
     ));
-    for (set, humerus, forearm, hand) in [(1.0, 930.0, 1077.0, 13.6), (2.0, 526.0, 609.0, 5.5)] {
+    // Bone round 3: the humerus's soft and stiff walls are the CT donors' thinnest
+    // and thickest (2.46 and 5.07 mm; Tingart's 3.4 and 5.4 mm before: humerus 930
+    // and 526 µε, hand 13.6 and 5.5 mm), and the forearm twists as a joined frame
+    // (its turn 1.31° as parallel tubes).
+    for (set, humerus, forearm, hand) in [(1.0, 1092.0, 1077.0, 14.6), (2.0, 530.0, 609.0, 5.5)] {
         let lab = lab_with("bone-bending", &[("bone", set)])?;
         let frame = lab.frame();
         assert!(quoted(

@@ -1483,3 +1483,76 @@ On `worktree-agent-a073540af42b309ad` (base `58c8da5b`). Report: `reports/joint-
   - the wrist split (6 % against 18 %);
   - the membrane's obliquity.
 - Book items: `book-pass-numbers.md`, "From joint round 9".
+
+## 2026-11-19 — Bone round 3, grasp round 4 and the lab fixes (lane X)
+
+On `worktree-agent-a5386f10a579f383d` (base `feature/accurate-arm-baseline` at the cleanup merge, `58c8da5b`). Report: `reports/round-bone3-grasp4-labs.md`.
+
+- **Bone round 3.**
+  - The hand error takes the forearm's twist from the joined frame (`biomech::bone::frame::ForearmFrame`, factorised once). Pronation is held at the model's pronation joint (`PronationHold::Joint`, the radial head), and each station's torque goes on the bone that carries it (`SegmentState::carried_torques`). This is the default; `BoneAssumptions::tubes(set)` gives bone round 2's tubes. Strains are unchanged bit for bit.
+  - Held at the joint, the frame twists 1.61 times the tubes per N·m (central). The committed tissue curl's hand error is 6.35 / 4.12 / 2.77 mm (was 5.66 / 4.01 / 2.72).
+  - The humerus's soft and stiff walls are the CT donors' 2.46 and 5.07 mm; Tingart's ±1 SD is the cross-check.
+- **Grasp round 4 (R21c).**
+  - The floor is a numerical guard: 0.1 of the need across, 3.0 N for 2 kg, below W/2.
+  - The reflex rises over 150 ms (`cole1988`). V7 recovers in 122 ms (was 81).
+  - The ramp latency is recorded, not built: a 0.23 N threshold plus 75 ms fits `johansson1992b` within 0.4 SD (`tools/research/grasp4/ramp_latency.py`).
+  - The line-model 2 kg curl is unchanged by construction.
+- **Labs.**
+  - `weight_curl_stays_in_view…` passes: the view is fitted to the drawn elbow arc (`elbow_arc_points`), so the bent arm fills 0.66 of the view.
+  - `grasp`, `fit-to-person` and `elbow-strength` drive the prime movers at 0.96 (`arney2025`).
+  - `muscle-cross-section` reads the model's 58.7 N/cm²; its register entry for the removed constant is gone.
+  - `two-row-wrist` names the pisiform as its own body.
+- **Chapters:** the quotes these change were updated with their tests, in `muscle/anatomy.md`, `arm/grasp.md`, `arm/scaling.md`, `muscle/whole-arm-1d.md` and `arm/bone-bending.md`. They are listed in `book-pass-numbers.md`. `fit-to-person`'s finding moved: straightening the elbow, not pulling the arm down, now errs the same way for all five men.
+- **Runs:**
+  - the 2 kg tissue curl: **MET** (111.1°, within 1.1° at the end; 7,252 iterations; 1,932 s at a load of 18–30), with its budget as above;
+  - `grasp.rs` 9/9 (V7 122 ms), `atlas_lift.rs` 1/1, `real_elbow.rs` 7/7.
+- **Checks:**
+  - `bone_strain.rs` 11/11; the `biomech` bone unit tests 12/12; the `grip` unit tests 6/6;
+  - `biomech_labs`: all pass but the known `a_held_tendon_keeps_its_leverage…` (model disagreement, unchanged);
+  - `kenoma_desktop`: all pass (142);
+  - clippy (`biomech`, `biomech_arm`, `biomech_labs`, all targets): clean;
+  - `./book/build.sh` built; labcheck: 109 laboratories, 0 failed.
+  - The full workspace run was not repeated. The disk filled (0 bytes free on OrangeCream) during the checks, and the build output was deleted to free it.
+- **For the owner:**
+  - the frame's bending in the strains;
+  - the hold by the pronators once pronation is free;
+  - building the ramp trigger with a measured catch-up size;
+  - the guard's size;
+  - registering `cole1988`, `johansson1992a` and `johansson1992b`.
+
+## 2026-11-19 — Shoulder round 4 (lane E): serratus from Klein Breteler's cadaver, subscapularis on its measured footprint
+
+On `worktree-agent-a35c6d450924600d6` (base `58c8da5b`, the cleanup merge; still the head of `feature/accurate-arm-baseline` at hand-back). Report: `reports/shoulder-round4.md`. No helper agents.
+
+- **Serratus anterior (item 1).**
+  - Fibres from `kleinbreteler1996`, cited through `veeger2024-4tu` (CC0), unbounded: 8.47, 11.02 and 16.43 cm.
+  - The lower part's rib origin is mapped from the cadaver by a 7-landmark similarity fit (RMS 11.8 mm): path at the side 156.1 mm (was 105.0), fibres 0.96 there (measured 0.95–0.97), 0.50–0.98 over the ranges (was 0.41–1.65), peak force 296 N (was 778).
+  - The upper part's provenance is fixed (parts 10–12), and no element is double-counted.
+  - The upper and middle parts sit at 0.73 and 0.95 at the side against 0.89 and 1.09 measured, because their atlas paths are short.
+  - New builder options: `origin.measured` and a measured operating length at the side (an error if the path cannot give it).
+- **Cuff footprints (item 2).**
+  - `tools/research/shoulder4/cuff_footprints.py` registers van Beesel's humerus to the atlas humerus (RMS 0.91 mm) and carries and scales the subscapularis and infraspinatus patches. Committed: `models/arm/footprints/vanbeesel2025-cuff.json`, with attribution; the script reproduces it byte for byte.
+  - Subscapularis's insertion bands come from it (`insertion.footprint`): end-to-end span 22.2 mm (was 15.3); its adduction arms near 90° now match Ackland's.
+  - Infraspinatus's patch lands 16 mm short of the atlas tendon's lateral reach. With it the upper part's tendon would be negative, so it is not used (owner).
+- **Tilt (item 3):** 0.20 kept, labelled interim in the spec and the provenance; the rest posture is unchanged (clavicle retraction −1.44 SD).
+- **Re-check and default (item 4):**
+  - Ackland wrong signs: fixed girdle 2, moving 3 (was 4).
+  - The middle subscapularis's corner is gone (0.58–1.33).
+  - Passive release in the moving-girdle whole-arm task: 3.13 J (was 10.7).
+  - Holzbaur: fixed 0.52 / **1.20**, moving **0.59 / 1.23** (were 0.53 / 1.03 and 0.94 / 1.14); both tests fail, left as model disagreements.
+  - Hughes mean 1.12 (window re-pinned to 1.0–1.25).
+  - Supraspinatus: moving 0.42–1.47, fixed 0.38.
+  - **The default stays `Girdle::Fixed`** (report section 4).
+- **Tests:** workspace (measure profile) **1,285 passed, 13 failed**:
+  - the base's 8;
+  - 2 new model disagreements (Holzbaur, fixed and moving);
+  - 3 chapter-quote tests (`joint_levers_steps…`, `fit_to_person_shows…`, `fit_to_person_steps…`) that wait for the book pass.
+  - Re-pinned: the whole-arm quoted numbers (grasp and welded), `GIRDLE_WRONG_WAY` (3), `GIRDLE_FAR` (13) and the moving-girdle fibre test's exception (removed).
+  - New: `the_lower_serratus_works_where_klein_breteler_measured_it`, `the_subscapularis_parts_insert_across_the_measured_footprint`.
+- **Checks:** clippy clean; `arm_builder --check` passes; `sources.py check` passes (register entries added for the serratus origin and operating length); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From shoulder round 4".
+- **For the owner:**
+  - the upper and middle serratus origins;
+  - the infraspinatus footprint and its scaling mean;
+  - Holzbaur against Hughes as the shoulder's strength check;
+  - a lesser-tubercle wrap for subscapularis (its lines now pass up to 11.5 mm into the humerus at some poses).

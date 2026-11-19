@@ -13,7 +13,7 @@ use nalgebra::{DVector, Vector3};
 
 use super::bones::{Bones, Layout};
 use super::support::{
-    arm_error, atlas_arm, callouts, cite, coordinate, elbow_arc, elbow_arc_bounds, exact_series,
+    arm_error, atlas_arm, callouts, cite, coordinate, elbow_arc, elbow_arc_points, exact_series,
     landmark, midpoint, model_series, model_sources, muscle_paths, muscle_points, muscles_crossing,
     plot_spec, readout, region_with_label_column, source, sphere, tube, with_muscles, words,
     Region, Tag, ELBOW,
@@ -523,7 +523,11 @@ impl WeightCurlLab {
             points.push(grip + axis * radius);
             points.push(grip - axis * radius);
         }
-        points.extend(elbow_arc_bounds(&self.arm, kinematics)?);
+        points.extend(elbow_arc_points(
+            &self.arm,
+            kinematics,
+            run.angle().to_degrees(),
+        )?);
         Some(points)
     }
 

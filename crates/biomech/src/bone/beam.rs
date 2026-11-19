@@ -214,11 +214,35 @@ pub fn deflection(
     strains: &[StationStrain],
     target: &Vector3<f64>,
 ) -> Result<Deflection, BoneError> {
+    deflection_with_twist(geometry, strains, target, None)
+}
+
+/// [`deflection`], with the twist about the axis taken from `twist` (the
+/// rotation at each station, rad, from the segment's proximal end) where
+/// it is given, in place of each station's `T / (G Σ J)`: for a segment
+/// whose bones are joined as a frame (`super::frame`, bone round 3). The
+/// rate at each station is the central difference of `twist` (one-sided at
+/// the ends), so that with the trapezoid weights the twist integrates to
+/// `twist[last] − twist[0]` exactly.
+pub fn deflection_with_twist(
+    geometry: &SegmentGeometry,
+    strains: &[StationStrain],
+    target: &Vector3<f64>,
+    twist: Option<&[f64]>,
+) -> Result<Deflection, BoneError> {
     if strains.len() != geometry.stations.len() {
         return Err(BoneError::WrongLength {
             expected: geometry.stations.len(),
             found: strains.len(),
         });
+    }
+    if let Some(twist) = twist {
+        if twist.len() != strains.len() {
+            return Err(BoneError::WrongLength {
+                expected: strains.len(),
+                found: twist.len(),
+            });
+        }
     }
     let mut rotation = Vector3::zeros();
     let mut displacement = Vector3::zeros();
@@ -236,7 +260,19 @@ pub fn deflection(
         };
         let weight = 0.5 * (after - before);
         let centre = reference_point(station).ok_or(BoneError::Singular)?;
-        let turn = strain.curvature + geometry.axis * strain.twist_rate;
+        let twist_rate = match twist {
+            None => strain.twist_rate,
+            Some(twist) => {
+                let (low, high) = (index.saturating_sub(1), (index + 1).min(count - 1));
+                let span = after - before;
+                if span > 0.0 {
+                    (twist[high] - twist[low]) / span
+                } else {
+                    0.0
+                }
+            }
+        };
+        let turn = strain.curvature + geometry.axis * twist_rate;
         rotation += turn * weight;
         displacement +=
             (turn.cross(&(target - centre)) + geometry.axis * strain.axial + strain.shear_rate)
@@ -384,6 +420,36 @@ mod tests {
             assert!(middle.tension.abs() < 1e-12 && middle.compression.abs() < 1e-12);
             assert!(twisted.displacement.norm() < 1e-12);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn a_given_twist_field_replaces_the_tubes_twist() -> Result<(), BoneError> {
+        // A uniform tube under an end torque: the twist field T s / (G J)
+        // at the stations, given in place of the stations' rates, turns the
+        // tip by the field's last value less its first, and moves a point
+        // off the axis as the tubes' own twist does.
+        let (r, length, t) = (0.01, 0.3, 0.002);
+        let geometry = tube(r, length, t)?;
+        let settings = settings(Torsion::Polar);
+        let strains = cantilever(&geometry, &Vector3::zeros(), 5.0, &settings)?;
+        let rate = strains[100].twist_rate;
+        let field: Vec<f64> = geometry
+            .stations
+            .iter()
+            .map(|s| rate * s.position)
+            .collect();
+        let point = Vector3::new(0.05, 0.0, length);
+        let own = deflection(&geometry, &strains, &point)?;
+        let given = deflection_with_twist(&geometry, &strains, &point, Some(&field))?;
+        let span = field[field.len() - 1] - field[0];
+        assert!((given.twist - span).abs() < 1e-12 * span.abs());
+        assert!((given.twist / own.twist - 1.0).abs() < 1e-9);
+        assert!((given.displacement - own.displacement).norm() < 1e-9 * own.displacement.norm());
+        // Twice the field, twice the twist.
+        let doubled: Vec<f64> = field.iter().map(|f| 2.0 * f).collect();
+        let twice = deflection_with_twist(&geometry, &strains, &point, Some(&doubled))?;
+        assert!((twice.twist / given.twist - 2.0).abs() < 1e-12);
         Ok(())
     }
 

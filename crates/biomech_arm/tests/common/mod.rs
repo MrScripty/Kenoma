@@ -175,6 +175,17 @@ pub fn strength(
     coordinate: &str,
     q: &DVector<f64>,
 ) -> Result<(f64, f64), Box<dyn Error>> {
+    strength_at(arm, coordinate, q, 1.0)
+}
+
+/// As [`strength`], with the muscles that turn the joint the wanted way at
+/// `activation` (the strength labs: `biomech_arm::strength::VOLUNTARY`).
+pub fn strength_at(
+    arm: &Arm,
+    coordinate: &str,
+    q: &DVector<f64>,
+    activation: f64,
+) -> Result<(f64, f64), Box<dyn Error>> {
     let index = arm
         .coordinate(coordinate)
         .ok_or_else(|| format!("no coordinate {coordinate}"))?;
@@ -190,7 +201,7 @@ pub fn strength(
                 .map(|state| state.tendon_force)
                 .map_err(|error| format!("{}: {error}", muscle.name))
         };
-        let (active, resting) = (lever * pull(1.0)?, lever * pull(0.01)?);
+        let (active, resting) = (lever * pull(activation)?, lever * pull(0.01)?);
         if lever > 0.0 {
             positive += active;
             negative += resting;

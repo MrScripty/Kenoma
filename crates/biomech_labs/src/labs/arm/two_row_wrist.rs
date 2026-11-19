@@ -1,10 +1,10 @@
 //! The wrist as two rows of bones: the proximal carpal row (scaphoid,
-//! lunate, triquetrum, pisiform) turned by the hand's angles in the ratios
-//! measured by four-dimensional CT, and the hand with the distal row
-//! turning on it.
+//! lunate, triquetrum) turned by the hand's angles in the ratios measured by
+//! four-dimensional CT, the pisiform riding on it as its own body (carpus
+//! round 2), and the hand with the distal row turning on it.
 
 use biomech::model::Tendon;
-use biomech_arm::carpus::RowCoupling;
+use biomech_arm::carpus::{RowCoupling, PISIFORM};
 use biomech_arm::Arm;
 use nalgebra::DVector;
 
@@ -155,12 +155,14 @@ impl Lab for TwoRowWristLab {
         Description {
             name: "two-row-wrist".into(),
             title: "The wrist as two rows of bones".into(),
-            summary: "The hand bends and tilts on the forearm, and the four bones of the \
+            summary: "The hand bends and tilts on the forearm, and the three bones of the \
                       proximal carpal row turn by fixed fractions of the hand's angles, fitted \
                       to four-dimensional CT of living wrists: 0.61 of the bend, 0.32 of the \
                       tilt, and an extra extension of 0.70° per degree of tilt toward the \
-                      little finger. The row has no freedom and no muscle of its own; the eight \
-                      bones' own contacts and ligaments are not modelled."
+                      little finger. The pisiform, a sesamoid in the tendon of flexor carpi \
+                      ulnaris, is its own body and rides on the triquetrum with the row. The row \
+                      has no freedom and no muscle of its own; the eight bones' own contacts and \
+                      ligaments are not modelled."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![
@@ -190,8 +192,12 @@ impl Lab for TwoRowWristLab {
     fn view(&self) -> Option<Camera> {
         let q = self.posture().ok()?;
         let kinematics = self.arm().model.skeleton().kinematics(&q).ok()?;
-        self.figure
-            .view_of(self.arm(), &kinematics, &["proximal_row", "hand"], &[])
+        self.figure.view_of(
+            self.arm(),
+            &kinematics,
+            &["proximal_row", PISIFORM, "hand"],
+            &[],
+        )
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {
@@ -228,10 +234,8 @@ impl Lab for TwoRowWristLab {
             self.figure.bones(&mut scene, self.arm(), &kinematics)?;
             let mut tags = Vec::new();
             for (body, text) in [
-                (
-                    "proximal_row",
-                    "proximal row: scaphoid, lunate, triquetrum, pisiform",
-                ),
+                ("proximal_row", "proximal row: scaphoid, lunate, triquetrum"),
+                (PISIFORM, "pisiform, in the tendon of flexor carpi ulnaris"),
                 ("hand", "hand, with the distal row"),
             ] {
                 if let Some(names) = self.figure.centre(self.arm(), &kinematics, body) {
