@@ -16,12 +16,14 @@
 
 mod atlas;
 mod borrowed;
+mod carpus;
 mod cartilage;
 mod clearance;
 mod elbow;
 mod forearm_mass;
-mod grasp;
 mod girdle;
+mod girdle_muscles;
+mod grasp;
 mod ligaments;
 mod look;
 mod muscles;
@@ -206,6 +208,7 @@ fn arm_definition(
         muscles: Vec::new(),
         grasp: None,
         girdle: None,
+        carpus: None,
     };
     let mut built = muscles::build(atlas, spec, &definition, &skeleton.frames)?;
     definition.muscles = std::mem::take(&mut built.muscles);
@@ -221,6 +224,9 @@ fn arm_definition(
         definition.girdle = Some(girdle);
         skeleton.notes.extend(notes);
     }
+    // The repository root is two levels above this crate.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+    definition.carpus = carpus::build(&root, spec.carpus.as_ref(), &definition)?;
     Ok((definition, skeleton, built))
 }
 

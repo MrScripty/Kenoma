@@ -12,6 +12,11 @@ printed (`ok` or `MISMATCH`), ends with a count and exits with status 1 if anyth
     python3 -I tools/research/r19a/r19a_atlas_carpus.py local/research-data/andreassen2026       # ~4 min
     python3 -I tools/research/r19a/r19a_arithmetic.py                                            # <1 s
 
+**Committed copy (carpus round 1, 2026-11-18).** The owner approved committing the CC BY 4.0 subset the two
+analysis scripts read (every transform CSV and the smoothed meshes of the carpals, radius and ulna; 6.5 MB) to
+`models/ct/andreassen2026/` with its licence, attribution and manifest. Run either analysis script with no data
+directory and it reads that copy (same sha256 checks); a directory given on the command line still wins.
+
 ## Data
 
 Open data set, not committed (download to the git-ignored `local/research-data/andreassen2026/`):

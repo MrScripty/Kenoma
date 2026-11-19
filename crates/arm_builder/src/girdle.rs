@@ -115,7 +115,27 @@ pub struct GirdleSpec {
     /// humerus (the articular margin), in degrees of arc.
     pub articular_margin_deg: f64,
     pub capsule: Vec<CapsuleSpec>,
+    /// The capsule's measured restraint that sets the strain at which the
+    /// lines marked `end_of_stretch` are fully taut (shoulder round 2).
+    #[serde(default)]
+    pub capsule_fit: Option<CapsuleFitSpec>,
+    /// The girdle's own muscles (shoulder round 2).
+    #[serde(default)]
+    pub muscles: Vec<crate::girdle_muscles::GirdleMuscleSpec>,
     pub provenance: Vec<ProvenanceSpec>,
+}
+
+/// A measured capsule torque: at `abduction_deg` of glenohumeral abduction
+/// and `external_deg` of external rotation (both against the scapula), the
+/// capsule's lines hold `torque_nm` against further external rotation.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CapsuleFitSpec {
+    pub abduction_deg: f64,
+    pub external_deg: f64,
+    pub torque_nm: f64,
+    pub source: String,
+    pub note: String,
 }
 
 /// The Veronda–Westmann law of a capsule line.
@@ -140,6 +160,7 @@ pub struct CapsuleSpec {
     pub humerus_clock: f64,
     /// Postures (degrees; coordinates not listed are zero) in which the line
     /// becomes taut; its zero-load length is the shortest of its lengths in them.
+    #[serde(default)]
     pub taut_deg: Vec<BTreeMap<String, f64>>,
     #[serde(default)]
     pub veronda_westmann: Option<VerondaWestmannSpec>,
@@ -151,6 +172,26 @@ pub struct CapsuleSpec {
     /// in millimetres; it places the humeral end.
     #[serde(default)]
     pub length_mm: Option<f64>,
+    /// Postures against the scapula (degrees): `abduction` of the humerus
+    /// from the glenoid's long axis, `rotation` of its epicondylar axis
+    /// from the glenoid's normal about its long axis, internal positive.
+    /// They are found on the moving girdle and added to `taut_deg`.
+    #[serde(default)]
+    pub taut_gh: Vec<BTreeMap<String, f64>>,
+    /// The taut postures are where the line stops stretching (fully taut,
+    /// nourissat2024), not where it starts: its zero-load length is its
+    /// shortest taut length over one plus the fitted full-stretch strain.
+    #[serde(default)]
+    pub end_of_stretch: bool,
+    /// The posture against the scapula (as `taut_gh`) at which the line is
+    /// at zero strain, where measured (moore2010's inflated reference).
+    #[serde(default)]
+    pub strain_free_gh: Option<BTreeMap<String, f64>>,
+    /// Postures (model coordinates, as `taut_deg`) in which the line was
+    /// measured to carry no strain: its zero-load length is at least its
+    /// length in each.
+    #[serde(default)]
+    pub slack_deg: Vec<BTreeMap<String, f64>>,
     pub provenance: Vec<ProvenanceSpec>,
 }
 
@@ -616,6 +657,40 @@ pub fn build(
             .count()
     };
     let inside = inside_cage(&posed);
+    // How deep the vertices inside the cage lie, and where.
+    let mut depths: Vec<(f64, Vector3<f64>)> = g
+        .scapula
+        .mesh
+        .vertices()
+        .iter()
+        .filter_map(|v| {
+            let d = g.rib_distance(&posed.scapula_point(v));
+            (d < 0.0).then_some((-d, *v))
+        })
+        .collect();
+    depths.sort_by(|a, b| b.0.total_cmp(&a.0));
+    if let Some((deepest, at)) = depths.first() {
+        let mean = depths.iter().map(|(d, _)| d).sum::<f64>() / depths.len() as f64;
+        let over = |limit: f64| depths.iter().filter(|(d, _)| *d > limit).count();
+        notes.push(format!(
+            "Of the scapula's vertices inside the rib cage at rest, the deepest lies {} inside \
+             (atlas-pose position {}, {:.0} % of the way from the inferior angle to the top), the \
+             mean {}; {} lie more than 2 mm and {} more than 5 mm inside.",
+            mm(*deepest),
+            point_mm(at),
+            100.0 * (at.y - g.ai.y)
+                / (g.scapula
+                    .mesh
+                    .vertices()
+                    .iter()
+                    .map(|v| v.y)
+                    .fold(f64::NEG_INFINITY, f64::max)
+                    - g.ai.y),
+            mm(mean),
+            over(0.002),
+            over(0.005)
+        ));
+    }
     let ac_gap = |p: &Posed| {
         g.clavicle
             .mesh
@@ -674,6 +749,7 @@ pub fn build(
         tendon_slack_lengths: Vec::new(),
         wraps: Vec::new(),
         capsule: Vec::new(),
+        muscles: Vec::new(),
         provenance: girdle
             .provenance
             .iter()
@@ -835,6 +911,8 @@ pub fn build(
         girdle.articular_margin_deg
     ));
     let mut capsule_notes = Vec::new();
+    let scapular = Scapular::new(&glenoid, definition)?;
+    let mut taut_lengths = Vec::new();
     for line in &girdle.capsule {
         let start = match line.glenoid_clock {
             Some(clock) => glenoid.rim(clock),
@@ -907,11 +985,15 @@ pub fn build(
                 .map_err(|error| BuildError::Spec(format!("{}: {error}", line.name)))?
                 .length)
         };
-        let postures = line
+        let mut postures = line
             .taut_deg
             .iter()
             .map(|posture| stated_pose(&moving_arm, posture))
             .collect::<Result<Vec<_>, _>>()?;
+        for posture in &line.taut_gh {
+            let wanted = |name: &str| posture.get(name).copied().unwrap_or(0.0).to_radians();
+            postures.push(scapular.pose(&moving_arm, wanted("abduction"), wanted("rotation"))?);
+        }
         let first = postures
             .first()
             .ok_or_else(|| BuildError::Spec(format!("`{}` has no taut posture", line.name)))?;
@@ -937,8 +1019,9 @@ pub fn build(
             .on_head(line.humerus_clock, margin, head_radius)
             .map(round)
             .into();
-        // Zero-load length: the shortest of the line's lengths in the
-        // postures in which it was measured (or chosen) to become taut.
+        // Zero-load length: the line's length in its strain-free posture
+        // where one was measured, otherwise the shortest of its lengths in
+        // the postures in which it was measured (or chosen) to become taut.
         let mut shortest = f64::INFINITY;
         let mut lengths = Vec::new();
         for q in &postures {
@@ -946,22 +1029,205 @@ pub fn build(
             lengths.push(mm(length));
             shortest = shortest.min(length);
         }
+        let strain_free = match &line.strain_free_gh {
+            Some(posture) => {
+                let wanted = |name: &str| posture.get(name).copied().unwrap_or(0.0).to_radians();
+                let q = scapular.pose(&moving_arm, wanted("abduction"), wanted("rotation"))?;
+                Some(length_at(margin, &q)?)
+            }
+            None => None,
+        };
         let rest_length = length_at(margin, &moving_arm.reference_pose())?;
-        defined.zero_load_length = round(shortest);
+        let mut slack_floor = 0.0_f64;
+        for posture in &line.slack_deg {
+            slack_floor = slack_floor.max(length_at(margin, &stated_pose(&moving_arm, posture)?)?);
+        }
+        let shortest = shortest.max(slack_floor);
+        defined.zero_load_length = round(strain_free.unwrap_or(shortest));
+        taut_lengths.push((line.end_of_stretch, shortest, strain_free));
         capsule_notes.push(format!(
             "{} (humeral end {margin:.0}° from the articular centre{}) {} at rest, {} in its \
-             taut postures, zero-load {}",
+             taut postures{}, zero-load {}",
             line.name,
             line.length_mm.map_or(String::new(), |l| format!(
                 ", set by its measured length {l} mm"
             )),
             mm(rest_length),
             lengths.join(" and "),
-            mm(shortest)
+            strain_free.map_or(String::new(), |l| format!(", {} where strain-free", mm(l))),
+            mm(strain_free.unwrap_or(shortest))
         ));
         definition_girdle.capsule.push(defined);
     }
-    notes.push(format!("Capsule lines: {}.", capsule_notes.join("; ")));
+    // The strain at which a band is fully taut (nourissat2024's angles):
+    // that of the bands whose strain-free posture is also measured, given
+    // to the bands with only fully-taut angles.
+    let full: Vec<f64> = taut_lengths
+        .iter()
+        .filter_map(|(end, shortest, free)| match (end, free) {
+            (true, Some(free)) => Some(shortest / free - 1.0),
+            _ => None,
+        })
+        .collect();
+    if !full.is_empty() {
+        let found = full.iter().sum::<f64>() / full.len() as f64;
+        // A band that is still slack at its fully-taut angles says the line
+        // cannot stand for both studies; it then takes no extra strain.
+        let strain = found.max(0.0);
+        for (line, (end, shortest, free)) in definition_girdle.capsule.iter_mut().zip(&taut_lengths)
+        {
+            if *end && free.is_none() {
+                line.zero_load_length = round(shortest / (1.0 + strain));
+                line.provenance.push(Provenance {
+                    of: "zero_load_length".into(),
+                    kind: "derived".into(),
+                    source: "nourissat2024".into(),
+                    note: format!(
+                        "Its shortest length where nourissat2024 found it fully taut, {}, over one \
+                         plus {strain:.3}, the strain at which the anterior band is fully taut at \
+                         that study's angles when its zero-load length is its length in \
+                         moore2010's strain-free posture.",
+                        mm(*shortest)
+                    ),
+                });
+            }
+        }
+        notes.push(format!(
+            "Capsule: the anterior band of the inferior glenohumeral ligament, from its \
+             strain-free length (moore2010's reference posture), is at {:.1} % strain at \
+             nourissat2024's fully-taut angles; the bands with only fully-taut angles take {:.1} \
+             % there.",
+            found * 100.0,
+            strain * 100.0
+        ));
+    }
+    if let Some(fit) = &girdle.capsule_fit {
+        // The lines are bands of a sheet (moore2010): the sheet between and
+        // beside them carries load too. One factor on the cross-sections of
+        // the lines with a tissue law (the Veronda–Westmann fits) is set so
+        // that the lines hold the measured torque at the measured posture;
+        // the two ligaments with measured stiffness keep it.
+        let rotation = moving_arm
+            .coordinate("shoulder_rotation")
+            .ok_or_else(|| BuildError::Spec("no shoulder rotation".into()))?;
+        let fit_q = scapular.pose(
+            &moving_arm,
+            fit.abduction_deg.to_radians(),
+            -fit.external_deg.to_radians(),
+        )?;
+        let with_factor = |factor: f64| {
+            let mut trial = definition_girdle.clone();
+            for line in &mut trial.capsule {
+                if let CapsuleLaw::VerondaWestmann { area, .. } = &mut line.law {
+                    *area *= factor;
+                }
+            }
+            trial
+        };
+        let torque_with = |girdle_definition: &GirdleDefinition,
+                           q: &DVector<f64>|
+         -> Result<f64, BuildError> {
+            let mut total = 0.0;
+            for line in biomech_arm::girdle::capsule_lines(girdle_definition, &moving_arm.bodies)? {
+                let state = line
+                    .path
+                    .state(moving_arm.model.skeleton(), q)
+                    .map_err(|error| BuildError::Spec(format!("{}: {error}", line.name)))?;
+                total += line.tension(state.length).0 * state.moment_arms[rotation];
+            }
+            Ok(total)
+        };
+        let (mut low, mut high) = (0.1_f64, 50.0_f64);
+        for _ in 0..60 {
+            let middle = (low * high).sqrt();
+            if torque_with(&with_factor(middle), &fit_q)? < fit.torque_nm {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        let factor = round((low * high).sqrt());
+        let reference_gh = scapular.angles(&moving_arm, &moving_arm.reference_pose())?;
+        definition_girdle = with_factor(factor);
+        for line in &mut definition_girdle.capsule {
+            if matches!(line.law, CapsuleLaw::VerondaWestmann { .. }) {
+                line.provenance.push(Provenance {
+                    of: "area".into(),
+                    kind: "calibrated".into(),
+                    source: fit.source.clone(),
+                    note: format!(
+                        "The band's cross-section times {factor:.2}, the one factor on every \
+                         tissue-law line at which the capsule's lines hold {} N·m against external \
+                         rotation at {}° of glenohumeral abduction and {}° of external rotation \
+                         (the sheet between and beside the bands carries load too, moore2010): {}",
+                        fit.torque_nm, fit.abduction_deg, fit.external_deg, fit.note
+                    ),
+                });
+            }
+        }
+        notes.push(format!(
+            "Capsule sheet factor: the tissue-law lines' cross-sections times {factor:.2}, so that \
+             the lines hold {} N·m at {}° of glenohumeral abduction and {}° of external rotation \
+             (model pose: shoulder abduction {:.1}°, rotation {:.1}°). At the reference pose \
+             the humerus stands at {:.1}° of abduction and {:.1}° of internal rotation against \
+             the scapula.",
+            fit.torque_nm,
+            fit.abduction_deg,
+            fit.external_deg,
+            fit_q[moving_arm.coordinate("shoulder_abduction").unwrap_or(0)].to_degrees(),
+            fit_q[rotation].to_degrees(),
+            reference_gh.0.to_degrees(),
+            reference_gh.1.to_degrees()
+        ));
+        let lines = biomech_arm::girdle::capsule_lines(&definition_girdle, &moving_arm.bodies)?;
+        let torque_at = |external: f64| -> Result<f64, BuildError> {
+            let q = scapular.pose(
+                &moving_arm,
+                fit.abduction_deg.to_radians(),
+                -external.to_radians(),
+            )?;
+            let mut total = 0.0;
+            for line in &lines {
+                let state = line
+                    .path
+                    .state(moving_arm.model.skeleton(), &q)
+                    .map_err(|error| BuildError::Spec(format!("{}: {error}", line.name)))?;
+                total += line.tension(state.length).0 * state.moment_arms[rotation];
+            }
+            Ok(total)
+        };
+        let mut curve = Vec::new();
+        for k in 0..=18 {
+            let external = 5.0 * f64::from(k);
+            curve.push(format!("{external:.0}° {:.2}", torque_at(external)?));
+        }
+        notes.push(format!(
+            "Capsule torque against external rotation at {}° of glenohumeral abduction (N·m, \
+             external rotation against the scapula): {}; measured {} N·m at {}° ({}).",
+            fit.abduction_deg,
+            curve.join(", "),
+            fit.torque_nm,
+            fit.external_deg,
+            fit.source
+        ));
+    }
+
+    // The girdle's own muscles.
+    if !girdle.muscles.is_empty() {
+        let mut moving = definition.clone();
+        moving.girdle = Some(definition_girdle.clone());
+        let frame = crate::girdle_muscles::GirdleFrame {
+            thorax: &g.thorax,
+            ij: g.ij,
+            scapula: &g.scapula.mesh,
+            clavicle: &g.clavicle.mesh,
+            ribs: &girdle.ribs,
+        };
+        let (muscles, muscle_notes) =
+            crate::girdle_muscles::build(atlas, spec, &girdle.muscles, &frame, &moving)?;
+        definition_girdle.muscles = muscles;
+        notes.push(format!("Girdle muscles: {}.", muscle_notes.join("; ")));
+    }
 
     // The rhythm's girdle at a few elevations in the plane of the body.
     // Abduction is the only free coordinate here; flexion stays at rest.
@@ -1192,5 +1458,115 @@ impl Glenoid {
                 f64::NEG_INFINITY
             }
         })
+    }
+}
+
+/// The humerus's posture against the scapula, as cadaver studies of the
+/// capsule state it (nourissat2024, moore2010): abduction is the angle of the
+/// humerus's long axis (head centre to elbow centre) from the glenoid's long
+/// axis pointing down, rotation the angle of the elbow's flexion axis (a
+/// stand-in for the epicondylar axis) from the glenoid's normal about the
+/// humerus's long axis, internal positive, both carried by the moving
+/// girdle.
+struct Scapular {
+    centre: Vector3<f64>,
+    superior: Vector3<f64>,
+    normal: Vector3<f64>,
+    head: Vector3<f64>,
+    elbow: Vector3<f64>,
+    axis: Vector3<f64>,
+}
+
+impl Scapular {
+    fn new(glenoid: &Glenoid, definition: &ArmDefinition) -> Result<Self, BuildError> {
+        let ulna = definition
+            .bodies
+            .iter()
+            .find(|b| b.name == "ulna")
+            .ok_or_else(|| BuildError::Spec("no ulna".into()))?;
+        let joint = ulna
+            .joints
+            .first()
+            .ok_or_else(|| BuildError::Spec("the ulna has no joint".into()))?;
+        let mut axis = Vector3::from(joint.axis).normalize();
+        // Pointing to the lateral epicondyle (world z is to the right).
+        if axis.z < 0.0 {
+            axis = -axis;
+        }
+        Ok(Self {
+            centre: glenoid.centre,
+            superior: glenoid.superior,
+            normal: glenoid.normal,
+            head: glenoid.head,
+            elbow: Vector3::from(ulna.joint_centre),
+            axis,
+        })
+    }
+
+    /// Abduction and rotation (radians, internal positive) in pose `q`.
+    fn angles(&self, arm: &Arm, q: &DVector<f64>) -> Result<(f64, f64), BuildError> {
+        let kinematics = arm
+            .model
+            .skeleton()
+            .kinematics(q)
+            .map_err(|error| BuildError::Spec(error.to_string()))?;
+        let body = |name: &str| {
+            arm.body(name)
+                .ok_or_else(|| BuildError::Spec(format!("no body `{name}`")))
+        };
+        let (scapula, humerus) = (body("scapula")?, body("humerus")?);
+        let carry = |b: &biomech_arm::Body, p: &Vector3<f64>| arm.carried(b, p, &kinematics);
+        let c = carry(scapula, &self.centre)?;
+        let superior = (carry(scapula, &(self.centre + self.superior))? - c).normalize();
+        let normal = (carry(scapula, &(self.centre + self.normal))? - c).normalize();
+        let head = carry(humerus, &self.head)?;
+        let elbow = carry(humerus, &self.elbow)?;
+        let long = (elbow - head).normalize();
+        let axis = (carry(humerus, &(self.elbow + self.axis))? - elbow).normalize();
+        // Signed, in the plane of the glenoid's long axis and its normal (the
+        // abduction plane against the scapula), so that nought is reachable.
+        let abduction = long.dot(&normal).atan2(long.dot(&(-superior)));
+        let flat = |v: Vector3<f64>| (v - long * long.dot(&v)).normalize();
+        // The glenoid's normal points from the glenoid to the head, that is
+        // laterally, as the epicondylar axis does in neutral rotation.
+        let (n, e) = (flat(normal), flat(axis));
+        // External rotation turns the lateral epicondyle backwards: about
+        // the long axis pointing down, internal is positive by the right hand
+        // when the axis is reversed.
+        let rotation = (-long).dot(&n.cross(&e)).atan2(n.dot(&e));
+        Ok((abduction, rotation))
+    }
+
+    /// The model's pose (flexion 0) at abduction and rotation against the
+    /// scapula, found by fixed-point steps.
+    fn pose(&self, arm: &Arm, abduction: f64, rotation: f64) -> Result<DVector<f64>, BuildError> {
+        let index = |name: &str| {
+            arm.coordinate(name)
+                .ok_or_else(|| BuildError::Spec(format!("no coordinate `{name}`")))
+        };
+        let (a, r) = (index("shoulder_abduction")?, index("shoulder_rotation")?);
+        let mut q = DVector::zeros(arm.coordinates.len());
+        q[a] = abduction / 0.7;
+        q[r] = rotation;
+        // Which way the scapular rotation turns with the model's.
+        let (_, r0) = self.angles(arm, &q)?;
+        let mut probe = q.clone();
+        probe[r] += 0.1;
+        let (_, r1) = self.angles(arm, &probe)?;
+        let sense = if r1 > r0 { 1.0 } else { -1.0 };
+        for _ in 0..60 {
+            let (found_a, found_r) = self.angles(arm, &q)?;
+            q[a] += (abduction - found_a) / 0.7;
+            q[r] += sense * (rotation - found_r);
+        }
+        let (found_a, found_r) = self.angles(arm, &q)?;
+        if (found_a - abduction).abs() > 1e-3 || (found_r - rotation).abs() > 1e-3 {
+            return Err(BuildError::Spec(format!(
+                "no pose has {:.1}° of abduction and {:.1}° of rotation against the scapula",
+                abduction.to_degrees(),
+                rotation.to_degrees()
+            )));
+        }
+        Ok(q)
     }
 }

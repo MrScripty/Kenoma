@@ -2967,7 +2967,7 @@
       "name": "deltoid_clavicular",
       "peak_force": 285.068760691,
       "optimal_fibre_length": 0.098,
-      "tendon_slack_length": 0.0628444143,
+      "tendon_slack_length": 0.0375318271,
       "pennation": 0.3839724354,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -2977,14 +2977,6 @@
             0.0843357895,
             1.3467023397,
             0.1164527309
-          ]
-        },
-        {
-          "body": "humerus",
-          "at": [
-            0.1055417876,
-            1.2937908525,
-            0.1804787442
           ]
         },
         {
@@ -3035,7 +3027,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 105.6 to 201.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 80.3 to 176.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4947,8 +4939,8 @@
         0.0
       ],
       "rest_angles": [
-        -0.2024581932,
-        -0.0994837674,
+        -0.2635447171,
+        -0.1692969374,
         0.0
       ],
       "rhythm": [
@@ -4967,9 +4959,9 @@
         -0.2506175383
       ],
       "rest_angles": [
-        0.457276264,
-        -0.006981317,
-        -0.2303834613
+        0.3996803987,
+        -0.1640609497,
+        -0.2234021443
       ],
       "rhythm": [
         0.02,
@@ -5053,93 +5045,93 @@
     "tendon_slack_lengths": [
       {
         "muscle": "biceps_long",
-        "tendon_slack_length": 0.2223787767,
-        "note": "The fixed-girdle value 215.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+7.3 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
+        "tendon_slack_length": 0.2195407631,
+        "note": "The fixed-girdle value 215.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+4.5 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
       },
       {
         "muscle": "biceps_short",
-        "tendon_slack_length": 0.1742629518,
-        "note": "The fixed-girdle value 168.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+5.3 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
+        "tendon_slack_length": 0.1720693249,
+        "note": "The fixed-girdle value 168.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.1 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
       },
       {
         "muscle": "deltoid_clavicular",
-        "tendon_slack_length": 0.0616829518,
-        "note": "The fixed-girdle value 62.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-1.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.047727084,
+        "note": "The fixed-girdle value 37.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+10.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "deltoid_acromial",
-        "tendon_slack_length": 0.0372495531,
-        "note": "The fixed-girdle value 37.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+0.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0371521039,
+        "note": "The fixed-girdle value 37.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.0 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "deltoid_spinal",
-        "tendon_slack_length": 0.0730692709,
-        "note": "The fixed-girdle value 72.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+0.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.072457085,
+        "note": "The fixed-girdle value 72.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "supraspinatus",
-        "tendon_slack_length": 0.0265061355,
-        "note": "The fixed-girdle value 33.9 mm changed by the change the moving girdle makes to its length in the calibration pose (-7.4 mm), so that the fibres keep the operating length of the calibration (`supraspinatus`)."
+        "tendon_slack_length": 0.0302092367,
+        "note": "The fixed-girdle value 33.9 mm changed by the change the moving girdle makes to its length in the calibration pose (-3.7 mm), so that the fibres keep the operating length of the calibration (`supraspinatus`)."
       },
       {
         "muscle": "infraspinatus",
-        "tendon_slack_length": 0.0250711633,
-        "note": "The fixed-girdle value 27.6 mm changed by the change the moving girdle makes to its length in the calibration pose (-2.6 mm), so that the fibres keep the operating length of the calibration (`infraspinatus`)."
+        "tendon_slack_length": 0.0259860162,
+        "note": "The fixed-girdle value 27.6 mm changed by the change the moving girdle makes to its length in the calibration pose (-1.7 mm), so that the fibres keep the operating length of the calibration (`infraspinatus`)."
       },
       {
         "muscle": "teres_minor",
-        "tendon_slack_length": 0.0210594217,
-        "note": "The fixed-girdle value 18.8 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.2 mm), so that the fibres keep the operating length of the calibration (`teres_minor`)."
+        "tendon_slack_length": 0.0197443723,
+        "note": "The fixed-girdle value 18.8 mm changed by the change the moving girdle makes to its length in the calibration pose (+0.9 mm), so that the fibres keep the operating length of the calibration (`teres_minor`)."
       },
       {
         "muscle": "subscapularis",
-        "tendon_slack_length": 0.0507122365,
-        "note": "The fixed-girdle value 48.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.7 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
+        "tendon_slack_length": 0.050062397,
+        "note": "The fixed-girdle value 48.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.1 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
       },
       {
         "muscle": "teres_major",
-        "tendon_slack_length": 0.0376345847,
-        "note": "The fixed-girdle value 36.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+1.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0366189128,
+        "note": "The fixed-girdle value 36.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+0.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_clavicular",
-        "tendon_slack_length": 0.0183788319,
-        "note": "The fixed-girdle value 21.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0204546936,
+        "note": "The fixed-girdle value 21.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-1.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_sternocostal",
-        "tendon_slack_length": 0.0900350486,
-        "note": "The fixed-girdle value 95.4 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-5.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0948075153,
+        "note": "The fixed-girdle value 95.4 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.6 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_abdominal",
-        "tendon_slack_length": 0.1294153402,
-        "note": "The fixed-girdle value 146.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-17.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.1429637016,
+        "note": "The fixed-girdle value 146.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.8 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "coracobrachialis",
-        "tendon_slack_length": 0.0679229666,
-        "note": "The fixed-girdle value 59.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+8.0 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0654392444,
+        "note": "The fixed-girdle value 59.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+5.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_superior",
-        "tendon_slack_length": 0.0339830693,
-        "note": "The fixed-girdle value 37.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0415807785,
+        "note": "The fixed-girdle value 37.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+4.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_middle",
-        "tendon_slack_length": 0.0386753973,
-        "note": "The fixed-girdle value 44.3 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-5.6 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0497552785,
+        "note": "The fixed-girdle value 44.3 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+5.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_inferior",
-        "tendon_slack_length": 0.0525118719,
-        "note": "The fixed-girdle value 63.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-10.7 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0664619809,
+        "note": "The fixed-girdle value 63.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+3.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "triceps_long",
-        "tendon_slack_length": 0.1623635659,
-        "note": "The fixed-girdle value 154.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+8.4 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
+        "tendon_slack_length": 0.1578053572,
+        "note": "The fixed-girdle value 154.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.8 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
       }
     ],
     "wraps": [
@@ -5201,9 +5193,9 @@
           0.1369504708
         ],
         "humerus": [
-          0.0888739382,
-          1.3263394786,
-          0.148334521
+          0.0932374835,
+          1.3289525458,
+          0.1569769727
         ],
         "head_centre": [
           0.0755013737,
@@ -5235,9 +5227,9 @@
           0.136351
         ],
         "humerus": [
-          0.0822603034,
-          1.3357625227,
-          0.1552513978
+          0.0836501825,
+          1.3364883804,
+          0.158741075
         ],
         "head_centre": [
           0.0755013737,
@@ -5245,7 +5237,7 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0299,
+        "zero_load_length": 0.0477602043,
         "law": {
           "linear": {
             "stiffness": 36700.0,
@@ -5279,12 +5271,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0472381797,
+        "zero_load_length": 0.0359670693,
         "law": {
           "veronda_westmann": {
             "c1": 360000.0,
             "c2": 4.6,
-            "area": 0.00002952
+            "area": 0.000157745257244568
           }
         },
         "provenance": [
@@ -5293,6 +5285,12 @@
             "kind": "chosen",
             "source": "rainis2012",
             "note": "No material test of the middle glenohumeral ligament was read: the anterior band's averaged-curve Veronda-Westmann fit (C1 0.36 MPa, C2 4.6; rainis2012, full, 6 specimens 57 y), over its humeral attachment width 16.4 mm (dekker2020) and the anterior band's thickness 1.8 mm (nourissat2024). Taut posture chosen: 45 degrees of abduction and 60 degrees of external rotation (massimini2012, full: it lengthens most at maximal external rotation). Footprints dekker2020."
+          },
+          {
+            "of": "area",
+            "kind": "calibrated",
+            "source": "moore2010",
+            "note": "The band's cross-section times 5.34, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
           }
         ]
       },
@@ -5304,9 +5302,9 @@
           0.140746303
         ],
         "humerus": [
-          0.0762696289,
-          1.2975326729,
-          0.1477880048
+          0.0895289428,
+          1.2968004096,
+          0.1718100472
         ],
         "head_centre": [
           0.0755013737,
@@ -5314,12 +5312,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0396537088,
+        "zero_load_length": 0.0473757688,
         "law": {
           "veronda_westmann": {
             "c1": 360000.0,
             "c2": 4.6,
-            "area": 0.0000252
+            "area": 0.00013466058545268
           }
         },
         "provenance": [
@@ -5328,6 +5326,12 @@
             "kind": "measured",
             "source": "nourissat2024",
             "note": "Averaged-curve Veronda-Westmann fit of the anterior band, C1 0.36 MPa, C2 4.6 (rainis2012, full; per-specimen 0.71 +/- 0.51, 3.2 +/- 1.8), over 14 x 1.8 mm (nourissat2024, full: 12 shoulders, 8 M 4 F, 74 y). Taut at 97 +/- 9 degrees of external rotation adducted and 81 +/- 19 abducted (nourissat2024); zero-load is the shorter of the two lengths. R18c's derived linear stiffness for comparison: 12-34 N/mm."
+          },
+          {
+            "of": "area",
+            "kind": "calibrated",
+            "source": "moore2010",
+            "note": "The band's cross-section times 5.34, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
           }
         ]
       },
@@ -5339,9 +5343,9 @@
           0.1482085105
         ],
         "humerus": [
-          0.0540946262,
-          1.3118407226,
-          0.1747120088
+          0.0520585825,
+          1.3101453932,
+          0.1658412248
         ],
         "head_centre": [
           0.0755013737,
@@ -5349,12 +5353,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.054,
+        "zero_load_length": 0.0482266366,
         "law": {
           "veronda_westmann": {
             "c1": 160000.0,
             "c2": 9.3,
-            "area": 0.000016
+            "area": 0.0000854987844144
           }
         },
         "provenance": [
@@ -5362,7 +5366,19 @@
             "of": "line",
             "kind": "derived",
             "source": "voycheck2010",
-            "note": "No posterior-band fit was read: the axillary pouch's averaged-curve Veronda-Westmann fit, C1 0.16 MPa, C2 9.3 (voycheck2010, full: 20 specimens, 10 F 10 M, 53 +/- 9 y), over the band's 16 x 1.0 mm (nourissat2024). Taut at 64 +/- 9 degrees of internal rotation (nourissat2024), read as with the arm abducted 90 degrees; nourissat2024 also gives 87 +/- 10 degrees of abduction, which R18c does not tie to a rotation and which this geometry cannot meet with the same length (the band would be 30 mm long there), so it is not used. Zero-load is the measured length 54 mm in that posture. R18c's derived stiffness: about 12 N/mm."
+            "note": "No posterior-band fit was read: the axillary pouch's averaged-curve Veronda-Westmann fit, C1 0.16 MPa, C2 9.3 (voycheck2010, full: 20 specimens, 10 F 10 M, 53 +/- 9 y), over the band's 16 x 1.0 mm (nourissat2024). Fully taut (the end of its stretch, judged by eye under hand force) at 64 +/- 9 degrees of internal rotation with the arm adducted and at 87 +/- 10 degrees of abduction in neutral rotation (nourissat2024, full text, read in shoulder round 2; shoulder round 1 read the first as at 90 degrees of abduction and left the second out). The humeral end is placed so that the band is 54 mm long in the first. R18c's derived stiffness: about 12 N/mm."
+          },
+          {
+            "of": "zero_load_length",
+            "kind": "derived",
+            "source": "nourissat2024",
+            "note": "Its shortest length where nourissat2024 found it fully taut, 48.2 mm, over one plus 0.000, the strain at which the anterior band is fully taut at that study's angles when its zero-load length is its length in moore2010's strain-free posture."
+          },
+          {
+            "of": "area",
+            "kind": "calibrated",
+            "source": "moore2010",
+            "note": "The band's cross-section times 5.34, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
           }
         ]
       },
@@ -5384,12 +5400,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0370839478,
+        "zero_load_length": 0.0366556479,
         "law": {
           "veronda_westmann": {
             "c1": 340000.0,
             "c2": 8.5,
-            "area": 0.0000444
+            "area": 0.00023725912674996003
           }
         },
         "provenance": [
@@ -5398,6 +5414,619 @@
             "kind": "derived",
             "source": "voycheck2010",
             "note": "Posterior capsule's averaged-curve Veronda-Westmann fit, C1 0.34 MPa, C2 8.5 (voycheck2010, full, 18 specimens), over 2.22 mm (posterior thickness, ciccone2000, abstract) and a chosen 20 mm strip. Clock position (9:30) and taut posture (90 degrees of flexion with 45 degrees of internal rotation, the posterior tightness posture) chosen; no measured taut angle was read."
+          },
+          {
+            "of": "area",
+            "kind": "calibrated",
+            "source": "moore2010",
+            "note": "The band's cross-section times 5.34, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
+          }
+        ]
+      }
+    ],
+    "muscles": [
+      {
+        "name": "trapezius_descending",
+        "peak_force": 349.9985182557,
+        "optimal_fibre_length": 0.1132465157,
+        "tendon_slack_length": 0.0323145585,
+        "pennation": 0.0,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0297679327,
+              1.4366239013,
+              0.0010258505
+            ]
+          },
+          {
+            "body": "clavicle",
+            "at": [
+              0.0729830435,
+              1.347176046,
+              0.1033114099
+            ]
+          }
+        ],
+        "wraps": [],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Descending (upper) part of trapezius, from the nuchal ligament and the cervical spinous processes (the atlas draws no occiput) to the lateral third of the clavicle. From the centre of 28.6 cm² of the atlas surface FJ1521 on its origin (the surface on FJ3176, FJ3177, FJ3161, FJ3164, FJ3167, FJ3170, FJ3172 and within 5 mm of the midline) to the centre of 14.0 cm² on the clavicle; a straight line. "
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, trap_clav_1 and _2 (97 and 47 N; 0.1547 and 0.1680 m), force-weighted: 0.159 m, from kleinbreteler1999. The raw (not sarcomere-normalised) fascicles of the clavicular part are 12.0 cm in 20 donors of 69 to 83 years (delapaz2023, full: 11.7, 10.7, 13.9, 11.8 cm in four groups of five), shorter. Pennation none (chosen: a strap-like part; delapaz2023 reports 0 to 50 degrees and does not use it) Bounded by the atlas path: 15.9 cm is longer than 0.778 of the path's middle length 145.6 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 11.3 cm (derived)."
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1521 encloses (78.0 cm³) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 130.0 to 161.1 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "trapezius_transverse",
+        "peak_force": 220.1327106991,
+        "optimal_fibre_length": 0.1015,
+        "tendon_slack_length": 0.0529778522,
+        "pennation": 0.0,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0052639563,
+              1.3442878794,
+              0.0008145068
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.0511867591,
+              1.3445680261,
+              0.1530816156
+            ]
+          }
+        ],
+        "wraps": [],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Transverse (middle) part of trapezius, from C7 to T3 to the acromion and the spine of the scapula. From the centre of 19.3 cm² of the atlas surface FJ1554 on its origin (the surface on FJ3172, FJ3158, FJ3160, FJ3163 and within 5 mm of the midline) to the centre of 11.9 cm² on the scapula; a straight line. "
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, trap_scap_1 to _8, the elements from C7 and the upper thoracic spine onto the acromion and the spine of the scapula (1081 N; 0.0770 to 0.1446 m), force-weighted: 0.1015 m, from kleinbreteler1999. Pennation none (chosen; ruggiero2016's 43.5 degrees for the whole trapezius does not fit a flat muscle)"
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1554 encloses (44.0 cm³) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 131.0 to 177.9 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "trapezius_ascending",
+        "peak_force": 596.5616262793,
+        "optimal_fibre_length": 0.119,
+        "tendon_slack_length": 0.051777551,
+        "pennation": 0.0,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0004447764,
+              1.2036496253,
+              0.0008601063
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.0261977434,
+              1.3269401965,
+              0.1217369313
+            ]
+          }
+        ],
+        "wraps": [],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Ascending (lower) part of trapezius, from the thoracic spinous processes T3 to T12 to the tubercle at the root of the spine of the scapula. From the centre of 60.0 cm² of the atlas surface FJ1520 on its origin (the surface on FJ3163, FJ3166, FJ3169, FJ3171, FJ3173, FJ3174, FJ3175, FJ3154, FJ3155, FJ3156 and within 5 mm of the midline) to the centre of 10.0 cm² on the scapula; a straight line. "
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, trap_scap_9 to _11 (123, 81, 92 N; 0.1011, 0.1264, 0.1355 m), force-weighted: 0.119 m, from kleinbreteler1999. Pennation none (chosen)"
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1520 encloses (139.7 cm³) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 161.7 to 179.9 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "rhomboid_minor",
+        "peak_force": 27.402398197,
+        "optimal_fibre_length": 0.0986,
+        "tendon_slack_length": 0.0429552874,
+        "pennation": 0.0,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0245340394,
+              1.3765086815,
+              0.0027184684
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.0101734613,
+              1.2969945066,
+              0.0589723605
+            ]
+          }
+        ],
+        "wraps": [],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Rhomboid minor, from the lower nuchal ligament and the spinous processes of C7 and T1 to the medial border of the scapula at the root of its spine. From the centre of 2.9 cm² of the atlas surface FJ1537 on its origin (the surface on FJ3170, FJ3172, FJ3158 and within 5 mm of the midline) to the centre of 2.9 cm² on the scapula; a straight line. "
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, rhomboid_1, the element that inserts at the root of the spine (0.0986 m), from kleinbreteler1999. ruggiero2016's 3.6 cm rests on a misprinted sarcomere length (7.02 micrometres) and is not used. Pennation 0 (ruggiero2016, measured)"
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1537 encloses (5.3 cm³) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 108.0 to 175.1 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "rhomboid_major",
+        "peak_force": 89.5529686544,
+        "optimal_fibre_length": 0.1159288958,
+        "tendon_slack_length": 0.0407317742,
+        "pennation": 0.0,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0064692405,
+              1.3240236584,
+              0.0020331513
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.0012312932,
+              1.2341610268,
+              0.0691337413
+            ]
+          }
+        ],
+        "wraps": [],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Rhomboid major, from the spinous processes of T2 to T5 to the medial border of the scapula below its spine. From the centre of 12.2 cm² of the atlas surface FJ1536 on its origin (the surface on FJ3158, FJ3160, FJ3163, FJ3166, FJ3169 and within 5 mm of the midline) to the centre of 10.7 cm² on the scapula; a straight line. "
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, rhomboid_2 to _5, the elements down the medial border below the spine (383 N; 0.1077 to 0.1267 m), force-weighted: 0.120 m, from kleinbreteler1999. ruggiero2016 measured 5.8 cm fascicle pieces in one donor of 104 years. Pennation 0 (ruggiero2016, measured) Bounded by the atlas path: 12.0 cm is longer than 0.74 of the path's middle length 156.7 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 11.6 cm (derived)."
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1536 encloses (20.4 cm³) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 117.8 to 195.6 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "levator_scapulae",
+        "peak_force": 46.0640768309,
+        "optimal_fibre_length": 0.143,
+        "tendon_slack_length": 0.0223889202,
+        "pennation": 0.0,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0780712991,
+              1.4334340769,
+              0.0286621866
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.0222984783,
+              1.3250703926,
+              0.0675227684
+            ]
+          }
+        ],
+        "wraps": [],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Levator scapulae, from the transverse processes of C1 to C4 to the superior angle of the scapula. From the centre of 2.1 cm² of the atlas surface FJ1532 on its origin (the surface on FJ3176, FJ3177, FJ3161, FJ3164) to the centre of 4.5 cm² on the scapula; a straight line. "
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, lev_scap_1 and _2 (96 and 104 N; 0.1578 and 0.1302 m), force-weighted: 0.143 m, from kleinbreteler1999. Pennation none (chosen, as in every model read)"
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1532 encloses (13.0 cm³) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 134.4 to 196.4 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "serratus_anterior_superior",
+        "peak_force": 145.9340692821,
+        "optimal_fibre_length": 0.0722872526,
+        "tendon_slack_length": 0.0052441958,
+        "pennation": 0.2932153143,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0923242871,
+              1.3174415159,
+              0.0951977292
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.031106102,
+              1.3233060644,
+              0.0758855575
+            ]
+          }
+        ],
+        "wraps": [
+          {
+            "after_point": 0,
+            "body": "thorax",
+            "surface": {
+              "cylinder": {
+                "point": [
+                  0.0719188281,
+                  1.3221056761,
+                  0.0534066726
+                ],
+                "axis": [
+                  -0.1276603525,
+                  0.9917338753,
+                  0.0129133619
+                ],
+                "radius": 0.0393663394,
+                "sense": "shortest",
+                "ends": [
+                  -0.25,
+                  0.25
+                ]
+              }
+            }
+          }
+        ],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018). From the centre of 2.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3334, FJ3336, on each bone only its 20 mm furthest from the insertion) to the centre of 5.1 cm² on the scapula between 0.8 and 1 of the scapula's height from its inferior angle; round a cylinder about the thorax's long axis, radius 39.4 mm (the right ribs at its level fit a circle of 40.2 mm; 0.98 of the least of that and the two ends' distances from its axis). This part stands for 0.146 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (9.5, 10.4, 16.4 cm): 12.35, 22.88 and 49.2, of 84.43 (our arithmetic)."
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, serr_ant_10 to _12, the elements from the upper ribs to the superior angle, dominated by serr_ant_12 (112 N, 0.0945 m); seth2019 takes 0.0945 m for its superior part; from kleinbreteler1999. Pennation 16.8 degrees, measured for the whole muscle in one donor (ruggiero2016) Bounded by the atlas path: 9.5 cm is longer than 0.971 of the path's middle length 74.4 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 7.2 cm (derived)."
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (20.8 cm³, 0.146 of the whole surface's) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 54.8 to 94.0 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "serratus_anterior_middle",
+        "peak_force": 209.275427912,
+        "optimal_fibre_length": 0.0935656864,
+        "tendon_slack_length": 0.0110360091,
+        "pennation": 0.2932153143,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0925166394,
+              1.3046549849,
+              0.0987690522
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.0114713448,
+              1.2677049843,
+              0.0713999305
+            ]
+          }
+        ],
+        "wraps": [
+          {
+            "after_point": 0,
+            "body": "thorax",
+            "surface": {
+              "cylinder": {
+                "point": [
+                  0.0809373061,
+                  1.290293566,
+                  0.0552963995
+                ],
+                "axis": [
+                  -0.1276603525,
+                  0.9917338753,
+                  0.0129133619
+                ],
+                "radius": 0.0443997784,
+                "sense": "shortest",
+                "ends": [
+                  -0.25,
+                  0.25
+                ]
+              }
+            }
+          }
+        ],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Middle division of serratus anterior, from the lower slip of the second rib and the third rib to the medial border of the scapula (webb2018). From the centre of 7.4 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3336, FJ3338, on each bone only its 20 mm furthest from the insertion) to the centre of 24.0 cm² on the scapula between 0.3 and 0.8 of the scapula's height from its inferior angle; round a cylinder about the thorax's long axis, radius 44.4 mm (the right ribs at its level fit a circle of 56.2 mm; 0.98 of the least of that and the two ends' distances from its axis). This part stands for 0.271 of the surface's volume (see the superior division)."
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, serr_ant_4 to _11, the elements to the medial border (559 N; 0.066 to 0.129 m), force-weighted: 0.104 m, from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle) Bounded by the atlas path: 10.4 cm is longer than 0.93 of the path's middle length 100.6 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 9.4 cm (derived)."
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (38.5 cm³, 0.271 of the whole surface's) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 89.9 to 111.3 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "serratus_anterior_inferior",
+        "peak_force": 552.3635128604,
+        "optimal_fibre_length": 0.0762621645,
+        "tendon_slack_length": 0.0087313973,
+        "pennation": 0.2932153143,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.0960694558,
+              1.1847190575,
+              0.1156466315
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.0055482692,
+              1.2124403093,
+              0.0876979574
+            ]
+          }
+        ],
+        "wraps": [
+          {
+            "after_point": 0,
+            "body": "thorax",
+            "surface": {
+              "cylinder": {
+                "point": [
+                  0.0960309912,
+                  1.2049593722,
+                  0.0587802401
+                ],
+                "axis": [
+                  -0.1276603525,
+                  0.9917338753,
+                  0.0129133619
+                ],
+                "radius": 0.0560341017,
+                "sense": "shortest",
+                "ends": [
+                  -0.25,
+                  0.25
+                ]
+              }
+            }
+          }
+        ],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Inferior division of serratus anterior, from the fourth to the ninth ribs to the costal surface of the inferior angle (webb2018). From the centre of 14.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3340, FJ3342, FJ3344, FJ3346, FJ3347, FJ3348, on each bone only its 20 mm furthest from the insertion) to the centre of 22.4 cm² on the scapula between 0 and 0.3 of the scapula's height from its inferior angle; round a cylinder about the thorax's long axis, radius 56.0 mm (the right ribs at its level fit a circle of 79.6 mm; 0.98 of the least of that and the two ends' distances from its axis). This part stands for 0.583 of the surface's volume (see the superior division)."
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, serr_ant_1 to _3, the elements from the lower ribs to the inferior angle (276 N; 0.162 to 0.167 m), force-weighted: 0.164 m; seth2019's inferior part 0.1587 m; from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle) Bounded by the atlas path: 16.4 cm is longer than 0.933 of the path's middle length 81.7 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 7.6 cm (derived)."
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1459 encloses (82.9 cm³, 0.583 of the whole surface's) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 69.6 to 93.9 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          }
+        ]
+      },
+      {
+        "name": "pectoralis_minor",
+        "peak_force": 236.9115153649,
+        "optimal_fibre_length": 0.0798336866,
+        "tendon_slack_length": 0.0282983231,
+        "pennation": 0.2059488517,
+        "tendon_strain_at_peak_force": 0.049,
+        "points": [
+          {
+            "body": "thorax",
+            "at": [
+              0.1487451549,
+              1.2395836079,
+              0.0957605825
+            ]
+          },
+          {
+            "body": "scapula",
+            "at": [
+              0.0889027573,
+              1.3234840746,
+              0.1241244611
+            ]
+          }
+        ],
+        "wraps": [],
+        "provenance": [
+          {
+            "of": "path",
+            "kind": "derived",
+            "source": "bodyparts3d-2009",
+            "note": "Pectoralis minor, from the third to fifth ribs to the coracoid process. From the centre of 28.5 cm² of the atlas surface FJ1456 on its origin (the surface on FJ3338, FJ3340, FJ3342) to the centre of 2.3 cm² on the scapula; a straight line. "
+          },
+          {
+            "of": "optimal_fibre_length",
+            "kind": "measured",
+            "source": "chadwick2014",
+            "note": "das3.osim, pect_min_1 to _4 (307 N; 0.0765 to 0.1381 m), force-weighted: 0.108 m, from kleinbreteler1999; ruggiero2016 measured 9.0 cm (normalised to 2.7 micrometres) in one donor of 104 years. Pennation 11.8 degrees (ruggiero2016, measured) Bounded by the atlas path: 10.8 cm is longer than 0.75 of the path's middle length 106.4 mm, the share of the muscle-tendon length that is fibre in the measured model's elements, so the optimal fibre length is 8.0 cm (derived)."
+          },
+          {
+            "of": "peak_force",
+            "kind": "derived",
+            "source": "saul2015",
+            "note": "Specific tension 50.800000000000004 N/cm² times the cross-section, the volume the atlas surface FJ1456 encloses (37.2 cm³) over the optimal fibre length."
+          },
+          {
+            "of": "tendon_slack_length",
+            "kind": "chosen",
+            "source": "ward2009",
+            "note": "The path is 90.6 to 122.3 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
           }
         ]
       }
@@ -5431,31 +6060,307 @@
         "of": "rest scapular protraction",
         "kind": "derived",
         "source": "",
-        "note": "Atlas 15.5°; measured composite 39.1° (SD 9.9): ludewig2009 Table I 41.1 (SE 2, n 12: 7 M 5 F, 29 y, bone pins, standing) and kolz2021data static arm-at-side trials 37.9 (SD 11.3, n 20: 10 M 10 F, 26 and 58 y, biplane fluoroscopy, lab frame as thorax; r14m section 3.2); adopted 26.2°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+        "note": "Atlas 15.5°; measured composite 28.7° (SD 7.0): matsumura2020 standing 30 (SD 6, n 100: 40 M 60 F, 43 y, upright CT, ISB frame on AA) and kolz2021data static arm-at-side trials re-expressed in the AA frame 22.3 (SD 10.7, n 20; tools/research/shoulder2/kolz_static_isb.py; lab frame as thorax), weighted by number; ludewig2009 (41.1, AC frame) left out of the scapula's angles; adopted 22.9°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
       },
       {
         "of": "rest scapular upward rotation",
         "kind": "derived",
         "source": "",
-        "note": "Atlas 17.1°; measured composite -1.9° (SD 7.9): ludewig2009 5.4 (SE 1, n 12) and kolz2021data -6.3 (SD 9.5, n 20); the two disagree by 11.7 degrees, more than either spread; kolz2021's own thorax-referenced Table 1 starts lower still (-14 at 6 degrees of elevation); adopted 0.4°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+        "note": "Atlas 17.1°; measured composite 9.9° (SD 5.4): matsumura2020 standing 10 (SD 5, n 100) and kolz2021data in the AA frame 9.2 (SD 7.1, n 20), weighted by number; adopted 9.4°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
       },
       {
         "of": "rest scapular posterior tilt",
         "kind": "derived",
         "source": "",
-        "note": "Atlas -14.4°; measured composite -11.6° (SD 7.2): ludewig2009 -13.5 (anterior tilt 13.5, SE 2, n 12) and kolz2021data -10.4 (SD 7.4, n 20); adopted -13.2°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+        "note": "Atlas -14.4°; measured composite -8.3° (SD 5.7): matsumura2020 standing anterior tilt 8 (SD 5, n 100) and kolz2021data in the AA frame -9.6 (SD 8.6, n 20), weighted by number; adopted -12.8°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
       },
       {
         "of": "rest clavicle retraction",
         "kind": "derived",
         "source": "",
-        "note": "Atlas 21.2°; measured composite 19.2° (SD 6.6): ludewig2009 19.2 (SE 2, n 11); no other bone-level measurement read; adopted 11.6°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+        "note": "Atlas 21.2°; measured composite 22.6° (SD 5.2): matsumura2020 standing 23 (SD 5, n 100) and ludewig2009 19.2 (SE 2, n 11; the clavicle's frame SC to AC, as ISB), weighted by number; adopted 15.1°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
       },
       {
         "of": "rest clavicle elevation",
         "kind": "derived",
         "source": "",
-        "note": "Atlas 16.6°; measured composite 5.9° (SD 3.3): ludewig2009 5.9 (SE 1, n 11); no other bone-level measurement read; adopted 5.7°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+        "note": "Atlas 16.6°; measured composite 6.9° (SD 3.9): matsumura2020 standing 7 (SD 4, n 100) and ludewig2009 5.9 (SE 1, n 11), weighted by number; adopted 9.7°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+      }
+    ]
+  },
+  "carpus": {
+    "flexion": "wrist_flexion",
+    "deviation": "wrist_deviation",
+    "flexion_axis": [
+      0.1088911718,
+      0.1448558131,
+      0.9834426807
+    ],
+    "deviation_axis": [
+      0.9732531941,
+      0.1857912153,
+      -0.1351289922
+    ],
+    "reference_angles": [
+      0.0038760517,
+      0.0334656147
+    ],
+    "radiocarpal_centre": [
+      0.119034,
+      0.8021377,
+      0.2541118
+    ],
+    "midcarpal_centre": [
+      0.1203737051,
+      0.8007479615,
+      0.2557054872
+    ],
+    "coupling": {
+      "fe_per_fe": 0.61,
+      "fe_per_rud": -0.7,
+      "rud_per_fe": 0.0,
+      "rud_per_rud": 0.32
+    },
+    "coupling_range": {
+      "fe_per_fe": [
+        0.45,
+        0.84
+      ],
+      "fe_per_rud": [
+        -0.71,
+        -0.65
+      ],
+      "rud_per_rud": [
+        0.14,
+        0.4
+      ]
+    },
+    "row_meshes": [
+      "FJ3383",
+      "FJ3374",
+      "FJ3390",
+      "FJ3382"
+    ],
+    "seated": [
+      {
+        "mesh": "FJ3361",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304,
+          -0.0003753,
+          0.0044092
+        ]
+      },
+      {
+        "mesh": "FJ3367",
+        "rotation": [
+          [
+            0.9706,
+            0.2231,
+            -0.0899
+          ],
+          [
+            -0.2168,
+            0.9733,
+            0.0755
+          ],
+          [
+            0.1044,
+            -0.0538,
+            0.9931
+          ]
+        ],
+        "translation": [
+          -0.1480623,
+          0.0285467,
+          0.0357639
+        ]
+      },
+      {
+        "mesh": "FJ3374",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0026147,
+          0.0022343,
+          0.0079418
+        ]
+      },
+      {
+        "mesh": "FJ3382",
+        "rotation": [
+          [
+            0.995,
+            -0.0961,
+            -0.0276
+          ],
+          [
+            0.0996,
+            0.9294,
+            0.3553
+          ],
+          [
+            -0.0085,
+            -0.3563,
+            0.9343
+          ]
+        ],
+        "translation": [
+          0.0870349,
+          -0.0382632,
+          0.3058766
+        ]
+      },
+      {
+        "mesh": "FJ3383",
+        "rotation": [
+          [
+            0.755,
+            -0.2615,
+            0.6013
+          ],
+          [
+            0.4143,
+            0.901,
+            -0.1284
+          ],
+          [
+            -0.5082,
+            0.3461,
+            0.7886
+          ]
+        ],
+        "translation": [
+          0.0864098,
+          0.0629835,
+          -0.1563117
+        ]
+      },
+      {
+        "mesh": "FJ3388",
+        "rotation": [
+          [
+            0.9235,
+            0.3835,
+            -0.0104
+          ],
+          [
+            -0.3808,
+            0.9195,
+            0.0973
+          ],
+          [
+            0.0469,
+            -0.0859,
+            0.9952
+          ]
+        ],
+        "translation": [
+          -0.2897746,
+          0.0862089,
+          0.0707772
+        ]
+      },
+      {
+        "mesh": "FJ3389",
+        "rotation": [
+          [
+            0.9356,
+            0.353,
+            0.0117
+          ],
+          [
+            -0.3531,
+            0.9356,
+            0.0034
+          ],
+          [
+            -0.0098,
+            -0.0073,
+            0.9999
+          ]
+        ],
+        "translation": [
+          -0.2712081,
+          0.0954493,
+          0.012354
+        ]
+      },
+      {
+        "mesh": "FJ3390",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0015865,
+          0.0030528,
+          0.0057846
+        ]
+      }
+    ],
+    "provenance": [
+      {
+        "of": "coupling",
+        "kind": "measured",
+        "source": "andreassen2026data",
+        "note": "Measured (computed). Proximal row (the mean of scaphoid and lunate) against the capitate in 4-D CT of two living right wrists, pooled linear fit with one intercept per trial over 60 frames: flexion 0.61 (SE 0.02) per degree of wrist flexion and -0.70 (SE 0.03) per degree of ulnar deviation, ulnar deviation 0.32 (SE 0.01) per degree of ulnar deviation and -0.03 per degree of flexion, taken as 0 (andreassen2026data; R19a section 3.1; participants 1, F 39 y, deviation, and 3, F 29 y, flexion-extension). Midcarpal share 39 per cent of flexion and 68 per cent of deviation, within the living-wrist means (wolfe2000, rainbow2012: row 0.58 to 0.84 of flexion) and the cadaver deviation split (kaufmann2005: midcarpal 60 per cent radial, 86 ulnar). One pooled coefficient for flexion and extension until the Brown carpal database (akhbari2019, 120 wrists) is obtained; the asymmetry is unsettled (R19a section 3.3). Ranges: the spans over bones, participants and studies of R19a section 4.1."
+      },
+      {
+        "of": "radiocarpal_centre, midcarpal_centre",
+        "kind": "derived",
+        "source": "andreassen2026data",
+        "note": "Measured (computed). Radiocarpal centre 2 mm and midcarpal centre 4.5 mm distal to the capitate's proximal pole along the radius' long axis, scaled 0.95 to the atlas carpus: the scaphoid's and lunate's helical axes pass 1.6 to 3.6 mm from that pole, and the hand's flexion axes cross 4.0 to 4.7 mm distal to it, median scatter 1.5 to 2.1 mm (andreassen2026data; R19a sections 3.5 and 4.1; rainbow2012). Placed on the capitate as the hand carries it (carpus_seating.json, line_model). The midcarpal centre is the hand's joint centre of the rigid wrist (the capitate head), 1.6 mm from the measured one and within the axes' median scatter; it lies 2.5 mm from the radiocarpal centre."
+      },
+      {
+        "of": "seated",
+        "kind": "derived",
+        "source": "andreassen2026data",
+        "note": "Each carpal bone moved onto the mean relation of three living wrists' static CT to their radius, carried to the atlas hand's posture by the coupling, with every joint space inside the participants' range (tools/research/carpus1/carpus_reseat.py; carpus-round1.md section 2). For drawing and for the full carpus; the line model's hand is not moved."
       }
     ]
   }
