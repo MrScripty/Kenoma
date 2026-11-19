@@ -293,6 +293,24 @@ rust_item = "biomech::wrap::wrap"
 rust_test = "cylinder_wrap_unrolls_to_a_straight_line"
 hypotheses = "Lead-in and lead-out lengths not negative and the flat length positive; any height difference."
 
+[[claim]]
+id = "path.wrap.held-rate"
+lean = "Kenoma.Path.held_wrap_length_rate"
+file = "Kenoma/Path.lean"
+statement = "A cord held on its cylinder changes length at exactly the cylinder's radius per radian of turn, wound or past where a free cord would lift off."
+rust_item = "biomech::wrap::wrap (Obstacle::Spool, held)"
+rust_test = "a_held_cord_lengthens_at_its_radius_per_radian_of_turn"
+hypotheses = "None: every radius, distance and turn; the tangent lengths are those of the two fixed points."
+
+[[claim]]
+id = "path.sheath.capstan"
+lean = "Kenoma.Path.capstan_factor"
+file = "Kenoma/Path.lean"
+statement = "Friction past a wrap multiplies the tension by exp(-mu theta s), a factor in (0, 1] when the tendon slides towards the muscle, and two wraps combine as one of their summed turn."
+rust_item = "biomech::path::MusclePath::unit_tension_forces_sliding"
+rust_test = "friction_past_a_wrap_scales_the_tension_by_the_capstan_factor"
+hypotheses = "mu theta s not negative for the bound; none for the combination."
+
 # ---------------------------------------------------------- time stepping ----
 
 [[claim]]
@@ -1052,3 +1070,24 @@ statement = "If K is symmetric with x^T K x >= -c x^T x and every diagonal mass 
 rust_item = "biomech::tissue::dynamics::Inertia"
 rust_test = "a_large_enough_mass_term_makes_an_indefinite_stiffness_factorise"
 hypotheses = "K symmetric; dt positive; the lower bound on the curvature holds for every direction."
+
+# ------------------------------------------------------------------ bone ----
+
+[[claim]]
+id = "bone.hollow.round-tube"
+lean = "Kenoma.Bone.round_tube_hollow_factor"
+file = "Kenoma/Bone.lean"
+statement = "For a round tube the hollow of ratio s = sqrt(1 - A_c/A) leaves exactly the cortex's area, and the tube's second moment is the solid disc's times 1 - s^4."
+rust_item = "biomech::bone::section::BoneSection::hollow_factor"
+rust_test = "a_round_tubes_hollow_factor_gives_its_exact_second_moment"
+hypotheses = "Positive outer radius; cortical area between 0 and the outline's area."
+
+[[claim]]
+id = "bone.hollow.bounds"
+lean = "Kenoma.Bone.hollow_factor_bounds"
+file = "Kenoma/Bone.lean"
+statement = "The hollow factor 1 - s^4 lies between the cortex's area share 1 - s^2 and 1, and falls as the hollow ratio s grows."
+rust_item = "biomech::bone::section::BoneSection::hollow_factor"
+rust_test = "a_hollow_section_keeps_at_least_its_area_share_of_stiffness"
+hypotheses = "Hollow ratio between 0 and 1."
+

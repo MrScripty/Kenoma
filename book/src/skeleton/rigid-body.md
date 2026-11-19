@@ -114,6 +114,7 @@ A real forearm is thicker near the elbow than near the wrist. Measurements of li
 
 - **Real shape and uneven density.** Bone, muscle and fat are spread unevenly. Measured segment data take their place in [Scaling a skeleton to a person](scaling.md).
 - **Soft tissue that moves.** Muscle bulges and shifts on the bone as a limb moves, so a limb segment is not quite rigid. Part 6 treats tissue as a deforming solid.
+- **Bones that bend.** Bones bend and twist a little under load, and in a curl that moves the hand by millimetres; [How much does a bone bend?](../arm/bone-bending.md) works it out.
 - **Turning about a line that itself moves.** Here the axle is fixed. A bone that turns about several axes at once is described in [Turning in three dimensions](rotation.md).
 
 The functions used here are in `crates/biomech/src/inertia.rs`.

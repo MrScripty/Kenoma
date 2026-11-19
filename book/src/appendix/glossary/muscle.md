@@ -26,11 +26,17 @@
 
 **Bisection** — a way of solving an equation by repeatedly halving a range that is known to contain the answer.
 
+**Bowstringing** — a tendon lifting away from the bones on the inside of a bending joint and running straight across it, like the string of a drawn bow, once nothing holds it down; its moment arm then grows as the joint bends.
+
 **Calibrated value** — a number in a model set so that the model reproduces a named measurement, which can then no longer serve as a test of the model.
 
 **Capacity** — the joint torque a muscle gives at full activation, its greatest force at its present length and speed multiplied by its moment arm, in newton-metres (N·m).
 
+**Capstan relation** — the rule that friction round a turn of $\theta$ radians multiplies a rope's or tendon's tension by $e^{-\mu\theta}$ in the direction it slides, $\mu$ the friction coefficient.
+
 **Capsule** — the sleeve of tissue that encloses a joint.
+
+**Carpal tunnel** — the channel between the carpal bones and the flexor retinaculum through which the long finger flexors pass the wrist.
 
 **Centreline** — the line through the middle of a muscle's surface from one end to the other.
 
@@ -60,6 +66,8 @@
 
 **Extension** — a movement that straightens a joint.
 
+**Extensor retinaculum** — the band across the back of the wrist that holds the extensor tendons against the radius and the carpus.
+
 **Fascicle** — one of the bundles of muscle fibres, lying side by side, that a muscle's belly is made of.
 
 **Fibre excursion** — the change in the length of a muscle's fibres over a stated range of joint motion, often given as a fraction of their optimal length.
@@ -73,6 +81,8 @@
 **Fixed-end contraction** — a contraction in which both ends of a muscle are held still, so that its fibres can shorten only by stretching its tendon.
 
 **Flexion** — a movement that bends a joint.
+
+**Flexor retinaculum** — the band across the front of the wrist that closes the carpal tunnel and holds the finger flexors in it.
 
 **Force depression** — the lower steady force of a fibre that has just shortened while active, compared with the same fibre held at that length throughout.
 
@@ -174,6 +184,8 @@
 
 **Residual force enhancement** — the higher steady force of a fibre that has just been stretched while active, compared with the same fibre held at that length throughout.
 
+**Retinaculum** — a band of dense connective tissue that crosses a group of tendons and is fastened to the bones on either side, holding the tendons against the bones where they pass a joint.
+
 **Rigid-tendon simplification** — treating the tendon as a cable of fixed length, so that the fibre length follows directly from the skeleton.
 
 **Sarcomere** — the repeating unit of a fibril, from one Z-disc to the next, in which thick and thin filaments overlap.
@@ -213,6 +225,8 @@
 **Tendon** — the cord, band or sheet of collagen-rich tissue that joins a muscle to a bone.
 
 **Tendon excursion** — the shortening of a muscle path between two joint angles: the distance the tendon end would travel if the muscle belly were held still.
+
+**Tendon sheath** — a sleeve of tissue lined with a slippery fluid in which a tendon slides where it passes a joint.
 
 **Tendon-to-fibre ratio** — tendon slack length divided by optimal fibre length.
 

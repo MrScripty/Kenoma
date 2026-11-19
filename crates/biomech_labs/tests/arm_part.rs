@@ -475,7 +475,7 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
     quoted(&sideways, "supraspinatus: moment arm", "19.54")?;
     quoted(&sideways, "subscapularis: moment arm", "7.340")?;
     quoted(&sideways, "latissimus dorsi superior: moment arm", "6.394")?;
-    quoted(&sideways, "deltoid clavicular: moment arm", "−10.94")?;
+    quoted(&sideways, "deltoid clavicular: moment arm", "−30.52")?; // −10.94 before shoulder round 2 freed the front deltoid from the humeral neck
     quoted(&sideways, "deltoid spinal: moment arm", "−15.26")?;
     // The two that raise it hardest are listed first.
     let order: Vec<&str> = sideways

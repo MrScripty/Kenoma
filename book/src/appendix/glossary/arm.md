@@ -1,5 +1,7 @@
 **Abductor pollicis longus** — a muscle from the backs of the ulna and the radius to the base of the first metacarpal, which carries the thumb out from the palm.
 
+**Acromial angle** — the back corner of the acromion; the ISB frame of the scapula draws its lateral axis from the root of the scapula's spine to it.
+
 **Acromion** — the large flat end of the spine of the scapula, which forms the summit of the shoulder.
 
 **Action** — the movement a muscle produces at a joint it crosses; in the model, the sign of its moment arm about that joint's coordinate.
@@ -26,9 +28,17 @@
 
 **Coronoid process** — the triangular projection on the front of the top of the ulna.
 
+**Cortical bone** — the dense outer layer of a bone, which makes the wall of a long bone's shaft and carries most of its load.
+
+**Coupling coefficient** — how many degrees a bone turns for each degree another body turns, such as the proximal carpal row for the hand.
+
 **Deltoid** — the thick triangular muscle that caps the shoulder, from the clavicle, the acromion and the spine of the scapula to the deltoid tuberosity; it raises the arm sideways.
 
 **Deltoid tuberosity** — the raised patch in the middle of the outer side of the humerus where the deltoid ends.
+
+**Distal carpal row** — the four carpal bones next to the palm: the trapezium, trapezoid, capitate and hamate, which move almost as one with the metacarpals.
+
+**Error budget** — how far a result would move if a simplification were removed; for rigid bones, how far the hand would be from where they put it if the bones bent and twisted.
 
 **Extensor carpi radialis brevis** — a muscle from the lateral epicondyle to the base of the third metacarpal, which bends the wrist back.
 
@@ -56,7 +66,15 @@
 
 **Flexor pollicis longus** — a muscle from the front of the radius to the last bone of the thumb, which bends the thumb.
 
+**Four-dimensional CT** — computed tomography taken many times a second while a joint moves, so that each bone's position is known at each moment.
+
+**Friction coefficient** — the ratio of the largest sideways force a contact can hold before it slides to the force pressing its surfaces together; no unit.
+
+**Friction margin** — the sideways force two opposed contacts could hold, $2\mu N$, divided by the load they carry; at 1 the load is about to slip.
+
 **Glenoid cavity** — the socket on the outer corner of the scapula against which the head of the humerus turns.
+
+**Grasp** — in the model, the four fingers as one body turning on the hand about one axis through the knuckles.
 
 **Greater tubercle** — the larger knob beside the head of the humerus, on its outer side, where three of the four rotator cuff muscles end.
 
@@ -64,7 +82,11 @@
 
 **Infraspinatus** — the muscle filling the hollow below the spine of the scapula, ending on the greater tubercle; it turns the arm outward.
 
+**Intercalated segment** — a body that sits between two others and is moved only by them, with no muscle of its own; the proximal carpal row is one.
+
 **Intertubercular groove** — the deep groove between the two tubercles of the humerus, in which the tendon of the long head of biceps runs.
+
+**Joint capsule** — the sleeve of fibrous tissue round a joint; at the shoulder it is thickened into the glenohumeral ligaments and pulls only near the ends of the range.
 
 **Lateral epicondyle** — the projection on the outer side of the lower end of the humerus, where most of the muscles that straighten the wrist and fingers start.
 
@@ -78,6 +100,14 @@
 
 **Metacarpals** — the five bones of the palm, numbered from the thumb (first) to the little finger (fifth).
 
+**Microstrain** — one millionth of strain: a lengthening of one part in a million; written µε.
+
+**Midcarpal joint** — the joint between the proximal and distal carpal rows.
+
+**Neutral axis** — the line across a bent beam's section along which the strain is zero; the section is stretched on one side of it and squeezed on the other.
+
+**Normal force** — the force pressing two surfaces together, at right angles to them.
+
 **Olecranon** — the large curved projection at the back of the top of the ulna, which makes the point of the elbow.
 
 **Palmaris longus** — a slender muscle from the medial epicondyle to the tough sheet of the palm, which bends the wrist.
@@ -86,25 +116,41 @@
 
 **Phalanges** — the bones of the fingers and thumb: three in each finger and two in the thumb.
 
+**Posterior tilt** — the top of the scapula tipping back against the thorax; negative when it tips forward.
+
 **Principal component analysis** — a way of finding, among many lists of numbers that differ, the few directions in which they differ most, in order of how much of the difference each accounts for.
 
 **Pronator quadratus** — a small square muscle across the front of the lower ends of the ulna and radius, which turns the palm down.
 
 **Pronator teres** — a muscle with heads from above the medial epicondyle and from the coronoid process to the middle of the radius, which turns the palm down.
 
+**Protraction** — the scapula turning forward round the chest about a vertical axis; the clavicle's outer end swinging forward.
+
+**Proximal carpal row** — the four carpal bones next to the forearm: the scaphoid, lunate, triquetrum and pisiform.
+
 **Radial deviation** — tilting the hand towards the thumb.
 
 **Radial tuberosity** — the eminence below the head of the radius, on its inner side, where biceps ends.
+
+**Radiocarpal joint** — the joint between the radius and the proximal carpal row.
+
+**Retraction** — the clavicle's outer end swinging back, or the scapula turning back round the chest; the opposite of protraction.
 
 **Rotator cuff** — supraspinatus, infraspinatus, teres minor and subscapularis together, the four short muscles that wrap the head of the humerus.
 
 **Scapula** — the shoulder blade: the flat triangular bone on the back of the chest that carries the socket of the shoulder.
 
+**Second moment of area** — the sum over a section's area of each piece times the square of its distance from the neutral axis, in m⁴; with Young's modulus it sets how stiffly the section bends.
+
 **Shape mode** — one of the patterns of difference between people's muscles that principal component analysis finds; a person's muscle is the mean shape plus a weighted sum of a few of them.
 
 **Share of the variation explained** — written $r^2$: how much of the spread of one measured quantity a fitted line through another accounts for, from 0 (none) to 1 (all).
 
+**Shoulder girdle** — the clavicle and scapula, which carry the arm on the trunk and move with it as it is raised.
+
 **Spine of the scapula** — the plate of bone across the upper back of the scapula that divides it into a hollow above and a hollow below.
+
+**Squeeze** — in the grasp, the normal force with which the palm and the fingers press the handle from either side.
 
 **Statistical shape model** — a mean shape and its shape modes.
 
@@ -118,6 +164,8 @@
 
 **Supraspinatus** — the muscle filling the hollow above the spine of the scapula, ending on the top of the greater tubercle; it helps the deltoid raise the arm sideways.
 
+**Tenodesis** — the fingers closing as the wrist bends back and opening as it bends forward with the muscles at rest, because the long finger tendons are stretched or slackened.
+
 **Teres major** — a thick muscle from the lower corner of the scapula to the humerus below the lesser tubercle, which draws a raised arm down and back.
 
 **Teres minor** — a muscle from the outer border of the scapula to the lowest part of the greater tubercle, which turns the arm outward.
@@ -125,5 +173,7 @@
 **Triceps** — the muscle on the back of the upper arm, with a long head from below the glenoid cavity and lateral and medial heads from the humerus, ending on the olecranon; it straightens the elbow.
 
 **Ulnar deviation** — tilting the hand towards the little finger.
+
+**Upward rotation** — the scapula turning so that its socket faces up, as it does when the arm is raised.
 
 **Volume fraction** — one muscle's share of the volume of all the arm's muscles in the same person.

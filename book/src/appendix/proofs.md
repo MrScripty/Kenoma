@@ -91,6 +91,8 @@ Proofs: [Path.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/
 - **Where a path meets a round obstacle, it meets it at a tangent.** The meeting point the simulator computes lies on the surface, the path arrives at right angles to the radius, and the straight piece has length $\sqrt{d^2 - r^2}$ for an attachment at distance $d$ from the centre of an obstacle of radius $r$.
 - **Path length does not jump when a path first touches an obstacle.** At the moment of first contact the wrapped path and the straight path have the same length. *Used for:* muscle length, and so muscle force, stays smooth as a joint moves a path onto a bone surface.
 - **A path wrapped round a cylinder is a straight line on the unrolled surface.** Its length is $\sqrt{L^2 + h^2}$, with $L$ the length of its shadow across the cylinder's axis and $h$ the distance it travels along the axis.
+- **A tendon held on its curve changes length by the curve's radius for every radian the joint turns**, wound on the curve or turned past where a free tendon would lift off. *Used for:* a tendon held by a retinaculum keeps the moment arm of a pulley at every angle ([Holding tendons down: retinacula](../muscle/retinacula.md)).
+- **Friction in a sheath scales the tension past a turn by $e^{-\mu\theta s}$, a factor between 0 and 1 when the tendon slides toward its muscle, and two turns cost as much as one turn of their summed angle.** *Used for:* the capstan option of the wrist's tendons.
 
 ## Stepping through time
 
@@ -257,3 +259,13 @@ Proofs: [Sheets.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenom
 - **With that thickness put into the energy, the sheet's stress is the solid's stress with its faces free.** The slope of $t_0 C_1(\lambda_1^2 + \lambda_2^2 + \lambda_3^2 - 3)$ with $\lambda_1$ is $2t_0C_1(\lambda_1 - \lambda_3^2/\lambda_1)$, and $\lambda_1$ times it is $t_0 \cdot 2C_1(\lambda_1^2 - \lambda_3^2)$. *Used for:* the sheet law's slope is the one the code returns.
 - **A ring of straight sides pressed from inside balances exactly when its tension is the pressure times the distance from its centre to the middle of a side**, $T = p\,r\cos(\pi/N)$ for $N \ge 2$ sides. *Used for:* the check that the sleeve laboratory's balanced ring meets Laplace's law.
 - **Beam theory's stress across a rectangular section integrates back to the force and moment it was made from**, when heights are measured from the centre. *Used for:* the laboratory that compares a tendon slice's stress with a rod's builds beam theory's line from the slice's own force and moment; this guarantees the two carry the same resultants.
+
+## Bone as a hollow beam
+
+A long bone's shaft is a tube of cortical bone round a hollow. Its bending stiffness comes from the second moment of its section ([How much does a bone bend?](../arm/bone-bending.md)).
+
+Proofs: [Bone.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Bone.lean)
+
+- **For a round tube, the simulator's hollow factor is exact.** A hollow of radius $sR$, with $s = \sqrt{1 - A_c/A}$, leaves exactly the wall's area $A_c$, and the tube's second moment is the solid disc's times $1 - s^4$. *Used for:* every bone section's stiffness, worked out from its outline and its wall.
+- **A hollow section keeps at least its area's share of the stiffness, and less the thinner its wall.** $1 - s^2 \le 1 - s^4 \le 1$, and $1 - s^4$ falls as $s$ grows.
+

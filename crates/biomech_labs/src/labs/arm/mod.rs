@@ -1,13 +1,20 @@
 //! Labs for the whole arm: the model built from the anatomy atlas, drawn
 //! with its bones and every muscle the model file contains.
 
+mod beside_the_bodies;
+mod bone_bending;
 mod bones;
 mod elbow_strength;
+mod figure;
 mod fit_to_person;
+mod grasp;
+mod held_tendons;
 mod joint_levers;
 mod measured;
+mod shoulder_girdle;
 mod strength;
 mod support;
+mod two_row_wrist;
 mod weight_curl;
 mod whole_arm;
 
@@ -19,6 +26,12 @@ pub(crate) const NAMES: &[&str] = &[
     "weight-curl",
     "joint-levers",
     "fit-to-person",
+    "held-tendons",
+    "two-row-wrist",
+    "grasp",
+    "shoulder-girdle",
+    "bone-bending",
+    "beside-the-bodies",
 ];
 
 /// The bone surfaces the arm labs draw, each with the name of the body that
@@ -40,6 +53,12 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "weight-curl" => boxed(weight_curl::WeightCurlLab::new()),
         "joint-levers" => boxed(joint_levers::JointLeversLab::new()),
         "fit-to-person" => boxed(fit_to_person::FitToPersonLab::new()),
+        "held-tendons" => boxed(held_tendons::HeldTendonsLab::new()),
+        "two-row-wrist" => boxed(two_row_wrist::TwoRowWristLab::new()),
+        "grasp" => boxed(grasp::GraspLab::new()),
+        "shoulder-girdle" => boxed(shoulder_girdle::ShoulderGirdleLab::new()),
+        "bone-bending" => boxed(bone_bending::BoneBendingLab::new()),
+        "beside-the-bodies" => boxed(beside_the_bodies::BesideTheBodiesLab::new()),
         _ => None,
     }
 }

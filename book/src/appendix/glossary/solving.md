@@ -58,6 +58,8 @@
 
 **Levels (of a multigrid)** — the same equations written out at several resolutions, from the body's own bricks down to a few large pieces.
 
+**Line muscle** — a muscle with no body of tissue that pulls on the skeleton along its path, as in the line model, beside the muscles that have bodies.
+
 **Linear convergence** — convergence in which each step of an iteration leaves a fixed fraction of the error; the steps needed grow without limit as that fraction approaches 1.
 
 **Linear equations** — equations in which each unknown appears multiplied by a fixed number, and nothing is squared or put through a curve.

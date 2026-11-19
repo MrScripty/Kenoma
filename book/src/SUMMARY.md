@@ -41,6 +41,7 @@
 - [Many muscles, one joint](muscle/load-sharing.md)
 - [Ligaments: passive ties](muscle/ligaments.md)
 - [Stage 3: the whole arm in one dimension](muscle/whole-arm-1d.md)
+- [Holding tendons down: retinacula](muscle/retinacula.md)
 
 # Real joints
 
@@ -73,6 +74,7 @@
 - [Steps near a saddle](solving/saddles.md)
 - [Pressure as an unknown, and multigrid](solving/multigrid.md)
 - [Tissue and skeleton together](solving/coupling.md)
+- [Line muscles beside tissue bodies](solving/line-and-tissue.md)
 - [When tissue's own inertia matters](solving/inertia.md)
 - [Tissue that loses energy](solving/damping.md)
 - [Keeping the books on energy](solving/energy-ledger.md)
@@ -109,8 +111,12 @@
 
 - [The arm, piece by piece](arm/anatomy.md)
 - [The whole arm in three dimensions](arm/whole-arm-3d.md)
+- [The wrist as two rows of bones](arm/carpus.md)
+- [Holding a weight with the fingers](arm/grasp.md)
+- [The moving shoulder girdle](arm/shoulder-girdle.md)
 - [Fitting the arm to a person](arm/scaling.md)
 - [One muscle, many people](arm/shape-variation.md)
+- [How much does a bone bend?](arm/bone-bending.md)
 - [What the model leaves out](arm/limits.md)
 
 # Appendices
