@@ -189,7 +189,12 @@ See "Tests" below: the whole-arm runs' quoted energies and strays moved with the
 ## Tests
 
 - New: `biomech::sheath_friction` (2 unit tests); `arm_builder::forearm_soft` (5 unit tests); `crates/biomech_arm/tests/tendon_friction_motion.rs` (3 tests). `forearm_mass`'s split test renamed and adapted.
-- Workspace: see the execution-ledger entry.
+- Workspace, after merging the base at `3dc05ea7`: 1,212 passed and 13 failed. Ten of the failures are the base's. Two were the whole-arm quotes, which are now updated and pass (rigid fibre work 9.91 → 9.90 J; stretching stray 1.69° → 1.66°, work 10.52 → 10.51 J, gained 9.65 → 9.64 J, front deltoid 0.65 → 0.64).
+- **One new failure, left for the bone lane or the owner:** `bone_strain.rs::the_section_loads_balance_the_skeletons_inverse_dynamics`, 0.0098 N·m unaccounted of 8.0 N·m (its limit is 0.1 %).
+  - Bone round 1's post-processor spreads each body's mass along its bone line, leaving out its spread across the bone.
+  - With the anatomical split, the radius body's centre lies 8.5 mm off the pronation axis and 72.6 mm from the ulna body's. Before, the two bodies shared nearly one centre.
+  - The tolerance was not changed.
+- Clippy clean; `arm_builder --check` and `--variants --check` pass; `sources.py check` passes; `./book/build.sh` built; labcheck 100/100.
 
 ## New sources (not added to the registry; proposed ids)
 
