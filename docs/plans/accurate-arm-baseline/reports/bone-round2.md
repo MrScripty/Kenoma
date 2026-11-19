@@ -112,7 +112,11 @@ In the tissue curl (`measure_the_tissue_elbow_curling_a_two_kilogram_weight`), t
 - **The hand is 2.6–5.5 mm** from where rigid bones put it at its worst in the tissue curl (3.7 central), 2.8–5.2 mm in the line curl (4.3 central).
 - The 2 kg weight alone at 90° (the bone-bending lab's worked example) is in section 5's list of chapter numbers.
 
-The tissue curl itself was run once with the hook (section 7) to check that the summary prints and the header carries the budget.
+**The hook in a real run.** The 2 kg tissue curl was run once with the hook, to `TISSUE_RECORDING_OUT`; the committed recording was left as it is.
+
+- The run: MET, 110.2°, 2,098 s single-threaded on a loaded machine.
+- Its summary printed the first row of the table above.
+- Its recording's frames are byte-identical to the committed recording's. Its header differs only by `bone_error`: three sets, each with the grip's displacement in all 35 frames.
 
 ## 4. The forearm's torsion as a joined frame (item 4)
 

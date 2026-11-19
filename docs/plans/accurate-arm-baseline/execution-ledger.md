@@ -1160,7 +1160,7 @@ On `worktree-agent-a951ab703dcc43fb7` (base `feature/accurate-arm-baseline` at `
   - Workspace tests (release, all crates but `kenoma_desktop`): 1,111 passed, 7 failed. Five are the base's known failures: wrist ulnar deviation, supraspinatus with the fixed girdle, the evoked twitch, and the two 9 kg weight-curl tests. `every_lab_source_is_in_the_registry` fails on the base too (book pass, 2026-11-19). `bone_bending_reproduces_the_worked_example` quotes the chapter's 789 µε against the lab's 759 now, and is for the book pass with the chapter.
   - `kenoma_desktop` tests compile (`cargo check --tests`). Clippy clean (biomech, biomech_arm, biomech_labs, all targets); rustfmt on the changed files.
   - `./book/build.sh` built (WASM); labcheck 109 laboratories, 0 failed.
-  - The 2 kg tissue curl was run once with the hook, to `TISSUE_RECORDING_OUT` (the committed recording untouched): CURL_RESULT.
+  - The 2 kg tissue curl was run once with the hook, to `TISSUE_RECORDING_OUT` (the committed recording untouched). MET, 110.2°, 2,098 s single-threaded under load. The summary printed the range, as above. The new recording's frames are byte-identical to the committed one's, and its header differs only by the added `bone_error`: three sets, 35 frames each.
 - **Book:** `book-pass-numbers.md`, "From bone round 2" (`arm/bone-bending.md` :33, :54, :55, :57, :66, :85; `arm/limits.md` :90–95).
 - **For the owner:**
   1. The humerus's wall: `tingart2003`'s 4.4 mm or the CT's 3.86 mm.
