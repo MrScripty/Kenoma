@@ -17,6 +17,7 @@ pub mod definition;
 pub mod elbow_incongruity;
 pub mod elbow_layers;
 pub mod elbow_seating;
+pub mod forearm_paths;
 pub mod girdle;
 pub mod grasp;
 pub mod ligament_solids;

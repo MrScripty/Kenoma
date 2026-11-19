@@ -377,6 +377,7 @@ impl Lab for FitToPersonLab {
     fn describe(&self) -> Description {
         let subject = &self.atlas.definition.subject;
         let mut sources = model_sources(&self.atlas);
+        super::strength::cite_voluntary(&mut sources);
         cite(
             &mut sources,
             HOLZBAUR_2007_STRENGTH,

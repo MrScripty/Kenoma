@@ -871,7 +871,11 @@ fn elbow_strength(arm: &Arm, q: &DVector<f64>) -> Result<(f64, f64), Failure> {
                 .equilibrium(path.length, 0.0, activation)
                 .map(|state| state.tendon_force)
         };
-        let (active, resting) = (lever * pull(1.0)?, lever * pull(0.01)?);
+        // At the voluntary ceiling (`arney2025`), as the lab drives them.
+        let (active, resting) = (
+            lever * pull(biomech_arm::strength::VOLUNTARY)?,
+            lever * pull(0.01)?,
+        );
         if lever > 0.0 {
             flexion += active;
             extension += resting;

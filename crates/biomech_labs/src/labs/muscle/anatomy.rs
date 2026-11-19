@@ -27,6 +27,7 @@ use biomech::geometry::mesh::TriangleMesh;
 use biomech::geometry::obj::parse_obj;
 use biomech::geometry::section::{plane_section, PlaneSection};
 use biomech::model::Tendon;
+use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::Arm;
 use nalgebra::{Matrix3, Vector3};
 
@@ -38,10 +39,18 @@ use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, MeshAsset, PlotData, Role};
 use crate::{Lab, LabError};
 
-/// Specific tension the arm model gives every muscle, in newtons per square
-/// centimetre: the best fit of Saul et al. (2015, Methods 2.1.3) between
-/// muscle volumes and joint strengths measured in the same five young men.
-const SPECIFIC_TENSION: f64 = 50.8;
+/// The specific tension the arm model gives every muscle, in newtons per
+/// square centimetre, read from the model (the tissue definition's
+/// constant, which is the line muscles' own since the cleanup pass of
+/// 2026-11-19: 58.7, Saul et al. 2015's method refitted to nine strength
+/// studies of men).
+fn specific_tension() -> Result<(f64, String), LabError> {
+    let constant = TissueDefinition::atlas()
+        .map_err(|error| LabError::Model(error.to_string()))?
+        .constants
+        .specific_tension;
+    Ok((constant.value * 1e-4, constant.source))
+}
 /// Registry id of Holzbaur, Murray, Gold & Delp (2007), whose Table 2 gives
 /// the muscle volumes measured by magnetic resonance imaging in ten adults.
 const HOLZBAUR_2007: &str = "holzbaur2007vol";
@@ -425,6 +434,8 @@ pub(crate) struct MuscleCrossSectionLab {
     time: f64,
     muscles: Vec<Muscle>,
     bones: Vec<Bone>,
+    /// The model's specific tension, N/cm², and its source's registry id.
+    specific_tension: (f64, String),
 }
 
 impl MuscleCrossSectionLab {
@@ -516,6 +527,7 @@ impl MuscleCrossSectionLab {
             time: 0.0,
             muscles,
             bones,
+            specific_tension: specific_tension()?,
         })
     }
 
@@ -849,8 +861,13 @@ impl Lab for MuscleCrossSectionLab {
                     "Optimal fibre length of each muscle (Table 1), as the arm model uses it.",
                 ),
                 source(
-                    "saul2015",
-                    "Specific tension of 50.8 N/cm², fitted to the strength of five young men.",
+                    &self.specific_tension.1,
+                    &format!(
+                        "The arm model's specific tension, {:.1} N/cm²: the method of fitting it \
+                         to the strength of five young men, refitted to the men of nine \
+                         strength studies.",
+                        self.specific_tension.0
+                    ),
                 ),
                 source(
                     HOLZBAUR_2007,
@@ -970,10 +987,10 @@ impl Lab for MuscleCrossSectionLab {
                 readout("Largest area of any cut", muscle.largest_cut(), "cm²"),
                 readout("Optimal fibre length", fibre_length, "cm"),
                 readout("Physiological cross-sectional area", cross_section, "cm²"),
-                readout("Specific tension", SPECIFIC_TENSION, "N/cm²"),
+                readout("Specific tension", self.specific_tension.0, "N/cm²"),
                 readout(
                     "Maximum isometric force",
-                    SPECIFIC_TENSION * cross_section,
+                    self.specific_tension.0 * cross_section,
                     "N",
                 ),
                 readout("Whole muscle in the atlas", muscle.whole_volume(), "cm³"),

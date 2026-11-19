@@ -260,6 +260,7 @@ impl GraspLab {
 impl Lab for GraspLab {
     fn describe(&self) -> Description {
         let mut sources = model_sources(&self.arm);
+        super::strength::cite_voluntary(&mut sources);
         // The grasp's provenance labels its own choices "derived ..." or
         // "chosen ..."; those are not sources.
         sources

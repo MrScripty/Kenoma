@@ -2,14 +2,29 @@
 //! coordinate in one pose, shared by the labs that report strength.
 
 use biomech::muscle::unit::MuscleError;
+use biomech_arm::strength::VOLUNTARY;
 use biomech_arm::Arm;
 use nalgebra::DVector;
 
-use super::support::{muscle_paths, skeleton_error, words};
+use super::support::{cite, muscle_paths, skeleton_error, words};
+use crate::view::Source;
 use crate::LabError;
 
 /// The activation of a muscle at rest: the lowest the muscle model accepts.
 const RESTING: f64 = 0.01;
+
+/// Cites the voluntary ceiling in a lab's sources. The labs that use
+/// [`strength`] stand for voluntary efforts (a grip, an elbow's or a
+/// person's largest held moment), so they drive the prime movers at
+/// `biomech_arm::strength::VOLUNTARY`, 0.96, as the weight-curl lab's
+/// controller is capped since the cleanup pass.
+pub(super) fn cite_voluntary(sources: &mut Vec<Source>) {
+    cite(
+        sources,
+        "arney2025",
+        "Voluntary activation: in a maximal effort the muscles are at 0.96, not fully active.",
+    );
+}
 
 /// What one muscle does about the coordinate in one pose.
 #[derive(Clone, Debug)]
@@ -18,8 +33,8 @@ pub(super) struct Lever {
     /// Moment arm about the coordinate, in metres; positive turns it the
     /// positive way.
     pub(super) moment_arm: f64,
-    /// Torque about the coordinate when fully active and when at rest, in
-    /// newton metres, positive the positive way.
+    /// Torque about the coordinate at the voluntary ceiling ([`VOLUNTARY`])
+    /// and at rest, in newton metres, positive the positive way.
     pub(super) active: f64,
     pub(super) resting: f64,
 }
@@ -36,9 +51,9 @@ pub(super) struct Strength {
 }
 
 /// Largest isometric torque about the coordinate `index` in pose `q`, each
-/// way: the muscles that turn it that way fully active, the ones that turn
-/// it the other way at rest, each with its tendon stretched until it
-/// balances its fibres.
+/// way: the muscles that turn it that way at the voluntary ceiling
+/// ([`VOLUNTARY`], 0.96), the ones that turn it the other way at rest, each
+/// with its tendon stretched until it balances its fibres.
 pub(super) fn strength(arm: &Arm, index: usize, q: &DVector<f64>) -> Result<Strength, LabError> {
     let kinematics = arm.model.skeleton().kinematics(q).map_err(skeleton_error)?;
     let mut found = Strength::default();
@@ -67,7 +82,7 @@ pub(super) fn strength(arm: &Arm, index: usize, q: &DVector<f64>) -> Result<Stre
         let lever = Lever {
             name: muscle.name.clone(),
             moment_arm,
-            active: moment_arm * pull(1.0)?,
+            active: moment_arm * pull(VOLUNTARY)?,
             resting: moment_arm * pull(RESTING)?,
         };
         if moment_arm > 0.0 {
