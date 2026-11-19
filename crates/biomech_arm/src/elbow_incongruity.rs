@@ -89,37 +89,50 @@ impl NotchIncongruity {
     /// [`Revolution::patch`]'s points.
     pub fn cells(
         &self,
-        (s_first, s_last): (f64, f64),
-        (angle_first, angle_last): (f64, f64),
-        (along, around): (usize, usize),
+        along_range: (f64, f64),
+        angle_range: (f64, f64),
+        grid: (usize, usize),
     ) -> Vec<NotchCell> {
-        let olecranon = if (self.coronoid_angle - angle_first).abs()
-            < (self.coronoid_angle - angle_last).abs()
-        {
-            angle_last
-        } else {
-            angle_first
-        };
-        let span = olecranon - self.coronoid_angle;
-        let (ds, dangle) = (
-            (s_last - s_first) / along as f64,
-            (angle_last - angle_first) / around as f64,
-        );
-        let mut cells = Vec::with_capacity(along * around);
-        for i in 0..along {
-            let s = s_first + (i as f64 + 0.5) * ds;
-            let across = 2.0 * (s - s_first) / (s_last - s_first) - 1.0;
-            for j in 0..around {
-                let angle = angle_first + (j as f64 + 0.5) * dangle;
-                cells.push(NotchCell {
-                    arc: 180.0 * (angle - self.coronoid_angle) / span,
-                    across,
-                });
-            }
-        }
-        cells
+        notch_cells(self.coronoid_angle, along_range, angle_range, grid)
     }
+}
 
+/// The cells of a `along × around` grid over the notch, in the order of
+/// [`Revolution::patch`]'s points, with the coronoid tip at
+/// `coronoid_angle` (one end of the angle range).
+pub fn notch_cells(
+    coronoid_angle: f64,
+    (s_first, s_last): (f64, f64),
+    (angle_first, angle_last): (f64, f64),
+    (along, around): (usize, usize),
+) -> Vec<NotchCell> {
+    // The olecranon tip is the other end of the angle range.
+    let olecranon = if (coronoid_angle - angle_first).abs() < (coronoid_angle - angle_last).abs() {
+        angle_last
+    } else {
+        angle_first
+    };
+    let span = olecranon - coronoid_angle;
+    let (ds, dangle) = (
+        (s_last - s_first) / along as f64,
+        (angle_last - angle_first) / around as f64,
+    );
+    let mut cells = Vec::with_capacity(along * around);
+    for i in 0..along {
+        let s = s_first + (i as f64 + 0.5) * ds;
+        let across = 2.0 * (s - s_first) / (s_last - s_first) - 1.0;
+        for j in 0..around {
+            let angle = angle_first + (j as f64 + 0.5) * dangle;
+            cells.push(NotchCell {
+                arc: 180.0 * (angle - coronoid_angle) / span,
+                across,
+            });
+        }
+    }
+    cells
+}
+
+impl NotchIncongruity {
     /// The notch's patch points, as [`Revolution::patch`] with `offset`,
     /// each moved a further [`NotchIncongruity::gap`] outward along the
     /// trochlea's normal.
@@ -144,19 +157,14 @@ impl NotchIncongruity {
         let mut points = Vec::with_capacity(along * around);
         for i in 0..along {
             let s = s_first + (i as f64 + 0.5) * ds;
-            let (r, slope, _) = trochlea.profile.at(s);
-            let stretch = (1.0 + slope * slope).sqrt();
             for j in 0..around {
                 let angle = angle_first + (j as f64 + 0.5) * dangle;
                 let outward = zero_direction * angle.cos() + side * angle.sin();
-                let normal = (outward - trochlea.axis * slope) / stretch;
+                let (on, normal, stretch) = trochlea.surface_at(s, &outward);
                 let gap = self.gap(&cells[i * around + j]);
                 points.push(PatchPoint {
-                    position: trochlea.point
-                        + trochlea.axis * s
-                        + outward * r
-                        + normal * (offset + gap),
-                    area: (r * stretch * ds * dangle).abs(),
+                    position: on + normal * (offset + gap),
+                    area: (stretch * ds * dangle).abs(),
                 });
             }
         }
@@ -230,6 +238,7 @@ mod tests {
                 coefficients: vec![0.01, 0.001, 0.002],
                 ramp: 0.0,
             },
+            flank: None,
         };
         let g = r15();
         let zero = Vector3::x();

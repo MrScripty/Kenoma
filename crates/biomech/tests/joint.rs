@@ -117,6 +117,7 @@ fn a_ball_pressed_onto_a_flat_layer_matches_the_closed_form() -> TestResult {
         foundation,
         damping: 0.0,
         damping_depth: 0.0,
+        layers: None,
     };
     let found = on_ball.state(&state)?;
     let force = PI * k * radius * depth * depth;
@@ -164,6 +165,7 @@ fn a_ball_pressed_onto_a_flat_layer_matches_the_closed_form() -> TestResult {
         foundation,
         damping: 0.0,
         damping_depth: 0.0,
+        layers: None,
     };
     let found = on_flat.state(&state)?;
     let force = PI * k * depth * depth * (radius - depth);
@@ -224,6 +226,7 @@ fn rig(damped: bool, gravity: f64) -> Result<Rig, Box<dyn Error>> {
             coefficients: vec![0.0085, -0.001, 0.0045, 0.0005, -0.0012],
             ramp: 0.0,
         },
+        flank: None,
     };
     let (damping, damping_depth) = if damped { (5.0e8, 1e-4) } else { (0.0, 0.0) };
     // The saddle wraps the lower half of the pulley and fits it exactly.
@@ -236,6 +239,7 @@ fn rig(damped: bool, gravity: f64) -> Result<Rig, Box<dyn Error>> {
         foundation: foundation(1.87e-3),
         damping,
         damping_depth,
+        layers: None,
     });
     let ball = Vector3::new(0.0, 0.0, 0.016);
     let socket = Arc::new(ContactPair {
@@ -250,6 +254,7 @@ fn rig(damped: bool, gravity: f64) -> Result<Rig, Box<dyn Error>> {
         foundation: foundation(1.85e-3),
         damping,
         damping_depth,
+        layers: None,
     });
     let bundle = |name: &str,
                   origin: Vector3<f64>,
@@ -504,6 +509,7 @@ fn a_ball_resting_on_cartilage_sinks_until_the_layer_carries_its_weight() -> Tes
         foundation,
         damping: 0.0,
         damping_depth: 0.0,
+        layers: None,
     });
     let elements = vec![pair];
     let none = |_: &DVector<f64>| -> Result<DVector<f64>, StaticsError> { Ok(DVector::zeros(1)) };
@@ -562,5 +568,73 @@ fn a_given_coordinate_reports_the_force_needed_to_hold_it() -> TestResult {
     // Ligaments and weight together leave the body within a millimetre of
     // where the saddle fits the pulley.
     assert!(found.q[1].abs() < 1e-3, "moved {} m", found.q[1]);
+    Ok(())
+}
+
+#[test]
+fn cartilage_of_varying_thickness_pushes_along_minus_the_gradient_of_its_energy() -> TestResult {
+    // A ball patch pressed into a flat whose layer thickens along x (joint
+    // round 8, `layers`): the force on the ball must be minus the
+    // derivative of the stored energy as the ball moves, sideways included.
+    use biomech::joint::layers::{LayerField, Layers};
+    let (radius, depth) = (0.010, 3.0e-4);
+    let skeleton = slider(1.0, 0.0)?;
+    let q = DVector::from_element(1, radius - depth);
+    let kinematics = skeleton.kinematics(&q)?;
+    let state = at_rest(&skeleton, &q, &kinematics);
+    let field = LayerField {
+        point: Vector3::zeros(),
+        axis: Vector3::x(),
+        zero_direction: Vector3::y(),
+        along: vec![-0.006, 0.004],
+        angles: vec![0.0],
+        values: vec![0.9e-3, 1.6e-3],
+    };
+    let points = sphere_cap_patch(&Vector3::zeros(), radius, &-Vector3::y(), 0.3, (60, 24));
+    let pair = |shift: Vector3<f64>| ContactPair {
+        name: "ball on a layer thickening along x".into(),
+        surface_link: 0,
+        surface: ArticularSurface::Plane {
+            point: Vector3::zeros(),
+            normal: Vector3::y(),
+        },
+        patch_link: 1,
+        points: points
+            .iter()
+            .map(|p| PatchPoint {
+                position: p.position + shift,
+                area: p.area,
+            })
+            .collect(),
+        foundation: Foundation {
+            youngs_modulus: 6.0e6,
+            poisson_ratio: 0.4,
+            thickness: 1.0e-3,
+            law: FoundationLaw::LargeStrain,
+        },
+        damping: 0.0,
+        damping_depth: 0.0,
+        layers: Some(Layers {
+            patch: points.iter().map(|_| 0.3e-3).collect(),
+            surface: field.clone(),
+        }),
+    };
+    let found = pair(Vector3::zeros()).state(&state)?;
+    let h = 1e-7;
+    for axis in [0, 1] {
+        let mut step = Vector3::zeros();
+        step[axis] = h;
+        let numeric =
+            (pair(step).state(&state)?.energy - pair(-step).state(&state)?.energy) / (2.0 * h);
+        // The patch feels minus the force on the surface.
+        let on_patch = -found.force_on_surface[axis];
+        assert!(
+            (on_patch + numeric).abs() < 2e-3 * found.force_on_surface.norm(),
+            "axis {axis}: force {on_patch} against -dU/dx {}",
+            -numeric
+        );
+    }
+    // The sideways push is real.
+    assert!(found.force_on_surface.x.abs() > 1e-3 * found.force_on_surface.norm());
     Ok(())
 }

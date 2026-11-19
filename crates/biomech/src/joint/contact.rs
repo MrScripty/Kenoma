@@ -34,6 +34,8 @@
 
 use nalgebra::{Vector3, Vector6};
 
+use super::flank::Flank;
+use super::layers::Layers;
 use super::{add_wrench, ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
 
 /// A profile `r(s)`: radius as a polynomial of position along an axis.
@@ -117,6 +119,9 @@ pub struct Revolution {
     /// Unit vector along the axis.
     pub axis: Vector3<f64>,
     pub profile: Profile,
+    /// An angle-dependent flank beyond one end of the profile (joint round
+    /// 8); absent, the surface is the profile turned about the axis.
+    pub flank: Option<Flank>,
 }
 
 /// A smooth joint surface fixed to a link, bounding a solid.
@@ -149,6 +154,9 @@ impl ArticularSurface {
                 }
             }
             ArticularSurface::Plane { point, normal } => ((x - point).dot(normal), *normal),
+            ArticularSurface::Revolution(surface) if surface.flank.is_some() => {
+                surface.flanked_gap(x)
+            }
             ArticularSurface::Revolution(surface) => {
                 let offset = x - surface.point;
                 let s = offset.dot(&surface.axis);
@@ -204,19 +212,76 @@ impl Revolution {
         let mut points = Vec::with_capacity(along * around);
         for i in 0..along {
             let s = s_first + (i as f64 + 0.5) * ds;
-            let (r, slope, _) = self.profile.at(s);
-            let stretch = (1.0 + slope * slope).sqrt();
             for j in 0..around {
                 let angle = angle_first + (j as f64 + 0.5) * dangle;
                 let outward = zero_direction * angle.cos() + side * angle.sin();
-                let normal = (outward - self.axis * slope) / stretch;
+                let (on, normal, stretch) = self.surface_at(s, &outward);
                 points.push(PatchPoint {
-                    position: self.point + self.axis * s + outward * r + normal * offset,
-                    area: (r * stretch * ds * dangle).abs(),
+                    position: on + normal * offset,
+                    area: (stretch * ds * dangle).abs(),
                 });
             }
         }
         points
+    }
+
+    /// The surface point at position `s` along the axis in the direction
+    /// `outward` (a unit vector square to the axis), the unit outward normal
+    /// there, and the area of surface per unit of `s` and of angle.
+    pub fn surface_at(&self, s: f64, outward: &Vector3<f64>) -> (Vector3<f64>, Vector3<f64>, f64) {
+        let (r, slope, _) = self.profile.at(s);
+        let Some(flank) = &self.flank else {
+            let stretch = (1.0 + slope * slope).sqrt();
+            let normal = (outward - self.axis * slope) / stretch;
+            return (
+                self.point + self.axis * s + outward * r,
+                normal,
+                r * stretch,
+            );
+        };
+        let q = flank.at(s, flank.angle(&self.axis, outward));
+        let (r, r_s) = (r + q.q, slope + q.q_s);
+        let around = self.axis.cross(outward);
+        // ∇(ρ − r(s, θ)) on the surface, and its length.
+        let gradient = outward - self.axis * r_s - around * (q.q_theta / r);
+        let length = gradient.norm();
+        (
+            self.point + self.axis * s + outward * r,
+            gradient / length,
+            r * length,
+        )
+    }
+
+    /// [`ArticularSurface::gap`] of a flanked surface: `(ρ − r(s, θ)) / N`
+    /// with `N = √(1 + r_s² + (r_θ / r)²)`, the first-order distance, and
+    /// its exact gradient.
+    fn flanked_gap(&self, x: &Vector3<f64>) -> (f64, Vector3<f64>) {
+        let Some(flank) = &self.flank else {
+            unreachable!("flanked_gap is called for flanked surfaces only");
+        };
+        let offset = x - self.point;
+        let s = offset.dot(&self.axis);
+        let radial = offset - self.axis * s;
+        let rho = radial.norm();
+        if rho <= 0.0 {
+            return (-self.profile.at(s).0, Vector3::zeros());
+        }
+        let outward = radial / rho;
+        let around = self.axis.cross(&outward);
+        let (p, p_s, p_ss) = self.profile.at(s);
+        let q = flank.at(s, flank.angle(&self.axis, &outward));
+        let (r, r_s, r_ss) = (p + q.q, p_s + q.q_s, p_ss + q.q_ss);
+        let (r_t, r_tt, r_st) = (q.q_theta, q.q_theta_theta, q.q_s_theta);
+        let n2 = 1.0 + r_s * r_s + (r_t / r).powi(2);
+        let n = n2.sqrt();
+        let f = rho - r;
+        let grad_f = outward - self.axis * r_s - around * (r_t / rho);
+        // ∂(N²)/∂s and ∂(N²)/∂θ.
+        let n2_s =
+            2.0 * r_s * r_ss + 2.0 * r_t * r_st / (r * r) - 2.0 * r_t * r_t * r_s / r.powi(3);
+        let n2_t = 2.0 * r_s * r_st + 2.0 * r_t * r_tt / (r * r) - 2.0 * r_t.powi(3) / r.powi(3);
+        let grad_n = (self.axis * n2_s + around * (n2_t / rho)) / (2.0 * n);
+        (f / n, grad_f / n - grad_n * (f / n2))
     }
 }
 
@@ -317,6 +382,41 @@ impl Foundation {
     }
 }
 
+impl Foundation {
+    /// [`Foundation::pressure`] at the combined `thickness` (metres) instead
+    /// of the foundation's own, with the derivative of the stored energy per
+    /// unit area with respect to that thickness (J/m³), for cartilage whose
+    /// thickness varies ([`Layers`]).
+    pub fn pressure_at(&self, depth: f64, thickness: f64) -> (f64, f64, f64) {
+        if depth <= 0.0 {
+            return (0.0, 0.0, 0.0);
+        }
+        let (s, h) = (self.confined_modulus(), thickness);
+        let x = depth / h;
+        match self.law {
+            FoundationLaw::SmallStrain => (s * x, 0.5 * s * depth * x, -0.5 * s * x * x),
+            FoundationLaw::LargeStrain => {
+                let limit = Self::LARGE_STRAIN_LIMIT;
+                if x <= limit {
+                    let log = (1.0 - x).ln();
+                    (-s * log, s * h * ((1.0 - x) * log + x), s * (log + x))
+                } else {
+                    // u = h (e + a b + k b² / 2), b = x − limit.
+                    let (at_limit, slope) = (-s * (1.0 - limit).ln(), s / (1.0 - limit));
+                    let e = s * ((1.0 - limit) * (1.0 - limit).ln() + limit);
+                    let b = x - limit;
+                    let per = e + at_limit * b + 0.5 * slope * b * b;
+                    (
+                        at_limit + slope * b,
+                        h * per,
+                        per - (at_limit + slope * b) * x,
+                    )
+                }
+            }
+        }
+    }
+}
+
 /// Two joint surfaces pressed together through cartilage.
 #[derive(Clone, Debug)]
 pub struct ContactPair {
@@ -334,6 +434,9 @@ pub struct ContactPair {
     pub damping: f64,
     /// Depth at which the viscous pressure is fully engaged, in metres.
     pub damping_depth: f64,
+    /// Layers of varying thickness (joint round 8); absent, the
+    /// foundation's one combined thickness acts everywhere.
+    pub layers: Option<Layers>,
 }
 
 /// What a contact pair is doing in one state.
@@ -387,7 +490,12 @@ impl ContactPair {
             energy: 0.0,
             dissipation: 0.0,
         };
-        for point in &self.points {
+        for (index, point) in self.points.iter().enumerate() {
+            // A point that stands for no surface (outside a patch's outline)
+            // takes no part.
+            if point.area == 0.0 {
+                continue;
+            }
             let world = patch_origin + patch_rotation * point.position;
             let local = to_surface * (world - surface_origin);
             let (gap, gradient) = self.surface.gap(&local);
@@ -396,7 +504,26 @@ impl ContactPair {
             if depth <= 0.0 {
                 continue;
             }
-            let (elastic, energy) = self.foundation.pressure(depth);
+            let (elastic, energy, gradient) = match &self.layers {
+                None => {
+                    let (elastic, energy) = self.foundation.pressure(depth);
+                    (elastic, energy, gradient)
+                }
+                Some(layers) => {
+                    let (surface_layer, layer_gradient) = layers.surface.at(&local);
+                    let thickness = layers.patch[index] + surface_layer;
+                    let (elastic, energy, per_thickness) =
+                        self.foundation.pressure_at(depth, thickness);
+                    // −∇(u) / p: the force's line, with the energy's change
+                    // as the point moves over thicker or thinner cartilage.
+                    let line = if elastic > 0.0 {
+                        gradient - layer_gradient * (per_thickness / elastic)
+                    } else {
+                        gradient
+                    };
+                    (elastic, energy, line)
+                }
+            };
             let outward = surface_rotation * gradient;
             let mut pressure = elastic;
             if let (true, Some((_, velocities))) = (damped, state.motion) {
@@ -476,6 +603,7 @@ mod tests {
                 coefficients: vec![0.008, 0.0005, 0.004, -0.0003, -0.001],
                 ramp: 0.0,
             },
+            flank: None,
         }
     }
 
@@ -587,6 +715,7 @@ mod tests {
                 coefficients: vec![0.01, 0.004],
                 ramp: 0.0,
             },
+            flank: None,
         };
         let surface = ArticularSurface::Revolution(cone.clone());
         let patch = cone.patch((-0.005, 0.005), (0.0, 1.0), &Vector3::x(), (4, 3), 0.0007);
@@ -628,6 +757,103 @@ mod tests {
         let small = foundation.pressure(shallow).0;
         assert!((large - small).abs() < 1e-3 * small);
         assert_eq!(foundation.pressure(-1e-4), (0.0, 0.0));
+    }
+
+    fn flanked() -> Revolution {
+        let mut surface = spool();
+        let (_, end) = surface.profile.range();
+        let side = surface.axis.cross(&Vector3::x()).normalize();
+        surface.flank = Some(Flank {
+            zero_direction: side.cross(&surface.axis),
+            start: end,
+            side: 1.0,
+            length: 0.006,
+            coefficients: vec![
+                vec![0.001, -0.0004, 0.0007, 0.0002],
+                vec![-0.0005, 0.0003, -0.0002, 0.0001],
+            ]
+            .into_iter()
+            .map(|mut row| {
+                row.push(0.0);
+                row
+            })
+            .collect(),
+        });
+        surface
+    }
+
+    #[test]
+    fn a_flanked_surface_has_an_exact_gap_gradient_and_its_patch_lies_at_the_offset() {
+        let surface = flanked();
+        let (_, end) = surface.profile.range();
+        let whole = ArticularSurface::Revolution(surface.clone());
+        let side = surface.axis.cross(&Vector3::x()).normalize();
+        let zero = side.cross(&surface.axis);
+        let h = 1e-8;
+        for s in [end - 0.002, end + 0.001, end + 0.004, end + 0.008] {
+            for angle in [-2.6, -0.7, 0.4, 2.2] {
+                for out in [-0.0006, 0.0, 0.0011] {
+                    let outward = zero * f64::cos(angle) + side * f64::sin(angle);
+                    let (on, normal, _) = surface.surface_at(s, &outward);
+                    let x = on + normal * out;
+                    let (gap, gradient) = whole.gap(&x);
+                    assert!(
+                        (gap - out).abs() < 1e-2 * out.abs() + 1e-12,
+                        "{s} {angle}: {gap} {out}"
+                    );
+                    for k in 0..3 {
+                        let mut step = Vector3::zeros();
+                        step[k] = h;
+                        let numeric =
+                            (whole.gap(&(x + step)).0 - whole.gap(&(x - step)).0) / (2.0 * h);
+                        assert!(
+                            (numeric - gradient[k]).abs() < 1e-6,
+                            "{s} {angle} {out}: {numeric} {}",
+                            gradient[k]
+                        );
+                    }
+                }
+            }
+        }
+        // Inside the profile's range the flank changes nothing.
+        let plain = ArticularSurface::Revolution(spool());
+        let x = surface.point + surface.axis * (end - 0.003) + zero * 0.0091;
+        let (a, b) = (plain.gap(&x), whole.gap(&x));
+        assert!((a.0 - b.0).abs() < 1e-15 && (a.1 - b.1).norm() < 1e-12);
+    }
+
+    #[test]
+    fn the_layered_pressure_is_the_derivative_of_its_energy_in_depth_and_thickness() {
+        for law in [FoundationLaw::SmallStrain, FoundationLaw::LargeStrain] {
+            let foundation = Foundation {
+                youngs_modulus: 6.0e6,
+                poisson_ratio: 0.4,
+                thickness: 1.87e-3,
+                law,
+            };
+            // The foundation's own thickness gives the plain law.
+            let (p, u) = foundation.pressure(4e-4);
+            let (pl, ul, _) = foundation.pressure_at(4e-4, 1.87e-3);
+            assert!((p - pl).abs() < 1e-9 * p && (u - ul).abs() < 1e-9 * u);
+            let h = 1e-10;
+            for (depth, thickness) in [(1e-4, 1.5e-3), (6e-4, 1.1e-3), (1.2e-3, 1.3e-3)] {
+                let (pressure, _, per_thickness) = foundation.pressure_at(depth, thickness);
+                let by_depth = (foundation.pressure_at(depth + h, thickness).1
+                    - foundation.pressure_at(depth - h, thickness).1)
+                    / (2.0 * h);
+                let by_thickness = (foundation.pressure_at(depth, thickness + h).1
+                    - foundation.pressure_at(depth, thickness - h).1)
+                    / (2.0 * h);
+                assert!(
+                    (by_depth - pressure).abs() < 1e-5 * pressure,
+                    "{law:?} {depth}"
+                );
+                assert!(
+                    (by_thickness - per_thickness).abs() < 1e-5 * per_thickness.abs(),
+                    "{law:?} {depth} {thickness}: {by_thickness} {per_thickness}"
+                );
+            }
+        }
     }
 
     #[test]
