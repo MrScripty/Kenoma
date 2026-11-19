@@ -13,12 +13,12 @@ Lane T, 2026-11-19. Base `feature/accurate-arm-baseline` after the cleanup merge
 
 | Step | Outcome |
 |---|---|
-| 1. The brachialis's lever | **Found and fixed; the default.** The cause is the binding, not the aponeurosis, the fibre field or the capsule: the whole 8 mm cubes that hold the ulnar footprint bound the tendon over the coronoid and the capsule's insertion, beyond the footprint's proximal edge, and at 90° the pull left the ulna there. Held at its **enthesis** (the cube corners within half a cube edge of the footprint) the body alone pulls 25–26 mm from the axis on 8, 6 and 5 mm cubes (`murray2002`: 26 ± 3 mm at the peak, 88°) and its moment at 90° rises from 9.8 to 12.0 N·m. **2 kg curl MET: ends 0.09° off** (the cleanup's default 1.06°), stray 0.90° from the move's start (1.71°), **model-error estimate −12.05 N·m** (−16.10). |
+| 1. The brachialis's lever | **Found and fixed; the default.** The cause is the binding, not the aponeurosis, the fibre field or the capsule: the whole 8 mm cubes that hold the ulnar footprint bound the tendon over the coronoid and the capsule's insertion, beyond the footprint's proximal edge, and at 90° the pull left the ulna there. Held at its **enthesis** (the cube corners within half a cube edge of the footprint) the body alone pulls 25–26 mm from the axis on 8, 6 and 5 mm cubes (`murray2002`: 26 ± 3 mm at the peak, 88°) and its moment at 90° rises from 9.8 to 12.0 N·m. **2 kg curl MET: ends 0.09° off** (the cleanup's default 1.06°), stray 0.90° from the move's start (1.71°), **model-error estimate −12.05 N·m** (−16.10). Re-recorded on the merged base: MET, 0.07° off, stray 1.01°, −12.84 N·m, 8,043 iterations. |
 | 2. The triceps long head | **Not resolved; the test still fails at 0.8497.** The shortfall is the 8 mm lattice's (the same rule gives 0.873 on 5 mm cubes). Binding by area passes the test (0.861, 0.949), but its **2 kg curl, though met by its claim, is worse in every other measure** (stray 2.82°, model-error estimate −29.4 N·m, brachialis driven to full activation, the relaxed lateral head of triceps resisting with 1.7 times its line muscle): not adopted. The measured footprint (`wegmann2022`) cannot be applied on the atlas's contact as it stands (section 2.2). |
 | 3. V1 | **Built: the filler's minimum round the neurovascular bundles** (`arm_volume`, in the committed volume rules): the repaired vessel centrelines and R18a's four nerve trunks, each with a 0.5 mm sheath, kept as filler no muscle grows into, inside the measured filler budget. It reserves 5.9 cm³ of the volume (of about 58 cm³ of channels): the rest lies inside the atlas's bodies, outside the fascia or in the elbow's fat. Its curl is the volume curl (step 4), which failed. **Not built**, each for a stated reason: the sliding sleeve, the membranes, the forearm fascia and lacertus, the articularis ties (section 4). |
 | 4. The volume curl | **FAILED: it did not complete.** It fell 4° behind by 60–70° and began to diverge, and was stopped at 79.8° (tissue round 16's best: 96.7° with the 110 mm sheet option). The tissue's moment stays at 5–8 N·m where the line muscles in the same state give 30–36. The atlas surfaces stay the default. |
 
-Curls run: CURLCOUNT, all reported (section 6).
+Curls run: five 2 kg curls, full or partial, all reported (section 6); one more was stopped unread when the base moved under it.
 
 ## 1. Step 1: the brachialis's lever at 90°
 
@@ -89,6 +89,25 @@ The brachialis alone, fully active, under the enthesis rule:
 Activations halfway through the move and at the end: biceps long 0.304 / 0.254, brachialis 0.419 / 0.545, brachioradialis 0.126 / 0.272; the line model 0.203 / 0.116, 0.280 / 0.242, 0.088 / 0.124.
 
 **Reading.** The curl now ends as closely as the atlas sizes did before the cleanup (0.13°), the stray from the move's start halves, and the controller's estimate of the model's error falls by a quarter (−16.1 to −12.1 N·m). That estimate had doubled with the measured sizes because the brachialis, now the strongest flexor, delivered the least of its line muscle at the end of the curl; with its lever right it delivers more per newton, so the controller drives it less (0.545 against 0.632). It does not vanish: the bodies still give 5.6 N·m where the line muscles in the same state would give 17.6 N·m, the brachialis's force at 90° being the larger part **(judgement)**. The curl took 1.54 times the Newton iterations (11,161 against 7,252) at the same iterations per solve: it needed more solves of the bound nodes' moves (352 against 343) and line searches, which the run does not separate further.
+
+**On the merged base, re-recorded** (`496428d4` and joint round 11 after it: carpus round 3 moved brachioradialis's and pronator teres's line attachments and re-fitted the deactivation time to 0.068 s; grasp round 4's 150 ms slip reflex; bone round 3; `tissue.json` rebuilt by the builder, unchanged but for the enthesis flag; `models/arm/recordings/elbow-curl.kenrun`, 2,024,611 bytes):
+
+| | Cleanup default (its base) | Enthesis, this round's base | **Enthesis, merged base (the recording)** |
+|---|---|---|---|
+| Claim | MET, 111.1°, 1.06° off | MET, 110.1°, 0.09° off | **MET, 110.2°, 0.07° off** (0.042 rad/s) |
+| Stray: lead-in; from the move's start | 1.13°; 1.71° | 1.24°; 0.90° | **1.28°; 1.01°** |
+| At the end: wanted; model-error estimate; tissue; line muscles in the same state | 5.80; −16.10; 4.62; 20.40 N·m | 6.84; −12.05; 5.57; 17.56 N·m | **6.61; −12.84; 5.78; 18.41 N·m** |
+| Brachialis at the end: activation; pull, line's | 0.632; 292.2, 465.2 N | 0.545; 172.3, 399.9 N | 0.502; 157.9, 367.3 N |
+| Into bone; paired; deepest overlap of any two | 0.40; 0.40; 0.38 mm | 0.40; 0.40; 0.76 mm | 0.40; 0.40; 0.68 mm (brachioradialis in biceps long, unpaired) |
+| Work: tissue, line muscles on the skeleton; damping; gained; unaccounted | 10.011, 1.249; 0.691; 10.569; −0.0000 J | 9.992, 1.157; 0.699; 10.450; −0.0001 J | 10.215, 0.933; 0.700; 10.448; −0.0001 J |
+| Fibres; stored | 12.471; 1.498 J | 12.004; 1.130 J | 12.116; 1.019 J |
+| Newton iterations (a solve) | 7,252 (13.6) | 11,161 (13.8) | **8,043 (15.3)**, 686 searches |
+| The 22 line muscles: elbow; forearm rotation | — | −0.57 to +1.52; +0.33 to +0.62 N·m | −0.51 to +1.26; +0.30 to +0.49 N·m |
+| A held wrist carries at the end (largest from the start) | — | +0.04 (−0.64) N·m | +0.06 (−0.63) N·m |
+| Bone (central): humerus, forearm | 558, 866 µε | 600, −882 µε | 576, −855 µε |
+| Steps; whole run; memory | 1,137 s; 1,332 s; 472 MB | 1,975 s; 2,133 s; 397 MB | 1,376 s; 1,518 s; 402 MB |
+
+On the merged base the enthesis curl is as close as on this round's base (0.07° against 0.09°), and its iterations come down to 1.11 times the cleanup's (8,043 against 7,252; on this round's base 1.54 times): the extra iterations of the first run were not the enthesis's alone **(judgement; the bases differ in the grip's reflex, the twitch time and brachioradialis's attachments)**.
 
 **Adopted as the default** (the owner's rule: met, and the checks pass): `BodySettings::with_spacing` sets `bind_reach` to `ENTHESIS_REACH`. `TISSUE_BIND_REACH=cube` restores the whole-cube rule bit for bit.
 
@@ -202,12 +221,41 @@ These are reported as not built: the owner's list asked for them, and they remai
 
 ## 6. Runs and checks
 
-RUNSTABLE
+Every curl: `tissue_lift.rs`, `measure_the_tissue_elbow_curling_a_two_kilogram_weight` (measure profile, `--features biomech/parallel`), 8 threads, `nice -n 10`, recording to `target/runs/`.
+
+| Run | Base | Settings | Outcome | Wall |
+|---|---|---|---|---|
+| 1. enthesis | `58c8da5b` (cleanup) | `TISSUE_BIND_REACH=0.5` (now the default) | **MET**, 0.09° off, stray 0.90° | 35:33 |
+| 2. by area | `58c8da5b` | `TISSUE_BIND=area`, enthesis default | MET by its claim, 0.22° off, but stray 2.82°, model-error −29.4 N·m: **not adopted** | 20:45 |
+| 3. volume | `58c8da5b` | `TISSUE_PATH=surfaces=volume TISSUE_VERBOSE=1`, bundles and enthesis | **FAILED**, stopped at 79.8° | 55 (stopped) |
+| 4. default | after merging shoulder round 4 and joint round 10 | defaults | stopped unread at about 25 min when the base moved again | — |
+| 5. default, recorded | `496428d4` merged (and joint round 11) | defaults | **MET**, 0.07° off, stray 1.01°; `models/arm/recordings/elbow-curl.kenrun` | 25:18 |
+
+Other measurements: the brachialis alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUSCLES=brachialis TISSUE_ANGLES=11.9,90 TISSUE_ACTIVATIONS=1.0`) on 8, 6 and 5 mm cubes with whole cubes, reaches of 2, 3 and 4.5 mm, half a cube, half a cube with area binding, and without bones; the triceps long head held at both ends (the fast test) with every binding of section 2.2; `measure_single_muscles_beside_their_line_muscles` for the triceps long head on 8 and 5 mm cubes under three bindings (it now reads `TISSUE_SPACINGS`, `TISSUE_ANGLES`, `TISSUE_ACTIVATIONS`); `measure_where_each_body_loses_force_and_moment` with the vertex and the area rule; builds: `arm_builder` and `--volume` (four times, the last on the merged base), `arm_volume` (once to scratch with `--quick`, once committed).
+
+| Toggle | Default | Off |
+|---|---|---|
+| `TISSUE_BIND_REACH` (`BodySettings::bind_reach`, `bind_reach_everywhere`) | **0.5** (`ENTHESIS_REACH`), on the insertions marked `enthesis` (brachialis's) | `cube`: the whole-cube rule, bit for bit (the builder's relaxation never used it: the provisional definitions it relaxes carry no `enthesis`) |
+| `TISSUE_BIND=area` (round 13) | off | — |
+| the volume's `around-bundles` rule | in the committed rules | remove the `[[gap]] neurovascular_bundles` entry |
+
+**Checks** (on the merged base `496428d4` unless said):
+- Workspace tests (measure profile, `--no-fail-fast`): **1,293 passed, 18 failed**, none of them this round's. The tissue's own failure is the triceps body (section 2). The others are the base's: the three wrist strength tests, palmaris longus's fibre range, supraspinatus with the fixed girdle, the two Holzbaur shoulder tests, and carpus round 3's ten (the chapter-number and lab tests of `joint_levers` (4), `fit_to_person` (3), `beside_the_bodies`, `no_stature_puts_brachioradialis…` and `the_real_elbow_agrees…`), listed in that round's report. Before the last merges: 1,295 passed, 12 failed (the base's then).
+- New tests: `tissue_binding::tests::an_enthesis_binds_only_the_corners_next_to_its_footprint`; `bundles::tests::a_bundle_keeps_the_voxels_within_its_radius_and_sheath`.
+- `cargo clippy -p biomech_arm -p arm_builder -p arm_volume --all-targets`: clean; rustfmt on the changed files (one file it touched that this round does not own was restored).
+- `arm_builder` rebuilt `tissue.json` and `tissue-volume.json` (and their reports) on the merged base; `arm_volume --check` passes.
+- `tools/meshes/nerve_paths_from_annotations.py --check`: ok.
+- `./book/build.sh`: built (with `sources.py check`). `node tools/labcheck/labcheck.mjs`: 109 laboratories, 0 failed (before the last merge).
 
 ## 7. For the owner
 
-OWNER
+1. **The brachialis held at its enthesis is the default** (approved step 1; the curl is met: 0.07–0.09° off, against 1.06°). The rule is the brachialis's alone: on the triceps it is worse than whole cubes on both 8 and 5 mm lattices. Whether other tendons (biceps, brachioradialis) should be held at their entheses was not tested.
+2. **The triceps test** (`a_muscle_held_at_both_ends…`, 0.8497) is still failing: the shortfall is the 8 mm lattice's. Choose: run that test on 5 mm cubes (0.873 there; like for like, not looser, about four times the cost), or bind by area once the relaxed triceps's excess in the curl is understood. Binding by area is not adopted (its curl is worse in every measure but the claim).
+3. **The filler's minimum round the bundles** is in the committed volume rules, though its curl (the volume's) failed. Keep it there (it is the volume's anatomy; no default run reads the volume), or take it out until a volume curl completes? Its reach is small (5.9 of about 58 cm³): letting the vessels displace the muscles the atlas draws over them is the next step, and the nerves need R18a's corrected paths first.
+4. **V1's other parts are not built:** the sliding sleeve and the membranes (a membrane body with its own nodes and P10's sliding interface to each muscle), the forearm fascia and lacertus (forearm bodies, or an embedded-point-to-bone tension-only tie), the articularis ties (a capsule surface; the anatomy says the tie carries little). Each needs a solver feature this round did not have time to add.
+5. **The volume's surfaces stay off** (this round's curl stopped at 79.8°). What the volume needs first is unchanged from tissue round 16: the brachialis in two heads with its fibres the measured length, and a look at pronator teres at twice the atlas's size.
+6. `bae2021` (the musculocutaneous nerve's area, R14f) is cited by the volume rules but is not in the registry (a proposed id in R14f); it should be registered.
 
 ## Sources
 
-Registry ids: `murray2002`, `cage1995`, `kamineni2015-brachialis`, `cucchi2022`, `herbert1995`, `wegmann2022`, `keener2010`, `fisse2021`, `chen2014radial`, `bae2021`, `vandepol2016`, `gallagher2014`, `gray1918`, `tubbs2006subanc` and `benes2024` (proposed ids, R13a), `snoeck2021`. Data set: AnatomicMaps `human-nerves` (Apache-2.0, commit `4e64bd1baeec806f9a3bd532c88dabacfab27f5a`; R18a's README gives its checksums). No new sources.
+Registry ids: `murray2002`, `cage1995`, `kamineni2015-brachialis`, `cucchi2022`, `herbert1995`, `wegmann2022`, `keener2010`, `fisse2021`, `chen2014radial`, `vandepol2016`, `gallagher2014`, `gray1918`, `tubbs2006subanc`, `benes2024`, `snoeck2021`. Not in the registry: `bae2021` (proposed in R14f: Bae DW, An JY 2021, Medicine 100:e25812, doi 10.1097/md.0000000000025812). Data set: AnatomicMaps `human-nerves` (Apache-2.0, commit `4e64bd1baeec806f9a3bd532c88dabacfab27f5a`; R18a's README gives its checksums). No new sources.
