@@ -18,7 +18,15 @@
 //! The mass of each of the segment's own links is spread along a line
 //! parallel to the segment's axis through the link's centre of mass, with a
 //! density that changes linearly along the bone so that the mass and the
-//! centre of mass are the link's exactly. Bodies beyond the segment keep
+//! centre of mass are the link's exactly. That line has the wrong inertia:
+//! a body's mass (bone and the soft tissue that turns with it) is not
+//! spread evenly along the bone, nor gathered on one line. The difference
+//! between the link's own second moment of mass and the line's is added as
+//! a zero-mass set of points at each slice, in proportion to the slice's
+//! mass ([`second_moment_set`]). Such a set has no weight and no net
+//! inertial force; it adds only the couple `−(ΔI α + ω × ΔI ω)` that makes
+//! the link's inertia exact, spread along the bone like its mass. Bodies
+//! beyond the segment keep
 //! their whole rotational inertia: each is replaced by six equal point
 //! masses on its principal axes that have the same mass, centre of mass and
 //! inertia (an *equimomental* set), whose inertial forces are then exactly
@@ -172,6 +180,55 @@ pub fn equimomental(
     points
 }
 
+/// Points of zero total mass and zero first moment about `centre` whose
+/// second moment of mass about it is `moment` (symmetric, any signs; in the
+/// frame of `centre`), scaled so that each point's mass is `± share / 6` of
+/// `mass` along a principal direction with a non-zero value. For each
+/// principal value `λ_k` of `moment` with direction `e_k`: two points at
+/// `centre ± r_k e_k`, each of mass `μ_k = sign(λ_k) share / 6`, with
+/// `r_k² = 3 |λ_k| / mass` (so that `2 μ_k r_k² = share λ_k / mass`), and
+/// one point of mass `−2 μ_k` at `centre`.
+///
+/// On a rigid link, gravity on the set is zero force and zero moment, and
+/// its inertial force is zero; its inertial moment is that of a body of
+/// inertia `share / mass · (tr(P) 1 − P)` with `P = moment`.
+pub fn second_moment_set(
+    mass: f64,
+    share: f64,
+    centre: &Vector3<f64>,
+    moment: &Matrix3<f64>,
+) -> Vec<(f64, Vector3<f64>)> {
+    if mass <= 0.0 || share == 0.0 {
+        return Vec::new();
+    }
+    let eigen = moment.symmetric_eigen();
+    let mut points = Vec::with_capacity(7);
+    let mut middle = 0.0;
+    for k in 0..3 {
+        let value = eigen.eigenvalues[k];
+        if value == 0.0 {
+            continue;
+        }
+        let reach = (3.0 * value.abs() / mass).sqrt();
+        let piece = value.signum() * share / 6.0;
+        let direction = eigen.eigenvectors.column(k).into_owned();
+        for sign in [1.0, -1.0] {
+            points.push((piece, centre + direction * (reach * sign)));
+        }
+        middle -= 2.0 * piece;
+    }
+    if !points.is_empty() {
+        points.push((middle, *centre));
+    }
+    points
+}
+
+/// Second moment of mass `Σ m (p − c)(p − c)ᵀ` of a body with inertia
+/// `inertia` about its centre: `tr(I)/2 · 1 − I`.
+fn second_moment(inertia: &Matrix3<f64>) -> Matrix3<f64> {
+    Matrix3::identity() * (0.5 * inertia.trace()) - inertia
+}
+
 /// Link poses at a state, and the accelerations of points fixed to links.
 #[derive(Clone, Debug)]
 pub struct Accelerations {
@@ -247,6 +304,9 @@ struct MassPoint {
     link: usize,
     local: Vector3<f64>,
     mass: f64,
+    /// For a point of a [`second_moment_set`]: the place along the axis of
+    /// its slice, so that a cut never divides the set.
+    slice: Option<f64>,
 }
 
 /// A long bone (or bones side by side) whose section loads, strains and
@@ -285,7 +345,8 @@ fn pose(kinematics: &Kinematics, link: usize) -> Result<(Matrix3<f64>, Vector3<f
 
 impl BoneSegment {
     /// A segment of `geometry` on `links`, with the mass of each member link
-    /// spread along the bone in `slices` pieces. `kinematics` is a pose in
+    /// spread along the bone in `slices` pieces, each carrying its share of
+    /// the rest of the link's inertia. `kinematics` is a pose in
     /// which the geometry's frame is the reference link's frame and the
     /// members are in place (the reference pose).
     pub fn new(
@@ -325,21 +386,46 @@ impl BoneSegment {
             let mean = props.mass / length;
             let slope = 12.0 * props.mass * offset / length.powi(3);
             let piece = length / slices as f64;
+            let mut line = Vec::with_capacity(slices);
             for k in 0..slices {
                 let t = span[0] + (k as f64 + 0.5) * piece;
                 let at = com + geometry.axis * (t - along);
                 let world = o0 + r0 * at;
+                line.push((t, (mean + slope * (t - middle)) * piece));
                 masses.push(MassPoint {
                     link,
                     local: r.transpose() * (world - o),
                     mass: (mean + slope * (t - middle)) * piece,
+                    slice: None,
                 });
+            }
+            // What the line leaves out of the link's second moment of mass,
+            // in the link's frame, shared among the slices by their mass.
+            let axis = r.transpose() * r0 * geometry.axis;
+            let spread: f64 = line.iter().map(|(t, m)| m * (t - along).powi(2)).sum();
+            let missing =
+                second_moment(&props.inertia_about_com) - axis * axis.transpose() * spread;
+            for (k, &(t, m)) in line.iter().enumerate() {
+                let centre = masses[masses.len() - slices + k].local;
+                for (mass, local) in second_moment_set(props.mass, m, &centre, &missing) {
+                    masses.push(MassPoint {
+                        link,
+                        local,
+                        mass,
+                        slice: Some(t),
+                    });
+                }
             }
         }
         for &link in &links.distal {
             let props = skeleton.mass_properties(link)?;
             for (mass, local) in equimomental(props.mass, &props.com, &props.inertia_about_com) {
-                masses.push(MassPoint { link, local, mass });
+                masses.push(MassPoint {
+                    link,
+                    local,
+                    mass,
+                    slice: None,
+                });
             }
         }
         Ok(Self {
@@ -353,7 +439,11 @@ impl BoneSegment {
 
     /// Total mass the segment and everything beyond it carry, kg.
     pub fn carried_mass(&self) -> f64 {
-        self.masses.iter().map(|m| m.mass).sum()
+        self.masses
+            .iter()
+            .filter(|m| m.slice.is_none())
+            .map(|m| m.mass)
+            .sum()
     }
 
     /// Section loads, strains and the deflection of `target` (a link and a
@@ -397,7 +487,11 @@ impl BoneSegment {
             let world = kinematics.point(mass.link, &mass.local)?;
             let acceleration = motion.of(mass.link, &mass.local)?;
             if let Some(t) = place(mass.link, &world) {
-                items.push((t, world, (gravity - acceleration) * mass.mass));
+                items.push((
+                    mass.slice.unwrap_or(t),
+                    world,
+                    (gravity - acceleration) * mass.mass,
+                ));
             }
         }
         for load in loads {
@@ -475,5 +569,31 @@ mod tests {
         assert!((mass - 2.5).abs() < 1e-12);
         assert!((com - centre).amax() < 1e-12);
         assert!((found - inertia).amax() < 1e-12);
+    }
+
+    #[test]
+    fn a_second_moment_set_has_no_mass_and_the_asked_second_moment() {
+        // An indefinite second moment, as when a line spreads a body's mass
+        // further along the bone than the body does.
+        let rotation =
+            crate::spatial::rotation_about(&Vector3::new(-2.0, 1.0, 0.5).normalize(), 1.1);
+        let wanted = rotation
+            * Matrix3::from_diagonal(&Vector3::new(4e-3, -6e-3, 1e-3))
+            * rotation.transpose();
+        let centre = Vector3::new(0.02, 0.1, -0.05);
+        let (body, share) = (1.8, 0.03);
+        let points = second_moment_set(body, share, &centre, &wanted);
+        let mass: f64 = points.iter().map(|p| p.0).sum();
+        let first: Vector3<f64> = points.iter().map(|(m, p)| (p - centre) * *m).sum();
+        let found: Matrix3<f64> = points
+            .iter()
+            .map(|(m, p)| (p - centre) * (p - centre).transpose() * *m)
+            .sum();
+        assert!(mass.abs() < 1e-15);
+        assert!(first.amax() < 1e-15);
+        assert!((found - wanted * (share / body)).amax() < 1e-15);
+        for (m, _) in &points[..6] {
+            assert!((m.abs() - share / 6.0).abs() < 1e-15);
+        }
     }
 }

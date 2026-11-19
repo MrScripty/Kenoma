@@ -1061,3 +1061,24 @@ On `worktree-agent-ac216c26eef538e70` (base `7f60d8cf`; merged with `feature/acc
 - **Owner:**
   - whether to keep the elbow-flexor resize on the volume before the brachialis's aponeurosis follows the moved interface;
   - next rounds: the brachialis aponeurosis, then the triceps' shared sheets on the volume.
+
+## 2026-11-18 — Bone round 2 (lane B2): each body's real inertia in the section loads
+
+On `worktree-agent-ab7d2adb3b0ae621c` (base `cea1f7e4`, merged with `feature/accurate-arm-baseline` at `71b294d3`). Commit `28536550`. Report: addendum to `reports/bone-round1-strain.md`.
+
+- **Cause.** After wrist round 2's soft-tissue split, `the_section_loads_balance_the_skeletons_inverse_dynamics` failed: 0.0100 N·m of 8.0 N·m was unaccounted for.
+  - The line along each bone already carried the body's mass and centre of mass exactly. It did not carry the body's second moment of mass: it has none across the bone, and it spreads the mass along the bone further than the body does. For the humerus the line's moment along the axis is 0.0140 kg·m², against the body's 0.0085.
+  - That difference is indefinite, so no set of positive masses can carry it.
+- **Fix** (`biomech::bone::loads::second_moment_set`).
+  - Each slice gets a set of zero mass and zero first moment, carrying its share (by slice mass) of the link's missing second moment. Each link's mass, centre of mass and inertia are now exact.
+  - The set adds no weight. It adds only the inertial couple, and a cut never divides it.
+  - New unit test for the set.
+- **Result.**
+  - The balance residual is 0.0002 N·m, and the tolerance is unchanged.
+  - On the committed tissue curl, the central forearm peak goes from −1063 to −1062 µε. Per frame it changes by at most 2 µε and 0.002°.
+  - The hand error budget is unchanged to 0.01 mm: peak 3.70 mm (tissue curl), 4.40 mm (line curl).
+  - The humerus and every static value are unchanged.
+- **Checks.**
+  - Workspace tests (dev profile, before the merge): 1,222 passed and 9 failed, none in the bone code. The failures: wrist strength, supraspinatus fibre range, evoked twitch, real-elbow energy, two `arm` lab weight-curl tests, three `arm_part` chapter tables.
+  - After the merge, `bone_strain` passes 7 of 7.
+  - Clippy and fmt are clean. `./book/build.sh` built (wasm). Labcheck: 100 laboratories, 0 failed.
