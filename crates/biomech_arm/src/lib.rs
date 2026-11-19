@@ -14,8 +14,8 @@ pub mod cartilage_layers;
 pub mod definition;
 pub mod elbow_incongruity;
 pub mod elbow_seating;
-pub mod grasp;
 pub mod girdle;
+pub mod grasp;
 pub mod ligament_solids;
 pub mod radial_play;
 pub mod real_elbow;
@@ -532,6 +532,7 @@ impl Arm {
                 vector(&definition.gravity),
             )?;
             carry_on_girdle(found, &mut muscle_definitions)?;
+            muscle_definitions.extend(found.muscles.iter().cloned());
         }
 
         let activation = &definition.activation;

@@ -981,28 +981,34 @@ arch_muscles = ["supraspinatus", "infraspinatus"]
 articular_margin_deg = 75.0
 
 # The measured resting posture: ISB angles against the thorax with the arm at
-# the side, the mean of two bone-level studies weighted by number, and the
-# pooled between-person standard deviation.
+# the side, the scapula's frame built on TS, AI and the acromial angle AA as
+# the model's is (wu-isb-upper-limb-2005), the mean of the studies measured
+# in that frame weighted by number, and the pooled between-person standard
+# deviation (shoulder round 2, reports/shoulder-round2.md section 2).
+# ludewig2009 built its scapular frame on the acromioclavicular joint and
+# kolz2021 on the glenoid centre; both read about 15 degrees more protraction
+# than the ISB frame (kolz2020, 51 scapulae), which is why shoulder round 1's
+# composite (39.1 degrees) could not be met with the scapula on the ribs.
 [girdle.rest.scapula_protraction]
-mean = 39.1
-sd = 9.9
-note = "ludewig2009 Table I 41.1 (SE 2, n 12: 7 M 5 F, 29 y, bone pins, standing) and kolz2021data static arm-at-side trials 37.9 (SD 11.3, n 20: 10 M 10 F, 26 and 58 y, biplane fluoroscopy, lab frame as thorax; r14m section 3.2)"
+mean = 28.7
+sd = 7.0
+note = "matsumura2020 standing 30 (SD 6, n 100: 40 M 60 F, 43 y, upright CT, ISB frame on AA) and kolz2021data static arm-at-side trials re-expressed in the AA frame 22.3 (SD 10.7, n 20; tools/research/shoulder2/kolz_static_isb.py; lab frame as thorax), weighted by number; ludewig2009 (41.1, AC frame) left out of the scapula's angles"
 [girdle.rest.scapula_upward_rotation]
-mean = -1.9
-sd = 7.9
-note = "ludewig2009 5.4 (SE 1, n 12) and kolz2021data -6.3 (SD 9.5, n 20); the two disagree by 11.7 degrees, more than either spread; kolz2021's own thorax-referenced Table 1 starts lower still (-14 at 6 degrees of elevation)"
+mean = 9.9
+sd = 5.4
+note = "matsumura2020 standing 10 (SD 5, n 100) and kolz2021data in the AA frame 9.2 (SD 7.1, n 20), weighted by number"
 [girdle.rest.scapula_posterior_tilt]
-mean = -11.6
-sd = 7.2
-note = "ludewig2009 -13.5 (anterior tilt 13.5, SE 2, n 12) and kolz2021data -10.4 (SD 7.4, n 20)"
+mean = -8.3
+sd = 5.7
+note = "matsumura2020 standing anterior tilt 8 (SD 5, n 100) and kolz2021data in the AA frame -9.6 (SD 8.6, n 20), weighted by number"
 [girdle.rest.clavicle_retraction]
-mean = 19.2
-sd = 6.6
-note = "ludewig2009 19.2 (SE 2, n 11); no other bone-level measurement read"
+mean = 22.6
+sd = 5.2
+note = "matsumura2020 standing 23 (SD 5, n 100) and ludewig2009 19.2 (SE 2, n 11; the clavicle's frame SC to AC, as ISB), weighted by number"
 [girdle.rest.clavicle_elevation]
-mean = 5.9
-sd = 3.3
-note = "ludewig2009 5.9 (SE 1, n 11); no other bone-level measurement read"
+mean = 6.9
+sd = 3.9
+note = "matsumura2020 standing 7 (SD 4, n 100) and ludewig2009 5.9 (SE 1, n 11), weighted by number"
 
 # r14m section 3.3's composite rhythm, degrees per degree of humerothoracic
 # elevation (the range of each is in that table).
@@ -1035,6 +1041,22 @@ kind = "chosen"
 source = "saul2015"
 note = "The girdle carries no mass, as when it was part of the massless thorax: saul2015's 0.156 and 0.704 kg are model values, and with no girdle muscles in the model the shoulder's muscles would have to lift them. The muscles that cross the shoulder do the girdle's work of raising the arm, as in every rhythm-driven model (R6)."
 
+# The capsule's measured restraint (shoulder round 2): capsule and
+# coracohumeral ligament only, 3 N m of external-rotation torque at 60
+# degrees of glenohumeral abduction reached 52 degrees (moore2010, full, one
+# male shoulder of 45 y) and 57.3 degrees in a second (drury2011, full, 66 y,
+# same rig): 54.7 degrees, their mean. A check of the lines below, printed
+# in the build report and held by atlas_shoulder.rs; nothing is fitted to it.
+# The same rig's strain-free reference, the capsule inflated at 60 degrees
+# of abduction and 10 degrees of external rotation (moore2010, drury2011),
+# gives the anterior lines their zero-load lengths.
+[girdle.capsule_fit]
+abduction_deg = 60.0
+external_deg = 54.7
+torque_nm = 3.0
+source = "moore2010"
+note = "moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal)."
+
 # Six lines of the glenohumeral capsule (R18c sections 2.3, 2.4 and 6
 # step 5). Clock positions: dekker2020 (abstract) and nourissat2024 (full),
 # 12 superior and 3 anterior. Rotation: positive is internal.
@@ -1042,7 +1064,7 @@ note = "The girdle carries no mass, as when it was part of the massless thorax: 
 name = "superior_glenohumeral"
 glenoid_clock = 12.6
 humerus_clock = 1.3
-taut_deg = [{ shoulder_rotation = -40.0 }]
+taut_gh = [{ rotation = -40.0 }]
 stiffness_n_per_mm = 17.4
 # R18c (derived): 31.6 mm is the length at which menze2025's per-strain
 # stiffness matches boardman1996's measured 17.4 N/mm.
@@ -1056,7 +1078,7 @@ note = "Structural stiffness 17.4 N/mm (boardman1996, via R18c section 2.4), wit
 [[girdle.capsule]]
 name = "coracohumeral"
 humerus_clock = 12.3
-taut_deg = [{ shoulder_rotation = -40.0 }]
+taut_gh = [{ rotation = -40.0 }]
 stiffness_n_per_mm = 36.7
 # R18c (derived), as for the superior ligament: 29.9 mm.
 length_mm = 29.9
@@ -1070,7 +1092,8 @@ note = "Structural stiffness 36.7 N/mm (boardman1996, via R18c). From the latera
 name = "middle_glenohumeral"
 glenoid_clock = 2.2
 humerus_clock = 2.9
-taut_deg = [{ shoulder_abduction = 45.0, shoulder_rotation = -60.0 }]
+taut_gh = [{ abduction = 45.0, rotation = -60.0 }]
+strain_free_gh = { abduction = 60.0, rotation = -10.0 }
 veronda_westmann = { c1_mpa = 0.36, c2 = 4.6, width_mm = 16.4, thickness_mm = 1.8 }
 [[girdle.capsule.provenance]]
 of = "line"
@@ -1082,7 +1105,11 @@ note = "No material test of the middle glenohumeral ligament was read: the anter
 name = "inferior_glenohumeral_anterior"
 glenoid_clock = 3.8
 humerus_clock = 4.6
-taut_deg = [{ shoulder_abduction = 90.0, shoulder_rotation = -81.0 }, { shoulder_rotation = -97.0 }]
+# nourissat2024 (full): fully taut at 97 +/- 9 degrees of external rotation
+# adducted and 81 +/- 19 at 90 degrees of abduction, against the glenoid.
+taut_gh = [{ rotation = -97.0 }, { abduction = 90.0, rotation = -81.0 }]
+end_of_stretch = true
+strain_free_gh = { abduction = 60.0, rotation = -10.0 }
 veronda_westmann = { c1_mpa = 0.36, c2 = 4.6, width_mm = 14.0, thickness_mm = 1.8 }
 # nourissat2024 (full): 47 +/- 6 mm.
 length_mm = 47.0
@@ -1096,7 +1123,10 @@ note = "Averaged-curve Veronda-Westmann fit of the anterior band, C1 0.36 MPa, C
 name = "inferior_glenohumeral_posterior"
 glenoid_clock = 8.2
 humerus_clock = 8.25
-taut_deg = [{ shoulder_abduction = 90.0, shoulder_rotation = 64.0 }]
+# nourissat2024 (full): fully taut at 64 +/- 9 degrees of internal rotation
+# adducted, and at 87 +/- 10 degrees of abduction in neutral rotation.
+taut_gh = [{ rotation = 64.0 }, { abduction = 87.0 }]
+end_of_stretch = true
 veronda_westmann = { c1_mpa = 0.16, c2 = 9.3, width_mm = 16.0, thickness_mm = 1.0 }
 # nourissat2024 (full): 54 +/- 7 mm.
 length_mm = 54.0
@@ -1104,7 +1134,7 @@ length_mm = 54.0
 of = "line"
 kind = "derived"
 source = "voycheck2010"
-note = "No posterior-band fit was read: the axillary pouch's averaged-curve Veronda-Westmann fit, C1 0.16 MPa, C2 9.3 (voycheck2010, full: 20 specimens, 10 F 10 M, 53 +/- 9 y), over the band's 16 x 1.0 mm (nourissat2024). Taut at 64 +/- 9 degrees of internal rotation (nourissat2024), read as with the arm abducted 90 degrees; nourissat2024 also gives 87 +/- 10 degrees of abduction, which R18c does not tie to a rotation and which this geometry cannot meet with the same length (the band would be 30 mm long there), so it is not used. Zero-load is the measured length 54 mm in that posture. R18c's derived stiffness: about 12 N/mm."
+note = "No posterior-band fit was read: the axillary pouch's averaged-curve Veronda-Westmann fit, C1 0.16 MPa, C2 9.3 (voycheck2010, full: 20 specimens, 10 F 10 M, 53 +/- 9 y), over the band's 16 x 1.0 mm (nourissat2024). Fully taut (the end of its stretch, judged by eye under hand force) at 64 +/- 9 degrees of internal rotation with the arm adducted and at 87 +/- 10 degrees of abduction in neutral rotation (nourissat2024, full text, read in shoulder round 2; shoulder round 1 read the first as at 90 degrees of abduction and left the second out). The humeral end is placed so that the band is 54 mm long in the first. R18c's derived stiffness: about 12 N/mm."
 
 [[girdle.capsule]]
 name = "posterior_capsule"
@@ -1117,3 +1147,144 @@ of = "line"
 kind = "derived"
 source = "voycheck2010"
 note = "Posterior capsule's averaged-curve Veronda-Westmann fit, C1 0.34 MPa, C2 8.5 (voycheck2010, full, 18 specimens), over 2.22 mm (posterior thickness, ciccone2000, abstract) and a chosen 20 mm strip. Clock position (9:30) and taut posture (90 degrees of flexion with 45 degrees of internal rotation, the posterior tightness posture) chosen; no measured taut angle was read."
+
+# The girdle's own muscles (shoulder round 2, reports/shoulder-round2.md).
+# Each is a line from the thorax to the clavicle or the scapula, measured on
+# its atlas surface (crates/arm_builder/src/girdle_muscles.rs); they are in
+# the arm only with `Girdle::Rhythm`. Optimal fibre lengths are the
+# force-weighted means of the Dynamic Arm Simulator's elements of each part
+# (chadwick2014, model file das3.osim, read in full), whose architecture is
+# Klein Breteler et al. 1999's measurement of one embalmed man by laser
+# diffraction of sarcomere lengths (kleinbreteler1999, abstract; its table
+# is paywalled and not read); Ruggiero et al. 2016's fascicles (one donor of
+# 104 years) are shorter than any muscle's origin-to-insertion span and are
+# not used for length. Pennation: ruggiero2016 where it measured a value that
+# fits the muscle's form, otherwise none, as in every shoulder model read.
+[[girdle.muscles]]
+name = "trapezius_descending"
+mesh = "FJ1521"
+origin = { files = ["FJ3176", "FJ3177", "FJ3161", "FJ3164", "FJ3167", "FJ3170", "FJ3172"], midline_mm = 5.0 }
+insertion = { bone = "clavicle" }
+fibres = { optimal_fibre_length_m = 0.159, pennation_deg = 0.0, source = "chadwick2014", locator = "das3.osim, trap_clav_1 and _2 (97 and 47 N; 0.1547 and 0.1680 m), force-weighted: 0.159 m, from kleinbreteler1999. The raw (not sarcomere-normalised) fascicles of the clavicular part are 12.0 cm in 20 donors of 69 to 83 years (delapaz2023, full: 11.7, 10.7, 13.9, 11.8 cm in four groups of five), shorter. Pennation none (chosen: a strap-like part; delapaz2023 reports 0 to 50 degrees and does not use it)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.778
+tendon = "unmeasured"
+note = "Descending (upper) part of trapezius, from the nuchal ligament and the cervical spinous processes (the atlas draws no occiput) to the lateral third of the clavicle."
+
+[[girdle.muscles]]
+name = "trapezius_transverse"
+mesh = "FJ1554"
+origin = { files = ["FJ3172", "FJ3158", "FJ3160", "FJ3163"], midline_mm = 5.0 }
+insertion = { bone = "scapula" }
+fibres = { optimal_fibre_length_m = 0.1015, pennation_deg = 0.0, source = "chadwick2014", locator = "das3.osim, trap_scap_1 to _8, the elements from C7 and the upper thoracic spine onto the acromion and the spine of the scapula (1081 N; 0.0770 to 0.1446 m), force-weighted: 0.1015 m, from kleinbreteler1999. Pennation none (chosen; ruggiero2016's 43.5 degrees for the whole trapezius does not fit a flat muscle)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.73
+tendon = "unmeasured"
+note = "Transverse (middle) part of trapezius, from C7 to T3 to the acromion and the spine of the scapula."
+
+[[girdle.muscles]]
+name = "trapezius_ascending"
+mesh = "FJ1520"
+origin = { files = ["FJ3163", "FJ3166", "FJ3169", "FJ3171", "FJ3173", "FJ3174", "FJ3175", "FJ3154", "FJ3155", "FJ3156"], midline_mm = 5.0 }
+insertion = { bone = "scapula" }
+fibres = { optimal_fibre_length_m = 0.119, pennation_deg = 0.0, source = "chadwick2014", locator = "das3.osim, trap_scap_9 to _11 (123, 81, 92 N; 0.1011, 0.1264, 0.1355 m), force-weighted: 0.119 m, from kleinbreteler1999. Pennation none (chosen)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.78
+tendon = "unmeasured"
+note = "Ascending (lower) part of trapezius, from the thoracic spinous processes T3 to T12 to the tubercle at the root of the spine of the scapula."
+
+[[girdle.muscles]]
+name = "rhomboid_minor"
+mesh = "FJ1537"
+origin = { files = ["FJ3170", "FJ3172", "FJ3158"], midline_mm = 5.0 }
+insertion = { bone = "scapula" }
+fibres = { optimal_fibre_length_m = 0.0986, pennation_deg = 0.0, source = "chadwick2014", locator = "das3.osim, rhomboid_1, the element that inserts at the root of the spine (0.0986 m), from kleinbreteler1999. ruggiero2016's 3.6 cm rests on a misprinted sarcomere length (7.02 micrometres) and is not used. Pennation 0 (ruggiero2016, measured)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.87
+tendon = "unmeasured"
+note = "Rhomboid minor, from the lower nuchal ligament and the spinous processes of C7 and T1 to the medial border of the scapula at the root of its spine."
+
+[[girdle.muscles]]
+name = "rhomboid_major"
+mesh = "FJ1536"
+origin = { files = ["FJ3158", "FJ3160", "FJ3163", "FJ3166", "FJ3169"], midline_mm = 5.0 }
+insertion = { bone = "scapula" }
+fibres = { optimal_fibre_length_m = 0.120, pennation_deg = 0.0, source = "chadwick2014", locator = "das3.osim, rhomboid_2 to _5, the elements down the medial border below the spine (383 N; 0.1077 to 0.1267 m), force-weighted: 0.120 m, from kleinbreteler1999. ruggiero2016 measured 5.8 cm fascicle pieces in one donor of 104 years. Pennation 0 (ruggiero2016, measured)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.74
+tendon = "unmeasured"
+note = "Rhomboid major, from the spinous processes of T2 to T5 to the medial border of the scapula below its spine."
+
+[[girdle.muscles]]
+name = "levator_scapulae"
+mesh = "FJ1532"
+origin = { files = ["FJ3176", "FJ3177", "FJ3161", "FJ3164"] }
+insertion = { bone = "scapula" }
+fibres = { optimal_fibre_length_m = 0.143, pennation_deg = 0.0, source = "chadwick2014", locator = "das3.osim, lev_scap_1 and _2 (96 and 104 N; 0.1578 and 0.1302 m), force-weighted: 0.143 m, from kleinbreteler1999. Pennation none (chosen, as in every model read)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.885
+tendon = "unmeasured"
+note = "Levator scapulae, from the transverse processes of C1 to C4 to the superior angle of the scapula."
+
+[[girdle.muscles]]
+name = "serratus_anterior_superior"
+mesh = "FJ1459"
+share = 0.146
+share_note = "This part stands for 0.146 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (9.5, 10.4, 16.4 cm): 12.35, 22.88 and 49.2, of 84.43 (our arithmetic)."
+origin = { files = ["FJ3334", "FJ3336"], far_end_mm = 20.0 }
+insertion = { bone = "scapula", height = [0.8, 1.0] }
+on_ribs = true
+fibres = { optimal_fibre_length_m = 0.095, pennation_deg = 16.8, source = "chadwick2014", locator = "das3.osim, serr_ant_10 to _12, the elements from the upper ribs to the superior angle, dominated by serr_ant_12 (112 N, 0.0945 m); seth2019 takes 0.0945 m for its superior part; from kleinbreteler1999. Pennation 16.8 degrees, measured for the whole muscle in one donor (ruggiero2016)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.971
+tendon = "unmeasured"
+note = "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018)."
+
+[[girdle.muscles]]
+name = "serratus_anterior_middle"
+mesh = "FJ1459"
+share = 0.271
+share_note = "This part stands for 0.271 of the surface's volume (see the superior division)."
+origin = { files = ["FJ3336", "FJ3338"], far_end_mm = 20.0 }
+insertion = { bone = "scapula", height = [0.3, 0.8] }
+on_ribs = true
+fibres = { optimal_fibre_length_m = 0.104, pennation_deg = 16.8, source = "chadwick2014", locator = "das3.osim, serr_ant_4 to _11, the elements to the medial border (559 N; 0.066 to 0.129 m), force-weighted: 0.104 m, from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.93
+tendon = "unmeasured"
+note = "Middle division of serratus anterior, from the lower slip of the second rib and the third rib to the medial border of the scapula (webb2018)."
+
+[[girdle.muscles]]
+name = "serratus_anterior_inferior"
+mesh = "FJ1459"
+share = 0.583
+share_note = "This part stands for 0.583 of the surface's volume (see the superior division)."
+origin = { files = ["FJ3340", "FJ3342", "FJ3344", "FJ3346", "FJ3347", "FJ3348"], far_end_mm = 20.0 }
+insertion = { bone = "scapula", height = [0.0, 0.3] }
+on_ribs = true
+fibres = { optimal_fibre_length_m = 0.164, pennation_deg = 16.8, source = "chadwick2014", locator = "das3.osim, serr_ant_1 to _3, the elements from the lower ribs to the inferior angle (276 N; 0.162 to 0.167 m), force-weighted: 0.164 m; seth2019's inferior part 0.1587 m; from kleinbreteler1999. Pennation 16.8 degrees (ruggiero2016, whole muscle)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.933
+tendon = "unmeasured"
+note = "Inferior division of serratus anterior, from the fourth to the ninth ribs to the costal surface of the inferior angle (webb2018)."
+
+[[girdle.muscles]]
+name = "pectoralis_minor"
+mesh = "FJ1456"
+origin = { files = ["FJ3338", "FJ3340", "FJ3342"] }
+insertion = { bone = "scapula" }
+fibres = { optimal_fibre_length_m = 0.108, pennation_deg = 11.8, source = "chadwick2014", locator = "das3.osim, pect_min_1 to _4 (307 N; 0.0765 to 0.1381 m), force-weighted: 0.108 m, from kleinbreteler1999; ruggiero2016 measured 9.0 cm (normalised to 2.7 micrometres) in one donor of 104 years. Pennation 11.8 degrees (ruggiero2016, measured)" }
+operating = "middle"
+# das3.osim (chadwick2014): optimal fibre length over optimal fibre length plus tendon slack length, force-weighted over the elements named.
+fibre_share_of_path = 0.75
+tendon = "unmeasured"
+note = "Pectoralis minor, from the third to fifth ribs to the coracoid process."
