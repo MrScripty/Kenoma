@@ -1004,7 +1004,7 @@ enum Surfaces {
     /// (`models/arm/volume/arm-surfaces.json`, round P13): neighbours share
     /// their vertices where they meet, so they are written as built, neither
     /// thinned nor relaxed (`tissue-volume.json`).
-    Volume(arm_volume::file::SurfaceFile),
+    Volume(Box<arm_volume::file::SurfaceFile>),
 }
 
 /// The volume's shared surfaces of the bodies it was built for.
@@ -1028,13 +1028,44 @@ pub fn build_volume(
         arm,
         &Options::new(),
         check,
-        &Surfaces::Volume(file),
+        &Surfaces::Volume(Box::new(file)),
         // Tissue round 14 scales the atlas surfaces only: the volume's
         // shared surfaces belong to the volume's own rules (`arm_volume`),
         // and scaling one would open gaps against its neighbours.
         &Sizes::new(),
     )
     .map(|_| ())
+}
+
+/// Round V2: the muscles that end on a common tendon the volume gives to
+/// another body (`arm-surfaces.json`, `joined`) insert on that body where
+/// they lie on the tendon, and lose their footprint on the bone.
+fn volume_joins(
+    spec: &mut TissueSpec,
+    file: &arm_volume::file::SurfaceFile,
+) -> Result<(), BuildError> {
+    for joined in &file.joined {
+        for name in &joined.ending_on_it {
+            let muscle = spec
+                .muscles
+                .iter_mut()
+                .find(|m| &m.name == name)
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "the volume's tendon `{}` names `{name}`, which the specification does not have",
+                        joined.label
+                    ))
+                })?;
+            muscle.insertion = EndSpec {
+                bone: None,
+                muscle: Some(joined.into.clone()),
+                region: Region::Footprint,
+            };
+            spec.footprints
+                .retain(|f| !(&f.muscle == name && f.end == FootprintEnd::Insertion));
+        }
+    }
+    Ok(())
 }
 
 impl Surfaces {
@@ -1080,6 +1111,12 @@ fn build_from(
 ) -> Result<TissueExtras, BuildError> {
     let mut extras = TissueExtras::default();
     let mut spec: TissueSpec = toml::from_str(&read(&arm_directory.join("tissue-spec.toml"))?)?;
+    // Round V2 (volume path only): a muscle that ends on a common tendon the
+    // volume gives to another body is tied to that body there, as the short
+    // head of biceps is to the long head; its footprint on the bone goes.
+    if let Surfaces::Volume(file) = source {
+        volume_joins(&mut spec, file)?;
+    }
     for name in options {
         let named = |option: &Option<String>| option.as_deref() == Some(name.as_str());
         let known = spec
@@ -1128,6 +1165,42 @@ fn build_from(
         }
         bone_meshes.insert(&bone.name, mesh.clone());
         bones.insert(&bone.name, (Bone::new(&bone.name, vec![mesh])?, bone));
+    }
+    // Round V2 (volume path only): the soft tissues the volume gives to the
+    // solver as rigid obstacles, after the bones; not used for attachments.
+    if let Surfaces::Volume(file) = source {
+        for obstacle in &file.obstacles {
+            if !arm
+                .bodies
+                .iter()
+                .any(|body| body.name == obstacle.carried_by)
+            {
+                return Err(BuildError::Spec(format!(
+                    "the volume's obstacle `{}` is carried by `{}`, which the arm does not have",
+                    obstacle.name, obstacle.carried_by
+                )));
+            }
+            let mesh = TriangleMesh::new(
+                obstacle
+                    .vertices
+                    .iter()
+                    .map(|v| Vector3::new(v[0], v[1], v[2]))
+                    .collect(),
+                obstacle.triangles.clone(),
+            )
+            .map_err(|error| {
+                BuildError::Atlas(format!(
+                    "the volume's obstacle `{}`: {error}",
+                    obstacle.name
+                ))
+            })?;
+            obstacles.push(TissueBoneDefinition {
+                name: obstacle.name.clone(),
+                body: obstacle.carried_by.clone(),
+                atlas_file: "the labelled volume (models/arm/volume/arm-surfaces.json)".into(),
+                surface: surface_definition(&as_written(&mesh, &obstacle.name)?),
+            });
+        }
     }
     // The landmarks footprints are measured from, and the ulna's axis.
     let ulna = bone_meshes
@@ -1327,6 +1400,35 @@ fn build_from(
             .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", muscle.name)))?;
         as_targets.insert(&muscle.name, Bone::new(&muscle.name, vec![mesh.clone()])?);
         surfaces.push(Surface::new(mesh));
+    }
+    // Round V2 (volume path only): a muscle ending on a common tendon lies
+    // on the tendon itself, not on the belly of the body that carries it.
+    if let Surfaces::Volume(file) = source {
+        for joined in &file.joined {
+            let (vertices, triangles) = file.body(&joined.label).ok_or_else(|| {
+                BuildError::Atlas(format!("the volume has no `{}`", joined.label))
+            })?;
+            let mesh = TriangleMesh::new(
+                vertices
+                    .iter()
+                    .map(|v| Vector3::new(v[0], v[1], v[2]))
+                    .collect(),
+                triangles,
+            )
+            .map_err(|error| {
+                BuildError::Atlas(format!("surface of `{}`: {error}", joined.label))
+            })?;
+            let (key, _) = as_targets
+                .get_key_value(joined.into.as_str())
+                .ok_or_else(|| {
+                    BuildError::Spec(format!("the volume's tendon `{}` is carried by `{}`, which the specification does not have", joined.label, joined.into))
+                })?;
+            let key = *key;
+            as_targets.insert(
+                key,
+                Bone::new(&joined.into, vec![as_written(&mesh, &joined.label)?])?,
+            );
+        }
     }
 
     // The septa, constructed on their bone; they reach out as far as the

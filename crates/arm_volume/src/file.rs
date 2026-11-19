@@ -10,6 +10,7 @@ use std::fmt::Write as _;
 
 use serde::Deserialize;
 
+use crate::rules::TendonRule;
 use crate::sources::atlas_to_world;
 use crate::{Built, VolumeError};
 
@@ -36,6 +37,34 @@ pub struct SurfaceFile {
     pub labels: Vec<FileLabel>,
     pub vertices: Vec<[f64; 3]>,
     pub interfaces: Vec<FileInterface>,
+    /// Round V2: labels a body carries in the builder (a common tendon),
+    /// with the muscles that end on them.
+    #[serde(default)]
+    pub joined: Vec<FileJoined>,
+    /// Round V2: soft tissues given to the solver as rigid obstacles, each
+    /// with its own closed surface (world frame, metres).
+    #[serde(default)]
+    pub obstacles: Vec<FileObstacle>,
+}
+
+/// A label carried by another body in the builder.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileJoined {
+    pub label: String,
+    pub into: String,
+    pub ending_on_it: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileObstacle {
+    pub name: String,
+    pub tissue: String,
+    pub carried_by: String,
+    pub source: String,
+    pub vertices: Vec<[f64; 3]>,
+    pub triangles: Vec<[u32; 3]>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -77,16 +106,20 @@ impl SurfaceFile {
     }
 
     /// The closed outward surface of the body `name` (world frame, metres),
-    /// vertices numbered locally.
+    /// vertices numbered locally, with the labels it carries (round V2).
     pub fn body(&self, name: &str) -> Option<BodySurface> {
-        let id = self.label(name)?.id;
+        let mut ids = vec![self.label(name)?.id];
+        for joined in self.joined.iter().filter(|j| j.into == name) {
+            ids.push(self.label(&joined.label)?.id);
+        }
         let mut local: HashMap<u32, u32> = HashMap::new();
         let mut vertices = Vec::new();
         let mut triangles = Vec::new();
         for interface in &self.interfaces {
-            let flip = if interface.a == id {
+            let (inside_a, inside_b) = (ids.contains(&interface.a), ids.contains(&interface.b));
+            let flip = if inside_a && !inside_b {
                 false
-            } else if interface.b == id {
+            } else if inside_b && !inside_a {
                 true
             } else {
                 continue;
@@ -145,9 +178,18 @@ fn rounded(x: f64) -> f64 {
 pub fn write(
     built: &Built,
     names: &[String],
+    tendons: &[TendonRule],
     settings: &[(String, String)],
 ) -> Result<String, VolumeError> {
     let volume = &built.volume;
+    // Round V2: a common tendon a builder body carries is written whole.
+    let mut names: Vec<String> = names.to_vec();
+    for tendon in tendons {
+        if names.contains(&tendon.carried_by) && !names.contains(&tendon.name) {
+            names.push(tendon.name.clone());
+        }
+    }
+    let names = &names;
     let mut wanted = BTreeSet::new();
     for name in names {
         wanted.insert(
@@ -248,7 +290,56 @@ pub fn write(
             triangles.join(",")
         );
     }
-    let _ = writeln!(out, " ]");
+    let joined: Vec<&TendonRule> = tendons.iter().filter(|t| names.contains(&t.name)).collect();
+    let has_more = !joined.is_empty() || !built.obstacles.is_empty();
+    let _ = writeln!(out, " ]{}", if has_more { "," } else { "" });
+    if has_more {
+        let _ = writeln!(out, " \"joined\": [");
+        for (i, t) in joined.iter().enumerate() {
+            let comma = if i + 1 < joined.len() { "," } else { "" };
+            let ending: Vec<String> = t.ending_on_it.iter().map(|m| quote(m)).collect();
+            let _ = writeln!(
+                out,
+                "  {{\"label\": {}, \"into\": {}, \"ending_on_it\": [{}]}}{comma}",
+                quote(&t.name),
+                quote(&t.carried_by),
+                ending.join(", ")
+            );
+        }
+        let _ = writeln!(out, " ],");
+        let _ = writeln!(out, " \"obstacles\": [");
+        for (i, o) in built.obstacles.iter().enumerate() {
+            let comma = if i + 1 < built.obstacles.len() {
+                ","
+            } else {
+                ""
+            };
+            let vertices: Vec<String> = o
+                .vertices
+                .iter()
+                .map(|&v| {
+                    let w = atlas_to_world(v);
+                    format!("[{}, {}, {}]", rounded(w[0]), rounded(w[1]), rounded(w[2]))
+                })
+                .collect();
+            let triangles: Vec<String> = o
+                .triangles
+                .iter()
+                .map(|t| format!("[{},{},{}]", t[0], t[1], t[2]))
+                .collect();
+            let _ = writeln!(
+                out,
+                "  {{\"name\": {}, \"tissue\": {}, \"carried_by\": {}, \"source\": {},\n   \"vertices\": [{}],\n   \"triangles\": [{}]}}{comma}",
+                quote(&o.name),
+                quote(&o.tissue),
+                quote(&o.carried_by),
+                quote(&o.source),
+                vertices.join(", "),
+                triangles.join(",")
+            );
+        }
+        let _ = writeln!(out, " ]");
+    }
     let _ = writeln!(out, "}}");
     Ok(out)
 }
