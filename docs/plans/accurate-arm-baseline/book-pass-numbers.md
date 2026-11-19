@@ -723,3 +723,31 @@ The tissue arm now has the 22 forearm and hand muscles without bodies as line mu
 - **A future section on the grasp:** in the tissue curl FDS + FDP carry up to 98.5 N halfway through the move, and FDS's pull across the elbow is at most 0.14 N·m. Most of the forearm muscles' elbow moment comes from the wrist flexors and extensors that arise at the epicondyles.
 
 **Done** (book catch-up pass 2026-11-19): `solving/inertia.md`:106 re-measured by running `measure_the_tissue_elbow_curling_a_two_kilogram_weight` (`--profile measure --features biomech/parallel`, 12 threads, the recording written to the scratchpad, not committed): MET, peak 110.2°, 0.15° off, stray 1.48° (0.98° in the lead-in), 5.78 N·m from the tissue and 1.15 N·m from the 22 line muscles at the end, 5,275 Newton iterations, 8.2 a solve, 0.40 and 0.39 mm, fibres 11.66 J, 10.33 J and 0.74 J on the skeleton, 1,063 s ("about 18 minutes"); the sentence on the forearm's muscles without bodies, with a link to `solving/line-and-tissue.md`; the comparison with the recording from before P17 dropped, keeping the amplification's tenth of a degree. `coupling.md`:130: checked, no change: it does not describe the arm as nine muscles (its numbers are of the arm without the tissue's mass). No other tissue chapter calls the arm nine muscles. The grasp section: covered by `arm/grasp.md`.
+
+## From carpus round 2 (the seated hand, the wrist in series, the pisiform as its own body; `reports/carpus-round2.md`)
+
+The default arm changed in the wrist and hand, so every wrist number moves. The elbow and shoulder numbers move only through the hand's 5 mm shift; section 7 of the report lists the quoted tests that moved.
+
+- **`book/src/arm/carpus.md`:28** ("one body carrying the atlas surfaces of the scaphoid, lunate, triquetrum and pisiform"): the row now carries three surfaces. The **pisiform** is its own body, the sesamoid in the tendon of flexor carpi ulnaris. It rides on the triquetrum with the row, by its own driven turns with the row's coupling.
+- **`arm/carpus.md`:34** ("No tendon is attached to it, so every muscle path, moment arm and strength of the arm is unchanged"): no longer true.
+  - The hand hangs from the row: two joints in series.
+  - FCU runs through the pisiform and on along the pisohamate and pisometacarpal ligaments to the hand.
+  - FCU's deviation moment arm is 11.0 mm, where it was 18.7 (`garland2018`: 11.7, SD 4.2).
+- **`arm/carpus.md`:72** ("The re-seated bones are kept for drawing and for the eight-bone wrist; the model's hand is …"): the hand now sits at its seated place, moved 5.25 mm (4.3 radial, 2.4 volar, 1.8 distal). Every bone is drawn there, and all 17 joint spaces of the built model lie inside the CT range.
+- **`arm/carpus.md`:78** ("The hand hung from the row … is built but not used: three tendons … would pass inside their wrapping cylinders"): this form is now the default. The cylinders were re-derived for the two joints, and no path passes inside one.
+- **`arm/carpus.md`, "What this model leaves out":** add two items.
+  - The pisiform's own motion: its ligaments' stretch is counted as the tendon's.
+  - How the soft tissue shares the hand's move: a linear rule over the carpus, a judgement.
+- **`book/src/arm/anatomy.md`:142–143** (FCU peak forces 259 and 202 N): now 193.6 and 151.0 N. They come from the volume measured in living adults (34.6 cm³, three MRI series pooled), not the atlas's 46.4 cm³.
+- **`arm/anatomy.md`:11, :26, :30, :222** (six rigid parts, five joints, six bodies): there are now seven bodies, counting the pisiform. The hand carries 23 surfaces, the row 3 and the pisiform 1. There are still seven coordinates.
+- **`book/src/muscle/whole-arm-1d.md`:258–264** (the wrist strength table: 7.6, 11.8, 17.9 and 15.7 N·m):
+  - extension 8.2 N·m (at 45° of extension);
+  - radial deviation 11.6 (at 40° of ulnar deviation);
+  - ulnar deviation **15.0** (+2.5 SD, inside the test's window);
+  - flexion 14.8 at 40° of flexion; the flexion peak is 17.1 N·m at 35° of extension (it was 19.3 at 50°).
+
+  The sentence on ulnar deviation should name the main remaining excess: the strength rule activates the finger muscles fully (R19c).
+- **`whole-arm-1d.md`:252** (ten of twelve Garland moment arms within 2 SD): the count is unchanged. The values move: FCU deviation 10.8 mm, ECU 25.2 mm, ECRL −15.5 mm.
+- **`whole-arm-1d.md`, fibre lengths:** palmaris longus now shortens to 0.398 of its optimal length with the elbow and wrist fully flexed. The test fails by 0.002; this is an owner decision.
+- **Spec findings** "Wrist strength" and "Wrist moment arms" (`models/arm/spec.toml`): they still carry the base numbers and need re-measuring in the book pass.
+- **Glossary:** **sesamoid** (a bone inside a tendon, such as the pisiform or the patella), and the **pisohamate and pisometacarpal ligaments**.
