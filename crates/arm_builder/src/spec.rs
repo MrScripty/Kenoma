@@ -515,6 +515,34 @@ pub struct WrapSpec {
     /// then held on the cylinder and does not bowstring.
     #[serde(default)]
     pub held_by: Option<HeldBy>,
+    /// For an elbow surface: the muscle's layer over the bone where it
+    /// crosses the joint line, measured in living or whole arms. The radius
+    /// is then the bone's surface there, from the axis, plus the gap and
+    /// half the muscle's thickness (muscle refit round), in place of the
+    /// atlas surface's own thickness.
+    #[serde(default)]
+    pub layer: Option<LayerSpec>,
+}
+
+/// A muscle's measured layer over a bone at a joint line.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LayerSpec {
+    /// Thickness of the muscle where it crosses the joint line, in mm.
+    pub thickness_mm: f64,
+    /// Cartilage, capsule and fat between the bone and the muscle, in mm.
+    pub gap_mm: f64,
+    pub source: String,
+    pub note: String,
+    /// An interim radius, in mm, used in place of the layer's while the
+    /// layer rests on too few measurements; the layer's is reported beside
+    /// it and must agree within `interim_sd_mm`.
+    #[serde(default)]
+    pub interim_radius_mm: Option<f64>,
+    #[serde(default)]
+    pub interim_sd_mm: Option<f64>,
+    #[serde(default)]
+    pub interim_source: Option<String>,
 }
 
 /// What holds a tendon on its wrapping surface, and the evidence for it.

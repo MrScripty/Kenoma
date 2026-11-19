@@ -422,7 +422,7 @@
       "name": "biceps_long",
       "peak_force": 310.431208358,
       "optimal_fibre_length": 0.116,
-      "tendon_slack_length": 0.2150329471,
+      "tendon_slack_length": 0.215043108,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.11,
       "points": [
@@ -481,7 +481,7 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0154650899,
+              "radius": 0.0155170404,
               "sense": "negative",
               "least_turn": -1.5062432925
             }
@@ -556,7 +556,7 @@
       "name": "biceps_short",
       "peak_force": 211.4995333543,
       "optimal_fibre_length": 0.132,
-      "tendon_slack_length": 0.1689379055,
+      "tendon_slack_length": 0.1689464478,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.11,
       "points": [
@@ -607,7 +607,7 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0154650899,
+              "radius": 0.0155170404,
               "sense": "negative",
               "least_turn": -1.5165037702
             }
@@ -682,7 +682,7 @@
       "name": "brachialis",
       "peak_force": 756.5933608652,
       "optimal_fibre_length": 0.086,
-      "tendon_slack_length": 0.0177384694,
+      "tendon_slack_length": 0.0197313074,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -719,7 +719,7 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0114999291,
+              "radius": 0.0156,
               "sense": "negative",
               "least_turn": -1.232541313
             }
@@ -769,7 +769,7 @@
       "name": "brachioradialis",
       "peak_force": 164.9483090911,
       "optimal_fibre_length": 0.173,
-      "tendon_slack_length": 0.0535311442,
+      "tendon_slack_length": 0.0537566421,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -806,7 +806,7 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0131567812,
+              "radius": 0.0140513775,
               "sense": "negative",
               "least_turn": -1.1826405923
             }
@@ -1310,7 +1310,7 @@
       "name": "extensor_carpi_radialis_longus",
       "peak_force": 158.5542256488,
       "optimal_fibre_length": 0.081,
-      "tendon_slack_length": 0.2080878448,
+      "tendon_slack_length": 0.2079107847,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -1355,7 +1355,7 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0049433496,
+              "radius": 0.0040115827,
               "sense": "negative",
               "least_turn": -0.8976759242
             }
@@ -5415,12 +5415,12 @@
     "tendon_slack_lengths": [
       {
         "muscle": "biceps_long",
-        "tendon_slack_length": 0.2194012925,
+        "tendon_slack_length": 0.2194114534,
         "note": "The fixed-girdle value 215.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+4.4 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
       },
       {
         "muscle": "biceps_short",
-        "tendon_slack_length": 0.1717613352,
+        "tendon_slack_length": 0.1717705262,
         "note": "The fixed-girdle value 168.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.8 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
       },
       {
