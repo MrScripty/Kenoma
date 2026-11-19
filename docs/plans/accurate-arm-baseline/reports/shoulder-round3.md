@@ -244,7 +244,15 @@ Supraspinatus with the girdle fixed still fails at 0.38.
 - With the girdle fixed, the arm changes deliberately (items 2, 3 and 5).
 - `tissue.json` is byte for byte the base's.
 
-Workspace tests, clippy, the book build and labcheck are in the ledger entry.
+**Checks after merging the base at 8b5a3289:**
+
+- **Workspace (measure profile):** 1,250 passed, 12 failed.
+  - Three known model disagreements: wrist strength, supraspinatus with the fixed girdle, the evoked twitch.
+  - The specific-tension refit (section 3).
+  - Five chapter-number tests (book pass).
+  - The grasp lab's source text, not this round's.
+  - The two desktop headless renders of the shoulder-girdle lab (corner pixel and labels). The browser labcheck renders that lab correctly. The cause was not established.
+- **Other checks:** clippy clean; `arm_builder --check` OK; `sources.py check` ok; `./book/build.sh` built; labcheck 109, 0 failed.
 
 ## Sources
 

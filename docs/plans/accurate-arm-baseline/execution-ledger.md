@@ -1208,7 +1208,14 @@ On `worktree-agent-a372600f9e41c2e0c` (base `feature/accurate-arm-baseline` at `
   - The model's trend is still the wrong way and the values are 3–9 times smaller.
 - **6. Default:** `Girdle::Fixed` stays. Blockers: the four cuff signs with the girdle moving, the lower serratus at rest, the middle subscapularis's corner, the rest fit. Supraspinatus passes moving (0.42–1.47) and fails fixed (0.38, known).
 - **Whole-arm task (fixed girdle) re-quoted:** grasp 0.40° / 9.90 J and 0.32° / 10.51 J; welded 0.34° / 9.96 J and 0.46° / 10.60 J; front deltoid 0.69, middle 0.54, upper infraspinatus 0.54.
-- **Checks:** CHECKS_PLACEHOLDER
+- **Checks:** after merging the base at `8b5a3289`:
+  - **Workspace (measure profile):** 1,250 passed, 12 failed.
+    - Known model disagreements: wrist strength, supraspinatus with the fixed girdle, the evoked twitch.
+    - New and intended: the specific-tension refit (1.197, outside one SE; owner's decision).
+    - Chapter numbers that moved (book pass): `shoulder_girdle_reproduces_the_worked_example`, `every_path_is_in_the_chapter_tables…`, `joint_levers_steps…` (no readout for `subscapularis`, now three paths), `fit_to_person_shows…` and `fit_to_person_steps…`.
+    - Not this round's, as far as checked: `every_lab_source_is_in_the_registry` (the grasp coordinate's provenance text, unchanged by this round). It also fails on the merged base files.
+    - Not resolved: the two `kenoma_desktop` headless renders fail on the shoulder-girdle lab (corner pixel not background, no labels). The browser labcheck renders the same lab correctly. Whether the steeper tilt causes it was not established.
+  - **Other checks:** `arm_builder --check` OK; clippy clean; `cargo fmt` clean on every touched file (`elbow/seating.rs` was already unformatted); `sources.py check` 1,899 ok; `./book/build.sh` built; labcheck 109, 0 failed.
 - **For the owner:**
   - the serratus's operating length or fibre bound;
   - insertion bands over the whole cuff footprint, or `vanbeesel2025`'s meshes;
