@@ -308,6 +308,51 @@ kind = "pooled"
 source = "kamineni2015-brachialis"
 note = "Pooled (modelling round M-B, 2026-11-16; register finding brachialis-footprint-length): the specimen-weighted mean of the two full-text series of the ulnar footprint's length, (32.2 x 23 + 27.9 x 11) / 34 = 30.8 mm (our arithmetic): Kamineni et al. 2015, projected length along the ulna 32.2 +/- 3.6 mm in 23 digitised sides of formalin-preserved donors of 81 y (68-92), 11 M and 12 F (Table 2; surface length 33.3 mm; read in full), and Cucchi et al. 2022 (registry id cucchi2022, read in full), 27.9 +/- 2.1 mm in 11 fresh-frozen specimens of 73 y, 4 M and 7 F. Cage et al. 1995's 26.3 mm (abstract only) is left out. Until round M-B the footprint was Kamineni's 32.2 mm alone, the largest of the three, 1.2 to 2 of the others' SDs above them; calliper and digitiser lengths may differ in where they end the footprint."
 
+# Tissue round 16 (reports/tissue-round16.md), behind the option
+# `brachialis_origin`: brachialis bound to the humerus over its whole
+# contact down to Gray's lower limit, in place of the fibre-span rule (which
+# leaves free the part of the contact nearer the insertion than the line
+# muscle's fibres are long). Its fibres from the distal origin then end on
+# the superficial aponeurosis close by, as R13a (section 3) finds they must.
+[[footprints]]
+option = "brachialis_origin"
+muscle = "brachialis"
+end = "origin"
+from = "lateral_epicondyle"
+
+[footprints.start]
+value_mm = 29.5
+kind = "constructed"
+source = "gray1918"
+note = "Brachialis arises from the front of the humerus 'to within about 2.5 cm of the articular margin' (Gray 1918, pp. 444-445, read in full; R13a section 1.1: no source gives the lower limit in millimetres). With the trochlea's top 4.5 mm above the middle of the epicondyles on the atlas (constructed in round 9, as for the medial head of triceps), the binding starts 29.5 mm above (our arithmetic), measured up the humerus's axis from the lateral epicondyle (the epicondyles lie within a few millimetres of one level on the atlas)."
+
+# Tissue round 16 (roadmap step 2, R18g), behind the option
+# `biceps_groove_slide`: the long tendon of biceps is not held to the
+# humerus in the groove; it lies on the bone there and slides, kept out of
+# it by the frictionless contact with bones.
+[[slides]]
+option = "biceps_groove_slide"
+muscle = "biceps_long"
+bone = "humerus"
+source = "heers2003"
+note = "The long head of biceps runs in a synovial sheath in the bicipital groove (R18g section 1; wang2018qims); R18g (section 7) maps a tendon in a synovial sheath onto a frictionless sliding interface held against the tunnel. Its gliding resistance is small: 0.28-0.41 N under 4.9 N (heers2003, abstract; apparent coefficient 0.08-0.11, a lead). Built: the tendon kept out of the humerus by the frictionless contact with bones, not held against the groove (the solver has no tie that holds the normal direction alone on a bone)."
+
+# Tissue round 16, behind the option `brachialis_aponeurosis_110`: the
+# superficial aponeurosis of brachialis reaching 110 mm from the insertion
+# in place of 75 mm. Built for the volume's surfaces, where the brachialis
+# grown to its measured share is 139 mm long along its stations (the
+# atlas's 104 mm) and its fibres onto a 75 mm sheet are longer than the
+# measured fibres at any conduction ratio (median 112 mm against 86 mm).
+[[tendon_reaches]]
+option = "brachialis_aponeurosis_110"
+muscle = "brachialis"
+
+[tendon_reaches.from_insertion]
+value_mm = 110.0
+kind = "chosen"
+source = "herbert1995"
+note = "No length of the brachialis aponeurosis has been measured (R14g, table of section 1.4; R10b). Chosen on the volume's surfaces as the reach, of 75, 110 and 140 mm, at which the body alone and fully active pulls the largest share of its line muscle at 90 degrees (0.28, 0.40, 0.30; reports/tissue-round16.md, section 3); its fibres still run from the humerus onto the aponeurosis on the side away from the bone (herbert1995)."
+
 [[footprints]]
 muscle = "triceps_long"
 from = "olecranon_tip"
@@ -463,6 +508,50 @@ note = "About 1.5 cm long (akamatsu2020). The medial head can snap over the medi
 # muscle = "triceps_medial"
 # side = "below"
 # fibre_span = true
+#
+# Tissue round 16 (roadmap step 2): the same band behind the option
+# `medial_septum`, with the medial intermuscular septum built as an
+# obstacle between the posterior and anterior compartments (the septa
+# below), which keeps the freed upper part of the head out of the flexors.
+[[origin_bands]]
+option = "medial_septum"
+muscle = "triceps_medial"
+side = "below"
+fibre_span = true
+
+# ---------------------------------------------------------------------------
+# Septa (tissue round 16; round 9's construction, `crates/arm_builder/src/
+# tissue.rs`, `SeptumSpec`): each runs up the humerus's ridge on the side of
+# its epicondyle, from the epicondyle's level to `top`, and out from the
+# ridge, square to the humerus's axis, as far as the muscles named lie
+# against it in the atlas pose. With `origins = false` the muscles do not
+# arise from it (round 10: septal origins down to the epicondyle gave fibres
+# a few centimetres long across the joint, and the curl stalled); with
+# `obstacle_thickness` it is a rigid slab carried by the humerus that every
+# muscle is kept out of, as the bones are. The atlas draws no septum; its
+# outline and width are constructed.
+
+[[septa]]
+option = "medial_septum"
+name = "medial_intermuscular_septum"
+bone = "humerus"
+from = "medial_epicondyle"
+muscles = ["brachialis", "triceps_medial"]
+muscles_source = "ferremartinez2023"
+origins = false
+note = "The medial intermuscular septum separates the anterior compartment (brachialis, and above it coracobrachialis) from the posterior (the medial head of triceps, which arises from its whole length: Ferre-Martinez et al. 2023, read in full; gray1918, p. 444); R14g section 1.3. Built as an obstacle only: the septal origins are not bound (round 10). The ulnar nerve's passage through it and the arcade of Struthers (patra2026) are not built."
+
+[septa.top]
+value_mm = 118.0
+kind = "constructed"
+source = "ferremartinez2023"
+note = "As round 9: the septum blends with the distal tendon of coracobrachialis at mid-shaft and inserts on the medial epicondyle (ferremartinez2023, read in full); its upper end is taken at the lower end of coracobrachialis's contact with the atlas humerus, 118 mm above the medial epicondyle (R10b section 3.5, measured on the atlas)."
+
+[septa.obstacle_thickness]
+value_mm = 3.0
+kind = "chosen"
+source = ""
+note = "No thickness of the medial septum has been measured (R14g section 1.3); the lateral septum is 1.0 mm thick on average (Tubbs et al. 2009, abstract only, 50 sides; proposed id tubbs2009). Chosen 3 mm, two cells of the bones' 1.5 mm distance grid, so that the grid resolves the slab and no node of a muscle can pass through it in one step (a numerical choice, not anatomy)."
 
 # `triceps_sheets`: the heads tied to each other only where both insert on
 # one sheet of tendon (R14a section 1.1), with the ties of

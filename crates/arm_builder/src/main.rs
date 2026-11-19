@@ -129,12 +129,19 @@ fn run() -> Result<(), BuildError> {
     let mut variants = false;
     let mut volume = false;
     let mut look: Option<PathBuf> = None;
+    let mut volume_options = tissue::Options::new();
     let mut arguments = std::env::args().skip(1);
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
             "--check" => check = true,
             "--variants" => variants = true,
             "--volume" => volume = true,
+            "--options" => {
+                let list = arguments.next().ok_or_else(|| {
+                    BuildError::Argument("--options needs a list of tissue options".into())
+                })?;
+                volume_options.extend(list.split(',').map(|o| o.trim().to_owned()));
+            }
             "--look" => {
                 look = Some(PathBuf::from(arguments.next().ok_or_else(|| {
                     BuildError::Argument("--look needs a directory".into())
@@ -157,7 +164,37 @@ fn run() -> Result<(), BuildError> {
         let path = arm_directory.join("arm.json");
         let arm: ArmDefinition = serde_json::from_str(&read(&path)?)
             .map_err(|source| BuildError::Json { path, source })?;
-        return tissue::build_volume(&atlas, &arm_directory, &arm, check);
+        if volume_options.is_empty() {
+            return tissue::build_volume(
+                &atlas,
+                &arm_directory,
+                &arm_directory,
+                &arm,
+                &volume_options,
+                check,
+            );
+        }
+        // Tissue round 16: the volume's bodies with tissue options, as a
+        // variant (`KENOMA_VARIANT=volume+<options>`): its tissue.json and
+        // the committed arm.json, in models/arm/variants/ (not committed).
+        let name = format!(
+            "volume+{}",
+            volume_options.iter().cloned().collect::<Vec<_>>().join("+")
+        );
+        let out = arm_directory.join("variants").join(&name);
+        std::fs::create_dir_all(&out).map_err(|source| BuildError::Write {
+            path: out.clone(),
+            source,
+        })?;
+        tissue::build_volume(&atlas, &arm_directory, &out, &arm, &volume_options, check)?;
+        for (from, to) in [
+            (out.join("tissue-volume.json"), out.join("tissue.json")),
+            (arm_directory.join("arm.json"), out.join("arm.json")),
+        ] {
+            std::fs::copy(&from, &to).map_err(|source| BuildError::Write { path: from, source })?;
+        }
+        println!("variant {name}: built in {}", out.display());
+        return Ok(());
     }
 
     let (definition, skeleton, built) = arm_definition(&atlas, &spec)?;

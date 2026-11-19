@@ -164,6 +164,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             // Tissue round 15's line muscles; `line-muscles=omit` leaves
             // them out.
             line_muscles: common::solver::line_muscles()?,
+            wrist: common::solver::wrist()?,
             ..ElbowSettings::default()
         },
     )?;

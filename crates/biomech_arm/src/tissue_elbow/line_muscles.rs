@@ -33,7 +33,7 @@ use crate::tissue_arm::{forearm_line_muscles, grasped_line_definition, TissueArm
 use crate::tissue_definition::TissueDefinition;
 use crate::Arm;
 
-use super::{ElbowError, HELD_JOINTS};
+use super::{ElbowError, Wrist, HELD_JOINTS};
 
 /// The line muscles beside the bodies, and the controller that drives both.
 pub struct LineMuscles {
@@ -68,13 +68,16 @@ pub struct LineMuscles {
 impl LineMuscles {
     /// The forearm's muscles of `definition` without a body in `tissue`,
     /// beside the bodies `bodies` (in their order), at `activation`, for
-    /// the tissue elbow holding `load` kilograms as `hold` says, with joint
-    /// damping `damping` (N·m·s/rad) on every coordinate of the controller.
+    /// the tissue elbow holding `load` kilograms as `hold` says, with the
+    /// wrist as `wrist` says in the controller's model (tissue round 16) and
+    /// joint damping `damping` (N·m·s/rad) on every coordinate of the
+    /// controller.
     pub fn new(
         definition: &ArmDefinition,
         tissue: &TissueDefinition,
         bodies: &[&str],
         (load, hold): (f64, Hold),
+        wrist: Wrist,
         damping: f64,
         activation: f64,
     ) -> Result<Self, ElbowError> {
@@ -104,8 +107,15 @@ impl LineMuscles {
         {
             return Err(TissueArmError::UnknownMuscle(muscle).into());
         }
-        let controller_definition =
-            grasped_line_definition(definition, tissue, bodies, &kept, &HELD_JOINTS, load, hold)?;
+        let controller_definition = grasped_line_definition(
+            definition,
+            tissue,
+            bodies,
+            &kept,
+            &wrist.controller_held(),
+            load,
+            hold,
+        )?;
         let controller_arm = Arm::assemble(controller_definition, Tendon::Rigid)?;
         let coordinates = controller_arm.coordinates.len();
         let controller = controller_arm
@@ -173,6 +183,33 @@ impl LineMuscles {
         target.qd[self.elbow] = elbow.qd[0];
         target.qdd[self.elbow] = elbow.qdd[0];
         target
+    }
+
+    /// Tissue round 16: the elbow's target `elbow` as the controller's (as
+    /// [`Self::target`]) with its accelerations changed so that the wanted
+    /// joint forces change by `-correction` N·m at the elbow and by nothing
+    /// at the other coordinates: `δq̈ = −M⁻¹ e_elbow · correction`, with `M`
+    /// the controller's mass matrix with the elbow at `q`. With the elbow
+    /// alone this is the correction's change of the elbow's acceleration.
+    pub fn corrected_target(
+        &self,
+        elbow: &Target,
+        q: f64,
+        correction: f64,
+    ) -> Result<Target, ElbowError> {
+        let mut target = self.target(elbow);
+        let mut pose = self.reference.clone();
+        pose[self.elbow] = q;
+        let mass = self
+            .controller
+            .skeleton()
+            .mass_matrix(&pose)
+            .map_err(biomech::tissue::coupled::CoupledError::from)?;
+        let mut unit = DVector::zeros(pose.len());
+        unit[self.elbow] = 1.0;
+        let change = mass.cholesky().ok_or(ElbowError::MassMatrix)?.solve(&unit);
+        target.qdd -= change * correction;
+        Ok(target)
     }
 
     /// The line muscles' joint force on the skeleton the tissue moves, in
