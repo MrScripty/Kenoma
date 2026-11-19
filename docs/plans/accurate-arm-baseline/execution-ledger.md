@@ -1484,6 +1484,45 @@ On `worktree-agent-a073540af42b309ad` (base `58c8da5b`). Report: `reports/joint-
   - the membrane's obliquity.
 - Book items: `book-pass-numbers.md`, "From joint round 9".
 
+## 2026-11-19 — Joint round 10 (lane J): the forearm's paths from measured anatomy
+
+On `worktree-agent-a5d86cb923cea6612` (base `87a9aab0`, then merged with `ee5edd33`). Report: `reports/joint-round10.md`. One helper agent did the literature research.
+
+- **T4k is the radial-share acceptance test.** It is no longer ignored and judges the default and `ForearmPaths::MEASURED`: **44.6 %** and **50.2 %** (39.0–75.4), with T1's bearing at 18.2° and 17.2°.
+- **Research:**
+  - The membrane's attachments are `noda2009`'s footprint end-points, so the rods are the band's margins.
+  - The 6–9° comes from the atlas's crests standing 4–11 mm apart, against about 15–16 mm implied by `jang2021` at `skahen1997`'s 21°.
+  - The cartilage is apposed at rest in vivo, and the radius rides 0.021 mm/° towards the elbow in pronation (`fu2009`, `shiode2024`).
+  - The hand-loaded wrist split is 6 % (2.8–7.1). The 18 % comes from tendon-loaded wrists.
+  - MULTIS CT shows the cadavers' radiocapitellar bone gap 1.1–2.7 mm larger than the ulnotrochlear (a lead, not adopted).
+- **Built:**
+  - the rods at 21° on Noda's levels (`tools/research/jr10/forearm_paths.py`);
+  - the spring and the split from 94 % (11.75 N/mm; 6 %);
+  - `ForearmPaths::seat_rotation`, the spring's rest following rotation, with its couple checked against the energy;
+  - `ForearmPaths::MEASURED` and `FOREARM_PATHS=measured|pron:MM|sup:MM|off`, passed through rounds 4, 5 and 8.
+
+  The paths are off by default, and the default is unchanged.
+- **With the measured paths:**
+  - T4k passes.
+  - T4h 73.4 % (FAIL, 44.8–70.8).
+  - Markolf: varus 22.9 % (pass), neutral 77.6 % (75 ± 2, FAIL), free 73.0 % (88–93, FAIL).
+  - Membrane 7.8 % and TFCC 7.6 % at neutral; Shepard 95 N (89).
+  - The rods at 21° carry less than at 6–9° (axial stiffness k cos²θ), so the angle does not explain the low share.
+  - **The valgus rigs collapse:** Solitro's slope 1.79 → 0.79 intact and 0.99 → 0.11 with the anterior band cut; round 5's closed chain 41–54° at 5 N·m. Nothing holds the radius against moving distally.
+  - The ulna-loaded T1, T4 and T6 fail as expected once the radius slides.
+  - **Not made the default.**
+- **The trochlear helix on MULTIS CT:** none consistent (floor +0.02 / +2.39 / +0.54, ridge −1.07 / +0.66 / +0.17 mm per 100°, rms 0.3–1.0 mm). No change.
+- **Checks:**
+  - workspace (measure profile, without `kenoma_desktop`, after the merge): 1,151 passed, 12 failed;
+    - the cleanup's eight;
+    - four outside this lane, in the shoulder and the chapter tables, which the forearm's default does not reach: `joint_levers_steps…` (subscapularis moment arm), `fit_to_person_steps…` (listed by shoulder round 4 for the book pass), `girdle_shoulder_strength…`, `shoulder_strength_compared_with_each_man…`. They were not re-run on the base to confirm;
+    - no elbow or forearm test fails except the ignored `t4h_hand_loaded…`, on the default, as in round 9;
+  - clippy clean (workspace, all targets, `-D warnings`);
+  - `./book/build.sh` built;
+  - labcheck: 109 laboratories, 0 failed.
+- **For the owner:** the radius's distal restraints (the annular ligament's capture of the head, the oblique cord, the distal oblique bundle) and a source for their stiffness; whether to re-place the narrow atlas forearm; the seat in supination; the cadaver rigs' starting state.
+- Book items: `book-pass-numbers.md`, "From joint round 10".
+
 ## 2026-11-19 — Bone round 3, grasp round 4 and the lab fixes (lane X)
 
 On `worktree-agent-a5386f10a579f383d` (base `feature/accurate-arm-baseline` at the cleanup merge, `58c8da5b`). Report: `reports/round-bone3-grasp4-labs.md`.

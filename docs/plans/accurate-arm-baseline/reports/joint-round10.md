@@ -240,7 +240,12 @@ There is no consistent helix above about 1 mm per 100°, with the scatter as lar
   - `real_elbow_round9.rs`: T4k is not ignored and judges two variants; the fast test checks the seat couple by central differences; new `seat_at_rest_against_multis_ct`.
   - `forearm_paths` unit test: 11.75 N/mm.
 - **Round 9 suite:** 7 pass and 1 fails, `t4h_hand_loaded…`, on the default's 30.0 % as in round 9.
-- **Workspace, clippy, book and labcheck:** see the ledger entry (filled in after the runs).
+- **Workspace** (measure profile, without `kenoma_desktop`, after merging `ee5edd33`): 1,151 passed and 12 failed.
+  - The cleanup's eight.
+  - Four in the shoulder and the chapter tables, which the forearm's default does not reach: `joint_levers_steps…`, `fit_to_person_steps…`, `girdle_shoulder_strength…`, `shoulder_strength_compared_with_each_man…`. They were not re-run on the base to confirm.
+- **Clippy:** clean (workspace, all targets, `-D warnings`).
+- **`./book/build.sh`:** built.
+- **Labcheck:** 109 laboratories, 0 failed.
 
 ## 6. For the owner
 
