@@ -21,9 +21,56 @@ pub fn activation_rate(
         * (e - a)
 }
 
+/// Post-activation potentiation: a muscle that has just made a maximal
+/// effort answers a brief stimulus with more force than a rested one, while
+/// its force at full activation is unchanged (the evoked twitch grows; the
+/// maximal force does not).
+///
+/// It is modelled as a gain on the active state that is capped at full
+/// activation: the fibres produce force as if their activation were
+/// `factor × a`, up to 1. Below `1 / factor` the active force of a fibre at a
+/// given length and speed is exactly `factor` times the rested one.
+///
+/// The model does not track the history of contraction that potentiation
+/// comes from, so nothing applies it by default ([`Potentiation::NONE`]);
+/// a test of an evoked twitch measured just after a maximal effort applies
+/// [`Potentiation::AFTER_MAXIMAL_EFFORT`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Potentiation {
+    /// Ratio of the potentiated to the rested twitch force, at least 1.
+    pub factor: f64,
+}
+
+impl Potentiation {
+    /// No potentiation: the active state is the activation.
+    pub const NONE: Self = Self { factor: 1.0 };
+
+    /// After a maximal voluntary effort of the elbow flexors: single twitches
+    /// evoked over the biceps belly grew from 22.1 to 34.9 N, 0.103 to 0.163
+    /// of the maximal voluntary force, a factor of 1.58 (`kohn2018`, 11 young
+    /// men, forearm supinated).
+    pub const AFTER_MAXIMAL_EFFORT: Self = Self { factor: 1.58 };
+
+    /// The active state the fibres produce force with at activation `a`
+    /// (0–1).
+    #[must_use]
+    pub fn active_state(self, a: f64) -> f64 {
+        (self.factor * a).min(1.0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn potentiation_scales_a_low_active_state_and_leaves_full_activation() {
+        let after = Potentiation::AFTER_MAXIMAL_EFFORT;
+        assert!((after.active_state(0.2) - 0.316).abs() < 1e-12);
+        assert_eq!(after.active_state(1.0), 1.0);
+        assert_eq!(after.active_state(0.7), 1.0);
+        assert_eq!(Potentiation::NONE.active_state(0.37), 0.37);
+    }
 
     #[test]
     fn activation_does_not_change_when_it_equals_excitation() {
