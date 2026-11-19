@@ -26,9 +26,11 @@
 //! that carry the acromioclavicular centre with the clavicle and three turns
 //! about it, and the humerus by three slides that carry the head's centre
 //! with the scapula. The muscles that cross the shoulder therefore also do
-//! the girdle's work of lifting the arm, as in every rhythm-driven model;
-//! the girdle's own muscles (trapezius, serratus anterior and the rest) are
-//! not in the model.
+//! the girdle's work of lifting the arm, as in every rhythm-driven model,
+//! and so do the girdle's own muscles (trapezius, serratus anterior, the
+//! rhomboids, levator scapulae, pectoralis minor; shoulder round 2), which
+//! the definition's girdle carries and which are in the arm only here: a
+//! driven joint passes their pull on the scapula to the arm's elevation.
 
 use std::sync::Arc;
 

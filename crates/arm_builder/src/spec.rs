@@ -466,7 +466,7 @@ pub struct HeldBy {
 }
 
 /// Fibre properties copied from a published table.
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FibreSpec {
     /// Only for a muscle with no atlas surface to measure a volume on:

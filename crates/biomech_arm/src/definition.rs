@@ -95,6 +95,13 @@ pub struct GirdleDefinition {
     /// that restrain the joint at the ends of its range.
     #[serde(default)]
     pub capsule: Vec<CapsuleLineDefinition>,
+    /// The girdle's own muscles (trapezius, serratus anterior, the
+    /// rhomboids, levator scapulae, pectoralis minor), from the thorax to
+    /// the collar bone or the shoulder blade. They are part of the arm only
+    /// when the girdle moves: fixed to the thorax they would neither change
+    /// length nor act.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub muscles: Vec<MuscleDefinition>,
     #[serde(default)]
     pub provenance: Vec<Provenance>,
 }

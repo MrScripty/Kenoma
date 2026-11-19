@@ -509,6 +509,26 @@ The girdle is built behind `Girdle::Rhythm` and is not yet the default, so no qu
 - `models/arm/spec.toml` findings ("The shoulder is a ball joint ... the shoulder blade and collar bone are fixed to the trunk"; shoulder strength) when the default changes.
 - New sections R18c proposes, now with a model to describe: "How the atlas was posed" (the rest-pose fit against the ribs) and "Ligaments that only work at the ends" (the capsule lines).
 
+## From shoulder round 2 (2026-11-18; `reports/shoulder-round2.md`)
+
+The default stays `Girdle::Fixed`. One change moves the default (fixed-girdle) arm: the front of the deltoid is no longer held at the humeral neck. These sentences change now:
+
+- `book/src/muscle/whole-arm-1d.md:150` (lab step 9, "A shoulder muscle that fails"): deltoid clavicular's flexion moment arm reads 9.4 mm at the side (15.69) and **21.3 mm** at 120° (−3.874), so the path no longer slips to the other side; the step needs a new example or a new point (the upper infraspinatus at 28° of abduction, −3.9 mm against 13.4 measured, still fails).
+- `book/src/muscle/whole-arm-1d.md:268` Ackland: **two** of the thirty have the other sign (the upper infraspinatus in abduction, the middle subscapularis at the start of flexion), **eight** differ by more than 20 mm (the front of the deltoid leaves the list); drop "The front of the deltoid has lost its forward leverage by 120°".
+- `book/src/muscle/whole-arm-1d.md:272` "The deltoid's turning leverage": the front part now turns the arm inward with **4.2 mm** at the side (20); the rear part's 43 mm stands.
+- `book/src/muscle/whole-arm-1d.md:274` Holzbaur strength (fixed girdle): abduction 0.41 → **0.44**, adduction 1.29 → **1.27**.
+- `book/src/muscle/whole-arm-1d.md:312–314` the whole-arm run (rigid tendons): 9.88 → **9.91 J**, 9.01 → **9.04 J**, stray 0.30° → **0.32°**; hardest-working muscles now the middle deltoid **0.76**, the front deltoid **0.65**, infraspinatus **0.61** (were infraspinatus 0.80, middle 0.68, front 0.56). With stretching tendons: stray **1.69°**, ended 0.07°, **10.52 J**, **9.65 J**, tendons **0.41 J**; activations 0.76 / 0.65 / 0.60.
+- The joint-levers lab (`biomech_labs/tests/arm_part.rs`, the chapter step that quotes "deltoid clavicular: moment arm −10.94"): now −30.52 mm in that step's pose (raising sideways from the side); the fit-to-person lab's M1 "raising sideways" 0.37 → 0.35 (re-measure every man's row).
+- The specific-tension refit (`muscle_dynamics.rs`, spec `[specific_tension]` note and findings "Strength"): 0.977 → **0.985** of 50.8, 49.6 → **50.0 N/cm²**; 50.8 is kept.
+- `models/arm/spec.toml` findings "Shoulder moment arms", "The deltoid's rotation leverage", "Shoulder strength" (0.40 / 1.25 → 0.44 / 1.27) and "The whole arm in motion" (as above): re-measure with the build.
+
+When the girdle becomes the default (not this round), replacing round 1's list above:
+
+- Strength against Holzbaur's men with the moving girdle and its muscles: abduction **0.54**, adduction **1.43** (round 1 listed 0.21 / 1.22); against Hughes 1999's young men in every direction, 1.03 on average (new paragraph; table in the report, section 1.2).
+- The rest posture: protraction 22.9°, upward rotation 9.4°, tilt −12.8°, clavicle retraction 15.1°, elevation 9.7°, against the ISB-frame composite 28.7 / 9.9 / −8.3 / 22.6 / 6.9 (round 1: 26.2 / 0.4 / −13.2 / 11.6 / 5.7 against 39.1 / −1.9 / −11.6 / 19.2 / 5.9). The proposed "How the atlas was posed" section should explain the frame difference (AC or glenoid centre against the acromial angle; `kolz2020`).
+- The capsule: 3.0 N·m at 54.7° of external rotation against the scapula at 60° of glenohumeral abduction, from 10–15° on; the 5.34 sheet factor.
+- The scapula's own muscles exist (`book/src/arm/anatomy.md:213`, `whole-arm-1d.md:322`); the moving-girdle whole-arm run: fibre work 9.49 J, the hardest-working muscle the lower serratus anterior (0.48).
+
 ## From tissue round 13 (the tissue bodies' anchorage on the default path; `reports/tissue-round13-anchorage.md`)
 
 The default tissue changed: the long head of biceps is bound to the humerus by its tendon of origin only, the lateral head of triceps only above the radial groove, and brachioradialis on the base of the styloid. The 2 kg curl was re-recorded.

@@ -491,7 +491,9 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
     // per cent. With fibre lengths left unchanged it is 0.977 of it, 49.6
     // N/cm² (SE 3.7): the specification's 50.8 is kept, inside one standard
     // error of the refit (models/arm/spec.toml, findings).
-    assert!((factor - 0.977).abs() < 0.005, "factor {factor}");
+    // Shoulder round 2 freed the front of the deltoid from the humeral neck
+    // (more abduction leverage high up): 0.985, 50.0 N/cm², from 0.977.
+    assert!((factor - 0.985).abs() < 0.005, "factor {factor}");
     assert!(
         (factor - 1.0).abs() < standard_error,
         "factor {factor}, standard error {standard_error}"

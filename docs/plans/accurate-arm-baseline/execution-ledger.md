@@ -966,3 +966,16 @@ On `worktree-agent-a6767eea4f6945ab6` (base `7f60d8cf`). Report: `reports/bone-r
   - `./book/build.sh` built (`biomech` still builds for wasm32);
   - labcheck: 100 laboratories, 0 failed;
   - after merging `5b5452fe` (carpus round 1, joint round 6) the bone tests give the same numbers.
+
+## 2026-11-18 — Shoulder round 2 (lane E2): the scapula's muscles, the rest posture, the capsule
+
+On `worktree-agent-ac6beaaf7a5369e17` (base 7f60d8cf, merged with `feature/accurate-arm-baseline` at 5b5452fe). Report: `reports/shoulder-round2.md`.
+
+- **Built (behind `Girdle::Rhythm`; `Fixed` bit for bit unchanged by it):** ten girdle muscle lines from the atlas surfaces (trapezius ×3, serratus anterior ×3, rhomboids, levator scapulae, pectoralis minor; new `arm_builder/src/girdle_muscles.rs`, `GirdleDefinition::muscles`). Fibres from DAS3 (`chadwick2014`/`kleinbreteler1999`), bounded by the atlas path where longer.
+- **Strength:** Holzbaur abduction 0.21 → **0.54**, adduction 1.22 → 1.43 (moving); against Hughes 1999 in every direction 1.03 on average (0.56–1.91).
+- **Rest posture:** the gap was the scapular frame (Ludewig on the AC joint, Kolz on the glenoid centre; ISB on the acromial angle reads ~15° less). New ISB composite (matsumura2020 + Kolz re-expressed, `tools/research/shoulder2/kolz_static_isb.py`): protraction 28.7 (was 39.1). Gap at the composite 14–25 mm (was 39–46); adopted within 1.44 SD. Round 1's 92 vertices were ≤ 1.7 mm inside the cage.
+- **Capsule:** postures against the scapula on the moving girdle; anterior lines from moore2010's strain-free posture; nourissat2024 read as end-of-stretch angles (PB's 87° is abduction); 3.0 N·m at 54.7° ER with a calibrated 5.34× sheet factor; silent at rest and mid-range (CHL slack postures, izumi2011).
+- **Ackland:** the front of the deltoid freed from the humeral neck (fixed arm changes): flexion at 120° now 21 mm (40 measured); two wrong signs remain (infraspinatus superior, subscapularis middle). One anatomy check loosened (front deltoid's IR at 40° ER), recorded in the test.
+- **Default:** unchanged (`Fixed`): adduction 1.43, two Ackland signs, the 5.34 factor and the rest fit remain (report section 5).
+- **Checks:** workspace tests (measure profile, before merging 5b5452fe): 1,183 passed, 11 failed — the 9 known (wrist strength, supraspinatus fixed girdle, atlas curl, six chapter-number tests; the real-elbow curl's quoted numbers fail with the base arm.json too) plus the specific-tension refit (0.977 → 0.985, expectation updated after the run, now passes). After the merge: `atlas_shoulder` 19/20 (supraspinatus fixed, known), `carpus`, `muscle_dynamics` pass; arm.json rebuilt identical. Clippy clean (biomech_arm, arm_builder, biomech_labs); `sources.py check` passes (register entries added in `register/girdle.toml`); `./book/build.sh` built; labcheck 100/100.
+- **Book:** items in `book-pass-numbers.md` (fixed-arm changes now; default-flip list).
