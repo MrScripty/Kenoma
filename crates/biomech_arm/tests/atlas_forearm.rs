@@ -1391,7 +1391,29 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
     }
     let set_volume: f64 = groups.iter().map(|g| g.2).sum();
     let set_fraction: f64 = groups.iter().map(|g| g.3).sum();
+    // Flexor carpi ulnaris takes the volume measured in living adults,
+    // pooled by number (carpus round 2, item 4; line-model round 2, wrist,
+    // section 1): 37.1 cm³ in 10 (holzbaur2007vol), 31.0 in 10
+    // (smeulders2010, abstract) and 45.8 in 1 (greybe2013): 34.6 cm³, both
+    // heads by one factor.
+    let fcu_heads = ["flexor_carpi_ulnaris", "flexor_carpi_ulnaris_ulnar"];
+    let fcu_holzbaur = number(
+        row(
+            &measurements("b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv")?,
+            "abbreviation",
+            "FCU",
+        )?,
+        "volume_mean_m3",
+    )?;
+    let fcu_pooled = (fcu_holzbaur * 10.0 + 31.0e-6 * 10.0 + 45.8e-6) / 21.0;
+    let fcu_atlas = fcu_heads
+        .iter()
+        .map(|name| atlas_volume(name))
+        .sum::<Result<f64, _>>()?;
     let size_factor = |name: &str| -> f64 {
+        if fcu_heads.contains(&name) {
+            return fcu_pooled / fcu_atlas;
+        }
         groups
             .iter()
             .find(|g| g.0 != "TRI" && g.1.contains(&name))

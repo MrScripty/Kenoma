@@ -31,6 +31,8 @@ pub struct Atlas {
     landmarks: BTreeMap<String, Vector3<f64>>,
     /// Radii of the surfaces fitted to the bones, in metres, by name.
     radii: BTreeMap<String, f64>,
+    /// The hand moved to its seated place (carpus round 2), if asked for.
+    seat: Option<crate::hand_seat::HandSeat>,
 }
 
 impl Atlas {
@@ -85,7 +87,25 @@ impl Atlas {
             meshes: root.join("original").join("release4.0_isa_obj99"),
             landmarks,
             radii,
+            seat: None,
         })
+    }
+
+    /// The directory of the atlas surfaces.
+    pub fn mesh_directory(&self) -> &Path {
+        &self.meshes
+    }
+
+    /// The same atlas with every surface where the seated wrist puts it
+    /// (`crate::hand_seat`).
+    pub fn seated(mut self, seat: Option<crate::hand_seat::HandSeat>) -> Self {
+        self.seat = seat;
+        self
+    }
+
+    /// The hand's seat, if the atlas has one.
+    pub fn seat(&self) -> Option<&crate::hand_seat::HandSeat> {
+        self.seat.as_ref()
     }
 
     /// Radius of a surface fitted to a bone (for example `capitellum` or
@@ -105,6 +125,20 @@ impl Atlas {
     }
 
     /// One atlas surface in the world frame, in metres, with repeated
+    /// vertices merged, where the atlas draws it (without the hand's seat):
+    /// for a muscle's volume, which moving its tendon with the hand must not
+    /// change.
+    pub fn mesh_as_drawn(&self, file_id: &str) -> Result<TriangleMesh, BuildError> {
+        let unseated = Self {
+            meshes: self.meshes.clone(),
+            landmarks: BTreeMap::new(),
+            radii: BTreeMap::new(),
+            seat: None,
+        };
+        unseated.mesh(file_id)
+    }
+
+    /// One atlas surface in the world frame, in metres, with repeated
     /// vertices merged.
     pub fn mesh(&self, file_id: &str) -> Result<TriangleMesh, BuildError> {
         let path = self.meshes.join(format!("{file_id}.obj"));
@@ -112,8 +146,17 @@ impl Atlas {
             path: path.clone(),
             source,
         })?;
-        let mesh = parse_obj(&text)
+        let mut mesh = parse_obj(&text)
             .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))?;
+        if let Some(seat) = &self.seat {
+            let vertices = mesh
+                .vertices()
+                .iter()
+                .map(|x| seat.place(file_id, x))
+                .collect();
+            mesh = TriangleMesh::new(vertices, mesh.triangles().to_vec())
+                .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))?;
+        }
         mesh.transformed(&(to_world_axes() * 1e-3), &Vector3::zeros())
             .map(|moved| moved.welded())
             .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))

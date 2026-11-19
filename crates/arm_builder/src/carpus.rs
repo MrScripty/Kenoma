@@ -8,7 +8,7 @@ use std::path::Path;
 
 use biomech_arm::carpus::{CarpusDefinition, RowCoupling, RowCouplingRange, SeatedBone};
 use biomech_arm::definition::{ArmDefinition, Provenance};
-use nalgebra::{Matrix3, Vector3};
+use nalgebra::Vector3;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -33,6 +33,27 @@ pub struct CarpusSpec {
     pub rud_per_rud_range: [f64; 2],
     pub coupling_note: String,
     pub centres_note: String,
+    /// Carpus round 2: move the atlas hand to its seated place
+    /// (`crate::hand_seat`). Without it the hand is where the atlas draws it.
+    #[serde(default)]
+    pub seat_hand: bool,
+    #[serde(default)]
+    pub seat_note: String,
+    /// Carpus round 2, item 2: the hand hangs from the proximal row (two
+    /// joints in series) instead of turning on the radius beside it.
+    #[serde(default)]
+    pub series: bool,
+    #[serde(default)]
+    pub series_note: String,
+    /// Carpus round 2, item 5: the pisiform as its own body
+    /// (`crate::pisiform`), the sesamoid of flexor carpi ulnaris.
+    #[serde(default)]
+    pub pisiform_body: bool,
+    /// With the pisiform body: let it slide on the triquetrum's facet to
+    /// keep its ligaments' length (fitted turns) instead of riding on the
+    /// row (`crate::pisiform`).
+    #[serde(default)]
+    pub pisiform_slides: bool,
 }
 
 fn spec_error(message: impl Into<String>) -> BuildError {
@@ -64,7 +85,10 @@ pub fn build(
     root: &Path,
     spec: Option<&CarpusSpec>,
     definition: &ArmDefinition,
+    atlas: &crate::atlas::Atlas,
+    frames: &crate::skeleton::Frames,
 ) -> Result<Option<CarpusDefinition>, BuildError> {
+    let seat = atlas.seat();
     let Some(spec) = spec else {
         return Ok(None);
     };
@@ -75,7 +99,13 @@ pub fn build(
     })?;
     let seating: Value =
         serde_json::from_str(&text).map_err(|source| BuildError::Json { path, source })?;
-    let line = &seating["line_model"];
+    // With the hand seated (carpus round 2) the row turns about the
+    // radiocarpal centre placed on the seated capitate.
+    let line = if seat.is_some() {
+        &seating["adopted"]
+    } else {
+        &seating["line_model"]
+    };
     let radiocarpal = world(&triple(&line["radiocarpal_centre"], "radiocarpal_centre")?);
     let measured_midcarpal = world(&triple(&line["midcarpal_centre"], "midcarpal_centre")?);
     let hand = definition
@@ -97,35 +127,26 @@ pub fn build(
             .ok_or_else(|| spec_error(format!("the hand has no `{name}`")))
     };
     let (flexion, deviation) = (joint("wrist_flexion")?, joint("wrist_deviation")?);
-    // The re-seated bones: x_world' = W R Wᵀ x_world + W t / 1000.
+    // The re-seated bones: x_world' = W R Wᵀ x_world + W t / 1000. With
+    // the hand seated, every bone the seat moves; without, the carpals
+    // (data for drawing and for the full carpus).
     let w = to_world_axes();
-    let mut seated = Vec::new();
-    if let Some(bones) = seating["adopted"]["bones"].as_object() {
-        for bone in bones.values() {
-            let mesh = bone["atlas_file_id"]
-                .as_str()
-                .ok_or_else(|| spec_error("a seated bone has no atlas file"))?
-                .to_string();
-            let rows = bone["rotation"]
-                .as_array()
-                .filter(|r| r.len() == 3)
-                .ok_or_else(|| spec_error("a seated bone's rotation is not 3 by 3"))?;
-            let mut r = Matrix3::zeros();
-            for (i, row) in rows.iter().enumerate() {
-                let v = triple(row, "a rotation row")?;
-                for j in 0..3 {
-                    r[(i, j)] = v[j];
-                }
-            }
+    let placements = match seat {
+        Some(seat) => seat.placements(),
+        None => crate::hand_seat::adopted_carpals(&seating)?,
+    };
+    let seated = placements
+        .iter()
+        .map(|(mesh, (r, t))| {
             let rw = w * r * w.transpose();
-            let t = w * triple(&bone["translation"], "a translation")? * 1e-3;
-            seated.push(SeatedBone {
-                mesh,
+            let t = w * t * 1e-3;
+            SeatedBone {
+                mesh: mesh.clone(),
                 rotation: [0, 1, 2].map(|i| [0, 1, 2].map(|j| round(rw[(i, j)]))),
                 translation: [round(t.x), round(t.y), round(t.z)],
-            });
-        }
-    }
+            }
+        })
+        .collect();
     let provenance = vec![
         Provenance {
             of: "coupling".into(),
@@ -151,11 +172,39 @@ pub fn build(
             note: "Each carpal bone moved onto the mean relation of three living wrists' static CT to their \
                    radius, carried to the atlas hand's posture by the coupling, with every joint space inside \
                    the participants' range (tools/research/carpus1/carpus_reseat.py; carpus-round1.md \
-                   section 2). For drawing and for the full carpus; the line model's hand is not moved."
+                   section 2)."
                 .into(),
         },
     ];
-    Ok(Some(CarpusDefinition {
+    let mut provenance = provenance;
+    if let Some(seat) = seat {
+        let d = seat.translation();
+        let (start, end) = seat.band();
+        provenance.push(Provenance {
+            of: "hand_seated".into(),
+            kind: "derived".into(),
+            source: "andreassen2026data".into(),
+            note: format!(
+                "{} The hand moved by ({:.2}, {:.2}, {:.2}) mm in atlas axes ({:.2} mm); the muscles \
+                 ending on the hand take the move from {start:.1} to {end:.1} mm along the forearm \
+                 from the atlas's radiocarpal centre.",
+                spec.seat_note,
+                d.x,
+                d.y,
+                d.z,
+                d.norm()
+            ),
+        });
+    }
+    if spec.series {
+        provenance.push(Provenance {
+            of: "series".into(),
+            kind: "derived".into(),
+            source: "andreassen2026data".into(),
+            note: spec.series_note.clone(),
+        });
+    }
+    let mut carpus = CarpusDefinition {
         flexion: flexion.coordinate.clone(),
         deviation: deviation.coordinate.clone(),
         flexion_axis: flexion.axis,
@@ -169,14 +218,25 @@ pub fn build(
             rud_per_fe: spec.rud_per_fe,
             rud_per_rud: spec.rud_per_rud,
         },
-        series: false,
+        series: spec.series,
         coupling_range: RowCouplingRange {
             fe_per_fe: spec.fe_per_fe_range,
             fe_per_rud: spec.fe_per_rud_range,
             rud_per_rud: spec.rud_per_rud_range,
         },
         row_meshes: spec.row_meshes.clone(),
+        hand_seated: seat.is_some(),
         seated,
+        pisiform: None,
         provenance,
-    }))
+    };
+    if spec.pisiform_body {
+        let mut with_row = definition.clone();
+        with_row.carpus = Some(carpus.clone());
+        with_row.muscles.clear();
+        let pisiform = crate::pisiform::build(atlas, frames, &with_row, spec.pisiform_slides)?;
+        carpus.row_meshes.retain(|mesh| *mesh != pisiform.mesh);
+        carpus.pisiform = Some(pisiform);
+    }
+    Ok(Some(carpus))
 }

@@ -536,7 +536,9 @@ mesh = "FJ1473"
 origin = { bone = "humerus" }
 insertion = { bone = "pisiform" }
 via = [{ bone = "ulna", level = "pronator_quadratus", note = "bound to the ulna by its ulnar head above the pronator quadratus; free below it" }]
-wraps = [{ surface = "wrist" }]
+wraps = []
+sesamoid = "the pisiform is a sesamoid in the tendon of flexor carpi ulnaris, which continues beyond it as the pisohamate and pisometacarpal ligaments (R18d section 4.1; carpus round 2, item 5)"
+size = { volume_factor = 0.7463, source = "holzbaur2007vol", locator = "Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume." }
 fibres = { optimal_fibre_length_m = 0.051, pennation_deg = 12.0, source = "holzbaur2005", locator = "Table 1, FCU" }
 operating = "middle"
 tendon = "flexor_carpi_ulnaris"
@@ -549,7 +551,9 @@ mesh = "FJ1518"
 origin = { bone = "ulna" }
 insertion = { bone = "pisiform", same_as = "flexor_carpi_ulnaris" }
 via_same_as = "flexor_carpi_ulnaris"
-wraps = [{ surface = "wrist" }]
+wraps = []
+sesamoid = "the pisiform is a sesamoid in the tendon of flexor carpi ulnaris, which continues beyond it as the pisohamate and pisometacarpal ligaments (R18d section 4.1; carpus round 2, item 5)"
+size = { volume_factor = 0.7463, source = "holzbaur2007vol", locator = "Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume." }
 fibres = { optimal_fibre_length_m = 0.051, pennation_deg = 12.0, source = "holzbaur2005", locator = "Table 1, FCU" }
 operating = "middle"
 tendon = "flexor_carpi_ulnaris"
@@ -1299,11 +1303,19 @@ fibre_share_of_path = 0.75
 tendon = "unmeasured"
 note = "Pectoralis minor, from the third to fifth ribs to the coracoid process."
 
-# The wrist as two joints in series (carpus round 1; reports r19a-carpal-kinematics.md and carpus-round1.md).
-# The proximal carpal row turns about the radiocarpal centre by fixed linear functions of the hand's two
-# angles; the hand turns about the midcarpal centre on the row. No new degree of freedom.
+# The wrist as two joints in series (carpus rounds 1 and 2; reports r19a-carpal-kinematics.md,
+# carpus-round1.md and carpus-round2.md). The proximal carpal row turns about the radiocarpal centre by
+# fixed linear functions of the hand's two angles; the hand hangs from the row and turns about the
+# midcarpal centre (`series`); the pisiform is its own body (`pisiform_body`); the hand sits where three
+# living wrists put it on the radius (`seat_hand`). No new degree of freedom.
 [carpus]
 seating = "models/atlas/bodyparts3d/carpus_seating.json"
+seat_hand = true
+series = true
+pisiform_body = true
+series_note = "Derived (carpus round 2, item 2, the owner's approval of 2026-11-19; reports/carpus-round2.md section 2). The hand hangs from the proximal row: two driven turns at the midcarpal centre undo the row's turn and the hand's two free turns follow, so the hand's orientation is exactly its coordinates' and its centre travels with the row (up to 2.5 mm over the wrist's range), as the radiocarpal and midcarpal joints are in series in the wrist (R18d section 4.1). The wrist's cylinders ride on the row and are re-derived for the two joints by the builder's own rule, each as large as clears every path point on either side of it in every pose of both joints (crates/arm_builder/src/muscles.rs); flexor carpi ulnaris has no cylinder and runs through the pisiform. Validated before it was made the default (crates/biomech_arm/tests/carpus.rs, carpus_round2.rs, atlas_forearm.rs)."
+seat_note = "Derived (carpus round 2, item 1, the owner's approval of 2026-11-19; reports/carpus-round2.md section 1). The atlas hand sits 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal of where three living wrists' static CT put it on the radius (andreassen2026data; carpus-round1.md section 2.3). Every surface is measured where the seated wrist has it (crates/arm_builder/src/hand_seat.rs): each carpal bone at its adopted pose (carpus_seating.json, adopted; the scaphoid, pisiform, trapezium, trapezoid and hamate re-posed), the metacarpals, phalanges and flexor retinaculum moved with the capitate by 5.25 mm, the forearm bones as drawn, and the surfaces of the muscles that end on the hand or the carpus moved by a share of the hand's move that rises linearly along the forearm from none at the lunate's proximal pole (the radiocarpal joint) to all at the midcarpal centre (judgement: no source measures how the soft tissue over the carpus follows a re-seated hand); every other surface as drawn. A muscle's volume, and so its peak force, is that of its surface as drawn. The wrist centre, the knuckle, the tendons' attachments on the hand and every surface measured on the hand follow."
+# The pisiform (FJ3382) is drawn with its own body when `pisiform_body` is on.
 row_meshes = ["FJ3383", "FJ3374", "FJ3390", "FJ3382"]
 fe_per_fe = 0.61
 fe_per_rud = -0.70

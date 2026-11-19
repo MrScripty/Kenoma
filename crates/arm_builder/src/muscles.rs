@@ -41,6 +41,7 @@ use biomech_arm::definition::{
     ArmDefinition, MuscleDefinition, PointDefinition, Provenance, Surface as WrapSurface,
     WrapDefinition, WrapSense,
 };
+use biomech_arm::carpus::{PISIFORM, PROXIMAL_ROW};
 use biomech_arm::Arm;
 use nalgebra::{DVector, Vector3};
 
@@ -373,7 +374,7 @@ struct Rig {
 impl Rig {
     fn new(skeleton: &ArmDefinition) -> Result<Self, BuildError> {
         let arm = Arm::assemble(skeleton.clone(), Tendon::Rigid)?;
-        let chain = skeleton
+        let mut chain: Vec<(String, Vec<usize>)> = skeleton
             .bodies
             .iter()
             .map(|body| {
@@ -385,6 +386,23 @@ impl Rig {
                 (body.name.clone(), coordinates)
             })
             .collect();
+        // The carpus's driven bodies (carpus round 2) lie between the
+        // radius and the hand and move with the wrist's coordinates.
+        if let Some(carpus) = &skeleton.carpus {
+            let wrist: Vec<usize> = [&carpus.flexion, &carpus.deviation]
+                .iter()
+                .filter_map(|name| arm.coordinate(name))
+                .collect();
+            if let Some(hand) = chain.iter().position(|(name, _)| name == "hand") {
+                let mut carried = vec![(PROXIMAL_ROW.to_string(), wrist.clone())];
+                if carpus.pisiform.is_some() {
+                    carried.push((PISIFORM.to_string(), wrist));
+                }
+                for (offset, entry) in carried.into_iter().enumerate() {
+                    chain.insert(hand + offset, entry);
+                }
+            }
+        }
         Ok(Self { arm, chain })
     }
 
@@ -399,13 +417,17 @@ impl Rig {
     /// The coordinates of the joints between two bodies.
     fn between(&self, a: &str, b: &str) -> Result<Vec<usize>, BuildError> {
         let (a, b) = (self.rank(a)?, self.rank(b)?);
-        Ok(self
+        let mut found: Vec<usize> = self
             .chain
             .iter()
             .enumerate()
             .filter(|(rank, _)| *rank > a.min(b) && *rank <= a.max(b))
             .flat_map(|(_, (_, coordinates))| coordinates.iter().copied())
-            .collect())
+            .collect();
+        // The carpus's bodies share the wrist's coordinates.
+        let mut seen = std::collections::BTreeSet::new();
+        found.retain(|coordinate| seen.insert(*coordinate));
+        Ok(found)
     }
 
     /// Poses that cover the ranges of the given coordinates on a grid, every
@@ -992,6 +1014,34 @@ pub fn build(
             body: body_of(muscle, &muscle.insertion.bone)?,
             at: list(&found.insertion),
         });
+        // A sesamoid with its own body (carpus round 2): the insertion lies
+        // on it, and the path runs on from its distal pole along its
+        // ligaments to the hand.
+        let pisiform = skeleton
+            .carpus
+            .as_ref()
+            .and_then(|carpus| carpus.pisiform.as_ref());
+        if let (Some(sesamoid), Some(pisiform)) = (&muscle.sesamoid, pisiform) {
+            let hand = points
+                .last()
+                .map(|point| point.body.clone())
+                .unwrap_or_default();
+            if let Some(last) = points.last_mut() {
+                last.body = PISIFORM.into();
+            }
+            points.push(PointDefinition {
+                body: PISIFORM.into(),
+                at: pisiform.distal_pole,
+            });
+            points.push(PointDefinition {
+                body: hand,
+                at: pisiform.ligament_end,
+            });
+            notes.push(format!(
+                "inserts on the pisiform as its own body, then runs on from its distal pole along the \
+                 pisohamate and pisometacarpal ligaments to the hand ({sesamoid})"
+            ));
+        }
 
         // Wrapping surfaces.
         let ranks = points
@@ -1146,12 +1196,19 @@ pub fn build(
                         .min_by(|a, b| a.norm().total_cmp(&b.norm()))
                         .ok_or_else(|| spec_error(muscle, "its centreline is empty"))?;
                     let ends = (&points[after_point], &points[after_point + 1]);
+                    // In series (carpus round 2) the cylinder rides on the
+                    // proximal row (`biomech_arm::carpus::carry_wraps`): it
+                    // must clear the path's points as both joints turn.
+                    let carrier = match &skeleton.carpus {
+                        Some(carpus) if carpus.series => PROXIMAL_ROW,
+                        _ => "radius",
+                    };
                     let mut radius = CLEARANCE * offset.norm();
                     for end in [ends.0, ends.1] {
                         radius = radius.min(
                             CLEARANCE
                                 * rig.least_distance(
-                                    "radius",
+                                    carrier,
                                     &frames.wrist,
                                     Some(&axis),
                                     None,
@@ -1172,7 +1229,7 @@ pub fn build(
                     let winding = Winding::measure(
                         &rig,
                         &Wound {
-                            body: "radius",
+                            body: carrier,
                             point: &frames.wrist,
                             axis: &axis,
                             ends,
@@ -1334,12 +1391,16 @@ pub fn build(
                 "a size factor scales an atlas surface's volume, and this muscle has none",
             ));
         }
-        let atlas_volume = surface
-            .as_ref()
-            .map(|(_, surface)| surface.mesh.signed_volume().abs());
+        // The volume of the surface as the atlas draws it: moving the
+        // tendon with a seated hand (carpus round 2) does not change it.
+        let atlas_volume = match &surface {
+            Some((file, _)) => Some(atlas.mesh_as_drawn(file)?.signed_volume().abs()),
+            None => None,
+        };
         let volume = surface
             .as_ref()
-            .map(|(file, surface)| (file.clone(), surface.mesh.signed_volume().abs() * factor));
+            .zip(atlas_volume)
+            .map(|((file, _), volume)| (file.clone(), volume * factor));
         let peak_force = match (
             volume.as_ref().map(|(_, v)| *v),
             fibres.peak_force_n,

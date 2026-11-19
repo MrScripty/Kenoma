@@ -25,9 +25,11 @@ mod forearm_soft;
 mod girdle;
 mod girdle_muscles;
 mod grasp;
+mod hand_seat;
 mod ligaments;
 mod look;
 mod muscles;
+mod pisiform;
 mod report;
 #[cfg(test)]
 mod size_shares;
@@ -148,6 +150,14 @@ fn run() -> Result<(), BuildError> {
     let arm_directory = root.join("models").join("arm");
     let spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
     let atlas = atlas::Atlas::open(&root.join("models").join("atlas").join("bodyparts3d"))?;
+    // Carpus round 2: the hand where the seated wrist puts it.
+    let seat = hand_seat::HandSeat::from_spec(
+        &root,
+        &spec,
+        |name| atlas.landmark(name),
+        atlas.mesh_directory(),
+    )?;
+    let atlas = atlas.seated(seat);
     if variants {
         return variants::build(&atlas, &root, &arm_directory);
     }
@@ -221,6 +231,17 @@ fn arm_definition(
         girdle: None,
         carpus: None,
     };
+    // The two-row wrist before the muscles (carpus round 2): with the
+    // pisiform as its own body and the hand in series, the muscles' paths,
+    // wraps and slack lengths are measured on the arm as assembled.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+    definition.carpus = carpus::build(
+        &root,
+        spec.carpus.as_ref(),
+        &definition,
+        atlas,
+        &skeleton.frames,
+    )?;
     let mut built = muscles::build(atlas, spec, &definition, &skeleton.frames)?;
     definition.muscles = std::mem::take(&mut built.muscles);
     definition.grasp = grasp::build(
@@ -235,9 +256,6 @@ fn arm_definition(
         definition.girdle = Some(girdle);
         skeleton.notes.extend(notes);
     }
-    // The repository root is two levels above this crate.
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-    definition.carpus = carpus::build(&root, spec.carpus.as_ref(), &definition)?;
     Ok((definition, skeleton, built))
 }
 
