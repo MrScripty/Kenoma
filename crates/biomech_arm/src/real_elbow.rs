@@ -47,9 +47,9 @@ use crate::elbow_incongruity::{notch_cells, NotchIncongruity};
 use crate::elbow_layers::{DishLayers, FlankDefinition, NotchLayers, NotchOutline};
 use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
 use crate::forearm_paths::{
-    AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, SeatRotation, AXIAL_RANGE,
-    ANNULAR_CAPTURE_STIFFNESS, ANNULAR_CAPTURE_TOE, MEMBRANE_STIFFNESS, MEMBRANE_TOE, PRONATION,
-    RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS, RESTRAINTS,
+    AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, SeatRotation,
+    ANNULAR_CAPTURE_STIFFNESS, ANNULAR_CAPTURE_TOE, AXIAL_RANGE, MEMBRANE_STIFFNESS, MEMBRANE_TOE,
+    PRONATION, RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS, RESTRAINTS,
 };
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
@@ -412,7 +412,9 @@ pub enum ElbowError {
     SeatedNeedsLines,
     #[error("the radius is either freed on its notch or given play in its ring, not both")]
     PlayAndFree,
-    #[error("the radial head's seat height and the distal restraints need the radius's axial slide")]
+    #[error(
+        "the radial head's seat height and the distal restraints need the radius's axial slide"
+    )]
     SeatNeedsSlide,
 }
 
@@ -508,8 +510,26 @@ pub struct ElbowOptions {
     /// [`ElbowOptions::radial_play`], when given, still applies.
     pub rigid_radius: bool,
     /// The forearm's axial load paths (joint round 9,
-    /// [`crate::forearm_paths`]); all off by default.
-    pub forearm: ForearmPaths,
+    /// [`crate::forearm_paths`]). `None` takes the definition's default
+    /// ([`ElbowOptions::default_forearm`], joint round 12): for the seated
+    /// elbow [`ForearmPaths::RESTRAINED`], for the atlas one none.
+    pub forearm: Option<ForearmPaths>,
+}
+
+impl ElbowOptions {
+    /// The forearm's paths an elbow is built with when none are asked for
+    /// (joint round 12, the owner's rule that validated anatomy is on by
+    /// default): the seated elbow gets [`ForearmPaths::RESTRAINED`], which
+    /// meets the like-for-like rigs as well as or better than the rigid
+    /// forearm (`reports/joint-round12.md`); the unseated atlas elbow, for
+    /// which the paths' footprints were not placed, gets none.
+    pub fn default_forearm(definition: &ElbowDefinition) -> ForearmPaths {
+        if definition.seating.is_some() {
+            ForearmPaths::RESTRAINED
+        } else {
+            ForearmPaths::OFF
+        }
+    }
 }
 
 impl Default for ElbowOptions {
@@ -526,7 +546,7 @@ impl Default for ElbowOptions {
             congruent_notch: false,
             radial_play: None,
             rigid_radius: false,
-            forearm: ForearmPaths::default(),
+            forearm: None,
         }
     }
 }
@@ -650,6 +670,9 @@ pub struct RealElbow {
     pub membrane: Vec<Arc<LigamentBundle>>,
     /// The radius's distal restraints ([`ForearmPaths::restraints`]).
     pub restraints: Vec<Arc<LigamentBundle>>,
+    /// The forearm's paths the elbow was built with (joint round 12: the
+    /// options' or the definition's default).
+    pub forearm: ForearmPaths,
     /// The line bundles; empty when the ligaments are bodies.
     pub ligaments: Vec<Arc<LigamentBundle>>,
     /// The ligament bodies, when the elbow is held by them.
@@ -782,7 +805,9 @@ fn forearm_elements(
     if !paths.any() {
         return Ok((None, Vec::new(), Vec::new()));
     }
-    if (paths.seat_height != 0.0 || paths.seat_rotation != [0.0; 2] || paths.restraints) && !paths.slide {
+    if (paths.seat_height != 0.0 || paths.seat_rotation != [0.0; 2] || paths.restraints)
+        && !paths.slide
+    {
         return Err(ElbowError::SeatNeedsSlide);
     }
     let definition = ForearmPathsDefinition::atlas()?;
@@ -793,27 +818,31 @@ fn forearm_elements(
     };
     let (radius, radius_origin) = body(&elbow.radius)?;
     let (ulna, ulna_origin) = body(&elbow.ulna)?;
-    let head = vector(&definition.ulnar_head);
+    // Joint round 12: the ulnar head where a wrist of the measured ulnar
+    // variance has it (a move along the axis, so no force changes).
+    let head = definition.ulnar_head_corrected(&vector(&elbow.joints[5].axis).normalize());
     // The rest's dependence on rotation (joint round 10), about the
-    // rotation joint's own axis in the seated arm.
-    let rotation = if paths.seat_rotation == [0.0; 2] {
-        None
-    } else {
-        let coordinate = arm
-            .coordinate(PRONATION)
-            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
-        let joint = arm
-            .definition
-            .bodies
-            .iter()
-            .flat_map(|body| body.joints.iter())
-            .find(|joint| joint.coordinate == PRONATION)
-            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
-        Some(SeatRotation {
+    // rotation joint's own axis in the seated arm. With the rotation held
+    // (an arm built `holding` it; joint round 12, now that the paths are the
+    // seated default) the forearm stays in the reference pose's rotation,
+    // the atlas's supination, where the seat does not move: no dependence.
+    let pronation_joint = arm
+        .definition
+        .bodies
+        .iter()
+        .flat_map(|body| body.joints.iter())
+        .find(|joint| joint.coordinate == PRONATION);
+    let rotation = match (
+        paths.seat_rotation == [0.0; 2],
+        arm.coordinate(PRONATION),
+        pronation_joint,
+    ) {
+        (true, ..) | (false, None, _) | (false, _, None) => None,
+        (false, Some(coordinate), Some(joint)) => Some(SeatRotation {
             coordinate,
             axis_in_ulna: vector(&joint.axis).normalize(),
             slope: paths.seat_rotation,
-        })
+        }),
     };
     let axial = paths.slide.then(|| {
         Arc::new(AxialSpring {
@@ -829,7 +858,8 @@ fn forearm_elements(
         })
     });
     // Zero-load length of a rod: its length in neutral rotation with the
-    // radius at its seat (constructed).
+    // radius at its seat (constructed). With the rotation held, in the held
+    // (reference) rotation instead.
     let mut neutral = arm.reference_pose();
     if let Some(index) = arm.coordinate("forearm_pronation") {
         neutral[index] = 0.0;
@@ -931,16 +961,11 @@ fn forearm_elements(
         // point 20 mm towards the hand on the radius. Both ends lie on the
         // axis, so rotation leaves it alone; a radius moving towards the hand
         // stretches it by as much (constructed).
-        let joint = arm
-            .definition
-            .bodies
-            .iter()
-            .flat_map(|body| body.joints.iter())
-            .find(|joint| joint.coordinate == PRONATION)
-            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
         let towards_elbow = vector(&elbow.joints[5].axis).normalize();
         let along = {
-            let a = vector(&joint.axis).normalize();
+            // The rotation joint's axis, or the forearm's when the rotation
+            // is held.
+            let a = pronation_joint.map_or(towards_elbow, |joint| vector(&joint.axis).normalize());
             if a.dot(&towards_elbow) < 0.0 {
                 -a
             } else {
@@ -980,6 +1005,9 @@ impl RealElbow {
         options: &ElbowOptions,
     ) -> Result<Self, ElbowError> {
         let elbow = with_groups(elbow, &options.ligament_groups)?;
+        let forearm = options
+            .forearm
+            .unwrap_or_else(|| ElbowOptions::default_forearm(&elbow));
         if elbow.seating.is_some()
             && (!matches!(options.ligaments, LigamentModel::Lines)
                 || !matches!(options.cartilage, CartilageModel::Foundation))
@@ -1071,7 +1099,7 @@ impl RealElbow {
             joints.append(&mut body.joints);
             body.joints = joints;
         }
-        if options.forearm.slide {
+        if forearm.slide {
             let body = arm
                 .bodies
                 .iter_mut()
@@ -1114,7 +1142,7 @@ impl RealElbow {
                     (None, None) => None,
                 }
             },
-            radius_axial: if options.forearm.slide {
+            radius_axial: if forearm.slide {
                 Some(
                     arm.coordinate(RADIUS_AXIAL_SLIDE)
                         .ok_or_else(|| ElbowError::UnknownBody(RADIUS_AXIAL_SLIDE.into()))?,
@@ -1429,13 +1457,23 @@ impl RealElbow {
                     marker_in_radius: dorsal,
                     reference_rotation,
                     play: *play,
+                    // Joint round 12: the ring net of the forearm's fibres.
+                    // The dorsal slide points back, so anterior travel is
+                    // its negative sense; the lateral one points away from
+                    // the notch.
+                    signed: forearm.ring.map(|net| {
+                        [
+                            [net.anterior, net.posterior],
+                            [play.stiffness[1], net.lateral],
+                        ]
+                    }),
                 });
                 elements.push(spring.clone());
                 Some(spring)
             }
             _ => None,
         };
-        let (axial, membrane, restraints) = forearm_elements(&arm, &elbow, &options.forearm)?;
+        let (axial, membrane, restraints) = forearm_elements(&arm, &elbow, &forearm)?;
         if let Some(spring) = &axial {
             elements.push(spring.clone());
         }
@@ -1460,6 +1498,7 @@ impl RealElbow {
             axial,
             membrane,
             restraints,
+            forearm,
             ligaments,
             solid_ligaments: solids,
             cartilage_layers: layers,
