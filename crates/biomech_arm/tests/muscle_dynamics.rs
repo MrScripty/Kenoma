@@ -342,15 +342,36 @@ fn twitch_of_share(
 
 /// The pooled half-relaxation time of the young adults' evoked twitches:
 /// arney2025's young men 66.1 ms (n 14) and young women 105.5 ms (n 14),
-/// zoughaib2026's 63 ms (n 18), weighted by number: 76.9 ms.
+/// zoughaib2026's 63 ms (n 18), weighted by number: 76.9 ms. The target
+/// before the owner's ruling of 2026-11-19; printed for comparison.
 const POOLED_HALF_RELAXATION: f64 = (0.0661 * 14.0 + 0.1055 * 14.0 + 0.063 * 18.0) / 46.0;
+
+/// The target half-relaxation time (s): arney2025's young men's potentiated
+/// doublet, 66.1 ms (SD 10.6, n 14; Table 3). Like for like with the share
+/// of their voluntary maximum the twitch is set to ([`doublet_share`], the
+/// same young men): the owner's ruling of 2026-11-19, in place of the
+/// pooled young adults' 76.9 ms, which mixed in women and another study.
+fn young_men_half_relaxation() -> Result<f64, Box<dyn Error>> {
+    let table = measurements("e_multi_muscle_dynamics_human_round3.csv")?;
+    let row = table
+        .iter()
+        .find(|row| {
+            row.get("source_id").map(String::as_str) == Some("arney2025")
+                && row.get("quantity").map(String::as_str)
+                    == Some("elbow flexor evoked doublet half-relaxation time")
+                && row.get("group").map(String::as_str) == Some("young men")
+        })
+        .ok_or("no young men's half-relaxation time")?;
+    Ok(number(row, "value")? * 1e-3)
+}
 
 #[test]
 fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
     // The deactivation time of the arm is fitted (see the ignored test
     // below) so that a twitch whose peak is the share of maximal torque
-    // that arney2025's doublets reached relaxes to half in the pooled time
-    // of the young adults measured.
+    // that arney2025's young men's doublets reached relaxes to half in
+    // those young men's own time, 66.1 ms (the owner's ruling of
+    // 2026-11-19).
     //
     // Like for like with arney2025's measurement (R19d, section 2.4; the
     // owner's ruling of 2026-11-19): biceps and brachialis are stimulated
@@ -363,6 +384,7 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
     let held = elbow_flexors(&arm)?;
     let (share, lowest, highest) = doublet_share()?;
     let deactivation = arm.definition.activation.deactivation_time_s;
+    let target = young_men_half_relaxation()?;
     let potentiated = Potentiation::AFTER_MAXIMAL_EFFORT;
     // The model's value for pulses of a few lengths, rested and potentiated.
     for pulse in [0.002, 0.005, 0.010, 0.020] {
@@ -390,25 +412,24 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
     println!(
         "deactivation {:.3} s: pulse {:.1} ms gives a peak of {:.2} N·m, {:.3} of the voluntary \
          maximal {:.1} N·m (arney2025's young men: {share:.3}); half-relaxation {:.1} ms against \
-         {:.1} ms pooled",
+         the young men's {:.1} ms ({:.1} ms pooled over the young adults)",
         deactivation,
         pulse * 1e3,
         found.peak,
         found.peak / found.maximum,
         found.maximum,
         found.half_relaxation * 1e3,
+        target * 1e3,
         POOLED_HALF_RELAXATION * 1e3
     );
     // Like for like, the share is reached by a twitch-length pulse, 3.4 ms
-    // (it needed 149 ms of biceps alone against the old target). FAILING:
-    // that twitch relaxes to half in 72.0 ms, 4.9 ms short of the pooled
-    // 76.9 ms (within 1 SD of the young men's own 66.1 (10.6) ms). The
-    // deactivation time, 85 ms, was fitted to the old comparison; the
-    // ignored fit below gives 96.9 ms for the new one. Not re-fitted: the
-    // re-fit waits for the owner (muscle-round-twitch-curl.md).
+    // (it needed 149 ms of biceps alone against the old target). The
+    // deactivation time was re-fitted to the young men's 66.1 ms in the
+    // cleanup pass of 2026-11-19 (the ignored fit below); before, 85 ms,
+    // fitted to the pooled 76.9 ms with biceps alone at the old share.
     assert!((found.peak / found.maximum - share).abs() < 0.005);
     assert!(
-        (found.half_relaxation - POOLED_HALF_RELAXATION).abs() < 0.002,
+        (found.half_relaxation - target).abs() < 0.002,
         "half-relaxation {:.1} ms",
         found.half_relaxation * 1e3
     );
@@ -418,16 +439,17 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
         "deactivation 0.060 s: half-relaxation {:.1} ms",
         published.half_relaxation * 1e3
     );
-    assert!(published.half_relaxation < POOLED_HALF_RELAXATION - 0.005);
+    assert!(published.half_relaxation < target - 0.005);
     Ok(())
 }
 
 #[test]
 #[ignore = "the fit of the deactivation time; a few minutes in a debug build"]
-fn fit_the_deactivation_time_to_the_pooled_half_relaxation() -> TestResult {
+fn fit_the_deactivation_time_to_the_young_mens_half_relaxation() -> TestResult {
     let arm = Arm::atlas(Tendon::Rigid)?;
     let held = elbow_flexors(&arm)?;
     let (share, _, _) = doublet_share()?;
+    let target = young_men_half_relaxation()?;
     let (mut low, mut high) = (0.03, 0.3);
     for _ in 0..16 {
         let middle = 0.5 * (low + high);
@@ -442,7 +464,7 @@ fn fit_the_deactivation_time_to_the_pooled_half_relaxation() -> TestResult {
             "deactivation {middle:.4} s: half-relaxation {:.2} ms",
             found.half_relaxation * 1e3
         );
-        if found.half_relaxation < POOLED_HALF_RELAXATION {
+        if found.half_relaxation < target {
             low = middle;
         } else {
             high = middle;
@@ -451,7 +473,7 @@ fn fit_the_deactivation_time_to_the_pooled_half_relaxation() -> TestResult {
     println!(
         "fitted deactivation time {:.4} s for {:.1} ms",
         0.5 * (low + high),
-        POOLED_HALF_RELAXATION * 1e3
+        target * 1e3
     );
     Ok(())
 }
@@ -505,7 +527,13 @@ fn moments_of_holzbaurs_men() -> Result<Vec<Moment>, Box<dyn Error>> {
 }
 
 #[test]
-fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> TestResult {
+fn the_fit_to_holzbaurs_men_alone_is_reported_as_a_finding() -> TestResult {
+    // A finding, not a check (the owner's ruling of 2026-11-19): the
+    // specification's specific tension is the fit to every strength study,
+    // each counted once (`strength_refit.rs`,
+    // `the_specific_tension_is_the_best_fit_to_every_strength_study`); this
+    // test prints what Holzbaur's five men alone would give.
+    //
     // saul2015's method: one specific tension for every muscle, the one that
     // brings the joint moments the model's volumes give closest, in the
     // least-squares sense in N·m, to the moments the same five men produced
@@ -560,7 +588,8 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
         / square)
         .sqrt();
     println!(
-        "best factor on the present specific tension {factor:.4} (standard error \
+        "finding: Holzbaur's five men alone, best factor on the present specific tension \
+         {factor:.4} (standard error \
          {standard_error:.4}); root-mean-square residual {residual:.1} N·m over 30 moments of \
          mean {mean_measured:.1} N·m"
     );
@@ -603,18 +632,11 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
     // drove the muscles (crates/biomech_arm/src/strength.rs), brachialis on
     // its 15.6 mm lever, and the specific tension refitted to every
     // strength study together, 58.7 N/cm² (tests/strength_refit.rs): on
-    // Holzbaur's five men alone the factor is now 1.178 (SE 0.060) on the
-    // new value. Holzbaur's men are 1.18 times as strong as the composite
-    // of all the studies, mostly in elbow extension and shoulder abduction,
-    // so the assertion below, that the specification's value is the fit to
-    // these five men alone, still fails (3.0 standard errors). Whether this
-    // test is retired in favour of the fit to every study is the owner's
-    // decision (reports/muscle-refit-round.md).
-    assert!((factor - 1.178).abs() < 0.005, "factor {factor}");
-    assert!(
-        (factor - 1.0).abs() < standard_error,
-        "factor {factor}, standard error {standard_error}"
-    );
+    // Holzbaur's five men alone the factor is 1.178 (SE 0.060) on the new
+    // value. Holzbaur's men are 1.18 times as strong as the composite of all
+    // the studies, mostly in elbow extension and shoulder abduction. The
+    // owner ruled on 2026-11-19 that the fit to every study is the check and
+    // this factor a finding: it is printed above and not asserted.
     assert!(standard_error > 0.005, "standard error {standard_error}");
     Ok(())
 }

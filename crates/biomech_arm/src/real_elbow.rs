@@ -177,10 +177,13 @@ pub struct HumeroulnarDefinition {
     /// profile's continuation ([`HumeroulnarDefinition::profile_ramp`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub flank: Option<FlankDefinition>,
-    /// `notch_along` before the notch was widened laterally to its measured
-    /// extent (joint round 8), for experiments; absent when not widened.
+    /// The notch widened laterally to its measured extent (joint round 8),
+    /// kept as a toggle: off by default since the owner's ruling of
+    /// 2026-11-19 (it moved no test into its band and its surface beyond the
+    /// atlas ulna is constructed). Tests switch it on with
+    /// `ELBOW_VARIANT=widened`; absent when the notch is already widened.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub notch_along_fitted: Option<[f64; 2]>,
+    pub widened: Option<WidenedNotch>,
     /// The notch's measured outline where it was widened (joint round 8):
     /// cells beyond its retreating tips carry no area; absent, the whole
     /// rectangle bears.
@@ -190,6 +193,32 @@ pub struct HumeroulnarDefinition {
     /// combined [`CartilageDefinition::thickness`] acts everywhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layers: Option<NotchLayers>,
+}
+
+/// The notch's patch widened laterally to MULTIS's mean extent (joint round
+/// 8): the fields of [`HumeroulnarDefinition`] that change with the width.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct WidenedNotch {
+    pub notch_along: [f64; 2],
+    pub notch_grid: [usize; 2],
+    pub articular_cells: Option<Vec<usize>>,
+}
+
+impl HumeroulnarDefinition {
+    /// Switches the notch to its widened form, if it has one (joint round
+    /// 8's toggle); returns whether it did.
+    pub fn widen(&mut self) -> bool {
+        match self.widened.take() {
+            Some(widened) => {
+                self.notch_along = widened.notch_along;
+                self.notch_grid = widened.notch_grid;
+                self.articular_cells = widened.articular_cells;
+                true
+            }
+            None => false,
+        }
+    }
 }
 
 /// The capitellum, a ball on the humerus, and the dish of the radial head.

@@ -417,8 +417,13 @@ fn elbow_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
     // these fibre lengths come from; and the model's triceps works at 0.72
     // to 1.0 of its optimal length at 90°. The test holds the model to this
     // known shortfall, so that a change in either direction is noticed.
+    // Re-pinned in the cleanup pass of 2026-11-19 (a regression window on
+    // the model's value, not a measurement's band): the muscle refit
+    // round's specific tension (58.7 N/cm², ×1.155) and the Elbow
+    // protocol's co-contraction moved the mean ratio from about 0.6 to
+    // 0.71, so the window 0.45–0.7 becomes 0.6–0.8 about it.
     assert!(
-        (0.45..=0.7).contains(&extension),
+        (0.6..=0.8).contains(&extension),
         "extension: model over measured {extension:.2}"
     );
     Ok(())

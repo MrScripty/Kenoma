@@ -112,7 +112,12 @@ pub const RADIUS_WALL_PROFILE: [(f64, f64); 6] = [
 /// Wall thicknesses and material: one end of the range of what is known.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BoneAssumptions {
-    /// Humerus diaphyseal cortex (`tingart2003`, 4.4 ± 1.0 mm).
+    /// Humerus diaphyseal cortex: 3.86 mm (SD 0.84, 2.46–5.07), measured on
+    /// the CT of nine MULTIS donors 60–200 mm above the distal end (bone
+    /// round 2), the central value since the owner's ruling of 2026-11-19;
+    /// `tingart2003`'s 4.4 ± 1.0 mm (radiographs, proximal diaphysis, 19
+    /// cadaver humeri; abstract only) is the cross-check and agrees within
+    /// its SD. The soft and stiff ends keep Tingart's ±1 SD, 3.4 and 5.4 mm.
     pub humerus_wall: f64,
     /// Ulna and radius diaphyseal cortex, the mean over 20–80 % of the
     /// length. Measured in bone round 2 (MULTIS CT, nine donors); R18f's
@@ -131,11 +136,12 @@ impl BoneAssumptions {
     /// The central values. Forearm walls as measured in bone round 2: the
     /// mean of nine donors' model-equivalent walls over 20–80 % of each
     /// bone, ulna 2.94 mm (SD 0.49), radius 2.92 mm (SD 0.51), with the
-    /// measured profiles. Humerus 4.4 mm (`tingart2003`). Bredt's (softer)
+    /// measured profiles. Humerus 3.86 mm (MULTIS CT; `tingart2003` 4.4 mm
+    /// as the cross-check). Bredt's (softer)
     /// torsion constant.
     pub const fn central() -> Self {
         Self {
-            humerus_wall: 4.4e-3,
+            humerus_wall: 3.86e-3,
             ulna_wall: 2.94e-3,
             radius_wall: 2.92e-3,
             forearm_profiles: true,

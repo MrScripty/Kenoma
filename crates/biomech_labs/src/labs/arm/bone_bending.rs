@@ -233,8 +233,13 @@ impl Lab for BoneBendingLab {
         );
         cite(
             &mut sources,
+            "multis-simtk",
+            "Thickness of the bones' cortex, on the CT of nine donors.",
+        );
+        cite(
+            &mut sources,
             "tingart2003",
-            "Thickness of the humerus's cortex.",
+            "Thickness of the humerus's cortex on radiographs, the cross-check.",
         );
         cite(
             &mut sources,

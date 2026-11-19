@@ -1364,7 +1364,7 @@ fn definition(
         incongruity: None,
         articular_cells: None,
         flank: None,
-        notch_along_fitted: None,
+        widened: None,
         outline: None,
         layers: None,
     };

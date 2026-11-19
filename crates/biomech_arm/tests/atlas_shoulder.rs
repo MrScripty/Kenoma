@@ -575,6 +575,10 @@ struct WholeArmRun {
     gained: f64,
     raised: f64,
     tendon_gained: f64,
+    /// Energy gained by the passively stretched fibres (and the girdle's
+    /// capsule lines), joules: with the moving girdle it is large and
+    /// negative (shoulder round 3).
+    passive_gained: f64,
     /// Each muscle's largest activation, its tendon's least and greatest
     /// strain and its fibres' shortest and longest length over optimal.
     activation: Vec<f64>,
@@ -805,6 +809,7 @@ fn whole_arm_with(
         gained: after.total() - before.total(),
         raised: after.gravitational - before.gravitational,
         tendon_gained: after.tendon - before.tendon,
+        passive_gained: after.passive_fibre - before.passive_fibre,
         activation,
         strain,
         fibre,
@@ -838,6 +843,21 @@ fn whole_arm_with(
     let mut hardest: Vec<usize> = (0..count).collect();
     hardest.sort_by(|a, b| run.activation[*b].total_cmp(&run.activation[*a]));
     println!("largest activation reached:");
+    println!(
+        "largest energy flow {:.3} J (the fibres' work {:.3} J)",
+        [
+            run.work,
+            run.lost,
+            run.elements_lost,
+            run.gained,
+            run.raised,
+            run.passive_gained,
+            run.tendon_gained
+        ]
+        .iter()
+        .fold(0.0_f64, |most, flow| most.max(flow.abs())),
+        run.work
+    );
     for &muscle in hardest.iter().take(8) {
         println!("    {} {:.2}", run.muscles[muscle], run.activation[muscle]);
     }
@@ -889,13 +909,35 @@ fn check_whole_arm(run: &WholeArmRun, ended: f64) {
         );
     }
     assert!(run.raised > 2.0);
+    // The account's error is measured against the largest energy that flows
+    // through it: the fibres' work, the damping's and the handle's losses,
+    // the arm's gain or any of its parts (raising the arm and the weight,
+    // the passively stretched fibres, the tendons). Before the cleanup pass
+    // of 2026-11-19 it was measured against the fibres' work alone, which is
+    // ill-conditioned: with the moving girdle the passively stretched fibres
+    // give back 12.5 J, gravity takes 11.5 J, and the active fibres' net
+    // work is -0.16 J, so the bound was negative and no run could pass. In
+    // the other runs the fibres' work is the largest flow, so the bound is
+    // the same as before there.
+    let largest_flow = [
+        run.work,
+        run.lost,
+        run.elements_lost,
+        run.gained,
+        run.raised,
+        run.passive_gained,
+        run.tendon_gained,
+    ]
+    .iter()
+    .fold(0.0_f64, |most, flow| most.max(flow.abs()));
     assert!(
         // The grasp's handle damping (grasp round 3) is part of the account.
-        (run.gained - (run.work - run.lost - run.elements_lost)).abs() < 1e-5 * run.work,
-        "gained {} J, fibre work {} J, damping loss {} J",
+        (run.gained - (run.work - run.lost - run.elements_lost)).abs() < 5e-6 * largest_flow,
+        "gained {} J, fibre work {} J, damping loss {} J, handle {} J",
         run.gained,
         run.work,
-        run.lost
+        run.lost,
+        run.elements_lost
     );
 }
 
@@ -924,22 +966,22 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     let grasped = Quoted {
         // 0.39° and 9.03 J before carpus round 2 seated the hand and hung
         // it from the proximal row.
-        strayed: 0.43,
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
+        // deactivation time 0.075 s); before it 0.43°, 9.90 and 9.04 J, 0.53, 0.53 and 0.68.
+        strayed: 0.38,
         ended: 0.01,
-        work: 9.90,
+        work: 9.50,
         lost: 0.87,
-        gained: 9.04,
+        gained: 8.63,
         tendons: 0.0,
         activations: [
-            ("infraspinatus_superior", 0.53),
+            ("infraspinatus_superior", 0.46),
             // 0.54 and 0.69 before carpus round 2.
-            ("deltoid_acromial", 0.53),
-            ("deltoid_clavicular", 0.68),
+            ("deltoid_acromial", 0.47),
+            ("deltoid_clavicular", 0.59),
         ],
     };
     let welded = Quoted {
-        strayed: 0.34,
-        ended: 0.01,
         // 9.90 J with the ulna and radius sharing one centre of mass (until
         // the line-model round wrist-hand gave each its own bone); 9.88 and
         // 9.01 J before that round held the wrist tendons under their
@@ -949,9 +991,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // 9.91 and 9.04 J before tissue round 14 set the elbow muscles at
         // their measured shares.
         // 0.35°, 0.01°, 10.16 and 9.29 J before shoulder round 3.
-        work: 9.96,
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
+        // deactivation time 0.075 s); before it 0.34°, 9.96 and 9.09 J, 0.54, 0.54 and 0.69.
+        strayed: 0.30,
+        ended: 0.01,
+        work: 9.57,
         lost: 0.87,
-        gained: 9.09,
+        gained: 8.70,
         tendons: 0.0,
         // Infraspinatus 0.80, the middle and front of the deltoid 0.68 and
         // 0.56 before shoulder round 2; 0.61, 0.76 and 0.65 after it, before
@@ -960,9 +1006,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             // 0.74 before line-model round 2 (wrist) divided the forearm's
             // soft tissue by the anatomy; 0.60, 0.73 and 0.60 before
             // shoulder round 3.
-            ("infraspinatus_superior", 0.54),
-            ("deltoid_acromial", 0.54),
-            ("deltoid_clavicular", 0.69),
+            ("infraspinatus_superior", 0.46),
+            ("deltoid_acromial", 0.47),
+            ("deltoid_clavicular", 0.60),
         ],
     };
     print_hand_muscles(&run);
@@ -1030,17 +1076,19 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // shoulder round 3. Re-measured with both rounds merged.
         // 0.32°, 10.49 and 9.62 J before carpus round 2 seated the hand and
         // hung it from the proximal row.
-        strayed: 0.31,
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
+        // deactivation time 0.075 s); before it 0.31°, 10.50, 9.64 and 0.49 J, 0.52, 0.54 and 0.68.
+        strayed: 0.26,
         ended: 0.03,
-        work: 10.50,
+        work: 10.05,
         lost: 0.87,
-        gained: 9.64,
-        tendons: 0.49,
+        gained: 9.18,
+        tendons: 0.40,
         activations: [
-            ("infraspinatus_superior", 0.52),
-            ("deltoid_acromial", 0.54),
+            ("infraspinatus_superior", 0.45),
+            ("deltoid_acromial", 0.47),
             // 0.69 before carpus round 2.
-            ("deltoid_clavicular", 0.68),
+            ("deltoid_clavicular", 0.60),
         ],
     };
     let welded = Quoted {
@@ -1057,18 +1105,20 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // before line-model round 2 (wrist) divided the forearm's soft tissue
         // by the anatomy.
         // 0.36°, 10.80, 9.94 and 0.52 J before shoulder round 3.
-        strayed: 0.46,
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
+        // deactivation time 0.075 s); before it 0.46°, 10.60, 9.73 and 0.53 J, 0.52, 0.54 and 0.70.
+        strayed: 0.34,
         ended: 0.02,
-        work: 10.60,
+        work: 10.16,
         lost: 0.87,
-        gained: 9.73,
-        tendons: 0.53,
+        gained: 9.29,
+        tendons: 0.44,
         // 0.78, 0.68, 0.56 before shoulder round 2; 0.60, 0.76, 0.65 after
         // it, before tissue round 14.
         activations: [
-            ("infraspinatus_superior", 0.52),
-            ("deltoid_acromial", 0.54),
-            ("deltoid_clavicular", 0.70),
+            ("infraspinatus_superior", 0.45),
+            ("deltoid_acromial", 0.47),
+            ("deltoid_clavicular", 0.60),
         ],
     };
     print_hand_muscles(&run);
@@ -1925,8 +1975,14 @@ fn shoulder_strength_in_every_direction_against_hughes_1999() -> TestResult {
     // Found (shoulder round 3): 0.51 (internal rotation at 90 degrees of
     // abduction) to 1.72 (abduction at 90 degrees), 1.14 on average; in
     // shoulder round 2, 0.56 to 1.91 (adduction at 30 degrees, now 1.30),
-    // 1.03 on average. Held so that a change is noticed.
-    assert!((1.0..1.25).contains(&mean), "{mean}");
+    // 1.03 on average. Held so that a change is noticed. Re-pinned in the
+    // cleanup pass of 2026-11-19 (a window on the model's value, not on the
+    // measurement): with the muscle refit round's specific tension (×1.155)
+    // the moving girdle gives 0.56 (internal rotation at 90°) to 1.91
+    // (abduction at 90°), 1.26 on average, so the window 1.0–1.25 about
+    // 1.14 becomes 1.15–1.4 about 1.26. Against the measurement the model
+    // is 26 % too strong here on average (reported, not asserted).
+    assert!((1.15..1.4).contains(&mean), "{mean}");
     assert!(rows.iter().all(|r| (0.45..2.1).contains(r)), "{rows:?}");
     Ok(())
 }

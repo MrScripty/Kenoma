@@ -110,9 +110,11 @@ fn published(key: &str) -> Result<(f64, f64), Box<dyn Error>> {
 
 #[test]
 fn six_freedoms_lab_reproduces_the_worked_example() -> TestResult {
-    // The wrist lies 25.3 cm from the elbow centre. Tipping the forearm by
+    // The wrist lies 25.4 cm from the elbow centre. Tipping the forearm by
     // 2° about an axis through that centre and square to the forearm moves
-    // the wrist along a chord of 2 × 25.3 cm × sin 1° = 8.8 mm.
+    // the wrist along a chord of 2 × 25.4 cm × sin 1° = 8.9 mm. (Re-measured
+    // in the cleanup pass of 2026-11-19: carpus round 2 seated the hand and
+    // moved the wrist centre; 25.26 cm before.)
     let arm = model_file("arm.json")?;
     let landmark = |name: &str| -> Result<[f64; 3], Box<dyn Error>> {
         let marks = arm["landmarks"].as_array().ok_or("no landmarks")?;
@@ -127,7 +129,7 @@ fn six_freedoms_lab_reproduces_the_worked_example() -> TestResult {
         .map(|i| (wrist[i] - elbow[i]).powi(2))
         .sum::<f64>()
         .sqrt();
-    assert!((forearm - 0.2526).abs() < 1e-4, "forearm {forearm} m");
+    assert!((forearm - 0.2543).abs() < 1e-4, "forearm {forearm} m");
     let lab = create("six-freedoms")?;
     expect(
         lab.as_ref(),
@@ -1004,9 +1006,11 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     let total = series(&frame, "force", "both pairs")?;
     assert_eq!(total.len(), 14);
     let least = total.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
-    // The least joint force the arm's test prints for this load is 147.1 N.
+    // The least joint force the arm's test prints for this load is 156.1 N
+    // (re-measured in the cleanup pass of 2026-11-19; 147.1 N before
+    // carpus round 2 moved the wrist, where the load is applied).
     assert!(
-        least >= 134.0 && (least - 147.1).abs() < 0.5,
+        least >= 134.0 && (least - 156.1).abs() < 0.5,
         "least {least} N"
     );
     let (ulnar, radial) = (
@@ -1024,8 +1028,11 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // follow). Since tissue round 14 set the elbow muscles at their
     // measured shares (225.2, 280.2 and 304.0 N before): brachialis, now
     // the strongest flexor, pulls close to the joint with a short lever.
+    // Re-measured in the cleanup pass of 2026-11-19, after carpus round 2,
+    // the muscle refit and the lead's rulings (268.6, 327.8 and 340.2 N
+    // before).
     let weight = 2.0 * 9.80665;
-    for (bend, force) in [(110.0, 268.6), (60.0, 327.8), (25.0, 340.2)] {
+    for (bend, force) in [(110.0, 282.8), (60.0, 349.7), (25.0, 341.4)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
@@ -1036,8 +1043,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
             "at {bend}°: {held} N"
         );
     }
-    // From 10° to 140° the force stays between 251 N and 351 N: more than
-    // twelve and no more than eighteen times the weight (220 N, 305 N, ten
+    // From 10° to 140° the force stays between 257 N and 371 N: more than
+    // thirteen and less than nineteen times the weight (re-measured in the
+    // cleanup pass of 2026-11-19; 251 N, 351 N, twelve and eighteen times
+    // before carpus round 2 and the muscle refit; 220 N, 305 N, ten
     // and sixteen times before tissue round 14; 207 N, 256 N and thirteen
     // times before modelling round M-A; 212 N and 303 N before round P17).
     let curve = series(&lab.frame(), "force", "both pairs")?;
@@ -1047,12 +1056,13 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
             (low.min(p[1]), high.max(p[1]))
         });
     assert!(
-        (least - 250.8).abs() < 1.5 && (most - 350.7).abs() < 1.5,
+        (least - 257.5).abs() < 1.5 && (most - 371.0).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
-    assert!(least > 12.0 * weight && most < 18.0 * weight);
-    // With the muscles holding the weight the posterior bundle reaches 8.5 %
-    // (8.3 % before tissue round 14)
+    assert!(least > 13.0 * weight && most < 19.0 * weight);
+    // With the muscles holding the weight the posterior bundle reaches 8.3 %
+    // (re-measured in the cleanup pass of 2026-11-19; 8.5 % before carpus
+    // round 2 and the muscle refit, 8.3 % before tissue round 14)
     // at 140° of bend, short of the 8.7 % at which the anterior bundle
     // failed, and the lab says nothing. Before modelling round M-A of the
     // arm's muscles it read 8.9 % there, beyond that strain, and the lab
@@ -1061,7 +1071,7 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     let frame = lab.frame();
     let strained = readout(&frame, "Strain: posterior bundle")?;
     assert!(
-        (strained - 8.51).abs() < 0.05, // 8.33 before tissue round 14
+        (strained - 8.30).abs() < 0.05, // 8.51 before the cleanup pass
         "holding at 140°: {strained} %"
     );
     assert!(
@@ -1227,26 +1237,37 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
             .map(|pair| (pair[1] - pair[0]).abs())
             .fold(0.0_f64, f64::max)
     };
-    // Fourteen of them keep their moment arm to within 1.8 mm at every
-    // angle (1.9 mm before modelling round M-A of the arm's muscles).
+    // Twelve of them keep their moment arm to within 2.0 mm at every
+    // angle, at most 1.97 mm (re-measured in the cleanup pass of
+    // 2026-11-19: fourteen within 1.76 mm before carpus round 2 seated the
+    // hand and hung it from the proximal row, which moved the load the
+    // forearm's loose coordinates settle under; 1.9 mm before modelling
+    // round M-A of the arm's muscles).
     let close: Vec<f64> = crossing
         .iter()
         .map(|(_, list)| furthest(list))
         .filter(|apart| *apart < 2.0)
         .collect();
-    assert_eq!(close.len(), 14);
+    assert_eq!(close.len(), 12);
     let largest = close.iter().copied().fold(0.0_f64, f64::max);
-    assert!((largest - 1.76).abs() < 0.02, "{largest} mm");
-    // The other four are the wrist and finger flexors that arise from the
-    // medial epicondyle. They agree to 1.9 mm up to 100°, and at 120° have
-    // these moment arms on the hinge and on the real elbow, in millimetres.
+    assert!((largest - 1.97).abs() < 0.02, "{largest} mm");
+    // Four are the wrist and finger flexors that arise from the medial
+    // epicondyle. They agree to 1.9 mm up to 100°, and at 120° have these
+    // moment arms on the hinge and on the real elbow, in millimetres. The
+    // other two are the long and medial heads of triceps, which differ by
+    // 2.5 and 2.1 mm at 20° only (as `flexion_moment_arms_match_the_hinged_arm`
+    // in real_elbow.rs finds), and by less than 1 mm at every other angle.
     let expected = [
         // On the real elbow 7.29, 6.35, 7.28 and 1.08 mm before modelling
-        // rounds M-A (muscles) and M-B (kahmann2023's cartilage).
-        ("flexor_carpi_radialis", 9.77, 7.27),
-        ("flexor_carpi_ulnaris", 9.41, 6.35),
-        ("palmaris_longus", 10.31, 7.28),
-        ("flexor_digitorum_superficialis", 3.83, 1.06),
+        // rounds M-A (muscles) and M-B (kahmann2023's cartilage); 6.35 and
+        // 1.06 mm for flexor carpi ulnaris and flexor digitorum
+        // superficialis before the cleanup pass of 2026-11-19.
+        ("flexor_carpi_radialis", 9.77, 7.27, 5, 1.9),
+        ("flexor_carpi_ulnaris", 9.41, 6.34, 5, 1.9),
+        ("palmaris_longus", 10.31, 7.27, 5, 1.9),
+        ("flexor_digitorum_superficialis", 3.83, 1.05, 5, 1.9),
+        ("triceps_long", -21.79, -19.27, 0, 1.0),
+        ("triceps_medial", -18.05, -15.96, 0, 1.0),
     ];
     let far: Vec<(&str, &[[f64; 2]])> = crossing
         .iter()
@@ -1254,15 +1275,27 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
         .filter(|(_, list)| furthest(list) >= 2.0)
         .collect();
     assert_eq!(far.len(), expected.len());
-    for ((name, list), (expected_name, hinge, on_joint)) in far.iter().zip(expected) {
+    for ((name, list), (expected_name, hinge, on_joint, at, within)) in far.iter().zip(expected) {
         assert_eq!(*name, expected_name);
-        let (last, earlier) = list.split_last().ok_or("no angles")?;
+        let pair = list[at];
         assert!(
-            (last[0] - hinge).abs() < 0.02 && (last[1] - on_joint).abs() < 0.02,
-            "{name} at 120°: {last:?} mm"
+            (pair[0] - hinge).abs() < 0.02 && (pair[1] - on_joint).abs() < 0.02,
+            "{name} at {}°: {pair:?} mm",
+            20 * (at + 1)
         );
-        assert!(furthest(earlier) < 1.9, "{name} below 120°");
+        let others: Vec<[f64; 2]> = list
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| *index != at)
+            .map(|(_, pair)| *pair)
+            .collect();
+        assert!(furthest(&others) < within, "{name} away from {}°", 20 * (at + 1));
     }
+    // Only the four flexors reach this far out along the axis.
+    let far: Vec<(&str, &[[f64; 2]])> = far
+        .into_iter()
+        .filter(|(name, _)| !name.starts_with("triceps"))
+        .collect();
 
     // Where those four begin: on the humerus, 28 to 34 mm from the elbow's
     // centre along the hinge axis, on the side of the body. No other path

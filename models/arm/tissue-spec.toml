@@ -25,11 +25,11 @@ tendon_end_mm = 15.0
 # Material constants.
 
 [constants.specific_tension]
-value = 508000.0
+value = 587000.0
 unit = "Pa"
 kind = "measured"
 source = "saul2015"
-note = "50.8 N/cm2: the specific tension that best turns the muscle volumes of five young men (measured by magnetic resonance imaging) into their measured joint moments, with volume over optimal fibre length as the cross-section. The plan uses the same number for the peak force of every line muscle (execution ledger, decision of 2026-11-13). In the tissue it is the fibres' greatest true stress at optimal length."
+note = "58.7 N/cm2 (cleanup pass of 2026-11-19, the owner's ruling): the line muscles' specific tension as refitted in the muscle refit round (models/arm/spec.toml, specific_tension: one factor, 1.155 (SE 0.117) on 50.8, fitted in z-scores to 67 comparisons of 9 strength studies of men, each study counted once; crates/biomech_arm/tests/strength_refit.rs), so that a tissue body and its line muscle have the same peak stress. Before: 50.8 N/cm2, the specific tension that best turns the muscle volumes of five young men (measured by magnetic resonance imaging) into their measured joint moments, with volume over optimal fibre length as the cross-section. The plan uses the same number for the peak force of every line muscle (execution ledger, decision of 2026-11-13). In the tissue it is the fibres' greatest true stress at optimal length."
 
 [constants.muscle_shear_modulus]
 value = 5230.0
@@ -43,7 +43,7 @@ value = 1.0e8
 unit = "Pa"
 kind = "chosen"
 source = "blemker2005"
-note = "Chosen: ten times the 1.0e7 Pa that Blemker et al. 2005 (Table 2) use for muscle with a peak stress of 3.0e5 Pa. With the peak stress of 5.08e5 Pa used here, 1.0e7 Pa would let the tissue change volume by a few per cent under its own active stress, above the 2 per cent that acceptance claim A7 allows; 1.0e8 Pa keeps it near half a per cent. It is the value the source uses for aponeurosis and tendon. Real muscle, mostly water, is stiffer still against volume change; a larger value only makes the equations stiffer."
+note = "Chosen: ten times the 1.0e7 Pa that Blemker et al. 2005 (Table 2) use for muscle with a peak stress of 3.0e5 Pa. With the peak stress of 5.87e5 Pa used here (5.08e5 Pa before the cleanup pass of 2026-11-19), 1.0e7 Pa would let the tissue change volume by a few per cent under its own active stress, above the 2 per cent that acceptance claim A7 allows; 1.0e8 Pa keeps it near half a per cent. It is the value the source uses for aponeurosis and tendon. Real muscle, mostly water, is stiffer still against volume change; a larger value only makes the equations stiffer."
 
 [constants.tendon_shear_modulus]
 value = 5.0e4

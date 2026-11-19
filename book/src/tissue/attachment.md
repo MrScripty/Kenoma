@@ -84,7 +84,7 @@ The readout "footprint area, as binding by area counts it" is larger than the fa
 - **The lateral head of triceps** had been bound over 32.2 cm², down across the nerve's groove and below it. Bound only above the groove, over 17.2 cm², the relaxed head pulls 35.9 N at 90° of elbow bend and 47.1 N at 110°, where its line muscle pulls 34.6 and 47.3 N; before, it pulled 88.0 and 127.7 N, two and a half times as much, because its fibres were held where they do not arise.
 - **Brachioradialis** had been bound on the tip of the radius's styloid process. It is now bound from 17 to 31 mm from the tip, on the base of the process, as Gray describes and as [Koh et al. 2006](../appendix/sources.md#koh2006) measured (abstract).
 
-**Binding by vertex against binding by area, on the arm.** The atlas's triangles are coarse beside its 8 mm cubes, and the same attachment cut from a finer surface of the same muscle binds more nodes by vertex. Brachialis's origin, 35.9 cm² on the atlas's surface and 36.9 cm² on a finer surface built for the same arm, binds 141 nodes on the first and 214 on the second; cutting the atlas's triangles in four, which changes neither the shape nor the footprint, adds up to 32 % (the medial head of triceps, 132 to 174 nodes). Bound by area, the same origin binds 187 and 197 nodes, about as its two areas differ.
+**Binding by vertex against binding by area, on the arm.** The atlas's triangles are coarse beside its 8 mm cubes, and the same attachment cut from a finer surface of the same muscle binds more nodes by vertex. Brachialis's origin, 39.5 cm² on the atlas's surface resized to its measured share and 36.9 cm² on a finer surface built for the same arm, binds 153 nodes on the first and 214 on the second; cutting the atlas's triangles in four, which changes neither the shape nor the footprint, adds up to 30 % (the medial head of triceps, 135 to 176 nodes). Bound by area, at a tenth of a cube face, the same origin binds 224 and 201 nodes, close to as its two areas differ.
 
 **Why the arm still binds by vertex.** A rule that is better in principle has to be shown better in the whole arm before it replaces the one that works. With every body bound by area, the 2 kg curl of [Stage 5](muscle-3d.md) did not reach its aim: it peaked at 107.0° and ended 8.5° short of its 110°. On bodies resized to the measured shares of [The whole arm in three dimensions](../arm/whole-arm-3d.md), fully active, extensor carpi radialis longus bound by area pulled 0.15 of its line muscle, against 0.44 to 0.48 bound by vertex; its insertion on the second metacarpal is where to look. Binding by area is kept as an option until that is understood.
 
@@ -108,11 +108,11 @@ $$ \bar\sigma = \frac{F}{A_{\text{footprint}}}. $$
 
 In words: spread the pull evenly over the patch of bone it is fastened to.
 
-**A worked example: the biceps tendon.** Fully active, the two heads of biceps in the line model pull 310.4 + 211.5 = 521.9 N. The footprint on the radius was measured at 108 mm² in fifteen arms ([Athwal et al. 2007](../appendix/sources.md#athwal2007)) and at 156.3 mm² in twenty-five ([Cho et al. 2011](../appendix/sources.md#cho2011)), both read in their abstracts. So
+**A worked example: the biceps tendon.** Fully active, the two heads of biceps pull 358.7 + 244.4 = 603.1 N, in the line model and in the tissue arm alike, since the bodies have the line muscles' sizes ([The whole arm in three dimensions](../arm/whole-arm-3d.md)). The footprint on the radius was measured at 108 mm² in fifteen arms ([Athwal et al. 2007](../appendix/sources.md#athwal2007)) and at 156.3 mm² in twenty-five ([Cho et al. 2011](../appendix/sources.md#cho2011)), both read in their abstracts. So
 
-$$ \bar\sigma = \frac{521.9}{108} = 4.8\ \text{MPa} \quad\text{to}\quad \frac{521.9}{156.3} = 3.3\ \text{MPa}. $$
+$$ \bar\sigma = \frac{603.1}{108} = 5.6\ \text{MPa} \quad\text{to}\quad \frac{603.1}{156.3} = 3.9\ \text{MPa}. $$
 
-The tendon itself is narrower: 23.0 mm² across in young men ([Smart et al. 2021](../appendix/sources.md#smart2021)), so it carries $521.9 / 23.0 = 22.7$ MPa. The footprint spreads the tendon's stress over $108 / 23.0 = 4.7$ to $156.3/23.0 = 6.8$ times its area. In the tissue arm, where biceps keeps the atlas's larger size and pulls 703 N fully active ([The whole arm in three dimensions](../arm/whole-arm-3d.md)), the same arithmetic gives 6.5 to 4.5 MPa on the footprint.
+The tendon itself is narrower: 23.0 mm² across in young men ([Smart et al. 2021](../appendix/sources.md#smart2021)), so it carries $603.1 / 23.0 = 26.2$ MPa. The footprint spreads the tendon's stress over $108 / 23.0 = 4.7$ to $156.3/23.0 = 6.8$ times its area.
 
 The stress is not even. At a fibrocartilaginous enthesis the mineral and the fibres' direction change gradually over a few hundred micrometres, which is thought to lower the peak at the bone's edge ([Genin et al. 2009](../appendix/sources.md#genin2009), abstract). A cube of the simulator is 8 mm across, so it sees none of that: what the simulator gets right is where the pull enters the bone, the footprint's place and size, which sets the moment arm.
 
@@ -127,7 +127,7 @@ The model's bound areas against the measured attachments, for a few of the nine 
 | The heads of triceps on the olecranon | from 7.4 mm along the ulna from the olecranon's tip | the joint's capsule reaches 7.4 mm from the tip ([Wegmann et al. 2022](../appendix/sources.md#wegmann2022)) |
 | Lateral head of triceps on the humerus | 17.2 cm², 123 to 241 mm above the epicondyles | above the radial groove ([Gray 1918](../appendix/sources.md#gray1918)); the nerve lies on the bone 109 to 171 mm above the lateral epicondyle ([Carlan et al. 2007](../appendix/sources.md#carlan2007), abstract) |
 
-Every bound node lies within one cube of its footprint: on average 5.3 to 7.7 mm from the nearest footprint vertex, at most 13.1 mm, under the cube's diagonal of 13.9 mm.
+Every bound node lies within one cube of its footprint: on average 4.6 to 7.6 mm from the nearest footprint vertex, at most 13.2 mm, under the cube's diagonal of 13.9 mm.
 
 ## What this model leaves out
 
@@ -143,7 +143,7 @@ Every bound node lies within one cube of its footprint: on average 5.3 to 7.7 mm
 - A muscle is bonded to bone at its entheses and fleshy origins and slides elsewhere; the simulator bonds where an attachment is mapped and gives every other contact with bone to frictionless contact.
 - An attachment starts as the muscle's surface within 2 mm of the bone and is cut down by a measured footprint or by the fibres' span.
 - The bone holds nodes, not vertices. Binding by vertex binds the cubes that hold a corner of the footprint, and its count follows the triangles; binding by area binds the cubes that hold at least $s\,h^2$ of it, and can bind no more than $A/(s\,h^2)$ cubes.
-- The mean stress on a footprint is the pull over its area: 3.3 to 4.8 MPa for the line model's biceps fully active, about five to seven times less than in its tendon.
+- The mean stress on a footprint is the pull over its area: 3.9 to 5.6 MPa for biceps fully active, about five to seven times less than in its tendon.
 - Correcting one attachment can expose a missing contact or a wrong fibre length elsewhere, as the medial head of triceps did.
 
 **Next:** a body held to its bones still has no weight of its own: [Tissue that has weight](weight.md) gives it one.

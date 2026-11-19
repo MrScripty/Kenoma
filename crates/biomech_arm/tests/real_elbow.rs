@@ -1180,31 +1180,31 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
             110.0,
             2,
         ),
-        ("hinged arm: fibre work, J", hinged.work, 8.953, 3), // 8.667 before tissue round 14; 9.507; 8.579 before P17
-        ("real elbow: fibre work, J", real.work, 9.053, 3), // 8.770 before tissue round 14; 9.593; 8.693 before P17
-        ("hinged arm: time steps", hinged.steps as f64, 727.0, 0), // 723 before shoulder round 3; 714 before tissue round 14; 725; 715
-        ("real elbow: time steps", real.steps as f64, 2003.0, 0), // 2020 before shoulder round 3; 2012 as grasp round 2 measured it, 2020 on the merged tree (book catch-up pass); 1753 before tissue round 14; 2410; 1735
+        ("hinged arm: fibre work, J", hinged.work, 8.762, 3), // 8.953 before the cleanup pass of 2026-11-19; 8.667 before tissue round 14; 9.507; 8.579 before P17
+        ("real elbow: fibre work, J", real.work, 8.867, 3), // 9.053 before the cleanup pass; 8.770 before tissue round 14; 9.593; 8.693 before P17
+        ("hinged arm: time steps", hinged.steps as f64, 715.0, 0), // 727 before the cleanup pass; 723 before shoulder round 3; 714 before tissue round 14; 725; 715
+        ("real elbow: time steps", real.steps as f64, 1988.0, 0), // 2003 before the cleanup pass; 2020 before shoulder round 3; 2012 as grasp round 2 measured it, 2020 on the merged tree (book catch-up pass); 1753 before tissue round 14; 2410; 1735
         ("largest slide, mm", 1e3 * slide, 1.15, 2), // 1.19 before tissue round 14; 1.00; 1.17
         ("largest tip or twist, °", turn.to_degrees(), 2.5, 1), // 1.8 before tissue round 14; 2.6
         (
             "deepest overlap, % of the cartilage",
             100.0 * deepest,
-            16.7, // 16.7 with joint round 6's cartilage; 17.4 before tissue round 14; 9.9; 16.8 before P17
+            16.6, // 16.7 before the cleanup pass and with joint round 6's cartilage; 17.4 before tissue round 14; 9.9; 16.8 before P17
             1,
         ),
-        ("peak joint force, N", peak_force, 488.0, 0), // 408 before tissue round 14; 356; 405
-        ("bend at the peak, °", peak_angle.to_degrees(), 31.0, 0), // 26 before tissue round 14; 25
-        ("ulna on humerus at the peak, N", peak_parts.0, 411.0, 0), // 303 before tissue round 14; 282; 301
-        ("radius on humerus at the peak, N", peak_parts.1, 86.0, 0), // 110 before tissue round 14; 78; 109
-        ("joint force holding at the end, N", last_force, 269.0, 0), // 225 before tissue round 14; 213; 218
-        ("peak over the weight", peak_force / weight, 24.9, 1), // 20.8 before tissue round 14; 18.1; 20.7
-        ("holding over the weight", last_force / weight, 13.7, 1), // 11.5 before tissue round 14; 10.8; 11.1
+        ("peak joint force, N", peak_force, 472.0, 0), // 488 before the cleanup pass; 408 before tissue round 14; 356; 405
+        ("bend at the peak, °", peak_angle.to_degrees(), 33.0, 0), // 31 before the cleanup pass; 26 before tissue round 14; 25
+        ("ulna on humerus at the peak, N", peak_parts.0, 399.0, 0), // 411 before the cleanup pass; 303 before tissue round 14; 282; 301
+        ("radius on humerus at the peak, N", peak_parts.1, 80.0, 0), // 86 before the cleanup pass; 110 before tissue round 14; 78; 109
+        ("joint force holding at the end, N", last_force, 283.0, 0), // 269 before the cleanup pass; 225 before tissue round 14; 213; 218
+        ("peak over the weight", peak_force / weight, 24.1, 1), // 24.9 before the cleanup pass; 20.8 before tissue round 14; 18.1; 20.7
+        ("holding over the weight", last_force / weight, 14.4, 1), // 13.7 before the cleanup pass; 11.5 before tissue round 14; 10.8; 11.1
         ("damping loss, J", real.lost, 0.705, 3),
         ("heat in ligaments and cartilage, J", real.heat, 0.004, 3), // 0.001; 0.003
-        ("left over, J", real.work - real.lost - real.heat, 8.344, 3), // 8.062 before tissue round 14; 8.887; 7.985
-        ("energy gained, J", real.gained, 8.344, 3), // 8.062 before tissue round 14; 8.887; 7.985
-        ("stored in the ligaments, mJ", 1e3 * after.ligament, 2.5, 1), // 2.7 before tissue round 14; 3.9
-        ("stored in the cartilage, mJ", 1e3 * cartilage, 28.6, 1), // 24.7 before tissue round 14; 9.3; 23.4
+        ("left over, J", real.work - real.lost - real.heat, 8.158, 3), // 8.344 before the cleanup pass; 8.062 before tissue round 14; 8.887; 7.985
+        ("energy gained, J", real.gained, 8.158, 3), // 8.344 before the cleanup pass; 8.062 before tissue round 14; 8.887; 7.985
+        ("stored in the ligaments, mJ", 1e3 * after.ligament, 2.7, 1), // 2.5 before the cleanup pass; 2.7 before tissue round 14; 3.9
+        ("stored in the cartilage, mJ", 1e3 * cartilage, 29.6, 1), // 28.6 before the cleanup pass; 24.7 before tissue round 14; 9.3; 23.4
     ];
     // Since grasp round 2 the weight is held in the grasp's handle by
     // friction (the values above are the welded hand's, `KENOMA_HAND=welded`):
@@ -1220,12 +1220,11 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // and 2094 steps, 1.14 mm, 2.5°,
     // 21.0 %, 532 N at 31°, 477 and 73 N, 269 N, 27.1, 13.7, 0.705 and
     // 0.004 J, 8.313 J, 2.5 and 28.9 mJ).
-    // Re-measured after carpus round 2 seated the hand and hung it from the
-    // proximal row, with grasp round 3's grip law and shoulder round 3's
-    // shares (before carpus round 2: 0.019, 0.024, 8.939 and 9.023 J, 897
-    // and 2094 steps, 1.14 mm, 2.5°,
-    // 21.0 %, 532 N at 31°, 477 and 73 N, 269 N, 27.1, 13.7, 0.705 and
-    // 0.004 J, 8.313 J, 2.5 and 28.9 mJ).
+    // Re-measured in the cleanup pass of 2026-11-19 (the muscle refit's
+    // specific tension and activation rules, the deactivation time of
+    // 0.075 s, the tissue's measured sizes): before it, 0.025°, 9.050 and
+    // 9.130 J, 902 and 2153 steps, 1.13 mm, 2.6°, 21.5 %, 541 N at 30°, 487
+    // and 72 N, 269 N, 27.6, 13.7, 0.005 J, 8.420 J, 2.7 and 27.5 mJ.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1233,30 +1232,30 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.025,
+            0.024,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 9.050),
-        ("real elbow: fibre work, J", 9.130),
-        ("hinged arm: time steps", 902.0),
-        ("real elbow: time steps", 2153.0),
-        ("largest slide, mm", 1.13),
+        ("hinged arm: fibre work, J", 8.754),
+        ("real elbow: fibre work, J", 8.843),
+        ("hinged arm: time steps", 896.0),
+        ("real elbow: time steps", 2087.0),
+        ("largest slide, mm", 1.14),
         ("largest tip or twist, °", 2.6),
-        ("deepest overlap, % of the cartilage", 21.5),
-        ("peak joint force, N", 541.0),
-        ("bend at the peak, °", 30.0),
-        ("ulna on humerus at the peak, N", 487.0),
-        ("radius on humerus at the peak, N", 72.0),
-        ("joint force holding at the end, N", 269.0),
-        ("peak over the weight", 27.6),
-        ("holding over the weight", 13.7),
+        ("deepest overlap, % of the cartilage", 19.8),
+        ("peak joint force, N", 516.0),
+        ("bend at the peak, °", 32.0),
+        ("ulna on humerus at the peak, N", 463.0),
+        ("radius on humerus at the peak, N", 68.0),
+        ("joint force holding at the end, N", 284.0),
+        ("peak over the weight", 26.3),
+        ("holding over the weight", 14.5),
         ("damping loss, J", 0.705),
-        ("heat in ligaments and cartilage, J", 0.005),
-        ("left over, J", 8.420),
-        ("energy gained, J", 8.420),
+        ("heat in ligaments and cartilage, J", 0.004),
+        ("left over, J", 8.133),
+        ("energy gained, J", 8.133),
         ("stored in the ligaments, mJ", 2.7),
-        ("stored in the cartilage, mJ", 27.5),
+        ("stored in the cartilage, mJ", 29.5),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {

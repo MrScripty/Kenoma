@@ -28,6 +28,10 @@ pub(super) struct LateralSpec {
     /// The notch's lateral extent from the groove, in groove radii of the
     /// notch's bone (MULTIS donors).
     pub(super) notch_lateral_in_r0: Vec<f64>,
+    /// Whether the notch is widened to that extent in the built model; when
+    /// not, the widened form is kept beside it as a toggle (the owner's
+    /// ruling of 2026-11-19).
+    pub(super) widen_notch: bool,
     pub(super) notch_source: String,
     pub(super) notch_note: String,
     /// How the measured notch narrows lateral of the groove: at these

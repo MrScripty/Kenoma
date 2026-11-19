@@ -58,9 +58,9 @@ The laboratory shows the arm model's wrist with one tendon drawn. In the model t
 
 <kenoma-lab name="held-tendons"></kenoma-lab>
 
-1. **Check the worked example's idea.** The lab opens on extensor carpi radialis brevis with the hand bent back 45°. Held, its moment arm is 9.9 mm, 0.97 of its 10.2 mm with the wrist straight; the cylinder's radius is 10.6 mm. Cut, the tendon runs straight across the back of the wrist and its moment arm is 16.2 mm, 1.46 times what it was straight.
-2. **Why not exactly the radius?** The held moment arm is a little under the cylinder's radius, because the cylinder's axis lies a few degrees off the wrist's axis of bending. Sweep the wrist with **Play**: the held curve stays within 3 % of its straight value over 45° either way, the dashed line of a pulley.
-3. **Predict, then check: a flexor.** Choose flexor carpi radialis and bend the hand 40° toward the palm. Predict whether cutting its tunnel will matter. Held, it has 12.9 mm; cut, 17.4 mm.
+1. **Check the worked example's idea.** The lab opens on extensor carpi radialis brevis with the hand bent back 45°. Held, its moment arm is 10.8 mm, 1.04 of its 10.4 mm with the wrist straight; the cylinder's radius is 10.9 mm. Cut, the tendon runs straight across the back of the wrist and its moment arm is 17.5 mm, 1.48 times what it was straight.
+2. **Why not exactly the radius?** The held moment arm is close to the cylinder's radius but not equal to it, because the cylinder's axis lies a few degrees off the wrist's axis of bending, and the wrist bends at two joints in series, the first row of wrist bones on the radius and the hand on the row ([The wrist as two rows of bones](../arm/carpus.md)). Sweep the wrist with **Play**: the held curve stays within about 4 % of its straight value over 45° either way, near the dashed line of a pulley, and with the hand bent back 60° it rises just past the radius, to 11.0 mm.
+3. **Predict, then check: a flexor.** Choose flexor carpi radialis and bend the hand 40° toward the palm. Predict whether cutting its tunnel will matter. Held, it has 13.8 mm; cut, 18.0 mm.
 4. **The other side of the bend.** With extensor carpi radialis brevis, bend the hand toward the palm. The extensor now lies on the outside of the bend, wound on its cylinder, and the cut and held tendons lie almost together. A retinaculum matters only on the inside of a bend.
 
 ## Check against measurement
@@ -96,7 +96,7 @@ In the model, with friction on, the wrist's strength changes by 0.2 % with the w
 
 - A tendon held on a curve of radius $r$ about a joint's axis has a moment arm of $r$ at every angle, like a rope on a pulley; its length changes by $r$ per radian.
 - A free tendon on the inside of a bend lifts off and runs straight, and its moment arm, the chord's distance from the axis, grows as the joint bends: bowstringing.
-- In the model the retinacula and the tunnel of flexor carpi radialis hold eleven tendons; held, extensor carpi radialis brevis keeps 0.97 of its leverage at 45° of extension, where cut it would have 1.46 times as much.
+- In the model the retinacula and the tunnel of flexor carpi radialis hold eleven tendons; held, extensor carpi radialis brevis keeps its leverage at 45° of extension to within 4 %, where cut it would have 1.48 times as much.
 - Friction in a sheath follows the capstan relation $e^{-\mu\theta}$; at the wrist it changes strength by a few per cent.
 
 **Next:** [What holds a joint together](../joints/what-a-joint-is.md) turns from lines to the surfaces of real joints.

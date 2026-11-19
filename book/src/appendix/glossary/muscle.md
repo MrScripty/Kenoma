@@ -172,6 +172,8 @@
 
 **Physiological cross-sectional area (PCSA)** — a muscle's volume divided by its optimal fibre length; it stands for the total cross-section of all the fibres.
 
+**Post-activation potentiation** — the larger twitch a muscle gives just after a maximal effort, while its greatest force is unchanged; in the model, a gain on the activation capped at full activation.
+
 **Power** — the rate of doing work, in watts (W); for a force moving its point of application, force multiplied by speed.
 
 **Pronation** — a turn of the forearm that brings the palm to face down.
@@ -251,6 +253,8 @@
 **Via point** — a point in the middle of a muscle path, fixed to a bone, through which the path must pass.
 
 **Virtual work** — comparing the work done in two parts of a system during an imagined small movement, to relate the forces in one part to the forces in the other.
+
+**Voluntary activation** — the share of a muscle's full drive that a person reaches in a maximal effort, measured by laying an electrical twitch over the effort and seeing how much it adds; about 0.96 in young men's elbow flexors.
 
 **Work done by the active fibres** — the active fibre force times the distance the fibres shorten, added up over a movement. It is the only source of mechanical energy in a model moved by its muscles.
 

@@ -545,28 +545,20 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
             muscle.name
         );
         // Peak force of the line muscle from that volume: the specific
-        // tension times the physiological cross-section.
+        // tension times the physiological cross-section. The tissue's
+        // specific tension is the line muscles' (spec.toml specific_tension,
+        // 58.7 N/cm² since the cleanup pass of 2026-11-19; 50.8 before).
         let force = line_peak_force(&tissue, muscle, line.optimal_fibre_length);
         assert!(
-            (force - 508_000.0 * enclosed / line.optimal_fibre_length).abs() < 1e-6 * force,
+            (force - 587_000.0 * enclosed / line.optimal_fibre_length).abs() < 1e-6 * force,
             "{}",
             muscle.name
         );
-        // The arm definition's own peak force follows the same rule, on the
-        // surface before its coordinates were rounded for the tissue file,
-        // times the volume factor of a muscle the line model takes at its
-        // measured size (tissue round 14; the tissue bodies keep the atlas
-        // sizes).
-        let factor: f64 = match line.provenance.iter().find(|p| p.of == "peak_force: size") {
-            Some(size) => size
-                .note
-                .strip_prefix("Volume factor ")
-                .and_then(|rest| rest.split(':').next())
-                .ok_or("the size's note gives no factor")?
-                .parse()?,
-            None => 1.0,
-        };
-        let force = force * factor;
+        // The arm definition's own peak force follows the same rule: the
+        // atlas volume times the volume factor of a muscle the line model
+        // takes at its measured size (tissue round 14), which the tissue
+        // body's surface is scaled to as well since the owner's ruling of
+        // 2026-11-19, so the two agree with no further factor.
         assert!(
             (line.peak_force / force - 1.0).abs() < 1e-4,
             "{}: the arm definition says {} N, the atlas volume gives {force} N",
@@ -579,12 +571,14 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
             }
         }
     }
-    // Together the nine surfaces enclose the 690 cm³ the plan's ledger
-    // records for these muscles (biceps 169.5, brachialis 76.7,
-    // brachioradialis 79.1, triceps 327.3, plus pronator teres and the
-    // long radial wrist extensor).
+    // Together the nine surfaces enclose 686.7 cm³ (re-pinned in the
+    // cleanup pass of 2026-11-19, a model value: the bodies at the line
+    // muscles' measured sizes, biceps 125.8, brachialis 128.1,
+    // brachioradialis 56.2, pronator teres 24.0, triceps 327.3 and the long
+    // radial wrist extensor 25.3; at the atlas sizes, variant `sizes-atlas`,
+    // they were 690 cm³).
     let total: f64 = tissue.muscles.iter().map(|muscle| muscle.volume).sum();
-    assert!((total * 1e6 - 690.0).abs() < 1.0, "{} cm³", total * 1e6);
+    assert!((total * 1e6 - 686.7).abs() < 1.0, "{} cm³", total * 1e6);
     // Reading a definition of another schema, or a broken one, is refused.
     let mut other = tissue.clone();
     other.schema += 1;

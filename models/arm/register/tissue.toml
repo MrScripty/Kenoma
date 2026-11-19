@@ -23,19 +23,19 @@ evidence = "constructed only"
 
 [[parameter]]
 key = "tissue-spec.toml:constants.specific_tension.value"
-value = 508000.0
+value = 587000.0
 unit = "Pa"
 quantity = "Greatest true fibre stress at optimal length (specific tension)"
 derivation = "calibrated"
-how = "saul2015 fitted one specific tension to the MRI muscle volumes and measured joint moments of young men (holzbaur2007vol, holzbaur2007mom); taken as published. The same number as spec.toml specific_tension.pa."
+how = "The same number as spec.toml specific_tension.pa (the owner's ruling of 2026-11-19, cleanup pass): saul2015's method (one specific tension for every muscle, cross-section as volume over optimal fibre length) refitted to this model in the muscle refit round, one factor fitted in z-scores to 67 comparisons of 9 strength studies of men, each study counted once: 1.155 (SE 0.117) on 50.8, 58.7 N/cm2 (crates/biomech_arm/tests/strength_refit.rs). Before: saul2015's published 50.8 N/cm2, taken as published."
 why = "Keeps the solid and line muscles equally strong."
 evidence = "several sources"
 sensitivity = "Every muscle force scales with it; see the specific-tension finding in arm.toml."
 [[parameter.candidates]]
 source = "saul2015"
 cohort = "saul2015"
-value = "50.8 N/cm2"
-subjects = "model fitted to holzbaur2007vol / holzbaur2007mom (living young adults)"
+value = "50.8 N/cm2 as published; refitted to this model's line muscles over 9 strength studies, 58.7 N/cm2 (SE 5.9)"
+subjects = "model fitted to holzbaur2007vol / holzbaur2007mom (living young adults); the refit to the 9 studies' men (spec.toml)"
 method = "model fit"
 used = true
 [[parameter.candidates]]

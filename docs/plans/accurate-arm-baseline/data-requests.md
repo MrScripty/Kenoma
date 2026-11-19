@@ -6,7 +6,7 @@ Updated 2026-11-18 with the "Access needed" tables of R18a–R18h (`reports/r18a
 
 Updated 2026-11-19 with the "Access needed" tables of R19a–R19d and R20a (`reports/r19a-carpal-kinematics.md` to `reports/r20a-flexor-moment-arms-extension.md`), in the records round that registered their sources. Items an earlier row already holds were merged into it (Berger 2001 with Berger & Landsmeer 1990; Tomlinson 2007 and Derler & Gerhardt 2012; Miller 2025; the Brown carpal database already named R19a). The rows added on 2026-11-19 before this round (Giannicola 2015, Smithson 2021, R20a's library and measurement rows) were left as they were. Every DOI added on 2026-11-19 is that of a registered entry checked against Crossref that day, or was checked against Crossref directly (Goodwin 1998, Ramalho 2007, Tomlinson 2007, Serina 1998, Berger & Landsmeer 1990). Nobody has been contacted.
 
-**Counts (updated 2026-11-19).** Section 1 has 169 rows of papers (19 high, 71 medium, 79 low), section 2 63 open items, section 3 8 datasets, section 4 26 requests and section 5 17 studies. A row may name several papers.
+**Counts (updated 2026-11-19).** Section 1 has 170 rows of papers (19 high, 72 medium, 79 low), section 2 63 open items, section 3 8 datasets, section 4 26 requests and section 5 17 studies. A row may name several papers.
 
 **How to read it.**
 - Report codes: `13a` = `reports/r13a-*.md`, `14g2` = `reports/r14g2-*.md`, `fukuda` = `reports/fukuda2024-data-request.md`, `import` = `reports/data-import-2026-11-17.md`.
@@ -59,6 +59,7 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 
 | Citation | DOI | What it would give us | Reports | Route |
 |---|---|---|---|---|
+| Miyamura S, Sakai T, Oka K et al. (2019). JB JS Open Access 4:e0011 (`miyamura2019`), **Appendix 1** (supplementary; the article is CC BY-NC-ND and read in full, the appendix's link returned HTTP 402) | [10.2106/jbjs.oa.19.00011](https://doi.org/10.2106/jbjs.oa.19.00011) | The definitions of the planes and zones over which the regional cartilage thickness was measured. The seated elbow's cartilage map (joint round 8, on by default) takes its zone angles and plane spacing from the main text, constructed; the appendix would replace that construction. Added 2026-11-19 (cleanup pass, the owner's item 8) | jr8 | the publisher's supplementary page in a browser, or a library |
 | Akagi R et al. (2012), elbow-flexor moment arms in vivo at 50–110° (`akagi2012`); and the cadaver flexor moment-arm studies R20a could not read: Amis 1979, Pigeon 1996, van Zuylen 1988, An 1981, Kawakami 1994, Kuxhaus 2009 (open repository, blocked to automated download) | see R20a Access needed | Whether the model's remaining flexion weakness near extension is the model's or Frey-Law's; in vivo against cadaver flexor levers | R20a | library; Kuxhaus by browser |
 | Akima H et al. (2020). J Electromyogr Kinesiol 54:102452 | [10.1016/j.jelekin.2020.102452](https://doi.org/10.1016/j.jelekin.2020.102452) | Medial head resting fascicle length and pennation at 60, 90 and 120° | 13a, 14a | library |
 | Kawakami Y et al. (1993). J Appl Physiol 74(6):2740–2744 | [10.1152/jappl.1993.74.6.2740](https://doi.org/10.1152/jappl.1993.74.6.2740) | Medial head pennation and thickness per subject | 13a, 14a | APS may be free after embargo; else library |

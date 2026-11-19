@@ -435,6 +435,39 @@ subjects = "22 cadaveric elbows"
 method = "cadaver dissection measurement"
 used = true
 
+[[parameter]]
+key = "code:crates/biomech/src/muscle/activation.rs::AFTER_MAXIMAL_EFFORT"
+value = 1.58
+unit = "ratio of potentiated to rested twitch force"
+quantity = "Potentiation of an evoked twitch just after a maximal voluntary effort (used by the twitch test only)"
+derivation = "direct"
+how = "kohn2018: single twitches evoked over the biceps belly of 11 young men grew from 22.1 to 34.9 N after a maximal effort, 0.103 to 0.163 of the maximal voluntary force, a factor of 1.58. ASSUMPTION (the owner's ruling of 2026-11-19, to be labelled as such): the factor multiplies the fibres' active state and the product is capped at full activation, min(1.58 a, 1); no source measures how potentiation behaves near full activation, and the cap only keeps the active state physical. The twitch test (crates/biomech_arm/tests/muscle_dynamics.rs) uses pulses that stay below the cap except at their peak."
+why = "arney2025's doublets were evoked at rest just after each maximal effort, so like for like the model's twitch is potentiated."
+evidence = "one source"
+sensitivity = "The pulse needed to reach the young men's share of their maximum and, through it, the half-relaxation time the deactivation time is fitted to."
+[[parameter.candidates]]
+source = "kohn2018"
+value = "twitch 22.1 to 34.9 N after maximal effort, 0.103 to 0.163 of MVC: factor 1.58; the cap at full activation is an assumption"
+subjects = "11 young men, 23 y"
+method = "in vivo stimulation"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/strength.rs::Delp1996Deviation"
+value = 0.30
+unit = "activation"
+quantity = "Finger muscles' activation in the wrist-deviation strength comparisons (delp1996): flexors 0.30 (range 0-0.65), extensors 0.15 (0.10-0.36)"
+derivation = "chosen"
+how = "JUDGED (R19c; the owner's ruling of 2026-11-19 to mark it so): no study has recorded finger-muscle EMG in a maximal wrist-deviation effort. The finger flexors are taken at 0.30 and the finger extensors at 0.15, inside ranges read from related tasks (flexors 0-0.65, extensors 0.10-0.36; R19c section on deviation). The measured values in the same protocol are rezende2023's co-contraction of the ulnar-deviating finger extensors in radial pulls (0.63) and of FCR in ulnar pulls (0.26), and the voluntary activation 0.96 (arney2025, kohn2018)."
+why = "delp1996's subjects held their fingers free and no finger EMG was recorded, so a value had to be judged; full activation of the finger muscles (the earlier rule) gave half the ulnar-deviation moment."
+evidence = "constructed only"
+sensitivity = "Wrist ulnar and radial deviation strength against delp1996 and the other studies (atlas_forearm.rs wrist_strength_compared_with_measurements and wrist_strength_compared_with_every_isometric_study_of_men; strength_refit.rs): the finger muscles gave 7.4 of the 15.0 N m of ulnar deviation under the full rule (reports/muscle-refit-round.md)."
+[[parameter.candidates]]
+source = "rezende2023"
+value = "co-contraction in wrist deviation: finger extensors 63 % in radial pulls, FCR 26 % in ulnar pulls; no finger flexor EMG"
+subjects = "22 adults, 14 F, 8 M, 24.5 y"
+method = "in vivo EMG"
+
 [[finding]]
 id = "tendon-strain-generic"
 kind = "evidence argues for another value"

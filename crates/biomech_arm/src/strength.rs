@@ -237,6 +237,10 @@ impl Protocol {
                 // The finger extensors that deviate the wrist ulnarly
                 // co-contract at 63 per cent in radial pulls (rezende2023).
                 (DigitExtensor, false) if effort.direction == Negative => 0.63,
+                // Judged (R19c; register code.toml): no finger EMG has been
+                // recorded in a wrist-deviation effort, so the finger
+                // extensors' 0.15 (0.10-0.36) and the finger flexors' 0.30
+                // (0-0.65) are judgements, not measurements.
                 (DigitExtensor, _) => 0.15,
                 (FingerFlexorSuperficial | FingerFlexorDeep, _) => 0.30,
                 (_, true) => VOLUNTARY,

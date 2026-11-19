@@ -6,10 +6,11 @@
 //! report P22, sections 3.4–3.5). `spec.toml` gives such a muscle a volume
 //! factor (`size`), the line muscle's peak force follows it through its
 //! cross-section (`crate::muscles`), and here its surface is scaled to the
-//! same volume. The committed tissue keeps the atlas sizes: with the bodies
-//! scaled the 2 kg curl did not hold (tissue round 14, report
-//! `tissue-round14-defaults.md`); variants with `tissue_sizes`
-//! (`models/arm/variants.toml`) build the scaled bodies.
+//! same volume. The committed tissue is built so since the owner's ruling
+//! of 2026-11-19, after tissue round 16's 2 kg curls on the scaled bodies
+//! were met (tissue round 14's had stalled, report
+//! `tissue-round14-defaults.md`); the variant `sizes-atlas`
+//! (`models/arm/variants.toml`) keeps the atlas sizes.
 //!
 //! How, and why so:
 //!

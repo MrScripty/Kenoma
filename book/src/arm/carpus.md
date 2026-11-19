@@ -25,13 +25,17 @@ For the scaphoid and lunate of two of the wrists, this project's fit gave:
 
 The scaphoid follows the hand more closely than the lunate does. Both bend back (the minus sign) when the hand tilts toward the little finger: the row rolls as well as tilts.
 
-**The row in the model.** The model's proximal row is one body carrying the atlas surfaces of the scaphoid, lunate, triquetrum and pisiform. Its angles are the pooled coupling of the two bones, written with $\theta_f$ for the hand's bend toward the palm and $\theta_d$ for its tilt toward the little finger (in degrees):
+**The row in the model.** The model's proximal row is one body carrying the atlas surfaces of the scaphoid, lunate and triquetrum. The **pisiform** is its own body: it is a **sesamoid**, a bone that lies inside a tendon, here the tendon of flexor carpi ulnaris, and it rides on the triquetrum with the row, by its own two driven turns with the row's coupling. Its angles are the pooled coupling of the two bones, written with $\theta_f$ for the hand's bend toward the palm and $\theta_d$ for its tilt toward the little finger (in degrees):
 
 $$\text{row bend} = 0.61\,\theta_f - 0.70\,\theta_d, \qquad \text{row tilt} = 0.32\,\theta_d.$$
 
 In words: the row bends six tenths as far as the hand, rolls back seven tenths of a degree for every degree of tilt, and tilts a third as far. The row turns about its own centre, 1.9 mm beyond the near end of the capitate, where the measured axes of the scaphoid and lunate pass ([Rainbow et al. 2012](../appendix/sources.md#rainbow2012)). The hand keeps turning about a point in the head of the capitate, where its measured axes cross.
 
-**What the row changes and what it does not.** The row has no coordinate of its own: its angles are fixed by the hand's, as a **driven joint**, whose position is a set function of other coordinates ([Joints and degrees of freedom](../skeleton/joints.md)). It is given no mass of its own, because its bones' few cubic centimetres are under 2 % of the hand. No tendon is attached to it, so every muscle path, moment arm and strength of the arm is unchanged. What it changes is where the four bones are, which is the first thing a model of their contacts and ligaments needs.
+**What the row changes and what it does not.** The row has no coordinate of its own: its angles are fixed by the hand's, as a **driven joint**, whose position is a set function of other coordinates ([Joints and degrees of freedom](../skeleton/joints.md)). It is given no mass of its own, because its bones' few cubic centimetres are under 2 % of the hand. What it changes:
+
+- **The hand hangs from the row.** The wrist is two joints one after the other: the row turns on the radius, and the hand on the row. The tendons that cross the wrist bend round cylinders carried by the row, each as large as clears every point of its path in every pose of both joints, and no path passes inside one.
+- **Flexor carpi ulnaris runs through the pisiform.** It ends on the pisiform, and its path goes on from the pisiform's far end along the **pisohamate and pisometacarpal ligaments**, which continue its tendon to the hook of the hamate and to the base of the fifth metacarpal, to the hand. Its leverage about the tilt toward the little finger is 11.0 mm, where the same arm with the wrist as one rigid joint gives 17.3 mm; ten wrists measured by tendon travel had 11.7 mm (SD 4.2 mm) ([Garland et al. 2018](../appendix/sources.md#garland2018)).
+- **Where the bones are**, which is the first thing a model of their contacts and ligaments needs.
 
 ## A worked example
 
@@ -50,7 +54,7 @@ So in a tilt, more than two thirds of the tilt happens between the two rows, and
 
 ## Try it
 
-The laboratory bends and tilts the hand. The four bones of the proximal row turn by the measured shares; the hand carries the distal row and the metacarpals. **The proximal row** can be made to turn with the hand, as one rigid wrist.
+The laboratory bends and tilts the hand. The three bones of the proximal row and the pisiform turn by the measured shares; the hand carries the distal row and the metacarpals. **The proximal row** can be made to turn with the hand, as one rigid wrist.
 
 <kenoma-lab name="two-row-wrist"></kenoma-lab>
 
@@ -69,20 +73,21 @@ The laboratory bends and tilts the hand. The four bones of the proximal row turn
 
 The coupling is fitted to the data it is compared with, so the first row of the table is a check of the fit, not a prediction. Within one wrist, single bones scatter about such a fit by 2 to 3° in bending.
 
-**Where the atlas put the carpus.** Set beside the three scanned wrists, each fitted to the atlas's radius, the atlas's carpal bones sit 6.1 mm too far toward the little-finger side and 2.8 mm too far toward the back of the hand, and the joint space between the radius and the lunate is 4.81 mm, where the three wrists have 0.78 to 1.55 mm. Moved onto the three wrists' mean, every one of seventeen neighbouring joint spaces falls inside the range of the three, and the radius–lunate space becomes 1.51 mm. The re-seated bones are kept for drawing and for the eight-bone wrist; the model's hand is not moved, because the atlas hand itself sits 4.3 mm toward the little finger, 2.4 mm toward the back and 1.8 mm toward the elbow of where the three wrists place it, and moving it would move every tendon of the hand.
+**Where the atlas put the carpus.** Set beside the three scanned wrists, each fitted to the atlas's radius, the atlas's carpal bones sit 6.1 mm too far toward the little-finger side and 2.8 mm too far toward the back of the hand, and the joint space between the radius and the lunate is 4.81 mm, where the three wrists have 0.78 to 1.55 mm. Moved onto the three wrists' mean, the radius–lunate space becomes 1.51 mm. The atlas hand itself sits 4.3 mm toward the little finger, 2.4 mm toward the back and 1.8 mm toward the elbow of where the three wrists place it, 5.25 mm in all, so the model's hand is moved by that much to its seated place, and every bone of the wrist and hand is drawn there. The tendons that end in the hand move with it, by a share that grows from nothing at the joint between the radius and the row to the whole move at the joint between the two rows: a judgement, since no measurement says how the soft tissue over the carpus follows the hand. On the built model every one of the seventeen neighbouring joint spaces lies inside the range of the three scanned wrists.
 
 ## What this model leaves out
 
-- **Eight bones.** The proximal row is one body; its four bones do not move against each other, although the scaphoid and lunate turn up to 16° relative to each other in life. The triquetrum, hamate and pisiform have no measured coupling in the open data used here.
+- **Eight bones.** The proximal row is one body; its three bones do not move against each other, although the scaphoid and lunate turn up to 16° relative to each other in life. The triquetrum, hamate and pisiform have no measured coupling in the open data used here.
+- **The pisiform's own motion.** It rides on the row; the stretch of its ligaments is counted as part of the tendon of flexor carpi ulnaris.
+- **How the soft tissue shares the hand's move.** The tendons over the carpus follow the seated hand by a linear rule, a judgement.
 - **Loads through the row.** The hand's joint force passes straight to the radius, not through the row's bones. Cartilage contact between the bones ([Cartilage in contact](../joints/contact.md)) and ligaments between them ([Ligaments between real bones](../joints/ligaments-3d.md)) would supply it.
-- **The hand hung from the row.** A form with the hand turning on the row, two joints in series, is built but not used: three tendons of the hand would pass inside their wrapping cylinders.
 - **A person's own wrist.** The coupling is the pooled fit of two wrists.
 
 ## Summary
 
 - The wrist's carpal bones sit in two rows. The distal row moves with the palm; the proximal row, which no muscle moves, turns by part of the hand's turn.
 - Four-dimensional CT of living wrists gives coupling coefficients: in the model the proximal row bends 0.61 of the hand's bend, rolls back 0.70° per degree of tilt toward the little finger, and tilts 0.32 of it.
-- The row is driven by the hand's coordinates, adds no coordinate and no mass, and changes no muscle path; it places four bones correctly for a later model of their contacts.
-- Measured against the same data, the atlas's carpus sat several millimetres off; re-seated, its joint spaces fall inside the measured range.
+- The row is driven by the hand's coordinates and adds no coordinate and no mass. The hand hangs from it, two joints in series, and flexor carpi ulnaris runs through the pisiform, its own body, with the measured leverage.
+- Measured against the same data, the atlas's carpus and hand sat several millimetres off; re-seated, the hand moved 5.25 mm, every joint space falls inside the measured range.
 
 **Next:** [Holding a weight with the fingers](grasp.md) gives the fingers a joint of their own.
