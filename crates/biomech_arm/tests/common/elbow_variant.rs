@@ -35,8 +35,48 @@ pub fn apply(definition: &mut ElbowDefinition) -> String {
             "rigid" => definition.radial_play = None,
             "congruent" => definition.humeroulnar.incongruity = None,
             "thin" => definition.humeroulnar.cartilage.thickness *= 0.5,
-            other => panic!("ELBOW_VARIANT part `{other}`"),
+            other => match other.split_once(':') {
+                // `olecranon:D` / `coronoid:D`: the notch's arc lengthened
+                // (or, negative, shortened) by D degrees at that tip (joint
+                // round 6's geometry experiments).
+                Some((tip @ ("olecranon" | "coronoid"), degrees)) => {
+                    let extra = degrees
+                        .parse::<f64>()
+                        .unwrap_or_else(|_| panic!("ELBOW_VARIANT part `{other}`"))
+                        .to_radians();
+                    lengthen(definition, tip == "olecranon", extra);
+                }
+                _ => panic!("ELBOW_VARIANT part `{other}`"),
+            },
         }
     }
     asked
+}
+
+/// Lengthens the notch's arc by `extra` radians at its olecranon or its
+/// coronoid end, keeping the incongruity's tip angle on the coronoid tip.
+fn lengthen(definition: &mut ElbowDefinition, olecranon: bool, extra: f64) {
+    let notch = &mut definition.humeroulnar;
+    let [first, last] = notch.notch_angles;
+    // The coronoid tip is the end the incongruity names (else the last).
+    let coronoid_is_last = notch
+        .incongruity
+        .as_ref()
+        .is_none_or(|gap| (gap.coronoid_angle - last).abs() < (gap.coronoid_angle - first).abs());
+    let grow_last = coronoid_is_last != olecranon;
+    if grow_last {
+        notch.notch_angles[1] = last + extra;
+    } else {
+        notch.notch_angles[0] = first - extra;
+    }
+    let coronoid = if coronoid_is_last {
+        notch.notch_angles[1]
+    } else {
+        notch.notch_angles[0]
+    };
+    if let Some(gap) = &mut notch.incongruity {
+        gap.coronoid_angle = coronoid;
+    }
+    // The outline's cells no longer match the grid's positions.
+    notch.articular_cells = None;
 }

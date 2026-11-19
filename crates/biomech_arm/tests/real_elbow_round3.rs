@@ -634,6 +634,7 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
                                 let state = elbow.state(&q)?;
                                 let share = 100.0 * radial_share(&elbow, &q, &state)?;
                                 let ulnar = state.humeroulnar.area * 1e6;
+                                let outlined = outline_area(&elbow, &q)?;
                                 let turned = (q[elbow.coordinates.valgus]
                                     - at_rest[elbow.coordinates.valgus])
                                     .to_degrees();
@@ -646,9 +647,10 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
                                 };
                                 let in_band = (39.0..=75.0).contains(&share);
                                 println!(
-                                "T4 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: radial share {share:.1} % (39-75) {}; valgus turned {turned:+.2}°; area radiocapitellar {:.0} mm², ulnotrochlear {ulnar:.0} mm² (77 ± 33){t6}; peak {:.2} / {:.2} MPa",
+                                "T4 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: radial share {share:.1} % (39-75) {}; valgus turned {turned:+.2}°; area radiocapitellar {:.0} mm², ulnotrochlear {ulnar:.0} mm² (77 ± 33){t6}, on the articular outline {}; peak {:.2} / {:.2} MPa",
                                 mark(in_band),
                                 state.humeroradial.map_or(0.0, |c| c.area * 1e6),
+                                outlined.map_or("-".into(), |a| format!("{a:.0} mm²")),
                                 state.humeroradial.map_or(0.0, |c| c.peak_pressure * 1e-6),
                                 state.humeroulnar.peak_pressure * 1e-6
                             );
@@ -680,6 +682,30 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
     }
     assert!(passed);
     Ok(())
+}
+
+/// The ulnotrochlear contact area (mm²) over the notch's articular outline
+/// only (the definition's `articular_cells`, joint round 4), or `None`
+/// without an outline (joint round 6: the patch's corners off the real
+/// notch are left out).
+fn outline_area(elbow: &RealElbow, q: &DVector<f64>) -> Result<Option<f64>, Box<dyn Error>> {
+    let Some(outline) = &elbow.definition.humeroulnar.articular_cells else {
+        return Ok(None);
+    };
+    let pair: &ContactPair = &elbow.humeroulnar;
+    let mut sub = pair.clone();
+    sub.points = outline
+        .iter()
+        .filter_map(|&i| pair.points.get(i).copied())
+        .collect();
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let state = biomech::joint::SkeletonState {
+        skeleton: elbow.arm.model.skeleton(),
+        q,
+        kinematics: &k,
+        motion: None,
+    };
+    Ok(Some(1e6 * sub.state(&state)?.area))
 }
 
 // ---------------------------------------------------------------------------
