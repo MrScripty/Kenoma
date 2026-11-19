@@ -7980,3 +7980,57 @@ value = "between-arm CV 0.115 of brachialis's peak"
 subjects = "10 unembalmed arms"
 method = "tendon excursion"
 used = true
+
+[[parameter]]
+key = "spec.toml:muscles[brachioradialis].origin.from_axis.distance_mm"
+value = 78.8
+unit = "mm"
+quantity = "Distance of brachioradialis's origin from the elbow's flexion axis (Ds)"
+derivation = "constructed"
+how = "Inverted from murray2002's relation between peak moment arm and the shorter attachment distance (peak = 0.957 Ds + 0.162 cm, r2 0.97, ten arms) with murray2000's measured peak of 7.7 (SD 0.7) cm: (7.7 - 0.162)/0.957 = 7.88 cm (carpus round 3). The builder takes the part of the atlas contact furthest from the axis whose centre lies there (56.6 mm outward, 3.7 of 6.1 cm2)."
+why = "The atlas contact's centre, 53 mm, is pulled towards the elbow by surface lying on the lateral epicondyle, where brachioradialis does not arise (gray1918: the upper two-thirds of the lateral supracondylar ridge); its peak moment arm, 52 mm, was below every measured arm (issue I9). Research over the atlas (owner, 2026-11-19)."
+evidence = "several sources"
+sensitivity = "Sets the peak elbow moment arm (76.7 mm at 107 degrees, measured 70-90) and raises the leverage near extension (about 26 mm at 25 degrees against 10.3 in murray1995's two arms)."
+
+[[parameter.candidates]]
+source = "murray2002"
+value = "Ds read off Fig. 2: about 7.0-9.8 cm; not tabulated"
+subjects = "10 unembalmed extremities from 9 cadavers, both sexes, 5 ft 0 in to 6 ft 4 in"
+method = "digitised attachments and tendon excursion"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[pronator_teres].origin.from_axis.distance_mm"
+value = 16.1
+unit = "mm"
+quantity = "Distance of pronator teres's humeral origin from the elbow's flexion axis (Ds)"
+derivation = "constructed"
+how = "As brachioradialis's: (1.7 - 0.162)/0.957 = 1.61 cm from murray2000's peak of 1.7 (SD 0.3) cm in ten arms (men 1.9 (0.1), women 1.5 (0.2), murray2002). No far part of the atlas contact (8-26 mm from the axis) has its centre beyond 14.7 mm, and the humeral head also arises from the medial intermuscular septum (70.6 per cent of 68 limbs, over 28.4 (11.4) mm, vymazalova2015; 72 per cent of 50, olewnik2018), so the contact's centre is moved 6.0 mm up the arm onto the septum (carpus round 3)."
+why = "The atlas origin, 10.7 mm from the axis, left the peak moment arm at 10.5 mm, below every measured arm (issue I9)."
+evidence = "several sources"
+sensitivity = "Peak elbow moment arm 15.9 mm (measured 13-20), at 68 degrees against 94-113; where on the septum the pull lies is not measured."
+
+[[parameter.candidates]]
+source = "murray2002"
+value = "Ds read off Fig. 2: about 1.0-2.5 cm, most 1.2-1.5 cm; men's peak 1.9 cm would give 18.2 mm"
+subjects = "10 unembalmed extremities from 9 cadavers, both sexes"
+method = "digitised attachments and tendon excursion"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[abductor_pollicis_longus].via[0].palmar_of_wrist_axis.mm"
+value = 10.7
+unit = "mm"
+quantity = "Distance of abductor pollicis longus's tendon in front of the wrist's flexion axis, where it is held at the radial styloid"
+derivation = "direct"
+how = "garland2018's MRI anatomical moment arm: the least distance from the tendon's centreline to the flexion axis, 10.7 (SD 4.0) mm in ten wrists. The held point at the tip of the radial styloid is moved square to the forearm and the axis to it (carpus round 3)."
+why = "The atlas draws the tendon 5 to 9 mm behind the axis at the radiocarpal level, so the model extended the wrist with it (-2.8 mm) where every measurement has it flexing (garland2018 excursion 6.8 (1.9) mm; brand1993 7 mm as plotted by gonzalez1997) and its insertions lie in front (deivasigamani2023)."
+evidence = "one source"
+sensitivity = "The excursion moment arm, compared independently, is +7.4 mm against 6.8 (1.9); APL now adds to wrist flexion strength and no longer to extension under the strength rule."
+
+[[parameter.candidates]]
+source = "garland2018"
+value = "10.7 (SD 4.0) mm by MRI; 6.8 (1.9) mm by tendon excursion"
+subjects = "10 fresh-frozen cadaver wrists"
+method = "MRI anatomical moment arm; tendon excursion over the passive range"
+used = true

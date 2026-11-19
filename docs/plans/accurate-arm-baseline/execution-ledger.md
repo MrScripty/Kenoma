@@ -1483,3 +1483,34 @@ On `worktree-agent-a073540af42b309ad` (base `58c8da5b`). Report: `reports/joint-
   - the wrist split (6 % against 18 %);
   - the membrane's obliquity.
 - Book items: `book-pass-numbers.md`, "From joint round 9".
+
+## 2026-11-19 — Carpus round 3 (lane K): forearm attachments and wrist paths from research, the pulley check in series
+
+On `worktree-agent-aab054d190a779374` (base `58c8da5b`, `87a9aab0` merged). Report: `reports/carpus-round3.md`. One research helper.
+
+- **PL:** inserts at the palmar aponeurosis's apex, the distal end of its contact with the retinaculum. Fibre range 0.398 → **0.378, FAIL** (the limit is not loosened). The apex adds leverage: 21.9 mm, against Brand's 22 mm.
+- **Pulley check restated in series:** m ≤ r + a·e (a 0.61, e 2.08 mm, measured), and the change over ±45° ≤ 4 % + a·e·2|sin(aθ/2)|. Beside the row the original check is unchanged (`carpus_round3.rs`). New: T-W1 against `horii1993`, ±10 % (ECRB 4.2 %, ECRL 5.2 %). All pass.
+- **BR and PT origins** at Ds from `murray2002`'s law (78.8 and 16.1 mm; `AttachSpec::from_axis`; PT onto the septum, `vymazalova2015`):
+  - BR peak 76.7 mm at 107° (70–90 measured);
+  - PT peak 15.9 mm (13–20), but at 68° against 94–113°;
+  - BR's leverage near extension rose (about 26 mm at 25°, against 10.3).
+  - Issue I9 is retired.
+- **APL:** held at the radial styloid, 10.7 mm in front of the flexion axis (`garland2018` MRI). Excursion moment arm +7.4 mm, against 6.8 (1.9).
+- **ECU:** held at the end of its subsheath (`shoap2024`) and over the triquetrum on the row. Flexion −3.8 mm, against −4.0 (0.9); deviation 17.9, against 23.7 (3.3). All 12 of Garland's moment arms are now within 2 SD.
+- **Anconeus:** not changed. No measured origin or moment-arm curve was found.
+- **Wrist strength:**
+  - now passing: Delp's flexion at 40° (+0.76 SD) and radial deviation across studies (+0.85);
+  - still failing: extension across studies −1.64, flexion across studies +1.30, the flexion peak's place (−25°), Delp's ulnar deviation −1.26 (new: ECU's lower deviation lever), Holzbaur's flexion 0.86;
+  - causes: APL is now a flexor and the strength rule drives it fully (a judgement); ECU's row hold; the gripping protocol.
+- **New failures:**
+  - the twitch, 69.9 ms (the refit gives 0.068 s; owner);
+  - `friction_in_the_two_kilogram_curl`, by rounding.
+- **Quotes re-measured:** the whole arm, the real elbow, and two regression pins.
+- **Workspace:** 1,279 passed, 20 failed.
+  - 7 carried over from the base.
+  - **The curl lab's 8.5 kg now stops at 0.02 s, 2.3 N·m short.** New, not traced; for the owner before merging.
+  - The twitch and the friction curl.
+  - 10 lab chapter numbers or claims (joint levers, fit to person, beside the bodies, the real elbow's holding force).
+- Clippy is clean; the book built (three register entries added); labcheck: 109 laboratories, 0 failed.
+- **For the owner:** PL's operating length, the twitch re-fit, BR's position across the ridge, APL in the strength rule, ECU's deviation share, the anconeus full texts.
+- Book items: `book-pass-numbers.md`, "From carpus round 3".

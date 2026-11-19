@@ -965,3 +965,42 @@ The tissue curl's controller now balances the wrist (`Wrist::Balanced`, the defa
 - **A new section** (R21d's proposal, "Where the load line crosses the joint"): the lever rule (x − u)/(r − u) for two contacts on a free body, T4's statics band of 30.5–55.6 % (the model's mean 36.5 %), and why T4's earlier 50–60 % target could not be met.
 - **A new paragraph on the forearm as a load path** (`joints/real-elbow.md`, or a forearm chapter after R18d): the radius rides up on the ulna under a hand load. The interosseous membrane's central band (toe to 1 mm, then 43.5 N/mm) and the TFCC carry part of the load to the ulna. In the model at neutral alignment, 90°, 134 N: 76.2 % reaches the proximal radius (`pfaeffle2005`: 75 ± 2), the membrane carries 10.5 % (19 %) and the TFCC 6.4 % (6 %). Shepard's gap closes at 109 N (89 N measured). Only once these paths are the default.
 - **Glossary:** **interosseous membrane** (the fibrous sheet between radius and ulna whose central band runs from the radius down to the ulna; check `glossary/joints.md` first); **lever rule** (the share of a load that two supports take, set by where its line falls between them); **pressure film** (a thin sensor between joint surfaces that records pressure above a threshold; the force it reports is the sum of pressure times area where it registers).
+
+## From carpus round 3 (forearm attachments and wrist paths from research, the pulley check in series; `reports/carpus-round3.md`)
+
+Every elbow-flexor number that involves brachioradialis or pronator teres moves, and so do the wrist numbers that involve APL or ECU. Section 6 of the report lists the quoted tests that were re-measured.
+
+- **`book/src/muscle/retinacula.md`** ("like a pulley", the held cord never beyond its radius): qualify this for the series wrist.
+  - About its own axis the cord is a pulley of radius r.
+  - The row's turn carries the cylinder sideways, so the moment arm is r + a·e·cos β, with a = 0.61 and e = 2.08 mm, and never more than r + 1.27 mm.
+  - ECRB: 10.41 mm straight, 10.96 at most; radius 10.91.
+  - Beside the row the old statement holds exactly.
+- **`book/src/arm/anatomy.md` and `muscle/whole-arm-1d.md`, the elbow moment-arm table:**
+  - brachioradialis now peaks at 76.7 mm at 107° (was 52.0; measured 70–90 mm);
+  - pronator teres now peaks at 15.9 mm at 68° (was 10.5; measured 13–20 mm, at 94–113°).
+  - The sentence that these two "attach closer to the axis than the measured arms" (issue I9) is retired. Say instead how the origins were placed: at Ds from `murray2002`'s law, BR on the far part of its ridge, PT onto the medial intermuscular septum.
+  - BR near extension is now further above the old cadaver arms (about 26 mm at 25°, against 10.3).
+- **Elbow strength (Frey-Law):** 32.0, 47.8, 65.9, 64.6 and 51.0 N·m at 15, 40, 65, 90 and 110° (z −1.81, −1.02, +0.23, +0.34, −0.38). Holzbaur's men: elbow flexion 0.88.
+- **`whole-arm-1d.md`, Garland's wrist moment arms:**
+  - all twelve are now within 2 SD (were ten);
+  - ECU flexion −3.8 mm (was +2.1), held over the triquetrum by the extensor retinaculum;
+  - APL +7.4 mm (was −2.8), held where MRI puts it;
+  - ECU deviation 17.9 mm (was 25.2).
+- **The wrist strength table:**
+  - Delp: flexion 15.0 N·m at 40° of flexion (now within 1 SD), the flexion peak 18.5 at 25° of extension, extension 6.6, radial deviation 9.1, ulnar deviation 6.7 (−1.26 SD, now failing);
+  - across studies: extension −1.64, flexion +1.30, radial deviation +0.85, ulnar deviation −0.21;
+  - Holzbaur's men: wrist flexion 0.86.
+  - Name APL as a flexor driven fully by the strength rule (a judgement).
+- **Fibre lengths:** palmaris longus inserts where its tendon becomes the palmar aponeurosis. It now shortens to 0.378 (was 0.398); the test still fails.
+- **Whole-arm runs and the real elbow's curl** (`atlas_shoulder.rs`, `real_elbow.rs` quotes):
+  - rigid: 0.37°, 9.35 and 8.48 J;
+  - stretching: 0.24°, 9.88, 9.01 and 0.35 J;
+  - the grasped real-elbow curl: fibre work 8.612 and 8.697 J, peak joint force 492 N at 31°.
+- **Spec findings** "Wrist moment arms", "Fibre lengths" and "Anconeus" (`models/arm/spec.toml`): re-measure in the book pass. The anconeus finding is unchanged in substance.
+- **Labs:** held-tendons' readouts are unchanged by this round (ECRB 10.8 and 17.5 mm). The joint-levers and elbow-set labs quote BR's and PT's levers, so check those numbers.
+- **Labs that quote BR's and PT's levers** (tests failing until the book pass):
+  - `joint-levers`: 9 of 9 elbow peaks are now in range;
+  - `fit-to-person`: its "no stature puts brachioradialis and biceps both inside" claim no longer holds, because BR is inside at the atlas size;
+  - `beside-the-bodies`: 46.2 N·m moves;
+  - the real elbow's holding force at 110°: 261.9 N;
+  - `weight-curl` at 8.5 kg: the move now fails at the start (owner first).
