@@ -188,16 +188,41 @@ struct Septum<'a> {
 impl Septum<'_> {
     /// Tissue round 16: the closed slab of `thickness` metres about the
     /// sheet, for an obstacle: the sheet's grid moved half the thickness
-    /// either way along its normal, the two faces joined round their edges,
+    /// either way along its normals, the two faces joined round their edges,
     /// with outward normals.
     fn slab(&self, thickness: f64) -> Result<TriangleMesh, BuildError> {
         let stride = SEPTUM_ACROSS + 1;
         let sheet = self.sheet.vertices();
         let rows = sheet.len() / stride;
-        let half = self.normal * (0.5 * thickness);
+        // Each vertex moves along the sheet's own normal there (the
+        // sheet's rows tilt where the ridge does), so that the slab is the
+        // thickness asked for square to the sheet; a vertex of no normal
+        // takes the construction's.
+        let normals: Vec<Vector3<f64>> = self
+            .sheet
+            .vertex_normals()
+            .into_iter()
+            .map(|n| {
+                let n = if n.norm() > 0.5 { n } else { self.normal };
+                if n.dot(&self.normal) < 0.0 {
+                    -n
+                } else {
+                    n
+                }
+            })
+            .collect();
         let count = sheet.len() as u32;
-        let mut vertices: Vec<Vector3<f64>> = sheet.iter().map(|v| v + half).collect();
-        vertices.extend(sheet.iter().map(|v| v - half));
+        let mut vertices: Vec<Vector3<f64>> = sheet
+            .iter()
+            .zip(&normals)
+            .map(|(v, n)| v + n * (0.5 * thickness))
+            .collect();
+        vertices.extend(
+            sheet
+                .iter()
+                .zip(&normals)
+                .map(|(v, n)| v - n * (0.5 * thickness)),
+        );
         let at = |k: usize, j: usize| (k * stride + j) as u32;
         let mut triangles = Vec::new();
         // The faces: the sheet's own triangles on one side, reversed on the
@@ -2896,6 +2921,65 @@ mod tests {
         let check = std::env::var("KENOMA_TISSUE_WRITE").is_err();
         // The committed tissue keeps the atlas sizes (tissue round 14).
         build(&atlas, &arm_directory, &arm, &Sizes::new(), check)?;
+        Ok(())
+    }
+
+    /// Tissue round 16: a septum's obstacle is a closed slab, its triangles
+    /// facing outward, as thick as asked about the sheet.
+    #[test]
+    fn a_septum_obstacle_is_a_closed_outward_slab_about_its_sheet(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        // A bone: a cylinder of 10 mm radius along z, 150 mm long.
+        let (rings, around, radius) = (76_u32, 16_u32, 0.010);
+        let mut vertices = Vec::new();
+        for ring in 0..rings {
+            for k in 0..around {
+                let angle = std::f64::consts::TAU * f64::from(k) / f64::from(around);
+                vertices.push(Vector3::new(
+                    radius * angle.cos(),
+                    radius * angle.sin(),
+                    0.002 * f64::from(ring),
+                ));
+            }
+        }
+        let mut triangles = Vec::new();
+        for ring in 0..rings - 1 {
+            for k in 0..around {
+                let (a, b) = (ring * around + k, ring * around + (k + 1) % around);
+                triangles.push([a, b, b + around]);
+                triangles.push([a, b + around, a + around]);
+            }
+        }
+        let bone = TriangleMesh::new(vertices, triangles)?;
+        let spec: SeptumSpec = toml::from_str(
+            r#"
+            name = "test_septum"
+            bone = "humerus"
+            from = "medial_epicondyle"
+            muscles = []
+            muscles_source = ""
+            origins = false
+            note = ""
+            top = { value_mm = 100.0, kind = "chosen", source = "", note = "" }
+            obstacle_thickness = { value_mm = 3.0, kind = "chosen", source = "", note = "" }
+            "#,
+        )?;
+        let septum = septum(
+            &spec,
+            &bone,
+            &Vector3::zeros(),
+            &Vector3::x(),
+            &Vector3::z(),
+            &[],
+        )?;
+        let slab = septum.slab(0.003)?;
+        assert!(slab.topology().is_closed_and_oriented());
+        let expected = septum.sheet.surface_area() * 0.003;
+        let volume = slab.signed_volume();
+        assert!(
+            (volume - expected).abs() < 1e-3 * expected,
+            "{volume} m³ against {expected} m³"
+        );
         Ok(())
     }
 }
