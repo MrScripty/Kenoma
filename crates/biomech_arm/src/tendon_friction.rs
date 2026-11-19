@@ -14,8 +14,15 @@
 //!
 //! Off, the forces are exactly the frictionless ones
 //! ([`MusclePath::unit_tension_forces`]).
+//!
+//! In motion ([`TendonFriction::in_motion`], given to
+//! [`biomech::model::Model::with_sheath_friction`]) the direction of
+//! sliding follows each unit's shortening speed, smoothed over
+//! [`SLIDING_SPEED`]; off, the model's evaluation is bit for bit the
+//! frictionless one.
 
 use biomech::path::{MusclePath, Sliding};
+use biomech::sheath_friction::SheathFriction;
 use nalgebra::DVector;
 
 use crate::definition::Surface;
@@ -39,7 +46,34 @@ impl Default for TendonFriction {
     }
 }
 
+/// The sliding speed, in metres per second, over which friction in motion
+/// turns from resisting lengthening to resisting shortening
+/// (`u / √(u² + ε²)`, R18g section 7.1, L2). **Chosen**: no source
+/// measures how sheath friction behaves near zero speed (gliding resistance
+/// does not depend on speed from 2 to 12 mm/s, `moriya2011`; R18g section
+/// 3); 1 mm/s is a tenth of the slowest speed tested, so friction is at
+/// least 99.5 per cent developed at 10 mm/s.
+pub const SLIDING_SPEED: f64 = 0.001;
+
 impl TendonFriction {
+    /// The friction of every muscle of `arm` for the model's evaluation in
+    /// motion: `None` when off.
+    pub fn in_motion(&self, arm: &Arm) -> Result<Option<SheathFriction>, ArmError> {
+        if !self.enabled {
+            return Ok(None);
+        }
+        let coefficients = arm
+            .model
+            .muscles()
+            .iter()
+            .map(|muscle| self.coefficients(arm, &muscle.name))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Some(SheathFriction {
+            coefficients,
+            sliding_speed: SLIDING_SPEED,
+        }))
+    }
+
     /// On, at the coefficients of the definition.
     pub fn on() -> Self {
         Self {
