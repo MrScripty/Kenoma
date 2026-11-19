@@ -600,7 +600,9 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
     // 100 N along the forearm (and 1000 N at 0°). Band: 50-60 % in the mean,
     // 39-75 % per condition (smithson2021, kahmann2023, asik2022). With and
     // without the incongruity. T6: ulnotrochlear area at 100 N with the
-    // incongruity, 77 ± 33 mm² (smithson2021; band 44-110).
+    // incongruity, 77 ± 33 mm² (smithson2021; band 44-110), counted as the
+    // film counts it: where the pressure reaches its threshold
+    // (FILM_THRESHOLD, joint round 7).
     let mut passed = true;
     for play in plays() {
         for congruent in [false, true] {
@@ -638,16 +640,27 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
                                 let turned = (q[elbow.coordinates.valgus]
                                     - at_rest[elbow.coordinates.valgus])
                                     .to_degrees();
+                                // T6 compares like with like (joint round 7):
+                                // the area above the film's threshold.
+                                let filmed = area_above(&elbow, &q, FILM_THRESHOLD)?;
                                 let t6 = if *force == 100.0 && !congruent {
-                                    let ok = (44.0..=110.0).contains(&ulnar);
+                                    let ok = (44.0..=110.0).contains(&filmed);
                                     passed &= ok;
                                     format!(" T6 {}", mark(ok))
                                 } else {
                                     String::new()
                                 };
+                                println!(
+                                    "T6 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: ulnotrochlear area above the film's {:.0} kPa {filmed:.0} mm² (77 ± 33){t6}; above {:.0} / {:.0} kPa {:.0} / {:.0} mm²; whole contact {ulnar:.0} mm²",
+                                    FILM_THRESHOLD * 1e-3,
+                                    FILM_THRESHOLD_RANGE[0] * 1e-3,
+                                    FILM_THRESHOLD_RANGE[1] * 1e-3,
+                                    area_above(&elbow, &q, FILM_THRESHOLD_RANGE[0])?,
+                                    area_above(&elbow, &q, FILM_THRESHOLD_RANGE[1])?,
+                                );
                                 let in_band = (39.0..=75.0).contains(&share);
                                 println!(
-                                "T4 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: radial share {share:.1} % (39-75) {}; valgus turned {turned:+.2}°; area radiocapitellar {:.0} mm², ulnotrochlear {ulnar:.0} mm² (77 ± 33){t6}, on the articular outline {}; peak {:.2} / {:.2} MPa",
+                                "T4 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: radial share {share:.1} % (39-75) {}; valgus turned {turned:+.2}°; area radiocapitellar {:.0} mm², ulnotrochlear {ulnar:.0} mm² (whole contact; T6 above), on the articular outline {}; peak {:.2} / {:.2} MPa",
                                 mark(in_band),
                                 state.humeroradial.map_or(0.0, |c| c.area * 1e6),
                                 outlined.map_or("-".into(), |a| format!("{a:.0} mm²")),
@@ -682,6 +695,39 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
     }
     assert!(passed);
     Ok(())
+}
+
+/// The pressure below which `smithson2021`'s film does not register
+/// (joint round 7; the owner's approval of 2026-11-19 to compare like with
+/// like). Tekscan 4041: listed maximum pressure 2,000 psi, 13.79 MPa
+/// (Tekscan's specification page for sensor 4041); output 0–255 counts, the
+/// software's default noise threshold 3 counts (Tekscan, I-Scan start-up
+/// guide). 3 / 255 of 13.79 MPa is 162 kPa. Smithson's methods state only
+/// that the sensor was "calibrated and preconditioned per manufacturer
+/// recommendations" (read in full), so the default threshold is taken.
+const FILM_THRESHOLD: f64 = 3.0 / 255.0 * 2000.0 * 6894.757;
+
+/// The same threshold at the ends of the sensitivity adjustment, 1/7 and 3
+/// times the listed pressure (Tekscan): 23 and 487 kPa (printed only).
+const FILM_THRESHOLD_RANGE: [f64; 2] = [FILM_THRESHOLD / 7.0, FILM_THRESHOLD * 3.0];
+
+/// The ulnotrochlear contact area (mm²) where the cartilage's pressure is at
+/// least `threshold` (Pa): what a pressure film with that threshold records
+/// (joint round 7, T6).
+fn area_above(elbow: &RealElbow, q: &DVector<f64>, threshold: f64) -> Result<f64, Box<dyn Error>> {
+    let pair: &ContactPair = &elbow.humeroulnar;
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let (rotation, origin) = (k.rotation(pair.surface_link)?, k.origin(pair.surface_link)?);
+    let mut area = 0.0;
+    for point in &pair.points {
+        let world = k.point(pair.patch_link, &point.position)?;
+        let local = rotation.transpose() * (world - origin);
+        let (gap, _) = pair.surface.gap(&local);
+        if pair.foundation.pressure(-gap).0 >= threshold {
+            area += point.area;
+        }
+    }
+    Ok(1e6 * area)
 }
 
 /// The ulnotrochlear contact area (mm²) over the notch's articular outline

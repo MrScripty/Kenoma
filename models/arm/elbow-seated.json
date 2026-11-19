@@ -121,8 +121,8 @@
       0.000635
     ],
     "notch_angles": [
-      -1.9490099659,
-      1.390700274
+      -2.053729721,
+      1.5477799067
     ],
     "zero_direction": [
       -0.4626476952,
@@ -143,7 +143,7 @@
       "damping_depth": 0.0001
     },
     "incongruity": {
-      "coronoid_angle": 1.390700274,
+      "coronoid_angle": 1.5477799067,
       "sector_middles": [
         55.0,
         150.0
@@ -183,6 +183,7 @@
       32,
       33,
       34,
+      35,
       45,
       46,
       47,
@@ -213,6 +214,7 @@
       72,
       73,
       74,
+      75,
       85,
       86,
       87,
@@ -244,6 +246,8 @@
       113,
       114,
       115,
+      116,
+      120,
       121,
       122,
       123,
@@ -279,6 +283,8 @@
       153,
       154,
       155,
+      156,
+      160,
       161,
       162,
       163,
@@ -672,6 +678,8 @@
       555,
       556,
       557,
+      558,
+      562,
       563,
       564,
       565,
@@ -707,6 +715,8 @@
       595,
       596,
       597,
+      598,
+      602,
       603,
       604,
       605,
@@ -2765,6 +2775,12 @@
       "kind": "derived",
       "source": "bodyparts3d-2009",
       "note": "Derived (joint round 4; R17 section 4). eckstein1994 (read in full) divided the contact area by 'the entire area of the potential articular surface' of the trochlear notch, traced on foil: the notch's outline. The model's notch patch is a rectangle in axial position and angle that may include corners off the real notch. A cell of the patch counts as articular when it lies, round the arc, inside the span of the seated ulna's notch surface points (those within notch_reach_mm of the trochlea that face it, as the fit selects them) that lie within reach_mm of its row along the axis, the span widened by reach_mm at each end. 2.0 mm is about the atlas mesh's vertex spacing (R14m section 1.3; chosen); per row, so that the sparse points (66) leave no holes inside the outline. Used only as the denominator of Eckstein's contact fraction in the tests."
+    },
+    {
+      "of": "cartilage of the trochlear notch past its bony tips",
+      "kind": "measured",
+      "source": "giannicola2015",
+      "note": "Measured, abstract only (joint round 7; the owner's approval of 2026-11-19 to model the notch as its cartilage outline). On MRI of 39 healthy elbows (78 elbows in all, 28 y) the cartilage runs on past the bone by a median 6 degrees (range 2-12) at the olecranon tip and 9 degrees (2-16) at the coronoid tip, the angle taken at the trochlear centre; the articular arc is 198 degrees (167-222) against 182 degrees (153-204) bone to bone (giannicola2015, abstract). Joint round 7 measured the open MULTIS MRI (multis-simtk; tools/research/jr7) and could not resolve the caps: its slices are 3 mm apart along the arm, about 16 degrees of the notch's arc at the olecranon tip, which runs through the slices. The same images give the combined cartilage at the olecranon part of the notch, 1.5 mm (1.1-1.8; three donors), against miyamura2019's 1.60 mm (0.78 + 0.82), which the model uses. The bony notch of the seated atlas ulna spans 191 degrees, inside every measured bony range (joint round 6), and the patch is lengthened by these caps at its two ends; the incongruity (eckstein1993, eckstein1994: casts of the cartilage) is mapped over the lengthened arc and the articular outline widened by the caps."
     },
     {
       "of": "play of the radial head in its ring",
