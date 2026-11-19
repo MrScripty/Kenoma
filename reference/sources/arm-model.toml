@@ -798,7 +798,7 @@ access = "partial"
 read = "abstract"
 verified = "2026-11-13"
 licence_class = "unknown"
-notes = "Abstract: right shoulder of one embalmed male; optimal fibre length from laser-diffraction sarcomere lengths, tendon length and PCSA for all muscles; abduction simulated in seven positions with 104 muscle elements of 16 shoulder muscles; most elements stay within the force-producing sarcomere range, on ascending limb, plateau and descending limb. The coordinate tables (including latissimus dorsi) are paywalled; the Wayback index for the group's old data pages timed out."
+notes = "Its cadaver measurements are open as kleinbreteler1996 in the CC0 deposit veeger2024-4tu; cite values through that path (owner, 2026-11-19). Abstract: right shoulder of one embalmed male; optimal fibre length from laser-diffraction sarcomere lengths, tendon length and PCSA for all muscles; abduction simulated in seven positions with 104 muscle elements of 16 shoulder muscles; most elements stay within the force-producing sarcomere range, on ascending limb, plateau and descending limb. The coordinate tables (including latissimus dorsi) are paywalled; the Wayback index for the group's old data pages timed out."
 
 [peterson2011]
 authors = "Peterson S. L., Rayan G. M."
