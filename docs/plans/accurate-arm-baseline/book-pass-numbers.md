@@ -958,3 +958,39 @@ The tissue curl's controller now balances the wrist (`Wrist::Balanced`, the defa
 - **Glossary:** **intermuscular septum** (a sheet of fascia from the deep fascia to the bone that divides the arm's muscles into front and back compartments).
 
 **Done** (cleanup pass, 772f3893, 38e1a956; the lead's re-recording at 8ffe488f with the bodies at measured sizes, 58.7 N/cm², 0.075 s, the balanced wrist), so every number differs from this list's (which was the atlas sizes): **`solving/inertia.md`:106**: MET, peak 111.1°, 1.06° off and still turning back, at most 1.13° from the path in the lead-in and 1.71° once moving, a sentence comparing it with the atlas sizes (0.13°, 1.37°) and why (the bodies give less of their stand-ins' moment, the correction makes up more); tissue 4.62 N·m and the 22 line muscles 1.43 N·m at the end (summed from the log's per-muscle table); 7,252 Newton iterations, 13.6 a solve; 0.40 / 0.40 mm; fibres 12.47 J, 10.01 J and 1.25 J; about 22 minutes on a shared machine. **`solving/line-and-tissue.md`** (lab `beside-the-bodies` re-measured: 46.2 and 13.3 N·m, 22 %, 7.15 N·m; at 20° 2.0 against 30.9 N·m, 6 %; the three moment arms unchanged): the run (lines 1.43 of 6.05 N·m at the end, about a quarter; less than the hold because the elbow is still moving); a bullet on the balanced wrist (a held wrist carries at most 0.58 N·m of flexion and 0.19 of tilt); lines −0.49 to +1.70 N·m, pronating 0.33–0.61; ECRB up to 0.56, FCR 0.48, FDS 0.18 N·m; FDS + FDP 110 N halfway; fibres 12.47 J, 10.01 / 1.25 J; summary. Test `beside_the_bodies_reproduces_the_worked_example` re-quoted. **Sizes:** the measured sizes are now the default, written in `arm/whole-arm-3d.md` and `arm/limits.md` (the stub-chapter line above). **Left:** the labelled-volume curls (96.7°, 99.4°): no chapter describes the labelled volume yet. Glossary: intermuscular septum is already in `glossary/interfaces.md`; not duplicated.
+
+## From bone round 3, grasp round 4 and the lab fixes (lane X; `reports/round-bone3-grasp4-labs.md`)
+
+Applied in this round with the tests that quote them (each test's comments keep the old value). Listed here for the book pass to check, and for the items still open.
+
+- **`muscle/anatomy.md`** (lab `muscle-cross-section`, which now reads the arm's 58.7 N/cm²):
+  - :148 the specific tension is the arm's own, 58.7 N/cm², Saul et al.'s method refitted;
+  - :156–:159 the worked example's table, 8.23 × 58.7 = 483 N, about 49 kg; 418 N with the published 50.8;
+  - :169–:176 the steps: 483.0 N; at half the fibre length 966.1 N; 721.0 to 337.8 N over 67–143 %; brachialis 523.6 N; brachioradialis 268.4 N;
+  - :194 the brachialis at 58.7: 524 N (atlas) and 981 N (measured mean);
+  - :215 "This chapter found 483 N"; :232 the summary's 483 N.
+- **`arm/grasp.md`** (lab `grasp`, prime movers at 0.96):
+  - :54 the strongest squeeze 327 N (was 340), the weight 7 % of it;
+  - :55 285 N at 40° of flexion, 379 N at its strongest (were 296 and 394);
+  - :61 the laboratory's curve is driven as a person drives a maximal effort; fully active it would be 394 N;
+  - :82 the reflex raises the squeeze over 150 ms; V7's margin is back above 1 after 122 ms (was 81);
+  - :89 the reflex's rise is the middle of the 100–200 ms that triggered pinch-grip responses last. **Open:** cite `cole1988` with a link once it is registered.
+- **`arm/scaling.md`** (lab `fit-to-person`, at 0.96):
+  - :92–:99 the worked example: 62.29, 69.86, 69.70 N·m, 0.891; 35.12, 39.39, 39.37 N·m, 0.632;
+  - :103 the lab's rule (0.96, no co-contraction);
+  - :111–:116 steps 1–4 and 6: 69.70 against 78.20 N·m (0.891); raising sideways 0.44–0.71, pulling down 0.96–1.11; M4 70.66 N·m (1.014 times M1's); F5 2.33; M2 1.188 → 0.974, the mean 1.006 → 0.890;
+  - :124–:143 the men's and women's tables (every ratio about 4 % lower);
+  - :131 "What the table shows": too weak for all five in raising sideways, straightening the elbow and bending the wrist back. Pulling down, bending the wrist towards the palm and bending the elbow are mixed (M3 and M4; M1–M3; M1, M3 and M4 stronger than the model). Before, pulling down was the same-direction column and straightening the mixed one;
+  - :181 the summary bullet.
+- **`muscle/whole-arm-1d.md`** (lab `elbow-strength`, at 0.96):
+  - :195 the laboratories' rule;
+  - :221–:223 steps 1–3: 74.80 N·m bending (+1.15 SD), 47.20 N·m straightening (−0.30 SD); 58.69 N·m at the model's own size (0.785); 71.63 N·m at 1.6 m;
+  - :229 the strength table's second column stays fully active, now said not to be what the lab shows. Step 4's shares (38 / 24 / 18 %; 38 / 19 %) are unchanged.
+- **`arm/bone-bending.md`** (lab `bone-bending`; the frame in the hand error; the humerus's CT ends):
+  - :33 the soft and stiff humerus walls 2.46 and 5.07 mm, Tingart's ±1 SD the cross-check;
+  - :54 the forearm's turn 1.41° (was 1.31°);
+  - :55 soft 1092 / 1077 µε, 14.6 mm; stiff 530 / 609 µε, 5.5 mm;
+  - :66 the tissue curl's hand at most 4.1 mm (2.8–6.4 across the range), the line curl's 5.1 mm;
+  - :85 the frame bullet: the hand's twist now comes from the frame held at the joint, 1.6 times the tubes' per N·m.
+- **Elsewhere:** no other chapter quotes the tissue curl's bone budget (searched). The run summary's central hand error on the committed recording is 4.12 mm (was 4.01).
+- **Glossary:** none new. "Slip reflex" (`appendix/glossary/arm.md`:167) could add "over 150 ms".
