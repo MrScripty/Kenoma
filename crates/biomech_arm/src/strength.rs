@@ -156,8 +156,9 @@ pub enum Protocol {
     /// Shoulder strength (`holzbaur2007mom`, `hughes1999`): prime movers at
     /// the elbow flexors' voluntary activation, others at rest.
     Shoulder,
-    /// Grip strength (`odriscoll1992`): the finger flexors at the elbow
-    /// flexors' voluntary activation, others at rest.
+    /// Grip strength (O'Driscoll et al. 1992, by way of `mcfarland2023`):
+    /// the finger flexors at the elbow flexors' voluntary activation,
+    /// others at rest.
     Grip,
 }
 

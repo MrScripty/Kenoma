@@ -385,7 +385,7 @@ fn comparisons(definition: &ArmDefinition) -> Result<Vec<Point>, Box<dyn Error>>
         strongest = strongest.max(closing / lever);
     }
     points.push(Point {
-        study: "odriscoll1992".into(),
+        study: "mcfarland2023".into(),
         what: "grip force, strongest wrist angle (N)".into(),
         model: strongest,
         mean: 402.1,
