@@ -966,22 +966,22 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     let grasped = Quoted {
         // 0.39° and 9.03 J before carpus round 2 seated the hand and hung
         // it from the proximal row.
-        strayed: 0.43,
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
+        // deactivation time 0.075 s); before it 0.43°, 9.90 and 9.04 J, 0.53, 0.53 and 0.68.
+        strayed: 0.38,
         ended: 0.01,
-        work: 9.90,
+        work: 9.50,
         lost: 0.87,
-        gained: 9.04,
+        gained: 8.63,
         tendons: 0.0,
         activations: [
-            ("infraspinatus_superior", 0.53),
+            ("infraspinatus_superior", 0.46),
             // 0.54 and 0.69 before carpus round 2.
-            ("deltoid_acromial", 0.53),
-            ("deltoid_clavicular", 0.68),
+            ("deltoid_acromial", 0.47),
+            ("deltoid_clavicular", 0.59),
         ],
     };
     let welded = Quoted {
-        strayed: 0.34,
-        ended: 0.01,
         // 9.90 J with the ulna and radius sharing one centre of mass (until
         // the line-model round wrist-hand gave each its own bone); 9.88 and
         // 9.01 J before that round held the wrist tendons under their
@@ -991,9 +991,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // 9.91 and 9.04 J before tissue round 14 set the elbow muscles at
         // their measured shares.
         // 0.35°, 0.01°, 10.16 and 9.29 J before shoulder round 3.
-        work: 9.96,
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
+        // deactivation time 0.075 s); before it 0.34°, 9.96 and 9.09 J, 0.54, 0.54 and 0.69.
+        strayed: 0.30,
+        ended: 0.01,
+        work: 9.57,
         lost: 0.87,
-        gained: 9.09,
+        gained: 8.70,
         tendons: 0.0,
         // Infraspinatus 0.80, the middle and front of the deltoid 0.68 and
         // 0.56 before shoulder round 2; 0.61, 0.76 and 0.65 after it, before
@@ -1002,9 +1006,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             // 0.74 before line-model round 2 (wrist) divided the forearm's
             // soft tissue by the anatomy; 0.60, 0.73 and 0.60 before
             // shoulder round 3.
-            ("infraspinatus_superior", 0.54),
-            ("deltoid_acromial", 0.54),
-            ("deltoid_clavicular", 0.69),
+            ("infraspinatus_superior", 0.46),
+            ("deltoid_acromial", 0.47),
+            ("deltoid_clavicular", 0.60),
         ],
     };
     print_hand_muscles(&run);
@@ -1072,17 +1076,19 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // shoulder round 3. Re-measured with both rounds merged.
         // 0.32°, 10.49 and 9.62 J before carpus round 2 seated the hand and
         // hung it from the proximal row.
-        strayed: 0.31,
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
+        // deactivation time 0.075 s); before it 0.31°, 10.50, 9.64 and 0.49 J, 0.52, 0.54 and 0.68.
+        strayed: 0.26,
         ended: 0.03,
-        work: 10.50,
+        work: 10.05,
         lost: 0.87,
-        gained: 9.64,
-        tendons: 0.49,
+        gained: 9.18,
+        tendons: 0.40,
         activations: [
-            ("infraspinatus_superior", 0.52),
-            ("deltoid_acromial", 0.54),
+            ("infraspinatus_superior", 0.45),
+            ("deltoid_acromial", 0.47),
             // 0.69 before carpus round 2.
-            ("deltoid_clavicular", 0.68),
+            ("deltoid_clavicular", 0.60),
         ],
     };
     let welded = Quoted {
@@ -1099,18 +1105,20 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // before line-model round 2 (wrist) divided the forearm's soft tissue
         // by the anatomy.
         // 0.36°, 10.80, 9.94 and 0.52 J before shoulder round 3.
-        strayed: 0.46,
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm², the
+        // deactivation time 0.075 s); before it 0.46°, 10.60, 9.73 and 0.53 J, 0.52, 0.54 and 0.70.
+        strayed: 0.34,
         ended: 0.02,
-        work: 10.60,
+        work: 10.16,
         lost: 0.87,
-        gained: 9.73,
-        tendons: 0.53,
+        gained: 9.29,
+        tendons: 0.44,
         // 0.78, 0.68, 0.56 before shoulder round 2; 0.60, 0.76, 0.65 after
         // it, before tissue round 14.
         activations: [
-            ("infraspinatus_superior", 0.52),
-            ("deltoid_acromial", 0.54),
-            ("deltoid_clavicular", 0.70),
+            ("infraspinatus_superior", 0.45),
+            ("deltoid_acromial", 0.47),
+            ("deltoid_clavicular", 0.60),
         ],
     };
     print_hand_muscles(&run);
