@@ -273,7 +273,13 @@ pub struct BodySettings {
     /// footprint in each cube (the corners of every cube holding at least
     /// this share of a cube face of it, [`crate::tissue_binding`]) instead
     /// of by the cubes its vertices fall in. `None` (the default in
-    /// [`Self::with_spacing`]) builds the bodies as before.
+    /// [`Self::with_spacing`]) builds the bodies as before. Tissue round 14
+    /// tried it as the default, at [`crate::tissue_binding::DEFAULT_SHARE`]:
+    /// the 2 kg curl did not hold (it peaked at 81.5° with the muscles at
+    /// their measured sizes, against 102.4° with the vertex rule), and
+    /// extensor carpi radialis longus pulled 0.15 of its line muscle fully
+    /// active, against 0.44–0.48 with the vertex rule
+    /// (`docs/plans/accurate-arm-baseline/reports/tissue-round14-defaults.md`).
     pub bind_by_area: Option<f64>,
 }
 

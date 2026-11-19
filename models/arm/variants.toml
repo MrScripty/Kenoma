@@ -2,6 +2,12 @@
 # before the owner adopts them (tissue round 12, the triceps; report
 # docs/plans/accurate-arm-baseline/reports/tissue-round12-triceps.md).
 #
+# Since tissue round 14 a variant may also replace muscles' `size` entries
+# of spec.toml (`[[variants.sizes]]`: the volume factor of the line
+# muscle's peak force), and with `tissue_sizes = true` build its own
+# tissue.json with the tissue bodies' surfaces scaled by the same factors
+# (the committed tissue keeps the atlas sizes).
+#
 # `cargo run -p arm_builder -- --variants` builds each variant into
 # models/arm/variants/<name>/ (not committed): its arm.json and
 # build-report.md, with the fibre entries of spec.toml below replaced, and,
@@ -146,3 +152,49 @@ tissue = ["aponeurosis_membrane_wide", "brachial_fascia"]
 name = "fascia-fibres"
 note = "Tissue round 11: the brachial fascia with a matrix as soft as the capsule's (C1 0.01 MPa), to see what its fibres alone do."
 tissue = ["brachial_fascia_fibres"]
+
+[[variants]]
+name = "vidt-men"
+tissue_sizes = true
+note = "Tissue round 14: the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) in the proportions of vidt2012's ten older men (Table 3, men's means: 178.7, 111.0, 54.2, 41.2 and 369.1 cm3; 75.6 y, 1.76 m, 81.0 kg; MRI) in place of the committed holzbaur2007vol young adults, keeping the atlas man's total of 669.6 cm3. Biceps 1.6 times brachialis, against 1.0 in the young adults. Triceps is within 0.2 per cent of its share and is not scaled. Muscle volume falls with age, but the shares are size free; this variant is the older reference subject (report reports/tissue-round14-defaults.md). It builds its own tissue.json with the bodies scaled likewise."
+
+[[variants.sizes]]
+muscle = "biceps_long"
+volume_factor = 0.9363
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Biceps (both heads): share 178.7 of 754.2 cm3 = 0.2369; 669.6 x 0.2369 / 169.46 = 0.9363. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "biceps_short"
+volume_factor = 0.9363
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Biceps (both heads): share 178.7 of 754.2 cm3 = 0.2369; 669.6 x 0.2369 / 169.46 = 0.9363. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "brachialis"
+volume_factor = 1.2848
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Brachialis: share 111.0 of 754.2 cm3 = 0.1472; 669.6 x 0.1472 / 76.71 = 1.2848. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "brachioradialis"
+volume_factor = 0.6084
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Brachioradialis: share 54.2 of 754.2 cm3 = 0.0719; 669.6 x 0.0719 / 79.10 = 0.6084. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "pronator_teres"
+volume_factor = 2.1417
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Pronator teres (both heads): share 41.2 of 754.2 cm3 = 0.0546; 669.6 x 0.0546 / 17.08 = 2.1417. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "pronator_teres_ulnar"
+volume_factor = 2.1417
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Pronator teres (both heads): share 41.2 of 754.2 cm3 = 0.0546; 669.6 x 0.0546 / 17.08 = 2.1417. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants]]
+name = "sizes-tissue"
+tissue_sizes = true
+note = "Tissue round 14: the committed line muscles (the elbow set at holzbaur2007vol's young adults' shares) with the tissue bodies' surfaces scaled by the same factors (biceps 0.7426, brachialis 1.6697, brachioradialis 0.7102, pronator teres 1.9734; crates/arm_builder/src/tissue/size.rs). Not committed: the 2 kg curl on these bodies did not hold (peak 102.4 deg with the vertex rule, 81.5 deg binding by area; report reports/tissue-round14-defaults.md)."

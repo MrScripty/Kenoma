@@ -15,17 +15,21 @@ use nalgebra::DVector;
 
 pub type TestResult = Result<(), Box<dyn Error>>;
 
-/// Tissue round 13's toggle `TISSUE_BIND`: `area` binds every attachment
-/// on bone by its footprint's area per cube (cubes holding at least 0.1 of
-/// a face), `area:SHARE` at another share; unset or anything else, by the
-/// cubes the footprint's vertices fall in, as before
-/// (`BodySettings::bind_by_area`).
-pub fn bind_by_area() -> Option<f64> {
-    let text = std::env::var("TISSUE_BIND").ok()?;
+/// Tissue round 13's toggle `TISSUE_BIND` (`BodySettings::bind_by_area`):
+/// `area` binds every attachment on bone by its footprint's area per cube
+/// (cubes holding at least 0.1 of a face), `area:SHARE` at another share,
+/// `vertex` by the cubes the footprint's vertices fall in. Unset, the
+/// settings' own choice, `default`, stands (the vertex rule in
+/// `BodySettings::with_spacing`).
+pub fn bind_by_area(default: Option<f64>) -> Option<f64> {
+    let Ok(text) = std::env::var("TISSUE_BIND") else {
+        return default;
+    };
     match text.split_once(':') {
-        Some(("area", share)) => share.parse().ok(),
-        None if text == "area" => Some(0.1),
-        _ => None,
+        Some(("area", share)) => share.parse().ok().or(default),
+        None if text == "area" => Some(biomech_arm::tissue_binding::DEFAULT_SHARE),
+        None if text == "vertex" => None,
+        _ => default,
     }
 }
 

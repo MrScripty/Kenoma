@@ -20,6 +20,15 @@ use std::collections::BTreeMap;
 use biomech::geometry::mesh::TriangleMesh;
 use biomech::tissue::lattice::Lattice;
 
+/// The share of a cube face of footprint area at which a cube's corners
+/// are bound when binding by area (`TISSUE_BIND=area`; not the default,
+/// `crate::tissue_arm::BodySettings::bind_by_area`). Chosen in tissue
+/// round 13 (section 4): "any area" over-binds slivers (brachialis's origin
+/// 221 / 232 nodes on the two surfaces), a quarter of a face under-binds
+/// small insertions (12 nodes for 1.4 cm²); a tenth makes the atlas's and
+/// the volume's surfaces bind the same footprints within 0–12 %.
+pub const DEFAULT_SHARE: f64 = 0.1;
+
 /// Samples along each edge of a triangle: `SAMPLES²` per triangle.
 const SAMPLES: usize = 24;
 
