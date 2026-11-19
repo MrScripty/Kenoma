@@ -149,6 +149,11 @@ fn binding_by_area_binds_no_more_cubes_than_its_area_allows() -> TestResult {
 #[test]
 fn elbow_set_sizes_reproduces_the_worked_example() -> TestResult {
     // arm/whole-arm-3d.md: biceps and brachialis in the two arms.
+    // Re-measured in the cleanup pass of 2026-11-19: the bodies now have the
+    // line muscles' measured sizes and 58.7 N/cm², so the two arms agree.
+    // Before it, at the atlas's sizes and 50.8 N/cm², the tissue arm's biceps
+    // was 169.5 cm³, 25.1 %, 703 N and 3.8 SD, its brachialis 76.7 cm³,
+    // 11.4 %, 453 N and -3.3 SD; the line model's 522 and 757 N.
     let frame = lab_with("elbow-set-sizes", &[("row", 0.0)])?.frame();
     let check = |label: &str, printed: f64, unit: f64| -> TestResult {
         let found = readout(&frame, label)?;
@@ -158,15 +163,15 @@ fn elbow_set_sizes_reproduces_the_worked_example() -> TestResult {
         );
         Ok(())
     };
-    check("Tissue arm: volume its strength stands for", 169.5, 0.1)?;
-    check("Tissue arm: share of the elbow set", 25.1, 0.1)?;
-    check("Tissue arm: peak force", 703.0, 1.0)?;
+    check("Tissue arm: volume its strength stands for", 125.8, 0.1)?;
+    check("Tissue arm: share of the elbow set", 18.8, 0.1)?;
+    check("Tissue arm: peak force", 603.0, 1.0)?;
     check("Line model: volume its strength stands for", 125.8, 0.1)?;
     check("Line model: share of the elbow set", 18.8, 0.1)?;
-    check("Line model: peak force", 522.0, 1.0)?;
+    check("Line model: peak force", 603.0, 1.0)?;
     check("Measured share (mean)", 18.8, 0.1)?;
     check("Measured share (one standard deviation)", 1.7, 0.1)?;
-    check("Tissue arm: distance from the measured share", 3.8, 0.1)?;
+    check("Tissue arm: distance from the measured share", 0.0, 0.1)?;
     let frame = lab_with("elbow-set-sizes", &[("row", 1.0)])?.frame();
     let check = |label: &str, printed: f64, unit: f64| -> TestResult {
         let found = readout(&frame, label)?;
@@ -176,18 +181,20 @@ fn elbow_set_sizes_reproduces_the_worked_example() -> TestResult {
         );
         Ok(())
     };
-    check("Tissue arm: volume its strength stands for", 76.7, 0.1)?;
-    check("Tissue arm: share of the elbow set", 11.4, 0.1)?;
-    check("Tissue arm: peak force", 453.0, 1.0)?;
+    check("Tissue arm: volume its strength stands for", 128.1, 0.1)?;
+    check("Tissue arm: share of the elbow set", 19.1, 0.1)?;
+    check("Tissue arm: peak force", 874.0, 1.0)?;
     check("Line model: volume its strength stands for", 128.1, 0.1)?;
     check("Line model: share of the elbow set", 19.1, 0.1)?;
-    check("Line model: peak force", 757.0, 1.0)?;
-    check("Tissue arm: distance from the measured share", -3.3, 0.1)?;
+    check("Line model: peak force", 874.0, 1.0)?;
+    check("Tissue arm: distance from the measured share", 0.0, 0.1)?;
     // Try it, steps 2 and 3: brachioradialis, pronator teres and triceps.
     for (row, tissue, line, z) in [
-        (2.0, 11.7, 8.4, 2.0),
-        (3.0, 3.2, 5.0, -2.7),
-        (4.0, 48.5, 48.8, -0.1),
+        // 11.7, 3.2 and 48.5 % and 2.0, -2.7 and -0.1 SD in the tissue arm
+        // before the cleanup pass of 2026-11-19.
+        (2.0, 8.4, 8.4, 0.0),
+        (3.0, 5.0, 5.0, 0.0),
+        (4.0, 48.8, 48.8, 0.0),
     ] {
         let frame = lab_with("elbow-set-sizes", &[("row", row)])?.frame();
         for (label, printed) in [

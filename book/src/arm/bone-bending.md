@@ -30,20 +30,20 @@ In words: strain grows with the moment and with the section's reach, and falls w
 
 $$I_{\text{tube}} = \frac{\pi}{4}\left(R^4 - s^4R^4\right) = \frac{\pi R^4}{4}\,(1 - s^4).$$
 
-Its area is the disc's times $1 - s^2$. Because $s^4 \le s^2$, the tube keeps a larger share of the disc's stiffness than of its area: material far from the middle does most of the work. The model takes each bone's outline from the atlas surface, a wall of measured thickness inside it, and the factor $1 - s^4$, with $s$ chosen so that the hollow leaves exactly the wall's area. The humerus's wall is 4.4 mm thick ([Tingart et al. 2003, abstract](../appendix/sources.md#tingart2003)); the forearm bones' is taken as 2.5 mm, within 1.5 to 3.5 mm. The thick wall runs over the middle three fifths of each bone ([Drew et al. 2019](../appendix/sources.md#drew2019)) and thins toward the ends.
+Its area is the disc's times $1 - s^2$. Because $s^4 \le s^2$, the tube keeps a larger share of the disc's stiffness than of its area: material far from the middle does most of the work. The model takes each bone's outline from the atlas surface, a wall of measured thickness inside it, and the factor $1 - s^4$, with $s$ chosen so that the hollow leaves exactly the wall's area. The walls are measured on CT of nine donated arms ([MULTIS](../appendix/sources.md#multis-simtk)). The humerus's is 3.86 mm thick on average (standard deviation 0.84 mm); radiographs of 19 cadaver humeri gave 4.4 ± 1.0 mm ([Tingart et al. 2003, abstract](../appendix/sources.md#tingart2003)), which agrees within its spread. The ulna's is 2.94 mm and the radius's 2.92 mm on average over the middle three fifths, from 2.1 mm in the thinnest donor to 3.8 mm in the thickest; the ulna thins toward the wrist, from 3.25 to 2.51 mm, and the model follows each forearm bone's measured profile. The thick wall runs over the middle three fifths of each bone ([Drew et al. 2019](../appendix/sources.md#drew2019)) and thins toward the ends.
 
 **From curvature to the hand.** Each section turns relative to the next by its curvature times the distance between them. Adding up those small turns along the bone gives how far its far end turns on its near end; adding up their effect on a point beyond the bone gives how far that point moves. For the arm the point is the hand's grip. Twist about the bone's length is added the same way. This sum is the **error budget** of the rigid model: how far the hand would be from where rigid bones put it.
 
 ## A worked example
 
-The upper arm hangs down, the forearm is level, and 2 kg is held in the hand, with no muscle helping the bones. The weight is $2 \times 9.807 = 19.6$ N, 0.314 m in front of the elbow.
+The upper arm hangs down, the forearm is level, and 2 kg is held in the hand, with no muscle helping the bones. The weight is $2 \times 9.807 = 19.6$ N, 0.316 m in front of the elbow.
 
-- **Bending moment on the humerus:** $M = 19.6 \times 0.314 = 6.16$ N·m.
-- **The humerus's section at mid-shaft:** an outline of 327 mm², whose second moment about its weaker axis is 7291 mm⁴ solid. Its wall takes 0.699 of the area, so $s^2 = 1 - 0.699 = 0.301$, $s^4 = 0.091$, and the tube keeps $1 - 0.091 = 0.909$ of the stiffness: $I = 6630$ mm⁴, or $6.63 \times 10^{-9}$ m⁴.
-- **Stiffness:** $EI = 17.9 \times 10^9 \times 6.63 \times 10^{-9} = 119$ N·m².
-- **Largest strain,** with the outline 11 mm from the neutral axis: $\varepsilon = 6.16 \times 0.011 / 119 = 5.7 \times 10^{-4}$, or 570 µε.
+- **Bending moment on the humerus:** $M = 19.6 \times 0.316 = 6.19$ N·m.
+- **The humerus's section at mid-shaft:** an outline of 327 mm² with a perimeter of 65.8 mm, whose second moment about its weaker axis is 7291 mm⁴ solid. A wall 3.86 mm thick inside that outline has an area of about $65.8 \times 3.86 - \pi \times 3.86^2 = 207$ mm², 0.633 of the outline's. So $s^2 = 1 - 0.633 = 0.367$, $s^4 = 0.135$, and the tube keeps $1 - 0.135 = 0.865$ of the stiffness: $I = 6310$ mm⁴, or $6.31 \times 10^{-9}$ m⁴.
+- **Stiffness:** $EI = 17.9 \times 10^9 \times 6.31 \times 10^{-9} = 113$ N·m².
+- **Largest strain,** with the outline 11 mm from the neutral axis: $\varepsilon = 6.19 \times 0.011 / 113 = 6.0 \times 10^{-4}$, or 600 µε.
 
-That is about a quarter of what living bone reaches in vigorous running (below), and a twelfth of the strain at which cortical bone yields in tension.
+That is under a third of what living bone reaches in vigorous running (below), and about an eleventh of the strain at which cortical bone yields in tension.
 
 ## Try it
 
@@ -51,10 +51,10 @@ The laboratory holds the arm still with the weight in the hand and works out the
 
 <kenoma-lab name="bone-bending"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens on 2 kg at 90° of elbow bend, the weight alone. The humerus's largest strain is 662 µε, more than the worked example's 570, because along the shaft the section is narrower in places, and the atlas humerus leans a little forward so that it also twists. The forearm's is 789 µε. The humerus's far end turns 0.82° and the forearm's 1.37°, and the hand moves 8.4 mm.
-2. **The range of the bone.** Choose the soft set: thin walls and $E = 14$ GPa. The forearm's strain rises to 1272 µε and the hand moves 14.3 mm. The stiff set gives 604 µε and 5.4 mm. The forearm's wall, known least well, moves the answer most.
+1. **Check the worked example.** The lab opens on 2 kg at 90° of elbow bend, the weight alone. The humerus's largest strain is 694 µε, more than the worked example's 600, because along the shaft the section is narrower in places, and the atlas humerus leans a little forward so that it also twists. The forearm's is 767 µε. The humerus's far end turns 0.86° and the forearm's 1.31°, and the hand moves 8.5 mm.
+2. **The range of the bone.** Choose the soft set: thin walls and $E = 14$ GPa. The forearm's strain rises to 1077 µε and the hand moves 13.6 mm. The stiff set gives 609 µε and 5.5 mm. Now that the forearm's walls are measured, the bone's stiffness, its modulus, moves the answer most.
 3. **Predict, then check.** Before doubling the weight to 4 kg, predict the strain. It doubles exactly: beam theory is linear.
-4. **The arm's own weight.** Add it. The forearm and hand weigh more than the 2 kg, and the hand moves 11.5 mm.
+4. **The arm's own weight.** Add it. The forearm and hand weigh more than the 2 kg, and the hand moves 11.7 mm.
 
 ## Check against measurement
 
@@ -63,7 +63,7 @@ No strain gauge has ever been fixed to a living person's humerus, ulna or radius
 - the shin bone of two people running uphill and downhill reached nearly 2000 µε ([Burr et al. 1996, abstract](../appendix/sources.md#burr1996)), a value the lab draws as a reference;
 - the lower end of the radius of ten women doing push-ups and falling on their hands reached 1345 to 3146 µε in compression ([Földhazy et al. 2005, abstract](../appendix/sources.md#foldhazy2005)).
 
-**The model's 2 kg curls.** Applied to the recorded tissue curl of [When tissue's own inertia matters](../solving/inertia.md), with the bodies' pulls along their muscles, the post-processor finds the humerus's largest shaft strain at 513 µε and the forearm's at 1098 µε, about a quarter and a half of the running ceiling. The hand is at most 3.8 mm from where rigid bones put it. Across the range of wall and modulus it is 2.6 to 5.7 mm. In the line model's own curl the strains are 449 and 775 µε and the hand moves 4.4 mm, less than with the weight alone because the elbow flexors' pull relieves the humerus.
+**The model's 2 kg curls.** Applied to the recorded tissue curl of [When tissue's own inertia matters](../solving/inertia.md), with the bodies' pulls along their muscles, the post-processor finds the humerus's largest shaft strain at 558 µε and the forearm's at 866 µε, about a quarter and two fifths of the running ceiling. The hand is at most 4.0 mm from where rigid bones put it. Across the range of wall and modulus it is 2.7 to 5.7 mm. In the line model's own curl the strains are 640 and 809 µε and the hand moves 4.9 mm, less than with the weight alone because the elbow flexors' pull relieves the humerus.
 
 ## When rigid bones are enough, and when not
 
@@ -82,13 +82,13 @@ The joint angles themselves are untouched: bending only adds a small extra "join
 - **Elastic bones in motion.** The strain is worked out after the run; the skeleton that moved was rigid. An elastic bone, a few vibration shapes riding on each rigid body, is planned but not built.
 - **Fleshy attachments.** A muscle pulls at points; a muscle that arises along a shaft, as brachialis does, is one point, which overstates the bending next to it.
 - **Muscles that relieve the bones.** In the tissue curl's post-processing only the elbow's muscles pull; the wrist and finger flexors, which lie along the forearm bones, are left out.
-- **The forearm as a frame.** The ulna and radius are two tubes twisting side by side; joined at both ends and by the membrane between them, they resist twist together, so the forearm's twist here is an upper bound.
+- **The forearm as a frame.** The ulna and radius are two tubes twisting side by side. Joined as the anatomy joins them, by pivots at both radioulnar joints and the membrane between them with the forearm's turn held, they twist 1.5 to 2.3 times as much per N·m as the two tubes side by side, because the pivots stop them sharing the torque; so the forearm's twist here is not an upper bound but too small. Only bones rigidly joined at both ends would be stiffer, 0.71 times the twist. The membrane hardly resists twist.
 - **Arm bone itself.** The material constants are the thigh bone's; no tests of arm cortical bone were found.
 
 ## Summary
 
 - Strain in a bent bone is $\varepsilon = Mc/(EI)$; a tube's second moment is the solid outline's times $1 - s^4$, so a hollow bone keeps more of its stiffness than of its area.
-- Holding 2 kg with no muscle help strains the humerus by about 660 µε and the forearm by about 790 µε, and would move the hand 8.4 mm.
+- Holding 2 kg with no muscle help strains the humerus by about 690 µε and the forearm by about 770 µε, and would move the hand 8.5 mm.
 - In the model's 2 kg curls the bones reach a quarter to a half of the 2000 µε measured in running, and the hand moves 3 to 6 mm.
 - Rigid bones are enough for joint angles, moment arms and muscle forces; for where the hand is, an error budget of a few millimetres goes with them, and throwing and impacts need elastic bone.
 
