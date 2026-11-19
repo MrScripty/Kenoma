@@ -1376,3 +1376,44 @@ On `worktree-agent-acc9c52b9a3cd023f`, base `9b941036`, merged with `8b5a3289`, 
   - the triceps tissue test after the tissue bodies moved;
   - R19c's strength rule.
 - Book items: `book-pass-numbers.md`, "From carpus round 2".
+
+## 2026-11-19 — Muscle refit round (lane F): activation matched to each strength study, brachialis's elbow lever, one specific tension for every study
+
+On `worktree-agent-ae078ff5f3021ec3b`, base `a41a02f0`. Commits: `3f76e60d` (levers), `29f307a2` (rules and refit), `ff4d78cb` (register and spec), the records, and the merge of the base. Report: `reports/muscle-refit-round.md`. The owner approved the items on 2026-11-19.
+
+- **Strength rule:** `biomech_arm::strength` (new) gives each strength comparison its study's activation (R19c):
+  - voluntary activation 0.96 (`arney2025`, `kohn2018`);
+  - `delp1996`'s finger muscles included in flexion and extension, its agonists falling to 0.4 at the end of range, the extensors co-contracting 0.25 in mid-range flexion;
+  - judged finger drive in deviation (0.30/0.15), with `rezende2023`'s measured antagonists;
+  - `seo2008`'s grip-level EMG for the handle studies;
+  - `decostre2015`'s fingers free;
+  - the elbow's antagonists at 0.10 and 0.05 (`bazzucchi2006`).
+
+  Each rule records its sources and subjects. `Protocol::Full` is the old rule.
+- **Levers:**
+  - The builder takes each elbow lever where the muscle crosses the joint line: brachioradialis 13.2 → 14.1 mm, ECRL 4.9 → 4.0 mm; the others are held by their end points.
+  - A wrap may carry a measured layer. Brachialis's comes from MULTIS MRI donor 005 (`tools/research/refit/brachialis_mri.py`): 7.8 mm thick and 1.5 mm off the cortex, which gives 14.3 mm on the atlas humerus.
+  - Brachialis uses the **interim 15.6 mm** (`murray1995`, R20a). The build fails if its layer departs from that by more than 2.3 mm. Donors 006 and 007 could not be used.
+- **Specific tension:** 50.8 → **58.7 N/cm²**, fitted to 67 comparisons of 9 studies with each study counted once: 1.155, SE 0.117 (`tests/strength_refit.rs`). Every point counted once gives 1.266; Holzbaur alone 1.442. RMS z 2.40 → 1.89.
+  - By joint (RMS / mean z, before → after): elbow 1.99/−1.28 → 2.13/−1.64; shoulder 2.70/−2.12 → 2.44/−1.52; wrist 2.55/+1.13 → 1.57/−0.14; grip 0.47 → 0.18.
+- **Re-checks:**
+  - `freylaw2012` at 15°: −1.98 → −1.87 SD; at 40°: −1.09 → −1.19 (passes).
+  - The curl lab's model limit is now 11.0 kg (11.5 stops at 0.18 s; was 8.7/9). The lab's measured 8.5 kg stands.
+  - Supraspinatus is unchanged at 0.38.
+- **Checks:**
+  - Workspace (measure): 1,253 passed, 39 failed. 25 also fail on the base's model and tests; one base failure is fixed. The 14 new failures are listed in the report's section 5:
+    - three strength checks against measurement (wrist extension across studies −1.50 SD and radial +1.09; Holzbaur's wrist flexion 0.85; Holzbaur's elbow extension 0.71 just past its held window);
+    - Hughes's held window (1.26);
+    - the tissue definition's tension (left to the tissue lane);
+    - the moving girdle's energy check, relative to near-zero fibre work;
+    - quotes and lab numbers (the whole-arm runs, the real elbow, the elbow-set and joint-levers labs, a weight-curl framing).
+  - Clippy is clean; `arm_builder --check` passes; `sources.py check` passes; `./book/build.sh` built; labcheck: 109 laboratories, 0 failed.
+- **For the owner:**
+  - the interim 15.6 mm against the MRI layer's 14.3;
+  - retiring the Holzbaur-only fit test;
+  - the refit's weighting;
+  - re-pinning the held windows;
+  - the judged activations;
+  - capping the lab's controller at voluntary activation;
+  - the tissue specification's tension (tissue lane, after round 16).
+- **Book items:** `book-pass-numbers.md`, "From the muscle refit round". The twitch's deactivation time is not changed.
