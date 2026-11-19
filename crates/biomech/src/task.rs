@@ -50,8 +50,8 @@
 //! and within 0.003° in a hold of 2 s. With the tendon at its present rate
 //! the reckoning stays exact in a held pose, where that rate is zero.
 //!
-//! When planning ahead (below), that present rate is found by default with
-//! the path's length in the pose predicted one horizon ahead, beside the
+//! When planning ahead (below), that present rate was found, until tissue
+//! round 14, with the path's length in the pose predicted one horizon ahead, beside the
 //! present speed, activation and tendon force: the fibre length it is
 //! solved at is short or long by the path's travel over the horizon. In the
 //! atlas arm's 2 kg curl with stretching tendons the muscles then delivered
@@ -59,7 +59,9 @@
 //! the elbow strayed 0.22° (0.10° and 0.50° with horizons of 10 and 40 ms).
 //! [`Tracking::stretch_from_present_pose`] finds the rate in the present
 //! pose, as the present state defines it: the same curl strays 0.040°
-//! (report P21). It is off by default under the owner's toggle rule.
+//! (report P21). It is on by default since tissue round 14;
+//! [`Tracking::with_stretch_from_predicted_pose`] restores the old
+//! reckoning.
 //!
 //! # Planning for the end of the activation horizon
 //!
@@ -187,8 +189,9 @@ pub struct Tracking {
     /// Whether, when planning ahead with tendons reckoned as stretched,
     /// each tendon's present rate of stretch is found in the present pose
     /// (the path's present length and lengthening speed) rather than with
-    /// the path's length in the pose predicted one horizon ahead. Off by
-    /// default (owner's toggle rule); see the module's notes and
+    /// the path's length in the pose predicted one horizon ahead. On by
+    /// default since tissue round 14 (the owner's decision on P21: it
+    /// corrects a reckoning); see the module's notes and
     /// `docs/plans/accurate-arm-baseline/reports/p21-two-failures.md`.
     pub stretch_from_present_pose: bool,
 }
@@ -202,7 +205,7 @@ impl Tracking {
             activation_horizon,
             minimum_activation: 0.01,
             tendons_as_stretched: false,
-            stretch_from_present_pose: false,
+            stretch_from_present_pose: true,
         }
     }
 
@@ -222,6 +225,17 @@ impl Tracking {
     pub fn with_stretch_from_present_pose(self) -> Self {
         Self {
             stretch_from_present_pose: true,
+            ..self
+        }
+    }
+
+    /// The same tracking, with each tendon's present rate of stretch found
+    /// with the path's length in the predicted pose, as before tissue round
+    /// 14 (see [`Tracking::stretch_from_present_pose`]); kept to reproduce
+    /// earlier runs.
+    pub fn with_stretch_from_predicted_pose(self) -> Self {
+        Self {
+            stretch_from_present_pose: false,
             ..self
         }
     }
