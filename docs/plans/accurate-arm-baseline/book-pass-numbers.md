@@ -805,3 +805,43 @@ Measured on `feature/accurate-arm-baseline` at `ebff1968` with bone round 2 merg
 - **`arm/limits.md`**
   - :95 "Not yet compared: the bones' shapes and lengths against CT of many people" → the long bones' cortical walls, sections and lengths have been compared with the CT of nine donors (bone round 2): the atlas forearm bones are 17–22 % smaller in section at mid-length than the donors' mean, at about their mean length. The rest of the sentence stands.
   - :90–95 (cross-check against imaging): add the bone comparison as a third item.
+
+## From shoulder round 3 (cuff parts, measured shares, the gliding surface; `reports/shoulder-round3.md`)
+
+- **`book/src/arm/anatomy.md`:223 and the chapter's tables:** 32 muscles on **48** paths (was 45), **18 at the shoulder** (was 15). Infraspinatus is two paths (superior, inferior) and subscapularis three (superior, middle, inferior). Every shoulder row's peak force moved with the measured shares (pectoralis major ×0.57, subscapularis ×3.55, deltoid ×1.19, supraspinatus ×1.49, infraspinatus ×1.13, teres minor ×0.84, teres major ×0.87, coracobrachialis ×1.07). `every_path_is_in_the_chapter_tables…` and the chapter-count tests will fail until the tables follow.
+- **`book/src/muscle/whole-arm-1d.md`, "Leverage at the shoulder":**
+  - Seventeen parts, 34 comparisons (was fifteen and thirty).
+  - Two have the other sign: the middle and lower subscapularis at the start of flexion. The upper infraspinatus is now right (8.6 mm against 13.4).
+  - Ten are more than 20 mm off.
+  - The paragraph's "a broad muscle is one line here" should say infraspinatus and subscapularis are now in Ackland's parts.
+- **Same chapter, "The deltoid's turning leverage":**
+  - The front deltoid winds round the shaft of the humerus.
+  - It turns the arm inward with 4.8 mm at the side and 3.0 mm turned 40° out.
+  - Measured shoulders have 16 to 28 mm at their peaks, rising with external rotation (`hik2019`, second-hand). The model's falls a little.
+  - The rear deltoid's 43 mm is unchanged.
+- **Same chapter, "Strength at the shoulder"** (and `book/src/arm/scaling.md`:127's shoulder columns): against Holzbaur's men, abduction **0.48** and adduction **0.93** (were 0.42 and 1.27). Each man's row in `scaling.md` moves (`shoulder_strength_compared_with_each_man_of_holzbaur_2007` prints them).
+- **Same chapter, "All seven joints at once"** (grasp, the default hand):
+  - Rigid tendons (with grasp round 3's grip law merged): stray **0.39°** (0.38° in the text), fibres **9.90 J**, energy gained 9.03 J. The hardest-working muscles are the front deltoid 0.69, the middle deltoid 0.54 and the upper infraspinatus 0.53.
+  - Stretching tendons: **0.32°**, **10.49 J**, 9.62 J, tendons 0.49 J.
+  - Real elbow (grasp): fibre work 8.939 / 9.023 J, 897 / 2094 steps; welded 727 / 2003 steps.
+  - Welded hand: 0.34°, 9.96 J; and 0.46°, 10.60 J, tendons 0.53 J.
+- **`book/src/arm/shoulder-girdle.md`:**
+  - Line 71: abduction with the girdle fixed is **0.48** (0.42). With it moving: **0.84** and adduction **1.03**.
+  - Line 79: "adduction is too strong" no longer holds (1.03; Hughes at 30°: 1.30, was 1.91). Replace it with the measured-shares paragraph.
+  - Line 81: the capsule factor is **5.02**. It is still a calibration, kept by the owner's decision until a capsule membrane replaces it.
+  - Line 97: Hughes mean **1.14** (was 1.02/1.03). Adduction is no longer the first of four reasons.
+  - New material:
+    - the gliding surface (an ellipsoid fitted to the ribs' outer surface, enlarged to envelope 95 % of it);
+    - serratus over its elliptic section (3.1, 5.5, 1.2 mm inside the ribs, were 7.3, 10.0, 17.0);
+    - posterior tilt 0.20 °/° to keep the scapula on the surface (AI 1.6–17.8 mm off it over 0–150°, against 38.9 mm at 150° before);
+    - the reasons the default is still fixed (report section 6).
+  - The lab `shoulder-girdle` quotes these numbers and should be re-checked.
+- **A future section on the rhythm:** the posterior tilt is no longer r14m's composite 0.10 but 0.20, the top of the measured range, chosen for the gliding surface.
+- **`book/src/arm/anatomy.md`:**
+  - Line 60 says "in the model each is one path". Infraspinatus is now two paths and subscapularis three, the parts Ackland measured. The upper infraspinatus's failure is gone; the subscapularis parts still miss in flexion.
+  - The atlas subscapularis is no longer "far smaller than the measured average": its volume is scaled to the measured share (×3.55).
+  - Line 78 and every shoulder row of the tables have new forces.
+  - Step 4 (line 192) quotes "subscapularis, 7.340 mm" raising the arm at the side. The lab now shows three subscapularis paths. `joint_levers_steps_read_as_the_chapter_says` fails with "no readout `subscapularis: moment arm`" until the step names a part.
+- **`book/src/arm/scaling.md`** (`fit_to_person…` tests): every man's shoulder columns moved; M1's "raising sideways" is 0.35, was 0.41.
+- **`book/src/arm/shoulder-girdle.md`, worked example:** "Head of the humerus moved from rest" is no longer 25.5 mm, because the rest posture's scapula is unchanged but the rhythm's tilt is 0.20. `shoulder_girdle_reproduces_the_worked_example` fails until the chapter takes the lab's new value.
+- **Specific tension** (`spec.toml` findings, "Strength"; `muscle/anatomy.md` wherever the refit is quoted): with the shoulder's measured shares the refit to Holzbaur's men is **1.197 × 50.8 = 60.8 N/cm²** (SE 3.0; RMS residual 17.0 N·m, was 23.7). 50.8 is now 3.3 SE from the refit. `the_specific_tension_is_the_best_fit…` fails on that standard-error check; refitting is the owner's decision.

@@ -345,7 +345,26 @@ pub struct MuscleSpec {
     /// body's surface alike. `None` keeps the atlas's size.
     #[serde(default)]
     pub size: Option<SizeSpec>,
+    /// Shoulder round 3: this line is one part of a broad muscle drawn as
+    /// one atlas surface (`muscle_parts.rs`). `None` is the whole muscle.
+    #[serde(default)]
+    pub part: Option<PartSpec>,
     /// The anatomy the entries above encode, in words.
+    pub note: String,
+}
+
+/// One part of a broad muscle drawn as one atlas surface (shoulder round
+/// 3): the origin and insertion areas are each cut into `of` bands of
+/// equal area across the muscle's line of pull, highest first, and this
+/// line runs from band `index` of the one to band `index` of the other,
+/// with `1 / of` of the surface's volume.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PartSpec {
+    pub index: usize,
+    pub of: usize,
+    /// Registry id of the source the division follows.
+    pub source: String,
     pub note: String,
 }
 
