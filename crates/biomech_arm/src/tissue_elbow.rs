@@ -1,9 +1,12 @@
 //! The elbow moved by the tissue of its muscles.
 //!
 //! The skeleton is the arm with every joint but the elbow held in the atlas
-//! pose and a weight in the hand. Its muscles are deformable bodies
-//! ([`crate::tissue_arm`]); nothing turns the elbow but what those bodies
-//! do to the bones through their attachments and through contact.
+//! pose and a weight in the hand. Its nine elbow muscles are deformable
+//! bodies ([`crate::tissue_arm`]), which act on the bones through their
+//! attachments and through contact. Since tissue round 15 the forearm's
+//! other muscles, which have no body yet, pull on the bones beside them as
+//! line muscles ([`LineMuscles`], [`ElbowSettings::line_muscles`]); they
+//! touch nothing.
 //!
 //! # The controller
 //!
@@ -94,8 +97,10 @@ use crate::tissue_mass::{give_mass, SegmentShare, TissueMass, TissueMassError};
 use crate::{Arm, ArmError};
 
 mod balance_cap;
+mod line_muscles;
 mod step_control;
 pub use balance_cap::{BalanceCap, ACTIVE, PROPOSED_FRACTION};
+pub use line_muscles::LineMuscles;
 pub use step_control::StepControl;
 
 /// Every joint of the arm but the elbow.
@@ -144,6 +149,11 @@ pub struct ElbowSettings {
     /// elbow's motion allows ([`StepControl`]); `None` takes every step of
     /// `time_step`.
     pub step_control: Option<StepControl>,
+    /// Tissue round 15: the forearm's muscles that have no body pull on the
+    /// bones as line muscles beside the bodies, driven by a controller that
+    /// knows them ([`LineMuscles`]); on by default, the more complete
+    /// anatomy. Off leaves them out, as before.
+    pub line_muscles: bool,
 }
 
 impl Default for ElbowSettings {
@@ -163,6 +173,7 @@ impl Default for ElbowSettings {
             max_halvings: 3,
             model_error_time: Some(MODEL_ERROR_TIME),
             step_control: None,
+            line_muscles: true,
         }
     }
 }
@@ -280,6 +291,13 @@ pub struct ElbowSample {
     /// first less the second.
     pub wanted_moment: f64,
     pub model_error: f64,
+    /// Tissue round 15: the elbow moment of the line muscles beside the
+    /// bodies, in newton metres, their activations and their tensions, in
+    /// newtons (zero and empty without them). The elbow is moved by
+    /// `moment` and this together.
+    pub line_muscle_moment: f64,
+    pub line_muscle_activations: Vec<f64>,
+    pub line_muscle_pulls: Vec<f64>,
     /// Pull of each body on its insertion (for a body that ends on another
     /// muscle, on that muscle through its tie), and the tension of its line
     /// muscle in the same state, in newtons.
@@ -303,6 +321,9 @@ pub struct WorkAccount {
     pub damping: f64,
     /// Work delivered by the active fibres.
     pub fibres: f64,
+    /// Tissue round 15: work of the line muscles beside the bodies on the
+    /// skeleton (zero without them).
+    pub line_muscles: f64,
 }
 
 /// The fibres of one body at one instant: stretch and active stress at each
@@ -338,6 +359,9 @@ pub struct TissueElbow {
     /// leave unbalanced at a node at this share of the active muscles'
     /// pulls ([`BalanceCap`]); `None` leaves the path's own cap.
     pub balance_cap: Option<BalanceCap>,
+    /// Tissue round 15: the line muscles beside the bodies and the
+    /// controller that drives both ([`ElbowSettings::line_muscles`]).
+    pub line_muscles: Option<LineMuscles>,
     fibres: Vec<FibreState>,
     motion: Option<Motion>,
     /// The skeleton the elbow is moved with when the tissue has its own
@@ -385,6 +409,19 @@ impl TissueElbow {
             .with_damping(DVector::from_element(1, settings.joint_damping))?;
         let bodies = TissueArm::build(&arm, tissue, &[], contact, body, solve)?;
         let count = bodies.bodies.len();
+        let line_muscles = if settings.line_muscles {
+            let order: Vec<&str> = bodies.bodies.iter().map(|b| b.name.as_str()).collect();
+            Some(LineMuscles::new(
+                definition,
+                tissue,
+                &order,
+                (settings.load, settings.hold),
+                settings.joint_damping,
+                body.resting_activation,
+            )?)
+        } else {
+            None
+        };
         let q = arm.reference_pose()[0];
         let mut elbow = Self {
             arm,
@@ -400,6 +437,7 @@ impl TissueElbow {
             solves: 0,
             iterations: 0,
             balance_cap: None,
+            line_muscles,
             fibres: Vec::new(),
             motion: None,
             moved: None,
@@ -575,6 +613,9 @@ impl TissueElbow {
         self.qd = 0.0;
         self.activations = activations.to_vec();
         self.motion = None;
+        if let Some(line) = &mut self.line_muscles {
+            line.last_force = None;
+        }
         self.solves += 1;
         self.iterations += load.bodies.first().map_or(0, |body| body.solve.iterations);
         self.account_for_fibres(time_step)?;
@@ -704,16 +745,22 @@ impl TissueElbow {
     }
 
     /// Advances skeleton and tissue through `time_step` seconds while the
-    /// activations go evenly from their present values to `activations`;
-    /// in parts, and in halves where a tissue solve fails. Returns the
-    /// number of tissue solves and their iterations.
+    /// activations go evenly from their present values to `activations`
+    /// (and the line muscles', when there are any, to `lines`); in parts,
+    /// and in halves where a tissue solve fails. Returns the number of
+    /// tissue solves and their iterations.
     fn advance(
         &mut self,
         activations: &[f64],
+        lines: &[f64],
         time_step: f64,
         halvings_left: usize,
     ) -> Result<(usize, usize), ElbowError> {
         let from = self.activations.clone();
+        let lines_from = self
+            .line_muscles
+            .as_ref()
+            .map_or_else(Vec::new, |line| line.activations.clone());
         let largest_change = from
             .iter()
             .zip(activations)
@@ -730,8 +777,14 @@ impl TissueElbow {
                 .zip(activations)
                 .map(|(a, b)| a + (b - a) * share)
                 .collect();
+            let lines_blended: Vec<f64> = lines_from
+                .iter()
+                .zip(lines)
+                .map(|(a, b)| a + (b - a) * share)
+                .collect();
             let step = time_step / parts as f64;
-            let (more_solves, more_iterations) = self.part(&blended, step, halvings_left)?;
+            let (more_solves, more_iterations) =
+                self.part(&blended, &lines_blended, step, halvings_left)?;
             solves += more_solves;
             iterations += more_iterations;
         }
@@ -743,6 +796,7 @@ impl TissueElbow {
     fn part(
         &mut self,
         activations: &[f64],
+        lines: &[f64],
         time_step: f64,
         halvings_left: usize,
     ) -> Result<(usize, usize), ElbowError> {
@@ -766,8 +820,25 @@ impl TissueElbow {
                         time_step,
                     )?,
                 };
-                drive.resume(self.pose(), DVector::from_element(1, self.qd), load)?
+                let (pose, speed) = (self.pose(), DVector::from_element(1, self.qd));
+                match &self.line_muscles {
+                    // The line muscles at the activations they have now.
+                    Some(line) => drive.resume_applying(pose, speed, load, &mut |q, qd| {
+                        Ok::<_, ElbowError>(line.joint_forces(q, qd, &line.activations)?)
+                    })?,
+                    None => drive.resume(pose, speed, load)?,
+                }
             }
+        };
+        // The line muscles' joint force at the start of the step, for the
+        // account of their work: as the last step left it, or, after the
+        // elbow was placed by hand, in the present state.
+        let line_start = match &self.line_muscles {
+            Some(line) => Some(match &line.last_force {
+                Some(force) => force.clone(),
+                None => line.joint_forces(&motion.q, &motion.qd, &line.activations)?,
+            }),
+            None => None,
         };
         if let Some(cap) = self.balance_cap {
             let floor = self.bodies.tissue.settings.newton.force_tolerance;
@@ -776,9 +847,29 @@ impl TissueElbow {
         }
         let shape: TissueShape = self.bodies.tissue.shape();
         let wanted = self.bodies.activations(activations);
-        let stepped = drive.step(&mut self.bodies.tissue, &mut motion, &wanted, time_step);
+        let start_q = motion.q.clone();
+        let stepped = match &self.line_muscles {
+            // The line muscles at the activations of the step's end, as the
+            // bodies.
+            Some(line) => drive.step_applying(
+                &mut self.bodies.tissue,
+                &mut motion,
+                &wanted,
+                time_step,
+                &mut |q, qd| Ok::<_, ElbowError>(line.joint_forces(q, qd, lines)?),
+            ),
+            None => drive
+                .step(&mut self.bodies.tissue, &mut motion, &wanted, time_step)
+                .map_err(ElbowError::from),
+        };
         match stepped {
             Ok(work) => {
+                if let (Some(line), Some(start)) = (&mut self.line_muscles, &line_start) {
+                    let end = line.joint_forces(&motion.q, &motion.qd, lines)?;
+                    self.account.line_muscles += 0.5 * (start + &end).dot(&(&motion.q - &start_q));
+                    line.activations = lines.to_vec();
+                    line.last_force = Some(end);
+                }
                 self.q = motion.q[0];
                 self.qd = motion.qd[0];
                 self.activations = activations.to_vec();
@@ -796,7 +887,7 @@ impl TissueElbow {
                 self.account_for_fibres(time_step)?;
                 Ok((1, iterations))
             }
-            Err(CoupledError::NotConverged { .. }) if halvings_left > 0 => {
+            Err(ElbowError::Tissue(CoupledError::NotConverged { .. })) if halvings_left > 0 => {
                 // Put everything back and take the part in two halves.
                 self.bodies.tissue.set_shape(&shape)?;
                 self.motion = Some(motion);
@@ -806,11 +897,20 @@ impl TissueElbow {
                     .zip(activations)
                     .map(|(a, b)| 0.5 * (a + b))
                     .collect();
-                let first = self.part(&halfway, 0.5 * time_step, halvings_left - 1)?;
-                let second = self.part(activations, 0.5 * time_step, halvings_left - 1)?;
+                let lines_halfway: Vec<f64> = self
+                    .line_muscles
+                    .as_ref()
+                    .map_or(&[][..], |line| &line.activations)
+                    .iter()
+                    .zip(lines)
+                    .map(|(a, b)| 0.5 * (a + b))
+                    .collect();
+                let first =
+                    self.part(&halfway, &lines_halfway, 0.5 * time_step, halvings_left - 1)?;
+                let second = self.part(activations, lines, 0.5 * time_step, halvings_left - 1)?;
                 Ok((first.0 + second.0, first.1 + second.1))
             }
-            Err(error) => Err(error.into()),
+            Err(error) => Err(error),
         }
     }
 
@@ -856,6 +956,10 @@ impl TissueElbow {
         (solves, iterations): (usize, usize),
     ) -> Result<ElbowSample, ElbowError> {
         let (line_moment, line_pulls) = self.line_now()?;
+        let (line_muscle_moment, line_muscle_pulls) = match &self.line_muscles {
+            Some(lines) => lines.now(&self.pose(), &DVector::from_element(1, self.qd))?,
+            None => (0.0, Vec::new()),
+        };
         let load = self.load.as_ref();
         let pulls = balance_cap::body_pulls(&self.bodies, load);
         Ok(ElbowSample {
@@ -868,6 +972,12 @@ impl TissueElbow {
             line_moment,
             wanted_moment,
             model_error,
+            line_muscle_moment,
+            line_muscle_activations: self
+                .line_muscles
+                .as_ref()
+                .map_or_else(Vec::new, |lines| lines.activations.clone()),
+            line_muscle_pulls,
             pulls,
             line_pulls,
             deepest_in_bone: load.map_or(0.0, |load| load.deepest_in_obstacle),
@@ -914,10 +1024,6 @@ impl TissueElbow {
                 multiple as f64 * base
             };
             let before = self.motion.as_ref().map(|motion| motion.qdd[0]);
-            let line = self.line_activations(&self.activations);
-            let state =
-                self.model
-                    .pack(&self.pose(), &DVector::from_element(1, self.qd), &line, &[])?;
             // Planned for the end of the activation horizon, when the
             // activations asked for now arrive (`Model::track_ahead`).
             // The correction for the model's error: the wanted moment less
@@ -931,10 +1037,35 @@ impl TissueElbow {
                 let inertia = self.inertia()?;
                 ahead.qdd[0] -= correction / inertia;
             }
-            let command =
-                self.model
-                    .track_ahead(&state, &target, &ahead, self.settings.tracking)?;
-            let wanted_moment = command.wanted_joint_forces[0]
+            // With line muscles beside the bodies, the controller's line
+            // model has them too (and the grasp free, held on the handle);
+            // the correction is the same change of the elbow's target.
+            let (command, elbow) = match &self.line_muscles {
+                Some(lines) => {
+                    let state = lines.controller_state(self.q, self.qd, &self.activations)?;
+                    let command = lines.controller.track_ahead(
+                        &state,
+                        &lines.target(&target),
+                        &lines.target(&ahead),
+                        self.settings.tracking,
+                    )?;
+                    (command, lines.elbow)
+                }
+                None => {
+                    let line = self.line_activations(&self.activations);
+                    let state = self.model.pack(
+                        &self.pose(),
+                        &DVector::from_element(1, self.qd),
+                        &line,
+                        &[],
+                    )?;
+                    let command =
+                        self.model
+                            .track_ahead(&state, &target, &ahead, self.settings.tracking)?;
+                    (command, 0)
+                }
+            };
+            let wanted_moment = command.wanted_joint_forces[elbow]
                 + if self.settings.model_error_time.is_some() {
                     correction
                 } else {
@@ -943,37 +1074,41 @@ impl TissueElbow {
             // Activations follow the excitations, held over the step
             // (fourth-order Runge–Kutta in four sub-steps: the activation
             // time constant is three steps long).
-            let muscles = self.model.muscles();
-            let next: Vec<f64> = self
-                .bodies
-                .bodies
+            let (muscles, body_index) = match &self.line_muscles {
+                Some(lines) => (lines.controller.muscles(), lines.body_index.clone()),
+                None => (
+                    self.model.muscles(),
+                    self.bodies
+                        .bodies
+                        .iter()
+                        .map(|body| body.line.index)
+                        .collect(),
+                ),
+            };
+            let next: Vec<f64> = body_index
                 .iter()
                 .zip(&self.activations)
-                .map(|(body, &activation)| {
-                    let muscle = &muscles[body.line.index];
-                    let excitation = command.excitations[body.line.index];
-                    let rate = |a: f64| {
-                        activation_rate(
-                            a,
-                            excitation,
-                            muscle.activation_time,
-                            muscle.deactivation_time,
-                            muscle.activation_smoothing,
-                        )
-                    };
-                    let h = dt / 4.0;
-                    let mut a = activation;
-                    for _ in 0..4 {
-                        let k1 = rate(a);
-                        let k2 = rate(a + 0.5 * h * k1);
-                        let k3 = rate(a + 0.5 * h * k2);
-                        let k4 = rate(a + h * k3);
-                        a += h * (k1 + 2.0 * k2 + 2.0 * k3 + k4) / 6.0;
-                    }
-                    a.clamp(0.0, 1.0)
+                .map(|(&index, &activation)| {
+                    follow_excitation(activation, command.excitations[index], &muscles[index], dt)
                 })
                 .collect();
-            let cost = self.advance(&next, dt, self.settings.max_halvings)?;
+            let lines_next: Vec<f64> = match &self.line_muscles {
+                Some(lines) => lines
+                    .line_index
+                    .iter()
+                    .zip(&lines.activations)
+                    .map(|(&index, &activation)| {
+                        follow_excitation(
+                            activation,
+                            command.excitations[index],
+                            &muscles[index],
+                            dt,
+                        )
+                    })
+                    .collect(),
+                None => Vec::new(),
+            };
+            let cost = self.advance(&next, &lines_next, dt, self.settings.max_halvings)?;
             if let Some(control) = self.settings.step_control {
                 let after = self.motion.as_ref().map(|motion| motion.qdd[0]);
                 let error = match (before, after) {
@@ -999,6 +1134,36 @@ impl TissueElbow {
         }
         Ok(samples)
     }
+}
+
+/// The activation `activation` of `muscle` after `dt` seconds of the
+/// excitation `excitation` held: fourth-order Runge–Kutta in four sub-steps
+/// (the activation time constant is three steps long).
+fn follow_excitation(
+    activation: f64,
+    excitation: f64,
+    muscle: &biomech::model::Muscle,
+    dt: f64,
+) -> f64 {
+    let rate = |a: f64| {
+        activation_rate(
+            a,
+            excitation,
+            muscle.activation_time,
+            muscle.deactivation_time,
+            muscle.activation_smoothing,
+        )
+    };
+    let h = dt / 4.0;
+    let mut a = activation;
+    for _ in 0..4 {
+        let k1 = rate(a);
+        let k2 = rate(a + 0.5 * h * k1);
+        let k3 = rate(a + 0.5 * h * k2);
+        let k4 = rate(a + h * k3);
+        a += h * (k1 + 2.0 * k2 + 2.0 * k3 + k4) / 6.0;
+    }
+    a.clamp(0.0, 1.0)
 }
 
 /// The line model at one instant of its own curl.

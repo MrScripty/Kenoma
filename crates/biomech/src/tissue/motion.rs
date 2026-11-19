@@ -104,6 +104,10 @@ pub struct StepWork {
     pub damping: f64,
 }
 
+/// The joint forces of actuators beside the tissue in pose `q` with speeds
+/// `qd` ([`Drive::step_applying`]).
+pub type Applied<'a, E> = dyn FnMut(&DVector<f64>, &DVector<f64>) -> Result<DVector<f64>, E> + 'a;
+
 /// A skeleton moved by tissue alone, with optional viscous joint damping.
 pub struct Drive<'a> {
     pub skeleton: &'a Multibody,
@@ -125,7 +129,22 @@ impl Drive<'_> {
         qd: &DVector<f64>,
         load: &TissueLoad,
     ) -> Result<DVector<f64>, CoupledError> {
+        self.acceleration_with(q, qd, load, None)
+    }
+
+    /// The acceleration under `load`, with the joint forces `extra` of
+    /// another actuator added when given.
+    fn acceleration_with(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+        load: &TissueLoad,
+        extra: Option<&DVector<f64>>,
+    ) -> Result<DVector<f64>, CoupledError> {
         let mut applied = &load.joint_forces - self.damping.component_mul(qd);
+        if let Some(extra) = extra {
+            applied += extra;
+        }
         if let Some(relieved) = self.relieved {
             // The joint force that holds the relieved masses still against
             // gravity is their weight's: supplying it takes the weight off.
@@ -192,6 +211,68 @@ impl Drive<'_> {
         let first = self.acceleration(&q, &predicted, &load)?;
         let qd = &motion.qd + (&motion.qdd + first) * (0.5 * dt);
         let qdd = self.acceleration(&q, &qd, &load)?;
+        let moved = &q - &motion.q;
+        let work = StepWork {
+            tissue: 0.5 * (&motion.load.joint_forces + &load.joint_forces).dot(&moved),
+            damping: 0.5
+                * dt
+                * (self.damping.component_mul(&motion.qd).dot(&motion.qd)
+                    + self.damping.component_mul(&qd).dot(&qd)),
+        };
+        *motion = Motion {
+            time: motion.time + dt,
+            q,
+            qd,
+            qdd,
+            load,
+        };
+        Ok(work)
+    }
+
+    /// [`Self::resume`] with the joint forces `applied(q, qd)` of other
+    /// actuators acting beside the tissue (line muscles, which pull on the
+    /// bones with no body of their own).
+    pub fn resume_applying<E: From<CoupledError>>(
+        &self,
+        q: DVector<f64>,
+        qd: DVector<f64>,
+        load: TissueLoad,
+        applied: &mut Applied<'_, E>,
+    ) -> Result<Motion, E> {
+        let extra = applied(&q, &qd)?;
+        let qdd = self.acceleration_with(&q, &qd, &load, Some(&extra))?;
+        Ok(Motion {
+            time: 0.0,
+            q,
+            qd,
+            qdd,
+            load,
+        })
+    }
+
+    /// [`Self::step`] with the joint forces `applied(q, qd)` of other
+    /// actuators acting beside the tissue, evaluated wherever the scheme
+    /// evaluates the acceleration: at the end of the step with the predicted
+    /// speed, then with the speed found. Their work is not in the returned
+    /// account; it is `½ (τ₀ + τ₁) · (q₁ − q₀)` with their joint forces at
+    /// the two ends, as the tissue's.
+    pub fn step_applying<E: From<CoupledError>>(
+        &self,
+        tissue: &mut CoupledTissue,
+        motion: &mut Motion,
+        activations: &[Vec<f64>],
+        time_step: f64,
+        applied: &mut Applied<'_, E>,
+    ) -> Result<StepWork, E> {
+        let dt = time_step;
+        let q = &motion.q + &motion.qd * dt + &motion.qdd * (0.5 * dt * dt);
+        let load = tissue.step(self.skeleton, &q, activations, dt)?;
+        let predicted = &motion.qd + &motion.qdd * dt;
+        let extra = applied(&q, &predicted)?;
+        let first = self.acceleration_with(&q, &predicted, &load, Some(&extra))?;
+        let qd = &motion.qd + (&motion.qdd + first) * (0.5 * dt);
+        let extra = applied(&q, &qd)?;
+        let qdd = self.acceleration_with(&q, &qd, &load, Some(&extra))?;
         let moved = &q - &motion.q;
         let work = StepWork {
             tissue: 0.5 * (&motion.load.joint_forces + &load.joint_forces).dot(&moved),
