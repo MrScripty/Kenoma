@@ -19,7 +19,13 @@
 //!    the intermuscular septa, the part that lies on those constructed
 //!    sheets fixed to the humerus
 //!    (`models/arm/tissue-spec.toml`, the builder's `tissue-report.md`); the
-//!    rest lies on the bone, kept out of it by contact, free to slide. The
+//!    rest lies on the bone, kept out of it by contact, free to slide. An
+//!    insertion the definition holds at its enthesis (brachialis's, tissue
+//!    round 17) binds only the corners of those cubes within half a cube
+//!    edge of the footprint's surface ([`BodySettings::bind_reach`]): bound
+//!    through whole 8 mm cubes, the brachialis was held over the coronoid
+//!    and the capsule's insertion beyond its footprint, and at 90° its pull
+//!    left the ulna 16–17 mm from the elbow's axis instead of 25–26 mm. The
 //!    atlas draws brachioradialis on the humerus down to the lateral
 //!    epicondyle, over the origin of extensor carpi radialis longus; bound
 //!    there, its body was held at the elbow's axis, lay along the radius
@@ -284,7 +290,28 @@ pub struct BodySettings {
     /// muscle, against 0.44–0.48 with the vertex rule (on the scaled shapes)
     /// (`docs/plans/accurate-arm-baseline/reports/tissue-round14-defaults.md`).
     pub bind_by_area: Option<f64>,
+    /// Tissue round 17: bind an insertion the definition holds at its
+    /// enthesis (`AttachmentDefinition::enthesis`, brachialis's) only at
+    /// the corners, of the cubes the rule above chooses, that lie within
+    /// this many cube edges of the footprint's surface; the cubes' other
+    /// corners stay free ([`crate::tissue_binding::nodes_near_footprint`]).
+    /// `None` binds every corner of those cubes, as before tissue round 17.
+    /// [`ENTHESIS_REACH`] in [`Self::with_spacing`] (the round's 2 kg curl
+    /// met: 0.09° off at the end against 1.06°).
+    pub bind_reach: Option<f64>,
+    /// With [`Self::bind_reach`], whether it applies to every insertion on
+    /// bone, marked or not (a measurement's choice; off by default).
+    pub bind_reach_everywhere: bool,
 }
+
+/// How far from an enthesis's footprint, in cube edges, its tendon's cube
+/// corners are bound ([`BodySettings::bind_reach`]): half an edge keeps the
+/// layer of corners next to the footprint, so that as the cubes shrink the
+/// bound set closes on the footprint itself. On brachialis at 90° fully
+/// active, it gives the same elbow moment and lever on 8, 6 and 5 mm cubes
+/// (12.0, 12.0 and 12.4 N·m; 26.3, 25.6 and 24.6 mm), where binding whole
+/// cubes gives 9.8, 10.4 and 11.5 N·m (tissue round 17, section 1).
+pub const ENTHESIS_REACH: f64 = 0.5;
 
 impl BodySettings {
     /// The settings used throughout with cubes of edge `spacing`.
@@ -302,6 +329,8 @@ impl BodySettings {
             internal_tendons: true,
             own_fibre_lengths: false,
             bind_by_area: None,
+            bind_reach: Some(ENTHESIS_REACH),
+            bind_reach_everywhere: false,
         }
     }
 }
@@ -762,17 +791,33 @@ impl MuscleBody {
         // An end on bone is bound by area when the settings ask (tissue
         // round 13); an end on another muscle is tied through the cubes
         // its vertices fall in, as before.
-        let bind = |end: &crate::tissue_definition::AttachmentDefinition| match (
-            settings.bind_by_area,
-            &end.on,
-        ) {
-            (Some(share), AttachedTo::Bone { .. }) => {
-                crate::tissue_binding::nodes_by_area(&lattice, &mesh, &end.vertices, share)
+        let bind = |end: &crate::tissue_definition::AttachmentDefinition, enthesis: bool| {
+            let nodes = match (settings.bind_by_area, &end.on) {
+                (Some(share), AttachedTo::Bone { .. }) => {
+                    crate::tissue_binding::nodes_by_area(&lattice, &mesh, &end.vertices, share)
+                }
+                _ => nodes_of_vertices(&lattice, &surface, &end.vertices),
+            };
+            match (settings.bind_reach.filter(|_| enthesis), &end.on) {
+                (Some(reach), AttachedTo::Bone { .. }) => {
+                    crate::tissue_binding::nodes_near_footprint(
+                        &lattice,
+                        &mesh,
+                        &end.vertices,
+                        &nodes,
+                        reach * settings.spacing,
+                    )
+                }
+                _ => nodes,
             }
-            _ => nodes_of_vertices(&lattice, &surface, &end.vertices),
         };
-        let origin = bind(&muscle.origin);
-        let insertion = bind(&muscle.insertion);
+        // The reach applies to an insertion's tendon held at its enthesis
+        // (tissue round 17); a fleshy origin is held over its whole area.
+        let origin = bind(&muscle.origin, false);
+        let insertion = bind(
+            &muscle.insertion,
+            muscle.insertion.enthesis || settings.bind_reach_everywhere,
+        );
         let field_error = |source| TissueArmError::FibreField {
             muscle: name.clone(),
             source,
