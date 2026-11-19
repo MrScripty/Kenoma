@@ -76,9 +76,13 @@
 
 **Glenoid cavity** — the socket on the outer corner of the scapula against which the head of the humerus turns.
 
+**Gliding surface** — in the model, an ellipsoid fitted to the outer surface of the ribs, near which the moving shoulder blade is kept as it slides over the chest wall.
+
 **Grasp** — in the model, the four fingers as one body turning on the hand about one axis through the knuckles.
 
 **Greater tubercle** — the larger knob beside the head of the humerus, on its outer side, where three of the four rotator cuff muscles end.
+
+**Grip law** — in the model, the rule that sets the hand's squeeze from the planned load: the margin times the load across the squeeze over twice the wrap factor times the friction coefficient, plus half the load along the squeeze.
 
 **Head of the humerus** — the nearly hemispherical top of the humerus, which turns against the glenoid cavity.
 
@@ -120,6 +124,10 @@
 
 **Phalanges** — the bones of the fingers and thumb: three in each finger and two in the thumb.
 
+**Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that rides on the proximal row.
+
+**Pisohamate and pisometacarpal ligaments** — the bands that continue the tendon of flexor carpi ulnaris from the pisiform to the hook of the hamate and to the base of the fifth metacarpal.
+
 **Posterior tilt** — the top of the scapula tipping back against the thorax; negative when it tips forward.
 
 **Principal component analysis** — a way of finding, among many lists of numbers that differ, the few directions in which they differ most, in order of how much of the difference each accounts for.
@@ -146,11 +154,17 @@
 
 **Second moment of area** — the sum over a section's area of each piece times the square of its distance from the neutral axis, in m⁴; with Young's modulus it sets how stiffly the section bends.
 
+**Sesamoid** — a bone that lies inside a tendon, such as the pisiform in the tendon of flexor carpi ulnaris or the kneecap in the tendon of the thigh's front muscle.
+
 **Shape mode** — one of the patterns of difference between people's muscles that principal component analysis finds; a person's muscle is the mean shape plus a weighted sum of a few of them.
 
 **Share of the variation explained** — written $r^2$: how much of the spread of one measured quantity a fitted line through another accounts for, from 0 (none) to 1 (all).
 
 **Shoulder girdle** — the clavicle and scapula, which carry the arm on the trunk and move with it as it is raised.
+
+**Slip margin** — the friction margin of the weaker of the hand's two contacts, the one that slips first; at 1 the held object is about to slip.
+
+**Slip reflex** — the quick rise of the grip, some 70 ms after a held object starts to slip; in the model, a rise of the planned squeeze by the ratio of the load felt to the load planned.
 
 **Spine of the scapula** — the plate of bone across the upper back of the scapula that divides it into a hollow above and a hollow below.
 
@@ -183,3 +197,6 @@
 **Upward rotation** — the scapula turning so that its socket faces up, as it does when the arm is raised.
 
 **Volume fraction** — one muscle's share of the volume of all the arm's muscles in the same person.
+
+
+**Wrap factor** — how much more a whole hand wrapped round a cylinder can hold by friction than two opposed contacts with the same squeeze; 1.22 for a 48 mm handle.

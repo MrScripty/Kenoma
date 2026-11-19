@@ -35,28 +35,23 @@ For each, the research is done and recorded with its sources; the model is what 
 
 ## Comparisons that fail (19 November 2026)
 
-Four of the model's comparisons with measurement fail. They are kept failing, because a comparison loosened until it passes tells nothing.
+Three of the model's comparisons with measurement fail. They are kept failing, because a comparison loosened until it passes tells nothing. Each strength comparison drives the model's muscles as its study's subjects drove theirs: the muscles that make the moment at the voluntary activation of 0.96 that men reach in a maximal effort, the finger muscles as the hand's task asks, and the opposing muscles as far as they were measured to work ([Stage 3](../muscle/whole-arm-1d.md)).
 
-**1. Wrist strength, tilting toward the little finger.** Fully active, the model tilts the wrist toward the little finger with 17.9 N·m at its strongest. Ten men reached 9.5 N·m (SD 2.2) ([Delp et al. 1996](../appendix/sources.md#delp1996)), so the model is 3.8 standard deviations too strong. What is known of the cause ([Stage 3](../muscle/whole-arm-1d.md)):
+**1. Wrist strength, bending toward the palm.** Ten men were strongest bending the wrist toward the palm with it already bent 40° that way, 12.2 N·m (SD 3.7) ([Delp et al. 1996](../appendix/sources.md#delp1996)). The model's strength is nearly flat instead, 17.0 to 17.2 N·m from 40° of bending back to 25° of bending forward, and still 16.1 N·m at 40°: 1.05 standard deviations above the men there, and its greatest, 17.2 N·m, 1.4 above their peak. The model's flexors lie near their optimal length with the wrist straight and their leverage hardly changes with angle; the drive of the flexors falls toward the end of their range only as the study measured it. Against other studies of men the model bends the wrist back too weakly, on average 1.50 standard deviations below them, and scaled to each of five men of another study it reaches 0.85 of their flexion and 0.48 of their extension.
 
-- The comparison makes every muscle that pulls that way fully active, the muscles of the fingers among them. They give 4.6 N·m of the 16.8 N·m with the wrist straight. Whether the men's finger muscles pulled as hard is not known.
-- Flexor carpi ulnaris is large in the atlas, 46.4 cm³ where ten young adults averaged 37.1 cm³ ([Holzbaur et al. 2007](../appendix/sources.md#holzbaur2007vol)), and its leverage of 18.6 mm about the tilting axis is above the 11.7 mm (SD 4.2 mm) measured by tendon travel in ten wrists ([Garland et al. 2018](../appendix/sources.md#garland2018)). Set to the pooled measurements of its volume, fibre length and leverage together, it would bring the peak only to 15.4 N·m, still 2.7 standard deviations too strong.
-- The model's hand is one rigid piece with most of the wrist's small bones, which in a living wrist take part in the tilt. A rigid hand is expected to overstate the leverage a little.
+Tilting the wrist toward the little finger, which failed until 19 November 2026 at 17.9 N·m against the men's 9.5 (SD 2.2), now agrees: 8.7 N·m, 0.4 standard deviations below. The excess was the comparison's own: it drove every muscle that pulls that way fully, the finger muscles among them, and with every muscle fully active the model still gives 17.3 N·m, 8.5 of it from the finger and other muscles.
 
-The same comparison also checks where the strength of bending the hand toward the palm peaks. The men were strongest at 40° of flexion; the model's flexing moment keeps rising as the wrist bends back, to 19.2 N·m at 50° of extension, because its flexors are near their optimal length with the wrist straight and their leverage hardly changes with angle.
+**2. Supraspinatus's fibres with the shoulder blade fixed.** Over the shoulder's ranges, every muscle's fibres should stay between 0.4 and 1.7 times their optimal length. With the shoulder blade fixed, raising the arm sideways to 144° is 144° at the ball joint; that brings the top of the humerus up under supraspinatus's origin, and its fibres shorten to 0.38. With the shoulder blade moving by the measured rhythm, about a third of the raise is the blade's, and the fibres stay between 0.42 and 1.47 ([The moving shoulder girdle](shoulder-girdle.md)). The failure belongs to the fixed blade, which is still the default.
 
-**2. Supraspinatus's fibres with the shoulder blade fixed.** Over the shoulder's ranges, every muscle's fibres should stay between 0.4 and 1.7 times their optimal length. With the shoulder blade fixed, raising the arm sideways to 144° is 144° at the ball joint; that brings the top of the humerus up under supraspinatus's origin, and its fibres shorten to 0.38. With the shoulder blade moving by the measured rhythm, about a third of the raise is the blade's, and the fibres stay between 0.47 and 1.47 ([The moving shoulder girdle](shoulder-girdle.md)). The failure belongs to the fixed blade, which is still the default.
+**3. Palmaris longus's fibres.** By the same test, palmaris longus shortens to 0.398 of its optimal length with the elbow and the wrist both bent as far as they go, just past the 0.4 the test allows, since the hand was seated on its measured place among the wrist bones ([The wrist as two rows of bones](carpus.md)). Whether the limit or the muscle's slack length should give way is the owner's decision.
 
-**3. A twitch of biceps.** In young adults with the elbow at a right angle, a pair of electrical pulses to biceps raised the elbow's torque to 0.228 of its greatest ([Arney et al. 2025](../appendix/sources.md#arney2025)). The model's time to switch a muscle off, 85 ms, is fitted to a twitch of that size ([Switching a muscle on and off](../muscle/activation.md)). A twitch of the model's biceps alone now reaches at most 0.176 of the flexors' greatest torque, with the longest pulse that still makes a twitch, 50 ms. Since the elbow muscles took their measured shares, the model's biceps is smaller and brachialis larger. Whether the stimulus in the study reached brachialis as well is the open question.
-
-**4. The heaviest weight in the curl.** The weight-curl laboratory of [Stage 3](../muscle/whole-arm-1d.md) offers up to 9 kg. With the measured shares the arm is weaker near the straight elbow, where a curl needs the most torque to set the weight going, and at 9 kg the run stops at 0.20 s, 0.2 N·m short of the torque the move asks for. The heaviest weight it raises in a second is 8.7 kg.
+Two comparisons that failed until 19 November 2026 now pass. **A twitch of the elbow flexors** relaxes as measured since the twitch is compared like for like with the study and the time to switch a muscle off was fitted again ([Switching a muscle on and off](../muscle/activation.md)). **The heaviest weight in the curl** is now set from measurement, 8.5 kg, below what the mean of 30 young men could move in the same curl, and the model raises it ([Stage 3](../muscle/whole-arm-1d.md)).
 
 **Other disagreements, recorded with their chapters.**
 
 - With the front bundle of its inner ligament cut, the real elbow opens 10.5° further under a sideways bending load at 60° of bend, where 28 elbows from donors opened 2.8° further ([Finding the pose where every force balances](../joints/balance.md)).
-- At the shoulder, two of thirty measured moment arms have the opposite sign and eight differ by more than 20 mm; with the blade fixed, the arm raises itself sideways with 0.42 of the strength of five measured men and pulls down with 1.27 times theirs; with the blade moving, 0.53 and 1.43 times ([Stage 3](../muscle/whole-arm-1d.md), [The moving shoulder girdle](shoulder-girdle.md)).
-- The tissue arm's bodies keep the atlas's sizes: biceps is 3.8 standard deviations above its measured share of the elbow's muscles and brachialis 3.3 below ([The whole arm in three dimensions](whole-arm-3d.md)).
-- In the tissue arm's curl the bodies give less than half the moment their line stand-ins would in the same state, and the controller makes up the rest.
+- At the shoulder, two of 34 measured moment arms have the opposite sign and ten differ by more than 20 mm; with the blade fixed, the arm raises itself sideways with 0.53 of the strength of five measured men and pulls down with 1.03 times theirs; with the blade moving, 0.94 and 1.14 times; against the men of [Hughes et al. 1999](../appendix/sources.md#hughes1999) in every direction, the moving blade gives on average 1.26 times their strength ([Stage 3](../muscle/whole-arm-1d.md), [The moving shoulder girdle](shoulder-girdle.md)).
+- In the tissue arm's curl the bodies, now at their measured sizes, give less than a quarter of the moment their line stand-ins would in the same state, and the controller makes up the rest; the curl ends 1.06° from its target, where with the atlas's sizes it ended 0.13° away ([The whole arm in three dimensions](whole-arm-3d.md)).
 
 ## Values set to make the model agree (19 November 2026)
 
@@ -64,14 +59,15 @@ A **calibrated value** is set so that the model reproduces a named measurement; 
 
 | Value | Set to reproduce | Where |
 |---|---|---|
-| Factor 5.34 on the cross-section of the shoulder capsule's six lines | 3 N·m of outward turn at about 52 to 57°, measured on two shoulders ([Moore et al. 2010](../appendix/sources.md#moore2010)) | [The moving shoulder girdle](shoulder-girdle.md) |
-| Operating length 1.23 times optimal for five paths of the elbow's flexors (both heads of biceps, brachialis, pronator teres's humeral head, extensor carpi radialis longus), which sets their tendons' slack lengths | bending strength within two standard deviations of 30 men's at five angles; every value from 1.02 to 1.24 passes, the best fit is 1.09 to 1.15 | [Stage 3](../muscle/whole-arm-1d.md) |
+| Factor 5.02 on the cross-section of the shoulder capsule's six lines | 3 N·m of outward turn at about 52 to 57°, measured on two shoulders ([Moore et al. 2010](../appendix/sources.md#moore2010)) | [The moving shoulder girdle](shoulder-girdle.md) |
+| Operating length 1.23 times optimal for five paths of the elbow's flexors (both heads of biceps, brachialis, pronator teres's humeral head, extensor carpi radialis longus), which sets their tendons' slack lengths | bending strength within two standard deviations of 30 men's at five angles; every value from 1.07 to 1.29 passes, the best fit is 1.10 to 1.14 | [Stage 3](../muscle/whole-arm-1d.md) |
 | The gap between the real elbow's joint surfaces | its opening under 2 N·m of sideways bending, within the measured spread from 30° to 120° | [Stage 4: the real elbow](../joints/real-elbow.md) |
-| 85 ms to switch a muscle off | the measured fall of an evoked twitch of the elbow flexors | [Switching a muscle on and off](../muscle/activation.md) |
+| 75 ms to switch a muscle off | the measured fall of an evoked twitch of the elbow flexors in fourteen young men | [Switching a muscle on and off](../muscle/activation.md) |
 | The shoulder blade's resting pose | the measured resting angles, fitted within 1.3 standard deviations, since the atlas's ribs do not allow all of them at once | [The moving shoulder girdle](shoulder-girdle.md) |
-| One specific tension, 50.8 N/cm², for every muscle | fitted by its authors to the strength of five young men ([Saul et al. 2015](../appendix/sources.md#saul2015)) | [Stage 3](../muscle/whole-arm-1d.md) |
+| One specific tension, 58.7 N/cm², for every muscle | the strength of men in nine studies, 67 comparisons, each study counted once (standard error 5.9 N/cm²); it started from the 50.8 N/cm² of [Saul et al. 2015](../appendix/sources.md#saul2015) | [Stage 3](../muscle/whole-arm-1d.md) |
+| 0.96 as the most a muscle is driven in a maximal effort | the voluntary activation measured in young men's elbow flexors ([Arney et al. 2025](../appendix/sources.md#arney2025)), applied to every muscle | [Stage 3](../muscle/whole-arm-1d.md) |
 
-The last is a published fit, not the model's own, but the same men's strength cannot then test the model's strength independently.
+The specific tension is fitted to the same strength studies the model is compared with, so those studies cannot test the model's overall strength independently; they still test how its strength is shared among joints and angles.
 
 ## One person (19 November 2026)
 
@@ -79,7 +75,7 @@ Every bone and muscle shape in the model comes from one anatomy atlas, BodyParts
 
 What follows from that:
 
-- **His proportions are the model's.** Where his muscles are out of proportion to measured groups, so is the model: his biceps is 2.2 times his brachialis, where ten young adults had them equal. The line model corrects the elbow's muscles to measured shares; the tissue bodies do not yet.
+- **His proportions are the model's.** Where his muscles are out of proportion to measured groups, so is the model, unless it corrects them: his biceps is 2.2 times his brachialis, where ten young adults had them equal. The line model and the tissue bodies both correct the elbow's muscles to measured shares.
 - **Other people are scaled from him** ([Fitting the arm to a person](scaling.md)): lengths with height, volumes with body mass, the shape kept. [One muscle, many people](shape-variation.md) shows how far real people spread round any one shape.
 - **The measurements come from other people.** Fibre lengths, tendon properties and strengths are from cadavers and living groups of other ages, sexes and sizes. Every value records whom it was measured in, so that the model can later be fitted to a person, but it is not yet.
 
@@ -87,22 +83,23 @@ Segmenting the arm afresh from open imaging of many people, with a pipeline anyo
 
 ## Checking against imaging: begun (19 November 2026)
 
-The aim is to hold the whole arm against measured images: CT and MRI of bone and muscle shapes, volumes, lengths and cross-sections, and four-dimensional CT of joints in motion. Two comparisons have been made.
+The aim is to hold the whole arm against measured images: CT and MRI of bone and muscle shapes, volumes, lengths and cross-sections, and four-dimensional CT of joints in motion. Three comparisons have been made.
 
 - **The wrist bones.** Four-dimensional CT of living wrists ([Andreassen et al. 2026](../appendix/sources.md#andreassen2026)) gave the measured coupling of the first row of wrist bones and the gaps between them; the atlas's wrist bones were seated on the radius again so that every gap lies within the measured range ([The wrist as two rows of bones](carpus.md)).
-- **The muscles.** The atlas's elbow muscles were compared with MRI and cadaver measurements of volume, largest cross-section and length. Volumes lie within the wide spread of a mixed group of men and women; the shares of the elbow's set are sharper and show biceps too large and brachialis too small; biceps's largest cross-section is 2.7 standard deviations above [Kobayashi et al. 2026](../appendix/sources.md#kobayashi2026)'s mean ([The whole arm in three dimensions](whole-arm-3d.md)).
+- **The muscles.** The atlas's elbow muscles were compared with MRI and cadaver measurements of volume, largest cross-section and length. Volumes lie within the wide spread of a mixed group of men and women; the shares of the elbow's set are sharper and showed the atlas's biceps too large and brachialis too small, so both arms now take the measured shares; the atlas biceps's largest cross-section is 2.7 standard deviations above [Kobayashi et al. 2026](../appendix/sources.md#kobayashi2026)'s mean ([The whole arm in three dimensions](whole-arm-3d.md)).
+- **The long bones.** Their cortical walls, sections and lengths were compared with CT of nine donated arms ([MULTIS](../appendix/sources.md#multis-simtk)): the atlas's forearm bones are 17 to 22 % smaller in section at mid-length than the donors' mean, at about their mean length, and the model's bone walls are the donors' measured ones ([How much does a bone bend?](bone-bending.md)).
 
-Not yet compared: the bones' shapes and lengths against CT of many people, the cross-sections of the forearm's muscles, the joints' motion other than the wrist's first row, and the shoulder.
+Not yet compared: the bones' shapes against CT of many people, the cross-sections of the forearm's muscles, the joints' motion other than the wrist's first row, and the shoulder.
 
 ## Try it
 
-The weight-curl laboratory of Stage 3 shows the fourth failing comparison as it happens.
+The weight-curl laboratory of Stage 3 shows where the model's strength in a curl runs out.
 
 <kenoma-lab name="weight-curl"></kenoma-lab>
 
-1. **Find the limit.** Set the weight to 9 kg, keep a move of 1 s and rigid tendons, and run. The run stops at 0.20 s: the muscles that bend the elbow are almost fully active and fall 0.2 N·m short.
-2. **Predict, then check.** Will 8.8 kg go? It stops at 0.25 s. At 8.7 kg the arm raises the weight in one second.
-3. **Where the torque runs out.** Watch the activations at the start: the stop comes early in the lift, near the straight elbow, where the flexors' leverage is least and the move needs the most torque to set the weight going.
+1. **The heaviest weight.** Set the weight to 8.5 kg, the heaviest the laboratory offers, keep a move of 1 s and rigid tendons, and run. The arm raises it: brachialis reaches the ceiling of 0.96 for 0.31 s of the lift and the long head of biceps for 0.08 s, and no muscle is at the ceiling in the hold.
+2. **Predict, then check.** Will the arm raise the same weight in half the time? It stops at 0.02 s, 2.9 N·m short of the torque the move asks for.
+3. **Where the torque runs out.** Watch the activations at the start: near the straight elbow the flexors' leverage is least, and that is where the move needs the most torque to set the weight going.
 
 ## What this chapter leaves out
 
@@ -112,9 +109,9 @@ The weight-curl laboratory of Stage 3 shows the fourth failing comparison as it 
 
 ## Summary
 
-- On 19 November 2026 the model simulates the bones as rigid bodies, nine elbow muscles as bodies of tissue, the others as lines, the elbow's ligaments and cartilage, a lumped grasp and the wrist's first row; fascia, filler, bursae, fat, skin, nerves and vessels are not simulated.
-- Four comparisons fail and are kept failing: wrist strength toward the little finger (+3.8 standard deviations), supraspinatus's fibres with the shoulder blade fixed (0.38 of optimal), a twitch of biceps (0.176 against 0.228), and the heaviest weight of the curl (9 kg, 0.2 N·m short).
-- Six values were set to make the model agree, the shoulder capsule's factor of 5.34 among them; the measurements they reproduce cannot test the model.
+- On 19 November 2026 the model simulates the bones as rigid bodies, nine elbow muscles as bodies of tissue at their measured sizes, the others as lines, the elbow's ligaments and cartilage, a lumped grasp and the wrist's first row; fascia, filler, bursae, fat, skin, nerves and vessels are not simulated.
+- Three comparisons fail and are kept failing: where the wrist is strongest bending toward the palm (+1.05 standard deviations at 40°), supraspinatus's fibres with the shoulder blade fixed (0.38 of optimal) and palmaris longus's fibres (0.398 of optimal).
+- Seven values were set to make the model agree, the shoulder capsule's factor of 5.02 and the one specific tension of 58.7 N/cm² among them; the measurements they reproduce cannot test the model.
 - Every shape comes from one man of 22, partly redrawn; checking the arm against imaging of many people has begun with the wrist bones and the elbow's muscles.
 
 **Next:** the appendices list the [sources](../appendix/sources.md) behind every value, and the [proved properties](../appendix/proofs.md) of the equations.

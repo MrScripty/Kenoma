@@ -60,11 +60,12 @@ fn held_tendons_reproduces_the_worked_example() -> TestResult {
     // muscle/retinacula.md: ECRB with the wrist bent back 45°.
     let lab = lab_with("held-tendons", &[])?;
     let frame = lab.frame();
-    assert!(quoted(readout(&frame, "Moment arm, held")?, 9.9, 0.1));
-    assert!(quoted(readout(&frame, "Moment arm, cut free")?, 16.2, 0.1));
+    // Re-measured in the cleanup pass of 2026-11-19 (before it: 9.9, 16.2 and 10.6 mm, 0.97 and 1.46; FCR 12.9 and 17.4 mm).
+    assert!(quoted(readout(&frame, "Moment arm, held")?, 10.8, 0.1));
+    assert!(quoted(readout(&frame, "Moment arm, cut free")?, 17.5, 0.1));
     assert!(quoted(
         readout(&frame, "Radius of the curve it is held on")?,
-        10.6,
+        10.9,
         0.1
     ));
     assert!(quoted(
@@ -72,7 +73,7 @@ fn held_tendons_reproduces_the_worked_example() -> TestResult {
             &frame,
             "Held: moment arm ÷ moment arm with the wrist straight"
         )?,
-        0.97,
+        1.04,
         0.01
     ));
     assert!(quoted(
@@ -80,14 +81,14 @@ fn held_tendons_reproduces_the_worked_example() -> TestResult {
             &frame,
             "Cut: moment arm ÷ moment arm with the wrist straight"
         )?,
-        1.46,
+        1.48,
         0.01
     ));
     // Step 3: FCR bent 40° toward the palm.
     let lab = lab_with("held-tendons", &[("tendon", 3.0), ("wrist", 40.0)])?;
     let frame = lab.frame();
-    assert!(quoted(readout(&frame, "Moment arm, held")?, 12.9, 0.1));
-    assert!(quoted(readout(&frame, "Moment arm, cut free")?, 17.4, 0.1));
+    assert!(quoted(readout(&frame, "Moment arm, held")?, 13.8, 0.1));
+    assert!(quoted(readout(&frame, "Moment arm, cut free")?, 18.0, 0.1));
     Ok(())
 }
 
@@ -190,36 +191,45 @@ fn the_rows_shares_of_the_wrists_motion_are_inside_the_measured_ranges() -> Test
 
 #[test]
 fn grasp_reproduces_the_worked_example() -> TestResult {
-    // arm/grasp.md: 2 kg, friction 0.29, the least squeeze that holds.
+    // arm/grasp.md: 2 kg, the arm's friction 0.45 (0.29 until grasp round
+    // 3), the least squeeze that holds.
     let lab = lab_with("grasp", &[])?;
     let frame = lab.frame();
     let weight = 2.0 * GRAVITY;
     // The slip limit is the closed form N = W / (2 μ).
-    assert!((readout(&frame, "Least squeeze that holds it")? - weight / 0.58).abs() < 1e-9);
-    assert!(quoted(readout(&frame, "Squeeze")?, 33.8, 0.1));
+    assert!((readout(&frame, "Least squeeze that holds it")? - weight / 0.90).abs() < 1e-9);
+    // Re-measured in the cleanup pass of 2026-11-19 at μ 0.45 (at 0.29:
+    // 33.8 N, 1.14 N·m, 42.1, 41.1 and 22.5 N, 4.24; strongest 293 N).
+    assert!(quoted(readout(&frame, "Squeeze")?, 21.8, 0.1));
     assert!(quoted(
         readout(&frame, "Closing moment at the knuckles")?,
-        1.14,
+        0.74,
         0.01
     ));
-    assert!(quoted(readout(&frame, "FDS (both parts)")?, 42.1, 0.1));
-    assert!(quoted(readout(&frame, "FDP")?, 41.1, 0.1));
-    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 22.5, 0.1));
+    assert!(quoted(readout(&frame, "FDS (both parts)")?, 27.1, 0.1));
+    assert!(quoted(readout(&frame, "FDP")?, 26.4, 0.1));
+    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 14.5, 0.1));
     assert!(quoted(
         readout(&frame, "FDS + FDP per newton held")?,
-        4.24,
+        2.73,
         0.01
     ));
     assert!(quoted(
         readout(&frame, "Strongest squeeze in this posture")?,
-        293.0,
+        340.0,
         1.0
     ));
-    // Step 4: R19b's margin, 1.67, at the model's friction and at 0.45.
+    // Step 4: R19b's margin, 1.67, at the arm's friction; step 5: the
+    // sliding fingertip's 0.29, used until grasp round 3.
     let lab = lab_with("grasp", &[("safety", 1.67)])?;
-    assert!(quoted(readout(&lab.frame(), "Squeeze")?, 56.5, 0.1));
-    let lab = lab_with("grasp", &[("safety", 1.67), ("friction", 0.45)])?;
     assert!(quoted(readout(&lab.frame(), "Squeeze")?, 36.4, 0.1));
+    assert!(quoted(
+        readout(&lab.frame(), "FDS + FDP per newton held")?,
+        4.56,
+        0.01
+    ));
+    let lab = lab_with("grasp", &[("friction", 0.29)])?;
+    assert!(quoted(readout(&lab.frame(), "Squeeze")?, 33.8, 0.1));
     Ok(())
 }
 
@@ -239,8 +249,10 @@ fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
         .ok_or("no 40°")?[1];
     println!("strongest {strongest:.0} N; at 40° {flexed:.0} N");
     assert!(((strongest - 402.1) / 131.4).abs() < 1.0);
-    assert!(quoted(strongest, 341.0, 1.0));
-    assert!(quoted(flexed, 253.0, 1.0));
+    // Quotes, re-measured in the cleanup pass of 2026-11-19 (341 and 253 N
+    // before it, at 50.8 N/cm²). The lab's curve is at full activation.
+    assert!(quoted(strongest, 394.0, 1.0));
+    assert!(quoted(flexed, 296.0, 1.0));
     let weaker = 1.0 - flexed / strongest;
     assert!((0.2..0.3).contains(&weaker), "{weaker}");
     // The flexors' load is linear in the weight.
@@ -286,9 +298,11 @@ fn shoulder_girdle_reproduces_the_worked_example() -> TestResult {
         26.9,
         0.1
     ));
+    // Re-measured in the cleanup pass of 2026-11-19: 25.0 mm since shoulder
+    // round 3's posterior tilt of 0.20 °/° (25.5 mm with 0.10 °/°).
     assert!(quoted(
         readout(&frame, "Head of the humerus moved from rest")?,
-        25.5,
+        25.0,
         0.1
     ));
     let lab = lab_with("shoulder-girdle", &[("abduction", 150.0)])?;
@@ -300,7 +314,7 @@ fn shoulder_girdle_reproduces_the_worked_example() -> TestResult {
     ));
     assert!(quoted(
         readout(&frame, "Head of the humerus moved from rest")?,
-        48.8,
+        50.4, // re-measured in the cleanup pass of 2026-11-19 (48.8 before shoulder round 3)
         0.1
     ));
     Ok(())
@@ -339,32 +353,36 @@ fn the_rhythm_is_near_the_measured_ratio_and_the_capsule_is_silent_mid_range() -
 fn bone_bending_reproduces_the_worked_example() -> TestResult {
     let lab = lab_with("bone-bending", &[])?;
     let frame = lab.frame();
+    // Re-measured in the cleanup pass of 2026-11-19 (the humerus's wall
+    // 3.86 mm from MULTIS CT, the forearm's measured walls): before it 662
+    // and 789 µε, 8.4 mm, 0.82° and 1.37°; soft 921, 1272 µε and 14.3 mm,
+    // stiff 521, 604 µε and 5.4 mm; the arm's own weight 11.5 mm.
     assert!(quoted(
         readout(&frame, "Humerus: largest shaft strain")?,
-        662.0,
+        694.0,
         1.0
     ));
     assert!(quoted(
         readout(&frame, "Forearm: largest shaft strain")?,
-        789.0,
+        767.0,
         1.0
     ));
     assert!(quoted(
         readout(&frame, "Hand moved by the bending and twisting")?,
-        8.4,
+        8.5,
         0.1
     ));
     assert!(quoted(
         readout(&frame, "Humerus: turn of its lower end on its upper end")?,
-        0.82,
+        0.86,
         0.01
     ));
     assert!(quoted(
         readout(&frame, "Forearm: turn of the wrist end on the elbow end")?,
-        1.37,
+        1.31,
         0.01
     ));
-    for (set, humerus, forearm, hand) in [(1.0, 921.0, 1272.0, 14.3), (2.0, 521.0, 604.0, 5.4)] {
+    for (set, humerus, forearm, hand) in [(1.0, 930.0, 1077.0, 13.6), (2.0, 526.0, 609.0, 5.5)] {
         let lab = lab_with("bone-bending", &[("bone", set)])?;
         let frame = lab.frame();
         assert!(quoted(
@@ -387,7 +405,7 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     let frame = lab.frame();
     assert!(quoted(
         readout(&frame, "Hand moved by the bending and twisting")?,
-        11.5,
+        11.7,
         0.1
     ));
     Ok(())
@@ -426,7 +444,10 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The muscles with bodies, fully active: bending moment"
         )?,
-        40.5,
+        // Re-measured in the cleanup pass of 2026-11-19 (bodies at the line
+        // muscles' measured sizes, 58.7 N/cm²): 40.5, 11.8, 7.13 and 1.7
+        // before it.
+        46.2,
         0.1
     ));
     assert!(quoted(
@@ -434,12 +455,12 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        11.8,
+        13.3,
         0.1
     ));
     assert!(quoted(
         readout(&frame, "Moment that holds the forearm, hand and 2 kg still")?,
-        7.13,
+        7.15,
         0.01
     ));
     let lab = lab_with("beside-the-bodies", &[("elbow", 20.0)])?;
@@ -449,7 +470,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        1.7,
+        2.0,
         0.1
     ));
     Ok(())
