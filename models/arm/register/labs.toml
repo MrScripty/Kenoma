@@ -1509,3 +1509,20 @@ value = "2.2 : 1 (coronal 2.1, flexion 2.4)"
 subjects = "12 adults without shoulder abnormality (7 M, 5 F), 22-41 y"
 method = "transcortical bone pins with electromagnetic sensors"
 used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/arm/elbow_set_sizes.rs::MEASURED_FRACTIONS"
+value = "biceps 5.6 (0.5), brachialis 5.7 (0.7), brachioradialis 2.5 (0.5), pronator teres 1.5 (0.2), triceps 14.5 (0.7)"
+unit = "% of the arm's muscle volume, mean (SD)"
+quantity = "Volume fractions of the five muscles of the elbow set, which the elbow-set-sizes lab turns into shares of the set and sets beside the model's"
+derivation = "direct"
+how = "holzbaur2007vol Table 2, p. 746 (reference/measurements/b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv): the volume fraction means and standard deviations of the rows BIC, BRA, BRD, PT and TRI. The lab divides each by their sum, 29.8 %, for the share of the set; the same rows and rule as the line model's sizes (tissue round 14)."
+why = "The measured shares the line model takes and the tissue bodies are compared with."
+evidence = "one source"
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+cohort = "holzbaur2007vol"
+value = "BIC 5.6 (0.5), BRA 5.7 (0.7), BRD 2.5 (0.5), PT 1.5 (0.2), TRI 14.5 (0.7) %"
+subjects = "10 healthy young adults (5 F, 5 M), 28.6 (4.5) y"
+method = "in vivo MRI"
+used = true

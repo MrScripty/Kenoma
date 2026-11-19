@@ -4259,3 +4259,37 @@ fn a_hollow_section_keeps_at_least_its_area_share_of_stiffness() -> TestResult {
     }
     Ok(())
 }
+
+// ------------------------------------------------------------ attachment ----
+
+// Kenoma.Attachment.bound_cubes_area_bound
+//
+// Binding by area (`biomech_arm::tissue_binding::nodes_by_area`) binds a cube
+// when it holds at least t = share × h² of the footprint's area. Sampled
+// here on footprints shared among cubes at random; the lab test
+// `binding_by_area_binds_no_more_cubes_than_its_area_allows`
+// (`crates/biomech_labs/tests/arm_whole_and_attachment.rs`) checks the same
+// bound on the rule itself.
+#[test]
+fn binding_by_area_binds_at_most_the_footprint_over_the_threshold() -> TestResult {
+    let mut random = Lcg(13);
+    let face = 0.008 * 0.008;
+    for cubes in [1_usize, 3, 10, 54, 200] {
+        for _ in 0..40 {
+            // Areas in each cube, some of them slivers.
+            let areas: Vec<f64> = (0..cubes)
+                .map(|_| face * (0.5 + 0.5 * random.next()).powi(3))
+                .collect();
+            let total: f64 = areas.iter().sum();
+            for share in [0.0, 0.02, 0.1, 0.25, 0.5, 1.0] {
+                let least = share * face;
+                let bound = areas.iter().filter(|&&area| area >= least).count();
+                assert!(
+                    bound as f64 * least <= total * (1.0 + 1e-12),
+                    "{cubes} cubes, share {share}"
+                );
+            }
+        }
+    }
+    Ok(())
+}

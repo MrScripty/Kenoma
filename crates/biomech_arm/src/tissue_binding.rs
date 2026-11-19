@@ -18,7 +18,35 @@
 use std::collections::BTreeMap;
 
 use biomech::geometry::mesh::TriangleMesh;
-use biomech::tissue::lattice::Lattice;
+use biomech::tissue::lattice::{EmbeddedSurface, Lattice};
+
+/// The nodes bound by the default rule, binding by vertex: the eight
+/// corners of every cube that holds a vertex of the footprint, in ascending
+/// order. `vertices` are indices into `surface`, the footprint's mesh
+/// embedded in `lattice`; an index the surface does not have binds nothing.
+pub fn nodes_of_vertices(
+    lattice: &Lattice,
+    surface: &EmbeddedSurface,
+    vertices: &[u32],
+) -> Vec<usize> {
+    let mut chosen = vec![false; lattice.nodes().len()];
+    for &vertex in vertices {
+        let Some(point) = surface.points.get(vertex as usize) else {
+            continue;
+        };
+        let Some(cell) = lattice.cells().get(point.cell) else {
+            continue;
+        };
+        for &node in &cell.nodes {
+            if let Some(slot) = chosen.get_mut(node) {
+                *slot = true;
+            }
+        }
+    }
+    (0..chosen.len())
+        .filter(|&node| chosen.get(node).copied().unwrap_or(false))
+        .collect()
+}
 
 /// The share of a cube face of footprint area at which a cube's corners
 /// are bound when binding by area (`TISSUE_BIND=area`; not the default,

@@ -4,6 +4,7 @@
 mod beside_the_bodies;
 mod bone_bending;
 mod bones;
+mod elbow_set_sizes;
 mod elbow_strength;
 mod figure;
 mod fit_to_person;
@@ -22,6 +23,7 @@ use crate::{Lab, LabError};
 
 pub(crate) const NAMES: &[&str] = &[
     "whole-arm",
+    "elbow-set-sizes",
     "elbow-strength",
     "weight-curl",
     "joint-levers",
@@ -49,6 +51,7 @@ fn boxed<L: Lab + 'static>(lab: Result<L, LabError>) -> Option<Result<Box<dyn La
 pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
     match name {
         "whole-arm" => boxed(whole_arm::WholeArmLab::new()),
+        "elbow-set-sizes" => boxed(elbow_set_sizes::ElbowSetSizesLab::new()),
         "elbow-strength" => boxed(elbow_strength::ElbowStrengthLab::new()),
         "weight-curl" => boxed(weight_curl::WeightCurlLab::new()),
         "joint-levers" => boxed(joint_levers::JointLeversLab::new()),
