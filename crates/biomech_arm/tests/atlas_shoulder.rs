@@ -132,7 +132,13 @@ fn shoulder_muscles_act_as_anatomy_says() -> TestResult {
     // held, it had 20 mm of internal-rotation leverage at the side and
     // extended the arm at 120 degrees of flexion, where ackland2008
     // measured 40 mm of flexion leverage.
-    check("deltoid_clavicular", "shoulder_rotation", 1.0, &[0.0, 30.0], side)?;
+    check(
+        "deltoid_clavicular",
+        "shoulder_rotation",
+        1.0,
+        &[0.0, 30.0],
+        side,
+    )?;
     for muscle in [
         "subscapularis",
         "pectoralis_major_clavicular",
