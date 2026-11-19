@@ -958,3 +958,36 @@ The tissue curl's controller now balances the wrist (`Wrist::Balanced`, the defa
 - **Glossary:** **intermuscular septum** (a sheet of fascia from the deep fascia to the bone that divides the arm's muscles into front and back compartments).
 
 **Done** (cleanup pass, 772f3893, 38e1a956; the lead's re-recording at 8ffe488f with the bodies at measured sizes, 58.7 N/cm², 0.075 s, the balanced wrist), so every number differs from this list's (which was the atlas sizes): **`solving/inertia.md`:106**: MET, peak 111.1°, 1.06° off and still turning back, at most 1.13° from the path in the lead-in and 1.71° once moving, a sentence comparing it with the atlas sizes (0.13°, 1.37°) and why (the bodies give less of their stand-ins' moment, the correction makes up more); tissue 4.62 N·m and the 22 line muscles 1.43 N·m at the end (summed from the log's per-muscle table); 7,252 Newton iterations, 13.6 a solve; 0.40 / 0.40 mm; fibres 12.47 J, 10.01 J and 1.25 J; about 22 minutes on a shared machine. **`solving/line-and-tissue.md`** (lab `beside-the-bodies` re-measured: 46.2 and 13.3 N·m, 22 %, 7.15 N·m; at 20° 2.0 against 30.9 N·m, 6 %; the three moment arms unchanged): the run (lines 1.43 of 6.05 N·m at the end, about a quarter; less than the hold because the elbow is still moving); a bullet on the balanced wrist (a held wrist carries at most 0.58 N·m of flexion and 0.19 of tilt); lines −0.49 to +1.70 N·m, pronating 0.33–0.61; ECRB up to 0.56, FCR 0.48, FDS 0.18 N·m; FDS + FDP 110 N halfway; fibres 12.47 J, 10.01 / 1.25 J; summary. Test `beside_the_bodies_reproduces_the_worked_example` re-quoted. **Sizes:** the measured sizes are now the default, written in `arm/whole-arm-3d.md` and `arm/limits.md` (the stub-chapter line above). **Left:** the labelled-volume curls (96.7°, 99.4°): no chapter describes the labelled volume yet. Glossary: intermuscular septum is already in `glossary/interfaces.md`; not duplicated.
+
+## From shoulder round 4 (serratus from Klein Breteler's cadaver, subscapularis on its measured footprint; `reports/shoulder-round4.md`)
+
+- **`book/src/muscle/whole-arm-1d.md`, "Leverage at the shoulder"** (line 276):
+  - With the girdle fixed, still two of 34 have the opposite sign (the middle and lower subscapularis at the start of flexion), and ten are more than 20 mm off.
+  - Subscapularis's parts at the start of flexion are now **2, −7 and −14 mm** (were 5, −2 and −12).
+  - New sentence: the parts insert across a measured footprint (`vanbeesel2025`, scaled to `gabardo2024`). Raising the arm sideways near 90°, they now pull it down with 8, 11 and 17 mm, against Ackland's 10, 13 and 17.
+- **Same chapter, "Strength at the shoulder"** (line 282): with the girdle fixed, abduction **0.52** and adduction **1.20** (were 0.53 and 1.03).
+  - The sentence that adduction agrees no longer holds. The subscapularis now adducts with its measured leverage at 60°, and the test fails as a model disagreement.
+  - The summary at line 350 quotes 0.53: now 0.52.
+- **Same chapter, "All seven joints at once"** (lines 322–326), the grasp:
+  - Rigid tendons: stray **0.37°**, fibres **9.67 J**, gained **8.81 J**. The hardest-working muscles are the front deltoid **0.60**, the middle deltoid **0.50** and the upper infraspinatus **0.48**.
+  - Stretching tendons: **0.32°**, **10.23 J**, 9.36 J, tendons 0.41 J.
+  - Welded hand: 0.34°, 9.74 J and 8.87 J; stretching 0.37°, 10.34 J, 9.47 J, tendons 0.45 J.
+- **`book/src/arm/shoulder-girdle.md`:**
+  - **Line 47** (the blade's own muscles): serratus anterior's fibres are now Klein Breteler's measured lengths (`kleinbreteler1996`), and its lower part arises where her cadaver's does.
+  - **Line 73** (strength):
+    - fixed girdle 0.52 and 1.20 (were 0.53 and 1.03);
+    - moving girdle **0.59 and 1.23** (were 0.94 and 1.14);
+    - Hughes mean **1.12** (was 1.26), from 0.61 (internal rotation at 90°) to 1.76 (external rotation at 15°). Abduction against Hughes is now 0.95, 0.97 and 1.22 at 30, 60 and 90° (the 1.91 is gone).
+    - New sentence: the moving girdle's abduction against Holzbaur fell because the lower serratus's 778 N came from a fibre bounded by a short atlas path. At its measured cross-section it gives 296 N.
+  - **Lines 79–87** ("Built, but not the default"):
+    - "its tests pass" no longer holds: both Holzbaur tests fail.
+    - "Four moment arms have the wrong sign" becomes **three**: the lower infraspinatus raising sideways, and the middle and lower subscapularis at the start of raising forward. With the girdle fixed, two.
+    - Delete the bullet on the stretched lower serratus. Replace it with: it now runs 0.50–0.98 of optimal, 0.96 at the side as measured, and the whole-arm task's passive fibres give up 3.13 J (was 10.7). The upper and middle parts sit at 0.73 and 0.95 at the side against 0.89 and 1.09 measured, because their atlas paths are short.
+    - Delete the bullet on the middle subscapularis's 0.37 (now 0.58–1.33).
+    - Add: the strength against Holzbaur's men (0.59 / 1.23).
+  - **Line 98** (summary, the rhythm): the 0.20 of posterior tilt is **interim**, kept by the owner until the rest posture and the rhythm are fitted together.
+  - **Line 100** (summary): "averages 1.26" becomes **1.12**; "four cuff moment arms with the wrong sign, a stretched serratus" becomes "three cuff moment arms with the wrong sign, strength against Holzbaur's men".
+  - The lab `shoulder-girdle` should be re-checked. The girdle's angles are unchanged, but readouts of muscle forces may move.
+- **`book/src/arm/anatomy.md`**, the subscapularis rows (79–81): the forces are unchanged (same volumes). Where the text says the parts' insertion bands are cut from the atlas tendon's end, subscapularis's now come from a measured footprint. Steps 4–5 of the lab quote shoulder leverage; re-check `joint_levers_steps_read_as_the_chapter_says`.
+- **Glossary:** **footprint** (the area on a bone where a tendon attaches) and **registration** (the move, turn and scale that lays one bone's surface on another's), if not there.
+- **Sources appendix:** `kleinbreteler1996` and `veeger2024-4tu` where serratus is cited; never `kleinbreteler1999` (owner).
