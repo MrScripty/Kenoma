@@ -69,11 +69,7 @@ struct Variant {
     wrist: Option<f64>,
 }
 
-const OFF: ForearmPaths = ForearmPaths {
-    slide: false,
-    membrane: false,
-    seat_height: 0.0,
-};
+const OFF: ForearmPaths = ForearmPaths::OFF;
 
 fn variants() -> Vec<Variant> {
     let slide = ForearmPaths { slide: true, ..OFF };
@@ -81,14 +77,14 @@ fn variants() -> Vec<Variant> {
         membrane: true,
         ..slide
     };
-    let all = vec![
+    let mut all = vec![
         Variant {
             name: "default (rigid forearm)",
             paths: OFF,
             wrist: None,
         },
         Variant {
-            name: "rigid + wrist split 18 %",
+            name: "rigid + wrist split 6 %",
             paths: OFF,
             wrist: Some(WRIST_ULNAR_FRACTION),
         },
@@ -102,7 +98,21 @@ fn variants() -> Vec<Variant> {
             paths: both,
             wrist: None,
         },
+        Variant {
+            name: "measured (round 10)",
+            paths: ForearmPaths::MEASURED,
+            wrist: None,
+        },
     ];
+    // `FOREARM_PATHS=…` adds the paths it names as a sixth variant.
+    let asked = common::forearm_variant::paths();
+    if asked != OFF {
+        all.push(Variant {
+            name: "FOREARM_PATHS",
+            paths: asked,
+            wrist: None,
+        });
+    }
     // `FOREARM_VARIANT=<n>` runs one of them only.
     match std::env::var("FOREARM_VARIANT")
         .ok()
@@ -341,7 +351,36 @@ fn with_every_path_off_the_elbow_is_unchanged_and_each_path_adds_its_part() -> T
         assert!(rod.tension > 5.0, "{}", rod.tension);
     }
     let axial = state.axial.ok_or("no spring")?;
-    assert!((axial.force_on_radius + 20.5).abs() < 0.5);
+    assert!((axial.force_on_radius + 23.5).abs() < 0.5);
+    // Joint round 10's seat follows pronation: the rest rises by the slope
+    // times the angle, and the spring's moment about the rotation is minus
+    // its energy's derivative (checked by central differences).
+    let measured = model(seated()?, ForearmPaths::MEASURED)?;
+    let index = measured.coordinates.radius_axial.ok_or("no axial slide")?;
+    let turn = rotation_index(&measured)?;
+    let mut q = pose(&measured, 0.0, 30.0)?;
+    q[index] = 1e-3;
+    let at = |q: &DVector<f64>| -> Result<_, Box<dyn Error>> {
+        measured.state(q)?.axial.ok_or_else(|| "no spring".into())
+    };
+    let here = at(&q)?;
+    let rise = biomech_arm::forearm_paths::SEAT_PRONATION_SLOPE * 30f64.to_radians();
+    assert!(
+        (here.rest - rise).abs() < 1e-12,
+        "{} against {rise}",
+        here.rest
+    );
+    let h = 1e-5;
+    let (mut ahead, mut behind) = (q.clone(), q.clone());
+    ahead[turn] += h;
+    behind[turn] -= h;
+    let slope = (at(&ahead)?.energy - at(&behind)?.energy) / (2.0 * h);
+    assert!(
+        (here.moment_on_radius + slope).abs() < 1e-6 * (1.0 + slope.abs()),
+        "{} against {}",
+        here.moment_on_radius,
+        -slope
+    );
     Ok(())
 }
 
@@ -483,8 +522,10 @@ fn kahmann(variant: &Variant, rotation: f64) -> Result<Readings, Box<dyn Error>>
     Ok(out)
 }
 
+/// The elbow's radial-share acceptance test (joint round 10): T4k, a copy
+/// of the one rig the model can reproduce like for like (R21d). Not ignored:
+/// the whole test takes about a second in an optimised build.
 #[test]
-#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round9.md"]
 fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
     // kahmann2023 (full): radius and ulna cut 7 cm distal and potted
     // together, fixed in all six freedoms; the humerus pushed along its
@@ -523,7 +564,12 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                             r.bearing_deg,
                             mark(r.bearing_deg <= 20.0)
                         );
-                        if judged && variant.paths == OFF && variant.wrist.is_none() {
+                        // Judged: the model's default, and joint round
+                        // 10's measured paths (which are to become it).
+                        let judged_variant = (variant.paths == OFF
+                            || variant.paths == ForearmPaths::MEASURED)
+                            && variant.wrist.is_none();
+                        if judged && judged_variant {
                             passed &= ok;
                         }
                     }
@@ -557,6 +603,7 @@ fn t4k_seat_height_sensitivity_and_t1_bearing() -> TestResult {
                 slide: true,
                 membrane: true,
                 seat_height: seat,
+                ..OFF
             },
             wrist: None,
         };
@@ -884,6 +931,59 @@ fn membrane_length_through_rotation_against_shiode() -> TestResult {
             })
             .collect();
         println!("Shiode rot {rotation:+3.0}°: {}", lengths.join("; "));
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Joint round 10: the radial head's seat at rest.
+
+/// The least gap of `pair` at `q` (m; negative where it overlaps).
+fn least_gap(
+    elbow: &RealElbow,
+    pair: &ContactPair,
+    q: &DVector<f64>,
+) -> Result<f64, Box<dyn Error>> {
+    let skeleton = elbow.arm.model.skeleton();
+    let kinematics = skeleton.kinematics(q)?;
+    let state = SkeletonState {
+        skeleton,
+        q,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    Ok(pair.state(&state)?.smallest_gap)
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round10.md"]
+fn seat_at_rest_against_multis_ct() -> TestResult {
+    // Printed only (joint round 10): the unloaded rest at full extension in
+    // each rotation; the least gap of each joint's cartilage surfaces and
+    // the bone-to-bone gap (least gap plus the pair's combined cartilage),
+    // radiocapitellar minus ulnotrochlear, beside the same difference on
+    // MULTIS CT (`tools/research/jr10/ct_seat.py`).
+    for variant in variants() {
+        let elbow = model(seated()?, variant.paths)?;
+        let rc = elbow.humeroradial.as_ref().ok_or("no radial head")?;
+        let t_rc = elbow.definition.humeroradial.cartilage.thickness;
+        let t_ut = elbow.definition.humeroulnar.cartilage.thickness;
+        for rotation in [-45.0, 0.0, 45.0, 60.0] {
+            let q = rest(&elbow, 0.0, rotation)?;
+            let g_rc = least_gap(&elbow, rc, &q)?;
+            let g_ut = least_gap(&elbow, &elbow.humeroulnar, &q)?;
+            let slide = elbow.coordinates.radius_axial.map(|i| 1e3 * q[i]);
+            println!(
+                "Seat {} rot {rotation:+3.0}°: least gap radiocapitellar {:+.3} mm, ulnotrochlear {:+.3} mm; bone gaps {:.2} / {:.2} mm, difference {:+.2} mm; radius on its slide {}",
+                variant.name,
+                1e3 * g_rc,
+                1e3 * g_ut,
+                1e3 * (g_rc + t_rc),
+                1e3 * (g_ut + t_ut),
+                1e3 * ((g_rc + t_rc) - (g_ut + t_ut)),
+                slide.map_or("-".into(), |s| format!("{s:+.3} mm"))
+            );
+        }
     }
     Ok(())
 }

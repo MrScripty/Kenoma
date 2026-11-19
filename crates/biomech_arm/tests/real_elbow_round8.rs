@@ -85,7 +85,10 @@ fn the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map()
         arm,
         definition.clone(),
         Tendon::Rigid,
-        &ElbowOptions::default(),
+        &ElbowOptions {
+            forearm: common::forearm_variant::paths(),
+            ..ElbowOptions::default()
+        },
     )?;
     let ArticularSurface::Revolution(trochlea) = &elbow.humeroulnar.surface else {
         return Err("the trochlea is a solid of revolution with a flank".into());
@@ -102,7 +105,10 @@ fn the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map()
         serde_json::from_str(ATLAS_ARM_JSON)?,
         narrow.clone(),
         Tendon::Rigid,
-        &ElbowOptions::default(),
+        &ElbowOptions {
+            forearm: common::forearm_variant::paths(),
+            ..ElbowOptions::default()
+        },
     )?;
     let points = &elbow.humeroulnar.points;
     assert_eq!(
