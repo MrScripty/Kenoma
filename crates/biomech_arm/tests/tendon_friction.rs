@@ -102,7 +102,14 @@ fn friction_in_the_wrist_sheaths_changes_wrist_strength_by_a_few_per_cent() -> T
     let q = pose(&arm, &[("elbow_flexion", 90.0)])?;
     let plain = strength(&arm, TendonFriction::default(), "elbow_flexion", &q, 1.0)?;
     let on = strength(&arm, TendonFriction::on(), "elbow_flexion", &q, 1.0)?;
-    assert_eq!(plain, on);
+    // Equal but for the rounding of the last bit: the option's moment arms
+    // are reckoned by another sequence of operations (one unit in the last
+    // place of 61.5 N·m with the elbow muscles at their measured shares,
+    // tissue round 14; exactly equal before).
+    assert!(
+        (plain.0 - on.0).abs() <= 1e-12 * plain.0 && (plain.1 - on.1).abs() <= 1e-12 * plain.1,
+        "{plain:?} against {on:?}"
+    );
     Ok(())
 }
 

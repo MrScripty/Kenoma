@@ -18,11 +18,13 @@ use biomech::model::{ModelError, PathMemo, Tendon};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
+use biomech_arm::grasp::{HandleContact, GRASP};
 use biomech_arm::real_elbow::{
     screw_between, BodyForce, ElbowDefinition, ElbowError, ElbowOptions, Loads, RealElbow,
     ATLAS_ELBOW_JSON,
 };
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use common::hand::{every_10_ms, holding_weight, reference_with};
 use common::{measurements, moment_arm, number, path_length, row, TestResult};
 use nalgebra::{DVector, Vector3};
 
@@ -99,7 +101,27 @@ fn elbow(options: &ElbowOptions, gravity: bool) -> Result<RealElbow, Box<dyn Err
 fn at_flexion(elbow: &RealElbow, degrees: f64) -> DVector<f64> {
     let mut q = DVector::zeros(elbow.arm.coordinates.len());
     q[elbow.coordinates.flexion] = degrees.to_radians();
+    // The grasp, when the hand holds a weight in it, closed on the handle.
+    if let Some(index) = elbow.arm.coordinate(GRASP) {
+        q[index] = elbow.arm.coordinates[index].reference;
+    }
     q
+}
+
+/// `arm` holding the curl's weight in the hand as `KENOMA_HAND` says (in
+/// the grasp by default), the squeeze planned for the curl from 20° to 110°
+/// in 1 s on the hinged arm.
+fn held_weight(arm: ArmDefinition) -> Result<ArmDefinition, Box<dyn Error>> {
+    let (duration, hold) = (1.0, 0.5);
+    holding_weight(
+        arm,
+        LOAD,
+        |arm, t| {
+            let bend = 20.0 + 90.0 * biomech::task::minimum_jerk(t / duration).0;
+            reference_with(arm, &[("elbow_flexion", bend)])
+        },
+        &every_10_ms(duration + hold),
+    )
 }
 
 /// Settled poses at each flexion angle (degrees), each started from the last.
@@ -828,20 +850,22 @@ fn tolerance() -> Tolerance {
 /// The curl of `atlas_lift.rs` on the hinged arm with rigid tendons.
 fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
     let (arm, _) = definitions()?;
-    let arm = Arm::assemble(arm.holding(&HELD).carrying("grip", LOAD)?, Tendon::Rigid)?;
-    let model = arm.model.with_damping(DVector::from_element(1, 0.2))?;
+    let arm = Arm::assemble(held_weight(arm.holding(&HELD))?, Tendon::Rigid)?;
+    let dof = arm.coordinates.len();
+    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
     let (from, to) = (
-        DVector::from_element(1, 20.0_f64.to_radians()),
-        DVector::from_element(1, 110.0_f64.to_radians()),
+        reference_with(&arm, &[("elbow_flexion", 20.0)])?,
+        reference_with(&arm, &[("elbow_flexion", 110.0)])?,
     );
+    let model = arm.model.with_damping(DVector::from_element(dof, 0.2))?;
     let (duration, hold) = (1.0, 0.5);
     let resting = vec![0.02; model.muscles().len()];
-    let guess = model.pack(&from, &DVector::zeros(1), &resting, &[])?;
+    let guess = model.pack(&from, &DVector::zeros(dof), &resting, &[])?;
     let still = Target::hold(from.clone());
     let holding = model
         .track_ahead(&guess, &still, &still, tracking())?
         .wanted_activations;
-    let start = model.pack(&from, &DVector::zeros(1), &holding, &[])?;
+    let start = model.pack(&from, &DVector::zeros(dof), &holding, &[])?;
     let n = start.len();
     let mut augmented = DVector::zeros(n + 2);
     augmented.rows_mut(0, n).copy_from(&start);
@@ -863,7 +887,7 @@ fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
     let mut largest_error: f64 = 0.0;
     let mut observe = |t: f64, y: &DVector<f64>| {
         let target = Target::minimum_jerk(&from, &to, duration, t);
-        largest_error = largest_error.max((y[0] - target.q[0]).abs());
+        largest_error = largest_error.max((y[elbow] - target.q[elbow]).abs());
     };
     let started = std::time::Instant::now();
     let (end, report) = tr_bdf2(
@@ -878,7 +902,7 @@ fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
         model.energy(&end.rows(0, n).into_owned())?.total() - model.energy(&start)?.total();
     Ok(Curl {
         largest_error,
-        final_angle: end[0],
+        final_angle: end[elbow],
         work: end[n],
         lost: end[n + 1],
         heat: 0.0,
@@ -894,23 +918,36 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
 
     let (arm, definition) = definitions()?;
     let mut elbow = RealElbow::assemble(
-        arm.holding(&HELD).carrying("grip", LOAD)?,
+        held_weight(arm.holding(&HELD))?,
         definition,
         Tendon::Rigid,
         &grouped(&ElbowOptions::default()),
     )?;
     let c = elbow.coordinates;
     let coordinates = elbow.arm.coordinates.len();
-    // The same joint damping as the hinged curl, on the flexion coordinate.
+    // The coordinates the muscles are asked to control: the elbow's bend
+    // and, with the weight in the grasp (the default since grasp round 2),
+    // the grasp, held closed on the handle.
+    let grasp = elbow.arm.coordinate(GRASP);
+    let tracked: Vec<usize> = std::iter::once(c.flexion).chain(grasp).collect();
+    let closed = grasp.map(|index| elbow.arm.coordinates[index].reference);
+    // The same joint damping as the hinged curl, on the flexion coordinate
+    // (and on the grasp).
     let mut damping = DVector::zeros(coordinates);
     damping[c.flexion] = 0.2;
+    if let Some(index) = grasp {
+        damping[index] = 0.2;
+    }
     elbow.arm.model = elbow.arm.model.clone().with_damping(damping)?;
     let model = &elbow.arm.model;
     let count = model.muscles().len();
-    let (from, to) = (
-        DVector::from_element(1, 20.0_f64.to_radians()),
-        DVector::from_element(1, 110.0_f64.to_radians()),
-    );
+    let tracked_at = |degrees: f64| {
+        DVector::from_iterator(
+            tracked.len(),
+            std::iter::once(degrees.to_radians()).chain(closed),
+        )
+    };
+    let (from, to) = (tracked_at(20.0), tracked_at(110.0));
     let (duration, hold) = (1.0, 0.5);
 
     // Start at rest holding the weight: the pose in which the joint
@@ -935,7 +972,7 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         let state = model.pack(&q, &rest, &activations, &[])?;
         let still = Target::hold(from.clone());
         activations = model
-            .track_coordinates_ahead(&state, &[c.flexion], &still, &still, tracking())?
+            .track_coordinates_ahead(&state, &tracked, &still, &still, tracking())?
             .wanted_activations;
     }
     let start = model.pack(&q, &rest, &activations, &[])?;
@@ -952,7 +989,7 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         let target = Target::minimum_jerk(&from, &to, duration, t);
         let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking().activation_horizon);
         let command =
-            paths.track_coordinates_ahead(&state, &[c.flexion], &target, &ahead, tracking())?;
+            paths.track_coordinates_ahead(&state, &tracked, &target, &ahead, tracking())?;
         largest_shortfall = largest_shortfall.max(command.shortfall.amax());
         let evaluation = paths.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 3);
@@ -1040,10 +1077,27 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     let weight = LOAD * 9.80665;
     let (measured, _) = published("joint_force_weight_in_hand")?;
     let (per_load, _) = published("joint_force_per_hand_load")?;
+    // The model's contact energy holds the handle's as well when the weight
+    // is in the grasp (2.9 mJ for the 34 N squeeze): the cartilage's is the
+    // rest.
+    let handle_energy = match grasp {
+        Some(_) => {
+            let q = end.rows(0, coordinates).into_owned();
+            let kinematics = model.skeleton().kinematics(&q)?;
+            HandleContact::of(&elbow.arm)?.energy(&biomech::joint::SkeletonState {
+                skeleton: model.skeleton(),
+                q: &q,
+                kinematics: &kinematics,
+                motion: None,
+            })?
+        }
+        None => 0.0,
+    };
+    let cartilage = after.contact - handle_energy;
     println!(
-        "real elbow: elastic energy at the end {:.5} J in ligaments, {:.5} J in cartilage; deepest overlap {:.1} % of the cartilage; slides up to {:.2} mm, valgus and axial turns up to {:.1}°",
+        "real elbow: elastic energy at the end {:.5} J in ligaments, {:.5} J in cartilage ({handle_energy:.5} J more in the handle); deepest overlap {:.1} % of the cartilage; slides up to {:.2} mm, valgus and axial turns up to {:.1}°",
         after.ligament,
-        after.contact,
+        cartilage,
         100.0 * deepest,
         1e3 * slide,
         turn.to_degrees()
@@ -1068,13 +1122,13 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         (
             "hinged arm: largest departure from the wanted bend, °",
             hinged.largest_error.to_degrees(),
-            0.017, // 0.014
+            0.018, // 0.017 before tissue round 14; 0.014
             3,
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
             real.largest_error.to_degrees(),
-            0.021, // 0.021
+            0.023, // 0.021 before tissue round 14
             3,
         ),
         (
@@ -1089,32 +1143,76 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
             110.0,
             2,
         ),
-        ("hinged arm: fibre work, J", hinged.work, 8.667, 3), // 9.507; 8.579 before P17
-        ("real elbow: fibre work, J", real.work, 8.770, 3),   // 9.593; 8.693 before P17
-        ("hinged arm: time steps", hinged.steps as f64, 714.0, 0), // 725; 715
-        ("real elbow: time steps", real.steps as f64, 1753.0, 0), // 2410; 1735
-        ("largest slide, mm", 1e3 * slide, 1.19, 2),          // 1.00; 1.17
-        ("largest tip or twist, °", turn.to_degrees(), 1.8, 1), // 2.6
+        ("hinged arm: fibre work, J", hinged.work, 8.953, 3), // 8.667 before tissue round 14; 9.507; 8.579 before P17
+        ("real elbow: fibre work, J", real.work, 9.053, 3), // 8.770 before tissue round 14; 9.593; 8.693 before P17
+        ("hinged arm: time steps", hinged.steps as f64, 723.0, 0), // 714 before tissue round 14; 725; 715
+        ("real elbow: time steps", real.steps as f64, 2012.0, 0), // 1753 before tissue round 14; 2410; 1735
+        ("largest slide, mm", 1e3 * slide, 1.15, 2), // 1.19 before tissue round 14; 1.00; 1.17
+        ("largest tip or twist, °", turn.to_degrees(), 2.5, 1), // 1.8 before tissue round 14; 2.6
         (
             "deepest overlap, % of the cartilage",
             100.0 * deepest,
-            17.4, // 9.9; 16.8 before P17
+            16.7, // 16.7 with joint round 6's cartilage; 17.4 before tissue round 14; 9.9; 16.8 before P17
             1,
         ),
-        ("peak joint force, N", peak_force, 408.0, 0), // 356; 405
-        ("bend at the peak, °", peak_angle.to_degrees(), 26.0, 0), // 25
-        ("ulna on humerus at the peak, N", peak_parts.0, 303.0, 0), // 282; 301
-        ("radius on humerus at the peak, N", peak_parts.1, 110.0, 0), // 78; 109
-        ("joint force holding at the end, N", last_force, 225.0, 0), // 213; 218
-        ("peak over the weight", peak_force / weight, 20.8, 1), // 18.1; 20.7
-        ("holding over the weight", last_force / weight, 11.5, 1), // 10.8; 11.1
+        ("peak joint force, N", peak_force, 488.0, 0), // 408 before tissue round 14; 356; 405
+        ("bend at the peak, °", peak_angle.to_degrees(), 31.0, 0), // 26 before tissue round 14; 25
+        ("ulna on humerus at the peak, N", peak_parts.0, 411.0, 0), // 303 before tissue round 14; 282; 301
+        ("radius on humerus at the peak, N", peak_parts.1, 86.0, 0), // 110 before tissue round 14; 78; 109
+        ("joint force holding at the end, N", last_force, 269.0, 0), // 225 before tissue round 14; 213; 218
+        ("peak over the weight", peak_force / weight, 24.9, 1), // 20.8 before tissue round 14; 18.1; 20.7
+        ("holding over the weight", last_force / weight, 13.7, 1), // 11.5 before tissue round 14; 10.8; 11.1
         ("damping loss, J", real.lost, 0.705, 3),
         ("heat in ligaments and cartilage, J", real.heat, 0.004, 3), // 0.001; 0.003
-        ("left over, J", real.work - real.lost - real.heat, 8.062, 3), // 8.887; 7.985
-        ("energy gained, J", real.gained, 8.062, 3),                 // 8.887; 7.985
-        ("stored in the ligaments, mJ", 1e3 * after.ligament, 2.7, 1), // 3.9
-        ("stored in the cartilage, mJ", 1e3 * after.contact, 24.7, 1), // 9.3; 23.4
+        ("left over, J", real.work - real.lost - real.heat, 8.344, 3), // 8.062 before tissue round 14; 8.887; 7.985
+        ("energy gained, J", real.gained, 8.344, 3), // 8.062 before tissue round 14; 8.887; 7.985
+        ("stored in the ligaments, mJ", 1e3 * after.ligament, 2.5, 1), // 2.7 before tissue round 14; 3.9
+        ("stored in the cartilage, mJ", 1e3 * cartilage, 28.6, 1), // 24.7 before tissue round 14; 9.3; 23.4
     ];
+    // Since grasp round 2 the weight is held in the grasp's handle by
+    // friction (the values above are the welded hand's, `KENOMA_HAND=welded`):
+    // the finger flexors hold the fingers closed on it, and the humeral head
+    // of FDS pulls across the elbow with them. The joint carries more.
+    const GRASPED: [(&str, f64); 24] = [
+        (
+            "hinged arm: largest departure from the wanted bend, °",
+            0.018,
+        ),
+        (
+            "real elbow: largest departure from the wanted bend, °",
+            0.021,
+        ),
+        ("hinged arm: bend at the end, °", 110.0),
+        ("real elbow: bend at the end, °", 110.0),
+        ("hinged arm: fibre work, J", 8.966),
+        ("real elbow: fibre work, J", 9.048),
+        ("hinged arm: time steps", 739.0),
+        ("real elbow: time steps", 2121.0),
+        ("largest slide, mm", 1.14),
+        ("largest tip or twist, °", 2.4),
+        ("deepest overlap, % of the cartilage", 20.5),
+        ("peak joint force, N", 529.0),
+        ("bend at the peak, °", 30.0),
+        ("ulna on humerus at the peak, N", 471.0),
+        ("radius on humerus at the peak, N", 74.0),
+        ("joint force holding at the end, N", 272.0),
+        ("peak over the weight", 27.0),
+        ("holding over the weight", 13.9),
+        ("damping loss, J", 0.705),
+        ("heat in ligaments and cartilage, J", 0.004),
+        ("left over, J", 8.339),
+        ("energy gained, J", 8.339),
+        ("stored in the ligaments, mJ", 2.3),
+        ("stored in the cartilage, mJ", 31.7),
+    ];
+    let grasped = grasp.is_some();
+    let quoted = quoted.map(|(what, found, said, decimals)| {
+        let said = match GRASPED.iter().find(|(label, _)| *label == what) {
+            Some(&(_, value)) if grasped => value,
+            _ => said,
+        };
+        (what, found, said, decimals)
+    });
     let mut differ = Vec::new();
     for (what, found, said, decimals) in quoted {
         let finer = decimals + 2;

@@ -508,6 +508,10 @@ fn shoulder_fibre_lengths_over_the_ranges_of_motion() -> TestResult {
 /// tenth of what each joint's muscles can do at one radian per second.
 const DAMPING: [f64; 7] = [0.5, 0.5, 0.5, 0.2, 0.05, 0.05, 0.05];
 
+/// Viscous damping of the lumped grasp, when the hand holds the weight in
+/// it: chosen, as in the grasp's own curl (`tests/grasp.rs`).
+const GRASP_DAMPING: f64 = 0.2;
+
 /// How far, in degrees, a joint may stray from the target motion: chosen.
 ///
 /// Every joint is held to it. When the controller asked for the activations
@@ -588,23 +592,44 @@ fn whole_arm_with(
     girdle: Girdle,
 ) -> Result<WholeArmRun, Box<dyn Error>> {
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
-    let definition = definition.carrying("grip", 1.0)?;
-    let arm = Arm::assemble_with(definition, tendon, girdle)?;
-    assert_eq!(arm.coordinates.len(), 7);
-    let from = pose(&arm, &[])?;
-    let to = pose(
-        &arm,
-        &[
-            ("shoulder_flexion", 50.0),
-            ("shoulder_abduction", 20.0),
-            ("shoulder_rotation", 20.0),
-            ("elbow_flexion", 80.0),
-            ("forearm_pronation", 30.0),
-            ("wrist_flexion", -15.0),
-            ("wrist_deviation", 5.0),
-        ],
-    )?;
+    const TARGET: [(&str, f64); 7] = [
+        ("shoulder_flexion", 50.0),
+        ("shoulder_abduction", 20.0),
+        ("shoulder_rotation", 20.0),
+        ("elbow_flexion", 80.0),
+        ("forearm_pronation", 30.0),
+        ("wrist_flexion", -15.0),
+        ("wrist_deviation", 5.0),
+    ];
     let (duration, hold) = (1.5, 0.5);
+    // The kilogram in the lumped grasp's handle, held by friction (the
+    // default since grasp round 2: the grasp is an eighth coordinate, held
+    // closed on the handle by the finger muscles), or welded to the hand
+    // with `KENOMA_HAND=welded`. The squeeze is planned on the fixed girdle.
+    let planned = |arm: &Arm, t: f64| -> Result<DVector<f64>, biomech_arm::ArmError> {
+        let place = |angles: &[(&str, f64)]| {
+            pose(arm, angles).map_err(|error| biomech_arm::ArmError::Grasp(error.to_string()))
+        };
+        Ok(Target::minimum_jerk(&place(&[])?, &place(&TARGET)?, duration, t).q)
+    };
+    let definition = common::hand::holding_weight(
+        definition,
+        1.0,
+        planned,
+        &common::hand::every_10_ms(duration + hold),
+    )?;
+    let arm = Arm::assemble_with(definition, tendon, girdle)?;
+    let dof = arm.coordinates.len();
+    assert_eq!(
+        dof,
+        if common::hand::hand() == common::hand::Hand::Grasp {
+            8
+        } else {
+            7
+        }
+    );
+    let from = pose(&arm, &[])?;
+    let to = pose(&arm, &TARGET)?;
     // With rigid tendons the choice changes nothing.
     let tracking = Tracking::critically_damped(20.0, 0.02);
     let tracking = if tendons_as_stretched {
@@ -612,10 +637,14 @@ fn whole_arm_with(
     } else {
         tracking
     };
-    let model = arm
-        .model
-        .clone()
-        .with_damping(DVector::from_column_slice(&DAMPING))?;
+    let model = arm.model.clone().with_damping(DVector::from_iterator(
+        dof,
+        DAMPING
+            .iter()
+            .copied()
+            .chain(std::iter::repeat(GRASP_DAMPING))
+            .take(dof),
+    ))?;
     let count = model.muscles().len();
 
     // Start at rest holding the weight: the activations the controller
@@ -629,7 +658,7 @@ fn whole_arm_with(
     };
     let mut holding = vec![0.02; count];
     for _ in 0..3 {
-        let guess = model.pack(&from, &DVector::zeros(7), &holding, &balanced(&holding)?)?;
+        let guess = model.pack(&from, &DVector::zeros(dof), &holding, &balanced(&holding)?)?;
         let still = Target::hold(from.clone());
         let first = model.track_ahead(&guess, &still, &still, tracking)?;
         println!(
@@ -638,12 +667,12 @@ fn whole_arm_with(
         );
         holding = first.wanted_activations;
     }
-    let start = model.pack(&from, &DVector::zeros(7), &holding, &balanced(&holding)?)?;
+    let start = model.pack(&from, &DVector::zeros(dof), &holding, &balanced(&holding)?)?;
 
     let n = start.len();
     let mut augmented = DVector::zeros(n + 2);
     augmented.rows_mut(0, n).copy_from(&start);
-    let mut shortfall = vec![0.0_f64; 7];
+    let mut shortfall = vec![0.0_f64; dof];
     // Each pose's muscle paths are found once, for both calls and for the
     // Jacobian's columns that leave the pose unchanged.
     let mut paths = PathMemo::new(&model);
@@ -662,7 +691,7 @@ fn whole_arm_with(
         dy[n + 1] = evaluation.damping_power;
         Ok(dy)
     };
-    let mut strayed = vec![0.0_f64; 7];
+    let mut strayed = vec![0.0_f64; dof];
     let mut activation = vec![0.0_f64; count];
     let mut strain = vec![(f64::INFINITY, f64::NEG_INFINITY); count];
     let mut fibre = vec![(f64::INFINITY, f64::NEG_INFINITY); count];
@@ -672,7 +701,7 @@ fn whole_arm_with(
     let mut observe = |t: f64, y: &DVector<f64>| {
         let target = Target::minimum_jerk(&from, &to, duration, t);
         if t >= reported {
-            let errors: Vec<String> = (0..7)
+            let errors: Vec<String> = (0..dof)
                 .map(|joint| format!("{:+.2}", (y[joint] - target.q[joint]).to_degrees()))
                 .collect();
             println!("{t:.3}: {}", errors.join(" "));
@@ -682,7 +711,7 @@ fn whole_arm_with(
             *largest = largest.max((y[joint] - target.q[joint]).abs());
         }
         let state = y.rows(0, n).into_owned();
-        let activations = &state.as_slice()[14..14 + count];
+        let activations = &state.as_slice()[2 * dof..2 * dof + count];
         for (largest, now) in activation.iter_mut().zip(activations) {
             *largest = largest.max(*now);
         }
@@ -726,8 +755,8 @@ fn whole_arm_with(
     let after = model.energy(&end.rows(0, n).into_owned())?;
     let run = WholeArmRun {
         strayed,
-        ended: (0..7).map(|joint| end[joint] - to[joint]).collect(),
-        end_speed: (0..7).map(|joint| end[7 + joint]).collect(),
+        ended: (0..dof).map(|joint| end[joint] - to[joint]).collect(),
+        end_speed: (0..dof).map(|joint| end[dof + joint]).collect(),
         shortfall,
         work: end[n],
         lost: end[n + 1],
@@ -740,7 +769,7 @@ fn whole_arm_with(
         muscles: model.muscles().iter().map(|m| m.name.clone()).collect(),
         names,
     };
-    for joint in 0..7 {
+    for joint in 0..dof {
         println!(
             "{}: strayed {:.2}° at most, ended {:.2}° from the target, largest shortfall {:.2e} N·m",
             run.names[joint],
@@ -772,9 +801,32 @@ fn whole_arm_with(
     Ok(run)
 }
 
+/// The largest activation of the muscles of the fingers and the wrist, for
+/// comparing the grasp with the welded hand (grasp round 2).
+fn print_hand_muscles(run: &WholeArmRun) {
+    let picked = [
+        "flexor_digitorum_superficialis",
+        "flexor_digitorum_superficialis_ulnar",
+        "flexor_digitorum_profundus",
+        "interossei",
+        "extensor_digitorum",
+        "extensor_carpi_radialis_longus",
+        "extensor_carpi_radialis_brevis",
+        "extensor_carpi_ulnaris",
+        "flexor_carpi_radialis",
+        "flexor_carpi_ulnaris",
+    ];
+    println!("largest activation of the hand's and wrist's muscles:");
+    for (index, name) in run.muscles.iter().enumerate() {
+        if picked.iter().any(|wanted| name.starts_with(wanted)) {
+            println!("    {name} {:.3}", run.activation[index]);
+        }
+    }
+}
+
 /// The checks both runs pass.
 fn check_whole_arm(run: &WholeArmRun, ended: f64) {
-    for joint in 0..7 {
+    for joint in 0..run.names.len() {
         let name = &run.names[joint];
         let strayed = run.strayed[joint].to_degrees();
         assert!(
@@ -813,28 +865,57 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // account and the three hardest-working muscles.
     // Since modelling round M-A (before: 0.33°, 0.01°, 11.01, 0.87 and
     // 10.14 J, 0.82, 0.70 and 0.60); the chapter is to follow.
-    let quoted = Quoted {
-        strayed: 0.32,
+    //
+    // Since grasp round 2 the kilogram is held in the grasp's handle by
+    // friction: the finger muscles hold the fingers closed on it, the wrist
+    // muscles balance their pull at the wrist, and the fingers curl round
+    // the handle. The welded hand's numbers (`KENOMA_HAND=welded`) follow.
+    let grasped = Quoted {
+        strayed: 0.37,
+        ended: 0.00,
+        work: 10.10,
+        lost: 0.87,
+        gained: 9.23,
+        tendons: 0.0,
+        activations: [
+            ("infraspinatus", 0.60),
+            ("deltoid_acromial", 0.73),
+            ("deltoid_clavicular", 0.60),
+        ],
+    };
+    let welded = Quoted {
+        strayed: 0.35,
         ended: 0.01,
         // 9.90 J with the ulna and radius sharing one centre of mass (until
         // the line-model round wrist-hand gave each its own bone); 9.88 and
         // 9.01 J before that round held the wrist tendons under their
         // retinacula; 9.85 and 8.98 before round P17's 85 mm medial head of
         // triceps. 0.30°, 9.89 and 9.03 J before shoulder round 2 freed the
-        // front of the deltoid from the humeral neck.
-        work: 9.91,
+        // front of the deltoid from the humeral neck; with that round, 0.30°,
+        // 9.91 and 9.04 J before tissue round 14 set the elbow muscles at
+        // their measured shares.
+        work: 10.16,
         lost: 0.87,
-        gained: 9.04,
+        gained: 9.29,
         tendons: 0.0,
         // Infraspinatus 0.80, the middle and front of the deltoid 0.68 and
-        // 0.56 before shoulder round 2.
+        // 0.56 before shoulder round 2; 0.61, 0.76 and 0.65 after it, before
+        // tissue round 14.
         activations: [
-            ("infraspinatus", 0.61),
-            ("deltoid_acromial", 0.76),
-            ("deltoid_clavicular", 0.65),
+            ("infraspinatus", 0.60),
+            ("deltoid_acromial", 0.74),
+            ("deltoid_clavicular", 0.60),
         ],
     };
-    check_quoted(&run, &quoted)
+    print_hand_muscles(&run);
+    check_quoted(
+        &run,
+        if common::hand::hand() == common::hand::Hand::Grasp {
+            &grasped
+        } else {
+            &welded
+        },
+    )
 }
 
 #[test]
@@ -879,28 +960,56 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     // the tendons reckoned as held still, the wrist still swinging: 2.18°,
     // 0.28°, 10.52, 0.87, 9.65 and 0.47 J, 0.79, 0.68, 0.56); the chapter
     // is to follow.
-    let quoted = Quoted {
+    //
+    // Since grasp round 2, held in the grasp (see the rigid run); the
+    // welded hand's numbers follow.
+    let grasped = Quoted {
+        strayed: 0.25,
+        ended: 0.02,
+        work: 10.72,
+        lost: 0.87,
+        gained: 9.85,
+        tendons: 0.49,
+        activations: [
+            ("infraspinatus", 0.59),
+            ("deltoid_acromial", 0.73),
+            ("deltoid_clavicular", 0.60),
+        ],
+    };
+    let welded = Quoted {
         // 1.67°, 0.11°, 10.55, 9.68 and 0.47 J before the line-model round
         // wrist-hand held the wrist tendons under their retinacula; 10.51,
         // 9.65 and 0.46 J before round P17's 85 mm medial head of triceps.
         // 10.64 and 9.77 J with the ulna and radius sharing one centre of
         // mass, before the same round gave each its own bone. 1.57°, 0.08°,
         // 10.63, 9.76 and 0.54 J before shoulder round 2 freed the front of
-        // the deltoid from the humeral neck.
-        strayed: 1.69,
-        ended: 0.07,
-        work: 10.52,
+        // the deltoid from the humeral neck; 1.69°, 0.07°, 10.52, 9.65 and
+        // 0.41 J after it, before tissue round 14 found each tendon's rate of
+        // stretch in the present pose (P21) and set the elbow muscles at
+        // their measured shares.
+        strayed: 0.32,
+        ended: 0.02,
+        work: 10.81,
         lost: 0.87,
-        gained: 9.65,
-        tendons: 0.41,
-        // 0.78, 0.68, 0.56 before shoulder round 2.
+        gained: 9.94,
+        tendons: 0.52,
+        // 0.78, 0.68, 0.56 before shoulder round 2; 0.60, 0.76, 0.65 after
+        // it, before tissue round 14.
         activations: [
-            ("infraspinatus", 0.60),
-            ("deltoid_acromial", 0.76),
-            ("deltoid_clavicular", 0.65),
+            ("infraspinatus", 0.59),
+            ("deltoid_acromial", 0.73),
+            ("deltoid_clavicular", 0.61),
         ],
     };
-    check_quoted(&run, &quoted)
+    print_hand_muscles(&run);
+    check_quoted(
+        &run,
+        if common::hand::hand() == common::hand::Hand::Grasp {
+            &grasped
+        } else {
+            &welded
+        },
+    )
 }
 
 #[test]

@@ -330,8 +330,33 @@ pub struct MuscleSpec {
     /// build report.
     #[serde(default)]
     pub published: Published,
+    /// Tissue round 14: the factor the atlas surface's volume is scaled by
+    /// to a measured size, for the line muscle's peak force and the tissue
+    /// body's surface alike. `None` keeps the atlas's size.
+    #[serde(default)]
+    pub size: Option<SizeSpec>,
     /// The anatomy the entries above encode, in words.
     pub note: String,
+}
+
+/// A muscle's volume relative to its atlas surface's, and where it comes
+/// from (tissue round 14).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SizeSpec {
+    pub volume_factor: f64,
+    /// Registry id.
+    pub source: String,
+    /// How the factor was derived.
+    pub locator: String,
+}
+
+/// Each sized muscle's volume factor, by name.
+pub fn sizes(spec: &Spec) -> std::collections::BTreeMap<String, f64> {
+    spec.muscles
+        .iter()
+        .filter_map(|m| m.size.as_ref().map(|s| (m.name.clone(), s.volume_factor)))
+        .collect()
 }
 
 /// Where a muscle appears in the published tables of muscle volume

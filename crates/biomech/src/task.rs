@@ -50,8 +50,8 @@
 //! and within 0.003° in a hold of 2 s. With the tendon at its present rate
 //! the reckoning stays exact in a held pose, where that rate is zero.
 //!
-//! When planning ahead (below), that present rate is found by default with
-//! the path's length in the pose predicted one horizon ahead, beside the
+//! When planning ahead (below), that present rate was found, until tissue
+//! round 14, with the path's length in the pose predicted one horizon ahead, beside the
 //! present speed, activation and tendon force: the fibre length it is
 //! solved at is short or long by the path's travel over the horizon. In the
 //! atlas arm's 2 kg curl with stretching tendons the muscles then delivered
@@ -59,7 +59,21 @@
 //! the elbow strayed 0.22° (0.10° and 0.50° with horizons of 10 and 40 ms).
 //! [`Tracking::stretch_from_present_pose`] finds the rate in the present
 //! pose, as the present state defines it: the same curl strays 0.040°
-//! (report P21). It is off by default under the owner's toggle rule.
+//! (report P21). It is on by default since tissue round 14;
+//! [`Tracking::with_stretch_from_predicted_pose`] restores the old
+//! reckoning.
+//!
+//! # Passive elements in step 2
+//!
+//! [`Model::track_coordinates`] counts the forces of every passive element
+//! in its inverse dynamics. [`Model::track`] and [`Model::track_ahead`]
+//! count only the elements that ask for it
+//! ([`crate::joint::ForceElement::counted_by_controller`]); every element
+//! did without until grasp round 2, so a model without one is reckoned
+//! exactly as before. The handle of the lumped grasp asks: the fingers
+//! must be pressed into it, and a controller blind to its push would ask
+//! the finger flexors only for the fingers' weight, and the object would
+//! slip at once (the line-model round wrist-hand found it so).
 //!
 //! # Planning for the end of the activation horizon
 //!
@@ -110,9 +124,12 @@
 //! With [`Model::track_ahead`] no joint strays more than 0.33°, and with a
 //! horizon of 40 ms or a correction half as fast, no more than 1.4°.
 
-use nalgebra::{DMatrix, DVector};
+use std::sync::Arc;
+
+use nalgebra::{DMatrix, DVector, Vector6};
 
 use crate::control::share_load;
+use crate::joint::{element_forces, ForceElement, SkeletonState};
 use crate::model::{Model, ModelError, PathMemo, StateParts};
 use crate::muscle::activation::activation_rate;
 use crate::path::PathState;
@@ -187,8 +204,9 @@ pub struct Tracking {
     /// Whether, when planning ahead with tendons reckoned as stretched,
     /// each tendon's present rate of stretch is found in the present pose
     /// (the path's present length and lengthening speed) rather than with
-    /// the path's length in the pose predicted one horizon ahead. Off by
-    /// default (owner's toggle rule); see the module's notes and
+    /// the path's length in the pose predicted one horizon ahead. On by
+    /// default since tissue round 14 (the owner's decision on P21: it
+    /// corrects a reckoning); see the module's notes and
     /// `docs/plans/accurate-arm-baseline/reports/p21-two-failures.md`.
     pub stretch_from_present_pose: bool,
 }
@@ -202,7 +220,7 @@ impl Tracking {
             activation_horizon,
             minimum_activation: 0.01,
             tendons_as_stretched: false,
-            stretch_from_present_pose: false,
+            stretch_from_present_pose: true,
         }
     }
 
@@ -222,6 +240,17 @@ impl Tracking {
     pub fn with_stretch_from_present_pose(self) -> Self {
         Self {
             stretch_from_present_pose: true,
+            ..self
+        }
+    }
+
+    /// The same tracking, with each tendon's present rate of stretch found
+    /// with the path's length in the predicted pose, as before tissue round
+    /// 14 (see [`Tracking::stretch_from_present_pose`]); kept to reproduce
+    /// earlier runs.
+    pub fn with_stretch_from_predicted_pose(self) -> Self {
+        Self {
+            stretch_from_present_pose: false,
             ..self
         }
     }
@@ -273,6 +302,36 @@ fn excitation_for_rate(
 }
 
 impl Model {
+    /// The forces on every link of the elements that ask to be counted by
+    /// the controller that tracks every coordinate
+    /// ([`ForceElement::counted_by_controller`]), in state `(q, qd)`; empty,
+    /// which inverse dynamics reads as no force, when no element asks. So a
+    /// model without such an element is reckoned exactly as before.
+    fn counted_element_forces(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+    ) -> Result<Vec<Vector6<f64>>, ModelError> {
+        let counted: Vec<Arc<dyn ForceElement>> = self
+            .elements()
+            .iter()
+            .filter(|element| element.counted_by_controller())
+            .cloned()
+            .collect();
+        if counted.is_empty() {
+            return Ok(Vec::new());
+        }
+        let skeleton = self.skeleton();
+        let velocities = skeleton.velocities(q, qd)?;
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: velocities.kinematics(),
+            motion: Some((qd, &velocities)),
+        };
+        Ok(element_forces(&counted, &state)?.0)
+    }
+
     /// The speed at which the controller reckons the path of muscle `index`
     /// lengthens through its fibres, the path being `length` long and
     /// lengthening at `velocity`: all of it, or, when `tracking` reckons the
@@ -500,7 +559,8 @@ impl Model {
         let wanted_acceleration = &target.qdd
             + (&target.qd - &qd) * tracking.damping
             + (&target.q - &q) * tracking.stiffness;
-        let wanted = skeleton.inverse_dynamics(&q, &qd, &wanted_acceleration, &[])?
+        let counted = self.counted_element_forces(&q, &qd)?;
+        let wanted = skeleton.inverse_dynamics(&q, &qd, &wanted_acceleration, &counted)?
             + self.damping().component_mul(&qd);
 
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);

@@ -194,6 +194,7 @@ use biomech::tissue::solid::{Material, NewtonOptions, DEFAULT_MIN_FILL};
 use nalgebra::{DVector, Vector3};
 
 use crate::definition::ArmDefinition;
+use crate::grasp::{Hold, GRASP};
 use crate::tissue_definition::{
     AponeurosisDefinition, AttachedTo, AttachmentDefinition, FasciaDefinition,
     InternalTendonDefinition, InternalTendonFace, TissueDefinition, TissueDefinitionError,
@@ -273,7 +274,14 @@ pub struct BodySettings {
     /// footprint in each cube (the corners of every cube holding at least
     /// this share of a cube face of it, [`crate::tissue_binding`]) instead
     /// of by the cubes its vertices fall in. `None` (the default in
-    /// [`Self::with_spacing`]) builds the bodies as before.
+    /// [`Self::with_spacing`]) builds the bodies as before. Tissue round 14
+    /// tried it as the default, at [`crate::tissue_binding::DEFAULT_SHARE`],
+    /// with the builder's relaxation binding the same way: the 2 kg curl
+    /// did not hold (it peaked at 107.0° and ended 8.5° short on the atlas
+    /// sizes, where the vertex rule meets the claim), and extensor carpi
+    /// radialis longus, alone and fully active, pulled 0.15 of its line
+    /// muscle, against 0.44–0.48 with the vertex rule (on the scaled shapes)
+    /// (`docs/plans/accurate-arm-baseline/reports/tissue-round14-defaults.md`).
     pub bind_by_area: Option<f64>,
 }
 
@@ -543,6 +551,40 @@ pub fn line_definition(
         line.peak_force = line_peak_force(tissue, body, line.optimal_fibre_length);
     }
     Ok(definition)
+}
+
+/// The held-object coupling of the tissue arm: [`line_definition`] for the
+/// muscles `muscles`, with the joints `held` held and `load` kilograms in
+/// the hand as `hold` says (grasp round 2).
+///
+/// In the grasp (the default), the lumped grasp is added to the whole arm
+/// and closed on the handle, the object is carried at the handle's two
+/// contacts ([`ArmDefinition::grasping`]), and the grasp is held with the
+/// other joints: the fingers ride with the hand, curled round the handle,
+/// and the object's weight comes to the hand through them. The finger
+/// muscles have no tissue bodies, so like every other muscle without one
+/// they are not in the arm; their pull across the elbow (between −0.13 and
+/// +0.23 N·m in the line model's 2 kg curl, `tests/grasp.rs`) is not
+/// counted. Welded, the object is fixed to the hand at `grip`, as before.
+pub fn held_line_definition(
+    arm: &ArmDefinition,
+    tissue: &TissueDefinition,
+    muscles: &[&str],
+    held: &[&str],
+    load: f64,
+    hold: Hold,
+) -> Result<ArmDefinition, TissueArmError> {
+    Ok(match hold {
+        Hold::Welded => line_definition(arm, tissue, muscles)?
+            .holding(held)
+            .carrying("grip", load)?,
+        Hold::Grasp => {
+            let grasped = arm.clone().grasping(load)?;
+            let mut joints = held.to_vec();
+            joints.push(GRASP);
+            line_definition(&grasped, tissue, muscles)?.holding(&joints)
+        }
+    })
 }
 
 /// Facts about the line muscle `name` of `arm` in the atlas pose, with its

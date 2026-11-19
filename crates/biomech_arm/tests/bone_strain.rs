@@ -33,7 +33,7 @@ use biomech_arm::bone_strain::{
     RADIUS_FILE, ULNA_FILE,
 };
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::tissue_arm::line_definition;
+use biomech_arm::tissue_arm::held_line_definition;
 use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{line_curl, CurlPlan, ElbowSettings, HELD_JOINTS};
 use biomech_arm::tissue_recording::Recording;
@@ -461,9 +461,14 @@ fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
     Ok(Arm::assemble(
-        line_definition(&definition, &tissue, &names)?
-            .holding(&HELD_JOINTS)
-            .carrying("grip", load)?,
+        held_line_definition(
+            &definition,
+            &tissue,
+            &names,
+            &HELD_JOINTS,
+            load,
+            common::hand::hand(),
+        )?,
         Tendon::Rigid,
     )?)
 }

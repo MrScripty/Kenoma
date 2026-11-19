@@ -6026,6 +6026,162 @@ subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
 
+[[parameter]]
+key = "spec.toml:muscles[biceps_long].size.volume_factor"
+value = 0.7426
+unit = "1"
+quantity = "Volume of the long head of biceps (both heads share the BIC row) relative to its atlas surface's, so that it takes its measured share of the elbow set"
+derivation = "calibrated"
+how = "Set so that the BIC row's share of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) equals holzbaur2007vol's: volume fraction 5.6 of the set's 29.8 per cent = 0.1879, the set keeping the atlas man's 669.6 cm3; the row's atlas volume is 169.46 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Tissue round 14, 2026-11-18 (report tissue-round14-defaults.md; owner's decision on P22 sections 3.4-3.5)."
+why = "The atlas draws biceps 2.2 times brachialis (shares +3.9 and -3.3 SD against these young adults); shares are size free, so no body-size scaling enters, and the atlas body is a young man."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept): elbow flexion strength against freylaw2012 moves by -0.8 to +4.7 N-m, the real elbow's peak joint force 408 to 488 N (report section 6). The tissue bodies keep the atlas sizes."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "BIC: volume fraction 5.6 per cent of the arm's muscle volume (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vidt2012"
+value = "BIC: men's mean 178.7 cm3, share 0.2369 of the elbow set; factor 0.9363 (variant vidt-men)"
+subjects = "10 older men, 75.6 y, 1.76 m, 81.0 kg; MRI"
+method = "MRI muscle volumes"
+note = "The older reference subject, kept as the variant vidt-men (models/arm/variants.toml); its pronator teres and triceps rows are in the local copy R14n withdrew."
+
+[[parameter]]
+key = "spec.toml:muscles[biceps_short].size.volume_factor"
+value = 0.7426
+unit = "1"
+quantity = "Volume of the short head of biceps (both heads share the BIC row) relative to its atlas surface's, so that it takes its measured share of the elbow set"
+derivation = "calibrated"
+how = "Set so that the BIC row's share of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) equals holzbaur2007vol's: volume fraction 5.6 of the set's 29.8 per cent = 0.1879, the set keeping the atlas man's 669.6 cm3; the row's atlas volume is 169.46 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Tissue round 14, 2026-11-18 (report tissue-round14-defaults.md; owner's decision on P22 sections 3.4-3.5)."
+why = "The atlas draws biceps 2.2 times brachialis (shares +3.9 and -3.3 SD against these young adults); shares are size free, so no body-size scaling enters, and the atlas body is a young man."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept): elbow flexion strength against freylaw2012 moves by -0.8 to +4.7 N-m, the real elbow's peak joint force 408 to 488 N (report section 6). The tissue bodies keep the atlas sizes."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "BIC: volume fraction 5.6 per cent of the arm's muscle volume (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vidt2012"
+value = "BIC: men's mean 178.7 cm3, share 0.2369 of the elbow set; factor 0.9363 (variant vidt-men)"
+subjects = "10 older men, 75.6 y, 1.76 m, 81.0 kg; MRI"
+method = "MRI muscle volumes"
+note = "The older reference subject, kept as the variant vidt-men (models/arm/variants.toml); its pronator teres and triceps rows are in the local copy R14n withdrew."
+
+[[parameter]]
+key = "spec.toml:muscles[brachialis].size.volume_factor"
+value = 1.6697
+unit = "1"
+quantity = "Volume of brachialis relative to its atlas surface's, so that it takes its measured share of the elbow set"
+derivation = "calibrated"
+how = "Set so that the BRA row's share of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) equals holzbaur2007vol's: volume fraction 5.7 of the set's 29.8 per cent = 0.1913, the set keeping the atlas man's 669.6 cm3; the row's atlas volume is 76.71 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Tissue round 14, 2026-11-18 (report tissue-round14-defaults.md; owner's decision on P22 sections 3.4-3.5)."
+why = "The atlas draws biceps 2.2 times brachialis (shares +3.9 and -3.3 SD against these young adults); shares are size free, so no body-size scaling enters, and the atlas body is a young man."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept): elbow flexion strength against freylaw2012 moves by -0.8 to +4.7 N-m, the real elbow's peak joint force 408 to 488 N (report section 6). The tissue bodies keep the atlas sizes."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "BRA: volume fraction 5.7 per cent of the arm's muscle volume (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vidt2012"
+value = "BRA: men's mean 111.0 cm3, share 0.1472 of the elbow set; factor 1.2848 (variant vidt-men)"
+subjects = "10 older men, 75.6 y, 1.76 m, 81.0 kg; MRI"
+method = "MRI muscle volumes"
+note = "The older reference subject, kept as the variant vidt-men (models/arm/variants.toml); its pronator teres and triceps rows are in the local copy R14n withdrew."
+
+[[parameter]]
+key = "spec.toml:muscles[brachioradialis].size.volume_factor"
+value = 0.7102
+unit = "1"
+quantity = "Volume of brachioradialis relative to its atlas surface's, so that it takes its measured share of the elbow set"
+derivation = "calibrated"
+how = "Set so that the BRD row's share of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) equals holzbaur2007vol's: volume fraction 2.5 of the set's 29.8 per cent = 0.0839, the set keeping the atlas man's 669.6 cm3; the row's atlas volume is 79.10 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Tissue round 14, 2026-11-18 (report tissue-round14-defaults.md; owner's decision on P22 sections 3.4-3.5)."
+why = "The atlas draws biceps 2.2 times brachialis (shares +3.9 and -3.3 SD against these young adults); shares are size free, so no body-size scaling enters, and the atlas body is a young man."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept): elbow flexion strength against freylaw2012 moves by -0.8 to +4.7 N-m, the real elbow's peak joint force 408 to 488 N (report section 6). The tissue bodies keep the atlas sizes."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "BRD: volume fraction 2.5 per cent of the arm's muscle volume (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vidt2012"
+value = "BRD: men's mean 54.2 cm3, share 0.0719 of the elbow set; factor 0.6084 (variant vidt-men)"
+subjects = "10 older men, 75.6 y, 1.76 m, 81.0 kg; MRI"
+method = "MRI muscle volumes"
+note = "The older reference subject, kept as the variant vidt-men (models/arm/variants.toml); its pronator teres and triceps rows are in the local copy R14n withdrew."
+
+[[parameter]]
+key = "spec.toml:muscles[pronator_teres].size.volume_factor"
+value = 1.9734
+unit = "1"
+quantity = "Volume of the humeral head of pronator teres (both heads share the PT row) relative to its atlas surface's, so that it takes its measured share of the elbow set"
+derivation = "calibrated"
+how = "Set so that the PT row's share of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) equals holzbaur2007vol's: volume fraction 1.5 of the set's 29.8 per cent = 0.0503, the set keeping the atlas man's 669.6 cm3; the row's atlas volume is 17.08 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Tissue round 14, 2026-11-18 (report tissue-round14-defaults.md; owner's decision on P22 sections 3.4-3.5)."
+why = "The atlas draws biceps 2.2 times brachialis (shares +3.9 and -3.3 SD against these young adults); shares are size free, so no body-size scaling enters, and the atlas body is a young man."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept): elbow flexion strength against freylaw2012 moves by -0.8 to +4.7 N-m, the real elbow's peak joint force 408 to 488 N (report section 6). The tissue bodies keep the atlas sizes."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "PT: volume fraction 1.5 per cent of the arm's muscle volume (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vidt2012"
+value = "PT: men's mean 41.2 cm3, share 0.0546 of the elbow set; factor 2.1417 (variant vidt-men)"
+subjects = "10 older men, 75.6 y, 1.76 m, 81.0 kg; MRI"
+method = "MRI muscle volumes"
+note = "The older reference subject, kept as the variant vidt-men (models/arm/variants.toml); its pronator teres and triceps rows are in the local copy R14n withdrew."
+
+[[parameter]]
+key = "spec.toml:muscles[pronator_teres_ulnar].size.volume_factor"
+value = 1.9734
+unit = "1"
+quantity = "Volume of the ulnar head of pronator teres (both heads share the PT row) relative to its atlas surface's, so that it takes its measured share of the elbow set"
+derivation = "calibrated"
+how = "Set so that the PT row's share of the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) equals holzbaur2007vol's: volume fraction 1.5 of the set's 29.8 per cent = 0.0503, the set keeping the atlas man's 669.6 cm3; the row's atlas volume is 17.08 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Tissue round 14, 2026-11-18 (report tissue-round14-defaults.md; owner's decision on P22 sections 3.4-3.5)."
+why = "The atlas draws biceps 2.2 times brachialis (shares +3.9 and -3.3 SD against these young adults); shares are size free, so no body-size scaling enters, and the atlas body is a young man."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept): elbow flexion strength against freylaw2012 moves by -0.8 to +4.7 N-m, the real elbow's peak joint force 408 to 488 N (report section 6). The tissue bodies keep the atlas sizes."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "PT: volume fraction 1.5 per cent of the arm's muscle volume (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "vidt2012"
+value = "PT: men's mean 41.2 cm3, share 0.0546 of the elbow set; factor 2.1417 (variant vidt-men)"
+subjects = "10 older men, 75.6 y, 1.76 m, 81.0 kg; MRI"
+method = "MRI muscle volumes"
+note = "The older reference subject, kept as the variant vidt-men (models/arm/variants.toml); its pronator teres and triceps rows are in the local copy R14n withdrew."
+
 [[finding]]
 id = "specific-tension-spread"
 parameters = ["spec.toml:specific_tension.pa"]

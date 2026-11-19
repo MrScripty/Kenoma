@@ -7,9 +7,11 @@ mod common;
 
 use biomech::integrate::{tr_bdf2, Tolerance};
 use biomech::model::{ModelError, PathMemo, Tendon};
+use biomech::task::minimum_jerk;
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use common::hand::{every_10_ms, hand, holding_weight, reference_with, Hand};
 use common::TestResult;
 use nalgebra::DVector;
 
@@ -23,39 +25,41 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
     curl(tracking, &[Tendon::Rigid, Tendon::Stretchy])
 }
 
-/// The same curl with each tendon's present rate of stretch found in the
-/// present pose ([`Tracking::stretch_from_present_pose`], off by default).
-/// With stretching tendons it strays 0.040° where the default strays 0.22°
-/// (report P21, `docs/plans/accurate-arm-baseline/reports/p21-two-failures.md`).
-#[test]
-fn the_atlas_arm_curls_two_kilograms_with_the_stretch_found_in_the_present_pose() -> TestResult {
-    let tracking = Tracking::critically_damped(20.0, 0.02)
-        .with_tendons_as_stretched()
-        .with_stretch_from_present_pose();
-    curl(tracking, &[Tendon::Stretchy])
-}
-
 fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
     // Every joint but the elbow is held in the atlas pose: upper arm hanging,
     // forearm supinated, as when curling a dumbbell.
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
-    let definition = definition
-        .holding(&[
-            "shoulder_flexion",
-            "shoulder_abduction",
-            "shoulder_rotation",
-            "forearm_pronation",
-            "wrist_flexion",
-            "wrist_deviation",
-        ])
-        .carrying("grip", LOAD)?;
-    let from = DVector::from_element(1, 20.0_f64.to_radians());
-    let to = DVector::from_element(1, 110.0_f64.to_radians());
+    let definition = definition.holding(&[
+        "shoulder_flexion",
+        "shoulder_abduction",
+        "shoulder_rotation",
+        "forearm_pronation",
+        "wrist_flexion",
+        "wrist_deviation",
+    ]);
     let (duration, hold) = (1.0, 0.5);
+    let (first, last) = (20.0, 110.0);
+    // The weight in the lumped grasp's handle, held by friction (the
+    // default since grasp round 2; the grasp is then a second coordinate,
+    // kept closed on the handle by the finger muscles), or welded to the
+    // hand with `KENOMA_HAND=welded`.
+    let elbow_at = |t: f64| first + (last - first) * minimum_jerk(t / duration).0;
+    let definition = holding_weight(
+        definition,
+        LOAD,
+        |arm, t| reference_with(arm, &[("elbow_flexion", elbow_at(t))]),
+        &every_10_ms(duration + hold),
+    )?;
     for &tendon in tendons {
         let arm = Arm::assemble(definition.clone(), tendon)?;
-        assert_eq!(arm.coordinates.len(), 1);
-        let model = arm.model.with_damping(DVector::from_element(1, 0.2))?;
+        let coordinates = arm.coordinates.len();
+        let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
+        assert_eq!(coordinates, if hand() == Hand::Grasp { 2 } else { 1 });
+        let from = reference_with(&arm, &[("elbow_flexion", first)])?;
+        let to = reference_with(&arm, &[("elbow_flexion", last)])?;
+        let model = arm
+            .model
+            .with_damping(DVector::from_element(coordinates, 0.2))?;
         let count = model.muscles().len();
 
         // Start at rest holding the weight: the activations the controller
@@ -68,12 +72,22 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
             }
         };
         let resting = vec![0.02; count];
-        let guess = model.pack(&from, &DVector::zeros(1), &resting, &balanced(&resting)?)?;
+        let guess = model.pack(
+            &from,
+            &DVector::zeros(coordinates),
+            &resting,
+            &balanced(&resting)?,
+        )?;
         let still = Target::hold(from.clone());
         let holding = model
             .track_ahead(&guess, &still, &still, tracking)?
             .wanted_activations;
-        let start = model.pack(&from, &DVector::zeros(1), &holding, &balanced(&holding)?)?;
+        let start = model.pack(
+            &from,
+            &DVector::zeros(coordinates),
+            &holding,
+            &balanced(&holding)?,
+        )?;
 
         let n = start.len();
         let mut augmented = DVector::zeros(n + 2);
@@ -98,7 +112,7 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
         let mut largest_error: f64 = 0.0;
         let mut observe = |t: f64, y: &DVector<f64>| {
             let target = Target::minimum_jerk(&from, &to, duration, t);
-            largest_error = largest_error.max((y[0] - target.q[0]).abs());
+            largest_error = largest_error.max((y[elbow] - target.q[elbow]).abs());
         };
         let tolerance = Tolerance {
             absolute: 1e-8,
@@ -120,8 +134,8 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
         // reckoned at slack length, the same runs strayed 0.166° and 0.253°,
         // and the second ended 0.119° short.
         //
-        // Failing with stretching tendons since modelling round M-A (issue
-        // I47), left failing: 0.20° (0.21° with each tendon reckoned at its
+        // Failing with stretching tendons from modelling round M-A (issue
+        // I47) to tissue round 14: 0.20° (0.21° with each tendon reckoned at its
         // present rate of stretch). The error lags the target as the lift
         // starts (up to 0.20° behind at 0.1-0.2 s) and overshoots it after
         // (0.16° at 0.4 s): the tendon force lags activation, with a time
@@ -143,18 +157,22 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
         // lag. The controller found each tendon's present rate of stretch
         // with the path's length in the pose predicted one horizon ahead,
         // not the present one; found in the present pose
-        // (`with_stretch_from_present_pose`, the test below) the curl strays
-        // 0.040°.
+        // (`Tracking::stretch_from_present_pose`) the curl strays 0.040°.
+        // That is the default since tissue round 14, and this check passes
+        // (`with_stretch_from_predicted_pose` restores the old reckoning).
         assert!(
             largest_error.to_degrees() < 0.1,
             "{tendon:?}: strayed {:.2}° from the target motion",
             largest_error.to_degrees()
         );
-        assert!((end[0] - to[0]).abs().to_degrees() < 0.01, "{tendon:?}");
         assert!(
-            end[1].abs() < 0.02,
+            (end[elbow] - to[elbow]).abs().to_degrees() < 0.01,
+            "{tendon:?}"
+        );
+        assert!(
+            end[coordinates + elbow].abs() < 0.02,
             "{tendon:?}: still moving at {} rad/s",
-            end[1]
+            end[coordinates + elbow]
         );
         assert!(
             largest_shortfall < 1e-6,
@@ -177,7 +195,7 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
              {work:.3} J, damping loss {lost:.4} J, energy gained {gained:.3} J; {} steps in \
              {:.1} s",
             largest_error.to_degrees(),
-            (end[0] - to[0]).to_degrees(),
+            (end[elbow] - to[elbow]).to_degrees(),
             work_done.accepted_steps,
             started.elapsed().as_secs_f64()
         );

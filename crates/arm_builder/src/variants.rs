@@ -43,6 +43,24 @@ struct Variant {
     /// earlier fibre length restores the earlier tissue only so.
     #[serde(default)]
     own_tissue: bool,
+    /// Size entries of `spec.toml` replaced (tissue round 14): the line
+    /// muscles' volume factors.
+    #[serde(default)]
+    sizes: Vec<SizeChange>,
+    /// Build the variant's own `tissue.json` with the tissue bodies'
+    /// surfaces scaled by the same factors (tissue round 14). The committed
+    /// tissue keeps the atlas sizes: the curl with them scaled did not hold.
+    #[serde(default)]
+    tissue_sizes: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SizeChange {
+    muscle: String,
+    volume_factor: f64,
+    source: String,
+    locator: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -95,6 +113,23 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             muscle.fibres.source = change.source.clone();
             muscle.fibres.locator = change.locator.clone();
         }
+        for change in &variant.sizes {
+            let muscle = spec
+                .muscles
+                .iter_mut()
+                .find(|m| m.name == change.muscle)
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "variant `{}`: spec.toml has no muscle `{}`",
+                        variant.name, change.muscle
+                    ))
+                })?;
+            muscle.size = Some(spec::SizeSpec {
+                volume_factor: change.volume_factor,
+                source: change.source.clone(),
+                locator: change.locator.clone(),
+            });
+        }
         let (mut definition, skeleton, built) = crate::arm_definition(atlas, &spec)?;
         let out = arm_directory.join("variants").join(&variant.name);
         std::fs::create_dir_all(&out).map_err(|source| BuildError::Write {
@@ -102,9 +137,21 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             source,
         })?;
         let options: tissue::Options = variant.tissue.iter().cloned().collect();
-        if !options.is_empty() || variant.own_tissue {
-            let extras =
-                tissue::build_variant(atlas, arm_directory, &out, &definition, &options, false)?;
+        if !options.is_empty() || variant.own_tissue || variant.tissue_sizes {
+            let sizes = if variant.tissue_sizes {
+                spec::sizes(&spec)
+            } else {
+                tissue::Sizes::new()
+            };
+            let extras = tissue::build_variant(
+                atlas,
+                arm_directory,
+                &out,
+                &definition,
+                &options,
+                &sizes,
+                false,
+            )?;
             // A muscle carved to make room for a constructed body keeps the
             // force of the volume it has left; the constructed bodies join
             // the arm.

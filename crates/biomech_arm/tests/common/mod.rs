@@ -4,6 +4,7 @@
 #![allow(dead_code)] // each test file uses its own subset
 
 pub mod elbow_variant;
+pub mod hand;
 pub mod solver;
 pub mod variant;
 
@@ -16,17 +17,21 @@ use nalgebra::DVector;
 
 pub type TestResult = Result<(), Box<dyn Error>>;
 
-/// Tissue round 13's toggle `TISSUE_BIND`: `area` binds every attachment
-/// on bone by its footprint's area per cube (cubes holding at least 0.1 of
-/// a face), `area:SHARE` at another share; unset or anything else, by the
-/// cubes the footprint's vertices fall in, as before
-/// (`BodySettings::bind_by_area`).
-pub fn bind_by_area() -> Option<f64> {
-    let text = std::env::var("TISSUE_BIND").ok()?;
+/// Tissue round 13's toggle `TISSUE_BIND` (`BodySettings::bind_by_area`):
+/// `area` binds every attachment on bone by its footprint's area per cube
+/// (cubes holding at least 0.1 of a face), `area:SHARE` at another share,
+/// `vertex` by the cubes the footprint's vertices fall in. Unset, the
+/// settings' own choice, `default`, stands (the vertex rule in
+/// `BodySettings::with_spacing`).
+pub fn bind_by_area(default: Option<f64>) -> Option<f64> {
+    let Ok(text) = std::env::var("TISSUE_BIND") else {
+        return default;
+    };
     match text.split_once(':') {
-        Some(("area", share)) => share.parse().ok(),
-        None if text == "area" => Some(0.1),
-        _ => None,
+        Some(("area", share)) => share.parse().ok().or(default),
+        None if text == "area" => Some(biomech_arm::tissue_binding::DEFAULT_SHARE),
+        None if text == "vertex" => None,
+        _ => default,
     }
 }
 
@@ -102,6 +107,12 @@ pub fn wanted(var: &str, value: &str) -> bool {
 /// A pose with the named coordinates set (degrees) and all others zero.
 pub fn pose(arm: &Arm, degrees: &[(&str, f64)]) -> Result<DVector<f64>, Box<dyn Error>> {
     let mut q = DVector::zeros(arm.coordinates.len());
+    // The lumped grasp, when the arm has one, at its reference angle: as
+    // the atlas draws the fingers, or closed on the handle that holds an
+    // object (grasp round 2).
+    if let Some(index) = arm.coordinate(biomech_arm::grasp::GRASP) {
+        q[index] = arm.coordinates[index].reference;
+    }
     for (name, value) in degrees {
         let index = arm
             .coordinate(name)

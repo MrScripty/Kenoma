@@ -363,5 +363,6 @@ pub fn build(
                 note: grasp.contact_note.clone(),
             },
         ],
+        held: None,
     }))
 }

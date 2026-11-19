@@ -62,7 +62,7 @@ use biomech::geometry::mesh::TriangleMesh;
 use biomech::model::Tendon;
 use biomech::multibody::Kinematics;
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::tissue_arm::line_definition;
+use biomech_arm::tissue_arm::held_line_definition;
 use biomech_arm::tissue_definition::{
     AttachedTo, AttachmentDefinition, TissueDefinition, TissueMuscleDefinition,
 };
@@ -382,9 +382,14 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
     let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
     let load = ElbowSettings::default().load;
     let arm = Arm::assemble(
-        line_definition(&definition, &tissue, &names)?
-            .holding(&HELD_JOINTS)
-            .carrying("grip", load)?,
+        held_line_definition(
+            &definition,
+            &tissue,
+            &names,
+            &HELD_JOINTS,
+            load,
+            ElbowSettings::default().hold,
+        )?,
         Tendon::Rigid,
     )?;
     let skeleton = arm.model.skeleton();

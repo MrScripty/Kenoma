@@ -28,6 +28,8 @@ mod ligaments;
 mod look;
 mod muscles;
 mod report;
+#[cfg(test)]
+mod size_shares;
 mod skeleton;
 mod spec;
 mod surface;
@@ -177,7 +179,15 @@ fn run() -> Result<(), BuildError> {
         return Ok(());
     }
     elbow::build(&atlas, &arm_directory, &definition, &skeleton.frames, check)?;
-    tissue::build(&atlas, &arm_directory, &definition, check)
+    // Tissue round 14: the tissue bodies keep the atlas sizes (the curl
+    // with them scaled did not hold; variant `sizes-tissue`).
+    tissue::build(
+        &atlas,
+        &arm_directory,
+        &definition,
+        &tissue::Sizes::new(),
+        check,
+    )
 }
 
 /// The arm definition built from `spec` and the atlas, with the skeleton
