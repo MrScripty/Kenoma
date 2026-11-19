@@ -1213,7 +1213,7 @@ On `worktree-agent-a372600f9e41c2e0c` (base `feature/accurate-arm-baseline` at `
     - Known model disagreements: wrist strength, supraspinatus with the fixed girdle, the evoked twitch.
     - New and intended: the specific-tension refit (1.197, outside one SE; owner's decision).
     - Chapter numbers that moved (book pass): `shoulder_girdle_reproduces_the_worked_example`, `every_path_is_in_the_chapter_tables…`, `joint_levers_steps…` (no readout for `subscapularis`, now three paths), `fit_to_person_shows…` and `fit_to_person_steps…`.
-    - Not this round's, as far as checked: `every_lab_source_is_in_the_registry` (the grasp coordinate's provenance text, unchanged by this round). It also fails on the merged base files.
+    - Not this round's, as far as checked: `every_lab_source_is_in_the_registry` (the grasp coordinate's provenance text, unchanged by this round). The same text is in the base's `arm.json`.
     - Not resolved: the two `kenoma_desktop` headless renders fail on the shoulder-girdle lab (corner pixel not background, no labels). The browser labcheck renders the same lab correctly. Whether the steeper tilt causes it was not established.
   - **Other checks:** `arm_builder --check` OK; clippy clean; `cargo fmt` clean on every touched file (`elbow/seating.rs` was already unformatted); `sources.py check` 1,899 ok; `./book/build.sh` built; labcheck 109, 0 failed.
 - **For the owner:**
