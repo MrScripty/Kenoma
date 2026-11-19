@@ -887,17 +887,17 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // Since grasp round 3 the squeeze follows the load (R19b's grip law,
     // μ 0.45, 27 N/mm): 10.10 and 9.23 J at grasp round 2's constant one.
     let grasped = Quoted {
-        // 0.37° before carpus round 2 seated the hand and hung it from the
-        // proximal row (and 10.10 and 9.23 J).
-        strayed: 0.41,
-        ended: 0.00,
-        work: 10.09,
+        // 0.37° and 0.00° (10.09 and 9.22 J) before carpus round 2 seated
+        // the hand and hung it from the proximal row.
+        strayed: 0.40,
+        ended: 0.01,
+        work: 10.10,
         lost: 0.87,
-        gained: 9.22,
+        gained: 9.23,
         tendons: 0.0,
         activations: [
-            ("infraspinatus", 0.60),
-            // 0.73 and 0.60 before carpus round 2.
+            // 0.60, 0.73 and 0.60 before carpus round 2.
+            ("infraspinatus", 0.59),
             ("deltoid_acromial", 0.72),
             ("deltoid_clavicular", 0.59),
         ],
@@ -989,11 +989,13 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // tissue by the anatomy.
         // 10.72, 9.85 and 0.49 J at grasp round 2's constant squeeze, before
         // grasp round 3's grip law.
-        strayed: 0.26,
+        // 0.26°, 10.70 and 9.83 J before carpus round 2 seated the hand and
+        // hung it from the proximal row.
+        strayed: 0.29,
         ended: 0.03,
-        work: 10.70,
+        work: 10.71,
         lost: 0.87,
-        gained: 9.83,
+        gained: 9.84,
         tendons: 0.48,
         activations: [
             ("infraspinatus", 0.59),
