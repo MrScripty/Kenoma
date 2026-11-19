@@ -22,7 +22,7 @@ use std::path::Path;
 
 use crate::grid::{squared_distance, Grid};
 use crate::rules::{
-    BuildChoice, FillerChoice, Kind, Placement, Rules, LEVEL_NAMES, SEGMENTS, SIDES,
+    BuildChoice, FillerChoice, GrowthChoice, Kind, Placement, Rules, LEVEL_NAMES, SEGMENTS, SIDES,
 };
 use crate::sources::{self, Surface};
 use crate::voxelise::{element_mask, surface_mask, Mask};
@@ -88,6 +88,21 @@ pub struct BuildLog {
     /// (mm²), the gap before growing (mm²), the filler left (mm²), and the
     /// distance up to which the muscles grew (mm).
     pub growth: Vec<GrowthLayer>,
+    /// Round V2: voxels a muscle kept next to its insertion bone (or in the
+    /// ligament it inserts into), by (muscle, label it kept them against).
+    pub kept: BTreeMap<(u8, u8), usize>,
+    /// Round V2: each share group's members as grown.
+    pub shares: Vec<crate::grow::ShareLog>,
+    /// Round V2: voxels grown by a muscle with no share, and voxels a
+    /// member with a share grew past it because no member below its share
+    /// could reach them.
+    pub grown_unshared: usize,
+    /// Round V2: per insertion muscle, the bone voxels the atlas draws it
+    /// in, those on the bone's surface, and the voxels it took over them.
+    pub followed: Vec<(u8, usize, usize, usize)>,
+    /// Round V2: voxels moved, per muscle, to keep one piece after the
+    /// growth by share.
+    pub share_pieces_moved: BTreeMap<u8, usize>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -576,6 +591,20 @@ pub fn build(
             source: body.provenance(),
         });
     }
+    // Round V2: each common tendon is one label, after the bodies.
+    for tendon in &rules.tendons {
+        table.push(Label {
+            name: tendon.name.clone(),
+            kind: Kind::Muscle,
+            tissue: tendon.structure.clone(),
+            rule: format!(
+                "the tendon voxels of {} at or below level {}, as one",
+                tendon.muscles.join(", "),
+                tendon.from_level.value
+            ),
+            source: tendon.source.clone(),
+        });
+    }
     let gap_first = table.len();
     for gap in &rules.gaps {
         table.push(Label {
@@ -615,8 +644,78 @@ pub fn build(
     let mut depth = vec![0.0f32; len];
     let mut thin = vec![false; len];
     let mut log = BuildLog::default();
+    let label_named = |name: &str, what: &str| -> Result<u8, VolumeError> {
+        table
+            .iter()
+            .position(|l| l.name == name)
+            .map(|i| i as u8)
+            .ok_or_else(|| VolumeError::Rules(format!("{what} names `{name}`, no label")))
+    };
+    // Round V2: the common tendon each body's tendon voxels join, and the
+    // insertion each keeps next to its bone.
+    let mut tendon_of: BTreeMap<u8, (u8, f64)> = BTreeMap::new();
+    for (t, tendon) in rules.tendons.iter().enumerate() {
+        let id = (rules.bodies.len() + 1 + t) as u8;
+        for m in &tendon.muscles {
+            tendon_of.insert(label_named(m, "a tendon")?, (id, tendon.from_level.value));
+        }
+        label_named(&tendon.carried_by, "a tendon")?;
+        for m in &tendon.ending_on_it {
+            label_named(m, "a tendon")?;
+        }
+    }
+    struct Keeps {
+        bone: u8,
+        over: Vec<u8>,
+        against: Vec<u8>,
+        depth2: f32,
+        /// The landmark, the unit axis and the reach along it (mm).
+        along: ([f64; 3], [f64; 3], f64),
+    }
+    let mut insertion_of: BTreeMap<u8, Keeps> = BTreeMap::new();
+    for rule in &rules.insertions {
+        let named = |list: &[String]| {
+            list.iter()
+                .map(|o| label_named(o, "an insertion"))
+                .collect::<Result<Vec<_>, _>>()
+        };
+        insertion_of.insert(
+            label_named(&rule.muscle, "an insertion")?,
+            Keeps {
+                bone: label_named(&rule.bone, "an insertion")?,
+                over: named(&rule.over)?,
+                against: named(&rule.against)?,
+                depth2: (rule.depth_mm.value / h).powi(2) as f32,
+                along: {
+                    let from = mean_landmark(&landmarks, std::slice::from_ref(&rule.along.from))?;
+                    let to = mean_landmark(&landmarks, std::slice::from_ref(&rule.along.to))?;
+                    let d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+                    let n = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+                    (from, d.map(|x| x / n), rule.along.stop_mm.value)
+                },
+            },
+        );
+    }
+    let within = |k: &Keeps, at: usize| {
+        let p = grid.centre(grid.ijk(at));
+        let (o, axis, stop) = k.along;
+        (0..3).map(|a| (p[a] - o[a]) * axis[a]).sum::<f64>() <= stop
+    };
+    let mut near_bone: BTreeMap<u8, Vec<f32>> = BTreeMap::new();
+    // The voxels of the insertion bone the atlas draws each such muscle in.
+    let mut into_bone: BTreeMap<u8, Vec<usize>> = BTreeMap::new();
     for (index, (body, shape)) in rules.bodies.iter().zip(&shapes).enumerate() {
         let label = (index + 1) as u8;
+        if let Some(keeps) = insertion_of.get(&label) {
+            if !near_bone.contains_key(&keeps.bone) {
+                let bone = keeps.bone;
+                near_bone.insert(bone, squared_distance(grid.n, |i| labels[i] == bone));
+            }
+        }
+        let keeps = insertion_of
+            .get(&label)
+            .and_then(|k| near_bone.get(&k.bone).map(|field| (k, field)));
+        let common = tendon_of.get(&label).copied();
         let (mask, atlas_volume) = match shape {
             Shape::Surface(s) => (
                 surface_mask(&grid, &s.vertices, &s.triangles),
@@ -652,14 +751,33 @@ pub fn build(
             // between two tendons, or two bellies, the deeper wins.
             let tendon = thickness.as_ref().is_some_and(|t| t[voxel] <= thin_below);
             let muscle = Kind::Muscle.priority();
-            let wins = if labels[at] == 0 || (tendon && rank[at] < muscle) {
+            // Round V2: next to its bone a muscle with its own insertion
+            // keeps the voxels the atlas also draws in the bodies named;
+            // elsewhere its tendon voxels below the common tendon's level
+            // are the common tendon.
+            let near = keeps.is_some_and(|(k, field)| field[at] <= k.depth2 && within(k, at));
+            let kept = keeps.is_some_and(|(k, _)| {
+                (near && k.over.contains(&labels[at])) || k.against.contains(&labels[at])
+            });
+            let claim = match common {
+                Some((id, from)) if tendon && !near && levels.level(grid.centre(grid.ijk(at))[2]) >= from => id,
+                _ => label,
+            };
+            let wins = if labels[at] == 0 || kept || (tendon && rank[at] < muscle) {
                 true
             } else if priority == muscle && rank[at] == muscle && tendon != thin[at] {
                 tendon
             } else {
                 priority < rank[at] || (priority == rank[at] && d > depth[at])
             };
+            if !wins && keeps.is_some_and(|(k, _)| labels[at] == k.bone) {
+                into_bone.entry(label).or_default().push(at);
+            }
             if wins {
+                if kept && labels[at] != 0 {
+                    *log.kept.entry((label, labels[at])).or_default() += 1;
+                }
+                let label = claim;
                 labels[at] = label;
                 rank[at] = priority;
                 depth[at] = d;
@@ -673,9 +791,58 @@ pub fn build(
             ..BodyLog::default()
         });
     }
+    // Round V2: the muscle's end follows the bone's surface where the atlas
+    // draws it into the bone: it takes the layer `depth_mm` deep over that
+    // footprint, from the bodies it keeps its insertion against and from the
+    // space no body claims (not from the bone, nor from other bodies).
+    for (&muscle, inside) in &into_bone {
+        let Some(k) = insertion_of.get(&muscle) else {
+            continue;
+        };
+        let mut footprint = vec![false; len];
+        for &at in inside {
+            let ijk = grid.ijk(at);
+            // On the bone's surface: a face neighbour is not bone.
+            if FACES.iter().any(|&d| step(&grid, ijk, d).is_some_and(|n| labels[n] != k.bone)) {
+                footprint[at] = true;
+            }
+        }
+        let from = squared_distance(grid.n, |i| footprint[i]);
+        let open = |l: u8| l == 0 || l == muscle || k.over.contains(&l) || k.against.contains(&l);
+        let near = near_bone.get(&k.bone);
+        let mut queue: VecDeque<usize> = (0..len).filter(|&i| footprint[i]).collect();
+        let mut seen = footprint.clone();
+        let mut taken = 0usize;
+        while let Some(at) = queue.pop_front() {
+            let ijk = grid.ijk(at);
+            for d in FACES {
+                let Some(next) = step(&grid, ijk, d) else {
+                    continue;
+                };
+                if seen[next] || from[next] > k.depth2 || !open(labels[next]) || !within(k, next) {
+                    continue;
+                }
+                if near.is_some_and(|f| f[next] > k.depth2) {
+                    continue;
+                }
+                seen[next] = true;
+                if labels[next] != muscle {
+                    if labels[next] != 0 {
+                        *log.kept.entry((muscle, labels[next])).or_default() += 1;
+                    }
+                    labels[next] = muscle;
+                    rank[next] = Kind::Muscle.priority();
+                    thin[next] = false;
+                    taken += 1;
+                }
+                queue.push_back(next);
+            }
+        }
+        log.followed.push((muscle, inside.len(), footprint.iter().filter(|&&f| f).count(), taken));
+    }
     drop(rank);
     drop(depth);
-    drop(thin);
+    drop(near_bone);
     let count = |labels: &[u8]| {
         let mut counts = vec![0usize; table.len()];
         for &l in labels {
@@ -952,7 +1119,48 @@ pub fn build(
         .gaps
         .iter()
         .position(|g| g.placement == Placement::GrowToBudget);
-    if let Some(g) = grow_rule {
+    // Round V2: by measured share (crate::grow), unless the distance rule
+    // of P13 is chosen.
+    let by_share = filler == FillerChoice::Anatomy
+        && rules.choices.growth == GrowthChoice::Share
+        && !rules.shares.is_empty();
+    if let Some(g) = grow_rule.filter(|_| by_share) {
+        let atlas_voxels: BTreeMap<u8, f64> = log
+            .bodies
+            .iter()
+            .filter_map(|b| b.atlas_volume.map(|v| (b.label, v / (h * h * h))))
+            .collect();
+        let grown = crate::grow::by_share(
+            &grid,
+            &mut labels,
+            &table,
+            &crate::grow::Space {
+                to_grow: &to_grow,
+                envelope: &envelope,
+                thin: &thin,
+                filler_label: (gap_first + g) as u8,
+                budget: rules.gaps[g].budget.as_ref().map_or(0.0, |b| b.value),
+                levels: &levels,
+                atlas_voxels: &atlas_voxels,
+            },
+            &rules.shares,
+        )?;
+        log.growth = grown.layers;
+        log.shares = grown.shares;
+        log.grown_unshared = grown.unshared;
+        // A member that gave voxels keeps one piece; a stray piece goes to
+        // its neighbours' label.
+        let keep_muscles: Vec<bool> = table
+            .iter()
+            .enumerate()
+            .map(|(i, l)| i > 0 && i < gap_first && l.kind == Kind::Muscle)
+            .collect();
+        log.share_pieces_moved = keep_largest_pieces(&grid, &mut labels, &keep_muscles, None)
+            .into_iter()
+            .map(|(l, n)| (l, n))
+            .collect();
+    }
+    if let Some(g) = grow_rule.filter(|_| !by_share) {
         let filler_label = (gap_first + g) as u8;
         let budget = rules.gaps[g].budget.as_ref().map_or(0.0, |b| b.value);
         let mut growable = vec![false; len];

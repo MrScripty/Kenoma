@@ -16,7 +16,9 @@
 
 pub mod file;
 pub mod grid;
+pub mod grow;
 pub mod label;
+pub mod obstacle;
 pub mod report;
 pub mod rules;
 pub mod section;
@@ -73,6 +75,8 @@ pub struct Built {
     /// Cells that joined a bone or muscle to reconnect the pieces the
     /// coarsening broke it into.
     pub cells_bridged: usize,
+    /// Round V2: the soft tissues given to the solver as rigid obstacles.
+    pub obstacles: Vec<obstacle::Obstacle>,
 }
 
 /// The rank of each label for ties and repairs: lower is kept.
@@ -140,7 +144,15 @@ pub fn build(
     );
     surfaces.repaired = repaired;
     surfaces.unrepaired = unrepaired;
+    let obstacles = obstacle::build(
+        &volume,
+        &rules.obstacles,
+        factor,
+        rules.surface.smoothing_rounds,
+        rules.surface.cell_clamp,
+    )?;
     Ok(Built {
+        obstacles,
         volume,
         cells: grid,
         cell_labels: padded.0,
