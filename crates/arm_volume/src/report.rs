@@ -428,7 +428,9 @@ pub fn write(
             if volume.kind(id) != Some(Kind::Muscle) {
                 continue;
             }
-            for (l, bins) in crate::obstacle::resting(volume, &built.obstacles, id, &solver, &bones, 10.0) {
+            for (l, bins) in
+                crate::obstacle::resting(volume, &built.obstacles, id, &solver, &bones, 10.0)
+            {
                 if bins.iter().sum::<f64>() < 50.0 {
                     continue;
                 }
@@ -447,7 +449,8 @@ pub fn write(
         r.push_str("\n## Round V2: growth by measured share\n\nEach group's members grow toward (or, in an `atlas` group, give up to) their measured share of the group (volume-rules.toml `[[share]]`). Volumes in cm³: the atlas surface's, the voxels before the growth, the target, the final, and what the member took from the gap, took from other members and gave.\n\n| group | member | measured share | atlas | before | target | final | final ÷ target | from the gap | from members | given |\n|---|---|---|---|---|---|---|---|---|---|---|\n");
         for s in &volume.log.shares {
             let target = s.target.map(|t| t * voxel_cm3);
-            let _ = writeln!(
+            let _ =
+                writeln!(
                 r,
                 "| {} | {} | {:.1} % | {:.1} | {:.1} | {} | {:.1} | {} | {:.1} | {:.1} | {:.1} |",
                 s.group,

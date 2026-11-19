@@ -165,14 +165,15 @@ pub fn by_share(
         growable[at] = true;
     }
     // The gap each section may lose to the muscles.
-    let mut inside = vec![0usize; grid.n[2]];
+    let inside: Vec<usize> = (0..grid.n[2])
+        .map(|k| {
+            let base = k * layer_size;
+            (base..base + layer_size)
+                .filter(|&a| space.envelope[a])
+                .count()
+        })
+        .collect();
     let mut gap = vec![0usize; grid.n[2]];
-    for k in 0..grid.n[2] {
-        let base = k * layer_size;
-        inside[k] = (base..base + layer_size)
-            .filter(|&a| space.envelope[a])
-            .count();
-    }
     for &at in space.to_grow {
         gap[at / layer_size] += 1;
     }
@@ -190,12 +191,9 @@ pub fn by_share(
         for m in &rule.members {
             let mut list = Vec::new();
             for name in &m.labels {
-                let id = table
-                    .iter()
-                    .position(|l| &l.name == name)
-                    .ok_or_else(|| {
-                        VolumeError::Rules(format!("share `{}` names `{name}`, no label", rule.name))
-                    })?;
+                let id = table.iter().position(|l| &l.name == name).ok_or_else(|| {
+                    VolumeError::Rules(format!("share `{}` names `{name}`, no label", rule.name))
+                })?;
                 if !is_muscle[id] {
                     return Err(VolumeError::Rules(format!(
                         "share `{}`: `{name}` is not a muscle",
@@ -293,10 +291,8 @@ pub fn by_share(
     };
     // May the voxel `at` go from its member to `source`?
     let can_give = |members: &[Member], at: usize, labels: &[u8], source: u8| {
-        let (Some(d), Some(r)) = (
-            member_of[labels[at] as usize],
-            member_of[source as usize],
-        ) else {
+        let (Some(d), Some(r)) = (member_of[labels[at] as usize], member_of[source as usize])
+        else {
             return false;
         };
         let giver = &members[d];

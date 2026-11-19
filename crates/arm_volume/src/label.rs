@@ -760,7 +760,11 @@ pub fn build(
                 (near && k.over.contains(&labels[at])) || k.against.contains(&labels[at])
             });
             let claim = match common {
-                Some((id, from)) if tendon && !near && levels.level(grid.centre(grid.ijk(at))[2]) >= from => id,
+                Some((id, from))
+                    if tendon && !near && levels.level(grid.centre(grid.ijk(at))[2]) >= from =>
+                {
+                    id
+                }
                 _ => label,
             };
             let wins = if labels[at] == 0 || kept || (tendon && rank[at] < muscle) {
@@ -803,7 +807,10 @@ pub fn build(
         for &at in inside {
             let ijk = grid.ijk(at);
             // On the bone's surface: a face neighbour is not bone.
-            if FACES.iter().any(|&d| step(&grid, ijk, d).is_some_and(|n| labels[n] != k.bone)) {
+            if FACES
+                .iter()
+                .any(|&d| step(&grid, ijk, d).is_some_and(|n| labels[n] != k.bone))
+            {
                 footprint[at] = true;
             }
         }
@@ -838,7 +845,12 @@ pub fn build(
                 queue.push_back(next);
             }
         }
-        log.followed.push((muscle, inside.len(), footprint.iter().filter(|&&f| f).count(), taken));
+        log.followed.push((
+            muscle,
+            inside.len(),
+            footprint.iter().filter(|&&f| f).count(),
+            taken,
+        ));
     }
     drop(rank);
     drop(depth);
@@ -1155,10 +1167,7 @@ pub fn build(
             .enumerate()
             .map(|(i, l)| i > 0 && i < gap_first && l.kind == Kind::Muscle)
             .collect();
-        log.share_pieces_moved = keep_largest_pieces(&grid, &mut labels, &keep_muscles, None)
-            .into_iter()
-            .map(|(l, n)| (l, n))
-            .collect();
+        log.share_pieces_moved = keep_largest_pieces(&grid, &mut labels, &keep_muscles, None);
     }
     if let Some(g) = grow_rule.filter(|_| !by_share) {
         let filler_label = (gap_first + g) as u8;

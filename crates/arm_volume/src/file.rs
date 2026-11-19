@@ -290,10 +290,7 @@ pub fn write(
             triangles.join(",")
         );
     }
-    let joined: Vec<&TendonRule> = tendons
-        .iter()
-        .filter(|t| names.contains(&t.name))
-        .collect();
+    let joined: Vec<&TendonRule> = tendons.iter().filter(|t| names.contains(&t.name)).collect();
     let has_more = !joined.is_empty() || !built.obstacles.is_empty();
     let _ = writeln!(out, " ]{}", if has_more { "," } else { "" });
     if has_more {
@@ -312,7 +309,11 @@ pub fn write(
         let _ = writeln!(out, " ],");
         let _ = writeln!(out, " \"obstacles\": [");
         for (i, o) in built.obstacles.iter().enumerate() {
-            let comma = if i + 1 < built.obstacles.len() { "," } else { "" };
+            let comma = if i + 1 < built.obstacles.len() {
+                ","
+            } else {
+                ""
+            };
             let vertices: Vec<String> = o
                 .vertices
                 .iter()

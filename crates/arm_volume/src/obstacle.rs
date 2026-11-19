@@ -105,7 +105,9 @@ pub fn build(
                     points.push(p);
                 }
             }
-            let bone_count = (0..layer_size).filter(|&i| labels[base + i] == bone).count();
+            let bone_count = (0..layer_size)
+                .filter(|&i| labels[base + i] == bone)
+                .count();
             if bone_count == 0 {
                 continue;
             }
@@ -120,7 +122,9 @@ pub fn build(
                     continue;
                 }
                 let p = [(i % grid.n[0]) as f64, (i / grid.n[0]) as f64];
-                if inside_hull(&hull, p) && side_holds(&rule.side, [p[0] - centre[0], p[1] - centre[1]])? {
+                if inside_hull(&hull, p)
+                    && side_holds(&rule.side, [p[0] - centre[0], p[1] - centre[1]])?
+                {
                     *slot = true;
                 }
             }
@@ -185,7 +189,9 @@ fn convex_hull(points: &mut [[f64; 2]]) -> Vec<[f64; 2]> {
             Box::new(points.iter().rev())
         };
         for &p in iter {
-            while hull.len() >= start + 2 && cross(hull[hull.len() - 2], hull[hull.len() - 1], p) <= 0.0 {
+            while hull.len() >= start + 2
+                && cross(hull[hull.len() - 2], hull[hull.len() - 1], p) <= 0.0
+            {
                 hull.pop();
             }
             hull.push(p);
@@ -285,7 +291,14 @@ pub fn resting(
     let to_solid = squared_distance(grid.n, |i| solid[i]);
     let to_bone = squared_distance(grid.n, |i| bones.contains(&labels[i]));
     let mut out: std::collections::BTreeMap<u8, [f64; 3]> = std::collections::BTreeMap::new();
-    let faces: [[i64; 3]; 6] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    let faces: [[i64; 3]; 6] = [
+        [1, 0, 0],
+        [-1, 0, 0],
+        [0, 1, 0],
+        [0, -1, 0],
+        [0, 0, 1],
+        [0, 0, -1],
+    ];
     for at in 0..labels.len() {
         if labels[at] != muscle {
             continue;
@@ -312,7 +325,13 @@ pub fn resting(
             }
             let gap = f64::from(to_solid[next]).sqrt() * h;
             let slot = out.entry(l).or_insert([0.0; 3]);
-            let bin = if gap <= 2.0 { 0 } else if gap <= 5.0 { 1 } else { 2 };
+            let bin = if gap <= 2.0 {
+                0
+            } else if gap <= 5.0 {
+                1
+            } else {
+                2
+            };
             slot[bin] += h * h;
         }
     }

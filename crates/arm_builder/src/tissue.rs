@@ -985,7 +985,7 @@ enum Surfaces {
     /// (`models/arm/volume/arm-surfaces.json`, round P13): neighbours share
     /// their vertices where they meet, so they are written as built, neither
     /// thinned nor relaxed (`tissue-volume.json`).
-    Volume(arm_volume::file::SurfaceFile),
+    Volume(Box<arm_volume::file::SurfaceFile>),
 }
 
 /// The volume's shared surfaces of the bodies it was built for.
@@ -1009,7 +1009,7 @@ pub fn build_volume(
         arm,
         &Options::new(),
         check,
-        &Surfaces::Volume(file),
+        &Surfaces::Volume(Box::new(file)),
     )
     .map(|_| ())
 }
@@ -1146,7 +1146,11 @@ fn build_from(
     // solver as rigid obstacles, after the bones; not used for attachments.
     if let Surfaces::Volume(file) = source {
         for obstacle in &file.obstacles {
-            if !arm.bodies.iter().any(|body| body.name == obstacle.carried_by) {
+            if !arm
+                .bodies
+                .iter()
+                .any(|body| body.name == obstacle.carried_by)
+            {
                 return Err(BuildError::Spec(format!(
                     "the volume's obstacle `{}` is carried by `{}`, which the arm does not have",
                     obstacle.name, obstacle.carried_by
@@ -1161,7 +1165,10 @@ fn build_from(
                 obstacle.triangles.clone(),
             )
             .map_err(|error| {
-                BuildError::Atlas(format!("the volume's obstacle `{}`: {error}", obstacle.name))
+                BuildError::Atlas(format!(
+                    "the volume's obstacle `{}`: {error}",
+                    obstacle.name
+                ))
             })?;
             obstacles.push(TissueBoneDefinition {
                 name: obstacle.name.clone(),
@@ -1384,14 +1391,19 @@ fn build_from(
                     .collect(),
                 triangles,
             )
-            .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", joined.label)))?;
+            .map_err(|error| {
+                BuildError::Atlas(format!("surface of `{}`: {error}", joined.label))
+            })?;
             let (key, _) = as_targets
                 .get_key_value(joined.into.as_str())
                 .ok_or_else(|| {
                     BuildError::Spec(format!("the volume's tendon `{}` is carried by `{}`, which the specification does not have", joined.label, joined.into))
                 })?;
             let key = *key;
-            as_targets.insert(key, Bone::new(&joined.into, vec![as_written(&mesh, &joined.label)?])?);
+            as_targets.insert(
+                key,
+                Bone::new(&joined.into, vec![as_written(&mesh, &joined.label)?])?,
+            );
         }
     }
 

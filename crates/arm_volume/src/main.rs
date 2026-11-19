@@ -130,7 +130,12 @@ fn run() -> Result<(), VolumeError> {
         ),
         ("rules".to_string(), arm_volume::RULES.to_string()),
     ];
-    let json = file::write(&built, &rules.output.builder_bodies, &rules.tendons, &settings)?;
+    let json = file::write(
+        &built,
+        &rules.output.builder_bodies,
+        &rules.tendons,
+        &settings,
+    )?;
     // The report is the same however long the build took, so that `--check`
     // compares contents only.
     let text = report::write(&root, &rules, &built, filler, build, &others, None)?;
