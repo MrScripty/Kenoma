@@ -61,7 +61,7 @@ Each step lists what it waits for. Agents work in worktrees. The lead merges in 
     - **The volume curl still fails** (see the findings below). The atlas stays the default.
 2b. **Tissue round 16** (2026-11-19, `reports/tissue-round16.md`):
     - **Default:** the wrist balanced in the tissue curl's controller (`wrist=held` restores the old); the 2 kg curl is met (newest base: stray 1.37°, re-recorded).
-    - **The tissue at measured sizes completes the 2 kg curl** (`sizes-tissue`; newest base: stray 1.75°, brachialis at 0.80). *Proposed to the owner as the tissue default.*
+    - **The tissue at measured sizes completes the 2 kg curl** (`sizes-tissue`; newest base: stray 1.75°, brachialis at 0.80). *Approved 2026-11-19 and made the default in the cleanup pass* (`reports/cleanup-2026-11-19.md`): `tissue.json` is built with the bodies scaled to the line muscles' measured shares and the tissue's specific tension at 58.7 N/cm²; variant `sizes-atlas` keeps the atlas sizes. The re-recorded curl is met (peak 111.1°, 1.06° off at the end, stray 1.71°).
     - **Brachialis:** no sheet rebuild beats the committed one on the atlas; a 110 mm sheet helps on the volume (option). Every body's moment arm at 90° is 16–20 mm against the line's 26.8 mm. Next: the two heads (R13a rank 4).
     - **Volume:** both curls fail at the front of the elbow (96.7° with the 110 mm sheet; 99.4° with the triceps sheets on the drawn set, whose heads stayed apart but never reached the hold). `surfaces=atlas` stays the default.
     - **V1, built as options:** the medial septum as a rigid slab with the medial head's band (contact check fails: the head still lies 13 mm in the short head of biceps, from the first balance); the biceps tendon sliding in its groove. **Not built:** the sliding sleeve and membranes, the forearm fascia and lacertus (wait for step 5's bodies), the articularis capsule ties (no capsule body), the filler minimum round the bundles (no vessel reader in `arm_volume`).
@@ -129,6 +129,19 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
 - Research scripts are reproducible, in `tools/research/<round>/`.
 - GPL-licensed tools may be used offline; only their outputs are committed. Prefer Apache-compatible tools.
 - Licence rules for sources are in `docs/plans/accurate-arm-baseline/data-requests.md` and the memory notes.
+
+## Owner decisions, 2026-11-19 (applied in the cleanup pass, `reports/cleanup-2026-11-19.md`)
+
+- **Tissue sizes:** the measured sizes (`holzbaur2007vol`'s young adults' shares, the mean of the measured distribution) are the tissue's default; the atlas sizes are variant `sizes-atlas`. The tissue's specific tension follows the line model's 58.7 N/cm².
+- **Surfaces:** the atlas surfaces stay the default until a curl completes on the volume surfaces, but only where the atlas agrees with research; where a test compares with the atlas and research contradicts it, research wins, and each case is flagged.
+- **Twitch:** the deactivation time is fitted like for like to `arney2025`'s young men (66.1 ms at their doublet share 0.201): 0.085 → 0.075 s. The potentiation cap at full activation is labelled an assumption.
+- **Specific tension:** the check is the fit to every study, each counted once (1.155, SE 0.117); Holzbaur's men alone (1.178) is a finding.
+- **R19c's judged finger activations** in wrist deviation are marked as judged in the register.
+- **The weight-curl lab's controller** asks no muscle for more than voluntary activation, 0.96 (`Tracking::maximum_activation`).
+- **Seated elbow:** joint round 8's notch widening is a toggle, off by default (`ELBOW_VARIANT=widened`); the flank and the cartilage map stay on.
+- **Bone:** the humerus wall's central value is the CT's 3.86 mm (MULTIS), `tingart2003`'s 4.4 mm the cross-check.
+- **Brachialis's lever** stays at the interim 15.6 mm.
+- `miyamura2019`'s Appendix 1 is in `data-requests.md`.
 
 ## Owner decisions, 2026-11-18
 
