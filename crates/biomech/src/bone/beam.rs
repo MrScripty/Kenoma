@@ -271,10 +271,7 @@ mod tests {
             triangles.extend([[0, b1, b0], [1, t0, t1], [b0, b1, t1], [b0, t1, t0]]);
         }
         let mesh = TriangleMesh::new(vertices, triangles).map_err(|_| BoneError::OpenSurface)?;
-        let wall = Wall {
-            shaft: wall,
-            end: wall,
-        };
+        let wall = Wall::uniform(wall, wall);
         // Stations from 0 to 100 %, so the integral covers the whole tube.
         let fractions: Vec<f64> = (0..=200)
             .map(|k| f64::from(k) / 200.0 * 0.999_999 + 5e-7)

@@ -73,6 +73,7 @@ fn tetra_recording(tissue: &TissueDefinition) -> Result<Recording, Box<dyn std::
             "grip",
             2.0,
         )?),
+        bone_error: None,
     };
     let surface = &tissue.muscles.first().ok_or("no muscle")?.surface;
     let frames = (0..3)

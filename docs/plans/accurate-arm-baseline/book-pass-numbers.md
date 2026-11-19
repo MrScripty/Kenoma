@@ -790,3 +790,18 @@ The handle's squeeze now follows the load by R19b's grip law (safety factor 1.67
 - **`book/src/muscle/whole-arm-1d.md`:314–316**, the whole-arm runs (1 kg): rigid stray 0.37°, fibre work 10.09 J, gained 9.22 J; stretching stray 0.26°, 10.70 J, 9.83 J, tendons 0.48 J (re-measure after the merge; section 6 of the report). The grip sentence: the radial wrist extensors reach 0.14–0.15 (was 0.16), FDP 0.11 (0.12), the interossei 0.22 (0.27).
 - **`appendix/glossary/arm.md`**: add "slip margin" (the weaker contact's), "grip law" and "slip reflex".
 - **The tissue curl** (`solving/inertia.md`:106, `solving/line-and-tissue.md`): MET, peak 110.2°, **0.14°** off (0.15°), stray 1.47° (0.98° in the lead-in), 0.40 and 0.40 mm, fibres 11.65 J, 10.31 J and 0.74 J on the skeleton, 5.77 N·m from the tissue at the end, 9.0 iterations a solve (389 solves); FDS + FDP halfway **103 N** (98.5). Re-measure the time on a quiet machine (1,399 s here, at a load of 15–20). The fingers close 1.97° past the handle (was 0.29°), which changes only the hand's mass distribution in the tissue arm.
+## From bone round 2 (measured forearm walls, the range beside every run, the forearm as a joined frame; `reports/bone-round2.md`)
+
+Measured on `feature/accurate-arm-baseline` at `ebff1968` with bone round 2 merged. The lab test `bone_bending_reproduces_the_worked_example` (`crates/biomech_labs/tests/arm_catchup.rs`) quotes the old numbers and fails until the chapter and the test are updated together.
+
+- **`arm/bone-bending.md`**
+  - :33 "the forearm bones' is taken as 2.5 mm, within 1.5 to 3.5 mm" → measured on the CT of nine donors (MULTIS, `multis-simtk`): ulna 2.94 mm and radius 2.92 mm on average over the middle three fifths, 2.1 to 3.8 mm from the thinnest donor to the thickest. The ulna thins towards the wrist (3.25 to 2.51 mm), and the model follows each bone's measured profile. The humerus stays 4.4 mm (`tingart2003`); the CT gives 3.86 ± 0.84 mm, and the owner is to decide.
+  - :54 (lab, worked example, 2 kg alone at 90°): humerus 662 µε and 0.82° unchanged; forearm 789 → **759 µε**; forearm turn 1.37° → **1.33°**; hand 8.4 → **8.2 mm**.
+  - :55 (lab, the range): soft forearm 1272 → **1066 µε**, hand 14.3 → **13.5 mm**; stiff 604 → **603 µε**, 5.4 mm unchanged. "The forearm's wall, known least well, moves the answer most" → the forearm's wall is now measured; the modulus moves the answer most.
+  - :57 (lab, the arm's own weight): 11.5 mm, **re-measure** in the lab.
+  - :66 (the 2 kg curls): tissue curl forearm 1098 → **1044 µε** (humerus 513 unchanged), hand at most 3.8 → **3.7 mm**, range 2.6 to 5.7 → **2.6 to 5.5 mm**; line curl forearm 775 → **737 µε**, hand 4.4 → **4.3 mm**.
+  - :85 "so the forearm's twist here is an upper bound" → it is not. Joined as the anatomy joins them (pivots at both radioulnar joints, the membrane, pronation held), the two bones twist 1.5 to 2.3 times as much per N·m as two tubes side by side, because the pivots stop them sharing the torque. Only bones rigidly joined at both ends would be stiffer (0.71 times). The membrane hardly resists twist.
+  - New, if wanted: every tissue run now prints the bones' strain and the hand error in the soft, central and stiff sets and records them with the run (`RecordingHeader::bone_error`).
+- **`arm/limits.md`**
+  - :95 "Not yet compared: the bones' shapes and lengths against CT of many people" → the long bones' cortical walls, sections and lengths have been compared with the CT of nine donors (bone round 2): the atlas forearm bones are 17–22 % smaller in section at mid-length than the donors' mean, at about their mean length. The rest of the sentence stands.
+  - :90–95 (cross-check against imaging): add the bone comparison as a third item.
