@@ -15,8 +15,8 @@ Lane T, 2026-11-19. Base `feature/accurate-arm-baseline` after the cleanup merge
 |---|---|
 | 1. The brachialis's lever | **Found and fixed; the default.** The cause is the binding, not the aponeurosis, the fibre field or the capsule: the whole 8 mm cubes that hold the ulnar footprint bound the tendon over the coronoid and the capsule's insertion, beyond the footprint's proximal edge, and at 90° the pull left the ulna there. Held at its **enthesis** (the cube corners within half a cube edge of the footprint) the body alone pulls 25–26 mm from the axis on 8, 6 and 5 mm cubes (`murray2002`: 26 ± 3 mm at the peak, 88°) and its moment at 90° rises from 9.8 to 12.0 N·m. **2 kg curl MET: ends 0.09° off** (the cleanup's default 1.06°), stray 0.90° from the move's start (1.71°), **model-error estimate −12.05 N·m** (−16.10). |
 | 2. The triceps long head | **Not resolved; the test still fails at 0.8497.** The shortfall is the 8 mm lattice's (the same rule gives 0.873 on 5 mm cubes). Binding by area passes the test (0.861, 0.949), but its **2 kg curl, though met by its claim, is worse in every other measure** (stray 2.82°, model-error estimate −29.4 N·m, brachialis driven to full activation, the relaxed lateral head of triceps resisting with 1.7 times its line muscle): not adopted. The measured footprint (`wegmann2022`) cannot be applied on the atlas's contact as it stands (section 2.2). |
-| 3. V1 | **Built: the filler's minimum round the neurovascular bundles** (`arm_volume`, the default build): the repaired vessel centrelines and R18a's four nerve trunks, each with a 0.5 mm sheath, kept as filler no muscle grows into, inside the measured filler budget. It reserves 5.9 cm³ of the volume (of about 58 cm³ of channels): the rest lies inside the atlas's bodies, outside the fascia or in the elbow's fat. Its curl is the volume curl (step 4). **Not built**, each for a stated reason: the sliding sleeve, the membranes, the forearm fascia and lacertus, the articularis ties (section 4). |
-| 4. The volume curl | VOLCURL |
+| 3. V1 | **Built: the filler's minimum round the neurovascular bundles** (`arm_volume`, in the committed volume rules): the repaired vessel centrelines and R18a's four nerve trunks, each with a 0.5 mm sheath, kept as filler no muscle grows into, inside the measured filler budget. It reserves 5.9 cm³ of the volume (of about 58 cm³ of channels): the rest lies inside the atlas's bodies, outside the fascia or in the elbow's fat. Its curl is the volume curl (step 4), which failed. **Not built**, each for a stated reason: the sliding sleeve, the membranes, the forearm fascia and lacertus, the articularis ties (section 4). |
+| 4. The volume curl | **FAILED: it did not complete.** It fell 4° behind by 60–70° and began to diverge, and was stopped at 79.8° (tissue round 16's best: 96.7° with the 110 mm sheet option). The tissue's moment stays at 5–8 N·m where the line muscles in the same state give 30–36. The atlas surfaces stay the default. |
 
 Curls run: CURLCOUNT, all reported (section 6).
 
@@ -150,7 +150,7 @@ By area the relaxed triceps resists flexion with up to 1.7 times its line muscle
 
 `a_muscle_held_at_both_ends_pulls…` **still fails at 0.8497**; the test is unchanged. On the merits the remaining 0.0003 is the 8 mm lattice's error in a test of the body against its own line muscle (5 mm: 0.873). Two ways remain, both the owner's to choose: run the test on 5 mm cubes (a like-for-like test of the body's convergence, not a looser one; about four times the cost), or bind by area once the relaxed triceps's passive excess at the end of the curl is understood.
 
-## 3. Step 3: the filler's minimum round the neurovascular bundles (built, the volume's default)
+## 3. Step 3: the filler's minimum round the neurovascular bundles (built, in the volume's rules)
 
 ### 3.1 What was built
 
@@ -169,7 +169,7 @@ By area the relaxed triceps resists flexion with up to 1.7 times its line muscle
 
 **Next (for the owner):** let the vessels, whose geometry is the atlas's own, displace the muscles the atlas draws over them (with the share growth giving the muscles their volume back elsewhere), and build R18a's corrected nerve paths before the nerves do the same.
 
-The filler minimum is the default of the volume's build (`arm_volume`, committed `arm-surfaces.json`; `tissue-volume.json` rebuilt with `arm_builder --volume`). Its curl is the volume curl (section 5).
+The filler minimum is in the volume's committed build (`arm_volume`, `arm-surfaces.json`; `tissue-volume.json` rebuilt with `arm_builder --volume`). Its curl is the volume curl (section 5), which failed; section 5 says why it is kept there.
 
 ## 4. Step 3: the parts of V1 not built
 
@@ -184,7 +184,21 @@ These are reported as not built: the owner's list asked for them, and they remai
 
 ## 5. Step 4: the curl on the volume's surfaces
 
-VOLSECTION
+`TISSUE_PATH=surfaces=volume TISSUE_VERBOSE=1`, the rebuilt volume (the filler's minimum round the bundles) and `tissue-volume.json` (whose brachialis insertion is held at its enthesis too), this round's defaults, base before the merge of joint round 10 and shoulder round 4. **FAILED: it did not complete.** It slowed and began to diverge from about 72°, and I stopped it at 79.8° (t 0.815 s), 4.0° behind its path, after 55 min.
+
+| | Tissue round 16: 110 mm sheet (option) | **This round: the default volume (75 mm sheet), enthesis, bundles** |
+|---|---|---|
+| First balance; turn to 20° | 73 s; 160 s | 70 s; 172 s (overlap at the start: 0.49 mm with bone, 0.00 mm between paired muscles) |
+| At 45–48° | 1.9° behind; tissue 8.8 N·m (line 18.6) | 1.1° behind at 47.5° (t 0.60 s); 6.3 (19.2) N·m |
+| At 60° | 1.6° behind; 6.6 (18.5) N·m | 3.9° behind at 61.1° (t 0.70 s); 7.7 (29.8) N·m |
+| At 70° | 1.3° behind; 5.8 (19.8) N·m | 4.2° behind at 69.2° (t 0.75 s); 6.6 (32.6) N·m |
+| End | stopped at 96.7° (t 0.96 s), 4.9° behind | **stopped at 79.8° (t 0.815 s), 4.0° behind**, tissue 4.9 N·m against a line estimate of 35.7 N·m; 100–510 iterations a step and the tissue's kinetic energy up to 0.10 J at the end; 11,793 iterations in 165 steps |
+
+- It fails as the volume's curls have before: the tissue's moment stays at 5–8 N·m while the line muscles in the controller's picture would give four to seven times that, so the controller drives the flexors harder, and the search slows and shakes from about 72°.
+- It falls behind sooner than tissue round 16's run with the 110 mm sheet, which is not this run's setting (the volume's committed sheet is 75 mm); the two runs differ in the sheet, the enthesis, the bundles and the bases between them, and were not separated by further runs **(judgement)**.
+- The enthesis does for the volume's brachialis what it does on the atlas only where its footprint binds whole cubes; the volume's brachialis delivered 0.28 of its line muscle at 90° in tissue round 16 for reasons beyond the lever (its fibres too long for its 139 mm length). The front of the elbow (brachialis, pronator teres at twice the atlas's size, biceps over them) is still where the volume's curls stall **(judgement, from tissue round 16; this run's pairs were not traced)**.
+
+**The volume's surfaces cannot become the default** (no curl on them completes). The filler's minimum is in the committed volume rules, so it is part of the volume's build; the simulation's default (the atlas surfaces) does not read the volume, so it changes no default run. By the owner's rule it should be the default only once its curl is met, and its curl is the volume's, which has never been met: **for the owner** whether it stays in the committed rules (my reading: yes, as the volume's anatomy, which no default run uses) or comes out until a volume curl completes. It changed the bodies by under 1 %; whether it moved this curl was not separated.
 
 ## 6. Runs and checks
 
