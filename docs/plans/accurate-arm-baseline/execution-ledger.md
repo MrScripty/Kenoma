@@ -906,3 +906,13 @@ On `worktree-agent-a11cef1e602574f96` (base `f7f60017`, then merged with the lat
   - reconsider the volume after the triceps insertion fix and a completed curl;
   - set the elbow-flexor shares from measurement on both sets (owner: choose the reference subject).
 - **Checks:** the p22 scripts pass. Clippy and `tools/book/sources.py check` were run after the merge. The workspace tests, book build and labcheck were not run (no Rust or book change). The atlas comparison curl was started and stopped before its result.
+
+## 2026-11-18 — Joint round 6 (lane J): the atlas elbow's cartilage law, the notch's measured arc, T1/T2/T6
+
+On `worktree-agent-ae14c7f86037f021d` (base `7f60d8cf`). Report: `reports/joint-round6.md`.
+
+- **Item 1, built (on):** the atlas elbow's cartilage uses `bei2004`'s large-strain law (`elbow-spec.toml [contact] large_strain`). The joint labs moved by up to 0.54° (the cut joint at 60°: 13.47° → 12.93°; varus −3.69° → −3.61°). The lab tests carry the new values; the moved chapter numbers are in `book-pass-numbers.md`. `ligaments.json`'s radio-ulnar cartilage flag follows.
+- **Item 2, researched (one helper; MULTIS CT donors 005–007 by range requests, 377 MB in `local/research-data/multis-ct/`):** the bony notch arc is 180 ± 15° (CT, computed) and 182° on MRI (`giannicola2015`, abstract); the atlas's 191° matches, also without the reach cut. Cartilage overhang at the tips (6° and 9°, abstract) was staged as `ELBOW_VARIANT=olecranon:6+coronoid:9`, not adopted. With it the cut joint's height-held Solitro slope is 0.64–0.88 N·m/° (default 0.07 / 0.56): **FAIL** against 0.94–1.58. `misir2021`'s 0.13–0.16 mm posterior trochlea is not credible; `miyamura2019` gives 0.82 mm. Solitro's test now asserts only the height-held rig.
+- **Item 3, found:** the tip cap, not the law, made T1 at 90° (19.8° → 23.9°), T2 (3 → 1 of 8 pass) and T6 (2 → 7 of 12 over) worse. The cap is kept (`eckstein1993`, read in full: "everywhere less than 0.3 mm" front and back); T6's Tekscan target is left to the owner. T1, T2, T4 and T6 still fail.
+- **Item 4:** P20's second try kept; the 1° sweep passes.
+- **Checks:** workspace tests (release, all crates but `kenoma_desktop`): 1,040 passed, 9 failed, the nine known (wrist strength, supraspinatus fibre range, the atlas 2 kg curl, `the_real_elbow_curls_the_weight…`, `the_real_elbow_agrees…` and four `arm_part` chapter tables); clippy (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, all targets) clean; `arm_builder --check` passes; `sources.py check` passes; `./book/build.sh` built; labcheck: 100 laboratories, 0 failed.
