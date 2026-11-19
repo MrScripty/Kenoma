@@ -1117,3 +1117,19 @@ of = "line"
 kind = "derived"
 source = "voycheck2010"
 note = "Posterior capsule's averaged-curve Veronda-Westmann fit, C1 0.34 MPa, C2 8.5 (voycheck2010, full, 18 specimens), over 2.22 mm (posterior thickness, ciccone2000, abstract) and a chosen 20 mm strip. Clock position (9:30) and taut posture (90 degrees of flexion with 45 degrees of internal rotation, the posterior tightness posture) chosen; no measured taut angle was read."
+
+# The wrist as two joints in series (carpus round 1; reports r19a-carpal-kinematics.md and carpus-round1.md).
+# The proximal carpal row turns about the radiocarpal centre by fixed linear functions of the hand's two
+# angles; the hand turns about the midcarpal centre on the row. No new degree of freedom.
+[carpus]
+seating = "models/atlas/bodyparts3d/carpus_seating.json"
+row_meshes = ["FJ3383", "FJ3374", "FJ3390", "FJ3382"]
+fe_per_fe = 0.61
+fe_per_rud = -0.70
+rud_per_fe = 0.0
+rud_per_rud = 0.32
+fe_per_fe_range = [0.45, 0.84]
+fe_per_rud_range = [-0.71, -0.65]
+rud_per_rud_range = [0.14, 0.40]
+coupling_note = "Measured (computed). Proximal row (the mean of scaphoid and lunate) against the capitate in 4-D CT of two living right wrists, pooled linear fit with one intercept per trial over 60 frames: flexion 0.61 (SE 0.02) per degree of wrist flexion and -0.70 (SE 0.03) per degree of ulnar deviation, ulnar deviation 0.32 (SE 0.01) per degree of ulnar deviation and -0.03 per degree of flexion, taken as 0 (andreassen2026data; R19a section 3.1; participants 1, F 39 y, deviation, and 3, F 29 y, flexion-extension). Midcarpal share 39 per cent of flexion and 68 per cent of deviation, within the living-wrist means (wolfe2000, rainbow2012: row 0.58 to 0.84 of flexion) and the cadaver deviation split (kaufmann2005: midcarpal 60 per cent radial, 86 ulnar). One pooled coefficient for flexion and extension until the Brown carpal database (akhbari2019, 120 wrists) is obtained; the asymmetry is unsettled (R19a section 3.3). Ranges: the spans over bones, participants and studies of R19a section 4.1."
+centres_note = "Measured (computed). Radiocarpal centre 2 mm and midcarpal centre 4.5 mm distal to the capitate's proximal pole along the radius' long axis, scaled 0.95 to the atlas carpus: the scaphoid's and lunate's helical axes pass 1.6 to 3.6 mm from that pole, and the hand's flexion axes cross 4.0 to 4.7 mm distal to it, median scatter 1.5 to 2.1 mm (andreassen2026data; R19a sections 3.5 and 4.1; rainbow2012). Placed on the capitate as the hand carries it (carpus_seating.json, line_model)."

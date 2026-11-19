@@ -32,6 +32,9 @@ pub struct Spec {
     /// The lumped grasp (stage H1 of R18e).
     #[serde(default)]
     pub grasp: Option<GraspSpec>,
+    /// The two-row wrist (carpus round 1, `crate::carpus`).
+    #[serde(default)]
+    pub carpus: Option<crate::carpus::CarpusSpec>,
     /// Friction where tendons slide in sheaths (R18g), written on the
     /// surfaces that hold them; used only when asked for.
     pub sheath_friction: SheathFriction,

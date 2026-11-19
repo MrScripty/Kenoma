@@ -10,6 +10,7 @@
 #![allow(clippy::indexing_slicing)]
 
 pub mod capsule;
+pub mod carpus;
 pub mod cartilage_layers;
 pub mod definition;
 pub mod elbow_incongruity;
@@ -94,6 +95,8 @@ pub enum ArmError {
     Skeleton(#[from] MultibodyError),
     #[error("the girdle: {0}")]
     Girdle(String),
+    #[error("the carpus: {0}")]
+    Carpus(String),
 }
 
 /// A joint coordinate of the arm.
@@ -449,6 +452,8 @@ impl Arm {
         let mut coordinates = Vec::new();
         let mut head_slides: Vec<usize> = Vec::new();
         let mut head_centre: Option<Vector3<f64>> = None;
+        let mut carpus_drives: Vec<(usize, std::sync::Arc<dyn biomech::drive::Drive>)> = Vec::new();
+        let mut row_parent: Option<String> = None;
         for body in &definition.bodies {
             if bodies.iter().any(|known| known.name == body.name) {
                 return Err(ArmError::Duplicate {
@@ -505,6 +510,35 @@ impl Arm {
                 }
                 (_, parent) => parent,
             };
+            // The two-row wrist in series (an option, [`carpus`]): the
+            // proximal row's driven turns come between the radius and the
+            // hand, which then turns about the midcarpal centre.
+            let mut row: Option<Body> = None;
+            let mut moved: Option<BodyDefinition> = None;
+            let mut parent = parent;
+            if let (Some(found), Some(on)) = (&definition.carpus, parent) {
+                if found.series && row_parent.is_none() && carpus::carries_wrist(found, body) {
+                    let free = carpus::wrist_indices(found, body, coordinates.len());
+                    let rows = carpus::row_links(found, on, free, &mut links)?;
+                    carpus_drives.extend(rows.drives);
+                    let (hand_link, centre) = rows.hand_parent.ok_or_else(|| {
+                        ArmError::Carpus("the series wrist built no midcarpal joint".into())
+                    })?;
+                    let mut hand = body.clone();
+                    hand.joint_centre = [centre.x, centre.y, centre.z];
+                    hand.meshes.retain(|mesh| !found.row_meshes.contains(mesh));
+                    moved = Some(hand);
+                    parent = Some((hand_link, centre));
+                    row = Some(Body {
+                        name: carpus::PROXIMAL_ROW.into(),
+                        link: rows.row_link,
+                        reference_origin: vector(&found.radiocarpal_centre),
+                        meshes: found.row_meshes.clone(),
+                    });
+                    row_parent = Some(body.parent.clone().unwrap_or_default());
+                }
+            }
+            let body = moved.as_ref().unwrap_or(body);
             links.extend(body_links(body, parent, links.len(), &mut coordinates)?);
             bodies.push(Body {
                 name: body.name.clone(),
@@ -512,6 +546,40 @@ impl Arm {
                 reference_origin: vector(&body.joint_centre),
                 meshes: body.meshes.clone(),
             });
+            bodies.extend(row);
+        }
+        // The two-row wrist as measured (the default, [`carpus`]): the hand
+        // keeps turning on the radius about its own centre, and the
+        // proximal row's driven turns hang from the radius after every
+        // other link, so that no other link changes.
+        if let Some(found) = definition.carpus.as_ref().filter(|found| !found.series) {
+            let hand = definition
+                .bodies
+                .iter()
+                .find(|body| body.parent.is_some() && carpus::carries_wrist(found, body));
+            if let Some(hand) = hand {
+                let parent_name = hand.parent.clone().unwrap_or_default();
+                let on = bodies
+                    .iter()
+                    .find(|known| known.name == parent_name)
+                    .map(|known| (known.link, known.reference_origin))
+                    .ok_or_else(|| ArmError::Carpus(format!("no body `{parent_name}`")))?;
+                let free = (
+                    coordinates.iter().position(|c| c.name == found.flexion),
+                    coordinates.iter().position(|c| c.name == found.deviation),
+                );
+                let rows = carpus::row_links(found, on, free, &mut links)?;
+                carpus_drives.extend(rows.drives);
+                if let Some(known) = bodies.iter_mut().find(|known| known.name == hand.name) {
+                    known.meshes.retain(|mesh| !found.row_meshes.contains(mesh));
+                }
+                bodies.push(Body {
+                    name: carpus::PROXIMAL_ROW.into(),
+                    link: rows.row_link,
+                    reference_origin: vector(&found.radiocarpal_centre),
+                    meshes: found.row_meshes.clone(),
+                });
+            }
         }
         let mut skeleton = Multibody::new(&links, vector(&definition.gravity))?;
         let mut muscle_definitions = definition.muscles.clone();
@@ -532,6 +600,12 @@ impl Arm {
                 vector(&definition.gravity),
             )?;
             carry_on_girdle(found, &mut muscle_definitions)?;
+        }
+        if let (Some(found), Some(parent)) = (&definition.carpus, &row_parent) {
+            carpus::carry_wraps(found, parent, &mut muscle_definitions);
+        }
+        if !carpus_drives.is_empty() {
+            skeleton = skeleton.with_drives(carpus_drives)?;
         }
 
         let activation = &definition.activation;
