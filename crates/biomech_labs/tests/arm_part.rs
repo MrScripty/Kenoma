@@ -313,7 +313,9 @@ fn every_path_is_in_the_chapter_tables_with_the_models_fibre_length_and_force() 
     assert_eq!(
         counts,
         [
-            ("Muscles that move the shoulder", 15),
+            // 18 since shoulder round 3 split infraspinatus and subscapularis
+            // into Ackland's parts (re-counted in the cleanup pass of 2026-11-19).
+            ("Muscles that move the shoulder", 18),
             ("Muscles that bend and straighten the elbow", 8),
             ("Muscles that turn the forearm", 4),
             ("Muscles that move the wrist", 8),
@@ -333,10 +335,13 @@ fn joint_levers_reproduces_the_worked_example() -> TestResult {
         // Since modelling round M-A (before: biceps long 331.0 N and
         // 15.04 N·m, brachioradialis 229.8 and 11.82, brachialis 401.3 and
         // 10.77; both sides 64.12 and −29.26 N·m); the chapter is to follow.
-        ("biceps long", "45.45", "280.0", "12.72"), // 377.0, 17.14 before tissue round 14
-        ("brachioradialis", "51.43", "162.2", "8.341"), // 228.4, 11.74 before tissue round 14
-        ("brachialis", "26.84", "737.2", "19.78"),  // 441.5, 11.85 before tissue round 14
-        ("triceps long", "−21.79", "496.0", "−10.81"),
+        // Re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm² since the
+        // muscle refit round; before it 280.0 N and 12.72 N·m, 162.2 and
+        // 8.341, 737.2 and 19.78, 496.0 and −10.81).
+        ("biceps long", "45.45", "323.5", "14.70"), // 377.0, 17.14 before tissue round 14
+        ("brachioradialis", "51.43", "187.6", "9.649"), // 228.4, 11.74 before tissue round 14
+        ("brachialis", "26.84", "834.3", "22.39"),  // 441.5, 11.85 before tissue round 14
+        ("triceps long", "−21.79", "573.2", "−12.49"),
     ] {
         quoted(&frame, &format!("{path}: moment arm"), moment_arm)?;
         quoted(&frame, &format!("{path}: force"), force)?;
@@ -346,12 +351,12 @@ fn joint_levers_reproduces_the_worked_example() -> TestResult {
     quoted(
         &frame,
         "Positive side: torque of all, fully active",
-        "67.27", // 69.26 before tissue round 14
+        "76.81", // re-measured in the cleanup pass of 2026-11-19; 67.27 at 50.8 N/cm², 69.26 before tissue round 14
     )?;
     quoted(
         &frame,
         "Negative side: torque of all, fully active",
-        "−34.27", // −34.26 before tissue round 14; −32.39 before round P17's 85 mm medial head of triceps
+        "−39.60", // re-measured in the cleanup pass of 2026-11-19; −34.27 at 50.8 N/cm²; −34.26 before tissue round 14; −32.39 before round P17's 85 mm medial head of triceps
     )?;
 
     // The same numbers worked out from the model file: the path's moment
@@ -443,7 +448,9 @@ fn joint_levers_compares_elbow_peaks_with_murray_2002() -> TestResult {
     quoted(&frame, "brachioradialis: measured largest, mean", "77.00")?;
     assert!(means.iter().all(|point| point[0] <= 77.0));
     // The bar of each listed path is labelled with its moment arm and torque.
-    assert!(labels(&frame).contains(&"45.5 mm, 12.72 N·m")); // 17.14 N·m before tissue round 14
+    // Re-measured in the cleanup pass of 2026-11-19 (12.72 N·m at 50.8 N/cm²;
+    // 17.14 N·m before tissue round 14).
+    assert!(labels(&frame).contains(&"45.5 mm, 14.70 N·m"));
     Ok(())
 }
 
@@ -470,23 +477,29 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
         );
     }
     assert!(readout(&bent, "extensor digiti minimi: moment arm")? < 0.0);
+    // Re-measured in the cleanup pass of 2026-11-19 (−3.171, −12.48 and
+    // −9.632 mm before carpus round 2 seated the hand).
     let straight = lab("joint-levers", &[("elbow_flexion", 20.0)])?.frame();
     quoted(
         &straight,
         "extensor carpi radialis brevis: moment arm",
-        "−3.171",
+        "−3.159",
     )?;
     quoted(&straight, "extensor carpi ulnaris: moment arm", "−12.48")?;
-    quoted(&straight, "extensor digitorum: moment arm", "−9.632")?;
+    quoted(&straight, "extensor digitorum: moment arm", "−9.630")?;
     assert!(readout(&straight, "extensor digiti minimi: moment arm")? < 0.0);
 
     // Step 4: raising the arm sideways from the side.
     let sideways = lab("joint-levers", &[("joint", joint("shoulder_abduction")?)])?.frame();
     quoted(&sideways, "deltoid acromial: moment arm", "24.13")?;
     quoted(&sideways, "supraspinatus: moment arm", "19.54")?;
-    quoted(&sideways, "subscapularis: moment arm", "7.340")?;
+    // Subscapularis in its three parts since shoulder round 3 (one path,
+    // 7.340 mm, before); re-measured in the cleanup pass of 2026-11-19.
+    quoted(&sideways, "subscapularis superior: moment arm", "10.65")?;
+    quoted(&sideways, "subscapularis middle: moment arm", "7.719")?;
+    quoted(&sideways, "subscapularis inferior: moment arm", "2.339")?;
     quoted(&sideways, "latissimus dorsi superior: moment arm", "6.394")?;
-    quoted(&sideways, "deltoid clavicular: moment arm", "−30.52")?; // −10.94 before shoulder round 2 freed the front deltoid from the humeral neck
+    quoted(&sideways, "deltoid clavicular: moment arm", "−30.44")?; // re-measured in the cleanup pass of 2026-11-19 (−30.52 before carpus round 2); −10.94 before shoulder round 2 freed the front deltoid from the humeral neck
     quoted(&sideways, "deltoid spinal: moment arm", "−15.26")?;
     // The two that raise it hardest are listed first.
     let order: Vec<&str> = sideways
@@ -596,13 +609,15 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
     // Step 7: extensor carpi ulnaris about wrist flexion, thumb up and palm up.
     let wrist = joint("wrist_flexion")?;
     let thumb_up = lab("joint-levers", &[("joint", wrist)])?.frame();
-    quoted(&thumb_up, "extensor carpi ulnaris: moment arm", "3.145")?;
+    // Re-measured in the cleanup pass of 2026-11-19 (3.145 and −4.684 mm
+    // before carpus round 2 hung the hand from the row).
+    quoted(&thumb_up, "extensor carpi ulnaris: moment arm", "2.390")?;
     let palm_up = lab(
         "joint-levers",
         &[("joint", wrist), ("forearm_pronation", -75.0)],
     )?
     .frame();
-    quoted(&palm_up, "extensor carpi ulnaris: moment arm", "−4.684")?;
+    quoted(&palm_up, "extensor carpi ulnaris: moment arm", "−5.253")?;
     Ok(())
 }
 
@@ -776,7 +791,7 @@ fn joint_levers_lays_its_chart_out_for_a_phone() -> TestResult {
         lab.set(name, *start)?;
     }
     lab.set("joint", elbow)?;
-    assert!(labels(&lab.frame()).contains(&"45.5 mm, 12.72 N·m"));
+    assert!(labels(&lab.frame()).contains(&"45.5 mm, 14.70 N·m")); // re-measured in the cleanup pass of 2026-11-19
     Ok(())
 }
 
@@ -862,22 +877,24 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
     // before it 1.004 and 1.112, 62.46, 0.799, 33.13 and 0.532).
     quoted(&frame, "Every optimal fibre length ×", "1.000")?;
     quoted(&frame, "Every maximum isometric force ×", "1.117")?;
-    quoted(&frame, "Elbow: bending: model at its own size", "56.67")?; // 55.82 before tissue round 14; 55.92 before P17
-    quoted(&frame, "Elbow: bending: model", "63.42")?; // 62.43 before tissue round 14
+    // The values below were re-measured in the cleanup pass of 2026-11-19 (58.7 N/cm² since the muscle
+    // refit round; before it 56.67, 63.42, 0.811, 31.65, 35.48 and 0.569).
+    quoted(&frame, "Elbow: bending: model at its own size", "64.67")?; // 55.82 before tissue round 14; 55.92 before P17
+    quoted(&frame, "Elbow: bending: model", "72.37")?; // 62.43 before tissue round 14
     quoted(&frame, "Elbow: bending: measured", "78.20")?;
-    quoted(&frame, "Elbow: bending: model ÷ measured", "0.811")?; // 0.798 before tissue round 14
+    quoted(&frame, "Elbow: bending: model ÷ measured", "0.925")?; // 0.798 before tissue round 14
     quoted(
         &frame,
         "Elbow: straightening: model at its own size",
-        "31.65", // 31.55 before tissue round 14; 29.67 before P17
+        "36.61", // 31.55 before tissue round 14; 29.67 before P17
     )?;
-    quoted(&frame, "Elbow: straightening: model", "35.48")?; // 35.37 before tissue round 14
-    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.569")?; // 0.568 before tissue round 14
+    quoted(&frame, "Elbow: straightening: model", "41.04")?; // 35.37 before tissue round 14
+    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.659")?; // 0.568 before tissue round 14
                                                                         // The chapter's estimate by hand, the model's torque at its own size
                                                                         // times body mass times stature: 62.60 and 35.38 N·m.
     for (name, own, estimate) in [
-        ("Elbow: bending", 55.82, "62.60"),
-        ("Elbow: straightening", 31.55, "35.38"),
+        ("Elbow: bending", 64.67, "72.53"),
+        ("Elbow: straightening", 36.61, "41.06"),
     ] {
         let by_hand = own * 1.117 * 1.004;
         assert_eq!(format!("{by_hand:.2}"), estimate, "{name}");
@@ -998,8 +1015,9 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     let column = |motion: &str| -> Result<Vec<f64>, Failure> {
         men.iter().map(|frame| ratio(frame, motion)).collect()
     };
-    // Step 2: in every man the model raises the arm sideways with 0.34 to
-    // 0.56 of his strength (with shoulder round 2's freed deltoid and tissue
+    // Step 2: in every man the model raises the arm sideways with 0.46 to
+    // 0.74 of his strength (re-measured in the cleanup pass of 2026-11-19, with shoulder round 3's
+    // measured shares and 58.7 N/cm²; 0.34 to 0.56 before them) (with shoulder round 2's freed deltoid and tissue
     // round 14's elbow muscles at their measured shares; 0.34 to 0.55
     // before both; 0.33 to 0.54 with fibre lengths scaled with stature) and
     // pulls it down harder than he did.
@@ -1008,7 +1026,7 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     let high = raising.iter().copied().fold(0.0, f64::max);
     assert_eq!(
         (format!("{low:.2}"), format!("{high:.2}")),
-        ("0.34".to_string(), "0.56".to_string())
+        ("0.46".to_string(), "0.74".to_string())
     );
     // In four of six motions the model errs the same way for all five men;
     // in bending the wrist towards the palm only M5 is on the other side,
@@ -1019,11 +1037,15 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
             .into_iter()
             .filter(|value| *value > 1.0)
             .count();
+        // Re-counted in the cleanup pass of 2026-11-19 (58.7 N/cm²): bending
+        // the wrist towards the palm, every man but M3 (M5 alone before);
+        // bending the elbow, M2, M3 and M5 (M2 and M5 since tissue round 14,
+        // M2 alone before); straightening it, M3 (none before).
         let expected = match motion {
             "Shoulder: pulling down" => 5,
-            "Wrist: bending toward the palm" => 1,
-            // M2 and M5 since tissue round 14 (1.08 and 1.00); M2 alone before.
-            "Elbow: bending" => 2,
+            "Wrist: bending toward the palm" => 4,
+            "Elbow: bending" => 3,
+            "Elbow: straightening" => 1,
             _ => 0,
         };
         assert_eq!(above, expected, "{motion}");
@@ -1045,8 +1067,9 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     // holds 1.4 per cent more for him (1.0 per cent before tissue round 14;
     // 62.46 N·m for both with fibre lengths
     // scaled with stature, when stature dropped out).
-    quoted(&men[0], "Elbow: bending: model", "63.42")?; // 62.43 before tissue round 14
-    quoted(&men[3], "Elbow: bending: model", "64.31")?; // 63.02 before tissue round 14
+    // re-measured in the cleanup pass of 2026-11-19 (63.42 and 64.31 N·m at 50.8 N/cm²).
+    quoted(&men[0], "Elbow: bending: model", "72.37")?; // 62.43 before tissue round 14
+    quoted(&men[3], "Elbow: bending: model", "73.35")?; // 63.02 before tissue round 14
     quoted(&men[3], "Elbow: bending: measured", "82.10")?;
     let gain =
         readout(&men[3], "Elbow: bending: model")? / readout(&men[0], "Elbow: bending: model")?;
@@ -1055,9 +1078,9 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     assert_eq!(format!("{:.3}", 1.778 / 1.727), "1.030");
     // Step 4: F5 is M4's size, so the model holds the same for her.
     let f5 = person(9, 0.0)?;
-    quoted(&f5, "Elbow: bending: model", "64.31")?; // 63.02 before tissue round 14
+    quoted(&f5, "Elbow: bending: model", "73.35")?; // re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
     quoted(&f5, "Elbow: bending: measured", "30.30")?;
-    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.12"); // 2.08 before tissue round 14; 2.06 before
+    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.42"); // re-measured in the cleanup pass of 2026-11-19; 2.12 at 50.8 N/cm²; 2.08 before tissue round 14; 2.06 before
                                                                          // Every woman bends the elbow less hard than the model made her size.
     for index in 5..10 {
         assert!(ratio(&person(index, 0.0)?, "Elbow: bending")? > 1.0);
@@ -1084,20 +1107,21 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         assert!((readout(&f5, motion)? - m4).abs() < 1e-9, "{name}");
     }
     // Step 6: muscle volume with stature cubed.
-    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.081")?; // 1.062 before tissue round 14; 1.057 before the ruling, 1.064 before P17
+    // re-measured in the cleanup pass of 2026-11-19 (1.081, 0.887, 0.916 and 0.810 at 50.8 N/cm²).
+    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.233")?; // 1.062 before tissue round 14; 1.057 before the ruling, 1.064 before P17
     let cubed: Vec<Frame> = (0..5)
         .map(|index| person(index, 1.0))
         .collect::<Result<_, _>>()?;
-    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.887")?; // 0.871 before tissue round 14; 0.867; 0.872
+    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "1.011")?; // 0.871 before tissue round 14; 0.867; 0.872
     quoted(
         &men[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.916", // 0.897 before tissue round 14; 0.889; 0.899
+        "1.045", // 0.897 before tissue round 14; 0.889; 0.899
     )?;
     quoted(
         &cubed[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.810", // 0.793 before tissue round 14; 0.786; 0.795
+        "0.924", // 0.793 before tissue round 14; 0.786; 0.795
     )?;
     // All five men are heavier for their height than the atlas man, so the
     // second rule gives every one of them less muscle.
