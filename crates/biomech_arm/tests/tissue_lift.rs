@@ -50,6 +50,7 @@ use biomech::model::{Energy, Tendon};
 use biomech::task::Target;
 use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::overlap::DeformedSurface;
+use biomech_arm::bone_strain::{recording_states, BoneRange, BoneTexts};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::{Hold, GRASP};
 use biomech_arm::tissue_arm::{
@@ -1184,7 +1185,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             vertices: surface.len(),
         })
         .collect();
-    let recording = Recording::new(
+    let mut recording = Recording::new(
         RecordingHeader {
             arm: elbow.arm.definition.name.clone(),
             description: format!(
@@ -1215,9 +1216,21 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 "grip",
                 elbow.settings.load,
             )?),
+            bone_error: None,
         },
         frames,
     )?;
+    // Bone round 2: the bones' strain range and the hand-position error
+    // budget beside every run, in its summary and in the recording's header.
+    let line_arm = line_model(load)?;
+    let texts = BoneTexts::read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(".."))?;
+    let budget = BoneRange::of_run(
+        &line_arm,
+        &texts.files(),
+        &recording_states(&line_arm, &recording)?,
+    )?;
+    print!("\n{}", budget.report());
+    recording.header.bone_error = Some(budget.record());
     let bytes = recording.to_bytes()?;
     let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")

@@ -219,6 +219,12 @@ pub struct RecordingHeader {
     /// [`Recording::load_recorded`] is false.
     #[serde(default)]
     pub load: Option<RecordedLoad>,
+    /// The bones' strain and the hand-position error budget of rigid bones
+    /// beside the run, in its soft, central and stiff sets (bone round 2;
+    /// [`crate::bone_strain::BoneRange::record`]). Optional in version 2:
+    /// absent (and not written) when the run did not compute it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bone_error: Option<crate::bone_strain::RecordedBoneBudget>,
 }
 
 /// One instant of a run.
@@ -521,6 +527,7 @@ mod tests {
                 gravity: [0.0, -9.81, 0.0],
                 external_force: None,
             }),
+            bone_error: None,
         };
         let frame = |time: f64, shift: f64| Frame {
             time,

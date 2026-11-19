@@ -39,9 +39,12 @@
 //! the same plane, and they bend side by side with one curvature, sharing a
 //! moment in proportion to their stiffness, as R18f section 4.3 treats them.
 //! They are not bonded into one section (no composite action through the
-//! interosseous membrane), which overstates their strain a little.
+//! interosseous membrane), which overstates their strain a little. How the
+//! two bones carry a torque as a joined frame, through their pivots and the
+//! membrane, is worked out separately in [`frame`].
 
 pub mod beam;
+pub mod frame;
 pub mod loads;
 pub mod material;
 pub mod section;

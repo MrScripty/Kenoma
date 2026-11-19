@@ -6833,30 +6833,40 @@ evidence = "constructed only"
 
 [[parameter]]
 key = "spec.toml:grasp.friction"
-value = 0.29
+value = 0.45
 unit = "1"
 quantity = "Coulomb friction coefficient of skin on the handle"
-derivation = "direct"
-how = "mcfarland2023 Table I, citing Tomlinson 2007, Li 2012 and Pawlaczyk 2013 (secondary; R18e section 5.2)."
-why = "The one value read; its primaries are not registered."
-evidence = "one source"
+derivation = "pooled"
+how = "R19b's composite (section 3.3; judgement) for dry or natural palm and fingers on smooth metal or hard plastic, static: 0.45, range 0.3 to 0.8. Bare palm on aluminium 0.80 (seo2010, tilt, 8 adults), fingertip pulp static 0.33 to 0.6 (buchholz1988, seo2009b), sliding 0.25 to 0.34 (tomlinson2009); those ids are proposed by R19b and not yet registered. Grasp round 3, owner's decision of 2026-11-19."
+why = "Before grasp round 3 the model used 0.29 (mcfarland2023 Table I, secondary), a sliding fingertip value at the low end; the handle is held by the palm and the whole fingers, statically."
+evidence = "several sources"
 
 [[parameter.candidates]]
 source = "mcfarland2023"
-value = "skin-dynamometer friction 0.29"
+value = "skin-dynamometer friction 0.29 (the value before grasp round 3)"
 subjects = "model parameter from earlier skin studies"
 method = "secondary"
-used = true
+used = false
+
+[[parameter]]
+key = "spec.toml:grasp.wrap"
+value = 1.22
+unit = "1"
+quantity = "Factor on the two contacts' friction capacity for the whole hand wrapped round the handle"
+derivation = "direct"
+how = "The normal forces round a 48 mm cylinder held in a power grip sum to 2.43 times the grip a split handle measures (welcome2004, 10 men; 2.3 times on 38 to 83 mm, seo2008b): 2.43 mu N against the two contacts' 2 mu N, a factor of 1.22 (R19b section 1.3, derived). welcome2004 is proposed by R19b and not yet registered."
+why = "The grasp keeps its two-contact picture; the wrap is folded into the friction capacity, not into the safety factor (R19b's judgement)."
+evidence = "one source"
 
 [[parameter]]
 key = "spec.toml:grasp.contact_stiffness"
-value = 2.0e5
+value = 2.7e4
 unit = "N/m"
 quantity = "Normal stiffness of the handle contact (palm and finger pads)"
-derivation = "chosen"
-how = "200 N/mm: the fingers sink 2 mm into the handle at the mean measured grip of 402 N; no measured pad stiffness against a handle was found (R18e section 5.2)."
-why = "Stiff against the muscles so that the squeeze follows the flexors' force."
-evidence = "constructed only"
+derivation = "direct"
+how = "dong2013 (vibration-identified, linear) on a cylinder handle at 30 N grip: palm side 35.9 to 37.7 N/mm, finger side 100 to 114 N/mm; in series 27.4 N/mm, taken as 27 N/mm, range 20 to 60 (R19b section 4). dong2013 is proposed by R19b and not yet registered. Grasp round 3, owner's decision of 2026-11-19."
+why = "Measured on the whole hand against a handle, where 200 N/mm (before grasp round 3) was chosen; dynamic, so the quasi-static stiffness is probably lower (judgement)."
+evidence = "one source"
 
 [[parameter]]
 key = "spec.toml:grasp.tendon_end_m"
