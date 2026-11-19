@@ -575,6 +575,10 @@ struct WholeArmRun {
     gained: f64,
     raised: f64,
     tendon_gained: f64,
+    /// Energy gained by the passively stretched fibres (and the girdle's
+    /// capsule lines), joules: with the moving girdle it is large and
+    /// negative (shoulder round 3).
+    passive_gained: f64,
     /// Each muscle's largest activation, its tendon's least and greatest
     /// strain and its fibres' shortest and longest length over optimal.
     activation: Vec<f64>,
@@ -805,6 +809,7 @@ fn whole_arm_with(
         gained: after.total() - before.total(),
         raised: after.gravitational - before.gravitational,
         tendon_gained: after.tendon - before.tendon,
+        passive_gained: after.passive_fibre - before.passive_fibre,
         activation,
         strain,
         fibre,
@@ -838,6 +843,21 @@ fn whole_arm_with(
     let mut hardest: Vec<usize> = (0..count).collect();
     hardest.sort_by(|a, b| run.activation[*b].total_cmp(&run.activation[*a]));
     println!("largest activation reached:");
+    println!(
+        "largest energy flow {:.3} J (the fibres' work {:.3} J)",
+        [
+            run.work,
+            run.lost,
+            run.elements_lost,
+            run.gained,
+            run.raised,
+            run.passive_gained,
+            run.tendon_gained
+        ]
+        .iter()
+        .fold(0.0_f64, |most, flow| most.max(flow.abs())),
+        run.work
+    );
     for &muscle in hardest.iter().take(8) {
         println!("    {} {:.2}", run.muscles[muscle], run.activation[muscle]);
     }
@@ -889,21 +909,30 @@ fn check_whole_arm(run: &WholeArmRun, ended: f64) {
         );
     }
     assert!(run.raised > 2.0);
-    // The account's error is measured against the energy that flows through
-    // it: half the sum of the magnitudes of its four terms (the fibres' work,
-    // the damping's and the handle's losses, the arm's gain). Before the
-    // cleanup pass of 2026-11-19 it was measured against the fibres' work
-    // alone, which is ill-conditioned: with the moving girdle the stretched
-    // capsule and passive fibres give back more than the active fibres do,
-    // and the fibres' net work is -0.16 J, so the bound was negative and no
-    // run could pass. When the fibres' work is positive and the arm gains
-    // energy (every other run), half the throughput is exactly the fibres'
-    // work, so the check is as strict as before there.
-    let throughput =
-        0.5 * (run.work.abs() + run.lost.abs() + run.elements_lost.abs() + run.gained.abs());
+    // The account's error is measured against the largest energy that flows
+    // through it: the fibres' work, the damping's and the handle's losses,
+    // the arm's gain or any of its parts (raising the arm and the weight,
+    // the passively stretched fibres, the tendons). Before the cleanup pass
+    // of 2026-11-19 it was measured against the fibres' work alone, which is
+    // ill-conditioned: with the moving girdle the passively stretched fibres
+    // give back 12.5 J, gravity takes 11.5 J, and the active fibres' net
+    // work is -0.16 J, so the bound was negative and no run could pass. In
+    // the other runs the fibres' work is the largest flow, so the bound is
+    // the same as before there.
+    let largest_flow = [
+        run.work,
+        run.lost,
+        run.elements_lost,
+        run.gained,
+        run.raised,
+        run.passive_gained,
+        run.tendon_gained,
+    ]
+    .iter()
+    .fold(0.0_f64, |most, flow| most.max(flow.abs()));
     assert!(
         // The grasp's handle damping (grasp round 3) is part of the account.
-        (run.gained - (run.work - run.lost - run.elements_lost)).abs() < 1e-5 * throughput,
+        (run.gained - (run.work - run.lost - run.elements_lost)).abs() < 5e-6 * largest_flow,
         "gained {} J, fibre work {} J, damping loss {} J, handle {} J",
         run.gained,
         run.work,
