@@ -319,6 +319,13 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
         found.half_relaxation * 1e3,
         POOLED_HALF_RELAXATION * 1e3
     );
+    // FAILING since tissue round 14, a measured disagreement until its
+    // cause is settled: with the elbow muscles at their measured shares
+    // (holzbaur2007vol) biceps holds less of the flexors' maximal moment,
+    // and a twitch of biceps alone reaches 0.176 of it with the longest
+    // pulse searched (50 ms; 0.228 needs 149 ms, no longer a twitch, and
+    // then relaxes to half in 67.9 ms). Whether arney2025's stimulation
+    // reached brachialis too is not recorded in the registry.
     assert!((found.peak / found.maximum - share).abs() < 0.005);
     assert!(
         (found.half_relaxation - POOLED_HALF_RELAXATION).abs() < 0.002,
@@ -493,7 +500,9 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
     // error of the refit (models/arm/spec.toml, findings).
     // Shoulder round 2 freed the front of the deltoid from the humeral neck
     // (more abduction leverage high up): 0.985, 50.0 N/cm², from 0.977.
-    assert!((factor - 0.985).abs() < 0.005, "factor {factor}");
+    // Tissue round 14 set the elbow muscles at their measured shares: 0.981,
+    // 49.9 N/cm² (SE 3.6), still inside one standard error; not refitted.
+    assert!((factor - 0.981).abs() < 0.005, "factor {factor}");
     assert!(
         (factor - 1.0).abs() < standard_error,
         "factor {factor}, standard error {standard_error}"

@@ -1021,9 +1021,11 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // also reads the lab at 60° and at 25°, about the bend at which the
     // joint force of that curl is greatest. Since modelling round M-A of the
     // arm's muscles (before: 212.8, 243.6 and 254.6 N; the chapter is to
-    // follow).
+    // follow). Since tissue round 14 set the elbow muscles at their
+    // measured shares (225.2, 280.2 and 304.0 N before): brachialis, now
+    // the strongest flexor, pulls close to the joint with a short lever.
     let weight = 2.0 * 9.80665;
-    for (bend, force) in [(110.0, 225.2), (60.0, 280.2), (25.0, 304.0)] {
+    for (bend, force) in [(110.0, 268.6), (60.0, 327.8), (25.0, 340.2)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
@@ -1034,10 +1036,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
             "at {bend}°: {held} N"
         );
     }
-    // From 10° to 140° the force stays between 220 N and 305 N: more than
-    // ten and no more than sixteen times the weight (207 N, 256 N and
-    // thirteen times before modelling round M-A; 212 N and 303 N before
-    // round P17).
+    // From 10° to 140° the force stays between 251 N and 351 N: more than
+    // twelve and no more than eighteen times the weight (220 N, 305 N, ten
+    // and sixteen times before tissue round 14; 207 N, 256 N and thirteen
+    // times before modelling round M-A; 212 N and 303 N before round P17).
     let curve = series(&lab.frame(), "force", "both pairs")?;
     let (least, most) = curve
         .iter()
@@ -1045,11 +1047,12 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
             (low.min(p[1]), high.max(p[1]))
         });
     assert!(
-        (least - 220.2).abs() < 1.5 && (most - 305.4).abs() < 1.5,
+        (least - 250.8).abs() < 1.5 && (most - 350.7).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
-    assert!(least > 10.0 * weight && most < 15.6 * weight);
-    // With the muscles holding the weight the posterior bundle reaches 8.4 %
+    assert!(least > 12.0 * weight && most < 18.0 * weight);
+    // With the muscles holding the weight the posterior bundle reaches 8.5 %
+    // (8.3 % before tissue round 14)
     // at 140° of bend, short of the 8.7 % at which the anterior bundle
     // failed, and the lab says nothing. Before modelling round M-A of the
     // arm's muscles it read 8.9 % there, beyond that strain, and the lab
@@ -1058,7 +1061,7 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     let frame = lab.frame();
     let strained = readout(&frame, "Strain: posterior bundle")?;
     assert!(
-        (strained - 8.33).abs() < 0.05,
+        (strained - 8.51).abs() < 0.05, // 8.33 before tissue round 14
         "holding at 140°: {strained} %"
     );
     assert!(

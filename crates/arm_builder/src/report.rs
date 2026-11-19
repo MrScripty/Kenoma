@@ -193,7 +193,7 @@ fn fields(line: &str) -> Vec<String> {
 }
 
 /// The rows of a table of published measurements, each as column → value.
-fn table(path: &Path) -> Result<Vec<HashMap<String, String>>, BuildError> {
+pub(crate) fn table(path: &Path) -> Result<Vec<HashMap<String, String>>, BuildError> {
     let text = std::fs::read_to_string(path).map_err(|source| BuildError::Read {
         path: path.to_path_buf(),
         source,
@@ -207,7 +207,12 @@ fn table(path: &Path) -> Result<Vec<HashMap<String, String>>, BuildError> {
 }
 
 /// The number in `column` of the row whose `key` column equals `value`.
-fn lookup(rows: &[HashMap<String, String>], key: &str, value: &str, column: &str) -> Option<f64> {
+pub(crate) fn lookup(
+    rows: &[HashMap<String, String>],
+    key: &str,
+    value: &str,
+    column: &str,
+) -> Option<f64> {
     rows.iter()
         .find(|row| row.get(key).map(String::as_str) == Some(value))
         .and_then(|row| row.get(column))
@@ -225,8 +230,9 @@ pub fn strength(
     let tension = spec.specific_tension.pa;
     let mut text = format!(
         "\n## Muscle strength\n\nPeak force is the specific tension, {} N/cm² (source `{}`), \
-         times the muscle's cross-section: the volume enclosed by its atlas surface divided by \
-         its optimal fibre length. {}\n\n| muscle | atlas surface | volume (cm³) | optimal fibre \
+         times the muscle's cross-section: the volume enclosed by its atlas surface (times its \
+         size factor where `spec.toml` gives one, tissue round 14) divided by its optimal fibre \
+         length. {}\n\n| muscle | atlas surface | volume (cm³) | optimal fibre \
          length (cm) | cross-section (cm²) | peak force (N) |\n|---|---|---|---|---|---|\n",
         (tension * 1e-3).round() / 10.0,
         spec.specific_tension.source,
@@ -236,8 +242,13 @@ pub fn strength(
         let _ = match &found.surface {
             Some((file, volume)) => writeln!(
                 text,
-                "| {} | {file} | {:.1} | {:.1} | {:.2} | {:.1} |",
+                "| {} | {file}{} | {:.1} | {:.1} | {:.2} | {:.1} |",
                 found.name,
+                if found.size_factor == 1.0 {
+                    String::new()
+                } else {
+                    format!(" × {:.4}", found.size_factor)
+                },
                 volume * 1e6,
                 found.optimal_fibre_length * 1e2,
                 volume / found.optimal_fibre_length * 1e4,
@@ -283,7 +294,7 @@ pub fn strength(
          of them women, from magnetic resonance images (source `holzbaur2007vol`, Table 2); the \
          published model's peak forces are those of a 50th-percentile man with a specific \
          tension of 140 N/cm² at the shoulder and elbow and 45 N/cm² in the forearm and hand \
-         (source `holzbaur2005`, Table 1).\n\n| muscle | atlas surfaces | atlas volume (cm³) | \
+         (source `holzbaur2005`, Table 1).\n\n| muscle | atlas surfaces | volume (cm³; the atlas's times any size factor) | \
          measured volume (cm³) | model peak force (N) | published model's peak force (N) \
          |\n|---|---|---|---|---|---|\n",
     );

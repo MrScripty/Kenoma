@@ -148,7 +148,7 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
                 Ok("own") => settings.own_fibre_lengths = true,
                 _ => {}
             }
-            settings.bind_by_area = common::bind_by_area();
+            settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
             settings
         },
         &SolveSettings {
