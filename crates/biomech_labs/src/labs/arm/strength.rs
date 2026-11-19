@@ -2,8 +2,8 @@
 //! coordinate in one pose, shared by the labs that report strength.
 
 use biomech::muscle::unit::MuscleError;
-use biomech_arm::Arm;
 use biomech_arm::strength::VOLUNTARY;
+use biomech_arm::Arm;
 use nalgebra::DVector;
 
 use super::support::{cite, muscle_paths, skeleton_error, words};

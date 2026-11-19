@@ -4,6 +4,7 @@
 #![allow(dead_code)] // each test file uses its own subset
 
 pub mod elbow_variant;
+pub mod forearm_variant;
 pub mod hand;
 pub mod solver;
 pub mod variant;

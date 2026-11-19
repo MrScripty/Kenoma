@@ -673,7 +673,10 @@ fn the_recorded_tissue_curl() -> TestResult {
     let tube_sets = BoneAssumptions::range().map(|(name, set)| (name, BoneAssumptions::tubes(set)));
     let tubes = BoneRange::with_sets(&arm, &texts.files(), &states, &tube_sets)?;
     for (name, peaks) in tubes.names.iter().zip(&tubes.peaks) {
-        print_peaks(&format!("tissue curl, this round's walls as tubes, {name}"), peaks);
+        print_peaks(
+            &format!("tissue curl, this round's walls as tubes, {name}"),
+            peaks,
+        );
     }
     // The measured walls are thicker than R18f's 2.5 mm: the forearm strains
     // less.
