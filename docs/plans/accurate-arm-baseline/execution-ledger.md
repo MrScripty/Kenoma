@@ -1133,3 +1133,36 @@ On `worktree-agent-a1ecc1f9fcd003279` (base `feature/accurate-arm-baseline` at `
 - **Numbers to re-check** after the lanes running now land: `book-pass-numbers.md`, the new section for this pass (tissue round 16 will change the whole-arm chapter's middle).
 - **Checks:** `proofs/check.sh`: 118 theorems, OK. `./book/build.sh` built; labcheck 109 laboratories, 0 failed. `cargo test -p biomech_labs --release`: everything passes but three failures that are not this pass's: the two weight-curl tests of the 9 kg lift (tissue round 14, for the owner) and `every_lab_source_is_in_the_registry`, which fails at the `grasp` lab because `models/arm/arm.json`'s grasp joint gives prose ("Chosen. Flexion at the knuckles ...") as its `source`, not a registry id. `biomech_arm` lib, `anchorage` and `volume_moment` pass with the moved vertex rule; the paired proof test passes. Clippy clean (biomech, biomech_arm, biomech_labs, all targets); rustfmt clean on the changed files; `sources.py check` 1,899 ok.
 - **For the owner:** (1) the grasp joint's `source` in `arm.json` breaks the lab registry test; (2) `whole-arm-3d.md` and `limits.md` carry dated statements and a mention of work under way, which AUTHORING's rule against "work still to be done" would forbid; the brief asked for them, so they stay, dated; (3) `tissue/muscle-3d.md` (Stage 5) is still a stub, and `attachment.md` points to it for the curl.
+
+## 2026-11-19 — Bone round 2 (lane B): measured forearm walls, the range and hand error beside every run, the forearm as a joined frame
+
+On `worktree-agent-a951ab703dcc43fb7` (base `feature/accurate-arm-baseline` at `9b941036`, merged with `ebff1968`). Brief: the implementation common brief and its updates; the owner's five items of 2026-11-19. Report: `reports/bone-round2.md`.
+
+- **Item 2, the walls (research, then build).**
+  - **Data:** the whole-arm CT of the nine MULTIS in vitro donors (CC BY 4.0), every 8th slice by range request, 700 MB in the main checkout's `local/research-data/bone2-ct/`.
+  - **Scripts:** `tools/research/bone2/` (standard library, `python3 -I`). Segmentation and tracking; ends picked by eye on slice strips; tilt correction; FWHM rays; the model-equivalent wall `t_eq` (`A_c = P t − π t²`). A synthetic self-test recovers 2–4 mm walls within 0.11 mm. `run.sh` re-creates both csv files byte for byte.
+  - **Results:** ulna 2.94 ± 0.49 mm (2.20–3.67), radius 2.92 ± 0.51 mm (2.07–3.76) over 20–80 % of length, with profiles; humerus 3.86 ± 0.84 mm 60–200 mm above its distal end. The donors' metadata are kept per row.
+  - **Model:** `BoneAssumptions` now has `ulna_wall`, `radius_wall` (central = donors' mean, soft/stiff = thinnest/thickest donor) and the measured profiles (`Wall::profile`). The humerus stays at 4.4 mm (owner).
+  - **Imaging check:** the atlas forearm is 17–22 % smaller in section than the donors at about their mean length.
+- **Effect on the committed 2 kg curl** (soft / central / stiff):
+  - forearm −1484 / −1044 / −819 µε (was −1804 / −1098 / −825);
+  - humerus unchanged, −733 / −513 / −395;
+  - hand 5.45 / 3.71 / 2.56 mm (was 5.67 / 3.76 / 2.56).
+  - Line curl: forearm −1048 / −737 / −579 µε, hand 5.18 / 4.33 / 2.77 mm.
+- **Items 1 and 3, the range and the budget by default.** `bone_strain::BoneRange` (`of_run`, `report`, `record`), `recording_states`, `BoneTexts::read`.
+  - The tissue curl prints the report in its summary and writes `RecordingHeader::bone_error`: each set's peaks and the grip's displacement per frame. The field is optional; absent, it is not written, so older files read and write unchanged.
+  - The hook is about 12 lines in `tissue_lift.rs`; one-line literals in `tissue_recording.rs`'s test and `kenoma_desktop/tests/replay.rs`.
+- **Item 4, the forearm as a joined frame (built: `biomech::bone::frame`).** A finite-element frame of the two bones: the ulna clamped; the radial head held but free to turn; the DRUJ at 18–24 N/mm; the membrane's central band at 34–44 N/mm (or slack); pronation held distally or proximally.
+  - Per N·m at the wrist, central: parallel tubes 1.31°, rigid ends 0.93° (0.71×), anatomical 3.05° held distally (2.33×) and 2.01° held proximally (1.54×). The membrane and the DRUJ hardly change it.
+  - **Bone round 1's "upper bound" label for the twist was wrong**, and the report text now says so. The budget still uses the tubes; the plan to use the frame (once the pronators hold pronation) is in the report, section 4.3.
+- **Item 5.** `r18f_bones.py` reads `arm.json` and the Holzbaur csv as at `68328eee` through `git show`: 146 of 146 match.
+- **Checks:**
+  - Workspace tests (release, all crates but `kenoma_desktop`): 1,111 passed, 7 failed. Five are the base's known failures: wrist ulnar deviation, supraspinatus with the fixed girdle, the evoked twitch, and the two 9 kg weight-curl tests. `every_lab_source_is_in_the_registry` fails on the base too (book pass, 2026-11-19). `bone_bending_reproduces_the_worked_example` quotes the chapter's 789 µε against the lab's 759 now, and is for the book pass with the chapter.
+  - `kenoma_desktop` tests compile (`cargo check --tests`). Clippy clean (biomech, biomech_arm, biomech_labs, all targets); rustfmt on the changed files.
+  - `./book/build.sh` built (WASM); labcheck 109 laboratories, 0 failed.
+  - The 2 kg tissue curl was run once with the hook, to `TISSUE_RECORDING_OUT` (the committed recording untouched): CURL_RESULT.
+- **Book:** `book-pass-numbers.md`, "From bone round 2" (`arm/bone-bending.md` :33, :54, :55, :57, :66, :85; `arm/limits.md` :90–95).
+- **For the owner:**
+  1. The humerus's wall: `tingart2003`'s 4.4 mm or the CT's 3.86 mm.
+  2. Where pronation is held for the frame, and building the frame into the budget.
+  3. The lab test that waits for the book pass.

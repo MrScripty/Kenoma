@@ -227,9 +227,9 @@ impl Frame {
     fn spring(&mut self, rows: &[(usize, [f64; 6])], stiffness: f64) {
         for (a, ca) in rows {
             for (b, cb) in rows {
-                for i in 0..6 {
-                    for j in 0..6 {
-                        self.k[(a + i, b + j)] += stiffness * ca[i] * cb[j];
+                for (i, ci) in ca.iter().enumerate() {
+                    for (j, cj) in cb.iter().enumerate() {
+                        self.k[(a + i, b + j)] += stiffness * ci * cj;
                     }
                 }
             }
@@ -487,8 +487,8 @@ mod tests {
         let (big_t, big_r) = penalties(&frame.k);
         let last = 6 * n as usize;
         for d in [Vector3::x(), Vector3::y(), Vector3::z()] {
-            for m in 0..2 {
-                let p = members[m][0].position;
+            for (m, nodes) in members.iter().enumerate() {
+                let p = nodes[0].position;
                 frame.tie_point((m * per, &p), None, &p, &d, big_t);
                 frame.tie_turn(m * per, None, &d, big_r);
             }

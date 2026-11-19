@@ -375,24 +375,29 @@ fn the_whole_post_processor_holds_two_kilograms_near_r18f() -> TestResult {
     let texts = Texts::read()?;
     let arm = weight_alone(2.0)?;
     let r18f = BoneAssumptions::r18f(BoneAssumptions::central(), 2.5e-3);
-    let measured = hold(
-        &arm,
-        &ArmBones::new(&arm, &texts.files(), BoneAssumptions::central())?,
-        90.0_f64.to_radians(),
-    )?;
-    println!(
-        "measured forearm walls: forearm peak {:+.0}/{:+.0} µε ({}), forearm rotation {:.3}°, \
-         hand {:.2} mm",
-        measured.forearm_peak.tension * 1e6,
-        measured.forearm_peak.compression * 1e6,
-        if measured.forearm_peak.member == 0 {
-            "ulna"
-        } else {
-            "radius"
-        },
-        measured.forearm_peak.rotation.to_degrees(),
-        measured.hand_error.norm() * 1e3
-    );
+    for (name, assumptions) in BoneAssumptions::range() {
+        let measured = hold(
+            &arm,
+            &ArmBones::new(&arm, &texts.files(), assumptions)?,
+            90.0_f64.to_radians(),
+        )?;
+        println!(
+            "measured forearm walls, {name}: humerus peak {:+.0}/{:+.0} µε, rotation {:.3}°; \
+             forearm peak {:+.0}/{:+.0} µε ({}), rotation {:.3}°, hand {:.2} mm",
+            measured.humerus_peak.tension * 1e6,
+            measured.humerus_peak.compression * 1e6,
+            measured.humerus_peak.rotation.to_degrees(),
+            measured.forearm_peak.tension * 1e6,
+            measured.forearm_peak.compression * 1e6,
+            if measured.forearm_peak.member == 0 {
+                "ulna"
+            } else {
+                "radius"
+            },
+            measured.forearm_peak.rotation.to_degrees(),
+            measured.hand_error.norm() * 1e3
+        );
+    }
     let bones = ArmBones::new(&arm, &texts.files(), r18f)?;
     let frame = hold(&arm, &bones, 90.0_f64.to_radians())?;
     let (h, f) = (frame.humerus_peak, frame.forearm_peak);
