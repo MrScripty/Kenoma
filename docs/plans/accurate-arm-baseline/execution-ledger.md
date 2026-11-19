@@ -1118,3 +1118,23 @@ On `worktree-agent-a664064b4efec0329` (base `feature/accurate-arm-baseline` at `
 - **Sources:** `reference/sources/book-arm-catchup.toml` (hiramatsu2015, westling1984, johansson1987, kolz2020, matsumura2020, hughes1999; records checked against Crossref); two lab constants added to `models/arm/register/labs.toml`.
 - **Checks:** `cargo test -p biomech_labs --release`: all pass but the two weight-curl tests of the 9 kg lift (a model change, left failing). The expected model disagreements still fail (wrist ulnar deviation, supraspinatus with the fixed girdle, evoked twitch, 9 kg lift). Clippy clean (biomech, biomech_arm, biomech_labs), fmt clean, `sources.py check` 1,899 ok, `./book/build.sh` built, labcheck 106 laboratories, 0 failed.
 - **For the owner:** the weight-curl lab's heaviest weight (9 kg fails, 8.7 kg is raised); whether the elbow flexors' operating-length calibration should be revisited (best band now 1.09–1.15, the model's 1.23 just passes); `whole-arm-3d.md`, `limits.md` and `tissue/attachment.md` are still stubs.
+
+## 2026-11-19 — Joint round 7 (lane J): the notch's cartilage outline, T6 at the film's threshold, the notch measured on MULTIS
+
+On `worktree-agent-a3db3697dae514b44` (base `9b941036`). Report: `reports/joint-round7.md`. The owner approved three items on 2026-11-19.
+
+- **Item 1, built (on):** the seated notch is its cartilage outline: `[seated.outline] tip_cartilage_deg = [6, 9]`, past the olecranon and the coronoid tips (`arm_builder` `elbow/seating.rs`). The arc grows 191.4° → 206.4°, the incongruity is mapped over it, and the outline grows from 584 to 594 cells.
+  - **Our own measurement of the tips failed.** The open MULTIS fat-suppressed MRI (donors 005–007; 220 MB by range requests in `local/research-data/multis-mri/`) has slices 3 mm apart, about 16° of the arc at the olecranon tip. The values are `giannicola2015`'s medians (abstract; proposed for the registry).
+  - **The same MRI gives the combined cartilage** at the olecranon part: 1.5 mm (slice medians 1.1–1.8), matching `miyamura2019`'s 1.60 mm. The two layers cannot be separated at 0.47 mm pixels: **FAIL** for separate trochlea and notch thicknesses.
+  - **Solitro's rig, height held, cut: FAIL**, 0.64 / 0.88 N·m/° (was 0.07 / 0.56) against 0.94–1.58. The angle at 5 N·m and the posterior bundle's tension now pass.
+- **Item 2, built:** T6 counts the area above the film's threshold, 162 kPa: Tekscan 4041, 2,000 psi, default noise threshold 3 of 255 counts. Smithson states none. **6 of 12 pass: FAIL.** The threshold removes 12–30 % of the area. The failures are where T4's radial share is lowest.
+- **Item 3, measured and tried:** on the MULTIS CT the bony notch is 19–23 mm wide (arcs ≥ 90°) and 744–1,120 mm², or 11.0–12.4 r0². The model's notch is 8.9 r0², short laterally (0.67 r0 against 1.0–1.35 r0). Eckstein's 1,090 mm² is typical.
+  - Widening was staged as `ELBOW_VARIANT=lateral:D` and **not adopted**: at 2.5 and 5 mm no test entered its band, T4 fell to 32.9 % and T6 lost a pass.
+  - **Re-tests on the new default:** T1 at 90° 25.1° (FAIL), T2 1 of 8 (FAIL), T4 34.6 % (FAIL), T6 6 of 12 (FAIL), Geyer +2.83 mm (FAIL), Roth's intact secant with slides free 1.50 N·m/° (FAIL, 1.25–1.42; was 1.24), Solitro intact 1.77 (pass), cut 0.94 just under the band (FAIL).
+- **Scripts:** `tools/research/jr7/` (`run_jr7.sh` reproduces everything).
+- **Book:** items in `book-pass-numbers.md` (the seated elbow only; no chapter number moves). **Roadmap:** the elbow rows and the follow-ups line.
+- **Checks:**
+  - workspace tests (release, all but `kenoma_desktop`): 1,100 passed and 6 failed. Five are the known model disagreements (wrist strength, supraspinatus, evoked twitch, the two 9 kg weight-curl tests). The sixth, `every_lab_source_is_in_the_registry`, fails on the grasp lab's note, not this round's;
+  - the seated elbow's other ignored tests (`real_elbow_seating`, `real_elbow_round4`) pass and fail as before, run with both JSONs;
+  - clippy (`biomech_arm`, `arm_builder`, all targets) clean; `arm_builder --check` passes; `sources.py check` passes (1,899 ok; `tip_cartilage_deg` registered); `./book/build.sh` built; labcheck 106 laboratories, 0 failed.
+- **For the owner:** report section 7: a source for the olecranon cap; T6 at 162 kPa; a lateral refit of the trochlea before widening the notch; a regional cartilage layer.

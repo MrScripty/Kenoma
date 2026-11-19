@@ -206,7 +206,14 @@ On the new default (cartilage tips), against JR6's numbers re-run today with `ol
 ## 6. Checks
 
 - `arm_builder` rebuilt: only `elbow-seated.json` and `elbow-seated-report.md` change. `sources.py check` passes, with `tip_cartilage_deg` registered in `models/arm/register/elbow.toml`.
-- The workspace tests, clippy, `./book/build.sh` and labcheck: see the ledger entry.
+- **Workspace tests** (release, all crates but `kenoma_desktop`, `--no-fail-fast`): 1,100 passed, 6 failed. Five are the known model disagreements: wrist strength, the supraspinatus fibre range, the evoked twitch, and the two 9 kg weight-curl tests. The sixth, `every_lab_source_is_in_the_registry`, fails on the grasp lab's note, which is not this round's.
+- **The seated elbow's other long tests** (`real_elbow_seating.rs`, `real_elbow_round4.rs`, `--ignored`; run with the old and the new `elbow-seated.json`): the same tests pass and fail before and after.
+  - Round 4's flexion-held Solitro row moves: cut 0.54 → 0.84 N·m/°, 10.7° → 7.2°, PB 177 → 132 N; the rigid radius gives 0.94.
+  - T3 over the outline at 10 N moves 4.2–14.8 % → 8.2–18.0 % (band 5–20 %), and at 1,280 N 57.3–62.8 % → 53.8–58.2 % (55–80 %).
+  - The seated carrying angle is −1.4° → −1.5° (FAIL, as before).
+- **clippy** (`biomech_arm`, `arm_builder`, all targets): clean.
+- **`arm_builder --check`**: passes. **`./book/build.sh`**: built. **labcheck**: 106 laboratories, 0 failed.
+- `real_elbow_round3` and `real_elbow_round5` are ignored tests, run by hand as above. Each still fails on its bands, as before.
 
 ## 7. For the owner
 
