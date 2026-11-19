@@ -230,8 +230,8 @@ Supraspinatus with the girdle fixed still fails at 0.38.
 
   | Run | Stray | Fibre work | Energy gained | Tendons | Activations: infraspinatus superior / middle deltoid / front deltoid |
   |---|---|---|---|---|---|
-  | Grasp, rigid tendons | 0.40° (0.37) | 9.90 J (10.10) | 9.03 J | — | 0.54 / 0.54 / 0.69 |
-  | Grasp, stretching tendons | 0.32° (0.26) | 10.51 J (10.72) | 9.65 J | 0.50 J | 0.52 / 0.54 / 0.69 |
+  | Grasp, rigid tendons | 0.39° (0.37) | 9.90 J (10.10) | 9.03 J | — | 0.53 / 0.54 / 0.69 |
+  | Grasp, stretching tendons | 0.32° (0.26) | 10.49 J (10.72) | 9.62 J | 0.49 J | 0.52 / 0.54 / 0.69 |
   | Welded, rigid tendons | 0.34° (0.35) | 9.96 J (10.16) | 9.09 J | — | 0.54 / 0.54 / 0.69 |
   | Welded, stretching tendons | 0.46° (0.36) | 10.60 J (10.80) | 9.73 J | 0.53 J | 0.52 / 0.54 / 0.70 |
 

@@ -200,6 +200,10 @@ pub struct GraspSpec {
     pub handle_note: String,
     pub friction: f64,
     pub friction_note: String,
+    /// The whole hand's wrap round the handle, as a factor on the two
+    /// contacts' friction capacity.
+    pub wrap: f64,
+    pub wrap_note: String,
     /// Normal stiffness of the handle contact, N/m.
     pub contact_stiffness: f64,
     pub contact_note: String,

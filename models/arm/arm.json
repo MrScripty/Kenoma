@@ -4895,7 +4895,7 @@
         0.0,
         1.5707963268
       ],
-      "source": "Chosen. Flexion at the knuckles, lumped over the four fingers, from straight to 90 degrees; the functional range measured in 20 tasks is 19 to 71 degrees (bain2015, abstract) and the posture of daily activities 61 degrees (hume1990, abstract). Hyperextension is left out."
+      "source": "bain2015"
     },
     "mass": 0.1122894781,
     "centre_of_mass": [
@@ -5211,9 +5211,10 @@
       ],
       "radius": 0.024,
       "closure": 1.0646508437,
-      "friction": 0.29,
-      "stiffness": 200000.0,
-      "damping": 367.7643490719
+      "friction": 0.45,
+      "wrap": 1.22,
+      "stiffness": 27000.0,
+      "damping": 135.1252501219
     },
     "provenance": [
       {
@@ -5221,6 +5222,12 @@
         "kind": "derived",
         "source": "deleva1996",
         "note": "Derived. The hand segment's mass (deleva1996) is divided between the hand and the fingers as the atlas bones' volumes divide: the phalanges of the second to fifth digits against all the bones drawn with the hand. This assumes the soft tissue divides as the bone does, which no registered source measures; the fingers' inertia is their bones' at uniform density, scaled to that mass, so it is too small by about the soft tissue's spread (judgement). The hand and fingers together keep the segment's mass, centre and inertia."
+      },
+      {
+        "of": "range",
+        "kind": "chosen",
+        "source": "bain2015",
+        "note": "Chosen. Flexion at the knuckles, lumped over the four fingers, from straight to 90 degrees; the functional range measured in 20 tasks is 19 to 71 degrees (bain2015, abstract) and the posture of daily activities 61 degrees (hume1990, abstract). Hyperextension is left out."
       },
       {
         "of": "closure",
@@ -5236,15 +5243,21 @@
       },
       {
         "of": "friction",
-        "kind": "measured",
-        "source": "mcfarland2023",
-        "note": "Skin on the dynamometer handle, as the ARMS hand model uses it (mcfarland2023, Table I, citing Tomlinson 2007, Li 2012 and Pawlaczyk 2013; secondary, R18e section 5.2)."
+        "kind": "derived",
+        "source": "seo2010",
+        "note": "Composite (judgement, R19b section 3.3; owner's decision of 2026-11-19): dry or natural palm and fingers on a smooth metal or hard plastic handle, static, 0.45 (range 0.3 to 0.8). Fingertip pulp 0.33 to 0.6 static (buchholz1988, seo2009b), bare palm on aluminium 0.80 (seo2010, tilt, 8 adults), sliding 0.25 to 0.34 (tomlinson2009). Before grasp round 3: 0.29, a sliding fingertip value (mcfarland2023, Table I, secondary)."
+      },
+      {
+        "of": "wrap",
+        "kind": "derived",
+        "source": "welcome2004",
+        "note": "Derived (R19b section 1.3). Round a 48 mm cylinder held by the whole hand the normal forces sum to 2.43 times the grip a split handle measures (welcome2004, 10 men); friction capacity 2.43 mu N against the two contacts' 2 mu N is a factor of 1.22."
       },
       {
         "of": "contact",
-        "kind": "chosen",
-        "source": "",
-        "note": "Chosen. No measurement of the palm and finger pads' stiffness against a handle was found (R18e section 5.2). 200 N/mm lets the fingers sink 2 mm into the handle at the mean measured grip of 402 N, stiff against the muscles' own compliance; damped critically on the fingers' inertia about the knuckles."
+        "kind": "measured",
+        "source": "dong2013",
+        "note": "Measured (R19b section 4; owner's decision of 2026-11-19): the whole hand on a cylinder handle at 30 N grip, palm side 35.9 to 37.7 N/mm and finger side 100 to 114 N/mm (dong2013, vibration-identified, linear), in series 27.4 N/mm, taken as 27 N/mm (range 20 to 60). Dong's values are dynamic; the quasi-static stiffness is probably lower (judgement). Damped critically on the fingers' inertia about the knuckles, as before (dong2013 measured 56 to 74 N s/m). Before grasp round 3: 200 N/mm, chosen."
       }
     ]
   },
