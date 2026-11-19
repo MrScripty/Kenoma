@@ -350,6 +350,20 @@ kind = "measured"
 source = "kleinbreteler1996"
 note = "Sarcomere lengths by laser diffraction in Klein Breteler's cadaver l1091r (one embalmed man of 56, right side, the humerus 6.4 degrees from the anatomical position), parts 1 to 3, three fibres each: means 2.57, 2.57 and 2.63 micrometres over 2.7, PCSA-weighted 0.96 (0.95 to 0.97); cited through the CC0 deposit veeger2024-4tu (R21a). One body; no in vivo serratus operating length was found."
 
+# Shoulder round 5: the upper and middle divisions' measured operating lengths, on paths from
+# Klein Breteler's rib attachments (reports/shoulder-round5.md section 1).
+[operating.serratus_middle]
+norm_fibre_length = 1.09
+kind = "measured"
+source = "kleinbreteler1996"
+note = "Sarcomere lengths by laser diffraction in Klein Breteler's cadaver l1091r (one embalmed man of 56, right side, the humerus 6.4 degrees from the anatomical position), parts 4 to 9 (to the medial border), three fibres each: means 2.43 to 3.33 micrometres (part 4 holds one reading of 3.9) over 2.7, PCSA-weighted 1.09 (0.90 to 1.23); cited through the CC0 deposit veeger2024-4tu (R21a). One body; no in vivo serratus operating length was found."
+
+[operating.serratus_superior]
+norm_fibre_length = 0.89
+kind = "measured"
+source = "kleinbreteler1996"
+note = "Sarcomere lengths by laser diffraction in Klein Breteler's cadaver l1091r (one embalmed man of 56, right side, the humerus 6.4 degrees from the anatomical position), parts 10 to 12 (to the superior angle), three fibres each: means 2.20 to 2.77 micrometres over 2.7, PCSA-weighted 0.89 (0.81 to 1.03); cited through the CC0 deposit veeger2024-4tu (R21a). One body; no in vivo serratus operating length was found."
+
 
 # ---------------------------------------------------------------------------
 # Muscles.
@@ -793,7 +807,8 @@ note = "Supraspinatus, from the hollow above the spine of the shoulder blade ove
 name = "infraspinatus_superior"
 mesh = "FJ1500"
 origin = { bone = "scapula" }
-insertion = { bone = "humerus", region = "end" }
+# Shoulder round 5: the measured footprint (reports/shoulder-round5.md section 2).
+insertion = { bone = "humerus", region = "end", footprint = { file = "models/arm/footprints/infraspinatus-measured.json", name = "infraspinatus", source = "vanbeesel2025", bands_along_length = true } }
 wraps = [{ surface = "shoulder" }]
 fibres = { optimal_fibre_length_m = 0.076, pennation_deg = 20.0, source = "holzbaur2005", locator = "Table 1, INFRA (fibre length, within the measured series: 6.57, 7.60 and 6.97 cm; register finding cuff-fibre-length-series). Pennation 20 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 19 (register finding cuff-pennation-by-method)" }
 operating = "infraspinatus"
@@ -808,7 +823,8 @@ note = "Superior part of infraspinatus (1 of 2, from the upper half of its origi
 name = "infraspinatus_inferior"
 mesh = "FJ1500"
 origin = { bone = "scapula" }
-insertion = { bone = "humerus", region = "end" }
+# Shoulder round 5: the measured footprint (reports/shoulder-round5.md section 2).
+insertion = { bone = "humerus", region = "end", footprint = { file = "models/arm/footprints/infraspinatus-measured.json", name = "infraspinatus", source = "vanbeesel2025", bands_along_length = true } }
 wraps = [{ surface = "shoulder" }]
 fibres = { optimal_fibre_length_m = 0.076, pennation_deg = 20.0, source = "holzbaur2005", locator = "Table 1, INFRA (fibre length, within the measured series: 6.57, 7.60 and 6.97 cm; register finding cuff-fibre-length-series). Pennation 20 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 19 (register finding cuff-pennation-by-method)" }
 operating = "infraspinatus"
@@ -1338,12 +1354,12 @@ name = "serratus_anterior_superior"
 mesh = "FJ1459"
 share = 0.130
 share_note = "This part stands for 0.130 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (8.47, 11.02, 16.43 cm): 11.01, 24.24 and 49.29, of 84.55 (our arithmetic; shoulder round 4, before 0.146, 0.271 and 0.583 with DAS3's 9.5, 10.4 and 16.4)."
-origin = { files = ["FJ3334", "FJ3336"], far_end_mm = 20.0 }
+origin = { files = ["FJ3334", "FJ3336"], far_end_mm = 20.0, measured = { at = [0.0882, 1.3288, 0.0883], source = "kleinbreteler1996", note = "Shoulder round 5 (the owner's rule: research beats the atlas). The rib attachment of Klein Breteler's parts 10 to 12 (cadaver l1091r, cited through the CC0 deposit veeger2024-4tu; the Delft parameter file l1091_2024.dsp, nodes 156, 159 and 162, PCSA-weighted), mapped onto the atlas by round 4's similarity fit of the seven landmarks the file holds (scale 0.902, RMS 11.8 mm; tools/research/shoulder5/serratus_origins.py). It lies just inside the atlas gliding surface (elliptic radius 0.97), 84 degrees from forward." } }
 insertion = { bone = "scapula", height = [0.8, 1.0] }
 on_ribs = true
 fibres = { optimal_fibre_length_m = 0.0847, pennation_deg = 16.8, source = "kleinbreteler1996", locator = "Measured, cited through the CC0 deposit veeger2024-4tu (doi 10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1): Klein Breteler's cadaver l1091r (one embalmed man of 56, right side), Table C2, parts 10 to 12 (the superior angle's), optimal fibre length from three bundles each by ruler and laser-diffraction sarcomere lengths normalised to 2.7 micrometres, PCSA-weighted with the Delft parameter file's PCSA: 8.47 cm (6.60 to 9.45; R21a, tools/research/r21/r21a_serratus_fibres.py). Shoulder round 4: before, 0.095 m from serr_ant_12 alone, though the note named 10 to 12, and bounded to 7.19 cm by the atlas path. DAS3 (chadwick2014) and seth2019 carry the same cadaver's values. Pennation 16.8 degrees, measured for the whole muscle in one donor (ruggiero2016); the Delft file gives none" }
 operating = "middle"
-# Shoulder round 4: the measured 0.89 at the side (kleinbreteler1996, parts 10 to 12) needs a path of 72 mm at the side; the atlas path is 57.8 mm, so the tendon would be shorter than the shortest allowed. The middle of the range is used, and the fibres sit at 0.73 at the side (reports/shoulder-round4.md section 1).
+# Shoulder round 5: on Klein Breteler's mapped rib attachment the path is 54.8 mm at the side; the measured 0.89 (`[operating.serratus_superior]`) needs about 72 mm. Her own cadaver's straight span for parts 10 to 12 is 64.3 mm (58.0 mm mapped), shorter than its fibres at that posture (7.5 cm): the upper digitations curve over the first ribs, which a line cannot follow. The middle of the range is used, and the fibres sit at 0.70 at the side (reports/shoulder-round5.md section 1).
 tendon = "unmeasured"
 note = "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018)."
 
@@ -1352,12 +1368,11 @@ name = "serratus_anterior_middle"
 mesh = "FJ1459"
 share = 0.287
 share_note = "This part stands for 0.287 of the surface's volume (see the superior division)."
-origin = { files = ["FJ3336", "FJ3338"], far_end_mm = 20.0 }
+origin = { files = ["FJ3336", "FJ3338"], far_end_mm = 20.0, measured = { at = [0.1183, 1.2872, 0.1066], source = "kleinbreteler1996", note = "Shoulder round 5 (the owner's rule: research beats the atlas). The rib attachment of Klein Breteler's parts 4 to 9 (cadaver l1091r, cited through the CC0 deposit veeger2024-4tu; the Delft parameter file l1091_2024.dsp, nodes 138 to 153, every third, PCSA-weighted), mapped onto the atlas by round 4's similarity fit of the seven landmarks the file holds (scale 0.902, RMS 11.8 mm; tools/research/shoulder5/serratus_origins.py). It lies just inside the atlas gliding surface (elliptic radius 0.96), 72 degrees from forward." } }
 insertion = { bone = "scapula", height = [0.3, 0.8] }
 on_ribs = true
 fibres = { optimal_fibre_length_m = 0.1102, pennation_deg = 16.8, source = "kleinbreteler1996", locator = "Measured, cited through the CC0 deposit veeger2024-4tu (doi 10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1): cadaver l1091r, Table C2, parts 4 to 9 (the medial border's), PCSA-weighted: 11.02 cm (8.00 to 12.89; R21a). Shoulder round 4: before, 0.104 m from DAS3's serr_ant_4 to _11, which counted parts 10 and 11 in the superior division too, bounded to 9.43 cm by the atlas path. Pennation 16.8 degrees (ruggiero2016, whole muscle)" }
-operating = "middle"
-# Shoulder round 4: the measured 1.09 at the side (kleinbreteler1996, parts 4 to 9) needs a path of 115 mm at the side; the atlas path is 100.2 mm. The middle of the range is used, and the fibres sit at 0.95 at the side (reports/shoulder-round4.md section 1).
+operating = "serratus_middle"
 tendon = "unmeasured"
 note = "Middle division of serratus anterior, from the lower slip of the second rib and the third rib to the medial border of the scapula (webb2018)."
 
