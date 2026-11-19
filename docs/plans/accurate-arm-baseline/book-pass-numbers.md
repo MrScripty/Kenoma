@@ -543,6 +543,33 @@ Nothing on the default path changed (no Rust, model file or chapter). These are 
 - **`book/src/arm/anatomy.md`:94, "Brachialis … lies under biceps"**: stands. If the chapter gives sizes: the atlas's biceps is 2.2 times its brachialis by volume, where living young adults have them equal (`holzbaur2007vol`) and older men 1.6 to 1 (`vidt2012`).
 - **A future chapter on the labelled volume** (add to P13's list): where the atlas draws a muscle's insertion end inside bone, the overlap rule (bone, then ligament, wins) cuts that end back. The triceps medial head lost its olecranon insertion this way (0.47 against 6.77 cm²).
 
+## From carpus round 1 (the open 4-D CT data, the re-seated carpus, the two-row wrist; `reports/carpus-round1.md`)
+
+No chapter was changed. The default arm now has a driven proximal carpal row. The hand's motion and every muscle number are unchanged, bit for bit, so no quoted moment arm, strength or curl number moves.
+
+- **`book/src/arm/anatomy.md`:26** ("The model keeps the atlas's 27 bone surfaces of the wrist and hand and moves them as one body"): the hand now moves 23 of them. The scaphoid, lunate, triquetrum and pisiform form the **proximal row**, a sixth body with no freedom of its own. It turns 0.61 of the wrist's flexion and 0.32 of its ulnar deviation, and extends 0.70° per degree of ulnar deviation (R19a, `andreassen2026data`).
+- **`book/src/arm/anatomy.md`:30** ("Four joints connect the five bodies, and seven joint coordinates …") and **:222** ("The model has five bodies … two axes at the wrist: seven coordinates in all"): there are now six bodies and still seven coordinates. The wrist is described as two joints. The radiocarpal joint takes 61 % of flexion and 32 % of deviation; the midcarpal joint takes the rest. The hand still turns about one centre in the capitate head, where the measured axes cross.
+- **`book/src/muscle/whole-arm-1d.md`:66** ("The hand is one rigid piece in this model"): stands, since the hand still carries the distal row and the metacarpals. A clause could add that the proximal row moves with the hand's angles and that no muscle acts on it. Flexor carpi ulnaris pulls on the hand through the pisiform's ligaments.
+- **Glossary (`book/src/appendix/glossary/arm.md`):** new entries for **proximal carpal row**, **distal carpal row**, **radiocarpal joint**, **midcarpal joint**, **intercalated segment** and **coupling coefficient** (how many degrees a bone turns per degree the hand turns).
+- **R19a's proposed sections** ("Bones moved by their neighbours", "Finding the axis of a motion", "When is a group of bones one body?") and labs L1–L3 can now use the committed data in `models/ct/andreassen2026/` without a download.
+- **A future atlas or geometry chapter:** by the mean of three living wrists, the atlas's carpus sits 6.1 mm ulnar and 2.8 mm dorsal on its radius, and its hand 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal. Re-seated, every joint space falls inside the measured range (radiolunate 4.81 → 1.51 mm, against 0.78–1.55). See `carpus-round1.md` section 2.
+
+## From joint round 6 (the atlas elbow's large-strain cartilage law; `reports/joint-round6.md`)
+
+The atlas elbow, which the chapters and labs run, now uses `bei2004`'s large-strain foundation law. Values are old → new as the labs read them; the old values are joint round 5's, so these lines replace that section's where they overlap:
+
+- **`book/src/joints/real-elbow.md`:75–78** (varus column): −3.86° → −3.80°, −3.68° → −3.61°, −3.30° → −3.25°, −2.99° → −2.96°; valgus at 120° 1.75° → 1.74° (the others unchanged).
+- **`book/src/joints/real-elbow.md`:41** ("tips 3.68° inward"): 3.61°. **`book/src/joints/balance.md`:122** ("opens 3.68°"; ulna 39.2 N): 3.61°; 39.0 N.
+- **`book/src/joints/real-elbow.md`:42** ("tips 13.5° … At 30° it tips 29.2°"): 12.9°; 29.5°. **`book/src/joints/balance.md`:123** ("opens 13.5°, held by the posterior bundle with 105 N"): 12.9°, 103 N.
+- **`book/src/joints/real-elbow.md`:90–93** (anterior bundle cut): 29.23° → 29.47°, 13.46° → 12.93°, 8.54° → 8.23°, 4.29° → 4.15°; further opening 26.6° → 26.8°, 11.0° → 10.5°, 6.3° → 5.95°, 2.5° → 2.4°.
+- **`book/src/joints/real-elbow.md`:82 and `book/src/joints/balance.md`:125** (gap choices): 1.39° → 1.38°, 2.22° → 2.21°; 2.82° unchanged.
+- **`book/src/joints/real-elbow.md`:84** (90°, 1–4 N·m): 3.19° → 3.18°; the slope from 2 to 4 N·m 2.19 → 2.21 N·m per degree (the printed "2.2" and "within 0.03" stand).
+- **`book/src/joints/balance.md`:121** (4 N·m, 3.65°): 3.64°.
+- **`book/src/joints/contact.md`:162** ("The simulator has that law too and the elbow does not use it"): both elbows now use it; the lab's worked example, a quarter of the thinnest layer deep, is unchanged.
+- **`book/src/joints/real-elbow.md`:138–142 and :186** (the atlas curl): already stale before this round (the model gave 404.1 N and 1,750 steps against the printed 408 N and 1,753); with the law 404.4 N (radius 106.3 N), 1,782 steps, slides within 1.18 mm, deepest overlap 17.0 %, cartilage energy 23.8 mJ.
+- **`book/src/joints/real-elbow.md`:45 and :144** (holding 2 kg: 280 N at 60°, 304 N at 25°): already stale before this round (277.1 and 300.2 N); the law moves them by 0.1 N.
+- **If a chapter describes the notch's shape:** the bony notch spans about 180° about the trochlear centre (180 ± 15° in three CT arms; 182° on MRI, abstract), as the atlas's 191° does; cartilage runs on past the bone at both tips (a lead).
+
 ## From bone round 1 (beam strain and the hand-position error budget; `reports/bone-round1-strain.md`)
 
 Nothing in the dynamics changed. These are sentences that would change or that a chapter would gain.

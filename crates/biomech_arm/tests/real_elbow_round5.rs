@@ -51,35 +51,10 @@ fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
     Ok(serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?)
 }
 
-/// `ELBOW_VARIANT` switches parts of the seated elbow for experiments:
-/// `large` (the large-strain foundation), `uncapped` (the notch's
-/// incongruity without the tip cap), `straight` (the trochlea's straight
-/// continuation), `rigid` (no radial play); `+`-separated.
+/// `ELBOW_VARIANT` switches parts of the seated elbow for experiments
+/// (`common::elbow_variant`).
 fn variant(definition: &mut ElbowDefinition) -> String {
-    let asked = std::env::var("ELBOW_VARIANT").unwrap_or_default();
-    for part in asked.split('+').filter(|p| !p.is_empty()) {
-        match part {
-            "large" => {
-                definition.humeroulnar.cartilage.large_strain = true;
-                definition.humeroradial.cartilage.large_strain = true;
-            }
-            "small" => {
-                definition.humeroulnar.cartilage.large_strain = false;
-                definition.humeroradial.cartilage.large_strain = false;
-            }
-            "uncapped" => {
-                if let Some(gap) = &mut definition.humeroulnar.incongruity {
-                    gap.tip_cap = None;
-                }
-            }
-            "straight" => definition.humeroulnar.profile_ramp = None,
-            "rigid" => definition.radial_play = None,
-            "congruent" => definition.humeroulnar.incongruity = None,
-            "thin" => definition.humeroulnar.cartilage.thickness *= 0.5,
-            other => panic!("ELBOW_VARIANT part `{other}`"),
-        }
-    }
-    asked
+    common::elbow_variant::apply(definition)
 }
 
 fn model(cut: &[&str], groups: &[&str]) -> Result<RealElbow, Box<dyn Error>> {
@@ -157,11 +132,12 @@ fn the_definitions_carry_the_ramp_the_tip_cap_and_the_large_strain_law() -> Test
             assert!(gap.gap(&NotchCell { arc, across }) <= 0.0003 + 1e-15);
         }
     }
-    // bei2004's large-strain law for the seated elbow's cartilage; the
-    // atlas elbow keeps the linear law.
-    assert!(definition.humeroulnar.cartilage.large_strain);
-    assert!(definition.humeroradial.cartilage.large_strain);
-    assert!(!atlas.humeroulnar.cartilage.large_strain);
+    // bei2004's large-strain law for both elbows' cartilage (the atlas
+    // elbow's since joint round 6).
+    for elbow in [&atlas, &definition] {
+        assert!(elbow.humeroulnar.cartilage.large_strain);
+        assert!(elbow.humeroradial.cartilage.large_strain);
+    }
     // The seated elbow assembles with them, and the trochlea's surface is
     // C² across its crests.
     let elbow = model(&[], &[])?;
@@ -655,6 +631,24 @@ fn chains() -> Vec<Chain> {
 /// test of the joint: the specimen has fallen over in the rig.
 const FALLEN: f64 = 30.0;
 
+/// Why the rig with the hinge's height free is printed but not asserted
+/// (joint round 6; the owner's approval of 2026-11-18 to assert only the
+/// height-held rig).
+const HEIGHT_FREE_IS_NOT_SOLITRO: &str = "with the hinge's height free no rig balances at 90° (with the humerus's weight on the joint it falls over the elbow, an inverted pendulum; with the weight carried by the actuator nothing holds flexion), so Solitro's specimens, which held 90° through 0.5-5 N·m, cannot have been tested so: their axial channel held position (joint-round5-seating.md section 3; joint-round6.md)";
+
+/// The rigs whose bands are asserted: Solitro's closed chain with the
+/// hinge's height held, both hanging weights (the weight is a derived
+/// bracket, R18h section 5).
+fn asserted(chain: Chain) -> bool {
+    matches!(
+        chain,
+        Chain::Closed {
+            height_free: false,
+            ..
+        }
+    )
+}
+
 #[test]
 #[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round5-seating.md"]
 fn solitro_rig_as_a_closed_chain() -> TestResult {
@@ -666,8 +660,9 @@ fn solitro_rig_as_a_closed_chain() -> TestResult {
     // 1.6-1.8 cut; the model's bones are rigid, so its slope is the joint's
     // own and is printed against both. The posterior bundle stays below its
     // 158.9 N failure load (vantrigt2021). The bands are asserted for the
-    // closed chain with the cut anterior bundle (the like-for-like reading
-    // of 1.26); every other row is printed.
+    // closed chain with the hinge's height held and the cut anterior bundle
+    // (the like-for-like reading of 1.26; joint round 6, the owner's
+    // approval of 2026-11-18); every other row is printed.
     let variant_name = {
         let mut probe = seated()?;
         variant(&mut probe)
@@ -731,8 +726,16 @@ fn solitro_rig_as_a_closed_chain() -> TestResult {
                 tension.map_or("-".into(), |v| format!("{v:.1}")),
                 mark(tie_ok),
             );
-            if chain != Chain::Open {
+            if asserted(chain) {
                 passed &= slope_ok && angle_ok && tie_ok;
+            } else if matches!(
+                chain,
+                Chain::Closed {
+                    height_free: true,
+                    ..
+                }
+            ) {
+                println!("{label}: printed, not asserted: {HEIGHT_FREE_IS_NOT_SOLITRO}");
             }
         }
     }

@@ -907,6 +907,33 @@ On `worktree-agent-a11cef1e602574f96` (base `f7f60017`, then merged with the lat
   - set the elbow-flexor shares from measurement on both sets (owner: choose the reference subject).
 - **Checks:** the p22 scripts pass. Clippy and `tools/book/sources.py check` were run after the merge. The workspace tests, book build and labcheck were not run (no Rust or book change). The atlas comparison curl was started and stopped before its result.
 
+## 2026-11-18 — Carpus round 1 (lane K): the open 4-D CT data, the re-seated carpus, the two-row wrist
+
+On `worktree-agent-a5c9d411ba9e8452e` (base `7f60d8cf`). Report: `reports/carpus-round1.md`. Commits `2667dc18`, `f17a763d`, `7d35a2dc` and the records.
+
+- **Item 1, data committed:** the CC BY 4.0 Andreassen 2026 subset (41 CSVs and 30 smoothed meshes, 6.5 MB) is in `models/ct/andreassen2026/`, with its licence, attribution, the record's README and a sha256 manifest (`tools/research/carpus1/andreassen_manifest.py`: 71 of 71). The R19a scripts read it by default: 322 of 322 and 452 of 452 values match.
+- **Item 2, carpus re-seated** (`tools/research/carpus1/carpus_reseat.py` → `models/atlas/bodyparts3d/carpus_seating.json`; the script reproduces the file from scratch). All 17 joint spaces end inside the participants' CT range, with no overlap:
+  - radiolunate 4.81 → 1.51 mm (CT 0.78–1.55);
+  - scaphoid turned 44°; five bones re-posed;
+  - the carpus moved 6.1 mm radially and 2.8 mm volarly.
+
+  **Finding:** the atlas hand sits 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal on the radius. With the hand held where it is, 8 of 17 gaps stay outside their range. The hand is not moved (owner decision).
+- **Item 3, two-row wrist, on by default** (`biomech_arm::carpus`; builder section `[carpus]`; seven register entries). A `proximal_row` body is driven by row FE = 0.61·FE − 0.70·RUD and row RUD = 0.32·RUD, about the radiocarpal centre 1.9 mm distal to the capitate's pole.
+  - The hand keeps its measured centre in the capitate head, so every tendon path, moment arm and wrist strength is the rigid wrist's, bit for bit (tested).
+  - Toggles: `with_rigid_wrist`, `with_series_wrist` (off: FCU and both FDS parts pass inside their wrap cylinders) and `with_row_coupling`.
+- **Item 4:** the stage-2 plan is in the report, section 4.
+- **Checks:** carpus tests 5 of 5 and unit tests pass; `atlas_forearm` 11 pass, with wrist strength failing on ulnar deviation as at the base; `arm_builder --check`, `sources.py check` and clippy (`biomech_arm`, `arm_builder`) are clean. Workspace tests (measure): 1,189 pass and 9 fail, the base's nine. Eight failures this round caused were fixed (mesh order in the labs; old recordings without the row, via `Arm::carrier`). `clippy --workspace` is clean, `./book/build.sh` built, and labcheck checked 100 laboratories with 0 failed.
+
+## 2026-11-18 — Joint round 6 (lane J): the atlas elbow's cartilage law, the notch's measured arc, T1/T2/T6
+
+On `worktree-agent-ae14c7f86037f021d` (base `7f60d8cf`). Report: `reports/joint-round6.md`.
+
+- **Item 1, built (on):** the atlas elbow's cartilage uses `bei2004`'s large-strain law (`elbow-spec.toml [contact] large_strain`). The joint labs moved by up to 0.54° (the cut joint at 60°: 13.47° → 12.93°; varus −3.69° → −3.61°). The lab tests carry the new values; the moved chapter numbers are in `book-pass-numbers.md`. `ligaments.json`'s radio-ulnar cartilage flag follows.
+- **Item 2, researched (one helper; MULTIS CT donors 005–007 by range requests, 377 MB in `local/research-data/multis-ct/`):** the bony notch arc is 180 ± 15° (CT, computed) and 182° on MRI (`giannicola2015`, abstract); the atlas's 191° matches, also without the reach cut. Cartilage overhang at the tips (6° and 9°, abstract) was staged as `ELBOW_VARIANT=olecranon:6+coronoid:9`, not adopted. With it the cut joint's height-held Solitro slope is 0.64–0.88 N·m/° (default 0.07 / 0.56): **FAIL** against 0.94–1.58. `misir2021`'s 0.13–0.16 mm posterior trochlea is not credible; `miyamura2019` gives 0.82 mm. Solitro's test now asserts only the height-held rig.
+- **Item 3, found:** the tip cap, not the law, made T1 at 90° (19.8° → 23.9°), T2 (3 → 1 of 8 pass) and T6 (2 → 7 of 12 over) worse. The cap is kept (`eckstein1993`, read in full: "everywhere less than 0.3 mm" front and back); T6's Tekscan target is left to the owner. T1, T2, T4 and T6 still fail.
+- **Item 4:** P20's second try kept; the 1° sweep passes.
+- **Checks:** workspace tests (release, all crates but `kenoma_desktop`): 1,040 passed, 9 failed, the nine known (wrist strength, supraspinatus fibre range, the atlas 2 kg curl, `the_real_elbow_curls_the_weight…`, `the_real_elbow_agrees…` and four `arm_part` chapter tables); clippy (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, all targets) clean; `arm_builder --check` passes; `sources.py check` passes; `./book/build.sh` built; labcheck: 100 laboratories, 0 failed.
+
 ## 2026-11-18 — Bone round 1 (lane B1): beam strain in the long bones and the hand-position error budget
 
 On `worktree-agent-a6767eea4f6945ab6` (base `7f60d8cf`). Report: `reports/bone-round1-strain.md`. This builds R18f's recommendation, approved by the owner on 2026-11-18.
@@ -933,3 +960,9 @@ On `worktree-agent-a6767eea4f6945ab6` (base `7f60d8cf`). Report: `reports/bone-r
 - **Book:** items in `book-pass-numbers.md` (`skeleton/rigid-body.md`:13 and :116).
 - **Roadmap:** the bone row and the R18f finding updated.
 - **Owner decisions:** listed in report section 8 (report a range or the central value; write the budget beside each tissue run; forearm torsion as a frame).
+- **Checks:**
+  - workspace tests (dev profile, `--no-fail-fast`): 1,196 passed and 9 failed, the 9 known (wrist strength, supraspinatus fibre range, the atlas 2 kg curl, the real elbow's two comparisons with it, four chapter-table tests). The 14 new tests pass;
+  - clippy (`biomech`, `biomech_arm`, all targets) clean; rustfmt on the new files;
+  - `./book/build.sh` built (`biomech` still builds for wasm32);
+  - labcheck: 100 laboratories, 0 failed;
+  - after merging `5b5452fe` (carpus round 1, joint round 6) the bone tests give the same numbers.
