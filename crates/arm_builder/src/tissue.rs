@@ -2442,9 +2442,10 @@ fn build_from(
         let mut definition = muscle_definition(muscle, surface, ends)?;
         // Tissue round 17: an insertion whose footprint is held at its
         // enthesis says so.
-        definition.insertion.enthesis = spec.footprints.iter().any(|f| {
-            f.muscle == muscle.name && f.end == FootprintEnd::Insertion && f.enthesis
-        });
+        definition.insertion.enthesis = spec
+            .footprints
+            .iter()
+            .any(|f| f.muscle == muscle.name && f.end == FootprintEnd::Insertion && f.enthesis);
         // Round P18: on the volume's surfaces the long head of biceps also
         // touches the humerus with its internal tendon and, above the
         // elbow, with its distal tendon; binding those took 117 of the 190 N

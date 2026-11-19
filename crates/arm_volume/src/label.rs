@@ -1124,7 +1124,9 @@ pub fn build(
                     Placement::AroundBundles => {
                         if bundle_masks[g].as_ref().is_some_and(|m| m[at]) {
                             assigned = Some(g);
-                            reserved[k] += 1;
+                            if let Some(count) = reserved.get_mut(k) {
+                                *count += 1;
+                            }
                         }
                     }
                 }
@@ -1259,7 +1261,8 @@ pub fn build(
             }
             // The bundles' space counts toward the filler left (tissue
             // round 17).
-            let keep = ((budget * inside_area[k] as f64).round() as usize).saturating_sub(reserved[k]);
+            let keep =
+                ((budget * inside_area[k] as f64).round() as usize).saturating_sub(reserved[k]);
             if filler == FillerChoice::Atlas || here.len() <= keep {
                 reach[k] = 0.0;
                 continue;

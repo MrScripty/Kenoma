@@ -295,12 +295,23 @@ pub struct BodySettings {
     /// the corners, of the cubes the rule above chooses, that lie within
     /// this many cube edges of the footprint's surface; the cubes' other
     /// corners stay free ([`crate::tissue_binding::nodes_near_footprint`]).
-    /// `None` binds every corner of those cubes, as before.
+    /// `None` binds every corner of those cubes, as before tissue round 17.
+    /// [`ENTHESIS_REACH`] in [`Self::with_spacing`] (the round's 2 kg curl
+    /// met: 0.09° off at the end against 1.06°).
     pub bind_reach: Option<f64>,
     /// With [`Self::bind_reach`], whether it applies to every insertion on
     /// bone, marked or not (a measurement's choice; off by default).
     pub bind_reach_everywhere: bool,
 }
+
+/// How far from an enthesis's footprint, in cube edges, its tendon's cube
+/// corners are bound ([`BodySettings::bind_reach`]): half an edge keeps the
+/// layer of corners next to the footprint, so that as the cubes shrink the
+/// bound set closes on the footprint itself. On brachialis at 90° fully
+/// active, it gives the same elbow moment and lever on 8, 6 and 5 mm cubes
+/// (12.0, 12.0 and 12.4 N·m; 26.3, 25.6 and 24.6 mm), where binding whole
+/// cubes gives 9.8, 10.4 and 11.5 N·m (tissue round 17, section 1).
+pub const ENTHESIS_REACH: f64 = 0.5;
 
 impl BodySettings {
     /// The settings used throughout with cubes of edge `spacing`.
@@ -318,7 +329,7 @@ impl BodySettings {
             internal_tendons: true,
             own_fibre_lengths: false,
             bind_by_area: None,
-            bind_reach: None,
+            bind_reach: Some(ENTHESIS_REACH),
             bind_reach_everywhere: false,
         }
     }
@@ -788,13 +799,15 @@ impl MuscleBody {
                 _ => nodes_of_vertices(&lattice, &surface, &end.vertices),
             };
             match (settings.bind_reach.filter(|_| enthesis), &end.on) {
-                (Some(reach), AttachedTo::Bone { .. }) => crate::tissue_binding::nodes_near_footprint(
-                    &lattice,
-                    &mesh,
-                    &end.vertices,
-                    &nodes,
-                    reach * settings.spacing,
-                ),
+                (Some(reach), AttachedTo::Bone { .. }) => {
+                    crate::tissue_binding::nodes_near_footprint(
+                        &lattice,
+                        &mesh,
+                        &end.vertices,
+                        &nodes,
+                        reach * settings.spacing,
+                    )
+                }
                 _ => nodes,
             }
         };

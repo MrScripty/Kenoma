@@ -254,12 +254,12 @@ mod tests {
     }
 
     #[test]
-    fn an_enthesis_binds_only_the_corners_next_to_its_footprint() {
+    fn an_enthesis_binds_only_the_corners_next_to_its_footprint(
+    ) -> Result<(), Box<dyn std::error::Error>> {
         let (spacing, size) = (0.008, 0.02);
-        let mesh = box_mesh(size).expect("a closed box");
-        let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))
-            .expect("a lattice");
-        let surface = lattice.embed_surface(&mesh).expect("embedded");
+        let mesh = box_mesh(size).ok_or("not a closed box")?;
+        let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
+        let surface = lattice.embed_surface(&mesh)?;
         // The footprint: the bottom face (its four corners and two
         // triangles), the plane z = 0 over the box's square.
         let footprint = [0, 1, 2, 3];
@@ -281,5 +281,6 @@ mod tests {
                 "node at {x:?}, {distance} m from the footprint"
             );
         }
+        Ok(())
     }
 }

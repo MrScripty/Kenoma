@@ -96,7 +96,12 @@ pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle
                     .as_array()
                     .ok_or_else(|| VolumeError::Input(format!("{what} has no stations")))?
                     .iter()
-                    .map(|s| Ok((number(&s["s_mm"], &what)?, number(&s["diameter_mm"], &what)?)))
+                    .map(|s| {
+                        Ok((
+                            number(&s["s_mm"], &what)?,
+                            number(&s["diameter_mm"], &what)?,
+                        ))
+                    })
                     .collect::<Result<_, VolumeError>>()?;
                 if points.len() < 2 || stations.is_empty() {
                     return Err(VolumeError::Input(format!("{what} is too short")));

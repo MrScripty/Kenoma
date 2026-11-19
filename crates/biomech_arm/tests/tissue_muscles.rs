@@ -149,8 +149,7 @@ fn body_settings(spacing: f64) -> BodySettings {
         _ => {}
     }
     settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
-    (settings.bind_reach, settings.bind_reach_everywhere) =
-        common::bind_reach(settings.bind_reach);
+    (settings.bind_reach, settings.bind_reach_everywhere) = common::bind_reach(settings.bind_reach);
     settings
 }
 
@@ -984,15 +983,9 @@ fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
                     s,
                     scope.spawn(move || -> Outcome {
                         let started = Instant::now();
-                        let (bodies, cases) = measure(
-                            tissue,
-                            name,
-                            spacing,
-                            angles,
-                            activations,
-                            |_, _, _, _| {},
-                        )
-                        .map_err(|error| error.to_string())?;
+                        let (bodies, cases) =
+                            measure(tissue, name, spacing, angles, activations, |_, _, _, _| {})
+                                .map_err(|error| error.to_string())?;
                         Ok((
                             cases,
                             started.elapsed().as_secs_f64(),
