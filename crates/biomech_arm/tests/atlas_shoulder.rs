@@ -966,7 +966,9 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     // Since grasp round 2, held in the grasp (see the rigid run); the
     // welded hand's numbers follow.
     let grasped = Quoted {
-        strayed: 0.25,
+        // 0.25° before line-model round 2 (wrist) divided the forearm's soft
+        // tissue by the anatomy.
+        strayed: 0.26,
         ended: 0.02,
         work: 10.72,
         lost: 0.87,
