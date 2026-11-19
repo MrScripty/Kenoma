@@ -205,6 +205,13 @@ impl BoneBendingLab {
     pub(crate) fn now(&self) -> Result<BoneFrame, LabError> {
         hold(&self.arm, &self.bones, self.angle())
     }
+
+    /// The tip of the arrow drawn down from the grip for the weight in the
+    /// hand: 4 mm per newton, up to 100 N.
+    fn weight_tip(&self, grip: &Vector3<f64>) -> Vector3<f64> {
+        let weight = self.panel.get("mass") * GRAVITY;
+        grip - Vector3::new(0.0, 0.004 * weight.min(100.0), 0.0)
+    }
 }
 
 fn files() -> BoneFiles<'static> {
@@ -270,11 +277,14 @@ impl Lab for BoneBendingLab {
     fn view(&self) -> Option<Camera> {
         let q = self.atlas_pose().ok()?;
         let kinematics = self.atlas.model.skeleton().kinematics(&q).ok()?;
+        // The weight's arrow hangs below the hand; the view holds it so
+        // that its label is on screen.
+        let grip = landmark(&self.atlas, "grip", &kinematics).ok()?;
         self.figure.view_of(
             &self.atlas,
             &kinematics,
             &["humerus", "ulna", "radius", "hand"],
-            &[],
+            &[grip, self.weight_tip(&grip)],
         )
     }
 
@@ -310,9 +320,10 @@ impl Lab for BoneBendingLab {
                 }
                 if let Ok(grip) = landmark(&self.atlas, "grip", &kinematics) {
                     let weight = self.panel.get("mass") * GRAVITY;
+                    let tip = self.weight_tip(&grip);
                     scene.push(Item::Arrow {
                         from: [grip.x, grip.y, grip.z],
-                        to: [grip.x, grip.y - 0.004 * weight.min(100.0), grip.z],
+                        to: [tip.x, tip.y, tip.z],
                         role: crate::view::Role::Load,
                         label: format!("{weight:.1} N"),
                     });
