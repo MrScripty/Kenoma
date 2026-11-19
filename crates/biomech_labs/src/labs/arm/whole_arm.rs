@@ -407,6 +407,9 @@ impl WholeArmLab {
                     centre: carried(centre)?,
                     radius: *radius,
                 },
+                // Only the girdle's own muscles pass over the rib cage's
+                // gliding surface, and this lab draws the arm's muscles.
+                Surface::EllipticCylinder { .. } => continue,
             });
         }
         Ok(surfaces)

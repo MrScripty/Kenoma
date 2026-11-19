@@ -1174,8 +1174,8 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         ("hinged arm: fibre work, J", hinged.work, 8.953, 3), // 8.667 before tissue round 14; 9.507; 8.579 before P17
         ("real elbow: fibre work, J", real.work, 9.053, 3), // 8.770 before tissue round 14; 9.593; 8.693 before P17
-        ("hinged arm: time steps", hinged.steps as f64, 723.0, 0), // 714 before tissue round 14; 725; 715
-        ("real elbow: time steps", real.steps as f64, 2020.0, 0), // 2012 as grasp round 2 measured it, 2020 on the merged tree (book catch-up pass); 1753 before tissue round 14; 2410; 1735
+        ("hinged arm: time steps", hinged.steps as f64, 727.0, 0), // 723 before shoulder round 3; 714 before tissue round 14; 725; 715
+        ("real elbow: time steps", real.steps as f64, 2003.0, 0), // 2020 before shoulder round 3; 2012 as grasp round 2 measured it, 2020 on the merged tree (book catch-up pass); 1753 before tissue round 14; 2410; 1735
         ("largest slide, mm", 1e3 * slide, 1.15, 2), // 1.19 before tissue round 14; 1.00; 1.17
         ("largest tip or twist, °", turn.to_degrees(), 2.5, 1), // 1.8 before tissue round 14; 2.6
         (
@@ -1217,10 +1217,15 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 8.939), // 8.966
-        ("real elbow: fibre work, J", 9.023), // 9.048
-        ("hinged arm: time steps", 907.0),    // 741 (739 as grasp round 2 measured it)
-        ("real elbow: time steps", 2125.0),   // 2117 (2121 as grasp round 2 measured it)
+        // Grasp round 3's grip law and shoulder round 3's measured shares,
+        // re-measured together: 8.966 and 9.048 J at grasp round 2's
+        // constant squeeze; 741 and 2117 steps before both rounds (739 and
+        // 2121 as grasp round 2 measured them), 907 and 2125 after grasp
+        // round 3 alone, 729 and 2100 after shoulder round 3 alone.
+        ("hinged arm: fibre work, J", 8.939),
+        ("real elbow: fibre work, J", 9.023),
+        ("hinged arm: time steps", 897.0),
+        ("real elbow: time steps", 2094.0),
         ("largest slide, mm", 1.14),
         ("largest tip or twist, °", 2.5),              // 2.4
         ("deepest overlap, % of the cartilage", 21.0), // 20.5
