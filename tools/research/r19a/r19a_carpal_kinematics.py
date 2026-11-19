@@ -72,8 +72,8 @@ note = arith.note
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not args:
-        raise SystemExit(__doc__)
-    data = args[0]
+        print("no data directory given: reading the committed copy, models/ct/andreassen2026/")
+    data = L.data_dir_from(args)
     table = "--table" in sys.argv
 
     # ---------------------------------------------------------------- A. axes

@@ -5458,5 +5458,281 @@
         "note": "Atlas 16.6°; measured composite 5.9° (SD 3.3): ludewig2009 5.9 (SE 1, n 11); no other bone-level measurement read; adopted 5.7°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
       }
     ]
+  },
+  "carpus": {
+    "flexion": "wrist_flexion",
+    "deviation": "wrist_deviation",
+    "flexion_axis": [
+      0.1088911718,
+      0.1448558131,
+      0.9834426807
+    ],
+    "deviation_axis": [
+      0.9732531941,
+      0.1857912153,
+      -0.1351289922
+    ],
+    "reference_angles": [
+      0.0038760517,
+      0.0334656147
+    ],
+    "radiocarpal_centre": [
+      0.119034,
+      0.8021377,
+      0.2541118
+    ],
+    "midcarpal_centre": [
+      0.1203737051,
+      0.8007479615,
+      0.2557054872
+    ],
+    "coupling": {
+      "fe_per_fe": 0.61,
+      "fe_per_rud": -0.7,
+      "rud_per_fe": 0.0,
+      "rud_per_rud": 0.32
+    },
+    "coupling_range": {
+      "fe_per_fe": [
+        0.45,
+        0.84
+      ],
+      "fe_per_rud": [
+        -0.71,
+        -0.65
+      ],
+      "rud_per_rud": [
+        0.14,
+        0.4
+      ]
+    },
+    "row_meshes": [
+      "FJ3383",
+      "FJ3374",
+      "FJ3390",
+      "FJ3382"
+    ],
+    "seated": [
+      {
+        "mesh": "FJ3361",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0028304,
+          -0.0003753,
+          0.0044092
+        ]
+      },
+      {
+        "mesh": "FJ3367",
+        "rotation": [
+          [
+            0.9706,
+            0.2231,
+            -0.0899
+          ],
+          [
+            -0.2168,
+            0.9733,
+            0.0755
+          ],
+          [
+            0.1044,
+            -0.0538,
+            0.9931
+          ]
+        ],
+        "translation": [
+          -0.1480623,
+          0.0285467,
+          0.0357639
+        ]
+      },
+      {
+        "mesh": "FJ3374",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0026147,
+          0.0022343,
+          0.0079418
+        ]
+      },
+      {
+        "mesh": "FJ3382",
+        "rotation": [
+          [
+            0.995,
+            -0.0961,
+            -0.0276
+          ],
+          [
+            0.0996,
+            0.9294,
+            0.3553
+          ],
+          [
+            -0.0085,
+            -0.3563,
+            0.9343
+          ]
+        ],
+        "translation": [
+          0.0870349,
+          -0.0382632,
+          0.3058766
+        ]
+      },
+      {
+        "mesh": "FJ3383",
+        "rotation": [
+          [
+            0.755,
+            -0.2615,
+            0.6013
+          ],
+          [
+            0.4143,
+            0.901,
+            -0.1284
+          ],
+          [
+            -0.5082,
+            0.3461,
+            0.7886
+          ]
+        ],
+        "translation": [
+          0.0864098,
+          0.0629835,
+          -0.1563117
+        ]
+      },
+      {
+        "mesh": "FJ3388",
+        "rotation": [
+          [
+            0.9235,
+            0.3835,
+            -0.0104
+          ],
+          [
+            -0.3808,
+            0.9195,
+            0.0973
+          ],
+          [
+            0.0469,
+            -0.0859,
+            0.9952
+          ]
+        ],
+        "translation": [
+          -0.2897746,
+          0.0862089,
+          0.0707772
+        ]
+      },
+      {
+        "mesh": "FJ3389",
+        "rotation": [
+          [
+            0.9356,
+            0.353,
+            0.0117
+          ],
+          [
+            -0.3531,
+            0.9356,
+            0.0034
+          ],
+          [
+            -0.0098,
+            -0.0073,
+            0.9999
+          ]
+        ],
+        "translation": [
+          -0.2712081,
+          0.0954493,
+          0.012354
+        ]
+      },
+      {
+        "mesh": "FJ3390",
+        "rotation": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0015865,
+          0.0030528,
+          0.0057846
+        ]
+      }
+    ],
+    "provenance": [
+      {
+        "of": "coupling",
+        "kind": "measured",
+        "source": "andreassen2026data",
+        "note": "Measured (computed). Proximal row (the mean of scaphoid and lunate) against the capitate in 4-D CT of two living right wrists, pooled linear fit with one intercept per trial over 60 frames: flexion 0.61 (SE 0.02) per degree of wrist flexion and -0.70 (SE 0.03) per degree of ulnar deviation, ulnar deviation 0.32 (SE 0.01) per degree of ulnar deviation and -0.03 per degree of flexion, taken as 0 (andreassen2026data; R19a section 3.1; participants 1, F 39 y, deviation, and 3, F 29 y, flexion-extension). Midcarpal share 39 per cent of flexion and 68 per cent of deviation, within the living-wrist means (wolfe2000, rainbow2012: row 0.58 to 0.84 of flexion) and the cadaver deviation split (kaufmann2005: midcarpal 60 per cent radial, 86 ulnar). One pooled coefficient for flexion and extension until the Brown carpal database (akhbari2019, 120 wrists) is obtained; the asymmetry is unsettled (R19a section 3.3). Ranges: the spans over bones, participants and studies of R19a section 4.1."
+      },
+      {
+        "of": "radiocarpal_centre, midcarpal_centre",
+        "kind": "derived",
+        "source": "andreassen2026data",
+        "note": "Measured (computed). Radiocarpal centre 2 mm and midcarpal centre 4.5 mm distal to the capitate's proximal pole along the radius' long axis, scaled 0.95 to the atlas carpus: the scaphoid's and lunate's helical axes pass 1.6 to 3.6 mm from that pole, and the hand's flexion axes cross 4.0 to 4.7 mm distal to it, median scatter 1.5 to 2.1 mm (andreassen2026data; R19a sections 3.5 and 4.1; rainbow2012). Placed on the capitate as the hand carries it (carpus_seating.json, line_model). The midcarpal centre is the hand's joint centre of the rigid wrist (the capitate head), 1.6 mm from the measured one and within the axes' median scatter; it lies 2.5 mm from the radiocarpal centre."
+      },
+      {
+        "of": "seated",
+        "kind": "derived",
+        "source": "andreassen2026data",
+        "note": "Each carpal bone moved onto the mean relation of three living wrists' static CT to their radius, carried to the atlas hand's posture by the coupling, with every joint space inside the participants' range (tools/research/carpus1/carpus_reseat.py; carpus-round1.md section 2). For drawing and for the full carpus; the line model's hand is not moved."
+      }
+    ]
   }
 }

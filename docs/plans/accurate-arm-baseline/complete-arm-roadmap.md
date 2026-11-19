@@ -20,7 +20,7 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 |---|---|---|---|---|---|---|
 | Rigid skeleton (thorax, humerus, ulna, radius, hand as one body) | ✓ | ✓ | ✓ | ✓ | ◐ | ✓ |
 | Bone as a tissue (cortical, trabecular, marrow, periosteum, entheses) | ✓ r18f | ◐ ulna and radius bodies carry their own bone (line-model round wrist-hand) | ○ (rigid) | ○ | ○ | ○ |
-| Scapula, clavicle, carpals as moving bodies | ✓ r18c, r18d | ◐ scapula and clavicle re-posed to the measured rest and moved by the composite rhythm (shoulder round 1, `Girdle::Rhythm`, not yet the default); carpals: volume geometry | ◐ (the whole-arm task with the girdle moving closes its energy account) | ○ | ○ | ○ |
+| Scapula, clavicle, carpals as moving bodies | ✓ r18c, r18d | ◐ scapula and clavicle re-posed to the measured rest and moved by the composite rhythm (shoulder round 1, `Girdle::Rhythm`, not yet the default); carpals: the proximal row driven by the measured two-row coupling (carpus round 1, **default**), the atlas carpus re-seated on its radius from 4-D CT (`carpus_seating.json`; the hand's own 5 mm offset awaits a decision) | ◐ (the whole-arm task with the girdle moving closes its energy account) | ○ | ○ | ○ |
 | Line muscles, 45 from shoulder to wrist | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 3-D muscle, the 9 elbow muscles | ✓ | ✓ | ✓ | ◐ | ◐ | ✓ |
 | 3-D muscle, the other ~36 shoulder and forearm muscles | ✓ r14k | ◐ volume labels | ○ | ○ | ○ | ○ |
@@ -57,6 +57,12 @@ Each step lists what it waits for. Agents work in worktrees. The lead merges in 
 5. **3-D forearm muscles,** from volume labels to simulated bodies, in groups: the superficial flexors, the deep flexors, the extensors, then supinator and pronator quadratus. Waits for V1. The interosseous membrane follows R18d.
 6. **Tendon sheaths, retinacula and bursae** as sliding interfaces and pulleys (r14e, R18g). Waits for step 5.
 7. **Wrist and carpus:** carpal bodies, the DRUJ/TFCC and the carpal ligaments (R18d). Waits for step 5. This addresses the wrist-strength failure.
+   - **Stage 1 done** (carpus round 1, 2026-11-18, `reports/carpus-round1.md`):
+     - the CC BY 4.0 Andreassen 2026 data are committed (`models/ct/andreassen2026/`);
+     - the atlas carpus is re-seated on its radius, with every joint space inside the CT range;
+     - the proximal row is a driven body in the line model and the default; the hand keeps its measured centre, so the paths are unchanged.
+   - **Decisions open:** whether to move the hand 5.2 mm to its seated place, and the series form of the joints, which needs the wrist wraps re-derived.
+   - **Stage 2** (the eight bones with ligaments and cartilage contact, validated on T-C1 to T-C11) is planned in that report's section 4. It waits for the Brown database (T-C10; triquetrum, hamate and pisiform) and the `marques2021` meshes.
 8. **Shoulder girdle:** moving scapula and clavicle, GH capsule, ligaments, labrum and cartilage, AC/SC (R18c); then 3-D shoulder muscles. Waits for steps 2 and 5. Round 1 (2026-11-18, `reports/shoulder-round1-girdle.md`) built the kinematic girdle, the arch and six capsule lines in the line-muscle arm, behind `Girdle::Rhythm`; with it supraspinatus stays in range (0.47 to 1.47). Next: the owner's decision on making it the default; the scapula's own muscles (abduction strength falls to 0.21 of Holzbaur's men without them); a scapulothoracic surface; the labrum and cartilage in 3-D.
 9. **Hand:** first the minimum needed for grip, then the intrinsic muscles, finger joints, extensor hood and pulleys (R18e). Waits for step 7.
 10. **Nerves and vessels:** first as passive tethered bodies in the filler, then pressure loads and the mass of blood (R18a, R18b). Waits for step 3. The vessel geometry is ready: 15 repaired BodyParts3D vessels with centrelines and a junction table in `models/atlas/bodyparts3d/vessels_interim/` (`reports/vessels-geometry-interim.md`, section 6 lists what this step needs: a reader, a finer grid or centreline labelling, claim rules for vessel overlaps, the channel along the centrelines).

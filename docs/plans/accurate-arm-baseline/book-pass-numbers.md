@@ -543,6 +543,17 @@ Nothing on the default path changed (no Rust, model file or chapter). These are 
 - **`book/src/arm/anatomy.md`:94, "Brachialis … lies under biceps"**: stands. If the chapter gives sizes: the atlas's biceps is 2.2 times its brachialis by volume, where living young adults have them equal (`holzbaur2007vol`) and older men 1.6 to 1 (`vidt2012`).
 - **A future chapter on the labelled volume** (add to P13's list): where the atlas draws a muscle's insertion end inside bone, the overlap rule (bone, then ligament, wins) cuts that end back. The triceps medial head lost its olecranon insertion this way (0.47 against 6.77 cm²).
 
+## From carpus round 1 (the open 4-D CT data, the re-seated carpus, the two-row wrist; `reports/carpus-round1.md`)
+
+No chapter was changed. The default arm now has a driven proximal carpal row. The hand's motion and every muscle number are unchanged, bit for bit, so no quoted moment arm, strength or curl number moves.
+
+- **`book/src/arm/anatomy.md`:26** ("The model keeps the atlas's 27 bone surfaces of the wrist and hand and moves them as one body"): the hand now moves 23 of them. The scaphoid, lunate, triquetrum and pisiform form the **proximal row**, a sixth body with no freedom of its own. It turns 0.61 of the wrist's flexion and 0.32 of its ulnar deviation, and extends 0.70° per degree of ulnar deviation (R19a, `andreassen2026data`).
+- **`book/src/arm/anatomy.md`:30** ("Four joints connect the five bodies, and seven joint coordinates …") and **:222** ("The model has five bodies … two axes at the wrist: seven coordinates in all"): there are now six bodies and still seven coordinates. The wrist is described as two joints. The radiocarpal joint takes 61 % of flexion and 32 % of deviation; the midcarpal joint takes the rest. The hand still turns about one centre in the capitate head, where the measured axes cross.
+- **`book/src/muscle/whole-arm-1d.md`:66** ("The hand is one rigid piece in this model"): stands, since the hand still carries the distal row and the metacarpals. A clause could add that the proximal row moves with the hand's angles and that no muscle acts on it. Flexor carpi ulnaris pulls on the hand through the pisiform's ligaments.
+- **Glossary (`book/src/appendix/glossary/arm.md`):** new entries for **proximal carpal row**, **distal carpal row**, **radiocarpal joint**, **midcarpal joint**, **intercalated segment** and **coupling coefficient** (how many degrees a bone turns per degree the hand turns).
+- **R19a's proposed sections** ("Bones moved by their neighbours", "Finding the axis of a motion", "When is a group of bones one body?") and labs L1–L3 can now use the committed data in `models/ct/andreassen2026/` without a download.
+- **A future atlas or geometry chapter:** by the mean of three living wrists, the atlas's carpus sits 6.1 mm ulnar and 2.8 mm dorsal on its radius, and its hand 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal. Re-seated, every joint space falls inside the measured range (radiolunate 4.81 → 1.51 mm, against 0.78–1.55). See `carpus-round1.md` section 2.
+
 ## From joint round 6 (the atlas elbow's large-strain cartilage law; `reports/joint-round6.md`)
 
 The atlas elbow, which the chapters and labs run, now uses `bei2004`'s large-strain foundation law. Values are old → new as the labs read them; the old values are joint round 5's, so these lines replace that section's where they overlap:

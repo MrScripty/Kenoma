@@ -43,6 +43,11 @@ pub struct ArmDefinition {
     /// shoulder blade are part of the fixed thorax.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub girdle: Option<GirdleDefinition>,
+    /// The wrist as two joints in series, with the proximal carpal row
+    /// driven by the hand's two angles ([`crate::carpus`], carpus round 1).
+    /// Without it the wrist is one universal joint.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carpus: Option<crate::carpus::CarpusDefinition>,
 }
 
 /// The collar bone and shoulder blade turned by a shoulder rhythm: their

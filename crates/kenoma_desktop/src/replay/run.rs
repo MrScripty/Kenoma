@@ -473,13 +473,15 @@ fn place_bones(
         biomech_labs::arm_bone_surfaces(&atlas).map_err(|e| model("the bone surfaces", &e))?;
     let mut bones = Vec::with_capacity(surfaces.len());
     for (body_name, asset) in surfaces {
+        // A recording made with the rigid wrist has no proximal row: its
+        // bones ride with the hand (`Arm::carrier`).
         let body = arm
-            .body(&body_name)
+            .carrier(&body_name)
             .ok_or_else(|| ReplayError::Model(format!("the arm has no body `{body_name}`")))?;
         let obstacle = tissue
             .bones
             .iter()
-            .find(|bone| bone.atlas_file == asset.name && bone.body == body_name);
+            .find(|bone| bone.atlas_file == asset.name && bone.body == body.name);
         let (vertices, triangles) = match obstacle {
             Some(bone) => (
                 bone.surface

@@ -907,6 +907,23 @@ On `worktree-agent-a11cef1e602574f96` (base `f7f60017`, then merged with the lat
   - set the elbow-flexor shares from measurement on both sets (owner: choose the reference subject).
 - **Checks:** the p22 scripts pass. Clippy and `tools/book/sources.py check` were run after the merge. The workspace tests, book build and labcheck were not run (no Rust or book change). The atlas comparison curl was started and stopped before its result.
 
+## 2026-11-18 — Carpus round 1 (lane K): the open 4-D CT data, the re-seated carpus, the two-row wrist
+
+On `worktree-agent-a5c9d411ba9e8452e` (base `7f60d8cf`). Report: `reports/carpus-round1.md`. Commits `2667dc18`, `f17a763d`, `7d35a2dc` and the records.
+
+- **Item 1, data committed:** the CC BY 4.0 Andreassen 2026 subset (41 CSVs and 30 smoothed meshes, 6.5 MB) is in `models/ct/andreassen2026/`, with its licence, attribution, the record's README and a sha256 manifest (`tools/research/carpus1/andreassen_manifest.py`: 71 of 71). The R19a scripts read it by default: 322 of 322 and 452 of 452 values match.
+- **Item 2, carpus re-seated** (`tools/research/carpus1/carpus_reseat.py` → `models/atlas/bodyparts3d/carpus_seating.json`; the script reproduces the file from scratch). All 17 joint spaces end inside the participants' CT range, with no overlap:
+  - radiolunate 4.81 → 1.51 mm (CT 0.78–1.55);
+  - scaphoid turned 44°; five bones re-posed;
+  - the carpus moved 6.1 mm radially and 2.8 mm volarly.
+
+  **Finding:** the atlas hand sits 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal on the radius. With the hand held where it is, 8 of 17 gaps stay outside their range. The hand is not moved (owner decision).
+- **Item 3, two-row wrist, on by default** (`biomech_arm::carpus`; builder section `[carpus]`; seven register entries). A `proximal_row` body is driven by row FE = 0.61·FE − 0.70·RUD and row RUD = 0.32·RUD, about the radiocarpal centre 1.9 mm distal to the capitate's pole.
+  - The hand keeps its measured centre in the capitate head, so every tendon path, moment arm and wrist strength is the rigid wrist's, bit for bit (tested).
+  - Toggles: `with_rigid_wrist`, `with_series_wrist` (off: FCU and both FDS parts pass inside their wrap cylinders) and `with_row_coupling`.
+- **Item 4:** the stage-2 plan is in the report, section 4.
+- **Checks:** carpus tests 5 of 5 and unit tests pass; `atlas_forearm` 11 pass, with wrist strength failing on ulnar deviation as at the base; `arm_builder --check`, `sources.py check` and clippy (`biomech_arm`, `arm_builder`) are clean. Workspace tests (measure): 1,189 pass and 9 fail, the base's nine. Eight failures this round caused were fixed (mesh order in the labs; old recordings without the row, via `Arm::carrier`). `clippy --workspace` is clean, `./book/build.sh` built, and labcheck checked 100 laboratories with 0 failed.
+
 ## 2026-11-18 — Joint round 6 (lane J): the atlas elbow's cartilage law, the notch's measured arc, T1/T2/T6
 
 On `worktree-agent-ae14c7f86037f021d` (base `7f60d8cf`). Report: `reports/joint-round6.md`.
