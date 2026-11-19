@@ -196,7 +196,7 @@ The remaining excess lies in the finger and thumb muscles, which the strength ru
     - `an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured`.
   - **Failing already with the base's `arm.json` (2; checked by building the labs and the desktop on it):**
     - `every_lab_source_is_in_the_registry` failed on `8b5a3289` (the grasp's knuckle range note written as a joint's source). It passes on `426142cc`.
-    - `kenoma_desktop` headless `every_lab_renders_to_a_png…` and `every_lab_renders_as_a_whole_window`: "shoulder-girdle has no labels".
+    - `kenoma_desktop` headless `every_lab_renders_to_a_png…` and `every_lab_renders_as_a_whole_window`: "shoulder-girdle has no labels". After the base's lab-label fix (`3fcf7881`, merged last), `…as_a_whole_window` passes. `…to_a_png…` still fails on the shoulder-girdle lab's background pixel, with the base's `arm.json` as with this round's.
   - **Caused by this round, model (2):**
     - `fibre_lengths_stay_within_reach_over_the_ranges_of_motion`: palmaris longus reaches 0.398 in series (section 2.3).
     - `tissue_muscles::a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone`: the triceps tissue body pulls 0.825 of its line muscle half active at 11.9°, against more than 0.85. The cause runs as follows:
