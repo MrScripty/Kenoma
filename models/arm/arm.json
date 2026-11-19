@@ -4584,7 +4584,7 @@
         0.0,
         1.5707963268
       ],
-      "source": "Chosen. Flexion at the knuckles, lumped over the four fingers, from straight to 90 degrees; the functional range measured in 20 tasks is 19 to 71 degrees (bain2015, abstract) and the posture of daily activities 61 degrees (hume1990, abstract). Hyperextension is left out."
+      "source": "bain2015"
     },
     "mass": 0.1122894781,
     "centre_of_mass": [
@@ -4911,6 +4911,12 @@
         "kind": "derived",
         "source": "deleva1996",
         "note": "Derived. The hand segment's mass (deleva1996) is divided between the hand and the fingers as the atlas bones' volumes divide: the phalanges of the second to fifth digits against all the bones drawn with the hand. This assumes the soft tissue divides as the bone does, which no registered source measures; the fingers' inertia is their bones' at uniform density, scaled to that mass, so it is too small by about the soft tissue's spread (judgement). The hand and fingers together keep the segment's mass, centre and inertia."
+      },
+      {
+        "of": "range",
+        "kind": "chosen",
+        "source": "bain2015",
+        "note": "Chosen. Flexion at the knuckles, lumped over the four fingers, from straight to 90 degrees; the functional range measured in 20 tasks is 19 to 71 degrees (bain2015, abstract) and the posture of daily activities 61 degrees (hume1990, abstract). Hyperextension is left out."
       },
       {
         "of": "closure",

@@ -271,7 +271,9 @@ impl ArmDefinition {
             centre_of_mass: grasp.centre_of_mass,
             inertia: grasp.inertia,
             meshes: grasp.meshes.clone(),
-            source: "derived; see the grasp's provenance".into(),
+            // A registry id: the hand segment's mass the fingers' share is
+            // derived from (the grasp's provenance, "mass", says how).
+            source: "deleva1996".into(),
         });
         // The long finger tendons: their points on the hand give way to one
         // held point before the knuckles, the pulley there and the end on

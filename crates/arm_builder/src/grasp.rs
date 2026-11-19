@@ -314,7 +314,9 @@ pub fn build(
             axis: list(&axis),
             reference_angle: round(drawn),
             range: [round(range[0]), round(range[1])],
-            source: grasp.range_note.clone(),
+            // A registry id: the functional range the chosen one rests on
+            // (the note goes to the grasp's provenance, "range").
+            source: "bain2015".into(),
         },
         mass: round(mass),
         centre_of_mass: list(&centroid),
@@ -338,6 +340,12 @@ pub fn build(
                 kind: "derived".into(),
                 source: "deleva1996".into(),
                 note: grasp.mass_note.clone(),
+            },
+            Provenance {
+                of: "range".into(),
+                kind: "chosen".into(),
+                source: "bain2015".into(),
+                note: grasp.range_note.clone(),
             },
             Provenance {
                 of: "closure".into(),
