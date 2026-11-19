@@ -58,6 +58,7 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Lattice.lean` | Trilinear weights (sum to one, carry affine motions), the weight of a cut brick shared among its corners, copies of a brick for each piece of its material |
 | `Kenoma/Newton.lean` | A mass term or shift larger than the worst downward curvature makes the stiffness positive definite |
 | `Kenoma/Bone.lean` | The hollow section of a long bone: the round tube's exact hollow factor and its bounds |
+| `Kenoma/Attachment.lean` | Binding an attachment by area binds no more cubes than its area over the threshold |
 | `claims.toml` | The registry: one entry per theorem |
 | `check.sh` | Clean build and audit of every registered theorem |
 | `install_toolchain.sh` | Installs the pinned Lean release into `.tools/` |
