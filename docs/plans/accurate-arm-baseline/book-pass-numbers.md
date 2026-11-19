@@ -641,3 +641,16 @@ Every weight is now held in the grasp's handle by friction, not welded to the ha
 - **`book/src/joints/real-elbow.md`:142, :144 and :184** (the joint force in the curl): peak **529 N** at **30°**, **471 N** ulna on humerus and **74 N** radius on humerus; **272 N** holding at the end; **27.0** and **13.9** times the weight ("about twenty-seven times"). Deepest overlap **20.5 %** of the cartilage; slide 1.14 mm, tip or twist 2.4°; ligaments 2.3 mJ, cartilage **31.7 mJ**, plus 3.1 mJ in the handle. A sentence could be added: the finger flexors that hold the handle add about 40 N to the joint's peak. The likely reason is that FDS crosses the elbow (judgement: not separated by a run).
 - **`book/src/tissue/*` (the tissue curl; `solving/inertia.md`:106):** the re-recorded curl peaks at **110.3°**, ends **0.19°** off, strays at most **1.49°** (0.89° in the lead-in), **6.86 N·m** at the end (line muscles in the same state 15.74), 6,356 Newton iterations (9.4 a solve), 0.39 / 0.40 mm, fibres 12.64 J, 11.08 J on the skeleton.
 - **A future section on the grasp** (R18e's "the grasp, and holding by friction"). For 2 kg the squeeze is 33.8–34.1 N (N ≥ W/2μ, μ 0.29). The fingers close 0.29° past the handle's surface. In the curl FDS + FDP carry 58–119 N (welded: 28–33 N), and the tension across the wrist rises from 148 to 234 N. Known gaps: FDP:FDS 0.98 against 1.6, no FPL, abrupt tenodesis.
+
+## From tissue round 15 (the forearm's muscles beside the bodies; `reports/tissue-round15-line-muscles.md`)
+
+The tissue arm now has the 22 forearm and hand muscles without bodies as line muscles beside its nine bodies. This is the default. `TISSUE_PATH=line-muscles=omit` gives grasp round 2's numbers, which the item above quotes. These items replace that item's tissue-curl numbers.
+
+- **`book/src/solving/inertia.md`:106** (the tissue curl):
+  - the curl peaks at **110.2°** and ends **0.12°** off, at most **1.48°** from the path (0.98° in the lead-in);
+  - at the end the tissue gives **5.81 N·m** and the forearm's line muscles **1.15 N·m** more;
+  - **5,573** Newton steps (8.3 a solve); 0.40 / 0.40 mm;
+  - fibres **11.66 J**; on the skeleton, **10.33 J** from the tissue and 0.74 J from the line muscles.
+  - A sentence should say that the forearm's other muscles have no bodies yet: they pull beside the bodies as the line model's muscles and touch nothing.
+- **Wherever the tissue arm is described as nine muscles moving the elbow** (`solving/coupling.md`:130, and the tissue chapters that introduce the arm of bodies): the elbow is moved by the nine bodies and the forearm's 22 line muscles. The line muscles carry up to 1.2 N·m of the elbow moment, about a sixth of the holding moment at 110°, and pronate the held forearm by 0.3–0.4 N·m.
+- **A future section on the grasp:** in the tissue curl FDS + FDP carry up to 98.5 N halfway through the move, and FDS's pull across the elbow is at most 0.14 N·m. Most of the forearm muscles' elbow moment comes from the wrist flexors and extensors that arise at the epicondyles.

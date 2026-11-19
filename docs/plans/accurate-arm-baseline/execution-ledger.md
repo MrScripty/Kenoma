@@ -1005,3 +1005,22 @@ On `worktree-agent-ac665876ce2facb19` (base `24657581`). Report: `reports/grasp-
 - **2 kg tissue curl: MET**, 110.3°, 0.19° off, stray 1.49°, 6,356 iterations, 0.39 / 0.40 mm; recording rewritten.
 - **Known gaps (H2, after the carpus):** FDP:FDS 0.98 against 1.6; no FPL; abrupt tenodesis. The squeeze is constant at the motion's largest need, with no safety margin.
 - **Checks:** workspace (measure profile) 1,212 passed, 8 failed (all eight are tissue round 14's known failures); welded runs reproduce the base exactly; clippy clean; `arm_builder --check` and `sources.py check` pass; `./book/build.sh` built; labcheck 100, 0 failed. Book items are in `book-pass-numbers.md`.
+
+## 2026-11-18 — Tissue round 15 (lane T2): the forearm's muscles without bodies as line muscles beside the tissue
+
+On `worktree-agent-a1afe2ed2e63b986b` (base `6c0d1dd7`). Report: `reports/tissue-round15-line-muscles.md`. Approved by the owner on 2026-11-18.
+
+- **Built, the default:** the 22 forearm and hand muscles without a body pull on the tissue elbow's skeleton as line muscles, with their full paths, activations and forces. The selection is `tissue_arm::forearm_line_muscles`: a path point on the ulna or beyond, and no tissue body. The coupling is `tissue_elbow::LineMuscles` with `biomech::tissue::motion::Drive::step_applying`. The nine bodies stay bodies only. The controller's line model has the 9 + 22, with the grasp free and held on the handle (finger flexors 118.5 N at 20°; the line model gives 119 N). Their work is in the account (`WorkAccount::line_muscles`).
+- **Toggle:** `ElbowSettings::line_muscles`; `TISSUE_PATH=line-muscles=omit`. Omitted, the curl reproduces grasp round 2 bit for bit: the recording is byte-identical.
+- **2 kg tissue curl: MET.**
+  - Peak 110.2°, 0.12° off, stray 1.48° (lead-in 0.98°), 0.40 / 0.40 mm.
+  - 5,573 Newton iterations (6,356 omitted).
+  - Moment at the end: 5.81 N·m from the tissue plus 1.15 N·m from the line muscles.
+  - Fibre work 11.66 J (12.64 omitted). On the skeleton: 10.33 J from the tissue and 0.744 J from the line muscles. The account closes to 0.0001 J.
+  - The bodies' activations fall by 9–14 %. Re-recorded.
+- **Moments of the 22:**
+  - Elbow: −0.27 to +1.19 N·m together, mostly from ECRB, FCR, FCU, PL, ECU and ED (FDS at most 0.14).
+  - Forearm rotation: +0.32 to +0.40 N·m, pronating (FDS gives most), carried by the held joint.
+  - The per-muscle table is in the report, section 3.
+- **Limit:** the line muscles exert no tissue contact until roadmap step 5 gives them bodies. As each group gets bodies, it leaves the line set by itself.
+- **Checks:** workspace (measure profile) 1,213 passed, 8 failed (the base's eight known failures; the new pass is this round's fast test); the omitted curl's recording is byte-identical to grasp round 2's; clippy clean; `./book/build.sh` built; labcheck 100, 0 failed. Book items are in `book-pass-numbers.md`.
