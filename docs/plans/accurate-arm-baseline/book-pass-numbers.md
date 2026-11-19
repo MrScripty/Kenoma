@@ -751,3 +751,12 @@ Written on `feature/accurate-arm-baseline` at `9b941036`. Other lanes change the
   - `muscle/whole-arm-1d.md` ≈ line 322: "[What the model leaves out](../arm/limits.md) sorts everything below by how far each part of the model can be trusted" → "gathers everything below with the model's failing comparisons and calibrations". The chapter groups by kind (missing tissues, failing comparisons, calibrations, one person, imaging); it does not rank by trust.
   - `solving/coupling.md` defines the bound node; `tissue/attachment.md`, earlier in reading order, now defines it first. The glossary entry stays in `glossary/solving.md`; move it to `glossary/tissue.md` if the glossary is to follow first use.
   - `tissue/muscle-3d.md` (Stage 5, a stub, not this pass's) is linked from `attachment.md` as the chapter of the 2 kg curl.
+
+## From joint round 7 (the notch's cartilage outline, T6's film threshold, the notch on MULTIS; `reports/joint-round7.md`)
+
+Only the seated elbow changed. The chapters run the atlas elbow, so no printed lab number moves. The sentences below would change or could be added.
+
+- **`book/src/joints/surfaces.md`:188** ("the notch of the ulna is the trochlea's cartilage surface again, moved outward by a small gap, over the half turn and the width that the atlas ulna covers"). For the seated elbow the notch now runs on past the bony tips by the cartilage that covers them: 6° at the olecranon and 9° at the coronoid (`giannicola2015`, abstract), 206° in all. The atlas elbow is unchanged.
+- **`book/src/joints/surfaces.md`:182** (the cartilage of the two bones together is 1.87 mm, `miyamura2019`). A check could be added: on fat-suppressed MRI of three donated arms (MULTIS), the cartilage between the olecranon and the back of the trochlea is 1.5 mm (1.1–1.8). That is `miyamura2019`'s 0.78 + 0.82 mm for that part of the joint. The model's 1.87 mm is its mean over the whole notch.
+- **If a chapter describes the notch's size:** on CT of the same three arms the bony notch is 19–23 mm wide and 744–1,120 mm² in area. That is 11–12 times the square of its groove's radius; the model's is 9 times. The model's notch stops 6.7 mm lateral of the groove, where the real one runs on 9.5–11.5 mm.
+- **If a chapter quotes `smithson2021`'s contact areas (76–77 mm²):** they were read by a pressure film that registers only above a threshold. For the film used, at its listed range and default setting, that is 162 kPa (3 of 255 counts of 2,000 psi). The seated model's area above it is 12–30 % less than its whole contact.
