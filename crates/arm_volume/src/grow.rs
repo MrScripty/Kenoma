@@ -102,10 +102,13 @@ struct Member {
     fixed: bool,
     target: f64,
     count: usize,
-    /// The layers in which its section is at least a quarter of its
-    /// largest (its belly, the tissue builder's rule): the only layers it
-    /// gives voxels from, so that its tendons and their attachments stay.
-    belly: Vec<bool>,
+    /// Per layer, how many voxels it may still give: in its belly (the
+    /// layers where its section is at least a quarter of its largest, the
+    /// tissue builder's rule) its surplus shared in proportion to the
+    /// section, so that it shrinks evenly along its length and keeps the
+    /// shape of its profile; none elsewhere, so that its tendons and their
+    /// attachments stay.
+    allowance: Vec<usize>,
 }
 
 const STEPS: usize = 26;
@@ -244,13 +247,28 @@ pub fn by_share(
                 }
             }
             let largest = areas.iter().copied().max().unwrap_or(0);
+            let belly: Vec<usize> = areas
+                .iter()
+                .map(|&a| if 4 * a >= largest { a } else { 0 })
+                .collect();
+            let in_belly: usize = belly.iter().sum();
+            let surplus = (before as f64 - target).max(0.0);
             members.push(Member {
                 group: g,
                 basis: rule.basis,
                 fixed: m.fixed,
                 target,
                 count: before,
-                belly: areas.iter().map(|&a| 4 * a >= largest).collect(),
+                allowance: belly
+                    .iter()
+                    .map(|&a| {
+                        if in_belly == 0 {
+                            0
+                        } else {
+                            (surplus * a as f64 / in_belly as f64).ceil() as usize
+                        }
+                    })
+                    .collect(),
             });
             logs.push(ShareLog {
                 group: rule.name.clone(),
@@ -287,7 +305,7 @@ pub fn by_share(
             && !giver.fixed
             && members[r].group == giver.group
             && !space.thin[at]
-            && giver.belly[at / layer_size]
+            && giver.allowance[at / layer_size] > 0
             && (giver.count as f64) > giver.target
     };
 
@@ -348,6 +366,7 @@ pub fn by_share(
                 continue;
             };
             members[d].count -= 1;
+            members[d].allowance[k] -= 1;
             logs[d].given += 1;
             if let Some(m) = member_of[source as usize] {
                 logs[m].from_members += 1;

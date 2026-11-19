@@ -465,7 +465,7 @@ pub fn write(
         }
         let _ = writeln!(
             r,
-            "\nGap taken by the nearest muscle because no muscle below its share could reach it: {:.1} cm³. A member gives voxels only from its belly (the layers where its section is at least a quarter of its largest) and never its tendon. Moved afterwards to keep each muscle in one piece (cm³): {}.",
+            "\nGap taken by the nearest muscle because no muscle below its share could reach it: {:.1} cm³. A member gives voxels only from its belly (the layers where its section is at least a quarter of its largest), in each layer its surplus in proportion to the section there (so that it shrinks evenly along its length), and never its tendon. Moved afterwards to keep each muscle in one piece (cm³): {}.",
             volume.log.grown_unshared as f64 * voxel_cm3,
             if volume.log.share_pieces_moved.is_empty() {
                 "none".to_string()
