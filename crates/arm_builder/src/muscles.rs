@@ -188,10 +188,19 @@ type Level = (Vector3<f64>, Vector3<f64>);
 ///   centre, where the head ends: there the long tendon of biceps lies in
 ///   its groove between the tubercles, and the deltoid closes round the
 ///   bone.
+/// - `radial_styloid`, `ulnar_styloid` (carpus round 3): the tips of the
+///   styloid processes, where the first compartment of the extensor
+///   retinaculum lies on the radius and where the subsheath of extensor
+///   carpi ulnaris ends on the ulna (shoap2024: 0.5 mm proximal to the tip).
+/// - `wrist_centre` (carpus round 3): the plane through the wrist's centre
+///   across the forearm, over the proximal row, where the extensor
+///   retinaculum, fixed to the triquetrum and pisiform and not to the ulna,
+///   holds the tendon of extensor carpi ulnaris to the carpus.
 fn levels(
     frames: &Frames,
     bones: &BTreeMap<String, Bone>,
     head_radius: f64,
+    styloids: (Vector3<f64>, Vector3<f64>),
 ) -> Result<BTreeMap<&'static str, Level>, BuildError> {
     let arm = (frames.elbow - frames.shoulder).normalize();
     let forearm = (frames.wrist - frames.elbow).normalize();
@@ -214,16 +223,138 @@ fn levels(
         ("flexor_retinaculum", (retinaculum, hand)),
         ("knuckle", (frames.knuckle, hand)),
         ("humeral_neck", (frames.shoulder + arm * head_radius, arm)),
+        ("radial_styloid", (styloids.0, forearm)),
+        ("wrist_centre", (frames.wrist, forearm)),
+        ("ulnar_styloid", (styloids.1, forearm)),
     ]))
 }
 
 /// Measures one muscle's attachments and centreline on its atlas surface.
+/// Carpus round 3: the part of a contact area furthest from a joint's axis
+/// (`elbow`: a point on it and its unit direction) whose centre lies at the
+/// measured distance `band.distance_mm` from it: every vertex at least t
+/// from the axis, t found by bisection. A broad attachment wraps round its
+/// bone, so the centre of a band of vertices lies nearer the axis than they
+/// do; cutting the area at t keeps the far part whole.
+///
+/// Where the attachment continues beyond the bone onto a septum that the
+/// atlas does not draw (`band.beyond_bone`) and no part of the bone's area
+/// reaches the distance, the whole area's centre is moved up the arm
+/// (`elbow.2`, the unit direction towards the shoulder) until it does; the
+/// point is then returned as well.
+#[allow(clippy::type_complexity)]
+fn within_band(
+    muscle: &MuscleSpec,
+    end: &str,
+    surface: &Surface,
+    vertices: &[usize],
+    band: &crate::spec::AxisBandSpec,
+    elbow: (&Vector3<f64>, &Vector3<f64>, &Vector3<f64>),
+) -> Result<(Vec<usize>, Option<Vector3<f64>>, String), BuildError> {
+    if band.joint != "elbow" {
+        return Err(spec_error(
+            muscle,
+            format!(
+                "`from_axis` measures from the elbow only, not `{}`",
+                band.joint
+            ),
+        ));
+    }
+    let (point, axis, up) = elbow;
+    let from_axis = |p: &Vector3<f64>| across(&(p - point), axis).norm() * 1e3;
+    let distance = |v: usize| from_axis(&surface.mesh.vertices()[v]);
+    let beyond = |t: f64| -> Vec<usize> {
+        vertices
+            .iter()
+            .copied()
+            .filter(|&v| distance(v) >= t)
+            .collect()
+    };
+    let centre_at = |list: &[usize]| surface.centre_of(list).map(|c| from_axis(&c));
+    let (least, most) = vertices
+        .iter()
+        .map(|&v| distance(v))
+        .fold((f64::INFINITY, 0.0_f64), |(a, b), d| (a.min(d), b.max(d)));
+    let whole = centre_at(vertices).unwrap_or(f64::NAN);
+    let out_of_reach = || {
+        spec_error(
+            muscle,
+            format!(
+                "no part of its {end} area has its centre {:.1} mm from the elbow's axis (the \
+                 area spans {least:.1} to {most:.1} mm, its centre {whole:.1} mm)",
+                band.distance_mm
+            ),
+        )
+    };
+    let (mut low, mut high) = (least, most);
+    if centre_at(&beyond(low)).ok_or_else(out_of_reach)? > band.distance_mm {
+        return Err(out_of_reach());
+    }
+    for _ in 0..60 {
+        let middle = 0.5 * (low + high);
+        match centre_at(&beyond(middle)) {
+            Some(found) if found < band.distance_mm => low = middle,
+            _ => high = middle,
+        }
+    }
+    let taken = beyond(low);
+    let after = centre_at(&taken).ok_or_else(out_of_reach)?;
+    if (after - band.distance_mm).abs() > 1.0 {
+        // No part of the bone's area has its centre there.
+        let Some(tissue) = &band.beyond_bone else {
+            return Err(out_of_reach());
+        };
+        let centre = surface.centre_of(vertices).ok_or_else(out_of_reach)?;
+        // |across(c - P + s up)| = d, the root with s >= 0.
+        let (c, u) = (across(&(centre - point), axis), across(up, axis));
+        let target = band.distance_mm * 1e-3;
+        let (qa, qb, qc) = (u.dot(&u), 2.0 * c.dot(&u), c.dot(&c) - target * target);
+        let root = (qb * qb - 4.0 * qa * qc).max(0.0).sqrt();
+        let step = (-qb + root) / (2.0 * qa);
+        if !(step >= 0.0 && step.is_finite()) {
+            return Err(out_of_reach());
+        }
+        let moved = centre + up * step;
+        return Ok((
+            vertices.to_vec(),
+            Some(moved),
+            format!(
+                "{end} at the measured distance from the elbow's axis ({}): the atlas contact \
+                 area spans {least:.1} to {most:.1} mm from the axis, its centre {whole:.1} mm, \
+                 and no far part of it has its centre there (the nearest {after:.1} mm); the \
+                 attachment continues beyond the bone ({tissue}), so the area's centre is moved \
+                 {:.1} mm up the arm, to {:.1} mm from the axis ({})",
+                band.source,
+                step * 1e3,
+                from_axis(&moved),
+                band.note
+            ),
+        ));
+    }
+    let area = |list: &[usize]| list.iter().map(|&v| surface.area[v]).sum::<f64>() * 1e4;
+    Ok((
+        taken.clone(),
+        None,
+        format!(
+            "{end} at the measured distance from the elbow's axis ({}): the atlas contact area \
+             spans {least:.1} to {most:.1} mm from the axis, its centre {whole:.1} mm; the part \
+             at least {low:.1} mm from it, {:.1} of {:.1} cm², is taken, its centre {after:.1} \
+             mm ({})",
+            band.source,
+            area(&taken),
+            area(vertices),
+            band.note
+        ),
+    ))
+}
+
 fn measure(
     muscle: &MuscleSpec,
     surface: &Surface,
     bones: &BTreeMap<String, Bone>,
     reach: f64,
     earlier: &BTreeMap<String, Measured>,
+    elbow: (&Vector3<f64>, &Vector3<f64>, &Vector3<f64>),
 ) -> Result<(Measured, Vec<String>), BuildError> {
     let mut notes = Vec::new();
     let bone = |name: &str| {
@@ -243,24 +374,47 @@ fn measure(
             .collect()
     };
     let mut patches = BTreeMap::new();
+    if muscle.insertion.from_axis.is_some()
+        || (muscle.origin.from_axis.is_some() && muscle.origin.same_as.is_some())
+    {
+        return Err(spec_error(
+            muscle,
+            "`from_axis` is for an origin measured on its own surface",
+        ));
+    }
 
     let (origin, sources) = match &muscle.origin.same_as {
         Some(name) => (other(name)?.origin, Vec::new()),
         None => {
             let touching = surface.touching(bone(&muscle.origin.bone)?, reach);
-            let centre = surface.centre_of(&touching).ok_or_else(|| {
-                spec_error(
-                    muscle,
-                    format!("its surface does not touch the {}", muscle.origin.bone),
-                )
-            })?;
+            // The centreline still starts from the whole area; only the
+            // attachment point moves to the measured part of it.
+            let mut moved_to = None;
+            let attached = match &muscle.origin.from_axis {
+                None => touching.clone(),
+                Some(band) => {
+                    let (taken, point, note) =
+                        within_band(muscle, "origin", surface, &touching, band, elbow)?;
+                    notes.push(note);
+                    moved_to = point;
+                    taken
+                }
+            };
+            let centre = moved_to
+                .or_else(|| surface.centre_of(&attached))
+                .ok_or_else(|| {
+                    spec_error(
+                        muscle,
+                        format!("its surface does not touch the {}", muscle.origin.bone),
+                    )
+                })?;
             let area: f64 = touching.iter().map(|&v| surface.area[v]).sum();
             notes.push(format!(
                 "origin: {:.1} cm² of surface on the {}",
                 area * 1e4,
                 muscle.origin.bone
             ));
-            patches.insert(End::Origin, patch(&touching));
+            patches.insert(End::Origin, patch(&attached));
             (centre, touching)
         }
     };
@@ -398,7 +552,23 @@ fn measure(
                     let at: Vec<Vector3<f64>> = points.iter().map(|(p, _)| *p).collect();
                     let area: Vec<f64> = points.iter().map(|(_, a)| *a).collect();
                     let all: Vec<usize> = (0..points.len()).collect();
-                    let chosen = crate::muscle_parts::band(&all, &at, &area, &way, part);
+                    // Shoulder round 5: bands along the footprint's length,
+                    // front first, where the spec asks.
+                    let along = muscle
+                        .insertion
+                        .footprint
+                        .as_ref()
+                        .filter(|f| f.bands_along_length)
+                        .map(|_| crate::muscle_parts::along_length(points))
+                        .map(|w| w.ok_or_else(|| spec_error(muscle, "its footprint has no length")))
+                        .transpose()?;
+                    let chosen = crate::muscle_parts::band(
+                        &all,
+                        &at,
+                        &area,
+                        along.as_ref().unwrap_or(&way),
+                        part,
+                    );
                     let band_area: f64 = chosen.iter().map(|&v| area[v]).sum();
                     if band_area <= 0.0 {
                         return Err(spec_error(muscle, "an empty band of its footprint"));
@@ -948,7 +1118,15 @@ pub fn build(
     };
     let rig = Rig::new(skeleton)?;
     let head_radius = atlas.fitted_radius("humeral_head")?;
-    let levels = levels(frames, &bones, head_radius)?;
+    let levels = levels(
+        frames,
+        &bones,
+        head_radius,
+        (
+            atlas.landmark("radial_styloid_tip")?,
+            atlas.landmark("ulnar_styloid_tip")?,
+        ),
+    )?;
 
     let mut report = Vec::new();
     for (name, (point, direction)) in &levels {
@@ -978,7 +1156,18 @@ pub fn build(
             None => None,
         };
         let (mut found, mut notes) = match (&surface, &muscle.borrowed) {
-            (Some((_, surface)), None) => measure(muscle, surface, &bones, reach, &measured)?,
+            (Some((_, surface)), None) => measure(
+                muscle,
+                surface,
+                &bones,
+                reach,
+                &measured,
+                (
+                    &frames.elbow,
+                    &frames.elbow_axis,
+                    &(frames.shoulder - frames.elbow).normalize(),
+                ),
+            )?,
             (None, Some(path)) => {
                 let mapping = mappings.get(&path.model).ok_or_else(|| {
                     spec_error(muscle, format!("no borrowed model `{}`", path.model))
@@ -1158,6 +1347,29 @@ pub fn build(
                         muscle,
                         "a held point needs either `from_proximal_end_mm` or `level`",
                     ))
+                }
+            };
+            // Carpus round 3: the tendon where research places it in front
+            // of or behind the wrist's flexion axis.
+            let at = match &via.palmar_of_wrist_axis {
+                None => at,
+                Some(offset) => {
+                    let forearm = (frames.wrist - frames.elbow).normalize();
+                    let mut palmar = forearm.cross(&frames.wrist_flexion_axis).normalize();
+                    // Forward in the atlas pose (palm forward) is +x.
+                    if palmar.x < 0.0 {
+                        palmar = -palmar;
+                    }
+                    let drawn = (at - frames.wrist).dot(&palmar);
+                    notes.push(format!(
+                        "the held point moved from {:.1} to {:.1} mm in front of the wrist's \
+                         flexion axis ({}: {})",
+                        drawn * 1e3,
+                        offset.mm,
+                        offset.source,
+                        offset.note
+                    ));
+                    at + palmar * (offset.mm * 1e-3 - drawn)
                 }
             };
             found.holds.push(PointDefinition {

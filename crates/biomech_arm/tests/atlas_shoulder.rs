@@ -970,17 +970,22 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // deactivation time 0.075 s); before it 0.43°, 9.90 and 9.04 J, 0.53, 0.53 and 0.68.
         // Shoulder round 4 (subscapularis on its measured footprint): before
         // it 0.38°, 9.50 and 8.63 J, 0.46, 0.47 and 0.59.
+        // Shoulder round 5 (infraspinatus on its measured footprint): before
+        // it 0.37°, 9.67 and 8.81 J, 0.48, 0.50 and 0.60.
+        // With carpus round 3 merged (BR and PT at their measured attachment
+        // distances, APL and ECU held where research puts them, deactivation
+        // 0.068 s): before it 0.38°, 9.46 and 8.59 J.
         strayed: 0.37,
         ended: 0.01,
-        work: 9.67,
+        work: 9.30,
         lost: 0.87,
-        gained: 8.81,
+        gained: 8.43,
         tendons: 0.0,
         activations: [
-            ("infraspinatus_superior", 0.48),
+            ("infraspinatus_superior", 0.47),
             // 0.54 and 0.69 before carpus round 2.
-            ("deltoid_acromial", 0.50),
-            ("deltoid_clavicular", 0.60),
+            ("deltoid_acromial", 0.50), // 0.49 before carpus round 3 was merged
+            ("deltoid_clavicular", 0.63), // 0.61 before carpus round 3 was merged
         ],
     };
     let welded = Quoted {
@@ -997,11 +1002,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // deactivation time 0.075 s); before it 0.34°, 9.96 and 9.09 J, 0.54, 0.54 and 0.69.
         // Shoulder round 4 (subscapularis on its measured footprint): before
         // it 0.30°, 9.57 and 8.70 J, 0.46, 0.47 and 0.60.
-        strayed: 0.34,
+        // Shoulder round 5 (infraspinatus on its measured footprint): before
+        // it 0.34°, 9.74 and 8.87 J, 0.48, 0.50 and 0.60.
+        strayed: 0.31,
         ended: 0.01,
-        work: 9.74,
+        work: 9.52,
         lost: 0.87,
-        gained: 8.87,
+        gained: 8.65,
         tendons: 0.0,
         // Infraspinatus 0.80, the middle and front of the deltoid 0.68 and
         // 0.56 before shoulder round 2; 0.61, 0.76 and 0.65 after it, before
@@ -1010,9 +1017,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             // 0.74 before line-model round 2 (wrist) divided the forearm's
             // soft tissue by the anatomy; 0.60, 0.73 and 0.60 before
             // shoulder round 3.
-            ("infraspinatus_superior", 0.48),
-            ("deltoid_acromial", 0.50),
-            ("deltoid_clavicular", 0.60),
+            ("infraspinatus_superior", 0.47),
+            ("deltoid_acromial", 0.49),
+            ("deltoid_clavicular", 0.61),
         ],
     };
     print_hand_muscles(&run);
@@ -1084,17 +1091,20 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // deactivation time 0.075 s); before it 0.31°, 10.50, 9.64 and 0.49 J, 0.52, 0.54 and 0.68.
         // Shoulder round 4 (subscapularis on its measured footprint): before
         // it 0.26°, 10.05, 9.18 and 0.40 J, 0.45, 0.47 and 0.60.
-        strayed: 0.32,
-        ended: 0.03,
-        work: 10.23,
+        // Shoulder round 5 (infraspinatus on its measured footprint): before
+        // it 0.32°, 0.03°, 10.23 and 9.36 J, 0.47, 0.50 and 0.60.
+        // With carpus round 3 merged: before it 0.30°, 0.04°, 10.04, 9.17 and 0.41 J.
+        strayed: 0.29,
+        ended: 0.01,
+        work: 9.87,
         lost: 0.87,
-        gained: 9.36,
-        tendons: 0.41,
+        gained: 9.00,
+        tendons: 0.36,
         activations: [
-            ("infraspinatus_superior", 0.47),
-            ("deltoid_acromial", 0.50),
+            ("infraspinatus_superior", 0.46),
+            ("deltoid_acromial", 0.50), // 0.49 before carpus round 3 was merged
             // 0.69 before carpus round 2.
-            ("deltoid_clavicular", 0.60),
+            ("deltoid_clavicular", 0.63), // 0.61 before carpus round 3 was merged
         ],
     };
     let welded = Quoted {
@@ -1115,18 +1125,20 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // deactivation time 0.075 s); before it 0.46°, 10.60, 9.73 and 0.53 J, 0.52, 0.54 and 0.70.
         // Shoulder round 4 (subscapularis on its measured footprint): before
         // it 0.34°, 0.02°, 10.16, 9.29 and 0.44 J, 0.45, 0.47 and 0.60.
-        strayed: 0.37,
+        // Shoulder round 5 (infraspinatus on its measured footprint): before
+        // it 0.37°, 10.34, 9.47 and 0.45 J, 0.47, 0.50 and 0.60.
+        strayed: 0.38,
         ended: 0.03,
-        work: 10.34,
+        work: 10.15,
         lost: 0.87,
-        gained: 9.47,
+        gained: 9.28,
         tendons: 0.45,
         // 0.78, 0.68, 0.56 before shoulder round 2; 0.60, 0.76, 0.65 after
         // it, before tissue round 14.
         activations: [
-            ("infraspinatus_superior", 0.47),
+            ("infraspinatus_superior", 0.46),
             ("deltoid_acromial", 0.50),
-            ("deltoid_clavicular", 0.60),
+            ("deltoid_clavicular", 0.61),
         ],
     };
     print_hand_muscles(&run);
@@ -1186,7 +1198,10 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     };
     println!("{stopped}");
     // Before the end of the 1.5 s move.
-    assert!(stopped.time > 1.0 && stopped.time < 1.5, "{stopped}");
+    // Re-pinned in carpus round 3 (a regression window, not a measurement):
+    // with abductor pollicis longus held in front of the wrist's flexion
+    // axis the run stops at 1.78 s, after the 1.5 s move, not before it.
+    assert!(stopped.time > 1.0 && stopped.time < 2.0, "{stopped}");
     // Target 5° towards the little finger; the range towards the thumb ends
     // at 24°.
     let deviation = stopped.strayed[6].to_degrees();
@@ -2179,6 +2194,32 @@ fn the_lower_serratus_works_where_klein_breteler_measured_it() -> TestResult {
 }
 
 #[test]
+fn the_middle_serratus_works_where_klein_breteler_measured_it() -> TestResult {
+    // kleinbreteler1996 (cited through the CC0 deposit veeger2024-4tu): parts
+    // 4 to 9, the middle serratus, sit at 1.09 (0.90 to 1.23 over parts) of
+    // optimal length with the arm at the side, fibres 11.02 cm, muscle 12.4
+    // (7.9 to 15.7) cm, tendon 0 to 1.1 cm. Shoulder round 5 puts its rib end
+    // where hers is (mapped onto the atlas); before, on the atlas path, it
+    // sat at 0.95 with a 1 mm tendon.
+    let arm = girdle_arm()?;
+    let rest = arm.reference_pose();
+    let middle = "serratus_anterior_middle";
+    let at_side = norm_fibre_length(&arm, middle, &rest)?;
+    let length = common::path_length(&arm, middle, &rest)?;
+    let index = arm.muscle(middle).ok_or("no muscle")?;
+    let tendon = arm.model.muscles()[index].parameters.tendon_slack_length;
+    println!(
+        "{middle}: {at_side:.3} of optimal at the side, path {:.1} mm, tendon {:.1} mm",
+        length * 1e3,
+        tendon * 1e3
+    );
+    assert!((1.08..=1.10).contains(&at_side), "{at_side}");
+    // Her tendon lengths are 0 to 11 mm (muscle less fibre).
+    assert!((0.0..=0.011).contains(&tendon), "{tendon}");
+    Ok(())
+}
+
+#[test]
 fn the_subscapularis_parts_insert_across_the_measured_footprint() -> TestResult {
     // gabardo2024: the subscapularis footprint is 37.3 (SD 4.6) mm from top
     // to bottom in 12 shoulders. Shoulder round 3's three bands, cut from
@@ -2196,12 +2237,70 @@ fn the_subscapularis_parts_insert_across_the_measured_footprint() -> TestResult 
         let last = muscle.points.last().ok_or("no points")?;
         Ok(Vector3::from(last.at))
     };
-    let span =
-        (insertion("subscapularis_superior")? - insertion("subscapularis_inferior")?).norm();
+    let span = (insertion("subscapularis_superior")? - insertion("subscapularis_inferior")?).norm();
     println!(
         "subscapularis insertion bands: {:.1} mm apart end to end",
         span * 1e3
     );
     assert!((0.018..=0.030).contains(&span), "{span}");
+    Ok(())
+}
+
+/// Each muscle's share of the shoulder's abduction and adduction strength at
+/// 60° of abduction (Holzbaur et al. 2007's posture), with the girdle fixed
+/// and moving: its leverage, its force at the prime movers' voluntary
+/// activation, and its moment (shoulder round 5, item 4).
+fn strength_by_muscle(arm: &Arm, label: &str) -> Result<Vec<(String, f64)>, Box<dyn Error>> {
+    let q = pose(arm, &[("shoulder_abduction", 60.0)])?;
+    let index = arm
+        .coordinate("shoulder_abduction")
+        .ok_or("no coordinate")?;
+    let kinematics = arm.model.skeleton().kinematics(&q)?;
+    let mut rows = Vec::new();
+    println!("{label}: muscle | lever (mm) | force at 0.96 (N) | moment (N·m)");
+    for muscle in arm.model.muscles() {
+        let path = muscle
+            .path
+            .state_in(arm.model.skeleton(), &q, &kinematics)?;
+        let lever = path.moment_arms[index];
+        let force = muscle
+            .parameters
+            .equilibrium(path.length, 0.0, biomech_arm::strength::VOLUNTARY)?
+            .tendon_force;
+        if (lever * force).abs() > 0.5 {
+            println!(
+                "  {} | {:.1} | {force:.0} | {:.1}",
+                muscle.name,
+                lever * 1e3,
+                lever * force
+            );
+        }
+        rows.push((muscle.name.clone(), lever * force));
+    }
+    Ok(rows)
+}
+
+#[test]
+fn shoulder_strength_at_60_degrees_muscle_by_muscle() -> TestResult {
+    let fixed = strength_by_muscle(&Arm::atlas(Tendon::Rigid)?, "girdle fixed")?;
+    let moving = strength_by_muscle(&girdle_arm()?, "girdle moving")?;
+    let sum = |rows: &[(String, f64)], sign: f64| -> f64 {
+        rows.iter()
+            .map(|(_, m)| m * sign)
+            .filter(|m| *m > 0.0)
+            .sum()
+    };
+    let girdle_only: f64 = moving
+        .iter()
+        .filter(|(name, _)| GIRDLE_MUSCLES.contains(&name.as_str()))
+        .map(|(_, m)| m.abs())
+        .sum();
+    println!(
+        "abduction {:.1} / {:.1} N·m, adduction {:.1} / {:.1} N·m (fixed / moving); the girdle's own muscles carry {girdle_only:.1} N·m through the rhythm",
+        sum(&fixed, 1.0),
+        sum(&moving, 1.0),
+        sum(&fixed, -1.0),
+        sum(&moving, -1.0)
+    );
     Ok(())
 }

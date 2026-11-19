@@ -70,6 +70,36 @@ pub fn across(patch: &[(Vector3<f64>, f64)], pull: &Vector3<f64>) -> Option<Vect
     Some(way)
 }
 
+/// Shoulder round 5: the unit vector along an area's length, its direction
+/// of largest spread, pointing forward (+x in the atlas world frame). The
+/// infraspinatus's upper fibres end on the front of its footprint, the
+/// highest impression of the greater tubercle, and its lower fibres behind
+/// on the middle facet (`mochizuki2008`, 113 shoulders).
+pub fn along_length(patch: &[(Vector3<f64>, f64)]) -> Option<Vector3<f64>> {
+    let total: f64 = patch.iter().map(|(_, a)| a).sum();
+    if total <= 0.0 {
+        return None;
+    }
+    let centre = patch.iter().map(|(p, a)| p * *a).sum::<Vector3<f64>>() / total;
+    let mut spread = Matrix3::zeros();
+    for (p, a) in patch {
+        let r = p - centre;
+        spread += r * r.transpose() * *a;
+    }
+    let eigen = spread.symmetric_eigen();
+    let largest = eigen
+        .eigenvalues
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map(|(k, _)| k)?;
+    let mut way = eigen.eigenvectors.column(largest).into_owned();
+    if way.x < 0.0 {
+        way = -way;
+    }
+    Some(way)
+}
+
 /// The vertices of band `part.index` of `of` bands of equal area of the
 /// area `vertices` (with `area` per vertex and positions `at`), counted from
 /// the highest along `way`.

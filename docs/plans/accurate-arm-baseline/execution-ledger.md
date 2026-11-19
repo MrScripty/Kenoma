@@ -1595,3 +1595,68 @@ On `worktree-agent-a35c6d450924600d6` (base `58c8da5b`, the cleanup merge; still
   - the infraspinatus footprint and its scaling mean;
   - Holzbaur against Hughes as the shoulder's strength check;
   - a lesser-tubercle wrap for subscapularis (its lines now pass up to 11.5 mm into the humerus at some poses).
+
+## 2026-11-19 — Shoulder round 5 (lane E): the middle serratus on its measured origin, infraspinatus on its measured footprint
+
+Branch `worktree-agent-a3a35328ae9dfa7d4`, base 09df3058, merged with 787ed9e4. Report: `reports/shoulder-round5.md`. One helper agent did the literature search.
+
+- **Serratus origins (item 1):** the middle and upper rib attachments are mapped from `kleinbreteler1996` (via `veeger2024-4tu`) by round 4's landmark fit (`tools/research/shoulder5/serratus_origins.py`, 17 of 17).
+  - The middle part sits at the measured **1.09** at the side (was 0.95), with a 7.0 mm tendon (measured 0–11 mm); new `[operating.serratus_middle]`.
+  - The upper part's path is 54.8 mm at the side; the measured 0.89 needs about 72 mm, and the cadaver's own straight span (64.3 mm) is shorter than its fibres. It keeps the middle-of-range rule: 0.70 at the side (was 0.73).
+- **Infraspinatus footprint (item 2):** sized to the shoulder-weighted mean of five series (24.6 × 12.8 mm, n 144; area 255 against 242 measured), turned and slid onto the greater tuberosity 5.2–8.9 mm from the cartilage (`momma2018`) (`tools/research/shoulder5/infraspinatus_footprint.py`, 13 of 13; `models/arm/footprints/infraspinatus-measured.json`).
+  - Its parts' bands are cut along its length, front first (`bands_along_length`, `mochizuki2008`).
+  - Tendons 9.3 and 34.3 mm (positive). Ackland wrong signs are unchanged (2 fixed, 3 moving); the upper part's moving-girdle abduction leverage at 28° fell to 2.7 mm (13.4 measured).
+- **Lesser-tubercle wrap (item 3):** tried, not built. A shaft cylinder after the head's sphere never engages; raised to the head's centre the build fails (the sphere's tangent point lies inside it); alone it lets the lines 17.6 mm into the head. Needs a joined head-and-metaphysis surface in `biomech::wrap`. Lines still reach 11.3 mm into the humerus.
+- **Strength (item 4):** diagnosed, unchanged (no measured basis for a change). Holzbaur fixed 0.51 / 1.20, moving 0.60 / 1.21; Hughes mean 1.12, abduction at 60° 0.99.
+  - Causes: Holzbaur's men are 1.6 times Hughes's in abduction at 60°; the long head of triceps at 0.96 gives 15.7 of 88.6 N·m of adduction; the front and rear deltoid have 7.6 and 0 mm of abduction leverage; under the rhythm the scapular muscles add 21 N·m of abduction through the gearing.
+  - No shoulder co-contraction data was found in an open source.
+  - New diagnostic test `shoulder_strength_at_60_degrees_muscle_by_muscle`.
+- **Re-check and default (item 5):** the default stays `Girdle::Fixed`. Rest posture and tilt unchanged; supraspinatus 0.38 fixed (fails), 0.42–1.47 moving; the moving-girdle whole-arm task passes (passive release 3.29 J).
+- **Tests:** workspace (measure profile, after the merge) **1,264 passed, 12 failed**: the base's 7, round 4's 2 Holzbaur disagreements, and 3 chapter-quote tests that wait for the book pass (shoulder ratios now 0.42–0.69). `atlas_shoulder.rs`: 23 passed, 3 failed (supraspinatus fixed, the two Holzbaur tests).
+  - Re-pinned: the four whole-arm quoted runs (grasp and welded; e.g. rigid grasp 9.46 J, was 9.67).
+  - New: `the_middle_serratus_works_where_klein_breteler_measured_it`, `shoulder_strength_at_60_degrees_muscle_by_muscle`.
+- **Checks:** clippy clean; `arm_builder --check` passes; `sources.py check` passes (register: the serratus origins and the middle and upper operating lengths); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From shoulder round 5".
+- **For the owner:** the strength check (weigh Holzbaur and Hughes by subjects?); a judged activation for two-joint muscles in shoulder tests; a glenohumeral (like-for-like) moving-girdle strength test; a head-and-metaphysis wrap surface; the upper serratus; the deltoid's parts.
+
+## 2026-11-19 — Carpus round 3 (lane K): forearm attachments and wrist paths from research, the pulley check in series
+
+On `worktree-agent-aab054d190a779374` (base `58c8da5b`, `87a9aab0` merged). Report: `reports/carpus-round3.md`. One research helper.
+
+- **PL:** inserts at the palmar aponeurosis's apex, the distal end of its contact with the retinaculum. Fibre range 0.398 → **0.378, FAIL** (the limit is not loosened). The apex adds leverage: 21.9 mm, against Brand's 22 mm.
+- **Pulley check restated in series:** m ≤ r + a·e (a 0.61, e 2.08 mm, measured), and the change over ±45° ≤ 4 % + a·e·2|sin(aθ/2)|. Beside the row the original check is unchanged (`carpus_round3.rs`). New: T-W1 against `horii1993`, ±10 % (ECRB 4.2 %, ECRL 5.2 %). All pass.
+- **BR and PT origins** at Ds from `murray2002`'s law (78.8 and 16.1 mm; `AttachSpec::from_axis`; PT onto the septum, `vymazalova2015`):
+  - BR peak 76.7 mm at 107° (70–90 measured);
+  - PT peak 15.9 mm (13–20), but at 68° against 94–113°;
+  - BR's leverage near extension rose (about 26 mm at 25°, against 10.3).
+  - Issue I9 is retired.
+- **APL:** held at the radial styloid, 10.7 mm in front of the flexion axis (`garland2018` MRI). Excursion moment arm +7.4 mm, against 6.8 (1.9).
+- **ECU:** held at the end of its subsheath (`shoap2024`) and over the triquetrum on the row. Flexion −3.8 mm, against −4.0 (0.9); deviation 17.9, against 23.7 (3.3). All 12 of Garland's moment arms are now within 2 SD.
+- **Anconeus:** not changed. No measured origin or moment-arm curve was found.
+- **Wrist strength:**
+  - now passing: Delp's flexion at 40° (+0.76 SD) and radial deviation across studies (+0.85);
+  - still failing: extension across studies −1.64, flexion across studies +1.30, the flexion peak's place (−25°), Delp's ulnar deviation −1.26 (new: ECU's lower deviation lever), Holzbaur's flexion 0.86;
+  - causes: APL is now a flexor and the strength rule drives it fully (a judgement); ECU's row hold; the gripping protocol.
+- **New failures:**
+  - the twitch, 69.9 ms (the refit gives 0.068 s; owner);
+  - `friction_in_the_two_kilogram_curl`, by rounding.
+- **Quotes re-measured:** the whole arm, the real elbow, and two regression pins.
+- **Workspace:** 1,279 passed, 20 failed.
+  - 7 carried over from the base.
+  - **The curl lab's 8.5 kg now stops at 0.02 s, 2.3 N·m short.** New, not traced; for the owner before merging.
+  - The twitch and the friction curl.
+  - 10 lab chapter numbers or claims (joint levers, fit to person, beside the bodies, the real elbow's holding force).
+- Clippy is clean; the book built (three register entries added); labcheck: 109 laboratories, 0 failed.
+- **For the owner:** PL's operating length, the twitch re-fit, BR's position across the ridge, APL in the strength rule, ECU's deviation share, the anconeus full texts.
+- Book items: `book-pass-numbers.md`, "From carpus round 3".
+
+- **Lead's follow-up (same day):**
+  - The 8.5 kg lift works; only the too-fast move's quote moved (2.9 → 2.3 N·m short).
+  - Twitch re-fitted to 0.068 s; the tissue curl was not re-recorded.
+  - PL registered as unvalidated: no measured operating range exists.
+  - APL on the judged thumb rule (flexion across studies passes; radial deviation −1.51 fails).
+  - ECU's share is measured; its hold and BR's position across the ridge are derived.
+  - Anconeus full texts requested.
+  - Friction curl bound set at rounding.
+  - Final workspace on `fdb92627` (base `787ed9e4` merged): 1,287 passed, 18 failed. That is the 8 base failures (4 wrist, PL, supraspinatus, triceps body; shoulder round 4's two shoulder-strength windows) plus 10 lab chapter numbers or claims for the book pass (joint levers ×4, fit to person ×4, beside the bodies, the real elbow's holding force). Clippy is clean, the book built, labcheck 109/0.
+  - Merged base `af8e06cc` (shoulder round 5). Rebuilt arm.json: the builder reproduces the merge, and `--check` passes. Whole-arm quotes re-measured on both rounds: rigid 0.37°, 9.30 and 8.43 J; stretching 0.29°, 0.01°, 9.87, 9.00 and 0.36 J; deltoid 0.50 and 0.63. biomech_arm and biomech_labs: 455 passed, 18 failed, the same 18 as before. Clippy is clean.
