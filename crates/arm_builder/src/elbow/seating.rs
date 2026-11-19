@@ -918,7 +918,16 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     )?;
     {
         let notch = &mut definition.humeroulnar;
-        notch.flank = Some(flank_fit.flank.clone());
+        // The notch, built as the trochlea's mate, must clear the flank
+        // through the whole range of flexion, not only in the seated pose:
+        // bone does not pass through bone.
+        let mut flank = flank_fit.flank.clone();
+        flank.mate_turns = Some(
+            c.hinge
+                .range
+                .map(|end| round(end - c.hinge.reference_angle)),
+        );
+        notch.flank = Some(flank);
         notch.notch_along_fitted = Some(fitted_along);
         notch.notch_along = [fitted_along[0], round(lateral_end)];
         let widened = (lateral_end - fitted_along[0]) / (fitted_along[1] - fitted_along[0]);

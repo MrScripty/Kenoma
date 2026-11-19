@@ -147,6 +147,7 @@ pub(super) fn fit_flank(
         side: 1.0,
         length,
         coefficients,
+        mate_turns: None,
     };
     let near = |p: &Vector3<f64>| {
         let (along, radius) = axis.along_and_radius(p);
@@ -222,6 +223,7 @@ pub(super) fn fit_flank(
             side: 1.0,
             length: round(length),
             coefficients,
+            mate_turns: None,
         },
         points: points.len(),
         rms: rms(&errors),

@@ -160,7 +160,7 @@ impl NotchIncongruity {
             for j in 0..around {
                 let angle = angle_first + (j as f64 + 0.5) * dangle;
                 let outward = zero_direction * angle.cos() + side * angle.sin();
-                let (on, normal, stretch) = trochlea.surface_at(s, &outward);
+                let (on, normal, stretch) = trochlea.mate_at(s, &outward);
                 let gap = self.gap(&cells[i * around + j]);
                 points.push(PatchPoint {
                     position: on + normal * (offset + gap),

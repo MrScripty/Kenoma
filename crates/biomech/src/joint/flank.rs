@@ -34,6 +34,12 @@ pub struct Flank {
     /// `coefficients[j][k]` multiplies `x^(j+3) bₖ(θ)`; every row has the
     /// same odd length `2M + 1` (Fourier order `M`).
     pub coefficients: Vec<Vec<f64>>,
+    /// The turns about the axis (radians, from the reference pose) through
+    /// which a mate built on the flank must clear it: a mate's point is then
+    /// laid on the flank where it stands furthest out over those turns
+    /// ([`super::contact::Revolution::mate_at`]). Absent, a mate fits the
+    /// flank in the reference pose only.
+    pub mate_turns: Option<[f64; 2]>,
 }
 
 /// The flank's radius and its derivatives at one place.
@@ -122,6 +128,7 @@ mod tests {
             start: 0.002,
             side: 1.0,
             length: 0.006,
+            mate_turns: None,
             coefficients: vec![
                 vec![0.001, -0.0004, 0.0007, 0.0002, -0.0001],
                 vec![-0.0005, 0.0003, -0.0002, 0.0001, 0.0003],

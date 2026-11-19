@@ -215,7 +215,7 @@ impl Revolution {
             for j in 0..around {
                 let angle = angle_first + (j as f64 + 0.5) * dangle;
                 let outward = zero_direction * angle.cos() + side * angle.sin();
-                let (on, normal, stretch) = self.surface_at(s, &outward);
+                let (on, normal, stretch) = self.mate_at(s, &outward);
                 points.push(PatchPoint {
                     position: on + normal * offset,
                     area: (stretch * ds * dangle).abs(),
@@ -249,6 +249,38 @@ impl Revolution {
             self.point + self.axis * s + outward * r,
             gradient / length,
             r * length,
+        )
+    }
+
+    /// Where a mate of the surface is built at position `s` in the
+    /// direction `outward`: [`Revolution::surface_at`], unless the flank
+    /// asks its mates to clear it over a range of turns
+    /// ([`Flank::mate_turns`]); then the surface point at the turn (1°
+    /// steps) where the flank stands furthest out, turned back to
+    /// `outward`, with its normal turned back likewise.
+    pub fn mate_at(&self, s: f64, outward: &Vector3<f64>) -> (Vector3<f64>, Vector3<f64>, f64) {
+        let Some([low, high]) = self.flank.as_ref().and_then(|flank| flank.mate_turns) else {
+            return self.surface_at(s, outward);
+        };
+        let steps = ((high - low).to_degrees().ceil() as usize).max(1);
+        let turned = |turn: f64| {
+            nalgebra::Rotation3::from_axis_angle(&nalgebra::Unit::new_normalize(self.axis), turn)
+        };
+        let (mut best, mut best_turn) = (f64::NEG_INFINITY, 0.0);
+        for k in 0..=steps {
+            let turn = low + (high - low) * k as f64 / steps as f64;
+            let (on, _, _) = self.surface_at(s, &(turned(turn) * outward));
+            let radius = (on - self.point - self.axis * s).norm();
+            if radius > best {
+                (best, best_turn) = (radius, turn);
+            }
+        }
+        let back = turned(-best_turn);
+        let (_, normal, stretch) = self.surface_at(s, &(turned(best_turn) * outward));
+        (
+            self.point + self.axis * s + outward * best,
+            back * normal,
+            stretch,
         )
     }
 
@@ -768,6 +800,7 @@ mod tests {
             start: end,
             side: 1.0,
             length: 0.006,
+            mate_turns: None,
             coefficients: vec![
                 vec![0.001, -0.0004, 0.0007, 0.0002],
                 vec![-0.0005, 0.0003, -0.0002, 0.0001],

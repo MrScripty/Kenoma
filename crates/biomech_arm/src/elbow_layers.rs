@@ -40,6 +40,11 @@ pub struct FlankDefinition {
     /// `coefficients[j][k]` multiplies `x^(j+3) bₖ(θ)` (see [`Flank`]), in
     /// metres.
     pub coefficients: Vec<Vec<f64>>,
+    /// The turns of flexion (radians, from the reference pose) through
+    /// which the notch, built as the flank's mate, must clear it
+    /// ([`Flank::mate_turns`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mate_turns: Option<[f64; 2]>,
 }
 
 impl FlankDefinition {
@@ -50,6 +55,7 @@ impl FlankDefinition {
             side: self.side,
             length: self.length,
             coefficients: self.coefficients.clone(),
+            mate_turns: self.mate_turns,
         }
     }
 }
