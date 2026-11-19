@@ -187,6 +187,11 @@ pub struct CapsuleSpec {
     /// at zero strain, where measured (moore2010's inflated reference).
     #[serde(default)]
     pub strain_free_gh: Option<BTreeMap<String, f64>>,
+    /// Postures (model coordinates, as `taut_deg`) in which the line was
+    /// measured to carry no strain: its zero-load length is at least its
+    /// length in each.
+    #[serde(default)]
+    pub slack_deg: Vec<BTreeMap<String, f64>>,
     pub provenance: Vec<ProvenanceSpec>,
 }
 
@@ -1033,6 +1038,11 @@ pub fn build(
             None => None,
         };
         let rest_length = length_at(margin, &moving_arm.reference_pose())?;
+        let mut slack_floor = 0.0_f64;
+        for posture in &line.slack_deg {
+            slack_floor = slack_floor.max(length_at(margin, &stated_pose(&moving_arm, posture)?)?);
+        }
+        let shortest = shortest.max(slack_floor);
         defined.zero_load_length = round(strain_free.unwrap_or(shortest));
         taut_lengths.push((line.end_of_stretch, shortest, strain_free));
         capsule_notes.push(format!(

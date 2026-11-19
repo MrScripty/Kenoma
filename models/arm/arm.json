@@ -2967,7 +2967,7 @@
       "name": "deltoid_clavicular",
       "peak_force": 285.068760691,
       "optimal_fibre_length": 0.098,
-      "tendon_slack_length": 0.0628444143,
+      "tendon_slack_length": 0.0375318271,
       "pennation": 0.3839724354,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -2977,14 +2977,6 @@
             0.0843357895,
             1.3467023397,
             0.1164527309
-          ]
-        },
-        {
-          "body": "humerus",
-          "at": [
-            0.1055417876,
-            1.2937908525,
-            0.1804787442
           ]
         },
         {
@@ -3035,7 +3027,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 105.6 to 201.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 80.3 to 176.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -5063,8 +5055,8 @@
       },
       {
         "muscle": "deltoid_clavicular",
-        "tendon_slack_length": 0.0656407522,
-        "note": "The fixed-girdle value 62.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+2.8 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.047727084,
+        "note": "The fixed-girdle value 37.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+10.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "deltoid_acromial",
@@ -5245,7 +5237,7 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0299,
+        "zero_load_length": 0.0477602043,
         "law": {
           "linear": {
             "stiffness": 36700.0,

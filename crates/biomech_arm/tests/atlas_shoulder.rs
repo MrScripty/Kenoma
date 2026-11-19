@@ -126,9 +126,15 @@ fn shoulder_muscles_act_as_anatomy_says() -> TestResult {
     }
     // Turning the arm inward, with the arm at the side.
     let side: &[(&str, f64)] = &[("elbow_flexion", 90.0)];
+    // The front of the deltoid turns it inward at the side and turned in;
+    // turned 40 degrees out its line lies on the rotation axis (0.6 mm).
+    // Shoulder round 2 freed it from the humeral neck, where it was held:
+    // held, it had 20 mm of internal-rotation leverage at the side and
+    // extended the arm at 120 degrees of flexion, where ackland2008
+    // measured 40 mm of flexion leverage.
+    check("deltoid_clavicular", "shoulder_rotation", 1.0, &[0.0, 30.0], side)?;
     for muscle in [
         "subscapularis",
-        "deltoid_clavicular",
         "pectoralis_major_clavicular",
         "pectoralis_major_sternocostal",
         "latissimus_dorsi_superior",
@@ -277,28 +283,24 @@ fn ackland_comparison(arm: &Arm) -> Result<(Vec<String>, Vec<String>), Box<dyn E
 /// has the opposite sign to the measured one at the angle where the
 /// measured one is largest (and 10 mm or more).
 ///
-/// - The front of the deltoid at 120° of flexion: the model's has lost its
-///   leverage by then (it flexes with 11 to 18 mm up to 80°), where the
-///   measured one was at its greatest. With the shoulder blade fixed, 120°
-///   of the model's humerus is far more glenohumeral flexion than a real
-///   arm raised to 120° has.
+/// - The front of the deltoid at 120° of flexion acted the other way until
+///   shoulder round 2: held at the humeral neck, its line passed behind the
+///   joint there. Freed, it flexes with 21 mm (40 measured).
 /// - The upper infraspinatus at 28° of abduction and subscapularis at the
 ///   start of flexion: both measured arms are those of a part of a broad
 ///   muscle; the model has one line through the centre of the whole
 ///   muscle, and it passes the other side of the joint centre by 2 mm.
-const EXPECTED_WRONG_WAY: [&str; 3] = [
-    "deltoid anterior flexion",
+const EXPECTED_WRONG_WAY: [&str; 2] = [
     "infraspinatus superior coronal-plane abduction",
     "subscapularis middle flexion",
 ];
-/// The nine in which the model's moment arm is more than 20 mm from the
+/// The eight in which the model's moment arm is more than 20 mm from the
 /// measured one at the angle where the measured one is largest.
 ///
 /// - Supraspinatus and subscapularis in flexion at the start of the
 ///   movement: the measured arms are 24 to 44 mm, more than the radius of
 ///   the head of the humerus (22.9 mm on the atlas) that the model's
 ///   tendons lie on; the model gives 12 mm and −2 mm.
-/// - The front of the deltoid in flexion at 120° (above).
 /// - The upper pectoralis major: 35 mm of abduction leverage at 120° where
 ///   11 mm was measured, and 14 mm of flexion leverage at 71° where 54 mm
 ///   was measured.
@@ -308,8 +310,7 @@ const EXPECTED_WRONG_WAY: [&str; 3] = [
 ///   run from one point on the trunk and stand well off the fixed shoulder
 ///   blade as the arm rises; in the specimens the shoulder blade turned
 ///   with the arm.
-const EXPECTED_FAR: [&str; 9] = [
-    "deltoid anterior flexion",
+const EXPECTED_FAR: [&str; 8] = [
     "supraspinatus anterior flexion",
     "supraspinatus posterior flexion",
     "subscapularis middle flexion",
@@ -807,21 +808,24 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // Since modelling round M-A (before: 0.33°, 0.01°, 11.01, 0.87 and
     // 10.14 J, 0.82, 0.70 and 0.60); the chapter is to follow.
     let quoted = Quoted {
-        strayed: 0.30,
+        strayed: 0.32,
         ended: 0.01,
         // 9.90 J with the ulna and radius sharing one centre of mass (until
         // the line-model round wrist-hand gave each its own bone); 9.88 and
         // 9.01 J before that round held the wrist tendons under their
         // retinacula; 9.85 and 8.98 before round P17's 85 mm medial head of
-        // triceps.
-        work: 9.89,
+        // triceps. 0.30°, 9.89 and 9.03 J before shoulder round 2 freed the
+        // front of the deltoid from the humeral neck.
+        work: 9.91,
         lost: 0.87,
-        gained: 9.03,
+        gained: 9.04,
         tendons: 0.0,
+        // Infraspinatus 0.80, the middle and front of the deltoid 0.68 and
+        // 0.56 before shoulder round 2.
         activations: [
-            ("infraspinatus", 0.80),
-            ("deltoid_acromial", 0.68),
-            ("deltoid_clavicular", 0.56),
+            ("infraspinatus", 0.61),
+            ("deltoid_acromial", 0.76),
+            ("deltoid_clavicular", 0.65),
         ],
     };
     check_quoted(&run, &quoted)
@@ -874,17 +878,20 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // wrist-hand held the wrist tendons under their retinacula; 10.51,
         // 9.65 and 0.46 J before round P17's 85 mm medial head of triceps.
         // 10.64 and 9.77 J with the ulna and radius sharing one centre of
-        // mass, before the same round gave each its own bone.
-        strayed: 1.57,
-        ended: 0.08,
-        work: 10.63,
+        // mass, before the same round gave each its own bone. 1.57°, 0.08°,
+        // 10.63, 9.76 and 0.54 J before shoulder round 2 freed the front of
+        // the deltoid from the humeral neck.
+        strayed: 1.69,
+        ended: 0.07,
+        work: 10.52,
         lost: 0.87,
-        gained: 9.76,
-        tendons: 0.54,
+        gained: 9.65,
+        tendons: 0.41,
+        // 0.78, 0.68, 0.56 before shoulder round 2.
         activations: [
-            ("infraspinatus", 0.78),
-            ("deltoid_acromial", 0.68),
-            ("deltoid_clavicular", 0.56),
+            ("infraspinatus", 0.60),
+            ("deltoid_acromial", 0.76),
+            ("deltoid_clavicular", 0.65),
         ],
     };
     check_quoted(&run, &quoted)
@@ -1399,6 +1406,19 @@ fn the_capsule_restrains_only_the_ends_of_the_range() -> TestResult {
     let (_, at_rest) = capsule_torque(&arm, "shoulder_rotation", &arm.reference_pose())?;
     println!("tension at rest: {at_rest:?}");
     assert!(at_rest.iter().all(|(_, t)| *t == 0.0), "{at_rest:?}");
+    // And in the whole-arm task's target posture, mid-range.
+    let target = pose(
+        &arm,
+        &[
+            ("shoulder_flexion", 50.0),
+            ("shoulder_abduction", 20.0),
+            ("shoulder_rotation", 20.0),
+            ("elbow_flexion", 80.0),
+        ],
+    )?;
+    let (_, in_target) = capsule_torque(&arm, "shoulder_rotation", &target)?;
+    println!("tension in the whole-arm target posture: {in_target:?}");
+    assert!(in_target.iter().all(|(_, t)| *t == 0.0), "{in_target:?}");
     // External rotation at 60 degrees of glenohumeral abduction: with the
     // capsule and the coracohumeral ligament alone, 3 N m turned the joint to
     // 52 and 57.3 degrees of external rotation against the scapula in two
@@ -1506,16 +1526,14 @@ fn shoulder_fibre_lengths_with_the_moving_girdle() -> TestResult {
     Ok(())
 }
 
-/// With the girdle moving, the comparisons with the other sign: still three.
-/// The front of the deltoid at 120 degrees of flexion and the upper
+/// With the girdle moving, the comparisons with the other sign: two. The
+/// front of the deltoid flexes at 120 degrees since shoulder round 2 freed
+/// it from the humeral neck (7.6 mm against 40 measured). The upper
 /// infraspinatus at 28 degrees of abduction as with the girdle fixed; the
-/// middle of subscapularis now in abduction at 94 degrees (0.7 mm against
-/// -12.7 mm measured) instead of at the start of flexion (4.4 mm against
-/// 24.2, now the right sign). The rhythm does not move a single line's
-/// position on the head, which is what these three come from
-/// (`reports/shoulder-round1-girdle.md`).
-const GIRDLE_WRONG_WAY: [&str; 3] = [
-    "deltoid anterior flexion",
+/// middle of subscapularis in abduction at 94 degrees (1.4 mm against -12.7
+/// measured). Each is one line for a broad muscle compared with one part of
+/// it (`reports/shoulder-round2.md` section 1).
+const GIRDLE_WRONG_WAY: [&str; 2] = [
     "infraspinatus superior coronal-plane abduction",
     "subscapularis middle coronal-plane abduction",
 ];
@@ -1662,7 +1680,7 @@ const HUGHES_1999_MEN: [f64; 16] = [
 /// The model's moments in every direction with the girdle fixed and moving,
 /// scaled to Hughes et al. 1999's sample (1.72 m, 76 kg, the whole group's
 /// means), and each moving-girdle moment over the men's.
-fn hughes_ratios() -> Result<Vec<(String, f64, f64, f64)>, Box<dyn Error>> {
+fn hughes_ratios() -> Result<Vec<f64>, Box<dyn Error>> {
     let scaled = |girdle: Girdle| -> Result<Arm, Box<dyn Error>> {
         Ok(Arm::assemble_with(
             serde_json::from_str::<ArmDefinition>(ATLAS_ARM_JSON)?.scaled(1.72, 76.0)?,
@@ -1682,7 +1700,7 @@ fn hughes_ratios() -> Result<Vec<(String, f64, f64, f64)>, Box<dyn Error>> {
             m.abs(),
             HUGHES_1999_MEN[k]
         );
-        rows.push((name.clone(), f.abs(), m.abs(), r));
+        rows.push(r);
     }
     Ok(rows)
 }
@@ -1690,8 +1708,13 @@ fn hughes_ratios() -> Result<Vec<(String, f64, f64, f64)>, Box<dyn Error>> {
 #[test]
 fn shoulder_strength_in_every_direction_against_hughes_1999() -> TestResult {
     let rows = hughes_ratios()?;
-    let mean = rows.iter().map(|r| r.3).sum::<f64>() / rows.len() as f64;
+    let mean = rows.iter().sum::<f64>() / rows.len() as f64;
     println!("mean ratio {mean:.2}");
+    // Found (shoulder round 2): 0.56 (internal rotation at 90 degrees of
+    // abduction) to 1.91 (adduction at 30 degrees), 1.03 on average. Held so
+    // that a change is noticed.
+    assert!((0.9..1.15).contains(&mean), "{mean}");
+    assert!(rows.iter().all(|r| (0.45..2.1).contains(r)), "{rows:?}");
     Ok(())
 }
 

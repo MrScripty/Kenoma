@@ -715,7 +715,7 @@ name = "deltoid_clavicular"
 mesh = "FJ1468"
 origin = { bone = "clavicle" }
 insertion = { bone = "humerus", region = "end" }
-via = [{ bone = "humerus", level = "humeral_neck", note = "the muscle closes round the bone below the head and keeps to its side of it" }]
+# No held point at the humeral neck (shoulder round 2): held there the line passed behind the joint at 120 degrees of flexion, where ackland2008 measured 40 mm of flexion leverage, and turned the arm inward with 20 mm at the side.
 wraps = [{ surface = "shoulder" }]
 fibres = { optimal_fibre_length_m = 0.098, pennation_deg = 22.0, source = "holzbaur2005", locator = "Table 1, DELT1" }
 operating = "middle"
@@ -1079,6 +1079,8 @@ note = "Structural stiffness 17.4 N/mm (boardman1996, via R18c section 2.4), wit
 name = "coracohumeral"
 humerus_clock = 12.3
 taut_gh = [{ rotation = -40.0 }]
+# izumi2011 (abstract): no strain at 90 degrees of abduction or in flexion.
+slack_deg = [{ shoulder_flexion = 90.0 }, { shoulder_flexion = 45.0 }, { shoulder_abduction = 90.0 }]
 stiffness_n_per_mm = 36.7
 # R18c (derived), as for the superior ligament: 29.9 mm.
 length_mm = 29.9
