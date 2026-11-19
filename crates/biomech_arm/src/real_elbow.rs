@@ -48,7 +48,8 @@ use crate::elbow_layers::{DishLayers, FlankDefinition, NotchLayers, NotchOutline
 use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
 use crate::forearm_paths::{
     AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, SeatRotation, AXIAL_RANGE,
-    MEMBRANE_STIFFNESS, MEMBRANE_TOE, PRONATION, RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS,
+    ANNULAR_CAPTURE_STIFFNESS, ANNULAR_CAPTURE_TOE, MEMBRANE_STIFFNESS, MEMBRANE_TOE, PRONATION,
+    RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS, RESTRAINTS,
 };
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
@@ -411,7 +412,7 @@ pub enum ElbowError {
     SeatedNeedsLines,
     #[error("the radius is either freed on its notch or given play in its ring, not both")]
     PlayAndFree,
-    #[error("the radial head's seat height needs the radius's axial slide")]
+    #[error("the radial head's seat height and the distal restraints need the radius's axial slide")]
     SeatNeedsSlide,
 }
 
@@ -616,6 +617,8 @@ pub struct ElbowState {
     pub axial: Option<AxialState>,
     /// The membrane's rods by name, when the forearm has them.
     pub membrane: Vec<(String, BundleState)>,
+    /// The radius's distal restraints by name (joint round 11).
+    pub restraints: Vec<(String, BundleState)>,
 }
 
 impl ElbowState {
@@ -645,6 +648,8 @@ pub struct RealElbow {
     pub axial: Option<Arc<AxialSpring>>,
     /// The membrane's rods ([`ForearmPaths::membrane`]).
     pub membrane: Vec<Arc<LigamentBundle>>,
+    /// The radius's distal restraints ([`ForearmPaths::restraints`]).
+    pub restraints: Vec<Arc<LigamentBundle>>,
     /// The line bundles; empty when the ligaments are bodies.
     pub ligaments: Vec<Arc<LigamentBundle>>,
     /// The ligament bodies, when the elbow is held by them.
@@ -766,11 +771,18 @@ fn forearm_elements(
     arm: &Arm,
     elbow: &ElbowDefinition,
     paths: &ForearmPaths,
-) -> Result<(Option<Arc<AxialSpring>>, Vec<Arc<LigamentBundle>>), ElbowError> {
+) -> Result<
+    (
+        Option<Arc<AxialSpring>>,
+        Vec<Arc<LigamentBundle>>,
+        Vec<Arc<LigamentBundle>>,
+    ),
+    ElbowError,
+> {
     if !paths.any() {
-        return Ok((None, Vec::new()));
+        return Ok((None, Vec::new(), Vec::new()));
     }
-    if (paths.seat_height != 0.0 || paths.seat_rotation != [0.0; 2]) && !paths.slide {
+    if (paths.seat_height != 0.0 || paths.seat_rotation != [0.0; 2] || paths.restraints) && !paths.slide {
         return Err(ElbowError::SeatNeedsSlide);
     }
     let definition = ForearmPathsDefinition::atlas()?;
@@ -816,55 +828,137 @@ fn forearm_elements(
             rotation,
         })
     });
+    // Zero-load length of a rod: its length in neutral rotation with the
+    // radius at its seat (constructed).
+    let mut neutral = arm.reference_pose();
+    if let Some(index) = arm.coordinate("forearm_pronation") {
+        neutral[index] = 0.0;
+    }
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(&neutral)?;
+    let state = SkeletonState {
+        skeleton,
+        q: &neutral,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    let rod = |name: &str,
+               on_radius: [f64; 3],
+               on_ulna: [f64; 3],
+               stiffness: f64,
+               toe: f64,
+               over_arc: bool|
+     -> Result<Arc<LigamentBundle>, ElbowError> {
+        let points = [
+            PointDefinition {
+                body: elbow.radius.clone(),
+                at: on_radius,
+            },
+            PointDefinition {
+                body: elbow.ulna.clone(),
+                at: on_ulna,
+            },
+        ];
+        let path = path_on(name, &points, &[], &arm.bodies)?;
+        let probe = LigamentBundle {
+            name: name.into(),
+            path: path.clone(),
+            law: LigamentLaw::from_linear_stiffness(1.0, 0.0, 0.01),
+            damping: 0.0,
+        };
+        let mut length = probe.state(&state)?.length;
+        if over_arc {
+            // Just taut where it is longest over ±60° of rotation, the
+            // radius at its seat (joint round 11, constructed): the atlas's
+            // lines change length 6-15 % over that arc against 3-5 % in vivo
+            // (`shiode2024`), so rotation alone is not let tension them.
+            if let Some(index) = arm.coordinate(PRONATION) {
+                for step in -12..=12 {
+                    let mut q = neutral.clone();
+                    q[index] = (5.0 * f64::from(step)).to_radians();
+                    let kinematics = skeleton.kinematics(&q)?;
+                    let turned = SkeletonState {
+                        skeleton,
+                        q: &q,
+                        kinematics: &kinematics,
+                        motion: None,
+                    };
+                    length = length.max(probe.state(&turned)?.length);
+                }
+            }
+        }
+        Ok(Arc::new(LigamentBundle {
+            name: name.into(),
+            path,
+            law: LigamentLaw::from_linear_stiffness(length, stiffness, 0.5 * toe / length),
+            damping: 0.0,
+        }))
+    };
     let mut membrane = Vec::new();
     if paths.membrane {
-        // Zero-load length: the rod's length in neutral rotation with the
-        // radius at its seat (constructed).
-        let mut neutral = arm.reference_pose();
-        if let Some(index) = arm.coordinate("forearm_pronation") {
-            neutral[index] = 0.0;
-        }
-        let skeleton = arm.model.skeleton();
-        let kinematics = skeleton.kinematics(&neutral)?;
-        let state = SkeletonState {
-            skeleton,
-            q: &neutral,
-            kinematics: &kinematics,
-            motion: None,
-        };
         let per_rod = MEMBRANE_STIFFNESS / definition.membrane.len().max(1) as f64;
-        for rod in &definition.membrane {
-            let points = [
-                PointDefinition {
-                    body: elbow.radius.clone(),
-                    at: rod.on_radius,
-                },
-                PointDefinition {
-                    body: elbow.ulna.clone(),
-                    at: rod.on_ulna,
-                },
-            ];
-            let path = path_on(&rod.name, &points, &[], &arm.bodies)?;
-            let probe = LigamentBundle {
-                name: rod.name.clone(),
-                path: path.clone(),
-                law: LigamentLaw::from_linear_stiffness(1.0, 0.0, 0.01),
-                damping: 0.0,
-            };
-            let length = probe.state(&state)?.length;
-            membrane.push(Arc::new(LigamentBundle {
-                name: rod.name.clone(),
-                path,
-                law: LigamentLaw::from_linear_stiffness(
-                    length,
-                    per_rod,
-                    0.5 * MEMBRANE_TOE / length,
-                ),
-                damping: 0.0,
-            }));
+        for found in &definition.membrane {
+            membrane.push(rod(
+                &found.name,
+                found.on_radius,
+                found.on_ulna,
+                per_rod,
+                MEMBRANE_TOE,
+                false,
+            )?);
         }
     }
-    Ok((axial, membrane))
+    let mut restraints = Vec::new();
+    if paths.restraints {
+        for restraint in RESTRAINTS {
+            let found = definition
+                .restraints
+                .iter()
+                .find(|r| r.name == restraint.name)
+                .ok_or_else(|| ElbowError::UnknownBody(restraint.name.into()))?;
+            let length = (vector(&found.on_radius) - vector(&found.on_ulna)).norm();
+            restraints.push(rod(
+                restraint.name,
+                found.on_radius,
+                found.on_ulna,
+                restraint.stiffness,
+                2.0 * restraint.toe_strain * length,
+                true,
+            )?);
+        }
+        // The annular capture: a rod along the rotation axis from the
+        // radius's joint centre (held by the ulna, where the ring is) to a
+        // point 20 mm towards the hand on the radius. Both ends lie on the
+        // axis, so rotation leaves it alone; a radius moving towards the hand
+        // stretches it by as much (constructed).
+        let joint = arm
+            .definition
+            .bodies
+            .iter()
+            .flat_map(|body| body.joints.iter())
+            .find(|joint| joint.coordinate == PRONATION)
+            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
+        let towards_elbow = vector(&elbow.joints[5].axis).normalize();
+        let along = {
+            let a = vector(&joint.axis).normalize();
+            if a.dot(&towards_elbow) < 0.0 {
+                -a
+            } else {
+                a
+            }
+        };
+        let centre = radius_origin;
+        let below = centre - along * 0.02;
+        restraints.push(rod(
+            "annular_capture",
+            below.into(),
+            centre.into(),
+            ANNULAR_CAPTURE_STIFFNESS,
+            ANNULAR_CAPTURE_TOE,
+            false,
+        )?);
+    }
+    Ok((axial, membrane, restraints))
 }
 
 impl RealElbow {
@@ -1341,11 +1435,11 @@ impl RealElbow {
             }
             _ => None,
         };
-        let (axial, membrane) = forearm_elements(&arm, &elbow, &options.forearm)?;
+        let (axial, membrane, restraints) = forearm_elements(&arm, &elbow, &options.forearm)?;
         if let Some(spring) = &axial {
             elements.push(spring.clone());
         }
-        for rod in &membrane {
+        for rod in membrane.iter().chain(&restraints) {
             elements.push(rod.clone());
         }
         for ligament in &ligaments {
@@ -1365,6 +1459,7 @@ impl RealElbow {
             annular,
             axial,
             membrane,
+            restraints,
             ligaments,
             solid_ligaments: solids,
             cartilage_layers: layers,
@@ -1471,6 +1566,11 @@ impl RealElbow {
             },
             membrane: self
                 .membrane
+                .iter()
+                .map(|rod| Ok((rod.name.clone(), rod.state(&state)?)))
+                .collect::<Result<_, ElementError>>()?,
+            restraints: self
+                .restraints
                 .iter()
                 .map(|rod| Ok((rod.name.clone(), rod.state(&state)?)))
                 .collect::<Result<_, ElementError>>()?,
