@@ -36,7 +36,7 @@ In words: for the same fibres, a muscle twice the volume is twice as strong. So 
 
 **The line model** gives the elbow muscles these measured shares, keeping the atlas man's total for the set ([Stage 3](../muscle/whole-arm-1d.md)).
 
-**The tissue arm's bodies** keep the volumes the atlas draws, and their stand-ins take their strength from those volumes. The atlas draws a biceps 2.2 times the volume of its brachialis, where the ten young adults had them equal. Bodies grown and shrunk to the measured shares were built, and the 2 kg curl on them stalled, at 81.5° in one run and 102.4° in another, with the flexors fully active: brachialis, grown by 51 cm³, and pronator teres, by 12 cm³, crowd the front of the elbow, and the arm has no sliding fascia and no fat to make room for them. Work to give the bodies their measured sizes is under way.
+**The tissue arm's bodies** keep the volumes the atlas draws, and their stand-ins take their strength from those volumes. The atlas draws a biceps 2.2 times the volume of its brachialis, where the ten young adults had them equal. Bodies grown and shrunk to the measured shares were built, and the 2 kg curl on them stalled, at 81.5° in one run and 102.4° in another, with the flexors fully active: brachialis, grown by 51 cm³, and pronator teres, by 12 cm³, crowd the front of the elbow, and the arm has no sliding fascia and no fat to make room for them. [Limits](limits.md) keeps the dated account of this difference.
 
 ## A worked example: biceps in the two arms
 
