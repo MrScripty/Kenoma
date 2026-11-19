@@ -425,7 +425,9 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
     // Like for like, the share is reached by a twitch-length pulse, 3.4 ms
     // (it needed 149 ms of biceps alone against the old target). The
     // deactivation time was re-fitted to the young men's 66.1 ms in the
-    // cleanup pass of 2026-11-19 (the ignored fit below); before, 85 ms,
+    // cleanup pass of 2026-11-19 (the ignored fit below; 0.075 s), and again
+    // in carpus round 3 (0.068 s, after brachioradialis and pronator teres
+    // moved to their measured attachments); before, 85 ms,
     // fitted to the pooled 76.9 ms with biceps alone at the old share.
     assert!((found.peak / found.maximum - share).abs() < 0.005);
     assert!(

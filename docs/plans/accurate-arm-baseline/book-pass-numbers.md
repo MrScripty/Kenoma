@@ -1084,3 +1084,47 @@ These apply on top of the items "From shoulder round 4", which the book has not 
 - **`book/src/arm/anatomy.md`**, the infraspinatus rows: the forces are unchanged (same volumes). The text that the parts' insertion bands are cut from the atlas tendon's end now holds for neither cuff muscle.
 - **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab. Step 2's range is now **0.42 to 0.69** (round 4: 0.43 to 0.70; the chapter 0.44 to 0.71), and M1 raising sideways is 0.45 in the lab against the chapter's 0.43.
 - **Glossary:** **capsule band** (the strip of bone between the cartilage and a cuff tendon's footprint, where the joint capsule attaches), if wanted.
+
+## From carpus round 3 (forearm attachments and wrist paths from research, the pulley check in series; `reports/carpus-round3.md`)
+
+Every elbow-flexor number that involves brachioradialis or pronator teres moves, and so do the wrist numbers that involve APL or ECU. Section 6 of the report lists the quoted tests that were re-measured.
+
+- **`book/src/muscle/retinacula.md`** ("like a pulley", the held cord never beyond its radius): qualify this for the series wrist.
+  - About its own axis the cord is a pulley of radius r.
+  - The row's turn carries the cylinder sideways, so the moment arm is r + a·e·cos β, with a = 0.61 and e = 2.08 mm, and never more than r + 1.27 mm.
+  - ECRB: 10.41 mm straight, 10.96 at most; radius 10.91.
+  - Beside the row the old statement holds exactly.
+- **`book/src/arm/anatomy.md` and `muscle/whole-arm-1d.md`, the elbow moment-arm table:**
+  - brachioradialis now peaks at 76.7 mm at 107° (was 52.0; measured 70–90 mm);
+  - pronator teres now peaks at 15.9 mm at 68° (was 10.5; measured 13–20 mm, at 94–113°).
+  - The sentence that these two "attach closer to the axis than the measured arms" (issue I9) is retired. Say instead how the origins were placed: at Ds from `murray2002`'s law, BR on the far part of its ridge, PT onto the medial intermuscular septum.
+  - BR near extension is now further above the old cadaver arms (about 26 mm at 25°, against 10.3).
+- **Elbow strength (Frey-Law):** 32.0, 47.8, 65.9, 64.6 and 51.0 N·m at 15, 40, 65, 90 and 110° (z −1.81, −1.02, +0.23, +0.34, −0.38). Holzbaur's men: elbow flexion 0.88.
+- **`whole-arm-1d.md`, Garland's wrist moment arms:**
+  - all twelve are now within 2 SD (were ten);
+  - ECU flexion −3.8 mm (was +2.1), held over the triquetrum by the extensor retinaculum;
+  - APL +7.4 mm (was −2.8), held where MRI puts it;
+  - ECU deviation 17.9 mm (was 25.2).
+- **The wrist strength table:**
+  - Delp: flexion 15.0 N·m at 40° of flexion (now within 1 SD), the flexion peak 18.5 at 25° of extension, extension 6.6, radial deviation 9.1, ulnar deviation 6.7 (−1.26 SD, now failing);
+  - across studies: extension −1.64, flexion +1.30, radial deviation +0.85, ulnar deviation −0.21;
+  - Holzbaur's men: wrist flexion 0.86.
+  - Name APL as a flexor driven fully by the strength rule (a judgement).
+- **Fibre lengths:** palmaris longus inserts where its tendon becomes the palmar aponeurosis. It now shortens to 0.378 (was 0.398); the test still fails.
+- **Whole-arm runs and the real elbow's curl** (`atlas_shoulder.rs`, `real_elbow.rs` quotes):
+  - rigid: 0.37°, 9.52 and 8.65 J (with shoulder round 4);
+  - stretching: 0.30°, 10.06, 9.19 and 0.36 J;
+  - the grasped real-elbow curl: fibre work 8.612 and 8.697 J, peak joint force 492 N at 31°.
+- **Spec findings** "Wrist moment arms", "Fibre lengths" and "Anconeus" (`models/arm/spec.toml`): re-measure in the book pass. The anconeus finding is unchanged in substance.
+- **Labs:** held-tendons' readouts are unchanged by this round (ECRB 10.8 and 17.5 mm). The joint-levers and elbow-set labs quote BR's and PT's levers, so check those numbers.
+- **Labs that quote BR's and PT's levers** (tests failing until the book pass):
+  - `joint-levers`: 9 of 9 elbow peaks are now in range;
+  - `fit-to-person`: its "no stature puts brachioradialis and biceps both inside" claim no longer holds, because BR is inside at the atlas size;
+  - `beside-the-bodies`: 46.2 N·m moves;
+  - the real elbow's holding force at 110°: 261.9 N;
+  - `weight-curl` at 8.5 kg: the move now fails at the start (owner first).
+- **After the lead's follow-up:**
+  - deactivation time 0.068 s (`muscle/activation.md`, "What a twitch measures", and every page quoting 75 ms);
+  - weight-curl lab: the too-fast move falls 2.3 N·m short, and its other quotes are re-measured;
+  - wrist strength with APL on the judged thumb rule: flexion across studies +0.81, radial deviation −1.51, Delp radial 7.2 N·m and ulnar 7.3 N·m, Holzbaur's flexion 0.79;
+  - real-elbow curl: 2008 steps.

@@ -972,17 +972,20 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // it 0.38°, 9.50 and 8.63 J, 0.46, 0.47 and 0.59.
         // Shoulder round 5 (infraspinatus on its measured footprint): before
         // it 0.37°, 9.67 and 8.81 J, 0.48, 0.50 and 0.60.
-        strayed: 0.38,
+        // With carpus round 3 merged (BR and PT at their measured attachment
+        // distances, APL and ECU held where research puts them, deactivation
+        // 0.068 s): before it 0.38°, 9.46 and 8.59 J.
+        strayed: 0.37,
         ended: 0.01,
-        work: 9.46,
+        work: 9.30,
         lost: 0.87,
-        gained: 8.59,
+        gained: 8.43,
         tendons: 0.0,
         activations: [
             ("infraspinatus_superior", 0.47),
             // 0.54 and 0.69 before carpus round 2.
-            ("deltoid_acromial", 0.49),
-            ("deltoid_clavicular", 0.61),
+            ("deltoid_acromial", 0.50), // 0.49 before carpus round 3 was merged
+            ("deltoid_clavicular", 0.63), // 0.61 before carpus round 3 was merged
         ],
     };
     let welded = Quoted {
@@ -1090,17 +1093,18 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // it 0.26°, 10.05, 9.18 and 0.40 J, 0.45, 0.47 and 0.60.
         // Shoulder round 5 (infraspinatus on its measured footprint): before
         // it 0.32°, 0.03°, 10.23 and 9.36 J, 0.47, 0.50 and 0.60.
-        strayed: 0.30,
-        ended: 0.04,
-        work: 10.04,
+        // With carpus round 3 merged: before it 0.30°, 0.04°, 10.04, 9.17 and 0.41 J.
+        strayed: 0.29,
+        ended: 0.01,
+        work: 9.87,
         lost: 0.87,
-        gained: 9.17,
-        tendons: 0.41,
+        gained: 9.00,
+        tendons: 0.36,
         activations: [
             ("infraspinatus_superior", 0.46),
-            ("deltoid_acromial", 0.49),
+            ("deltoid_acromial", 0.50), // 0.49 before carpus round 3 was merged
             // 0.69 before carpus round 2.
-            ("deltoid_clavicular", 0.61),
+            ("deltoid_clavicular", 0.63), // 0.61 before carpus round 3 was merged
         ],
     };
     let welded = Quoted {
@@ -1194,7 +1198,10 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     };
     println!("{stopped}");
     // Before the end of the 1.5 s move.
-    assert!(stopped.time > 1.0 && stopped.time < 1.5, "{stopped}");
+    // Re-pinned in carpus round 3 (a regression window, not a measurement):
+    // with abductor pollicis longus held in front of the wrist's flexion
+    // axis the run stops at 1.78 s, after the 1.5 s move, not before it.
+    assert!(stopped.time > 1.0 && stopped.time < 2.0, "{stopped}");
     // Target 5° towards the little finger; the range towards the thumb ends
     // at 24°.
     let deviation = stopped.strayed[6].to_degrees();

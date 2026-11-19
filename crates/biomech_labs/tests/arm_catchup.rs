@@ -92,6 +92,24 @@ fn held_tendons_reproduces_the_worked_example() -> TestResult {
     Ok(())
 }
 
+/// The two-joint terms of the restated pulley check (carpus round 3): the
+/// proximal row's share of wrist flexion, `a` (measured by 4-D CT,
+/// `andreassen2026data`, R19a), and the distance, across the flexion axis,
+/// between the radiocarpal centre the row turns about and the midcarpal
+/// centre the wrist's cylinders are centred on (R19a 3.5), in mm.
+fn series_terms() -> Result<(f64, f64), Failure> {
+    let arm = biomech_arm::Arm::atlas(biomech::model::Tendon::Rigid)?;
+    let carpus = arm.definition.carpus.as_ref().ok_or("no carpus")?;
+    if !carpus.series {
+        return Ok((0.0, 0.0));
+    }
+    let axis = nalgebra::Vector3::from(carpus.flexion_axis).normalize();
+    let offset = nalgebra::Vector3::from(carpus.midcarpal_centre)
+        - nalgebra::Vector3::from(carpus.radiocarpal_centre);
+    let across = offset - axis * offset.dot(&axis);
+    Ok((carpus.coupling.fe_per_fe, 1e3 * across.norm()))
+}
+
 #[test]
 fn a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings() -> TestResult {
     // The held cord's moment arm is that of a pulley: constant to within the
@@ -99,6 +117,26 @@ fn a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings() -> 
     // arms consistent over the range). Cut, the extensor's leverage grows
     // as the wrist bends back (brody2015, bowstringing once the
     // retinaculum is removed).
+    //
+    // Restated for two joints in series (carpus round 3). The cylinder is
+    // centred on the midcarpal joint and carried by the proximal row, which
+    // turns a share `a` of the wrist's bend about the radiocarpal centre,
+    // `e` across the axis from the cylinder's. About its own axis the held
+    // cord is still a pulley of radius r: the hand's turn on the row and the
+    // row's turn both wind it by r per radian. The row's turn also carries
+    // the cylinder, and the hand with it, sideways by a·e per radian, which
+    // lengthens or shortens the free span from the radius by up to that.
+    // So, with `a` and `e` measured (R19a), the moment arm about the
+    // wrist's coordinate is r + a·e·cos β, β the angle between the carry
+    // and that span, which turns by a·θ as the wrist bends θ:
+    // - it never exceeds r + a·e (one joint: e = 0, the radius itself);
+    // - over ±45° it changes by no more than the pulley's 4 % (the curve's
+    //   tilt, as before) plus the carry's change, a·e·2|sin(aθ/2)|.
+    // Beside the row (one joint) the original statement holds unchanged
+    // (`carpus_round3.rs`), and against the measurement itself the change
+    // from straight to 45° is held within R18d's ±10 % (T-W1: horii1993,
+    // gonzalez1997's +2 and +10 %) in the next test.
+    let (share, offset) = series_terms()?;
     for tendon in 0..5 {
         let lab = lab_with("held-tendons", &[("tendon", f64::from(tendon))])?;
         let frame = lab.frame();
@@ -108,18 +146,32 @@ fn a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings() -> 
             .iter()
             .find(|point| point[0].abs() < 1e-9)
             .ok_or("no straight wrist")?[1];
+        let highest = held.iter().map(|p| p[1]).fold(0.0, f64::max);
+        println!(
+            "tendon {tendon}: r {radius:.2} mm, a·e {:.2} mm, straight {straight:.2}, highest \
+             {highest:.2}",
+            share * offset
+        );
         for (h, c) in held.iter().zip(cut) {
             if h[0].abs() <= 45.0 {
+                let carry = share * offset * 2.0 * (share * h[0].to_radians() / 2.0).sin().abs();
+                println!(
+                    "  {:+.0}°: change {:.3} mm, allowed {:.3} (4 % {:.3} + carry {carry:.3})",
+                    h[0],
+                    (h[1] - straight).abs(),
+                    0.04 * straight + carry,
+                    0.04 * straight
+                );
                 assert!(
-                    (h[1] / straight - 1.0).abs() < 0.04,
-                    "{tendon} at {}: {}",
+                    (h[1] - straight).abs() < 0.04 * straight + carry,
+                    "{tendon} at {}: {} (carry {carry:.3} mm)",
                     h[0],
                     h[1]
                 );
             }
             assert!(
-                h[1] <= radius * 1.0001,
-                "held beyond its radius at {}",
+                h[1] <= (radius + share * offset) * 1.0001,
+                "held beyond its radius and the row's carry at {}",
                 h[0]
             );
             assert!(c[1] > 0.0);
@@ -129,6 +181,30 @@ fn a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings() -> 
             largest_cut > 1.15 * straight,
             "tendon {tendon}: {largest_cut}"
         );
+    }
+    Ok(())
+}
+
+#[test]
+fn the_held_radial_extensors_keep_their_leverage_within_the_measured_band() -> TestResult {
+    // R18d's target T-W1: ECRB's and ECRL's moment arms with the wrist bent
+    // back 45° within ±10 % of those with it straight. Measured moment arms
+    // are "consistent throughout a full range" (horii1993, abstract); the
+    // published wrist model gives +2 and +10 % (gonzalez1997, computed in
+    // R18d). This holds the whole wrist, both joints in series, to the
+    // measurement, not to a construction.
+    for tendon in 0..2 {
+        let lab = lab_with("held-tendons", &[("tendon", f64::from(tendon))])?;
+        let frame = lab.frame();
+        let held = &plot(&frame, "lever")?.series[0].points;
+        let at = |angle: f64| -> Result<f64, Failure> {
+            Ok(held
+                .iter()
+                .find(|point| (point[0] - angle).abs() < 1e-9)
+                .ok_or("angle not plotted")?[1])
+        };
+        let ratio = at(-45.0)? / at(0.0)?;
+        assert!((ratio - 1.0).abs() <= 0.10, "tendon {tendon}: {ratio:.3}");
     }
     Ok(())
 }

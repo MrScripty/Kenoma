@@ -97,11 +97,12 @@ fn the_default_wrist_has_the_proximal_row_and_no_new_freedom() -> TestResult {
 /// With the hand turning on the radius beside the row (carpus round 1's
 /// default, now `with_wrist_beside_row`), every muscle's length and moment
 /// arms are the rigid wrist's, bit for bit, except flexor carpi ulnaris's,
-/// which runs through the pisiform (carpus round 2). The wraps are derived
+/// which runs through the pisiform (carpus round 2), and extensor carpi
+/// ulnaris's, held over the triquetrum (carpus round 3). The wraps are derived
 /// for the series wrist, so in either of these forms a path may pass
 /// inside its cylinder near the ends of the range: then it does in both.
 #[test]
-fn beside_the_row_every_tendon_path_but_fcus_is_the_rigid_wrists() -> TestResult {
+fn beside_the_row_every_tendon_path_but_fcus_and_ecus_is_the_rigid_wrists() -> TestResult {
     let two_row = Arm::assemble(definition()?.with_wrist_beside_row(), Tendon::Rigid)?;
     let rigid = Arm::assemble(definition()?.with_rigid_wrist(), Tendon::Rigid)?;
     let mut compared = 0;
@@ -114,7 +115,11 @@ fn beside_the_row_every_tendon_path_but_fcus_is_the_rigid_wrists() -> TestResult
         assert_eq!(k2.rotation(h2)?, k1.rotation(h1)?);
         assert_eq!(k2.origin(h2)?, k1.origin(h1)?);
         for (a, b) in two_row.model.muscles().iter().zip(rigid.model.muscles()) {
-            if a.name.starts_with("flexor_carpi_ulnaris") {
+            // FCU runs through the pisiform; since carpus round 3 extensor
+            // carpi ulnaris is held over the triquetrum, on the row.
+            if a.name.starts_with("flexor_carpi_ulnaris")
+                || a.name.starts_with("extensor_carpi_ulnaris")
+            {
                 continue;
             }
             let (s2, s1) = match (
