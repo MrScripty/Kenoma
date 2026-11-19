@@ -47,7 +47,7 @@ The laboratory draws the nine muscles that have bodies in one colour and the 22 
 The simulator's 2 kg curl, with the line muscles beside the bodies, met its aim: the elbow peaked at 110.2° and ended 0.15° from 110°, never more than 1.48° from the wanted path ([When tissue's own inertia matters](inertia.md)).
 
 - **The lines' moment.** Together the 22 gave the elbow between −0.27 and +1.19 N·m over the move, and turned the held forearm toward pronation by 0.32 to 0.40 N·m.
-- **Who gave it.** Most came from the muscles of the epicondyles: extensor carpi radialis brevis up to 0.38 N·m, flexor carpi radialis up to 0.24 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.14 N·m, while it and flexor digitorum profundus together carried up to 98.5 N to hold the handle.
+- **Who gave it.** Most came from the muscles of the epicondyles: extensor carpi radialis brevis up to 0.38 N·m, flexor carpi radialis up to 0.24 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.14 N·m, while it and flexor digitorum profundus together carried 98.7 N halfway through the move to hold the handle.
 - **The energy.** The fibres of the bodies did 11.66 J of work; on the skeleton, the tissue did 10.33 J and the line muscles 0.74 J.
 
 ## What this model leaves out
