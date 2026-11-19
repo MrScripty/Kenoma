@@ -38,6 +38,8 @@
 
 **Distal carpal row** — the four carpal bones next to the palm: the trapezium, trapezoid, capitate and hamate, which move almost as one with the metacarpals.
 
+**Elbow set** — biceps, brachialis, brachioradialis, pronator teres and triceps, each with all its heads: the muscles whose shares of volume are compared with measurement.
+
 **Error budget** — how far a result would move if a simplification were removed; for rigid bones, how far the hand would be from where they put it if the bones bent and twisted.
 
 **Extensor carpi radialis brevis** — a muscle from the lateral epicondyle to the base of the third metacarpal, which bends the wrist back.
@@ -93,6 +95,8 @@
 **Latissimus dorsi** — the broad flat muscle of the lower back, ending at the bottom of the intertubercular groove; it draws the arm down and back and turns it inward.
 
 **Lesser tubercle** — the smaller knob in front of the head of the humerus, where subscapularis ends.
+
+**Line model** — the arm in which every muscle is a line along its path, built in Stage 3.
 
 **Mean shape** — the average, number by number, of the same muscle described in the same way in many people.
 
@@ -169,6 +173,8 @@
 **Teres major** — a thick muscle from the lower corner of the scapula to the humerus below the lesser tubercle, which draws a raised arm down and back.
 
 **Teres minor** — a muscle from the outer border of the scapula to the lowest part of the greater tubercle, which turns the arm outward.
+
+**Tissue arm** — the arm in which some muscles are bodies of tissue, on the line model's skeleton, with the other muscles as lines beside them.
 
 **Triceps** — the muscle on the back of the upper arm, with a long head from below the glenoid cavity and lateral and medial heads from the humerus, ending on the olecranon; it straightens the elbow.
 

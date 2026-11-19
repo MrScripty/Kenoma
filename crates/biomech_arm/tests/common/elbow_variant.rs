@@ -7,7 +7,11 @@
 //! - `straight`: the trochlea's straight continuation beyond its crests;
 //! - `rigid`: no radial play;
 //! - `congruent`: no notch incongruity;
-//! - `thin`: half the humero-ulnar cartilage (a sensitivity only).
+//! - `thin`: half the humero-ulnar cartilage (a sensitivity only);
+//! - `olecranon:D` / `coronoid:D`: the notch's arc lengthened by D degrees
+//!   at that tip (joint round 6);
+//! - `lateral:D` / `medial:D`: the notch widened by D mm at that edge
+//!   (joint round 7).
 //!
 //! Unset, the definition is unchanged.
 
@@ -45,6 +49,24 @@ pub fn apply(definition: &mut ElbowDefinition) -> String {
                         .unwrap_or_else(|_| panic!("ELBOW_VARIANT part `{other}`"))
                         .to_radians();
                     lengthen(definition, tip == "olecranon", extra);
+                }
+                // `lateral:D` / `medial:D`: the notch widened (or, negative,
+                // narrowed) by D millimetres along the trochlear axis at that
+                // edge (joint round 7's width experiments); the trochlea
+                // beyond its fitted range is its profile's continuation.
+                Some((edge @ ("lateral" | "medial"), millimetres)) => {
+                    let extra = millimetres
+                        .parse::<f64>()
+                        .unwrap_or_else(|_| panic!("ELBOW_VARIANT part `{other}`"))
+                        * 1e-3;
+                    let notch = &mut definition.humeroulnar;
+                    // The axis points laterally: the last position is lateral.
+                    if edge == "lateral" {
+                        notch.notch_along[1] += extra;
+                    } else {
+                        notch.notch_along[0] -= extra;
+                    }
+                    notch.articular_cells = None;
                 }
                 _ => panic!("ELBOW_VARIANT part `{other}`"),
             },
