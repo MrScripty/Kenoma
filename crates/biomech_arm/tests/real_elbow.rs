@@ -1146,7 +1146,7 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("hinged arm: fibre work, J", hinged.work, 8.953, 3), // 8.667 before tissue round 14; 9.507; 8.579 before P17
         ("real elbow: fibre work, J", real.work, 9.053, 3), // 8.770 before tissue round 14; 9.593; 8.693 before P17
         ("hinged arm: time steps", hinged.steps as f64, 723.0, 0), // 714 before tissue round 14; 725; 715
-        ("real elbow: time steps", real.steps as f64, 2012.0, 0), // 1753 before tissue round 14; 2410; 1735
+        ("real elbow: time steps", real.steps as f64, 2020.0, 0), // 2012 as grasp round 2 measured it, 2020 on the merged tree (book catch-up pass); 1753 before tissue round 14; 2410; 1735
         ("largest slide, mm", 1e3 * slide, 1.15, 2), // 1.19 before tissue round 14; 1.00; 1.17
         ("largest tip or twist, °", turn.to_degrees(), 2.5, 1), // 1.8 before tissue round 14; 2.6
         (
@@ -1186,8 +1186,8 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("real elbow: bend at the end, °", 110.0),
         ("hinged arm: fibre work, J", 8.966),
         ("real elbow: fibre work, J", 9.048),
-        ("hinged arm: time steps", 739.0),
-        ("real elbow: time steps", 2121.0),
+        ("hinged arm: time steps", 741.0), // 739 as grasp round 2 measured it (book catch-up pass)
+        ("real elbow: time steps", 2117.0), // 2121 as grasp round 2 measured it (book catch-up pass)
         ("largest slide, mm", 1.14),
         ("largest tip or twist, °", 2.4),
         ("deepest overlap, % of the cartilage", 20.5),

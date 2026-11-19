@@ -519,6 +519,7 @@ FILE_SUBJECT = {
 }
 FILE_SUBJECT["book-arm-scaling"] = "muscle"  # the scaling chapter's sources (scaling-rule change)
 FILE_SUBJECT["book-pass-p17"] = "muscle"  # the book pass after the new tissue defaults (P17)
+FILE_SUBJECT["book-arm-catchup"] = "bones"  # the grasp and shoulder-girdle chapters (catch-up pass)
 PARTICLES = {"van", "von", "der", "den", "de", "del", "della", "da", "dos", "du", "di", "la", "le", "ten",
              "ter", "'t"}
 NAME_WORD = r"(?:'t|[^\W\d_]+(?:['’\-][^\W\d_]+)*)"

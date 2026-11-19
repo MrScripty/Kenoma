@@ -13,6 +13,7 @@ use std::convert::Infallible;
 use std::error::Error;
 use std::f64::consts::{PI, SQRT_2};
 
+use biomech::bone::section::BoneSection;
 use biomech::control::{box_constrained_quadratic, share_load};
 use biomech::convergence::{observed_order, richardson};
 use biomech::geometry::mesh::TriangleMesh;
@@ -29,7 +30,7 @@ use biomech::muscle::curves::{
     passive_force_length, tendon_energy, tendon_force, tendon_length,
 };
 use biomech::muscle::unit::{MuscleError, MuscleParameters};
-use biomech::path::{MusclePath, PathError, PathPoint};
+use biomech::path::{MusclePath, PathError, PathPoint, PathWrap, Sliding};
 use biomech::plane::analysis::{displacement_at, solve};
 use biomech::plane::mesh::Mesh;
 use biomech::plane::shape::{quadratic, Layout, QUAD9_NODES};
@@ -63,7 +64,7 @@ use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
 use biomech::tissue::tie::{Tie, TiedPoint};
 use biomech::tissue::viscosity::{damping_ratio_of_decrement, RateRule, ViscousBody, Voigt};
 use biomech::wrap::{wrap, Obstacle, Sense};
-use nalgebra::{DMatrix, DVector, Matrix3, Vector3};
+use nalgebra::{DMatrix, DVector, Matrix2, Matrix3, Vector2, Vector3};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -4078,6 +4079,183 @@ fn a_large_enough_mass_term_makes_an_indefinite_stiffness_factorise() -> TestRes
             let curvature = d.dot(&(&shifted * &d));
             assert!(curvature >= (coefficient * m - c) * d.dot(&d) * (1.0 - 1e-9));
         }
+    }
+    Ok(())
+}
+
+// ------------------------------------------------- held tendons and friction
+
+/// Length of the path from `p` to `s` round `obstacle`, as `wrap` gives it.
+fn wrapped_total(p: &Vector3<f64>, s: &Vector3<f64>, obstacle: &Obstacle) -> f64 {
+    match wrap(p, s, obstacle) {
+        Ok(Some(found)) => (found.first - p).norm() + found.arc_length + (s - found.second).norm(),
+        Ok(None) => (s - p).norm(),
+        Err(error) => panic!("{error}"),
+    }
+}
+
+// Kenoma.Path.held_wrap_length_rate
+#[test]
+fn a_held_cord_lengthens_at_its_radius_per_radian_of_turn() -> TestResult {
+    // A cord from a point fixed to one body round a held cylinder about the
+    // hinge's axis to a point on a body that turns about it. Wound on the
+    // cylinder or turned past where a free cord would lift off, its length
+    // changes by the radius per radian.
+    for (r, d) in [(0.01, 0.025), (0.012, 0.04), (0.008, 0.02)] {
+        let spool = Obstacle::Spool {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: r,
+            sense: Sense::Positive,
+            least_turn: -1.5,
+            ends: None,
+            held: true,
+        };
+        let p = Vector3::new(d, 0.0, 0.0);
+        let at = |phi: f64| Vector3::new(d * phi.cos(), d * phi.sin(), 0.0);
+        let reach = 2.0 * (r / d).acos();
+        for phi in grid(reach - 1.2, reach + 2.0, 40) {
+            let rate = central(|x| wrapped_total(&p, &at(x), &spool), phi, 1e-6);
+            assert!((rate - r).abs() < 1e-7, "r {r}, d {d}, at {phi}: {rate}");
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Path.capstan_factor
+#[test]
+fn friction_past_a_wrap_scales_the_tension_by_the_capstan_factor() -> TestResult {
+    // A path over a cylinder at the elbow, origin on the upper arm and
+    // insertion on the forearm. With friction μ at the wrap, the pull on the
+    // forearm is the frictionless pull times exp(−μ θ s), θ the wrap's arc
+    // angle: never more when the tendon slides towards the muscle (s > 0).
+    let skeleton = planar_elbow()?;
+    let radius = 0.015;
+    let obstacle = Obstacle::Cylinder {
+        point: Vector3::new(0.0, -0.3, 0.0),
+        axis: Vector3::z(),
+        radius,
+        sense: Sense::Shortest,
+    };
+    let path = MusclePath::with_wraps(
+        vec![
+            PathPoint {
+                link: 0,
+                location: Vector3::new(-0.02, -0.1, 0.0),
+            },
+            PathPoint {
+                link: 1,
+                location: Vector3::new(-0.02, -0.08, 0.0),
+            },
+        ],
+        vec![PathWrap {
+            after_point: 0,
+            link: 0,
+            obstacle,
+        }],
+    )?;
+    let mut wrapped = 0;
+    for theta in grid(0.0, 2.6, 52) {
+        let pose = q(&[theta]);
+        let kinematics = skeleton.kinematics(&pose)?;
+        let origin = Vector3::new(-0.02, -0.1, 0.0);
+        let insertion = kinematics.point(1, &Vector3::new(-0.02, -0.08, 0.0))?;
+        let Some(found) = wrap(&origin, &insertion, &obstacle)? else {
+            continue;
+        };
+        wrapped += 1;
+        let turn = found.arc_length / radius;
+        let plain = path.unit_tension_forces(&skeleton, &kinematics)?;
+        for (mu, direction) in [(0.03, 1.0), (0.1, 1.0), (0.1, -1.0), (0.3, 0.5)] {
+            let sliding = path.unit_tension_forces_sliding(
+                &skeleton,
+                &kinematics,
+                Some(Sliding {
+                    friction: &[mu],
+                    direction,
+                }),
+            )?;
+            let factor = (-mu * turn * direction).exp();
+            let expected = plain.forces[1] * factor;
+            assert!(
+                (sliding.forces[1] - expected).norm() < 1e-12 * plain.forces[1].norm().max(1.0),
+                "at {theta} rad, μ {mu}, s {direction}"
+            );
+            if direction > 0.0 {
+                assert!(sliding.forces[1].norm() <= plain.forces[1].norm() * (1.0 + 1e-12));
+            }
+        }
+    }
+    assert!(wrapped >= 3, "the path wrapped in only {wrapped} poses");
+    Ok(())
+}
+
+// ------------------------------------------------- bone as a hollow beam
+
+/// A circular section of radius `r` with a cortex `t` thick, as
+/// `bone::section` would cut it from a round tube.
+fn round_section(r: f64, t: f64) -> BoneSection {
+    let corners = 720;
+    let outline = (0..corners)
+        .map(|k| {
+            let a = 2.0 * PI * f64::from(k) / f64::from(corners);
+            Vector2::new(r * a.cos(), r * a.sin())
+        })
+        .collect();
+    let inner = (r - t).max(0.0);
+    BoneSection {
+        fraction: 0.5,
+        area: PI * r * r,
+        perimeter: 2.0 * PI * r,
+        centre: Vector3::zeros(),
+        solid_moment: Matrix2::identity() * (PI * r.powi(4) / 4.0),
+        outline,
+        thickness: t,
+        cortical_area: PI * (r * r - inner * inner),
+    }
+}
+
+// Kenoma.Bone.round_tube_hollow_factor
+#[test]
+fn a_round_tubes_hollow_factor_gives_its_exact_second_moment() -> TestResult {
+    for r in [0.006, 0.01, 0.012] {
+        for t in grid(0.0005, 0.9 * r, 12) {
+            let section = round_section(r, t);
+            let inner = r - t;
+            let exact = PI * (r.powi(4) - inner.powi(4)) / 4.0;
+            let found = section.moment();
+            assert!(
+                (found[(0, 0)] - exact).abs() < 1e-12 * exact,
+                "r {r}, t {t}"
+            );
+            assert!((found[(1, 1)] - exact).abs() < 1e-12 * exact);
+            // The hollow of ratio s leaves exactly the cortex's area.
+            let s = section.hollow_ratio();
+            let left = PI * r * r - PI * (s * r).powi(2);
+            assert!((left - section.cortical_area).abs() < 1e-12 * section.area);
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Bone.hollow_factor_bounds
+#[test]
+fn a_hollow_section_keeps_at_least_its_area_share_of_stiffness() -> TestResult {
+    let r = 0.01;
+    let mut previous: Option<(f64, f64)> = None;
+    // Thicker walls first: the hollow ratio s grows as the wall thins.
+    for t in grid(r, 0.0002, 60) {
+        let section = round_section(r, t);
+        let (s, factor) = (section.hollow_ratio(), section.hollow_factor());
+        assert!(
+            factor >= 1.0 - s * s - 1e-15 && factor <= 1.0 + 1e-15,
+            "t {t}"
+        );
+        if let Some((s0, f0)) = previous {
+            assert!(s >= s0 - 1e-15);
+            assert!(factor <= f0 + 1e-15);
+        }
+        previous = Some((s, factor));
     }
     Ok(())
 }

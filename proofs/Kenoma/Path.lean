@@ -202,6 +202,45 @@ theorem cylinder_path_unrolls {leadIn leadOut : ℝ} (onSurface h : ℝ) (hin : 
   rw [htotal, hflatdef]
   ring
 
+/-! ## A tendon held at the wrist, and friction in its sheath -/
+
+/-- **A held cord changes length by the radius per radian of turn.** When a
+retinaculum holds a tendon on its cylinder (`Obstacle::Spool` with `held`),
+`around_circle` returns the arc `travel − acos(r/dp) − acos(r/ds)` even where
+it is negative, and the path length is `wrappedLength` of that arc: the two
+tangents, which do not change as the joint turns, plus `r` times the arc.
+Its rate of change with the turn is therefore `r` at every angle, wound or
+past the point where a free cord would lift off: the moment arm of a pulley
+of radius `r`. Rust items: `wrap::around_circle`, `wrap::wrap`
+(`Obstacle::Spool`, `held`). Chapter: "Holding tendons down: retinacula". -/
+theorem held_wrap_length_rate (r dp ds αp αs travel : ℝ) :
+    HasDerivAt (fun t => wrappedLength r dp ds (t - αp - αs)) r travel := by
+  unfold wrappedLength
+  have h : HasDerivAt (fun t : ℝ => t - αp - αs) 1 travel :=
+    ((hasDerivAt_id travel).sub_const αp).sub_const αs
+  have h2 := ((h.const_mul r).const_add (sqrt (dp ^ 2 - r ^ 2))).add_const
+    (sqrt (ds ^ 2 - r ^ 2))
+  simpa using h2
+
+/-- **Friction past a wrap only lowers the tension when the tendon slides
+towards the muscle, and successive wraps combine by adding their turns.**
+`unit_tension_forces_sliding` multiplies the tension past a sheathed wrap by
+`exp(−μ θ s)`, with μ the friction coefficient, θ the angle the path turns
+through there and `s` the direction of sliding (+1 shortening). For
+`μ θ s ≥ 0` the factor lies in `(0, 1]`, and two wraps of turns `θ₁` and `θ₂`
+together give the factor of one wrap of turn `θ₁ + θ₂` (the capstan relation).
+Rust item: `path::MusclePath::unit_tension_forces_sliding`. Chapter: "Holding
+tendons down: retinacula". -/
+theorem capstan_factor (μ θ₁ θ₂ s : ℝ) (h : 0 ≤ μ * θ₁ * s) :
+    0 < exp (-μ * θ₁ * s) ∧ exp (-μ * θ₁ * s) ≤ 1 ∧
+      exp (-μ * θ₁ * s) * exp (-μ * θ₂ * s) = exp (-μ * (θ₁ + θ₂) * s) := by
+  refine ⟨exp_pos _, ?_, ?_⟩
+  · rw [exp_le_one_iff]
+    nlinarith
+  · rw [← exp_add]
+    congr 1
+    ring
+
 end
 
 end Kenoma.Path

@@ -21,3 +21,4 @@ import Kenoma.Stress
 import Kenoma.Elements
 import Kenoma.Lattice
 import Kenoma.Newton
+import Kenoma.Bone

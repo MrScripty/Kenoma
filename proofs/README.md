@@ -44,7 +44,7 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | --- | --- |
 | `Kenoma/Muscle.lean` | Muscle curves, activation dynamics, pennation, fibre–tendon balance |
 | `Kenoma/Ligament.lean` | Ligament force law |
-| `Kenoma/Path.lean` | Path length, moment arms, wrapping |
+| `Kenoma/Path.lean` | Path length, moment arms, wrapping; a tendon held on its curve, and the capstan factor of a sheath |
 | `Kenoma/TimeStepping.lean` | Euler rules, Runge–Kutta 4, Dormand–Prince, TR-BDF2 on linear test problems; the tissue integrators (backward Euler, trapezoidal), the step as a minimisation, and the damped trapezoidal and backward Euler steps' energy loss |
 | `Kenoma/Control.lean` | Least-effort load sharing and its box-constrained solver |
 | `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks; the Kelvin–Voigt damping's sign and rigid-motion invariance; decrement and damping ratio |
@@ -57,6 +57,7 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Elements.lean` | Quadratic weights, the mean volume ratio, counting volume conditions, ties at a 2:1 edge, the quadratic B-spline |
 | `Kenoma/Lattice.lean` | Trilinear weights (sum to one, carry affine motions), the weight of a cut brick shared among its corners, copies of a brick for each piece of its material |
 | `Kenoma/Newton.lean` | A mass term or shift larger than the worst downward curvature makes the stiffness positive definite |
+| `Kenoma/Bone.lean` | The hollow section of a long bone: the round tube's exact hollow factor and its bounds |
 | `claims.toml` | The registry: one entry per theorem |
 | `check.sh` | Clean build and audit of every registered theorem |
 | `install_toolchain.sh` | Installs the pinned Lean release into `.tools/` |

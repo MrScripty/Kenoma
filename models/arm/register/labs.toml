@@ -1476,3 +1476,36 @@ value = "13.4 (SD 2.2) Hz (markers); 14.1 (SD 2.1) Hz (sectors)"
 subjects = "1 man, 27 y, 85 kg, 10 % body fat; 27 strikes"
 method = "skin markers at 240 Hz, spectral analysis"
 used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/arm/grasp.rs::MEASURED_GRIP"
+value = "402.1 (SD 131.4)"
+unit = "N"
+quantity = "Maximal grip force of men with the wrist where they chose it, plotted beside the grasp lab's grip strength"
+derivation = "direct"
+how = "O'Driscoll et al. 1992's mean and standard deviation, as quoted in mcfarland2023's review (secondary); the grasp's own test compares the model with the same values (crates/biomech_arm/tests/grasp.rs)."
+why = "The measured grip the lumped grasp is judged against."
+evidence = "one source"
+[[parameter.candidates]]
+source = "mcfarland2023"
+value = "402.1 (131.4) N"
+subjects = "healthy men"
+method = "grip dynamometer"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/arm/shoulder_girdle.rs::MEASURED_RATIO"
+value = 2.2
+unit = "1"
+quantity = "Glenohumeral elevation over scapular upward rotation in scapular-plane abduction, drawn beside the shoulder-girdle lab's rhythm"
+derivation = "direct"
+how = "ludewig2009's slope of the regression line over the range (Results, first paragraph; reference/measurements/h_shoulder_rhythm_measured.csv)."
+why = "The measured rhythm the model's upward rotation is compared with."
+evidence = "one source"
+[[parameter.candidates]]
+source = "ludewig2009"
+cohort = "ludewig2009"
+value = "2.2 : 1 (coronal 2.1, flexion 2.4)"
+subjects = "12 adults without shoulder abnormality (7 M, 5 F), 22-41 y"
+method = "transcortical bone pins with electromagnetic sensors"
+used = true

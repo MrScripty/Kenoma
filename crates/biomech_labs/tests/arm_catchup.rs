@@ -1,0 +1,468 @@
+//! The labs of the chapters on the retinacula, the two-row wrist, the
+//! grasp, the moving shoulder girdle, how much a bone bends, and the line
+//! muscles beside the tissue's bodies.
+//!
+//! Every number those chapters quote about the model is held here as the
+//! lab shows it (the chapter's worked example and the steps of its "Try
+//! it"), beside an independent check: a closed form, a conservation or
+//! linearity property, or a published measurement.
+
+#![allow(clippy::indexing_slicing)] // see the biomech crate root
+
+use biomech_labs::view::{Frame, PlotData};
+use biomech_labs::{create, Lab};
+
+type Failure = Box<dyn std::error::Error>;
+type TestResult = Result<(), Failure>;
+
+const GRAVITY: f64 = 9.80665;
+
+fn readout(frame: &Frame, label: &str) -> Result<f64, Failure> {
+    frame
+        .readouts
+        .iter()
+        .find(|readout| readout.label == label)
+        .map(|readout| readout.value)
+        .ok_or_else(|| format!("no readout `{label}`").into())
+}
+
+fn plot<'a>(frame: &'a Frame, name: &str) -> Result<&'a PlotData, Failure> {
+    frame
+        .plots
+        .iter()
+        .find(|plot| plot.name == name)
+        .ok_or_else(|| format!("no plot `{name}`").into())
+}
+
+fn lab_with(name: &str, settings: &[(&str, f64)]) -> Result<Box<dyn Lab>, Failure> {
+    let mut lab = create(name)?;
+    for (control, value) in settings {
+        lab.set(control, *value)?;
+    }
+    let frame = lab.frame();
+    assert!(frame.notice.is_empty(), "{name}: {}", frame.notice);
+    println!("--- {name} {settings:?}");
+    for item in &frame.readouts {
+        println!("{}: {:.4} {}", item.label, item.value, item.unit);
+    }
+    Ok(lab)
+}
+
+/// `found` rounds to `printed` at the chapter's last digit (`unit`).
+fn quoted(found: f64, printed: f64, unit: f64) -> bool {
+    (found - printed).abs() <= 0.5 * unit + 1e-9
+}
+
+// ---------------------------------------------------------------- held-tendons
+
+#[test]
+fn held_tendons_reproduces_the_worked_example() -> TestResult {
+    // muscle/retinacula.md: ECRB with the wrist bent back 45°.
+    let lab = lab_with("held-tendons", &[])?;
+    let frame = lab.frame();
+    assert!(quoted(readout(&frame, "Moment arm, held")?, 9.9, 0.1));
+    assert!(quoted(readout(&frame, "Moment arm, cut free")?, 16.2, 0.1));
+    assert!(quoted(
+        readout(&frame, "Radius of the curve it is held on")?,
+        10.6,
+        0.1
+    ));
+    assert!(quoted(
+        readout(
+            &frame,
+            "Held: moment arm ÷ moment arm with the wrist straight"
+        )?,
+        0.97,
+        0.01
+    ));
+    assert!(quoted(
+        readout(
+            &frame,
+            "Cut: moment arm ÷ moment arm with the wrist straight"
+        )?,
+        1.46,
+        0.01
+    ));
+    // Step 3: FCR bent 40° toward the palm.
+    let lab = lab_with("held-tendons", &[("tendon", 3.0), ("wrist", 40.0)])?;
+    let frame = lab.frame();
+    assert!(quoted(readout(&frame, "Moment arm, held")?, 12.9, 0.1));
+    assert!(quoted(readout(&frame, "Moment arm, cut free")?, 17.4, 0.1));
+    Ok(())
+}
+
+#[test]
+fn a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings() -> TestResult {
+    // The held cord's moment arm is that of a pulley: constant to within the
+    // tilt of the curve's axis from the joint's (horii1993: measured moment
+    // arms consistent over the range). Cut, the extensor's leverage grows
+    // as the wrist bends back (brody2015, bowstringing once the
+    // retinaculum is removed).
+    for tendon in 0..5 {
+        let lab = lab_with("held-tendons", &[("tendon", f64::from(tendon))])?;
+        let frame = lab.frame();
+        let series = &plot(&frame, "lever")?.series;
+        let (held, cut, radius) = (&series[0].points, &series[1].points, series[2].points[0][1]);
+        let straight = held
+            .iter()
+            .find(|point| point[0].abs() < 1e-9)
+            .ok_or("no straight wrist")?[1];
+        for (h, c) in held.iter().zip(cut) {
+            if h[0].abs() <= 45.0 {
+                assert!(
+                    (h[1] / straight - 1.0).abs() < 0.04,
+                    "{tendon} at {}: {}",
+                    h[0],
+                    h[1]
+                );
+            }
+            assert!(
+                h[1] <= radius * 1.0001,
+                "held beyond its radius at {}",
+                h[0]
+            );
+            assert!(c[1] > 0.0);
+        }
+        let largest_cut = cut.iter().map(|p| p[1]).fold(0.0, f64::max);
+        assert!(
+            largest_cut > 1.15 * straight,
+            "tendon {tendon}: {largest_cut}"
+        );
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------- two-row-wrist
+
+#[test]
+fn two_row_wrist_reproduces_the_worked_example() -> TestResult {
+    let lab = lab_with("two-row-wrist", &[])?;
+    let frame = lab.frame();
+    assert!(quoted(
+        readout(&frame, "Proximal row: bent toward the palm")?,
+        24.4,
+        0.1
+    ));
+    assert!(quoted(
+        readout(&frame, "Hand on the row (the midcarpal joint): bend")?,
+        15.6,
+        0.1
+    ));
+    let lab = lab_with("two-row-wrist", &[("flexion", 0.0), ("deviation", 20.0)])?;
+    let frame = lab.frame();
+    assert!(quoted(
+        readout(&frame, "Proximal row: bent toward the palm")?,
+        -14.0,
+        0.1
+    ));
+    assert!(quoted(
+        readout(&frame, "Proximal row: tilted toward the little finger")?,
+        6.4,
+        0.1
+    ));
+    assert!(quoted(
+        readout(&frame, "Hand on the row (the midcarpal joint): tilt")?,
+        13.6,
+        0.1
+    ));
+    Ok(())
+}
+
+#[test]
+fn the_rows_shares_of_the_wrists_motion_are_inside_the_measured_ranges() -> TestResult {
+    // The radiocarpal joint's share of flexion, 0.46 to 0.70 (wolfe2000,
+    // rainbow2012, stoesser2016, as R18d gathers them), and the midcarpal
+    // joint's share of deviation, 60 to 86 per cent (kaufmann2005).
+    let lab = lab_with("two-row-wrist", &[("flexion", 30.0), ("deviation", 0.0)])?;
+    let share = readout(&lab.frame(), "Proximal row: bent toward the palm")? / 30.0;
+    assert!((0.46..=0.70).contains(&share), "{share}");
+    let lab = lab_with("two-row-wrist", &[("flexion", 0.0), ("deviation", 25.0)])?;
+    let midcarpal = readout(&lab.frame(), "Hand on the row (the midcarpal joint): tilt")? / 25.0;
+    assert!((0.60..=0.86).contains(&midcarpal), "{midcarpal}");
+    // With the row turning with the hand, the midcarpal joint does nothing.
+    let lab = lab_with("two-row-wrist", &[("row", 1.0)])?;
+    let frame = lab.frame();
+    assert!(readout(&frame, "Hand on the row (the midcarpal joint): bend")?.abs() < 1e-9);
+    Ok(())
+}
+
+// ---------------------------------------------------------------- grasp
+
+#[test]
+fn grasp_reproduces_the_worked_example() -> TestResult {
+    // arm/grasp.md: 2 kg, friction 0.29, the least squeeze that holds.
+    let lab = lab_with("grasp", &[])?;
+    let frame = lab.frame();
+    let weight = 2.0 * GRAVITY;
+    // The slip limit is the closed form N = W / (2 μ).
+    assert!((readout(&frame, "Least squeeze that holds it")? - weight / 0.58).abs() < 1e-9);
+    assert!(quoted(readout(&frame, "Squeeze")?, 33.8, 0.1));
+    assert!(quoted(
+        readout(&frame, "Closing moment at the knuckles")?,
+        1.14,
+        0.01
+    ));
+    assert!(quoted(readout(&frame, "FDS (both parts)")?, 42.1, 0.1));
+    assert!(quoted(readout(&frame, "FDP")?, 41.1, 0.1));
+    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 22.5, 0.1));
+    assert!(quoted(
+        readout(&frame, "FDS + FDP per newton held")?,
+        4.24,
+        0.01
+    ));
+    assert!(quoted(
+        readout(&frame, "Strongest squeeze in this posture")?,
+        293.0,
+        1.0
+    ));
+    // Step 4: R19b's margin, 1.67, at the model's friction and at 0.45.
+    let lab = lab_with("grasp", &[("safety", 1.67)])?;
+    assert!(quoted(readout(&lab.frame(), "Squeeze")?, 56.5, 0.1));
+    let lab = lab_with("grasp", &[("safety", 1.67), ("friction", 0.45)])?;
+    assert!(quoted(readout(&lab.frame(), "Squeeze")?, 36.4, 0.1));
+    Ok(())
+}
+
+#[test]
+fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
+    // The strongest squeeze over the lab's range within one SD of the men
+    // O'Driscoll et al. measured (402.1, SD 131.4 N, via mcfarland2023), and
+    // about a quarter weaker with the wrist bent 40° toward the palm (27 per
+    // cent measured).
+    let lab = lab_with("grasp", &[])?;
+    let frame = lab.frame();
+    let curve = &plot(&frame, "grip")?.series[0].points;
+    let strongest = curve.iter().map(|p| p[1]).fold(0.0, f64::max);
+    let flexed = curve
+        .iter()
+        .find(|p| (p[0] - 40.0).abs() < 1e-9)
+        .ok_or("no 40°")?[1];
+    println!("strongest {strongest:.0} N; at 40° {flexed:.0} N");
+    assert!(((strongest - 402.1) / 131.4).abs() < 1.0);
+    assert!(quoted(strongest, 341.0, 1.0));
+    assert!(quoted(flexed, 253.0, 1.0));
+    let weaker = 1.0 - flexed / strongest;
+    assert!((0.2..0.3).contains(&weaker), "{weaker}");
+    // The flexors' load is linear in the weight.
+    let one = lab_with("grasp", &[("mass", 1.0)])?;
+    let two = lab_with("grasp", &[("mass", 2.0)])?;
+    let pull = |lab: &dyn Lab| -> Result<f64, Failure> {
+        let frame = lab.frame();
+        Ok(readout(&frame, "FDS (both parts)")? + readout(&frame, "FDP")?)
+    };
+    assert!((pull(two.as_ref())? / pull(one.as_ref())? - 2.0).abs() < 1e-9);
+    Ok(())
+}
+
+// ---------------------------------------------------------------- shoulder-girdle
+
+#[test]
+fn shoulder_girdle_reproduces_the_worked_example() -> TestResult {
+    // At the atlas's own elevation the girdle stands in the adopted resting
+    // posture (spec `[girdle.rest]`).
+    let lab = lab_with(
+        "shoulder-girdle",
+        &[("abduction", 0.1917272054_f64.to_degrees())],
+    )?;
+    let frame = lab.frame();
+    for (label, printed) in [
+        ("Shoulder blade: protraction", 22.9),
+        ("Shoulder blade: upward rotation", 9.4),
+        ("Shoulder blade: posterior tilt", -12.8),
+        ("Collar bone: retraction", 15.1),
+        ("Collar bone: elevation", 9.7),
+    ] {
+        assert!(quoted(readout(&frame, label)?, printed, 0.1), "{label}");
+    }
+    let lab = lab_with("shoulder-girdle", &[])?;
+    let frame = lab.frame();
+    assert!(quoted(
+        readout(&frame, "Shoulder blade: upward rotation")?,
+        34.7,
+        0.1
+    ));
+    assert!(quoted(
+        readout(&frame, "Collar bone: retraction")?,
+        26.9,
+        0.1
+    ));
+    assert!(quoted(
+        readout(&frame, "Head of the humerus moved from rest")?,
+        25.5,
+        0.1
+    ));
+    let lab = lab_with("shoulder-girdle", &[("abduction", 150.0)])?;
+    let frame = lab.frame();
+    assert!(quoted(
+        readout(&frame, "Shoulder blade: upward rotation")?,
+        53.9,
+        0.1
+    ));
+    assert!(quoted(
+        readout(&frame, "Head of the humerus moved from rest")?,
+        48.8,
+        0.1
+    ));
+    Ok(())
+}
+
+#[test]
+fn the_rhythm_is_near_the_measured_ratio_and_the_capsule_is_silent_mid_range() -> TestResult {
+    // Ludewig et al. measured 2.2 degrees at the shoulder joint for each
+    // degree of the shoulder blade's upward rotation (scapular-plane
+    // abduction): 0.31 of the arm's elevation. The model's slope over the
+    // range lies within the composite's 0.28 to 0.40.
+    let lab = lab_with("shoulder-girdle", &[])?;
+    let frame = lab.frame();
+    let rhythm = &plot(&frame, "rhythm")?.series[0].points;
+    let (first, last) = (rhythm[0], rhythm[rhythm.len() - 1]);
+    let slope = (last[1] - first[1]) / (last[0] - first[0]);
+    println!("upward rotation per degree raised: {slope:.3}");
+    assert!((0.28..=0.40).contains(&slope), "{slope}");
+    // The capsule pulls only towards the ends of the turn.
+    let lab = lab_with(
+        "shoulder-girdle",
+        &[("abduction", 45.0), ("rotation", 30.0)],
+    )?;
+    assert!(readout(&lab.frame(), "Capsule's torque about the turn")?.abs() < 1e-9);
+    let lab = lab_with(
+        "shoulder-girdle",
+        &[("abduction", 45.0), ("rotation", -80.0)],
+    )?;
+    assert!(readout(&lab.frame(), "Capsule's torque about the turn")? > 1.0);
+    Ok(())
+}
+
+// ---------------------------------------------------------------- bone-bending
+
+#[test]
+fn bone_bending_reproduces_the_worked_example() -> TestResult {
+    let lab = lab_with("bone-bending", &[])?;
+    let frame = lab.frame();
+    assert!(quoted(
+        readout(&frame, "Humerus: largest shaft strain")?,
+        662.0,
+        1.0
+    ));
+    assert!(quoted(
+        readout(&frame, "Forearm: largest shaft strain")?,
+        789.0,
+        1.0
+    ));
+    assert!(quoted(
+        readout(&frame, "Hand moved by the bending and twisting")?,
+        8.4,
+        0.1
+    ));
+    assert!(quoted(
+        readout(&frame, "Humerus: turn of its lower end on its upper end")?,
+        0.82,
+        0.01
+    ));
+    assert!(quoted(
+        readout(&frame, "Forearm: turn of the wrist end on the elbow end")?,
+        1.37,
+        0.01
+    ));
+    for (set, humerus, forearm, hand) in [(1.0, 921.0, 1272.0, 14.3), (2.0, 521.0, 604.0, 5.4)] {
+        let lab = lab_with("bone-bending", &[("bone", set)])?;
+        let frame = lab.frame();
+        assert!(quoted(
+            readout(&frame, "Humerus: largest shaft strain")?,
+            humerus,
+            1.0
+        ));
+        assert!(quoted(
+            readout(&frame, "Forearm: largest shaft strain")?,
+            forearm,
+            1.0
+        ));
+        assert!(quoted(
+            readout(&frame, "Hand moved by the bending and twisting")?,
+            hand,
+            0.1
+        ));
+    }
+    let lab = lab_with("bone-bending", &[("load", 1.0)])?;
+    let frame = lab.frame();
+    assert!(quoted(
+        readout(&frame, "Hand moved by the bending and twisting")?,
+        11.5,
+        0.1
+    ));
+    Ok(())
+}
+
+#[test]
+fn bone_strain_is_linear_in_the_load_and_the_elbow_carries_the_weight() -> TestResult {
+    // With only the weight loading the arm, the force through the elbow is
+    // the weight, and beam theory is linear: twice the weight, twice the
+    // strain and twice the hand's displacement.
+    let two = lab_with("bone-bending", &[("mass", 2.0)])?;
+    let four = lab_with("bone-bending", &[("mass", 4.0)])?;
+    let (a, b) = (two.frame(), four.frame());
+    assert!((readout(&a, "Force through the elbow")? - 2.0 * GRAVITY).abs() < 1e-3);
+    for label in [
+        "Humerus: largest shaft strain",
+        "Forearm: largest shaft strain",
+        "Hand moved by the bending and twisting",
+    ] {
+        assert!(
+            (readout(&b, label)? / readout(&a, label)? - 2.0).abs() < 1e-6,
+            "{label}"
+        );
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------- beside-the-bodies
+
+#[test]
+fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
+    let lab = lab_with("beside-the-bodies", &[])?;
+    let frame = lab.frame();
+    assert!(quoted(
+        readout(
+            &frame,
+            "The muscles with bodies, fully active: bending moment"
+        )?,
+        40.5,
+        0.1
+    ));
+    assert!(quoted(
+        readout(
+            &frame,
+            "The line muscles beside them, fully active: bending moment"
+        )?,
+        11.8,
+        0.1
+    ));
+    assert!(quoted(
+        readout(&frame, "Moment that holds the forearm, hand and 2 kg still")?,
+        7.13,
+        0.01
+    ));
+    let lab = lab_with("beside-the-bodies", &[("elbow", 20.0)])?;
+    let frame = lab.frame();
+    assert!(quoted(
+        readout(
+            &frame,
+            "The line muscles beside them, fully active: bending moment"
+        )?,
+        1.7,
+        0.1
+    ));
+    Ok(())
+}
+
+#[test]
+fn the_two_groups_share_no_muscle_and_the_lines_are_the_forearms() -> TestResult {
+    // Nine bodies and 22 line muscles, as tissue round 15 counts them; the
+    // summary names both counts, and no muscle is in both groups (the
+    // plot's series are the two groups' sums).
+    let lab = lab_with("beside-the-bodies", &[])?;
+    let summary = lab.describe().summary;
+    assert!(summary.contains("with 9 muscles"), "{summary}");
+    assert!(summary.contains("and 22 forearm muscles"), "{summary}");
+    Ok(())
+}
