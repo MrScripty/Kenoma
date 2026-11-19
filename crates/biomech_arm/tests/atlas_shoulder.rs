@@ -25,9 +25,11 @@ use biomech::model::{ModelError, PathMemo, Tendon};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::{ArmDefinition, GirdleDefinition};
 use biomech_arm::girdle::{capsule_lines, isb_angles, isb_rotation};
+use biomech_arm::strength::Protocol;
 use biomech_arm::{Arm, Girdle, ATLAS_ARM_JSON};
 use common::{
-    measurements, moment_arm, norm_fibre_length, number, pose, scaled_atlas, strength, TestResult,
+    measurements, moment_arm, norm_fibre_length, number, pose, scaled_atlas, strength_as,
+    TestResult,
 };
 use nalgebra::{DVector, Matrix3, Vector3};
 
@@ -456,7 +458,8 @@ fn holzbaur_ratios(girdle: Girdle) -> Result<(f64, f64), Box<dyn Error>> {
             )?,
         };
         let q = pose(&arm, &[("shoulder_abduction", 60.0)])?;
-        let (abduction, adduction) = strength(&arm, "shoulder_abduction", &q)?;
+        let (abduction, adduction) =
+            strength_as(&arm, "shoulder_abduction", &q, Protocol::Shoulder)?;
         let (measured_abduction, measured_adduction) = (
             number(man, "shoulder_abduction_moment_Nm")?,
             number(man, "shoulder_adduction_moment_Nm")?,
@@ -1860,7 +1863,7 @@ fn strength_in_every_direction(arm: &Arm) -> Result<Vec<(String, f64)>, Box<dyn 
         ("shoulder_abduction", 90.0),
     ] {
         let q = pose(arm, &[(coordinate, angle), ("elbow_flexion", 90.0)])?;
-        let (up, down) = strength(arm, coordinate, &q)?;
+        let (up, down) = strength_as(arm, coordinate, &q, Protocol::Shoulder)?;
         rows.push((format!("{coordinate} + at {angle}"), up));
         rows.push((format!("{coordinate} - at {angle}"), down));
     }
@@ -1873,7 +1876,7 @@ fn strength_in_every_direction(arm: &Arm) -> Result<Vec<(String, f64)>, Box<dyn 
                 ("elbow_flexion", 90.0),
             ],
         )?;
-        let (internal, external) = strength(arm, "shoulder_rotation", &q)?;
+        let (internal, external) = strength_as(arm, "shoulder_rotation", &q, Protocol::Shoulder)?;
         rows.push((format!("internal rotation at {abduction}"), internal));
         rows.push((format!("external rotation at {abduction}"), external));
     }

@@ -6,9 +6,10 @@
 mod common;
 
 use biomech::model::Tendon;
+use biomech_arm::strength::Protocol;
 use biomech_arm::Arm;
 use common::{
-    measurements, number, path_length, peak_elbow_moment_arm, pose, row, scaled_atlas, strength,
+    measurements, number, path_length, peak_elbow_moment_arm, pose, row, scaled_atlas, strength_as,
     TestResult,
 };
 use nalgebra::Vector3;
@@ -315,7 +316,12 @@ fn elbow_strength_compared_with_frey_law_2012() -> TestResult {
     // and the forearm supinated. The model's muscles have the strength their
     // atlas volumes give a man of 1.72 m and 65 kg, so it is first scaled in
     // proportion to the mean stature and body mass of the men measured
-    // (table 1 of the same study).
+    // (table 1 of the same study). Each muscle is driven as the men drove
+    // theirs (muscle refit round; `Protocol::Elbow`): prime movers at the
+    // measured voluntary activation, 0.96 (arney2025, kohn2018), triceps
+    // co-contracting at 0.10 in flexion and the flexors at 0.05 in
+    // extension (bazzucchi2006), the wrist and finger muscles that cross
+    // the elbow at 0.3 (judgement).
     let subjects = measurements("c_freylaw2012_table1_subjects.csv")?;
     let men = row(&subjects, "group", "men")?;
     let (stature, body_mass) = (
@@ -346,7 +352,7 @@ fn elbow_strength_compared_with_frey_law_2012() -> TestResult {
                     ("forearm_pronation", -75.0),
                 ],
             )?;
-            let (flexion, extension) = strength(&arm, "elbow_flexion", &q)?;
+            let (flexion, extension) = strength_as(&arm, "elbow_flexion", &q, Protocol::Elbow)?;
             let model = if direction == "flexion" {
                 flexion
             } else {
@@ -382,7 +388,7 @@ fn elbow_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
             &arm,
             &[("elbow_flexion", 90.0), ("forearm_pronation", -75.0)],
         )?;
-        let (flexion, extension) = strength(&arm, "elbow_flexion", &q)?;
+        let (flexion, extension) = strength_as(&arm, "elbow_flexion", &q, Protocol::Elbow)?;
         let (measured_flexion, measured_extension) = (
             number(man, "elbow_flexion_moment_Nm")?,
             number(man, "elbow_extension_moment_Nm")?,

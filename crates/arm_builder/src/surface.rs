@@ -80,6 +80,11 @@ impl Bone {
         out
     }
 
+    /// Every vertex of the surface's parts.
+    pub fn vertices(&self) -> impl Iterator<Item = &Vector3<f64>> {
+        self.parts.iter().flat_map(|(_, mesh)| mesh.vertices())
+    }
+
     /// How far the surface reaches along `axis` either way from `point`:
     /// the least and the greatest height of its vertices.
     pub fn extent_along(&self, point: &Vector3<f64>, axis: &Vector3<f64>) -> (f64, f64) {

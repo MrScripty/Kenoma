@@ -248,7 +248,9 @@ impl Lab for ShoulderGirdleLab {
         self.figure.view_of(
             &self.arm,
             &kinematics,
-            &["scapula", "clavicle", "humerus"],
+            // The whole arm, so that the raised forearm and hand stay
+            // inside the view rather than running off its edge.
+            &["scapula", "clavicle", "humerus", "ulna", "radius", "hand"],
             &[],
         )
     }

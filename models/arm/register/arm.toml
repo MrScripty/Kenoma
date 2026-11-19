@@ -367,12 +367,12 @@ used = true
 
 [[parameter]]
 key = "spec.toml:specific_tension.pa"
-value = 508000.0
+value = 587000.0
 unit = "Pa"
 quantity = "Specific tension: peak fibre stress, peak force over volume / optimal fibre length"
 derivation = "calibrated"
-how = "saul2015's single best-fit value (50.8 N/cm2) turning the MRI volumes of five young men (holzbaur2007vol) into their measured joint moments (holzbaur2007mom), with cross-section defined as volume over optimal fibre length, the definition the builder uses. Refitted by the same method to this model in modelling round M-A (2026-11-16), after the round's fibre lengths, pennation, operating lengths and tendon strains: the least-squares factor on the model's 30 moments (six actions, five men, each scaled to his size; crates/biomech_arm/tests/muscle_dynamics.rs) is 1.0045, standard error 0.075, i.e. 51.0 (SE 3.8) N/cm2, root-mean-square residual 24.3 N m against a mean of 57.9 N m; fitted to the ratios instead, 55.6 N/cm2. The refit is indistinguishable from 50.8, which is kept (and with it tissue-spec.toml's equal constant)."
-why = "It keeps the builder's definition of cross-section and the source's method; the refit by that method gives the same value, so the expected fall toward the measured whole-muscle range (27-36 N/cm2) did not come: the joint-to-joint spread (0.40 of the men's shoulder abduction to 1.25 of their adduction) is set by the atlas volumes and leverage, which one constant cannot absorb."
+how = "saul2015's single best-fit value (50.8 N/cm2) turning the MRI volumes of five young men (holzbaur2007vol) into their measured joint moments (holzbaur2007mom), with cross-section defined as volume over optimal fibre length, the definition the builder uses. Refitted by the same method to this model in modelling round M-A (2026-11-16), after the round's fibre lengths, pennation, operating lengths and tendon strains: the least-squares factor on the model's 30 moments (six actions, five men, each scaled to his size; crates/biomech_arm/tests/muscle_dynamics.rs) is 1.0045, standard error 0.075, i.e. 51.0 (SE 3.8) N/cm2, root-mean-square residual 24.3 N m against a mean of 57.9 N m; fitted to the ratios instead, 55.6 N/cm2. The refit is indistinguishable from 50.8, which is kept (and with it tissue-spec.toml's equal constant). Muscle refit round (2026-11-19, reports/muscle-refit-round.md): refitted to all 67 strength comparisons of nine studies of men together, each in its posture, scaling and activation protocol (biomech_arm::strength, R19c), least squares on the z-scores with each study counted once (crates/biomech_arm/tests/strength_refit.rs): 1.155 (SE 0.117) of 50.8, 58.7 (SE 5.9) N/cm2, now the value; every point once, 64.3 (SE 2.5); holzbaur2007mom alone, 73.3 in z or 69.1 in N m. The root-mean-square z-score of the 67 is 1.89 (2.40 before the round). The tissue specification's constant is the tissue lane's and still 50.8."
+why = "It keeps the builder's definition of cross-section and the source's method; the refit by that method gives the same value, so the expected fall toward the measured whole-muscle range (27-36 N/cm2) did not come: the joint-to-joint spread (0.40 of the men's shoulder abduction to 1.25 of their adduction) is set by the atlas volumes and leverage, which one constant cannot absorb. The 2026-11-19 refit to every study counts each study once, so that Holzbaur's five men, stronger than every other sample at the elbow and in shoulder abduction, do not set it alone."
 evidence = "several sources"
 sensitivity = "Every line muscle's peak force is proportional to it (build-report.md, Muscle strength); scaled to Holzbaur 2007's men the model holds 0.89 of elbow flexion, 0.63 of elbow extension, 0.98 of wrist flexion, 0.67 of wrist extension, 0.40 of shoulder abduction and 1.25 of adduction after modelling round M-A (crates/biomech_arm/tests/muscle_dynamics.rs), so no single value fits every joint."
 
@@ -6567,7 +6567,7 @@ parameters = ["spec.toml:specific_tension.pa"]
 kind = "conflict"
 text = "Specific tensions in the registry run from 15 N/cm2 (maganaris2001, soleus and tibialis anterior in vivo) through 22.5 (assumed by ward2006 and loren1995), 45 (holzbaur2005 forearm), 50.8 (saul2015 fit, used) and 55-60 (obrien2010 quadriceps in vivo) to 99-148 for the elbow flexors (buchanan1995) and 140 (holzbaur2005 elbow and shoulder) with cadaver PCSA: a tenfold spread, set mostly by how cross-section is defined (cadaver PCSA of elderly donors against volumes of living young people). Only saul2015 and obrien2010 use living people's muscle size; the value used is the one fitted with the builder's own definition of cross-section. The model's ratios to measured strength differ by joint (0.40 to 1.32 of Holzbaur 2007's men, spec findings), more than any single specific tension can absorb: the joint-to-joint differences point at the atlas volumes and fibre lengths, not at this constant."
 [finding.proposal]
-status = "applied, 2026-11-16: refitted by saul2015's method after the round's other changes: factor 1.0045 (SE 0.075) on 50.8 N/cm2, 51.0 (SE 3.8) N/cm2, residual 24.3 N m; indistinguishable, so 50.8 is kept; the joint-to-joint spread (0.40-1.25) remains"
+status = "applied, 2026-11-16: refitted by saul2015's method after the round's other changes: factor 1.0045 (SE 0.075) on 50.8 N/cm2, 51.0 (SE 3.8) N/cm2, residual 24.3 N m; indistinguishable, so 50.8 is kept; the joint-to-joint spread (0.40-1.25) remains. Refitted to every strength study in the muscle refit round (2026-11-19): 58.7 (SE 5.9) N/cm2 (finding specific-tension-by-method)."
 value = "As specific-tension-by-method: refit one value by saul2015's method after the fibre-length proposals; keep 50.8 N/cm2 until then."
 basis = "Chosen on definition and method (the classified evidence is in specific-tension-by-method and e_multi_specific_tension_by_method_round3.csv): the joint-to-joint spread of the model's strength ratios (0.40-1.32) points at volumes and fibre lengths, which one constant cannot absorb."
 population = "5 young men (holzbaur2007vol, holzbaur2007mom) for the fit."
@@ -6841,7 +6841,7 @@ kind = "conflict"
 parameters = ["spec.toml:specific_tension.pa"]
 text = "Specific tension classified by method (reference/measurements/e_multi_specific_tension_by_method_round3.csv, columns st_method_class, pcsa_definition, body_region; values N/cm2). (a) Skinned single fibres, 12-15 C, not corrected for swelling: vastus lateralis 8.9-14.0 (trappe2003, 24 adults in four age-sex groups), biceps brachii 8.8-15.3 (venturelli2015), 20 (larsson1993, abstract), about 14 (degens2025); below every whole-muscle value and temperature-bound. (b) Whole muscle, stimulated or measured directly: soleus and tibialis anterior 15.0 and 15.5 (maganaris2001, 6 men), gracilis 17.1 by intraoperative tendon force over its own optimal fibre length (bindermarkey2023, abstract; the highest-scored study of persad2024). (c) Voluntary maximal contraction with MRI volume over ultrasound fascicle length, corrected for activation and antagonists: quadriceps 30 +/- 5 (erskine2009, 27 young men), 33.3 +/- 4.5 and 36.1 +/- 5.3 (madenwilkinson2020, 52 untrained and 16 trained men; antagonist-corrected only), 27 +/- 6.3 in the elderly (reeves2004), 29.0 (mcphee2018), 55-60 (obrien2010); elbow flexors 28 +/- 3 (SE) in 8 young women (venturelli2015, fibre length from cadaver ratios). Uncorrected or with literature fibre lengths: quadriceps 25.0 (narici1992) and 42.6 (aagaard2001); elbow flexors 72.7 and extensors 65.4 (Kawakami 1994, via persad2024), 53.4-56.5 (Marchetta 2012, via persad2024); per anatomical cross-section 35.6-69.0 (via persad2024); klein2001's 16.5 and 5.5 and akagi2009's 14.7 are external force per area and not comparable. (d) Joint moments over cadaver anatomy or fitted: 99-148 flexors, 43-91 extensors (buchanan1995), 45 and 140 (holzbaur2005), 50.8 (saul2015, living volumes with the model's fibre lengths). (e) Animal: 22.5 (powell1984, guinea pig; the origin of the 22.5 assumed by ward2006 and loren1995). The systematic review persad2024 (96 values of 30 studies, each scored for how directly force, activation, antagonists, moment arm, volume, fibre length and pennation were measured) gives a quality-weighted median of 26.8 (IQR 20-43); its elbow-flexor median is 53.4 and its elbow-extensor 9.5, but every upper-limb study scores 18 of 31 or less and every study above 20 is of the leg. The value used, 50.8, lies near the low-quality upper-limb values and above the interquartile range of the best-measured whole muscles; class (d) values absorb errors in the anatomy they divide by (saul2015's absorbs holzbaur2005's fibre lengths, several of which are longer than every measured series: findings cuff-fibre-length-series, thumb-extensor-abductor-fibre-length, ecu-fibre-length)."
 [finding.proposal]
-status = "applied, 2026-11-16: refitted by saul2015's method after the fibre-length changes: 51.0 (SE 3.8) N/cm2, not the 27-51 toward its low end the proposal expected; 50.8 kept as indistinguishable"
+status = "applied, 2026-11-16: refitted by saul2015's method after the fibre-length changes: 51.0 (SE 3.8) N/cm2, not the 27-51 toward its low end the proposal expected; 50.8 kept as indistinguishable. Refitted again in the muscle refit round (2026-11-19, reports/muscle-refit-round.md): with each strength comparison driven as its study drove the muscles (R19c) and fitted to all 67 comparisons of nine studies of men, each study counted once, 1.155 (SE 0.117) of 50.8, 58.7 (SE 5.9) N/cm2, now the model's value (strength_refit.rs); every point once 64.3, Holzbaur's men alone 73.3 (in z) or 69.1 (in N m). It moved away from the measured whole-muscle range, not toward it."
 value = "Refit the single specific tension by saul2015's method (living volumes against the same people's joint moments) after the fibre-length proposals are applied; expect a value between about 27 and 51 N/cm2. Until that refit, keep 50.8."
 basis = "Chosen on method: a measured whole-muscle value (persad2024's quality-weighted 26.8, IQR 20-43; the best-corrected quadriceps studies 27-36; the one corrected elbow-flexor study 28) applied to this model's cross-sections would weaken it by about half against holzbaur2007mom's subjects, because the model's cross-sections are volume over fibre lengths that are partly longer than measured; refitting after the fibre lengths are corrected keeps the builder's definition and moves the constant toward the measured range by however much the fibre lengths were inflating it."
 population = "The refit: 5 young men of holzbaur2007vol and holzbaur2007mom (or all 10 subjects, 5 M, 5 F, 28.6 y). The prior: living adults, mostly young men's quadriceps (persad2024's 30 studies)."
@@ -6901,7 +6901,7 @@ kind = "conflict"
 parameters = ["spec.toml:muscles[extensor_carpi_ulnaris].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].fibres.optimal_fibre_length_m", "spec.toml:muscles[flexor_carpi_ulnaris].fibres.optimal_fibre_length_m", "spec.toml:operating.middle.middle_of_range", "spec.toml:operating.extensor_carpi_radialis_brevis.norm_fibre_length", "spec.toml:specific_tension.pa"]
 text = "Issue I47 fix round, 2026-11-16. Since modelling round M-A the unscaled model is above delp1996's ten men at its peaks (extension 11.5 N m, +2.1 SD; ulnar deviation 17.9, +3.8 SD; flexion 17.6 at 40 deg of flexion, +1.5 SD). Against every registered isometric study of men, each in its posture (wrist_strength_compared_with_every_isometric_study_of_men, atlas_forearm.rs): EXTENSION with the wrist straight or 20 deg extended is what the men did, on average (n-weighted mean difference +0.01 SD over yoshii2015, seo2008, ikeda2025, ladelfa2015 and decostre2015; model 7.0-9.6 N m against 4.6-11.4 measured; delp1996's neutral-wrist row is 7.4 in the model against a peak of 7.1). The overshoot against delp1996 is in the curve's shape: the model's extension moment rises from 7.4 N m at neutral to 11.5 at 45 deg of extension because the extensor tendons' wrist moment arms grow by 34-89 per cent from neutral to 30 deg of extension (extensor digitorum 12.1 to 18.6 mm, ECRB 11.1 to 14.9, ECRL 9.8 to 13.4, EPB 7.2 to 13.6; our runs), with no retinaculum to hold them, where delp1996's men held nearly the same moment from 30 deg of flexion to 70 deg of extension; abductor pollicis longus and extensor pollicis brevis, which the atlas draws behind the flexion axis (build report), also extend with forces that the in vivo fibre lengths of round M-A nearly doubled. FLEXION is above every study (n-weighted +2.4 SD; plewa2016's 4.1 N m shown but not weighted, a third of the others for an unstated posture; only holzbaur2007mom's five men, whose moments the specific tension was fitted to, match it at 0.98): the flexors sit at or just below optimal length with the wrist straight (the middle-of-range rule, 1.00 since round M-A, lower-limb evidence) and the finger flexors, fully active in the model, give about 7.6 of the 18 N m. ULNAR DEVIATION is above every isometric study's men (16.5 N m at neutral against delp1996 9.5 (2.2), ladelfa2015 5.9 (0.8) pronated and 7.8 (2.0) supinated, plewa2016 7.5 (2.7); the last two second-hand from napper2023): flexor carpi ulnaris gives 42 per cent (atlas volume 46 cm3 against 37.1 (13.6) in holzbaur2007vol's ten adults, deviation arm 18.6 mm, at the upper end of those measured), extensor carpi ulnaris 29 per cent (4.1 cm fibres from 18 living adults, atlas volume 16.6 cm3 against 17.0 (7.4), arm 23-24 mm), the finger flexors and extensors the rest. No single input is out of line with its own measurements; the studies themselves differ by about two (extension 4.6 to 14.0 N m between yoshii2015 and holzbaur2007mom), and in every study a maximal effort includes antagonist activity and recruits the finger and thumb muscles less than fully, which the model's strength (every muscle on the side fully active, the rest at rest) does not."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied, 2026-11-19: (1) in the line-model round wrist-hand (2026-11-18); (2) and (3) in the muscle refit round (2026-11-19, reports/muscle-refit-round.md): each comparison driven as its study drove the muscles (biomech_arm::strength; R19c) and the specific tension refitted to every study at once (58.7 N/cm2). Against delp1996 ulnar deviation is -0.4 SD and extension +0.4; across the other studies, n-weighted, extension -1.50, flexion +0.90, ulnar +0.45, radial +1.09 SD. The flexion moment is a plateau ending at 25 deg of flexion (+1.4 SD; 16.1 N m at 40 deg, +1.05), and wrist_strength_compared_with_measurements still fails there"
 value = "No parameter value changed. (1) Hold the extensor tendons at the wrist under the extensor retinaculum (R10a's retinacula), so that their moment arms stay near the measured neutral values through extension, then re-compare the extension curve with delp1996; (2) refit the specific tension to all registered strength studies at their postures (holzbaur2007mom, freylaw2012, delp1996, decostre2015, yoshii2015, seo2008, ikeda2025, ladelfa2015), not to holzbaur2007mom's five men alone, and report the per-joint residuals; (3) compare maximal moments with a model of the maximal effort (finger and thumb muscles and antagonists at measured fractions of their maximum, from EMG where registered) rather than every muscle on the side fully on."
 basis = "Chosen: each of the inputs that drive the overshoot (ECU's in vivo fibre length, FCU's atlas volume, the moment arms, the operating lengths) is within or beside its own measurements, so no one value is clearly wrong. The evidence points at the extensor paths (the shape against delp1996), at the calibration of the specific tension to the strongest registered cohort (holzbaur2007mom's men extend 14.0 N m against 4.6-11.4 in the other studies), and at how a maximal effort is modelled."
 population = "Men only: delp1996 (10), yoshii2015 (10, 20 wrists), seo2008 (6), ikeda2025 (20; 1.72 m, median 62 kg, the closest to the atlas man), ladelfa2015 (12) and plewa2016 (14) via napper2023, decostre2015 (27 men of 20-29), holzbaur2007mom (5); all living, healthy, young or middle-aged; isometric dynamometry; peleg2025 (20 men, isokinetic) registered but not compared."
@@ -6913,7 +6913,7 @@ kind = "conflict"
 parameters = ["spec.toml:operating.elbow_flexors.norm_fibre_length", "spec.toml:operating.brachioradialis.norm_fibre_length", "spec.toml:tendons.biceps.strain_at_peak_force"]
 text = "Issue I47 fix round, 2026-11-16. Scaled to freylaw2012's 30 men, the model holds 29.2 N m of elbow flexion at 15 deg against 56.4 (13.5), 2.02 SD low, outside the two the test holds (1.90 before modelling round M-A); at 40-110 deg it is within one SD. The men held at 15 deg 0.94 of their moment at 90 deg; the model holds 0.45. The shortfall is set by leverage near extension: at 15 deg the model's moment arms are biceps 21.0-22.5 mm, brachialis 12.0, brachioradialis 13.8 mm, against 36-38, 15 and 28 mm at 40 deg (our runs); the fall from their peaks (57-58 per cent for biceps and brachialis, 74 per cent for brachioradialis) is within murray1995's (max - min)/max of 32-58 and 75-86 per cent in two specimens, so the variation is not out of line, and brachioradialis's leverage stays below murray2000's at every angle (finding brachioradialis-pronator-teres-attachments, owner decision I9). Operating length and tendon compliance barely move it (our runs, moment at 15 deg): brachioradialis at 1.23 instead of the measured 1.40, 30.0 N m (1.96 SD); biceps tendon strain 4.9 instead of 11 per cent, 29.1; brachialis pennation 0, 29.3; the flexors' common operating length from 1.00 to 1.30, at best 2.02 SD (muscle_dynamics.rs). The registry holds no measured moment arm of the elbow flexors near full extension, and no second torque-angle study of men's elbow flexion with which to judge freylaw2012's flat curve."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied, 2026-11-19: in part (muscle refit round, R20a): brachialis's elbow lever 15.6 mm (interim, murray1995's two cadaver arms at 25 deg; the MRI layer of one MULTIS donor gives 14.3 mm on the atlas humerus), every elbow lever taken where the muscle crosses the joint line. Leverage accounts for at most 3.5 of the 26.8 N m at 15 deg (R20a): the other flexors' moment arms near extension are at or above the only measurements reaching there (murray1995 from 20-25 deg; snoeck2021, biceps at 9 deg), and every flexor's would have to double to reach freylaw2012's 56.4 N m. With the measured voluntary activation and co-contraction and 58.7 N/cm2 the model holds 31.2 N m at 15 deg (-1.87 SD) and 45.3 at 40 deg (-1.19), 0.55 of its 90-deg moment at 15 deg. The remaining shortfall is either freylaw2012's flat curve (0.94) or a living, contracting leverage near extension that no study has measured (akagi2012, Access needed)"
 value = "No value changed; elbow_strength_compared_with_frey_law_2012 is left failing as a measured disagreement of 0.02 SD. Gather measured elbow-flexor moment arms from 0 to 30 deg and a second isometric torque-angle study of men's elbow flexion (with the joint angle measured on the arm, not the dynamometer), then decide whether the leverage near extension (the atlas attachments, I9) or the flat curve is to be followed."
 basis = "Chosen: the measured inputs tried (operating lengths, tendon strain, pennation) each change the moment at 15 deg by under 1 N m; the remaining 0.2 N m beyond the limit and the 27 N m below the mean are leverage, which issue I9's decision keeps as the atlas gives it."
 population = "freylaw2012: 30 healthy young men, 1.801 m, 81.5 kg, Biodex, seated, shoulder flexed about 25 deg, forearm supinated; murray1995: two cadaver specimens; murray2000: ten cadaver arms."
@@ -7901,4 +7901,82 @@ value = "CORACO: volume fraction 0.9 per cent (SD 0.3) of the arm's muscle volum
 subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
 method = "MRI muscle volumes"
 cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[brachialis].wraps[0].layer.thickness_mm"
+value = 7.8
+unit = "mm"
+quantity = "Brachialis's thickness in front of the humerus at the elbow's flexion axis, arm straight"
+derivation = "direct"
+how = "Measured on the 3 T T1 and fat-saturated MRI of MULTIS in vitro donor 005 (tools/research/refit/brachialis_mri.py, muscle refit round): rays forward from the flexion axis over the middle half of the condyle's width; the first run of muscle on the capsule, ended by a 0.5 mm fascia gap; 7.81 mm (7.0 to 8.5 for gaps of 0.3 to 1.0 mm)."
+why = "The atlas draws brachialis 3.5 mm thick there (R20a), which sets its elbow lever near extension; a measured thickness replaces it in the builder's layer rule. Donor 006 shows no plane between brachialis and the muscle in front of it (an upper bound, 15-22 mm); donor 007's condyle could not be segmented."
+evidence = "one source"
+sensitivity = "Half of it enters brachialis's elbow lever under the layer rule (14.3 mm on the atlas humerus); while the interim radius is set, it is a check that must lie within 2.3 mm of 15.6."
+
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "7.8 mm (donor 005); donor 006 15-22 mm, an upper bound"
+subjects = "MULTIS in vitro donors, fresh-frozen right arms; the set 4 F and 5 M, 39-65 y (schimmoeller2020); this donor's sex and age not in the files read"
+method = "3 T T1 and fat-saturated MRI, 0.47 mm in plane, 3 mm pitch; image analysis computed here"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[brachialis].wraps[0].layer.gap_mm"
+value = 1.5
+unit = "mm"
+quantity = "Cartilage and capsule between the humerus's cortex and brachialis at the flexion axis"
+derivation = "direct"
+how = "As the thickness: from the outer edge of the dark cortex to the start of the muscle run, 1.46 mm in donor 005 (tools/research/refit/brachialis_mri_summary.csv)."
+why = "The layer rule measures from the atlas bone's surface, which has no cartilage."
+evidence = "one source"
+sensitivity = "Enters brachialis's lever in full under the layer rule."
+
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "1.46 mm (donor 005)"
+subjects = "as the thickness"
+method = "as the thickness"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[brachialis].wraps[0].layer.interim_radius_mm"
+value = 15.6
+unit = "mm"
+quantity = "Brachialis's elbow wrapping radius, its lever near extension (interim)"
+derivation = "pooled"
+how = "The mean of murray1995's two cadaver arms at 25 deg of flexion, 14.0 and 17.2 mm (tendon excursion, forearm neutral; read off Fig. 4 in R20a), with the radius as the lever while the path is wrapped; the owner approved it as interim on 2026-11-19."
+why = "The atlas brachialis is 3.5 mm thick at the joint line, which put its lever at 11.4 mm, 1.85 SD below the cadavers at 25 deg (R20a). The MRI layer of one donor gives 14.3 mm on the atlas humerus, within the cadavers' SD."
+evidence = "one source"
+sensitivity = "Each millimetre of brachialis's lever is worth 0.79 N m of elbow flexion at 15 deg at freylaw2012's size (R20a): 29.6 to 33.1 N m from 11.5 to 15.6 mm under the old rule."
+
+[[parameter.candidates]]
+source = "murray1995"
+value = "14.0 (man, 90 y) and 17.2 (woman, 82 y) mm at 25 deg"
+subjects = "2 alcohol-preserved right arms"
+method = "tendon excursion, forearm neutral"
+used = true
+
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "14.3 mm on the atlas humerus from the measured layer (15.8 mm in front of the donor's own axis)"
+subjects = "MULTIS in vitro donor 005"
+method = "MRI layer, computed here"
+
+[[parameter]]
+key = "spec.toml:muscles[brachialis].wraps[0].layer.interim_sd_mm"
+value = 2.3
+unit = "mm"
+quantity = "How far the layer's lever may lie from the interim radius before the build fails"
+derivation = "pooled"
+how = "R20a's proxy SD at 25 deg: the larger of murray1995's two arms' spread and murray2000's between-arm CV at the peak (0.115) times the mean."
+why = "The layer rests on one donor; the check stops the two from drifting apart unnoticed."
+evidence = "several sources"
+sensitivity = "None on the model; a build check."
+
+[[parameter.candidates]]
+source = "murray2000"
+value = "between-arm CV 0.115 of brachialis's peak"
+subjects = "10 unembalmed arms"
+method = "tendon excursion"
 used = true

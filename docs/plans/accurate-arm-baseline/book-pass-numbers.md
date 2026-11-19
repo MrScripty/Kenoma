@@ -890,6 +890,39 @@ The default arm changed in the wrist and hand, so every wrist number moves. The 
 - **Spec findings** "Wrist strength" and "Wrist moment arms" (`models/arm/spec.toml`): they still carry the base numbers and need re-measuring in the book pass.
 - **Glossary:** **sesamoid** (a bone inside a tendon, such as the pisiform or the patella), and the **pisohamate and pisometacarpal ligaments**.
 
+## From the muscle refit round (activation matched to each strength study, brachialis's elbow lever, one specific tension for every study; `reports/muscle-refit-round.md`)
+
+Every muscle's peak force rose by 58.7/50.8 = 1.155, and every strength comparison now drives the muscles as its study's subjects drove theirs. So every strength number and every peak force in the book moves. The whole-arm and curl numbers move too, because the same torque now needs less activation.
+
+- **Specific tension, 50.8 → 58.7 N/cm²:**
+  - `book/src/muscle/anatomy.md`:156–157 (the worked biceps: 50.8 N/cm², 418 N): 58.7 N/cm²; the force follows.
+  - `muscle/force-length.md`:95 (the table row "50.8, best fit of a later arm model…"): add this model's own refit, 58.7 N/cm², to all its strength studies at once.
+  - `arm/limits.md`:72 ("One specific tension, 50.8 N/cm², for every muscle"): now 58.7, refitted to every study, each counted once (SE 5.9).
+  - `arm/scaling.md`:55 and every peak force in `arm/anatomy.md`'s tables: ×1.155.
+  - The spec's "Strength" finding is updated; the paragraph quoting shoulder round 3's 1.197 (60.8 N/cm²) is superseded.
+- **The strength rule** (`muscle/whole-arm-1d.md`, the strength-rule section; R19c's proposed "How hard does a person push?"):
+  - The rule is no longer "agonists fully active, antagonists at rest" but each study's protocol: VA 0.96; finger muscles as the hand's task asks; measured co-contraction. The table is section 1.2 of the report.
+  - Mark the judged values as judgements.
+- **Wrist strength** (`whole-arm-1d.md`:258–264, the table carpus round 2 re-quoted):
+  - Against `delp1996`: extension 7.9 N·m (+0.4 SD); radial deviation 9.8 (−0.6); ulnar deviation **8.7 (−0.4)**; flexion **17.2 N·m**, a plateau from 40° of extension to 25° of flexion (+1.4 SD), and 16.1 N·m at 40° of flexion (+1.05 SD).
+  - The sentence "the model's flexion moment goes on rising as the wrist extends" no longer holds. The agonists' drive falls to 0.4 at the end of their range (`delp1996`), so the peak has moved from 50° of extension to a plateau ending at 25° of flexion. The test still fails on where it ends and on its size.
+  - The ulnar excess was the rule's: the finger muscles gave 7.4 of the 15.0 N·m.
+  - Across the other studies (register finding `wrist-strength-across-studies`): extension −1.50, flexion +0.90, ulnar deviation +0.45, radial deviation +1.09 SD (were −0.55, +2.5, +5.5, and radial not quoted).
+  - Holzbaur's five men: 0.85 and 0.48 (were 0.95 and 0.67).
+- **Elbow strength** (`whole-arm-1d.md` and `arm/scaling.md`, the `freylaw2012` table): flexion 31.2, 45.3, 60.4, 56.9, 45.2 N·m (−1.87, −1.19, −0.20, −0.27, −0.80 SD); extension 32.8, 37.0, 40.1, 44.3, 46.1 N·m. The model keeps 0.55 of its 90° moment at 15° (was 0.43). Holzbaur's men: 0.78 and 0.71 (were 0.92 and 0.69).
+- **Brachialis's lever near extension** (the leverage paragraph and register finding `elbow-flexion-near-extension`):
+  - brachialis 15.5 mm from 0° to 40° (was 11.4), on its interim 15.6 mm pulley (`murray1995`);
+  - brachioradialis's pulley 14.1 mm (was 13.2) and ECRL's 4.0 mm (was 4.9): the builder now measures each muscle where it crosses the joint line;
+  - the MRI layer (7.8 mm thick, 1.5 mm off the cortex, one MULTIS donor) as the anatomical check.
+  - The register finding should take R20a's proposed text: leverage accounts for 3.5 of the 26.8 N·m at 15°.
+- **Shoulder strength** (`whole-arm-1d.md`, "Strength at the shoulder"; `arm/shoulder-girdle.md`:71, :97): Holzbaur's men 0.53 and 1.03 with the girdle fixed (were 0.48 and 0.93), 0.94 and 1.14 with it moving; the Hughes mean **1.26** (was 1.14).
+- **Grip** (wherever grip strength is quoted): the strongest grip is about 378 N (−0.18 SD of 402.1); it was 341 N.
+- **The weight curl** (`whole-arm-1d.md`, the weight-curl lab's worked example; `weight_curl_gives_the_numbers_its_chapter_quotes`):
+  - At 8.5 kg no muscle is fully on any more (the biceps long head was fully on for a fifth of the lift).
+  - The model raises **11.0 kg** in the default move (11.5 kg stops at 0.18 s), above the measured 8.8 kg of the mean man. The lab's 8.5 kg is measured and stands. The reason is that the lab may drive muscles past the voluntary 0.96 (report section 4.2).
+  - The fibre work and strays the chapter quotes at 2 kg and 8.5 kg move.
+- **Every whole-arm quote** (`whole-arm-1d.md`, "All seven joints at once": the activations of the hardest-working muscles, fibre work, strays) and the twitch's share move with the peak forces. They are to be re-measured in the book pass.
+- **Glossary:** **voluntary activation** (the share of a muscle's full drive a person reaches in a maximal effort, measured by twitch interpolation) and **co-contraction** (antagonists working at the same time).
 ## From tissue round 16 (the wrist balanced, the brachialis at its measured size; `reports/tissue-round16.md`)
 
 The tissue curl's controller now balances the wrist (`Wrist::Balanced`, the default; `TISSUE_PATH=wrist=held` gives tissue round 15's controller). The recording is re-made on the merged base (after carpus round 2).

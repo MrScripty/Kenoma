@@ -1,0 +1,4 @@
+donor,marrow_rule,axis_z,condyle_width_mm,condyle_depth_mm,t1_muscle,t1_fat,fs_muscle,bone_front_mm,muscle_start_mm,muscle_end_mm,thickness_mm,gap_mm,middle_mm
+d005,"T1 and FS, eroded 1 px",120.71,59.1,27.13,218.93,518.04,176.95,10.44,11.9,19.72,7.81,1.46,15.81
+d006,"T1 and FS, eroded 1 px",96.41,49.64,27.17,245.78,529.08,190.88,9.24,11.76,30.36,18.6,2.52,21.06
+d007,"T1 only, eroded 1 px",100.0,29.02,17.95,224.54,450.62,168.08,6.6,12.1,17.0,4.9,5.5,14.55

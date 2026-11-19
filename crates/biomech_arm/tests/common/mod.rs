@@ -201,6 +201,19 @@ pub fn strength(
     Ok((positive, -negative))
 }
 
+/// As [`strength`], with each muscle driven as `protocol` says the study
+/// compared drove it (muscle refit round; `biomech_arm::strength`).
+pub fn strength_as(
+    arm: &Arm,
+    coordinate: &str,
+    q: &DVector<f64>,
+    protocol: biomech_arm::strength::Protocol,
+) -> Result<(f64, f64), Box<dyn Error>> {
+    Ok(biomech_arm::strength::strength(
+        arm, coordinate, q, protocol,
+    )?)
+}
+
 /// A muscle's fibre length divided by its optimal fibre length in pose `q`
 /// with its tendon at slack length. A path shorter than the tendon gives a
 /// length below zero.
