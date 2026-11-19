@@ -1452,3 +1452,40 @@ On `worktree-agent-a0cab3f72720155fa` (base `d8021c61`). Report: `reports/cleanu
 - **Flagged (ruling 2), not changed:** tests that accept the atlas where research disagrees: APL's and ECU's wrist paths, brachioradialis's and pronator teres's elbow attachments, the notch's lateral extent (owner's ruling), the forearm bones' sections, anconeus's origin.
 - **Checks:** clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` passes; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; `proofs/check.sh` OK (118).
 - **For the owner:** the soft/stiff humerus walls (Tingart ±1 SD or the CT range); the curl's larger end error at measured sizes; the flagged atlas cases; the held-tendon radius bound with two wrist joints; labs that still drive muscles fully (`grasp`, `fit-to-person`, `elbow-strength`), `muscle-cross-section`'s hard-coded 50.8 and `two-row-wrist`'s pisiform (helper's findings).
+
+## 2026-11-19 — Shoulder round 4 (lane E): serratus from Klein Breteler's cadaver, subscapularis on its measured footprint
+
+On `worktree-agent-a35c6d450924600d6` (base `58c8da5b`, the cleanup merge; still the head of `feature/accurate-arm-baseline` at hand-back). Report: `reports/shoulder-round4.md`. No helper agents.
+
+- **Serratus anterior (item 1).**
+  - Fibres from `kleinbreteler1996`, cited through `veeger2024-4tu` (CC0), unbounded: 8.47, 11.02 and 16.43 cm.
+  - The lower part's rib origin is mapped from the cadaver by a 7-landmark similarity fit (RMS 11.8 mm): path at the side 156.1 mm (was 105.0), fibres 0.96 there (measured 0.95–0.97), 0.50–0.98 over the ranges (was 0.41–1.65), peak force 296 N (was 778).
+  - The upper part's provenance is fixed (parts 10–12), and no element is double-counted.
+  - The upper and middle parts sit at 0.73 and 0.95 at the side against 0.89 and 1.09 measured, because their atlas paths are short.
+  - New builder options: `origin.measured` and a measured operating length at the side (an error if the path cannot give it).
+- **Cuff footprints (item 2).**
+  - `tools/research/shoulder4/cuff_footprints.py` registers van Beesel's humerus to the atlas humerus (RMS 0.91 mm) and carries and scales the subscapularis and infraspinatus patches. Committed: `models/arm/footprints/vanbeesel2025-cuff.json`, with attribution; the script reproduces it byte for byte.
+  - Subscapularis's insertion bands come from it (`insertion.footprint`): end-to-end span 22.2 mm (was 15.3); its adduction arms near 90° now match Ackland's.
+  - Infraspinatus's patch lands 16 mm short of the atlas tendon's lateral reach. With it the upper part's tendon would be negative, so it is not used (owner).
+- **Tilt (item 3):** 0.20 kept, labelled interim in the spec and the provenance; the rest posture is unchanged (clavicle retraction −1.44 SD).
+- **Re-check and default (item 4):**
+  - Ackland wrong signs: fixed girdle 2, moving 3 (was 4).
+  - The middle subscapularis's corner is gone (0.58–1.33).
+  - Passive release in the moving-girdle whole-arm task: 3.13 J (was 10.7).
+  - Holzbaur: fixed 0.52 / **1.20**, moving **0.59 / 1.23** (were 0.53 / 1.03 and 0.94 / 1.14); both tests fail, left as model disagreements.
+  - Hughes mean 1.12 (window re-pinned to 1.0–1.25).
+  - Supraspinatus: moving 0.42–1.47, fixed 0.38.
+  - **The default stays `Girdle::Fixed`** (report section 4).
+- **Tests:** workspace (measure profile) **1,285 passed, 13 failed**:
+  - the base's 8;
+  - 2 new model disagreements (Holzbaur, fixed and moving);
+  - 3 chapter-quote tests (`joint_levers_steps…`, `fit_to_person_shows…`, `fit_to_person_steps…`) that wait for the book pass.
+  - Re-pinned: the whole-arm quoted numbers (grasp and welded), `GIRDLE_WRONG_WAY` (3), `GIRDLE_FAR` (13) and the moving-girdle fibre test's exception (removed).
+  - New: `the_lower_serratus_works_where_klein_breteler_measured_it`, `the_subscapularis_parts_insert_across_the_measured_footprint`.
+- **Checks:** clippy clean; `arm_builder --check` passes; `sources.py check` passes (register entries added for the serratus origin and operating length); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From shoulder round 4".
+- **For the owner:**
+  - the upper and middle serratus origins;
+  - the infraspinatus footprint and its scaling mean;
+  - Holzbaur against Hughes as the shoulder's strength check;
+  - a lesser-tubercle wrap for subscapularis (its lines now pass up to 11.5 mm into the humerus at some poses).

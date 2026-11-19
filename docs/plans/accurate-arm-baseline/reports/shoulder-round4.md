@@ -253,7 +253,22 @@ The two Holzbaur tests compare with a measurement and are left failing, not loos
 
 **Bit-exactness.** Not bit-exact, by design. The girdle muscles change only with `Girdle::Rhythm`. The subscapularis change moves the fixed-girdle arm as well, as round 3's parts did. `tissue.json` was rebuilt and is unchanged.
 
-**Workspace, clippy, book, labcheck:** see the execution-ledger entry.
+**Workspace (measure profile):** 1,285 passed, 13 failed.
+
+- The base's 8: three wrist tests, supraspinatus fixed, palmaris longus, the triceps body, the held ECRB tendon and the weight-curl lab's framing.
+- This round's 2 Holzbaur model disagreements.
+- 3 chapter-quote tests that wait for the book pass:
+  - `joint_levers_steps_read_as_the_chapter_says`: the superior subscapularis reads 3.109 mm, the chapter 10.65;
+  - `fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold`;
+  - `fit_to_person_steps_read_as_the_chapter_says`: shoulder ratios 0.45–0.73, the chapter 0.46–0.74.
+
+**Other checks:**
+
+- clippy is clean;
+- `arm_builder --check` passes;
+- `sources.py check` passes;
+- `./book/build.sh` built;
+- labcheck: 109 laboratories, 0 failed.
 
 ## Sources
 
