@@ -25,10 +25,17 @@
 //!   the origin area predicts the volume of the three large cuff muscles
 //!   (`vanbeesel2025`, r = 0.95 on logarithms across nine hominoids), and
 //!   the bands have equal origin area.
+//! - **Measured footprints** (shoulder round 4). Where a part names a
+//!   `footprint`, its insertion band is cut from that measured area
+//!   ([`footprint`]) in place of the atlas tendon's far end, by the same
+//!   rule and direction.
+
+use std::path::Path;
 
 use nalgebra::{Matrix3, Vector3};
 
-use crate::spec::PartSpec;
+use crate::spec::{FootprintSpec, PartSpec};
+use crate::BuildError;
 
 /// The unit vector across a muscle: perpendicular to `pull` in the plane
 /// of the origin area `patch` (points with the area each stands for),
@@ -92,6 +99,45 @@ pub fn band(
         before += area[v];
     }
     chosen
+}
+
+/// Shoulder round 4: a measured footprint (`spec.toml`, `insertion.footprint`),
+/// as points on the atlas bone in the world frame (metres), each with the
+/// area it stands for (square metres). The file is written by
+/// `tools/research/shoulder4/cuff_footprints.py` (van Beesel 2025's
+/// humeral patches carried onto the atlas humerus and scaled to the
+/// measured mean size).
+pub fn footprint(spec: &FootprintSpec) -> Result<Vec<(Vector3<f64>, f64)>, BuildError> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+    let path = root.join(&spec.file);
+    let text = std::fs::read_to_string(&path).map_err(|source| BuildError::Read {
+        path: path.clone(),
+        source,
+    })?;
+    let value: serde_json::Value =
+        serde_json::from_str(&text).map_err(|source| BuildError::Json {
+            path: path.clone(),
+            source,
+        })?;
+    let entry = &value["footprints"][&spec.name];
+    let bad = || BuildError::Spec(format!("{}: no footprint `{}`", spec.file, spec.name));
+    let points = entry["points"].as_array().ok_or_else(bad)?;
+    let areas = entry["areas"].as_array().ok_or_else(bad)?;
+    if points.len() != areas.len() || points.is_empty() {
+        return Err(bad());
+    }
+    points
+        .iter()
+        .zip(areas)
+        .map(|(p, a)| {
+            let at = p.as_array().filter(|c| c.len() == 3).ok_or_else(bad)?;
+            let c = |k: usize| at[k].as_f64().ok_or_else(bad);
+            Ok((
+                Vector3::new(c(0)?, c(1)?, c(2)?),
+                a.as_f64().filter(|a| *a > 0.0).ok_or_else(bad)?,
+            ))
+        })
+        .collect()
 }
 
 /// The share of the surface's volume a part stands for.

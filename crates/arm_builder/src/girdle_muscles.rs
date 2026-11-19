@@ -24,7 +24,14 @@
 //!   modelled in parts gives each part its stated share of the volume.
 //! - **Tendon slack length**: the fibres at the stated fraction of optimal
 //!   length at the middle of the path's range of length over the shoulder's
-//!   ranges with the girdle moving (`[operating.middle]`).
+//!   ranges with the girdle moving (`[operating.middle]`), or, where the
+//!   operating length was measured with the arm at the side (serratus
+//!   anterior, `kleinbreteler1996`'s sarcomere lengths; shoulder round 4),
+//!   in the reference pose with the girdle at rest.
+//! - **Measured origins** (shoulder round 4): where the atlas surface's
+//!   contact centre disagrees with a measured attachment mapped onto the
+//!   atlas thorax, the measured one is used (`origin.measured`), and the
+//!   atlas centre is recorded in the provenance.
 
 use biomech::geometry::bvh::Bvh;
 use biomech::geometry::mesh::TriangleMesh;
@@ -57,6 +64,21 @@ pub struct GirdleOriginSpec {
     /// furthest from the insertion, in millimetres.
     #[serde(default)]
     pub far_end_mm: Option<f64>,
+    /// Shoulder round 4: a measured attachment mapped onto the atlas thorax,
+    /// in place of the centre of the surface's contact area.
+    #[serde(default)]
+    pub measured: Option<MeasuredOrigin>,
+}
+
+/// A measured attachment, mapped onto the atlas thorax.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasuredOrigin {
+    /// World position (metres; x forward, y up, z right).
+    pub at: [f64; 3],
+    /// Registry id of the measurement.
+    pub source: String,
+    pub note: String,
 }
 
 /// Where a girdle muscle inserts.
@@ -122,6 +144,10 @@ pub struct GirdleFrame<'a> {
 
 fn mm(v: f64) -> String {
     format!("{:.1} mm", v * 1e3)
+}
+
+fn mm_point(v: &Vector3<f64>) -> String {
+    format!("({:.1}, {:.1}, {:.1}) mm", v.x * 1e3, v.y * 1e3, v.z * 1e3)
 }
 
 fn list(v: &Vector3<f64>) -> [f64; 3] {
@@ -222,6 +248,11 @@ pub fn build(
             .centre_of(&arising)
             .ok_or_else(|| error("its surface does not touch its origin".into()))?;
         let origin_area: f64 = arising.iter().map(|&v| surface.area[v]).sum();
+        // Shoulder round 4: research beats the atlas where they disagree.
+        let atlas_origin = origin;
+        if let Some(measured) = &muscle.origin.measured {
+            origin = Vector3::from(measured.at);
+        }
 
         // The rib cage at the muscle's level: a circle fitted to the right
         // ribs in the thorax's horizontal plane.
@@ -293,9 +324,20 @@ pub fn build(
             .operating
             .get(&muscle.operating)
             .ok_or_else(|| error(format!("no operating entry `{}`", muscle.operating)))?;
-        let norm = operating.middle_of_range.ok_or_else(|| {
-            error("its operating entry must state the middle of the range".into())
-        })?;
+        // The fibres' stated length: at the middle of the path's range, or
+        // (shoulder round 4) measured with the arm at the side, the
+        // reference pose with the girdle at rest.
+        let (norm, at_rest) = match (operating.middle_of_range, operating.norm_fibre_length) {
+            (Some(norm), None) => (norm, false),
+            (None, Some(norm)) if operating.pose_deg.is_empty() => (norm, true),
+            _ => {
+                return Err(error(
+                    "its operating entry must state the middle of the range, or a length at \
+                     the reference pose"
+                        .into(),
+                ))
+            }
+        };
         let mut definition = MuscleDefinition {
             name: muscle.name.clone(),
             peak_force: 1.0,
@@ -318,7 +360,7 @@ pub fn build(
         };
 
         // Tendon slack length: the fibres at `norm` of optimal length at the
-        // middle of the path's range over the shoulder's ranges.
+        // middle of the path's range over the shoulder's ranges, or at rest.
         let mut trial = moving.clone();
         if let Some(girdle) = &mut trial.girdle {
             girdle.muscles = vec![definition.clone()];
@@ -352,6 +394,10 @@ pub fn build(
             }
         }
         let middle = (shortest + longest) / 2.0;
+        let rest = path
+            .state(arm.model.skeleton(), &arm.reference_pose())
+            .map_err(|e| error(e.to_string()))?
+            .length;
         // A fibre measured in another body may be longer than this path
         // allows: then it takes the measured model's share of the path.
         let (optimal, bounded) = match muscle.fibre_share_of_path {
@@ -363,9 +409,22 @@ pub fn build(
         definition.optimal_fibre_length = round(optimal);
         let fibre = norm * optimal;
         let height = optimal * fibres.pennation_deg.to_radians().sin();
-        let slack =
-            (middle - (fibre * fibre - height * height).max(0.0).sqrt()).max(SHORTEST_TENDON);
+        let fixed_at = if at_rest { rest } else { middle };
+        let unclamped = fixed_at - (fibre * fibre - height * height).max(0.0).sqrt();
+        // A length measured at the side that the path cannot give is an
+        // error, not a silently shorter fibre.
+        if at_rest && unclamped < SHORTEST_TENDON {
+            return Err(error(format!(
+                "its path is {:.1} mm long at the side, too short for fibres at {norm} of optimal \
+                 length and the shortest tendon",
+                rest * 1e3
+            )));
+        }
+        let slack = unclamped.max(SHORTEST_TENDON);
         definition.tendon_slack_length = round(slack);
+        // The fibres' range over the shoulder's ranges (rigid tendon).
+        let normalised = |length: f64| (length - slack).hypot(height) / optimal;
+        let (low, high, at_side) = (normalised(shortest), normalised(longest), normalised(rest));
         let fibre_note = if bounded {
             format!(
                 "{} Bounded by the atlas path: {:.1} cm is longer than {} of the path's middle \
@@ -430,18 +489,47 @@ pub fn build(
                 of: "tendon_slack_length".into(),
                 kind: operating.kind.clone(),
                 source: operating.source.clone(),
-                note: format!(
-                    "The path is {:.1} to {:.1} mm long over the shoulder's ranges with the \
-                     girdle moving; the middle of that range less the fibres at {norm} of optimal \
-                     length.",
-                    shortest * 1e3,
-                    longest * 1e3
-                ),
+                note: if at_rest {
+                    format!(
+                        "The path is {:.1} to {:.1} mm long over the shoulder's ranges with the \
+                         girdle moving and {:.1} mm with the arm at the side; that length less \
+                         the fibres at {norm} of optimal length. {} The fibres then run {low:.2} \
+                         to {high:.2} of optimal over the ranges (rigid tendon).",
+                        shortest * 1e3,
+                        longest * 1e3,
+                        rest * 1e3,
+                        operating.note
+                    )
+                } else {
+                    format!(
+                        "The path is {:.1} to {:.1} mm long over the shoulder's ranges with the \
+                         girdle moving; the middle of that range less the fibres at {norm} of \
+                         optimal length.",
+                        shortest * 1e3,
+                        longest * 1e3
+                    )
+                },
             },
         ];
+        if let Some(measured) = &muscle.origin.measured {
+            definition.provenance.push(Provenance {
+                of: "path: origin".into(),
+                kind: "measured".into(),
+                source: measured.source.clone(),
+                note: format!(
+                    "{} The atlas surface's contact centre, which it replaces, lay {:.1} mm away \
+                     ({}).",
+                    measured.note,
+                    (atlas_origin - origin).norm() * 1e3,
+                    mm_point(&atlas_origin)
+                ),
+            });
+        }
         notes.push(format!(
             "{}: origin {:.1} cm², insertion {:.1} cm², {:.1} cm³, peak force {:.0} N, path {:.1} \
-             to {:.1} mm, tendon {:.1} mm, deepest inside the rib cage over the shoulder's ranges {}",
+             to {:.1} mm ({:.1} mm at the side), tendon {:.1} mm, fibres {low:.2} to {high:.2} of \
+             optimal ({at_side:.2} at the side), deepest inside the rib cage over the shoulder's \
+             ranges {}",
             muscle.name,
             origin_area * 1e4,
             insertion_area * 1e4,
@@ -449,6 +537,7 @@ pub fn build(
             peak_force,
             shortest * 1e3,
             longest * 1e3,
+            rest * 1e3,
             slack * 1e3,
             mm(deepest)
         ));

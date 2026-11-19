@@ -430,6 +430,23 @@ pub struct AttachSpec {
     /// common tendon which the atlas draws as part of the other head).
     #[serde(default)]
     pub same_as: Option<String>,
+    /// Shoulder round 4: a measured footprint carried onto the atlas bone
+    /// (`muscle_parts::footprint`), whose bands a part's insertion takes in
+    /// place of the atlas surface's contact area.
+    #[serde(default)]
+    pub footprint: Option<FootprintSpec>,
+}
+
+/// A measured attachment area committed as points on an atlas bone.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FootprintSpec {
+    /// Path of the footprint file, from the repository root.
+    pub file: String,
+    /// The footprint's name in that file.
+    pub name: String,
+    /// Registry id of the measurement.
+    pub source: String,
 }
 
 /// A point the path is held at, on the muscle's centreline.
