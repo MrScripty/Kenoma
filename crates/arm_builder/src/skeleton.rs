@@ -237,7 +237,6 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
         com_fraction: spec.segments.forearm_com_fraction,
         ..groups.forearm
     };
-    let radius_share = spec.segments.radius_share_of_forearm;
     let upper = segment(&upper_arm, mass, 1.0, &shoulder, &elbow, &elbow_axis);
     // Each forearm body carries its own bone and its share of the soft
     // tissue (crate::forearm_mass).
@@ -249,14 +248,22 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
             ))),
         }
     };
-    let [ulna_part, radius_part] = crate::forearm_mass::split(
+    let ([ulna_bone, radius_bone], soft) = crate::forearm_mass::bones_and_soft(
         &segment(&forearm, mass, 1.0, &elbow, &wrist, &elbow_axis),
         [
             (spec.segments.ulna_bone_mass_kg, &bone_mesh("ulna")?),
             (spec.segments.radius_bone_mass_kg, &bone_mesh("radius")?),
         ],
-        radius_share,
     )?;
+    let ([ulna_part, radius_part], soft_note) = crate::forearm_soft::divide(
+        atlas,
+        spec,
+        &elbow,
+        &wrist,
+        &soft,
+        [&ulna_bone, &radius_bone],
+    )?;
+    notes.push(soft_note);
     let hand = segment(
         &groups.hand,
         mass,
@@ -424,7 +431,10 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
         "Forearm centre of mass: {}",
         spec.segments.forearm_com_note
     ));
-    notes.push(format!("Forearm mass: {}", spec.segments.radius_share_note));
+    notes.push(format!(
+        "Forearm soft tissue: {}",
+        spec.segments.forearm_soft_note
+    ));
     notes.push(format!(
         "Forearm bones: {} Ulna body: centre of mass ({:.1}, {:.1}, {:.1}) mm; radius body: ({:.1}, {:.1}, {:.1}) mm, {:.1} mm apart.",
         spec.segments.forearm_bones_note,

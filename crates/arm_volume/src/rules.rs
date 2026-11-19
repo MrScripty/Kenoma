@@ -29,7 +29,138 @@ pub struct Rules {
     pub layers: Vec<LayerRule>,
     #[serde(rename = "composite")]
     pub composite: Vec<CompositeTarget>,
+    /// Muscles that keep their own insertion next to the bone where the
+    /// atlas draws other bodies over it (round V2).
+    #[serde(default, rename = "insertion")]
+    pub insertions: Vec<InsertionRule>,
+    /// Tendons several muscles share, labelled as one (round V2).
+    #[serde(default, rename = "tendon")]
+    pub tendons: Vec<TendonRule>,
+    /// Muscles grown (or given up) to their measured share of a group
+    /// (round V2).
+    #[serde(default, rename = "share")]
+    pub shares: Vec<ShareRule>,
+    /// Soft tissues the solver treats as rigid obstacles carried by a bone
+    /// (round V2).
+    #[serde(default, rename = "obstacle")]
+    pub obstacles: Vec<ObstacleRule>,
     pub output: OutputRules,
+}
+
+/// A muscle's own insertion next to its bone: where the atlas draws other
+/// bodies (a ligament, another muscle's tendon) over the voxels within
+/// `depth_mm` of the bone, the muscle keeps them.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct InsertionRule {
+    pub muscle: String,
+    pub bone: String,
+    /// The labels (bodies or common tendons) the muscle keeps its voxels
+    /// against near the bone.
+    pub over: Vec<String>,
+    /// The labels it keeps its voxels against wherever the atlas draws the
+    /// two overlapping (a ligament its deep fibres insert into).
+    #[serde(default)]
+    pub against: Vec<String>,
+    pub depth_mm: Value,
+    /// How far along the bone, from a landmark toward another, the
+    /// muscle's own insertion reaches.
+    pub along: Along,
+    pub source: String,
+    pub note: String,
+}
+
+/// A reach along a bone's axis: from the atlas landmark `from` toward `to`,
+/// up to `stop_mm`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Along {
+    pub from: String,
+    pub to: String,
+    pub stop_mm: Value,
+}
+
+/// A tendon shared by several muscles, labelled as one: the voxels of any
+/// of `muscles` that are tendon by the tendon rule and lie at or below
+/// `from_level` of the arm.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TendonRule {
+    pub name: String,
+    pub structure: String,
+    pub muscles: Vec<String>,
+    pub from_level: Value,
+    /// The tissue body that carries the tendon in the builder (the solver
+    /// has no tendon bodies), and the muscles that end on it there.
+    pub carried_by: String,
+    pub ending_on_it: Vec<String>,
+    pub source: String,
+    pub note: String,
+}
+
+/// How a share group's targets are set.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum ShareBasis {
+    /// Each member's share of the members' atlas-surface volumes: members
+    /// above it give voxels to members below it, members below it grow.
+    Atlas,
+    /// Each member's share of the members' voxels plus the space they may
+    /// grow into in `levels`: members below it grow up to it, no member
+    /// gives voxels.
+    Space,
+}
+
+/// A group of muscles whose measured volumes set each member's share.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShareRule {
+    pub name: String,
+    pub basis: ShareBasis,
+    /// For `space`: the levels whose growable space counts.
+    #[serde(default)]
+    pub levels: Vec<[f64; 2]>,
+    pub source: String,
+    pub note: String,
+    #[serde(rename = "member")]
+    pub members: Vec<ShareMember>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShareMember {
+    pub labels: Vec<String>,
+    /// The measured amount whose share of the group's sum is the target
+    /// (a volume fraction or a volume; one kind per group).
+    pub measured: Value,
+    /// Kept as drawn: counted in the group's total, neither grown nor
+    /// given up.
+    #[serde(default)]
+    pub fixed: bool,
+}
+
+/// A soft tissue the solver cannot yet hold as a body, given to it as a
+/// rigid obstacle carried by `bone`: in each layer of `levels`, the space
+/// inside the convex hull of the bone's section (with `with`) that the bone
+/// does not fill (a fossa, filled to its rims), within `reach_mm` of the
+/// bone, on its `side`, less the muscles and `clearance_mm` round them.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ObstacleRule {
+    pub name: String,
+    pub tissue: String,
+    pub bone: String,
+    /// The bodies taken with the bone before the closing (its cartilage).
+    #[serde(default)]
+    pub with: Vec<String>,
+    /// The arm body the obstacle moves with in the solver.
+    pub carried_by: String,
+    pub side: String,
+    pub levels: Vec<[f64; 2]>,
+    pub reach_mm: Value,
+    pub clearance_mm: Value,
+    pub source: String,
+    pub note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -55,6 +186,22 @@ pub struct GridRules {
 pub struct Choices {
     pub filler: FillerChoice,
     pub build: BuildChoice,
+    /// Round V2: how the muscles take the space they grow into.
+    #[serde(default)]
+    pub growth: GrowthChoice,
+}
+
+/// How the muscles grow into the gap (with `filler = "anatomy"`).
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum GrowthChoice {
+    /// The nearest muscle takes the gap (round P13).
+    Distance,
+    /// Each muscle with a `[[share]]` grows toward its measured share of
+    /// its group, the nearest such muscle first; muscles above their share
+    /// of an `atlas` group give voxels to those below it (round V2).
+    #[default]
+    Share,
 }
 
 /// How much of the space the atlas leaves between muscles is filler.

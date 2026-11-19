@@ -341,6 +341,149 @@ pub fn write(
         );
     }
 
+    // Round V2: insertions, common tendons, obstacles.
+    if !rules.insertions.is_empty() || !rules.tendons.is_empty() {
+        r.push_str("\n## Round V2: insertions and common tendons\n\n");
+        for (muscle, inside, surface, taken) in &volume.log.followed {
+            let _ = writeln!(
+                r,
+                "- **{}** keeps its own insertion: the atlas draws it {:.2} cm³ into its bone, {:.2} cm² of it on the bone's surface (voxel faces); over that footprint it takes the layer its rule gives ({:.2} cm³).",
+                name_of(*muscle),
+                *inside as f64 * voxel_cm3,
+                *surface as f64 * grid.h * grid.h * 1e-2,
+                *taken as f64 * voxel_cm3,
+            );
+        }
+        let mut kept: Vec<(&(u8, u8), &usize)> = volume.log.kept.iter().collect();
+        kept.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
+        for ((muscle, from), n) in kept {
+            let _ = writeln!(
+                r,
+                "- {} kept {:.2} cm³ that the atlas also draws in {}.",
+                name_of(*muscle),
+                *n as f64 * voxel_cm3,
+                name_of(*from)
+            );
+        }
+        for tendon in &rules.tendons {
+            let id = volume.label(&tendon.name).unwrap_or(0);
+            let _ = writeln!(
+                r,
+                "- **{}** is one label of {:.2} cm³ (the tendon voxels of {} from level {}); the builder's body `{}` carries it and {} end on it.",
+                tendon.name,
+                counts[id as usize] as f64 * voxel_cm3,
+                tendon.muscles.join(", "),
+                tendon.from_level.value,
+                tendon.carried_by,
+                tendon.ending_on_it.join(", ")
+            );
+        }
+    }
+    if !built.obstacles.is_empty() {
+        r.push_str("\n## Round V2: soft tissues given to the solver as rigid obstacles\n\n");
+        for o in &built.obstacles {
+            let parts: Vec<String> = o
+                .by_label
+                .iter()
+                .map(|(l, n)| format!("{} {:.2}", name_of(*l), *n as f64 * voxel_cm3))
+                .collect();
+            let (closed, enclosed) = (
+                closed_and_oriented(&o.triangles),
+                enclosed_volume(&o.vertices, &o.triangles) * 1e-3,
+            );
+            let _ = writeln!(
+                r,
+                "- **{}** ({}), carried by `{}` (`{}`): {:.2} cm³ of voxels, by the label they carry in the volume (cm³): {}. Surface: {} vertices, {} triangles, {:.2} cm³ enclosed, closed and oriented: {}.",
+                o.name,
+                o.tissue,
+                o.carried_by,
+                o.source,
+                o.voxels as f64 * voxel_cm3,
+                parts.join(", "),
+                o.vertices.len(),
+                o.triangles.len(),
+                enclosed,
+                if closed { "yes" } else { "**no**" }
+            );
+        }
+    }
+    {
+        // What the builder's muscles rest on that the solver does not see.
+        let solver: Vec<u8> = rules
+            .output
+            .builder_bodies
+            .iter()
+            .chain(rules.tendons.iter().map(|t| &t.name))
+            .filter_map(|n| volume.label(n))
+            .collect();
+        let bones: Vec<u8> = ["humerus", "ulna", "radius"]
+            .iter()
+            .filter_map(|n| volume.label(n))
+            .collect();
+        r.push_str("\n## Round V2: what the muscles rest on that the solver does not see\n\nFor each of the builder's muscles, the area of its voxel faces on a label that is no solver body (bones, the nine muscles, the common tendon) and lies within 10 mm of the humerus, ulna or radius (its deep side), by how far that neighbouring voxel lies from the nearest solver body or obstacle: within 2 mm (the solver meets something there), 2-5 mm, beyond 5 mm (empty space to the solver). cm².\n\n| muscle | neighbour | within 2 mm | 2-5 mm | beyond 5 mm |\n|---|---|---|---|---|\n");
+        for name in &rules.output.builder_bodies {
+            let Some(id) = volume.label(name) else {
+                continue;
+            };
+            if volume.kind(id) != Some(Kind::Muscle) {
+                continue;
+            }
+            for (l, bins) in
+                crate::obstacle::resting(volume, &built.obstacles, id, &solver, &bones, 10.0)
+            {
+                if bins.iter().sum::<f64>() < 50.0 {
+                    continue;
+                }
+                let _ = writeln!(
+                    r,
+                    "| {name} | {} | {:.2} | {:.2} | {:.2} |",
+                    name_of(l),
+                    bins[0] * 1e-2,
+                    bins[1] * 1e-2,
+                    bins[2] * 1e-2
+                );
+            }
+        }
+    }
+    if !volume.log.shares.is_empty() {
+        r.push_str("\n## Round V2: growth by measured share\n\nEach group's members grow toward (or, in an `atlas` group, give up to) their measured share of the group (volume-rules.toml `[[share]]`). Volumes in cm³: the atlas surface's, the voxels before the growth, the target, the final, and what the member took from the gap, took from other members and gave.\n\n| group | member | measured share | atlas | before | target | final | final ÷ target | from the gap | from members | given |\n|---|---|---|---|---|---|---|---|---|---|---|\n");
+        for s in &volume.log.shares {
+            let target = s.target.map(|t| t * voxel_cm3);
+            let _ =
+                writeln!(
+                r,
+                "| {} | {} | {:.1} % | {:.1} | {:.1} | {} | {:.1} | {} | {:.1} | {:.1} | {:.1} |",
+                s.group,
+                s.labels.join(" + "),
+                s.share,
+                s.atlas * voxel_cm3,
+                s.before as f64 * voxel_cm3,
+                target.map_or("kept as drawn".into(), |t| format!("{t:.1}")),
+                s.after as f64 * voxel_cm3,
+                target.map_or("—".into(), |t| format!("{:.2}", s.after as f64 * voxel_cm3 / t)),
+                s.from_gap as f64 * voxel_cm3,
+                s.from_members as f64 * voxel_cm3,
+                s.given as f64 * voxel_cm3,
+            );
+        }
+        let _ = writeln!(
+            r,
+            "\nGap taken by the nearest muscle because no muscle below its share could reach it: {:.1} cm³. A member gives voxels only from its belly (the layers where its section is at least a quarter of its largest), in each layer its surplus in proportion to the section there (so that it shrinks evenly along its length), and never its tendon. Moved afterwards to keep each muscle in one piece (cm³): {}.",
+            volume.log.grown_unshared as f64 * voxel_cm3,
+            if volume.log.share_pieces_moved.is_empty() {
+                "none".to_string()
+            } else {
+                volume
+                    .log
+                    .share_pieces_moved
+                    .iter()
+                    .map(|(l, n)| format!("{} {:.2}", name_of(*l), *n as f64 * voxel_cm3))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            }
+        );
+    }
+
     // Composite.
     if !volume.log.composite.is_empty() {
         r.push_str("\n## Composite build\n\n| muscles | atlas largest section (cm²) | target (cm²) | linear scale across |\n|---|---|---|---|\n");

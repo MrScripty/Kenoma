@@ -17,6 +17,7 @@ use crate::muscle::activation::activation_rate;
 use crate::muscle::curves::{passive_energy, tendon_energy};
 use crate::muscle::unit::{MuscleError, MuscleParameters, MuscleState};
 use crate::path::{MusclePath, PathError, PathState};
+use crate::sheath_friction::{SheathFriction, SheathFrictionError, SheathFrictionFailure};
 
 /// How tendons are treated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,6 +54,8 @@ pub enum ModelError {
     Skeleton(#[from] MultibodyError),
     #[error(transparent)]
     Element(#[from] ElementError),
+    #[error(transparent)]
+    SheathFriction(#[from] SheathFrictionError),
 }
 
 /// What the passive force elements do in one state.
@@ -78,6 +81,9 @@ pub struct Model {
     damping: DVector<f64>,
     /// Passive forces between bodies: ligaments and joint contact.
     elements: Vec<Arc<dyn ForceElement>>,
+    /// Friction where tendons slide in their sheaths; none unless given
+    /// ([`Model::with_sheath_friction`]).
+    sheath_friction: Option<SheathFriction>,
 }
 
 /// Where a call finds the muscles' paths in its pose.
@@ -225,6 +231,9 @@ pub struct Evaluation {
     pub damping_power: f64,
     /// Power turned into heat inside the passive force elements, in watts.
     pub element_dissipation: f64,
+    /// Power turned into heat where tendons slide in their sheaths, in
+    /// watts; zero without [`Model::with_sheath_friction`].
+    pub friction_dissipation: f64,
 }
 
 /// Mechanical energy held by the model in one state, in joules.
@@ -264,7 +273,27 @@ impl Model {
             tendon,
             damping,
             elements: Vec::new(),
+            sheath_friction: None,
         }
+    }
+
+    /// Sets friction where tendons slide in their sheaths (R18g; `None`,
+    /// the default, is frictionless): the muscles' joint forces in
+    /// [`Model::evaluate`] then depend on which way, and how fast, each
+    /// tendon slides. The controllers and [`Model::energy`] are unchanged.
+    pub fn with_sheath_friction(
+        mut self,
+        friction: Option<SheathFriction>,
+    ) -> Result<Self, ModelError> {
+        self.sheath_friction = friction
+            .map(|friction| friction.validated(self.muscles.len()))
+            .transpose()?;
+        Ok(self)
+    }
+
+    /// The friction where tendons slide in their sheaths, if any.
+    pub fn sheath_friction(&self) -> Option<&SheathFriction> {
+        self.sheath_friction.as_ref()
     }
 
     /// Adds passive force elements (ligaments, joint contact) to the model.
@@ -540,6 +569,10 @@ impl Model {
         let mut derivative = DVector::zeros(state.len());
         let mut joint_forces = DVector::zeros(n);
         let mut reports = Vec::with_capacity(m);
+        // Friction needs the skeleton's kinematics in the pose, found once
+        // and only when some muscle has a sheath.
+        let mut friction_kinematics: Option<Kinematics> = None;
+        let mut friction_dissipation = 0.0;
         for (index, muscle) in self.muscles.iter().enumerate() {
             let path = self.path(&paths, index, &q)?;
             // Tension does positive work as the path shortens: dL/dt = −r·q̇.
@@ -563,7 +596,18 @@ impl Model {
                     muscle_state
                 }
             };
-            joint_forces += &path.moment_arms * muscle_state.tendon_force;
+            match self.friction_forces(index, &q, &paths, &mut friction_kinematics, velocity)? {
+                None => joint_forces += &path.moment_arms * muscle_state.tendon_force,
+                Some(sliding) => {
+                    friction_dissipation += SheathFriction::dissipation(
+                        muscle_state.tendon_force,
+                        &path.moment_arms,
+                        &sliding,
+                        &qd,
+                    );
+                    joint_forces += sliding * muscle_state.tendon_force;
+                }
+            }
             derivative[2 * n + index] = activation_rate(
                 activation,
                 excitations[index],
@@ -600,7 +644,44 @@ impl Model {
             active_power,
             damping_power,
             element_dissipation: passive.dissipation,
+            friction_dissipation,
         })
+    }
+
+    /// The joint forces of unit tension in muscle `index` with friction in
+    /// its sheaths, lengthening at `velocity`; `None` without friction or
+    /// without a sheathed wrap, when its moment arms are its joint forces.
+    fn friction_forces(
+        &self,
+        index: usize,
+        q: &DVector<f64>,
+        paths: &Paths<'_>,
+        found: &mut Option<Kinematics>,
+        velocity: f64,
+    ) -> Result<Option<DVector<f64>>, ModelError> {
+        let Some(friction) = &self.sheath_friction else {
+            return Ok(None);
+        };
+        if !friction.acts_on(index) {
+            return Ok(None);
+        }
+        let kinematics = match paths {
+            Paths::Find(kinematics) => kinematics,
+            Paths::Found(_) => match found {
+                Some(kinematics) => &*kinematics,
+                slot @ None => &*slot.insert(self.skeleton.kinematics(q)?),
+            },
+        };
+        let muscle = &self.muscles[index];
+        friction
+            .joint_forces(index, &muscle.path, &self.skeleton, q, kinematics, velocity)
+            .map_err(|failure| match failure {
+                SheathFrictionFailure::Path(source) => ModelError::Path {
+                    muscle: muscle.name.clone(),
+                    source,
+                },
+                SheathFrictionFailure::Skeleton(source) => ModelError::Skeleton(source),
+            })
     }
 
     /// Mechanical energy of the model in `state`.
