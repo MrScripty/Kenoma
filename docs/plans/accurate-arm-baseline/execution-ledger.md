@@ -1523,6 +1523,47 @@ On `worktree-agent-a5d86cb923cea6612` (base `87a9aab0`, then merged with `ee5edd
 - **For the owner:** the radius's distal restraints (the annular ligament's capture of the head, the oblique cord, the distal oblique bundle) and a source for their stiffness; whether to re-place the narrow atlas forearm; the seat in supination; the cadaver rigs' starting state.
 - Book items: `book-pass-numbers.md`, "From joint round 10".
 
+## 2026-11-19 — Joint round 11 (lane J): the radius's distal restraints and like-for-like rigs
+
+On `worktree-agent-a522a5ff6d57191c7` (base `787ed9e4`, joint round 10 merged). Report: `reports/joint-round11.md`. One helper agent did the literature research.
+
+- **Built: the radius's distal restraints** (`ForearmPaths::restraints`; `ForearmPaths::RESTRAINED`; `FOREARM_PATHS=restrained|restraints`).
+  - Tension-only rods for the oblique cord, the dorsal oblique accessory cord and the distal oblique bundle, at `noda2009`'s centres (`tools/research/jr11/forearm_restraints.py`).
+  - Stiffnesses: `carrillo2020` (and `pfaeffle1996` × `tubbs2007`'s width for the cord, derived), each times its prevalence: 46.2, 61.8 and 10.1 N/mm.
+  - Each rod is just taut where it is longest over ±60° of rotation (constructed).
+  - A derived annular capture on the rotation axis: 30.7 N/mm.
+  - Off by default; the default is unchanged.
+- **Like-for-like rigs.**
+  - `solitro2021` potted the radius and the ulna as one unit, so every Solitro rig now holds the radius's axial slide (`FOREARM_POTTED=free` for the old reading).
+  - The other rigs' starting states are recorded from their methods; they needed no change.
+- **With the paths on and Solitro potted** (`MEASURED` or `RESTRAINED`):
+  - Solitro reads 1.79 and 0.99 N·m/° (pass), as the default does.
+  - Roth's rig, slides free, reads secant 1.38 (pass; the default fails at 1.50).
+  - T4k reads 50.2 % (pass).
+  - T4h reads 73.3 % (FAIL, 44.8–70.8; the default fails at 30.0 %).
+  - Markolf's free alignment reads 73.0 % (88–93).
+  - Biewener's anterior head travel reads 1.24 mm (FAIL, 1.5; a new failure, only with the restraints).
+  - Rounds 4, 5 and 8 give the same verdict counts as the default.
+- **The restraints alone, slide free:** Solitro intact 0.79 → 1.03 (pass); cut 0.11 → 0.65 (FAIL).
+- **Not made the default.**
+- **CT** (`tools/research/jr11/`):
+  - MULTIS donors 005–007: over the central band the interosseous gaps are 0.87–1.47 times the atlas's at the matching rotation, so the bones were not re-placed.
+  - The joint round 10 "15–16 mm implied" is not borne out.
+  - Andreassen 2026: the atlas's ulnar variance is +4.3 mm against −0.9 mm (a lead).
+- **The seat in supination** is kept at neutral. Each study's method is recorded.
+- **Checks:**
+  - workspace (measure profile, without `kenoma_desktop`): 1,150 passed, 12 failed. These are the same twelve as in joint round 10: the cleanup's eight and the four shoulder and chapter-table tests. None is an elbow or forearm test.
+  - `real_elbow_round9`: 7 of 8 pass (the default's T4h, as before).
+  - clippy clean (workspace, all targets, `-D warnings`).
+  - `./book/build.sh` built.
+  - labcheck: 109 laboratories, 0 failed.
+- **For the owner:**
+  - `RESTRAINED` as default with T4h as a known failure;
+  - Biewener's build check;
+  - the atlas's ulnar variance;
+  - access to `yamazaki2024`.
+- Book items: `book-pass-numbers.md`, "From joint round 11".
+
 ## 2026-11-19 — Bone round 3, grasp round 4 and the lab fixes (lane X)
 
 On `worktree-agent-a5386f10a579f383d` (base `feature/accurate-arm-baseline` at the cleanup merge, `58c8da5b`). Report: `reports/round-bone3-grasp4-labs.md`.

@@ -1046,6 +1046,8 @@ fn solitro(elbow: &RealElbow) -> Result<Option<SolitroReading>, Box<dyn Error>> 
     // and freed it runs 45-95° away under the cut states' load.
     for flexion_free in [false] {
         let mut free = c.free();
+        // Radius and ulna potted as one unit (joint round 11).
+        common::forearm_variant::potted(&mut free, c.radius_axial);
         if flexion_free {
             free.push(c.flexion);
         }
