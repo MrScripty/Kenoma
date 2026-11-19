@@ -250,3 +250,55 @@ Standard results used in the code and not in the registry. They were not read th
 | `routh1905` | Routh EJ (1905). *The Elementary Part of a Treatise on the Dynamics of a System of Rigid Bodies*, 7th ed. Macmillan | equimomental systems of particles | not read (textbook) |
 
 Registered sources used: `morgan-bone-2018`, `reilly1975`, `tingart2003`, `drew2019`, `burr1996`, `foldhazy2005`, `bhatia2014`, `sabick2004`, `donahue2002`, `bodyparts3d-2009`, `deleva1996`, `holzbaur2007mom` (via R18f).
+
+## Addendum (lane B2, 2026-11-18): each body's real inertia in the section loads
+
+**Why.** Wrist round 2 (`line-model-round2-wrist.md` section 2) split the forearm's soft tissue by the bone each muscle turns with. After it, `the_section_loads_balance_the_skeletons_inverse_dynamics` left 0.0100 N·m of 8.0 N·m unaccounted, against its 0.1 % limit (0.0080 N·m).
+
+**What was wrong.** The line of section 1.2 already passed through each link's centre of mass, and its linear density gave the mass and centre of mass exactly. What it got wrong was the second moment of mass:
+- a line has none across the bone;
+- along the bone it spreads the mass evenly over the bone's length, which is further than the body spreads it.
+
+Computed here, in kg·m², the line's second moment along the axis against the body's own:
+
+| Link | Mass (kg) | Line | Body |
+|---|---|---|---|
+| humerus | 1.762 | 0.01401 | 0.00855 |
+| ulna | 0.728 | 0.00330 | 0.00199 |
+| radius | 0.325 | 0.00130 | 0.00125 |
+
+The difference (body less line) is not positive definite in any of the three links. No set of positive point masses along the line can carry it, so the fix adds a set of zero total mass.
+
+**The fix** (`biomech::bone::loads`):
+- The line stays as it was, so gravity's distribution along the bone is unchanged.
+- At each slice, `second_moment_set` adds seven points:
+  - two at `± r_k` along each principal direction of the missing second moment, each of mass `± m_slice / 6`, with `r_k² = 3 |λ_k| / M`;
+  - one point at the slice's centre carrying minus their sum.
+- The slices together make up the link's whole missing second moment, so each link's mass, centre of mass and inertia tensor are now those of the model's body exactly.
+- Each set has no mass and no first moment. On a rigid link it adds no weight and no net inertial force: only the couple `−(ΔI α + ω × ΔI ω)`, spread along the bone like the mass.
+- A cut never divides a set: all its points take their slice's place along the axis.
+- Bodies beyond the segment keep their equimomental sets as before.
+- `carried_mass` counts the line and the equimomental points only, so its value is unchanged bit for bit.
+- New unit test: `a_second_moment_set_has_no_mass_and_the_asked_second_moment` (zero mass and first moment to 1e-15; an indefinite second moment reproduced).
+
+**Balance.** The unaccounted moment falls from 0.0100 to **0.0002 N·m** of 8.0 N·m, which is the finite differences' error. The tolerance is unchanged.
+
+**Peaks on the committed recording and the line curl** (base `cea1f7e4`, before → after the fix):
+
+| Run, set | Humerus peak | Forearm peak | Hand error, peak |
+|---|---|---|---|
+| Tissue curl, central | −519 → −519 µε | −1063 → −1062 µε | 3.70 → 3.70 mm |
+| Tissue curl, soft | −739 → −739 | −1747 → −1745 | 5.60 → 5.59 |
+| Tissue curl, stiff | −401 → −401 | −799 → −798 | 2.52 → 2.52 |
+| Line curl, central | −449 → −449 | −776 → −775 | 4.40 → 4.40 |
+| Line curl, soft | −637 → −637 | −1275 → −1275 | 5.68 → 5.68 |
+| Line curl, stiff | +347 → +347 | −583 → −582 | 2.78 → 2.78 |
+
+- **Per frame** (71 printed frames, central set), the forearm's strain moves by at most 2 microstrain, its rotation by at most 0.002°, and the hand error by at most 0.01 mm.
+- **The humerus is unchanged**: it is held still in these runs, so its inertia carries no load.
+- **Static values are unchanged** (section 3's 2 kg hold, the R18f checks), as they should be, since the correction carries no weight.
+- **The ceiling.** The tissue curl still reaches 26 % (humerus) and 53 % (forearm) of it.
+- **Earlier values.** The central values of section 4.1 (−529 / −1054 µε, 3.74 mm) were computed before grasp round 2 and wrist round 2. The base's values above are what those rounds left.
+
+Nothing in the dynamics, the models or any other post-processor changed.
+

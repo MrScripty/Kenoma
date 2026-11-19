@@ -506,8 +506,9 @@ fn the_section_loads_balance_the_skeletons_inverse_dynamics() -> TestResult {
     // In a moving state of the line curl, the moment across the elbow
     // (inertia, weight and the muscles on the forearm) about the elbow's
     // axis is what the hinge can carry about its axis: only the joint's
-    // damping. Without damping it is zero, up to what spreading each body's
-    // mass along a line leaves out (its spread across the bone).
+    // damping. Each body's mass, centre of mass and inertia are carried
+    // exactly (the line along the bone plus its zero-mass second-moment
+    // sets), so what is left is the finite differences' error.
     let texts = Texts::read()?;
     let arm = line_model(2.0)?;
     let bones = ArmBones::new(&arm, &texts.files(), BoneAssumptions::central())?;
