@@ -641,3 +641,23 @@ Every weight is now held in the grasp's handle by friction, not welded to the ha
 - **`book/src/joints/real-elbow.md`:142, :144 and :184** (the joint force in the curl): peak **529 N** at **30°**, **471 N** ulna on humerus and **74 N** radius on humerus; **272 N** holding at the end; **27.0** and **13.9** times the weight ("about twenty-seven times"). Deepest overlap **20.5 %** of the cartilage; slide 1.14 mm, tip or twist 2.4°; ligaments 2.3 mJ, cartilage **31.7 mJ**, plus 3.1 mJ in the handle. A sentence could be added: the finger flexors that hold the handle add about 40 N to the joint's peak. The likely reason is that FDS crosses the elbow (judgement: not separated by a run).
 - **`book/src/tissue/*` (the tissue curl; `solving/inertia.md`:106):** the re-recorded curl peaks at **110.3°**, ends **0.19°** off, strays at most **1.49°** (0.89° in the lead-in), **6.86 N·m** at the end (line muscles in the same state 15.74), 6,356 Newton iterations (9.4 a solve), 0.39 / 0.40 mm, fibres 12.64 J, 11.08 J on the skeleton.
 - **A future section on the grasp** (R18e's "the grasp, and holding by friction"). For 2 kg the squeeze is 33.8–34.1 N (N ≥ W/2μ, μ 0.29). The fingers close 0.29° past the handle's surface. In the curl FDS + FDP carry 58–119 N (welded: 28–33 N), and the tension across the wrist rises from 148 to 234 N. Known gaps: FDP:FDS 0.98 against 1.6, no FPL, abrupt tenodesis.
+
+## From line-model round 2, wrist (ulnar deviation, the forearm's soft tissue, tendon friction in motion; `reports/line-model-round2-wrist.md`)
+
+- **Wherever the forearm's two bodies are described** (`book/src/skeleton/first-arm.md`, `book/src/arm/scaling.md`, and the last round's item "each now carries its own bone"):
+  - The soft tissue no longer divides as the bones' volume does (0.45 to the radius).
+  - Each atlas muscle goes to the bone it turns with. A muscle crossing the radio-ulnar joints is divided by a uniform twist: f² of its mass at fraction f goes to the radius.
+  - Skin, fat and the rest twist as a sleeve from the elbow to the wrist.
+  - Radius body 0.474 → 0.325 kg (0.308 of the segment); ulna body 0.579 → 0.728 kg.
+  - The bodies' centres are 6.1 → 72.6 mm apart. The radius body's moment about the pronation axis is 4.59 → 2.92 kg·cm².
+  - The segment's totals are unchanged.
+- **Where a chapter gives the forearm's tissues:** skin 8.4 % and fat 23.6 % of the forearm (`marfelljones1984`). In the model, muscle within the segment is 0.447 kg and other soft tissue 0.154 kg.
+- **The whole-arm runs, and any quoted forearm-rotation inertia or stray** (`whole-arm-1d.md` :312–316, and wherever the whole-arm task's numbers are quoted): the numbers move with the pronation inertia. The new values are in this round's execution-ledger entry.
+- **Tendon friction:** the capstan option now also acts in motion (`Model::with_sheath_friction`, off by default).
+  - In a wrist flexion with 2 kg held, it turns 0.023 J (1.2 % of the fibre work) into heat.
+  - The controller does not know of it, so the wrist strays 2.2° instead of 0.75°.
+  - The 2 kg curl is unchanged.
+  - Replace "static only" wherever the last round's sentence was added.
+- **The wrist strength paragraph (`whole-arm-1d.md` :255–262):** ulnar deviation stays at 17.9 N·m, +3.8 SD. Add why:
+  - FCU and ECU at their measured values give 9.4 N·m, on the measured mean.
+  - The excess is the finger muscles, fully active under the comparison's rule (4.6 N·m at neutral), and the atlas's large FCU (46.4 against 34.6 cm³ pooled in vivo).

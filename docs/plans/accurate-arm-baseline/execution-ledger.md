@@ -982,7 +982,7 @@ On `worktree-agent-ac6beaaf7a5369e17` (base 7f60d8cf, merged with `feature/accur
 
 ## 2026-11-18 — Tissue round 14 (lane S1): the default model corrected, then one re-measure
 
-On `worktree-agent-a4de57d3ebf4ce4cf` (base `7f60d8cf`, then merged with `feature/accurate-arm-baseline` at `3dc05ea7`). Report: `reports/tissue-round14-defaults.md`. The owner's four approved changes, in order:
+On `worktree-agent-a4de57d3ebf4ce4cf` (base `7f60d8cf`, then merged with `feature/accurate-arm-baseline` at `3dc05ea7`, `24657581` and `6c0d1dd7`). Report: `reports/tissue-round14-defaults.md`. The owner's four approved changes, in order:
 
 - **1. Elbow muscles at measured shares.** `spec.toml` gives biceps (both heads), brachialis, brachioradialis and pronator teres (both heads) a volume factor (`size`): their share of the elbow set in `holzbaur2007vol` (young adults; Table 2), the set keeping the atlas man's 669.6 cm³. Factors 0.7426, 1.6697, 0.7102, 1.9734; triceps at its share already. Fibre lengths kept, so peak forces follow through PCSA: biceps 702.8 → 521.9 N, brachialis 453.1 → 756.6 N, brachioradialis 232.3 → 164.9 N, pronator teres 177.1 → 349.4 N. `size_shares.rs` and `atlas_forearm.rs` recompute the factors. Variant `vidt-men` (`vidt2012`'s older men's shares).
   - **Tissue surfaces:** scaling built (`arm_builder/src/tissue/size.rs`: across the muscle's own axis, the belly only, attachments and faces on bone unmoved). **Not the default:** the 2 kg curl on the scaled bodies did NOT hold (peak 81.5° binding by area; 102.4° with the vertex rule); the grown brachialis and pronator teres crowd the front of the elbow. Variant `sizes-tissue`.
@@ -1005,3 +1005,33 @@ On `worktree-agent-ac665876ce2facb19` (base `24657581`). Report: `reports/grasp-
 - **2 kg tissue curl: MET**, 110.3°, 0.19° off, stray 1.49°, 6,356 iterations, 0.39 / 0.40 mm; recording rewritten.
 - **Known gaps (H2, after the carpus):** FDP:FDS 0.98 against 1.6; no FPL; abrupt tenodesis. The squeeze is constant at the motion's largest need, with no safety margin.
 - **Checks:** workspace (measure profile) 1,212 passed, 8 failed (all eight are tissue round 14's known failures); welded runs reproduce the base exactly; clippy clean; `arm_builder --check` and `sources.py check` pass; `./book/build.sh` built; labcheck 100, 0 failed. Book items are in `book-pass-numbers.md`.
+
+## 2026-11-18 — Line-model round 2, wrist (lane W): ulnar deviation, the forearm's soft tissue, tendon friction in motion
+
+On `worktree-agent-acde7e500d7ae3fcb` (base `7f60d8cf`, then merged with `feature/accurate-arm-baseline` at `3dc05ea7`, `24657581` and `6c0d1dd7`). Report: `reports/line-model-round2-wrist.md`.
+
+- **Tendon friction in the dynamics** (`46c85f0d`).
+  - `biomech::sheath_friction`, `Model::with_sheath_friction` (off by default), `TendonFriction::in_motion`.
+  - The capstan factor acts in `Model::evaluate`, with the direction of sliding smoothed over 1 mm/s (**chosen**). `Evaluation::friction_dissipation` records the heat.
+  - Off, the evaluation is the frictionless code path, bit for bit (test).
+  - The 2 kg curl is unchanged (0.0171°, 8.6865 J).
+  - In wrist motions with 2 kg held, the sheaths take 0.002–0.023 J, and fibre work changes by −0.8 % to +6 %.
+  - The controller does not know of friction, so the motions stray 0.14–0.75° without it and 0.20–2.21° with it.
+  - Toggle `TENDON_FRICTION` in `tests/tendon_friction_motion.rs`.
+- **Forearm soft tissue by the anatomy** (`09d42707`, `arm_builder::forearm_soft`).
+  - Atlas muscles are filled with cubes at 1060 kg/m³, and each goes to the bone it turns with. A crossing muscle is divided by a uniform twist (f²), and skin, fat and the rest twist as a sleeve (**derived**).
+  - Radius body 0.474 → 0.325 kg; centres 6.1 → 72.6 mm apart; pronation moment 4.59 → 2.92 kg·cm². The segment's totals are unchanged.
+  - Spec: `radius_share_of_forearm` is replaced by `muscle_density_kg_m3`, `forearm_skin_share` (0.084) and `forearm_fat_share` (0.236, `marfelljones1984`); register entries are added.
+- **Ulnar deviation:** researched, not changed (report section 1).
+  - FCU and ECU at their measured anatomy give 9.4 N·m, on `delp1996`'s mean.
+  - The +3.8 SD comes from the finger muscles, fully active under `common::strength` (4.6 N·m), and from the atlas's FCU volume (46.4 against 34.6 cm³ pooled in vivo).
+  - Eight new sources are listed in the report; the registry was not edited.
+- **Quoted numbers moved** (`atlas_shoulder.rs`, chapter to follow): after merging grasp round 2 (`6c0d1dd7`), the grasped stretching run's stray 0.25° → 0.26°; after tissue round 14 (`24657581`): rigid, middle deltoid's activation 0.74 → 0.73; stretching, stray 0.32° → 0.36°, work 10.81 → 10.80 J, front deltoid 0.61 → 0.60. Against `3dc05ea7` they had been: rigid work 9.91 → 9.90 J; stretching stray 1.69° → 1.66°, work 10.52 → 10.51 J, gained 9.65 → 9.64 J.
+- **Checks** (after the merge with `3dc05ea7`; after `24657581` and again after `6c0d1dd7` the affected test files were rerun (grasp tests pass): `atlas_shoulder` whole-arm quotes updated and passing, `atlas_forearm` wrist strength +3.8 SD as before, `bone_strain` balance 0.0098 N·m as before, friction tests pass, `arm_builder` rebuild identical):
+  - Workspace tests (dev profile): 1,212 passed and 13 failed. That is the base's failures, plus `the_section_loads_balance_the_skeletons_inverse_dynamics` (bone round 1; see below), plus the two whole-arm quotes (now updated and passing).
+    - The base's failures: wrist strength, supraspinatus, the atlas curl, the real elbow's two, five `arm_part` chapter tables (`joint_levers_steps…` from shoulder round 2's deltoid).
+  - **New failure, not fixed:** bone round 1's balance check leaves 0.0098 N·m of 8.0 N·m unaccounted (limit 0.1 %).
+    - Its post-processor spreads each body's mass along the bone line, and the comment says it leaves out the spread across the bone.
+    - The anatomical split puts the radius body's centre 8.5 mm off the pronation axis, where the two bodies used to share one centre.
+    - The tolerance was not loosened: bone lane or owner.
+  - Clippy (workspace, all targets) is clean. `arm_builder --check` and `--variants --check` pass. `sources.py check` passes. `./book/build.sh` built (wasm). Labcheck: 100 laboratories, 0 failed.

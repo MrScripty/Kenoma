@@ -29,6 +29,7 @@ pub mod path;
 pub mod plane;
 pub mod rotation;
 pub mod shape;
+pub mod sheath_friction;
 pub mod spatial;
 pub mod task;
 pub mod tissue;
