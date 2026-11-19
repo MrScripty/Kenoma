@@ -612,13 +612,16 @@ fn whole_arm_with(
         };
         Ok(Target::minimum_jerk(&place(&[])?, &place(&TARGET)?, duration, t).q)
     };
-    let definition = common::hand::holding_weight(
+    let (definition, grip) = common::hand::holding_weight(
         definition,
         1.0,
         planned,
         &common::hand::every_10_ms(duration + hold),
+        duration,
     )?;
     let arm = Arm::assemble_with(definition, tendon, girdle)?;
+    // The grasp's target follows the planned squeeze (grasp round 3).
+    let steer = common::hand::Steer::new(&grip, &arm)?;
     let dof = arm.coordinates.len();
     assert_eq!(
         dof,
@@ -678,8 +681,11 @@ fn whole_arm_with(
     let mut paths = PathMemo::new(&model);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
-        let target = Target::minimum_jerk(&from, &to, duration, t);
-        let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking.activation_horizon);
+        let target = steer.apply(Target::minimum_jerk(&from, &to, duration, t), t);
+        let ahead = steer.apply(
+            Target::minimum_jerk(&from, &to, duration, t + tracking.activation_horizon),
+            t + tracking.activation_horizon,
+        );
         let command = paths.track_ahead(&state, &target, &ahead, tracking)?;
         for (joint, largest) in shortfall.iter_mut().enumerate() {
             *largest = largest.max(command.shortfall[joint].abs());
@@ -699,7 +705,7 @@ fn whole_arm_with(
     let mut reported = 0.0;
     println!("{tendon:?} tendons. time, s: each joint's angle minus its target, degrees");
     let mut observe = |t: f64, y: &DVector<f64>| {
-        let target = Target::minimum_jerk(&from, &to, duration, t);
+        let target = steer.apply(Target::minimum_jerk(&from, &to, duration, t), t);
         if t >= reported {
             let errors: Vec<String> = (0..dof)
                 .map(|joint| format!("{:+.2}", (y[joint] - target.q[joint]).to_degrees()))
@@ -753,9 +759,11 @@ fn whole_arm_with(
     let names: Vec<String> = arm.coordinates.iter().map(|c| c.name.clone()).collect();
     let before = model.energy(&start)?;
     let after = model.energy(&end.rows(0, n).into_owned())?;
+    // The grasp's last target is where the planned squeeze ends.
+    let last = steer.apply(Target::hold(to.clone()), duration + hold).q;
     let run = WholeArmRun {
         strayed,
-        ended: (0..dof).map(|joint| end[joint] - to[joint]).collect(),
+        ended: (0..dof).map(|joint| end[joint] - last[joint]).collect(),
         end_speed: (0..dof).map(|joint| end[dof + joint]).collect(),
         shortfall,
         work: end[n],

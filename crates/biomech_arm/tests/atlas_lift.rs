@@ -11,7 +11,7 @@ use biomech::task::minimum_jerk;
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
-use common::hand::{every_10_ms, hand, holding_weight, reference_with, Hand};
+use common::hand::{every_10_ms, hand, holding_weight, reference_with, Hand, Steer};
 use common::TestResult;
 use nalgebra::DVector;
 
@@ -44,11 +44,12 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
     // kept closed on the handle by the finger muscles), or welded to the
     // hand with `KENOMA_HAND=welded`.
     let elbow_at = |t: f64| first + (last - first) * minimum_jerk(t / duration).0;
-    let definition = holding_weight(
+    let (definition, grip) = holding_weight(
         definition,
         LOAD,
         |arm, t| reference_with(arm, &[("elbow_flexion", elbow_at(t))]),
         &every_10_ms(duration + hold),
+        duration,
     )?;
     for &tendon in tendons {
         let arm = Arm::assemble(definition.clone(), tendon)?;
@@ -57,6 +58,8 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
         assert_eq!(coordinates, if hand() == Hand::Grasp { 2 } else { 1 });
         let from = reference_with(&arm, &[("elbow_flexion", first)])?;
         let to = reference_with(&arm, &[("elbow_flexion", last)])?;
+        // The grasp's target follows the planned squeeze (grasp round 3).
+        let steer = Steer::new(&grip, &arm)?;
         let model = arm
             .model
             .with_damping(DVector::from_element(coordinates, 0.2))?;
@@ -98,8 +101,11 @@ fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
         let mut paths = PathMemo::new(&model);
         let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
             let state = y.rows(0, n).into_owned();
-            let target = Target::minimum_jerk(&from, &to, duration, t);
-            let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking.activation_horizon);
+            let target = steer.apply(Target::minimum_jerk(&from, &to, duration, t), t);
+            let ahead = steer.apply(
+                Target::minimum_jerk(&from, &to, duration, t + tracking.activation_horizon),
+                t + tracking.activation_horizon,
+            );
             let command = paths.track_ahead(&state, &target, &ahead, tracking)?;
             largest_shortfall = largest_shortfall.max(command.shortfall.amax());
             let evaluation = paths.evaluate(&state, &command.excitations)?;
