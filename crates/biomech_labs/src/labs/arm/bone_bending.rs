@@ -41,9 +41,9 @@ const HOME: Camera = Camera {
 };
 /// The assumption sets, in the order of the choice.
 const SETS: [&str; 3] = [
-    "central: walls 4.4 and 2.5 mm, E 17.9 GPa",
-    "soft: thin walls, E 14 GPa",
-    "stiff: thick walls, E 22 GPa",
+    "central: walls 3.86 (humerus) and 2.9 mm (forearm), E 17.9 GPa",
+    "soft: the thinnest donor's walls, E 14 GPa",
+    "stiff: the thickest donor's walls, E 22 GPa",
 ];
 
 fn assumptions(choice: usize) -> BoneAssumptions {
@@ -252,6 +252,21 @@ impl Lab for BoneBendingLab {
             "The largest strain measured in living human bone, in vigorous running.",
         );
         cite(&mut sources, "deleva1996", "Masses of the arm's segments.");
+        cite(
+            &mut sources,
+            "lamas2023",
+            "Stiffness of the distal radioulnar joint, which joins the forearm's bones.",
+        );
+        cite(
+            &mut sources,
+            "carrillo2020",
+            "Stiffness of the interosseous membrane's central band.",
+        );
+        cite(
+            &mut sources,
+            "shiode2024",
+            "Where the membrane's central band attaches.",
+        );
         Description {
             name: "bone-bending".into(),
             title: "How much does a bone bend?".into(),
@@ -259,7 +274,9 @@ impl Lab for BoneBendingLab {
                       weight in the hand and no muscle pulling: the strain along each shaft, \
                       worked out from the rigid skeleton's loads by treating each bone as a \
                       hollow beam, and how far the bending and twisting would move the hand. \
-                      The beams are straight-line theory (sections stay plane), the bones' \
+                      For the twist the forearm's bones are a frame, joined at the elbow, at \
+                      the wrist's radioulnar joint and by the membrane between them, with the \
+                      forearm's turning held where its joint is. The beams are straight-line theory (sections stay plane), the bones' \
                       material is uniform, and the muscles' relief of the bones is left out."
                 .into(),
             controls: self.panel.controls(),

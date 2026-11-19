@@ -104,6 +104,8 @@ fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
             _ => None,
         },
         rigid_radius: setup.radius == Radius::Rigid,
+        // `FOREARM_PATHS` (joint round 10).
+        forearm: common::forearm_variant::paths(),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(

@@ -38,7 +38,9 @@
 
 use nalgebra::{DVector, Matrix3, Vector3};
 
-use super::beam::{deflection, reference_point, station_strain, BeamSettings, Deflection};
+use super::beam::{
+    deflection, deflection_with_twist, reference_point, station_strain, BeamSettings, Deflection,
+};
 use super::beam::{SectionLoad, StationStrain};
 use super::section::SegmentGeometry;
 use super::BoneError;
@@ -332,6 +334,13 @@ pub struct SegmentState {
     /// segment, moment about [`SegmentGeometry::origin`]), in the segment's
     /// frame: the joint's reaction, muscles excluded.
     pub joint: SectionLoad,
+    /// At each station, the internal torque about the axis (as
+    /// [`StationStrain::torque`]) split by what carries the loads beyond the
+    /// cut onto the segment: one entry per member link, in the members'
+    /// order, then one for the links beyond the segment. They sum to the
+    /// station's torque. A frame of the members (`super::frame`) takes its
+    /// torques from them (bone round 3).
+    pub carried_torques: Vec<Vec<f64>>,
     /// Of the target point, in the segment's frame, if one was asked for.
     pub deflection: Option<Deflection>,
     /// The same displacement and rotation in the world frame.
@@ -472,13 +481,18 @@ impl BoneSegment {
         let geometry = &self.geometry;
         let to_segment = |p: &Vector3<f64>| r0.transpose() * (p - o0);
         // Every force on the segment and beyond, with its place along the
-        // axis (infinite for links beyond the segment).
-        let mut items: Vec<(f64, Vector3<f64>, Vector3<f64>)> = Vec::new();
-        let place = |link: usize, world: &Vector3<f64>| -> Option<f64> {
-            if self.links.members.contains(&link) {
-                Some((to_segment(world) - geometry.origin).dot(&geometry.axis))
+        // axis (infinite for links beyond the segment) and what carries it:
+        // the member it is on, or `members.len()` for links beyond.
+        let beyond = self.links.members.len();
+        let mut items: Vec<(f64, Vector3<f64>, Vector3<f64>, usize)> = Vec::new();
+        let place = |link: usize, world: &Vector3<f64>| -> Option<(f64, usize)> {
+            if let Some(member) = self.links.members.iter().position(|&m| m == link) {
+                Some((
+                    (to_segment(world) - geometry.origin).dot(&geometry.axis),
+                    member,
+                ))
             } else if self.links.distal.contains(&link) {
-                Some(f64::INFINITY)
+                Some((f64::INFINITY, beyond))
             } else {
                 None
             }
@@ -486,45 +500,58 @@ impl BoneSegment {
         for mass in &self.masses {
             let world = kinematics.point(mass.link, &mass.local)?;
             let acceleration = motion.of(mass.link, &mass.local)?;
-            if let Some(t) = place(mass.link, &world) {
+            if let Some((t, carrier)) = place(mass.link, &world) {
                 items.push((
                     mass.slice.unwrap_or(t),
                     world,
                     (gravity - acceleration) * mass.mass,
+                    carrier,
                 ));
             }
         }
         for load in loads {
-            if let Some(t) = place(load.link, &load.point) {
-                items.push((t, load.point, load.force));
+            if let Some((t, carrier)) = place(load.link, &load.point) {
+                items.push((t, load.point, load.force, carrier));
             }
         }
         items.sort_by(|a, b| b.0.total_cmp(&a.0));
-        // Sums from the far end: force, and moment about the world origin.
+        // Sums from the far end: force, and moment about the world origin;
+        // and the moment of each carrier's share.
         let section_load = |cut: f64, about: &Vector3<f64>| {
             let world_about = o0 + r0 * about;
             let (mut force, mut moment) = (Vector3::zeros(), Vector3::zeros());
-            for (t, point, f) in &items {
+            let mut shares = vec![Vector3::zeros(); beyond + 1];
+            for (t, point, f, carrier) in &items {
                 if *t <= cut {
                     break;
                 }
                 force += f;
-                moment += (point - world_about).cross(f);
+                let turn = (point - world_about).cross(f);
+                moment += turn;
+                shares[*carrier] += turn;
             }
-            SectionLoad {
-                force: -(r0.transpose() * force),
-                moment: -(r0.transpose() * moment),
-            }
+            (
+                SectionLoad {
+                    force: -(r0.transpose() * force),
+                    moment: -(r0.transpose() * moment),
+                },
+                shares
+                    .iter()
+                    .map(|share| (r0.transpose() * share).dot(&geometry.axis))
+                    .collect::<Vec<f64>>(),
+            )
         };
         let mut section_loads = Vec::with_capacity(geometry.stations.len());
         let mut strains = Vec::with_capacity(geometry.stations.len());
+        let mut carried_torques = Vec::with_capacity(geometry.stations.len());
         for station in &geometry.stations {
             let about = reference_point(station).ok_or(BoneError::Singular)?;
-            let load = section_load(station.position, &about);
+            let (load, torques) = section_load(station.position, &about);
             strains.push(station_strain(geometry, station, &load, settings)?);
             section_loads.push(load);
+            carried_torques.push(torques);
         }
-        let joint = section_load(f64::NEG_INFINITY, &geometry.origin);
+        let (joint, _) = section_load(f64::NEG_INFINITY, &geometry.origin);
         let (deflection, world_displacement, world_rotation) = match target {
             Some((link, local)) => {
                 let point = to_segment(&kinematics.point(link, &local)?);
@@ -537,10 +564,32 @@ impl BoneSegment {
             loads: section_loads,
             strains,
             joint,
+            carried_torques,
             deflection,
             world_displacement,
             world_rotation,
         })
+    }
+
+    /// Recomputes `state`'s deflection of `target` (as [`Self::analyse`]
+    /// gave it, in the state of `motion`) with the twist about the axis at
+    /// each station taken from `twist` (rad) in place of the parallel
+    /// tubes' ([`deflection_with_twist`]).
+    pub fn redeflect(
+        &self,
+        motion: &Accelerations,
+        state: &mut SegmentState,
+        target: (usize, Vector3<f64>),
+        twist: &[f64],
+    ) -> Result<(), BoneError> {
+        let kinematics = motion.kinematics();
+        let (r0, o0) = pose(kinematics, self.links.members[0])?;
+        let point = r0.transpose() * (kinematics.point(target.0, &target.1)? - o0);
+        let found = deflection_with_twist(&self.geometry, &state.strains, &point, Some(twist))?;
+        state.deflection = Some(found);
+        state.world_displacement = r0 * found.displacement;
+        state.world_rotation = r0 * found.rotation;
+        Ok(())
     }
 }
 

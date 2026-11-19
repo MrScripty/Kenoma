@@ -293,8 +293,8 @@ impl ElbowStrengthLab {
         )
     }
 
-    /// One group of bars: the muscles that turn the elbow one way, fully
-    /// active, the largest first and the small ones together. Returns the
+    /// One group of bars: the muscles that turn the elbow one way, at the
+    /// voluntary ceiling, the largest first and the small ones together. Returns the
     /// next free row.
     fn bars(&self, scene: &mut Vec<Item>, strength: &Strength, bending: bool, mut row: f64) -> f64 {
         let sign = if bending { 1.0 } else { -1.0 };
@@ -490,6 +490,7 @@ impl Lab for ElbowStrengthLab {
     fn describe(&self) -> Description {
         let subject = &self.atlas.definition.subject;
         let mut sources = model_sources(&self.atlas);
+        super::strength::cite_voluntary(&mut sources);
         cite(&mut sources, "bodyparts3d-2009", "Shapes of the bones.");
         cite(
             &mut sources,
@@ -511,13 +512,14 @@ impl Lab for ElbowStrengthLab {
             title: "How strong is the elbow at each angle?".into(),
             summary: format!(
                 "The largest torque the arm model can hold at the elbow, bending and \
-                 straightening, with the muscles on one side fully active and the others at \
+                 straightening, with the muscles on one side at the voluntary ceiling (0.96: a person \
+                 cannot drive a muscle fully by will) and the others at \
                  rest; the bars show what each active muscle supplies. The model is of a man of {} m \
                  and {} kg. The sliders scale it to another size (bones and muscle paths with \
                  stature, masses and muscle force with body mass, fibre lengths unchanged), and start at \
                  the mean size of the 30 men whose measured strength is plotted beside it (SD \
                  is the standard deviation). Nothing moves, so speed plays no part, and the \
-                 muscles on one side are taken to be fully active together.",
+                 muscles on one side are taken to be at that ceiling together.",
                 subject.stature_m, subject.body_mass_kg
             ),
             controls: self.panel.controls(),

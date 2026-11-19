@@ -3,9 +3,11 @@
 //! plots.
 //!
 //! No force or area of the lab is typed in here. Volumes are measured again
-//! on the atlas's own files with `biomech`, fibre lengths, the specific
-//! tension and the measured volumes are read from the tables in
-//! `reference/measurements`, and everything else is worked out from those.
+//! on the atlas's own files with `biomech`, fibre lengths and the measured
+//! volumes are read from the tables in `reference/measurements`, the
+//! specific tension from the arm model (58.7 N/cm² since the cleanup pass;
+//! the published 50.8 from its table, for the chapter's comparison), and
+//! everything else is worked out from those.
 //! What is typed in is how the chapter prints those results.
 
 // The helpers the arm model's own tests use to read the measurement tables.
@@ -132,7 +134,7 @@ fn published_fibre_length(abbreviation: &str) -> Result<f64, Failure> {
 }
 
 /// The specific tension of Saul et al. (2015), in newtons per square centimetre.
-fn specific_tension() -> Result<f64, Failure> {
+fn published_tension() -> Result<f64, Failure> {
     let table = measurements("b_specific_tension_used_by_models.csv")?;
     let found = row(&table, "source_id", "saul2015")?;
     assert_eq!(
@@ -140,6 +142,27 @@ fn specific_tension() -> Result<f64, Failure> {
         Some("N/cm2")
     );
     number(found, "specific_tension_orig")
+}
+
+/// The arm model's specific tension, N/cm², as the lab reads it: the tissue
+/// definition's constant, which is the line model's own
+/// (`models/arm/spec.toml`, `[specific_tension]`; both checked).
+fn specific_tension() -> Result<f64, Failure> {
+    let tissue = biomech_arm::tissue_definition::TissueDefinition::atlas()?
+        .constants
+        .specific_tension
+        .value;
+    let spec = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models/arm/spec.toml"),
+    )?;
+    let line: f64 = spec
+        .split("[specific_tension]")
+        .nth(1)
+        .and_then(|rest| rest.lines().find(|l| l.starts_with("pa = ")))
+        .and_then(|l| l.trim_start_matches("pa = ").trim().parse().ok())
+        .ok_or("spec.toml has no [specific_tension] pa")?;
+    assert_eq!(tissue, line, "the tissue's and the line model's tension");
+    Ok(tissue * 1e-4)
 }
 
 /// The shortest and longest optimal fascicle of the long head of biceps
@@ -204,11 +227,14 @@ fn the_worked_example_is_what_the_lab_reads_out() -> TestResult {
     // The chapter's table, to the figures it prints.
     assert_eq!(format!("{volume:.1}"), "95.5");
     assert_eq!(format!("{fibre_length:.1}"), "11.6");
-    assert_eq!(format!("{tension:.1}"), "50.8");
+    assert_eq!(format!("{tension:.1}"), "58.7");
     assert_eq!(format!("{cross_section:.2}"), "8.23");
-    assert_eq!(format!("{force:.0}"), "418");
+    assert_eq!(format!("{force:.0}"), "483");
     // Done by hand with the rounded figures it comes to the same.
     assert_eq!(format!("{:.2}", 95.5_f64 / 11.6), "8.23");
+    assert_eq!(format!("{:.0}", 8.23_f64 * 58.7), "483");
+    // The published model's 50.8, which the chapter sets beside it.
+    assert_eq!(format!("{:.1}", published_tension()?), "50.8");
     assert_eq!(format!("{:.0}", 8.23_f64 * 50.8), "418");
     Ok(())
 }
@@ -225,9 +251,9 @@ fn the_fibre_length_slider_trades_cross_section_against_length() -> TestResult {
     assert_eq!(format!("{:.0}", 100.0 * shortest / published), "67");
     assert_eq!(format!("{:.0}", 100.0 * longest / published), "143");
     for (percent, area_shown, force_shown) in [
-        (50.0, "16.46", "836.1"),
-        (67.0, "12.28", "623.9"),
-        (143.0, "5.755", "292.3"),
+        (50.0, "16.46", "966.1"),
+        (67.0, "12.28", "721.0"),
+        (143.0, "5.755", "337.8"),
     ] {
         lab.set("fibre", percent)?;
         let frame = lab.frame();
@@ -368,10 +394,10 @@ fn every_muscle_gets_its_force_from_its_volume_and_its_published_fibre_length() 
     // What the chapter's steps quote for each muscle, as the viewer shows
     // it: volume, fibre length, cross-section and force.
     let quoted = [
-        ["95.46", "11.60", "8.229", "418.0"],
-        ["76.71", "8.600", "8.920", "453.1"],
-        ["79.09", "17.30", "4.572", "232.3"],
-        ["133.2", "13.40", "9.943", "505.1"],
+        ["95.46", "11.60", "8.229", "483.0"],
+        ["76.71", "8.600", "8.920", "523.6"],
+        ["79.09", "17.30", "4.572", "268.4"],
+        ["133.2", "13.40", "9.943", "583.7"],
     ];
     for (muscle, expected) in MUSCLES.iter().zip(quoted) {
         choose(lab.as_mut(), muscle.name)?;

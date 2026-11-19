@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "note": "Written by tools/research/jr10/forearm_paths.py (joint round 10): the central band's margins at noda2009's levels, at 21 deg to the forearm axis (skahen1997); positions in the seated reference pose, metres.",
+  "bone_length": {
+    "radius": 0.23425041270580205,
+    "ulna": 0.25429364501269547
+  },
+  "membrane": [
+    {
+      "name": "iom_central_proximal",
+      "on_radius": [
+        0.08400715914078795,
+        0.9546710086065501,
+        0.2392132351665977
+      ],
+      "on_ulna": [
+        0.08763418436231152,
+        0.9186967770905824,
+        0.229397294217728
+      ]
+    },
+    {
+      "name": "iom_central_distal",
+      "on_radius": [
+        0.08812185741392835,
+        0.9315456573724389,
+        0.24526491442039236
+      ],
+      "on_ulna": [
+        0.09343749252873818,
+        0.8809737496320432,
+        0.2314125700651217
+      ]
+    }
+  ],
+  "ulnar_head": [
+    0.11099112411767648,
+    0.8165313169639589,
+    0.24966297771763185
+  ]
+}

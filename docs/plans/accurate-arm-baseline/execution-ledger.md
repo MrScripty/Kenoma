@@ -1452,3 +1452,146 @@ On `worktree-agent-a0cab3f72720155fa` (base `d8021c61`). Report: `reports/cleanu
 - **Flagged (ruling 2), not changed:** tests that accept the atlas where research disagrees: APL's and ECU's wrist paths, brachioradialis's and pronator teres's elbow attachments, the notch's lateral extent (owner's ruling), the forearm bones' sections, anconeus's origin.
 - **Checks:** clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` passes; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; `proofs/check.sh` OK (118).
 - **For the owner:** the soft/stiff humerus walls (Tingart ±1 SD or the CT range); the curl's larger end error at measured sizes; the flagged atlas cases; the held-tendon radius bound with two wrist joints; labs that still drive muscles fully (`grasp`, `fit-to-person`, `elbow-strength`), `muscle-cross-section`'s hard-coded 50.8 and `two-row-wrist`'s pisiform (helper's findings).
+
+## 2026-11-19 — Joint round 9 (lane J): like-for-like radial share, the forearm's axial load paths
+
+On `worktree-agent-a073540af42b309ad` (base `58c8da5b`). Report: `reports/joint-round9.md`. Source: R21d. No helper agent.
+
+- **T4k** (`real_elbow_round9.rs`), a copy of `kahmann2023`'s rig, with the share read as the film reads force (pressure × area above 162 kPa, with the cartilage map). It passes on the default: **44.6 %** at 1,000 N in 60° pronation, against 39.0–75.4 %; film area 388 mm² against 395. The pass rests on the rigid radius's pre-load at rest in pronation.
+- **T4 re-stated as built:** its mean is judged against R21d's derived statics band of 30.5–55.6 %: **36.5 %, pass**. The per-condition 39–75 % and the mean 50–60 % moved to T4k and T4h. The test still FAILS on T6, now **6 of 12**: `area_above` now uses the pair's own pressure with the cartilage map, where it used to take one thickness (5 of 12 before).
+- **The forearm's axial load paths, as options** (`forearm_paths.rs`; `ElbowOptions::forearm`; `FOREARM_PATHS=slide+membrane+seat:MM`):
+  - the radius's axial slide with the radio-ulnar spring (10.25 N/mm, derived from `shepard2001jor`);
+  - the membrane's central band as two rods (`shiode2024` attachments on the atlas bones, `tools/research/jr9/forearm_paths.py`; toe to 1 mm, then 43.53 N/mm);
+  - the seat height;
+  - a prescribed wrist split.
+
+  All are off, and bit-exact when off.
+- **T4h, the hand-loaded rig:**
+  - Mean film share: default **30.0 % FAIL**; with slide + membrane **71.5 % FAIL** (44.8–70.8).
+  - T6h 5 → 9 of 12; T2h passes in both.
+  - At 90° the paths give varus 21.4 % (7–27) and neutral 76.2 % (75 ± 2). Free alignment gives 72.5 % (88–93, FAIL).
+  - The membrane carries 10.5 % (19 %) and the TFCC 6.4 % (6 %).
+  - Shepard's gap closes at 109 N (89 N).
+  - With the paths, T4k falls to 29.0 % (FAIL), with the share moving 8 points per 0.5 mm of seat height.
+  - Not adopted as default.
+- **Not done:** the trochlear helix on the MULTIS CT (item 5).
+- **Checks:** workspace (release, `--no-fail-fast`, without `kenoma_desktop`) 1,147 passed, 8 failed, the cleanup's eight; clippy clean; `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+- **For the owner:**
+  - T4k as the acceptance test;
+  - the paths as default, after the seated suites of rounds 4, 5 and 8 are re-run with them;
+  - a source for the radial head's seat height;
+  - the wrist split (6 % against 18 %);
+  - the membrane's obliquity.
+- Book items: `book-pass-numbers.md`, "From joint round 9".
+
+## 2026-11-19 — Joint round 10 (lane J): the forearm's paths from measured anatomy
+
+On `worktree-agent-a5d86cb923cea6612` (base `87a9aab0`, then merged with `ee5edd33`). Report: `reports/joint-round10.md`. One helper agent did the literature research.
+
+- **T4k is the radial-share acceptance test.** It is no longer ignored and judges the default and `ForearmPaths::MEASURED`: **44.6 %** and **50.2 %** (39.0–75.4), with T1's bearing at 18.2° and 17.2°.
+- **Research:**
+  - The membrane's attachments are `noda2009`'s footprint end-points, so the rods are the band's margins.
+  - The 6–9° comes from the atlas's crests standing 4–11 mm apart, against about 15–16 mm implied by `jang2021` at `skahen1997`'s 21°.
+  - The cartilage is apposed at rest in vivo, and the radius rides 0.021 mm/° towards the elbow in pronation (`fu2009`, `shiode2024`).
+  - The hand-loaded wrist split is 6 % (2.8–7.1). The 18 % comes from tendon-loaded wrists.
+  - MULTIS CT shows the cadavers' radiocapitellar bone gap 1.1–2.7 mm larger than the ulnotrochlear (a lead, not adopted).
+- **Built:**
+  - the rods at 21° on Noda's levels (`tools/research/jr10/forearm_paths.py`);
+  - the spring and the split from 94 % (11.75 N/mm; 6 %);
+  - `ForearmPaths::seat_rotation`, the spring's rest following rotation, with its couple checked against the energy;
+  - `ForearmPaths::MEASURED` and `FOREARM_PATHS=measured|pron:MM|sup:MM|off`, passed through rounds 4, 5 and 8.
+
+  The paths are off by default, and the default is unchanged.
+- **With the measured paths:**
+  - T4k passes.
+  - T4h 73.4 % (FAIL, 44.8–70.8).
+  - Markolf: varus 22.9 % (pass), neutral 77.6 % (75 ± 2, FAIL), free 73.0 % (88–93, FAIL).
+  - Membrane 7.8 % and TFCC 7.6 % at neutral; Shepard 95 N (89).
+  - The rods at 21° carry less than at 6–9° (axial stiffness k cos²θ), so the angle does not explain the low share.
+  - **The valgus rigs collapse:** Solitro's slope 1.79 → 0.79 intact and 0.99 → 0.11 with the anterior band cut; round 5's closed chain 41–54° at 5 N·m. Nothing holds the radius against moving distally.
+  - The ulna-loaded T1, T4 and T6 fail as expected once the radius slides.
+  - **Not made the default.**
+- **The trochlear helix on MULTIS CT:** none consistent (floor +0.02 / +2.39 / +0.54, ridge −1.07 / +0.66 / +0.17 mm per 100°, rms 0.3–1.0 mm). No change.
+- **Checks:**
+  - workspace (measure profile, without `kenoma_desktop`, after the merge): 1,151 passed, 12 failed;
+    - the cleanup's eight;
+    - four outside this lane, in the shoulder and the chapter tables, which the forearm's default does not reach: `joint_levers_steps…` (subscapularis moment arm), `fit_to_person_steps…` (listed by shoulder round 4 for the book pass), `girdle_shoulder_strength…`, `shoulder_strength_compared_with_each_man…`. They were not re-run on the base to confirm;
+    - no elbow or forearm test fails except the ignored `t4h_hand_loaded…`, on the default, as in round 9;
+  - clippy clean (workspace, all targets, `-D warnings`);
+  - `./book/build.sh` built;
+  - labcheck: 109 laboratories, 0 failed.
+- **For the owner:** the radius's distal restraints (the annular ligament's capture of the head, the oblique cord, the distal oblique bundle) and a source for their stiffness; whether to re-place the narrow atlas forearm; the seat in supination; the cadaver rigs' starting state.
+- Book items: `book-pass-numbers.md`, "From joint round 10".
+
+## 2026-11-19 — Bone round 3, grasp round 4 and the lab fixes (lane X)
+
+On `worktree-agent-a5386f10a579f383d` (base `feature/accurate-arm-baseline` at the cleanup merge, `58c8da5b`). Report: `reports/round-bone3-grasp4-labs.md`.
+
+- **Bone round 3.**
+  - The hand error takes the forearm's twist from the joined frame (`biomech::bone::frame::ForearmFrame`, factorised once). Pronation is held at the model's pronation joint (`PronationHold::Joint`, the radial head), and each station's torque goes on the bone that carries it (`SegmentState::carried_torques`). This is the default; `BoneAssumptions::tubes(set)` gives bone round 2's tubes. Strains are unchanged bit for bit.
+  - Held at the joint, the frame twists 1.61 times the tubes per N·m (central). The committed tissue curl's hand error is 6.35 / 4.12 / 2.77 mm (was 5.66 / 4.01 / 2.72).
+  - The humerus's soft and stiff walls are the CT donors' 2.46 and 5.07 mm; Tingart's ±1 SD is the cross-check.
+- **Grasp round 4 (R21c).**
+  - The floor is a numerical guard: 0.1 of the need across, 3.0 N for 2 kg, below W/2.
+  - The reflex rises over 150 ms (`cole1988`). V7 recovers in 122 ms (was 81).
+  - The ramp latency is recorded, not built: a 0.23 N threshold plus 75 ms fits `johansson1992b` within 0.4 SD (`tools/research/grasp4/ramp_latency.py`).
+  - The line-model 2 kg curl is unchanged by construction.
+- **Labs.**
+  - `weight_curl_stays_in_view…` passes: the view is fitted to the drawn elbow arc (`elbow_arc_points`), so the bent arm fills 0.66 of the view.
+  - `grasp`, `fit-to-person` and `elbow-strength` drive the prime movers at 0.96 (`arney2025`).
+  - `muscle-cross-section` reads the model's 58.7 N/cm²; its register entry for the removed constant is gone.
+  - `two-row-wrist` names the pisiform as its own body.
+- **Chapters:** the quotes these change were updated with their tests, in `muscle/anatomy.md`, `arm/grasp.md`, `arm/scaling.md`, `muscle/whole-arm-1d.md` and `arm/bone-bending.md`. They are listed in `book-pass-numbers.md`. `fit-to-person`'s finding moved: straightening the elbow, not pulling the arm down, now errs the same way for all five men.
+- **Runs:**
+  - the 2 kg tissue curl: **MET** (111.1°, within 1.1° at the end; 7,252 iterations; 1,932 s at a load of 18–30), with its budget as above;
+  - `grasp.rs` 9/9 (V7 122 ms), `atlas_lift.rs` 1/1, `real_elbow.rs` 7/7.
+- **Checks:**
+  - `bone_strain.rs` 11/11; the `biomech` bone unit tests 12/12; the `grip` unit tests 6/6;
+  - `biomech_labs`: all pass but the known `a_held_tendon_keeps_its_leverage…` (model disagreement, unchanged);
+  - `kenoma_desktop`: all pass (142);
+  - clippy (`biomech`, `biomech_arm`, `biomech_labs`, all targets): clean;
+  - `./book/build.sh` built; labcheck: 109 laboratories, 0 failed.
+  - The full workspace run was not repeated. The disk filled (0 bytes free on OrangeCream) during the checks, and the build output was deleted to free it.
+- **For the owner:**
+  - the frame's bending in the strains;
+  - the hold by the pronators once pronation is free;
+  - building the ramp trigger with a measured catch-up size;
+  - the guard's size;
+  - registering `cole1988`, `johansson1992a` and `johansson1992b`.
+
+## 2026-11-19 — Shoulder round 4 (lane E): serratus from Klein Breteler's cadaver, subscapularis on its measured footprint
+
+On `worktree-agent-a35c6d450924600d6` (base `58c8da5b`, the cleanup merge; still the head of `feature/accurate-arm-baseline` at hand-back). Report: `reports/shoulder-round4.md`. No helper agents.
+
+- **Serratus anterior (item 1).**
+  - Fibres from `kleinbreteler1996`, cited through `veeger2024-4tu` (CC0), unbounded: 8.47, 11.02 and 16.43 cm.
+  - The lower part's rib origin is mapped from the cadaver by a 7-landmark similarity fit (RMS 11.8 mm): path at the side 156.1 mm (was 105.0), fibres 0.96 there (measured 0.95–0.97), 0.50–0.98 over the ranges (was 0.41–1.65), peak force 296 N (was 778).
+  - The upper part's provenance is fixed (parts 10–12), and no element is double-counted.
+  - The upper and middle parts sit at 0.73 and 0.95 at the side against 0.89 and 1.09 measured, because their atlas paths are short.
+  - New builder options: `origin.measured` and a measured operating length at the side (an error if the path cannot give it).
+- **Cuff footprints (item 2).**
+  - `tools/research/shoulder4/cuff_footprints.py` registers van Beesel's humerus to the atlas humerus (RMS 0.91 mm) and carries and scales the subscapularis and infraspinatus patches. Committed: `models/arm/footprints/vanbeesel2025-cuff.json`, with attribution; the script reproduces it byte for byte.
+  - Subscapularis's insertion bands come from it (`insertion.footprint`): end-to-end span 22.2 mm (was 15.3); its adduction arms near 90° now match Ackland's.
+  - Infraspinatus's patch lands 16 mm short of the atlas tendon's lateral reach. With it the upper part's tendon would be negative, so it is not used (owner).
+- **Tilt (item 3):** 0.20 kept, labelled interim in the spec and the provenance; the rest posture is unchanged (clavicle retraction −1.44 SD).
+- **Re-check and default (item 4):**
+  - Ackland wrong signs: fixed girdle 2, moving 3 (was 4).
+  - The middle subscapularis's corner is gone (0.58–1.33).
+  - Passive release in the moving-girdle whole-arm task: 3.13 J (was 10.7).
+  - Holzbaur: fixed 0.52 / **1.20**, moving **0.59 / 1.23** (were 0.53 / 1.03 and 0.94 / 1.14); both tests fail, left as model disagreements.
+  - Hughes mean 1.12 (window re-pinned to 1.0–1.25).
+  - Supraspinatus: moving 0.42–1.47, fixed 0.38.
+  - **The default stays `Girdle::Fixed`** (report section 4).
+- **Tests:** workspace (measure profile) **1,285 passed, 13 failed**:
+  - the base's 8;
+  - 2 new model disagreements (Holzbaur, fixed and moving);
+  - 3 chapter-quote tests (`joint_levers_steps…`, `fit_to_person_shows…`, `fit_to_person_steps…`) that wait for the book pass.
+  - Re-pinned: the whole-arm quoted numbers (grasp and welded), `GIRDLE_WRONG_WAY` (3), `GIRDLE_FAR` (13) and the moving-girdle fibre test's exception (removed).
+  - New: `the_lower_serratus_works_where_klein_breteler_measured_it`, `the_subscapularis_parts_insert_across_the_measured_footprint`.
+- **Checks:** clippy clean; `arm_builder --check` passes; `sources.py check` passes (register entries added for the serratus origin and operating length); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From shoulder round 4".
+- **For the owner:**
+  - the upper and middle serratus origins;
+  - the infraspinatus footprint and its scaling mean;
+  - Holzbaur against Hughes as the shoulder's strength check;
+  - a lesser-tubercle wrap for subscapularis (its lines now pass up to 11.5 mm into the humerus at some poses).

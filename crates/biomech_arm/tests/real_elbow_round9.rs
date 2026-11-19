@@ -1,0 +1,989 @@
+//! Joint round 9 on the seated elbow: like-for-like radial-share tests
+//! (`docs/plans/accurate-arm-baseline/reports/r21d-radial-share.md`) and the
+//! forearm's axial load paths ([`biomech_arm::forearm_paths`]).
+//!
+//! - **T4k**, a copy of `kahmann2023`'s rig: both forearm bones potted
+//!   together and every freedom held except the humerus's approach along
+//!   its shaft; full extension, 60° pronation; 100-1,000 N. The share is read
+//!   as the pressure film reads force: the sum of pressure × area over the
+//!   points above the film's threshold, in each joint.
+//! - **T4h**, a hand-loaded rig after `smithson2021` (100 N at the wrist,
+//!   0-90°, 45° supination, neutral, 45° pronation; varus-valgus held at
+//!   its unloaded rest), with T2 and T6 re-judged in it (both are
+//!   `smithson2021`'s film measurements in this rig), and the alignment
+//!   dependence of `markolf1998`, `shepard2001jbjs` and `markolf2000`.
+//! - The membrane's gap test after `shepard2001jor`.
+//!
+//! The long tests are ignored; run them with
+//! `cargo test --release -p biomech_arm --test real_elbow_round9 -- --ignored --nocapture`.
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+mod common;
+
+use std::error::Error;
+
+use biomech::joint::contact::ContactPair;
+use biomech::joint::statics::StaticsError;
+use biomech::joint::SkeletonState;
+use biomech::model::Tendon;
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
+use biomech_arm::forearm_paths::{wrist_loads, ForearmPaths, WRIST_ULNAR_FRACTION};
+use biomech_arm::real_elbow::{
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
+};
+use biomech_arm::ATLAS_ARM_JSON;
+use common::TestResult;
+use nalgebra::{DVector, Vector3};
+
+const HELD: [&str; 5] = [
+    "shoulder_flexion",
+    "shoulder_abduction",
+    "shoulder_rotation",
+    "wrist_flexion",
+    "wrist_deviation",
+];
+
+/// The film's threshold (joint round 7, `real_elbow_round3.rs`): 3 of 255
+/// counts of Tekscan 4041's 2,000 psi, 162 kPa. `kahmann2023` used sensor
+/// 5040, whose rated pressure was not found (Tekscan's page gives none), so
+/// the same threshold is taken and the ends of the sensitivity adjustment
+/// (1/7 and 3 times) are printed beside it.
+const FILM_THRESHOLD: f64 = 3.0 / 255.0 * 2000.0 * 6894.757;
+
+/// `kahmann2023` (full): 57.2 ± 18.2 % through the radial column at
+/// 1,000 N, 8 elbows; one elbow (the atlas man) is judged against ±1 SD.
+const KAHMANN_BAND: [f64; 2] = [57.2 - 18.2, 57.2 + 18.2];
+
+/// `smithson2021` (full): 57.8 %, SE 4.6 over 8 limbs, so SD 13.0 (R21d,
+/// computed there); ±1 SD for one elbow.
+const SMITHSON_BAND: [f64; 2] = [57.8 - 13.0, 57.8 + 13.0];
+
+/// The forearm's paths a test variant is built with.
+#[derive(Clone, Copy)]
+struct Variant {
+    name: &'static str,
+    paths: ForearmPaths,
+    /// The prescribed wrist split for a forearm without the slide.
+    wrist: Option<f64>,
+}
+
+const OFF: ForearmPaths = ForearmPaths::OFF;
+
+fn variants() -> Vec<Variant> {
+    let slide = ForearmPaths { slide: true, ..OFF };
+    let both = ForearmPaths {
+        membrane: true,
+        ..slide
+    };
+    let mut all = vec![
+        Variant {
+            name: "default (rigid forearm)",
+            paths: OFF,
+            wrist: None,
+        },
+        Variant {
+            name: "rigid + wrist split 6 %",
+            paths: OFF,
+            wrist: Some(WRIST_ULNAR_FRACTION),
+        },
+        Variant {
+            name: "slide",
+            paths: slide,
+            wrist: None,
+        },
+        Variant {
+            name: "slide + membrane",
+            paths: both,
+            wrist: None,
+        },
+        Variant {
+            name: "measured (round 10)",
+            paths: ForearmPaths::MEASURED,
+            wrist: None,
+        },
+    ];
+    // `FOREARM_PATHS=…` adds the paths it names as a sixth variant.
+    let asked = common::forearm_variant::paths();
+    if asked != OFF {
+        all.push(Variant {
+            name: "FOREARM_PATHS",
+            paths: asked,
+            wrist: None,
+        });
+    }
+    // `FOREARM_VARIANT=<n>` runs one of them only.
+    match std::env::var("FOREARM_VARIANT")
+        .ok()
+        .and_then(|v| v.parse::<usize>().ok())
+    {
+        Some(n) if n < all.len() => vec![all[n]],
+        _ => all,
+    }
+}
+
+fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
+    let mut definition: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
+    common::elbow_variant::apply(&mut definition);
+    Ok(definition)
+}
+
+fn model(definition: ElbowDefinition, paths: ForearmPaths) -> Result<RealElbow, Box<dyn Error>> {
+    let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    arm.gravity = [0.0; 3];
+    let options = ElbowOptions {
+        forearm: paths,
+        ..ElbowOptions::default()
+    };
+    Ok(RealElbow::assemble(
+        arm.holding(&HELD),
+        definition,
+        Tendon::Rigid,
+        &options,
+    )?)
+}
+
+fn rotation_index(elbow: &RealElbow) -> Result<usize, Box<dyn Error>> {
+    Ok(elbow
+        .arm
+        .coordinate("forearm_pronation")
+        .ok_or("no forearm_pronation")?)
+}
+
+fn pose(elbow: &RealElbow, flexion: f64, rotation: f64) -> Result<DVector<f64>, Box<dyn Error>> {
+    let mut q = DVector::zeros(elbow.arm.coordinates.len());
+    q[elbow.coordinates.flexion] = flexion.to_radians();
+    q[rotation_index(elbow)?] = rotation.to_radians();
+    Ok(q)
+}
+
+fn balance(
+    elbow: &RealElbow,
+    start: &DVector<f64>,
+    free: &[usize],
+    loads: &Loads,
+) -> Result<Option<DVector<f64>>, Box<dyn Error>> {
+    match elbow.settle(start, free, loads) {
+        Ok(found) => Ok(Some(found.q)),
+        Err(ElbowError::Statics(StaticsError::NotConverged { .. } | StaticsError::Element(_))) => {
+            Ok(None)
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
+/// The unloaded rest, reached in flexion steps of at most 15°, every loose
+/// coordinate (and the radius's slides) free.
+fn rest(elbow: &RealElbow, flexion: f64, rotation: f64) -> Result<DVector<f64>, Box<dyn Error>> {
+    let c = elbow.coordinates;
+    let mut q = pose(elbow, 0.0, rotation)?;
+    let steps = (flexion / 15.0).ceil().max(1.0) as usize;
+    for step in 1..=steps {
+        q[c.flexion] = (flexion * step as f64 / steps as f64).to_radians();
+        q = balance(elbow, &q, &c.free(), &Loads::default())?.ok_or("no rest pose")?;
+    }
+    Ok(q)
+}
+
+/// What a pressure film with `threshold` (Pa) records on `pair`: the force
+/// (N, the sum of pressure × area over the points at or above it) and the
+/// area (mm²). The pressure is the pair's own, with its cartilage layers.
+fn film(
+    elbow: &RealElbow,
+    pair: &ContactPair,
+    q: &DVector<f64>,
+    threshold: f64,
+) -> Result<(f64, f64), Box<dyn Error>> {
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let (rotation, origin) = (k.rotation(pair.surface_link)?, k.origin(pair.surface_link)?);
+    let (mut force, mut area) = (0.0, 0.0);
+    for (index, point) in pair.points.iter().enumerate() {
+        if point.area == 0.0 {
+            continue;
+        }
+        let world = k.point(pair.patch_link, &point.position)?;
+        let local = rotation.transpose() * (world - origin);
+        let depth = -pair.surface.gap(&local).0;
+        if depth <= 0.0 {
+            continue;
+        }
+        let pressure = match &pair.layers {
+            None => pair.foundation.pressure(depth).0,
+            Some(layers) => {
+                let thickness = layers.patch[index] + layers.surface.at(&local).0;
+                pair.foundation.pressure_at(depth, thickness).0
+            }
+        };
+        if pressure >= threshold {
+            force += pressure * point.area;
+            area += point.area;
+        }
+    }
+    Ok((force, 1e6 * area))
+}
+
+/// The radial share (%) as the film reads it, with the films' areas (mm²),
+/// at `threshold`.
+fn film_share(
+    elbow: &RealElbow,
+    q: &DVector<f64>,
+    threshold: f64,
+) -> Result<(f64, f64, f64), Box<dyn Error>> {
+    let (ulnar, ulnar_area) = film(elbow, &elbow.humeroulnar, q, threshold)?;
+    let (radial, radial_area) = match &elbow.humeroradial {
+        Some(pair) => film(elbow, pair, q, threshold)?,
+        None => (0.0, 0.0),
+    };
+    let total = radial + ulnar;
+    let share = if total > 0.0 {
+        100.0 * radial / total
+    } else {
+        f64::NAN
+    };
+    Ok((share, radial_area, ulnar_area))
+}
+
+/// The radial share (%) of the joint forces' components along the
+/// forearm's axis (T4's readout).
+fn axial_share(
+    elbow: &RealElbow,
+    q: &DVector<f64>,
+    state: &ElbowState,
+) -> Result<f64, Box<dyn Error>> {
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let ulna = elbow
+        .arm
+        .body(&elbow.definition.ulna)
+        .ok_or("no ulna")?
+        .link;
+    let axis = k.rotation(ulna)? * Vector3::from(elbow.definition.joints[5].axis).normalize();
+    let radial = state
+        .humeroradial
+        .map_or(0.0, |c| c.force_on_surface.dot(&axis));
+    let ulnar = state.humeroulnar.force_on_surface.dot(&axis);
+    Ok(100.0 * radial / (radial + ulnar))
+}
+
+/// The membrane's and the radio-ulnar spring's force along the forearm's
+/// axis from the radius to the ulna (N).
+fn crossings(
+    elbow: &RealElbow,
+    q: &DVector<f64>,
+    state: &ElbowState,
+) -> Result<(f64, f64), Box<dyn Error>> {
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let ulna = elbow
+        .arm
+        .body(&elbow.definition.ulna)
+        .ok_or("no ulna")?
+        .link;
+    let axis = k.rotation(ulna)? * Vector3::from(elbow.definition.joints[5].axis).normalize();
+    let mut membrane = 0.0;
+    for (_, rod) in &state.membrane {
+        if let [radial_end, ulnar_end, ..] = rod.points.as_slice() {
+            // The rod pulls the radius towards its ulnar end: towards the
+            // hand when the radius has ridden up.
+            let along = (ulnar_end - radial_end).normalize();
+            membrane += -rod.tension * along.dot(&axis);
+        }
+    }
+    // The spring pushes the radius away from the elbow when it has ridden up.
+    let tfcc = state.axial.map_or(0.0, |a| -a.force_on_radius);
+    Ok((membrane, tfcc))
+}
+
+fn mark(pass: bool) -> &'static str {
+    if pass {
+        "pass"
+    } else {
+        "FAIL"
+    }
+}
+
+fn within(value: f64, band: [f64; 2]) -> bool {
+    (band[0]..=band[1]).contains(&value)
+}
+
+// ---------------------------------------------------------------------------
+// The paths' definitions (fast).
+
+#[test]
+fn with_every_path_off_the_elbow_is_unchanged_and_each_path_adds_its_part() -> TestResult {
+    let off = model(seated()?, OFF)?;
+    let plain = RealElbow::assemble(
+        {
+            let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+            arm.gravity = [0.0; 3];
+            arm.holding(&HELD)
+        },
+        seated()?,
+        Tendon::Rigid,
+        &ElbowOptions::default(),
+    )?;
+    assert_eq!(off.arm.coordinates.len(), plain.arm.coordinates.len());
+    assert!(off.axial.is_none() && off.membrane.is_empty());
+    assert!(off.coordinates.radius_axial.is_none());
+    let slide = model(seated()?, ForearmPaths { slide: true, ..OFF })?;
+    assert_eq!(slide.arm.coordinates.len(), plain.arm.coordinates.len() + 1);
+    let index = slide.coordinates.radius_axial.ok_or("no axial slide")?;
+    assert!(slide.coordinates.free().contains(&index));
+    assert!(slide.coordinates.is_slide(index));
+    let both = model(
+        seated()?,
+        ForearmPaths {
+            slide: true,
+            membrane: true,
+            ..OFF
+        },
+    )?;
+    assert_eq!(both.membrane.len(), 2);
+    // In neutral rotation with the radius at its seat the rods are just
+    // slack-to-taut; riding 2 mm up stretches them.
+    let mut q = pose(&both, 0.0, 0.0)?;
+    let state = both.state(&q)?;
+    for (_, rod) in &state.membrane {
+        assert!(rod.tension.abs() < 1e-9);
+    }
+    q[index] = 2e-3;
+    let state = both.state(&q)?;
+    for (_, rod) in &state.membrane {
+        assert!(rod.tension > 5.0, "{}", rod.tension);
+    }
+    let axial = state.axial.ok_or("no spring")?;
+    assert!((axial.force_on_radius + 23.5).abs() < 0.5);
+    // Joint round 10's seat follows pronation: the rest rises by the slope
+    // times the angle, and the spring's moment about the rotation is minus
+    // its energy's derivative (checked by central differences).
+    let measured = model(seated()?, ForearmPaths::MEASURED)?;
+    let index = measured.coordinates.radius_axial.ok_or("no axial slide")?;
+    let turn = rotation_index(&measured)?;
+    let mut q = pose(&measured, 0.0, 30.0)?;
+    q[index] = 1e-3;
+    let at = |q: &DVector<f64>| -> Result<_, Box<dyn Error>> {
+        measured.state(q)?.axial.ok_or_else(|| "no spring".into())
+    };
+    let here = at(&q)?;
+    let rise = biomech_arm::forearm_paths::SEAT_PRONATION_SLOPE * 30f64.to_radians();
+    assert!(
+        (here.rest - rise).abs() < 1e-12,
+        "{} against {rise}",
+        here.rest
+    );
+    let h = 1e-5;
+    let (mut ahead, mut behind) = (q.clone(), q.clone());
+    ahead[turn] += h;
+    behind[turn] -= h;
+    let slope = (at(&ahead)?.energy - at(&behind)?.energy) / (2.0 * h);
+    assert!(
+        (here.moment_on_radius + slope).abs() < 1e-6 * (1.0 + slope.abs()),
+        "{} against {}",
+        here.moment_on_radius,
+        -slope
+    );
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// T4k: Kahmann's rig.
+
+/// The definition with the elbow's three slides turned so that the first
+/// runs along the humerus's shaft (from the trochlea's axis point towards
+/// the shoulder's centre): the same freedoms, so that the approach along the
+/// shaft can be freed alone.
+fn along_shaft(mut definition: ElbowDefinition, shoulder: Vector3<f64>) -> ElbowDefinition {
+    let shaft = (shoulder - Vector3::from(definition.humeroulnar.axis_point)).normalize();
+    let old = Vector3::from(definition.joints[1].axis);
+    let second = (old - shaft * old.dot(&shaft)).normalize();
+    let third = shaft.cross(&second);
+    let axes = [shaft, second, third];
+    for (joint, axis) in definition.joints.iter_mut().take(3).zip(axes) {
+        joint.axis = [axis.x, axis.y, axis.z];
+    }
+    definition
+}
+
+fn shoulder_centre() -> Result<Vector3<f64>, Box<dyn Error>> {
+    let arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let humerus = arm
+        .bodies
+        .iter()
+        .find(|b| b.name == "humerus")
+        .ok_or("no humerus")?;
+    Ok(Vector3::from(humerus.joint_centre))
+}
+
+struct KahmannReading {
+    film: f64,
+    axial: f64,
+    radial_area: f64,
+    ulnar_area: f64,
+    approach_mm: f64,
+    /// Where the unloaded radius rests on its axial slide (mm), if it has one.
+    seat_mm: Option<f64>,
+    /// T1's bearing: degrees from the dish's middle (rim at its half-angle).
+    bearing_deg: f64,
+}
+
+/// T1's bearing (as `real_elbow_round3.rs`): the angle at the dish's sphere
+/// centre between the dish's axis and the overlap-weighted centre of the
+/// points in contact (or the point of least gap), in degrees.
+fn bearing(elbow: &RealElbow, q: &DVector<f64>) -> Result<f64, Box<dyn Error>> {
+    use biomech::joint::contact::ArticularSurface;
+    let pair = elbow.humeroradial.as_ref().ok_or("no radial head")?;
+    let dish = elbow
+        .definition
+        .humeroradial
+        .dish
+        .as_ref()
+        .ok_or("the seated elbow has a dish")?;
+    let ArticularSurface::Sphere { centre, radius } = &pair.surface else {
+        return Err("the capitellum is a ball".into());
+    };
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let ball = k.point(pair.surface_link, centre)?;
+    let body = elbow
+        .arm
+        .body(&elbow.definition.radius)
+        .ok_or("no radius")?;
+    let dish_centre = k.point(
+        pair.patch_link,
+        &(Vector3::from(dish.centre) - body.reference_origin),
+    )?;
+    let dish_axis = k.rotation(pair.patch_link)? * Vector3::from(dish.axis).normalize();
+    let (mut weighted, mut weight) = (Vector3::zeros(), 0.0);
+    let (mut least, mut nearest) = (f64::INFINITY, Vector3::zeros());
+    for point in &pair.points {
+        let world = k.point(pair.patch_link, &point.position)?;
+        let gap = (world - ball).norm() - radius;
+        if gap < least {
+            least = gap;
+            nearest = world;
+        }
+        if gap < 0.0 {
+            weighted += world * (-gap * point.area);
+            weight += -gap * point.area;
+        }
+    }
+    let at = if weight > 0.0 {
+        weighted / weight
+    } else {
+        nearest
+    };
+    Ok((at - dish_centre).angle(&dish_axis).to_degrees())
+}
+
+/// Each load (N) and its reading, `None` where no balance was found.
+type Readings = Vec<(f64, Option<KahmannReading>)>;
+
+/// Kahmann's rig at `rotation` (degrees of pronation), full extension:
+/// loads from 100 to 1,000 N in 100 N steps; the reading at each.
+fn kahmann(variant: &Variant, rotation: f64) -> Result<Readings, Box<dyn Error>> {
+    let elbow = model(along_shaft(seated()?, shoulder_centre()?), variant.paths)?;
+    let at_rest = rest(&elbow, 0.0, rotation)?;
+    let c = elbow.coordinates;
+    let shaft = Vector3::from(elbow.definition.joints[0].axis);
+    let mut q = at_rest.clone();
+    let mut out = Vec::new();
+    for step in 1..=10 {
+        let force = 100.0 * step as f64;
+        // The humerus pushed onto the potted forearm: the ulna pushed
+        // along the shaft towards the shoulder, the only freedom left.
+        let loads = Loads {
+            body_forces: vec![BodyForce {
+                body: elbow.definition.ulna.clone(),
+                at: Vector3::from(elbow.definition.humeroulnar.axis_point),
+                force: shaft * force,
+                follows: false,
+            }],
+            ..Loads::default()
+        };
+        match balance(&elbow, &q, &[c.slides[0]], &loads)? {
+            Some(found) => {
+                q = found;
+                let state = elbow.state(&q)?;
+                let (film, radial_area, ulnar_area) = film_share(&elbow, &q, FILM_THRESHOLD)?;
+                out.push((
+                    force,
+                    Some(KahmannReading {
+                        film,
+                        axial: axial_share(&elbow, &q, &state)?,
+                        radial_area,
+                        ulnar_area,
+                        approach_mm: 1e3 * (q[c.slides[0]] - at_rest[c.slides[0]]),
+                        seat_mm: c.radius_axial.map(|i| 1e3 * at_rest[i]),
+                        bearing_deg: bearing(&elbow, &q)?,
+                    }),
+                ));
+            }
+            None => out.push((force, None)),
+        }
+    }
+    Ok(out)
+}
+
+/// The elbow's radial-share acceptance test (joint round 10): T4k, a copy
+/// of the one rig the model can reproduce like for like (R21d). Not ignored:
+/// the whole test takes about a second in an optimised build.
+#[test]
+fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
+    // kahmann2023 (full): radius and ulna cut 7 cm distal and potted
+    // together, fixed in all six freedoms; the humerus pushed along its
+    // shaft at 0.6 mm/min, 10 -> 1,000 N in 100 N steps; full extension, 60°
+    // pronation; Tekscan film in both joints. 57.2 ± 18.2 % via the radial
+    // column at 1,000 N (FE 51.7 ± 15.7 %); contact area 395.4 mm² at
+    // 1,000 N; contact incomplete below about 400 N. Judged: the film share
+    // at 1,000 N in 60° pronation, against ±1 SD (39.0-75.4 %), for the
+    // model's default. Printed: neutral rotation, the axial readout, the
+    // other variants.
+    let mut passed = true;
+    for variant in variants() {
+        for rotation in [60.0, 0.0] {
+            for (force, reading) in kahmann(&variant, rotation)? {
+                match reading {
+                    Some(r) => {
+                        let judged = force == 1000.0 && rotation == 60.0;
+                        let ok = within(r.film, KAHMANN_BAND);
+                        let verdict = if judged {
+                            format!(" {}", mark(ok))
+                        } else {
+                            String::new()
+                        };
+                        println!(
+                            "T4k {} pron {rotation:+3.0}° {force:5.0} N: radial share by film {:.1} % ({:.1}-{:.1}){verdict}, by axial component {:.1} %; film areas radiocapitellar {:.0} + ulnotrochlear {:.0} = {:.0} mm² (395 at 1,000 N); approach {:.3} mm; radius rests {} on its slide; T1 bearing {:.1}° (≤ 20) {}",
+                            variant.name,
+                            r.film,
+                            KAHMANN_BAND[0],
+                            KAHMANN_BAND[1],
+                            r.axial,
+                            r.radial_area,
+                            r.ulnar_area,
+                            r.radial_area + r.ulnar_area,
+                            r.approach_mm,
+                            r.seat_mm.map_or("-".into(), |s| format!("{s:+.3} mm")),
+                            r.bearing_deg,
+                            mark(r.bearing_deg <= 20.0)
+                        );
+                        // Judged: the model's default, and joint round
+                        // 10's measured paths (which are to become it).
+                        let judged_variant = (variant.paths == OFF
+                            || variant.paths == ForearmPaths::MEASURED)
+                            && variant.wrist.is_none();
+                        if judged && judged_variant {
+                            passed &= ok;
+                        }
+                    }
+                    None => {
+                        println!(
+                            "T4k {} pron {rotation:+3.0}° {force:5.0} N: no balance FAIL",
+                            variant.name
+                        );
+                        passed = false;
+                    }
+                }
+            }
+        }
+    }
+    assert!(passed);
+    Ok(())
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round9.md"]
+fn t4k_seat_height_sensitivity_and_t1_bearing() -> TestResult {
+    // Printed only: how the radial head's seat height (the radius's rest
+    // along the axis, with the slide on and then held, as the pots hold
+    // it) moves T4k at 1,000 N in 60° pronation; and T1's bearing (≤ 20° from
+    // the dish's middle) in Kahmann's rig, the one T1 condition that rig
+    // shares (full extension; T1's 90° has no potted-rig counterpart).
+    for seat in [-0.5e-3, -0.25e-3, 0.0, 0.25e-3, 0.5e-3] {
+        let variant = Variant {
+            name: "slide + membrane, seat",
+            paths: ForearmPaths {
+                slide: true,
+                membrane: true,
+                seat_height: seat,
+                ..OFF
+            },
+            wrist: None,
+        };
+        let readings = kahmann(&variant, 60.0)?;
+        if let Some((_, Some(r))) = readings.last() {
+            println!(
+                "T4k seat {:+.2} mm: 1,000 N film share {:.1} % ({:.1}-{:.1}) {}; axial {:.1} %; areas {:.0} / {:.0} mm²",
+                1e3 * seat,
+                r.film,
+                KAHMANN_BAND[0],
+                KAHMANN_BAND[1],
+                mark(within(r.film, KAHMANN_BAND)),
+                r.axial,
+                r.radial_area,
+                r.ulnar_area
+            );
+        }
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// T4h: the hand-loaded rig.
+
+/// The radiocapitellar gap at the dish's nearest point (m).
+fn radial_gap(elbow: &RealElbow, q: &DVector<f64>) -> Result<f64, Box<dyn Error>> {
+    let pair = elbow.humeroradial.as_ref().ok_or("no radial head")?;
+    let skeleton = elbow.arm.model.skeleton();
+    let kinematics = skeleton.kinematics(q)?;
+    let state = SkeletonState {
+        skeleton,
+        q,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    Ok(pair.state(&state)?.smallest_gap)
+}
+
+/// The varus turn (radians, negative) from `q` that opens the
+/// radiocapitellar gap to `gap` with everything else as in `q`.
+fn varus_for_gap(elbow: &RealElbow, q: &DVector<f64>, gap: f64) -> Result<f64, Box<dyn Error>> {
+    let v = elbow.coordinates.valgus;
+    let at = |turn: f64| -> Result<f64, Box<dyn Error>> {
+        let mut p = q.clone();
+        p[v] = q[v] + turn;
+        radial_gap(elbow, &p)
+    };
+    let (mut lo, mut hi) = (-0.35, 0.0);
+    if at(lo)? < gap {
+        return Err("no varus within 20° opens the gap".into());
+    }
+    for _ in 0..50 {
+        let mid = 0.5 * (lo + hi);
+        if at(mid)? > gap {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(0.5 * (lo + hi))
+}
+
+struct HandReading {
+    film: f64,
+    axial: f64,
+    radial_area: f64,
+    ulnar_area: f64,
+    membrane: f64,
+    tfcc: f64,
+    valgus_deg: f64,
+}
+
+/// Alignment of the hand-loaded rig.
+#[derive(Clone, Copy, PartialEq)]
+enum Alignment {
+    /// Varus-valgus held at its unloaded rest.
+    Held,
+    /// Free: the forearm turns until the collateral ligaments hold it.
+    Free,
+    /// Set in varus so that the radiocapitellar gap is 2 mm, and held.
+    Varus,
+}
+
+fn hand_loaded(
+    elbow: &RealElbow,
+    variant: &Variant,
+    flexion: f64,
+    rotation: f64,
+    alignment: Alignment,
+    force: f64,
+) -> Result<Option<HandReading>, Box<dyn Error>> {
+    let c = elbow.coordinates;
+    let mut start = rest(elbow, flexion, rotation)?;
+    let valgus_rest = start[c.valgus];
+    let mut free = c.slides.to_vec();
+    if let Some(slides) = c.radius_slides {
+        free.extend(slides);
+    }
+    free.extend(c.radius_axial);
+    match alignment {
+        Alignment::Held => {}
+        Alignment::Free => free.push(c.valgus),
+        Alignment::Varus => start[c.valgus] += varus_for_gap(elbow, &start, 2e-3)?,
+    }
+    let loads = wrist_loads(elbow, force, variant.wrist)?;
+    let Some(q) = balance(elbow, &start, &free, &loads)? else {
+        return Ok(None);
+    };
+    let state = elbow.state(&q)?;
+    let (film, radial_area, ulnar_area) = film_share(elbow, &q, FILM_THRESHOLD)?;
+    let (membrane, tfcc) = crossings(elbow, &q, &state)?;
+    Ok(Some(HandReading {
+        film,
+        axial: axial_share(elbow, &q, &state)?,
+        radial_area,
+        ulnar_area,
+        membrane: 100.0 * membrane / force,
+        tfcc: 100.0 * (tfcc / force + variant.wrist.unwrap_or(0.0)),
+        valgus_deg: (q[c.valgus] - valgus_rest).to_degrees(),
+    }))
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round9.md"]
+fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
+    // smithson2021 (full): 100 N to the hand, 0/30/60/90°, 45° supination,
+    // neutral and 45° pronation; Tekscan 4041 in both joints. Radial share
+    // 57.8 % (SE 4.6, SD 13.0) with no significant effect of flexion or
+    // rotation: the mean of the 12 conditions is judged against ±1 SD
+    // (44.8-70.8 %). T2 (radiocapitellar film area larger in pronation,
+    // 81.6 against 67.5 mm²) and T6 (ulnotrochlear film area 77 ± 33 mm²,
+    // band 44-110) are smithson2021's own film readings and are judged here.
+    // The rig's varus-valgus restraint is not stated: it is held at the
+    // unloaded rest (the alignments are in the next test). Printed beside:
+    // the membrane's transfer (pfaeffle2005, abstract: 94 - 75 = 19 % of the
+    // load at neutral alignment) and the wrist's ulnar share (palmer1984 as
+    // quoted, 18 %; pfaeffle2005, 100 - 94 = 6 %). Judged for every variant;
+    // the test fails if the model's default fails.
+    let mut default_passed = true;
+    for variant in variants() {
+        let elbow = model(seated()?, variant.paths)?;
+        let mut shares = Vec::new();
+        let mut t6 = 0;
+        let mut t2 = true;
+        let mut cases = 0;
+        for flexion in [0.0, 30.0, 60.0, 90.0] {
+            let mut areas = Vec::new();
+            for rotation in [-45.0, 0.0, 45.0] {
+                cases += 1;
+                match hand_loaded(&elbow, &variant, flexion, rotation, Alignment::Held, 100.0)? {
+                    Some(r) => {
+                        let ok6 = within(r.ulnar_area, [44.0, 110.0]);
+                        t6 += usize::from(ok6);
+                        println!(
+                            "T4h {} {flexion:3.0}° rot {rotation:+4.0}°: radial share by film {:.1} %, axial {:.1} %; film areas radiocapitellar {:.0} mm², ulnotrochlear {:.0} mm² (T6 44-110) {}; membrane {:.1} % of the load (19), TFCC {:.1} % (6-18)",
+                            variant.name,
+                            r.film,
+                            r.axial,
+                            r.radial_area,
+                            r.ulnar_area,
+                            mark(ok6),
+                            r.membrane,
+                            r.tfcc
+                        );
+                        shares.push(r.film);
+                        areas.push((rotation, r.radial_area));
+                    }
+                    None => println!(
+                        "T4h {} {flexion:3.0}° rot {rotation:+4.0}°: no balance FAIL",
+                        variant.name
+                    ),
+                }
+            }
+            let area = |r: f64| areas.iter().find(|(x, _)| *x == r).map(|(_, a)| *a);
+            if let (Some(p), Some(s)) = (area(45.0), area(-45.0)) {
+                println!(
+                    "T2h {} {flexion:3.0}°: radiocapitellar film area pronated {p:.0} against supinated {s:.0} mm² (larger in pronation) {}",
+                    variant.name,
+                    mark(p > s)
+                );
+                t2 &= p > s;
+            } else {
+                t2 = false;
+            }
+        }
+        let mean = shares.iter().sum::<f64>() / shares.len().max(1) as f64;
+        let ok = shares.len() == cases && within(mean, SMITHSON_BAND);
+        println!(
+            "T4h {}: mean radial share by film {mean:.1} % ({:.1}-{:.1}) {}; T6h {t6} of {cases}; T2h {}",
+            variant.name,
+            SMITHSON_BAND[0],
+            SMITHSON_BAND[1],
+            mark(ok),
+            mark(t2)
+        );
+        if variant.paths == OFF && variant.wrist.is_none() {
+            default_passed &= ok && t2 && t6 == cases;
+        }
+    }
+    assert!(default_passed);
+    Ok(())
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round9.md"]
+fn t4h_alignment_dependence_against_markolf_and_shepard() -> TestResult {
+    // markolf1998, shepard2001jbjs, markolf2000 (abstracts): wrist-loaded,
+    // alignment set. Varus with a 2 mm radiocapitellar gap: 7.0 %, 20.9 %,
+    // 27 % through the proximal radius; valgus: 88.2, 88.9, 93 %;
+    // pfaeffle2005 (abstract) neutral alignment 75 ± 2 %. At 90° flexion
+    // (shepard2001jbjs's posture), neutral rotation, 134 N. Cohort means
+    // from abstracts: printed with the span of the means, not asserted.
+    for variant in variants() {
+        let elbow = model(seated()?, variant.paths)?;
+        for (alignment, label, span) in [
+            (Alignment::Varus, "varus, 2 mm gap", [7.0, 27.0]),
+            (Alignment::Held, "held at rest", [75.0 - 2.0, 75.0 + 2.0]),
+            (Alignment::Free, "free (valgus)", [88.2, 93.0]),
+        ] {
+            match hand_loaded(&elbow, &variant, 90.0, 0.0, alignment, 134.0)? {
+                Some(r) => println!(
+                    "Markolf {} {label}: proximal-radius share by axial component {:.1} % ({:.1}-{:.1}) {}, by film {:.1} %; valgus turned {:+.2}°; membrane {:.1} %, TFCC {:.1} %",
+                    variant.name,
+                    r.axial,
+                    span[0],
+                    span[1],
+                    mark(within(r.axial, span)),
+                    r.film,
+                    r.valgus_deg,
+                    r.membrane,
+                    r.tfcc
+                ),
+                None => println!("Markolf {} {label}: no balance FAIL", variant.name),
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round9.md"]
+fn membrane_gap_test_against_shepard() -> TestResult {
+    // shepard2001jor (abstract): varus with a 2 mm radiocapitellar gap at
+    // 90°, load at the wrist: the gap closes at 89 N intact, 71 N after
+    // partial and 25 N after total section of the membrane. markolf2000
+    // (abstract): the radius rides 1.1 mm up before the head meets the
+    // capitellum, at 89 N. The ulna is held in the varus pose; the radius
+    // slides; the load is raised in 1 N steps until the radial head bears
+    // (contact force above 1 N). The cut case is the input of the
+    // radio-ulnar spring (forearm_paths::RESIDUAL_STIFFNESS); the intact
+    // case checks the membrane's law. Printed only.
+    for (label, membrane, target) in [("intact", true, 89.0), ("membrane cut", false, 25.0)] {
+        let elbow = model(
+            seated()?,
+            ForearmPaths {
+                slide: true,
+                membrane,
+                ..OFF
+            },
+        )?;
+        let c = elbow.coordinates;
+        let axial = c.radius_axial.ok_or("no slide")?;
+        let mut q = rest(&elbow, 90.0, 0.0)?;
+        q[c.valgus] += varus_for_gap(&elbow, &q, 2e-3)?;
+        let seat = q[axial];
+        let mut free = vec![axial];
+        if let Some(slides) = c.radius_slides {
+            free.extend(slides);
+        }
+        let mut closed = None;
+        for step in 1..=200 {
+            let force = step as f64;
+            let loads = wrist_loads(&elbow, force, None)?;
+            let Some(found) = balance(&elbow, &q, &free, &loads)? else {
+                println!("Shepard {label}: no balance at {force} N FAIL");
+                break;
+            };
+            q = found;
+            let state = elbow.state(&q)?;
+            let contact = state
+                .humeroradial
+                .map_or(0.0, |s| s.force_on_surface.norm());
+            if contact > 1.0 {
+                closed = Some((force, 1e3 * (q[axial] - seat)));
+                break;
+            }
+        }
+        match closed {
+            Some((force, travel)) => println!(
+                "Shepard {label}: the gap closes at {force:.0} N ({target:.0} measured); the radius rode {travel:.2} mm (markolf2000: 1.1 mm)"
+            ),
+            None => println!("Shepard {label}: the gap did not close by 200 N ({target:.0} measured) FAIL"),
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round9.md"]
+fn membrane_length_through_rotation_against_shiode() -> TestResult {
+    // shiode2024 (full): the central band's length changes 1-2 % over the
+    // active arc in vivo. The rods' straight-line lengths from 60° supination
+    // to 60° pronation, unloaded, the radius at its seat (printed only).
+    let elbow = model(
+        seated()?,
+        ForearmPaths {
+            slide: true,
+            membrane: true,
+            ..OFF
+        },
+    )?;
+    for rotation in [-60.0, -30.0, 0.0, 30.0, 60.0] {
+        let q = pose(&elbow, 90.0, rotation)?;
+        let state = elbow.state(&q)?;
+        let lengths: Vec<String> = state
+            .membrane
+            .iter()
+            .map(|(name, rod)| {
+                format!(
+                    "{name} {:.1} mm ({:+.1} %, {:.1} N)",
+                    1e3 * rod.length,
+                    100.0 * rod.strain,
+                    rod.tension
+                )
+            })
+            .collect();
+        println!("Shiode rot {rotation:+3.0}°: {}", lengths.join("; "));
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Joint round 10: the radial head's seat at rest.
+
+/// The least gap of `pair` at `q` (m; negative where it overlaps).
+fn least_gap(
+    elbow: &RealElbow,
+    pair: &ContactPair,
+    q: &DVector<f64>,
+) -> Result<f64, Box<dyn Error>> {
+    let skeleton = elbow.arm.model.skeleton();
+    let kinematics = skeleton.kinematics(q)?;
+    let state = SkeletonState {
+        skeleton,
+        q,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    Ok(pair.state(&state)?.smallest_gap)
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round10.md"]
+fn seat_at_rest_against_multis_ct() -> TestResult {
+    // Printed only (joint round 10): the unloaded rest at full extension in
+    // each rotation; the least gap of each joint's cartilage surfaces and
+    // the bone-to-bone gap (least gap plus the pair's combined cartilage),
+    // radiocapitellar minus ulnotrochlear, beside the same difference on
+    // MULTIS CT (`tools/research/jr10/ct_seat.py`).
+    for variant in variants() {
+        let elbow = model(seated()?, variant.paths)?;
+        let rc = elbow.humeroradial.as_ref().ok_or("no radial head")?;
+        let t_rc = elbow.definition.humeroradial.cartilage.thickness;
+        let t_ut = elbow.definition.humeroulnar.cartilage.thickness;
+        for rotation in [-45.0, 0.0, 45.0, 60.0] {
+            let q = rest(&elbow, 0.0, rotation)?;
+            let g_rc = least_gap(&elbow, rc, &q)?;
+            let g_ut = least_gap(&elbow, &elbow.humeroulnar, &q)?;
+            let slide = elbow.coordinates.radius_axial.map(|i| 1e3 * q[i]);
+            println!(
+                "Seat {} rot {rotation:+3.0}°: least gap radiocapitellar {:+.3} mm, ulnotrochlear {:+.3} mm; bone gaps {:.2} / {:.2} mm, difference {:+.2} mm; radius on its slide {}",
+                variant.name,
+                1e3 * g_rc,
+                1e3 * g_ut,
+                1e3 * (g_rc + t_rc),
+                1e3 * (g_ut + t_ut),
+                1e3 * ((g_rc + t_rc) - (g_ut + t_ut)),
+                slide.map_or("-".into(), |s| format!("{s:+.3} mm"))
+            );
+        }
+    }
+    Ok(())
+}

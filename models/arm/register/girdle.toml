@@ -495,13 +495,20 @@ used = true
 
 [[parameter]]
 key = "spec.toml:girdle.muscles[*].fibres.optimal_fibre_length_m"
-value = "force-weighted DAS3 element lengths (see each muscle's locator)"
+value = "force-weighted DAS3 element lengths (see each muscle's locator); serratus anterior 0.0847, 0.1102, 0.1643 m"
 unit = "m"
 quantity = "Optimal fibre lengths of the girdle's own muscles"
 derivation = "pooled"
-how = "Force-weighted mean of the das3.osim elements of each part (chadwick2014), whose architecture is kleinbreteler1999's; bounded by the atlas path where longer than DAS3's fibre share of it."
-why = "The only sarcomere-normalised set covering every part; ruggiero2016's fascicles are shorter than the muscles' spans."
+how = "Force-weighted mean of the das3.osim elements of each part (chadwick2014), whose architecture is Klein Breteler's cadaver's; bounded by the atlas path where longer than DAS3's fibre share of it. Shoulder round 4: serratus anterior's three divisions take Klein Breteler's measured values directly (kleinbreteler1996, cited through the CC0 deposit veeger2024-4tu), PCSA-weighted over parts 10-12, 4-9 and 1-3, unbounded (reports/shoulder-round4.md section 1)."
+why = "The only sarcomere-normalised set covering every part; ruggiero2016's fascicles are shorter than the muscles' spans. For serratus the bound left the lower part at 1.59 of optimal at rest (R21a)."
 evidence = "one source"
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "serratus anterior parts 1-3, 4-9, 10-12: 16.43, 11.02, 8.47 cm (Table C2, PCSA-weighted)"
+subjects = "1 embalmed man, 56 y, right side"
+method = "fibre bundles by ruler, laser diffraction of sarcomere lengths, normalised to 2.7 micrometres"
+used = true
 
 [[parameter.candidates]]
 source = "chadwick2014"
@@ -519,7 +526,7 @@ used = false
 
 [[parameter]]
 key = "spec.toml:girdle.muscles[*].fibre_share_of_path"
-value = "0.73 to 0.971"
+value = "0.73 to 0.885 (trapezius, rhomboids, levator scapulae, pectoralis minor; serratus anterior unbounded since shoulder round 4)"
 unit = "1"
 quantity = "The share of the muscle-tendon length that is fibre in the DAS3 elements of each girdle muscle"
 derivation = "constructed"
@@ -553,11 +560,11 @@ used = true
 
 [[parameter]]
 key = "spec.toml:girdle.muscles[*].share"
-value = "0.146, 0.271, 0.583"
+value = "0.130, 0.287, 0.583"
 unit = "1"
 quantity = "Shares of the serratus anterior surface's volume given to its three divisions"
 derivation = "constructed"
-how = "In proportion to PCSA (webb2018, secondary: 1.3, 2.2, 3.0 cm2) times the optimal fibre lengths (9.5, 10.4, 16.4 cm)."
+how = "In proportion to PCSA (webb2018, secondary: 1.3, 2.2, 3.0 cm2) times the optimal fibre lengths (8.47, 11.02, 16.43 cm; shoulder round 4, before 9.5, 10.4, 16.4 and 0.146, 0.271, 0.583)."
 why = "The atlas draws serratus anterior as one surface."
 evidence = "constructed only"
 
@@ -580,3 +587,38 @@ derivation = "chosen"
 how = "The surface within 5 mm of the midline counts for the nuchal and supraspinous ligaments; for serratus anterior the 20 mm of each rib's contact furthest from the insertion is the digitation."
 why = "The atlas draws no ligaments, and serratus lies on every rib it crosses."
 evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].origin.measured.at"
+value = "serratus_anterior_inferior (0.1446, 1.1723, 0.1396) m"
+unit = "m"
+quantity = "The lower serratus's rib attachment, mapped from a measured cadaver onto the atlas thorax"
+derivation = "constructed"
+how = "PCSA-weighted centre of Klein Breteler's parts 1-3 rib nodes (l1091_2024.dsp nodes 129, 132, 135), mapped by a similarity fit of the seven landmarks the file holds (IJ, SC, AC, GH, AA, TS, AI; scale 0.902, RMS 11.8 mm); on the atlas gliding surface (elliptic radius 1.02). tools/research/shoulder4/serratus_origin.py; reports/shoulder-round4.md section 1.2."
+why = "The atlas surface's band of digitations put the origin 55.5 mm higher and further back, leaving the path 105 mm at rest against the cadaver's 154-160 mm (research beats the atlas, owner 2026-11-19)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "rib nodes of parts 1-3 (cm, Delft frame): (13.80, -20.98, 3.53), (13.27, -18.84, 1.49), (12.42, -15.90, 0.24)"
+subjects = "1 embalmed man, 56 y, right side"
+method = "digitised attachments, Delft parameter file (veeger2024-4tu, CC0)"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.serratus_inferior.norm_fibre_length"
+value = 0.96
+unit = "1"
+quantity = "Lower serratus anterior fibre length over optimal with the arm at the side"
+derivation = "direct"
+how = "Laser-diffraction sarcomere lengths of parts 1-3 (means 2.57, 2.57, 2.63 micrometres) over 2.7, PCSA-weighted; the builder sets the tendon slack so the fibres are at this length in the reference pose with the girdle at rest."
+why = "The only measured serratus operating length; no in vivo serratus fascicle study was found (R21a)."
+evidence = "one source"
+sensitivity = "Sets the lower serratus's tendon slack (5.7 mm) and its range over the shoulder's ranges (0.50-0.98)."
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "0.96 (0.95-0.97), Table C2"
+subjects = "1 embalmed man, 56 y, right side, humerus 6.4 deg from the anatomical position"
+method = "laser diffraction of sarcomere lengths"
+used = true
