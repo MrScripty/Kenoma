@@ -46,6 +46,10 @@ use crate::definition::{
 use crate::elbow_incongruity::{notch_cells, NotchIncongruity};
 use crate::elbow_layers::{DishLayers, FlankDefinition, NotchLayers, NotchOutline};
 use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
+use crate::forearm_paths::{
+    AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, AXIAL_RANGE, MEMBRANE_STIFFNESS,
+    MEMBRANE_TOE, RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS,
+};
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
 };
@@ -407,6 +411,8 @@ pub enum ElbowError {
     SeatedNeedsLines,
     #[error("the radius is either freed on its notch or given play in its ring, not both")]
     PlayAndFree,
+    #[error("the radial head's seat height needs the radius's axial slide")]
+    SeatNeedsSlide,
 }
 
 /// What holds the elbow's bones together besides cartilage contact.
@@ -500,6 +506,9 @@ pub struct ElbowOptions {
     /// only turns on the ulna, as before the play was on by default.
     /// [`ElbowOptions::radial_play`], when given, still applies.
     pub rigid_radius: bool,
+    /// The forearm's axial load paths (joint round 9,
+    /// [`crate::forearm_paths`]); all off by default.
+    pub forearm: ForearmPaths,
 }
 
 impl Default for ElbowOptions {
@@ -516,6 +525,7 @@ impl Default for ElbowOptions {
             congruent_notch: false,
             radial_play: None,
             rigid_radius: false,
+            forearm: ForearmPaths::default(),
         }
     }
 }
@@ -533,6 +543,9 @@ pub struct ElbowCoordinates {
     /// ([`ElbowOptions::radius_free`]): towards the radial notch, and
     /// across it.
     pub radius_slides: Option<[usize; 2]>,
+    /// The radius's slide along the forearm's axis, when the forearm's axial
+    /// paths give it one ([`ForearmPaths::slide`]).
+    pub radius_axial: Option<usize>,
 }
 
 impl ElbowCoordinates {
@@ -549,6 +562,7 @@ impl ElbowCoordinates {
         if let Some(slides) = self.radius_slides {
             free.extend(slides);
         }
+        free.extend(self.radius_axial);
         free
     }
 
@@ -558,6 +572,7 @@ impl ElbowCoordinates {
             || self
                 .radius_slides
                 .is_some_and(|slides| slides.contains(&index))
+            || self.radius_axial == Some(index)
     }
 }
 
@@ -596,6 +611,11 @@ pub struct ElbowState {
     pub radioulnar: Option<ContactState>,
     /// The ring's spring, when the radius has play.
     pub annular: Option<AnnularState>,
+    /// The radio-ulnar complex's axial spring, when the radius slides along
+    /// the forearm.
+    pub axial: Option<AxialState>,
+    /// The membrane's rods by name, when the forearm has them.
+    pub membrane: Vec<(String, BundleState)>,
 }
 
 impl ElbowState {
@@ -620,6 +640,11 @@ pub struct RealElbow {
     pub radioulnar: Option<Arc<ContactPair>>,
     /// The ring's spring, when the radius has play.
     pub annular: Option<Arc<AnnularSpring>>,
+    /// The radio-ulnar complex's axial spring, when the radius slides along
+    /// the forearm ([`ForearmPaths::slide`]).
+    pub axial: Option<Arc<AxialSpring>>,
+    /// The membrane's rods ([`ForearmPaths::membrane`]).
+    pub membrane: Vec<Arc<LigamentBundle>>,
     /// The line bundles; empty when the ligaments are bodies.
     pub ligaments: Vec<Arc<LigamentBundle>>,
     /// The ligament bodies, when the elbow is held by them.
@@ -734,6 +759,92 @@ impl ElbowDefinition {
     }
 }
 
+/// The forearm's axial spring and membrane rods (joint round 9), for the
+/// arm already assembled with the radius's axial slide when asked for.
+#[allow(clippy::type_complexity)]
+fn forearm_elements(
+    arm: &Arm,
+    elbow: &ElbowDefinition,
+    paths: &ForearmPaths,
+) -> Result<(Option<Arc<AxialSpring>>, Vec<Arc<LigamentBundle>>), ElbowError> {
+    if !paths.any() {
+        return Ok((None, Vec::new()));
+    }
+    if paths.seat_height != 0.0 && !paths.slide {
+        return Err(ElbowError::SeatNeedsSlide);
+    }
+    let definition = ForearmPathsDefinition::atlas()?;
+    let body = |name: &str| {
+        arm.body(name)
+            .map(|body| (body.link, body.reference_origin))
+            .ok_or_else(|| ElbowError::UnknownBody(name.into()))
+    };
+    let (radius, radius_origin) = body(&elbow.radius)?;
+    let (ulna, ulna_origin) = body(&elbow.ulna)?;
+    let head = vector(&definition.ulnar_head);
+    let axial = paths.slide.then(|| {
+        Arc::new(AxialSpring {
+            name: "radioulnar_axial".into(),
+            radius_link: radius,
+            ulna_link: ulna,
+            on_radius: head - radius_origin,
+            on_ulna: head - ulna_origin,
+            axis_in_ulna: vector(&elbow.joints[5].axis).normalize(),
+            stiffness: RESIDUAL_STIFFNESS,
+            rest: paths.seat_height,
+        })
+    });
+    let mut membrane = Vec::new();
+    if paths.membrane {
+        // Zero-load length: the rod's length in neutral rotation with the
+        // radius at its seat (constructed).
+        let mut neutral = arm.reference_pose();
+        if let Some(index) = arm.coordinate("forearm_pronation") {
+            neutral[index] = 0.0;
+        }
+        let skeleton = arm.model.skeleton();
+        let kinematics = skeleton.kinematics(&neutral)?;
+        let state = SkeletonState {
+            skeleton,
+            q: &neutral,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        let per_rod = MEMBRANE_STIFFNESS / definition.membrane.len().max(1) as f64;
+        for rod in &definition.membrane {
+            let points = [
+                PointDefinition {
+                    body: elbow.radius.clone(),
+                    at: rod.on_radius,
+                },
+                PointDefinition {
+                    body: elbow.ulna.clone(),
+                    at: rod.on_ulna,
+                },
+            ];
+            let path = path_on(&rod.name, &points, &[], &arm.bodies)?;
+            let probe = LigamentBundle {
+                name: rod.name.clone(),
+                path: path.clone(),
+                law: LigamentLaw::from_linear_stiffness(1.0, 0.0, 0.01),
+                damping: 0.0,
+            };
+            let length = probe.state(&state)?.length;
+            membrane.push(Arc::new(LigamentBundle {
+                name: rod.name.clone(),
+                path,
+                law: LigamentLaw::from_linear_stiffness(
+                    length,
+                    per_rod,
+                    0.5 * MEMBRANE_TOE / length,
+                ),
+                damping: 0.0,
+            }));
+        }
+    }
+    Ok((axial, membrane))
+}
+
 impl RealElbow {
     /// The atlas arm with the atlas elbow.
     pub fn atlas(tendon: Tendon) -> Result<Self, ElbowError> {
@@ -844,6 +955,24 @@ impl RealElbow {
             joints.append(&mut body.joints);
             body.joints = joints;
         }
+        if options.forearm.slide {
+            let body = arm
+                .bodies
+                .iter_mut()
+                .find(|body| body.name == elbow.radius)
+                .ok_or_else(|| ElbowError::UnknownBody(elbow.radius.clone()))?;
+            body.joints.insert(
+                0,
+                JointDefinition {
+                    coordinate: RADIUS_AXIAL_SLIDE.into(),
+                    kind: JointKind::Slide,
+                    axis: elbow.joints[5].axis,
+                    reference_angle: 0.0,
+                    range: [-AXIAL_RANGE, AXIAL_RANGE],
+                    source: String::new(),
+                },
+            );
+        }
         let mut arm = Arm::assemble(arm, tendon)?;
         let index = |joint: usize| {
             arm.coordinate(&elbow.joints[joint].coordinate)
@@ -868,6 +997,14 @@ impl RealElbow {
                     }
                     (None, None) => None,
                 }
+            },
+            radius_axial: if options.forearm.slide {
+                Some(
+                    arm.coordinate(RADIUS_AXIAL_SLIDE)
+                        .ok_or_else(|| ElbowError::UnknownBody(RADIUS_AXIAL_SLIDE.into()))?,
+                )
+            } else {
+                None
             },
         };
         let body = |name: &str| {
@@ -1182,6 +1319,13 @@ impl RealElbow {
             }
             _ => None,
         };
+        let (axial, membrane) = forearm_elements(&arm, &elbow, &options.forearm)?;
+        if let Some(spring) = &axial {
+            elements.push(spring.clone());
+        }
+        for rod in &membrane {
+            elements.push(rod.clone());
+        }
         for ligament in &ligaments {
             elements.push(ligament.clone());
         }
@@ -1197,6 +1341,8 @@ impl RealElbow {
             humeroradial,
             radioulnar,
             annular,
+            axial,
+            membrane,
             ligaments,
             solid_ligaments: solids,
             cartilage_layers: layers,
@@ -1297,6 +1443,15 @@ impl RealElbow {
                 Some(spring) => Some(spring.state(&state)?),
                 None => None,
             },
+            axial: match &self.axial {
+                Some(spring) => Some(spring.state(&state)?),
+                None => None,
+            },
+            membrane: self
+                .membrane
+                .iter()
+                .map(|rod| Ok((rod.name.clone(), rod.state(&state)?)))
+                .collect::<Result<_, ElementError>>()?,
         })
     }
 
