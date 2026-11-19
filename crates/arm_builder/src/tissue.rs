@@ -83,6 +83,36 @@ struct TissueSpec {
     /// over the free surfaces of the muscles named.
     #[serde(default)]
     fascia: Vec<FasciaSpec>,
+    /// Tissue round 16, each behind its option: another reach of a
+    /// muscle's internal tendon from its insertion.
+    #[serde(default)]
+    tendon_reaches: Vec<TendonReachSpec>,
+    /// Tissue round 16, each behind its option: a muscle left free to slide
+    /// on a bone its entry holds it to (`held_on`).
+    #[serde(default)]
+    slides: Vec<SlideSpec>,
+}
+
+/// Tissue round 16: a muscle no longer held to a bone it lies on, behind an
+/// option; it slides there, kept out of the bone by contact.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SlideSpec {
+    option: String,
+    muscle: String,
+    bone: String,
+    source: String,
+    note: String,
+}
+
+/// Tissue round 16: the reach of a muscle's internal tendon from its
+/// insertion, in place of the reach its entry gives, behind an option.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TendonReachSpec {
+    option: String,
+    muscle: String,
+    from_insertion: FootprintNumber,
 }
 
 mod size;
@@ -103,6 +133,18 @@ pub type Sizes = BTreeMap<String, f64>;
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SeptumSpec {
+    /// Tissue round 16: the build option the septum is behind, if any.
+    #[serde(default)]
+    option: Option<String>,
+    /// Tissue round 16: whether the muscles named arise from it (round 9's
+    /// septal origins); without, they only set how far it reaches out.
+    #[serde(default = "septal_origins")]
+    origins: bool,
+    /// Tissue round 16: the septum as a rigid obstacle of this thickness,
+    /// carried by its bone, that the muscles are kept out of: a closed slab
+    /// about its sheet. None leaves it a sheet for origins only.
+    #[serde(default)]
+    obstacle_thickness: Option<FootprintNumber>,
     name: String,
     bone: String,
     from: String,
@@ -111,6 +153,11 @@ struct SeptumSpec {
     /// The registry id that says these muscles arise from it.
     muscles_source: String,
     note: String,
+}
+
+/// Round 9's septa: the muscles named arise from the sheet.
+fn septal_origins() -> bool {
+    true
 }
 
 /// Levels of a septum's construction, in metres apart. Chosen: about a
@@ -134,6 +181,88 @@ struct Septum<'a> {
     sheet: TriangleMesh,
     search: biomech::geometry::bvh::Bvh,
     note: String,
+    /// The direction square to the sheet (tissue round 16).
+    normal: Vector3<f64>,
+}
+
+impl Septum<'_> {
+    /// Tissue round 16: the closed slab of `thickness` metres about the
+    /// sheet, for an obstacle: the sheet's grid moved half the thickness
+    /// either way along its normals, the two faces joined round their edges,
+    /// with outward normals.
+    fn slab(&self, thickness: f64) -> Result<TriangleMesh, BuildError> {
+        let stride = SEPTUM_ACROSS + 1;
+        let sheet = self.sheet.vertices();
+        let rows = sheet.len() / stride;
+        // Each vertex moves along the sheet's own normal there (the
+        // sheet's rows tilt where the ridge does), so that the slab is the
+        // thickness asked for square to the sheet; a vertex of no normal
+        // takes the construction's.
+        let normals: Vec<Vector3<f64>> = self
+            .sheet
+            .vertex_normals()
+            .into_iter()
+            .map(|n| {
+                let n = if n.norm() > 0.5 { n } else { self.normal };
+                if n.dot(&self.normal) < 0.0 {
+                    -n
+                } else {
+                    n
+                }
+            })
+            .collect();
+        let count = sheet.len() as u32;
+        let mut vertices: Vec<Vector3<f64>> = sheet
+            .iter()
+            .zip(&normals)
+            .map(|(v, n)| v + n * (0.5 * thickness))
+            .collect();
+        vertices.extend(
+            sheet
+                .iter()
+                .zip(&normals)
+                .map(|(v, n)| v - n * (0.5 * thickness)),
+        );
+        let at = |k: usize, j: usize| (k * stride + j) as u32;
+        let mut triangles = Vec::new();
+        // The faces: the sheet's own triangles on one side, reversed on the
+        // other.
+        for t in self.sheet.triangles() {
+            triangles.push([t[0], t[1], t[2]]);
+            triangles.push([t[0] + count, t[2] + count, t[1] + count]);
+        }
+        // The rim: each edge of the grid's boundary, in the direction the
+        // first face's triangles run along it, as a quad between the faces
+        // (whose triangles run along it the other way).
+        let mut rim: Vec<(u32, u32)> = Vec::new();
+        for j in 0..SEPTUM_ACROSS {
+            rim.push((at(0, j), at(0, j + 1)));
+            rim.push((at(rows - 1, j + 1), at(rows - 1, j)));
+        }
+        for k in 0..rows - 1 {
+            rim.push((at(k + 1, 0), at(k, 0)));
+            rim.push((at(k, SEPTUM_ACROSS), at(k + 1, SEPTUM_ACROSS)));
+        }
+        for (a, b) in rim {
+            triangles.push([a, a + count, b + count]);
+            triangles.push([a, b + count, b]);
+        }
+        let mesh = TriangleMesh::new(vertices, triangles)
+            .map_err(|error| BuildError::Atlas(format!("septum `{}`: {error}", self.spec.name)))?;
+        if !mesh.topology().is_closed_and_oriented() {
+            return Err(BuildError::Atlas(format!(
+                "septum `{}`: its slab is not closed and oriented",
+                self.spec.name
+            )));
+        }
+        // Outward normals: a closed mesh of negative signed volume is turned
+        // inside out.
+        Ok(if mesh.signed_volume() < 0.0 {
+            mesh.flipped()
+        } else {
+            mesh
+        })
+    }
 }
 
 /// Constructs a septum on `bone` (see [`SeptumSpec`]): `point` is the
@@ -230,6 +359,7 @@ fn septum<'a>(
         sheet,
         search,
         note,
+        normal: across,
     })
 }
 
@@ -370,6 +500,10 @@ fn thinned(
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct FootprintSpec {
+    /// Tissue round 16: the build option the footprint is behind, if any
+    /// (a variant's; none for the committed model).
+    #[serde(default)]
+    option: Option<String>,
     muscle: String,
     /// Which end of the muscle: its insertion (the default) or its origin.
     #[serde(default)]
@@ -1011,11 +1145,15 @@ enum Surfaces {
 const VOLUME_SURFACES: &str = "volume/arm-surfaces.json";
 
 /// Builds `tissue-volume.json` and its report from the labelled volume's
-/// shared surfaces (`cargo run -p arm_builder -- --volume`).
+/// shared surfaces (`cargo run -p arm_builder -- --volume`), into
+/// `out_directory`, with the entries of the specification behind `options`
+/// (tissue round 16; none for the committed file).
 pub fn build_volume(
     atlas: &Atlas,
     arm_directory: &Path,
+    out_directory: &Path,
     arm: &ArmDefinition,
+    options: &Options,
     check: bool,
 ) -> Result<(), BuildError> {
     let file =
@@ -1024,9 +1162,9 @@ pub fn build_volume(
     build_from(
         atlas,
         arm_directory,
-        arm_directory,
+        out_directory,
         arm,
-        &Options::new(),
+        options,
         check,
         &Surfaces::Volume(Box::new(file)),
         // Tissue round 14 scales the atlas surfaces only: the volume's
@@ -1128,6 +1266,10 @@ fn build_from(
             || spec.articularis.as_ref().is_some_and(|a| named(&a.option))
             || spec.aponeuroses.iter().any(|a| &a.option == name)
             || spec.fascia.iter().any(|f| &f.option == name)
+            || spec.tendon_reaches.iter().any(|t| &t.option == name)
+            || spec.slides.iter().any(|t| &t.option == name)
+            || spec.septa.iter().any(|t| named(&t.option))
+            || spec.footprints.iter().any(|f| named(&f.option))
             || name == tissue_overlap::EARLIER_STAGES_OPTION;
         if !known {
             return Err(BuildError::Spec(format!(
@@ -1135,6 +1277,42 @@ fn build_from(
             )));
         }
     }
+    // Tissue round 16: a muscle left to slide on a bone it is held to,
+    // behind its option.
+    for slide in spec.slides.iter().filter(|s| options.contains(&s.option)) {
+        let muscle = spec
+            .muscles
+            .iter_mut()
+            .find(|m| m.name == slide.muscle)
+            .filter(|m| m.held_on.contains(&slide.bone))
+            .ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "tissue-spec.toml: `{}` frees {} from the {}, which it is not held to",
+                    slide.option, slide.muscle, slide.bone
+                ))
+            })?;
+        muscle.held_on.retain(|bone| bone != &slide.bone);
+        muscle.note = format!(
+            "{} Option `{}` (tissue round 16): not held to the {}; it slides there. {} ({})",
+            muscle.note, slide.option, slide.bone, slide.note, slide.source
+        );
+    }
+    // Tissue round 16: a footprint behind an option replaces the committed
+    // footprint of the same end of the same muscle when its option is
+    // wanted; footprints behind options not wanted are dropped.
+    let wanted_footprints: Vec<(String, FootprintEnd)> = spec
+        .footprints
+        .iter()
+        .filter(|f| f.option.is_some() && triceps::wanted(&f.option, options))
+        .map(|f| (f.muscle.clone(), f.end))
+        .collect();
+    spec.footprints.retain(|f| {
+        if f.option.is_some() {
+            triceps::wanted(&f.option, options)
+        } else {
+            !wanted_footprints.contains(&(f.muscle.clone(), f.end))
+        }
+    });
     // The radial groove, when an origin band of this build needs it.
     let bands: Vec<&triceps::OriginBandSpec> = spec
         .origin_bands
@@ -1434,7 +1612,11 @@ fn build_from(
     // The septa, constructed on their bone; they reach out as far as the
     // muscles that arise from them lie against them.
     let mut septa = Vec::new();
-    for spec_septum in &spec.septa {
+    for spec_septum in spec
+        .septa
+        .iter()
+        .filter(|s| triceps::wanted(&s.option, options))
+    {
         let bone = bone_meshes.get(spec_septum.bone.as_str()).ok_or_else(|| {
             BuildError::Spec(format!(
                 "septum `{}`: unknown bone `{}`",
@@ -1471,6 +1653,38 @@ fn build_from(
         )?);
     }
     let mut septum_notes: Vec<String> = septa.iter().map(|s| s.note.clone()).collect();
+    // Tissue round 16: a septum that is an obstacle, as a closed slab
+    // carried by its bone.
+    for septum in &septa {
+        let Some(thickness) = &septum.spec.obstacle_thickness else {
+            continue;
+        };
+        let (_, bone_spec) = bones.get(septum.spec.bone.as_str()).ok_or_else(|| {
+            BuildError::Spec(format!(
+                "septum `{}`: unknown bone `{}`",
+                septum.spec.name, septum.spec.bone
+            ))
+        })?;
+        let slab = septum.slab(thickness.value_mm * 1e-3)?;
+        septum_notes.push(format!(
+            "**{}** is an obstacle the muscles are kept out of: a closed slab {} mm thick about \
+             its sheet, carried by the {} ({} vertices, {:.2} cm³). {} ({} `{}`)",
+            septum.spec.name,
+            thickness.value_mm,
+            bone_spec.body,
+            slab.vertices().len(),
+            slab.signed_volume() * 1e6,
+            thickness.note,
+            thickness.kind,
+            thickness.source
+        ));
+        obstacles.push(TissueBoneDefinition {
+            name: septum.spec.name.clone(),
+            body: bone_spec.body.clone(),
+            atlas_file: "constructed (tissue-spec.toml, septa)".into(),
+            surface: surface_definition(&slab),
+        });
+    }
 
     // The fibre span of each line muscle in the atlas pose, for the rule
     // that leaves the part of a broad origin nearest the insertion free.
@@ -1680,7 +1894,7 @@ fn build_from(
         let (mut origin, mut origin_rule) = (origin, origin_rule);
         for septum in septa
             .iter()
-            .filter(|s| s.spec.muscles.contains(&muscle.name))
+            .filter(|s| s.spec.origins && s.spec.muscles.contains(&muscle.name))
         {
             let septal: Vec<usize> = (0..surface.mesh.vertices().len())
                 .filter(|v| surface.is_main(*v) && !insertion.contains(v) && !origin.contains(v))
@@ -2224,6 +2438,35 @@ fn build_from(
         muscles.push(definition);
     }
 
+    // Tissue round 16: another reach of an internal tendon, behind its
+    // option.
+    for reach in spec
+        .tendon_reaches
+        .iter()
+        .filter(|entry| options.contains(&entry.option))
+    {
+        let tendon = muscles
+            .iter_mut()
+            .find(|m| m.name == reach.muscle)
+            .and_then(|m| m.internal_tendon.as_mut())
+            .ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "tissue-spec.toml: `{}` names {}, which has no internal tendon",
+                    reach.option, reach.muscle
+                ))
+            })?;
+        tendon.from_insertion = reach.from_insertion.value_mm * 1e-3;
+        tendon.note = format!(
+            "{} Option `{}` (tissue round 16): reach {} mm. {} ({} `{}`)",
+            tendon.note,
+            reach.option,
+            reach.from_insertion.value_mm,
+            reach.from_insertion.note,
+            reach.from_insertion.kind,
+            reach.from_insertion.source
+        );
+    }
+
     // Tissue round 11: thin aponeuroses in place of slabs of tendon cubes,
     // each behind its option.
     for aponeurosis in spec
@@ -2678,6 +2921,65 @@ mod tests {
         let check = std::env::var("KENOMA_TISSUE_WRITE").is_err();
         // The committed tissue keeps the atlas sizes (tissue round 14).
         build(&atlas, &arm_directory, &arm, &Sizes::new(), check)?;
+        Ok(())
+    }
+
+    /// Tissue round 16: a septum's obstacle is a closed slab, its triangles
+    /// facing outward, as thick as asked about the sheet.
+    #[test]
+    fn a_septum_obstacle_is_a_closed_outward_slab_about_its_sheet(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        // A bone: a cylinder of 10 mm radius along z, 150 mm long.
+        let (rings, around, radius) = (76_u32, 16_u32, 0.010);
+        let mut vertices = Vec::new();
+        for ring in 0..rings {
+            for k in 0..around {
+                let angle = std::f64::consts::TAU * f64::from(k) / f64::from(around);
+                vertices.push(Vector3::new(
+                    radius * angle.cos(),
+                    radius * angle.sin(),
+                    0.002 * f64::from(ring),
+                ));
+            }
+        }
+        let mut triangles = Vec::new();
+        for ring in 0..rings - 1 {
+            for k in 0..around {
+                let (a, b) = (ring * around + k, ring * around + (k + 1) % around);
+                triangles.push([a, b, b + around]);
+                triangles.push([a, b + around, a + around]);
+            }
+        }
+        let bone = TriangleMesh::new(vertices, triangles)?;
+        let spec: SeptumSpec = toml::from_str(
+            r#"
+            name = "test_septum"
+            bone = "humerus"
+            from = "medial_epicondyle"
+            muscles = []
+            muscles_source = ""
+            origins = false
+            note = ""
+            top = { value_mm = 100.0, kind = "chosen", source = "", note = "" }
+            obstacle_thickness = { value_mm = 3.0, kind = "chosen", source = "", note = "" }
+            "#,
+        )?;
+        let septum = septum(
+            &spec,
+            &bone,
+            &Vector3::zeros(),
+            &Vector3::x(),
+            &Vector3::z(),
+            &[],
+        )?;
+        let slab = septum.slab(0.003)?;
+        assert!(slab.topology().is_closed_and_oriented());
+        let expected = septum.sheet.surface_area() * 0.003;
+        let volume = slab.signed_volume();
+        assert!(
+            (volume - expected).abs() < 1e-3 * expected,
+            "{volume} m³ against {expected} m³"
+        );
         Ok(())
     }
 }

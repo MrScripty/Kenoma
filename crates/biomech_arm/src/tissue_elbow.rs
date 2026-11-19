@@ -154,6 +154,44 @@ pub struct ElbowSettings {
     /// knows them ([`LineMuscles`]); on by default, the more complete
     /// anatomy. Off leaves them out, as before.
     pub line_muscles: bool,
+    /// Tissue round 16: how the controller treats the wrist ([`Wrist`]).
+    /// Read only with [`Self::line_muscles`]: without them the controller's
+    /// model has the elbow alone.
+    pub wrist: Wrist,
+}
+
+/// Tissue round 16: the wrist in the controller's picture of the arm. The
+/// skeleton the tissue moves holds the wrist in both: only the elbow moves.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Wrist {
+    /// Held in the controller's model, as in the line model's curl
+    /// (`tests/atlas_lift.rs`): the controller may recruit the wrist's
+    /// muscles for their elbow moment alone, and the held wrist carries
+    /// their wrist moment and the hand's load (tissue round 15).
+    Held,
+    /// Free in the controller's model, its flexion and deviation held still
+    /// at the reference by the muscles: the controller must balance the
+    /// hand and the load at the wrist with the muscles that cross it, as a
+    /// real arm does, and uses them for the elbow only within that balance.
+    /// The default since tissue round 16: the 2 kg curl with it is met
+    /// (`reports/tissue-round16.md`).
+    #[default]
+    Balanced,
+}
+
+impl Wrist {
+    /// The coordinates of the wrist.
+    pub const COORDINATES: [&'static str; 2] = ["wrist_flexion", "wrist_deviation"];
+
+    /// The joints held in the controller's model: [`HELD_JOINTS`], less the
+    /// wrist's when it is balanced.
+    pub fn controller_held(self) -> Vec<&'static str> {
+        HELD_JOINTS
+            .iter()
+            .copied()
+            .filter(|joint| self == Wrist::Held || !Self::COORDINATES.contains(joint))
+            .collect()
+    }
 }
 
 impl Default for ElbowSettings {
@@ -174,6 +212,7 @@ impl Default for ElbowSettings {
             model_error_time: Some(MODEL_ERROR_TIME),
             step_control: None,
             line_muscles: true,
+            wrist: Wrist::default(),
         }
     }
 }
@@ -220,6 +259,8 @@ pub enum ElbowError {
     Mass(#[from] TissueMassError),
     #[error("the arm has {found} free joint coordinates; the tissue elbow needs exactly one")]
     NotAnElbow { found: usize },
+    #[error("the controller's mass matrix is not positive definite")]
+    MassMatrix,
     #[error("{found} activations were given for {expected} bodies")]
     WrongBodyCount { expected: usize, found: usize },
 }
@@ -416,6 +457,7 @@ impl TissueElbow {
                 tissue,
                 &order,
                 (settings.load, settings.hold),
+                settings.wrist,
                 settings.joint_damping,
                 body.resting_activation,
             )?)
@@ -1032,21 +1074,35 @@ impl TissueElbow {
             // δ changes the wanted moment by the elbow's inertia times δ).
             let target = plan.target(time);
             let mut ahead = plan.target(time + self.settings.tracking.activation_horizon);
+            let uncorrected = ahead.clone();
             let correction = self.model_error.estimate;
-            if self.settings.model_error_time.is_some() && correction != 0.0 {
+            let correcting = self.settings.model_error_time.is_some() && correction != 0.0;
+            if correcting {
                 let inertia = self.inertia()?;
                 ahead.qdd[0] -= correction / inertia;
             }
             // With line muscles beside the bodies, the controller's line
             // model has them too (and the grasp free, held on the handle);
             // the correction is the same change of the elbow's target.
+            // Tissue round 16: with the wrist balanced, a change of the
+            // elbow's acceleration alone would also ask the wrist for the
+            // moment that accelerates the hand and the load with it, which
+            // the correction does not mean; the change of the target's
+            // accelerations is then the one that changes the wanted joint
+            // forces by the correction at the elbow alone.
             let (command, elbow) = match &self.line_muscles {
                 Some(lines) => {
                     let state = lines.controller_state(self.q, self.qd, &self.activations)?;
+                    let ahead = match self.settings.wrist {
+                        Wrist::Balanced if correcting => {
+                            lines.corrected_target(&uncorrected, self.q, correction)?
+                        }
+                        _ => lines.target(&ahead),
+                    };
                     let command = lines.controller.track_ahead(
                         &state,
                         &lines.target(&target),
-                        &lines.target(&ahead),
+                        &ahead,
                         self.settings.tracking,
                     )?;
                     (command, lines.elbow)

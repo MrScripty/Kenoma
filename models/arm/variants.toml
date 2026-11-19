@@ -198,3 +198,24 @@ locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps ro
 name = "sizes-tissue"
 tissue_sizes = true
 note = "Tissue round 14: the committed line muscles (the elbow set at holzbaur2007vol's young adults' shares) with the tissue bodies' surfaces scaled by the same factors (biceps 0.7426, brachialis 1.6697, brachioradialis 0.7102, pronator teres 1.9734; crates/arm_builder/src/tissue/size.rs). Not committed: the 2 kg curl on these bodies did not hold (peak 102.4 deg with the vertex rule, 81.5 deg binding by area; report reports/tissue-round14-defaults.md)."
+
+[[variants]]
+name = "sizes-origin"
+tissue_sizes = true
+tissue = ["brachialis_origin"]
+note = "Tissue round 16: sizes-tissue with brachialis bound to the humerus down to Gray's lower limit (option `brachialis_origin`), its distal fibres ending on the superficial aponeurosis close by (R13a section 3)."
+
+[[variants]]
+name = "septum"
+tissue = ["medial_septum"]
+note = "Tissue round 16 (roadmap step 2): the medial intermuscular septum as a rigid slab on the humerus between the compartments, and the medial head of triceps bound below the radial groove (round 13's band, which failed without the septum)."
+
+[[variants]]
+name = "biceps-slide"
+tissue = ["biceps_groove_slide"]
+note = "Tissue round 16 (roadmap step 2, R18g): the long tendon of biceps not held in the bicipital groove; it slides on the humerus, kept out of it by contact."
+
+[[variants]]
+name = "atlas-origin"
+tissue = ["brachialis_origin"]
+note = "Tissue round 16: the committed tissue with brachialis bound down to Gray's lower limit (option `brachialis_origin`)."

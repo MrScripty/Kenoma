@@ -1048,3 +1048,65 @@ derivation = "chosen"
 how = "As fascia[0] (brachial_fascia), with the matrix constant of the capsule's fabric, C1 0.01 MPa (ligament-spec.toml), in place of fascia lata's 0.30 MPa."
 why = "Separates what the fascia's matrix and its fibres each do to the flexors' shape and force."
 evidence = "constructed only"
+
+# Tissue round 16 (reports/tissue-round16.md): options, off in the committed tissue.
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachialis.origin].start.value_mm"
+value = 29.5
+unit = "mm"
+quantity = "Lowest level of brachialis's bound origin above the lateral epicondyle (option brachialis_origin)"
+derivation = "constructed"
+how = "Gray 1918's 'within about 2.5 cm of the articular margin', with the trochlea's top 4.5 mm above the middle of the epicondyles on the atlas (constructed in round 9): 29.5 mm (our arithmetic)."
+why = "Tried in tissue round 16 in place of the fibre-span rule; it fails (the body alone pulls 0.17-0.25 of its line muscle at 90 degrees), and stays an option as evidence."
+evidence = "one source"
+[[parameter.candidates]]
+source = "gray1918"
+cohort = "gray1918"
+value = "brachialis arises to within about 2.5 cm of the articular margin"
+subjects = "not applicable (textbook)"
+method = "textbook description"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:tendon_reaches[brachialis].from_insertion.value_mm"
+value = 110.0
+unit = "mm"
+quantity = "Reach of brachialis's aponeurosis from its insertion on the volume's surfaces (option brachialis_aponeurosis_110)"
+derivation = "chosen"
+how = "Of 75, 110 and 140 mm, the reach at which the volume's brachialis alone and fully active pulls the largest share of its line muscle at 90 degrees (0.28, 0.40, 0.30; tissue round 16, section 2.2)."
+why = "No length of the brachialis aponeurosis is measured (R14g, R10b); the volume's grown brachialis is 139 mm long along its stations and its fibres onto a 75 mm sheet are longer than the measured fibres at any conduction ratio."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "herbert1995"
+cohort = "herbert1995"
+value = "fascicles to the aponeurosis at 9.0 +/- 2.0 deg relaxed; no aponeurosis length"
+subjects = "8 living adults"
+method = "ultrasound"
+
+[[parameter]]
+key = "tissue-spec.toml:septa[medial_intermuscular_septum].top.value_mm"
+value = 118.0
+unit = "mm"
+quantity = "Upper end of the medial intermuscular septum above the medial epicondyle (option medial_septum)"
+derivation = "constructed"
+how = "The lower end of coracobrachialis's contact with the atlas humerus (R10b section 3.5, measured on the atlas), where the septum blends with its distal tendon (ferremartinez2023); round 9's value."
+why = "The septum runs from coracobrachialis's insertion to the medial epicondyle."
+evidence = "one source"
+[[parameter.candidates]]
+source = "ferremartinez2023"
+cohort = "ferremartinez2023"
+value = "the medial septum blends with the distal tendon of coracobrachialis at mid-shaft and inserts on the medial epicondyle"
+subjects = "cadaveric dissection (read in full)"
+method = "cadaver dissection"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:septa[medial_intermuscular_septum].obstacle_thickness.value_mm"
+value = 3.0
+unit = "mm"
+quantity = "Thickness of the medial septum's rigid slab (option medial_septum)"
+derivation = "numerical"
+how = "Two cells of the bones' 1.5 mm distance grid, so that the grid resolves the slab and no muscle node passes through it in one step."
+why = "The medial septum's thickness is not measured (R14g section 1.3); the lateral septum's is 1.0 mm on average (tubbs2009, abstract only; proposed id), which a 1.5 mm grid does not resolve."
+evidence = "not applicable"

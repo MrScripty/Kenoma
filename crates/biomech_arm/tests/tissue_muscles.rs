@@ -1182,7 +1182,9 @@ fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
 #[ignore = "a measurement that takes a quarter of an hour"]
 fn measure_where_each_body_loses_force_and_moment() -> TestResult {
     use biomech::tissue::material::FibreLaw;
-    let tissue = TissueDefinition::atlas()?;
+    // The committed atlas tissue, the variant `KENOMA_VARIANT` names or the
+    // surfaces `TISSUE_PATH` names (tissue round 16).
+    let tissue = common::variant::tissue()?;
     // The short head of biceps ends on the long head and cannot be measured
     // alone.
     let all: Vec<String> = tissue

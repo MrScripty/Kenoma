@@ -17,7 +17,7 @@ use biomech::tissue::semismooth::{self, Semismooth};
 use biomech_arm::tissue_damping::TissueDamping;
 use biomech_arm::tissue_defaults;
 use biomech_arm::tissue_definition::TissueDefinition;
-use biomech_arm::tissue_elbow::{BalanceCap, StepControl, ACTIVE};
+use biomech_arm::tissue_elbow::{BalanceCap, StepControl, Wrist, ACTIVE};
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_surfaces::TissueSurfaces;
 
@@ -93,6 +93,8 @@ use biomech_arm::tissue_surfaces::TissueSurfaces;
 ///   without bodies, which otherwise pull on the bones as line muscles
 ///   beside the bodies (read by [`line_muscles`]; the model's anatomy, so
 ///   `legacy` keeps them).
+/// - tissue round 16: `wrist=held|balanced`, the wrist in the controller's
+///   model (read by [`wrist`]; the model's control, so `legacy` keeps it).
 ///
 /// Since round P17 the list is [`items`]: the defaults of
 /// `biomech_arm::tissue_defaults` with the named items over them, or with
@@ -156,6 +158,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("estop", energy)) => path.newton.near.energy_stop = Some(energy.parse()?),
             Some(("balance-cap", _)) => {}
             Some(("line-muscles", _)) => {}
+            Some(("wrist", _)) => {}
             None if item == "volume-tolerance" => {
                 path.newton.near.volume_scaled = Some(VOLUME_FLOOR)
             }
@@ -316,6 +319,26 @@ pub fn line_muscles() -> Result<bool, Box<dyn Error>> {
         println!("line muscles beside the bodies: omitted");
     }
     Ok(on)
+}
+
+/// How the controller treats the wrist (tissue round 16,
+/// `biomech_arm::tissue_elbow::Wrist`): `wrist=held` or `wrist=balanced`
+/// in `TISSUE_PATH`; the default otherwise. The model's anatomy and
+/// control, not the solver's path, so `legacy` does not change it.
+pub fn wrist() -> Result<Wrist, Box<dyn Error>> {
+    let mut wrist = Wrist::default();
+    for item in items() {
+        match item.split_once('=') {
+            Some(("wrist", "held")) => wrist = Wrist::Held,
+            Some(("wrist", "balanced")) => wrist = Wrist::Balanced,
+            Some(("wrist", other)) => {
+                return Err(format!("TISSUE_PATH: wrist={other}: held or balanced").into())
+            }
+            _ => {}
+        }
+    }
+    println!("wrist in the controller: {wrist:?}");
+    Ok(wrist)
 }
 
 /// The cap on what a balance stopped by its energy test may leave
