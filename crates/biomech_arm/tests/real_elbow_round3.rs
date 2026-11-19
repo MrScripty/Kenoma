@@ -613,6 +613,10 @@ fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
     // is judged against that band. The measured bands (50-60 % in the mean,
     // 39-75 % per condition) moved to the like-for-like tests of
     // real_elbow_round9.rs (T4k, Kahmann's rig; T4h, the hand-loaded rig).
+    // T4k is the elbow's radial-share acceptance test (joint round 10); this
+    // one is the statics check of an ulna-loaded rig, and with the forearm's
+    // axial slide on (FOREARM_PATHS) its condition no longer describes a
+    // forearm: the radius rides down the ulna and unloads.
     // Per condition the share is printed against the statics cap of 55.6 %,
     // which a cell exceeds only with ligament moment (its valgus turn is
     // printed beside it). With and without the incongruity. T6: ulnotrochlear
