@@ -37,11 +37,14 @@ use super::*;
 /// patch points, that have one of the ulna's notch surface points
 /// (`samples`, in the definition's pose) within `reach` of their middle,
 /// measured along the trochlea's axis and round the arc at the sample's
-/// distance from the axis.
+/// distance from the axis. Each row's span is widened further by `caps`
+/// (radians) at the notch's first and last angle: the cartilage that runs
+/// on past the bone at the tips (joint round 7).
 fn articular_cells(
     notch: &HumeroulnarDefinition,
     samples: &[Vector3<f64>],
     reach: f64,
+    caps: [f64; 2],
 ) -> Vec<usize> {
     let axis = Vector3::from(notch.axis).normalize();
     let zero = Vector3::from(notch.zero_direction).normalize();
@@ -76,6 +79,7 @@ fn articular_cells(
                 let widen = reach / r.max(reach);
                 (low.min(ap - widen), high.max(ap + widen))
             });
+        let (low, high) = (low - caps[0], high + caps[1]);
         for j in 0..around {
             let a = a_first + (j as f64 + 0.5) * da;
             if (low..=high).contains(&a) {
@@ -160,6 +164,12 @@ struct OutlineSpec {
     /// the notch (along the axis and round the arc).
     reach_mm: f64,
     note: String,
+    /// The cartilage's outline past the bone at the olecranon and the
+    /// coronoid tip, in degrees about the trochlear axis (joint round 7):
+    /// the notch's patch is lengthened by these at its ends.
+    tip_cartilage_deg: [f64; 2],
+    tip_source: String,
+    tip_note: String,
 }
 
 /// The radial head's play in its ring, on for the seated elbow (joint
@@ -853,6 +863,26 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             last
         }
     };
+    // The notch's patch stands for the cartilage's outline, not the bone's
+    // (joint round 7): it runs on past the bone at each tip by the stated
+    // angles. The incongruity is mapped over the cartilage's arc, tip to tip.
+    let [olecranon_cap, coronoid_cap] = seated_spec.outline.tip_cartilage_deg.map(f64::to_radians);
+    let coronoid_is_last = coronoid_angle == definition.humeroulnar.notch_angles[1];
+    let caps = if coronoid_is_last {
+        [olecranon_cap, coronoid_cap]
+    } else {
+        [coronoid_cap, olecranon_cap]
+    };
+    let bony_angles = definition.humeroulnar.notch_angles;
+    definition.humeroulnar.notch_angles = [
+        round(bony_angles[0] - caps[0]),
+        round(bony_angles[1] + caps[1]),
+    ];
+    let coronoid_angle = if coronoid_is_last {
+        definition.humeroulnar.notch_angles[1]
+    } else {
+        definition.humeroulnar.notch_angles[0]
+    };
     definition.humeroulnar.incongruity = Some(NotchIncongruity {
         coronoid_angle,
         sector_middles: gap_spec.sector_middles_deg,
@@ -868,6 +898,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         &definition.humeroulnar,
         &built.notch.samples,
         seated_spec.outline.reach_mm * MM,
+        caps,
     );
     let outline_share = (
         outline.len(),
@@ -941,6 +972,12 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         "derived",
         "bodyparts3d-2009",
         &seated_spec.outline.note,
+    ));
+    definition.provenance.push(provenance(
+        "cartilage of the trochlear notch past its bony tips",
+        "measured",
+        &seated_spec.outline.tip_source,
+        &seated_spec.outline.tip_note,
     ));
     definition.provenance.push(provenance(
         "play of the radial head in its ring",
@@ -1109,12 +1146,14 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             coronoid_angle,
         ),
         format!(
-            "Notch articular outline (joint round 4; R17 section 4, the denominator of `eckstein1994`'s contact fraction): {} of the {} cells of the notch's grid lie inside the arc spanned by the {} seated notch surface points within {:.1} mm of their row (along the axis), widened by that distance at each end; {:.0} % of the patch's area. Used by tests only.",
+            "Notch articular outline (joint round 4; R17 section 4, the denominator of `eckstein1994`'s contact fraction): {} of the {} cells of the notch's grid lie inside the arc spanned by the {} seated notch surface points within {:.1} mm of their row (along the axis), widened by that distance at each end and by the cartilage past the bony tips; {:.0} % of the patch's area. Used by tests only. The patch is the cartilage's outline (joint round 7): it runs {:.1}° past the bone at the olecranon tip and {:.1}° at the coronoid tip.",
             outline_share.0,
             outline_share.1,
             built.notch.samples.len(),
             seated_spec.outline.reach_mm,
             100.0 * outline_share.0 as f64 / outline_share.1.max(1) as f64,
+            seated_spec.outline.tip_cartilage_deg[0],
+            seated_spec.outline.tip_cartilage_deg[1],
         ),
         format!(
             "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}° (derived from `baeyens2006` and `matsuki2010`, R17; the direction constructed from `tay2010`).",
