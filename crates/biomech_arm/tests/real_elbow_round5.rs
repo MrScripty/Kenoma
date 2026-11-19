@@ -464,6 +464,8 @@ fn solitro(chain: Chain, cut: &[&str]) -> Result<(Vec<RigStep>, Option<String>),
     let c = elbow.coordinates;
     let start = rest(&elbow, 90.0)?;
     let mut free = c.free();
+    // Radius and ulna potted as one unit (joint round 11).
+    common::forearm_variant::potted(&mut free, c.radius_axial);
     let mut loads = Loads::default();
     let actuator = match chain {
         Chain::Open => None,

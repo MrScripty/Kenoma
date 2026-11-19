@@ -385,6 +385,8 @@ fn solitro(
 ) -> Result<(Vec<RigStep>, Option<String>), Box<dyn Error>> {
     let c = elbow.coordinates;
     let mut free = c.free();
+    // Radius and ulna potted as one unit (joint round 11).
+    common::forearm_variant::potted(&mut free, c.radius_axial);
     if flexion_free {
         free.push(c.flexion);
     }

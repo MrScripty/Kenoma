@@ -103,6 +103,11 @@ fn variants() -> Vec<Variant> {
             paths: ForearmPaths::MEASURED,
             wrist: None,
         },
+        Variant {
+            name: "restrained (round 11)",
+            paths: ForearmPaths::RESTRAINED,
+            wrist: None,
+        },
     ];
     // `FOREARM_PATHS=…` adds the paths it names as a sixth variant.
     let asked = common::forearm_variant::paths();
@@ -567,7 +572,8 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                         // Judged: the model's default, and joint round
                         // 10's measured paths (which are to become it).
                         let judged_variant = (variant.paths == OFF
-                            || variant.paths == ForearmPaths::MEASURED)
+                            || variant.paths == ForearmPaths::MEASURED
+                            || variant.paths == ForearmPaths::RESTRAINED)
                             && variant.wrist.is_none();
                         if judged && judged_variant {
                             passed &= ok;
@@ -912,15 +918,19 @@ fn membrane_length_through_rotation_against_shiode() -> TestResult {
         ForearmPaths {
             slide: true,
             membrane: true,
+            restraints: true,
             ..OFF
         },
     )?;
+    // Joint round 11: the distal restraints beside them (shiode2024: the
+    // proximal oblique cord 3 %, the distal oblique bundle 4-5 %).
     for rotation in [-60.0, -30.0, 0.0, 30.0, 60.0] {
         let q = pose(&elbow, 90.0, rotation)?;
         let state = elbow.state(&q)?;
         let lengths: Vec<String> = state
             .membrane
             .iter()
+            .chain(&state.restraints)
             .map(|(name, rod)| {
                 format!(
                     "{name} {:.1} mm ({:+.1} %, {:.1} N)",

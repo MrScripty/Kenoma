@@ -1128,3 +1128,13 @@ Every elbow-flexor number that involves brachioradialis or pronator teres moves,
   - weight-curl lab: the too-fast move falls 2.3 N·m short, and its other quotes are re-measured;
   - wrist strength with APL on the judged thumb rule: flexion across studies +0.81, radial deviation −1.51, Delp radial 7.2 N·m and ulnar 7.3 N·m, Holzbaur's flexion 0.79;
   - real-elbow curl: 2008 steps.
+## From joint round 11 (the radius's distal restraints, the forearm on CT; `reports/joint-round11.md`)
+
+- **`joints/real-elbow.md`, the forearm-as-load-path paragraph** (only once the paths are the default):
+  - Withdraw "the atlas's bones stand too close for that angle" (joint round 10's item above). On MULTIS CT, the three donors' interosseous gaps over the central band are 0.87–1.47 times the atlas's at the matching rotation. Like the atlas, they narrow to 4.5–11 mm over 50–64 % of the ulna.
+  - Add: the central band holds the radius against riding up, not against being pulled down. It slackens when the radius moves towards the hand (`shepard2001jbjs`). What holds it then are the fibres that run the other way and the annular ligament's grip on the head. The other-way fibres are the oblique cord, the dorsal oblique accessory cord and the distal oblique bundle (`noda2009`, `carrillo2020`).
+  - Add: in Solitro's valgus rig the radius and the ulna were potted together, so the radius could not slide. The model's copy now holds it the same way. With the paths on, the valgus slopes read 1.79 and 0.99 N·m/°, as they do without them.
+- **Glossary** (check `glossary/joints.md` first):
+  - **oblique cord**: a small band from the ulna's tubercle near the coronoid to the radius just below its tuberosity. It runs against the membrane's central band and is present in about half of arms.
+  - **distal oblique bundle**: a band in the membrane's distal part, from the ulna's lower shaft to the radius near the wrist. It is present in about 4 arms in 10.
+- **No chapter number changes with the defaults:** the paths and restraints stay options.
