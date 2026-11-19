@@ -298,6 +298,41 @@ Each column adds one step. "Base" is the committed model before this round. APL 
 5. **ECU's deviation leverage** and the row's measured share in deviation (two participants).
 6. **Anconeus:** obtain `kacena-merrell2026` and Pereira 2013 in full.
 
+## 8. The lead's follow-up items (2026-11-19, after the first hand-back)
+
+1. **The curl lab's 8.5 kg is not a regression.** The failing check was the *too-fast* move: 8.5 kg in 0.5 s, which must stop and be quoted as so many N·m short. It now falls **2.3** N·m short instead of 2.9, because BR and PT give more leverage. The measured 8.5 kg in 1 s lifts as before. The quote, and the lab's other 19 numbers, are re-measured. For example, brachialis at the end of the hold is 0.59 (was 0.67). BR's slack length is unchanged: it is still the measured 1.40 at full extension (`lieber2005br`, `murray2006`).
+2. **Twitch re-fitted:** the deactivation time is now **0.068 s**, from the ignored fit's 0.0683 s.
+   - Like for like, it gives `arney2025`'s young men's 66.1 ms.
+   - BR and PT rest in the elbow during the twitch, so their new attachments slowed its relaxation to 69.9 ms at 0.075 s.
+   - `spec.toml`, the register entry and the finding are updated. The tissue reads the time from the arm definition.
+   - **The tissue 2 kg curl was not re-run (18 min), and `elbow-curl.kenrun` was not re-recorded.** That is for the tissue lane.
+3. **PL's operating range: no measurement exists.**
+   - No PL fibre, fascicle or sarcomere length across postures was found: not from cadavers, not intraoperative (Lieber and Fridén's series cover ECRB, FCU, BR, PT and EDC), not by ultrasound. No cadaver excursion of PL was found either.
+   - The optimal fibre length itself conflicts: 6.4 cm (`lieber1992` via `holzbaur2005`; raw values not read), against 89.2 mm in one woman of 87 (`mirakhorlo2016`). With 89.2 mm the check would pass.
+   - Registered as the finding `palmaris-longus-operating-range-unvalidated` (open). **The check stays failing.**
+4. **APL in the strength rule:** no EMG of APL in a maximal wrist effort was found. It now takes R19c's judged rule for the thumb's and fingers' long muscles (`Group::DigitExtensor`, with EPB), labelled judged.
+   - In a gripped extension, a long digit extensor that flexes the wrist (only APL) is driven as the other antagonists are (0.11 and 0.10), not at the voluntary activation.
+   - Results:
+
+     | Check | Now | Before this item |
+     |---|---|---|
+     | Flexion across studies | **+0.81, passes** | +1.30 |
+     | Extension across studies | −1.67, fails | −1.64 |
+     | Radial deviation across studies | **−1.51, fails** | +0.85, passed |
+     | Ulnar deviation across studies | +0.10 | |
+     | Delp radial deviation | 7.2 N·m (−1.9 SD) | |
+     | Delp ulnar deviation | 7.3 N·m (−1.0 SD) | |
+     | Delp flexion peak | 18.5 at −25° | |
+     | Holzbaur's flexion | 0.79 | |
+
+   - Radial deviation now falls because APL, the largest radial lever (22 mm), is driven at the judged 0.15 for digit muscles in a deviation pull. A measured APL activation in radial deviation would settle it.
+5. **ECU's deviation share and BR's origin across the ridge.**
+   - The row's share of deviation is **measured**: 0.32, span 0.14–0.40 (`andreassen2026data`, two participants, R19a).
+   - ECU's hold over the triquetrum is **derived**: it is where the atlas tendon crosses the plane through the wrist centre. No measured position of the tendon over the triquetrum was found.
+   - BR's origin across the ridge is **derived**: the far part of the atlas's own contact, which is placed only by its distance from the axis. Murray's digitised coordinates were posted on a page that no longer exists, and no other measurement of the origin's position across the ridge was found.
+6. **Anconeus:** `kacena-merrell2026` (full text) and `pereira2013` are added to `data-requests.md`, section 1.1.
+7. **The friction curl is rounding only.** The sheath heat is −1.1e-18 J. One extra adaptive step (704 against 703) moves the stray by 1.4e-6°. The bound is now 1e-5°: a thousandth of the stray, and five orders of magnitude below friction's effect in the wrist's motions. It passes.
+
 ## New sources (not registered; proposed ids)
 
 | Proposed id | Citation | Depth | Used for |

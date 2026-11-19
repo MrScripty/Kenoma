@@ -1096,3 +1096,8 @@ Every elbow-flexor number that involves brachioradialis or pronator teres moves,
   - `beside-the-bodies`: 46.2 N·m moves;
   - the real elbow's holding force at 110°: 261.9 N;
   - `weight-curl` at 8.5 kg: the move now fails at the start (owner first).
+- **After the lead's follow-up:**
+  - deactivation time 0.068 s (`muscle/activation.md`, "What a twitch measures", and every page quoting 75 ms);
+  - weight-curl lab: the too-fast move falls 2.3 N·m short, and its other quotes are re-measured;
+  - wrist strength with APL on the judged thumb rule: flexion across studies +0.81, radial deviation −1.51, Delp radial 7.2 N·m and ulnar 7.3 N·m, Holzbaur's flexion 0.79;
+  - real-elbow curl: 2008 steps.

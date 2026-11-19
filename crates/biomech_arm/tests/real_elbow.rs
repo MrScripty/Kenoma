@@ -1243,7 +1243,7 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("hinged arm: fibre work, J", 8.612),
         ("real elbow: fibre work, J", 8.697),
         ("hinged arm: time steps", 890.0),
-        ("real elbow: time steps", 2004.0),
+        ("real elbow: time steps", 2008.0), // 2004 at the deactivation time of 0.075 s
         ("largest slide, mm", 1.16),
         ("largest tip or twist, °", 2.4),
         ("deepest overlap, % of the cartilage", 19.9),

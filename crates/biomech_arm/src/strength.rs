@@ -260,7 +260,12 @@ impl Protocol {
                 (Positive, DigitExtensor, _) => 0.10,
                 (Negative, FingerFlexorSuperficial, _) => 0.19,
                 (Negative, FingerFlexorDeep, _) => 0.17,
-                (Negative, DigitExtensor, _) => VOLUNTARY,
+                // A long thumb or finger extensor that flexes the wrist
+                // (abductor pollicis longus, in front of the flexion axis
+                // since carpus round 3) pulls against a gripped extension:
+                // it is driven as the other antagonists are (judged).
+                (Negative, DigitExtensor, false) => 0.11,
+                (Negative, DigitExtensor, true) => VOLUNTARY,
                 (_, _, true) => VOLUNTARY,
                 (Positive, _, false) => 0.12,
                 (Negative, _, false) => 0.11,
@@ -299,7 +304,12 @@ impl Protocol {
                 (Positive, DigitExtensor, _) => 0.10,
                 (Negative, FingerFlexorSuperficial, _) => 0.11,
                 (Negative, FingerFlexorDeep, _) => 0.12,
-                (Negative, DigitExtensor, _) => VOLUNTARY,
+                // A long thumb or finger extensor that flexes the wrist
+                // (abductor pollicis longus, in front of the flexion axis
+                // since carpus round 3) pulls against a gripped extension:
+                // it is driven as the other antagonists are (judged).
+                (Negative, DigitExtensor, false) => 0.10,
+                (Negative, DigitExtensor, true) => VOLUNTARY,
                 (_, _, true) => VOLUNTARY,
                 (Positive, _, false) => 0.11,
                 (Negative, _, false) => 0.10,

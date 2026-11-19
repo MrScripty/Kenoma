@@ -1626,3 +1626,12 @@ On `worktree-agent-aab054d190a779374` (base `58c8da5b`, `87a9aab0` merged). Repo
 - Clippy is clean; the book built (three register entries added); labcheck: 109 laboratories, 0 failed.
 - **For the owner:** PL's operating length, the twitch re-fit, BR's position across the ridge, APL in the strength rule, ECU's deviation share, the anconeus full texts.
 - Book items: `book-pass-numbers.md`, "From carpus round 3".
+
+- **Lead's follow-up (same day):**
+  - The 8.5 kg lift works; only the too-fast move's quote moved (2.9 → 2.3 N·m short).
+  - Twitch re-fitted to 0.068 s; the tissue curl was not re-recorded.
+  - PL registered as unvalidated: no measured operating range exists.
+  - APL on the judged thumb rule (flexion across studies passes; radial deviation −1.51 fails).
+  - ECU's share is measured; its hold and BR's position across the ridge are derived.
+  - Anconeus full texts requested.
+  - Friction curl bound set at rounding.
