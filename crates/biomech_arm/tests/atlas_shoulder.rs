@@ -813,10 +813,12 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // the line-model round wrist-hand gave each its own bone); 9.88 and
         // 9.01 J before that round held the wrist tendons under their
         // retinacula; 9.85 and 8.98 before round P17's 85 mm medial head of
-        // triceps.
+        // triceps. 9.03 J gained before line-model round 2 (wrist) divided
+        // the forearm's soft tissue by the anatomy (the radius body lighter
+        // and its centre further down the forearm).
         work: 9.89,
         lost: 0.87,
-        gained: 9.03,
+        gained: 9.02,
         tendons: 0.0,
         activations: [
             ("infraspinatus", 0.80),
@@ -874,8 +876,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // wrist-hand held the wrist tendons under their retinacula; 10.51,
         // 9.65 and 0.46 J before round P17's 85 mm medial head of triceps.
         // 10.64 and 9.77 J with the ulna and radius sharing one centre of
-        // mass, before the same round gave each its own bone.
-        strayed: 1.57,
+        // mass, before the same round gave each its own bone. 1.57° before
+        // line-model round 2 (wrist) divided the forearm's soft tissue by
+        // the anatomy.
+        strayed: 1.54,
         ended: 0.08,
         work: 10.63,
         lost: 0.87,

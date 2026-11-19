@@ -542,3 +542,23 @@ Nothing on the default path changed (no Rust, model file or chapter). These are 
 - **`book/src/arm/scaling.md`, "Muscle volume"** (Holzbaur's shares): a sentence could add that the atlas man's own muscles depart from those shares. The biceps is 25 % of the elbow set's volume against 18.8 ± 1.7 %, the brachialis 11.5 % against 19.1 ± 2.3 % (P22 section 3.2). Scaling the atlas therefore keeps its own proportions, not the measured ones.
 - **`book/src/arm/anatomy.md`:94, "Brachialis … lies under biceps"**: stands. If the chapter gives sizes: the atlas's biceps is 2.2 times its brachialis by volume, where living young adults have them equal (`holzbaur2007vol`) and older men 1.6 to 1 (`vidt2012`).
 - **A future chapter on the labelled volume** (add to P13's list): where the atlas draws a muscle's insertion end inside bone, the overlap rule (bone, then ligament, wins) cuts that end back. The triceps medial head lost its olecranon insertion this way (0.47 against 6.77 cm²).
+
+## From line-model round 2, wrist (ulnar deviation, the forearm's soft tissue, tendon friction in motion; `reports/line-model-round2-wrist.md`)
+
+- **Wherever the forearm's two bodies are described** (`book/src/skeleton/first-arm.md`, `book/src/arm/scaling.md`, and the last round's item "each now carries its own bone"):
+  - The soft tissue no longer divides as the bones' volume does (0.45 to the radius).
+  - Each atlas muscle goes to the bone it turns with. A muscle crossing the radio-ulnar joints is divided by a uniform twist: f² of its mass at fraction f goes to the radius.
+  - Skin, fat and the rest twist as a sleeve from the elbow to the wrist.
+  - Radius body 0.474 → 0.325 kg (0.308 of the segment); ulna body 0.579 → 0.728 kg.
+  - The bodies' centres are 6.1 → 72.6 mm apart. The radius body's moment about the pronation axis is 4.59 → 2.92 kg·cm².
+  - The segment's totals are unchanged.
+- **Where a chapter gives the forearm's tissues:** skin 8.4 % and fat 23.6 % of the forearm (`marfelljones1984`). In the model, muscle within the segment is 0.447 kg and other soft tissue 0.154 kg.
+- **The whole-arm runs, and any quoted forearm-rotation inertia or stray** (`whole-arm-1d.md` :312–316, and wherever the whole-arm task's numbers are quoted): the numbers move with the pronation inertia. The new values are in this round's execution-ledger entry.
+- **Tendon friction:** the capstan option now also acts in motion (`Model::with_sheath_friction`, off by default).
+  - In a wrist flexion with 2 kg held, it turns 0.023 J (1.2 % of the fibre work) into heat.
+  - The controller does not know of it, so the wrist strays 2.2° instead of 0.75°.
+  - The 2 kg curl is unchanged.
+  - Replace "static only" wherever the last round's sentence was added.
+- **The wrist strength paragraph (`whole-arm-1d.md` :255–262):** ulnar deviation stays at 17.9 N·m, +3.8 SD. Add why:
+  - FCU and ECU at their measured values give 9.4 N·m, on the measured mean.
+  - The excess is the finger muscles, fully active under the comparison's rule (4.6 N·m at neutral), and the atlas's large FCU (46.4 against 34.6 cm³ pooled in vivo).
