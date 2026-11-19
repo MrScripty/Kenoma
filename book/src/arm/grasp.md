@@ -51,14 +51,14 @@ The laboratory holds the forearm level with the elbow at a right angle and the f
 <kenoma-lab name="grasp"></kenoma-lab>
 
 1. **Check the worked example.** The lab opens with 2 kg at $\mu = 0.45$ and the least squeeze: 21.8 N, 0.74 N·m at the knuckles, FDS 27.1 N, FDP 26.4 N, the interossei 14.5 N, a friction margin of exactly 1.
-2. **Strength.** The fingers can squeeze at most 340 N with the wrist straight, every muscle fully active. The weight uses 6 % of that.
-3. **Predict, then check: the wrist.** Bend the wrist 40° toward the palm and predict whether the grip will weaken. It falls to 296 N: the long flexors, already short, are too short to pull hard. At their strongest, with the wrist bent back 80°, the end of the lab's range, the fingers squeeze 394 N.
+2. **Strength.** The fingers can squeeze at most 327 N with the wrist straight, every muscle that closes them at the voluntary ceiling of 0.96, as a person drives a maximal effort ([Stage 3](../muscle/whole-arm-1d.md)). The weight uses 7 % of that.
+3. **Predict, then check: the wrist.** Bend the wrist 40° toward the palm and predict whether the grip will weaken. It falls to 285 N: the long flexors, already short, are too short to pull hard. At their strongest, with the wrist bent back 80°, the end of the lab's range, the fingers squeeze 379 N.
 4. **A margin.** People do not hold a weight at the edge of slipping. Set the squeeze to 1.67 times the least. The squeeze becomes 36.4 N and the flexors' pull rises in proportion, to 4.6 N for every newton held. The arm model's own law, with the wrap factor, asks 29.8 N for the same margin.
 5. **The old friction.** Set the squeeze back to the least and the friction to 0.29, the sliding fingertip's value the model used before: the least squeeze rises to 33.8 N.
 
 ## Check against measurement
 
-**Grip strength.** Men squeezed a grip dynamometer with 402 N on average, with a standard deviation of 131 N, with the wrist where they chose to hold it, and about 27 % less with the wrist bent toward the palm (O'Driscoll et al. 1992, as quoted by [McFarland et al. 2023](../appendix/sources.md#mcfarland2023)). Driven as a person drives a maximal effort, its muscles at the voluntary activation of 0.96 ([Stage 3](../muscle/whole-arm-1d.md)), the model's strongest squeeze is 379 N, with the wrist bent back 80°: 0.18 standard deviations below that mean. Bent 40° toward the palm it is 25 % weaker. The laboratory's curve, with every muscle fully active, is 4 % higher: 394 N at its strongest.
+**Grip strength.** Men squeezed a grip dynamometer with 402 N on average, with a standard deviation of 131 N, with the wrist where they chose to hold it, and about 27 % less with the wrist bent toward the palm (O'Driscoll et al. 1992, as quoted by [McFarland et al. 2023](../appendix/sources.md#mcfarland2023)). Driven as a person drives a maximal effort, its muscles at the voluntary activation of 0.96 ([Stage 3](../muscle/whole-arm-1d.md)), the model's strongest squeeze is 379 N, with the wrist bent back 80°: 0.18 standard deviations below that mean. Bent 40° toward the palm it is 25 % weaker. The laboratory's curve is driven the same way; with every muscle fully active it would be 4 % higher, 394 N at its strongest.
 
 **The fingers close as the wrist bends back.** With every muscle at rest, bending the wrist back stretches the long flexors, and they close the fingers; bending it forward opens them. This is **tenodesis**, and the model shows it ([Knutson et al. 2000, abstract](../appendix/sources.md#knutson2000)). In the model it is abrupt, because the finger joints' own passive stiffness is not there ([Kuo & Deshpande 2012, abstract](../appendix/sources.md#kuo2012)).
 
@@ -79,14 +79,14 @@ The model now squeezes by a law of this kind, the **grip law**:
 
 $$N = \frac{S\,L_\perp}{2w\mu} + \frac{|L_\parallel|}{2},$$
 
-where $L_\perp$ is the load across the squeeze, $L_\parallel$ the load along it and $S = 1.67$ the margin, between the 1.25 and 2 people keep. The squeeze is planned from the move's load ahead of time, and in the curl it leads the load by 11 ms, inside the −12 to +17 ms measured in people lifting and moving objects ([Toma et al. 2020](../appendix/sources.md#toma2020)). If the object slips anyway, a **slip reflex** raises the squeeze 70 ms later by the ratio of the load felt to the load planned; given an object heavier than it expected, the model's hand has its margin back above 1 after 81 ms. For 2 kg held still the law asks 29.8 N, 1.01 N·m at the knuckles, FDS 37.1 N, FDP 36.2 N and the interossei 19.8 N: 3.7 N of the long flexors for every newton held. No measured trace of grip force in a whole-hand grip during an elbow curl has been found to test the curl against.
+where $L_\perp$ is the load across the squeeze, $L_\parallel$ the load along it and $S = 1.67$ the margin, between the 1.25 and 2 people keep. The squeeze is planned from the move's load ahead of time, and in the curl it leads the load by 11 ms, inside the −12 to +17 ms measured in people lifting and moving objects ([Toma et al. 2020](../appendix/sources.md#toma2020)). If the object slips anyway, a **slip reflex** raises the squeeze 70 ms later, over 150 ms, by the ratio of the load felt to the load planned; given an object heavier than it expected, the model's hand has its margin back above 1 after 122 ms. For 2 kg held still the law asks 29.8 N, 1.01 N·m at the knuckles, FDS 37.1 N, FDP 36.2 N and the interossei 19.8 N: 3.7 N of the long flexors for every newton held. No measured trace of grip force in a whole-hand grip during an elbow curl has been found to test the curl against.
 
 ## What this model leaves out
 
 - **The joints of the fingers.** The four fingers bend only at the knuckles, together. FDP's share and the pulleys along each finger need the finger joints.
 - **The thumb.** It is part of the hand's body; its long flexor does not help the grip.
 - **The fingers' own passive stiffness**, which makes tenodesis gradual.
-- **A grip under control of a nervous system.** The grip law is a rule fitted to what people do, not a model of how they learn the load; the reflex's size and rise are chosen.
+- **A grip under control of a nervous system.** The grip law is a rule fitted to what people do, not a model of how they learn the load; the reflex's size is chosen, and its 150 ms rise is the middle of the 100 to 200 ms that the triggered grip responses of a pinch grip last.
 - **Soft pads, as pads.** The handle meets the fingers through a spring of 27 N/mm, the palm and fingers in series as measured on a cylinder handle ([Dong et al. 2013](../appendix/sources.md#dong2013)). Those values were measured vibrating; the stiffness held still is probably lower. Holding 2 kg still, the fingers close 2.0° past the handle's surface.
 - **In the laboratories of earlier chapters**, a weight is still welded to the hand: the simpler step.
 

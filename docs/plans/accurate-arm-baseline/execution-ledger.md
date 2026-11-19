@@ -1483,3 +1483,39 @@ On `worktree-agent-a073540af42b309ad` (base `58c8da5b`). Report: `reports/joint-
   - the wrist split (6 % against 18 %);
   - the membrane's obliquity.
 - Book items: `book-pass-numbers.md`, "From joint round 9".
+
+## 2026-11-19 — Bone round 3, grasp round 4 and the lab fixes (lane X)
+
+On `worktree-agent-a5386f10a579f383d` (base `feature/accurate-arm-baseline` at the cleanup merge, `58c8da5b`). Report: `reports/round-bone3-grasp4-labs.md`.
+
+- **Bone round 3.**
+  - The hand error takes the forearm's twist from the joined frame (`biomech::bone::frame::ForearmFrame`, factorised once). Pronation is held at the model's pronation joint (`PronationHold::Joint`, the radial head), and each station's torque goes on the bone that carries it (`SegmentState::carried_torques`). This is the default; `BoneAssumptions::tubes(set)` gives bone round 2's tubes. Strains are unchanged bit for bit.
+  - Held at the joint, the frame twists 1.61 times the tubes per N·m (central). The committed tissue curl's hand error is 6.35 / 4.12 / 2.77 mm (was 5.66 / 4.01 / 2.72).
+  - The humerus's soft and stiff walls are the CT donors' 2.46 and 5.07 mm; Tingart's ±1 SD is the cross-check.
+- **Grasp round 4 (R21c).**
+  - The floor is a numerical guard: 0.1 of the need across, 3.0 N for 2 kg, below W/2.
+  - The reflex rises over 150 ms (`cole1988`). V7 recovers in 122 ms (was 81).
+  - The ramp latency is recorded, not built: a 0.23 N threshold plus 75 ms fits `johansson1992b` within 0.4 SD (`tools/research/grasp4/ramp_latency.py`).
+  - The line-model 2 kg curl is unchanged by construction.
+- **Labs.**
+  - `weight_curl_stays_in_view…` passes: the view is fitted to the drawn elbow arc (`elbow_arc_points`), so the bent arm fills 0.66 of the view.
+  - `grasp`, `fit-to-person` and `elbow-strength` drive the prime movers at 0.96 (`arney2025`).
+  - `muscle-cross-section` reads the model's 58.7 N/cm²; its register entry for the removed constant is gone.
+  - `two-row-wrist` names the pisiform as its own body.
+- **Chapters:** the quotes these change were updated with their tests, in `muscle/anatomy.md`, `arm/grasp.md`, `arm/scaling.md`, `muscle/whole-arm-1d.md` and `arm/bone-bending.md`. They are listed in `book-pass-numbers.md`. `fit-to-person`'s finding moved: straightening the elbow, not pulling the arm down, now errs the same way for all five men.
+- **Runs:**
+  - the 2 kg tissue curl: **MET** (111.1°, within 1.1° at the end; 7,252 iterations; 1,932 s at a load of 18–30), with its budget as above;
+  - `grasp.rs` 9/9 (V7 122 ms), `atlas_lift.rs` 1/1, `real_elbow.rs` 7/7.
+- **Checks:**
+  - `bone_strain.rs` 11/11; the `biomech` bone unit tests 12/12; the `grip` unit tests 6/6;
+  - `biomech_labs`: all pass but the known `a_held_tendon_keeps_its_leverage…` (model disagreement, unchanged);
+  - `kenoma_desktop`: all pass (142);
+  - clippy (`biomech`, `biomech_arm`, `biomech_labs`, all targets): clean;
+  - `./book/build.sh` built; labcheck: 109 laboratories, 0 failed.
+  - The full workspace run was not repeated. The disk filled (0 bytes free on OrangeCream) during the checks, and the build output was deleted to free it.
+- **For the owner:**
+  - the frame's bending in the strains;
+  - the hold by the pronators once pronation is free;
+  - building the ramp trigger with a measured catch-up size;
+  - the guard's size;
+  - registering `cole1988`, `johansson1992a` and `johansson1992b`.

@@ -113,6 +113,43 @@ pub(super) fn elbow_arc(
     ))
 }
 
+/// Points along the elbow's arc as [`elbow_arc`] draws it for `angle`
+/// degrees, and its centre: the arc itself, not the ball round it, so that
+/// a view fitted to them is not widened behind a bent elbow, where no arc is
+/// drawn.
+pub(super) fn elbow_arc_points(
+    arm: &Arm,
+    kinematics: &Kinematics,
+    angle: f64,
+) -> Option<Vec<Vector3<f64>>> {
+    let (
+        Item::Arc {
+            center,
+            start,
+            axis,
+            angle,
+            radius,
+            ..
+        },
+        _,
+    ) = elbow_arc(arm, kinematics, angle).ok()?
+    else {
+        return None;
+    };
+    let (center, start) = (
+        Vector3::from(center),
+        Vector3::from(start).try_normalize(1e-12)?,
+    );
+    let axis = Unit::try_new(Vector3::from(axis), 1e-12)?;
+    const SAMPLES: u32 = 24;
+    let mut points = vec![center];
+    for k in 0..=SAMPLES {
+        let turn = angle * f64::from(k) / f64::from(SAMPLES);
+        points.push(center + Rotation3::from_axis_angle(&axis, turn) * start * radius);
+    }
+    Some(points)
+}
+
 /// Points that mark out the elbow's arc: its centre and a ball of its radius.
 pub(super) fn elbow_arc_bounds(arm: &Arm, kinematics: &Kinematics) -> Option<Vec<Vector3<f64>>> {
     let elbow = landmark(arm, "elbow_centre", kinematics).ok()?;

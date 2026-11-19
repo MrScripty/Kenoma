@@ -965,3 +965,39 @@ The tissue curl's controller now balances the wrist (`Wrist::Balanced`, the defa
 - **A new section** (R21d's proposal, "Where the load line crosses the joint"): the lever rule (x − u)/(r − u) for two contacts on a free body, T4's statics band of 30.5–55.6 % (the model's mean 36.5 %), and why T4's earlier 50–60 % target could not be met.
 - **A new paragraph on the forearm as a load path** (`joints/real-elbow.md`, or a forearm chapter after R18d): the radius rides up on the ulna under a hand load. The interosseous membrane's central band (toe to 1 mm, then 43.5 N/mm) and the TFCC carry part of the load to the ulna. In the model at neutral alignment, 90°, 134 N: 76.2 % reaches the proximal radius (`pfaeffle2005`: 75 ± 2), the membrane carries 10.5 % (19 %) and the TFCC 6.4 % (6 %). Shepard's gap closes at 109 N (89 N measured). Only once these paths are the default.
 - **Glossary:** **interosseous membrane** (the fibrous sheet between radius and ulna whose central band runs from the radius down to the ulna; check `glossary/joints.md` first); **lever rule** (the share of a load that two supports take, set by where its line falls between them); **pressure film** (a thin sensor between joint surfaces that records pressure above a threshold; the force it reports is the sum of pressure times area where it registers).
+
+## From bone round 3, grasp round 4 and the lab fixes (lane X; `reports/round-bone3-grasp4-labs.md`)
+
+Applied in this round with the tests that quote them (each test's comments keep the old value). Listed here for the book pass to check, and for the items still open.
+
+- **`muscle/anatomy.md`** (lab `muscle-cross-section`, which now reads the arm's 58.7 N/cm²):
+  - :148 the specific tension is the arm's own, 58.7 N/cm², Saul et al.'s method refitted;
+  - :156–:159 the worked example's table, 8.23 × 58.7 = 483 N, about 49 kg; 418 N with the published 50.8;
+  - :169–:176 the steps: 483.0 N; at half the fibre length 966.1 N; 721.0 to 337.8 N over 67–143 %; brachialis 523.6 N; brachioradialis 268.4 N;
+  - :194 the brachialis at 58.7: 524 N (atlas) and 981 N (measured mean);
+  - :215 "This chapter found 483 N"; :232 the summary's 483 N.
+- **`arm/grasp.md`** (lab `grasp`, prime movers at 0.96):
+  - :54 the strongest squeeze 327 N (was 340), the weight 7 % of it;
+  - :55 285 N at 40° of flexion, 379 N at its strongest (were 296 and 394);
+  - :61 the laboratory's curve is driven as a person drives a maximal effort; fully active it would be 394 N;
+  - :82 the reflex raises the squeeze over 150 ms; V7's margin is back above 1 after 122 ms (was 81);
+  - :89 the reflex's rise is the middle of the 100–200 ms that triggered pinch-grip responses last. **Open:** cite `cole1988` with a link once it is registered.
+- **`arm/scaling.md`** (lab `fit-to-person`, at 0.96):
+  - :92–:99 the worked example: 62.29, 69.86, 69.70 N·m, 0.891; 35.12, 39.39, 39.37 N·m, 0.632;
+  - :103 the lab's rule (0.96, no co-contraction);
+  - :111–:116 steps 1–4 and 6: 69.70 against 78.20 N·m (0.891); raising sideways 0.44–0.71, pulling down 0.96–1.11; M4 70.66 N·m (1.014 times M1's); F5 2.33; M2 1.188 → 0.974, the mean 1.006 → 0.890;
+  - :124–:143 the men's and women's tables (every ratio about 4 % lower);
+  - :131 "What the table shows": too weak for all five in raising sideways, straightening the elbow and bending the wrist back. Pulling down, bending the wrist towards the palm and bending the elbow are mixed (M3 and M4; M1–M3; M1, M3 and M4 stronger than the model). Before, pulling down was the same-direction column and straightening the mixed one;
+  - :181 the summary bullet.
+- **`muscle/whole-arm-1d.md`** (lab `elbow-strength`, at 0.96):
+  - :195 the laboratories' rule;
+  - :221–:223 steps 1–3: 74.80 N·m bending (+1.15 SD), 47.20 N·m straightening (−0.30 SD); 58.69 N·m at the model's own size (0.785); 71.63 N·m at 1.6 m;
+  - :229 the strength table's second column stays fully active, now said not to be what the lab shows. Step 4's shares (38 / 24 / 18 %; 38 / 19 %) are unchanged.
+- **`arm/bone-bending.md`** (lab `bone-bending`; the frame in the hand error; the humerus's CT ends):
+  - :33 the soft and stiff humerus walls 2.46 and 5.07 mm, Tingart's ±1 SD the cross-check;
+  - :54 the forearm's turn 1.41° (was 1.31°);
+  - :55 soft 1092 / 1077 µε, 14.6 mm; stiff 530 / 609 µε, 5.5 mm;
+  - :66 the tissue curl's hand at most 4.1 mm (2.8–6.4 across the range), the line curl's 5.1 mm;
+  - :85 the frame bullet: the hand's twist now comes from the frame held at the joint, 1.6 times the tubes' per N·m.
+- **Elsewhere:** no other chapter quotes the tissue curl's bone budget (searched). The run summary's central hand error on the committed recording is 4.12 mm (was 4.01).
+- **Glossary:** none new. "Slip reflex" (`appendix/glossary/arm.md`:167) could add "over 150 ms".
