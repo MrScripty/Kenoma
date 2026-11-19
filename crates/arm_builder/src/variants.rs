@@ -44,14 +44,16 @@ struct Variant {
     #[serde(default)]
     own_tissue: bool,
     /// Size entries of `spec.toml` replaced (tissue round 14): the line
-    /// muscles' volume factors.
+    /// muscles' volume factors. A variant's own `tissue.json` scales the
+    /// tissue bodies' surfaces by the same factors, as the committed tissue
+    /// does since the owner's ruling of 2026-11-19.
     #[serde(default)]
     sizes: Vec<SizeChange>,
-    /// Build the variant's own `tissue.json` with the tissue bodies'
-    /// surfaces scaled by the same factors (tissue round 14). The committed
-    /// tissue keeps the atlas sizes: the curl with them scaled did not hold.
+    /// Build the variant's own `tissue.json` with the tissue bodies at the
+    /// atlas's sizes, unscaled: the committed tissue before the owner's
+    /// ruling of 2026-11-19 (variant `sizes-atlas`).
     #[serde(default)]
-    tissue_sizes: bool,
+    atlas_sizes: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -137,11 +139,11 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             source,
         })?;
         let options: tissue::Options = variant.tissue.iter().cloned().collect();
-        if !options.is_empty() || variant.own_tissue || variant.tissue_sizes {
-            let sizes = if variant.tissue_sizes {
-                spec::sizes(&spec)
-            } else {
+        if !options.is_empty() || variant.own_tissue || variant.atlas_sizes {
+            let sizes = if variant.atlas_sizes {
                 tissue::Sizes::new()
+            } else {
+                spec::sizes(&spec)
             };
             let extras = tissue::build_variant(
                 atlas,

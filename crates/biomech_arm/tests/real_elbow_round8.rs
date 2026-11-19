@@ -6,7 +6,9 @@
 //!
 //! The re-tests (T1-T6, Geyer, Roth, Solitro) are the long tests of
 //! `real_elbow_round3` and `real_elbow_round5`; `ELBOW_VARIANT` (`flat`,
-//! `narrow`, `rectangle`, `uniform`) switches this round's parts off.
+//! `rectangle`, `uniform`) switches this round's parts off, and `widened`
+//! switches the widening on: it is off by default since the owner's ruling
+//! of 2026-11-19, the flank and the cartilage map on.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
@@ -23,13 +25,18 @@ use common::TestResult;
 
 #[test]
 fn the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map() -> TestResult {
-    let definition: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
+    let narrow: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
+    // By default the notch keeps its fitted width (the owner's ruling of
+    // 2026-11-19); the widened form is carried beside it, as a toggle.
+    assert!(narrow.humeroulnar.widened.is_some());
+    let fitted = narrow.humeroulnar.notch_along;
+    let mut definition = narrow.clone();
+    assert!(definition.humeroulnar.widen());
     let notch = &definition.humeroulnar;
     let flank = notch
         .flank
         .as_ref()
         .ok_or("the trochlea has its lateral flank")?;
-    let fitted = notch.notch_along_fitted.ok_or("the notch was widened")?;
     // The flank starts at the lateral crest, where the fitted notch ended.
     let crest = notch.profile_centre + notch.profile_half_width;
     assert!((flank.start - crest).abs() < 1e-9 && (fitted[1] - crest).abs() < 1e-9);
@@ -37,6 +44,11 @@ fn the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map()
     let widened = notch.notch_along[1] - fitted[1];
     assert!((0.004..0.006).contains(&widened), "widened by {widened} m");
     assert!(notch.outline.is_some());
+    // The same rows' size, widened.
+    let rows = |n: &biomech_arm::real_elbow::HumeroulnarDefinition| {
+        (n.notch_along[1] - n.notch_along[0]) / n.notch_grid[0] as f64
+    };
+    assert!((rows(notch) / rows(&narrow.humeroulnar) - 1.0).abs() < 0.1);
     // The cartilage map: at the olecranon part the notch's layer and the
     // posterior trochlea's make the MULTIS MRI's combined 1.5 mm.
     let layers = notch
@@ -83,6 +95,21 @@ fn the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map()
     assert_eq!(points.len(), notch.notch_grid[0] * notch.notch_grid[1]);
     let idle = points.iter().filter(|point| point.area == 0.0).count();
     assert!(idle > 0 && idle < points.len() / 4, "{idle} idle cells");
+    assert!(elbow.humeroulnar.layers.is_some());
+    // The default, narrow, notch: no cell outside the outline (it trims
+    // only beyond the fitted width), the map on.
+    let elbow = RealElbow::assemble(
+        serde_json::from_str(ATLAS_ARM_JSON)?,
+        narrow.clone(),
+        Tendon::Rigid,
+        &ElbowOptions::default(),
+    )?;
+    let points = &elbow.humeroulnar.points;
+    assert_eq!(
+        points.len(),
+        narrow.humeroulnar.notch_grid[0] * narrow.humeroulnar.notch_grid[1]
+    );
+    assert!(points.iter().all(|point| point.area > 0.0));
     assert!(elbow.humeroulnar.layers.is_some());
     Ok(())
 }

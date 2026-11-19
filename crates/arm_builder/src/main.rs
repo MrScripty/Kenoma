@@ -229,13 +229,15 @@ fn run() -> Result<(), BuildError> {
         return Ok(());
     }
     elbow::build(&atlas, &arm_directory, &definition, &skeleton.frames, check)?;
-    // Tissue round 14: the tissue bodies keep the atlas sizes (the curl
-    // with them scaled did not hold; variant `sizes-tissue`).
+    // The tissue bodies at the line muscles' measured sizes (tissue round
+    // 14's scaling; the default since the owner's ruling of 2026-11-19,
+    // after tissue round 16's curls on them were met). Variant
+    // `sizes-atlas` keeps the atlas sizes.
     tissue::build(
         &atlas,
         &arm_directory,
         &definition,
-        &tissue::Sizes::new(),
+        &spec::sizes(&spec),
         check,
     )
 }

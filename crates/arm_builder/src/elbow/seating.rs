@@ -29,7 +29,7 @@ use biomech_arm::elbow_incongruity::NotchIncongruity;
 use biomech_arm::elbow_layers::NotchOutline;
 use biomech_arm::elbow_seating::{RigidMove, SeatingDefinition};
 use biomech_arm::radial_play::{HeadCentre, OvalHead, RadialPlay};
-use biomech_arm::real_elbow::{DishDefinition, HumeroulnarDefinition};
+use biomech_arm::real_elbow::{DishDefinition, HumeroulnarDefinition, WidenedNotch};
 use nalgebra::{Matrix3, Matrix4, Vector4};
 
 use super::*;
@@ -928,7 +928,6 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
                 .map(|end| round(end - c.hinge.reference_angle)),
         );
         notch.flank = Some(flank);
-        notch.notch_along_fitted = Some(fitted_along);
         notch.notch_along = [fitted_along[0], round(lateral_end)];
         let widened = (lateral_end - fitted_along[0]) / (fitted_along[1] - fitted_along[0]);
         notch.notch_grid[0] = (notch.notch_grid[0] as f64 * widened).round() as usize;
@@ -996,7 +995,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             outline.sort_unstable();
         }
     }
-    let outline_share = (
+    let mut outline_share = (
         outline.len(),
         definition.humeroulnar.notch_grid[0] * definition.humeroulnar.notch_grid[1],
     );
@@ -1012,6 +1011,33 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         lateral::layers(layers_spec, &definition, c.humeral, &triad, &incongruity);
     definition.humeroulnar.layers = Some(notch_layers);
     definition.humeroradial.layers = Some(dish_layers);
+    // The widening is a toggle, off by default (the owner's ruling of
+    // 2026-11-19): the notch keeps its fitted width, the map and the flank
+    // stay, and the widened form is kept for `ELBOW_VARIANT=widened`. The
+    // narrow form is joint round 8's `narrow` (the grid keeps its cells'
+    // size; the outline trims nothing within the fitted width); its
+    // articular outline is measured on the seated ulna's own points.
+    let widened_grid = definition.humeroulnar.notch_grid;
+    if !lateral_spec.widen_notch {
+        let notch = &mut definition.humeroulnar;
+        let widened = WidenedNotch {
+            notch_along: notch.notch_along,
+            notch_grid: notch.notch_grid,
+            articular_cells: notch.articular_cells.take(),
+        };
+        let share = (fitted_along[1] - fitted_along[0]) / (notch.notch_along[1] - notch.notch_along[0]);
+        notch.notch_grid[0] = (notch.notch_grid[0] as f64 * share).round() as usize;
+        notch.notch_along = fitted_along;
+        let narrow = articular_cells(
+            notch,
+            &built.notch.samples,
+            seated_spec.outline.reach_mm * MM,
+            caps,
+        );
+        outline_share = (narrow.len(), notch.notch_grid[0] * notch.notch_grid[1]);
+        notch.articular_cells = Some(narrow);
+        notch.widened = Some(widened);
+    }
     // The radial head's play in its ring, on for the seated elbow.
     let play_spec = &seated_spec.radial_play;
     definition.radial_play = Some(RadialPlay {
@@ -1287,7 +1313,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             seated_spec.outline.tip_cartilage_deg[1],
         ),
         format!(
-            "Trochlea's lateral flank (joint round 8; `tools/research/jr8/`): past the crest of the lateral ridge ({:+.2} mm along the axis, {:.2} mm lateral of the groove) the atlas surface is fitted, over {:.2} mm, as the profile's continuation plus x³-x^{} terms in position times Fourier terms to order {} in angle about the axis (from anterior), to {} surface points sampled {:.2} mm apart (all angles but the humeral shaft above the fossae): root mean square {:.2} mm, against {:.2} mm for the continuation alone. The notch is widened laterally from {:+.2} to {:+.2} mm along the axis ({:.2} mm lateral of the groove, {:.2} times the groove's bony radius of the notch, {:.2} mm; MULTIS donors {}), and its grid to {} × {} cells; {} surface points of the seated ulna face the flank within reach.",
+            "Trochlea's lateral flank (joint round 8; `tools/research/jr8/`): past the crest of the lateral ridge ({:+.2} mm along the axis, {:.2} mm lateral of the groove) the atlas surface is fitted, over {:.2} mm, as the profile's continuation plus x³-x^{} terms in position times Fourier terms to order {} in angle about the axis (from anterior), to {} surface points sampled {:.2} mm apart (all angles but the humeral shaft above the fossae): root mean square {:.2} mm, against {:.2} mm for the continuation alone. The notch widened laterally from {:+.2} to {:+.2} mm along the axis ({:.2} mm lateral of the groove, {:.2} times the groove's bony radius of the notch, {:.2} mm; MULTIS donors {}), its grid {} × {} cells, is {}; {} surface points of the seated ulna face the flank within reach.",
             mm(flank_fit.flank.start),
             mm(flank_fit.flank.start - groove_s),
             mm(flank_fit.flank.length),
@@ -1308,8 +1334,13 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
                 .map(|v| format!("{v:.2}"))
                 .collect::<Vec<_>>()
                 .join(", "),
-            definition.humeroulnar.notch_grid[0],
-            definition.humeroulnar.notch_grid[1],
+            widened_grid[0],
+            widened_grid[1],
+            if lateral_spec.widen_notch {
+                "the built notch"
+            } else {
+                "kept beside the fitted notch as a toggle, off by default (the owner's ruling of 2026-11-19; `widened`)"
+            },
             extension.len(),
         ),
         format!(

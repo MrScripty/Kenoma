@@ -14,8 +14,10 @@
 //!   (joint round 7);
 //! - `flat`: the trochlea's profile continuation instead of its fitted
 //!   lateral flank (joint round 8);
-//! - `narrow`: the notch at its fitted width, not widened laterally to
-//!   MULTIS's extent (joint round 8);
+//! - `widened`: the notch widened laterally to MULTIS's extent (joint round
+//!   8; off by default since the owner's ruling of 2026-11-19);
+//! - `narrow`: the notch at its fitted width, now the default (kept so that
+//!   joint round 8's commands still run);
 //! - `rectangle`: the widened part's whole rectangle bears, not only the
 //!   measured outline (joint round 8);
 //! - `uniform`: one combined cartilage thickness per pair, not the map
@@ -54,16 +56,13 @@ pub fn apply(definition: &mut ElbowDefinition) -> String {
                 definition.humeroradial.layers = None;
             }
             "rectangle" => definition.humeroulnar.outline = None,
-            "narrow" => {
-                let notch = &mut definition.humeroulnar;
-                if let Some(fitted) = notch.notch_along_fitted.take() {
-                    let share =
-                        (fitted[1] - fitted[0]) / (notch.notch_along[1] - notch.notch_along[0]);
-                    notch.notch_grid[0] = (notch.notch_grid[0] as f64 * share).round() as usize;
-                    notch.notch_along = fitted;
-                    notch.outline = None;
-                    notch.articular_cells = None;
-                }
+            // The default since the owner's ruling of 2026-11-19: nothing to do.
+            "narrow" => {}
+            "widened" => {
+                assert!(
+                    definition.humeroulnar.widen(),
+                    "ELBOW_VARIANT part `widened`: the definition has no widened notch"
+                );
             }
             other => match other.split_once(':') {
                 // `olecranon:D` / `coronoid:D`: the notch's arc lengthened

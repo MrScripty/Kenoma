@@ -104,9 +104,14 @@ impl Run {
 
     /// The controller, planning for the end of its activation horizon,
     /// with each tendon reckoned as stretched as it is (which changes
-    /// nothing with rigid tendons).
+    /// nothing with rigid tendons). It asks no muscle for more than a
+    /// person's voluntary activation, 0.96 (`arney2025`; the owner's ruling
+    /// of 2026-11-19): the specific tension was fitted to men who drove
+    /// their muscles so far.
     fn tracking() -> Tracking {
-        Tracking::critically_damped(TRACKING_RATE, ACTIVATION_HORIZON).with_tendons_as_stretched()
+        Tracking::critically_damped(TRACKING_RATE, ACTIVATION_HORIZON)
+            .with_tendons_as_stretched()
+            .with_maximum_activation(biomech_arm::strength::VOLUNTARY)
     }
 
     fn model_state(&self) -> DVector<f64> {
@@ -686,6 +691,11 @@ impl Lab for WeightCurlLab {
             "flash-hogan-1985",
             "The target motion: the smoothest move between two positions.",
         ));
+        cite(
+            &mut sources,
+            "arney2025",
+            "Voluntary activation: the controller asks no muscle for more than 0.96.",
+        );
         Description {
             name: "weight-curl".into(),
             title: "Raising a weight with muscles alone".into(),

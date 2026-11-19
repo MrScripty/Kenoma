@@ -4,9 +4,13 @@
 #
 # Since tissue round 14 a variant may also replace muscles' `size` entries
 # of spec.toml (`[[variants.sizes]]`: the volume factor of the line
-# muscle's peak force), and with `tissue_sizes = true` build its own
-# tissue.json with the tissue bodies' surfaces scaled by the same factors
-# (the committed tissue keeps the atlas sizes).
+# muscle's peak force). A variant that builds its own tissue.json scales
+# the tissue bodies' surfaces by the same factors, as the committed tissue
+# does since the owner's ruling of 2026-11-19 (the measured sizes are the
+# default); with `atlas_sizes = true` it keeps the atlas's sizes instead
+# (variant `sizes-atlas`, the committed tissue before that ruling). Before
+# that ruling variants with tissue options built their bodies at the atlas
+# sizes, so their earlier reports compare against the atlas-sized tissue.
 #
 # `cargo run -p arm_builder -- --variants` builds each variant into
 # models/arm/variants/<name>/ (not committed): its arm.json and
@@ -155,7 +159,7 @@ tissue = ["brachial_fascia_fibres"]
 
 [[variants]]
 name = "vidt-men"
-tissue_sizes = true
+own_tissue = true
 note = "Tissue round 14: the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) in the proportions of vidt2012's ten older men (Table 3, men's means: 178.7, 111.0, 54.2, 41.2 and 369.1 cm3; 75.6 y, 1.76 m, 81.0 kg; MRI) in place of the committed holzbaur2007vol young adults, keeping the atlas man's total of 669.6 cm3. Biceps 1.6 times brachialis, against 1.0 in the young adults. Triceps is within 0.2 per cent of its share and is not scaled. Muscle volume falls with age, but the shares are size free; this variant is the older reference subject (report reports/tissue-round14-defaults.md). It builds its own tissue.json with the bodies scaled likewise."
 
 [[variants.sizes]]
@@ -195,15 +199,19 @@ source = "vidt2012"
 locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Pronator teres (both heads): share 41.2 of 754.2 cm3 = 0.0546; 669.6 x 0.0546 / 17.08 = 2.1417. Elbow set's atlas total 669.6 cm3 kept."
 
 [[variants]]
+name = "sizes-atlas"
+atlas_sizes = true
+note = "The committed tissue before the cleanup pass of 2026-11-19: the tissue bodies at the atlas's sizes (biceps 2.2 times brachialis), with the line muscles at holzbaur2007vol's measured shares. Since the owner's ruling of 2026-11-19 the committed tissue's bodies are scaled to the line muscles' measured sizes (tissue round 14's scaling; tissue round 16's variant sizes-tissue, now the default)."
+
+[[variants]]
 name = "sizes-tissue"
-tissue_sizes = true
-note = "Tissue round 14: the committed line muscles (the elbow set at holzbaur2007vol's young adults' shares) with the tissue bodies' surfaces scaled by the same factors (biceps 0.7426, brachialis 1.6697, brachioradialis 0.7102, pronator teres 1.9734; crates/arm_builder/src/tissue/size.rs). Not committed: the 2 kg curl on these bodies did not hold (peak 102.4 deg with the vertex rule, 81.5 deg binding by area; report reports/tissue-round14-defaults.md)."
+own_tissue = true
+note = "Tissue rounds 14 and 16: the tissue bodies scaled to the line muscles' measured sizes. The committed model since the owner's ruling of 2026-11-19; kept so that the earlier rounds' commands (KENOMA_VARIANT=sizes-tissue) still run, and built as the committed tissue is."
 
 [[variants]]
 name = "sizes-origin"
-tissue_sizes = true
 tissue = ["brachialis_origin"]
-note = "Tissue round 16: sizes-tissue with brachialis bound to the humerus down to Gray's lower limit (option `brachialis_origin`), its distal fibres ending on the superficial aponeurosis close by (R13a section 3)."
+note = "Tissue round 16: the measured sizes (the default since 2026-11-19) with brachialis bound to the humerus down to Gray's lower limit (option `brachialis_origin`), its distal fibres ending on the superficial aponeurosis close by (R13a section 3)."
 
 [[variants]]
 name = "septum"
@@ -217,5 +225,6 @@ note = "Tissue round 16 (roadmap step 2, R18g): the long tendon of biceps not he
 
 [[variants]]
 name = "atlas-origin"
+atlas_sizes = true
 tissue = ["brachialis_origin"]
-note = "Tissue round 16: the committed tissue with brachialis bound down to Gray's lower limit (option `brachialis_origin`)."
+note = "Tissue round 16: the tissue at the atlas sizes (the committed tissue before 2026-11-19) with brachialis bound down to Gray's lower limit (option `brachialis_origin`)."

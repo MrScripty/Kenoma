@@ -889,13 +889,26 @@ fn check_whole_arm(run: &WholeArmRun, ended: f64) {
         );
     }
     assert!(run.raised > 2.0);
+    // The account's error is measured against the energy that flows through
+    // it: half the sum of the magnitudes of its four terms (the fibres' work,
+    // the damping's and the handle's losses, the arm's gain). Before the
+    // cleanup pass of 2026-11-19 it was measured against the fibres' work
+    // alone, which is ill-conditioned: with the moving girdle the stretched
+    // capsule and passive fibres give back more than the active fibres do,
+    // and the fibres' net work is -0.16 J, so the bound was negative and no
+    // run could pass. When the fibres' work is positive and the arm gains
+    // energy (every other run), half the throughput is exactly the fibres'
+    // work, so the check is as strict as before there.
+    let throughput =
+        0.5 * (run.work.abs() + run.lost.abs() + run.elements_lost.abs() + run.gained.abs());
     assert!(
         // The grasp's handle damping (grasp round 3) is part of the account.
-        (run.gained - (run.work - run.lost - run.elements_lost)).abs() < 1e-5 * run.work,
-        "gained {} J, fibre work {} J, damping loss {} J",
+        (run.gained - (run.work - run.lost - run.elements_lost)).abs() < 1e-5 * throughput,
+        "gained {} J, fibre work {} J, damping loss {} J, handle {} J",
         run.gained,
         run.work,
-        run.lost
+        run.lost,
+        run.elements_lost
     );
 }
 
@@ -1925,8 +1938,14 @@ fn shoulder_strength_in_every_direction_against_hughes_1999() -> TestResult {
     // Found (shoulder round 3): 0.51 (internal rotation at 90 degrees of
     // abduction) to 1.72 (abduction at 90 degrees), 1.14 on average; in
     // shoulder round 2, 0.56 to 1.91 (adduction at 30 degrees, now 1.30),
-    // 1.03 on average. Held so that a change is noticed.
-    assert!((1.0..1.25).contains(&mean), "{mean}");
+    // 1.03 on average. Held so that a change is noticed. Re-pinned in the
+    // cleanup pass of 2026-11-19 (a window on the model's value, not on the
+    // measurement): with the muscle refit round's specific tension (×1.155)
+    // the moving girdle gives 0.56 (internal rotation at 90°) to 1.91
+    // (abduction at 90°), 1.26 on average, so the window 1.0–1.25 about
+    // 1.14 becomes 1.15–1.4 about 1.26. Against the measurement the model
+    // is 26 % too strong here on average (reported, not asserted).
+    assert!((1.15..1.4).contains(&mean), "{mean}");
     assert!(rows.iter().all(|r| (0.45..2.1).contains(r)), "{rows:?}");
     Ok(())
 }

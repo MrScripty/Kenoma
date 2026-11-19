@@ -195,6 +195,12 @@ pub struct Tracking {
     /// musculoskeletal simulators keep a small floor; 0.01 is OpenSim's
     /// default minimum activation.
     pub minimum_activation: f64,
+    /// The highest activation the controller asks for: 1 (full) by
+    /// default. A person's maximal voluntary effort reaches less than full
+    /// activation (voluntary activation, about 0.96 in young men's elbow
+    /// flexors, `arney2025`), so a controller standing in for a person may
+    /// be capped there.
+    pub maximum_activation: f64,
     /// Whether, in a model whose tendons stretch, the force each muscle can
     /// give is evaluated with its tendon at the length its present force
     /// stretches it to and stretching at its present rate, rather than at
@@ -219,6 +225,7 @@ impl Tracking {
             damping: 2.0 * rate,
             activation_horizon,
             minimum_activation: 0.01,
+            maximum_activation: 1.0,
             tendons_as_stretched: false,
             stretch_from_present_pose: true,
         }
@@ -230,6 +237,15 @@ impl Tracking {
     pub fn with_tendons_as_stretched(self) -> Self {
         Self {
             tendons_as_stretched: true,
+            ..self
+        }
+    }
+
+    /// The same tracking, asking no muscle for more than `ceiling` (see
+    /// [`Tracking::maximum_activation`]).
+    pub fn with_maximum_activation(self, ceiling: f64) -> Self {
+        Self {
+            maximum_activation: ceiling,
             ..self
         }
     }
@@ -564,6 +580,7 @@ impl Model {
             + self.damping().component_mul(&qd);
 
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);
+        let ceiling = tracking.maximum_activation.clamp(floor, 1.0);
         let paths = self.paths_in(&q, found)?;
         let muscles = self.muscles();
         let (present, paths_now) = present.unwrap_or((&qd, None));
@@ -589,8 +606,8 @@ impl Model {
                 )
             };
             // Force is linear in activation, so the range from the floor to
-            // full activation is described by its two ends.
-            let (resting, full) = (force(floor)?, force(1.0)?);
+            // the ceiling is described by its two ends.
+            let (resting, full) = (force(floor)?, force(ceiling)?);
             passive += &path.moment_arms * resting;
             capacity.set_column(index, &(&path.moment_arms * (full - resting)));
         }
@@ -599,7 +616,7 @@ impl Model {
         let wanted_activations: Vec<f64> = shared
             .activations
             .iter()
-            .map(|fraction| floor + (1.0 - floor) * fraction)
+            .map(|fraction| floor + (ceiling - floor) * fraction)
             .collect();
 
         let excitations = muscles
@@ -733,6 +750,7 @@ impl Model {
                 + self.damping().component_mul(&qd));
 
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);
+        let ceiling = tracking.maximum_activation.clamp(floor, 1.0);
         let paths = self.paths_in(&q, found)?;
         let muscles = self.muscles();
         let (present, paths_now) = present.unwrap_or((&qd, None));
@@ -757,7 +775,7 @@ impl Model {
                     tracking,
                 )
             };
-            let (resting, full) = (force(floor)?, force(1.0)?);
+            let (resting, full) = (force(floor)?, force(ceiling)?);
             passive += &path.moment_arms * resting;
             capacity.set_column(index, &(&selection * &path.moment_arms * (full - resting)));
         }
@@ -765,7 +783,7 @@ impl Model {
         let wanted_activations: Vec<f64> = shared
             .activations
             .iter()
-            .map(|fraction| floor + (1.0 - floor) * fraction)
+            .map(|fraction| floor + (ceiling - floor) * fraction)
             .collect();
         let excitations = muscles
             .iter()

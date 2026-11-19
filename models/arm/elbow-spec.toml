@@ -285,6 +285,13 @@ note = "Derived (joint round 4; R17 section 4). eckstein1994 (read in full) divi
 # The notch's lateral extent from the groove, in groove radii of the notch's
 # bone, in MULTIS donors 005, 006 and 007 (joint round 7).
 notch_lateral_in_r0 = [1.03, 1.15, 1.35]
+# Off by default (the owner's ruling of 2026-11-19): widened, the notch
+# moved no test into its band, cost T6 a pass and turned T3 over the outline
+# from pass to fail (reports/joint-round8.md section 7), and its surface
+# beyond the atlas ulna (0.6-0.9 r0) is constructed. The widened form is
+# written beside the fitted one (`widened`; tests: ELBOW_VARIANT=widened).
+# The flank and the cartilage map stay on.
+widen_notch = false
 notch_source = "multis-simtk"
 notch_note = "Measured (joint round 7, computed there: tools/research/jr7/ct_notch_map.py and notch_shape.py; joint round 8, the owner's approval of 2026-11-19 to widen the notch laterally to its measured extent). On the CT of three MULTIS in vitro arms (CC BY 4.0; schimmoeller2020) the bony notch, sections whose arc is at least 90 degrees about the fitted trochlear axis, reaches 1.03, 1.15 and 1.35 times the groove's bony radius r0 lateral of the groove (9.5, 11.5 and 10.5 mm); medially 1.25, 1.15 and 1.10 r0, which the model's notch already matches (1.28 r0). The model's notch stopped at the atlas trochlea's fitted lateral crest, 0.67 r0. The patch is widened to the donors' mean, 1.18 r0 of the model's groove (r0 = the trochlea's bony groove radius plus its cartilage, the clearance and the notch's mean cartilage, as joint round 7 measured the model). On the humerus's own scale the donors' notches reach 1.21, 1.21 and 1.33 times the humerus's groove radius (tools/research/jr8/humerus_profile.py), the same within the spread."
 # How the MULTIS notch narrows lateral of the groove: at x groove radii
