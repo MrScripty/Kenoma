@@ -13,7 +13,7 @@ use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::{HandleContact, GRASP};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
-use common::hand::{every_10_ms, Hand};
+use common::hand::every_10_ms;
 use common::{moment_arm, pose, strength, TestResult};
 use nalgebra::DVector;
 
@@ -52,7 +52,11 @@ fn an_object_held_in_the_handle_sits_at_the_grip_and_closes_the_fingers_on_it() 
         grasp.joint.reference_angle.to_degrees(),
         off * 1e3
     );
-    assert!(off < 2e-4, "{} mm", off * 1e3);
+    // The fingers' contact turns with them past the closure, so the mean
+    // moves with the squeeze over the contact's stiffness: 0.16 mm at grasp
+    // round 2's 200 N/mm and 34 N, 1.07 mm at the measured 27 N/mm and the
+    // grip law's 31 N (grasp round 3), the fingers closed 2.0° past 61°.
+    assert!(off < 1.2e-3, "{} mm", off * 1e3);
     let mass =
         |definition: &ArmDefinition| -> f64 { definition.bodies.iter().map(|b| b.mass).sum() };
     assert!((mass(&held) - mass(&plain) - 2.0).abs() < 1e-12);
@@ -311,15 +315,23 @@ fn the_fingers_close_as_the_wrist_extends_with_the_muscles_at_rest() -> TestResu
 #[test]
 fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     // A 2 kg object held in the handle with the forearm horizontal: the
-    // friction at the two contacts carries the load across the squeeze only
-    // while the squeeze is at least that load over 2 μ. Statics of the
-    // grasp: the flexors must hold the knuckles' moment of that squeeze.
+    // friction at the two contacts, with the hand's wrap, carries the load
+    // across the squeeze only while the squeeze is at least that load over
+    // 2 w μ; the grip law holds a safety factor S above it (grasp round 3:
+    // S 1.67, μ 0.45, w 1.22). Statics of the grasp: the flexors must hold
+    // the knuckles' moment of that squeeze.
     let arm = grasping_arm()?;
     let handle = HandleContact::of(&arm)?;
     let weight = 2.0 * 9.80665;
-    let squeeze = handle.needed_squeeze(weight);
+    let law = biomech_arm::grasp::GripLaw::default();
+    let squeeze = law.safety * handle.needed_squeeze(weight);
+    let margin = handle.slip_margin(squeeze, weight);
     let moment = squeeze * lever(&arm)?;
-    println!("2 kg: squeeze {squeeze:.1} N (μ 0.29), knuckle moment {moment:.2} N·m");
+    println!(
+        "2 kg: squeeze {squeeze:.1} N (slip limit {:.1} N, margin {margin:.2}), knuckle moment {moment:.2} N·m",
+        handle.needed_squeeze(weight)
+    );
+    assert!((margin - law.safety).abs() < 1e-12);
     // Shared among the closers in proportion to their strength times their
     // leverage (least squared activation), FDS + FDP must give it.
     let q = with_grasp(
@@ -365,17 +377,50 @@ fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     );
     // R18e's derived band for 2 kg is 29 to 76 N of FDS + FDP (1.5 to 3.9 N
     // of tendon force per newton of load, kursa2005 at the top; section
-    // 7.2). With the squeeze friction needs at μ 0.29 the model asks 83 N,
-    // 4.2 N per newton: above the band by 8 per cent, held here so that a
-    // change is noticed. FDP:FDS is 0.98, not the 1.6 measured in vivo
-    // (kursa2005): with the joints beyond the knuckles lumped, FDP's
-    // reason to work harder, the distal joint it alone flexes, is not in
-    // the model (stage H2).
+    // 7.2). With the squeeze friction needed at μ 0.29 and no margin (grasp
+    // round 2) the model asked 83 N, 4.2 N per newton, 8 per cent above the
+    // band. With the grip law's margin, the palm's friction and the wrap
+    // (grasp round 3) it asks 3.7 N per newton, inside the band near its
+    // top. FDP:FDS is 0.98, not the 1.6 measured in vivo (kursa2005): with
+    // the joints beyond the knuckles lumped, FDP's reason to work harder,
+    // the distal joint it alone flexes, is not in the model (stage H2).
     let per_newton = (flexors.0 + flexors.1) / weight;
     println!("FDS + FDP per newton of load: {per_newton:.2}");
-    assert!((3.9..=4.5).contains(&per_newton), "{per_newton:.2}");
+    assert!((1.5..=3.9).contains(&per_newton), "{per_newton:.2}");
     assert!((0.9..=1.1).contains(&ratio), "FDP:FDS {ratio:.2}");
     Ok(())
+}
+
+/// How the curl holds its weight.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Squeeze {
+    /// Welded to the hand at the grip (`KENOMA_HAND=welded`).
+    Welded,
+    /// In the grasp at a constant squeeze, the largest friction needs
+    /// through the curl with no margin (grasp round 2; `KENOMA_GRIP=constant`).
+    Constant,
+    /// In the grasp with the squeeze R19b's grip law plans (grasp round 3).
+    Law,
+    /// In the grasp with the squeeze the law plans for an object of this
+    /// many kilograms, while it is twice as heavy, with the slip reflex: an
+    /// object heavier than it looks (`gordon1991`'s size-weight illusion).
+    Expecting(f64),
+}
+
+/// One accepted step of a curl in the grasp.
+#[derive(Clone, Copy, Debug)]
+struct Sample {
+    time: f64,
+    elbow: f64,
+    /// The load across and along the squeeze (N), the squeeze the law wants
+    /// then (N; the constant one for `Squeeze::Constant`), the handle's
+    /// squeeze (N), the weaker contact's margin, and FDS + FDP (N).
+    across: f64,
+    along: f64,
+    wanted: f64,
+    squeeze: f64,
+    margin: f64,
+    flexors: f64,
 }
 
 /// What one curl of `atlas_lift.rs` did (rigid tendons).
@@ -385,9 +430,11 @@ struct CurlRun {
     /// from its last target, in degrees.
     strayed: f64,
     ended: f64,
-    /// Least squeeze over the squeeze friction needs then (1 is the edge of
-    /// slipping); `None` with the weight welded to the hand.
+    /// Least margin of the weaker contact against slipping (1 is the edge
+    /// of slipping; `HandleContact::contact_margin`) over the curl, and
+    /// over the hold after it; `None` with the weight welded to the hand.
     least_margin: Option<f64>,
+    hold_margin: Option<(f64, f64)>,
     /// Least and largest tension, in newtons: FDS (both parts) and FDP
     /// together; FDS; FDP; the interossei; the long finger extensors.
     flexors: (f64, f64),
@@ -403,6 +450,10 @@ struct CurlRun {
     /// knuckles (FDS's humeral head among them), N·m.
     finger_muscles_at_elbow: (f64, f64),
     steps: usize,
+    /// Every accepted step, in the grasp.
+    samples: Vec<Sample>,
+    /// When the slip reflex fired and by what factor.
+    reflex: Option<(f64, f64)>,
 }
 
 /// The muscles of the arm with the grasp whose moment arm about
@@ -425,17 +476,18 @@ fn crossing(coordinate: &str) -> Result<Vec<String>, Box<dyn Error>> {
 }
 
 /// The curl of `atlas_lift.rs` (elbow 20° to 110° in 1 s, held 0.5 s, every
-/// other joint of the arm held), the weight held as `hand` says. In the
-/// grasp the grasp is free: the controller that tracks every coordinate
-/// (`Model::track_ahead`) keeps the fingers closed on the handle with the
-/// squeeze planned for the motion's largest load, counting the handle's
-/// push (`HandleContact::counted_by_controller`).
-fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
+/// other joint of the arm held), 2 kg held as `squeeze` says. In the grasp
+/// the grasp is free: the controller that tracks every coordinate
+/// (`Model::track_ahead`) keeps the fingers closed on the handle, counting
+/// the handle's push (`HandleContact::counted_by_controller`); with the
+/// grip law, the grasp's target follows the planned squeeze
+/// (`GripPlan::steer`).
+fn curl(squeeze: Squeeze) -> Result<CurlRun, Box<dyn Error>> {
     use biomech::integrate::{tr_bdf2, Tolerance};
     use biomech::joint::SkeletonState;
     use biomech::model::{ModelError, PathMemo};
     use biomech::task::{minimum_jerk, Target, Tracking};
-    use biomech_arm::grasp::planned_squeeze;
+    use biomech_arm::grasp::{handle_load, planned_squeeze, GripLaw, GripReflex};
     use biomech_arm::ArmError;
 
     const LOAD: f64 = 2.0;
@@ -457,16 +509,50 @@ fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
         q[elbow] = from + (to - from) * minimum_jerk(t / duration).0;
         Ok(q)
     };
-    let definition = match hand {
-        Hand::Welded => held.carrying("grip", LOAD)?,
-        Hand::Grasp => held.grasping_through(LOAD, motion, &every_10_ms(duration + hold))?,
+    let times = every_10_ms(duration + hold);
+    let law = GripLaw::default().for_movement(duration);
+    let (definition, plan) = match squeeze {
+        Squeeze::Welded => (held.carrying("grip", LOAD)?, None),
+        Squeeze::Constant => (held.grasping_through(LOAD, motion, &times)?, None),
+        Squeeze::Law => {
+            let (definition, plan) = held.grasping_with(LOAD, motion, &times, &law)?;
+            (definition, Some(plan))
+        }
+        Squeeze::Expecting(expected) => {
+            // Planned for the object as it looks; the fingers closed on the
+            // squeeze that plan starts with; the object as it is.
+            let planning = Arm::assemble(held.clone().with_grasp()?, Tendon::Rigid)?;
+            let plan = law.plan(&planning, expected, |t| motion(&planning, t), &times)?;
+            let first = plan.planned_squeeze(0.0);
+            (held.grasping_squeezing(LOAD, first)?, Some(plan))
+        }
     };
     let arm = Arm::assemble(definition, Tendon::Rigid)?;
     let coordinates = arm.coordinates.len();
     let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
-    let handle = match hand {
-        Hand::Grasp => Some(HandleContact::of(&arm)?),
-        Hand::Welded => None,
+    let grasp = arm.coordinate(GRASP);
+    let handle = match squeeze {
+        Squeeze::Welded => None,
+        _ => Some(HandleContact::of(&arm)?),
+    };
+    let constant = match squeeze {
+        Squeeze::Constant => planned_squeeze(&arm, LOAD, |t| motion(&arm, t), &times)?,
+        _ => 0.0,
+    };
+    let reflex = GripReflex::new(&law);
+    let reflexes = matches!(squeeze, Squeeze::Expecting(_));
+    let ratio = match squeeze {
+        Squeeze::Expecting(expected) => LOAD / expected,
+        _ => 1.0,
+    };
+    let steer = |mut target: Target, t: f64| -> Target {
+        if let (Some(plan), Some(index)) = (&plan, grasp) {
+            let (q, qd, qdd) = plan.angle(t, reflexes.then_some(&reflex));
+            target.q[index] = q;
+            target.qd[index] = qd;
+            target.qdd[index] = qdd;
+        }
+        target
     };
     let model = arm
         .model
@@ -485,9 +571,12 @@ fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
     let start = model.pack(&start_q, &rest, &holding, &[])?;
     let mut paths = PathMemo::new(&model);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
-        let target = Target::minimum_jerk(&start_q, &end_q, duration, t);
-        let ahead =
-            Target::minimum_jerk(&start_q, &end_q, duration, t + tracking.activation_horizon);
+        let target = steer(Target::minimum_jerk(&start_q, &end_q, duration, t), t);
+        let horizon = t + tracking.activation_horizon;
+        let ahead = steer(
+            Target::minimum_jerk(&start_q, &end_q, duration, horizon),
+            horizon,
+        );
         let command = paths.track_ahead(y, &target, &ahead, tracking)?;
         Ok(paths.evaluate(y, &command.excitations)?.derivative)
     };
@@ -500,6 +589,7 @@ fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
         strayed: 0.0,
         ended: 0.0,
         least_margin: handle.as_ref().map(|_| f64::INFINITY),
+        hold_margin: handle.as_ref().map(|_| empty),
         flexors: empty,
         superficialis: empty,
         profundus: empty,
@@ -509,6 +599,8 @@ fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
         across_elbow: 0.0,
         finger_muscles_at_elbow: empty,
         steps: 0,
+        samples: Vec::new(),
+        reflex: None,
     };
     let mut failure: Option<String> = None;
     let mut observe = |t: f64, y: &DVector<f64>| {
@@ -518,18 +610,6 @@ fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
             run.strayed = run
                 .strayed
                 .max((parts.q[elbow] - target.q[elbow]).abs().to_degrees());
-            if let (Some(handle), Some(margin)) = (&handle, run.least_margin.as_mut()) {
-                let kinematics = model.skeleton().kinematics(&parts.q)?;
-                let state = SkeletonState {
-                    skeleton: model.skeleton(),
-                    q: &parts.q,
-                    kinematics: &kinematics,
-                    motion: None,
-                };
-                let squeeze = handle.state(&state)?.normal_force;
-                let needed = planned_squeeze(&arm, LOAD, |time| motion(&arm, time), &[t])?;
-                *margin = margin.min(squeeze / needed);
-            }
             let report = model.evaluate(y, &vec![0.0; count])?;
             let tension = |pick: &dyn Fn(&str) -> bool| -> f64 {
                 names
@@ -541,6 +621,44 @@ fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
             };
             let fds = tension(&|name| name.starts_with("flexor_digitorum_superficialis"));
             let fdp = tension(&|name| name == "flexor_digitorum_profundus");
+            if let Some(handle) = &handle {
+                let kinematics = model.skeleton().kinematics(&parts.q)?;
+                let state = SkeletonState {
+                    skeleton: model.skeleton(),
+                    q: &parts.q,
+                    kinematics: &kinematics,
+                    motion: None,
+                };
+                let normal = handle.state(&state)?.normal_force;
+                // The load the object puts on the handle, from the motion
+                // the arm tracks (it strays from it by hundredths of a
+                // degree).
+                let (across, along) = handle_load(&arm, LOAD, |time| motion(&arm, time), t)?;
+                let margin = handle.contact_margin(normal, across, along);
+                if let Some(least) = run.least_margin.as_mut() {
+                    *least = least.min(margin);
+                }
+                if t >= duration {
+                    run.hold_margin = run.hold_margin.map(|range| span(range, margin));
+                }
+                if reflexes && reflex.observe(t, margin, ratio) {
+                    run.reflex = reflex.fired();
+                }
+                let wanted = match &plan {
+                    Some(plan) => plan.squeeze(t, reflexes.then_some(&reflex)),
+                    None => constant,
+                };
+                run.samples.push(Sample {
+                    time: t,
+                    elbow: parts.q[elbow].to_degrees(),
+                    across,
+                    along,
+                    wanted,
+                    squeeze: normal,
+                    margin,
+                    flexors: fds + fdp,
+                });
+            }
             run.flexors = span(run.flexors, fds + fdp);
             run.superficialis = span(run.superficialis, fds);
             run.profundus = span(run.profundus, fdp);
@@ -601,53 +719,217 @@ fn curl(hand: Hand) -> Result<CurlRun, Box<dyn Error>> {
     Ok(run)
 }
 
+/// `value` of the samples at `time`, linearly between accepted steps.
+fn at(samples: &[Sample], time: f64, value: impl Fn(&Sample) -> f64) -> f64 {
+    let after = samples
+        .partition_point(|s| s.time < time)
+        .min(samples.len() - 1);
+    if after == 0 {
+        return value(&samples[0]);
+    }
+    let (a, b) = (&samples[after - 1], &samples[after]);
+    let share = ((time - a.time) / (b.time - a.time)).clamp(0.0, 1.0);
+    value(a) + share * (value(b) - value(a))
+}
+
+/// Pearson correlation of two equally long series.
+fn correlation(x: &[f64], y: &[f64]) -> f64 {
+    let n = x.len() as f64;
+    let (mx, my) = (x.iter().sum::<f64>() / n, y.iter().sum::<f64>() / n);
+    let (mut sxy, mut sxx, mut syy) = (0.0, 0.0, 0.0);
+    for (a, b) in x.iter().zip(y) {
+        sxy += (a - mx) * (b - my);
+        sxx += (a - mx) * (a - mx);
+        syy += (b - my) * (b - my);
+    }
+    sxy / (sxx * syy).sqrt()
+}
+
+/// The lag (s, positive when the squeeze leads) at which the squeeze best
+/// correlates with `load` over `[from, to]`, within ±50 ms, by 1 ms, and
+/// that correlation.
+fn lag(samples: &[Sample], load: impl Fn(&Sample) -> f64, from: f64, to: f64) -> (f64, f64) {
+    let grid: Vec<f64> = (0..)
+        .map(|i| from + f64::from(i) * 1e-3)
+        .take_while(|t| *t <= to)
+        .collect();
+    let load_at: Vec<f64> = grid.iter().map(|&t| at(samples, t, &load)).collect();
+    let mut best = (0.0, f64::NEG_INFINITY);
+    for shift in -50..=50 {
+        let lead = f64::from(shift) * 1e-3;
+        // The squeeze at t - lead against the load at t: a squeeze that
+        // leads the load matches it at an earlier time.
+        let squeeze: Vec<f64> = grid
+            .iter()
+            .map(|&t| at(samples, t - lead, |s| s.squeeze))
+            .collect();
+        let r = correlation(&squeeze, &load_at);
+        if r > best.1 {
+            best = (lead, r);
+        }
+    }
+    best
+}
+
+fn print_curl(name: &str, run: &CurlRun) {
+    println!(
+        "{name}: elbow strayed {:.3}°, ended {:+.4}°; least margin {:?}, in the hold {:?}; \
+         FDS + FDP {:.1}-{:.1} N (FDS {:.1}-{:.1}, FDP {:.1}-{:.1}); interossei {:.1}-{:.1} N; \
+         long finger extensors {:.1}-{:.1} N; tension across the wrist up to {:.1} N, \
+         across the elbow up to {:.1} N; finger muscles' elbow moment {:.3} to {:.3} N·m; {} steps",
+        run.strayed,
+        run.ended,
+        run.least_margin,
+        run.hold_margin,
+        run.flexors.0,
+        run.flexors.1,
+        run.superficialis.0,
+        run.superficialis.1,
+        run.profundus.0,
+        run.profundus.1,
+        run.interossei.0,
+        run.interossei.1,
+        run.extensors.0,
+        run.extensors.1,
+        run.across_wrist,
+        run.across_elbow,
+        run.finger_muscles_at_elbow.0,
+        run.finger_muscles_at_elbow.1,
+        run.steps
+    );
+}
+
+fn print_trace(run: &CurlRun) {
+    if run.samples.is_empty() {
+        return;
+    }
+    println!(
+        "t s | elbow ° | load across, along N | squeeze wanted, held N | margin | FDS + FDP N"
+    );
+    for step in 0..=15 {
+        let t = f64::from(step) * 0.1;
+        println!(
+            "{t:.1} | {:.1} | {:.1}, {:+.1} | {:.1}, {:.1} | {:.2} | {:.1}",
+            at(&run.samples, t, |s| s.elbow),
+            at(&run.samples, t, |s| s.across),
+            at(&run.samples, t, |s| s.along),
+            at(&run.samples, t, |s| s.wanted),
+            at(&run.samples, t, |s| s.squeeze),
+            at(&run.samples, t, |s| s.margin),
+            at(&run.samples, t, |s| s.flexors),
+        );
+    }
+}
+
 #[test]
 fn the_arm_curls_two_kilograms_held_by_friction() -> TestResult {
     // The curl of `atlas_lift.rs` with the object held in the handle, the
-    // default since grasp round 2, beside the same curl with the weight
-    // welded to the hand (`KENOMA_HAND=welded` elsewhere). In the grasp the
-    // finger flexors are loaded, by the controller that tracks every
-    // coordinate, and the object never slips.
-    let grasped = curl(Hand::Grasp)?;
-    let welded = curl(Hand::Welded)?;
-    for (name, run) in [("grasp", &grasped), ("welded", &welded)] {
-        println!(
-            "{name}: elbow strayed {:.3}°, ended {:+.4}°; least friction margin {:?}; \
-             FDS + FDP {:.1}-{:.1} N (FDS {:.1}-{:.1}, FDP {:.1}-{:.1}); interossei {:.1}-{:.1} N; \
-             long finger extensors {:.1}-{:.1} N; tension across the wrist up to {:.1} N, \
-             across the elbow up to {:.1} N; finger muscles' elbow moment {:.3} to {:.3} N·m; {} steps",
-            run.strayed,
-            run.ended,
-            run.least_margin,
-            run.flexors.0,
-            run.flexors.1,
-            run.superficialis.0,
-            run.superficialis.1,
-            run.profundus.0,
-            run.profundus.1,
-            run.interossei.0,
-            run.interossei.1,
-            run.extensors.0,
-            run.extensors.1,
-            run.across_wrist,
-            run.across_elbow,
-            run.finger_muscles_at_elbow.0,
-            run.finger_muscles_at_elbow.1,
-            run.steps
-        );
+    // default since grasp round 2, its squeeze following the load by R19b's
+    // grip law since grasp round 3, beside the same curl at grasp round 2's
+    // constant squeeze and with the weight welded to the hand
+    // (`KENOMA_HAND=welded` elsewhere). In the grasp the finger flexors are
+    // loaded, by the controller that tracks every coordinate, and the
+    // object never slips.
+    let law = curl(Squeeze::Law)?;
+    let constant = curl(Squeeze::Constant)?;
+    let welded = curl(Squeeze::Welded)?;
+    for (name, run) in [
+        ("grip law", &law),
+        ("constant squeeze", &constant),
+        ("welded", &welded),
+    ] {
+        print_curl(name, run);
     }
-    let margin = grasped.least_margin.ok_or("no handle")?;
+    println!("The grip law through the curl:");
+    print_trace(&law);
+    let margin = law.least_margin.ok_or("no handle")?;
     assert!(margin >= 1.0, "the object slipped (margin {margin:.3})");
-    assert!(grasped.strayed < 0.1, "strayed {:.3}°", grasped.strayed);
+    let constant_margin = constant.least_margin.ok_or("no handle")?;
+    assert!(constant_margin >= 0.99, "margin {constant_margin:.3}");
+    assert!(law.strayed < 0.1, "strayed {:.3}°", law.strayed);
     assert!(
-        grasped.flexors.0 > 20.0,
+        law.flexors.0 > 10.0,
         "the finger flexors carry {:.1} N",
-        grasped.flexors.0
+        law.flexors.0
     );
+    // The squeeze follows the load: with the forearm raised the load across
+    // the squeeze is about half what it is with the forearm low, and the
+    // flexors carry about what the welded hand asks of them for the elbow
+    // (33-38 N against 33 N); with the forearm low they carry nearly four
+    // times as much.
     assert!(
-        grasped.flexors.0 > welded.flexors.1,
-        "the welded hand loads the finger flexors as much ({:.1} N)",
+        law.flexors.0 > welded.flexors.0 && law.flexors.1 > 3.0 * welded.flexors.1,
+        "the welded hand loads the finger flexors {:.1}-{:.1} N",
+        welded.flexors.0,
         welded.flexors.1
     );
+    Ok(())
+}
+
+#[test]
+fn the_grip_follows_the_load_with_a_measured_margin() -> TestResult {
+    // R19b's validation targets in the 2 kg curl (section 6.2).
+    // V1: held still, the squeeze is S = 1.25-2.0 times the slip limit
+    // (hiramatsu2015); the law asks 1.67.
+    // V3: grip peaks with load: the cross-correlation lag of grip on load is
+    // -12 ms going up to +17 ms going down (toma2020, 400 g, vertical
+    // moves); the law plans it at 0, and what the arm does lags only by the
+    // controller's tracking of the grasp.
+    // Grip follows load: r > 0.9 (a chosen threshold, R19b V2).
+    let run = curl(Squeeze::Law)?;
+    let (low, high) = run.hold_margin.ok_or("no handle")?;
+    println!("V1: margin in the hold {low:.3}-{high:.3} (measured 1.25-2.0)");
+    assert!(low >= 1.25 && high <= 2.0, "{low:.3}-{high:.3}");
+    let law = biomech_arm::grasp::GripLaw::default();
+    let need = |s: &Sample| s.across * law.safety / (2.0 * 1.22 * 0.45) + s.along.abs() / 2.0;
+    let (shift, r) = lag(&run.samples, need, 0.05, 1.45);
+    let (_, r_across) = lag(&run.samples, |s| s.across, 0.05, 1.45);
+    let (shift_planned, r_planned) = lag(&run.samples, |s| s.wanted, 0.05, 1.45);
+    println!(
+        "V3: the squeeze against the law's need leads by {:+.0} ms (r {r:.4}); against the planned squeeze by {:+.0} ms (r {r_planned:.4}); against the load across alone r {r_across:.3}",
+        shift * 1e3,
+        shift_planned * 1e3
+    );
+    assert!(r > 0.9, "r {r:.3}");
+    assert!(
+        (-0.015..=0.020).contains(&shift),
+        "lag {:.0} ms",
+        shift * 1e3
+    );
+    Ok(())
+}
+
+#[test]
+fn an_object_heavier_than_it_looks_slips_and_the_reflex_recovers_the_grip() -> TestResult {
+    // R19b V7: an unplanned load makes the grip slip; a reflex raises the
+    // grip 60-80 ms later (johansson1987: 74 ± 9 ms) and the raised ratio is
+    // kept. Here the grip is planned for 1 kg while 2 kg is held
+    // (gordon1991: forces are first scaled to the expected weight). The
+    // margin starts below 1; the reflex fires on the first accepted step,
+    // raises the squeeze by the ratio of the loads after 70 ms over 50 ms
+    // (chosen), and the margin must be back above 1 within 70-200 ms of the
+    // slip (willemet2025: a median of 192 ms to a load step).
+    let run = curl(Squeeze::Expecting(1.0))?;
+    print_curl("expecting 1 kg", &run);
+    print_trace(&run);
+    let (fired, factor) = run.reflex.ok_or("the reflex did not fire")?;
+    let recovered = run
+        .samples
+        .iter()
+        .find(|s| s.time > fired && s.margin >= 1.0)
+        .map(|s| s.time - fired)
+        .ok_or("the grip never recovered")?;
+    let after: f64 = run
+        .samples
+        .iter()
+        .filter(|s| s.time > fired + recovered)
+        .map(|s| s.margin)
+        .fold(f64::INFINITY, f64::min);
+    println!(
+        "V7: slipped at {fired:.3} s; the reflex raised the squeeze {factor:.2} times; margin back above 1 after {:.0} ms; least margin after {after:.3}",
+        recovered * 1e3
+    );
+    assert!((0.070..=0.200).contains(&recovered), "{recovered:.3} s");
+    assert!(after >= 1.0, "slipped again ({after:.3})");
     Ok(())
 }

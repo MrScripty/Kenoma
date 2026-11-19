@@ -255,10 +255,12 @@ tendons = [
 intrinsic = { name = "interossei", pcsa_m2 = 6.71e-4, optimal_fibre_length_m = 0.025, moment_arm_m = 0.0066, origin_m = 0.035, insertion_m = 0.015, tendon = "forearm", source = "jacobson1992", note = "The seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). Fibre length about 25 mm and MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out." }
 handle_diameter_m = 0.048
 handle_note = "Chosen. A cylinder 48 mm across, the size of the dynamometer handle in the ARMS hand model's grip simulation (mcfarland2023, as R18e section 7.4 reads it), centred at the grip landmark and lying across the palm along the knuckles' axis."
-friction = 0.29
-friction_note = "Skin on the dynamometer handle, as the ARMS hand model uses it (mcfarland2023, Table I, citing Tomlinson 2007, Li 2012 and Pawlaczyk 2013; secondary, R18e section 5.2)."
-contact_stiffness = 2.0e5
-contact_note = "Chosen. No measurement of the palm and finger pads' stiffness against a handle was found (R18e section 5.2). 200 N/mm lets the fingers sink 2 mm into the handle at the mean measured grip of 402 N, stiff against the muscles' own compliance; damped critically on the fingers' inertia about the knuckles."
+friction = 0.45
+friction_note = "Composite (judgement, R19b section 3.3; owner's decision of 2026-11-19): dry or natural palm and fingers on a smooth metal or hard plastic handle, static, 0.45 (range 0.3 to 0.8). Fingertip pulp 0.33 to 0.6 static (buchholz1988, seo2009b), bare palm on aluminium 0.80 (seo2010, tilt, 8 adults), sliding 0.25 to 0.34 (tomlinson2009). Before grasp round 3: 0.29, a sliding fingertip value (mcfarland2023, Table I, secondary)."
+wrap = 1.22
+wrap_note = "Derived (R19b section 1.3). Round a 48 mm cylinder held by the whole hand the normal forces sum to 2.43 times the grip a split handle measures (welcome2004, 10 men); friction capacity 2.43 mu N against the two contacts' 2 mu N is a factor of 1.22."
+contact_stiffness = 2.7e4
+contact_note = "Measured (R19b section 4; owner's decision of 2026-11-19): the whole hand on a cylinder handle at 30 N grip, palm side 35.9 to 37.7 N/mm and finger side 100 to 114 N/mm (dong2013, vibration-identified, linear), in series 27.4 N/mm, taken as 27 N/mm (range 20 to 60). Dong's values are dynamic; the quasi-static stiffness is probably lower (judgement). Damped critically on the fingers' inertia about the knuckles, as before (dong2013 measured 56 to 74 N s/m). Before grasp round 3: 200 N/mm, chosen."
 
 # ---------------------------------------------------------------------------
 # A model that paths are borrowed from for a muscle the atlas does not draw.

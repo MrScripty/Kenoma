@@ -20,8 +20,12 @@ here" comes from `r18f_bones.py`. It prints each computed value beside the value
 | `reference/measurements/c_holzbaur2007mom_table1_max_isometric_moments.csv` | repository | sha256 `fdb069bed26f722b6fc2bf1ec2d5ba50aade8c63844cbfba484651b1fea68338` |
 | Numbers printed in papers | numbers only | written in the script beside their source id and read depth |
 
-If `arm.json` is rebuilt, the sha256 check stops the script; the model-comparison and load-case
-numbers would then need re-deriving.
+`arm.json` and the csv are read as they were in commit `68328eee` (2026-11-18), the commit
+this script was written against, through `git show` (bone round 2, owner's item 5): the model
+has changed since (separate ulna and radius masses, among others), and the report's numbers
+are kept reproducible. A working-tree file is used instead only while it still has the
+sha256 above (for example in an export without git history). The script needs `git` and the
+repository's history for that commit otherwise.
 
 **Expected output.** `146 of 146 values match the report`.
 
