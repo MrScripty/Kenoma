@@ -1,6 +1,8 @@
 //! How big the elbow's muscles are in the two arms of the model: the tissue
-//! arm, whose nine bodies keep the atlas's sizes, and the line model, whose
-//! elbow muscles take their measured shares of the elbow set. A muscle's
+//! arm, whose nine bodies are scaled to the measured shares of the elbow
+//! set since the cleanup pass of 2026-11-19 (the atlas's sizes are variant
+//! `sizes-atlas`), and the line model, whose elbow muscles take the same
+//! shares. A muscle's
 //! strength is its volume over its fibre length times one specific tension,
 //! so a share of the volume is a share of the strength.
 
@@ -65,7 +67,7 @@ pub(crate) struct Row {
 }
 
 /// The five rows in both arms. A head with a tissue body has the body's
-/// strength in the tissue arm (`line_peak_force`, from its atlas volume);
+/// strength in the tissue arm (`line_peak_force`, from its body's volume);
 /// a head without one (the ulnar head of pronator teres) pulls there as a
 /// line, at the line model's strength.
 pub(crate) fn rows(arm: &Arm, tissue: &TissueDefinition) -> Result<Vec<Row>, LabError> {
@@ -198,10 +200,11 @@ impl Lab for ElbowSetSizesLab {
         Description {
             name: "elbow-set-sizes".into(),
             title: "The elbow's muscles in the two arms".into(),
-            summary: "The tissue arm's nine bodies keep the sizes the atlas draws; the line \
-                      model gives the elbow's muscles their measured shares of the set. The plot \
-                      sets each muscle's share in both against the measured share. The bodies \
-                      are drawn as the atlas made them, in its pose; nothing moves."
+            summary: "The tissue arm's nine bodies and the line model both give the elbow's \
+                      muscles their measured shares of the set: the bodies are the atlas's \
+                      shapes scaled across their length to the measured volumes. The plot sets \
+                      each muscle's share in both against the measured share. The bodies are \
+                      drawn in the atlas's pose; nothing moves."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![plot_spec(
@@ -315,7 +318,7 @@ impl Lab for ElbowSetSizesLab {
             plots: vec![PlotData {
                 name: "shares".into(),
                 series: vec![
-                    model_series("Tissue arm (the atlas's sizes)", points(|r| r.tissue_share)),
+                    model_series("Tissue arm (measured sizes)", points(|r| r.tissue_share)),
                     model_series("Line model (measured shares)", points(|r| r.line_share)),
                     measured_series(
                         "Measured, one SD either side of the mean",
