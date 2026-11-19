@@ -7,7 +7,7 @@
 //! object would slip (`hiramatsu2015`, `toma2020`, `flanagan1993b`; R19b
 //! sections 1–2). The law, for the lumped grasp's handle:
 //!
-//! N(t) = clamp( S · L⊥(t + τ) / (2 w μ) + |L∥(t + τ)| / 2 + N₀ , N_min , N_max )
+//! N(t) = clamp( S · L⊥(t + τ) / (2 w μ) + |L∥(t + τ)| / 2 + N₀ , N_guard , N_max )
 //!
 //! - L⊥ and L∥: the object's load, its mass times its acceleration less
 //!   gravity, across the squeeze (held by friction) and along it
@@ -26,17 +26,35 @@
 //!   `tools/research/grasp3/white2015_digitise.py`: as a load the offset
 //!   is m (19.52 f − 11.08) N/kg, nothing below 0.57 Hz, and the law turns it
 //!   into squeeze with its own gain.
-//! - N_min: **chosen**, unsourced: half the squeeze the weight would need
-//!   across the squeeze. A person does not let go of a held weight as it
-//!   turns in the hand, but how much grip remains is not measured.
+//! - N_guard: a **numerical guard, not physiology** (grasp round 4, after
+//!   R21c). No measured grip floor tied to the object's weight exists: in
+//!   the precision-grip data the grip follows the margin law down to almost
+//!   zero load, with a small absolute margin (`hiramatsu2015`; R21c section
+//!   1), and no power-grip value was found. The guard only keeps the
+//!   squeeze positive, so that the contact and the grasp's target stay
+//!   defined, when a planned load across the squeeze vanishes. It is a
+//!   tenth of the squeeze the weight would need across the squeeze
+//!   ([`GUARD`]): 3.0 N for 2 kg at μ 0.45, under a third of the least a
+//!   still weight in any orientation asks (W/2, 9.8 N, with the weight
+//!   along the squeeze), so the law, not the guard, sets the squeeze in
+//!   every real motion. (Grasp round 3's chosen floor, half the need
+//!   across, 14.9 N for 2 kg, sat above W/2 and would have bound with the
+//!   weight along the squeeze.)
 //! - N_max: the model's own maximal grip with the wrist straight, 341 N
 //!   (`line-model-round-wrist-hand.md`).
 //!
 //! A slip reflex ([`GripReflex`]): when an unplanned load makes the margin
 //! fall below 1, the squeeze is raised 70 ms later (`johansson1984`,
 //! `johansson1987`: 60–80 ms, 74 ± 9 ms) by the ratio of the load felt to
-//! the load planned, and kept (sensorimotor memory). The size of the step
-//! and its 50 ms rise are **chosen**: no source gives them.
+//! the load planned, and kept (sensorimotor memory). The raise comes in
+//! over 150 ms, the middle of the 100–200 ms the triggered grip responses
+//! last (`cole1988`, abstract; precision grip; grasp round 4 after R21c).
+//! The step's size (the ratio) is **chosen**: it restores the planned
+//! margin for the load felt, as the catch-up response does
+//! (`johansson1992a`, abstract), and no source gives a power grip's value.
+//! After a slow load ramp, not a slip, people respond later (80–174 ms at
+//! 32–2 N/s, `johansson1992b`, abstract); the model has no ramp trigger,
+//! so that is recorded, not built (`round-bone3-grasp4-labs.md`).
 //!
 //! The controller holds the grasp's angle, not its force, so the plan is
 //! given to it as the grasp's target angle: the angle past the closure at
@@ -61,6 +79,15 @@ pub const OFFSET_PER_KG_HZ: f64 = 19.52;
 /// ... and starts from this (N/kg): zero below 0.57 Hz (derived, as above).
 pub const OFFSET_PER_KG: f64 = -11.08;
 
+/// The numerical guard on the squeeze as a fraction of the squeeze the
+/// weight would need across the squeeze at the safety factor (chosen, a
+/// guard, not physiology; see the module's notes).
+pub const GUARD: f64 = 0.1;
+
+/// The slip reflex's rise (s): the middle of the 100–200 ms that triggered
+/// grip responses last (`cole1988`, abstract).
+pub const REFLEX_RISE: f64 = 0.150;
+
 /// The grip-force law (see the module's notes).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GripLaw {
@@ -71,9 +98,10 @@ pub struct GripLaw {
     /// The movement's frequency, Hz, for the offset: 1/(2 T) for one
     /// movement of T seconds ([`GripLaw::for_movement`]); 0 holding still.
     pub frequency: f64,
-    /// N_min as a fraction of the squeeze the weight would need across the
-    /// squeeze at the safety factor (chosen; see the module's notes).
-    pub floor: f64,
+    /// N_guard as a fraction of the squeeze the weight would need across
+    /// the squeeze at the safety factor: a numerical guard, not physiology
+    /// ([`GUARD`]; see the module's notes).
+    pub guard: f64,
     /// N_max, newtons.
     pub ceiling: f64,
     /// The slip reflex's latency and the time its step takes to rise,
@@ -83,16 +111,17 @@ pub struct GripLaw {
 }
 
 impl Default for GripLaw {
-    /// R19b's defaults (section 6.1).
+    /// R19b's defaults (section 6.1), with grasp round 4's guard and reflex
+    /// rise (R21c).
     fn default() -> Self {
         Self {
             safety: 1.67,
             lead: 0.0,
             frequency: 0.0,
-            floor: 0.5,
+            guard: GUARD,
             ceiling: 341.0,
             reflex_latency: 0.070,
-            reflex_rise: 0.050,
+            reflex_rise: REFLEX_RISE,
         }
     }
 }
@@ -129,7 +158,7 @@ impl GripLaw {
     ) -> f64 {
         let gain = self.gain(handle);
         let wanted = gain * across + along.abs() / 2.0 + self.offset(handle, mass);
-        wanted.max(self.floor * gain * weight).min(self.ceiling)
+        wanted.max(self.guard * gain * weight).min(self.ceiling)
     }
 
     /// The squeeze that holds a weight still in whatever orientation: the
@@ -527,7 +556,32 @@ mod tests {
         assert!(reflex.observe(0.2, 0.8, 1.5));
         assert!(!reflex.observe(0.21, 0.5, 3.0));
         assert_eq!(reflex.factor(0.2 + 0.069).0, 1.0);
-        assert!((reflex.factor(0.2 + 0.07 + 0.05).0 - 1.5).abs() < 1e-12);
+        // Half-way through the 150 ms rise, half the step (minimum jerk).
+        assert!((reflex.factor(0.2 + 0.07 + 0.075).0 - 1.25).abs() < 1e-12);
+        assert!(reflex.factor(0.2 + 0.07 + 0.149).0 < 1.5);
+        assert!((reflex.factor(0.2 + 0.07 + 0.15).0 - 1.5).abs() < 1e-12);
         assert!((reflex.factor(5.0).0 - 1.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_guard_never_sets_the_squeeze_of_a_held_weight() {
+        // A numerical guard, not physiology: for a still weight in any
+        // orientation the law asks at least W/2 (the weight along the
+        // squeeze), three times the guard, so the guard never binds.
+        let h = handle(0.45);
+        let law = GripLaw::default();
+        let unguarded = GripLaw { guard: 0.0, ..law };
+        let weight = 19.6;
+        assert!(law.guard * law.gain(&h) * weight < weight / 2.0 / 3.0);
+        for step in 0..=900 {
+            let angle = f64::from(step) * std::f64::consts::FRAC_PI_2 / 900.0;
+            let (across, along) = (weight * angle.sin(), weight * angle.cos());
+            assert_eq!(
+                law.squeeze(&h, 2.0, weight, across, along),
+                unguarded.squeeze(&h, 2.0, weight, across, along)
+            );
+        }
+        // With no load at all, the guard keeps the squeeze positive.
+        assert!(law.squeeze(&h, 2.0, weight, 0.0, 0.0) > 0.0);
     }
 }

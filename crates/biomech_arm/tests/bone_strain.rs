@@ -378,7 +378,8 @@ fn the_whole_post_processor_holds_two_kilograms_near_r18f() -> TestResult {
     // measured in bone round 2.
     let texts = Texts::read()?;
     let arm = weight_alone(2.0)?;
-    let r18f = BoneAssumptions::r18f(BoneAssumptions::central(), 2.5e-3);
+    // R18f's numbers twist the forearm as parallel tubes: like for like.
+    let r18f = BoneAssumptions::tubes(BoneAssumptions::r18f(BoneAssumptions::central(), 2.5e-3));
     for (name, assumptions) in BoneAssumptions::range() {
         let measured = hold(
             &arm,
@@ -584,21 +585,33 @@ fn print_peaks(label: &str, p: &RunPeaks) {
 }
 
 /// R18f's (bone round 1's) three sets, with its judged forearm walls: 2.5 mm
-/// central, 1.5 soft, 3.5 stiff, uniform along the shaft.
+/// central, 1.5 soft, 3.5 stiff, uniform along the shaft; the forearm
+/// twisting as parallel tubes, and the humerus's soft and stiff walls
+/// `tingart2003`'s ±1 SD (3.4 and 5.4 mm), as before bone round 3.
 fn r18f_sets() -> [(&'static str, BoneAssumptions); 3] {
+    let old = |set: BoneAssumptions, forearm: f64, humerus: f64| {
+        BoneAssumptions::tubes(BoneAssumptions::tingart(
+            BoneAssumptions::r18f(set, forearm),
+            humerus,
+        ))
+    };
     [
-        (
-            "soft",
-            BoneAssumptions::r18f(BoneAssumptions::soft(), 1.5e-3),
-        ),
-        (
-            "central",
-            BoneAssumptions::r18f(BoneAssumptions::central(), 2.5e-3),
-        ),
-        (
-            "stiff",
-            BoneAssumptions::r18f(BoneAssumptions::stiff(), 3.5e-3),
-        ),
+        ("soft", old(BoneAssumptions::soft(), 1.5e-3, 3.4e-3)),
+        ("central", old(BoneAssumptions::central(), 2.5e-3, 3.86e-3)),
+        ("stiff", old(BoneAssumptions::stiff(), 3.5e-3, 5.4e-3)),
+    ]
+}
+
+/// Bone round 2's sets: the measured forearm walls, the forearm twisting as
+/// parallel tubes, the humerus's soft and stiff walls Tingart's ±1 SD.
+fn round2_sets() -> [(&'static str, BoneAssumptions); 3] {
+    let old = |set: BoneAssumptions, humerus: f64| {
+        BoneAssumptions::tubes(BoneAssumptions::tingart(set, humerus))
+    };
+    [
+        ("soft", old(BoneAssumptions::soft(), 3.4e-3)),
+        ("central", old(BoneAssumptions::central(), 3.86e-3)),
+        ("stiff", old(BoneAssumptions::stiff(), 5.4e-3)),
     ]
 }
 
@@ -653,6 +666,10 @@ fn the_recorded_tissue_curl() -> TestResult {
     for (name, peaks) in before.names.iter().zip(&before.peaks) {
         print_peaks(&format!("tissue curl, R18f's forearm walls, {name}"), peaks);
     }
+    let round2 = BoneRange::with_sets(&arm, &texts.files(), &states, &round2_sets())?;
+    for (name, peaks) in round2.names.iter().zip(&round2.peaks) {
+        print_peaks(&format!("tissue curl, bone round 2's sets, {name}"), peaks);
+    }
     // The measured walls are thicker than R18f's 2.5 mm: the forearm strains
     // less.
     let (now, then) = (
@@ -706,6 +723,10 @@ fn the_line_model_curl() -> TestResult {
     let before = BoneRange::with_sets(&arm, &texts.files(), &states, &r18f_sets())?;
     for (name, peaks) in before.names.iter().zip(&before.peaks) {
         print_peaks(&format!("line curl, R18f's forearm walls, {name}"), peaks);
+    }
+    let round2 = BoneRange::with_sets(&arm, &texts.files(), &states, &round2_sets())?;
+    for (name, peaks) in round2.names.iter().zip(&round2.peaks) {
+        print_peaks(&format!("line curl, bone round 2's sets, {name}"), peaks);
     }
     Ok(())
 }
@@ -833,6 +854,19 @@ fn the_forearm_walls_are_the_measured_ones() -> TestResult {
         .map(|line| line.split(',').map(str::to_owned).collect())
         .collect();
     let diaphysis = "diaphysis 0.2-0.8";
+    // The humerus: the donors' mean 60-200 mm above the distal end, and
+    // since bone round 3 its thinnest and thickest for the soft and stiff
+    // ends.
+    let humerus = "60-200 mm from the distal end";
+    for (set, column) in [
+        (BoneAssumptions::central(), 3),
+        (BoneAssumptions::soft(), 5),
+        (BoneAssumptions::stiff(), 6),
+    ] {
+        let want = summary_value(&rows, "humerus", humerus, "t_eq_mm", column)?;
+        println!("humerus: {want} mm (column {column})");
+        assert!((set.humerus_wall * 1e3 - want).abs() < 0.005);
+    }
     for (bone, central, soft, stiff, profile) in [
         (
             "ulna",
@@ -866,6 +900,69 @@ fn the_forearm_walls_are_the_measured_ones() -> TestResult {
         for ((at, factor), tenth) in profile.iter().zip(&tenths) {
             println!("{bone} at {at}: {tenth} mm, factor {factor}");
             assert!((factor - tenth / average).abs() < 5e-4);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn the_hand_turns_with_the_radius_of_the_joined_forearm() -> TestResult {
+    // Bone round 3: the hand's twist from the forearm as a joined frame,
+    // pronation held at the model's pronation joint (its centre, at the
+    // radial head), against the parallel tubes. The carried torques sum to
+    // each station's torque; the strains are the tubes' own (only the
+    // deflection's twist changes); the frame twists the same way as the
+    // tubes, and further.
+    let texts = Texts::read()?;
+    let arm = line_model(2.0)?;
+    println!("| set, elbow | hand, tubes (mm) | hand, frame (mm) | twist, tubes (°) | twist, frame (°) |");
+    for (name, frame_set) in BoneAssumptions::range() {
+        let frame_bones = ArmBones::new(&arm, &texts.files(), frame_set)?;
+        let tube_bones = ArmBones::new(&arm, &texts.files(), BoneAssumptions::tubes(frame_set))?;
+        assert!(frame_bones.forearm_frame.is_some() && tube_bones.forearm_frame.is_none());
+        if let Some(frame) = &frame_bones.forearm_frame {
+            // A unit torque at the radius's distal end, as bone round 2's
+            // table, with the hold at the joint.
+            let mut unit = [
+                vec![0.0; frame.stations(0).len()],
+                vec![0.0; frame.stations(1).len()],
+            ];
+            if let Some(last) = unit[1].last_mut() {
+                *last = 1.0;
+            }
+            let turns = frame.turns(&unit)?;
+            let per = turns[1].last().copied().unwrap_or(0.0);
+            let tubes = parallel_tubes_twist(&frame_bones.forearm.geometry, &frame_set.beam)?;
+            println!(
+                "{name}: held at the joint, {:.3} °/N·m at the wrist ({:.2}× the tubes' {:.3})",
+                per.to_degrees(),
+                per / tubes,
+                tubes.to_degrees()
+            );
+            assert!(per > tubes);
+        }
+        for elbow in [30.0_f64, 90.0, 130.0] {
+            let framed = hold(&arm, &frame_bones, elbow.to_radians())?;
+            let tubed = hold(&arm, &tube_bones, elbow.to_radians())?;
+            for (station, torques) in framed.forearm.carried_torques.iter().enumerate() {
+                let sum: f64 = torques.iter().sum();
+                let torque = framed.forearm.strains[station].torque;
+                assert!((sum - torque).abs() <= 1e-9 * (1.0 + torque.abs()));
+            }
+            assert_eq!(framed.forearm.strains, tubed.forearm.strains);
+            assert_eq!(framed.humerus, tubed.humerus);
+            println!(
+                "| {name}, {elbow}° | {:.3} | {:.3} | {:+.4} | {:+.4} |",
+                tubed.hand_error.norm() * 1e3,
+                framed.hand_error.norm() * 1e3,
+                tubed.forearm_peak.twist.to_degrees(),
+                framed.forearm_peak.twist.to_degrees()
+            );
+            assert!(framed.hand_error.norm().is_finite());
+            let (t, f) = (tubed.forearm_peak.twist, framed.forearm_peak.twist);
+            if t.abs() > 1e-6 {
+                assert!(t * f > 0.0 && f.abs() > t.abs(), "{t} against {f}");
+            }
         }
     }
     Ok(())

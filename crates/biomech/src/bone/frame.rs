@@ -35,7 +35,7 @@ pub const PENALTY: f64 = 1e5;
 /// Where the radius's turning about its own axis (pronation) is held: in the
 /// model the held pronation joint stands for the pronator and supinator
 /// muscles, which act along the radius, not at one point.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PronationHold {
     /// At the radius's proximal end (supinator, biceps and pronator teres
     /// near the elbow): the radius alone carries the torque to the elbow.
@@ -43,6 +43,12 @@ pub enum PronationHold {
     /// At its distal end, tied to the ulna (pronator quadratus): the torque
     /// crosses to the ulna at the wrist.
     Distal,
+    /// Where the model's pronation joint is (bone round 3): the radius's
+    /// node nearest `position` (m along the segment's axis from its origin)
+    /// tied in turn to the ulna's node nearest it. The model holds pronation
+    /// by a locked joint between the two bones, and its holding moment acts
+    /// there. In the arm the joint centre is at the radial head.
+    Joint { position: f64 },
 }
 
 /// How the radius and ulna are joined. The ulna is clamped at its proximal
@@ -270,6 +276,99 @@ impl Frame {
     }
 }
 
+/// The forearm frame assembled and factorised once, so that each state's
+/// torques cost one back-substitution (bone round 3).
+pub struct ForearmFrame {
+    lu: nalgebra::linalg::LU<f64, nalgebra::Dyn, nalgebra::Dyn>,
+    /// For each member (0 ulna, 1 radius), the station index of each node.
+    stations: [Vec<usize>; 2],
+    first: [usize; 2],
+    total: usize,
+}
+
+impl std::fmt::Debug for ForearmFrame {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ForearmFrame")
+            .field("stations", &self.stations)
+            .field("total", &self.total)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Clone for ForearmFrame {
+    fn clone(&self) -> Self {
+        Self {
+            lu: self.lu.clone(),
+            stations: self.stations.clone(),
+            first: self.first,
+            total: self.total,
+        }
+    }
+}
+
+impl ForearmFrame {
+    /// The frame of `geometry`'s two bones (member 0 the ulna, member 1 the
+    /// radius) joined as `joining` says.
+    pub fn new(
+        geometry: &SegmentGeometry,
+        settings: &BeamSettings,
+        joining: &Joining,
+    ) -> Result<Self, BoneError> {
+        let mut stations: [Vec<usize>; 2] = [Vec::new(), Vec::new()];
+        let mut members: Vec<Vec<Node>> = vec![Vec::new(), Vec::new()];
+        for (member, nodes) in members.iter_mut().enumerate() {
+            for (index, station) in geometry.stations.iter().enumerate() {
+                if let Some(section) = station.sections.get(member).and_then(Option::as_ref) {
+                    stations[member].push(index);
+                    nodes.push(node_of(geometry, station.position, section, settings));
+                }
+            }
+        }
+        if members.iter().any(|m| m.len() < 2) {
+            return Err(BoneError::TooFew);
+        }
+        let first = [0, 6 * members[0].len()];
+        let total = 6 * (members[0].len() + members[1].len());
+        let k = assemble(&members, first, total, joining);
+        Ok(Self {
+            lu: k.lu(),
+            stations,
+            first,
+            total,
+        })
+    }
+
+    /// Station indices at which `member` has a node, proximal first.
+    pub fn stations(&self, member: usize) -> &[usize] {
+        &self.stations[member]
+    }
+
+    /// The rotation about the segment's axis of every node (rad), for
+    /// moments about the axis applied at the nodes: `moments[member][node]`,
+    /// N·m, in the order of [`Self::stations`]. Returns the same shape.
+    pub fn turns(&self, moments: &[Vec<f64>; 2]) -> Result<[Vec<f64>; 2], BoneError> {
+        let mut load = DVector::zeros(self.total);
+        for member in 0..2 {
+            if moments[member].len() != self.stations[member].len() {
+                return Err(BoneError::WrongLength {
+                    expected: self.stations[member].len(),
+                    found: moments[member].len(),
+                });
+            }
+            for (node, moment) in moments[member].iter().enumerate() {
+                load[self.first[member] + 6 * node + 5] = *moment;
+            }
+        }
+        let solution = self.lu.solve(&load).ok_or(BoneError::Singular)?;
+        let turn = |member: usize| -> Vec<f64> {
+            (0..self.stations[member].len())
+                .map(|node| solution[self.first[member] + 6 * node + 5])
+                .collect()
+        };
+        Ok([turn(0), turn(1)])
+    }
+}
+
 /// The twist about the segment's axis at the radius's distal end per unit
 /// torque about the axis applied there, rad per N·m. Member 0 of
 /// `geometry` is the ulna, member 1 the radius.
@@ -278,26 +377,25 @@ pub fn forearm_twist(
     settings: &BeamSettings,
     joining: &Joining,
 ) -> Result<f64, BoneError> {
-    let members: Vec<Vec<Node>> = (0..2)
-        .map(|member| {
-            geometry
-                .stations
-                .iter()
-                .filter_map(|station| {
-                    station
-                        .sections
-                        .get(member)
-                        .and_then(Option::as_ref)
-                        .map(|s| node_of(geometry, station.position, s, settings))
-                })
-                .collect()
-        })
-        .collect();
-    if members.iter().any(|m| m.len() < 2) {
-        return Err(BoneError::TooFew);
+    let frame = ForearmFrame::new(geometry, settings, joining)?;
+    let mut moments = [
+        vec![0.0; frame.stations(0).len()],
+        vec![0.0; frame.stations(1).len()],
+    ];
+    if let Some(last) = moments[1].last_mut() {
+        *last = 1.0;
     }
-    let first = [0, 6 * members[0].len()];
-    let total = 6 * (members[0].len() + members[1].len());
+    let turns = frame.turns(&moments)?;
+    turns[1].last().copied().ok_or(BoneError::TooFew)
+}
+
+/// The frame's stiffness: the elements, then the joints.
+fn assemble(
+    members: &[Vec<Node>],
+    first: [usize; 2],
+    total: usize,
+    joining: &Joining,
+) -> DMatrix<f64> {
     let mut frame = Frame {
         k: DMatrix::zeros(total, total),
     };
@@ -407,18 +505,29 @@ pub fn forearm_twist(
                 PronationHold::Distal => {
                     frame.tie_turn(dof(1, rn), Some(dof(0, un)), &Vector3::z(), big_r)
                 }
+                PronationHold::Joint { position } => {
+                    let nearest = |nodes: &[Node]| {
+                        nodes
+                            .iter()
+                            .enumerate()
+                            .min_by(|a, b| {
+                                (a.1.position.z - position)
+                                    .abs()
+                                    .total_cmp(&(b.1.position.z - position).abs())
+                            })
+                            .map_or(0, |(i, _)| i)
+                    };
+                    frame.tie_turn(
+                        dof(1, nearest(radius)),
+                        Some(dof(0, nearest(ulna))),
+                        &Vector3::z(),
+                        big_r,
+                    );
+                }
             }
         }
     }
-    let mut load = DVector::zeros(total);
-    load[dof(1, rn) + 5] = 1.0;
-    let solution = frame
-        .k
-        .clone()
-        .lu()
-        .solve(&load)
-        .ok_or(BoneError::Singular)?;
-    Ok(solution[dof(1, rn) + 5])
+    frame.k
 }
 
 #[cfg(test)]
