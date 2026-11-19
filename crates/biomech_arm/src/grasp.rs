@@ -24,7 +24,9 @@
 //! ([`HandleContact::slip_margin`]): the finger flexors must hold the
 //! fingers closed on the handle, which is what loads them.
 
-use nalgebra::{Matrix3, Rotation3, Unit, Vector3, Vector6};
+use std::sync::Arc;
+
+use nalgebra::{DVector, Matrix3, Rotation3, Unit, Vector3, Vector6};
 use serde::{Deserialize, Serialize};
 
 use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
@@ -39,6 +41,19 @@ use crate::{Arm, ArmError};
 /// The name of the fingers' body and of the grasp's coordinate.
 pub const FINGERS: &str = "fingers";
 pub const GRASP: &str = "grasp";
+
+/// How a held object is carried. The grasp is the default since grasp
+/// round 2 (the owner's decision of 2026-11-18): the object is held in the
+/// handle by friction, and the finger flexors carry it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Hold {
+    /// In the handle of the lumped grasp ([`ArmDefinition::grasping`]).
+    #[default]
+    Grasp,
+    /// Fixed to the hand at the `grip` landmark
+    /// ([`ArmDefinition::carrying`]), as before grasp round 2.
+    Welded,
+}
 
 /// The lumped grasp as the atlas and the research give it.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -64,6 +79,22 @@ pub struct GraspDefinition {
     pub intrinsic: MuscleDefinition,
     pub handle: HandleDefinition,
     pub provenance: Vec<Provenance>,
+    /// The object held in the handle, set by [`ArmDefinition::grasping`];
+    /// absent from the atlas definition.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub held: Option<HeldObject>,
+}
+
+/// An object held in the handle by friction.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct HeldObject {
+    /// Kilograms.
+    pub mass: f64,
+    /// The squeeze the fingers are held closed with, in newtons: the
+    /// grasp's angle in the reference pose is the one at which the handle
+    /// pushes back with this force.
+    pub squeeze: f64,
 }
 
 /// How one long tendon crosses the knuckles.
@@ -117,6 +148,20 @@ impl GraspDefinition {
     /// Where the palm touches the handle (on the hand).
     pub fn palm_contact(&self) -> Vector3<f64> {
         vec3(&self.handle.centre) - vec3(&self.handle.normal) * self.handle.radius
+    }
+
+    /// The squeeze's moment arm about the knuckles' axis, in metres: the
+    /// distance from the axis of the line along the squeeze through the
+    /// fingers' contact at the closure.
+    pub fn squeeze_lever(&self) -> f64 {
+        let handle = &self.handle;
+        let normal = vec3(&handle.normal).normalize();
+        let contact = vec3(&handle.centre) + normal * handle.radius;
+        let offset = contact - vec3(&self.joint_centre);
+        offset
+            .cross(&normal)
+            .dot(&vec3(&self.joint.axis).normalize())
+            .abs()
     }
 
     /// A point of the fingers turned by `angle` about the grasp's axis.
@@ -322,21 +367,194 @@ impl ArmDefinition {
     }
 
     /// The same arm, with the grasp added, holding an object of `mass`
-    /// kilograms in the handle: half carried at the palm's contact and half
-    /// at the fingers', the two places the friction holds it.
+    /// kilograms in the handle still, in whatever orientation: the squeeze
+    /// is the one friction needs to hold the whole weight across it
+    /// ([`HandleContact::needed_squeeze`]). A motion needs more: see
+    /// [`ArmDefinition::grasping_through`].
     pub fn grasping(self, mass: f64) -> Result<Self, ArmError> {
         let grasp = self
             .grasp
-            .clone()
+            .as_ref()
             .ok_or_else(|| invalid("the definition has no grasp"))?;
-        let arm = if self.bodies.iter().any(|body| body.name == FINGERS) {
+        let weight = mass * vec3(&self.gravity).norm();
+        let squeeze = weight / (2.0 * grasp.handle.friction);
+        self.grasping_squeezing(mass, squeeze)
+    }
+
+    /// The same arm, with the grasp added, holding an object of `mass`
+    /// kilograms through a motion: the squeeze is the largest the friction
+    /// needs at `times` (seconds) of the motion whose coordinates `motion`
+    /// gives, on the arm with the grasp added ([`planned_squeeze`]).
+    pub fn grasping_through(
+        self,
+        mass: f64,
+        motion: impl Fn(&Arm, f64) -> Result<DVector<f64>, ArmError>,
+        times: &[f64],
+    ) -> Result<Self, ArmError> {
+        let grasped = if self.bodies.iter().any(|body| body.name == FINGERS) {
+            self.clone()
+        } else {
+            self.clone().with_grasp()?
+        };
+        let planning = Arm::assemble(grasped, Tendon::Rigid)?;
+        let squeeze = planned_squeeze(&planning, mass, |t| motion(&planning, t), times)?;
+        self.grasping_squeezing(mass, squeeze)
+    }
+
+    /// The same arm, with the grasp added, holding an object of `mass`
+    /// kilograms in the handle with a squeeze of `squeeze` newtons: the
+    /// fingers closed on the handle, in the reference pose, to the angle at
+    /// which it pushes back with that force; the object carried half at the
+    /// palm's contact and half at the fingers', the two places the friction
+    /// holds it; and the handle's contact added to the model when the arm
+    /// is assembled with the grasp free ([`HandleContact`]).
+    ///
+    /// The fingers are closed by turning their body, the tendons' ends on
+    /// it and its reference angle together, so that every coordinate means
+    /// what it meant: only the reference pose changes, and a grasp held
+    /// ([`ArmDefinition::holding`]) is held closed on the handle. (The
+    /// atlas files drawn with the fingers are not turned.)
+    pub fn grasping_squeezing(self, mass: f64, squeeze: f64) -> Result<Self, ArmError> {
+        let mut arm = if self.bodies.iter().any(|body| body.name == FINGERS) {
             self
         } else {
             self.with_grasp()?
         };
-        arm.carrying_at("hand", &grasp.palm_contact(), mass / 2.0)?
-            .carrying_at(FINGERS, &grasp.finger_contact(), mass / 2.0)
+        let mut grasp = arm
+            .grasp
+            .clone()
+            .ok_or_else(|| invalid("the definition has no grasp"))?;
+        if grasp.held.is_some() {
+            return Err(invalid("the hand holds an object already"));
+        }
+        if !(mass.is_finite() && mass > 0.0 && squeeze.is_finite() && squeeze >= 0.0) {
+            return Err(invalid(format!(
+                "a held object needs a positive mass and a squeeze of at least zero ({mass} kg, {squeeze} N)"
+            )));
+        }
+        let closed =
+            grasp.handle.closure + squeeze / (grasp.handle.stiffness * grasp.squeeze_lever());
+        let [low, high] = grasp.joint.range;
+        if !(low..=high).contains(&closed) {
+            return Err(invalid(format!(
+                "the fingers would close to {:.1}°, outside their range",
+                closed.to_degrees()
+            )));
+        }
+        let turn = closed - grasp.joint.reference_angle;
+        let centre = vec3(&grasp.joint_centre);
+        let rotation =
+            Rotation3::from_axis_angle(&Unit::new_normalize(vec3(&grasp.joint.axis)), turn);
+        let turned = |point: &[f64; 3]| array(&(centre + rotation * (vec3(point) - centre)));
+        let fingers = arm
+            .bodies
+            .iter_mut()
+            .find(|body| body.name == FINGERS)
+            .ok_or_else(|| invalid("the definition has no fingers"))?;
+        fingers.centre_of_mass = turned(&fingers.centre_of_mass);
+        let inertia = rotation.matrix() * matrix(&fingers.inertia) * rotation.matrix().transpose();
+        fingers.inertia = [0, 1, 2].map(|r| [0, 1, 2].map(|c| inertia[(r, c)]));
+        for joint in &mut fingers.joints {
+            joint.reference_angle = closed;
+        }
+        for point in arm
+            .muscles
+            .iter_mut()
+            .flat_map(|muscle| muscle.points.iter_mut())
+            .filter(|point| point.body == FINGERS)
+        {
+            point.at = turned(&point.at);
+        }
+        if arm
+            .muscles
+            .iter()
+            .flat_map(|muscle| &muscle.wraps)
+            .any(|wrap| wrap.body == FINGERS)
+        {
+            return Err(invalid(
+                "a path wraps on the fingers; turning it is not supported",
+            ));
+        }
+        for landmark in arm.landmarks.iter_mut().filter(|mark| mark.body == FINGERS) {
+            landmark.at = turned(&landmark.at);
+        }
+        grasp.centre_of_mass = turned(&grasp.centre_of_mass);
+        grasp.inertia = fingers_inertia(&arm)?;
+        grasp.joint.reference_angle = closed;
+        for tendon in &mut grasp.tendons {
+            tendon.on_fingers = turned(&tendon.on_fingers);
+        }
+        grasp.held = Some(HeldObject { mass, squeeze });
+        let (palm, finger) = (grasp.palm_contact(), grasp.finger_contact());
+        arm.grasp = Some(grasp);
+        arm.carrying_at("hand", &palm, mass / 2.0)?
+            .carrying_at(FINGERS, &finger, mass / 2.0)
     }
+}
+
+/// The fingers body's inertia as the definition now has it.
+fn fingers_inertia(arm: &ArmDefinition) -> Result<[[f64; 3]; 3], ArmError> {
+    arm.bodies
+        .iter()
+        .find(|body| body.name == FINGERS)
+        .map(|body| body.inertia)
+        .ok_or_else(|| invalid("the definition has no fingers"))
+}
+
+/// The squeeze that holds an object of `mass` kilograms by friction
+/// through a motion: the largest, at `times` (seconds), of the object's
+/// load across the squeeze, its weight less its mass times its
+/// acceleration, over twice the friction coefficient
+/// ([`HandleContact::needed_squeeze`]). The acceleration is that of the
+/// handle's centre, carried by the hand, by central differences 1 ms
+/// apart; `pose` gives the arm's coordinates at a time. `arm` must have the
+/// grasp's definition and a hand; the grasp itself need not be added.
+pub fn planned_squeeze(
+    arm: &Arm,
+    mass: f64,
+    pose: impl Fn(f64) -> Result<DVector<f64>, ArmError>,
+    times: &[f64],
+) -> Result<f64, ArmError> {
+    let grasp = arm
+        .definition
+        .grasp
+        .as_ref()
+        .ok_or_else(|| invalid("the definition has no grasp"))?;
+    let hand = arm
+        .body("hand")
+        .ok_or_else(|| invalid("the arm has no hand"))?;
+    let gravity = vec3(&arm.definition.gravity);
+    let place = |time: f64| -> Result<(Vector3<f64>, Vector3<f64>), ArmError> {
+        let kinematics = arm.model.skeleton().kinematics(&pose(time)?)?;
+        let point = arm.carried(hand, &vec3(&grasp.handle.centre), &kinematics)?;
+        let normal = kinematics.rotation(hand.link)? * vec3(&grasp.handle.normal).normalize();
+        Ok((point, normal))
+    };
+    const H: f64 = 1e-3;
+    let mut largest: f64 = 0.0;
+    for &time in times {
+        let ((before, _), (here, normal), (after, _)) =
+            (place(time - H)?, place(time)?, place(time + H)?);
+        let load = ((after - 2.0 * here + before) / (H * H) - gravity) * mass;
+        let across = (load - normal * load.dot(&normal)).norm();
+        largest = largest.max(across / (2.0 * grasp.handle.friction));
+    }
+    Ok(largest)
+}
+
+/// The force elements of a held object, for an arm assembled with the
+/// grasp free: the handle's contact. None when no object is held or the
+/// grasp is held (the contact is then within one rigid body).
+pub(crate) fn held_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, ArmError> {
+    let held = arm
+        .definition
+        .grasp
+        .as_ref()
+        .is_some_and(|grasp| grasp.held.is_some());
+    if !held || arm.coordinate(GRASP).is_none() || arm.body(FINGERS).is_none() {
+        return Ok(Vec::new());
+    }
+    Ok(vec![Arc::new(HandleContact::of(arm)?)])
 }
 
 /// The handle's contact with the fingers: a stiff, damped spring along the
@@ -447,6 +665,13 @@ impl HandleContact {
             .unwrap_or(0.0)
     }
 
+    /// The elastic energy the handle's contact stores in a state, in
+    /// joules (what [`ForceElement::apply`] reports).
+    pub fn energy(&self, state: &SkeletonState<'_>) -> Result<f64, ElementError> {
+        let depth = self.geometry(state)?.0.max(0.0);
+        Ok(0.5 * self.stiffness * depth * depth)
+    }
+
     /// How many times over the squeeze `normal_force` can hold a load whose
     /// part across the squeeze is `across` newtons, by friction at both
     /// contacts: `2 μ N / across` (1 is the edge of slipping).
@@ -473,6 +698,12 @@ impl ForceElement for HandleContact {
 
     fn kind(&self) -> ElementKind {
         ElementKind::Contact
+    }
+
+    /// The fingers must be pressed into the handle: the controller has to
+    /// know that it pushes them open.
+    fn counted_by_controller(&self) -> bool {
+        true
     }
 
     fn apply(

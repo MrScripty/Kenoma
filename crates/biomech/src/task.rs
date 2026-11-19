@@ -63,6 +63,18 @@
 //! [`Tracking::with_stretch_from_predicted_pose`] restores the old
 //! reckoning.
 //!
+//! # Passive elements in step 2
+//!
+//! [`Model::track_coordinates`] counts the forces of every passive element
+//! in its inverse dynamics. [`Model::track`] and [`Model::track_ahead`]
+//! count only the elements that ask for it
+//! ([`crate::joint::ForceElement::counted_by_controller`]); every element
+//! did without until grasp round 2, so a model without one is reckoned
+//! exactly as before. The handle of the lumped grasp asks: the fingers
+//! must be pressed into it, and a controller blind to its push would ask
+//! the finger flexors only for the fingers' weight, and the object would
+//! slip at once (the line-model round wrist-hand found it so).
+//!
 //! # Planning for the end of the activation horizon
 //!
 //! Step 3 asks each activation `a` to change at `(a* − a)/T`, where `a*` is
@@ -112,9 +124,12 @@
 //! With [`Model::track_ahead`] no joint strays more than 0.33°, and with a
 //! horizon of 40 ms or a correction half as fast, no more than 1.4°.
 
-use nalgebra::{DMatrix, DVector};
+use std::sync::Arc;
+
+use nalgebra::{DMatrix, DVector, Vector6};
 
 use crate::control::share_load;
+use crate::joint::{element_forces, ForceElement, SkeletonState};
 use crate::model::{Model, ModelError, PathMemo, StateParts};
 use crate::muscle::activation::activation_rate;
 use crate::path::PathState;
@@ -287,6 +302,36 @@ fn excitation_for_rate(
 }
 
 impl Model {
+    /// The forces on every link of the elements that ask to be counted by
+    /// the controller that tracks every coordinate
+    /// ([`ForceElement::counted_by_controller`]), in state `(q, qd)`; empty,
+    /// which inverse dynamics reads as no force, when no element asks. So a
+    /// model without such an element is reckoned exactly as before.
+    fn counted_element_forces(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+    ) -> Result<Vec<Vector6<f64>>, ModelError> {
+        let counted: Vec<Arc<dyn ForceElement>> = self
+            .elements()
+            .iter()
+            .filter(|element| element.counted_by_controller())
+            .cloned()
+            .collect();
+        if counted.is_empty() {
+            return Ok(Vec::new());
+        }
+        let skeleton = self.skeleton();
+        let velocities = skeleton.velocities(q, qd)?;
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: velocities.kinematics(),
+            motion: Some((qd, &velocities)),
+        };
+        Ok(element_forces(&counted, &state)?.0)
+    }
+
     /// The speed at which the controller reckons the path of muscle `index`
     /// lengthens through its fibres, the path being `length` long and
     /// lengthening at `velocity`: all of it, or, when `tracking` reckons the
@@ -514,7 +559,8 @@ impl Model {
         let wanted_acceleration = &target.qdd
             + (&target.qd - &qd) * tracking.damping
             + (&target.q - &q) * tracking.stiffness;
-        let wanted = skeleton.inverse_dynamics(&q, &qd, &wanted_acceleration, &[])?
+        let counted = self.counted_element_forces(&q, &qd)?;
+        let wanted = skeleton.inverse_dynamics(&q, &qd, &wanted_acceleration, &counted)?
             + self.damping().component_mul(&qd);
 
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);

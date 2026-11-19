@@ -157,6 +157,19 @@ pub trait ForceElement: Debug + Send + Sync {
     ) -> Result<ElementLoad, ElementError> {
         self.apply(state, forces)
     }
+
+    /// Whether the task controller that tracks every coordinate
+    /// ([`crate::model::Model::track_ahead`], [`crate::model::Model::track`])
+    /// counts this element's forces when it reckons the joint forces the
+    /// muscles must give. False unless an element says otherwise: those
+    /// forms of the controller have always left the passive elements out,
+    /// and every run that uses them is unchanged. An element the muscles
+    /// must press against to do their task, such as a handle the fingers
+    /// close on, says true. ([`crate::model::Model::track_coordinates`]
+    /// counts every element.)
+    fn counted_by_controller(&self) -> bool {
+        false
+    }
 }
 
 /// [`element_forces`], each element answering by

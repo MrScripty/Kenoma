@@ -675,12 +675,18 @@ impl Arm {
                 );
             }
         }
-        Ok(Self {
+        let mut arm = Self {
             model,
             coordinates,
             bodies,
             definition,
-        })
+        };
+        // An object held in the handle (`ArmDefinition::grasping`).
+        let held = grasp::held_elements(&arm)?;
+        if !held.is_empty() {
+            arm.model = arm.model.with_elements(held);
+        }
+        Ok(arm)
     }
 
     /// The joint coordinates of the reference pose.
