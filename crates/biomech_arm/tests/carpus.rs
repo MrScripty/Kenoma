@@ -1,0 +1,269 @@
+//! The two-row wrist (carpus round 1): the proximal carpal row driven by the
+//! hand's two angles, checked against the measured coupling and the targets
+//! of report R19a, and against the rigid wrist it replaces.
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+use std::error::Error;
+
+use biomech::model::Tendon;
+use biomech::spatial::rotation_about;
+use biomech_arm::carpus::{CarpusDefinition, PROXIMAL_ROW};
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use nalgebra::{DVector, Matrix3, Rotation3, Vector3};
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
+    Ok(serde_json::from_str(ATLAS_ARM_JSON)?)
+}
+
+fn carpus(definition: &ArmDefinition) -> Result<CarpusDefinition, Box<dyn Error>> {
+    definition
+        .carpus
+        .clone()
+        .ok_or_else(|| "arm.json has no carpus".into())
+}
+
+/// Poses over the wrist's range with the other joints away from zero.
+fn poses(arm: &Arm) -> Result<Vec<DVector<f64>>, Box<dyn Error>> {
+    let f = arm.coordinate("wrist_flexion").ok_or("no wrist_flexion")?;
+    let d = arm
+        .coordinate("wrist_deviation")
+        .ok_or("no wrist_deviation")?;
+    let e = arm.coordinate("elbow_flexion").ok_or("no elbow_flexion")?;
+    let mut out = Vec::new();
+    for flexion in [-70.0_f64, -40.0, 0.0, 30.0, 70.0] {
+        for deviation in [-20.0_f64, 0.0, 15.0, 35.0] {
+            let mut q = arm.reference_pose();
+            q[f] = flexion.to_radians();
+            q[d] = deviation.to_radians();
+            q[e] = 1.2;
+            out.push(q);
+        }
+    }
+    Ok(out)
+}
+
+fn link(arm: &Arm, body: &str) -> Result<usize, Box<dyn Error>> {
+    Ok(arm
+        .body(body)
+        .ok_or_else(|| format!("no body {body}"))?
+        .link)
+}
+
+/// The rotation of a body against the radius since the reference pose
+/// (every link is parallel to the world there).
+fn against_radius(arm: &Arm, body: &str, q: &DVector<f64>) -> Result<Matrix3<f64>, Box<dyn Error>> {
+    let k = arm.model.skeleton().kinematics(q)?;
+    let radius = *k.rotation(link(arm, "radius")?)?;
+    Ok(radius.transpose() * k.rotation(link(arm, body)?)?)
+}
+
+fn degrees(r: &Matrix3<f64>) -> f64 {
+    Rotation3::from_matrix_unchecked(*r).angle().to_degrees()
+}
+
+#[test]
+fn the_default_wrist_has_the_proximal_row_and_no_new_freedom() -> TestResult {
+    let two_row = Arm::atlas(Tendon::Rigid)?;
+    let rigid = Arm::assemble(definition()?.with_rigid_wrist(), Tendon::Rigid)?;
+    assert!(two_row.body(PROXIMAL_ROW).is_some());
+    assert!(rigid.body(PROXIMAL_ROW).is_none());
+    assert_eq!(two_row.coordinates, rigid.coordinates);
+    assert_eq!(
+        two_row.model.skeleton().coordinate_count(),
+        rigid.model.skeleton().coordinate_count()
+    );
+    // The row's four bones are drawn with the row, not the hand.
+    let row = two_row.body(PROXIMAL_ROW).ok_or("no row")?;
+    let hand = two_row.body("hand").ok_or("no hand")?;
+    assert_eq!(row.meshes, ["FJ3383", "FJ3374", "FJ3390", "FJ3382"]);
+    assert!(row.meshes.iter().all(|m| !hand.meshes.contains(m)));
+    assert_eq!(
+        hand.meshes.len() + row.meshes.len(),
+        rigid.body("hand").ok_or("no hand")?.meshes.len()
+    );
+    Ok(())
+}
+
+/// The hand turns on the radius as in the rigid wrist, so every muscle's
+/// length and moment arms are the rigid wrist's, bit for bit.
+#[test]
+fn every_tendon_path_is_the_rigid_wrists() -> TestResult {
+    let two_row = Arm::atlas(Tendon::Rigid)?;
+    let rigid = Arm::assemble(definition()?.with_rigid_wrist(), Tendon::Rigid)?;
+    let mut compared = 0;
+    for q in poses(&rigid)? {
+        let (k2, k1) = (
+            two_row.model.skeleton().kinematics(&q)?,
+            rigid.model.skeleton().kinematics(&q)?,
+        );
+        let (h2, h1) = (link(&two_row, "hand")?, link(&rigid, "hand")?);
+        assert_eq!(k2.rotation(h2)?, k1.rotation(h1)?);
+        assert_eq!(k2.origin(h2)?, k1.origin(h1)?);
+        for (a, b) in two_row.model.muscles().iter().zip(rigid.model.muscles()) {
+            let (s2, s1) = (
+                a.path.state(two_row.model.skeleton(), &q)?,
+                b.path.state(rigid.model.skeleton(), &q)?,
+            );
+            assert_eq!(s2.length, s1.length, "{} length", a.name);
+            assert_eq!(s2.moment_arms, s1.moment_arms, "{} moment arms", a.name);
+            compared += 1;
+        }
+    }
+    assert!(compared > 500);
+    // The skeleton's mechanics too: the row is massless.
+    let q = poses(&rigid)?[7].clone();
+    let (m2, m1) = (
+        two_row.model.skeleton().mass_matrix(&q)?,
+        rigid.model.skeleton().mass_matrix(&q)?,
+    );
+    assert!((m2 - m1).abs().max() < 1e-15);
+    Ok(())
+}
+
+/// R19a section 3.1: the row turns 0.61 of wrist flexion, extends 0.70 per
+/// degree of ulnar deviation and deviates 0.32 of it, about the hand's own
+/// axes through the radiocarpal centre.
+#[test]
+fn the_proximal_row_follows_the_measured_coupling() -> TestResult {
+    let definition = definition()?;
+    let carpus = carpus(&definition)?;
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let (af, ad) = (
+        Vector3::from(carpus.flexion_axis).normalize(),
+        Vector3::from(carpus.deviation_axis).normalize(),
+    );
+    let [rf, rd] = carpus.reference_angles;
+    let f = arm.coordinate("wrist_flexion").ok_or("no wrist_flexion")?;
+    let d = arm
+        .coordinate("wrist_deviation")
+        .ok_or("no wrist_deviation")?;
+    let c = carpus.coupling;
+    for q in poses(&arm)? {
+        let [pf, pd] = c.row(q[f], q[d]);
+        let [pf0, pd0] = c.row(rf, rd);
+        let expected = rotation_about(&af, pf - pf0) * rotation_about(&ad, pd - pd0);
+        let found = against_radius(&arm, PROXIMAL_ROW, &q)?;
+        assert!((found - expected).abs().max() < 1e-12);
+        // The row's centre of turning stays on the radius.
+        let k = arm.model.skeleton().kinematics(&q)?;
+        let row = link(&arm, PROXIMAL_ROW)?;
+        let radius = arm.body("radius").ok_or("no radius")?;
+        let centre = Vector3::from(carpus.radiocarpal_centre);
+        let carried = k.point(radius.link, &(centre - radius.reference_origin))?;
+        assert!((k.origin(row)? - carried).norm() < 1e-12);
+    }
+    // Shares of the motion (the radiocarpal joint's, then the midcarpal's).
+    let share = |flexion_deg: f64, deviation_deg: f64| -> Result<(f64, f64), Box<dyn Error>> {
+        let mut q = arm.reference_pose();
+        q[f] = rf + flexion_deg.to_radians();
+        q[d] = rd + deviation_deg.to_radians();
+        let row = against_radius(&arm, PROXIMAL_ROW, &q)?;
+        let hand = against_radius(&arm, "hand", &q)?;
+        let total = flexion_deg.abs().max(deviation_deg.abs());
+        Ok((
+            degrees(&row) / total,
+            degrees(&(row.transpose() * hand)) / total,
+        ))
+    };
+    let (row_flexion, midcarpal_flexion) = share(40.0, 0.0)?;
+    let (row_extension, _) = share(-40.0, 0.0)?;
+    println!("row turns {row_flexion:.3} of flexion, {row_extension:.3} of extension; midcarpal {midcarpal_flexion:.3}");
+    // T-W3 of R18d: row 0.46-0.70 of flexion, 0.37-0.75 of extension
+    // (wolfe2000, rainbow2012, stoesser2016).
+    assert!((0.46..=0.70).contains(&row_flexion));
+    assert!((0.37..=0.75).contains(&row_extension));
+    assert!((row_flexion - 0.61).abs() < 1e-9 && (midcarpal_flexion - 0.39).abs() < 1e-9);
+    // Pure ulnar deviation: the row deviates 0.32 and extends 0.70 per
+    // degree; together a turn of sqrt(0.32² + 0.70²) = 0.77 per degree.
+    let (row_ulnar, _) = share(0.0, 20.0)?;
+    println!(
+        "row turns {row_ulnar:.3} per degree of ulnar deviation (0.32 deviation, 0.70 extension)"
+    );
+    assert!((row_ulnar - (0.32_f64.powi(2) + 0.70_f64.powi(2)).sqrt()).abs() < 0.01);
+    // The midcarpal joint takes 60-86 % of deviation (kaufmann2005): the row
+    // deviates 0.32, inside 0.14-0.40.
+    assert!(
+        (carpus.coupling_range.rud_per_rud[0]..=carpus.coupling_range.rud_per_rud[1])
+            .contains(&c.rud_per_rud)
+    );
+    Ok(())
+}
+
+/// R19a 4.1: radiocarpal centre 2 mm, hand (capitate head) 4–5 mm distal to
+/// the capitate's proximal pole; both within the measured axes' 2 mm
+/// scatter. The model's two centres lie about 2.5 mm apart.
+#[test]
+fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
+    let definition = definition()?;
+    let carpus = carpus(&definition)?;
+    let hand = definition
+        .bodies
+        .iter()
+        .find(|b| b.name == "hand")
+        .ok_or("no hand")?;
+    let apart =
+        (Vector3::from(carpus.radiocarpal_centre) - Vector3::from(hand.joint_centre)).norm();
+    println!(
+        "radiocarpal centre {:.2} mm from the hand's centre",
+        apart * 1e3
+    );
+    assert!((0.0015..=0.0045).contains(&apart));
+    assert_eq!(carpus.midcarpal_centre, hand.joint_centre);
+    // The re-seated bones are rigid motions.
+    assert_eq!(carpus.seated.len(), 8);
+    for bone in &carpus.seated {
+        let r = Matrix3::from_fn(|i, j| bone.rotation[i][j]);
+        assert!((r.transpose() * r - Matrix3::identity()).abs().max() < 1e-3);
+        assert!((r.determinant() - 1.0).abs() < 1e-3);
+    }
+    Ok(())
+}
+
+/// The series option: the hand hangs from the row. Its orientation is still
+/// exactly its coordinates'; its centre travels with the row, up to 2.4 mm
+/// over the poses tested.
+#[test]
+fn in_series_the_hand_keeps_its_orientation_and_its_centre_travels() -> TestResult {
+    let series = Arm::assemble(definition()?.with_series_wrist(), Tendon::Rigid)?;
+    let rigid = Arm::assemble(definition()?.with_rigid_wrist(), Tendon::Rigid)?;
+    let mut travel = 0.0_f64;
+    let mut inside = Vec::new();
+    for q in poses(&rigid)? {
+        let (k2, k1) = (
+            series.model.skeleton().kinematics(&q)?,
+            rigid.model.skeleton().kinematics(&q)?,
+        );
+        let (h2, h1) = (link(&series, "hand")?, link(&rigid, "hand")?);
+        assert!((k2.rotation(h2)? - k1.rotation(h1)?).abs().max() < 1e-12);
+        travel = travel.max((k2.origin(h2)? - k1.origin(h1)?).norm());
+        for muscle in series.model.muscles() {
+            if muscle.path.state(series.model.skeleton(), &q).is_err()
+                && !inside.contains(&muscle.name)
+            {
+                inside.push(muscle.name.clone());
+            }
+        }
+    }
+    println!(
+        "in series the hand's centre travels up to {:.2} mm; paths that fail: {inside:?}",
+        travel * 1e3
+    );
+    // At most 2·|c_mc − c_rc|·sin(row angle / 2): 2.9 mm at 70 degrees.
+    assert!(travel > 1e-4 && travel < 0.003);
+    // With the builder's wrap radii these hand points pass inside their
+    // cylinders somewhere in the range; the series option needs its wraps
+    // re-derived first (carpus round 1, section 3).
+    assert_eq!(
+        inside,
+        [
+            "flexor_carpi_ulnaris",
+            "flexor_digitorum_superficialis",
+            "flexor_digitorum_superficialis_radial"
+        ]
+    );
+    Ok(())
+}

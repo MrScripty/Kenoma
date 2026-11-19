@@ -497,10 +497,12 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
     // 2026-11-17) the refit was the specification's value to within half a
     // per cent. With fibre lengths left unchanged it is 0.977 of it, 49.6
     // N/cm² (SE 3.7): the specification's 50.8 is kept, inside one standard
-    // error of the refit (models/arm/spec.toml, findings). With the elbow
-    // muscles at their measured shares (tissue round 14) it is 0.971, 49.3
-    // N/cm² (SE 3.7), still inside one standard error; not refitted.
-    assert!((factor - 0.971).abs() < 0.005, "factor {factor}");
+    // error of the refit (models/arm/spec.toml, findings).
+    // Shoulder round 2 freed the front of the deltoid from the humeral neck
+    // (more abduction leverage high up): 0.985, 50.0 N/cm², from 0.977.
+    // Tissue round 14 set the elbow muscles at their measured shares: 0.981,
+    // 49.9 N/cm² (SE 3.6), still inside one standard error; not refitted.
+    assert!((factor - 0.981).abs() < 0.005, "factor {factor}");
     assert!(
         (factor - 1.0).abs() < standard_error,
         "factor {factor}, standard error {standard_error}"

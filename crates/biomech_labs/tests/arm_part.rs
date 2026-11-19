@@ -980,16 +980,17 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     let column = |motion: &str| -> Result<Vec<f64>, Failure> {
         men.iter().map(|frame| ratio(frame, motion)).collect()
     };
-    // Step 2: in every man the model raises the arm sideways with 0.32 to
-    // 0.53 of his strength (0.34 to 0.55 before tissue round 14 set the
-    // elbow muscles at their measured shares; 0.33 to 0.54 with fibre
-    // lengths scaled with stature) and pulls it down harder than he did.
+    // Step 2: in every man the model raises the arm sideways with 0.34 to
+    // 0.56 of his strength (with shoulder round 2's freed deltoid and tissue
+    // round 14's elbow muscles at their measured shares; 0.34 to 0.55
+    // before both; 0.33 to 0.54 with fibre lengths scaled with stature) and
+    // pulls it down harder than he did.
     let raising = column("Shoulder: raising sideways")?;
     let low = raising.iter().copied().fold(f64::INFINITY, f64::min);
     let high = raising.iter().copied().fold(0.0, f64::max);
     assert_eq!(
         (format!("{low:.2}"), format!("{high:.2}")),
-        ("0.32".to_string(), "0.53".to_string())
+        ("0.34".to_string(), "0.56".to_string())
     );
     // In four of six motions the model errs the same way for all five men;
     // in bending the wrist towards the palm only M5 is on the other side,

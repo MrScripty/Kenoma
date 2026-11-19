@@ -1090,30 +1090,30 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
             2,
         ),
         ("hinged arm: fibre work, J", hinged.work, 8.953, 3), // 8.667 before tissue round 14; 9.507; 8.579 before P17
-        ("real elbow: fibre work, J", real.work, 9.054, 3), // 8.770 before tissue round 14; 9.593; 8.693 before P17
+        ("real elbow: fibre work, J", real.work, 9.053, 3), // 8.770 before tissue round 14; 9.593; 8.693 before P17
         ("hinged arm: time steps", hinged.steps as f64, 723.0, 0), // 714 before tissue round 14; 725; 715
-        ("real elbow: time steps", real.steps as f64, 2008.0, 0), // 1753 before tissue round 14; 2410; 1735
-        ("largest slide, mm", 1e3 * slide, 1.16, 2), // 1.19 before tissue round 14; 1.00; 1.17
+        ("real elbow: time steps", real.steps as f64, 2012.0, 0), // 1753 before tissue round 14; 2410; 1735
+        ("largest slide, mm", 1e3 * slide, 1.15, 2), // 1.19 before tissue round 14; 1.00; 1.17
         ("largest tip or twist, °", turn.to_degrees(), 2.5, 1), // 1.8 before tissue round 14; 2.6
         (
             "deepest overlap, % of the cartilage",
             100.0 * deepest,
-            17.5, // 17.4 before tissue round 14; 9.9; 16.8 before P17
+            16.7, // 16.7 with joint round 6's cartilage; 17.4 before tissue round 14; 9.9; 16.8 before P17
             1,
         ),
         ("peak joint force, N", peak_force, 488.0, 0), // 408 before tissue round 14; 356; 405
         ("bend at the peak, °", peak_angle.to_degrees(), 31.0, 0), // 26 before tissue round 14; 25
-        ("ulna on humerus at the peak, N", peak_parts.0, 408.0, 0), // 303 before tissue round 14; 282; 301
-        ("radius on humerus at the peak, N", peak_parts.1, 89.0, 0), // 110 before tissue round 14; 78; 109
+        ("ulna on humerus at the peak, N", peak_parts.0, 411.0, 0), // 303 before tissue round 14; 282; 301
+        ("radius on humerus at the peak, N", peak_parts.1, 86.0, 0), // 110 before tissue round 14; 78; 109
         ("joint force holding at the end, N", last_force, 269.0, 0), // 225 before tissue round 14; 213; 218
         ("peak over the weight", peak_force / weight, 24.9, 1), // 20.8 before tissue round 14; 18.1; 20.7
         ("holding over the weight", last_force / weight, 13.7, 1), // 11.5 before tissue round 14; 10.8; 11.1
         ("damping loss, J", real.lost, 0.705, 3),
         ("heat in ligaments and cartilage, J", real.heat, 0.004, 3), // 0.001; 0.003
-        ("left over, J", real.work - real.lost - real.heat, 8.345, 3), // 8.062 before tissue round 14; 8.887; 7.985
-        ("energy gained, J", real.gained, 8.345, 3), // 8.062 before tissue round 14; 8.887; 7.985
+        ("left over, J", real.work - real.lost - real.heat, 8.344, 3), // 8.062 before tissue round 14; 8.887; 7.985
+        ("energy gained, J", real.gained, 8.344, 3), // 8.062 before tissue round 14; 8.887; 7.985
         ("stored in the ligaments, mJ", 1e3 * after.ligament, 2.5, 1), // 2.7 before tissue round 14; 3.9
-        ("stored in the cartilage, mJ", 1e3 * after.contact, 30.3, 1), // 24.7 before tissue round 14; 9.3; 23.4
+        ("stored in the cartilage, mJ", 1e3 * after.contact, 28.6, 1), // 24.7 before tissue round 14; 9.3; 23.4
     ];
     let mut differ = Vec::new();
     for (what, found, said, decimals) in quoted {
