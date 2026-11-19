@@ -2719,6 +2719,12 @@
       "note": "Contact damping of the same model: 2 N·s/mm for each 5 mm × 5 mm element, fully engaged at 0.1 mm of penetration. Here it is a viscous pressure, the damping divided by the element's area, engaged in proportion to depth up to that depth."
     },
     {
+      "of": "cartilage pressure law",
+      "kind": "measured",
+      "source": "bei2004",
+      "note": "Joint round 6 (the owner's approval of 2026-11-18, item 1): the atlas elbow takes the large-strain law of the elastic foundation that joint round 5 adopted for the seated elbow ([seated] large_strain). Cartilage cannot be compressed through its own thickness, because bone lies under it; p = -S ln(1 - d/h) (bei2004, equation 2, read in full; the form rahman2018mcl uses for the elbow) rises without bound as the depth d approaches the thickness h and equals the linear law at small depth (under 10 % apart below 18 % of the thickness). Until joint round 6 the atlas elbow kept the linear law, p = S d / h. The chapter numbers it moves are listed in book-pass-numbers.md (joint round 6)."
+    },
+    {
       "of": "ranges of the added coordinates",
       "kind": "chosen",
       "source": "",
@@ -2746,7 +2752,7 @@
       "of": "cartilage pressure law of the seated elbow",
       "kind": "measured",
       "source": "bei2004",
-      "note": "Joint round 5 (R18h section 3.4, the owner's approval of 2026-11-18 to retarget the valgus give-way at the joint's seating). With the linear (small-strain) foundation, the seated elbow's notch gave way in Solitro's rig by sinking its olecranon tip 1.4 mm (73 % of the 1.87 mm of combined cartilage) into the trochlea at 4.5 N m and then 2.6 mm, through the cartilage into the bone, before the ulna slid off medially (joint-round5-seating.md section 2). Cartilage cannot be compressed through its own thickness: bone stops it. The large-strain law of the elastic foundation, p = -S ln(1 - d/h) (bei2004, equation 2, read in full; the form rahman2018mcl uses for the elbow), rises without bound as the depth d approaches the thickness h, as the tissue does, and equals the linear law at small depth (the two differ by under 10 % below 18 % of the thickness). It is used for both joints of the seated elbow. The atlas elbow keeps the linear law ([contact] large_strain) until the owner decides."
+      "note": "Joint round 5 (R18h section 3.4, the owner's approval of 2026-11-18 to retarget the valgus give-way at the joint's seating). With the linear (small-strain) foundation, the seated elbow's notch gave way in Solitro's rig by sinking its olecranon tip 1.4 mm (73 % of the 1.87 mm of combined cartilage) into the trochlea at 4.5 N m and then 2.6 mm, through the cartilage into the bone, before the ulna slid off medially (joint-round5-seating.md section 2). Cartilage cannot be compressed through its own thickness: bone stops it. The large-strain law of the elastic foundation, p = -S ln(1 - d/h) (bei2004, equation 2, read in full; the form rahman2018mcl uses for the elbow), rises without bound as the depth d approaches the thickness h, as the tissue does, and equals the linear law at small depth (the two differ by under 10 % below 18 % of the thickness). It is used for both joints of the seated elbow, and since joint round 6 for the atlas elbow too ([contact] large_strain; the owner's approval of 2026-11-18)."
     },
     {
       "of": "incongruity of the trochlear notch",

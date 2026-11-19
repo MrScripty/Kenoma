@@ -65,8 +65,12 @@ impl Setup {
     }
 }
 
+/// The seated elbow, with `ELBOW_VARIANT`'s changes (`common::elbow_variant`;
+/// joint round 6 separates the tip cap and the large-strain law with it).
 fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
-    Ok(serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?)
+    let mut definition: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
+    common::elbow_variant::apply(&mut definition);
+    Ok(definition)
 }
 
 /// The variants of the radial head's play to run: none, R16's ring, then
