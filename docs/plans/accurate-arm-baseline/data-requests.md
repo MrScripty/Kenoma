@@ -290,6 +290,7 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 
 | Pri | Who | What to ask for | Why | Reports |
 |---|---|---|---|---|
+| medium | Corresponding author, Smithson et al. 2021 (elbow contact with Tekscan pressure film) | The film model and the sensitivity or noise-threshold setting used, and the per-specimen contact areas | T6 compares the model's contact area above the film's threshold; the paper states no threshold, so 162 kPa is inferred from Tekscan's specification. Owner 2026-11-19: listed, not sent | jr7 |
 | high | Corresponding author, Fukuda et al. 2024 (NICT CiNet, Osaka) | Expert-20 label volumes with image geometry; then the Tool-87 labels, the two templates, per-participant metadata, per-element accuracy, and reuse terms. The full draft is in `reports/fukuda2024-data-request.md` | The largest arm segmentation found (88 men): the only route to statistics of upper-limb muscle shape for personalisation | fukuda, 14k |
 | high | Myoton AS (Tallinn), the manufacturer | The MyotonPRO probe's moving mass; the instrument's own decrement on an elastic reference body; what m_probe is in S = a·m/Δl | Without it the tissue's own damping ratio cannot be separated from the probe's; settles R14c section 4 without the Myoton-3 proxy | 13b, 14c |
 | high | Delp lab, Stanford NMBL (Pappas et al. 2002) | The raw cine phase-contrast MRI of the upper arm, if brachialis is visible in the same oblique-sagittal plane as biceps | The first biceps–brachialis slip estimate, from existing data | 14i |
