@@ -55,6 +55,7 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 
 | Citation | DOI | What it would give us | Reports | Route |
 |---|---|---|---|---|
+| Akagi R et al. (2012), elbow-flexor moment arms in vivo at 50–110° (`akagi2012`); and the cadaver flexor moment-arm studies R20a could not read: Amis 1979, Pigeon 1996, van Zuylen 1988, An 1981, Kawakami 1994, Kuxhaus 2009 (open repository, blocked to automated download) | see R20a Access needed | Whether the model's remaining flexion weakness near extension is the model's or Frey-Law's; in vivo against cadaver flexor levers | R20a | library; Kuxhaus by browser |
 | Akima H et al. (2020). J Electromyogr Kinesiol 54:102452 | [10.1016/j.jelekin.2020.102452](https://doi.org/10.1016/j.jelekin.2020.102452) | Medial head resting fascicle length and pennation at 60, 90 and 120° | 13a, 14a | library |
 | Kawakami Y et al. (1993). J Appl Physiol 74(6):2740–2744 | [10.1152/jappl.1993.74.6.2740](https://doi.org/10.1152/jappl.1993.74.6.2740) | Medial head pennation and thickness per subject | 13a, 14a | APS may be free after embargo; else library |
 | Rudroff T, Staudenmann D, Enoka RM (2008). J Appl Physiol | [10.1152/japplphysiol.01058.2007](https://doi.org/10.1152/japplphysiol.01058.2007) | Brachialis thickness and pennation by elbow angle and time | 13a, 14b | APS in a browser; else library |
@@ -323,6 +324,7 @@ Nothing found in the literature for these. Each line names the report with the p
 
 | Pri | Study | Report |
 |---|---|---|
+| high | In vivo elbow-flexor moment arms (biceps, brachialis, brachioradialis, pronator teres) at 0–30° of flexion, at rest and contracting (MRI or ultrasound with tendon excursion); and brachialis thickness in front of the humerus at the joint line. Owner 2026-11-19: listed, not sent | R20a, R19d |
 | high | Longitudinal ultrasound speckle tracking of biceps sliding over brachialis: passive flexion 20–120° at 10 and 60°/s, forearm rotation at 100° and 160°, selective NMES of biceps; 10–15 adults of both sexes; repeat for brachioradialis beside brachialis | R14i section 6 item 1; R13c section 8 |
 | high | Regional fascicle lengths of the triceps medial head (proximal-septal, superficial distal, deep distal) by extended-field-of-view ultrasound, Nelson 2016 protocol at three sites; and of brachialis (SH, DH, distal DH) | R14a "What to measure" item 4; R13a "What to measure" item 1 |
 | high | Fascia prestrain: 5 mm dot grid on brachial fascia in fresh-frozen arms, stereo DIC, then incision; ideally after pressurising the compartment to 8 mmHg | R14g2 section 3 |
