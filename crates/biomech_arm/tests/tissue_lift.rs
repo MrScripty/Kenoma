@@ -47,15 +47,18 @@ use std::path::Path;
 use std::time::Instant;
 
 use biomech::model::{Energy, Tendon};
+use biomech::task::Target;
 use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
+use biomech_arm::grasp::{Hold, GRASP};
 use biomech_arm::tissue_arm::{
-    held_line_definition, BodySettings, Contact, CubeDeformation, MuscleContact, SolveSettings,
-    DISTORTED, NEAR_INVERTED,
+    forearm_line_muscles, grasped_line_definition, held_line_definition, BodySettings, Contact,
+    CubeDeformation, MuscleContact, SolveSettings, DISTORTED, NEAR_INVERTED,
 };
 use biomech_arm::tissue_elbow::{
-    line_curl, CurlPlan, ElbowSample, ElbowSettings, LineSample, TissueElbow, HELD_JOINTS,
+    line_curl, CurlPlan, ElbowSample, ElbowSettings, LineMuscles, LineSample, TissueElbow,
+    HELD_JOINTS,
 };
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::{
@@ -185,6 +188,10 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             // `TISSUE_STEP_CONTROL=tolerance,rung` lets the steps grow
             // (round P3; `biomech_arm::tissue_elbow::StepControl`).
             step_control: common::solver::step_control()?,
+            // Tissue round 15: the forearm's muscles without bodies as line
+            // muscles beside them; `TISSUE_PATH=line-muscles=omit` leaves
+            // them out, as before.
+            line_muscles: common::solver::line_muscles()?,
             ..ElbowSettings::default()
         },
     )?;
@@ -322,6 +329,310 @@ fn the_line_model_of_the_nine_muscles_curls_the_weight() -> TestResult {
         last.fibre_work,
         last.damping_loss
     );
+    Ok(())
+}
+
+#[test]
+fn the_line_muscles_beside_the_bodies_are_the_forearms_muscles_without_bodies() -> TestResult {
+    // Tissue round 15. The muscles that pull on the bones beside the nine
+    // bodies: every muscle of the forearm and hand without a body, none of
+    // the nine, none of the shoulder's.
+    let tissue = common::variant::atlas_tissue()?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
+    let load = 2.0;
+    let names = forearm_line_muscles(&definition.clone().grasping(load)?, &tissue);
+    println!(
+        "line muscles beside the bodies ({}): {}",
+        names.len(),
+        names.join(", ")
+    );
+    for body in &tissue.muscles {
+        assert!(
+            !names.contains(&body.name),
+            "{} is a body and a line muscle",
+            body.name
+        );
+    }
+    for wanted in [
+        "pronator_teres_ulnar",
+        "pronator_quadratus",
+        "supinator",
+        "anconeus",
+        "extensor_carpi_radialis_brevis",
+        "extensor_carpi_ulnaris",
+        "flexor_carpi_radialis",
+        "flexor_carpi_ulnaris",
+        "palmaris_longus",
+        "flexor_digitorum_superficialis",
+        "flexor_digitorum_profundus",
+        "flexor_pollicis_longus",
+        "extensor_digitorum",
+        "abductor_pollicis_longus",
+    ] {
+        assert!(
+            names.iter().any(|name| name == wanted),
+            "{wanted} is missing"
+        );
+    }
+    for shoulder in [
+        "deltoid_acromial",
+        "coracobrachialis",
+        "latissimus_dorsi_middle",
+    ] {
+        assert!(
+            !names.iter().any(|name| name == shoulder),
+            "{shoulder} is a line muscle"
+        );
+    }
+
+    // With the line muscles left out, the skeleton's line model is the one
+    // grasp round 2 built (the toggle off is the path before).
+    let bodies: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
+    let mut joints = HELD_JOINTS.to_vec();
+    joints.push(GRASP);
+    let before = biomech_arm::tissue_arm::line_definition(
+        &definition.clone().grasping(load)?,
+        &tissue,
+        &bodies,
+    )?
+    .holding(&joints);
+    let now = held_line_definition(
+        &definition,
+        &tissue,
+        &bodies,
+        &HELD_JOINTS,
+        load,
+        Hold::Grasp,
+    )?;
+    assert_eq!(
+        serde_json::to_string(&before)?,
+        serde_json::to_string(&now)?
+    );
+
+    // The controller holds the grasp on the handle with the finger
+    // muscles, as the line model's own curl does, and loads the finger
+    // flexors beyond what the welded hand asks of them.
+    let tracking = ElbowSettings::default().tracking;
+    let flexors = |hold: Hold| -> Result<(f64, f64, LineMuscles), Box<dyn Error>> {
+        let mut lines = LineMuscles::new(&definition, &tissue, &bodies, (load, hold), 0.2, 0.02)?;
+        let elbow = 20.0_f64.to_radians();
+        let resting = vec![0.02; bodies.len()];
+        let still = lines.target(&Target::hold(DVector::from_element(1, elbow)));
+        // The wanted activations at rest, then again from them.
+        for _ in 0..2 {
+            let state = lines.controller_state(elbow, 0.0, &resting)?;
+            let wanted = lines
+                .controller
+                .track_ahead(&state, &still, &still, tracking)?
+                .wanted_activations;
+            lines.activations = lines
+                .line_index
+                .iter()
+                .map(|&index| wanted[index])
+                .collect();
+        }
+        let (moment, pulls) = lines.now(&DVector::from_element(1, elbow), &DVector::zeros(1))?;
+        let finger_flexors: f64 = lines
+            .names
+            .iter()
+            .zip(&pulls)
+            .filter(|(name, _)| name.starts_with("flexor_digitorum"))
+            .map(|(_, pull)| pull)
+            .sum();
+        Ok((finger_flexors, moment, lines))
+    };
+    let (grasped, grasped_moment, lines) = flexors(Hold::Grasp)?;
+    let (welded, welded_moment, welded_lines) = flexors(Hold::Welded)?;
+    println!(
+        "holding 2 kg still at 20°: finger flexors {grasped:.1} N in the grasp, {welded:.1} N \
+         welded; the line muscles' elbow moment {grasped_moment:+.3} and {welded_moment:+.3} N·m"
+    );
+    assert_eq!(lines.controller_arm.coordinates.len(), 2);
+    assert_eq!(welded_lines.controller_arm.coordinates.len(), 1);
+    assert!(grasped > welded + 10.0, "{grasped} N against {welded} N");
+
+    // Their joint force on the elbow's skeleton is the sum of each one's
+    // moment arm times its tension in the controller's model.
+    let elbow = 60.0_f64.to_radians();
+    let state = lines.controller_state(elbow, 0.5, &vec![0.02; bodies.len()])?;
+    let controller_activations: Vec<f64> = {
+        let mut all = vec![0.02; lines.controller.muscles().len()];
+        for (&index, &a) in lines.line_index.iter().zip(&lines.activations) {
+            all[index] = a;
+        }
+        all
+    };
+    let evaluation = lines.controller.evaluate(&state, &controller_activations)?;
+    let summed: f64 = lines
+        .line_index
+        .iter()
+        .map(|&index| {
+            let muscle = &evaluation.muscles[index];
+            muscle.moment_arms[lines.elbow] * muscle.state.tendon_force
+        })
+        .sum();
+    let on_skeleton = lines.joint_forces(
+        &DVector::from_element(1, elbow),
+        &DVector::from_element(1, 0.5),
+        &lines.activations,
+    )?[0];
+    assert!(
+        (summed - on_skeleton).abs() < 1e-9,
+        "{summed} N·m in the controller's model, {on_skeleton} N·m on the skeleton"
+    );
+    Ok(())
+}
+
+/// The line muscles beside the bodies on a skeleton with the elbow and the
+/// forearm's rotation free (every other joint held, the grasp held closed
+/// on the handle), for their moment about each (tissue round 15): the
+/// forearm is held in the tissue elbow, so its moment there is what the
+/// held joint carries.
+fn line_muscles_on_elbow_and_forearm(elbow: &TissueElbow) -> Result<Option<Arm>, Box<dyn Error>> {
+    let Some(lines) = &elbow.line_muscles else {
+        return Ok(None);
+    };
+    let tissue = common::variant::tissue()?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
+    let held: Vec<&str> = HELD_JOINTS
+        .iter()
+        .copied()
+        .filter(|joint| *joint != "forearm_pronation")
+        .collect();
+    let kept: Vec<&str> = lines.names.iter().map(String::as_str).collect();
+    let both = grasped_line_definition(
+        &definition,
+        &tissue,
+        &[],
+        &kept,
+        &held,
+        elbow.settings.load,
+        elbow.settings.hold,
+    )?;
+    let both = match elbow.settings.hold {
+        Hold::Welded => both,
+        Hold::Grasp => both.holding(&[GRASP]),
+    };
+    Ok(Some(Arm::assemble(both, Tendon::Rigid)?))
+}
+
+/// Prints each line muscle's elbow and forearm-rotation moment over the
+/// curl (tissue round 15): its least and largest, and at the move's middle
+/// and at the end, with its tension and activation there.
+fn print_line_muscles(elbow: &TissueElbow, samples: &[ElbowSample], plan: &CurlPlan) -> TestResult {
+    let Some(arm) = line_muscles_on_elbow_and_forearm(elbow)? else {
+        println!("\nline muscles beside the bodies: omitted");
+        return Ok(());
+    };
+    let names: Vec<String> = arm
+        .model
+        .muscles()
+        .iter()
+        .map(|muscle| muscle.name.clone())
+        .collect();
+    let (Some(elbow_index), Some(forearm)) = (
+        arm.coordinate("elbow_flexion"),
+        arm.coordinate("forearm_pronation"),
+    ) else {
+        return Err("the measuring arm lacks the elbow or the forearm".into());
+    };
+    let model = &arm.model;
+    let reference = arm.reference_pose();
+    // Per sample: each muscle's (elbow moment, forearm moment, tension).
+    let mut per_sample = Vec::with_capacity(samples.len());
+    let mut disagreement: f64 = 0.0;
+    for sample in samples {
+        let mut q = reference.clone();
+        q[elbow_index] = sample.q;
+        let mut qd = DVector::zeros(q.len());
+        qd[elbow_index] = sample.qd;
+        let state = model.pack(&q, &qd, &sample.line_muscle_activations, &[])?;
+        let evaluation = model.evaluate(&state, &sample.line_muscle_activations)?;
+        let moments: Vec<(f64, f64, f64)> = evaluation
+            .muscles
+            .iter()
+            .map(|muscle| {
+                let force = muscle.state.tendon_force;
+                (
+                    muscle.moment_arms[elbow_index] * force,
+                    muscle.moment_arms[forearm] * force,
+                    force,
+                )
+            })
+            .collect();
+        // The two skeletons should agree on the elbow moment (printed, not
+        // asserted, so that a long run is not lost to it).
+        let total: f64 = moments.iter().map(|m| m.0).sum();
+        disagreement = disagreement.max((total - sample.line_muscle_moment).abs());
+        per_sample.push(moments);
+    }
+    println!(
+        "\nline muscles: largest difference of their elbow moment between the elbow's skeleton \
+         and the one with the forearm free {disagreement:.2e} N·m"
+    );
+    let range = |values: &mut dyn Iterator<Item = f64>| {
+        values.fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), v| {
+            (low.min(v), high.max(v))
+        })
+    };
+    let moving = |sample: &&ElbowSample| sample.time >= plan.lead_in;
+    let (low, high) = range(&mut samples.iter().filter(moving).map(|s| s.line_muscle_moment));
+    let forearm_total = per_sample
+        .iter()
+        .zip(samples)
+        .filter(|(_, sample)| moving(sample))
+        .map(|(moments, _)| moments.iter().map(|m| m.1).sum::<f64>());
+    let (forearm_low, forearm_high) = range(&mut forearm_total.into_iter());
+    println!(
+        "\nline muscles beside the bodies ({}): their elbow moment from the move's start on \
+         {low:+.3} to {high:+.3} N·m; about the forearm's rotation (carried by the held joint) \
+         {forearm_low:+.3} to {forearm_high:+.3} N·m",
+        names.len()
+    );
+    let middle = plan.lead_in + 0.5 * plan.duration;
+    let nearest = |time: f64| {
+        samples
+            .iter()
+            .enumerate()
+            .min_by(|a, b| (a.1.time - time).abs().total_cmp(&(b.1.time - time).abs()))
+            .map(|(index, _)| index)
+            .unwrap_or(0)
+    };
+    let (mid, end) = (nearest(middle), samples.len() - 1);
+    println!(
+        "\n| line muscle | elbow moment, least to largest (N·m) | forearm-rotation moment, least \
+         to largest (N·m) | halfway: activation, tension, elbow, forearm | at the end: \
+         activation, tension, elbow, forearm |\n|---|---|---|---|---|"
+    );
+    for (index, name) in names.iter().enumerate() {
+        let (elbow_low, elbow_high) = range(
+            &mut per_sample
+                .iter()
+                .zip(samples)
+                .filter(|(_, sample)| moving(sample))
+                .map(|(moments, _)| moments[index].0),
+        );
+        let (forearm_low, forearm_high) = range(
+            &mut per_sample
+                .iter()
+                .zip(samples)
+                .filter(|(_, sample)| moving(sample))
+                .map(|(moments, _)| moments[index].1),
+        );
+        let cell = |at: usize| {
+            let (e, f, force) = per_sample[at][index];
+            format!(
+                "{:.3}, {force:.1} N, {e:+.4}, {f:+.4}",
+                samples[at].line_muscle_activations[index]
+            )
+        };
+        println!(
+            "| {name} | {elbow_low:+.4} to {elbow_high:+.4} | {forearm_low:+.4} to \
+             {forearm_high:+.4} | {} | {} |",
+            cell(mid),
+            cell(end)
+        );
+    }
     Ok(())
 }
 
@@ -691,12 +1002,14 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     let stored_gain = elbow.stored_energy()? - stored_before;
     let account = elbow.account;
     println!(
-        "\nwork: the tissue's joint force did {:.3} J on the skeleton and joint damping took \
-         {:.4} J; the skeleton gained {:.3} J (unaccounted {:+.4} J)",
+        "\nwork: the tissue's joint force did {:.3} J on the skeleton, the line muscles beside \
+         the bodies {:.3} J, and joint damping took {:.4} J; the skeleton gained {:.3} J \
+         (unaccounted {:+.4} J)",
         account.on_skeleton,
+        account.line_muscles,
         account.damping,
         skeleton_gain,
-        skeleton_gain - (account.on_skeleton - account.damping)
+        skeleton_gain - (account.on_skeleton + account.line_muscles - account.damping)
     );
     println!(
         "      the active fibres delivered {:.3} J; the tissue's passive structures and \
@@ -797,6 +1110,8 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             line_last.pulls[muscle],
         );
     }
+
+    print_line_muscles(&elbow, &samples, &plan)?;
 
     println!(
         "\n| time | elbow | biceps long head: activation, thickness | brachialis: activation, \
@@ -969,7 +1284,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         "the weight was not raised: the skeleton gained {skeleton_gain} J"
     );
     assert!(
-        (skeleton_gain - (account.on_skeleton - account.damping)).abs()
+        (skeleton_gain - (account.on_skeleton + account.line_muscles - account.damping)).abs()
             < 0.01 * account.on_skeleton,
         "the skeleton's energy is not accounted for"
     );

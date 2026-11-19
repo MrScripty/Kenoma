@@ -161,6 +161,9 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         &SolveSettings::default(),
         ElbowSettings {
             load: 2.0,
+            // Tissue round 15's line muscles; `line-muscles=omit` leaves
+            // them out.
+            line_muscles: common::solver::line_muscles()?,
             ..ElbowSettings::default()
         },
     )?;

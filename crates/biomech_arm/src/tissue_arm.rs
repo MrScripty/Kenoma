@@ -535,10 +535,28 @@ pub fn line_definition(
     tissue: &TissueDefinition,
     muscles: &[&str],
 ) -> Result<ArmDefinition, TissueArmError> {
+    line_definition_keeping(arm, tissue, muscles, &[])
+}
+
+/// [`line_definition`] that also keeps the muscles `kept`, which have no
+/// body, as the arm definition gives them (tissue round 15: the line
+/// muscles beside the bodies, [`forearm_line_muscles`]). With `kept` empty
+/// it is [`line_definition`].
+pub fn line_definition_keeping(
+    arm: &ArmDefinition,
+    tissue: &TissueDefinition,
+    muscles: &[&str],
+    kept: &[&str],
+) -> Result<ArmDefinition, TissueArmError> {
     let mut definition = arm.clone();
     definition
         .muscles
-        .retain(|line| muscles.contains(&line.name.as_str()));
+        .retain(|line| muscles.contains(&line.name.as_str()) || kept.contains(&line.name.as_str()));
+    for name in kept {
+        if !definition.muscles.iter().any(|line| line.name == *name) {
+            return Err(TissueArmError::UnknownMuscle((*name).into()));
+        }
+    }
     for name in muscles {
         let body = tissue
             .muscle(name)
@@ -561,11 +579,11 @@ pub fn line_definition(
 /// and closed on the handle, the object is carried at the handle's two
 /// contacts ([`ArmDefinition::grasping`]), and the grasp is held with the
 /// other joints: the fingers ride with the hand, curled round the handle,
-/// and the object's weight comes to the hand through them. The finger
-/// muscles have no tissue bodies, so like every other muscle without one
-/// they are not in the arm; their pull across the elbow (between −0.13 and
-/// +0.23 N·m in the line model's 2 kg curl, `tests/grasp.rs`) is not
-/// counted. Welded, the object is fixed to the hand at `grip`, as before.
+/// and the object's weight comes to the hand through them. The muscles
+/// without tissue bodies are not in this definition; since tissue round 15
+/// the tissue elbow adds the forearm's as line muscles beside the bodies
+/// ([`grasped_line_definition`], [`forearm_line_muscles`]). Welded, the
+/// object is fixed to the hand at `grip`, as before.
 pub fn held_line_definition(
     arm: &ArmDefinition,
     tissue: &TissueDefinition,
@@ -574,17 +592,76 @@ pub fn held_line_definition(
     load: f64,
     hold: Hold,
 ) -> Result<ArmDefinition, TissueArmError> {
+    let definition = grasped_line_definition(arm, tissue, muscles, &[], held, load, hold)?;
     Ok(match hold {
-        Hold::Welded => line_definition(arm, tissue, muscles)?
+        Hold::Welded => definition,
+        Hold::Grasp => definition.holding(&[GRASP]),
+    })
+}
+
+/// [`held_line_definition`] keeping the muscles `kept` as well
+/// ([`line_definition_keeping`]) and, in the grasp, with the grasp left
+/// free: the line model of tissue round 15's controller, which holds the
+/// grasp closed on the handle with the finger muscles as the line model's
+/// own curl does (`tests/atlas_lift.rs`). Hold [`GRASP`] as well for the
+/// skeleton the tissue moves.
+pub fn grasped_line_definition(
+    arm: &ArmDefinition,
+    tissue: &TissueDefinition,
+    muscles: &[&str],
+    kept: &[&str],
+    held: &[&str],
+    load: f64,
+    hold: Hold,
+) -> Result<ArmDefinition, TissueArmError> {
+    Ok(match hold {
+        Hold::Welded => line_definition_keeping(arm, tissue, muscles, kept)?
             .holding(held)
             .carrying("grip", load)?,
         Hold::Grasp => {
             let grasped = arm.clone().grasping(load)?;
-            let mut joints = held.to_vec();
-            joints.push(GRASP);
-            line_definition(&grasped, tissue, muscles)?.holding(&joints)
+            line_definition_keeping(&grasped, tissue, muscles, kept)?.holding(held)
         }
     })
+}
+
+/// The coordinate of the joint that carries the forearm.
+pub const ELBOW: &str = "elbow_flexion";
+
+/// Tissue round 15: the muscles of `arm` that have no body in `tissue` and
+/// attach to the forearm or the hand, in the order of `arm`: those with a
+/// point of their path on the body the elbow's joint moves (the ulna) or on
+/// a body beyond it. In the atlas arm with the grasp they are the other
+/// muscles of the forearm (the ulnar head of pronator teres, pronator
+/// quadratus, supinator, anconeus, the wrist's flexors and extensors,
+/// palmaris longus, the long muscles of the fingers and the thumb) and the
+/// grasp's intrinsic muscle. The tissue elbow adds them as line muscles
+/// beside the bodies; the shoulder's muscles, which cross no joint the
+/// tissue elbow moves, are left out, and no muscle with a body is a line
+/// muscle as well.
+pub fn forearm_line_muscles(arm: &ArmDefinition, tissue: &TissueDefinition) -> Vec<String> {
+    let moved_by_elbow = |name: &str| {
+        // Up the chain of parents; a chain longer than the bodies would be
+        // a loop and is cut.
+        let mut at = Some(name.to_owned());
+        for _ in 0..=arm.bodies.len() {
+            let Some(body) = at.and_then(|name| arm.bodies.iter().find(|body| body.name == name))
+            else {
+                return false;
+            };
+            if body.joints.iter().any(|joint| joint.coordinate == ELBOW) {
+                return true;
+            }
+            at = body.parent.clone();
+        }
+        false
+    };
+    arm.muscles
+        .iter()
+        .filter(|line| tissue.muscle(&line.name).is_none())
+        .filter(|line| line.points.iter().any(|point| moved_by_elbow(&point.body)))
+        .map(|line| line.name.clone())
+        .collect()
 }
 
 /// Facts about the line muscle `name` of `arm` in the atlas pose, with its

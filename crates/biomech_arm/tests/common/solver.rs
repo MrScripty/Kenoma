@@ -89,6 +89,10 @@ use biomech_arm::tissue_surfaces::TissueSurfaces;
 ///   [`balance_cap`]), `volume-tolerance` or `volume-tolerance:floor` (the
 ///   force test per unit of node volume, each node's share of the
 ///   tolerance at least `floor`, [`VOLUME_FLOOR`] unless given).
+/// - tissue round 15: `line-muscles=omit` leaves out the forearm's muscles
+///   without bodies, which otherwise pull on the bones as line muscles
+///   beside the bodies (read by [`line_muscles`]; the model's anatomy, so
+///   `legacy` keeps them).
 ///
 /// Since round P17 the list is [`items`]: the defaults of
 /// `biomech_arm::tissue_defaults` with the named items over them, or with
@@ -151,6 +155,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("loose", force)) => path.newton.near.loose_updates = Some(force.parse()?),
             Some(("estop", energy)) => path.newton.near.energy_stop = Some(energy.parse()?),
             Some(("balance-cap", _)) => {}
+            Some(("line-muscles", _)) => {}
             None if item == "volume-tolerance" => {
                 path.newton.near.volume_scaled = Some(VOLUME_FLOOR)
             }
@@ -287,6 +292,30 @@ pub fn items() -> Vec<String> {
     static PRINTED: std::sync::Once = std::sync::Once::new();
     PRINTED.call_once(|| println!("tissue items: {}", items.join(",")));
     items
+}
+
+/// Whether the forearm's muscles without bodies pull on the bones as line
+/// muscles beside the bodies (tissue round 15,
+/// `biomech_arm::tissue_elbow::ElbowSettings::line_muscles`): on unless
+/// `TISSUE_PATH` names `line-muscles=omit` (`line-muscles=on` names the
+/// default). It is the model's anatomy, not the solver's path, so `legacy`
+/// does not turn it off.
+pub fn line_muscles() -> Result<bool, Box<dyn Error>> {
+    let mut on = true;
+    for item in items() {
+        match item.split_once('=') {
+            Some(("line-muscles", "omit")) => on = false,
+            Some(("line-muscles", "on")) => on = true,
+            Some(("line-muscles", other)) => {
+                return Err(format!("TISSUE_PATH: line-muscles={other}: omit or on").into())
+            }
+            _ => {}
+        }
+    }
+    if !on {
+        println!("line muscles beside the bodies: omitted");
+    }
+    Ok(on)
 }
 
 /// The cap on what a balance stopped by its energy test may leave
