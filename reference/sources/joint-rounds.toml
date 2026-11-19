@@ -1,0 +1,227 @@
+# Sources from joint rounds 6 and 7 (the trochlear notch), shoulder round 2 and bone round 1,
+# registered in the records round of 2026-11-19. Format: see reference/sources/README.md.
+# Read depth is as the reports record it: a part of a text, a search snippet or a congress abstract's
+# summary is entered as abstract unless the whole short text was read; values read only through
+# another paper as not read. A source read by a round's research helper (a subagent) says so.
+# Citations, DOIs and titles were checked against Crossref, Europe PMC or DataCite on 2026-11-19.
+
+[kilgus2022]
+citation = "Kilgus S, Eder C, Siegert P, Moroder P, Zimmermann E, Thiele K (2021). The inter-individual anatomical variation of the trochlear notch as a predisposition for simple elbow dislocation. Archives of Orthopaedic and Trauma Surgery 142(11):3405-3413."
+doi = "10.1007/s00402-021-04284-2"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9522744/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: full (read by joint round 6's research helper (a subagent)). Details checked against Crossref on 2026-11-19. Published online 2021, in print 2022."
+
+[hopf2020]
+citation = "Hopf JC, Jähnig A, Jorg T, Westphal RS, Wagner D, Rommens PM (2020). Computer tomographic analysis of anatomic characteristics of the ulna – essential parameters for preshaped implants. PLOS ONE 15(5):e0232988."
+doi = "10.1371/journal.pone.0232988"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7241821/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: full (read by joint round 6's research helper (a subagent)). Details checked against Crossref on 2026-11-19."
+
+[arrigoni2025]
+citation = "Arrigoni P, Luceri F, Rosagrata E, Sorrentino S, Polli D, Zagarella A, Cassin S, Vismara V, Colozza A, Zaolino C, Randelli PS (2025). The Role of the Critical Coronoid Angle in Simple Elbow Dislocation: A Computed Tomography-Based Index to Stratify Elbow Dislocation Risk. Journal of Clinical Medicine 14(10):3323."
+doi = "10.3390/jcm14103323"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12112592/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: full (read by joint round 6's research helper (a subagent)). Details checked against Crossref on 2026-11-19."
+
+[rafehi2012]
+citation = "Rafehi S, Lalone E, Johnson M, King GJW, Athwal GS (2012). An anatomic study of coronoid cartilage thickness with special reference to fractures. Journal of Shoulder and Elbow Surgery 21(7):961-968."
+doi = "10.1016/j.jse.2011.05.015"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md, reports/joint-round7.md. Read depth as the reports record it: joint round 6: abstract (coronoid tip cartilage); joint round 7 lists it as proposed by joint round 6. Details checked against Crossref on 2026-11-19. Joint round 6 printed the journal, volume and first page only; the DOI and title come from a Europe PMC search (the only match)."
+
+[bexkens2019]
+citation = "Bexkens R, Hilgersom NFJ, Britstra R, Savci‐Heijink CD, van den Bekerom MPJ, de Boer HH, Eygendaal D (2019). Histologic Analysis of 2 Alternative Donor Sites of the Ipsilateral Elbow in the Treatment of Capitellar Osteochondritis Dissecans. Arthroscopy 35(11):3025-3032."
+doi = "10.1016/j.arthro.2019.06.027"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md, reports/joint-round7.md. Read depth as the reports record it: joint round 6: abstract (lateral olecranon tip); joint round 7 lists it as proposed by joint round 6. Details checked against Crossref on 2026-11-19. Joint round 6 printed the journal, volume and first page only; the DOI and title come from a Europe PMC search (the only match)."
+
+[eckstein1994]
+citation = "Eckstein F, Löhe F, Müller-Gerbl M, Steinlechner M, Putz R (1994). Stress distribution in the trochlear notch: a model of bicentric load transmission through joints. Journal of Bone and Joint Surgery (Br) 76-B(4):647-653."
+doi = "10.1302/0301-620x.76b4.8027157"
+url = "https://epub.ub.uni-muenchen.de/7939/"
+read = "full"
+verified = "2026-11-19"
+licence = "© British Editorial Society of Bone and Joint Surgery 1994; repository copy, no licence stated"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r15-radial-head-dish.md, reports/r17-radial-head-valgus.md, reports/joint-round3-radial-head.md, reports/joint-round6.md, reports/joint-round7.md. Read depth as the reports record it: R15: full; R17: full (Methods, Table I read again); joint round 3, joint round 6 and joint round 7 use it as R17 read it. Details checked against Crossref on 2026-11-19. R15 printed no DOI; it was taken from a Crossref search. Cited in crates/arm_builder/src/elbow/seating.rs, crates/biomech_arm/src/elbow_incongruity.rs, crates/biomech_arm/tests/real_elbow_round3.rs."
+
+[tekscan4041]
+citation = "Tekscan Inc. Pressure Mapping Sensor 4041, product specification page (read 2026-11-18)."
+url = "https://www.tekscan.com/products-solutions/pressure-mapping-sensors/4041"
+read = "full"
+verified = "2026-11-19"
+licence = "manufacturer's web page; copyright Tekscan"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round7.md. Read depth as the reports record it: joint round 7: full (dimensions, sensels, maximum pressure)."
+
+[tekscan-iscan-startup]
+citation = "Tekscan Inc. (2003). I-Scan System Start-Up for Reliable Pressure / Force / Area Data Collection (training slides)."
+url = "https://www.slideserve.com/kaylee/how-to-select-a-tekscan-sensor-and-system"
+read = "full"
+verified = "2026-11-19"
+licence = "manufacturer's material as hosted by a third party; copyright Tekscan"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round7.md. Read depth as the reports record it: joint round 7: full (slides 10, 24, 38 and 40 quoted)."
+
+[tekscan-select]
+citation = "Tekscan Inc. Five Factors to Help You Select a Pressure Mapping Sensor (company blog post; read 2026-11-18)."
+url = "https://www.tekscan.com/blog/pressure-mapping/five-factors-help-you-select-pressure-mapping-sensor"
+read = "full"
+verified = "2026-11-19"
+licence = "manufacturer's web page; copyright Tekscan"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round7.md. Read depth as the reports record it: joint round 7: full."
+
+[robinson2024]
+citation = "Robinson A, Zheng B, von Kleeck BW, Tan J, Gayzik FS (2024). Holistic shape variation of the rib cage in an adult population. Frontiers in Bioengineering and Biotechnology 12:1432911."
+doi = "10.3389/fbioe.2024.1432911"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/shoulder-round2.md. Read depth as the reports record it: shoulder round 2: full (rib cage size, 1,719 CT). Details checked against Crossref on 2026-11-19."
+
+[webb2018]
+citation = "Webb AL, O’Sullivan E, Stokes M, Mottram S (2018). A novel cadaveric study of the morphometry of the serratus anterior muscle: one part, two parts, three parts, four? Anatomical Science International 93(1):98-107."
+doi = "10.1007/s12565-016-0379-1"
+read = "not read"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/shoulder-round2.md. Read depth as the reports record it: shoulder round 2: secondary (serratus anterior divisions, PCSA), not read itself. Details checked against Crossref on 2026-11-19. Cited in models/arm/arm.json, models/arm/register/girdle.toml, models/arm/spec.toml."
+
+[delapaz2023]
+citation = "De La Paz JS, Buckley HR, Halcrow SE, Techataweewan N, Woodley SJ (2023). Architecture of head and neck soft tissues and associated entheses: An exploration of sexual dimorphism in, and population differences between, New Zealand and Thai individuals. Journal of Anatomy 243(1):110-127."
+doi = "10.1111/joa.13853"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10273350/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY-NC-ND 4.0 (Crossref licence deposit; shoulder round 2 recorded 'open')"
+licence_class = "non-commercial"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/shoulder-round2.md. Read depth as the reports record it: shoulder round 2: full (clavicular trapezius architecture, 20 donors). Details checked against Crossref on 2026-11-19. Licence: Crossref's licence deposit is CC BY-NC-ND 4.0, so derived values only (shoulder round 2 recorded 'open'). Cited in models/arm/arm.json, models/arm/spec.toml."
+
+[harbo2012]
+citation = "Harbo T, Brincks J, Andersen H (2012). Maximal isokinetic and isometric muscle strength of major muscle groups related to age, body mass, height, and sex in 178 healthy subjects. European Journal of Applied Physiology 112(1):267-275."
+doi = "10.1007/s00421-011-1975-3"
+read = "full"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/shoulder-round2.md. Read depth as the reports record it: shoulder round 2: full (isometric strength norms); DOI completed from Crossref here. Details checked against Crossref on 2026-11-19. Shoulder round 2 printed no DOI; it was taken from a Crossref search."
+
+[veeger1991]
+citation = "Veeger HEJ, Van Der Helm FCT, Van Der Woude LHV, Pronk GM, Rozendal RH (1991). Inertia and muscle contraction parameters for musculoskeletal modelling of the shoulder mechanism. Journal of Biomechanics 24(7):615-629."
+doi = "10.1016/0021-9290(91)90294-w"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/shoulder-round2.md. Read depth as the reports record it: shoulder round 2: abstract (shoulder muscle parameters; not used; not veeger1997). Details checked against Crossref on 2026-11-19."
+
+[cowper1966]
+citation = "Cowper GR (1966). The Shear Coefficient in Timoshenko’s Beam Theory. Journal of Applied Mechanics 33(2):335-340."
+doi = "10.1115/1.3625046"
+read = "not read"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/bone-round1-strain.md. Read depth as the reports record it: bone round 1: not read (standard value: shear coefficient of a thin-walled circular tube, 0.5); to be checked before a chapter cites it. Details checked against Crossref on 2026-11-19."
+
+[routh1905]
+citation = "Routh EJ (1905). The Elementary Part of a Treatise on the Dynamics of a System of Rigid Bodies, 7th ed. London: Macmillan."
+url = "https://archive.org/details/elementarypartof00routrich"
+read = "not read"
+verified = "2026-11-19"
+licence = "public domain (published 1905)"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/bone-round1-strain.md. Read depth as the reports record it: bone round 1: not read (textbook: equimomental systems of particles); to be checked before a chapter cites it. The 1905 seventh edition on the Internet Archive (record found 2026-11-19, not read)."
+
+[beser2014]
+citation = "Beşer CG, Demiryürek D, Özsoy H, Erçakmak B, Hayran M, Kızılay O, Özsoy A (2014). Redefining the proximal ulna anatomy. Surgical and Radiologic Anatomy 36(10):1023-1031."
+doi = "10.1007/s00276-014-1340-4"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 prints Surg Radiol Anat 36:1023, which matches. Details checked against Crossref on 2026-11-19."
+
+[ao2017]
+citation = "Ao R, Zhang X, Li D, Chen F, Zhou J, Yu B (2017). The Bare Area of the Proximal Ulna: An Anatomic Study With Relevance to Chevron Osteotomy. The Journal of Hand Surgery 42(6):471.e1-471.e6."
+doi = "10.1016/j.jhsa.2017.02.012"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 prints J Hand Surg Am 42:471, which matches. Details checked against Crossref on 2026-11-19."
+
+[ting2024]
+citation = "Ting FSH, Huang A, Potra R, Ferreira L, King GJW (2024). Morphology of Proximal Ulna Bare Area: A Guide for Olecranon Osteotomy. The Journal of Hand Surgery 49(3):281.e1-281.e5."
+doi = "10.1016/j.jhsa.2022.07.010"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 named this id only ('as the helper listed them'); identified here by a Europe PMC search on first author, year and topic, the only elbow-anatomy match. Details checked against Crossref on 2026-11-19."
+
+[matzon2006]
+citation = "Matzon JL, Widmer BJ, Draganich LF, Mass DP, Phillips CS (2006). Anatomy of the Coronoid Process. The Journal of Hand Surgery 31(8):1272-1278."
+doi = "10.1016/j.jhsa.2006.05.010"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 named this id only ('as the helper listed them'); identified here by a Europe PMC search on first author, year and topic, the only elbow-anatomy match. Details checked against Crossref on 2026-11-19."
+
+[rouleau2010]
+citation = "Rouleau DM, Faber KJ, Athwal GS (2010). The proximal ulna dorsal angulation: A radiographic study. Journal of Shoulder and Elbow Surgery 19(1):26-30."
+doi = "10.1016/j.jse.2009.07.005"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 named this id only ('as the helper listed them'); identified here by a Europe PMC search on first author, year and topic, the only elbow-anatomy match (the two other 2010 papers by Rouleau are on the shoulder). Details checked against Crossref on 2026-11-19."
+
+[kieffer2014]
+citation = "Kieffer E-M, Bouchaib J, Bierry G, Clavert P (2014). CT arthrography and anatomical correlation of the bare area of the ulnar trochlear fossa: a risk of misdiagnosis of cartilage ulcerations. Surgical and Radiologic Anatomy 36(5):481-486."
+doi = "10.1007/s00276-013-1200-7"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 named this id only ('as the helper listed them'); identified here by a Europe PMC search on first author, year and topic, the only elbow-anatomy match. Details checked against Crossref on 2026-11-19."
+
+[xiong2025]
+citation = "Xiong C, Ju J, Huang B, Zhan S, Zeng H, Zhu H, Zhang D, Yang M (2025). Morphological map of the proximal ulna bare area: a computer-assisted anatomical study in relation to olecranon osteotomy. Journal of Shoulder and Elbow Surgery 34(9):e800-e808."
+doi = "10.1016/j.jse.2024.12.012"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 named this id only ('as the helper listed them'); identified here by a Europe PMC search on first author, year and topic, the only elbow-anatomy match. Details checked against Crossref on 2026-11-19."
+
+[giannicola2016b]
+citation = "Giannicola G, Scacchi M, Sedati P, Gumina S (2016). Anatomical variations of the trochlear notch angle: MRI analysis of 78 elbows. Musculoskeletal Surgery 100(S1):89-95."
+doi = "10.1007/s12306-016-0407-2"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/joint-round6.md. Read depth as the reports record it: joint round 6: abstract (read by its research helper). joint round 6 named this id only ('as the helper listed them'); identified here by a Europe PMC search on first author, year and topic, the only elbow-anatomy match; the registered giannicola2016 is the same group's 2016 radial-head paper. Details checked against Crossref on 2026-11-19."
