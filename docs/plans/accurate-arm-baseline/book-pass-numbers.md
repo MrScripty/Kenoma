@@ -760,3 +760,19 @@ Only the seated elbow changed. The chapters run the atlas elbow, so no printed l
 - **`book/src/joints/surfaces.md`:182** (the cartilage of the two bones together is 1.87 mm, `miyamura2019`). A check could be added: on fat-suppressed MRI of three donated arms (MULTIS), the cartilage between the olecranon and the back of the trochlea is 1.5 mm (1.1–1.8). That is `miyamura2019`'s 0.78 + 0.82 mm for that part of the joint. The model's 1.87 mm is its mean over the whole notch.
 - **If a chapter describes the notch's size:** on CT of the same three arms the bony notch is 19–23 mm wide and 744–1,120 mm² in area. That is 11–12 times the square of its groove's radius; the model's is 9 times. The model's notch stops 6.7 mm lateral of the groove, where the real one runs on 9.5–11.5 mm.
 - **If a chapter quotes `smithson2021`'s contact areas (76–77 mm²):** they were read by a pressure film that registers only above a threshold. For the film used, at its listed range and default setting, that is 162 kPa (3 of 255 counts of 2,000 psi). The seated model's area above it is 12–30 % less than its whole contact.
+
+## From joint round 8 (the trochlea's lateral flank, the notch widened to its measured extent, a cartilage map; `reports/joint-round8.md`)
+
+Only the seated elbow changed. The chapters run the atlas elbow, so no printed lab number moves. The sentences below would change or could be added.
+
+- **`book/src/joints/contact.md`:66** ("For the thickness the model adds the mean thickness of the two layers of each pair … 1.87 mm together; … 1.85 mm together"). True of the atlas elbow. For the seated elbow the thickness now varies over the joint, from `miyamura2019`'s regions:
+  - the trochlea 0.82–1.12 mm by zone, its lateral ridge and the groove beside the capitellum 1.06–1.40 mm;
+  - the notch's coronoid part rising to 2.20 mm at its front outer corner, its bare middle 0.27 mm, its olecranon part 0.68 mm;
+  - the capitellum 0.67–1.23 mm, the dish 0.73 mm at its middle to 1.10 mm at its rim.
+
+  Where the olecranon meets the back of the trochlea the two layers make 1.5 mm, the value measured on MRI of three donated arms (MULTIS). A sentence could add that the force then also pushes the bones towards thinner cartilage, because the stored energy depends on where the point lies.
+- **`book/src/joints/surfaces.md`:188** ("the notch of the ulna is the trochlea's cartilage surface again … over the half turn and the width that the atlas ulna covers"). For the seated elbow:
+  - Past the crest of its lateral ridge the trochlea is no longer a solid of revolution. It climbs behind and falls into the groove beside the capitellum in front, as the atlas bone does (fitted to 0.37 mm).
+  - The notch runs on laterally to the width measured on CT of three donated arms, 1.18 times its groove's radius from the groove (the atlas ulna stops at 0.6–0.9), keeping only the part of that widening the measured notch covers.
+  - That part's surface is built to clear the humerus through the whole range of bending.
+- **If a chapter describes the trochlea as a solid of revolution** (`book/src/joints/real-elbow.md`:14, "a profile of degree 6 turned about the fitted axis"): true of the atlas elbow and of the seated elbow's trochlea between its crests. Lateral of the lateral crest the seated elbow adds a flank that varies with angle.
