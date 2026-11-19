@@ -72,6 +72,21 @@ pub enum Obstacle {
         ends: Option<(f64, f64)>,
         held: bool,
     },
+    /// An unbounded elliptic cylinder through `point` along the unit vector
+    /// `axis`. Its cross-section is the ellipse with semi-axis `radii.0`
+    /// along the unit vector `major` (perpendicular to `axis`) and `radii.1`
+    /// along `axis × major`. Like a circular cylinder its surface unrolls
+    /// flat, so the path on it is a straight line when unrolled; in the
+    /// cross-section it is the two tangents and the arc of the ellipse
+    /// between them, taken the shorter way round. Shoulder round 3: the
+    /// section of the rib cage's gliding surface that serratus anterior
+    /// passes over.
+    EllipticCylinder {
+        point: Vector3<f64>,
+        axis: Vector3<f64>,
+        major: Vector3<f64>,
+        radii: (f64, f64),
+    },
 }
 
 #[derive(Debug, thiserror::Error, PartialEq)]
@@ -216,7 +231,102 @@ pub fn wrap(
             ends,
             held,
         } => around_cylinder(p, s, &point, &axis, radius, (sense, least_turn), ends, held),
+        Obstacle::EllipticCylinder {
+            point,
+            axis,
+            major,
+            radii,
+        } => around_elliptic_cylinder(p, s, &point, &axis, &major, radii),
     }
+}
+
+/// Length of the arc of the ellipse `(a cos t, b sin t)` from `from` to
+/// `to` (radians, either order): five-point Gauss–Legendre on pieces of at
+/// most 0.1 rad, which is exact to rounding for the smooth integrand.
+fn ellipse_arc(a: f64, b: f64, from: f64, to: f64) -> f64 {
+    const NODES: [(f64, f64); 5] = [
+        (0.0, 0.568_888_888_888_888_9),
+        (-0.538_469_310_105_683_1, 0.478_628_670_499_366_5),
+        (0.538_469_310_105_683_1, 0.478_628_670_499_366_5),
+        (-0.906_179_845_938_664, 0.236_926_885_056_189_1),
+        (0.906_179_845_938_664, 0.236_926_885_056_189_1),
+    ];
+    let span = to - from;
+    let pieces = ((span.abs() / 0.1).ceil() as usize).max(1);
+    let step = span / pieces as f64;
+    let mut total = 0.0;
+    for k in 0..pieces {
+        let middle = from + step * (k as f64 + 0.5);
+        for (x, w) in NODES {
+            let t = middle + step * 0.5 * x;
+            total += w * (a * a * t.sin().powi(2) + b * b * t.cos().powi(2)).sqrt();
+        }
+    }
+    (total * step * 0.5).abs()
+}
+
+/// The path round an elliptic cylinder (see [`Obstacle::EllipticCylinder`]).
+fn around_elliptic_cylinder(
+    p: &Vector3<f64>,
+    s: &Vector3<f64>,
+    point: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    major: &Vector3<f64>,
+    (ra, rb): (f64, f64),
+) -> Result<Option<Wrapped>, WrapError> {
+    let minor = axis.cross(major);
+    let (a, b) = (p - point, s - point);
+    let (zp, zs) = (a.dot(axis), b.dot(axis));
+    let (flat_p, flat_s) = (a - axis * zp, b - axis * zs);
+    // Scaled so that the ellipse is the unit circle. Tangency, and which
+    // side of the obstacle a line passes, are kept by the scaling.
+    let (px, py) = (flat_p.dot(major) / ra, flat_p.dot(&minor) / rb);
+    let (sx, sy) = (flat_s.dot(major) / ra, flat_s.dot(&minor) / rb);
+    let (dp, ds) = (px.hypot(py), sx.hypot(sy));
+    if dp <= 1.0 || ds <= 1.0 {
+        return Err(WrapError::PointInside);
+    }
+    let base = py.atan2(px);
+    let phi_s = sy.atan2(sx) - base;
+    // The line misses the ellipse exactly when it misses the circle.
+    if around_circle(dp, ds, phi_s, 1.0, (Sense::Shortest, 0.0), false).is_none() {
+        return Ok(None);
+    }
+    let on_ellipse = |t: f64| major * (ra * t.cos()) + minor * (rb * t.sin());
+    // Each way round, in the cross-section: the tangents and the arc; the
+    // shorter is the path (the height is shared out along it alike either
+    // way, so the shorter section gives the shorter path).
+    let mut best: Option<(f64, f64, f64, f64, f64)> = None;
+    for sense in [Sense::Positive, Sense::Negative] {
+        let Some((direction, first, arc)) = around_circle(dp, ds, phi_s, 1.0, (sense, 0.0), false)
+        else {
+            continue;
+        };
+        let (from, to) = (base + first, base + first + direction * arc);
+        let lead_in = (flat_p - on_ellipse(from)).norm();
+        let on = ellipse_arc(ra, rb, from, to);
+        let flat = lead_in + on + (flat_s - on_ellipse(to)).norm();
+        if best.is_none_or(|(_, _, _, _, shortest)| flat < shortest) {
+            best = Some((from, to, lead_in, on, flat));
+        }
+    }
+    let Some((from, to, lead_in, on_surface, flat_length)) = best else {
+        return Ok(None);
+    };
+    let slope = (zs - zp) / flat_length;
+    let count = samples((to - from).abs());
+    let at = |t: f64| {
+        let travelled = lead_in + ellipse_arc(ra, rb, from, t);
+        point + on_ellipse(t) + axis * (zp + slope * travelled)
+    };
+    Ok(Some(Wrapped {
+        first: at(from),
+        second: at(to),
+        arc_length: on_surface * (1.0 + slope * slope).sqrt(),
+        arc: (0..=count)
+            .map(|i| at(from + (to - from) * i as f64 / count as f64))
+            .collect(),
+    }))
 }
 
 /// The path round a cylinder through `point` along `axis`, winding in the
@@ -349,6 +459,77 @@ mod tests {
             Ok(None) => (p - s).norm(),
             Err(error) => panic!("{error}"),
         }
+    }
+
+    #[test]
+    fn an_elliptic_cylinder_with_equal_radii_is_a_cylinder() {
+        let (p, s) = (
+            Vector3::new(0.05, 0.01, -0.02),
+            Vector3::new(-0.04, -0.03, 0.03),
+        );
+        let round = Obstacle::Cylinder {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: 0.02,
+            sense: Sense::Shortest,
+        };
+        let elliptic = Obstacle::EllipticCylinder {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            major: Vector3::x(),
+            radii: (0.02, 0.02),
+        };
+        let (a, b) = (total(&p, &s, &round), total(&p, &s, &elliptic));
+        assert!((a - b).abs() < 1e-12, "{a} {b}");
+    }
+
+    #[test]
+    fn the_path_round_an_elliptic_cylinder_leaves_along_its_tangents() {
+        // The length's rate of change with either end point is the unit
+        // vector from where the path leaves the surface to that point (the
+        // pull of a taut string), so the tangents, the arc and the
+        // quadrature agree.
+        let obstacle = Obstacle::EllipticCylinder {
+            point: Vector3::new(0.01, 0.0, 0.0),
+            axis: Vector3::new(0.1, 0.0, 1.0).normalize(),
+            major: Vector3::new(1.0, 0.0, -0.1).normalize(),
+            radii: (0.06, 0.035),
+        };
+        let (p, s) = (
+            Vector3::new(0.09, 0.03, 0.01),
+            Vector3::new(-0.05, -0.06, 0.04),
+        );
+        let Ok(Some(found)) = wrap(&p, &s, &obstacle) else {
+            panic!("the path should touch the elliptic cylinder");
+        };
+        let h = 1e-7;
+        for (end, leaves) in [(p, found.first), (s, found.second)] {
+            let pull = (end - leaves).normalize();
+            for k in 0..3 {
+                let mut step = Vector3::zeros();
+                step[k] = h;
+                let (forward, back) = if end == p {
+                    (
+                        total(&(p + step), &s, &obstacle),
+                        total(&(p - step), &s, &obstacle),
+                    )
+                } else {
+                    (
+                        total(&p, &(s + step), &obstacle),
+                        total(&p, &(s - step), &obstacle),
+                    )
+                };
+                let rate = (forward - back) / (2.0 * h);
+                assert!(
+                    (rate - pull[k]).abs() < 1e-6,
+                    "{k}: {rate} against {}",
+                    pull[k]
+                );
+            }
+        }
+        // The path round the obstacle is longer than the straight line
+        // through it.
+        assert!(total(&p, &s, &obstacle) > (p - s).norm());
     }
 
     #[test]

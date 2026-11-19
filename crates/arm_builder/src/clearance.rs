@@ -228,6 +228,8 @@ impl Surface {
             Obstacle::Sphere { radius, .. }
             | Obstacle::Cylinder { radius, .. }
             | Obstacle::Spool { radius, .. } => radius,
+            // Measured in units of the major radius (see `distance`).
+            Obstacle::EllipticCylinder { radii, .. } => radii.0,
         }
     }
 
@@ -247,6 +249,18 @@ impl Surface {
             } => {
                 let r = point - on_axis;
                 (r - axis * r.dot(&axis)).norm()
+            }
+            // The major radius times how far out the point is in units of
+            // the ellipse (1 on its surface).
+            Obstacle::EllipticCylinder {
+                point: on_axis,
+                axis,
+                major,
+                radii,
+            } => {
+                let r = point - on_axis;
+                let minor = axis.cross(&major);
+                radii.0 * (r.dot(&major) / radii.0).hypot(r.dot(&minor) / radii.1)
             }
         }
     }
@@ -310,6 +324,17 @@ fn world_obstacle(item: &PathWrap, kinematics: &Kinematics) -> Result<Obstacle, 
             least_turn,
             ends,
             held,
+        },
+        Obstacle::EllipticCylinder {
+            point: on_axis,
+            axis,
+            major,
+            radii,
+        } => Obstacle::EllipticCylinder {
+            point: point(&on_axis)?,
+            axis: rotation * axis,
+            major: rotation * major,
+            radii,
         },
     })
 }
@@ -790,7 +815,8 @@ fn attachments(arm: &Arm, spec: &Spec, atlas: &Atlas) -> Result<String, BuildErr
             };
             let at = Vector3::from(point.at);
             let signed = bone.signed_distance(&at);
-            if signed >= -0.001 && !(muscle.name == "infraspinatus" && which == "origin") {
+            if signed >= -0.001 && !(muscle.name.starts_with("infraspinatus") && which == "origin")
+            {
                 continue;
             }
             let _ = writeln!(

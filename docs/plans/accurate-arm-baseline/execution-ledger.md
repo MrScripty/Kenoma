@@ -1118,3 +1118,37 @@ On `worktree-agent-a664064b4efec0329` (base `feature/accurate-arm-baseline` at `
 - **Sources:** `reference/sources/book-arm-catchup.toml` (hiramatsu2015, westling1984, johansson1987, kolz2020, matsumura2020, hughes1999; records checked against Crossref); two lab constants added to `models/arm/register/labs.toml`.
 - **Checks:** `cargo test -p biomech_labs --release`: all pass but the two weight-curl tests of the 9 kg lift (a model change, left failing). The expected model disagreements still fail (wrist ulnar deviation, supraspinatus with the fixed girdle, evoked twitch, 9 kg lift). Clippy clean (biomech, biomech_arm, biomech_labs), fmt clean, `sources.py check` 1,899 ok, `./book/build.sh` built, labcheck 106 laboratories, 0 failed.
 - **For the owner:** the weight-curl lab's heaviest weight (9 kg fails, 8.7 kg is raised); whether the elbow flexors' operating-length calibration should be revisited (best band now 1.09–1.15, the model's 1.23 just passes); `whole-arm-3d.md`, `limits.md` and `tissue/attachment.md` are still stubs.
+
+## 2026-11-19 — Shoulder round 3 (lane E): cuff parts, measured shares, the gliding surface, the front deltoid
+
+On `worktree-agent-a372600f9e41c2e0c` (base `feature/accurate-arm-baseline` at `9b941036`). The owner approved items 1–6 on 2026-11-19. Report: `reports/shoulder-round3.md`.
+
+- **1. Capsule sheet factor:** kept and labelled as calibrated in the provenance and the build report. The steeper tilt (item 4) moved it from 5.34 to **5.02**. A capsule membrane to replace it is on the roadmap.
+- **2. Cuff parts:**
+  - Infraspinatus is two lines and subscapularis three, from equal-area bands of the atlas origin and insertion areas (`muscle_parts.rs`; `part` in `spec.toml`; volume 1/n, after `vanbeesel2025`).
+  - The upper infraspinatus's wrong sign is fixed with both girdles (8.6 / 8.0 mm against 13.4).
+  - Against `ackland2008` (34 comparisons): fixed girdle 2 wrong signs (the middle and lower subscapularis in flexion) and 10 far; moving girdle 4 wrong and 11 far.
+  - The moving girdle's middle subscapularis reaches 0.37 of optimal at one corner of the grid.
+- **3. Measured shares:**
+  - The shoulder set's eight rows take `holzbaur2007vol`'s shares (`size_shares.rs`, register entries): pectoralis major ×0.570, subscapularis ×3.551, deltoid ×1.194, supraspinatus ×1.487.
+  - Holzbaur, fixed girdle: abduction 0.48, adduction **0.93** (were 0.44 and 1.27).
+  - Holzbaur, moving girdle: abduction 0.84, adduction **1.03** (were 0.54 and 1.43).
+  - Hughes mean 1.14 (adduction at 30°: 1.30, was 1.91).
+- **4. Gliding surface:**
+  - An ellipsoid on the ribs' outer surface (bearings 45–170°, enveloping 95 %), in `girdle.scapulothoracic`.
+  - Serratus wraps its section through the new `Obstacle::EllipticCylinder` (`biomech::wrap`, two unit tests); the origins are moved onto the surface.
+  - Serratus depth inside the ribs: 3.1 / 5.5 / 1.2 mm (was 7.3 / 10.0 / 17.0).
+  - Posterior tilt is 0.20 °/° (top of the measured range, was 0.10), which keeps AI 1.6–17.8 mm and TS 6.4–8.0 mm off the surface over 0–150° (AI rose to 38.9 mm before).
+  - Consequence: the lower serratus's excursion is now 25.6–108.6 mm and its fibres sit at 1.59 at rest. The moving-girdle whole-arm task releases 10.7 J passive (fibre work 1.60 J); it passes.
+- **5. Front deltoid:**
+  - `hik2019` (second-hand, of `kuechle2000` and `schwartz2013`): its internal-rotation arm grows with external rotation, peaks 16–28 mm.
+  - Check restored at −40° in `shoulder_muscles_act_as_anatomy_says`. The muscle now winds round the humerus's shaft: 3.0 mm at 40° ER, 4.8 at the side; its flexion at 120° is kept (21.2 mm).
+  - The model's trend is still the wrong way and the values are 3–9 times smaller.
+- **6. Default:** `Girdle::Fixed` stays. Blockers: the four cuff signs with the girdle moving, the lower serratus at rest, the middle subscapularis's corner, the rest fit. Supraspinatus passes moving (0.42–1.47) and fails fixed (0.38, known).
+- **Whole-arm task (fixed girdle) re-quoted:** grasp 0.40° / 9.90 J and 0.32° / 10.51 J; welded 0.34° / 9.96 J and 0.46° / 10.60 J; front deltoid 0.69, middle 0.54, upper infraspinatus 0.54.
+- **Checks:** CHECKS_PLACEHOLDER
+- **For the owner:**
+  - the serratus's operating length or fibre bound;
+  - insertion bands over the whole cuff footprint, or `vanbeesel2025`'s meshes;
+  - whether tilt 0.20 (chosen within the measured range for the gliding surface) is acceptable;
+  - the default.

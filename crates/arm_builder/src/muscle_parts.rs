@@ -1,0 +1,139 @@
+//! Shoulder round 3: a broad muscle drawn as one atlas surface, modelled as
+//! several lines (`spec.toml`, `part`).
+//!
+//! The muscles of the rotator cuff arise from a whole fossa of the scapula
+//! and converge on one tendon. Measured moment arms are of their parts:
+//! `ackland2008` divided infraspinatus into a superior and an inferior part
+//! and subscapularis into three. One line through the centre of the whole
+//! muscle passes 2 to 4 mm on the other side of the joint centre from the
+//! upper parts (`reports/shoulder-round2.md`, section 1.3).
+//!
+//! The rule:
+//!
+//! - **The direction across the muscle** is perpendicular to its line of
+//!   pull (whole origin centre to whole insertion centre) in the plane of
+//!   its origin area (the area's least-spread direction is its normal),
+//!   pointing up.
+//! - **Bands.** The origin area and the insertion area are each sorted
+//!   along that direction and cut into bands of equal area, highest first.
+//!   Part `k` runs from the centre of origin band `k` to the centre of
+//!   insertion band `k`: the fibres of a cuff muscle keep their order from
+//!   the fossa to the footprint (judgement, from the anatomy: the upper
+//!   fibres of infraspinatus and subscapularis insert on the upper part of
+//!   their facets).
+//! - **Volume.** Each part takes an equal share of the surface's volume:
+//!   the origin area predicts the volume of the three large cuff muscles
+//!   (`vanbeesel2025`, r = 0.95 on logarithms across nine hominoids), and
+//!   the bands have equal origin area.
+
+use nalgebra::{Matrix3, Vector3};
+
+use crate::spec::PartSpec;
+
+/// The unit vector across a muscle: perpendicular to `pull` in the plane
+/// of the origin area `patch` (points with the area each stands for),
+/// pointing towards +y (up, in the atlas world frame).
+pub fn across(patch: &[(Vector3<f64>, f64)], pull: &Vector3<f64>) -> Option<Vector3<f64>> {
+    let total: f64 = patch.iter().map(|(_, a)| a).sum();
+    if total <= 0.0 {
+        return None;
+    }
+    let centre = patch.iter().map(|(p, a)| p * *a).sum::<Vector3<f64>>() / total;
+    let mut spread = Matrix3::zeros();
+    for (p, a) in patch {
+        let r = p - centre;
+        spread += r * r.transpose() * *a;
+    }
+    let eigen = spread.symmetric_eigen();
+    let least = eigen
+        .eigenvalues
+        .iter()
+        .enumerate()
+        .min_by(|a, b| a.1.total_cmp(b.1))
+        .map(|(k, _)| k)?;
+    let normal = eigen.eigenvectors.column(least).into_owned();
+    let mut way = normal.cross(&pull.normalize());
+    if way.norm() < 1e-9 {
+        return None;
+    }
+    way.normalize_mut();
+    if way.y < 0.0 {
+        way = -way;
+    }
+    Some(way)
+}
+
+/// The vertices of band `part.index` of `of` bands of equal area of the
+/// area `vertices` (with `area` per vertex and positions `at`), counted from
+/// the highest along `way`.
+pub fn band(
+    vertices: &[usize],
+    at: &[Vector3<f64>],
+    area: &[f64],
+    way: &Vector3<f64>,
+    part: &PartSpec,
+) -> Vec<usize> {
+    let mut sorted = vertices.to_vec();
+    // Highest first.
+    sorted.sort_by(|&a, &b| at[b].dot(way).total_cmp(&at[a].dot(way)));
+    let total: f64 = sorted.iter().map(|&v| area[v]).sum();
+    let (low, high) = (
+        total * part.index as f64 / part.of as f64,
+        total * (part.index + 1) as f64 / part.of as f64,
+    );
+    let mut before = 0.0;
+    let mut chosen = Vec::new();
+    for v in sorted {
+        // A vertex belongs to the band its area's middle falls in.
+        let middle = before + area[v] / 2.0;
+        if (low..high).contains(&middle) {
+            chosen.push(v);
+        }
+        before += area[v];
+    }
+    chosen
+}
+
+/// The share of the surface's volume a part stands for.
+pub fn share(part: Option<&PartSpec>) -> f64 {
+    part.map_or(1.0, |p| 1.0 / p.of as f64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bands_of_equal_area_cover_the_area_once_highest_first() {
+        // A flat strip of ten unit areas, from y = 0 to y = 9, pulled along x.
+        let at: Vec<Vector3<f64>> = (0..10)
+            .map(|k| Vector3::new(0.0, f64::from(k), 0.0))
+            .collect();
+        let mut patch: Vec<(Vector3<f64>, f64)> = at.iter().map(|p| (*p, 1.0)).collect();
+        // Give the strip some width along x so that its normal is z.
+        patch.extend(at.iter().map(|p| (p + Vector3::new(3.0, 0.0, 0.0), 1.0)));
+        let Some(way) = across(&patch, &Vector3::x()) else {
+            panic!("a flat strip has a direction across it");
+        };
+        assert!((way - Vector3::y()).norm() < 1e-9, "{way}");
+        let area = vec![1.0; 10];
+        let all: Vec<usize> = (0..10).collect();
+        let mut seen = Vec::new();
+        for index in 0..3 {
+            let part = PartSpec {
+                index,
+                of: 3,
+                source: String::new(),
+                note: String::new(),
+            };
+            let found = band(&all, &at, &area, &way, &part);
+            // Highest first: the first band holds the top vertices.
+            if index == 0 {
+                assert!(found.contains(&9) && !found.contains(&0));
+            }
+            seen.extend(found);
+        }
+        seen.sort_unstable();
+        assert_eq!(seen, all);
+    }
+}

@@ -176,6 +176,13 @@ pub fn seat_forearm(
                     *point = moved(&body, point);
                     *axis = turned(&body, axis);
                 }
+                Surface::EllipticCylinder {
+                    point, axis, major, ..
+                } => {
+                    *point = moved(&body, point);
+                    *axis = turned(&body, axis);
+                    *major = turned(&body, major);
+                }
             }
         }
     }

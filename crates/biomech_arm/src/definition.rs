@@ -102,8 +102,48 @@ pub struct GirdleDefinition {
     /// length nor act.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub muscles: Vec<MuscleDefinition>,
+    /// The scapulothoracic gliding surface (shoulder round 3): an ellipsoid
+    /// fitted to the outer surface of the right ribs, fixed to the thorax,
+    /// that serratus anterior passes over and the scapula slides on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scapulothoracic: Option<GlidingSurfaceDefinition>,
     #[serde(default)]
     pub provenance: Vec<Provenance>,
+}
+
+/// The scapulothoracic gliding surface: the ellipsoid
+/// `Σ ((p − centre) · axes[k] / radii[k])² = 1`, in the atlas world frame.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GlidingSurfaceDefinition {
+    pub centre: [f64; 3],
+    /// Unit vectors: the thorax's forward, up and right axes.
+    pub axes: [[f64; 3]; 3],
+    /// Semi-axes along `axes`, in metres.
+    pub radii: [f64; 3],
+    /// The scapula's points that slide on it, in the atlas pose (carried
+    /// by the scapula): the inferior angle (AI) and the root of the spine
+    /// (TS).
+    pub scapula_points: [[f64; 3]; 2],
+}
+
+impl GlidingSurfaceDefinition {
+    /// How far `point` lies outside the surface along the line from the
+    /// centre, in metres (negative inside): `|p − c| (1 − 1/ρ)` with `ρ`
+    /// the point's ellipsoidal radius.
+    pub fn radial_distance(&self, point: &[f64; 3]) -> f64 {
+        let r: [f64; 3] = std::array::from_fn(|k| point[k] - self.centre[k]);
+        let along = |k: usize| -> f64 { (0..3).map(|i| r[i] * self.axes[k][i]).sum::<f64>() };
+        let rho = (0..3)
+            .map(|k| (along(k) / self.radii[k]).powi(2))
+            .sum::<f64>()
+            .sqrt();
+        let length = r.iter().map(|x| x * x).sum::<f64>().sqrt();
+        if rho == 0.0 {
+            return -self.radii.iter().copied().fold(f64::INFINITY, f64::min);
+        }
+        length * (1.0 - 1.0 / rho)
+    }
 }
 
 /// A surface on the scapula that a muscle's path passes around, placed
@@ -399,6 +439,16 @@ pub enum Surface {
         /// ([`crate::tendon_friction`]); off, the path is frictionless.
         #[serde(default, skip_serializing_if = "is_zero")]
         friction: f64,
+    },
+    /// An elliptic cylinder through `point` along `axis`, its cross-section
+    /// the ellipse with semi-axes `radii` along `major` and `axis × major`
+    /// (shoulder round 3: the section of the scapulothoracic gliding
+    /// surface a muscle passes over). The path takes the shorter way round.
+    EllipticCylinder {
+        point: [f64; 3],
+        axis: [f64; 3],
+        major: [f64; 3],
+        radii: [f64; 2],
     },
 }
 

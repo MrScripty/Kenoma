@@ -23,8 +23,8 @@ use biomech::geometry::mesh::TriangleMesh;
 use biomech::model::Tendon;
 use biomech_arm::definition::{
     ArmDefinition, CapsuleLaw, CapsuleLineDefinition, CarriedPointDefinition, GirdleBoneDefinition,
-    GirdleDefinition, GirdleTendonDefinition, GirdleWrapDefinition, PointDefinition, Provenance,
-    Surface as WrapSurface, WrapDefinition, WrapSense,
+    GirdleDefinition, GirdleTendonDefinition, GirdleWrapDefinition, GlidingSurfaceDefinition,
+    PointDefinition, Provenance, Surface as WrapSurface, WrapDefinition, WrapSense,
 };
 use biomech_arm::girdle::{isb_angles, isb_rotation, Rhythm};
 use biomech_arm::{Arm, Girdle};
@@ -750,6 +750,7 @@ pub fn build(
         wraps: Vec::new(),
         capsule: Vec::new(),
         muscles: Vec::new(),
+        scapulothoracic: None,
         provenance: girdle
             .provenance
             .iter()
@@ -1115,6 +1116,11 @@ pub fn build(
             fit.abduction_deg.to_radians(),
             -fit.external_deg.to_radians(),
         )?;
+        let free_q = scapular.pose(
+            &moving_arm,
+            fit.abduction_deg.to_radians(),
+            -10.0_f64.to_radians(),
+        )?;
         let with_factor = |factor: f64| {
             let mut trial = definition_girdle.clone();
             for line in &mut trial.capsule {
@@ -1159,23 +1165,30 @@ pub fn build(
                         "The band's cross-section times {factor:.2}, the one factor on every \
                          tissue-law line at which the capsule's lines hold {} N·m against external \
                          rotation at {}° of glenohumeral abduction and {}° of external rotation \
-                         (the sheet between and beside the bands carries load too, moore2010): {}",
+                         (the sheet between and beside the bands carries load too, moore2010): {} \
+                         A calibration, not a measurement: kept by the owner's decision of \
+                         2026-11-19 until a capsule membrane replaces the lines' sheet factor \
+                         (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md).",
                         fit.torque_nm, fit.abduction_deg, fit.external_deg, fit.note
                     ),
                 });
             }
         }
         notes.push(format!(
-            "Capsule sheet factor: the tissue-law lines' cross-sections times {factor:.2}, so that \
+            "Capsule sheet factor (calibrated; kept by the owner's decision of 2026-11-19 until a \
+             capsule membrane replaces it): the tissue-law lines' cross-sections times {factor:.2}, so that \
              the lines hold {} N·m at {}° of glenohumeral abduction and {}° of external rotation \
-             (model pose: shoulder abduction {:.1}°, rotation {:.1}°). At the reference pose \
-             the humerus stands at {:.1}° of abduction and {:.1}° of internal rotation against \
-             the scapula.",
+             (model pose: shoulder abduction {:.1}°, rotation {:.1}°; the strain-free reference, \
+             10° of external rotation there, is shoulder abduction {:.1}°, rotation {:.1}°). At \
+             the reference pose the humerus stands at {:.1}° of abduction and {:.1}° of internal \
+             rotation against the scapula.",
             fit.torque_nm,
             fit.abduction_deg,
             fit.external_deg,
             fit_q[moving_arm.coordinate("shoulder_abduction").unwrap_or(0)].to_degrees(),
             fit_q[rotation].to_degrees(),
+            free_q[moving_arm.coordinate("shoulder_abduction").unwrap_or(0)].to_degrees(),
+            free_q[rotation].to_degrees(),
             reference_gh.0.to_degrees(),
             reference_gh.1.to_degrees()
         ));
@@ -1212,6 +1225,58 @@ pub fn build(
         ));
     }
 
+    // Shoulder round 3: the scapulothoracic gliding surface.
+    let gliding = crate::scapulothoracic::fit(g.ribs.mesh.vertices(), &g.thorax, &g.ij)
+        .ok_or_else(|| BuildError::Atlas("no ellipsoid fits the ribs".into()))?;
+    definition_girdle.scapulothoracic = Some(GlidingSurfaceDefinition {
+        centre: gliding.centre.map(round).into(),
+        axes: [0, 1, 2].map(|k| {
+            let c = gliding.axes.column(k);
+            [round(c[0]), round(c[1]), round(c[2])]
+        }),
+        radii: gliding.radii.map(round).into(),
+        scapula_points: [g.ai.map(round).into(), g.ts.map(round).into()],
+    });
+    definition_girdle.provenance.push(Provenance {
+        of: "scapulothoracic".into(),
+        kind: "derived".into(),
+        source: "seth2016".into(),
+        note: format!(
+            "The scapulothoracic gliding surface (shoulder round 3; crates/arm_builder/src/\
+             scapulothoracic.rs): an ellipsoid with its axes along the thorax's, as seth2016 fits \
+             one to each subject's ribs, fitted by least squares to the outer surface of the atlas \
+             right ribs {} (the vertex furthest from the cage's long axis in each 10 mm by 5 \
+             degree bin, {} points), its centre held to the midline as only the right ribs are \
+             drawn, then enlarged {:.3} times about its centre so that 95 per cent of those points \
+             lie within it (chosen: a path wrapped on it then stays outside the ribs). Semi-axes \
+             {} forward, {} up and {} right; RMS radial residual of the least-squares fit {}, \
+             largest {}.",
+            girdle.ribs.join(", "),
+            gliding.points,
+            gliding.enlarged,
+            mm(gliding.radii.x),
+            mm(gliding.radii.y),
+            mm(gliding.radii.z),
+            mm(gliding.rms),
+            mm(gliding.largest)
+        ),
+    });
+    notes.push(format!(
+        "Scapulothoracic gliding surface: ellipsoid centre {}, semi-axes {} forward, {} up, {} \
+         right, fitted to {} outer rib points (RMS {}, largest {}) and enlarged {:.3} times. AI lies {} and TS {} outside \
+         it in the atlas pose.",
+        point_mm(&gliding.centre),
+        mm(gliding.radii.x),
+        mm(gliding.radii.y),
+        mm(gliding.radii.z),
+        gliding.points,
+        mm(gliding.rms),
+        mm(gliding.largest),
+        gliding.enlarged,
+        mm(gliding.radial_distance(&g.ai)),
+        mm(gliding.radial_distance(&g.ts))
+    ));
+
     // The girdle's own muscles.
     if !girdle.muscles.is_empty() {
         let mut moving = definition.clone();
@@ -1222,6 +1287,7 @@ pub fn build(
             scapula: &g.scapula.mesh,
             clavicle: &g.clavicle.mesh,
             ribs: &girdle.ribs,
+            gliding: &gliding,
         };
         let (muscles, muscle_notes) =
             crate::girdle_muscles::build(atlas, spec, &girdle.muscles, &frame, &moving)?;

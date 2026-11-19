@@ -1186,8 +1186,10 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("real elbow: bend at the end, °", 110.0),
         ("hinged arm: fibre work, J", 8.966),
         ("real elbow: fibre work, J", 9.048),
-        ("hinged arm: time steps", 741.0), // 739 as grasp round 2 measured it (book catch-up pass)
-        ("real elbow: time steps", 2117.0), // 2121 as grasp round 2 measured it (book catch-up pass)
+        // 741 and 2117 before shoulder round 3 gave the shoulder's muscles
+        // their measured shares (739 and 2121 as grasp round 2 measured them).
+        ("hinged arm: time steps", 729.0),
+        ("real elbow: time steps", 2100.0),
         ("largest slide, mm", 1.14),
         ("largest tip or twist, °", 2.4),
         ("deepest overlap, % of the cartilage", 20.5),
