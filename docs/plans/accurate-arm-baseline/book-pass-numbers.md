@@ -542,3 +542,15 @@ Nothing on the default path changed (no Rust, model file or chapter). These are 
 - **`book/src/arm/scaling.md`, "Muscle volume"** (Holzbaur's shares): a sentence could add that the atlas man's own muscles depart from those shares. The biceps is 25 % of the elbow set's volume against 18.8 ± 1.7 %, the brachialis 11.5 % against 19.1 ± 2.3 % (P22 section 3.2). Scaling the atlas therefore keeps its own proportions, not the measured ones.
 - **`book/src/arm/anatomy.md`:94, "Brachialis … lies under biceps"**: stands. If the chapter gives sizes: the atlas's biceps is 2.2 times its brachialis by volume, where living young adults have them equal (`holzbaur2007vol`) and older men 1.6 to 1 (`vidt2012`).
 - **A future chapter on the labelled volume** (add to P13's list): where the atlas draws a muscle's insertion end inside bone, the overlap rule (bone, then ligament, wins) cuts that end back. The triceps medial head lost its olecranon insertion this way (0.47 against 6.77 cm²).
+
+## From bone round 1 (beam strain and the hand-position error budget; `reports/bone-round1-strain.md`)
+
+Nothing in the dynamics changed. These are sentences that would change or that a chapter would gain.
+
+- **`book/src/skeleton/rigid-body.md`:13** ("in everyday use it changes far less … treating its bones as rigid loses almost nothing"). This stands, and can now be given numbers.
+  - In the 2 kg curl the shaft strains peak at about 530 microstrain in the humerus and 1050 in the forearm. That is a quarter and a half of the 2000 microstrain measured in living bone in vigorous running (`burr1996`), and about a tenth of yield.
+  - The hand ends 2.4–4.4 mm from where rigid bones put it (2–6 mm over the range of wall thickness and modulus). That is an extra "joint" of 0.4–1.4° per segment.
+- **`book/src/skeleton/rigid-body.md`:116** (the limits of the rigid model; it lists only soft tissue). A bullet could be added: bones bend and twist too. The rigid model moves the hand by millimetres in daily tasks; impacts and throwing need elastic bone (R18f section 4.6).
+- **A future chapter "How much does a bone bend?"** (R18f section 10). Its worked numbers can come from `bone_strain.rs`:
+  - R18f's 2 kg hold gives 625 and 920 microstrain and 7.8 mm by R18f's hand method;
+  - the full free-body method gives 662 and 789 microstrain and 8.4 mm, with 0.38° and 0.52° of twist that the hand method leaves out.

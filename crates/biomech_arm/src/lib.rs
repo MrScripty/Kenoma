@@ -9,6 +9,7 @@
 // basic operation of this code, and sizes are checked where data enters.
 #![allow(clippy::indexing_slicing)]
 
+pub mod bone_strain;
 pub mod capsule;
 pub mod cartilage_layers;
 pub mod definition;

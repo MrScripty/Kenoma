@@ -906,3 +906,30 @@ On `worktree-agent-a11cef1e602574f96` (base `f7f60017`, then merged with the lat
   - reconsider the volume after the triceps insertion fix and a completed curl;
   - set the elbow-flexor shares from measurement on both sets (owner: choose the reference subject).
 - **Checks:** the p22 scripts pass. Clippy and `tools/book/sources.py check` were run after the merge. The workspace tests, book build and labcheck were not run (no Rust or book change). The atlas comparison curl was started and stopped before its result.
+
+## 2026-11-18 — Bone round 1 (lane B1): beam strain in the long bones and the hand-position error budget
+
+On `worktree-agent-a6767eea4f6945ab6` (base `7f60d8cf`). Report: `reports/bone-round1-strain.md`. This builds R18f's recommendation, approved by the owner on 2026-11-18.
+
+- **Built:**
+  - `biomech::bone`, new, with four modules:
+    - `section`: atlas sections, the hollow cortex, Bredt and polar torsion;
+    - `loads`: section loads from free bodies beyond each cut, muscle forces at fixed and tangent points, equimomental distal bodies, accelerations from the kinematics;
+    - `beam`: axial, bending and shear strain, and the moment-area error budget in 3-D;
+    - `material`: cortical bone, central, soft and stiff.
+  - `biomech_arm::bone_strain`, new: the humerus and the forearm (ulna and radius) of an arm, built from the atlas files `FJ3368`, `FJ3391` and `FJ3349`.
+  - Hooks: `MusclePath::world_obstacle` is now `pub(crate)`, and one `pub mod` line was added to each crate root.
+  - No dynamics changed, so every run is bit for bit as before, and no toggle was needed.
+- **Agreement with R18f:**
+  - every atlas section value of `r18f_bones.py` (volumes, lengths, areas, perimeters, I, cortical shares, Bredt J);
+  - the 2 kg hold, R18f's way: 625.5 and 920.4 microstrain (R18f 625 and 920), 7.84 mm (7.8);
+  - the same hold through the whole post-processor: 662 and 789 microstrain, 8.38 mm (within 15 %).
+  - R18f's script itself stops at its `arm.json` sha256 check, because `arm.json` has changed since. The geometric values were reproduced from the atlas files directly.
+- **The committed 2 kg tissue curl** (central): peaks of −529 microstrain (humerus) and −1054 (forearm), 26 % and 53 % of the 2000-microstrain in vivo ceiling, 11 % of yield or less. The hand error is at most 3.74 mm. The range is 792–1731 microstrain and 2.5–5.9 mm.
+- **The line curl:** −451 and −772 microstrain, 4.40 mm (range 580–1269 microstrain, 2.8–5.7 mm).
+- **Inverse-dynamics check:** the moment across the elbow about its axis equals the damping torque to 0.0038 N·m, against 8.0 N·m of muscle torque.
+- **Cost:** all seven tests run in 0.45 s.
+- **Planned, not built:** an elastic bone (modes on a floating frame, or a Timoshenko rod), toggle `BONE_ELASTIC`, with its validation order (report section 7).
+- **Book:** items in `book-pass-numbers.md` (`skeleton/rigid-body.md`:13 and :116).
+- **Roadmap:** the bone row and the R18f finding updated.
+- **Owner decisions:** listed in report section 8 (report a range or the central value; write the budget beside each tissue run; forearm torsion as a frame).
