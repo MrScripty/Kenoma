@@ -23,13 +23,26 @@ schema = 1
 voxel_mm = 1.0
 surface_cell_mm = 2.0
 margin_mm = 24.0
-# From the bases of the metacarpals (where extensor carpi radialis longus
-# inserts on the second) to above the biceps long head's origin.
-z_mm = [765.0, 1345.0]
+# Round V2: widened so that every muscle labelled below is held whole (P22
+# 3.3: the box of round P13, z 765-1345 round the arm's bones and the nine
+# bodies, cut supraspinatus, infraspinatus, subscapularis, pectoralis major,
+# teres major, extensor digitorum, extensor indicis and palmaris longus).
+# From below the end of extensor indicis (atlas z 668.7) and extensor
+# digitorum (678.0) to above the scapula (1349.9) and the clavicle (1355.4);
+# across, round the scapula, the clavicle and every muscle. The phalanges and
+# the thorax are not labelled (not in the committed atlas files): where those
+# muscles' tendons run on the fingers and where the pectoralis and the
+# shoulder blade's muscles lie on the chest, the space round them is labelled
+# as the arm's (filler, fat, skin by the arm's measured rules), which is not
+# the anatomy there; the model's arm is the levels below the axilla.
+z_mm = [660.0, 1365.0]
 box_from = [
-    "humerus", "radius", "ulna", "second_metacarpal",
+    "humerus", "radius", "ulna", "second_metacarpal", "scapula", "clavicle",
     "biceps_long", "biceps_short", "brachialis", "brachioradialis", "pronator_teres",
     "extensor_carpi_radialis_longus", "triceps_long", "triceps_lateral", "triceps_medial",
+    "supraspinatus", "infraspinatus", "subscapularis", "teres_major",
+    "pectoralis_major_clavicular", "pectoralis_major_sternocostal", "pectoralis_major_abdominal",
+    "extensor_digitorum", "extensor_indicis", "palmaris_longus",
 ]
 
 [choices]
@@ -772,6 +785,192 @@ peak_place = { value = 0.56, unit = "1", kind = "measured", source = "kobayashi2
 muscles = ["brachioradialis"]
 peak_section = { value = 5.6, unit = "cm2", kind = "measured", source = "kobayashi2026", note = "Brachioradialis largest ACSA of the mean profile (SD 1.7)" }
 peak_place = { value = 0.57, unit = "1", kind = "measured", source = "kobayashi2026", note = "57 % from the proximal end" }
+
+# ---------------------------------------------------------------------------
+# Round V2 (2026-11-18, reports/volume-round2.md): the triceps at the
+# olecranon. P22 (section 2.3) found that the rules above cut the medial head's
+# end back off the olecranon: the atlas draws it inside the ulna, the built
+# posterior capsule and the other heads' tendon, and the bone, the ligament
+# and the tendon (the tendon rule) each won those voxels, leaving it 0.47 cm2
+# of insertion against the atlas build's 6.77.
+
+# The medial head's own deep, muscular insertion. Next to the ulna it keeps
+# the voxels the atlas also draws in the other heads and their common tendon
+# (the deep layer is the medial head's; the common tendon lies superficial to
+# it), and it keeps its overlap with the posterior capsule, into which its
+# deepest fibres insert.
+[[insertion]]
+muscle = "triceps_medial"
+bone = "ulna"
+over = ["triceps_long", "triceps_lateral"]
+against = ["capsule_posterior"]
+depth_mm = { value = 5.0, unit = "mm", kind = "chosen", source = "yamamoto2026", note = "The layer next to the bone that is the medial head's. No thickness of the medial head's deep insertion is measured. Chosen within the measured range of the nearest structure measured: the small muscle bundle deep to the triceps at the olecranon, 4.1 +/- 1.0 mm (pronated) and 6.0 +/- 1.4 mm (supinated) thick by ultrasound at 90 deg flexion (yamamoto2026, Table 2, 10 elbows). The deep insertion is 5.5 +/- 1.3 mm high along the olecranon (wegmann2022)." }
+along = { from = "olecranon_tip", to = "ulnar_styloid_tip", stop_mm = { value = 12.9, unit = "mm", kind = "computed", source = "wegmann2022", note = "The posterior capsule's insertion reaches 7.4 +/- 1.5 mm along the olecranon's axis from its tip and the deep muscular insertion, next beyond it, is 5.5 +/- 1.3 mm high (wegmann2022, Table 1; 82 elbows): 7.4 + 5.5 = 12.9 mm (our arithmetic). Beyond it the bone is the common tendon's (the superficial tendinous insertion). The olecranon's axis is taken to be the ulna's, as in tissue-spec.toml." } }
+source = "wegmann2022"
+note = "The medial head inserts on the olecranon by its own deep, muscular insertion, 138.1 +/- 30.2 mm2 (82 embalmed elbows, 84 y; wegmann2022, read in full), lying between the posterior capsule's insertion (7.4 +/- 1.5 mm from the tip) and the superficial tendinous insertion of the common tendon (218.2 +/- 41.2 mm2). It is muscular to its deep insertion, with a little tendon distally, deep to the common tendon of the long and lateral heads, the two confluent at the bone (madsen2006, abstract, 8 elbows; belentani2009, abstract, 12); a cleavage plane separates the deep (medial head) and superficial (long and lateral) insertions in every specimen (barco2017, full, 10 limbs); Wahlers et al. found no aponeurosis of the medial head, which is muscular almost to the bone (wahlers2026, full). Its deepest fibres reach the posterior capsule (R13a; benes2024 for the articularis cubiti, proposed id). Not yet a rule of the volume: the articularis cubiti as its own label (P18 7.2.3)."
+
+# The common tendon of the three heads as one label. The atlas draws each
+# head's tendon as its own surface, overlapping the others' at the olecranon;
+# between two tendons the deeper voxel won, which split one tendon into three
+# pieces (P13 section 6, P18 3.2). The solver has no tendon bodies, so the
+# long head's body carries the common tendon and the lateral head is tied to
+# it where it ends on it, as the short head of biceps is tied to the long
+# head's (tissue-spec.toml). The medial head inserts on the bone by its own
+# deep insertion (above) and is not tied to the tendon.
+[[tendon]]
+name = "triceps_tendon"
+structure = "common tendon of triceps brachii (long and lateral heads, with the medial head's superficial fibres)"
+muscles = ["triceps_long", "triceps_lateral", "triceps_medial"]
+from_level = { value = 0.89, unit = "1", kind = "chosen", source = "barco2017", note = "The voxels of any head that are tendon by the tendon rule ([overlap]) from 30 mm above the epicondyles' level down (level 1 - 30/284; the upper arm is 284 mm from the humeral head's centre to the epicondyles in the atlas): the last 20-30 mm over which the deep (medial head) and superficial (common tendon) insertions are separate (barco2017, full, 10 limbs; madsen2006, abstract). Above it the heads' aponeuroses (two laminae that join above the elbow, gray1918 pp. 444-445; 115-150 mm long, wahlers2026) stay with their heads." }
+carried_by = "triceps_long"
+ending_on_it = ["triceps_lateral"]
+source = "gray1918"
+note = "The long head's fibres 'pass downward between the two other heads ... and join with them in the tendon of insertion', which inserts 'for the most part into the posterior portion of the upper surface of the olecranon' (gray1918, pp. 444-445). The superficial tendinous insertion measures 218.2 +/- 41.2 mm2 (wegmann2022). Superficially, medial-head fibres insert obliquely into the most medial part of the tendon (barco2017); not tied here."
+
+# The space under the medial head that the solver would see as empty. P22
+# (section 2.3) measured the head's deep face on the posterior capsule label
+# (10.6 cm2) and the fat-pad labels (3.0-5.3 cm2), neither a solver body, over
+# the olecranon fossa. What is there: the posterior fat pad, intracapsular and
+# extrasynovial, filling the fossa (mercer2007: fat pads opposite the
+# olecranon, coronoid and radial fossae in all 28 elbows, 'deformable space
+# fillers'), under the posterior capsule; it moves into the fossa and then up
+# between the triceps and the humerus as the elbow extends, a displaceable
+# filler of the space extension opens (kato2025, full, 40 living elbows). R13c
+# (section 2, row 'Triceps medial head over the olecranon fossa') asks for
+# sliding against a deformable fat body, with no void. The solver has no fat
+# body (P18 4, P22 2.4 item 4), so the fossa's contents are given to it as a
+# rigid surface carried by the humerus: fat confined under the capsule is
+# nearly incompressible, so it carries a load across it to the bone, and it
+# lets the muscle slide, which the solver's frictionless contact with a bone
+# does. The fossa is filled to its rims: in each layer, the space inside the
+# convex hull of the humerus's section (with its cartilage) that the bone does
+# not fill, behind the bone (within 45 deg of straight back), within the
+# measured depth of the fossa's contents. What this leaves out (judgement): the pad's own deformation and
+# motion, and the capsule's folding in extension. Near full extension the
+# olecranon enters the fossa and the pad leaves it (kato2025); the curl runs
+# from 20 to 110 deg, where the fossa is the pad's. The capsule itself
+# (about 1-2.5 mm, the built capsule's 2.5) is not part of the obstacle: it
+# is lax and bulges in extension (built 21 mm off the bones in the atlas
+# pose; ligament-build-report.md), and taut over the trochlea in flexion.
+[[obstacle]]
+name = "olecranon_fossa_fat_pad"
+tissue = "the posterior fat pad of the elbow in the olecranon fossa, under the posterior capsule, as a rigid surface carried by the humerus"
+bone = "humerus"
+with = ["cartilage_trochlea", "cartilage_capitellum"]
+carried_by = "humerus"
+side = "posterior"
+levels = [[0.92, 1.12]]
+reach_mm = { value = 9.6, unit = "mm", kind = "measured", source = "yamamoto2026", note = "From the deepest point of the olecranon fossa to the posterior edge of the joint capsule, 9.6 +/- 1.1 mm by ultrasound at 90 deg flexion, pronated (8.9 +/- 1.1 supinated; 10 elbows of 5 volunteers; Table 2): the depth of the fossa's contents, capsule included." }
+clearance_mm = { value = 2.0, unit = "mm", kind = "chosen", source = "judgement", note = "Kept this far from every muscle in the atlas pose, the tissue builder's contact reach (tissue-spec.toml contact_reach_mm), so that no muscle starts inside it or bound against it; the muscles meet it as they move." }
+source = "mercer2007"
+note = "Carried by the humerus in arm_builder --volume (tissue-volume.json, an obstacle beside the bones); not a label of the volume (the voxels keep their labels: fat pads, capsule, ulna in the atlas pose)."
+
+# Round V2: the muscles' sizes by measured share (P22 section 3.5, items 1 and
+# 3). P22 measured that the atlas draws a biceps 2.2 times its brachialis
+# (share of the elbow set +3.9 and -3.3 SD against holzbaur2007vol), and that
+# growing into the forearm's gap by distance alone took APL, FCU, EDM, EPB,
+# ECU, ECRB, FDS and brachioradialis past their measured means. Each group
+# below sets every member's target as its share of the group; the growth
+# (crates/arm_volume/src/grow.rs) takes the gap nearest first, only for
+# members below their target (and for muscles with no share, as before), and
+# in the `atlas` group a member above its target gives voxels to the members
+# below theirs along the interface between them. Shares from mean volumes and
+# volume fractions are a size-free measure (holzbaur2007vol: each muscle a
+# nearly constant share of the total, r2 0.85; reports/scaling-rule-change.md).
+# Subjects: MRI of the dominant arm, 10 young adults (5 F, 5 M), 28.6 +/- 4.5 y,
+# 1.715 m, 69.2 kg (reference/measurements/g_holzbaur2007vol_table1_subjects.csv).
+
+# The elbow set, as P22 3.5 and lane S1 of 2026-11-18 (the atlas tissue path):
+# targets are each member's share of the members' atlas-surface volumes, so
+# the factors on the atlas volumes are biceps 0.74, brachialis 1.67,
+# brachioradialis 0.71, pronator teres (both heads) 1.97, triceps 1.00.
+[[share]]
+name = "elbow"
+basis = "atlas"
+source = "holzbaur2007vol"
+note = "Volume fractions of the total upper-limb muscle volume, Table 2 (reference/measurements/b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv): BIC 5.6 +/- 0.5, BRA 5.7 +/- 0.7, BRD 2.5 +/- 0.5, PT 1.5 +/- 0.2, TRI 14.5 +/- 0.7 %. The triceps is on its measured share in the atlas (48.9 against 48.7 +/- 2.3 % of the set, +0.09 SD; P22) and is kept as drawn."
+[[share.member]]
+labels = ["biceps_long", "biceps_short"]
+measured = { value = 5.6, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "BIC volume fraction, SD 0.5" }
+[[share.member]]
+labels = ["brachialis"]
+measured = { value = 5.7, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "BRA volume fraction, SD 0.7" }
+[[share.member]]
+labels = ["brachioradialis"]
+measured = { value = 2.5, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "BRD volume fraction, SD 0.5" }
+[[share.member]]
+labels = ["pronator_teres", "pronator_teres_ulnar"]
+measured = { value = 1.5, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "PT volume fraction (both heads), SD 0.2" }
+[[share.member]]
+labels = ["triceps_long", "triceps_lateral", "triceps_medial", "triceps_tendon"]
+measured = { value = 14.5, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "TRI volume fraction (three heads), SD 0.7" }
+fixed = true
+
+# The forearm's other muscles: each grows into the forearm's gap up to its
+# share of the members' voxels and that gap (the gap above the filler's
+# budget in the levels below the elbow), never past it by distance alone; a
+# member already above its share keeps its atlas size. Mean volumes, not the
+# fractions (rounded to 0.1 %, which is 25-50 % of the smallest muscles').
+[[share]]
+name = "forearm"
+basis = "space"
+levels = [[1.12, 2.5]]
+source = "holzbaur2007vol"
+note = "Mean volumes, Table 2 (reference/measurements/b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv), cm3 (SD): ECRL 37.5 (19.0), ECRB 21.6 (9.1), ANC 10.8 (5.2), SUP 19.7 (8.4), PQ 11.2 (5.8), ECU 17.0 (7.4), FCR 34.8 (17.1), FCU 37.1 (13.6), PL 10.0 (3.9), EDC 28.6 (12.7), EDM 7.0 (3.4), EIP 4.2 (1.6), EPL 6.6 (3.4), EPB 4.4 (2.2), FDS 74.2 (27.4), FDP 91.6 (39.3), FPL 17.1 (6.3), APL 11.9 (5.7). The share of a mean is the ratio of the means, not the mean of the subjects' shares (judgement; the table gives fractions only to 0.1 %). Brachioradialis and pronator teres are in the elbow set."
+[[share.member]]
+labels = ["extensor_carpi_radialis_longus"]
+measured = { value = 37.5, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "ECRL" }
+[[share.member]]
+labels = ["extensor_carpi_radialis_brevis"]
+measured = { value = 21.6, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "ECRB" }
+[[share.member]]
+labels = ["anconeus"]
+measured = { value = 10.8, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "ANC" }
+[[share.member]]
+labels = ["supinator"]
+measured = { value = 19.7, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "SUP" }
+[[share.member]]
+labels = ["pronator_quadratus"]
+measured = { value = 11.2, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "PQ" }
+[[share.member]]
+labels = ["extensor_carpi_ulnaris_humeral", "extensor_carpi_ulnaris_ulnar"]
+measured = { value = 17.0, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "ECU (both heads)" }
+[[share.member]]
+labels = ["flexor_carpi_radialis"]
+measured = { value = 34.8, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FCR" }
+[[share.member]]
+labels = ["flexor_carpi_ulnaris_humeral", "flexor_carpi_ulnaris_ulnar"]
+measured = { value = 37.1, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FCU (both heads)" }
+[[share.member]]
+labels = ["palmaris_longus"]
+measured = { value = 10.0, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "PL" }
+[[share.member]]
+labels = ["extensor_digitorum"]
+measured = { value = 28.6, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EDC" }
+[[share.member]]
+labels = ["extensor_digiti_minimi"]
+measured = { value = 7.0, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EDM" }
+[[share.member]]
+labels = ["extensor_indicis"]
+measured = { value = 4.2, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EIP" }
+[[share.member]]
+labels = ["extensor_pollicis_longus"]
+measured = { value = 6.6, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EPL" }
+[[share.member]]
+labels = ["extensor_pollicis_brevis"]
+measured = { value = 4.4, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EPB" }
+[[share.member]]
+labels = ["flexor_digitorum_superficialis_humeroulnar", "flexor_digitorum_superficialis_radial"]
+measured = { value = 74.2, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FDS (both heads)" }
+[[share.member]]
+labels = ["flexor_digitorum_profundus"]
+measured = { value = 91.6, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FDP" }
+[[share.member]]
+labels = ["flexor_pollicis_longus"]
+measured = { value = 17.1, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FPL" }
+[[share.member]]
+labels = ["abductor_pollicis_longus"]
+measured = { value = 11.9, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "APL" }
 
 [output]
 # The bodies of models/arm/tissue-spec.toml: the nine muscles and the three

@@ -6,6 +6,7 @@
 //! cargo run --release -p arm_volume -- --filler atlas --build composite --out DIR
 //! cargo run --release -p arm_volume -- --voxel 0.5 --cell 3   # other resolutions (written to target/arm-volume/)
 //! cargo run --release -p arm_volume -- --out DIR --quick      # without the comparison of the four choices
+//! cargo run --release -p arm_volume -- --growth distance --out DIR   # round P13's growth by distance (round V2: by share)
 //! cargo run --release -p arm_volume -- --labels FILE     # also write the labelled voxels (raw u8, x fastest) and a header beside it
 //! ```
 //!
@@ -17,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use arm_volume::rules::{BuildChoice, FillerChoice};
+use arm_volume::rules::{BuildChoice, FillerChoice, GrowthChoice};
 use arm_volume::{emit, file, label, read_rules, report, VolumeError};
 
 fn parse_filler(text: &str) -> Result<FillerChoice, VolumeError> {
@@ -40,6 +41,16 @@ fn parse_build(text: &str) -> Result<BuildChoice, VolumeError> {
     }
 }
 
+fn parse_growth(text: &str) -> Result<GrowthChoice, VolumeError> {
+    match text {
+        "distance" => Ok(GrowthChoice::Distance),
+        "share" => Ok(GrowthChoice::Share),
+        other => Err(VolumeError::Rules(format!(
+            "--growth {other}: distance or share"
+        ))),
+    }
+}
+
 fn parse_mm(text: &str) -> Result<f64, VolumeError> {
     text.parse::<f64>()
         .ok()
@@ -51,6 +62,7 @@ fn run() -> Result<(), VolumeError> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
     let mut rules = read_rules(&root)?;
     let (default_voxel, default_cell) = (rules.grid.voxel_mm, rules.grid.surface_cell_mm);
+    let default_growth = rules.choices.growth;
     let mut filler = rules.choices.filler;
     let mut build = rules.choices.build;
     let mut check = false;
@@ -70,6 +82,7 @@ fn run() -> Result<(), VolumeError> {
             "--quick" => quick = true,
             "--filler" => filler = parse_filler(&value()?)?,
             "--build" => build = parse_build(&value()?)?,
+            "--growth" => rules.choices.growth = parse_growth(&value()?)?,
             "--out" => out = Some(PathBuf::from(value()?)),
             "--labels" => labels_out = Some(PathBuf::from(value()?)),
             "--voxel" => rules.grid.voxel_mm = parse_mm(&value()?)?,
@@ -81,7 +94,8 @@ fn run() -> Result<(), VolumeError> {
         && filler == rules.choices.filler
         && build == rules.choices.build
         && rules.grid.voxel_mm == default_voxel
-        && rules.grid.surface_cell_mm == default_cell;
+        && rules.grid.surface_cell_mm == default_cell
+        && rules.choices.growth == default_growth;
     let directory = match &out {
         Some(dir) => dir.clone(),
         None if committed => root.join("models").join("arm").join("volume"),
@@ -110,9 +124,18 @@ fn run() -> Result<(), VolumeError> {
         ),
         ("filler".to_string(), format!("{filler:?}").to_lowercase()),
         ("build".to_string(), format!("{build:?}").to_lowercase()),
+        (
+            "growth".to_string(),
+            format!("{:?}", rules.choices.growth).to_lowercase(),
+        ),
         ("rules".to_string(), arm_volume::RULES.to_string()),
     ];
-    let json = file::write(&built, &rules.output.builder_bodies, &settings)?;
+    let json = file::write(
+        &built,
+        &rules.output.builder_bodies,
+        &rules.tendons,
+        &settings,
+    )?;
     // The report is the same however long the build took, so that `--check`
     // compares contents only.
     let text = report::write(&root, &rules, &built, filler, build, &others, None)?;

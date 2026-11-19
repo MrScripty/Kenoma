@@ -311,8 +311,9 @@ with open(os.path.join(ROOT, "models/arm/volume/volume-report.md")) as f:
     for line in f:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) == 13 and cells[2] == "muscle":
-            LABELS.append({"label": cells[1], "atlas": float(cells[6]), "claimed": float(cells[7]),
-                           "surface": float(cells[11])})
+            num = lambda c: 0.0 if c == "—" else float(c)  # noqa: E731 (V2: the tendon has no atlas surface)
+            LABELS.append({"label": cells[1], "atlas": num(cells[6]), "claimed": num(cells[7]),
+                           "surface": num(cells[11])})
 LAB = {l["label"]: l for l in LABELS}
 WHOLE = {
     "BIC": ["biceps_long", "biceps_short"], "BRA": ["brachialis"], "BRD": ["brachioradialis"],
@@ -332,6 +333,12 @@ WHOLE = {
     "SUBSCAP": ["subscapularis"], "PEC": ["pectoralis_major_clavicular", "pectoralis_major_sternocostal",
                                           "pectoralis_major_abdominal"],
 }
+
+
+# Round V2 (reports/volume-round2.md): the triceps' common tendon is a label of its own; it is part
+# of the muscle (the tissue body triceps_long carries it). Absent from the volumes P22 measured.
+if "triceps_tendon" in LAB:
+    WHOLE["TRI"] = WHOLE["TRI"] + ["triceps_tendon"]
 
 
 def label_volume(abbr, column):

@@ -661,3 +661,18 @@ Every weight is now held in the grasp's handle by friction, not welded to the ha
 - **The wrist strength paragraph (`whole-arm-1d.md` :255–262):** ulnar deviation stays at 17.9 N·m, +3.8 SD. Add why:
   - FCU and ECU at their measured values give 9.4 N·m, on the measured mean.
   - The excess is the finger muscles, fully active under the comparison's rule (4.6 N·m at neutral), and the atlas's large FCU (46.4 against 34.6 cm³ pooled in vivo).
+## From volume round 2 (the triceps at the olecranon, sizes by share, the wider box; `reports/volume-round2.md`)
+
+Nothing on the default (atlas) path changed; `tissue.json` is unchanged (`arm_builder --check`). These are sentences a chapter on the labelled volume would change or gain.
+
+- **A future chapter on the labelled volume** (P13's and P22's lists):
+  - The overlap rule no longer cuts the medial head of triceps off the olecranon. Its end follows the bone where the atlas draws it into the ulna, up to 12.9 mm from the tip (`wegmann2022`), with a 3.68 cm² footprint (P22: 0.47).
+  - The common tendon is one label, carried by the long head; the lateral head is tied to it.
+- **The same chapter, the fat pad:** the olecranon fossa's fat pad is given to the solver as a rigid obstacle carried by the humerus (0.79 cm³, filled to the fossa's rims, 9.6 mm deep, `yamamoto2026`). It stands in for the deformable fat body R13c asks for, and the chapter should say so.
+- **The same chapter, the growth:**
+  - The muscles grow into the gap by measured share (`holzbaur2007vol`), from their bellies only.
+  - In the elbow set, members above their share give voxels to those below it.
+  - P13's "nearest muscle takes the gap" is now the `--growth distance` choice.
+- **`book/src/arm/scaling.md`, "Muscle volume"** (P22's item): on the volume's surfaces the elbow set now has Holzbaur's shares (biceps 19.1 %, brachialis 19.2 %, brachioradialis 9.0 %, pronator teres 5.0 %, triceps 47.7 %; all within 0.4 SD).
+- **Any sentence giving the volume's box or its cut muscles:** the box is now z 660–1365 mm, round the scapula, the clavicle and every muscle. No muscle is cut.
+- **Any sentence on the volume curl** (P22's 98.6° failure at the triceps): see the report's section 5. With the measured elbow-flexor shares the curl fails earlier, at the biceps–brachialis interface.
