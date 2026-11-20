@@ -22,7 +22,8 @@ use std::path::Path;
 
 use crate::grid::{squared_distance, Grid};
 use crate::rules::{
-    BuildChoice, FillerChoice, GrowthChoice, Kind, Placement, Rules, LEVEL_NAMES, SEGMENTS, SIDES,
+    BuildChoice, Displacing, FillerChoice, GrowthChoice, Kind, Placement, Rules, LEVEL_NAMES,
+    SEGMENTS, SIDES,
 };
 use crate::sources::{self, Surface};
 use crate::voxelise::{element_mask, surface_mask, Mask};
@@ -103,6 +104,14 @@ pub struct BuildLog {
     /// Round V2: voxels moved, per muscle, to keep one piece after the
     /// growth by share.
     pub share_pieces_moved: BTreeMap<u8, usize>,
+    /// Tissue round 18: muscle voxels a bundle displaced, by (bundle,
+    /// muscle), and the tendon voxels inside a displacing bundle's tube that
+    /// were left as tendon.
+    pub displaced: BTreeMap<(String, u8), usize>,
+    pub displace_kept_tendon: BTreeMap<(String, u8), usize>,
+    /// Tissue round 18: voxels of the bundles' rules in the space no body
+    /// claimed (tissue round 17's reach), and in all.
+    pub bundle_empty_voxels: usize,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -123,6 +132,9 @@ pub struct GrowthLayer {
     pub gap: f64,
     pub filler: f64,
     pub reach: f64,
+    /// The bundles' filler in the layer (mm²), which counts toward the
+    /// budget with `filler` (tissue rounds 17 and 18).
+    pub bundles: f64,
 }
 
 /// The labelled volume.
@@ -1080,6 +1092,62 @@ pub fn build(
         bundle_masks.push(Some(crate::bundles::mask(&grid, &bundles, sheath)));
     }
     let mut reserved = vec![0usize; grid.n[2]];
+    // Tissue round 18: the chosen bundles displace the muscle voxels the
+    // atlas draws over them (research beats the atlas: R18b checked the
+    // vessels' courses and sizes against measurement), where the bundle's
+    // centreline runs inside the deep fascia. Each such voxel becomes the
+    // rule's filler and counts toward the budget's share of its section.
+    let mut displaced_of = vec![0usize; table.len()];
+    for (g, gap) in rules.gaps.iter().enumerate() {
+        let Some(rule) = gap
+            .displace
+            .as_ref()
+            .filter(|d| gap.placement == Placement::AroundBundles && d.bundles != Displacing::None)
+        else {
+            continue;
+        };
+        let bundles = crate::bundles::load(root, gap, &levels)?;
+        let inside_fascia = |p: &[f64; 3]| grid.voxel_of(p).is_some_and(|at| envelope[at]);
+        let chosen: Vec<crate::bundles::Bundle> =
+            crate::bundles::displacing(&bundles, rule.bundles)
+                .into_iter()
+                .flat_map(|b| crate::bundles::runs(b, inside_fascia))
+                .collect();
+        let sheath = gap.sheath_mm.as_ref().map_or(0.0, |s| s.value);
+        let which = crate::bundles::which(&grid, &chosen, sheath);
+        let ranges = if rule.levels.is_empty() {
+            &gap.levels
+        } else {
+            &rule.levels
+        };
+        let open = |at: usize, current: u8| {
+            let current = current as usize;
+            let level = levels.level(z_of(at / layer_size));
+            current != 0
+                && current < gap_first
+                && table[current].kind == Kind::Muscle
+                && ranges.iter().any(|r| level >= r[0] && level < r[1])
+        };
+        let done = crate::bundles::displace(
+            &mut labels,
+            &mut thin,
+            &which,
+            open,
+            rule.keep_tendons,
+            (gap_first + g) as u8,
+        );
+        let name = |number: u8| chosen[number as usize - 1].name.clone();
+        for (at, number, from) in done.moved {
+            *log.displaced.entry((name(number), from)).or_default() += 1;
+            displaced_of[from as usize] += 1;
+            reserved[at / layer_size] += 1;
+        }
+        for ((number, from), count) in done.kept_tendon {
+            *log.displace_kept_tendon
+                .entry((name(number), from))
+                .or_default() += count;
+        }
+    }
     let mut to_grow: Vec<usize> = Vec::new();
     for k in 0..grid.n[2] {
         let level = levels.level(z_of(k));
@@ -1124,6 +1192,7 @@ pub fn build(
                     Placement::AroundBundles => {
                         if bundle_masks[g].as_ref().is_some_and(|m| m[at]) {
                             assigned = Some(g);
+                            log.bundle_empty_voxels += 1;
                             if let Some(count) = reserved.get_mut(k) {
                                 *count += 1;
                             }
@@ -1177,6 +1246,7 @@ pub fn build(
                 atlas_voxels: &atlas_voxels,
                 margin_mm: rules.overlap.tendon_mm.value,
                 reserved: &reserved,
+                displaced: &displaced_of,
             },
             &rules.shares,
         )?;
@@ -1317,6 +1387,7 @@ pub fn build(
                     gap: gap_area[k] as f64 * h * h,
                     filler: filler_left as f64 * h * h,
                     reach: smoothed[k],
+                    bundles: reserved[k] as f64 * h * h,
                 });
             }
         }
