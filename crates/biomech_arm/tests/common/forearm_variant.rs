@@ -9,12 +9,15 @@
 //! distal restraints), `restrained` (`ForearmPaths::RESTRAINED`, joint round 12:
 //! with the ring net of the fibres), `restrained-jr11` (joint round 11's, the
 //! ring whole), `ring` / `whole-ring` (the ring net of the fibres, or not),
+//! `pivot` (joint round 13: the play pivots on the distal radio-ulnar
+//! joint), `pivoted` (`ForearmPaths::PIVOTED`: restrained, pivoting, with
+//! its refitted ring), `ring-pivot` (the ring fitted with the pivot),
 //! `measured` (joint round 10's
 //! `ForearmPaths::MEASURED`). Parts build on every path off. Unset, empty or
 //! `default`: the model's default (joint round 12: `ForearmPaths::RESTRAINED`
 //! for the seated elbow, `ElbowOptions::default_forearm`).
 
-use biomech_arm::forearm_paths::{ForearmPaths, RING_NET_RESTRAINED};
+use biomech_arm::forearm_paths::{ForearmPaths, RING_NET_PIVOT, RING_NET_RESTRAINED};
 
 pub fn paths() -> Option<ForearmPaths> {
     let asked = std::env::var("FOREARM_PATHS").unwrap_or_default();
@@ -38,6 +41,9 @@ pub fn paths() -> Option<ForearmPaths> {
             None if part == "restrained-jr11" => paths = ForearmPaths::RESTRAINED_JR11,
             None if part == "ring" => paths.ring = Some(RING_NET_RESTRAINED),
             None if part == "whole-ring" => paths.ring = None,
+            None if part == "pivot" => paths.pivot = true,
+            None if part == "pivoted" => paths = ForearmPaths::PIVOTED,
+            None if part == "ring-pivot" => paths.ring = Some(RING_NET_PIVOT),
             Some(("seat", text)) => paths.seat_height = mm(text),
             Some(("pron", text)) => paths.seat_rotation[1] = mm(text) / sixty,
             // Rising by MM in supination (a negative angle) is a slope of -MM / 60°.
