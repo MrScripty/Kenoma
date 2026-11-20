@@ -170,7 +170,60 @@ impl UlnaLength {
             .collect();
         TriangleMesh::new(moved, mesh.triangles().to_vec())
     }
+
+    /// The ulna's surface as the model has it, as an OBJ file in the atlas's
+    /// own axes and millimetres (joint round 14): the atlas file `atlas`
+    /// (`FJ3391.obj`) line for line, every vertex moved by [`Self::place`]
+    /// and the face lines kept, so that the laboratories and the desktop
+    /// draw the bone the model uses (`biomech_arm::bone_surfaces`).
+    pub fn obj(&self, atlas: &str) -> Result<String, String> {
+        let to_world = crate::atlas::to_world_axes() * 1e-3;
+        let to_atlas = to_world.transpose() * 1e6;
+        let mut out = String::from(DRAWN_HEADER);
+        for line in atlas.lines() {
+            // Faces keep their vertex numbers only: the atlas's normals no
+            // longer fit a moved surface, and are left out with them.
+            if let Some(rest) = line.strip_prefix("f ") {
+                out.push('f');
+                for corner in rest.split_whitespace() {
+                    out.push(' ');
+                    out.push_str(corner.split('/').next().unwrap_or(corner));
+                }
+                out.push('\n');
+                continue;
+            }
+            let Some(rest) = line.strip_prefix("v ") else {
+                continue;
+            };
+            let values: Vec<f64> = rest
+                .split_whitespace()
+                .map(str::parse)
+                .collect::<Result<_, _>>()
+                .map_err(|error| format!("{ULNA}.obj: {error} in `{line}`"))?;
+            let [x, y, z] = values[..] else {
+                return Err(format!("{ULNA}.obj: `{line}` is not a vertex"));
+            };
+            let placed = to_atlas * self.place(&(to_world * Vector3::new(x, y, z)));
+            out.push_str(&format!(
+                "v {:.6} {:.6} {:.6}\n",
+                placed.x, placed.y, placed.z
+            ));
+        }
+        Ok(out)
+    }
 }
+
+/// Where [`UlnaLength::obj`] is written, under `models/arm/`.
+pub const DRAWN: &str = "bones/ulna.obj";
+
+const DRAWN_HEADER: &str = "\
+# The right ulna as the arm model has it. Written by `cargo run -p arm_builder`; do not edit.
+# From BodyParts3D 4.0 (IS-A archive, 99 % reduction) FJ3391.obj (FMA23467), (c) The Database
+# Center for Life Science, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; source id
+# `bodyparts3d-2009`). Changed: the ulna shortened towards the measured ulnar variance
+# (crates/arm_builder/src/ulna_length.rs; reports/joint-round13.md and joint-round14.md). Atlas axes (x to the body's left, y to its back, z up), millimetres; the
+# atlas file's vertices and faces in its order (its normals left out).
+";
 
 #[cfg(test)]
 mod tests {

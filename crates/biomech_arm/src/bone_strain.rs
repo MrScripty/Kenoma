@@ -20,8 +20,9 @@
 //!
 //! The bone surfaces are the atlas files themselves (BodyParts3D release
 //! 4.0: humerus `FJ3368`, ulna `FJ3391`, radius `FJ3349`, CC BY 4.0), the
-//! closed meshes R18f measured. The caller reads them and passes their text;
-//! nothing here reads files.
+//! closed meshes R18f measured, except the ulna, which is the model's
+//! corrected one (`crate::bone_surfaces`, joint round 14). The caller reads
+//! them and passes their text; nothing here reads files.
 //!
 //! The muscle forces enter on the line model's paths: for a tissue
 //! recording, the pull each body put on its insertion is applied along the
@@ -1057,9 +1058,12 @@ impl BoneTexts {
                 reason: error.to_string(),
             })
         };
+        // The ulna as the model has it (joint round 14,
+        // `crate::bone_surfaces`): its atlas file is still checked.
+        read(ULNA_FILE)?;
         Ok(Self {
             humerus: read(HUMERUS_FILE)?,
-            ulna: read(ULNA_FILE)?,
+            ulna: crate::bone_surfaces::ULNA_OBJ.to_string(),
             radius: read(RADIUS_FILE)?,
         })
     }

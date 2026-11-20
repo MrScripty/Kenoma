@@ -23,7 +23,9 @@ use crate::LabError;
 
 const HUMERUS_OBJ: &str = include_str!("../../../assets/bones/humerus.obj");
 const RADIUS_OBJ: &str = include_str!("../../../assets/bones/radius.obj");
-const ULNA_OBJ: &str = include_str!("../../../assets/bones/ulna.obj");
+/// The ulna as the model has it (joint round 14: shortened and its head
+/// reshaped to the measurements), not the atlas's.
+const ULNA_OBJ: &str = biomech_arm::bone_surfaces::ULNA_OBJ;
 
 // Landmarks in atlas coordinates, millimetres.
 const SHOULDER: [f64; 3] = [-162.8, -76.1, 1314.8];

@@ -25,7 +25,8 @@ use crate::LabError;
 
 const HUMERUS_OBJ: &str = include_str!("../../../assets/bones/humerus.obj");
 const RADIUS_OBJ: &str = include_str!("../../../assets/bones/radius.obj");
-const ULNA_OBJ: &str = include_str!("../../../assets/bones/ulna.obj");
+/// The ulna as the model has it (joint round 14), not the atlas's.
+const ULNA_OBJ: &str = biomech_arm::bone_surfaces::ULNA_OBJ;
 
 /// Every joint but the elbow is held in the atlas pose: upper arm hanging,
 /// forearm with the palm forward.

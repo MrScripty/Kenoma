@@ -94,6 +94,12 @@ pub const PIVOT_TURNS: [&str; 2] = ["radius_pivot_dorsal", "radius_pivot_lateral
 /// head.
 pub const PIVOT_BODY: &str = "radius_druj_pivot";
 
+/// Names of the pivot's two slides on the ulna when the distal radio-ulnar
+/// joint is lax ([`ForearmPaths::druj`], joint round 14): dorsal and
+/// lateral (across the joint, away from the ulna), square to the forearm's
+/// axis in the reference pose, as [`RADIAL_PLAY_SLIDES`].
+pub const DRUJ_SLIDES: [&str; 2] = ["radius_druj_dorsal", "radius_druj_lateral"];
+
 /// The elbow definition file. Positions and directions are in the world
 /// frame in the arm's reference pose, in metres.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -587,6 +593,9 @@ pub struct ElbowCoordinates {
     /// ([`PIVOT_TURNS`], radians) and this is the distance from the pivot to
     /// the radial head, in metres: a tilt of θ moves the head by θ times it.
     pub pivot_length: Option<f64>,
+    /// The pivot's two slides on the ulna when the distal radio-ulnar joint
+    /// is lax ([`ForearmPaths::druj`], [`DRUJ_SLIDES`]).
+    pub druj_slides: Option<[usize; 2]>,
 }
 
 impl ElbowCoordinates {
@@ -604,6 +613,7 @@ impl ElbowCoordinates {
             free.extend(slides);
         }
         free.extend(self.radius_axial);
+        free.extend(self.druj_slides.into_iter().flatten());
         free
     }
 
@@ -616,6 +626,9 @@ impl ElbowCoordinates {
                     .radius_slides
                     .is_some_and(|slides| slides.contains(&index)))
             || self.radius_axial == Some(index)
+            || self
+                .druj_slides
+                .is_some_and(|slides| slides.contains(&index))
     }
 
     /// The characteristic step of coordinate `index` when solving for
@@ -844,6 +857,7 @@ fn pivot_body(
     axis: &Vector3<f64>,
     directions: [&Vector3<f64>; 2],
     play: &RadialPlay,
+    druj: Option<&crate::druj_laxity::DrujLaxity>,
 ) -> Result<BodyDefinition, ElbowError> {
     let head = vector(&radius.joint_centre);
     let ulnar_head = ForearmPathsDefinition::atlas()?.ulnar_head_corrected(axis);
@@ -862,14 +876,31 @@ fn pivot_body(
             source: String::new(),
         }
     };
+    // Joint round 14: the joint's laxity, two slides of the pivot on the
+    // ulna before its tilts.
+    let mut joints: Vec<JointDefinition> = druj
+        .map(|laxity| {
+            DRUJ_SLIDES
+                .iter()
+                .zip(directions)
+                .map(|(name, along)| JointDefinition {
+                    coordinate: (*name).into(),
+                    kind: JointKind::Slide,
+                    axis: [along.x, along.y, along.z],
+                    reference_angle: 0.0,
+                    range: [-laxity.range, laxity.range],
+                    source: String::new(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    joints.push(tilt(PIVOT_TURNS[0], directions[0]));
+    joints.push(tilt(PIVOT_TURNS[1], directions[1]));
     Ok(BodyDefinition {
         name: PIVOT_BODY.into(),
         parent: radius.parent.clone(),
         joint_centre: [pivot.x, pivot.y, pivot.z],
-        joints: vec![
-            tilt(PIVOT_TURNS[0], directions[0]),
-            tilt(PIVOT_TURNS[1], directions[1]),
-        ],
+        joints,
         mass: 0.0,
         centre_of_mass: [pivot.x, pivot.y, pivot.z],
         inertia: [[0.0; 3]; 3],
@@ -1133,6 +1164,7 @@ impl RealElbow {
         // rotation the radius is seated in.
         let mut play_frame = None;
         let mut pivot_length = None;
+        let mut druj_centre = None;
         if let Some(play) = &radial_play {
             let body = arm
                 .bodies
@@ -1166,7 +1198,14 @@ impl RealElbow {
                 .map_or(0.0, |joint| joint.reference_angle);
             play_frame = Some((dorsal, lateral, reference_rotation));
             if forearm.pivot {
-                let pivot = pivot_body(body, &axis, [&dorsal, &lateral], play)?;
+                let pivot = pivot_body(
+                    body,
+                    &axis,
+                    [&dorsal, &lateral],
+                    play,
+                    forearm.druj.as_ref(),
+                )?;
+                druj_centre = forearm.druj.map(|_| vector(&pivot.joint_centre));
                 pivot_length =
                     Some((vector(&body.joint_centre) - vector(&pivot.joint_centre)).norm());
                 body.parent = Some(PIVOT_BODY.into());
@@ -1261,6 +1300,16 @@ impl RealElbow {
                 None
             },
             pivot_length,
+            druj_slides: match druj_centre {
+                Some(_) => {
+                    let find = |name: &str| {
+                        arm.coordinate(name)
+                            .ok_or_else(|| ElbowError::UnknownBody(name.into()))
+                    };
+                    Some([find(DRUJ_SLIDES[0])?, find(DRUJ_SLIDES[1])?])
+                }
+                None => None,
+            },
         };
         let body = |name: &str| {
             arm.body(name)
@@ -1584,6 +1633,24 @@ impl RealElbow {
             }
             _ => None,
         };
+        // Joint round 14: the distal radio-ulnar joint's spring, at the pivot.
+        if let (Some(laxity), Some(centre), Some((dorsal, lateral, reference_rotation))) =
+            (forearm.druj, druj_centre, play_frame)
+        {
+            elements.push(Arc::new(crate::druj_laxity::DrujSpring {
+                name: "druj_laxity".into(),
+                radius_link: radius,
+                ulna_link: ulna,
+                on_radius: centre - radius_origin,
+                on_ulna: centre - ulna_origin,
+                axis_in_ulna: vector(&elbow.joints[5].axis).normalize(),
+                dorsal_in_ulna: dorsal,
+                lateral_in_ulna: lateral,
+                marker_in_radius: dorsal,
+                reference_rotation,
+                laxity,
+            }));
+        }
         let (axial, membrane, restraints) = forearm_elements(&arm, &elbow, &forearm)?;
         if let Some(spring) = &axial {
             elements.push(spring.clone());

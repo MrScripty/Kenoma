@@ -33,7 +33,6 @@ macro_rules! embedded {
 /// Atlas file id and the text of the embedded surface file.
 const SURFACES: &[(&str, &str)] = embedded! {
     "FJ3368" => "bones/humerus.obj",
-    "FJ3391" => "bones/ulna.obj",
     "FJ3349" => "bones/radius.obj",
     "FJ3193" => "arm/FJ3193.obj",
     "FJ3194" => "arm/FJ3194.obj",
@@ -240,10 +239,15 @@ impl Bones {
         let mut bodies = Vec::new();
         for body in &atlas.bodies {
             for file in &body.meshes {
-                let text = SURFACES
-                    .iter()
-                    .find(|(id, _)| id == file)
-                    .map(|(_, text)| *text)
+                // A bone the model reshapes from the atlas is drawn as the
+                // model has it (joint round 14: the corrected ulna).
+                let text = biomech_arm::bone_surfaces::reshaped(file)
+                    .or_else(|| {
+                        SURFACES
+                            .iter()
+                            .find(|(id, _)| id == file)
+                            .map(|(_, text)| *text)
+                    })
                     .ok_or_else(|| {
                         LabError::Model(format!(
                             "the arm model draws the surface {file} with its {}, but that \
@@ -352,7 +356,14 @@ mod tests {
         let bones = Bones::load(&arm)?;
         let listed: Vec<&String> = arm.bodies.iter().flat_map(|body| &body.meshes).collect();
         assert_eq!(bones.assets.len(), listed.len());
-        assert_eq!(listed.len(), SURFACES.len());
+        // The ulna is drawn as the model reshapes it, not from the atlas's
+        // copy (joint round 14).
+        let reshaped = listed
+            .iter()
+            .filter(|file| biomech_arm::bone_surfaces::reshaped(file).is_some())
+            .count();
+        assert_eq!(reshaped, 1);
+        assert_eq!(listed.len(), SURFACES.len() + reshaped);
         for asset in &bones.assets {
             assert!(asset.validate().is_ok(), "{}", asset.name);
         }
