@@ -1,0 +1,192 @@
+//! The atlas ulna shortened to the measured ulnar variance (joint round 13;
+//! research beats the atlas).
+//!
+//! Read like for like — joint round 11's dome-against-rim rule along each
+//! radius's own distal-shaft axis, as radiographs read variance square to
+//! the radius — the seated atlas forearm is +2.69 mm ulna-positive where the
+//! three CT wrists of `andreassen2026data` read −0.58, −0.86 and −0.87 mm
+//! (`tools/research/jr13/forearm_lengths.py`). The bones' lengths do not say
+//! which bone is off: the atlas radius and ulna are 237.5 and 255.1 mm long
+//! (Martin's maximum length), a ratio of 0.931 against 0.926–0.936 in
+//! Japanese, Korean and Thai men, and both about 1 % under a Korean
+//! proportion of stature for 172.8 cm; the radial head sits 0.6 mm proximal
+//! of the coronoid's tip (0.8–0.9 mm measured, `doornberg2006`). The ulna's
+//! distal end does: its central dome reaches its most distal point, where in
+//! each CT wrist the styloid stands 1.3–2.9 mm beyond the dome. So the ulna
+//! is shortened (`reports/joint-round13.md` section 1), by 1.70 mm: the most
+//! the carpus's lunate-to-ulna joint space allows (3.88 mm would close the
+//! variance, but opens that space to 6.72 mm against 2.04–4.71 mm in the
+//! same three wrists).
+//!
+//! [`UlnaLength`] moves a point of the ulna at s along its line from the
+//! olecranon tip to the ulnar styloid tip by −c w(s) along that line: w = 0
+//! over the first 30 % of the line (the elbow's joint surfaces and the
+//! proximal attachments are untouched, so the seated elbow fits the same
+//! notch), w = 1 over the last 25 mm (the head and styloid move rigidly, so
+//! the distal radio-ulnar joint keeps its shape), and linear between (the
+//! shaft shortened evenly) **(constructed)**. c is
+//! [`biomech_arm::forearm_paths::ULNAR_VARIANCE_CORRECTION`], so the
+//! forearm's paths and the bone agree. The ulnar styloid tip landmark moves
+//! with the bone.
+//!
+//! The muscles that arise from the ulna go with it where they lie on it: a
+//! vertex of such a muscle's surface within the contact reach of the ulna as
+//! drawn takes the bone's move in full, one more than [`SOFT_FALLOFF`]
+//! beyond it none, linearly between **(constructed)**, so that a muscle's
+//! origin stays where it lay on the bone (pronator quadratus's, on the
+//! ulna's distal quarter, would otherwise slide 1.5 mm along its muscle). A
+//! muscle's volume, and so its strength, is taken from its surface as drawn
+//! (`Atlas::mesh_as_drawn`).
+
+use biomech::geometry::mesh::{MeshError, TriangleMesh};
+use nalgebra::Vector3;
+use serde::Deserialize;
+
+/// Atlas file of the ulna.
+pub const ULNA: &str = "FJ3391";
+
+/// Where the shaft's shortening starts, as a fraction of the line from the
+/// olecranon tip to the styloid tip (as `tools/research/jr13/ulna_correction.py`).
+const RAMP_START: f64 = 0.30;
+/// The distal length moved rigidly, metres.
+const HEAD: f64 = 25e-3;
+/// How far beyond the contact reach a muscle's surface still follows the
+/// bone, metres (constructed).
+pub const SOFT_FALLOFF: f64 = 10e-3;
+
+/// `[ulna]` in the specification.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UlnaSpec {
+    /// Shorten the ulna to the measured ulnar variance.
+    pub correct_variance: bool,
+    pub note: String,
+}
+
+/// The ulna's shortening, in the world frame, metres.
+#[derive(Clone, Debug)]
+pub struct UlnaLength {
+    olecranon: Vector3<f64>,
+    along: Vector3<f64>,
+    ramp: (f64, f64),
+    shortening: f64,
+    /// The ulna's surface points as drawn, for the muscles' distance to it.
+    bone: Vec<Vector3<f64>>,
+    /// Surfaces of the muscles that arise from the ulna.
+    soft: std::collections::BTreeSet<String>,
+    /// Within this distance of the bone a muscle's vertex follows it in full.
+    reach: f64,
+}
+
+impl UlnaLength {
+    /// From the olecranon and ulnar styloid tips as drawn (world, metres)
+    /// and the shortening (metres). No muscle follows until
+    /// [`Self::carrying`] names them.
+    pub fn new(olecranon: Vector3<f64>, styloid: Vector3<f64>, shortening: f64) -> Self {
+        let line = styloid - olecranon;
+        let length = line.norm();
+        Self {
+            olecranon,
+            along: line / length,
+            ramp: (RAMP_START * length, length - HEAD),
+            shortening,
+            bone: Vec::new(),
+            soft: Default::default(),
+            reach: 0.0,
+        }
+    }
+
+    /// The same shortening, carrying the surfaces `soft` (the muscles that
+    /// arise from the ulna) where they lie within `reach` of `bone`, the
+    /// ulna's surface as drawn (world, metres).
+    pub fn carrying(
+        mut self,
+        bone: &TriangleMesh,
+        soft: impl IntoIterator<Item = String>,
+        reach: f64,
+    ) -> Self {
+        self.bone = bone.vertices().to_vec();
+        self.soft = soft.into_iter().collect();
+        self.reach = reach;
+        self
+    }
+
+    /// Whether the surface `file` follows the bone.
+    pub fn carries(&self, file: &str) -> bool {
+        file == ULNA || self.soft.contains(file)
+    }
+
+    /// The shortening, metres.
+    pub fn shortening(&self) -> f64 {
+        self.shortening
+    }
+
+    /// Where the corrected ulna puts the point `x` of the ulna as drawn.
+    pub fn place(&self, x: &Vector3<f64>) -> Vector3<f64> {
+        let s = (x - self.olecranon).dot(&self.along);
+        let (start, end) = self.ramp;
+        let w = ((s - start) / (end - start)).clamp(0.0, 1.0);
+        if w == 0.0 {
+            *x
+        } else {
+            x - self.along * (self.shortening * w)
+        }
+    }
+
+    /// The surface `file` (world, metres) with the ulna shortened: the ulna
+    /// moved by [`Self::place`], a muscle that arises from it by the share
+    /// its distance from the bone gives, anything else unchanged.
+    pub fn mesh(&self, file: &str, mesh: &TriangleMesh) -> Result<TriangleMesh, MeshError> {
+        if file == ULNA {
+            return TriangleMesh::new(
+                mesh.vertices().iter().map(|x| self.place(x)).collect(),
+                mesh.triangles().to_vec(),
+            );
+        }
+        if !self.soft.contains(file) {
+            return Ok(mesh.clone());
+        }
+        let moved = mesh
+            .vertices()
+            .iter()
+            .map(|x| {
+                let moved = self.place(x);
+                if moved == *x {
+                    return *x;
+                }
+                let d = self
+                    .bone
+                    .iter()
+                    .map(|b| (b - x).norm_squared())
+                    .fold(f64::INFINITY, f64::min)
+                    .sqrt();
+                let share = (1.0 - (d - self.reach) / SOFT_FALLOFF).clamp(0.0, 1.0);
+                if share == 0.0 {
+                    *x
+                } else {
+                    x + (moved - x) * share
+                }
+            })
+            .collect();
+        TriangleMesh::new(moved, mesh.triangles().to_vec())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_elbow_end_stays_and_the_head_moves_by_the_shortening() {
+        let olecranon = Vector3::new(0.0, 1.0, 0.0);
+        let styloid = Vector3::new(0.0, 0.75, 0.0);
+        let ulna = UlnaLength::new(olecranon, styloid, 3.5e-3);
+        let notch = Vector3::new(0.01, 0.98, 0.0);
+        assert_eq!(ulna.place(&notch), notch);
+        let head = ulna.place(&Vector3::new(0.0, 0.76, 0.0));
+        assert!((head - Vector3::new(0.0, 0.7635, 0.0)).norm() < 1e-12);
+        // Mid-shaft moves part of the way, along the line.
+        let mid = ulna.place(&Vector3::new(0.0, 0.85, 0.0));
+        assert!(mid.y > 0.85 && mid.y < 0.8535 && mid.x == 0.0);
+    }
+}

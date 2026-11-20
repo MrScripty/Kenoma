@@ -1202,3 +1202,26 @@ These apply on top of the items "From shoulder round 6".
 - **`book/src/arm/shoulder-girdle.md`, line 79 ("Built, but not the default"):** the strength sentence takes the four-study figures (0.68 / 1.12). New sentence: with the girdle moving, the upper infraspinatus has 7.6 mm of abduction leverage about the glenohumeral joint at 28°, but 2.7 mm about the arm's elevation, because the shoulder blade turns with the arm. Whether the measurement at that angle had a still blade is not yet read.
 - **`book/src/arm/limits.md`, line 53:** the moving-blade strength clause may cite the pooled 0.68 / 1.12 beside the Holzbaur ratios.
 - **Glossary:** **pooled SD** (the spread of several studies' subjects about their common mean), if wanted.
+
+## From joint round 13 (which bone carries the ulnar variance, the radius pivoting on the distal radio-ulnar joint; `reports/joint-round13.md`)
+
+These apply on top of the items "From joint round 12".
+
+- **The wrist (where joint round 12's ulnar-variance sentence goes).**
+  - Replace "about 5 mm further … +4.3 mm against −0.9" with: read as radiographs read it, along the radius's own shaft, the atlas's ulna reaches **2.7 mm** past the radius, against −0.6 to −0.9 mm in three healthy CT wrists.
+  - Add: the atlas's bone lengths are ordinary (radius 237.5, ulna 255.1 mm, ratio 0.931 against 0.926–0.936 in East Asian men), and its radial head sits as measured at the elbow. What is unusual is the ulna's end: its dome reaches its styloid's level, where in living wrists the styloid stands 1.3–2.9 mm beyond it.
+  - Add: the model shortens the ulna by **1.70 mm**, to **+1.1 mm**. The same wrists' lunate-to-ulna joint space allows no more, so the rest is a known disagreement.
+  - A teaching point, **compare like with like**: a measurement must be read in the same frame in both. Read along the forearm's rotation axis, 13° from the radius's shaft, the atlas seemed 5 mm out, not 3.5.
+- **`joints/real-elbow.md`, the radial head's play and the ring.**
+  - "The radius slides on the ulna" becomes: the radius tilts on the distal radio-ulnar joint, so a point of the radius moves in proportion to its distance from the wrist.
+  - Replace the net ring's figures (16.8 / 24.1 / 52.6 N/mm) with **25.6 / 24.0 / 55.6 N/mm**, close to the whole joint's 25.8 / 25.8 / 57.1. The forearm's fibres now carry **2.8 N** of Biewener's 40 N, not 14.9.
+  - Kahmann's potted rig: **51.3 %** through the radius (was 50.4 %). Roth's secant with the slides free: **1.40 N·m/°** (was 1.38).
+  - Smithson's hand-loaded rig: **72.2 %** (was 73.8 %), still a known disagreement.
+- **Glossary** (check `glossary/joints.md` first): **distal radio-ulnar joint (DRUJ)**: the joint at the wrist where the radius's notch turns round the head of the ulna. The forearm's rotation axis passes through it, so the radius pivots there.
+- **Chapter numbers the shortened ulna moves** (the labs' tests that fail on this round's `arm.json` and pass on the base's; re-measure and update with the chapters):
+  - `muscle/retinacula.md` (`held_tendons_reproduces_the_worked_example`): ECRB's held moment arm, quoted 10.8 mm.
+  - the grasp chapter (`grasp_reproduces_the_worked_example`): "FDS + FDP per newton held", quoted 4.56.
+  - `interfaces/remeshing.md` (`the_laboratory_reproduces_the_chapter`): 2,350 triangles where 2,344 are quoted; re-measure the median edge, angles and volume with it.
+  - `joints/real-elbow.md` (`flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`): eleven muscles, not twelve, keep their moment arm within 2.0 mm of the hinged arm's at every angle; brachialis is 2.01 mm off at 20°.
+  - The real elbow's curl (`real_elbow.rs`, re-pinned here): the hinged arm's fibre work 8.611 J and 884 steps, the real elbow's 1,988 steps, 61 N on the radius at the peak. The whole arm with stretching tendons (`atlas_shoulder.rs`, re-pinned): 9.34 and 8.47 J.
+

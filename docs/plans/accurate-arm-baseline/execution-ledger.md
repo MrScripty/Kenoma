@@ -1799,3 +1799,33 @@ Branch `worktree-agent-a5f63373bee12780c`, base 4de60844 (shoulder round 6). Rep
   - Peterson & Rayan 2011 as the deltoid data request;
   - Ackland's protocol below 30°;
   - the capsule membrane.
+
+## 2026-11-19 — Joint round 13 (lane J): which bone carries the ulnar variance, the radius pivoting on the distal radio-ulnar joint
+
+On `worktree-agent-a0e93171444e27ba8` (base `296b0534`, joint round 12 merged; `4de60844` merged before the checks). Report: `reports/joint-round13.md`. One helper agent did the bone-length literature.
+
+- **Ulnar variance, like for like.** Joint round 12's +4.26 mm read the atlas along the forearm's rotation axis, 13° off the radius's shaft. Along each radius's own distal-shaft axis the atlas is +2.69 mm, against −0.58 / −0.86 / −0.87 mm in Andreassen's wrists (`tools/research/jr13/forearm_lengths.py`).
+- **Which bone: the ulna.**
+  - The lengths are ordinary: radius 237.5 and ulna 255.1 mm, ratio 0.931 against 0.926–0.936 in Japanese, Korean and Thai men, both about 1 % under a Korean stature proportion.
+  - The radial head sits 0.57 mm proximal of the coronoid (0.8–0.9 mm measured).
+  - The atlas ulna's dome reaches its styloid's level, where each CT ulna's styloid stands 1.3–2.9 mm beyond the dome.
+- **Built: the ulna shortened** in the arm builder (`ulna_length.rs`, `[ulna] correct_variance`; head and styloid moved rigidly, shaft shortened evenly, ulnar-origin muscles carried where they lie on it), by 1.70 mm (`ULNAR_VARIANCE_CORRECTION`).
+  - 3.88 mm would reach the wrists' mean but opens their lunate-to-ulna joint space to 6.72 mm (window 2.04–4.71). Re-seating the carpus against it leaves 7 of 17 spaces outside.
+  - At 1.70 mm all 17 spaces are inside, and the variance is +1.08 mm (known disagreement).
+- **What it moves:**
+  - wrist centre none; axes 0.04°;
+  - Garland's 12 moment arms within 2 SD as before;
+  - wrist strength within 0.2 N·m;
+  - the base's four wrist test failures, as before.
+- **Built: the play pivots on the distal radio-ulnar joint** (`ForearmPaths::PIVOTED`, `PIVOT_BODY`, `PIVOT_TURNS`). This is now the **seated default**.
+  - The ring is refitted to 25.6 / 24.0 / 55.6 N/mm; the fibres carry 2.8 N of Biewener's 40 N (14.9 before).
+  - Biewener 1.50 / 0.70 / 1.61 mm; T4k 51.3 %; T1 16.8°; Roth 1.40; Solitro 1.79 / 0.99 (all pass).
+  - T4h 72.2 % (known disagreement; the seat not tuned).
+- **Checks:**
+  - workspace 21 failing after three quotes were re-pinned: the base's 17 and 4 chapter numbers (report section 4);
+  - elbow suites: the same failing functions as joint round 12;
+  - clippy clean;
+  - book built;
+  - labcheck: 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 13".
+- **For the owner:** reshape the atlas ulna's head from the CT heads; draw the shortened ulna (the labs still draw it as drawn); the distal joint's laxity; T4h's rig.

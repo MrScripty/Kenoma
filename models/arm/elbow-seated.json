@@ -57,7 +57,7 @@
         0.2068921405,
         0.970013579
       ],
-      "reference_angle": 0.2076930356,
+      "reference_angle": 0.2076000366,
       "range": [
         -0.013962634,
         2.5237460984
@@ -67,9 +67,9 @@
     {
       "coordinate": "elbow_valgus",
       "axis": [
-        -0.9788928433,
-        -0.1837185367,
-        -0.089533796
+        -0.9789501056,
+        -0.1833735508,
+        -0.089614907
       ],
       "reference_angle": 0.0,
       "range": [
@@ -81,9 +81,9 @@
     {
       "coordinate": "elbow_axial",
       "axis": [
-        -0.1754005477,
-        0.9800622112,
-        -0.0933418982
+        -0.1751137961,
+        0.9801716742,
+        -0.0927288924
       ],
       "reference_angle": 0.0,
       "range": [
@@ -792,8 +792,8 @@
         ]
       ],
       "mate_turns": [
-        -0.2216556696,
-        2.3160530628
+        -0.2215626706,
+        2.3161460618
       ]
     },
     "widened": {
@@ -1629,9 +1629,9 @@
     ],
     "radius": 0.0114178758,
     "dish_pole": [
-      0.4099949849,
-      -0.8872922086,
-      0.2112265346
+      0.4062103033,
+      -0.8888043587,
+      0.212179173
     ],
     "dish_half_angle": 0.5782903173,
     "dish_grid": [
@@ -1649,15 +1649,15 @@
     },
     "dish": {
       "centre": [
-        0.0663573613,
-        1.0476388888,
-        0.2272887926
+        0.0664094669,
+        1.0476541658,
+        0.2273179512
       ],
       "radius": 0.0123,
       "axis": [
-        0.4099949849,
-        -0.8872922086,
-        0.2112265346
+        0.4062103033,
+        -0.8888043587,
+        0.212179173
       ]
     },
     "layers": {
@@ -1734,7 +1734,7 @@
       ],
       "wraps": [],
       "stiffness": 36150.0,
-      "zero_load_length": 0.0204322645,
+      "zero_load_length": 0.020432408,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.087,
@@ -1811,7 +1811,7 @@
       ],
       "wraps": [],
       "stiffness": 36150.0,
-      "zero_load_length": 0.0238637601,
+      "zero_load_length": 0.0238638804,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.087,
@@ -1888,7 +1888,7 @@
       ],
       "wraps": [],
       "stiffness": 52200.0,
-      "zero_load_length": 0.017002687,
+      "zero_load_length": 0.0170024318,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.087,
@@ -1950,15 +1950,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0707843547,
-            1.0348881415,
-            0.2403906756
+            0.0707972456,
+            1.0348249725,
+            0.2404576788
           ]
         }
       ],
       "wraps": [],
       "stiffness": 15500.0,
-      "zero_load_length": 0.0148080412,
+      "zero_load_length": 0.0148799777,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -2009,9 +2009,9 @@
         {
           "body": "ulna",
           "at": [
-            0.0613592849,
-            1.0216525855,
-            0.2248164789
+            0.0613586596,
+            1.0216524454,
+            0.2248163969
           ]
         }
       ],
@@ -2022,17 +2022,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718691161,
-                1.0341056514,
-                0.2301363664
+                0.0718837636,
+                1.0340468467,
+                0.2301808251
               ],
-              "radius": 0.0103411728
+              "radius": 0.0103633838
             }
           }
         }
       ],
       "stiffness": 57000.0,
-      "zero_load_length": 0.0313467237,
+      "zero_load_length": 0.0313496676,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -2091,7 +2091,7 @@
       ],
       "wraps": [],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0187213367,
+      "zero_load_length": 0.0187210467,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2139,7 +2139,7 @@
       ],
       "wraps": [],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0177746604,
+      "zero_load_length": 0.0177743856,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2187,7 +2187,7 @@
       ],
       "wraps": [],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0172970954,
+      "zero_load_length": 0.0172973691,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2235,7 +2235,7 @@
       ],
       "wraps": [],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0184504553,
+      "zero_load_length": 0.0184507611,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2283,7 +2283,7 @@
       ],
       "wraps": [],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0198399252,
+      "zero_load_length": 0.0198402349,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2346,7 +2346,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0187213367,
+      "zero_load_length": 0.0187210467,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2415,7 +2415,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0177746604,
+      "zero_load_length": 0.0177743856,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2484,7 +2484,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0175581145,
+      "zero_load_length": 0.0175584833,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2553,7 +2553,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0190052238,
+      "zero_load_length": 0.0190056091,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2622,7 +2622,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0204842347,
+      "zero_load_length": 0.0204845574,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2691,7 +2691,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0193648148,
+      "zero_load_length": 0.0193651323,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2754,7 +2754,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.019217592,
+      "zero_load_length": 0.0192178721,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2817,7 +2817,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0191602977,
+      "zero_load_length": 0.0191605413,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2880,7 +2880,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0196597088,
+      "zero_load_length": 0.0196599213,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2943,7 +2943,7 @@
         }
       ],
       "stiffness": 10440.0,
-      "zero_load_length": 0.0202734795,
+      "zero_load_length": 0.0202736714,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.094,
@@ -2983,9 +2983,9 @@
         {
           "body": "ulna",
           "at": [
-            0.0631682994,
-            1.0131984557,
-            0.2258803977
+            0.0631658833,
+            1.0131978525,
+            0.2258795046
           ]
         }
       ],
@@ -2996,17 +2996,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718691161,
-                1.0341056514,
-                0.2301363664
+                0.0718837636,
+                1.0340468467,
+                0.2301808251
               ],
-              "radius": 0.0103411728
+              "radius": 0.0103633838
             }
           }
         }
       ],
-      "stiffness": 27726.5312176221,
-      "zero_load_length": 0.0443077423,
+      "stiffness": 27723.7400389817,
+      "zero_load_length": 0.0443122031,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3040,9 +3040,9 @@
         {
           "body": "ulna",
           "at": [
-            0.0652399347,
-            1.0015120863,
-            0.2277882106
+            0.0652356033,
+            1.0015113859,
+            0.2277881115
           ]
         }
       ],
@@ -3053,17 +3053,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718691161,
-                1.0341056514,
-                0.2301363664
+                0.0718837636,
+                1.0340468467,
+                0.2301808251
               ],
-              "radius": 0.0103411728
+              "radius": 0.0103633838
             }
           }
         }
       ],
-      "stiffness": 22332.5551856431,
-      "zero_load_length": 0.0550093793,
+      "stiffness": 22330.6379984068,
+      "zero_load_length": 0.0550141022,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3104,8 +3104,8 @@
         }
       ],
       "wraps": [],
-      "stiffness": 1883.6629249217,
-      "zero_load_length": 0.0273297305,
+      "stiffness": 1883.694519568,
+      "zero_load_length": 0.0273292721,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3139,15 +3139,15 @@
         {
           "body": "ulna",
           "at": [
-            0.074501349,
-            1.0296760425,
-            0.2187566939
+            0.0745074372,
+            1.02963719,
+            0.2187740621
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 2117.0086282339,
-      "zero_load_length": 0.0243173312,
+      "stiffness": 2113.510807406,
+      "zero_load_length": 0.0243575759,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3181,15 +3181,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0729584247,
-            1.0257664947,
-            0.2208008312
+            0.0729208904,
+            1.0257368334,
+            0.2208193806
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 1661.6930186184,
-      "zero_load_length": 0.0309804515,
+      "stiffness": 1660.4504684118,
+      "zero_load_length": 0.0310036348,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3223,15 +3223,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0538662589,
-            1.0452395709,
-            0.197842819
+            0.0538648853,
+            1.0452391353,
+            0.1978426397
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 1236.6852987398,
-      "zero_load_length": 0.0438288545,
+      "stiffness": 1236.6534594072,
+      "zero_load_length": 0.0438299829,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3265,15 +3265,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0499751155,
-            1.050010831,
-            0.2053689123
+            0.049974528,
+            1.0500098185,
+            0.2053679646
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 1077.381494484,
-      "zero_load_length": 0.0503094774,
+      "stiffness": 1077.3664730022,
+      "zero_load_length": 0.0503101789,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3307,15 +3307,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0515231921,
-            1.0499343424,
-            0.2179153726
+            0.0515221883,
+            1.0499341039,
+            0.2179155827
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 1199.7841801413,
-      "zero_load_length": 0.0451768751,
+      "stiffness": 1199.7573058342,
+      "zero_load_length": 0.045177887,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3356,8 +3356,8 @@
         }
       ],
       "wraps": [],
-      "stiffness": 11225.8699566039,
-      "zero_load_length": 0.0273297305,
+      "stiffness": 11226.0582479307,
+      "zero_load_length": 0.0273292721,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3391,15 +3391,15 @@
         {
           "body": "ulna",
           "at": [
-            0.074501349,
-            1.0296760425,
-            0.2187566939
+            0.0745074372,
+            1.02963719,
+            0.2187740621
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 12616.5160672524,
-      "zero_load_length": 0.0243173312,
+      "stiffness": 12595.6704683793,
+      "zero_load_length": 0.0243575759,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3433,15 +3433,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0729584247,
-            1.0257664947,
-            0.2208008312
+            0.0729208904,
+            1.0257368334,
+            0.2208193806
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 9903.0189998469,
-      "zero_load_length": 0.0309804515,
+      "stiffness": 9895.6139026565,
+      "zero_load_length": 0.0310036348,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3475,15 +3475,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0538662589,
-            1.0452395709,
-            0.197842819
+            0.0538648853,
+            1.0452391353,
+            0.1978426397
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 7370.1447096615,
-      "zero_load_length": 0.0438288545,
+      "stiffness": 7369.9549601037,
+      "zero_load_length": 0.0438299829,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3517,15 +3517,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0499751155,
-            1.050010831,
-            0.2053689123
+            0.049974528,
+            1.0500098185,
+            0.2053679646
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 6420.7584014705,
-      "zero_load_length": 0.0503094774,
+      "stiffness": 6420.6688795081,
+      "zero_load_length": 0.0503101789,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3559,15 +3559,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0515231921,
-            1.0499343424,
-            0.2179153726
+            0.0515221883,
+            1.0499341039,
+            0.2179155827
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 7150.2289523574,
-      "zero_load_length": 0.0451768751,
+      "stiffness": 7150.0687923454,
+      "zero_load_length": 0.045177887,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3603,9 +3603,9 @@
     "notch_seated_space": 0.0036343261,
     "notch_seated_shift": 0.0004484835,
     "notch_seated_turn": 0.0483007209,
-    "dish_space_mean": 0.0049403532,
-    "dish_space_min": 0.0011970575,
-    "dish_space_max": 0.0085225525,
+    "dish_space_mean": 0.0049493819,
+    "dish_space_min": 0.0012082729,
+    "dish_space_max": 0.0085307298,
     "dish_points": 28
   },
   "provenance": [
@@ -3762,30 +3762,30 @@
       ]
     },
     "radius_slide": [
-      -0.0001105071,
-      0.000617466,
-      -0.0000588079
+      -0.0001082274,
+      0.0006057857,
+      -0.0000573102
     ],
     "forearm_point": [
-      0.0718691161,
-      1.0341056514,
-      0.2301363664
+      0.0718837636,
+      1.0340468467,
+      0.2301808251
     ],
     "forearm_axis": [
-      -0.1754005477,
-      0.9800622112,
-      -0.0933418982
+      -0.1751137961,
+      0.9801716742,
+      -0.0927288924
     ],
     "radial_neck": [
       [
-        0.0755873531,
-        1.0205370541,
-        0.2317371054
+        0.0755886803,
+        1.0205286221,
+        0.2317380248
       ],
       [
-        -0.3041694236,
-        0.9425199319,
-        -0.1383370513
+        -0.3041948434,
+        0.9425036035,
+        -0.1383923936
       ]
     ]
   },

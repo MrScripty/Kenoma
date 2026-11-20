@@ -33,6 +33,9 @@ pub struct Atlas {
     radii: BTreeMap<String, f64>,
     /// The hand moved to its seated place (carpus round 2), if asked for.
     seat: Option<crate::hand_seat::HandSeat>,
+    /// The ulna shortened to the measured ulnar variance (joint round 13), if
+    /// asked for.
+    ulna: Option<crate::ulna_length::UlnaLength>,
 }
 
 impl Atlas {
@@ -88,6 +91,7 @@ impl Atlas {
             landmarks,
             radii,
             seat: None,
+            ulna: None,
         })
     }
 
@@ -101,6 +105,18 @@ impl Atlas {
     pub fn seated(mut self, seat: Option<crate::hand_seat::HandSeat>) -> Self {
         self.seat = seat;
         self
+    }
+
+    /// The same atlas with the ulna shortened (`crate::ulna_length`): its
+    /// surface and its styloid tip landmark.
+    pub fn with_ulna(mut self, ulna: Option<crate::ulna_length::UlnaLength>) -> Self {
+        self.ulna = ulna;
+        self
+    }
+
+    /// The ulna's shortening, if the atlas has one.
+    pub fn ulna_length(&self) -> Option<&crate::ulna_length::UlnaLength> {
+        self.ulna.as_ref()
     }
 
     /// The hand's seat, if the atlas has one.
@@ -118,10 +134,15 @@ impl Atlas {
 
     /// A bony landmark in the world frame, in metres.
     pub fn landmark(&self, name: &str) -> Result<Vector3<f64>, BuildError> {
-        self.landmarks
+        let found = self
+            .landmarks
             .get(name)
             .copied()
-            .ok_or_else(|| BuildError::Atlas(format!("the atlas has no landmark `{name}`")))
+            .ok_or_else(|| BuildError::Atlas(format!("the atlas has no landmark `{name}`")))?;
+        Ok(match (&self.ulna, name) {
+            (Some(ulna), "ulnar_styloid_tip") => ulna.place(&found),
+            _ => found,
+        })
     }
 
     /// One atlas surface in the world frame, in metres, with repeated
@@ -134,6 +155,7 @@ impl Atlas {
             landmarks: BTreeMap::new(),
             radii: BTreeMap::new(),
             seat: None,
+            ulna: None,
         };
         unseated.mesh(file_id)
     }
@@ -153,8 +175,15 @@ impl Atlas {
                 .seat_mesh(file_id, &mesh)
                 .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))?;
         }
-        mesh.transformed(&(to_world_axes() * 1e-3), &Vector3::zeros())
+        let mut mesh = mesh
+            .transformed(&(to_world_axes() * 1e-3), &Vector3::zeros())
             .map(|moved| moved.welded())
-            .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))
+            .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))?;
+        if let Some(ulna) = self.ulna.as_ref().filter(|u| u.carries(file_id)) {
+            mesh = ulna
+                .mesh(file_id, &mesh)
+                .map_err(|error| BuildError::Atlas(format!("{}: {error}", path.display())))?;
+        }
+        Ok(mesh)
     }
 }

@@ -31,7 +31,7 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::forearm_paths::{wrist_loads, ForearmPaths, WRIST_ULNAR_FRACTION};
 use biomech_arm::real_elbow::{
-    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow, PIVOT_BODY,
 };
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -109,8 +109,13 @@ fn variants() -> Vec<Variant> {
             wrist: None,
         },
         Variant {
-            name: "restrained (round 12, default)",
+            name: "restrained (round 12)",
             paths: ForearmPaths::RESTRAINED,
+            wrist: None,
+        },
+        Variant {
+            name: "pivoted on the distal radio-ulnar joint (round 13, default)",
+            paths: ForearmPaths::PIVOTED,
             wrist: None,
         },
     ];
@@ -332,9 +337,17 @@ fn with_every_path_off_the_elbow_is_unchanged_and_each_path_adds_its_part() -> T
     )?;
     // Joint round 12: the seated elbow's default is the restrained forearm,
     // with its axial slide, the band's two rods, three restraints and the
-    // annular capture, and the ring net of them.
-    assert_eq!(plain.forearm, ForearmPaths::RESTRAINED);
+    // annular capture, and the ring net of them. Joint round 13: its play
+    // pivots on the distal radio-ulnar joint, two tilts in place of the two
+    // slides (the same count of coordinates).
+    assert_eq!(plain.forearm, ForearmPaths::PIVOTED);
     assert_eq!(off.arm.coordinates.len() + 1, plain.arm.coordinates.len());
+    assert!(plain.arm.body(PIVOT_BODY).is_some() && off.arm.body(PIVOT_BODY).is_none());
+    let tilts = plain.coordinates.radius_slides.ok_or("no play")?;
+    let length = plain.coordinates.pivot_length.ok_or("no pivot")?;
+    assert!(tilts.iter().all(|i| !plain.coordinates.is_slide(*i)));
+    // The pivot lies at the ulnar head, about the radius's length from its head.
+    assert!((0.20..0.25).contains(&length), "pivot to head {length} m");
     assert_eq!((plain.membrane.len(), plain.restraints.len()), (2, 4));
     assert!(plain
         .annular
@@ -586,12 +599,14 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                             r.bearing_deg,
                             mark(r.bearing_deg <= 20.0)
                         );
-                        // Judged: the model's default (joint round 12, the
-                        // restrained forearm), the rigid forearm before it
-                        // and joint round 10's measured paths.
+                        // Judged: the model's default (joint round 13, the
+                        // pivoted forearm), joint round 12's restrained one,
+                        // the rigid forearm before it and joint round 10's
+                        // measured paths.
                         let judged_variant = (variant.paths == OFF
                             || variant.paths == ForearmPaths::MEASURED
-                            || variant.paths == ForearmPaths::RESTRAINED)
+                            || variant.paths == ForearmPaths::RESTRAINED
+                            || variant.paths == ForearmPaths::PIVOTED)
                             && variant.wrist.is_none();
                         if judged && judged_variant {
                             passed &= ok;
@@ -823,8 +838,8 @@ fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
             mark(ok),
             mark(t2)
         );
-        // Joint round 12: the model's default is the restrained forearm.
-        if variant.paths == ForearmPaths::RESTRAINED && variant.wrist.is_none() {
+        // Joint round 13: the model's default is the pivoted forearm.
+        if variant.paths == ForearmPaths::PIVOTED && variant.wrist.is_none() {
             default_passed &= ok && t2 && t6 == cases;
         }
     }

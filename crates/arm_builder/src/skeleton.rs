@@ -150,6 +150,13 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
     notes.push(format!(
         "Centre of the ulnar head: mean of {count} surface points 5–15 mm short of the styloid tip."
     ));
+    if let (Some(shortened), Some(found)) = (atlas.ulna_length(), spec.ulna.as_ref()) {
+        notes.push(format!(
+            "Ulna shortened by {:.2} mm to the measured ulnar variance: {}",
+            shortened.shortening() * 1e3,
+            found.note
+        ));
+    }
     let forearm_axis = (radial_head - ulnar_head).normalize();
 
     // Knuckle of the middle finger: the far end of the third metacarpal.
