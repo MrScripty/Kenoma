@@ -99,6 +99,7 @@ use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
 mod in_time;
 mod ledger;
+mod membranes;
 mod viscoelastic;
 pub use in_time::{ContactInTime, LaggedUpdate, LIMITED_SHARES};
 pub use ledger::{EnergyStep, LEDGER_CSV_HEADER};
@@ -227,6 +228,10 @@ pub enum CoupledError {
     NoStages,
     #[error("body {body}: a viscosity must be finite and not negative")]
     InvalidViscosity { body: usize },
+    #[error(
+        "a membrane must be added before the first balance and before the bodies are given mass"
+    )]
+    MembraneTooLate,
     #[error(
         "the bodies {bodies:?} did not reach equilibrium: {iterations} iterations left {residual} N unbalanced, most at ({}, {}, {}) m", at[0], at[1], at[2]
     )]
@@ -535,6 +540,10 @@ pub struct CoupledTissue {
     /// balance (`None` for the second direction of a pair, which the
     /// interface of the first covers); empty until then.
     shared: Vec<Option<SharedInterface>>,
+    /// Tissue round 18: the interfaces of membranes carried on nodes of
+    /// their own ([`Self::add_membrane`], [`super::membrane_body`]) with
+    /// the bodies they lie on ([`Self::add_slide`]); none unless given.
+    slides: Vec<super::membrane_body::Slide>,
     /// The pose and activations the last balance ended with, kept while
     /// [`TissuePath::contact_in_time`] or [`TissuePath::consistent_start`]
     /// needs them for the next step's start ([`in_time`]).
@@ -679,6 +688,9 @@ struct GroupTerms<'a> {
     viscoelastic: Option<super::prony::Viscoelastic<'a>>,
     /// The sheets the group's bodies carry ([`CoupledTissue::set_sheet`]).
     sheets: Vec<super::embedded_sheet::SheetTerm<'a>>,
+    /// The interfaces of the group's membranes with the bodies they lie on
+    /// ([`CoupledTissue::add_slide`]); empty unless given.
+    slides: Vec<&'a SharedInterface>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -1097,6 +1109,7 @@ impl CoupledTissue {
             ledger: None,
             ledger_start: None,
             shared: Vec::new(),
+            slides: Vec::new(),
             last_balance: None,
             lagged_updates: Vec::new(),
             step_kinetic: 0.0,
@@ -1754,6 +1767,7 @@ impl CoupledTissue {
             viscous,
             viscoelastic: self.viscoelastic_term(group),
             sheets,
+            slides: self.group_slides(group),
         })
     }
 
@@ -1819,6 +1833,9 @@ impl CoupledTissue {
         }
         for sheet in &terms.sheets {
             system.add_term(sheet);
+        }
+        for slide in &terms.slides {
+            system.add_term(*slide);
         }
         system
     }
@@ -2308,6 +2325,7 @@ impl CoupledTissue {
             None => self.take_planes(kinematics, activations, histories, starts)?,
         }
         let (moved, stale) = self.hold_interfaces(starts)?;
+        self.hold_slides(starts)?;
         if let (Some(trace), true) = (self.trace, self.shared.iter().any(Option::is_some)) {
             trace(&format!(
                 "interfaces at the start: {moved} points paired on another triangle, {stale} with another gap"
