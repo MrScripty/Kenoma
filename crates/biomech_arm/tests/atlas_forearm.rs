@@ -1534,6 +1534,26 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
             })
             .map_or(1.0, |n| 1.0 / n)
     };
+    // Shoulder round 6: a part of a muscle drawn as several surfaces (the
+    // deltoid) takes its measured share of the muscle's cross-section.
+    let cross_section = |name: &str| -> f64 {
+        arm.definition
+            .muscles
+            .iter()
+            .find(|m| m.name == name)
+            .and_then(|m| {
+                m.provenance
+                    .iter()
+                    .find(|e| e.of == "peak_force: cross-section share")
+            })
+            .and_then(|e| {
+                e.note
+                    .strip_prefix("Cross-section factor ")
+                    .and_then(|rest| rest.split(':').next())
+                    .and_then(|n| n.parse::<f64>().ok())
+            })
+            .unwrap_or(1.0)
+    };
     for muscle in &arm.definition.muscles {
         let note = |of: &str| {
             muscle
@@ -1677,7 +1697,11 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
         let text = std::fs::read_to_string(atlas.join(format!("{file}.obj")))?;
         // The atlas is in millimetres.
         let volume = parse_obj(&text)?.welded().signed_volume().abs() * 1e-9;
-        let expected = tension * volume * size_factor(&muscle.name) * part_share(&muscle.name)
+        let expected = tension
+            * volume
+            * size_factor(&muscle.name)
+            * part_share(&muscle.name)
+            * cross_section(&muscle.name)
             / muscle.optimal_fibre_length;
         // The specification states the size factors to four decimals.
         let tolerance = if size_factor(&muscle.name) == 1.0 {

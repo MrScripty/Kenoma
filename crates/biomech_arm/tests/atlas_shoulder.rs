@@ -441,6 +441,37 @@ fn shoulder_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
 /// The mean ratios of the model's to the measured abduction and adduction
 /// moments of Holzbaur et al. 2007's five men, the model scaled to each.
 fn holzbaur_ratios(girdle: Girdle) -> Result<(f64, f64), Box<dyn Error>> {
+    holzbaur_ratios_about(girdle, Leverage::Coordinate)
+}
+
+/// How a muscle's leverage is counted in a strength comparison (shoulder
+/// round 6, item 3).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Leverage {
+    /// About the shoulder coordinate, the rhythm's turn of the shoulder
+    /// blade included ([`biomech_arm::strength::strength`]).
+    Coordinate,
+    /// About the glenohumeral joint with the girdle held at the rhythm's
+    /// posture, as a dynamometer holding the arm measures
+    /// ([`biomech_arm::strength::glenohumeral_strength`]).
+    Glenohumeral,
+}
+
+fn strength_by(
+    leverage: Leverage,
+    arm: &Arm,
+    coordinate: &str,
+    q: &DVector<f64>,
+) -> Result<(f64, f64), Box<dyn Error>> {
+    Ok(match leverage {
+        Leverage::Coordinate => strength_as(arm, coordinate, q, Protocol::Shoulder)?,
+        Leverage::Glenohumeral => {
+            biomech_arm::strength::glenohumeral_strength(arm, coordinate, q, Protocol::Shoulder)?
+        }
+    })
+}
+
+fn holzbaur_ratios_about(girdle: Girdle, leverage: Leverage) -> Result<(f64, f64), Box<dyn Error>> {
     let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
     let (mut abduction_ratios, mut adduction_ratios) = (Vec::new(), Vec::new());
     println!("man: model abduction | measured | ratio; model adduction | measured | ratio (N·m)");
@@ -458,8 +489,7 @@ fn holzbaur_ratios(girdle: Girdle) -> Result<(f64, f64), Box<dyn Error>> {
             )?,
         };
         let q = pose(&arm, &[("shoulder_abduction", 60.0)])?;
-        let (abduction, adduction) =
-            strength_as(&arm, "shoulder_abduction", &q, Protocol::Shoulder)?;
+        let (abduction, adduction) = strength_by(leverage, &arm, "shoulder_abduction", &q)?;
         let (measured_abduction, measured_adduction) = (
             number(man, "shoulder_abduction_moment_Nm")?,
             number(man, "shoulder_adduction_moment_Nm")?,
@@ -490,11 +520,22 @@ fn holzbaur_ratios(girdle: Girdle) -> Result<(f64, f64), Box<dyn Error>> {
 /// the deltoid has its measured share of the shoulder's muscles
 /// (holzbaur2007vol; 1.19 times the atlas's) and supraspinatus too (1.49
 /// times); before, 0.44.
-const ABDUCTION_BAND: (f64, f64) = (0.4, 0.6);
+///
+/// Re-pinned in shoulder round 6 (a window on the model's value, which moved
+/// towards the measurement): the deltoid's parts at their measured shares of
+/// its cross-section (27 / 47 / 25 per cent, front / middle / rear, in place
+/// of the atlas's 21 / 32 / 47) give 0.62, so the window 0.4-0.6 becomes
+/// 0.55-0.75. The like-for-like check pools this study with Hughes's
+/// (`shoulder_strength_against_holzbaur_and_hughes_pooled_by_subjects`).
+const ABDUCTION_BAND: (f64, f64) = (0.55, 0.75);
 /// In adduction it holds 0.93 of what they did (1.27 before shoulder round
 /// 3): the atlas pectoralis major, 469 cm³ against 290 (SD 169) in ten
 /// living adults and 4.0 SD above its measured share of the shoulder's
 /// muscles, now has that share (0.57 times the atlas's).
+///
+/// Shoulder round 6: 1.04 (1.20 before). The two-joint arm muscles are
+/// driven at a judged 0.3 in a shoulder test (the long head of triceps gave
+/// 15.7 of 88.6 N·m at 0.96).
 const ADDUCTION_BAND: (f64, f64) = (0.8, 1.1);
 
 #[test]
@@ -972,17 +1013,22 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // it 0.38°, 9.50 and 8.63 J, 0.46, 0.47 and 0.59.
         // Shoulder round 5 (infraspinatus on its measured footprint): before
         // it 0.37°, 9.67 and 8.81 J, 0.48, 0.50 and 0.60.
-        strayed: 0.38,
+        // Shoulder round 6 (the two-joint muscles' judged activation does not
+        // enter this task; the head-and-neck wrap of subscapularis and the
+        // lower infraspinatus, and the deltoid's measured part shares): before
+        // it 0.38°, 0.01°, 9.46 and 8.59 J, tendons 0.0 J,
+        // 0.47, 0.49, 0.61.
+        strayed: 0.36,
         ended: 0.01,
-        work: 9.46,
+        work: 9.02,
         lost: 0.87,
-        gained: 8.59,
+        gained: 8.16,
         tendons: 0.0,
         activations: [
-            ("infraspinatus_superior", 0.47),
+            ("infraspinatus_superior", 0.45),
             // 0.54 and 0.69 before carpus round 2.
-            ("deltoid_acromial", 0.49),
-            ("deltoid_clavicular", 0.61),
+            ("deltoid_acromial", 0.38),
+            ("deltoid_clavicular", 0.48),
         ],
     };
     let welded = Quoted {
@@ -1001,11 +1047,16 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // it 0.30°, 9.57 and 8.70 J, 0.46, 0.47 and 0.60.
         // Shoulder round 5 (infraspinatus on its measured footprint): before
         // it 0.34°, 9.74 and 8.87 J, 0.48, 0.50 and 0.60.
-        strayed: 0.31,
+        // Shoulder round 6 (the two-joint muscles' judged activation does not
+        // enter this task; the head-and-neck wrap of subscapularis and the
+        // lower infraspinatus, and the deltoid's measured part shares): before
+        // it 0.31°, 0.01°, 9.52 and 8.65 J, tendons 0.0 J,
+        // 0.47, 0.49, 0.61.
+        strayed: 0.32,
         ended: 0.01,
-        work: 9.52,
+        work: 9.09,
         lost: 0.87,
-        gained: 8.65,
+        gained: 8.22,
         tendons: 0.0,
         // Infraspinatus 0.80, the middle and front of the deltoid 0.68 and
         // 0.56 before shoulder round 2; 0.61, 0.76 and 0.65 after it, before
@@ -1014,9 +1065,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             // 0.74 before line-model round 2 (wrist) divided the forearm's
             // soft tissue by the anatomy; 0.60, 0.73 and 0.60 before
             // shoulder round 3.
-            ("infraspinatus_superior", 0.47),
-            ("deltoid_acromial", 0.49),
-            ("deltoid_clavicular", 0.61),
+            ("infraspinatus_superior", 0.45),
+            ("deltoid_acromial", 0.38),
+            ("deltoid_clavicular", 0.48),
         ],
     };
     print_hand_muscles(&run);
@@ -1090,17 +1141,22 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // it 0.26°, 10.05, 9.18 and 0.40 J, 0.45, 0.47 and 0.60.
         // Shoulder round 5 (infraspinatus on its measured footprint): before
         // it 0.32°, 0.03°, 10.23 and 9.36 J, 0.47, 0.50 and 0.60.
-        strayed: 0.30,
-        ended: 0.04,
-        work: 10.04,
+        // Shoulder round 6 (the two-joint muscles' judged activation does not
+        // enter this task; the head-and-neck wrap of subscapularis and the
+        // lower infraspinatus, and the deltoid's measured part shares): before
+        // it 0.30°, 0.04°, 10.04 and 9.17 J, tendons 0.41 J,
+        // 0.46, 0.49, 0.61.
+        strayed: 0.34,
+        ended: 0.03,
+        work: 9.50,
         lost: 0.87,
-        gained: 9.17,
-        tendons: 0.41,
+        gained: 8.63,
+        tendons: 0.30,
         activations: [
-            ("infraspinatus_superior", 0.46),
-            ("deltoid_acromial", 0.49),
+            ("infraspinatus_superior", 0.44),
+            ("deltoid_acromial", 0.38),
             // 0.69 before carpus round 2.
-            ("deltoid_clavicular", 0.61),
+            ("deltoid_clavicular", 0.48),
         ],
     };
     let welded = Quoted {
@@ -1123,18 +1179,23 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // it 0.34°, 0.02°, 10.16, 9.29 and 0.44 J, 0.45, 0.47 and 0.60.
         // Shoulder round 5 (infraspinatus on its measured footprint): before
         // it 0.37°, 10.34, 9.47 and 0.45 J, 0.47, 0.50 and 0.60.
-        strayed: 0.38,
-        ended: 0.03,
-        work: 10.15,
+        // Shoulder round 6 (the two-joint muscles' judged activation does not
+        // enter this task; the head-and-neck wrap of subscapularis and the
+        // lower infraspinatus, and the deltoid's measured part shares): before
+        // it 0.38°, 0.03°, 10.15 and 9.28 J, tendons 0.45 J,
+        // 0.46, 0.50, 0.61.
+        strayed: 0.41,
+        ended: 0.02,
+        work: 9.61,
         lost: 0.87,
-        gained: 9.28,
-        tendons: 0.45,
+        gained: 8.74,
+        tendons: 0.34,
         // 0.78, 0.68, 0.56 before shoulder round 2; 0.60, 0.76, 0.65 after
         // it, before tissue round 14.
         activations: [
-            ("infraspinatus_superior", 0.46),
-            ("deltoid_acromial", 0.50),
-            ("deltoid_clavicular", 0.61),
+            ("infraspinatus_superior", 0.44),
+            ("deltoid_acromial", 0.38),
+            ("deltoid_clavicular", 0.48),
         ],
     };
     print_hand_muscles(&run);
@@ -1519,7 +1580,16 @@ fn girdle_moment_arms_compared_with_ackland_2008() -> TestResult {
 
 #[test]
 fn girdle_shoulder_strength_compared_with_holzbaur_2007() -> TestResult {
-    let (abduction, adduction) = holzbaur_ratios(Girdle::Rhythm)?;
+    // Shoulder round 6, item 3: like for like with the held-arm protocol,
+    // the moment about the glenohumeral joint at the rhythm's posture. The
+    // comparison about the shoulder coordinate, which credits the shoulder
+    // blade's own muscles with the arm's elevation through the rhythm, is
+    // printed for the record.
+    let (geared_abduction, geared_adduction) = holzbaur_ratios(Girdle::Rhythm)?;
+    println!(
+        "about the shoulder coordinate (the rhythm's credit included): abduction {geared_abduction:.2}, adduction {geared_adduction:.2}"
+    );
+    let (abduction, adduction) = holzbaur_ratios_about(Girdle::Rhythm, Leverage::Glenohumeral)?;
     assert!(
         (GIRDLE_ABDUCTION_BAND.0..=GIRDLE_ABDUCTION_BAND.1).contains(&abduction),
         "abduction {abduction:.2}"
@@ -1849,9 +1919,21 @@ const GIRDLE_FAR: [&str; 13] = [
 /// scapula its steeper tilt). Against Hughes et al. 1999's young men
 /// abduction at 60 degrees is 1.39 of theirs; Holzbaur's five men were
 /// stronger in abduction than every other sample read.
-const GIRDLE_ABDUCTION_BAND: (f64, f64) = (0.7, 0.95);
+///
+/// Shoulder round 6: the comparison is about the glenohumeral joint (item
+/// 3), as the held-arm protocol measures; about the shoulder coordinate the
+/// rhythm credited the trapezius and the lower serratus with about 21 N·m
+/// of abduction. Like for like the model holds 0.52 of Holzbaur's men, so
+/// the window on the model's value is 0.45-0.6 (it was 0.7-0.95 about the
+/// coordinate, where it now holds 0.67). Against Hughes's young men it holds
+/// 0.85, and the two studies pooled by subjects 0.74
+/// (`shoulder_strength_against_holzbaur_and_hughes_pooled_by_subjects`).
+const GIRDLE_ABDUCTION_BAND: (f64, f64) = (0.45, 0.6);
 /// Adduction 1.03 of the men's (1.43 before shoulder round 3, when the
 /// atlas pectoralis major was 4 SD above its measured share).
+///
+/// Shoulder round 6: 1.05 about the glenohumeral joint (1.09 about the
+/// coordinate); the window is kept.
 const GIRDLE_ADDUCTION_BAND: (f64, f64) = (0.9, 1.15);
 
 // The girdle's own muscles (shoulder round 2, `reports/shoulder-round2.md`):
@@ -2295,5 +2377,192 @@ fn shoulder_strength_at_60_degrees_muscle_by_muscle() -> TestResult {
         sum(&fixed, -1.0),
         sum(&moving, -1.0)
     );
+    Ok(())
+}
+
+/// Hughes et al. 1999's men of 20 to 29 at 60 degrees of abduction (Kritzer
+/// et al. 2024's supplementary tables 2 and 3, CC BY, secondary; the means
+/// match [`HUGHES_1999_MEN`]): abduction 40 (SD 14) and adduction 84 (SD 22)
+/// N·m, the elbow at 90 degrees.
+const HUGHES_60: [(f64, f64); 2] = [(40.0, 14.0), (84.0, 22.0)];
+/// The men of 20 to 29 that Hughes et al. 1999 tested: 60 men in six
+/// decades of age, taken as 10 a decade (inferred, not stated in what was
+/// read; shoulder round 6).
+const HUGHES_YOUNG_MEN: f64 = 10.0;
+/// Holzbaur et al. 2007's men.
+const HOLZBAUR_MEN: f64 = 5.0;
+
+/// The model's abduction and adduction at 60 degrees against Hughes et al.
+/// 1999's young men: the model scaled to the whole sample's 1.72 m and 76
+/// kg, the elbow at 90 degrees as Hughes held it.
+fn hughes_60_ratios(girdle: Girdle, leverage: Leverage) -> Result<(f64, f64), Box<dyn Error>> {
+    let arm = Arm::assemble_with(
+        serde_json::from_str::<ArmDefinition>(ATLAS_ARM_JSON)?.scaled(1.72, 76.0)?,
+        Tendon::Rigid,
+        girdle,
+    )?;
+    let q = pose(
+        &arm,
+        &[("shoulder_abduction", 60.0), ("elbow_flexion", 90.0)],
+    )?;
+    let (abduction, adduction) = strength_by(leverage, &arm, "shoulder_abduction", &q)?;
+    Ok((abduction / HUGHES_60[0].0, adduction / HUGHES_60[1].0))
+}
+
+/// The two studies pooled, each weighted by its men (the owner's rule: a
+/// default is the measured mean): each study's own ratio of model to
+/// measured and their mean weighted by subjects; and the spread of the men
+/// about the pooled mean (within each study and between them) as a
+/// fraction of that mean; abduction first, then adduction.
+struct Pooled {
+    holzbaur: (f64, f64),
+    hughes: (f64, f64),
+    pooled: (f64, f64),
+    spread: (f64, f64),
+}
+
+fn pooled_60(girdle: Girdle, leverage: Leverage) -> Result<Pooled, Box<dyn Error>> {
+    let holzbaur = holzbaur_ratios_about(girdle, leverage)?;
+    let hughes = hughes_60_ratios(girdle, leverage)?;
+    let (n1, n2) = (HOLZBAUR_MEN, HUGHES_YOUNG_MEN);
+    let weigh = |a: f64, b: f64| (n1 * a + n2 * b) / (n1 + n2);
+    let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
+    let men: Vec<_> = table
+        .iter()
+        .filter(|row| {
+            row.get("sex").map(String::as_str) == Some("male")
+                && row.get("statistic").map(String::as_str) == Some("individual")
+        })
+        .collect();
+    let mut spread = [0.0; 2];
+    for (k, action) in ["shoulder_abduction", "shoulder_adduction"]
+        .iter()
+        .enumerate()
+    {
+        let values = men
+            .iter()
+            .map(|man| number(man, &format!("{action}_moment_Nm")))
+            .collect::<Result<Vec<_>, _>>()?;
+        let count = values.len() as f64;
+        let m1 = values.iter().sum::<f64>() / count;
+        let v1 = values.iter().map(|v| (v - m1).powi(2)).sum::<f64>() / (count - 1.0);
+        let (m2, s2) = HUGHES_60[k];
+        let mean = weigh(m1, m2);
+        let variance = ((n1 - 1.0) * v1
+            + (n2 - 1.0) * s2 * s2
+            + n1 * (m1 - mean).powi(2)
+            + n2 * (m2 - mean).powi(2))
+            / (n1 + n2 - 1.0);
+        spread[k] = variance.sqrt() / mean;
+        println!(
+            "{action} at 60 degrees: Holzbaur {m1:.1} (SD {:.1}, n {n1}), Hughes {m2} (SD {s2}, n {n2}); pooled {mean:.1} (SD {:.1})",
+            v1.sqrt(),
+            variance.sqrt()
+        );
+    }
+    let pooled = Pooled {
+        holzbaur,
+        hughes,
+        pooled: (weigh(holzbaur.0, hughes.0), weigh(holzbaur.1, hughes.1)),
+        spread: (spread[0], spread[1]),
+    };
+    println!(
+        "{girdle:?}, {leverage:?}: Holzbaur {:.2} / {:.2}, Hughes {:.2} / {:.2}, pooled {:.2} / {:.2} (abduction / adduction; one pooled SD is {:.2} / {:.2} of the mean)",
+        pooled.holzbaur.0,
+        pooled.holzbaur.1,
+        pooled.hughes.0,
+        pooled.hughes.1,
+        pooled.pooled.0,
+        pooled.pooled.1,
+        pooled.spread.0,
+        pooled.spread.1
+    );
+    Ok(pooled)
+}
+
+#[test]
+fn shoulder_strength_against_holzbaur_and_hughes_pooled_by_subjects() -> TestResult {
+    // Shoulder round 6, item 1. Holzbaur's five men and Hughes's young men
+    // differ by 1.9 times in abduction at 60 degrees; the owner's rule takes
+    // their mean weighted by subjects. Each study is compared like for like
+    // (its own posture and size), and the two ratios are pooled. The check:
+    // the like-for-like model (girdle moving, leverage about the
+    // glenohumeral joint, item 3) lies within one pooled SD of the pooled
+    // men, both ways. Each study's own comparison keeps its own test.
+    let fixed = pooled_60(Girdle::Fixed, Leverage::Coordinate)?;
+    let moving = pooled_60(Girdle::Rhythm, Leverage::Coordinate)?;
+    let held = pooled_60(Girdle::Rhythm, Leverage::Glenohumeral)?;
+    for (label, found) in [
+        ("fixed", &fixed),
+        ("moving", &moving),
+        ("glenohumeral", &held),
+    ] {
+        println!(
+            "{label}: pooled abduction {:.2}, adduction {:.2}",
+            found.pooled.0, found.pooled.1
+        );
+    }
+    assert!(
+        (held.pooled.0 - 1.0).abs() <= held.spread.0,
+        "abduction {:.2} against 1 ± {:.2}",
+        held.pooled.0,
+        held.spread.0
+    );
+    assert!(
+        (held.pooled.1 - 1.0).abs() <= held.spread.1,
+        "adduction {:.2} against 1 ± {:.2}",
+        held.pooled.1,
+        held.spread.1
+    );
+    Ok(())
+}
+
+#[test]
+fn glenohumeral_strength_with_the_moving_girdle() -> TestResult {
+    // Shoulder round 6, item 3: with the girdle moving, each muscle's
+    // leverage about the glenohumeral joint at the rhythm's posture, as the
+    // held-arm protocols measure. The shoulder blade's own muscles carry
+    // nothing about it.
+    let arm = girdle_arm()?;
+    let q = pose(&arm, &[("shoulder_abduction", 60.0)])?;
+    let (geared_up, geared_down) = strength_as(&arm, "shoulder_abduction", &q, Protocol::Shoulder)?;
+    let (up, down) = biomech_arm::strength::glenohumeral_strength(
+        &arm,
+        "shoulder_abduction",
+        &q,
+        Protocol::Shoulder,
+    )?;
+    println!(
+        "atlas man at 60 degrees, girdle moving: abduction {geared_up:.1} geared, {up:.1} about the glenohumeral joint; adduction {geared_down:.1} geared, {down:.1} about it (N·m)"
+    );
+    let index = arm
+        .coordinate("shoulder_abduction")
+        .ok_or("no coordinate")?;
+    let kinematics = arm.model.skeleton().kinematics(&q)?;
+    for name in GIRDLE_MUSCLES {
+        let muscle = &arm.model.muscles()[arm.muscle(name).ok_or("no muscle")?];
+        let unit = muscle
+            .path
+            .unit_tension_forces(arm.model.skeleton(), &kinematics)?;
+        let lever = arm
+            .model
+            .skeleton()
+            .generalized_force_held(&q, &unit.forces)?[index];
+        assert!(lever.abs() < 1e-12, "{name}: {lever}");
+    }
+    // With the girdle fixed the two are the same.
+    let fixed = Arm::atlas(Tendon::Rigid)?;
+    let q = pose(&fixed, &[("shoulder_abduction", 60.0)])?;
+    assert_eq!(
+        strength_as(&fixed, "shoulder_abduction", &q, Protocol::Shoulder)?,
+        biomech_arm::strength::glenohumeral_strength(
+            &fixed,
+            "shoulder_abduction",
+            &q,
+            Protocol::Shoulder
+        )?
+    );
+    let (abduction, adduction) = holzbaur_ratios_about(Girdle::Rhythm, Leverage::Glenohumeral)?;
+    println!("Holzbaur, glenohumeral: abduction {abduction:.2}, adduction {adduction:.2}");
     Ok(())
 }

@@ -1084,3 +1084,24 @@ These apply on top of the items "From shoulder round 4", which the book has not 
 - **`book/src/arm/anatomy.md`**, the infraspinatus rows: the forces are unchanged (same volumes). The text that the parts' insertion bands are cut from the atlas tendon's end now holds for neither cuff muscle.
 - **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab. Step 2's range is now **0.42 to 0.69** (round 4: 0.43 to 0.70; the chapter 0.44 to 0.71), and M1 raising sideways is 0.45 in the lab against the chapter's 0.43.
 - **Glossary:** **capsule band** (the strip of bone between the cartilage and a cuff tendon's footprint, where the joint capsule attaches), if wanted.
+
+
+## From shoulder round 6 (strength pooled and like for like, the head-and-neck wrap, the deltoid's measured shares; `reports/shoulder-round6.md`)
+
+These apply on top of the items "From shoulder round 5", which the book has not taken yet.
+
+- **`book/src/muscle/whole-arm-1d.md`, "Strength at the shoulder"** (line 282):
+  - Fixed girdle against Holzbaur's men: abduction **0.62**, adduction **1.04** (round 5: 0.51 and 1.20).
+  - "The front part of the model's deltoid has 7.6 mm of leverage": unchanged, but add that the deltoid's three parts now have their measured shares of its cross-section (27 / 47 / 25 per cent, front / middle / rear; three cadavers), where the atlas gave the rear part almost half.
+  - New sentence: in a shoulder test the two-joint muscles are driven at 0.3, a judgement (no measurement exists), and biceps at 0.80 in raising the arm forward (measured); the long head of triceps no longer counts as a prime mover of adduction.
+  - New sentence: the two strength studies disagree 1.9 times in abduction; pooled by their men, the model holds 0.74 and 1.07 of them with the girdle moving, its leverage taken about the glenohumeral joint.
+- **Same chapter, "Leverage at the shoulder"** (line 276): unchanged values (two wrong signs; the upper infraspinatus 9.4 mm at 28°, round 5's item). New sentence: subscapularis and the lower infraspinatus wrap a head joined to its neck, not the head's sphere alone, so their lines no longer pass under the head through the neck (deepest in the bone 8 mm, was 11.5).
+- **Same chapter, "All seven joints at once"** (lines 322–326): grasp rigid **0.36°, 9.02 J, 8.16 J**, activations upper infraspinatus **0.45**, middle deltoid **0.38**, front deltoid **0.48**; grasp stretching **0.34°, 0.03°, 9.50 J, 8.63 J, tendons 0.30 J** ("0.58 J more work than with rigid tendons" becomes **0.48 J**); welded rigid 0.32°, 9.09 J, 8.22 J; welded stretching 0.41°, 9.61 J, 8.74 J, 0.34 J. "The hardest-working muscles are the middle part of the deltoid" no longer holds: re-read the ranking from the run (the front deltoid 0.48 now leads the shoulder's muscles).
+- **`book/src/arm/shoulder-girdle.md`:**
+  - **Line 73** (Strength): fixed 0.62 / 1.04; moving, about the coordinate, 0.67 / 1.09; about the glenohumeral joint, 0.52 / 1.05 (new); Hughes mean **1.07** (the chapter says 1.26; round 5: 1.12).
+  - **Line 79** ("Built, but not the default"): the strength sentence becomes the like-for-like one (0.52 / 1.05 Holzbaur, 0.85 / 1.08 Hughes, 0.74 / 1.07 pooled); the upper serratus is **0.74** against 0.89 (round 5: 0.70), its insertion now Klein Breteler's too; the moving whole-arm task's passive fibres give up **3.51 J** (round 5: 3.29).
+  - **New paragraph (the one round 5 listed as optional):** why a held-arm test measures the moment about the glenohumeral joint, and that the model now compares that.
+- **`book/src/arm/anatomy.md`**, the deltoid rows: forces 541 / 937 / 503 N (were 393 / 605 / 871); volumes 90.4 / 172.4 / 117.4 cm³.
+- **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab (all moved: deltoid shares and the two-joint rule). Step 2's range is now **0.54 to 0.87** (round 5: 0.42 to 0.69).
+- **The anatomy chapter's force table** read by `arm_part.rs` (`every_path_is_in_the_chapter_tables…`): the deltoid's forces 541 / 937 / 503 N.
+- **Glossary:** **two-joint muscle**; **glenohumeral joint** if not there; **crease** (where the head's sphere meets the neck), if wanted.

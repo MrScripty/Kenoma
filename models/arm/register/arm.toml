@@ -7980,3 +7980,78 @@ value = "between-arm CV 0.115 of brachialis's peak"
 subjects = "10 unembalmed arms"
 method = "tendon excursion"
 used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_clavicular].pcsa_share.share"
+value = 0.2732
+unit = "1"
+quantity = "The front (clavicular) part's share of the deltoid's physiological cross-section"
+derivation = "direct"
+how = "Mean of two series weighted by subjects: Langenderfer 2004 (n 2, through ruggiero2016's Table S1) 31.1 per cent and ruggiero2016 (n 1) 19.7 per cent; the three means over their sum (99.93). The builder gives each part the factor k s L / V on its volume (muscle_parts::cross_section_shares), the deltoid keeping its measured volume (holzbaur2007vol). Shoulder round 6, reports/shoulder-round6.md section 6."
+why = "The atlas surfaces gave the rear part 46.6 per cent of the cross-section and the middle 32.0; the measured parts disagree (research beats the atlas). The seven segments of sakoma2011 have no measured cross-sections."
+evidence = "several sources"
+sensitivity = "Front, middle and rear peak forces 393 / 605 / 871 N become 541 / 937 / 503 N; fixed-girdle abduction against Holzbaur's men 0.47 to 0.62, the pooled like-for-like check 0.57 to 0.74 (it passes only with these shares). Three elderly cadavers: weak."
+
+[[parameter.candidates]]
+source = "langenderfer2004"
+value = "31.1 per cent (anterior / middle / posterior 31.1 / 42.1 / 26.7)"
+subjects = "2 cadaver arms (possibly both women), read through ruggiero2016's Table S1"
+method = "dissection, PCSA from mass, fibre length and pennation"
+used = true
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "19.7 per cent (anterior / middle / posterior 19.7 / 57.6 / 22.7)"
+subjects = "1 woman, 104 y"
+method = "dissection and 3-D digitisation of fibres"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_acromial].pcsa_share.share"
+value = 0.473
+unit = "1"
+quantity = "The middle (acromial) part's share of the deltoid's physiological cross-section"
+derivation = "direct"
+how = "Mean of two series weighted by subjects: Langenderfer 2004 (n 2, through ruggiero2016's Table S1) 42.1 per cent and ruggiero2016 (n 1) 57.6 per cent; the three means over their sum (99.93). The builder gives each part the factor k s L / V on its volume (muscle_parts::cross_section_shares), the deltoid keeping its measured volume (holzbaur2007vol). Shoulder round 6, reports/shoulder-round6.md section 6."
+why = "The atlas surfaces gave the rear part 46.6 per cent of the cross-section and the middle 32.0; the measured parts disagree (research beats the atlas). The seven segments of sakoma2011 have no measured cross-sections."
+evidence = "several sources"
+sensitivity = "Front, middle and rear peak forces 393 / 605 / 871 N become 541 / 937 / 503 N; fixed-girdle abduction against Holzbaur's men 0.47 to 0.62, the pooled like-for-like check 0.57 to 0.74 (it passes only with these shares). Three elderly cadavers: weak."
+
+[[parameter.candidates]]
+source = "langenderfer2004"
+value = "42.1 per cent (anterior / middle / posterior 31.1 / 42.1 / 26.7)"
+subjects = "2 cadaver arms (possibly both women), read through ruggiero2016's Table S1"
+method = "dissection, PCSA from mass, fibre length and pennation"
+used = true
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "57.6 per cent (anterior / middle / posterior 19.7 / 57.6 / 22.7)"
+subjects = "1 woman, 104 y"
+method = "dissection and 3-D digitisation of fibres"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_spinal].pcsa_share.share"
+value = 0.2538
+unit = "1"
+quantity = "The rear (spinal) part's share of the deltoid's physiological cross-section"
+derivation = "direct"
+how = "Mean of two series weighted by subjects: Langenderfer 2004 (n 2, through ruggiero2016's Table S1) 26.7 per cent and ruggiero2016 (n 1) 22.7 per cent; the three means over their sum (99.93). The builder gives each part the factor k s L / V on its volume (muscle_parts::cross_section_shares), the deltoid keeping its measured volume (holzbaur2007vol). Shoulder round 6, reports/shoulder-round6.md section 6."
+why = "The atlas surfaces gave the rear part 46.6 per cent of the cross-section and the middle 32.0; the measured parts disagree (research beats the atlas). The seven segments of sakoma2011 have no measured cross-sections."
+evidence = "several sources"
+sensitivity = "Front, middle and rear peak forces 393 / 605 / 871 N become 541 / 937 / 503 N; fixed-girdle abduction against Holzbaur's men 0.47 to 0.62, the pooled like-for-like check 0.57 to 0.74 (it passes only with these shares). Three elderly cadavers: weak."
+
+[[parameter.candidates]]
+source = "langenderfer2004"
+value = "26.7 per cent (anterior / middle / posterior 31.1 / 42.1 / 26.7)"
+subjects = "2 cadaver arms (possibly both women), read through ruggiero2016's Table S1"
+method = "dissection, PCSA from mass, fibre length and pennation"
+used = true
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "22.7 per cent (anterior / middle / posterior 19.7 / 57.6 / 22.7)"
+subjects = "1 woman, 104 y"
+method = "dissection and 3-D digitisation of fibres"
+used = true

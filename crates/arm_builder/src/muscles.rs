@@ -369,11 +369,13 @@ fn measure(
                 Some(spec) => Some(crate::muscle_parts::footprint(spec)?),
                 None => None,
             };
-            let pull_end = match &footprint {
-                Some(points) => {
-                    let total: f64 = points.iter().map(|(_, a)| a).sum();
-                    let centre = points.iter().map(|(p, a)| p * *a).sum::<Vector3<f64>>() / total;
-                    notes.push(format!(
+            let pull_end =
+                match &footprint {
+                    Some(points) => {
+                        let total: f64 = points.iter().map(|(_, a)| a).sum();
+                        let centre =
+                            points.iter().map(|(p, a)| p * *a).sum::<Vector3<f64>>() / total;
+                        notes.push(format!(
                         "insertion from the measured footprint `{}` ({}): {:.1} cm², its centre \
                          {:.1} mm from the atlas tendon end's",
                         muscle.insertion.footprint.as_ref().map_or("", |f| f.name.as_str()),
@@ -385,10 +387,10 @@ fn measure(
                         total * 1e4,
                         (centre - insertion).norm() * 1e3
                     ));
-                    centre
-                }
-                None => insertion,
-            };
+                        centre
+                    }
+                    None => insertion,
+                };
             let way = crate::muscle_parts::across(whole_origin, &(pull_end - origin))
                 .ok_or_else(|| spec_error(muscle, "no direction across its origin area"))?;
             let (at, area) = (surface.mesh.vertices(), &surface.area);
@@ -419,8 +421,11 @@ fn measure(
                     if band_area <= 0.0 {
                         return Err(spec_error(muscle, "an empty band of its footprint"));
                     }
-                    let centre =
-                        chosen.iter().map(|&v| at[v] * area[v]).sum::<Vector3<f64>>() / band_area;
+                    let centre = chosen
+                        .iter()
+                        .map(|&v| at[v] * area[v])
+                        .sum::<Vector3<f64>>()
+                        / band_area;
                     notes.push(format!(
                         "part {} of {}: {:.1} cm² of the measured footprint, its centre {:.1} mm \
                          from the footprint's",
@@ -617,6 +622,93 @@ impl Rig {
         }
         Ok(least)
     }
+}
+
+/// The heights below the head's centre, along the humerus's long axis and
+/// in units of the head's radius, over which the neck's radius is taken
+/// (shoulder round 6): where the shoulder's sphere passed inside the neck
+/// and metaphysis, 17 to 21 mm below the centre of a 22.9 mm head (round
+/// 5's deepest points; judgement).
+const NECK_SLAB: (f64, f64) = (0.7, 1.0);
+
+/// The head of the humerus joined to its neck for a path that crosses the
+/// shoulder (shoulder round 6, `Obstacle::HeadAndNeck`): the sphere by the
+/// shoulder's rule; the neck about the humerus's long axis through the
+/// head's centre, its radius the atlas bone's mean distance from that axis
+/// over [`NECK_SLAB`], less the clearance, and no more than lets the span's
+/// end points lie outside it. With its note for the build report.
+fn head_and_neck(
+    rig: &Rig,
+    humerus: &Bone,
+    frames: &Frames,
+    head_radius: f64,
+    centreline: &[Vector3<f64>],
+    ends: [&PointDefinition; 2],
+) -> Result<(WrapSurface, String), BuildError> {
+    let centre = frames.shoulder;
+    let axis = (frames.elbow - frames.shoulder).normalize();
+    let nearest = finely(centreline)
+        .iter()
+        .map(|point| (point - centre).norm())
+        .fold(f64::INFINITY, f64::min);
+    let mut radius = head_radius.max(CLEARANCE * nearest);
+    for end in ends {
+        radius = radius.min(CLEARANCE * rig.least_distance("humerus", &centre, None, None, end)?);
+    }
+    let (low, high) = (NECK_SLAB.0 * head_radius, NECK_SLAB.1 * head_radius);
+    let (sum, count) = humerus
+        .vertices()
+        .filter(|v| {
+            let height = (*v - centre).dot(&axis);
+            height >= low && height <= high
+        })
+        .fold((0.0, 0_usize), |(sum, count), v| {
+            (sum + across(&(v - centre), &axis).norm(), count + 1)
+        });
+    if count == 0 {
+        return Err(BuildError::Spec(
+            "the humerus has no surface level with its neck".into(),
+        ));
+    }
+    let bone = sum / count as f64;
+    let mut neck = CLEARANCE * bone;
+    for end in ends {
+        neck = neck.min(
+            CLEARANCE
+                * rig.least_distance(
+                    "humerus",
+                    &centre,
+                    Some(&axis),
+                    Some((0.0, f64::INFINITY)),
+                    end,
+                )?,
+        );
+    }
+    let neck = neck.min(radius);
+    let crease = (radius * radius - neck * neck).sqrt();
+    let note = format!(
+        "head and neck of the humerus: the head's sphere {:.1} mm (the head {:.1} mm; the \
+         centreline passes its centre at {:.1} mm), the neck {:.1} mm about the humerus's long \
+         axis (the atlas bone {:.1} mm from it on average, {:.0} to {:.0} mm below the head's \
+         centre), meeting {:.1} mm below the centre",
+        radius * 1e3,
+        head_radius * 1e3,
+        nearest * 1e3,
+        neck * 1e3,
+        bone * 1e3,
+        low * 1e3,
+        high * 1e3,
+        crease * 1e3
+    );
+    Ok((
+        WrapSurface::HeadAndNeck {
+            centre: list(&centre),
+            axis: list(&axis),
+            radius: round(radius),
+            neck_radius: round(neck),
+        },
+        note,
+    ))
 }
 
 /// Pose with the named coordinates (degrees) set and every other one zero.
@@ -1428,6 +1520,21 @@ pub fn build(
                         },
                     }
                 }
+                WrapKind::HeadAndNeck => {
+                    let after_point = span(rig.rank("humerus")?, "shoulder")?;
+                    let humerus = bones
+                        .get("humerus")
+                        .ok_or_else(|| spec_error(muscle, "no humerus for its neck"))?;
+                    let ends = [&points[after_point], &points[after_point + 1]];
+                    let (surface, note) =
+                        head_and_neck(&rig, humerus, frames, head_radius, &found.centreline, ends)?;
+                    notes.push(note);
+                    WrapDefinition {
+                        after_point,
+                        body: "humerus".into(),
+                        surface,
+                    }
+                }
                 WrapKind::Wrist | WrapKind::WristSide => {
                     let after_point = span(rig.rank("hand")?, "wrist")?;
                     // The cylinder lies along one of the wrist's two axes
@@ -1580,7 +1687,8 @@ pub fn build(
                         let ball = wraps
                             .iter()
                             .filter_map(|wrap| match wrap.surface {
-                                WrapSurface::Sphere { radius, .. } => Some(radius),
+                                WrapSurface::Sphere { radius, .. }
+                                | WrapSurface::HeadAndNeck { radius, .. } => Some(radius),
                                 WrapSurface::Cylinder { .. }
                                 | WrapSurface::EllipticCylinder { .. } => None,
                             })
@@ -1636,8 +1744,46 @@ pub fn build(
         // scale with its volume (PCSA = V / L0, holzbaur2007vol).
         // Shoulder round 3: a part of a broad muscle takes its share of the
         // surface's volume (`muscle_parts.rs`).
+        // Shoulder round 6: a part of a muscle drawn as several surfaces
+        // takes its measured share of the muscle's cross-section.
+        let measured_share = match &muscle.pcsa_share {
+            Some(own) => {
+                let mut parts = Vec::new();
+                for other in spec
+                    .muscles
+                    .iter()
+                    .filter(|m| m.pcsa_share.as_ref().is_some_and(|s| s.group == own.group))
+                {
+                    let file = other.mesh.as_ref().ok_or_else(|| {
+                        spec_error(other, "a cross-section share needs an atlas surface")
+                    })?;
+                    let drawn = atlas.mesh_as_drawn(file)?.signed_volume().abs()
+                        * other.size.as_ref().map_or(1.0, |size| size.volume_factor);
+                    let share = other.pcsa_share.as_ref().map_or(0.0, |s| s.share);
+                    parts.push((
+                        other.name.clone(),
+                        own.group.clone(),
+                        share,
+                        drawn,
+                        other.fibres.optimal_fibre_length_m,
+                    ));
+                }
+                let factors = crate::muscle_parts::cross_section_shares(&parts)
+                    .map_err(|message| spec_error(muscle, message))?;
+                let found = factors.get(&muscle.name).copied().unwrap_or(1.0);
+                notes.push(format!(
+                    "{:.1} per cent of the {} group's cross-section ({}): its volume times {found:.4}",
+                    own.share * 100.0,
+                    own.group,
+                    own.source
+                ));
+                found
+            }
+            None => 1.0,
+        };
         let factor = muscle.size.as_ref().map_or(1.0, |size| size.volume_factor)
-            * crate::muscle_parts::share(muscle.part.as_ref());
+            * crate::muscle_parts::share(muscle.part.as_ref())
+            * measured_share;
         if muscle.size.is_some() && surface.is_none() {
             return Err(spec_error(
                 muscle,
@@ -1918,6 +2064,20 @@ pub fn build(
                 kind: "derived".into(),
                 source: size.source.clone(),
                 note: format!("Volume factor {}: {}", size.volume_factor, size.locator),
+            });
+        }
+        // Shoulder round 6: a part's measured share of its muscle's
+        // cross-section.
+        if let Some(share) = &muscle.pcsa_share {
+            definition.provenance.push(Provenance {
+                of: "peak_force: cross-section share".into(),
+                kind: "derived".into(),
+                source: share.source.clone(),
+                note: format!(
+                    "Cross-section factor {measured_share:.6}: {} of the {} group's \
+                     cross-section. {}",
+                    share.share, share.group, share.locator
+                ),
             });
         }
         report.push(format!("**{}** — {}.", muscle.name, notes.join("; ")));

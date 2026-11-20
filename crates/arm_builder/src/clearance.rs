@@ -226,6 +226,7 @@ impl Surface {
     fn radius(&self) -> f64 {
         match self.obstacle {
             Obstacle::Sphere { radius, .. }
+            | Obstacle::HeadAndNeck { radius, .. }
             | Obstacle::Cylinder { radius, .. }
             | Obstacle::Spool { radius, .. } => radius,
             // Measured in units of the major radius (see `distance`).
@@ -236,7 +237,9 @@ impl Surface {
     /// Distance of `point` from the sphere's centre or the cylinder's axis.
     fn distance(&self, point: &Vector3<f64>) -> f64 {
         match self.obstacle {
-            Obstacle::Sphere { center, .. } => (point - center).norm(),
+            Obstacle::Sphere { center, .. } | Obstacle::HeadAndNeck { center, .. } => {
+                (point - center).norm()
+            }
             Obstacle::Cylinder {
                 point: on_axis,
                 axis,
@@ -268,6 +271,7 @@ impl Surface {
     fn kind(&self) -> &'static str {
         match self.obstacle {
             Obstacle::Sphere { .. } => "sphere",
+            Obstacle::HeadAndNeck { .. } => "head and neck",
             _ => "cylinder",
         }
     }
@@ -335,6 +339,17 @@ fn world_obstacle(item: &PathWrap, kinematics: &Kinematics) -> Result<Obstacle, 
             axis: rotation * axis,
             major: rotation * major,
             radii,
+        },
+        Obstacle::HeadAndNeck {
+            center,
+            axis,
+            radius,
+            neck_radius,
+        } => Obstacle::HeadAndNeck {
+            center: point(&center)?,
+            axis: rotation * axis,
+            radius,
+            neck_radius,
         },
     })
 }
