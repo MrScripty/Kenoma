@@ -715,6 +715,9 @@ pub struct RealElbow {
     pub radioulnar: Option<Arc<ContactPair>>,
     /// The ring's spring, when the radius has play.
     pub annular: Option<Arc<AnnularSpring>>,
+    /// The distal radio-ulnar joint's spring, when the pivot is lax
+    /// ([`ForearmPaths::druj`], joint round 14).
+    pub druj: Option<Arc<crate::druj_laxity::DrujSpring>>,
     /// The radio-ulnar complex's axial spring, when the radius slides along
     /// the forearm ([`ForearmPaths::slide`]).
     pub axial: Option<Arc<AxialSpring>>,
@@ -1634,10 +1637,9 @@ impl RealElbow {
             _ => None,
         };
         // Joint round 14: the distal radio-ulnar joint's spring, at the pivot.
-        if let (Some(laxity), Some(centre), Some((dorsal, lateral, reference_rotation))) =
-            (forearm.druj, druj_centre, play_frame)
-        {
-            elements.push(Arc::new(crate::druj_laxity::DrujSpring {
+        let druj = match (forearm.druj, druj_centre, play_frame) {
+            (Some(laxity), Some(centre), Some((dorsal, lateral, reference_rotation))) => {
+            let spring = Arc::new(crate::druj_laxity::DrujSpring {
                 name: "druj_laxity".into(),
                 radius_link: radius,
                 ulna_link: ulna,
@@ -1649,8 +1651,12 @@ impl RealElbow {
                 marker_in_radius: dorsal,
                 reference_rotation,
                 laxity,
-            }));
-        }
+            });
+            elements.push(spring.clone());
+            Some(spring)
+            }
+            _ => None,
+        };
         let (axial, membrane, restraints) = forearm_elements(&arm, &elbow, &forearm)?;
         if let Some(spring) = &axial {
             elements.push(spring.clone());
@@ -1673,6 +1679,7 @@ impl RealElbow {
             humeroradial,
             radioulnar,
             annular,
+            druj,
             axial,
             membrane,
             restraints,
