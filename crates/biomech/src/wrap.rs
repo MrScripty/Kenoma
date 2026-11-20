@@ -11,6 +11,8 @@ use std::f64::consts::{PI, TAU};
 
 use nalgebra::Vector3;
 
+mod head_neck;
+
 /// Which way round a cylinder the path travels from its first point to its
 /// second, as a rotation about the cylinder's axis by the right-hand rule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -86,6 +88,21 @@ pub enum Obstacle {
         axis: Vector3<f64>,
         major: Vector3<f64>,
         radii: (f64, f64),
+    },
+    /// The head of a long bone joined to its neck (shoulder round 6): the
+    /// sphere of radius `radius` about `center`, and beyond the circle
+    /// where it meets it, the cylinder of radius `neck_radius` (at most
+    /// `radius`) on the unit vector `axis` through the centre, `axis`
+    /// pointing from the head to the neck. The two meet in a concave crease
+    /// at the height `√(radius² − neck_radius²)` along the axis, as the
+    /// humerus's neck narrows below its head. The path passes over the
+    /// head, round the neck, or over both with a straight piece between
+    /// them, whichever is shortest without entering either.
+    HeadAndNeck {
+        center: Vector3<f64>,
+        axis: Vector3<f64>,
+        radius: f64,
+        neck_radius: f64,
     },
 }
 
@@ -237,6 +254,21 @@ pub fn wrap(
             major,
             radii,
         } => around_elliptic_cylinder(p, s, &point, &axis, &major, radii),
+        Obstacle::HeadAndNeck {
+            center,
+            axis,
+            radius,
+            neck_radius,
+        } => head_neck::around_head_and_neck(
+            p,
+            s,
+            &head_neck::HeadAndNeck {
+                center,
+                axis,
+                radius,
+                neck_radius,
+            },
+        ),
     }
 }
 

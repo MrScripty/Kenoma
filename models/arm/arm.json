@@ -3017,7 +3017,7 @@
     },
     {
       "name": "deltoid_clavicular",
-      "peak_force": 393.3039819991,
+      "peak_force": 541.3633122376,
       "optimal_fibre_length": 0.098,
       "tendon_slack_length": 0.0331364565,
       "pennation": 0.3839724354,
@@ -3078,7 +3078,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 65.7 cm³: the 55.0 cm³ enclosed by the atlas surface FJ1468 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 90.4 cm³: the 55.0 cm³ enclosed by the atlas surface FJ1468 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3103,12 +3103,18 @@
           "kind": "derived",
           "source": "holzbaur2007vol",
           "note": "Volume factor 1.194: Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        },
+        {
+          "of": "peak_force: cross-section share",
+          "kind": "derived",
+          "source": "ruggiero2016",
+          "note": "Cross-section factor 1.376450: 0.2732 of the deltoid group's cross-section. Shoulder round 6: the anterior part's share of the deltoid's physiological cross-section, the mean of two series weighted by subjects: Langenderfer et al. 2004 (n 2, read through ruggiero2016's Table S1) 31.1 / 42.1 / 26.7 per cent and ruggiero2016 (n 1, a woman of 104, full text) 19.7 / 57.6 / 22.7 per cent (anterior / middle / posterior); 27.30 per cent, over the three means' sum of 99.93. In place of the atlas surfaces' shares, 21.2 / 32.0 / 46.6 per cent; the deltoid keeps its measured volume (holzbaur2007vol). Three elderly cadavers: weak evidence (judgement); no part shares of living adults were found."
         }
       ]
     },
     {
       "name": "deltoid_acromial",
-      "peak_force": 604.6380901347,
+      "peak_force": 937.2798195037,
       "optimal_fibre_length": 0.108,
       "tendon_slack_length": 0.0371589176,
       "pennation": 0.2617993878,
@@ -3166,7 +3172,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 111.2 cm³: the 93.2 cm³ enclosed by the atlas surface FJ1467 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 172.4 cm³: the 93.2 cm³ enclosed by the atlas surface FJ1467 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3191,12 +3197,18 @@
           "kind": "derived",
           "source": "holzbaur2007vol",
           "note": "Volume factor 1.194: Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        },
+        {
+          "of": "peak_force: cross-section share",
+          "kind": "derived",
+          "source": "ruggiero2016",
+          "note": "Cross-section factor 1.550150: 0.473 of the deltoid group's cross-section. Shoulder round 6: the middle part's share of the deltoid's physiological cross-section, the mean of two series weighted by subjects: Langenderfer et al. 2004 (n 2, read through ruggiero2016's Table S1) 31.1 / 42.1 / 26.7 per cent and ruggiero2016 (n 1, a woman of 104, full text) 19.7 / 57.6 / 22.7 per cent (anterior / middle / posterior); 47.27 per cent, over the three means' sum of 99.93. In place of the atlas surfaces' shares, 21.2 / 32.0 / 46.6 per cent; the deltoid keeps its measured volume (holzbaur2007vol). Three elderly cadavers: weak evidence (judgement); no part shares of living adults were found."
         }
       ]
     },
     {
       "name": "deltoid_spinal",
-      "peak_force": 871.0605390193,
+      "peak_force": 502.9209686893,
       "optimal_fibre_length": 0.137,
       "tendon_slack_length": 0.0729255759,
       "pennation": 0.3141592654,
@@ -3254,7 +3266,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 203.3 cm³: the 170.3 cm³ enclosed by the atlas surface FJ1513 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 117.4 cm³: the 170.3 cm³ enclosed by the atlas surface FJ1513 (with whatever tendon the atlas draws as part of it) times 1.1940, its measured size (tissue round 14): Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3279,6 +3291,12 @@
           "kind": "derived",
           "source": "holzbaur2007vol",
           "note": "Volume factor 1.194: Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        },
+        {
+          "of": "peak_force: cross-section share",
+          "kind": "derived",
+          "source": "ruggiero2016",
+          "note": "Cross-section factor 0.577366: 0.2538 of the deltoid group's cross-section. Shoulder round 6: the posterior part's share of the deltoid's physiological cross-section, the mean of two series weighted by subjects: Langenderfer et al. 2004 (n 2, read through ruggiero2016's Table S1) 31.1 / 42.1 / 26.7 per cent and ruggiero2016 (n 1, a woman of 104, full text) 19.7 / 57.6 / 22.7 per cent (anterior / middle / posterior); 25.37 per cent, over the three means' sum of 99.93. In place of the atlas surfaces' shares, 21.2 / 32.0 / 46.6 per cent; the deltoid keeps its measured volume (holzbaur2007vol). Three elderly cadavers: weak evidence (judgement); no part shares of living adults were found."
         }
       ]
     },
@@ -3484,13 +3502,19 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
-            "sphere": {
+            "head_and_neck": {
               "centre": [
                 0.0755013737,
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.019159381
+              "axis": [
+                -0.0224038174,
+                -0.9814208892,
+                0.1905547355
+              ],
+              "radius": 0.019159381,
+              "neck_radius": 0.014700341
             }
           }
         }
@@ -3656,13 +3680,19 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
-            "sphere": {
+            "head_and_neck": {
               "centre": [
                 0.0755013737,
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.0213954151
+              "axis": [
+                -0.0224038174,
+                -0.9814208892,
+                0.1905547355
+              ],
+              "radius": 0.0213954151,
+              "neck_radius": 0.014700341
             }
           }
         }
@@ -3748,13 +3778,19 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
-            "sphere": {
+            "head_and_neck": {
               "centre": [
                 0.0755013737,
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.01996787
+              "axis": [
+                -0.0224038174,
+                -0.9814208892,
+                0.1905547355
+              ],
+              "radius": 0.01996787,
+              "neck_radius": 0.014700341
             }
           }
         }
@@ -3840,13 +3876,19 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
-            "sphere": {
+            "head_and_neck": {
               "centre": [
                 0.0755013737,
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.0207618908
+              "axis": [
+                -0.0224038174,
+                -0.9814208892,
+                0.1905547355
+              ],
+              "radius": 0.0207618908,
+              "neck_radius": 0.0129885201
             }
           }
         }
@@ -6214,17 +6256,17 @@
           {
             "body": "thorax",
             "at": [
-              0.088873308,
-              1.3288009131,
-              0.0948861411
+              0.0887121599,
+              1.3288006945,
+              0.0933098288
             ]
           },
           {
             "body": "scapula",
             "at": [
-              0.031106102,
-              1.3233060644,
-              0.0758855575
+              0.0277,
+              1.3269,
+              0.0701
             ]
           }
         ],
@@ -6235,9 +6277,9 @@
             "surface": {
               "elliptic_cylinder": {
                 "point": [
-                  0.0793664428,
-                  1.3296211202,
-                  0.0029518713
+                  0.0791159515,
+                  1.3315670711,
+                  0.0029772095
                 ],
                 "axis": [
                   -0.1276603525,
@@ -6250,8 +6292,8 @@
                   0.0005208002
                 ],
                 "radii": [
-                  0.0672348589,
-                  0.0909617005
+                  0.0660821807,
+                  0.0894022479
                 ]
               }
             }
@@ -6262,7 +6304,7 @@
             "of": "path",
             "kind": "derived",
             "source": "bodyparts3d-2009",
-            "note": "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018). From the centre of 2.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3334, FJ3336, on each bone only its 20 mm furthest from the insertion) to the centre of 5.1 cm² on the scapula between 0.8 and 1 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 67.2 mm forward and 91.0 mm right (68.6 mm and 92.8 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.928 of the way out to the surface, is moved 6.6 mm out onto it. This part stands for 0.130 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (8.47, 11.02, 16.43 cm): 11.01, 24.24 and 49.29, of 84.55 (our arithmetic; shoulder round 4, before 0.146, 0.271 and 0.583 with DAS3's 9.5, 10.4 and 16.4)."
+            "note": "Superior division of serratus anterior, from the first and second ribs to the costal surface of the superior angle (webb2018). From the centre of 2.3 cm² of the atlas surface FJ1459 on its origin (the surface on FJ3334, FJ3336, on each bone only its 20 mm furthest from the insertion) to the centre of 5.1 cm² on the scapula between 0.8 and 1 of the scapula's height from its inferior angle; round the scapulothoracic gliding surface's horizontal section at its level, an elliptic cylinder of semi-axes 66.1 mm forward and 89.4 mm right (67.4 mm and 91.2 mm at that height, times 0.980: 0.98 of the least of 1 and the two ends' elliptic radii); the origin's centre, 0.945 of the way out to the surface, is moved 5.0 mm out onto it. This part stands for 0.130 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (8.47, 11.02, 16.43 cm): 11.01, 24.24 and 49.29, of 84.55 (our arithmetic; shoulder round 4, before 0.146, 0.271 and 0.583 with DAS3's 9.5, 10.4 and 16.4)."
           },
           {
             "of": "optimal_fibre_length",
@@ -6280,13 +6322,19 @@
             "of": "tendon_slack_length",
             "kind": "chosen",
             "source": "ward2009",
-            "note": "The path is 52.4 to 95.6 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+            "note": "The path is 55.9 to 102.2 mm long over the shoulder's ranges with the girdle moving; the middle of that range less the fibres at 1 of optimal length."
+          },
+          {
+            "of": "path: insertion",
+            "kind": "measured",
+            "source": "kleinbreteler1996",
+            "note": "Shoulder round 6 (the owner's rule: research beats the atlas). The scapular attachment of Klein Breteler's parts 10 to 12 (cadaver l1091r, cited through the CC0 deposit veeger2024-4tu; the Delft parameter file l1091_2024.dsp, nodes 155, 158 and 161, PCSA-weighted), mapped onto the atlas by round 4's similarity fit of seven landmarks (scale 0.902, RMS 11.8 mm) and put on the atlas scapula's surface, 10.4 mm from the mapped point (tools/research/shoulder6/serratus_insertion.py, 10 of 10 values; reports/shoulder-round6.md section 5). On the costal surface at 0.86 of the scapula's height. The atlas surface's contact centre, which it replaces, lay 7.6 mm away ((31.1, 1323.3, 75.9) mm)."
           },
           {
             "of": "path: origin",
             "kind": "measured",
             "source": "kleinbreteler1996",
-            "note": "Shoulder round 5 (the owner's rule: research beats the atlas). The rib attachment of Klein Breteler's parts 10 to 12 (cadaver l1091r, cited through the CC0 deposit veeger2024-4tu; the Delft parameter file l1091_2024.dsp, nodes 156, 159 and 162, PCSA-weighted), mapped onto the atlas by round 4's similarity fit of the seven landmarks the file holds (scale 0.902, RMS 11.8 mm; tools/research/shoulder5/serratus_origins.py). It lies just inside the atlas gliding surface (elliptic radius 0.97), 84 degrees from forward. The atlas surface's contact centre, which it replaces, lay 11.9 mm away ((92.3, 1317.4, 95.2) mm)."
+            "note": "Shoulder round 5 (the owner's rule: research beats the atlas). The rib attachment of Klein Breteler's parts 10 to 12 (cadaver l1091r, cited through the CC0 deposit veeger2024-4tu; the Delft parameter file l1091_2024.dsp, nodes 156, 159 and 162, PCSA-weighted), mapped onto the atlas by round 4's similarity fit of the seven landmarks the file holds (scale 0.902, RMS 11.8 mm; tools/research/shoulder5/serratus_origins.py). It lies just inside the atlas gliding surface (elliptic radius 0.97), 84 degrees from forward. The atlas surface's contact centre, which it replaces, lay 12.1 mm away ((92.3, 1317.4, 95.2) mm)."
           }
         ]
       },

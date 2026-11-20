@@ -176,6 +176,17 @@ impl MusclePath {
                 major: rotation * major,
                 radii,
             },
+            Obstacle::HeadAndNeck {
+                center,
+                axis,
+                radius,
+                neck_radius,
+            } => Obstacle::HeadAndNeck {
+                center: kinematics.point(item.link, &center)?,
+                axis: rotation * axis,
+                radius,
+                neck_radius,
+            },
         })
     }
 

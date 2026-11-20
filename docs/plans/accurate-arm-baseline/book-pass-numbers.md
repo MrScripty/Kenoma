@@ -1168,3 +1168,23 @@ The tissue curl's bodies now bind the brachialis's tendon at its enthesis (the d
 - **Glossary** (check `glossary/joints.md` first):
   - **ulnar variance**: how far the ulna's head reaches towards the hand compared with the radius's joint surface, positive when the ulna is longer. It is about 0 to −2 mm in healthy adults, and larger in pronation and in a grip.
   - **TFCC (triangular fibrocartilage complex)**: the disc and ligaments over the ulna's head. They carry part of the wrist's load to the ulna and hold the distal radio-ulnar joint. Its disc is thinner when the ulna is longer.
+
+## From shoulder round 6 (strength pooled and like for like, the head-and-neck wrap, the deltoid's measured shares; `reports/shoulder-round6.md`)
+
+These apply on top of the items "From shoulder round 5", which the book has not taken yet.
+
+- **`book/src/muscle/whole-arm-1d.md`, "Strength at the shoulder"** (line 282):
+  - Fixed girdle against Holzbaur's men: abduction **0.62**, adduction **1.04** (round 5: 0.51 and 1.20).
+  - "The front part of the model's deltoid has 7.6 mm of leverage": unchanged, but add that the deltoid's three parts now have their measured shares of its cross-section (27 / 47 / 25 per cent, front / middle / rear; three cadavers), where the atlas gave the rear part almost half.
+  - New sentence: in a shoulder test the two-joint muscles are driven at 0.3, a judgement (no measurement exists), and biceps at 0.80 in raising the arm forward (measured); the long head of triceps no longer counts as a prime mover of adduction.
+  - New sentence: the two strength studies disagree 1.9 times in abduction; pooled by their men, the model holds 0.74 and 1.07 of them with the girdle moving, its leverage taken about the glenohumeral joint.
+- **Same chapter, "Leverage at the shoulder"** (line 276): unchanged values (two wrong signs; the upper infraspinatus 9.4 mm at 28°, round 5's item). New sentence: subscapularis and the lower infraspinatus wrap a head joined to its neck, not the head's sphere alone, so their lines no longer pass under the head through the neck (deepest in the bone 8 mm, was 11.5).
+- **Same chapter, "All seven joints at once"** (lines 322–326; values on the merged base): grasp rigid **0.36°, 8.87 J, 8.00 J**, activations upper infraspinatus **0.45**, middle deltoid **0.38**, front deltoid **0.49**; grasp stretching **0.33°, 0.01°, 9.35 J, 8.48 J, tendons 0.26 J** ("more work than with rigid tendons" becomes **0.48 J**); welded rigid 0.31°, 8.93 J, 8.07 J; welded stretching 0.36°, 9.46 J, 8.59 J, 0.31 J. The ranking of the hardest-working muscles changes: re-read it from the run (the front deltoid, 0.49, now leads the shoulder's muscles).
+- **`book/src/arm/shoulder-girdle.md`:**
+  - **Line 73** (Strength): fixed 0.62 / 1.04; moving, about the coordinate, 0.67 / 1.09; about the glenohumeral joint, 0.52 / 1.05 (new); Hughes mean **1.07** (the chapter says 1.26; round 5: 1.12).
+  - **Line 79** ("Built, but not the default"): the strength sentence becomes the like-for-like one (0.52 / 1.05 Holzbaur, 0.85 / 1.08 Hughes, 0.74 / 1.07 pooled); the upper serratus is **0.74** against 0.89 (round 5: 0.70), its insertion now Klein Breteler's too; the moving whole-arm task's passive fibres give up **3.66 J** (round 5: 3.29).
+  - **New paragraph (the one round 5 listed as optional):** why a held-arm test measures the moment about the glenohumeral joint, and that the model now compares that.
+- **`book/src/arm/anatomy.md`**, the deltoid rows: forces 541 / 937 / 503 N (were 393 / 605 / 871); volumes 90.4 / 172.4 / 117.4 cm³.
+- **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab (all moved: deltoid shares and the two-joint rule). Step 2's range is now **0.54 to 0.87** (round 5: 0.42 to 0.69).
+- **The anatomy chapter's force table** read by `arm_part.rs` (`every_path_is_in_the_chapter_tables…`): the deltoid's forces 541 / 937 / 503 N.
+- **Glossary:** **two-joint muscle**; **glenohumeral joint** if not there; **crease** (where the head's sphere meets the neck), if wanted.

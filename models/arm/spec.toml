@@ -763,6 +763,7 @@ operating = "middle"
 tendon = "unmeasured"
 published = { volume = "DELT", peak_force = ["DELT1"] }
 size = { volume_factor = 1.1940, source = "holzbaur2007vol", locator = "Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs." }
+pcsa_share = { group = "deltoid", share = 0.2732, source = "ruggiero2016", locator = "Shoulder round 6: the anterior part's share of the deltoid's physiological cross-section, the mean of two series weighted by subjects: Langenderfer et al. 2004 (n 2, read through ruggiero2016's Table S1) 31.1 / 42.1 / 26.7 per cent and ruggiero2016 (n 1, a woman of 104, full text) 19.7 / 57.6 / 22.7 per cent (anterior / middle / posterior); 27.30 per cent, over the three means' sum of 99.93. In place of the atlas surfaces' shares, 21.2 / 32.0 / 46.6 per cent; the deltoid keeps its measured volume (holzbaur2007vol). Three elderly cadavers: weak evidence (judgement); no part shares of living adults were found." }
 note = "Front part of deltoid, from the outer third of the collar bone to the deltoid tuberosity of the humerus."
 
 [[muscles]]
@@ -777,6 +778,7 @@ operating = "middle"
 tendon = "unmeasured"
 published = { volume = "DELT", peak_force = ["DELT2"] }
 size = { volume_factor = 1.1940, source = "holzbaur2007vol", locator = "Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs." }
+pcsa_share = { group = "deltoid", share = 0.4730, source = "ruggiero2016", locator = "Shoulder round 6: the middle part's share of the deltoid's physiological cross-section, the mean of two series weighted by subjects: Langenderfer et al. 2004 (n 2, read through ruggiero2016's Table S1) 31.1 / 42.1 / 26.7 per cent and ruggiero2016 (n 1, a woman of 104, full text) 19.7 / 57.6 / 22.7 per cent (anterior / middle / posterior); 47.27 per cent, over the three means' sum of 99.93. In place of the atlas surfaces' shares, 21.2 / 32.0 / 46.6 per cent; the deltoid keeps its measured volume (holzbaur2007vol). Three elderly cadavers: weak evidence (judgement); no part shares of living adults were found." }
 note = "Middle part of deltoid, from the acromion of the shoulder blade to the deltoid tuberosity."
 
 [[muscles]]
@@ -791,6 +793,7 @@ operating = "middle"
 tendon = "unmeasured"
 published = { volume = "DELT", peak_force = ["DELT3"] }
 size = { volume_factor = 1.1940, source = "holzbaur2007vol", locator = "Deltoid (all three parts, the DELT row): atlas 318.43 cm3; share 0.3568 (15.2 of the set's 42.6 per cent); factor 1.1940. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is -2.5 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs." }
+pcsa_share = { group = "deltoid", share = 0.2538, source = "ruggiero2016", locator = "Shoulder round 6: the posterior part's share of the deltoid's physiological cross-section, the mean of two series weighted by subjects: Langenderfer et al. 2004 (n 2, read through ruggiero2016's Table S1) 31.1 / 42.1 / 26.7 per cent and ruggiero2016 (n 1, a woman of 104, full text) 19.7 / 57.6 / 22.7 per cent (anterior / middle / posterior); 25.37 per cent, over the three means' sum of 99.93. In place of the atlas surfaces' shares, 21.2 / 32.0 / 46.6 per cent; the deltoid keeps its measured volume (holzbaur2007vol). Three elderly cadavers: weak evidence (judgement); no part shares of living adults were found." }
 note = "Rear part of deltoid, from the spine of the shoulder blade to the deltoid tuberosity."
 
 [[muscles]]
@@ -828,7 +831,7 @@ mesh = "FJ1500"
 origin = { bone = "scapula" }
 # Shoulder round 5: the measured footprint (reports/shoulder-round5.md section 2).
 insertion = { bone = "humerus", region = "end", footprint = { file = "models/arm/footprints/infraspinatus-measured.json", name = "infraspinatus", source = "vanbeesel2025", bands_along_length = true } }
-wraps = [{ surface = "shoulder" }]
+wraps = [{ surface = "head_and_neck" }]
 fibres = { optimal_fibre_length_m = 0.076, pennation_deg = 20.0, source = "holzbaur2005", locator = "Table 1, INFRA (fibre length, within the measured series: 6.57, 7.60 and 6.97 cm; register finding cuff-fibre-length-series). Pennation 20 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 19 (register finding cuff-pennation-by-method)" }
 operating = "infraspinatus"
 tendon = "unmeasured"
@@ -855,7 +858,7 @@ name = "subscapularis_superior"
 mesh = "FJ1504"
 origin = { bone = "scapula" }
 insertion = { bone = "humerus", region = "end", footprint = { file = "models/arm/footprints/vanbeesel2025-cuff.json", name = "subscapularis", source = "vanbeesel2025" } }
-wraps = [{ surface = "shoulder" }]
+wraps = [{ surface = "head_and_neck" }]
 fibres = { optimal_fibre_length_m = 0.062, pennation_deg = 21.0, source = "zhang2024", locator = "Fibre length pooled, weighted by number: 6.00 cm (ward2006cuff, n 10), 6.36 (mathewson2014, n 12) and 6.18 (zhang2024, n 20): (6.00 x 10 + 6.36 x 12 + 6.18 x 20)/42 = 6.19 cm, in place of holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (register finding cuff-fibre-length-series). Pennation 21 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 20 (register finding cuff-pennation-by-method)" }
 operating = "subscapularis"
 tendon = "unmeasured"
@@ -870,7 +873,7 @@ name = "subscapularis_middle"
 mesh = "FJ1504"
 origin = { bone = "scapula" }
 insertion = { bone = "humerus", region = "end", footprint = { file = "models/arm/footprints/vanbeesel2025-cuff.json", name = "subscapularis", source = "vanbeesel2025" } }
-wraps = [{ surface = "shoulder" }]
+wraps = [{ surface = "head_and_neck" }]
 fibres = { optimal_fibre_length_m = 0.062, pennation_deg = 21.0, source = "zhang2024", locator = "Fibre length pooled, weighted by number: 6.00 cm (ward2006cuff, n 10), 6.36 (mathewson2014, n 12) and 6.18 (zhang2024, n 20): (6.00 x 10 + 6.36 x 12 + 6.18 x 20)/42 = 6.19 cm, in place of holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (register finding cuff-fibre-length-series). Pennation 21 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 20 (register finding cuff-pennation-by-method)" }
 operating = "subscapularis"
 tendon = "unmeasured"
@@ -885,7 +888,7 @@ name = "subscapularis_inferior"
 mesh = "FJ1504"
 origin = { bone = "scapula" }
 insertion = { bone = "humerus", region = "end", footprint = { file = "models/arm/footprints/vanbeesel2025-cuff.json", name = "subscapularis", source = "vanbeesel2025" } }
-wraps = [{ surface = "shoulder" }]
+wraps = [{ surface = "head_and_neck" }]
 fibres = { optimal_fibre_length_m = 0.062, pennation_deg = 21.0, source = "zhang2024", locator = "Fibre length pooled, weighted by number: 6.00 cm (ward2006cuff, n 10), 6.36 (mathewson2014, n 12) and 6.18 (zhang2024, n 20): (6.00 x 10 + 6.36 x 12 + 6.18 x 20)/42 = 6.19 cm, in place of holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (register finding cuff-fibre-length-series). Pennation 21 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 20 (register finding cuff-pennation-by-method)" }
 operating = "subscapularis"
 tendon = "unmeasured"
@@ -1358,7 +1361,7 @@ mesh = "FJ1459"
 share = 0.130
 share_note = "This part stands for 0.130 of the surface's volume: the three divisions' volumes in proportion to PCSA times optimal fibre length, with webb2018's PCSA (8 embalmed muscles: upper 1.3, middle 2.2, lower 3.0 cm2; secondary) and the fibre lengths here (8.47, 11.02, 16.43 cm): 11.01, 24.24 and 49.29, of 84.55 (our arithmetic; shoulder round 4, before 0.146, 0.271 and 0.583 with DAS3's 9.5, 10.4 and 16.4)."
 origin = { files = ["FJ3334", "FJ3336"], far_end_mm = 20.0, measured = { at = [0.0882, 1.3288, 0.0883], source = "kleinbreteler1996", note = "Shoulder round 5 (the owner's rule: research beats the atlas). The rib attachment of Klein Breteler's parts 10 to 12 (cadaver l1091r, cited through the CC0 deposit veeger2024-4tu; the Delft parameter file l1091_2024.dsp, nodes 156, 159 and 162, PCSA-weighted), mapped onto the atlas by round 4's similarity fit of the seven landmarks the file holds (scale 0.902, RMS 11.8 mm; tools/research/shoulder5/serratus_origins.py). It lies just inside the atlas gliding surface (elliptic radius 0.97), 84 degrees from forward." } }
-insertion = { bone = "scapula", height = [0.8, 1.0] }
+insertion = { bone = "scapula", height = [0.8, 1.0], measured = { at = [0.0277, 1.3269, 0.0701], source = "kleinbreteler1996", note = "Shoulder round 6 (the owner's rule: research beats the atlas). The scapular attachment of Klein Breteler's parts 10 to 12 (cadaver l1091r, cited through the CC0 deposit veeger2024-4tu; the Delft parameter file l1091_2024.dsp, nodes 155, 158 and 161, PCSA-weighted), mapped onto the atlas by round 4's similarity fit of seven landmarks (scale 0.902, RMS 11.8 mm) and put on the atlas scapula's surface, 10.4 mm from the mapped point (tools/research/shoulder6/serratus_insertion.py, 10 of 10 values; reports/shoulder-round6.md section 5). On the costal surface at 0.86 of the scapula's height." } }
 on_ribs = true
 fibres = { optimal_fibre_length_m = 0.0847, pennation_deg = 16.8, source = "kleinbreteler1996", locator = "Measured, cited through the CC0 deposit veeger2024-4tu (doi 10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1): Klein Breteler's cadaver l1091r (one embalmed man of 56, right side), Table C2, parts 10 to 12 (the superior angle's), optimal fibre length from three bundles each by ruler and laser-diffraction sarcomere lengths normalised to 2.7 micrometres, PCSA-weighted with the Delft parameter file's PCSA: 8.47 cm (6.60 to 9.45; R21a, tools/research/r21/r21a_serratus_fibres.py). Shoulder round 4: before, 0.095 m from serr_ant_12 alone, though the note named 10 to 12, and bounded to 7.19 cm by the atlas path. DAS3 (chadwick2014) and seth2019 carry the same cadaver's values. Pennation 16.8 degrees, measured for the whole muscle in one donor (ruggiero2016); the Delft file gives none" }
 operating = "middle"

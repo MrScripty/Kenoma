@@ -450,6 +450,16 @@ pub enum Surface {
         major: [f64; 3],
         radii: [f64; 2],
     },
+    /// The head of the humerus joined to its neck (shoulder round 6): the
+    /// sphere about `centre`, and past the circle where they meet, the
+    /// narrower cylinder of `neck_radius` on `axis` through the centre,
+    /// `axis` pointing from the head down the neck (`Obstacle::HeadAndNeck`).
+    HeadAndNeck {
+        centre: [f64; 3],
+        axis: [f64; 3],
+        radius: f64,
+        neck_radius: f64,
+    },
 }
 
 fn is_zero(value: &f64) -> bool {
