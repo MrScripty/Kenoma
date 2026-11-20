@@ -192,6 +192,8 @@ fn axial_free(elbow: &RealElbow, valgus: bool) -> Vec<usize> {
     if let Some(slides) = c.radius_slides {
         free.extend(slides);
     }
+    // Joint round 14: the lax distal radio-ulnar joint's slides.
+    free.extend(c.druj_slides.into_iter().flatten());
     // Joint round 9's axial slide, when FOREARM_PATHS asks for it.
     free.extend(c.radius_axial);
     free
@@ -317,9 +319,12 @@ fn the_seated_notch_is_incongruent_unless_asked_and_the_play_is_off() -> TestRes
         ..Setup::seated()
     })?;
     assert!(with_play.annular.is_some() && with_play.coordinates.radius_slides.is_some());
+    // Joint round 14: with the seated default's lax distal radio-ulnar
+    // joint, its two slides as well.
+    let lax = with_play.coordinates.druj_slides.map_or(0, |s| s.len());
     assert_eq!(
         with_play.arm.coordinates.len(),
-        incongruent.arm.coordinates.len() + 2
+        incongruent.arm.coordinates.len() + 2 + lax
     );
     Ok(())
 }
@@ -918,7 +923,10 @@ fn radial_head_under_40_n_against_biewener() -> TestResult {
         play: Some(RadialPlay::r16()),
         ..Setup::default()
     })?;
-    let free = elbow.coordinates.radius_slides.ok_or("no play")?.to_vec();
+    let mut free = elbow.coordinates.radius_slides.ok_or("no play")?.to_vec();
+    // Joint round 14: Biewener kept the distal radio-ulnar joint; when it is
+    // lax its slides are free too.
+    free.extend(elbow.coordinates.druj_slides.into_iter().flatten());
     let start = pose(&elbow, 90.0, 0.0)?;
     let seating = elbow.definition.seating.as_ref().ok_or("seated")?;
     // The directions of the reference pose turned with the ulna (at 90° the

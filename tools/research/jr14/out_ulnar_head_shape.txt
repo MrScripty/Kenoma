@@ -1,0 +1,13 @@
+## The atlas, seated (as joint round 13 read it)
+along the seated forearm axis (joint round 13's atlas frame): variance (rule) +4.26; tip beyond the rule's dome +0.00; central dome +0.00; sphere-axis apex -1.07; head sphere r 7.73; styloid 3.9 mm off the sphere's axis
+along the radius's own distal-shaft axis: variance (rule) +2.66; tip beyond the rule's dome +0.00; central dome -2.11; sphere-axis apex -3.81; head sphere r 7.92; styloid 6.4 mm off the sphere's axis
+
+## The atlas in the arm model's frame (unseated), with the model's lunate
+along the radius's own distal-shaft axis: variance (rule) +2.08; tip beyond the rule's dome +0.00; central dome -2.20; sphere-axis apex -3.78; head sphere r 7.92; styloid 6.4 mm off the sphere's axis; lunate-ulna 3.12 mm at rho 5.7, theta 128, h -3.70
+
+## Andreassen 2026 CT wrists, along each radius's own distal-shaft axis
+participant 1: variance (rule) -0.65; tip beyond the rule's dome +0.00; central dome -0.87; sphere-axis apex -1.74; head sphere r 7.26; styloid 4.7 mm off the sphere's axis; lunate-ulna 4.70 mm at rho 5.2, theta 138, h -4.55
+participant 2: variance (rule) -1.11; tip beyond the rule's dome +0.02; central dome -1.90; sphere-axis apex -1.87; head sphere r 8.43; styloid 6.6 mm off the sphere's axis; lunate-ulna 2.03 mm at rho 6.7, theta 144, h -2.22
+participant 3: variance (rule) -1.56; tip beyond the rule's dome +0.08; central dome -2.37; sphere-axis apex -3.54; head sphere r 7.95; styloid 6.7 mm off the sphere's axis; lunate-ulna 3.75 mm at rho 5.5, theta 129, h -3.79
+
+CT means: central dome -1.71 (range -2.37 to -0.87); sphere-axis apex -2.38 (range -3.54 to -1.74)

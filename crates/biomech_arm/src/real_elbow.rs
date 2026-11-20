@@ -530,7 +530,7 @@ pub struct ElbowOptions {
     /// The forearm's axial load paths (joint round 9,
     /// [`crate::forearm_paths`]). `None` takes the definition's default
     /// ([`ElbowOptions::default_forearm`]): for the seated elbow
-    /// [`ForearmPaths::PIVOTED`] (joint round 13), for the atlas one none.
+    /// [`ForearmPaths::PIVOTED_LAX`] (joint round 14), for the atlas one none.
     pub forearm: Option<ForearmPaths>,
 }
 
@@ -541,12 +541,15 @@ impl ElbowOptions {
     /// 13: the restrained forearm of joint round 12, its play pivoting on the
     /// distal radio-ulnar joint), which meets the like-for-like rigs as well
     /// as or better than [`ForearmPaths::RESTRAINED`] and the rigid forearm
-    /// (`reports/joint-round12.md`, `reports/joint-round13.md`); the
-    /// unseated atlas elbow, for which the paths' footprints were not
-    /// placed, gets none.
+    /// (`reports/joint-round12.md`, `reports/joint-round13.md`). Joint round
+    /// 14: the pivot is lax at the distal radio-ulnar joint's measured
+    /// stiffness ([`ForearmPaths::PIVOTED_LAX`]), which keeps T4k and
+    /// Biewener, brings Markolf's neutral case into its band and T6h to 10 of
+    /// 12 (`reports/joint-round14.md`). The unseated atlas elbow, for which
+    /// the paths' footprints were not placed, gets none.
     pub fn default_forearm(definition: &ElbowDefinition) -> ForearmPaths {
         if definition.seating.is_some() {
-            ForearmPaths::PIVOTED
+            ForearmPaths::PIVOTED_LAX
         } else {
             ForearmPaths::OFF
         }
