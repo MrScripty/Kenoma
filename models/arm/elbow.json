@@ -57,7 +57,7 @@
         0.2068921405,
         0.970013579
       ],
-      "reference_angle": 0.2076930356,
+      "reference_angle": 0.2076000366,
       "range": [
         -0.013962634,
         2.5237460984
@@ -67,9 +67,9 @@
     {
       "coordinate": "elbow_valgus",
       "axis": [
-        -0.9749517314,
-        -0.2058213076,
-        -0.0843013095
+        -0.9749883176,
+        -0.2056291474,
+        -0.0843471058
       ],
       "reference_angle": 0.0,
       "range": [
@@ -81,9 +81,9 @@
     {
       "coordinate": "elbow_axial",
       "axis": [
-        -0.2029264677,
-        0.9783069051,
-        -0.0416707101
+        -0.2027870003,
+        0.978361003,
+        -0.0410753
       ],
       "reference_angle": 0.0,
       "range": [
@@ -155,7 +155,7 @@
       -0.9763398482,
       -0.0426350817
     ],
-    "dish_half_angle": 1.0611809459,
+    "dish_half_angle": 1.0611909519,
     "dish_grid": [
       6,
       20
@@ -193,7 +193,7 @@
       ],
       "wraps": [],
       "stiffness": 36150.0,
-      "zero_load_length": 0.0204022397,
+      "zero_load_length": 0.0204023495,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.087,
@@ -270,7 +270,7 @@
       ],
       "wraps": [],
       "stiffness": 36150.0,
-      "zero_load_length": 0.0235011229,
+      "zero_load_length": 0.0235012501,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.087,
@@ -347,7 +347,7 @@
       ],
       "wraps": [],
       "stiffness": 52200.0,
-      "zero_load_length": 0.0164978863,
+      "zero_load_length": 0.0164976481,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": 0.087,
@@ -404,15 +404,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0703999626,
-            1.0296053658,
-            0.2408293218
+            0.0704007943,
+            1.029599415,
+            0.2408295946
           ]
         }
       ],
       "wraps": [],
       "stiffness": 15500.0,
-      "zero_load_length": 0.0198629097,
+      "zero_load_length": 0.019868901,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -463,9 +463,9 @@
         {
           "body": "ulna",
           "at": [
-            0.0613836102,
-            1.0181786715,
-            0.2234569853
+            0.0613829717,
+            1.0181785216,
+            0.223456839
           ]
         }
       ],
@@ -480,13 +480,13 @@
                 1.0293625437,
                 0.2305509907
               ],
-              "radius": 0.0103240811
+              "radius": 0.0103241389
             }
           }
         }
       ],
       "stiffness": 57000.0,
-      "zero_load_length": 0.0350178197,
+      "zero_load_length": 0.0350180231,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,

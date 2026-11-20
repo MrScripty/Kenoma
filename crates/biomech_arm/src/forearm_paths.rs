@@ -266,13 +266,25 @@ pub const MEASURED_ULNAR_VARIANCE: f64 = -0.77e-3;
 
 /// How far the atlas ulna is shortened, m (joint round 13; research beats
 /// the atlas): its head moved this far towards the elbow along its own line
-/// by the arm builder (`crates/arm_builder/src/ulna_length.rs`), the
-/// shortening that gives [`MEASURED_ULNAR_VARIANCE`] by the same rule
-/// (`tools/research/jr13/ulna_correction.py`, found by the secant method:
-/// more than the 3.46 mm difference because the radius's rim points near
-/// the ulna change as it moves). Joint round 12 moved only the wrist's ulnar
-/// path's entry point, by 5.15 mm; it now moves with the bone.
-pub const ULNAR_VARIANCE_CORRECTION: f64 = 3.88e-3;
+/// by the arm builder (`crates/arm_builder/src/ulna_length.rs`).
+///
+/// The same three CT wrists bound it from two sides:
+/// - their variance asks for 3.88 mm (to [`MEASURED_ULNAR_VARIANCE`] by the
+///   same rule, `tools/research/jr13/ulna_correction.py`);
+/// - their lunate-to-ulna joint space (2.04-4.71 mm, carpus round 1's
+///   window) allows at most 1.70 mm with the carpus seated on the radius:
+///   3.88 mm opens it to 6.72 mm, and re-seating the carpus against the
+///   shortened ulna leaves 7 of the 17 joint spaces outside their windows
+///   (`tools/research/jr13/joint_spaces_shortened.py`,
+///   `tools/research/carpus1/carpus_reseat.py --ulna-shortening`).
+///
+/// 1.70 mm is the largest shortening that keeps all 17 joint spaces in
+/// their windows (lunate-ulna 4.67 mm); the variance is then +1.08 mm along
+/// the radius's shaft, inside the healthy radiographic range (+0.2 ± 1.6 mm)
+/// but above the three wrists (a known disagreement, `reports/joint-round13.md`
+/// section 1). Joint round 12 moved only the wrist's ulnar path's entry
+/// point, by 5.15 mm read in unlike frames; it now moves with the bone.
+pub const ULNAR_VARIANCE_CORRECTION: f64 = 1.70e-3;
 
 /// Which of the forearm's axial load paths the elbow is built with.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -646,14 +658,14 @@ mod tests {
     fn the_ulnar_head_moves_towards_the_elbow_by_the_variance_correction(
     ) -> Result<(), serde_json::Error> {
         // Joint round 13: +2.69 mm (atlas) against -0.77 mm (measured), read
-        // along each radius's own distal-shaft axis; the shortening that
-        // closes it is a little more than the difference.
-        const { assert!(ULNAR_VARIANCE_CORRECTION > ATLAS_ULNAR_VARIANCE - MEASURED_ULNAR_VARIANCE) };
-        assert!((ULNAR_VARIANCE_CORRECTION - 3.88e-3).abs() < 1e-12);
+        // along each radius's own distal-shaft axis; the carpus's lunate-ulna
+        // joint space limits the shortening to 1.70 mm, short of closing it.
+        const { assert!(ULNAR_VARIANCE_CORRECTION < ATLAS_ULNAR_VARIANCE - MEASURED_ULNAR_VARIANCE) };
+        assert!((ULNAR_VARIANCE_CORRECTION - 1.70e-3).abs() < 1e-12);
         let paths = ForearmPathsDefinition::atlas()?;
         let up = Vector3::new(0.0, 1.0, 0.0);
         let moved = paths.ulnar_head_corrected(&up) - Vector3::from(paths.ulnar_head);
-        assert!((moved - up * 3.88e-3).norm() < 1e-12);
+        assert!((moved - up * 1.70e-3).norm() < 1e-12);
         Ok(())
     }
 

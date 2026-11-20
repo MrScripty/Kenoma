@@ -35,6 +35,10 @@ pub struct Spec {
     /// The two-row wrist (carpus round 1, `crate::carpus`).
     #[serde(default)]
     pub carpus: Option<crate::carpus::CarpusSpec>,
+    /// The ulna shortened to the measured ulnar variance (joint round 13,
+    /// `crate::ulna_length`).
+    #[serde(default)]
+    pub ulna: Option<crate::ulna_length::UlnaSpec>,
     /// Friction where tendons slide in sheaths (R18g), written on the
     /// surfaces that hold them; used only when asked for.
     pub sheath_friction: SheathFriction,
@@ -461,7 +465,6 @@ pub struct AxisBandSpec {
     pub beyond_bone: Option<String>,
     pub note: String,
 }
-
 
 /// A measured attachment area committed as points on an atlas bone.
 #[derive(Clone, Debug, Deserialize)]

@@ -1,0 +1,6 @@
+atlas as drawn, along the radius's distal-shaft axis: +2.69 mm
+shortening c = 3.88 mm gives -0.77 mm (target, CT mean -0.77)
+after it, along the seated forearm axis (joint round 11's frame): +1.09 mm
+ulna maximum length 251.2 mm (as drawn 255.1); radius 237.5; ratio 0.945; ulna - radius 13.7 mm
+ulna line against the seated forearm axis: 5.0 deg
+shortening 1.70 mm: variance along the radius's distal-shaft axis +1.08 mm, along the seated forearm axis +2.80 mm; ulna maximum length 253.4 mm, ratio 0.937, ulna - radius 15.9 mm
