@@ -162,6 +162,11 @@ pub struct AnnularSpring {
     /// head is seated.
     pub reference_rotation: f64,
     pub play: RadialPlay,
+    /// The ring's stiffness by the sense of the head's travel, when the
+    /// forearm's fibres are built apart from it (joint round 12,
+    /// [`crate::forearm_paths::RingNet`]): N/m, `[[dorsal −, dorsal +],
+    /// [lateral −, lateral +]]`. `None` uses `play.stiffness` both ways.
+    pub signed: Option<[[f64; 2]; 2]>,
 }
 
 /// What the spring is doing.
@@ -234,8 +239,24 @@ impl AnnularSpring {
             None => (lateral * support, slope, displacement),
         };
         let stretch = displacement - rest;
-        let [k_dorsal, k_lateral] = self.play.stiffness;
         let (s_dorsal, s_lateral) = (stretch.dot(&dorsal), stretch.dot(&lateral));
+        // Each slide's stiffness for the sense it is stretched in: the energy
+        // ½ k(s) s² stays continuous with its first derivative at s = 0.
+        let [k_dorsal, k_lateral] = match &self.signed {
+            None => self.play.stiffness,
+            Some([[dorsal_minus, dorsal_plus], [lateral_minus, lateral_plus]]) => [
+                if s_dorsal > 0.0 {
+                    *dorsal_plus
+                } else {
+                    *dorsal_minus
+                },
+                if s_lateral > 0.0 {
+                    *lateral_plus
+                } else {
+                    *lateral_minus
+                },
+            ],
+        };
         let force_on_radius = -(dorsal * (k_dorsal * s_dorsal) + lateral * (k_lateral * s_lateral));
         // E = ½ k (s - rest(φ))²: dE/dφ = -k s_lateral · d rest/dφ.
         let torque_on_radius = k_lateral * s_lateral * slope;

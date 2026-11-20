@@ -6,14 +6,22 @@
 //! the seat rises towards the elbow at 60° of pronation and at 60° of
 //! supination, mm; linear in the angle on each side), `off` (every path
 //! off, whatever the default), `restraints` (joint round 11: the radius's
-//! distal restraints), `restrained` (`ForearmPaths::RESTRAINED`), `measured` (joint round 10's
-//! `ForearmPaths::MEASURED`). Unset or empty, the model's default.
+//! distal restraints), `restrained` (`ForearmPaths::RESTRAINED`, joint round 12:
+//! with the ring net of the fibres), `restrained-jr11` (joint round 11's, the
+//! ring whole), `ring` / `whole-ring` (the ring net of the fibres, or not),
+//! `measured` (joint round 10's
+//! `ForearmPaths::MEASURED`). Parts build on every path off. Unset, empty or
+//! `default`: the model's default (joint round 12: `ForearmPaths::RESTRAINED`
+//! for the seated elbow, `ElbowOptions::default_forearm`).
 
-use biomech_arm::forearm_paths::ForearmPaths;
+use biomech_arm::forearm_paths::{ForearmPaths, RING_NET_RESTRAINED};
 
-pub fn paths() -> ForearmPaths {
-    let mut paths = ForearmPaths::default();
+pub fn paths() -> Option<ForearmPaths> {
     let asked = std::env::var("FOREARM_PATHS").unwrap_or_default();
+    if asked.is_empty() || asked == "default" {
+        return None;
+    }
+    let mut paths = ForearmPaths::OFF;
     let sixty = 60f64.to_radians();
     for part in asked.split('+').filter(|p| !p.is_empty()) {
         let mm = |text: &str| match text.parse::<f64>() {
@@ -27,6 +35,9 @@ pub fn paths() -> ForearmPaths {
             None if part == "measured" => paths = ForearmPaths::MEASURED,
             None if part == "restraints" => paths.restraints = true,
             None if part == "restrained" => paths = ForearmPaths::RESTRAINED,
+            None if part == "restrained-jr11" => paths = ForearmPaths::RESTRAINED_JR11,
+            None if part == "ring" => paths.ring = Some(RING_NET_RESTRAINED),
+            None if part == "whole-ring" => paths.ring = None,
             Some(("seat", text)) => paths.seat_height = mm(text),
             Some(("pron", text)) => paths.seat_rotation[1] = mm(text) / sixty,
             // Rising by MM in supination (a negative angle) is a slope of -MM / 60°.
@@ -34,7 +45,7 @@ pub fn paths() -> ForearmPaths {
             _ => panic!("FOREARM_PATHS: unknown part `{part}`"),
         }
     }
-    paths
+    Some(paths)
 }
 
 /// Joint round 11: in `solitro2021`'s rig (full, PMC8178616) the forearm was
