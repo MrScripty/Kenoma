@@ -172,6 +172,11 @@ pub enum InterfaceLaw {
     Bonded,
     /// No separation; slip resisted by the tangential law.
     Sliding(Tangential),
+    /// Tissue round 18: frictionless contact. The point is kept from going
+    /// into B's side beyond its rest gap (`½ k A min(0, g − g₀)²`) and is
+    /// free to slide and to lift off: a membrane laid on a body that can
+    /// press on it but not pull it ([`super::membrane_body`]).
+    Touching,
 }
 
 /// An interface's law and its penalty.
@@ -568,6 +573,13 @@ impl SharedInterface {
                     response.slope += offset * (point.area * law.slope_over_slip);
                 }
             }
+            InterfaceLaw::Touching => {
+                if let Some(reading) = reading {
+                    let stretch = (reading.gap - point.rest_gap).min(0.0);
+                    response.energy = 0.5 * k * point.area * stretch * stretch;
+                    response.slope = reading.direction * (k * point.area * stretch);
+                }
+            }
         }
         response
     }
@@ -686,7 +698,9 @@ impl SharedInterface {
                         Some(reading.triangle),
                         match self.settings.law {
                             InterfaceLaw::Bonded => 0.0,
-                            InterfaceLaw::Sliding(_) => reading.gap - point.rest_gap,
+                            InterfaceLaw::Sliding(_) | InterfaceLaw::Touching => {
+                                reading.gap - point.rest_gap
+                            }
                         },
                     ),
                     None => (Vector3::zeros(), at, None, 0.0),
@@ -729,6 +743,8 @@ impl SharedInterface {
                         .norm()
                 }
                 InterfaceLaw::Sliding(_) => traction.gap.abs(),
+                // An open gap is allowed; only a point pressed in counts.
+                InterfaceLaw::Touching => (-traction.gap).max(0.0),
             };
             load.largest_gap = load.largest_gap.max(gap);
         }
@@ -824,6 +840,7 @@ impl EnergyTerm for SharedInterface {
                     });
                     (normal, response.slope - normal)
                 }
+                InterfaceLaw::Touching => (response.slope, Vector3::zeros()),
             };
             for (node, share) in &normal_shares {
                 gradient[*node] += normal_slope * *share;
@@ -836,7 +853,7 @@ impl EnergyTerm for SharedInterface {
             };
             let anchor_block = match self.settings.law {
                 InterfaceLaw::Bonded => Some(Matrix3::identity() * (k * point.area)),
-                InterfaceLaw::Sliding(Tangential::Free) => None,
+                InterfaceLaw::Sliding(Tangential::Free) | InterfaceLaw::Touching => None,
                 InterfaceLaw::Sliding(Tangential::Saturating { stiffness, limit }) => {
                     let slip = response.offset.norm();
                     let law = SaturatingShear::at(slip, stiffness, limit);
@@ -851,11 +868,18 @@ impl EnergyTerm for SharedInterface {
             if let Some(block) = anchor_block {
                 add_outer(matrix, &anchor_shares, &block);
             }
-            if let (InterfaceLaw::Sliding(_), Some(reading)) =
+            let pressed = |reading: &Reading| match self.settings.law {
+                InterfaceLaw::Touching => reading.gap - point.rest_gap < 0.0,
+                _ => true,
+            };
+            if let (InterfaceLaw::Sliding(_) | InterfaceLaw::Touching, Some(reading)) =
                 (self.settings.law, response.reading.as_ref())
             {
-                let block = reading.direction * reading.direction.transpose() * (k * point.area);
-                add_outer(matrix, &normal_shares, &block);
+                if pressed(reading) {
+                    let block =
+                        reading.direction * reading.direction.transpose() * (k * point.area);
+                    add_outer(matrix, &normal_shares, &block);
+                }
             }
         }
         Ok(energy)
@@ -875,14 +899,19 @@ impl SharedInterface {
                 self.patch.add_shares(triangle, weights, -1.0, &mut shares);
                 lists.push(merge(shares).into_iter().map(|(node, _)| node).collect());
             };
-            if self.settings.law != InterfaceLaw::Sliding(Tangential::Free) {
+            if !matches!(
+                self.settings.law,
+                InterfaceLaw::Sliding(Tangential::Free) | InterfaceLaw::Touching
+            ) {
                 add(point.anchor.0, point.anchor.1);
             }
             let held = self
                 .held
                 .as_ref()
                 .and_then(|held| held.get(index).copied().flatten());
-            if let (InterfaceLaw::Sliding(_), Some(pairing)) = (self.settings.law, held) {
+            if let (InterfaceLaw::Sliding(_) | InterfaceLaw::Touching, Some(pairing)) =
+                (self.settings.law, held)
+            {
                 add(pairing.triangle, pairing.weights);
             }
         }

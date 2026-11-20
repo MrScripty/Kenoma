@@ -384,7 +384,7 @@ fn weighted_mean(pairs: &[(f64, f64)]) -> f64 {
 impl StressRecorder {
     /// The recovery operators of every body of `arm`.
     pub fn new(arm: &TissueArm) -> Result<Self, TissueStressError> {
-        let recoveries = (0..arm.tissue.body_count())
+        let recoveries = (0..arm.bodies.len())
             .map(|index| {
                 let body = arm
                     .tissue
@@ -408,7 +408,7 @@ impl StressRecorder {
 
     /// Each body's bricks and fills, for [`StressRecording::with_lattice`].
     pub fn lattices(arm: &TissueArm) -> Result<Vec<BrickLattice>, TissueStressError> {
-        (0..arm.tissue.body_count())
+        (0..arm.bodies.len())
             .map(|index| {
                 let body = arm
                     .tissue
@@ -435,7 +435,7 @@ impl StressRecorder {
         q: &DVector<f64>,
         activations: &[f64],
     ) -> Result<Vec<BodyStress>, TissueStressError> {
-        let count = arm.tissue.body_count();
+        let count = arm.bodies.len();
         if activations.len() != count {
             return Err(TissueStressError::WrongLength {
                 what: "activations",

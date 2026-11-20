@@ -116,7 +116,8 @@ impl CoupledTissue {
     /// nodes further than `reach` from the surface are left out. Its
     /// penalty is the contact penalty between bodies. A sliding interface
     /// is held against the plane through each node's closest point and
-    /// paired again at the start of every solve. Returns how many nodes
+    /// paired again at the start of every solve, as is a touching one
+    /// ([`InterfaceLaw::Touching`]). Returns how many nodes
     /// were paired.
     pub fn add_slide(
         &mut self,
@@ -174,7 +175,7 @@ impl CoupledTissue {
                 reach,
             },
         )?;
-        if matches!(law, InterfaceLaw::Sliding(_)) {
+        if matches!(law, InterfaceLaw::Sliding(_) | InterfaceLaw::Touching) {
             interface.renew(&group.x)?;
         }
         let paired = interface.points.len();
@@ -202,7 +203,7 @@ impl CoupledTissue {
     pub(super) fn hold_slides(&mut self, shapes: &[Vec<Vector3<f64>>]) -> Result<(), CoupledError> {
         for index in 0..self.slides.len() {
             let slide = &self.slides[index];
-            if !matches!(slide.interface.settings.law, InterfaceLaw::Sliding(_)) {
+            if matches!(slide.interface.settings.law, InterfaceLaw::Bonded) {
                 continue;
             }
             let Some(shape) = shapes.get(self.place[slide.membrane].0) else {

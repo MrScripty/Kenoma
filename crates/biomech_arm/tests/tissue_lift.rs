@@ -155,6 +155,8 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
             (settings.bind_reach, settings.bind_reach_everywhere) =
                 common::bind_reach(settings.bind_reach);
+            // Tissue round 18: `TISSUE_FASCIA` builds the fascia's membranes.
+            settings.fascia = common::fascia(settings.fascia)?;
             settings
         },
         &SolveSettings {
@@ -938,6 +940,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         in_muscle * 1e3,
         settling.elapsed().as_secs_f64()
     );
+    print_fascia(&elbow, "after the first balance")?;
     let plan = plan();
     let resting = elbow.activations.clone();
     let turning = Instant::now();
@@ -1557,8 +1560,59 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         deepest_bone < PENETRATION_TOLERANCE && deepest_muscle < PENETRATION_TOLERANCE,
         "a contact point went {deepest_bone} m into bone or {deepest_muscle} m into a muscle"
     );
+    print_fascia(&elbow, "at the end")?;
     // Muscles that are not kept apart overlap; by how much is printed above
     // and is not asserted.
+    Ok(())
+}
+
+/// The fascia's membranes (tissue round 18), when built: for each membrane
+/// and each body it lies on, the pressure across the interface (mean over
+/// the reference area, and the largest), the largest slip and the largest
+/// gap beyond the rest gap.
+fn print_fascia(elbow: &TissueElbow, when: &str) -> TestResult {
+    let facts = &elbow.bodies.fascia;
+    if facts.membranes.is_empty() {
+        return Ok(());
+    }
+    println!("fascia {when}:");
+    for membrane in &facts.membranes {
+        println!(
+            "  {} (body {}): {} nodes, {} triangles, {:.1} cm², {} bound to bone, built stretched \
+             {:.4}–{:.4} round the limb",
+            membrane.name,
+            membrane.body,
+            membrane.nodes,
+            membrane.triangles,
+            membrane.area * 1e4,
+            membrane.bound,
+            membrane.prestretch.0,
+            membrane.prestretch.1
+        );
+    }
+    const MMHG: f64 = 133.322;
+    for (membrane, onto, points) in elbow.bodies.tissue.slide_tractions()? {
+        let area: f64 = points.iter().map(|p| p.area).sum();
+        let mean = points.iter().map(|p| p.pressure * p.area).sum::<f64>() / area.max(1e-30);
+        let largest = points.iter().map(|p| p.pressure).fold(f64::MIN, f64::max);
+        let slip = points.iter().map(|p| p.slip.norm()).fold(0.0, f64::max);
+        let gap = points.iter().map(|p| p.gap.abs()).fold(0.0, f64::max);
+        let name = elbow
+            .bodies
+            .bodies
+            .get(onto)
+            .map_or("?", |body| body.name.as_str());
+        println!(
+            "  membrane {membrane} on {name}: {} points, {:.1} cm²; pressure mean {:.2} mmHg, \
+             largest {:.2} mmHg; largest slip {:.2} mm, largest gap {:.3} mm",
+            points.len(),
+            area * 1e4,
+            mean / MMHG,
+            largest / MMHG,
+            slip * 1e3,
+            gap * 1e3
+        );
+    }
     Ok(())
 }
 

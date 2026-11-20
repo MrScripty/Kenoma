@@ -1,7 +1,8 @@
 //! A membrane on nodes of its own round a body (tissue round 18,
 //! `biomech::tissue::membrane_body`): a sleeve built stretched round its
 //! hoop presses on a cylinder of rubber as Laplace's law says, and slides
-//! along it when the interface is frictionless where a bonded one holds it.
+//! along it when the interface is frictionless (tied normal, or contact that
+//! may lift off) where a bonded one holds it.
 //!
 //! The scene: a stiff cylinder of rubber (shear modulus 1 MPa) 10 mm in radius and 60 mm long along z,
 //! bound at both ends to a fixed link; round its middle 40 mm a sleeve of 24
@@ -152,9 +153,12 @@ fn hoop(point: &Vector3<f64>) -> Vector3<f64> {
     Vector3::new(-point.y, point.x, 0.0).normalize()
 }
 
-/// The tissue with the sleeve on it, its interface of law `law`; returns it
-/// with the sleeve's index and its nodes as built.
-fn scene(law: InterfaceLaw) -> Result<(CoupledTissue, usize, Vec<Vector3<f64>>), Box<dyn Error>> {
+/// The tissue, the sleeve's index among its bodies, and the sleeve's nodes
+/// as built.
+type Scene = (CoupledTissue, usize, Vec<Vector3<f64>>);
+
+/// The tissue with the sleeve on it, its interface of law `law`.
+fn scene(law: InterfaceLaw) -> Result<Scene, Box<dyn Error>> {
     let mut tissue = CoupledTissue::new(vec![cylinder()?], Vec::new(), &[], &[], settings())?;
     let mut built = Vec::new();
     for ring in 0..RINGS {
@@ -219,6 +223,7 @@ fn a_prestretched_sleeve_presses_by_laplace_and_slides_where_frictionless() -> T
     let mut predicted = 0.0;
     for law in [
         InterfaceLaw::Sliding(Tangential::Free),
+        InterfaceLaw::Touching,
         InterfaceLaw::Bonded,
     ] {
         let (mut tissue, sleeve, built) = scene(law)?;
@@ -289,11 +294,13 @@ fn a_prestretched_sleeve_presses_by_laplace_and_slides_where_frictionless() -> T
         assert!(points.iter().all(|p| p.shear.norm() < 1e-9));
     }
     println!(
-        "free end: moved {:.4} mm frictionless, {:.4} mm bonded; slipped over the cylinder {:.4} mm frictionless, {:.6} mm bonded; the plane-stress shortening {:.4} mm",
+        "free end: moved {:.4} mm frictionless, {:.4} mm touching, {:.4} mm bonded; slipped over the cylinder {:.4}, {:.4} and {:.6} mm; the plane-stress shortening {:.4} mm",
         moved[0] * 1e3,
         moved[1] * 1e3,
+        moved[2] * 1e3,
         slips[0] * 1e3,
         slips[1] * 1e3,
+        slips[2] * 1e3,
         predicted * 1e3
     );
     // Built stretched round the hoop, the sleeve's matrix shortens it along
@@ -306,6 +313,9 @@ fn a_prestretched_sleeve_presses_by_laplace_and_slides_where_frictionless() -> T
     // because the bonded sleeve moves with the rubber's own surface; the
     // slip over the surface is the measure of sliding.)
     assert!(slips[0] > predicted, "{slips:?} against {predicted}");
-    assert!(slips[1] < 0.02 * slips[0], "{slips:?}");
+    // Touching (frictionless contact that may lift off) presses and slides
+    // as the tied normal does on a sleeve that presses everywhere.
+    assert!((slips[1] / slips[0] - 1.0).abs() < 0.02, "{slips:?}");
+    assert!(slips[2] < 0.02 * slips[0], "{slips:?}");
     Ok(())
 }
