@@ -1147,3 +1147,24 @@ The tissue curl's bodies now bind the brachialis's tendon at its enthesis (the d
 - **Where a tendon's attachment to bone is described** (the tissue chapters on attachments and lattices): a tendon is held at its enthesis, the footprint itself; binding the whole cubes that hold a footprint bound the brachialis over the coronoid and the joint capsule, and at 90° moved its pull 10 mm toward the elbow's axis (16.7 against 26.3 mm; measured 26 ± 3 mm, `murray2002`). On 8, 6 and 5 mm cubes the enthesis gives the same lever.
 - **A future chapter on the labelled volume:** the filler keeps a minimum round the neurovascular bundles (vessels and nerve trunks with a 0.5 mm sheath), within the measured filler share; the volume curl still does not complete (stopped at 79.8°).
 - **Glossary** (check first): **enthesis** (where a tendon or ligament attaches to bone).
+
+## From joint round 12 (the ring counted once, the restrained forearm as the default, ulnar variance; `reports/joint-round12.md`)
+
+- **`joints/real-elbow.md`, the forearm-as-load-path paragraph.** The paths are now the seated elbow's default. Apply joint round 11's items above, then:
+  - Say that the forearm now carries a hand load through the radius, the membrane's central band and the wrist's ulnar path. The radius slides on the ulna. The oblique fibres and the annular ligament hold it against being pulled towards the hand.
+  - Replace any figures for the rigid forearm with the default's:
+    - Kahmann's potted rig: **50.4 %** through the radius (was 44.6 %);
+    - Roth's valgus secant with the slides free: **1.38 N·m/°** (was 1.50);
+    - Solitro's slopes: unchanged (1.79, 0.99).
+  - Add, as a known disagreement: in a hand-loaded rig like Smithson's the model sends **73.8 %** through the radial head, against 57.8 ± 13.0 %. The membrane hands back too little because the head starts seated. A cadaver's head may start 1–2 mm low (68.8 % at 1 mm).
+- **`joints/real-elbow.md` (or wherever the radial head's play is described), the ring.**
+  - "The ring's stiffness is the whole joint's measured secant" becomes: the ring carries what the forearm's fibres do not.
+  - Fitted to `biewener2019` with the fibres built, it is 16.8 N/mm forwards, 24.1 backwards and 52.6 sideways, against the whole joint's 25.8 / 25.8 / 57.1.
+  - A teaching point, **counting a restraint once**: a structure measured as part of a whole must not be counted again when it is built on its own.
+- **The wrist (where the TFCC or the wrist's load split is described).**
+  - The atlas's ulna reaches about 5 mm further past the radius than in healthy wrists: +4.3 mm against −0.9 (healthy CT −1.6 ± 1.5 mm).
+  - The model's split is prescribed, so no number changes.
+  - A split computed from the atlas's bones would send several times the measured ulnar share (`palmer1984`: 18 % at neutral variance, about 42 % at +2.5 mm).
+- **Glossary** (check `glossary/joints.md` first):
+  - **ulnar variance**: how far the ulna's head reaches towards the hand compared with the radius's joint surface, positive when the ulna is longer. It is about 0 to −2 mm in healthy adults, and larger in pronation and in a grip.
+  - **TFCC (triangular fibrocartilage complex)**: the disc and ligaments over the ulna's head. They carry part of the wrist's load to the ulna and hold the distal radio-ulnar joint. Its disc is thinner when the ulna is longer.

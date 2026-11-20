@@ -1716,3 +1716,34 @@ On `worktree-agent-af5feed5ad8577230` (base `58c8da5b`, merged up to `496428d4` 
 - **Checks:** workspace (merged `496428d4`) 1,293 passed, 18 failed, all the base's (the tissue's is the triceps body); clippy clean on the three crates; `arm_volume --check` passes; builder outputs rebuilt on the merged base; `./book/build.sh` built; labcheck 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From tissue round 17".
 - **For the owner:** the triceps test's lattice; whether the bundles' filler stays in the committed volume rules before a volume curl completes; letting the vessels displace the muscles drawn over them; `bae2021` to register.
+
+## 2026-11-19 — Joint round 12 (lane J): the ring counted once, the restrained forearm as the default, ulnar variance
+
+On `worktree-agent-a22d017d57ff59c14` (base `35c96987`, joint round 11 merged; `556b43eb` merged before the checks). Report: `reports/joint-round12.md`. One helper agent did the ulnar-variance literature.
+
+- **Biewener's 1.24 mm explained.** The double count was R16's ring spring against the membrane's and the restraints' rods. The ring spring is `biewener2019`'s whole-joint secant, measured with the forearm's ligaments in place, and the rods carried 15.6 N of the 40 N. The annular capture carried 0.1–0.2 N; it is not double-counted along the axis either.
+- **Built: the ring net of the fibres** (`RingNet`, `RING_NET_RESTRAINED`, `AnnularSpring::signed`). Each sense is fitted to its own measured travel with the fibres built: anterior 16.8, posterior 24.1, lateral 52.6 N/mm. Biewener reads 1.50 / 0.70 / 1.60 mm (pass; band unchanged). Joint round 11's version is `RESTRAINED_JR11`.
+- **Default changed:** the seated elbow builds `ForearmPaths::RESTRAINED` (`ElbowOptions::forearm` is now an `Option`; `default_forearm`). The atlas elbow and the labs are unchanged. On the like-for-like tests it matches or beats the rigid forearm:
+  - T4k 50.4 % (rigid 44.6);
+  - Solitro 1.79 / 0.99 (same);
+  - Roth, slides free, 1.38 pass (1.50 FAIL);
+  - T1 in Kahmann's rig 17.1° (18.2°);
+  - Biewener pass (pass).
+- **T4h is a known model disagreement:** 73.8 % against 44.8–70.8 (the rigid forearm 30.0 %).
+  - The membrane hands back 2–9 % against Pfaeffle's 19 %, because the seated head bears within the band's toe.
+  - A head starting 1 mm low gives 68.8 % (pass). Not adopted: no source for Smithson's mounting.
+- **Ulnar variance.**
+  - The atlas reads +4.06 to +5.02 mm under every variant of the rule, 5.0–6.5 mm above Andreassen's wrists.
+  - That is above mean + 2 SD on radiographs (+0.2 ± 1.6) and on 3-D CT (men −1.9 ± 1.5).
+  - The wrist's ulnar path's entry point moves 5.15 mm towards the elbow (`ULNAR_VARIANCE_CORRECTION`); no force changes.
+  - The bones' meshes are for the owner. The MULTIS wrist reading did not work and is not used.
+- **Data requests:** `yamazaki2024` (widened), `christensen1968`, and an adult annular-ligament pull-out study.
+- **Checks:**
+  - elbow suites rounds 3, 4, 5, 8 and 9: the same failing test functions as before, with the verdicts in the report;
+  - `real_elbow_seating`: the three non-ignored tests pass once a held rotation is handled;
+  - workspace: the report's section 4;
+  - clippy clean;
+  - `./book/build.sh` built;
+  - labcheck: 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 12".
+- **For the owner:** which bone carries the ulnar variance; the play's pivot at the distal radio-ulnar joint; T4h's rig.

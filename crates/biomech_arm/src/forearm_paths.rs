@@ -13,7 +13,9 @@
 //!
 //! - **the radius's axial slide** on the ulna (`radius_axial`), held by the
 //!   radio-ulnar complex that remains when the membrane is cut (the TFCC and
-//!   the distal radio-ulnar joint's ligaments, with the annular ligament): a
+//!   the distal radio-ulnar joint's ligaments; not the annular ligament,
+//!   which gives no elastic resistance to the head riding up out of its
+//!   ring, joint round 12): a
 //!   linear spring along the axis at the ulnar head, 11.75 N/mm, **derived**
 //!   from `shepard2001jor` (abstract): with the membrane cut, 25 N on the
 //!   wrist closed a 2 mm radiocapitellar gap; of it 94 % enters the radius in
@@ -57,9 +59,16 @@
 //!   restraint: `shepard2001jbjs` (abstract) found its force fall to 0 as the
 //!   radius was shortened 6 mm, because the band slackens.
 //!
-//! All are off by default: with every option off the elbow is built exactly
-//! as before. [`ForearmPaths::MEASURED`] switches joint round 10's on with the
-//! measured seat; [`ForearmPaths::RESTRAINED`] adds the distal restraints.
+//! - **the ring net of the forearm's fibres** (`ring`, joint round 12): the
+//!   proximal radio-ulnar joint's ring spring fitted to `biewener2019` with
+//!   the fibres above built, so that each restraint is counted once
+//!   ([`RingNet`]).
+//!
+//! With every option off the elbow is built exactly as before.
+//! [`ForearmPaths::MEASURED`] switches joint round 10's on with the measured
+//! seat; [`ForearmPaths::RESTRAINED`] adds the distal restraints and the net
+//! ring, and since joint round 12 is the seated elbow's default
+//! (`crate::real_elbow::ElbowOptions::default_forearm`).
 
 use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
 use nalgebra::{Vector3, Vector6};
