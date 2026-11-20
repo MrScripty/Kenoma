@@ -61,7 +61,53 @@ Toggle `BodySettings::fascia` (`FasciaParts`: `sleeve`, `septa`, `forearm`, `lac
 - `TissueArm::fascia` keeps what was built; `tissue_lift.rs` prints each membrane and, for each body it lies on, the mean and largest pressure, largest slip and gap, after the first balance and at the end. The stress recorder (`tissue_stress.rs`, three lines) reads the muscle bodies only.
 
 
-__CURLS__
+## 3. The 2 kg curls with the fascia
+
+Every curl: `tissue_lift.rs`, `measure_the_tissue_elbow_curling_a_two_kilogram_weight` (measure profile, `--features biomech/parallel`), 8 threads, `nice -n 10`, `TISSUE_VERBOSE=1`, recording to `target/runs/`; base `556b43eb` (with the helper's volume merge for the last). The comparison is tissue round 17's default, recorded on its merged base (`496428d4`); this round's base adds only round 17's merge, and the fascia-free path is unchanged.
+
+| | Round 17 default (no fascia) | **A. Sleeve** (`TISSUE_FASCIA=sleeve`) | **B. Sleeve and septa** (`septa`) | **C. And the forearm fascia with the lacertus** (`all`) |
+|---|---|---|---|---|
+| Claim | MET, 110.2°, 0.07° off | **MET**, 110.1°, 0.08° off (0.030 rad/s) | **MET**, 110.2°, 0.06° off (0.030 rad/s) | MET by its claim, 110.2°, 0.11° off (0.066 rad/s) |
+| Largest stray: lead-in; from the move's start | 1.28°; 1.01° | 1.30°; 1.03° | 1.31°; 1.14° | 1.35°; **2.95°** |
+| At the end: wanted; model-error estimate; tissue; line muscles in the same state | 6.61; −12.84; 5.78; 18.41 N·m | 6.71; −14.59; 5.74; 20.14 N·m | 6.74; −14.86; 5.71; 20.43 N·m | 6.36; **−35.03**; 4.93; **39.51** N·m |
+| Brachialis at the end: activation; pull, its line's | 0.502; 157.9, 367.3 N | 0.545; 172.4, 399.3 N | 0.553; 174.4, 404.6 N | **1.000**; 319.0, 724.7 N |
+| Into bone; between paired muscles (1 mm limits) | 0.40; 0.40 mm | 0.40; 0.67 mm | 0.40; 0.82 mm | 0.40; 0.58 mm |
+| Deepest overlap of any two (unpaired) | 0.68 mm (brachioradialis in biceps long) | **4.95 mm** (biceps short in triceps medial, 1.25 s) | **5.27 mm** (the same, 1.40 s) | 4.52 mm (the same, 1.30 s) |
+| Fibres; passive structures and contacts stored | 12.12; 1.02 J | 12.42; 1.34 J | 12.49; 1.36 J | 19.92; **8.78 J** |
+| Stored energy changed in place by the contact updates and the membranes' re-pairings | (not quoted) | +11.73 J | +8.67 J | +15.10 J |
+| On the skeleton: tissue, line muscles; skeleton gained; unaccounted | 10.22, 0.93; 10.448; −0.0001 J | 10.18, 0.96; 10.449; −0.0001 J | 10.18, 0.96; 10.447; −0.0001 J | 9.74, 1.38; 10.453; −0.0001 J |
+| Newton iterations (a solve) | 8,043 (15.3) | 14,026 (22.4) | 11,957 (20.3) | 12,561 (21.9) |
+| Steps; whole run; memory | 1,376 s; 1,518 s; 402 MB | 3,519 s; 3,743 s; 537 MB | 2,619 s; 2,839 s; 533 MB | 2,737 s; ~2,960 s; 543 MB |
+
+The membranes' interfaces, after the first balance and at the end (measured; mean pressure over each interface's reference area, mmHg):
+
+| Membrane on | A: start → end | B: start → end | C: start → end |
+|---|---|---|---|
+| biceps long | 3.5 → 41.9 | 2.2 → 35.6 | 2.2 → 57.6 |
+| biceps short | 3.3 → 25.3 | 3.1 → 22.9 | 3.1 → 41.9 |
+| brachialis | 4.5 → 23.8 | 3.9 → 26.1 | 3.8 → 28.9 |
+| triceps long; lateral; medial | 2.4, 2.0, 1.0 → 23.6, 16.2, 96.6 | 1.9, 2.1, 1.9 → 12.6, 10.6, 63.6 | 1.8, 2.1, 2.0 → 16.7, 17.2, 73.1 |
+| forearm fascia on brachioradialis; pronator teres; ECRL | — | — | 2.9, 13.5, 1.9 → 69.2, 36.3, 45.0 |
+| largest slip over a body | 60–64 mm (biceps) | 61–65 mm | 64–69 mm |
+
+Peaks are 10–30 times the means (233 mmHg at the start, up to 2,139 mmHg at the end on the triceps's medial head): a node carries the pressure of its whole area, and the hull's corners carry the hoop tension's turn **(judgement: a finer ring would spread them)**. Built: the arm sleeve 736 nodes, 1,408 triangles, 444 cm², 41 nodes bound; with the septa 776 nodes, 1,484 triangles, 588 cm², 81 bound; the forearm fascia 515 nodes, 964 triangles, 212 cm² with the lacertus's 6.5 cm², 38 bound; the lacertus's three bonded nodes on the long head's common tendon. (With the septa, a sleeve node at a septum's outer edge counts the septum's triangles in its area, so those interfaces' areas and the means over them are inflated by up to 50 %; noted, not corrected.)
+
+**Against measurements.**
+- **Resting pressure** (R14g2 2.2: 8 mmHg, range 2–15, `rydholm1983`, `blangsted2005`): after the first balance the sleeve holds **1.0–4.5 mmHg** on the bodies (built for 8 mmHg by Laplace; the bodies give way and the hull's grooves lift off). Inside the measured range for most bodies, below its centre.
+- **During contraction** (`blangsted2005`, `vedsted2006`: 30–49 mmHg in biceps at 10 % of MVC, 42 at 20 %, mid-belly; less beneath the fascia, `sejersted1984`): at the end of A and B, with biceps at 0.26 activation, **23–42 mmHg** beneath the sleeve over biceps and brachialis. Of the measured order, not a test of it **(judgement)**.
+
+**Readings.**
+- **A and B meet the claim and pass the curl's checks** (contact within its limits; the skeleton's energy accounted for to 0.0001 J). The stray and the model-error estimate move little (1.01 → 1.03 and 1.14°; −12.8 → −14.6 and −14.9 N·m), the bodies deliver about what they did (5.7 against 5.8 N·m at the end), and the brachialis is driven a little harder (0.55 against 0.50).
+- **What gets worse:** the iterations (1.5–1.7 times), the time (about twice; the machine was also busier), the energy the re-pairings and contact updates put in place (8.7–11.7 J; P5 measured 0.3–2.2 J a curl for the contact alone; this round did not separate the two), and **the deepest overlap of an unpaired pair: the short head of biceps in the triceps's medial head, 5 mm** (round 17: 0.68 mm). That pair is not among the 19 kept apart (their surfaces are more than a cube apart in the atlas pose), and it is the pair tissue round 16 found 13 mm deep with the medial septum's band: the sleeve's pressure drives the two compartments together on the medial side where nothing separates them **(judgement)**. The septa as built do not touch the muscles, so they do not stop it.
+- **C (the forearm fascia and the lacertus) is met by its claim only:** the elbow lags 2.95° in the move, the passive structures store 8.8 J (1.4 without), the controller's estimate of the model's error is −35 N·m and the brachialis ends at full activation. The forearm fascia, bound to the humerus at its top ring and along the ulna, and wrapping the forearm's bodies, resists flexion **(judgement: its top ring is bound across the joint; the real fascia there is continuous with the brachial fascia and the epicondylar origins, which this construction does not have)**. It is the area-binding verdict of round 17 again: met, every other measure worse.
+
+**Defaults (the owner's rule: met and its checks pass):**
+- **The sleeve and the septa are the default** (`tissue_fascia::DEFAULT_PARTS` in `BodySettings::with_spacing`; built only when every body of the definition is, so measurements of bodies alone are unchanged; the builder's relaxation never builds them). `TISSUE_FASCIA=none` restores the bodies as before.
+- **The forearm fascia with the lacertus stays a toggle** (`TISSUE_FASCIA=all`).
+- The default recording, `models/arm/recordings/elbow-curl.kenrun`, is __RECORDING__.
+
+**Runs not completed, reported:** the first sleeve curl with the tied normal, stopped after its first balance (section 2.1); a forearm-fascia curl stopped after its first balance when it was found the lacertus had not been built (the short head's body ends 25 mm above the elbow's centre; the band is now bonded to the long head's common tendon).
+
 
 ## 4. Vessels displacing the muscles (the volume's rules)
 
