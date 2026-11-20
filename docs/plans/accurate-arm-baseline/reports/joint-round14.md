@@ -3,7 +3,7 @@
 Written on 2026-11-19 by one delegated implementation task (lane J), on branch `worktree-agent-a8e0e177a7caea80f`. The base was `feature/accurate-arm-baseline` at `31e0a0fe` (joint round 13 merged). Source: `joint-round13.md` section 5, with `joint-round12.md`, `r18d-wrist-druj.md` and `r19a-carpal-kinematics.md`.
 
 **Labels.**
-- **Measured** numbers come from this round's runs (logs in this worktree's `tmp/runs/`, not committed).
+- **Measured** numbers come from this round's runs (logs not kept; the numbers are quoted here).
 - **Computed here** marks `tools/research/jr14/` (output committed as `out_*.txt`).
 - **Derived** marks a value computed from sourced values plus a stated assumption.
 - **(judgement)** marks a reading of the evidence.
