@@ -2,8 +2,9 @@
 //! membranes on nodes of their own (tissue round 18;
 //! [`biomech::tissue::membrane_body`]).
 //!
-//! Each part is a toggle ([`FasciaParts`], `BodySettings::fascia`); with
-//! every part off nothing here runs and the tissue is built as before.
+//! Each part is a toggle ([`FasciaParts`], `BodySettings::fascia`); the
+//! sleeve and the septa are on by default ([`DEFAULT_PARTS`]). With every
+//! part off nothing here runs and the tissue is built as before.
 //!
 //! # The brachial sleeve ([`FasciaParts::sleeve`])
 //!
@@ -140,6 +141,18 @@ impl FasciaParts {
         Some(parts)
     }
 }
+
+/// The parts built by default (`BodySettings::with_spacing`): the brachial
+/// sleeve and the septa, whose 2 kg curls met with their checks passing
+/// (tissue round 18). The forearm's fascia with the lacertus is not: its
+/// curl met its claim but strayed 2.95° and drove the brachialis to full
+/// activation (the report, section 3).
+pub const DEFAULT_PARTS: FasciaParts = FasciaParts {
+    sleeve: true,
+    septa: true,
+    forearm: false,
+    lacertus: false,
+};
 
 /// Nodes round each ring.
 pub const RING_NODES: usize = 32;

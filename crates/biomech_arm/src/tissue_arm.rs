@@ -304,8 +304,11 @@ pub struct BodySettings {
     pub bind_reach_everywhere: bool,
     /// Tissue round 18: the deep fascia, the septa and the bicipital
     /// aponeurosis as membranes on nodes of their own
-    /// ([`crate::tissue_fascia`]). None in [`Self::with_spacing`]: the
-    /// bodies are then built as before.
+    /// ([`crate::tissue_fascia`]), built only when every body of the
+    /// definition is. [`crate::tissue_fascia::DEFAULT_PARTS`] in
+    /// [`Self::with_spacing`]: the brachial sleeve and the septa (tissue
+    /// round 18's 2 kg curls with them met: 0.08° and 0.06° off at the end);
+    /// none builds the bodies as before.
     pub fascia: crate::tissue_fascia::FasciaParts,
 }
 
@@ -336,12 +339,7 @@ impl BodySettings {
             bind_by_area: None,
             bind_reach: Some(ENTHESIS_REACH),
             bind_reach_everywhere: false,
-            fascia: crate::tissue_fascia::FasciaParts {
-                sleeve: false,
-                septa: false,
-                forearm: false,
-                lacertus: false,
-            },
+            fascia: crate::tissue_fascia::DEFAULT_PARTS,
         }
     }
 }
