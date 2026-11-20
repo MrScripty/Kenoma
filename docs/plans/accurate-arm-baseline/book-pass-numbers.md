@@ -1085,6 +1085,89 @@ These apply on top of the items "From shoulder round 4", which the book has not 
 - **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab. Step 2's range is now **0.42 to 0.69** (round 4: 0.43 to 0.70; the chapter 0.44 to 0.71), and M1 raising sideways is 0.45 in the lab against the chapter's 0.43.
 - **Glossary:** **capsule band** (the strip of bone between the cartilage and a cuff tendon's footprint, where the joint capsule attaches), if wanted.
 
+## From carpus round 3 (forearm attachments and wrist paths from research, the pulley check in series; `reports/carpus-round3.md`)
+
+Every elbow-flexor number that involves brachioradialis or pronator teres moves, and so do the wrist numbers that involve APL or ECU. Section 6 of the report lists the quoted tests that were re-measured.
+
+- **`book/src/muscle/retinacula.md`** ("like a pulley", the held cord never beyond its radius): qualify this for the series wrist.
+  - About its own axis the cord is a pulley of radius r.
+  - The row's turn carries the cylinder sideways, so the moment arm is r + a·e·cos β, with a = 0.61 and e = 2.08 mm, and never more than r + 1.27 mm.
+  - ECRB: 10.41 mm straight, 10.96 at most; radius 10.91.
+  - Beside the row the old statement holds exactly.
+- **`book/src/arm/anatomy.md` and `muscle/whole-arm-1d.md`, the elbow moment-arm table:**
+  - brachioradialis now peaks at 76.7 mm at 107° (was 52.0; measured 70–90 mm);
+  - pronator teres now peaks at 15.9 mm at 68° (was 10.5; measured 13–20 mm, at 94–113°).
+  - The sentence that these two "attach closer to the axis than the measured arms" (issue I9) is retired. Say instead how the origins were placed: at Ds from `murray2002`'s law, BR on the far part of its ridge, PT onto the medial intermuscular septum.
+  - BR near extension is now further above the old cadaver arms (about 26 mm at 25°, against 10.3).
+- **Elbow strength (Frey-Law):** 32.0, 47.8, 65.9, 64.6 and 51.0 N·m at 15, 40, 65, 90 and 110° (z −1.81, −1.02, +0.23, +0.34, −0.38). Holzbaur's men: elbow flexion 0.88.
+- **`whole-arm-1d.md`, Garland's wrist moment arms:**
+  - all twelve are now within 2 SD (were ten);
+  - ECU flexion −3.8 mm (was +2.1), held over the triquetrum by the extensor retinaculum;
+  - APL +7.4 mm (was −2.8), held where MRI puts it;
+  - ECU deviation 17.9 mm (was 25.2).
+- **The wrist strength table:**
+  - Delp: flexion 15.0 N·m at 40° of flexion (now within 1 SD), the flexion peak 18.5 at 25° of extension, extension 6.6, radial deviation 9.1, ulnar deviation 6.7 (−1.26 SD, now failing);
+  - across studies: extension −1.64, flexion +1.30, radial deviation +0.85, ulnar deviation −0.21;
+  - Holzbaur's men: wrist flexion 0.86.
+  - Name APL as a flexor driven fully by the strength rule (a judgement).
+- **Fibre lengths:** palmaris longus inserts where its tendon becomes the palmar aponeurosis. It now shortens to 0.378 (was 0.398); the test still fails.
+- **Whole-arm runs and the real elbow's curl** (`atlas_shoulder.rs`, `real_elbow.rs` quotes):
+  - rigid: 0.37°, 9.52 and 8.65 J (with shoulder round 4);
+  - stretching: 0.30°, 10.06, 9.19 and 0.36 J;
+  - the grasped real-elbow curl: fibre work 8.612 and 8.697 J, peak joint force 492 N at 31°.
+- **Spec findings** "Wrist moment arms", "Fibre lengths" and "Anconeus" (`models/arm/spec.toml`): re-measure in the book pass. The anconeus finding is unchanged in substance.
+- **Labs:** held-tendons' readouts are unchanged by this round (ECRB 10.8 and 17.5 mm). The joint-levers and elbow-set labs quote BR's and PT's levers, so check those numbers.
+- **Labs that quote BR's and PT's levers** (tests failing until the book pass):
+  - `joint-levers`: 9 of 9 elbow peaks are now in range;
+  - `fit-to-person`: its "no stature puts brachioradialis and biceps both inside" claim no longer holds, because BR is inside at the atlas size;
+  - `beside-the-bodies`: 46.2 N·m moves;
+  - the real elbow's holding force at 110°: 261.9 N;
+  - `weight-curl` at 8.5 kg: the move now fails at the start (owner first).
+- **After the lead's follow-up:**
+  - deactivation time 0.068 s (`muscle/activation.md`, "What a twitch measures", and every page quoting 75 ms);
+  - weight-curl lab: the too-fast move falls 2.3 N·m short, and its other quotes are re-measured;
+  - wrist strength with APL on the judged thumb rule: flexion across studies +0.81, radial deviation −1.51, Delp radial 7.2 N·m and ulnar 7.3 N·m, Holzbaur's flexion 0.79;
+  - real-elbow curl: 2008 steps.
+## From joint round 11 (the radius's distal restraints, the forearm on CT; `reports/joint-round11.md`)
+
+- **`joints/real-elbow.md`, the forearm-as-load-path paragraph** (only once the paths are the default):
+  - Withdraw "the atlas's bones stand too close for that angle" (joint round 10's item above). On MULTIS CT, the three donors' interosseous gaps over the central band are 0.87–1.47 times the atlas's at the matching rotation. Like the atlas, they narrow to 4.5–11 mm over 50–64 % of the ulna.
+  - Add: the central band holds the radius against riding up, not against being pulled down. It slackens when the radius moves towards the hand (`shepard2001jbjs`). What holds it then are the fibres that run the other way and the annular ligament's grip on the head. The other-way fibres are the oblique cord, the dorsal oblique accessory cord and the distal oblique bundle (`noda2009`, `carrillo2020`).
+  - Add: in Solitro's valgus rig the radius and the ulna were potted together, so the radius could not slide. The model's copy now holds it the same way. With the paths on, the valgus slopes read 1.79 and 0.99 N·m/°, as they do without them.
+- **Glossary** (check `glossary/joints.md` first):
+  - **oblique cord**: a small band from the ulna's tubercle near the coronoid to the radius just below its tuberosity. It runs against the membrane's central band and is present in about half of arms.
+  - **distal oblique bundle**: a band in the membrane's distal part, from the ulna's lower shaft to the radius near the wrist. It is present in about 4 arms in 10.
+- **No chapter number changes with the defaults:** the paths and restraints stay options.
+
+## From tissue round 17 (the brachialis held at its enthesis; `reports/tissue-round17.md`)
+
+The tissue curl's bodies now bind the brachialis's tendon at its enthesis (the default). The recording is re-made on the merged base (`496428d4`). Re-measure every number from the run; these are this round's.
+
+- **`book/src/solving/inertia.md`:106, `solving/line-and-tissue.md`:47, `arm/whole-arm-3d.md`:72 and :121, `arm/limits.md`:54** (the 2 kg tissue curl): MET, peak **110.2°**, **0.07°** from 110° at the end (was 1.06°, still turning back), at most **1.28°** from the path in the lead-in and **1.01°** once moving (was 1.13° and 1.71°); at the end the tissue gives **5.78 N·m** where the line muscles in the same state would give 18.41 N·m (about a third, no longer "less than a quarter"), and the controller's estimate of the model's error is **−12.84 N·m** (was −16.10); **8,043** Newton iterations (15.3 a solve); 0.40 / 0.40 mm; fibres **12.12 J**, on the skeleton **10.22 J** (tissue) and **0.93 J** (line muscles); the 22 line muscles −0.51 to +1.26 N·m at the elbow and +0.30 to +0.49 N·m pronating; a held wrist carries at most 0.63 N·m of flexion and 0.14 N·m of tilt. The sentences saying the measured sizes made the curl end further off than the atlas sizes (0.13°) no longer hold: it now ends closer.
+- **Where a tendon's attachment to bone is described** (the tissue chapters on attachments and lattices): a tendon is held at its enthesis, the footprint itself; binding the whole cubes that hold a footprint bound the brachialis over the coronoid and the joint capsule, and at 90° moved its pull 10 mm toward the elbow's axis (16.7 against 26.3 mm; measured 26 ± 3 mm, `murray2002`). On 8, 6 and 5 mm cubes the enthesis gives the same lever.
+- **A future chapter on the labelled volume:** the filler keeps a minimum round the neurovascular bundles (vessels and nerve trunks with a 0.5 mm sheath), within the measured filler share; the volume curl still does not complete (stopped at 79.8°).
+- **Glossary** (check first): **enthesis** (where a tendon or ligament attaches to bone).
+
+## From joint round 12 (the ring counted once, the restrained forearm as the default, ulnar variance; `reports/joint-round12.md`)
+
+- **`joints/real-elbow.md`, the forearm-as-load-path paragraph.** The paths are now the seated elbow's default. Apply joint round 11's items above, then:
+  - Say that the forearm now carries a hand load through the radius, the membrane's central band and the wrist's ulnar path. The radius slides on the ulna. The oblique fibres and the annular ligament hold it against being pulled towards the hand.
+  - Replace any figures for the rigid forearm with the default's:
+    - Kahmann's potted rig: **50.4 %** through the radius (was 44.6 %);
+    - Roth's valgus secant with the slides free: **1.38 N·m/°** (was 1.50);
+    - Solitro's slopes: unchanged (1.79, 0.99).
+  - Add, as a known disagreement: in a hand-loaded rig like Smithson's the model sends **73.8 %** through the radial head, against 57.8 ± 13.0 %. The membrane hands back too little because the head starts seated. A cadaver's head may start 1–2 mm low (68.8 % at 1 mm).
+- **`joints/real-elbow.md` (or wherever the radial head's play is described), the ring.**
+  - "The ring's stiffness is the whole joint's measured secant" becomes: the ring carries what the forearm's fibres do not.
+  - Fitted to `biewener2019` with the fibres built, it is 16.8 N/mm forwards, 24.1 backwards and 52.6 sideways, against the whole joint's 25.8 / 25.8 / 57.1.
+  - A teaching point, **counting a restraint once**: a structure measured as part of a whole must not be counted again when it is built on its own.
+- **The wrist (where the TFCC or the wrist's load split is described).**
+  - The atlas's ulna reaches about 5 mm further past the radius than in healthy wrists: +4.3 mm against −0.9 (healthy CT −1.6 ± 1.5 mm).
+  - The model's split is prescribed, so no number changes.
+  - A split computed from the atlas's bones would send several times the measured ulnar share (`palmer1984`: 18 % at neutral variance, about 42 % at +2.5 mm).
+- **Glossary** (check `glossary/joints.md` first):
+  - **ulnar variance**: how far the ulna's head reaches towards the hand compared with the radius's joint surface, positive when the ulna is longer. It is about 0 to −2 mm in healthy adults, and larger in pronation and in a grip.
+  - **TFCC (triangular fibrocartilage complex)**: the disc and ligaments over the ulna's head. They carry part of the wrist's load to the ulna and hold the distal radio-ulnar joint. Its disc is thinner when the ulna is longer.
 
 ## From shoulder round 6 (strength pooled and like for like, the head-and-neck wrap, the deltoid's measured shares; `reports/shoulder-round6.md`)
 
@@ -1096,10 +1179,10 @@ These apply on top of the items "From shoulder round 5", which the book has not 
   - New sentence: in a shoulder test the two-joint muscles are driven at 0.3, a judgement (no measurement exists), and biceps at 0.80 in raising the arm forward (measured); the long head of triceps no longer counts as a prime mover of adduction.
   - New sentence: the two strength studies disagree 1.9 times in abduction; pooled by their men, the model holds 0.74 and 1.07 of them with the girdle moving, its leverage taken about the glenohumeral joint.
 - **Same chapter, "Leverage at the shoulder"** (line 276): unchanged values (two wrong signs; the upper infraspinatus 9.4 mm at 28°, round 5's item). New sentence: subscapularis and the lower infraspinatus wrap a head joined to its neck, not the head's sphere alone, so their lines no longer pass under the head through the neck (deepest in the bone 8 mm, was 11.5).
-- **Same chapter, "All seven joints at once"** (lines 322–326): grasp rigid **0.36°, 9.02 J, 8.16 J**, activations upper infraspinatus **0.45**, middle deltoid **0.38**, front deltoid **0.48**; grasp stretching **0.34°, 0.03°, 9.50 J, 8.63 J, tendons 0.30 J** ("0.58 J more work than with rigid tendons" becomes **0.48 J**); welded rigid 0.32°, 9.09 J, 8.22 J; welded stretching 0.41°, 9.61 J, 8.74 J, 0.34 J. "The hardest-working muscles are the middle part of the deltoid" no longer holds: re-read the ranking from the run (the front deltoid 0.48 now leads the shoulder's muscles).
+- **Same chapter, "All seven joints at once"** (lines 322–326; values on the merged base): grasp rigid **0.36°, 8.87 J, 8.00 J**, activations upper infraspinatus **0.45**, middle deltoid **0.38**, front deltoid **0.49**; grasp stretching **0.33°, 0.01°, 9.35 J, 8.48 J, tendons 0.26 J** ("more work than with rigid tendons" becomes **0.48 J**); welded rigid 0.31°, 8.93 J, 8.07 J; welded stretching 0.36°, 9.46 J, 8.59 J, 0.31 J. The ranking of the hardest-working muscles changes: re-read it from the run (the front deltoid, 0.49, now leads the shoulder's muscles).
 - **`book/src/arm/shoulder-girdle.md`:**
   - **Line 73** (Strength): fixed 0.62 / 1.04; moving, about the coordinate, 0.67 / 1.09; about the glenohumeral joint, 0.52 / 1.05 (new); Hughes mean **1.07** (the chapter says 1.26; round 5: 1.12).
-  - **Line 79** ("Built, but not the default"): the strength sentence becomes the like-for-like one (0.52 / 1.05 Holzbaur, 0.85 / 1.08 Hughes, 0.74 / 1.07 pooled); the upper serratus is **0.74** against 0.89 (round 5: 0.70), its insertion now Klein Breteler's too; the moving whole-arm task's passive fibres give up **3.51 J** (round 5: 3.29).
+  - **Line 79** ("Built, but not the default"): the strength sentence becomes the like-for-like one (0.52 / 1.05 Holzbaur, 0.85 / 1.08 Hughes, 0.74 / 1.07 pooled); the upper serratus is **0.74** against 0.89 (round 5: 0.70), its insertion now Klein Breteler's too; the moving whole-arm task's passive fibres give up **3.66 J** (round 5: 3.29).
   - **New paragraph (the one round 5 listed as optional):** why a held-arm test measures the moment about the glenohumeral joint, and that the model now compares that.
 - **`book/src/arm/anatomy.md`**, the deltoid rows: forces 541 / 937 / 503 N (were 393 / 605 / 871); volumes 90.4 / 172.4 / 117.4 cm³.
 - **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab (all moved: deltoid shares and the two-joint rule). Step 2's range is now **0.54 to 0.87** (round 5: 0.42 to 0.69).

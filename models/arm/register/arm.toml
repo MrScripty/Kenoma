@@ -127,11 +127,11 @@ note = "abstract only"
 
 [[parameter]]
 key = "spec.toml:activation.deactivation_time_s"
-value = 0.075
+value = 0.068
 unit = "s"
 quantity = "Deactivation time constant of first-order activation dynamics"
 derivation = "calibrated"
-how = "Re-fitted in the cleanup pass of 2026-11-19 (the owner's ruling: like for like with arney2025's young men). Set so that an evoked twitch of the model's biceps and brachialis (the muscles a current over the biceps reaches, todd2003), in arney2025's posture (shoulder flexed 50 deg, elbow 90 deg, forearm supinated), potentiated by kohn2018's 1.58 (ASSUMPTION: the potentiated active state is capped at full activation, min(1.58 a, 1); register code.toml, AFTER_MAXIMAL_EFFORT), with the excitation pulse (3.4 ms) set so that the peak is 0.201 of the young men's voluntary maximal torque (arney2025's doublet 15.1 N m over their derived 75.3 N m; R19d), relaxes from its peak to half in the same young men's 66.1 ms (arney2025 Table 3: SD 10.6, n 14). The fit (crates/biomech_arm/tests/muscle_dynamics.rs, fit_the_deactivation_time_to_the_young_mens_half_relaxation) gives 0.0746 s, taken as 0.075 s (66.3 ms); with the muscle model's 0.060 s the same twitch relaxes to half in 58.1 ms. Before: 0.085 s (modelling round M-A, 2026-11-16, finding relaxation-slower-than-deactivation), fitted with a twitch of biceps alone, unpotentiated, at 0.228 of the men's pooled maximum, to the young adults' pooled 76.9 ms: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18), (66.1*14 + 105.5*14 + 63*18)/46 (our arithmetic); with the muscle round's like-for-like twitch that value relaxed in 72.0 ms. Before that, 0.060 s (degroote2016, assumed)."
+how = "Re-fitted in carpus round 3 (2026-11-19) to 0.068 s (the fit gives 0.0683 s): brachioradialis and pronator teres, at rest in the elbow during the twitch, moved to their measured attachment distances, and the same twitch then relaxed to half in 69.9 ms at 0.075 s. Before that, re-fitted in the cleanup pass of 2026-11-19 (the owner's ruling: like for like with arney2025's young men). Set so that an evoked twitch of the model's biceps and brachialis (the muscles a current over the biceps reaches, todd2003), in arney2025's posture (shoulder flexed 50 deg, elbow 90 deg, forearm supinated), potentiated by kohn2018's 1.58 (ASSUMPTION: the potentiated active state is capped at full activation, min(1.58 a, 1); register code.toml, AFTER_MAXIMAL_EFFORT), with the excitation pulse (3.4 ms) set so that the peak is 0.201 of the young men's voluntary maximal torque (arney2025's doublet 15.1 N m over their derived 75.3 N m; R19d), relaxes from its peak to half in the same young men's 66.1 ms (arney2025 Table 3: SD 10.6, n 14). The fit (crates/biomech_arm/tests/muscle_dynamics.rs, fit_the_deactivation_time_to_the_young_mens_half_relaxation) gives 0.0746 s, taken as 0.075 s (66.3 ms); with the muscle model's 0.060 s the same twitch relaxes to half in 58.1 ms. Before: 0.085 s (modelling round M-A, 2026-11-16, finding relaxation-slower-than-deactivation), fitted with a twitch of biceps alone, unpotentiated, at 0.228 of the men's pooled maximum, to the young adults' pooled 76.9 ms: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18), (66.1*14 + 105.5*14 + 63*18)/46 (our arithmetic); with the muscle round's like-for-like twitch that value relaxed in 72.0 ms. Before that, 0.060 s (degroote2016, assumed)."
 why = "The measured relaxation of human arm muscle, not the muscle model's assumed constant, matched to the same young men whose doublet share sets the twitch's size; it lies above the muscle model's 0.060 s because the model's twitch relaxes more slowly than activation alone (the fibres are stretched as the tendon recoils). Women and older adults relax more slowly (arney2025: young women 105.5, older men 94.0, older women 109.9 ms); the value is for young men."
 evidence = "several sources"
 
@@ -6793,7 +6793,7 @@ kind = "evidence argues for another value"
 parameters = ["spec.toml:activation.deactivation_time_s"]
 text = "With a deactivation time constant of 60 ms, activation alone halves in 42 ms. Measured relaxation of human arm muscle is slower: evoked doublet half-relaxation of the elbow flexors 66.1 +/- 10.6 ms in young men, 105.5 +/- 13.2 in young women, 94.0 +/- 27.1 in older men and 110 +/- 15 in older women (SD; arney2025, 60 adults), triceps twitch half-relaxation 63 +/- 13 ms (zoughaib2026, 18 adults), a posterior deltoid motor unit 117 +/- 8 ms (sanchez2015, one subject), and normalised peak relaxation rates of 5.4-10.3 s^-1 (arney2025, jones2006), which a first-order decay would give with time constants of about 100-185 ms (our arithmetic). Force relaxation includes cross-bridge detachment and tendon recoil as well as deactivation, so these bound the constant from above rather than measure it; women and older adults relax more slowly."
 [finding.proposal]
-status = "applied, 2026-11-16: deactivation 0.060 to 0.085 s, fitted to the pooled 76.9 ms half-relaxation (just below the proposed 0.09-0.11 s); re-fitted 2026-11-19 (cleanup pass, the owner's ruling) to 0.075 s, like for like with arney2025's young men's own 66.1 ms and their doublet share 0.201 (biceps and brachialis, potentiated)"
+status = "applied, 2026-11-16: deactivation 0.060 to 0.085 s, fitted to the pooled 76.9 ms half-relaxation (just below the proposed 0.09-0.11 s); re-fitted 2026-11-19 (cleanup pass, the owner's ruling) to 0.075 s, like for like with arney2025's young men's own 66.1 ms and their doublet share 0.201 (biceps and brachialis, potentiated); re-fitted in carpus round 3 to 0.068 s after the elbow's other flexors moved to their measured attachments"
 value = "A deactivation time constant of about 0.09-0.11 s for the composite adult, to be set by fitting the model's twitch relaxation to a pooled 77 ms half-relaxation; activation time 0.015 s kept."
 basis = "Pooled, n-weighted, over the young adults: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18): (66.1*14 + 105.5*14 + 63*18)/46 = 76.9 ms; a first-order decay with that half-life has a time constant of 76.9/ln 2 = 111 ms, the upper bound if force followed activation (our arithmetic). No measured activation rise constant was found; electromechanical delay (11.1 +/- 1.7 ms, lacourpaille2013) is consistent with 15 ms."
 population = "46 living young adults: arney2025's 14 young men (24 y) and 14 young women (22 y), elbow flexors, and zoughaib2026's 18 (15 M, 3 F), triceps; electrically evoked."
@@ -8055,3 +8055,69 @@ value = "22.7 per cent (anterior / middle / posterior 19.7 / 57.6 / 22.7)"
 subjects = "1 woman, 104 y"
 method = "dissection and 3-D digitisation of fibres"
 used = true
+
+[[parameter]]
+key = "spec.toml:muscles[brachioradialis].origin.from_axis.distance_mm"
+value = 78.8
+unit = "mm"
+quantity = "Distance of brachioradialis's origin from the elbow's flexion axis (Ds)"
+derivation = "constructed"
+how = "Inverted from murray2002's relation between peak moment arm and the shorter attachment distance (peak = 0.957 Ds + 0.162 cm, r2 0.97, ten arms) with murray2000's measured peak of 7.7 (SD 0.7) cm: (7.7 - 0.162)/0.957 = 7.88 cm (carpus round 3). The builder takes the part of the atlas contact furthest from the axis whose centre lies there (56.6 mm outward, 3.7 of 6.1 cm2)."
+why = "The atlas contact's centre, 53 mm, is pulled towards the elbow by surface lying on the lateral epicondyle, where brachioradialis does not arise (gray1918: the upper two-thirds of the lateral supracondylar ridge); its peak moment arm, 52 mm, was below every measured arm (issue I9). Research over the atlas (owner, 2026-11-19)."
+evidence = "several sources"
+sensitivity = "Sets the peak elbow moment arm (76.7 mm at 107 degrees, measured 70-90) and raises the leverage near extension (about 26 mm at 25 degrees against 10.3 in murray1995's two arms)."
+
+[[parameter.candidates]]
+source = "murray2002"
+value = "Ds read off Fig. 2: about 7.0-9.8 cm; not tabulated"
+subjects = "10 unembalmed extremities from 9 cadavers, both sexes, 5 ft 0 in to 6 ft 4 in"
+method = "digitised attachments and tendon excursion"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[pronator_teres].origin.from_axis.distance_mm"
+value = 16.1
+unit = "mm"
+quantity = "Distance of pronator teres's humeral origin from the elbow's flexion axis (Ds)"
+derivation = "constructed"
+how = "As brachioradialis's: (1.7 - 0.162)/0.957 = 1.61 cm from murray2000's peak of 1.7 (SD 0.3) cm in ten arms (men 1.9 (0.1), women 1.5 (0.2), murray2002). No far part of the atlas contact (8-26 mm from the axis) has its centre beyond 14.7 mm, and the humeral head also arises from the medial intermuscular septum (70.6 per cent of 68 limbs, over 28.4 (11.4) mm, vymazalova2015; 72 per cent of 50, olewnik2018), so the contact's centre is moved 6.0 mm up the arm onto the septum (carpus round 3)."
+why = "The atlas origin, 10.7 mm from the axis, left the peak moment arm at 10.5 mm, below every measured arm (issue I9)."
+evidence = "several sources"
+sensitivity = "Peak elbow moment arm 15.9 mm (measured 13-20), at 68 degrees against 94-113; where on the septum the pull lies is not measured."
+
+[[parameter.candidates]]
+source = "murray2002"
+value = "Ds read off Fig. 2: about 1.0-2.5 cm, most 1.2-1.5 cm; men's peak 1.9 cm would give 18.2 mm"
+subjects = "10 unembalmed extremities from 9 cadavers, both sexes"
+method = "digitised attachments and tendon excursion"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[abductor_pollicis_longus].via[0].palmar_of_wrist_axis.mm"
+value = 10.7
+unit = "mm"
+quantity = "Distance of abductor pollicis longus's tendon in front of the wrist's flexion axis, where it is held at the radial styloid"
+derivation = "direct"
+how = "garland2018's MRI anatomical moment arm: the least distance from the tendon's centreline to the flexion axis, 10.7 (SD 4.0) mm in ten wrists. The held point at the tip of the radial styloid is moved square to the forearm and the axis to it (carpus round 3)."
+why = "The atlas draws the tendon 5 to 9 mm behind the axis at the radiocarpal level, so the model extended the wrist with it (-2.8 mm) where every measurement has it flexing (garland2018 excursion 6.8 (1.9) mm; brand1993 7 mm as plotted by gonzalez1997) and its insertions lie in front (deivasigamani2023)."
+evidence = "one source"
+sensitivity = "The excursion moment arm, compared independently, is +7.4 mm against 6.8 (1.9); APL now adds to wrist flexion strength and no longer to extension under the strength rule."
+
+[[parameter.candidates]]
+source = "garland2018"
+value = "10.7 (SD 4.0) mm by MRI; 6.8 (1.9) mm by tendon excursion"
+subjects = "10 fresh-frozen cadaver wrists"
+method = "MRI anatomical moment arm; tendon excursion over the passive range"
+used = true
+
+[[finding]]
+id = "palmaris-longus-operating-range-unvalidated"
+parameters = ["spec.toml:muscles[palmaris_longus].fibres.optimal_fibre_length_m", "spec.toml:operating.middle.middle_of_range"]
+kind = "conflict"
+text = "UNVALIDATED (carpus round 3). Palmaris longus's fibres reach 0.378 of optimal length with the elbow and wrist fully flexed (fibre_lengths_stay_within_reach_over_the_ranges_of_motion, limit 0.40, failing), with its insertion at the palmar aponeurosis's apex. No measured PL fibre, fascicle or sarcomere length across postures exists in the sources searched (cadaver, intraoperative laser diffraction, ultrasound), so its operating range cannot be validated: Lieber and Friden's intraoperative series cover ECRB, FCU, BR, PT and EDC, not PL; no PL fascicle ultrasound across wrist angles; no cadaver tendon excursion of PL over the full ranges (garland2018, loren1996, horii1993 and nichols2015 did not include it). The optimal fibre length itself conflicts: 6.4 cm (holzbaur2005 after Lieber 1992, renormalised; raw values and fixation posture not read) against 89.2 mm in one fresh-frozen arm of an 87-year-old woman (mirakhorlo2016, laser diffraction, normalised to 2.7 um), with which the range would be about 0.89 fibre lengths and the check would pass. Awake patients' PL travels 20.0 (2.9) mm actively and 21.3 (3.8) mm passively once freed (zukawa2026, n 32, posture not stated): a capacity, not a joint-driven range."
+[finding.proposal]
+status = "kept, 2026-11-19: 6.4 cm kept, PL labelled unvalidated and its fibre-range check left failing (carpus round 3)"
+value = "Keep 6.4 cm until lieber1992's raw fibre lengths and fixation posture are read (data-requests.md, section 1.1)."
+basis = "One elderly specimen does not outweigh the composite table; the test is not loosened."
+population = "lieber1992 cadavers (number not read); mirakhorlo2016 one 87-year-old woman"
+changes = "Taking 89.2 mm would lower PL's peak force by 0.72 and bring its fibre range inside 0.40-1.70."

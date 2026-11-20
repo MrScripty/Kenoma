@@ -386,6 +386,31 @@ pub enum Placement {
     NearBone,
     /// The space the muscles do not grow into (see [`FillerChoice`]).
     GrowToBudget,
+    /// Tissue round 17: the space within each of `bundles` (a vessel or
+    /// nerve of the arm, by its centreline and diameter) and a sheath of
+    /// `sheath_mm` round it, which the muscles never grow into; it counts
+    /// toward the grow-to-budget filler's share of its section.
+    AroundBundles,
+}
+
+/// One vessel or nerve whose space the filler keeps (tissue round 17).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BundleRule {
+    pub name: String,
+    /// A vessel: its file in `vessels_interim/centrelines.json` (points and
+    /// the measured diameters of its own surface's sections).
+    #[serde(default)]
+    pub vessel: Option<String>,
+    /// A nerve: its key in `models/arm/volume/nerve-paths.json`, with its
+    /// measured cross-sectional area in the upper arm and the forearm.
+    #[serde(default)]
+    pub nerve: Option<String>,
+    #[serde(default)]
+    pub area_upper_arm_mm2: Option<Value>,
+    #[serde(default)]
+    pub area_forearm_mm2: Option<Value>,
+    pub note: String,
 }
 
 /// A real tissue that fills space inside the deep fascia.
@@ -407,6 +432,11 @@ pub struct GapRule {
     /// each section, that the real filler takes.
     #[serde(default)]
     pub budget: Option<Value>,
+    /// For `around-bundles`: the bundles and the sheath kept round each.
+    #[serde(default, rename = "bundle")]
+    pub bundles: Vec<BundleRule>,
+    #[serde(default)]
+    pub sheath_mm: Option<Value>,
     pub source: String,
     pub note: String,
 }

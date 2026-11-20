@@ -730,6 +730,103 @@ levels = [[0.92, 1.12]]
 source = "konschake2017"
 note = "R14f 1.2: the void at the joint line (42 % of the section) is real and is fat (R14f 4.1 step 8). The levels 0.92-1.12 (z 1073 down to about the radial neck) are a judgement from R14f's table: above them the void is 12-16 %, as along the shaft."
 
+# Tissue round 17 (reports/tissue-round17.md, section 5): the filler's
+# minimum round the neurovascular bundles. Of the space no body claims, the
+# voxels within each vessel's or nerve's radius and a sheath round it are
+# filler, which no muscle grows into; they count toward the intermuscular
+# filler's measured share of their section (crates/arm_volume/src/bundles.rs).
+# The superficial veins (cephalic, median cubital, median antebrachial) lie
+# outside the deep fascia and are not listed; the basilic vein is, for the
+# part of it the atlas draws inside the envelope (it pierces the fascia at
+# mid-arm, gray1918).
+[[gap]]
+name = "neurovascular_bundles"
+kind = "filler"
+tissue = "the neurovascular bundles inside the deep fascia (arteries, venae comitantes, the deep veins and the four nerve trunks) with a sheath of loose tissue round each"
+placement = "around-bundles"
+levels = [[0.20, 0.92], [1.12, 2.5]]
+sheath_mm = { value = 0.5, unit = "mm", kind = "assumed", source = "judgement", note = "R14f 4.1 step 6: 'wrap each bundle in a 0.5 mm sheath of filler (assumed)'. No thickness of the neurovascular sheath or paraneurium is measured (R18a section 6)." }
+source = "fisse2021"
+note = "The vessels' centrelines and diameters are the repaired BodyParts3D surfaces' own (models/atlas/bodyparts3d/vessels_interim/, reports/vessels-geometry-interim.md; arteries drawn at the outer wall; the atlas's known errors are kept: the ulnar vein runs through the ulnar artery from z 818 to 1024 mm, the medial brachial vein overlaps the brachial artery from z 1020 to 1061 mm, the deep brachial is drawn 3.42 mm across against 2.3 +/- 0.5 mm measured, vandepol2016). The nerves' paths are R18a's annotations, coarse polylines (models/arm/volume/nerve-paths.json); their sizes are measured cross-sections. Only empty space is kept: where the atlas draws a muscle over a bundle the muscle stays."
+
+[[gap.bundle]]
+name = "brachial_artery"
+vessel = "FJ2271_brachial_artery.obj"
+note = "In the medial bicipital groove along the medial septum (gray1918; R14f 1.2)."
+
+[[gap.bundle]]
+name = "deep_brachial_artery"
+vessel = "FJ2277_deep_brachial_artery.obj"
+note = "With the radial nerve in the spiral groove (gray1918)."
+
+[[gap.bundle]]
+name = "medial_brachial_vein"
+vessel = "FJ2341_medial_brachial_vein.obj"
+note = "A brachial vena comitans; the atlas draws one of the two (vessels-geometry-interim.md)."
+
+[[gap.bundle]]
+name = "basilic_vein"
+vessel = "FJ2270_basilic_vein.obj"
+note = "Subfascial above its hiatus at mid-arm; outside the envelope the rule does not act."
+
+[[gap.bundle]]
+name = "radial_artery"
+vessel = "FJ2294_radial_artery.obj"
+note = ""
+
+[[gap.bundle]]
+name = "ulnar_artery"
+vessel = "FJ2310_ulnar_artery.obj"
+note = ""
+
+[[gap.bundle]]
+name = "common_interosseous_artery"
+vessel = "FJ2275_common_interosseous_artery.obj"
+note = ""
+
+[[gap.bundle]]
+name = "anterior_interosseous_artery"
+vessel = "FJ2266_anterior_interosseous_artery.obj"
+note = ""
+
+[[gap.bundle]]
+name = "radial_vein"
+vessel = "FJ2296_radial_vein.obj"
+note = ""
+
+[[gap.bundle]]
+name = "ulnar_vein"
+vessel = "FJ2312_ulnar_vein.obj"
+note = ""
+
+[[gap.bundle]]
+name = "median_nerve"
+nerve = "median"
+area_upper_arm_mm2 = { value = 8.3, unit = "mm2", kind = "measured", source = "fisse2021", note = "Pooled cross-sectional area, upper arm (meta-analysis of 74 studies, 4,186 healthy adults; read in full; R10a section 3)" }
+area_forearm_mm2 = { value = 6.4, unit = "mm2", kind = "measured", source = "fisse2021", note = "Pooled cross-sectional area, forearm" }
+note = "R18a's coarse path, 9 annotated points; not snapped to the brachial artery (R18a 2.4 not applied)."
+
+[[gap.bundle]]
+name = "ulnar_nerve"
+nerve = "ulnar"
+area_upper_arm_mm2 = { value = 5.9, unit = "mm2", kind = "measured", source = "fisse2021", note = "Pooled cross-sectional area at the elbow: the upper-arm value (6.6 mm2) is printed with a confidence interval that excludes it and is not used (R10a section 3); the elbow's is the nearest valid site" }
+area_forearm_mm2 = { value = 5.2, unit = "mm2", kind = "measured", source = "fisse2021", note = "Pooled cross-sectional area, forearm" }
+note = "R18a's coarse path, 5 annotated points (one straight segment from the medial cord to the epicondyle)."
+
+[[gap.bundle]]
+name = "radial_nerve"
+nerve = "radial"
+area_upper_arm_mm2 = { value = 5.08, unit = "mm2", kind = "measured", source = "chen2014radial", note = "Mid-humerus, 5.08 +/- 1.23 mm2, 200 healthy adults (read in full)" }
+area_forearm_mm2 = { value = 5.14, unit = "mm2", kind = "measured", source = "chen2014radial", note = "4 cm above the lateral epicondyle, 5.14 +/- 1.24 mm2; the trunk ends at its division at the elbow" }
+note = "R18a's coarse path, 7 annotated points, to its division."
+
+[[gap.bundle]]
+name = "musculocutaneous_nerve"
+nerve = "musculocutaneous"
+area_upper_arm_mm2 = { value = 3.78, unit = "mm2", kind = "measured", source = "bae2021", note = "At the axilla, healthy adults under 40 y, 3.78 +/- 1.25 mm2 (Table 3); no mid-arm value found (R14f)" }
+area_forearm_mm2 = { value = 3.78, unit = "mm2", kind = "measured", source = "bae2021", note = "As in the upper arm: the trunk ends above the elbow as the lateral cutaneous nerve" }
+note = "R18a's coarse path: two annotated points, from the lateral cord to where it becomes the lateral cutaneous nerve of the forearm; the straight line between them does not follow its course through coracobrachialis and between biceps and brachialis."
+
 [[gap]]
 name = "intermuscular_filler"
 kind = "filler"

@@ -1,0 +1,71 @@
+atlas ulna: 254.7 mm along its shaft axis, 5.8 deg from the forearm's rotation axis
+atlas rot  -77.4: proxy turn  -41.6 deg; least gap by level 5:2.3 10:8.4 15:11.2 20:12.8 25:13.8 30:13.9 35:12.8 40:10.9 45:8.7 50:6.5 55:4.4 60:4.2 65:5.5 70:6.8 75:6.4 80:6.0 85:4.1; band mean 8.8 mm
+atlas rot  -60.0: proxy turn  -33.3 deg; least gap by level 5:1.7 10:8.1 15:11.3 20:13.2 25:14.2 30:14.7 35:13.3 40:11.5 45:9.4 50:7.1 55:5.2 60:4.9 65:6.2 70:7.0 75:6.3 80:5.9 85:3.8; band mean 9.4 mm
+atlas rot  -45.0: proxy turn  -26.3 deg; least gap by level 5:0.8 10:7.6 15:10.8 20:12.6 25:13.8 30:14.4 35:13.3 40:11.7 45:9.8 50:7.4 55:5.7 60:5.4 65:6.7 70:7.5 75:6.5 80:5.8 85:3.8; band mean 9.7 mm
+atlas rot  -30.0: proxy turn  -19.3 deg; least gap by level 5:0.5 10:7.0 15:10.2 20:11.9 25:13.2 30:14.0 35:13.2 40:11.8 45:10.2 50:7.7 55:6.1 60:5.8 65:7.3 70:8.0 75:6.8 80:5.9 85:4.1; band mean 9.8 mm
+atlas rot  -15.0: proxy turn  -11.8 deg; least gap by level 5:0.6 10:6.7 15:9.4 20:11.0 25:12.3 30:13.4 35:12.9 40:11.7 45:10.2 50:7.8 55:6.3 60:6.0 65:7.4 70:7.6 75:6.7 80:6.3 85:4.0; band mean 9.8 mm
+atlas rot   +0.0: proxy turn   -4.2 deg; least gap by level 5:0.8 10:6.6 15:8.8 20:10.0 25:11.2 30:12.7 35:12.4 40:11.5 45:10.0 50:7.7 55:6.4 60:6.3 65:7.2 70:7.1 75:6.4 80:5.0 85:3.6; band mean 9.6 mm
+atlas rot  +15.0: proxy turn   +4.4 deg; least gap by level 5:1.4 10:6.3 15:8.3 20:9.0 25:10.0 30:11.7 35:11.7 40:11.1 45:9.5 50:7.4 55:6.4 60:6.3 65:7.0 70:6.5 75:5.0 80:3.7 85:3.1; band mean 9.2 mm
+atlas rot  +30.0: proxy turn  +14.2 deg; least gap by level 5:2.2 10:6.1 15:7.4 20:8.0 25:8.8 30:10.5 35:10.8 40:10.3 45:8.9 50:6.9 55:6.2 60:5.9 65:6.7 70:6.0 75:2.8 80:2.1 85:2.7; band mean 8.5 mm
+atlas rot  +45.0: proxy turn  +25.1 deg; least gap by level 5:2.9 10:6.2 15:6.5 20:6.6 25:7.5 30:9.2 35:9.6 40:9.3 45:8.2 50:6.3 55:5.8 60:5.5 65:6.0 70:4.5 75:1.0 80:0.8 85:2.7; band mean 7.7 mm
+atlas rot  +60.0: proxy turn  +38.2 deg; least gap by level 5:3.6 10:5.2 15:5.7 20:5.1 25:6.1 30:7.5 35:8.3 40:8.2 45:7.3 50:5.5 55:5.2 60:5.0 65:4.7 70:2.3 75:0.1 80:0.1 85:2.7; band mean 6.7 mm
+
+donor 005: proxy turn +34.9 deg; nearest atlas rotation -60.0 deg (turn -33.3)
+   5 %: least gap donor  11.7 mm, atlas   1.7 mm; centroids donor  26.3, atlas  25.4 mm
+  10 %: least gap donor  14.7 mm, atlas   8.1 mm; centroids donor  28.2, atlas  26.7 mm
+  15 %: least gap donor  17.0 mm, atlas  11.3 mm; centroids donor  29.7, atlas  26.4 mm
+  20 %: least gap donor  17.9 mm, atlas  13.2 mm; centroids donor  30.6, atlas  27.2 mm
+  25 %: least gap donor  17.5 mm, atlas  14.2 mm; centroids donor  30.4, atlas  28.3 mm
+  30 %: least gap donor  16.5 mm, atlas  14.7 mm; centroids donor  29.6, atlas  28.9 mm (band)
+  35 %: least gap donor  14.6 mm, atlas  13.3 mm; centroids donor  28.6, atlas  27.7 mm (band)
+  40 %: least gap donor  12.1 mm, atlas  11.5 mm; centroids donor  27.6, atlas  26.7 mm (band)
+  45 %: least gap donor  10.2 mm, atlas   9.4 mm; centroids donor  26.4, atlas  27.7 mm (band)
+  50 %: least gap donor   7.8 mm, atlas   7.1 mm; centroids donor  25.1, atlas  26.0 mm (band)
+  55 %: least gap donor   7.4 mm, atlas   5.2 mm; centroids donor  24.2, atlas  23.8 mm (band)
+  60 %: least gap donor   7.4 mm, atlas   4.9 mm; centroids donor  23.0, atlas  23.2 mm (band)
+  65 %: least gap donor   6.9 mm, atlas   6.2 mm; centroids donor  22.4, atlas  24.4 mm
+  70 %: least gap donor   7.3 mm, atlas   7.0 mm; centroids donor  22.4, atlas  24.5 mm
+  75 %: least gap donor   6.8 mm, atlas   6.3 mm; centroids donor  22.4, atlas  23.1 mm
+  80 %: least gap donor   4.4 mm, atlas   5.9 mm; centroids donor  21.1, atlas  22.2 mm
+  85 %: least gap donor   3.4 mm, atlas   3.8 mm; centroids donor  21.2, atlas  22.4 mm
+  band: donor / atlas gap ratio mean 1.20 (range 1.05-1.51)
+
+donor 006: proxy turn +10.4 deg; nearest atlas rotation -15.0 deg (turn -11.8)
+   5 %: least gap donor   8.8 mm, atlas   0.6 mm; centroids donor  28.5, atlas  24.7 mm
+  10 %: least gap donor  13.4 mm, atlas   6.7 mm; centroids donor  30.9, atlas  26.1 mm
+  15 %: least gap donor  16.2 mm, atlas   9.4 mm; centroids donor  33.0, atlas  25.4 mm
+  20 %: least gap donor  17.9 mm, atlas  11.0 mm; centroids donor  34.8, atlas  26.0 mm
+  25 %: least gap donor  18.6 mm, atlas  12.3 mm; centroids donor  35.8, atlas  27.1 mm
+  30 %: least gap donor  18.1 mm, atlas  13.4 mm; centroids donor  36.5, atlas  28.3 mm (band)
+  35 %: least gap donor  17.4 mm, atlas  12.9 mm; centroids donor  36.3, atlas  27.6 mm (band)
+  40 %: least gap donor  15.5 mm, atlas  11.7 mm; centroids donor  35.9, atlas  27.3 mm (band)
+  45 %: least gap donor  12.6 mm, atlas  10.2 mm; centroids donor  34.5, atlas  28.4 mm (band)
+  50 %: least gap donor  11.4 mm, atlas   7.8 mm; centroids donor  32.7, atlas  27.1 mm (band)
+  55 %: least gap donor  11.0 mm, atlas   6.3 mm; centroids donor  31.4, atlas  25.8 mm (band)
+  60 %: least gap donor  10.7 mm, atlas   6.0 mm; centroids donor  29.8, atlas  25.3 mm (band)
+  65 %: least gap donor   9.8 mm, atlas   7.4 mm; centroids donor  27.9, atlas  25.9 mm
+  70 %: least gap donor   8.5 mm, atlas   7.6 mm; centroids donor  25.5, atlas  24.7 mm
+  75 %: least gap donor   5.2 mm, atlas   6.7 mm; centroids donor  23.6, atlas  21.9 mm
+  80 %: least gap donor   6.1 mm, atlas   6.3 mm; centroids donor  23.8, atlas  20.5 mm
+  85 %: least gap donor   2.0 mm, atlas   4.0 mm; centroids donor  23.6, atlas  21.8 mm
+  band: donor / atlas gap ratio mean 1.47 (range 1.24-1.78)
+
+donor 007: proxy turn +8.7 deg; nearest atlas rotation -15.0 deg (turn -11.8)
+   5 %: least gap donor   5.2 mm, atlas   0.6 mm; centroids donor  20.7, atlas  24.7 mm
+  10 %: least gap donor   9.9 mm, atlas   6.7 mm; centroids donor  23.8, atlas  26.1 mm
+  15 %: least gap donor  12.0 mm, atlas   9.4 mm; centroids donor  24.6, atlas  25.4 mm
+  20 %: least gap donor  12.6 mm, atlas  11.0 mm; centroids donor  25.2, atlas  26.0 mm
+  25 %: least gap donor  13.2 mm, atlas  12.3 mm; centroids donor  25.7, atlas  27.1 mm
+  30 %: least gap donor  12.8 mm, atlas  13.4 mm; centroids donor  25.9, atlas  28.3 mm (band)
+  35 %: least gap donor  12.1 mm, atlas  12.9 mm; centroids donor  25.7, atlas  27.6 mm (band)
+  40 %: least gap donor  10.5 mm, atlas  11.7 mm; centroids donor  25.0, atlas  27.3 mm (band)
+  45 %: least gap donor   9.3 mm, atlas  10.2 mm; centroids donor  24.2, atlas  28.4 mm (band)
+  50 %: least gap donor   6.4 mm, atlas   7.8 mm; centroids donor  23.0, atlas  27.1 mm (band)
+  55 %: least gap donor   5.1 mm, atlas   6.3 mm; centroids donor  22.0, atlas  25.8 mm (band)
+  60 %: least gap donor   4.5 mm, atlas   6.0 mm; centroids donor  21.0, atlas  25.3 mm (band)
+  65 %: least gap donor   6.3 mm, atlas   7.4 mm; centroids donor  21.4, atlas  25.9 mm
+  70 %: least gap donor   7.1 mm, atlas   7.6 mm; centroids donor  21.1, atlas  24.7 mm
+  75 %: least gap donor   5.4 mm, atlas   6.7 mm; centroids donor  20.0, atlas  21.9 mm
+  80 %: least gap donor   5.5 mm, atlas   6.3 mm; centroids donor  19.0, atlas  20.5 mm
+  85 %: least gap donor   4.2 mm, atlas   4.0 mm; centroids donor  17.6, atlas  21.8 mm
+  band: donor / atlas gap ratio mean 0.87 (range 0.75-0.96)

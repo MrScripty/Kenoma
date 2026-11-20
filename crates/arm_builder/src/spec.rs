@@ -452,12 +452,38 @@ pub struct AttachSpec {
     /// common tendon which the atlas draws as part of the other head).
     #[serde(default)]
     pub same_as: Option<String>,
+    /// Carpus round 3: where research places the attachment at another
+    /// distance from a joint's axis than the centre of the atlas's contact
+    /// area, the attachment is the part of that area at the measured
+    /// distance.
+    #[serde(default)]
+    pub from_axis: Option<AxisBandSpec>,
     /// Shoulder round 4: a measured footprint carried onto the atlas bone
     /// (`muscle_parts::footprint`), whose bands a part's insertion takes in
     /// place of the atlas surface's contact area.
     #[serde(default)]
     pub footprint: Option<FootprintSpec>,
 }
+
+/// The part of an attachment's contact area furthest from a joint's axis
+/// whose centre lies `distance_mm` from it (carpus round 3).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AxisBandSpec {
+    /// The joint whose axis the distance is measured from; only `elbow`.
+    pub joint: String,
+    /// Perpendicular distance of the attachment from the axis, in mm.
+    pub distance_mm: f64,
+    /// Registry id of the measurement the distance comes from.
+    pub source: String,
+    /// The tissue the attachment continues onto beyond the bone (a septum
+    /// the atlas does not draw), if no part of the bone's area reaches the
+    /// distance.
+    #[serde(default)]
+    pub beyond_bone: Option<String>,
+    pub note: String,
+}
+
 
 /// A measured attachment area committed as points on an atlas bone.
 #[derive(Clone, Debug, Deserialize)]
@@ -488,6 +514,22 @@ pub struct ViaSpec {
     /// `muscles::levels`).
     #[serde(default)]
     pub level: Option<String>,
+    /// Carpus round 3: where research places the tendon at another distance
+    /// in front of (positive) or behind the wrist's flexion axis than the
+    /// atlas draws it, the held point is moved square to the forearm and to
+    /// that axis to the measured distance.
+    #[serde(default)]
+    pub palmar_of_wrist_axis: Option<MeasuredOffset>,
+    pub note: String,
+}
+
+/// A measured distance, in mm, with its source (carpus round 3).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasuredOffset {
+    pub mm: f64,
+    /// Registry id.
+    pub source: String,
     pub note: String,
 }
 

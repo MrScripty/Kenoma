@@ -1,0 +1,4 @@
+oblique_cord: length 21.4 mm, 23.5 deg from the forearm axis; ulnar end +19.7 mm towards the elbow of the radial end; axial share of a rod's stiffness cos^2 = 0.84
+dorsal_oblique_accessory_cord: length 17.2 mm, 22.6 deg from the forearm axis; ulnar end +15.8 mm towards the elbow of the radial end; axial share of a rod's stiffness cos^2 = 0.85
+distal_oblique_bundle: length 19.7 mm, 34.7 deg from the forearm axis; ulnar end +16.2 mm towards the elbow of the radial end; axial share of a rod's stiffness cos^2 = 0.68
+wrote models/arm/elbow-forearm-paths.json

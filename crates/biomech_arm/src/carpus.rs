@@ -225,9 +225,11 @@ impl ArmDefinition {
     /// radius and the hand, the model before carpus round 1.
     pub fn with_rigid_wrist(mut self) -> Self {
         self.carpus = None;
-        // The pisiform rides with the hand again.
+        // The pisiform, and the points held on the proximal row (carpus
+        // round 3: extensor carpi ulnaris over the triquetrum), ride with
+        // the hand again.
         for point in self.muscles.iter_mut().flat_map(|m| m.points.iter_mut()) {
-            if point.body == PISIFORM {
+            if point.body == PISIFORM || point.body == PROXIMAL_ROW {
                 point.body = "hand".into();
             }
         }

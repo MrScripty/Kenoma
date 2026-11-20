@@ -50,6 +50,10 @@ pub struct Space<'a> {
     /// How far (mm) any part of a muscle, its tendon too, may grow into the
     /// gap; beyond it only its belly grows (see [`by_share`]).
     pub margin_mm: f64,
+    /// Per z layer, the voxels the neurovascular bundles keep as filler
+    /// (tissue round 17, [`crate::bundles`]): they count toward the
+    /// budget's share of the section.
+    pub reserved: &'a [usize],
 }
 
 /// One member as grown, for the report.
@@ -187,7 +191,11 @@ pub fn by_share(
         gap[at / layer_size] += 1;
     }
     let quota: Vec<usize> = (0..grid.n[2])
-        .map(|k| gap[k].saturating_sub((space.budget * inside[k] as f64).round() as usize))
+        .map(|k| {
+            let keep = ((space.budget * inside[k] as f64).round() as usize)
+                .saturating_sub(space.reserved.get(k).copied().unwrap_or(0));
+            gap[k].saturating_sub(keep)
+        })
         .collect();
     let z_of = |k: usize| grid.origin[2] + (k as f64 + 0.5) * h;
 

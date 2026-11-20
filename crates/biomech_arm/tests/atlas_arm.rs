@@ -183,11 +183,13 @@ fn elbow_moment_arms_compared_with_murray_2002() -> TestResult {
         }
     }
 
-    // Brachioradialis and pronator teres attach closer to the elbow's axis in
-    // the atlas than in the measured arms, so their peaks are smaller than
-    // any measured specimen's. They still follow the relation the same study
-    // found between a muscle's peak moment arm and the distance Ds from the
-    // axis to its nearer attachment: peak = 0.957 Ds + 0.162 cm (r² = 0.97).
+    // Brachioradialis and pronator teres: until carpus round 3 the atlas
+    // attached them closer to the elbow's axis than the measured arms, so
+    // their peaks were smaller than any measured specimen's (issue I9). Their
+    // origins are now at the distance Ds the same study's relation gives
+    // from the measured mean peaks (peak = 0.957 Ds + 0.162 cm, r² = 0.97;
+    // `spec.toml`, `from_axis`): each peak must lie in the measured range,
+    // and still follow the relation.
     let elbow = arm
         .definition
         .bodies
@@ -206,11 +208,24 @@ fn elbow_moment_arms_compared_with_murray_2002() -> TestResult {
         ("brachioradialis", "brachioradialis"),
         ("pronator_teres", "pronator teres"),
     ] {
-        let (peak, _, (low, _, _, _)) = report(model, source)?;
+        let (peak, angle, (low, high, first, last)) = report(model, source)?;
         assert!(
-            peak > 0.0 && peak < low,
-            "{model} is no longer below the measured range"
+            peak > 0.0 && (low..=high).contains(&peak),
+            "{model}: peak {:.1} mm is outside the measured {:.0}–{:.0} mm",
+            peak * 1e3,
+            low * 1e3,
+            high * 1e3
         );
+        // Pronator teres peaks at 68°, 26° before the measured 94–113°: its
+        // origin is moved straight up the arm onto the septum, and nothing
+        // measured says where on the septum's 28 mm width its pull lies.
+        // That disagreement is reported (carpus round 3), not held.
+        if model == "brachioradialis" {
+            assert!(
+                (first - 10.0..=last + 10.0).contains(&angle),
+                "{model}: peak at {angle}°, measured {first}–{last}°"
+            );
+        }
         let definition = arm
             .definition
             .muscles
@@ -295,7 +310,9 @@ fn fibre_excursions_compared_with_murray_2000() -> TestResult {
             "{model}: {found} against {wanted}"
         );
     }
-    // Brachioradialis moves less than measured, for the reason given above.
+    // Brachioradialis moved less than measured (0.6 to 1 of it) while the
+    // atlas attached it near the elbow; at its measured attachment distance
+    // (carpus round 3) it is held as the others are.
     let (found, wanted) = (
         excursion("brachioradialis", 20.0, 120.0)?,
         measured("brachioradialis")?,
@@ -305,7 +322,7 @@ fn fibre_excursions_compared_with_murray_2000() -> TestResult {
         100.0 * found,
         100.0 * wanted
     );
-    assert!(found < wanted && found > 0.6 * wanted);
+    assert!((found - wanted).abs() < 0.10, "{found} against {wanted}");
     Ok(())
 }
 

@@ -686,6 +686,23 @@ impl Arm {
         }
         let mut skeleton = Multibody::new(&links, vector(&definition.gravity))?;
         let mut muscle_definitions = definition.muscles.clone();
+        // Carpus round 3: a point held on the proximal row (extensor carpi
+        // ulnaris over the triquetrum) rides with the hand where the arm has
+        // no row: with both wrist coordinates held at their reference angles
+        // the row and the hand stand still together on the radius.
+        if !bodies
+            .iter()
+            .any(|known| known.name == carpus::PROXIMAL_ROW)
+        {
+            for point in muscle_definitions
+                .iter_mut()
+                .flat_map(|muscle| muscle.points.iter_mut())
+            {
+                if point.body == carpus::PROXIMAL_ROW {
+                    point.body = "hand".into();
+                }
+            }
+        }
         if let Some(found) = &moving {
             let centre = head_centre.ok_or_else(|| {
                 ArmError::Girdle(format!(

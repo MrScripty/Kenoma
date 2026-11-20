@@ -948,12 +948,31 @@ fn radial_head_under_40_n_against_biewener() -> TestResult {
             ..Loads::default()
         };
         let q = balance(&elbow, &start, &free, &loads)?.ok_or("no balance")?;
-        let ring = elbow.state(&q)?.annular.ok_or("no ring")?;
+        let found = elbow.state(&q)?;
+        let ring = found.annular.ok_or("no ring")?;
         let moved = 1e3 * (ring.displacement - ring.rest).dot(&direction);
         let ok = (moved - measured).abs() <= 0.15;
         println!(
             "radial head, 40 N {name}: moves {moved:.2} mm (biewener2019 {measured:.1}) {}",
             mark(ok)
+        );
+        // Joint round 12: what else holds the head (the forearm's fibres,
+        // when built), so that each restraint is seen counted once.
+        let ring_share = -ring.force_on_radius.dot(&direction);
+        let fibres: Vec<String> = found
+            .membrane
+            .iter()
+            .chain(&found.restraints)
+            .filter(|(_, rod)| rod.tension > 1e-3)
+            .map(|(rod, bundle)| format!("{rod} {:.1} N", bundle.tension))
+            .collect();
+        println!(
+            "    ring {ring_share:.1} N of 40; fibres in tension: {}",
+            if fibres.is_empty() {
+                "none".to_string()
+            } else {
+                fibres.join(", ")
+            }
         );
         passed &= ok;
     }
@@ -1046,6 +1065,8 @@ fn solitro(elbow: &RealElbow) -> Result<Option<SolitroReading>, Box<dyn Error>> 
     // and freed it runs 45-95° away under the cut states' load.
     for flexion_free in [false] {
         let mut free = c.free();
+        // Radius and ulna potted as one unit (joint round 11).
+        common::forearm_variant::potted(&mut free, c.radius_axial);
         if flexion_free {
             free.push(c.flexion);
         }

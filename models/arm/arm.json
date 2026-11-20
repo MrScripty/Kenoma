@@ -13,7 +13,7 @@
   ],
   "activation": {
     "activation_time_s": 0.015,
-    "deactivation_time_s": 0.075,
+    "deactivation_time_s": 0.068,
     "smoothing": 10.0,
     "source": "arney2025"
   },
@@ -769,16 +769,16 @@
       "name": "brachioradialis",
       "peak_force": 190.5997193632,
       "optimal_fibre_length": 0.173,
-      "tendon_slack_length": 0.0537566421,
+      "tendon_slack_length": 0.0783976424,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0632052248,
-            1.1000630043,
-            0.2212614163
+            0.0584643972,
+            1.1239158167,
+            0.2141147078
           ]
         },
         {
@@ -808,7 +808,7 @@
               ],
               "radius": 0.0140513775,
               "sense": "negative",
-              "least_turn": -1.1826405923
+              "least_turn": -1.1437465678
             }
           }
         }
@@ -856,16 +856,16 @@
       "name": "pronator_teres",
       "peak_force": 287.0812055542,
       "optimal_fibre_length": 0.049,
-      "tendon_slack_length": 0.0733519855,
+      "tendon_slack_length": 0.0792403007,
       "pennation": 0.1745329252,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0775098562,
-            1.0498186064,
-            0.1957124446
+            0.0776432032,
+            1.0556599976,
+            0.1945782679
           ]
         },
         {
@@ -893,9 +893,9 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0104627065,
+              "radius": 0.0136353251,
               "sense": "negative",
-              "least_turn": -1.7433112537
+              "least_turn": -1.5561995529
             }
           }
         },
@@ -916,7 +916,7 @@
               ],
               "radius": 0.00774902,
               "sense": "negative",
-              "least_turn": -1.2942947261,
+              "least_turn": -1.3296572187,
               "ends": [
                 -0.1265723034,
                 0.1078234642
@@ -1513,7 +1513,7 @@
       "name": "extensor_carpi_ulnaris",
       "peak_force": 147.2293517289,
       "optimal_fibre_length": 0.041,
-      "tendon_slack_length": 0.2423943019,
+      "tendon_slack_length": 0.2510161125,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1528,9 +1528,17 @@
         {
           "body": "ulna",
           "at": [
-            0.1053513137,
-            0.8115166802,
-            0.2346330178
+            0.1084056109,
+            0.8040338843,
+            0.235518663
+          ]
+        },
+        {
+          "body": "proximal_row",
+          "at": [
+            0.1144458432,
+            0.7945355007,
+            0.2384162565
           ]
         },
         {
@@ -1544,7 +1552,7 @@
       ],
       "wraps": [
         {
-          "after_point": 1,
+          "after_point": 2,
           "body": "radius",
           "surface": {
             "cylinder": {
@@ -1558,9 +1566,9 @@
                 0.188265651,
                 -0.1351115205
               ],
-              "radius": 0.0168435558,
+              "radius": 0.0222088089,
               "sense": "negative",
-              "least_turn": -2.2528531393
+              "least_turn": -2.5686556048
             }
           }
         }
@@ -1588,7 +1596,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 260.6 to 306.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 270.7 to 313.1 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -1602,7 +1610,7 @@
       "name": "extensor_carpi_ulnaris_ulnar",
       "peak_force": 90.6442291182,
       "optimal_fibre_length": 0.041,
-      "tendon_slack_length": 0.0756514012,
+      "tendon_slack_length": 0.081766359,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1617,9 +1625,17 @@
         {
           "body": "ulna",
           "at": [
-            0.1074096885,
-            0.8120946685,
-            0.235342589
+            0.1102960741,
+            0.8045274997,
+            0.2359594457
+          ]
+        },
+        {
+          "body": "proximal_row",
+          "at": [
+            0.1155338684,
+            0.7949025092,
+            0.2391397357
           ]
         },
         {
@@ -1633,7 +1649,7 @@
       ],
       "wraps": [
         {
-          "after_point": 1,
+          "after_point": 2,
           "body": "radius",
           "surface": {
             "cylinder": {
@@ -1647,9 +1663,9 @@
                 0.188265651,
                 -0.1351115205
               ],
-              "radius": 0.0169389287,
+              "radius": 0.0212972997,
               "sense": "negative",
-              "least_turn": -2.3070659281
+              "least_turn": -2.6219889653
             }
           }
         }
@@ -1677,7 +1693,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 101.9 to 131.2 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 108.3 to 137.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -1960,7 +1976,7 @@
       "name": "palmaris_longus",
       "peak_force": 144.4085886173,
       "optimal_fibre_length": 0.064,
-      "tendon_slack_length": 0.199665515,
+      "tendon_slack_length": 0.2006155438,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1983,9 +1999,9 @@
         {
           "body": "hand",
           "at": [
-            0.14231147,
-            0.7936851899,
-            0.2582195523
+            0.1428681091,
+            0.7911291094,
+            0.2588460566
           ]
         }
       ],
@@ -2005,9 +2021,9 @@
                 0.1532022724,
                 0.982406778
               ],
-              "radius": 0.0174215173,
+              "radius": 0.0170758569,
               "sense": "negative",
-              "least_turn": -1.3992068685
+              "least_turn": -1.2862690241
             }
           }
         }
@@ -2035,7 +2051,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 224.4 to 302.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 224.1 to 304.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2914,7 +2930,7 @@
       "name": "abductor_pollicis_longus",
       "peak_force": 246.1731135891,
       "optimal_fibre_length": 0.038,
-      "tendon_slack_length": 0.0839019178,
+      "tendon_slack_length": 0.0900862984,
       "pennation": 0.1396263402,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -2929,9 +2945,9 @@
         {
           "body": "radius",
           "at": [
-            0.1098821926,
-            0.8199045111,
-            0.2765109391
+            0.1352048375,
+            0.8103966355,
+            0.28154568
           ]
         },
         {
@@ -2959,9 +2975,9 @@
                 0.188265651,
                 -0.1351115205
               ],
-              "radius": 0.017713809,
+              "radius": 0.0199396506,
               "sense": "positive",
-              "least_turn": -1.9578763139
+              "least_turn": -2.5273389786
             }
           }
         }
@@ -2989,7 +3005,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 107.8 to 135.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 109.4 to 146.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",

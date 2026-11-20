@@ -213,7 +213,7 @@ The Ackland comparison is unchanged in both girdle modes (the same wrong-sign an
 | Holzbaur, moving, glenohumeral | 0.52 / 1.05 (new like-for-like windows) |
 | Pooled (asserted, measurement-based) | 0.74 / 1.07, inside ±0.41 / ±0.22 |
 | Hughes, moving, mean of 16 | **1.07** (was 1.12; window 1.0–1.25) |
-| Whole-arm task, moving girdle | passes; fibres 8.84 J, gained 7.97 J, passively stretched fibres −3.51 J (round 5: −3.29) |
+| Whole-arm task, moving girdle | passes; fibres 8.84 J, gained 7.97 J, passively stretched fibres −3.66 J (round 5: −3.29) |
 
 **`Girdle::Rhythm` stays off.** These block it:
 
@@ -244,16 +244,17 @@ The Ackland comparison is unchanged in both girdle modes (the same wrong-sign an
 
   | Run | Stray | End | Fibre work | Gained | Tendons | Activations: infraspinatus superior / middle deltoid / front deltoid |
   |---|---|---|---|---|---|---|
-  | Grasp, rigid | 0.36° (0.38) | 0.01° | 9.02 J (9.46) | 8.16 J (8.59) | — | 0.45 / 0.38 / 0.48 |
-  | Grasp, stretching | 0.34° (0.30) | 0.03° (0.04) | 9.50 J (10.04) | 8.63 J (9.17) | 0.30 J (0.41) | 0.44 / 0.38 / 0.48 |
-  | Welded, rigid | 0.32° (0.31) | 0.01° | 9.09 J (9.52) | 8.22 J (8.65) | — | 0.45 / 0.38 / 0.48 |
-  | Welded, stretching | 0.41° (0.38) | 0.02° (0.03) | 9.61 J (10.15) | 8.74 J (9.28) | 0.34 J (0.45) | 0.44 / 0.38 / 0.48 |
+  | Grasp, rigid | 0.36° (0.38) | 0.01° | 8.87 J (9.46) | 8.00 J (8.59) | — | 0.45 / 0.38 / 0.49 |
+  | Grasp, stretching | 0.33° (0.30) | 0.01° (0.04) | 9.35 J (10.04) | 8.48 J (9.17) | 0.26 J (0.41) | 0.44 / 0.38 / 0.49 |
+  | Welded, rigid | 0.31° (0.31) | 0.01° | 8.93 J (9.52) | 8.07 J (8.65) | — | 0.45 / 0.38 / 0.50 |
+  | Welded, stretching | 0.36° (0.38) | 0.02° (0.03) | 9.46 J (10.15) | 8.59 J (9.28) | 0.31 J (0.45) | 0.44 / 0.38 / 0.49 |
 
+  Measured after merging the base (carpus round 3, joint rounds 11–12, tissue round 17); before the merge this round's values were 9.02 / 9.50 / 9.09 / 9.61 J of fibre work. The stretching-tendon run's floor on stored tendon energy (a window on the model's value) is lowered from 0.3 to 0.2 J: it stores 0.26 J now.
   Round 5's values are in brackets. The middle and front deltoid work less hard, because they are stronger.
 
 **`atlas_shoulder.rs`:** 27 passed, 1 failed (supraspinatus with the fixed girdle, 0.38, known).
 
-**Workspace (measure profile):** 1,308 passed, 11 failed. The base's 7: three wrist-strength tests, supraspinatus with the fixed girdle, palmaris longus's reach, the triceps body (`a_muscle_held_at_both_ends…`) and the held ECRB tendon. And 4 chapter-quote tests in `biomech_labs/tests/arm_part.rs` that wait for the book pass: the chapter's deltoid force table (393 N front, now 541), `joint_levers_steps…` (superior subscapularis, round 4's item), `fit_to_person_shows…` (M1 raising sideways) and `fit_to_person_steps…` (shoulder ratios now **0.54–0.87**, round 5: 0.42–0.69). The two Holzbaur tests that round 5 left failing now pass, like for like. Clippy (`arm_builder`, `biomech_arm`, `biomech`, `biomech_labs`, all targets) is clean; `arm_builder --check` passes; `sources.py check` passes (register entries for the deltoid shares and the upper serratus insertion); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+**Workspace (measure profile, `--no-fail-fast`, after merging the base at 296b0534):** 1,309 passed, 17 failed. The base reports 18 (tissue round 17, joint round 12): the three wrist-strength tests, palmaris longus's range, supraspinatus with the fixed girdle, the triceps body, carpus round 3's ten lab and chapter tests (`joint_levers` 4, `fit_to_person` 3, `beside_the_bodies`, `no_stature_puts…`, `the_real_elbow_agrees…`) and the two Holzbaur shoulder tests. This round: **the two Holzbaur tests now pass** (like for like), and one chapter-quote test is added for the book pass, `every_path_is_in_the_chapter_tables…` (the chapter's deltoid forces, 393 N front, now 541). Among the base's, `fit_to_person_steps…` now reads shoulder ratios **0.54–0.87** (round 5: 0.42–0.69). The two Holzbaur tests that round 5 left failing now pass, like for like. Clippy (`arm_builder`, `biomech_arm`, `biomech`, `biomech_labs`, all targets) is clean; `arm_builder --check` passes; `sources.py check` passes (register entries for the deltoid shares and the upper serratus insertion); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
 
 **Bit-exactness.** By design, not bit-exact:
 

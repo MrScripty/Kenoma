@@ -1523,6 +1523,47 @@ On `worktree-agent-a5d86cb923cea6612` (base `87a9aab0`, then merged with `ee5edd
 - **For the owner:** the radius's distal restraints (the annular ligament's capture of the head, the oblique cord, the distal oblique bundle) and a source for their stiffness; whether to re-place the narrow atlas forearm; the seat in supination; the cadaver rigs' starting state.
 - Book items: `book-pass-numbers.md`, "From joint round 10".
 
+## 2026-11-19 — Joint round 11 (lane J): the radius's distal restraints and like-for-like rigs
+
+On `worktree-agent-a522a5ff6d57191c7` (base `787ed9e4`, joint round 10 merged). Report: `reports/joint-round11.md`. One helper agent did the literature research.
+
+- **Built: the radius's distal restraints** (`ForearmPaths::restraints`; `ForearmPaths::RESTRAINED`; `FOREARM_PATHS=restrained|restraints`).
+  - Tension-only rods for the oblique cord, the dorsal oblique accessory cord and the distal oblique bundle, at `noda2009`'s centres (`tools/research/jr11/forearm_restraints.py`).
+  - Stiffnesses: `carrillo2020` (and `pfaeffle1996` × `tubbs2007`'s width for the cord, derived), each times its prevalence: 46.2, 61.8 and 10.1 N/mm.
+  - Each rod is just taut where it is longest over ±60° of rotation (constructed).
+  - A derived annular capture on the rotation axis: 30.7 N/mm.
+  - Off by default; the default is unchanged.
+- **Like-for-like rigs.**
+  - `solitro2021` potted the radius and the ulna as one unit, so every Solitro rig now holds the radius's axial slide (`FOREARM_POTTED=free` for the old reading).
+  - The other rigs' starting states are recorded from their methods; they needed no change.
+- **With the paths on and Solitro potted** (`MEASURED` or `RESTRAINED`):
+  - Solitro reads 1.79 and 0.99 N·m/° (pass), as the default does.
+  - Roth's rig, slides free, reads secant 1.38 (pass; the default fails at 1.50).
+  - T4k reads 50.2 % (pass).
+  - T4h reads 73.3 % (FAIL, 44.8–70.8; the default fails at 30.0 %).
+  - Markolf's free alignment reads 73.0 % (88–93).
+  - Biewener's anterior head travel reads 1.24 mm (FAIL, 1.5; a new failure, only with the restraints).
+  - Rounds 4, 5 and 8 give the same verdict counts as the default.
+- **The restraints alone, slide free:** Solitro intact 0.79 → 1.03 (pass); cut 0.11 → 0.65 (FAIL).
+- **Not made the default.**
+- **CT** (`tools/research/jr11/`):
+  - MULTIS donors 005–007: over the central band the interosseous gaps are 0.87–1.47 times the atlas's at the matching rotation, so the bones were not re-placed.
+  - The joint round 10 "15–16 mm implied" is not borne out.
+  - Andreassen 2026: the atlas's ulnar variance is +4.3 mm against −0.9 mm (a lead).
+- **The seat in supination** is kept at neutral. Each study's method is recorded.
+- **Checks:**
+  - workspace (measure profile, without `kenoma_desktop`): 1,150 passed, 12 failed. These are the same twelve as in joint round 10: the cleanup's eight and the four shoulder and chapter-table tests. None is an elbow or forearm test.
+  - `real_elbow_round9`: 7 of 8 pass (the default's T4h, as before).
+  - clippy clean (workspace, all targets, `-D warnings`).
+  - `./book/build.sh` built.
+  - labcheck: 109 laboratories, 0 failed.
+- **For the owner:**
+  - `RESTRAINED` as default with T4h as a known failure;
+  - Biewener's build check;
+  - the atlas's ulnar variance;
+  - access to `yamazaki2024`.
+- Book items: `book-pass-numbers.md`, "From joint round 11".
+
 ## 2026-11-19 — Bone round 3, grasp round 4 and the lab fixes (lane X)
 
 On `worktree-agent-a5386f10a579f383d` (base `feature/accurate-arm-baseline` at the cleanup merge, `58c8da5b`). Report: `reports/round-bone3-grasp4-labs.md`.
@@ -1619,6 +1660,93 @@ Branch `worktree-agent-a3a35328ae9dfa7d4`, base 09df3058, merged with 787ed9e4. 
 - **Book items:** `book-pass-numbers.md`, "From shoulder round 5".
 - **For the owner:** the strength check (weigh Holzbaur and Hughes by subjects?); a judged activation for two-joint muscles in shoulder tests; a glenohumeral (like-for-like) moving-girdle strength test; a head-and-metaphysis wrap surface; the upper serratus; the deltoid's parts.
 
+## 2026-11-19 — Carpus round 3 (lane K): forearm attachments and wrist paths from research, the pulley check in series
+
+On `worktree-agent-aab054d190a779374` (base `58c8da5b`, `87a9aab0` merged). Report: `reports/carpus-round3.md`. One research helper.
+
+- **PL:** inserts at the palmar aponeurosis's apex, the distal end of its contact with the retinaculum. Fibre range 0.398 → **0.378, FAIL** (the limit is not loosened). The apex adds leverage: 21.9 mm, against Brand's 22 mm.
+- **Pulley check restated in series:** m ≤ r + a·e (a 0.61, e 2.08 mm, measured), and the change over ±45° ≤ 4 % + a·e·2|sin(aθ/2)|. Beside the row the original check is unchanged (`carpus_round3.rs`). New: T-W1 against `horii1993`, ±10 % (ECRB 4.2 %, ECRL 5.2 %). All pass.
+- **BR and PT origins** at Ds from `murray2002`'s law (78.8 and 16.1 mm; `AttachSpec::from_axis`; PT onto the septum, `vymazalova2015`):
+  - BR peak 76.7 mm at 107° (70–90 measured);
+  - PT peak 15.9 mm (13–20), but at 68° against 94–113°;
+  - BR's leverage near extension rose (about 26 mm at 25°, against 10.3).
+  - Issue I9 is retired.
+- **APL:** held at the radial styloid, 10.7 mm in front of the flexion axis (`garland2018` MRI). Excursion moment arm +7.4 mm, against 6.8 (1.9).
+- **ECU:** held at the end of its subsheath (`shoap2024`) and over the triquetrum on the row. Flexion −3.8 mm, against −4.0 (0.9); deviation 17.9, against 23.7 (3.3). All 12 of Garland's moment arms are now within 2 SD.
+- **Anconeus:** not changed. No measured origin or moment-arm curve was found.
+- **Wrist strength:**
+  - now passing: Delp's flexion at 40° (+0.76 SD) and radial deviation across studies (+0.85);
+  - still failing: extension across studies −1.64, flexion across studies +1.30, the flexion peak's place (−25°), Delp's ulnar deviation −1.26 (new: ECU's lower deviation lever), Holzbaur's flexion 0.86;
+  - causes: APL is now a flexor and the strength rule drives it fully (a judgement); ECU's row hold; the gripping protocol.
+- **New failures:**
+  - the twitch, 69.9 ms (the refit gives 0.068 s; owner);
+  - `friction_in_the_two_kilogram_curl`, by rounding.
+- **Quotes re-measured:** the whole arm, the real elbow, and two regression pins.
+- **Workspace:** 1,279 passed, 20 failed.
+  - 7 carried over from the base.
+  - **The curl lab's 8.5 kg now stops at 0.02 s, 2.3 N·m short.** New, not traced; for the owner before merging.
+  - The twitch and the friction curl.
+  - 10 lab chapter numbers or claims (joint levers, fit to person, beside the bodies, the real elbow's holding force).
+- Clippy is clean; the book built (three register entries added); labcheck: 109 laboratories, 0 failed.
+- **For the owner:** PL's operating length, the twitch re-fit, BR's position across the ridge, APL in the strength rule, ECU's deviation share, the anconeus full texts.
+- Book items: `book-pass-numbers.md`, "From carpus round 3".
+
+- **Lead's follow-up (same day):**
+  - The 8.5 kg lift works; only the too-fast move's quote moved (2.9 → 2.3 N·m short).
+  - Twitch re-fitted to 0.068 s; the tissue curl was not re-recorded.
+  - PL registered as unvalidated: no measured operating range exists.
+  - APL on the judged thumb rule (flexion across studies passes; radial deviation −1.51 fails).
+  - ECU's share is measured; its hold and BR's position across the ridge are derived.
+  - Anconeus full texts requested.
+  - Friction curl bound set at rounding.
+  - Final workspace on `fdb92627` (base `787ed9e4` merged): 1,287 passed, 18 failed. That is the 8 base failures (4 wrist, PL, supraspinatus, triceps body; shoulder round 4's two shoulder-strength windows) plus 10 lab chapter numbers or claims for the book pass (joint levers ×4, fit to person ×4, beside the bodies, the real elbow's holding force). Clippy is clean, the book built, labcheck 109/0.
+  - Merged base `af8e06cc` (shoulder round 5). Rebuilt arm.json: the builder reproduces the merge, and `--check` passes. Whole-arm quotes re-measured on both rounds: rigid 0.37°, 9.30 and 8.43 J; stretching 0.29°, 0.01°, 9.87, 9.00 and 0.36 J; deltoid 0.50 and 0.63. biomech_arm and biomech_labs: 455 passed, 18 failed, the same 18 as before. Clippy is clean.
+
+## 2026-11-19 — Tissue round 17 (lane T): the brachialis's lever, the triceps body, the filler round the bundles, the volume curl
+
+On `worktree-agent-af5feed5ad8577230` (base `58c8da5b`, merged up to `496428d4` and joint round 11). Report: `reports/tissue-round17.md`.
+
+- **Step 1, the brachialis's 3-D lever: found and fixed; the default.** The cause was the binding: the whole 8 mm cubes holding the ulnar footprint bound the tendon over the coronoid and the capsule's insertion, and at 90° the pull left the ulna at the footprint's proximal edge, 16.7 mm from the axis (6 mm: 21.2, 5 mm: 21.5). Contact with the bones, the aponeurosis and the fibre field are not the cause. New: the tendon held at its **enthesis** (`tissue_binding::nodes_near_footprint`, `BodySettings::bind_reach` = `ENTHESIS_REACH` 0.5 cube edge, on insertions the definition marks `enthesis`; brachialis's footprint in `tissue-spec.toml`). Alone at 90° fully active: 12.0 / 12.0 / 12.4 N·m and 26.3 / 25.6 / 24.6 mm on 8 / 6 / 5 mm cubes (`murray2002`: 26 ± 3 mm). `TISSUE_BIND_REACH=cube` restores the old rule.
+  - **2 kg curl MET:** 0.09° off (cleanup 1.06°), stray 0.90° from the move's start (1.71°), model-error estimate −12.05 N·m (−16.10), brachialis 0.545 at the end (0.632); 11,161 iterations.
+  - **Re-recorded on the merged base:** MET, 0.07° off, stray 1.01°, −12.84 N·m, 8,043 iterations; `models/arm/recordings/elbow-curl.kenrun`.
+- **Step 2, the triceps long head: not resolved;** `a_muscle_held_at_both_ends…` still 0.8497 (5 mm cubes: 0.873). Binding by area passes it (0.861, 0.949), but its curl is worse (stray 2.82°, model-error −29.4 N·m, brachialis at full activation, relaxed lateral head 1.7 times its line): not adopted. `wegmann2022`'s footprint does not fit the atlas's contact along the builder's axis. Owner: test on 5 mm cubes, or area binding later.
+- **Step 3, V1:** built **the filler's minimum round the neurovascular bundles** in `arm_volume` (`bundles.rs`, `placement = "around-bundles"`): the repaired vessel centrelines and R18a's four nerve trunks (`models/arm/volume/nerve-paths.json`, `tools/meshes/nerve_paths_from_annotations.py`), measured nerve areas, 0.5 mm sheath (assumed), inside the measured filler budget (96.85 → 96.91 cm³). It reserves 5.9 of about 58 cm³ of channels (the rest lies inside the atlas's bodies). Committed volume and `tissue-volume.json` rebuilt. **Not built:** the sliding sleeve, the membranes, the forearm fascia and lacertus, the articularis ties (each needs a solver feature; report section 4).
+- **Step 4, the volume curl: FAILED,** stopped at 79.8° (4° behind; tissue 4.9 N·m against a line estimate of 35.7). `surfaces=atlas` stays the default.
+- **Measurements:** `tissue_muscles.rs`'s turning report prints the insertion's bound-node count; `measure_single_muscles_beside_their_line_muscles` reads `TISSUE_SPACINGS`, `TISSUE_ANGLES`, `TISSUE_ACTIVATIONS`.
+- **Checks:** workspace (merged `496428d4`) 1,293 passed, 18 failed, all the base's (the tissue's is the triceps body); clippy clean on the three crates; `arm_volume --check` passes; builder outputs rebuilt on the merged base; `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From tissue round 17".
+- **For the owner:** the triceps test's lattice; whether the bundles' filler stays in the committed volume rules before a volume curl completes; letting the vessels displace the muscles drawn over them; `bae2021` to register.
+
+## 2026-11-19 — Joint round 12 (lane J): the ring counted once, the restrained forearm as the default, ulnar variance
+
+On `worktree-agent-a22d017d57ff59c14` (base `35c96987`, joint round 11 merged; `556b43eb` merged before the checks). Report: `reports/joint-round12.md`. One helper agent did the ulnar-variance literature.
+
+- **Biewener's 1.24 mm explained.** The double count was R16's ring spring against the membrane's and the restraints' rods. The ring spring is `biewener2019`'s whole-joint secant, measured with the forearm's ligaments in place, and the rods carried 15.6 N of the 40 N. The annular capture carried 0.1–0.2 N; it is not double-counted along the axis either.
+- **Built: the ring net of the fibres** (`RingNet`, `RING_NET_RESTRAINED`, `AnnularSpring::signed`). Each sense is fitted to its own measured travel with the fibres built: anterior 16.8, posterior 24.1, lateral 52.6 N/mm. Biewener reads 1.50 / 0.70 / 1.60 mm (pass; band unchanged). Joint round 11's version is `RESTRAINED_JR11`.
+- **Default changed:** the seated elbow builds `ForearmPaths::RESTRAINED` (`ElbowOptions::forearm` is now an `Option`; `default_forearm`). The atlas elbow and the labs are unchanged. On the like-for-like tests it matches or beats the rigid forearm:
+  - T4k 50.4 % (rigid 44.6);
+  - Solitro 1.79 / 0.99 (same);
+  - Roth, slides free, 1.38 pass (1.50 FAIL);
+  - T1 in Kahmann's rig 17.1° (18.2°);
+  - Biewener pass (pass).
+- **T4h is a known model disagreement:** 73.8 % against 44.8–70.8 (the rigid forearm 30.0 %).
+  - The membrane hands back 2–9 % against Pfaeffle's 19 %, because the seated head bears within the band's toe.
+  - A head starting 1 mm low gives 68.8 % (pass). Not adopted: no source for Smithson's mounting.
+- **Ulnar variance.**
+  - The atlas reads +4.06 to +5.02 mm under every variant of the rule, 5.0–6.5 mm above Andreassen's wrists.
+  - That is above mean + 2 SD on radiographs (+0.2 ± 1.6) and on 3-D CT (men −1.9 ± 1.5).
+  - The wrist's ulnar path's entry point moves 5.15 mm towards the elbow (`ULNAR_VARIANCE_CORRECTION`); no force changes.
+  - The bones' meshes are for the owner. The MULTIS wrist reading did not work and is not used.
+- **Data requests:** `yamazaki2024` (widened), `christensen1968`, and an adult annular-ligament pull-out study.
+- **Checks:**
+  - elbow suites rounds 3, 4, 5, 8 and 9: the same failing test functions as before, with the verdicts in the report;
+  - `real_elbow_seating`: the three non-ignored tests pass once a held rotation is handled;
+  - workspace: the report's section 4;
+  - clippy clean;
+  - `./book/build.sh` built;
+  - labcheck: 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 12".
+- **For the owner:** which bone carries the ulnar variance; the play's pivot at the distal radio-ulnar joint; T4h's rig.
 
 ## 2026-11-19 — Shoulder round 6 (lane E): strength pooled and like for like, the head-and-neck wrap, the deltoid's measured shares
 
@@ -1631,7 +1759,7 @@ Branch `worktree-agent-ae42dd7ed3872a023`, base af8e06cc (shoulder round 5). Rep
 - **Upper serratus (item 5):** insertion mapped from `kleinbreteler1996` (`tools/research/shoulder6/serratus_insertion.py`, 10 of 10; `insertion.measured`), 7.6 mm from the atlas's. Path at the side 58.3 mm (54.8), fibres 0.74 (0.70) against 0.89. No rib wrap: no source says the fibres curve over the first ribs.
 - **Deltoid (item 6):** measured PCSA shares, front / middle / rear 27.3 / 47.3 / 25.4 % (n 3: Langenderfer 2004 via `ruggiero2016`, and `ruggiero2016`; weak), the deltoid keeping its volume (`pcsa_share`, `muscle_parts::cross_section_shares`). Forces 393 / 605 / 871 → 541 / 937 / 503 N. `sakoma2011`'s segments give no PCSA: not built. Fixed-girdle abduction against Holzbaur 0.47 → 0.62.
 - **Re-check (item 7):** Ackland wrong signs 2 fixed / 3 moving (unchanged); upper infraspinatus at 28°: 9.4 / 2.7 mm against 13.4; supraspinatus fixed 0.38 (fails); Hughes mean 1.07; moving-girdle whole-arm task passes. **`Girdle::Rhythm` stays off** (report section 7).
-- **Tests:** workspace (measure profile) **1,308 passed, 11 failed**: the base's 7 and 4 chapter-quote tests for the book pass (the deltoid's forces; shoulder ratios now 0.54–0.87). The two Holzbaur tests now pass. `atlas_shoulder.rs` 27 passed, 1 failed (supraspinatus fixed, known). Re-pinned: the four whole-arm quoted runs (e.g. rigid grasp 9.02 J, was 9.46), `ABDUCTION_BAND` (0.55–0.75, the model moved towards the measurement), the girdle Holzbaur windows (now like for like).
+- **Tests:** workspace (measure profile, after merging 296b0534) **1,309 passed, 17 failed**: the base's 18 less the two Holzbaur shoulder tests (now passing, like for like), plus one chapter-quote test for the book pass (the deltoid's forces in the chapter table). `atlas_shoulder.rs` 27 passed, 1 failed (supraspinatus fixed, known). Re-pinned: the four whole-arm quoted runs (e.g. rigid grasp 8.87 J on the merged base, was 9.46; the stretching run's tendon-energy floor 0.3 → 0.2 J, a window on the model), `ABDUCTION_BAND` (0.55–0.75, the model moved towards the measurement), the girdle Holzbaur windows (now like for like).
 - **Checks:** clippy clean; `arm_builder --check` passes; `sources.py check` passes (register entries for the deltoid shares and the upper serratus insertion); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From shoulder round 6".
 - **For the owner:** Hughes's n of 10 (inferred) and whether MacDonell 2005 joins the pool; the judged 0.3; the deltoid shares' weak basis (they decide whether the pooled check passes); the head-and-neck surface's three-piece limit; the upper serratus; the default.
