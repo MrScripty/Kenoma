@@ -818,8 +818,15 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
         // 2.09 mm.
         let triceps_near_extension =
             name.starts_with("triceps") && *angle == 20.0 && (2e-3..2.7e-3).contains(difference);
+        // Joint round 13 (the ulna shortened 1.70 mm, which moves the
+        // forearm's loose coordinates' settling a little): brachialis at
+        // 20°, 2.01 mm (1.97 before).
+        let brachialis_near_extension =
+            name == "brachialis" && *angle == 20.0 && (2e-3..2.1e-3).contains(difference);
         assert!(
-            triceps_near_extension || (*angle == 120.0 && (-3.5e-3..-2e-3).contains(difference)),
+            triceps_near_extension
+                || brachialis_near_extension
+                || (*angle == 120.0 && (-3.5e-3..-2e-3).contains(difference)),
             "{name} at {angle}°: {difference} m from the hinged arm"
         );
     }
@@ -827,6 +834,7 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
     assert_eq!(
         names,
         [
+            "brachialis",
             "triceps_long",
             "triceps_medial",
             "flexor_carpi_radialis",
@@ -1229,6 +1237,9 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // attachment distances): before it 0.018° and 0.024°, 8.754 and 8.843 J,
     // 896 and 2087 steps, 1.14 mm, 2.6°, 19.8 %, 516 N at 32°, 463 and 68 N,
     // 284 N, 26.3, 14.5, 8.133 J, 2.7 and 29.5 mJ.
+    // Joint round 13 (the atlas ulna shortened 1.70 mm towards the measured
+    // ulnar variance, its muscles carried with it): before it 8.612 J, 890
+    // and 2008 steps, 60 N on the radius at the peak.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1240,17 +1251,17 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 8.612),
+        ("hinged arm: fibre work, J", 8.611),
         ("real elbow: fibre work, J", 8.697),
-        ("hinged arm: time steps", 890.0),
-        ("real elbow: time steps", 2008.0), // 2004 at the deactivation time of 0.075 s
+        ("hinged arm: time steps", 884.0),
+        ("real elbow: time steps", 1988.0), // 2004 at the deactivation time of 0.075 s
         ("largest slide, mm", 1.16),
         ("largest tip or twist, °", 2.4),
         ("deepest overlap, % of the cartilage", 19.9),
         ("peak joint force, N", 492.0),
         ("bend at the peak, °", 31.0),
         ("ulna on humerus at the peak, N", 446.0),
-        ("radius on humerus at the peak, N", 60.0),
+        ("radius on humerus at the peak, N", 61.0),
         ("joint force holding at the end, N", 263.0),
         ("peak over the weight", 25.1),
         ("holding over the weight", 13.4),

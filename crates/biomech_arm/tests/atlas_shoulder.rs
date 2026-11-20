@@ -1154,12 +1154,13 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // it 0.30°, 0.04°, 10.04 and 9.17 J, tendons 0.41 J,
         // 0.46, 0.49, 0.61.
         // Re-measured with carpus round 3, joint rounds 11 and 12 and tissue
-        // round 17 merged into shoulder round 6.
+        // round 17 merged into shoulder round 6. Joint round 13 (the ulna
+        // shortened 1.70 mm, its muscles carried): before it 9.35 and 8.48 J.
         strayed: 0.33,
         ended: 0.01,
-        work: 9.35,
+        work: 9.34,
         lost: 0.87,
-        gained: 8.48,
+        gained: 8.47,
         tendons: 0.26,
         activations: [
             ("infraspinatus_superior", 0.44),

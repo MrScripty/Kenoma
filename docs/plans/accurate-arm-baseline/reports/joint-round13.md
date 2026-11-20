@@ -216,7 +216,30 @@ T4h reads 72.2 % with the pivot, against Smithson's 57.8 ± 13.0 % (band 44.8–
 
 ## 4. Checks
 
-See the execution-ledger entry for the final workspace run on the merged branch.
+**Workspace** (measure profile, on the branch merged with `4de60844`, 19 min 46 s): 1,303 passed and 24 failed. Three were quotes of this round's own change, re-measured and re-pinned in `real_elbow.rs` and `atlas_shoulder.rs` (the two binaries re-run: pass, but supraspinatus). That leaves **21 failing**:
+- **17 fail on the base too** (the same eight test binaries run on `feature/accurate-arm-baseline`):
+  - the three wrist-strength tests;
+  - palmaris longus's fibre range;
+  - supraspinatus with the fixed girdle;
+  - the triceps tissue body;
+  - eleven `biomech_labs` chapter tests: `arm_part` 9, `arm_catchup` beside-the-bodies, and `joints` real-elbow agreement.
+- **4 are chapter numbers this round moves**, listed for the book pass (`book-pass-numbers.md`):
+  - `held_tendons_reproduces_the_worked_example`;
+  - `grasp_reproduces_the_worked_example`;
+  - `interfaces_remesh::the_laboratory_reproduces_the_chapter` (2,350 triangles against 2,344);
+  - `flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives` (11 muscles within 2 mm, not 12).
+
+**Re-pinned here** (quotes of the shortened ulna, not comparisons with measurements):
+- the real elbow's curl: the hinged arm 8.612 → 8.611 J and 890 → 884 steps; the real elbow 2008 → 1988 steps; the radius at the peak 60 → 61 N;
+- brachialis at 20°: 2.01 mm from the hinged arm (1.97), held as triceps is;
+- the whole arm with stretching tendons: 9.35 → 9.34 J and 8.48 → 8.47 J.
+
+**Other checks:**
+- `cargo clippy --workspace --all-targets -D warnings`: clean.
+- `cargo fmt --check`: clean in this round's files. The base's `elbow/seating.rs` and `tests/joints.rs` differ, and were not reformatted.
+- `./book/build.sh`: built (WASM).
+- Labcheck: 109 laboratories, 0 failed.
+
 
 - **Unit tests:**
   - `forearm_paths`: the pivot preset and its ring; the 1.70 mm correction and the head's move.

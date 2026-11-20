@@ -1204,4 +1204,10 @@ These apply on top of the items "From joint round 12".
   - Kahmann's potted rig: **51.3 %** through the radius (was 50.4 %). Roth's secant with the slides free: **1.40 N·m/°** (was 1.38).
   - Smithson's hand-loaded rig: **72.2 %** (was 73.8 %), still a known disagreement.
 - **Glossary** (check `glossary/joints.md` first): **distal radio-ulnar joint (DRUJ)**: the joint at the wrist where the radius's notch turns round the head of the ulna. The forearm's rotation axis passes through it, so the radius pivots there.
+- **Chapter numbers the shortened ulna moves** (the labs' tests that fail on this round's `arm.json` and pass on the base's; re-measure and update with the chapters):
+  - `muscle/retinacula.md` (`held_tendons_reproduces_the_worked_example`): ECRB's held moment arm, quoted 10.8 mm.
+  - the grasp chapter (`grasp_reproduces_the_worked_example`): "FDS + FDP per newton held", quoted 4.56.
+  - `interfaces/remeshing.md` (`the_laboratory_reproduces_the_chapter`): 2,350 triangles where 2,344 are quoted; re-measure the median edge, angles and volume with it.
+  - `joints/real-elbow.md` (`flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`): eleven muscles, not twelve, keep their moment arm within 2.0 mm of the hinged arm's at every angle; brachialis is 2.01 mm off at 20°.
+  - The real elbow's curl (`real_elbow.rs`, re-pinned here): the hinged arm's fibre work 8.611 J and 884 steps, the real elbow's 1,988 steps, 61 N on the radius at the peak. The whole arm with stretching tendons (`atlas_shoulder.rs`, re-pinned): 9.34 and 8.47 J.
 
