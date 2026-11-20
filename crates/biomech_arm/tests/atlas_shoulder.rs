@@ -27,10 +27,7 @@ use biomech_arm::definition::{ArmDefinition, GirdleDefinition};
 use biomech_arm::girdle::{capsule_lines, isb_angles, isb_rotation};
 use biomech_arm::strength::Protocol;
 use biomech_arm::{Arm, Girdle, ATLAS_ARM_JSON};
-use common::{
-    measurements, moment_arm, norm_fibre_length, number, pose, scaled_atlas, strength_as,
-    TestResult,
-};
+use common::{measurements, moment_arm, norm_fibre_length, number, pose, strength_as, TestResult};
 use nalgebra::{DVector, Matrix3, Vector3};
 
 const SHOULDER: [&str; 18] = [
@@ -472,6 +469,16 @@ fn strength_by(
 }
 
 fn holzbaur_ratios_about(girdle: Girdle, leverage: Leverage) -> Result<(f64, f64), Box<dyn Error>> {
+    holzbaur_ratios_with(girdle, leverage, &|_| {})
+}
+
+/// [`holzbaur_ratios_about`] with the arm changed by `adjust` before it is
+/// scaled to each man (shoulder round 7's robustness checks).
+fn holzbaur_ratios_with(
+    girdle: Girdle,
+    leverage: Leverage,
+    adjust: Adjust,
+) -> Result<(f64, f64), Box<dyn Error>> {
     let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
     let (mut abduction_ratios, mut adduction_ratios) = (Vec::new(), Vec::new());
     println!("man: model abduction | measured | ratio; model adduction | measured | ratio (N·m)");
@@ -479,15 +486,12 @@ fn holzbaur_ratios_about(girdle: Girdle, leverage: Leverage) -> Result<(f64, f64
         row.get("sex").map(String::as_str) == Some("male")
             && row.get("statistic").map(String::as_str) == Some("individual")
     }) {
-        let arm = match girdle {
-            Girdle::Fixed => scaled_atlas(number(man, "height_m")?, number(man, "body_mass_kg")?)?,
-            Girdle::Rhythm => Arm::assemble_with(
-                serde_json::from_str::<ArmDefinition>(ATLAS_ARM_JSON)?
-                    .scaled(number(man, "height_m")?, number(man, "body_mass_kg")?)?,
-                Tendon::Rigid,
-                Girdle::Rhythm,
-            )?,
-        };
+        let arm = study_arm(
+            girdle,
+            number(man, "height_m")?,
+            number(man, "body_mass_kg")?,
+            adjust,
+        )?;
         let q = pose(&arm, &[("shoulder_abduction", 60.0)])?;
         let (abduction, adduction) = strength_by(leverage, &arm, "shoulder_abduction", &q)?;
         let (measured_abduction, measured_adduction) = (
@@ -526,7 +530,7 @@ fn holzbaur_ratios_about(girdle: Girdle, leverage: Leverage) -> Result<(f64, f64
 /// its cross-section (27 / 47 / 25 per cent, front / middle / rear, in place
 /// of the atlas's 21 / 32 / 47) give 0.62, so the window 0.4-0.6 becomes
 /// 0.55-0.75. The like-for-like check pools this study with Hughes's
-/// (`shoulder_strength_against_holzbaur_and_hughes_pooled_by_subjects`).
+/// (`shoulder_strength_against_every_study_pooled_by_subjects`).
 const ABDUCTION_BAND: (f64, f64) = (0.55, 0.75);
 /// In adduction it holds 0.93 of what they did (1.27 before shoulder round
 /// 3): the atlas pectoralis major, 469 cm³ against 290 (SD 169) in ten
@@ -1721,6 +1725,140 @@ fn muscle_lines_under_the_coracoacromial_arch() -> TestResult {
     Ok(())
 }
 
+/// The cuff lines wrapped on the humerus's joined head and neck.
+const HEAD_AND_NECK_LINES: [&str; 4] = [
+    "subscapularis_superior",
+    "subscapularis_middle",
+    "subscapularis_inferior",
+    "infraspinatus_inferior",
+];
+
+/// How far a point lies inside a joined head-and-neck surface (positive
+/// inside; metres).
+fn into_head_and_neck(obstacle: &biomech::wrap::Obstacle, x: &Vector3<f64>) -> f64 {
+    let biomech::wrap::Obstacle::HeadAndNeck {
+        center,
+        axis,
+        radius,
+        neck_radius,
+    } = *obstacle
+    else {
+        return f64::NEG_INFINITY;
+    };
+    let r = neck_radius.min(radius);
+    let crease = (radius * radius - r * r).max(0.0).sqrt();
+    let rel = x - center;
+    let h = rel.dot(&axis);
+    let into_sphere = radius - rel.norm();
+    let into_neck = if h >= crease {
+        r - (rel - axis * h).norm()
+    } else {
+        f64::NEG_INFINITY
+    };
+    into_sphere.max(into_neck)
+}
+
+#[test]
+fn the_head_and_neck_lines_keep_outside_the_head_and_neck_over_the_ranges() -> TestResult {
+    // Shoulder round 7. Over flexion −60…180°, abduction 0…180° and
+    // rotation −90…30° (every 30°), with the girdle fixed and moving, the
+    // lines wrapped on the joined head and neck keep outside that surface:
+    // no pose falls back to the head's sphere path, which in round 6 went
+    // up to 11.9 mm into the humerus (subscapularis middle, rotation −90°,
+    // abduction 30°). The deepest point in the atlas humerus is reported:
+    // what remains is where the bone stands beyond the head's sphere (the
+    // lesser tubercle).
+    let humerus_mesh = atlas_surface("FJ3368")?;
+    let inside = WindingTree::new(&humerus_mesh).map_err(|e| format!("{e:?}"))?;
+    let surface = Bvh::build(&humerus_mesh).map_err(|e| format!("{e:?}"))?;
+    for (label, arm) in [
+        ("fixed", Arm::atlas(Tendon::Rigid)?),
+        ("moving", girdle_arm()?),
+    ] {
+        let humerus = arm.body("humerus").ok_or("no humerus")?;
+        for muscle in HEAD_AND_NECK_LINES {
+            let index = arm.muscle(muscle).ok_or("no muscle")?;
+            let path = &arm.model.muscles()[index].path;
+            let (mut worst, mut bone) = (f64::NEG_INFINITY, (0.0_f64, [0.0; 3]));
+            for flexion in (0..=8).map(|k| -60.0 + 30.0 * f64::from(k)) {
+                for abduction in (0..=6).map(|k| 30.0 * f64::from(k)) {
+                    for rotation in (0..=4).map(|k| -90.0 + 30.0 * f64::from(k)) {
+                        let q = pose(
+                            &arm,
+                            &[
+                                ("shoulder_flexion", flexion),
+                                ("shoulder_abduction", abduction),
+                                ("shoulder_rotation", rotation),
+                            ],
+                        )?;
+                        let kinematics = arm.model.skeleton().kinematics(&q)?;
+                        let state = path.state_in(arm.model.skeleton(), &q, &kinematics)?;
+                        let obstacles: Vec<_> = path
+                            .wraps()
+                            .iter()
+                            .map(|wrap| {
+                                let turn = kinematics.rotation(wrap.link)?;
+                                Ok(match wrap.obstacle {
+                                    biomech::wrap::Obstacle::HeadAndNeck {
+                                        center,
+                                        axis,
+                                        radius,
+                                        neck_radius,
+                                    } => Some(biomech::wrap::Obstacle::HeadAndNeck {
+                                        center: kinematics.point(wrap.link, &center)?,
+                                        axis: turn * axis,
+                                        radius,
+                                        neck_radius,
+                                    }),
+                                    _ => None,
+                                })
+                            })
+                            .collect::<Result<Vec<_>, Box<dyn Error>>>()?
+                            .into_iter()
+                            .flatten()
+                            .collect();
+                        assert!(!obstacles.is_empty(), "{muscle} has no head-and-neck wrap");
+                        let (turn, at) = (
+                            kinematics.rotation(humerus.link)?,
+                            kinematics.origin(humerus.link)?,
+                        );
+                        for pair in state.points.windows(2) {
+                            let steps =
+                                ((pair[1] - pair[0]).norm() / 0.001).ceil().max(1.0) as usize;
+                            for step in 0..=steps {
+                                let x =
+                                    pair[0] + (pair[1] - pair[0]) * (step as f64 / steps as f64);
+                                for obstacle in &obstacles {
+                                    worst = worst.max(into_head_and_neck(obstacle, &x));
+                                }
+                                let p = humerus.reference_origin + turn.transpose() * (x - at);
+                                if inside.inside(&p) {
+                                    let depth = surface.closest_point(&p).distance;
+                                    if depth > bone.0 {
+                                        bone = (depth, [flexion, abduction, rotation]);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            println!(
+                "{label} girdle, {muscle}: deepest inside the head and neck {:.3} mm; in the humerus {:.1} mm (flexion {}°, abduction {}°, rotation {}°)",
+                worst.max(0.0) * 1e3,
+                bone.0 * 1e3,
+                bone.1[0],
+                bone.1[1],
+                bone.1[2]
+            );
+            // The drawn arcs' chords cut in by up to 59 µm (R (1 − cos
+            // 0.075) for a 21 mm head); a fallback path goes millimetres in.
+            assert!(worst < 1e-4, "{label}, {muscle}: {:.3} mm", worst * 1e3);
+        }
+    }
+    Ok(())
+}
+
 /// Each capsule line's name and tension (N).
 type Tensions = Vec<(String, f64)>;
 
@@ -1941,7 +2079,7 @@ const GIRDLE_FAR: [&str; 13] = [
 /// the window on the model's value is 0.45-0.6 (it was 0.7-0.95 about the
 /// coordinate, where it now holds 0.67). Against Hughes's young men it holds
 /// 0.85, and the two studies pooled by subjects 0.74
-/// (`shoulder_strength_against_holzbaur_and_hughes_pooled_by_subjects`).
+/// (`shoulder_strength_against_every_study_pooled_by_subjects`).
 const GIRDLE_ABDUCTION_BAND: (f64, f64) = (0.45, 0.6);
 /// Adduction 1.03 of the men's (1.43 before shoulder round 3, when the
 /// atlas pectoralis major was 4 SD above its measured share).
@@ -2399,47 +2537,200 @@ fn shoulder_strength_at_60_degrees_muscle_by_muscle() -> TestResult {
 /// match [`HUGHES_1999_MEN`]): abduction 40 (SD 14) and adduction 84 (SD 22)
 /// N·m, the elbow at 90 degrees.
 const HUGHES_60: [(f64, f64); 2] = [(40.0, 14.0), (84.0, 22.0)];
-/// The men of 20 to 29 that Hughes et al. 1999 tested: 60 men in six
-/// decades of age, taken as 10 a decade (inferred, not stated in what was
-/// read; shoulder round 6).
-const HUGHES_YOUNG_MEN: f64 = 10.0;
-/// Holzbaur et al. 2007's men.
-const HOLZBAUR_MEN: f64 = 5.0;
+/// The men of 20 to 29 that Hughes et al. 1999 tested: 60 men of 20 to 78
+/// (abstract), tabulated by Kritzer et al. 2024 in five age bands (20–29,
+/// 30–39, 40–49, 50–59, 60 and over), taken as 12 a band. Inferred: no
+/// source read gives the count per band (shoulder round 7; round 6 took
+/// six decades and 10).
+const HUGHES_YOUNG_MEN: f64 = 12.0;
 
-/// The model's abduction and adduction at 60 degrees against Hughes et al.
-/// 1999's young men: the model scaled to the whole sample's 1.72 m and 76
-/// kg, the elbow at 90 degrees as Hughes held it.
-fn hughes_60_ratios(girdle: Girdle, leverage: Leverage) -> Result<(f64, f64), Box<dyn Error>> {
-    let arm = Arm::assemble_with(
-        serde_json::from_str::<ArmDefinition>(ATLAS_ARM_JSON)?.scaled(1.72, 76.0)?,
-        Tendon::Rigid,
-        girdle,
-    )?;
-    let q = pose(
-        &arm,
-        &[("shoulder_abduction", 60.0), ("elbow_flexion", 90.0)],
-    )?;
-    let (abduction, adduction) = strength_by(leverage, &arm, "shoulder_abduction", &q)?;
-    Ok((abduction / HUGHES_60[0].0, adduction / HUGHES_60[1].0))
+/// One study of healthy men's isometric shoulder strength at 60 degrees of
+/// abduction, compared in its own posture and the men's mean size (shoulder
+/// round 7). Holzbaur et al. 2007's men are compared one by one
+/// ([`holzbaur_ratios_with`]) and are not in this table.
+struct Study {
+    name: &'static str,
+    /// The men tested.
+    men: f64,
+    height: f64,
+    mass: f64,
+    /// The elbow's flexion in the test (degrees).
+    elbow: f64,
+    /// The abduction moment's mean and SD (N·m).
+    abduction: (f64, f64),
+    /// The adduction moment's mean and SD (N·m), if it was measured.
+    adduction: Option<(f64, f64)>,
 }
 
-/// The two studies pooled, each weighted by its men (the owner's rule: a
+/// The studies of healthy men at 60 degrees beside Holzbaur's.
+///
+/// - Hughes et al. 1999 (`hughes1999`): Cybex II, the elbow at 90 degrees;
+///   the sample's 1.72 m and 76 kg are both sexes' (Kritzer 2024, S1).
+/// - MacDonell and Keir 2005 (`macdonell2005`, abstract and Kritzer 2024):
+///   8 men, 30.4 (3.8) y, 1.79 m, 79.9 kg, Cybex II; abduction 67.5 (7.4)
+///   N·m at 60 degrees; adduction not measured. The elbow's posture was not
+///   found: taken straight (judgement; only the two-joint muscles at a
+///   judged 0.3 depend on it).
+/// - Saul et al. 2015 (`saul2015`, full text): 5 men, 53.4 (6.3) y, 1.763 m,
+///   80.9 kg; seated, the torso restrained, the hand braced, Biodex System 3,
+///   Holzbaur's protocol (the elbow straight): 58.1 (14.9) and 75.7 (18.3)
+///   N·m.
+///
+/// Not pooled, the arm's angle not being found: Mayer et al. 1994 (32 men),
+/// Harbo et al. 2012 (93), Lannersten et al. 1993 (179), Kim et al. 2009
+/// (107).
+const STUDIES: [Study; 3] = [
+    Study {
+        name: "Hughes 1999, men of 20-29",
+        men: HUGHES_YOUNG_MEN,
+        height: 1.72,
+        mass: 76.0,
+        elbow: 90.0,
+        abduction: HUGHES_60[0],
+        adduction: Some(HUGHES_60[1]),
+    },
+    Study {
+        name: "MacDonell and Keir 2005",
+        men: 8.0,
+        height: 1.79,
+        mass: 79.9,
+        elbow: 0.0,
+        abduction: (67.5, 7.4),
+        adduction: None,
+    },
+    Study {
+        name: "Saul 2015",
+        men: 5.0,
+        height: 1.763,
+        mass: 80.9,
+        elbow: 0.0,
+        abduction: (58.1, 14.9),
+        adduction: Some((75.7, 18.3)),
+    },
+];
+
+/// A change to the arm before it is scaled (the robustness checks).
+type Adjust<'a> = &'a dyn Fn(&mut ArmDefinition);
+
+/// The arm with `girdle`, adjusted by `adjust` and scaled to a man.
+fn study_arm(
+    girdle: Girdle,
+    height: f64,
+    mass: f64,
+    adjust: Adjust,
+) -> Result<Arm, Box<dyn Error>> {
+    let mut definition = match girdle {
+        Girdle::Fixed => common::variant::arm_definition()?,
+        Girdle::Rhythm => serde_json::from_str::<ArmDefinition>(ATLAS_ARM_JSON)?,
+    };
+    adjust(&mut definition);
+    Ok(Arm::assemble_with(
+        definition.scaled(height, mass)?,
+        Tendon::Rigid,
+        girdle,
+    )?)
+}
+
+/// The model's ratios to a study's means at 60 degrees, in its posture and
+/// size: abduction, and adduction if measured.
+fn study_ratios(
+    study: &Study,
+    girdle: Girdle,
+    leverage: Leverage,
+    adjust: Adjust,
+) -> Result<(f64, Option<f64>), Box<dyn Error>> {
+    let arm = study_arm(girdle, study.height, study.mass, adjust)?;
+    let q = pose(
+        &arm,
+        &[("shoulder_abduction", 60.0), ("elbow_flexion", study.elbow)],
+    )?;
+    let (abduction, adduction) = strength_by(leverage, &arm, "shoulder_abduction", &q)?;
+    Ok((
+        abduction / study.abduction.0,
+        study.adduction.map(|(mean, _)| adduction / mean),
+    ))
+}
+
+/// The deltoid's parts given PCSA shares `shares` (front, middle, rear) in
+/// place of those built, the deltoid's volume and fibre lengths kept: each
+/// part's force scales as its share, over Σ sᵢ Lᵢ
+/// (`muscle_parts::cross_section_shares`).
+fn with_deltoid_shares(definition: &mut ArmDefinition, shares: [f64; 3]) {
+    const PARTS: [&str; 3] = ["deltoid_clavicular", "deltoid_acromial", "deltoid_spinal"];
+    const BUILT: [f64; 3] = [0.2732, 0.4730, 0.2538];
+    let fibre = |name: &str| {
+        definition
+            .muscles
+            .iter()
+            .find(|m| m.name == name)
+            .map_or(f64::NAN, |m| m.optimal_fibre_length)
+    };
+    let lengths = PARTS.map(fibre);
+    let sum = |s: [f64; 3]| (0..3).map(|i| s[i] * lengths[i]).sum::<f64>();
+    let k = sum(BUILT) / sum(shares);
+    for muscle in &mut definition.muscles {
+        if let Some(i) = PARTS.iter().position(|p| *p == muscle.name) {
+            muscle.peak_force *= shares[i] / BUILT[i] * k;
+        }
+    }
+}
+
+/// A study's name, its men and the model's ratios to it (abduction, and
+/// adduction if measured).
+type StudyRatios = (&'static str, f64, (f64, Option<f64>));
+
+/// The studies pooled, each weighted by its men (the owner's rule: a
 /// default is the measured mean): each study's own ratio of model to
 /// measured and their mean weighted by subjects; and the spread of the men
 /// about the pooled mean (within each study and between them) as a
 /// fraction of that mean; abduction first, then adduction.
 struct Pooled {
-    holzbaur: (f64, f64),
-    hughes: (f64, f64),
+    /// Each study's ratios (abduction, adduction if measured) and men.
+    each: Vec<StudyRatios>,
     pooled: (f64, f64),
     spread: (f64, f64),
 }
 
-fn pooled_60(girdle: Girdle, leverage: Leverage) -> Result<Pooled, Box<dyn Error>> {
-    let holzbaur = holzbaur_ratios_about(girdle, leverage)?;
-    let hughes = hughes_60_ratios(girdle, leverage)?;
-    let (n1, n2) = (HOLZBAUR_MEN, HUGHES_YOUNG_MEN);
-    let weigh = |a: f64, b: f64| (n1 * a + n2 * b) / (n1 + n2);
+impl Pooled {
+    /// The pooled ratios with study `left_out` left out.
+    fn without(&self, left_out: &str) -> (f64, f64) {
+        let kept: Vec<_> = self.each.iter().filter(|e| e.0 != left_out).collect();
+        weighted(&kept)
+    }
+}
+
+/// The ratios' means weighted by men, abduction over every study and
+/// adduction over those that measured it.
+fn weighted(each: &[&StudyRatios]) -> (f64, f64) {
+    let (mut a, mut na, mut d, mut nd) = (0.0, 0.0, 0.0, 0.0);
+    for (_, men, (abduction, adduction)) in each {
+        a += men * abduction;
+        na += men;
+        if let Some(adduction) = adduction {
+            d += men * adduction;
+            nd += men;
+        }
+    }
+    (a / na, d / nd)
+}
+
+/// The men's spread about the pooled mean, as a fraction of it: the
+/// within-study and between-study sums of squares over all men less one.
+fn pooled_spread(samples: &[(f64, f64, f64)]) -> (f64, f64) {
+    let men: f64 = samples.iter().map(|s| s.0).sum();
+    let mean = samples.iter().map(|s| s.0 * s.1).sum::<f64>() / men;
+    let squares: f64 = samples
+        .iter()
+        .map(|(n, m, sd)| (n - 1.0) * sd * sd + n * (m - mean).powi(2))
+        .sum();
+    (mean, (squares / (men - 1.0)).sqrt())
+}
+
+/// The measured men's spread about their pooled mean at 60 degrees, as a
+/// fraction of it (abduction, adduction): Holzbaur's men one by one, the
+/// other studies' SDs, Hughes's young men counted as `hughes_men`.
+fn measured_spread(hughes_men: f64) -> Result<[f64; 2], Box<dyn Error>> {
+    // The measured spread: Holzbaur's men one by one, the others' SDs.
     let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
     let men: Vec<_> = table
         .iter()
@@ -2459,53 +2750,88 @@ fn pooled_60(girdle: Girdle, leverage: Leverage) -> Result<Pooled, Box<dyn Error
             .collect::<Result<Vec<_>, _>>()?;
         let count = values.len() as f64;
         let m1 = values.iter().sum::<f64>() / count;
-        let v1 = values.iter().map(|v| (v - m1).powi(2)).sum::<f64>() / (count - 1.0);
-        let (m2, s2) = HUGHES_60[k];
-        let mean = weigh(m1, m2);
-        let variance = ((n1 - 1.0) * v1
-            + (n2 - 1.0) * s2 * s2
-            + n1 * (m1 - mean).powi(2)
-            + n2 * (m2 - mean).powi(2))
-            / (n1 + n2 - 1.0);
-        spread[k] = variance.sqrt() / mean;
+        let s1 = (values.iter().map(|v| (v - m1).powi(2)).sum::<f64>() / (count - 1.0)).sqrt();
+        let mut samples = vec![(count, m1, s1)];
+        for study in &STUDIES {
+            let measured = if k == 0 {
+                Some(study.abduction)
+            } else {
+                study.adduction
+            };
+            if let Some((mean, sd)) = measured {
+                samples.push((men_of(study, hughes_men), mean, sd));
+            }
+        }
+        let (mean, sd) = pooled_spread(&samples);
+        spread[k] = sd / mean;
         println!(
-            "{action} at 60 degrees: Holzbaur {m1:.1} (SD {:.1}, n {n1}), Hughes {m2} (SD {s2}, n {n2}); pooled {mean:.1} (SD {:.1})",
-            v1.sqrt(),
-            variance.sqrt()
+            "{action} at 60 degrees, pooled over {} men: {mean:.1} (SD {sd:.1}) N·m",
+            samples.iter().map(|s| s.0).sum::<f64>()
         );
     }
+    Ok(spread)
+}
+
+/// A study's men, Hughes's counted as `hughes_men`.
+fn men_of(study: &Study, hughes_men: f64) -> f64 {
+    if study.name.starts_with("Hughes") {
+        hughes_men
+    } else {
+        study.men
+    }
+}
+
+fn pooled_60(girdle: Girdle, leverage: Leverage, adjust: Adjust) -> Result<Pooled, Box<dyn Error>> {
+    let holzbaur = holzbaur_ratios_with(girdle, leverage, adjust)?;
+    let mut each = vec![(
+        "Holzbaur 2007",
+        HOLZBAUR_MEN,
+        (holzbaur.0, Some(holzbaur.1)),
+    )];
+    for study in &STUDIES {
+        each.push((
+            study.name,
+            study.men,
+            study_ratios(study, girdle, leverage, adjust)?,
+        ));
+    }
+    let spread = measured_spread(HUGHES_YOUNG_MEN)?;
+    let kept: Vec<_> = each.iter().collect();
     let pooled = Pooled {
-        holzbaur,
-        hughes,
-        pooled: (weigh(holzbaur.0, hughes.0), weigh(holzbaur.1, hughes.1)),
+        pooled: weighted(&kept),
         spread: (spread[0], spread[1]),
+        each,
     };
+    for (name, men, (abduction, adduction)) in &pooled.each {
+        println!(
+            "  {name} (n {men}): abduction {abduction:.2}, adduction {}",
+            adduction.map_or("not measured".into(), |a| format!("{a:.2}"))
+        );
+    }
     println!(
-        "{girdle:?}, {leverage:?}: Holzbaur {:.2} / {:.2}, Hughes {:.2} / {:.2}, pooled {:.2} / {:.2} (abduction / adduction; one pooled SD is {:.2} / {:.2} of the mean)",
-        pooled.holzbaur.0,
-        pooled.holzbaur.1,
-        pooled.hughes.0,
-        pooled.hughes.1,
-        pooled.pooled.0,
-        pooled.pooled.1,
-        pooled.spread.0,
-        pooled.spread.1
+        "{girdle:?}, {leverage:?}: pooled {:.2} / {:.2} (abduction / adduction; one pooled SD is {:.2} / {:.2} of the mean)",
+        pooled.pooled.0, pooled.pooled.1, pooled.spread.0, pooled.spread.1
     );
     Ok(pooled)
 }
 
+/// Holzbaur et al. 2007's men.
+const HOLZBAUR_MEN: f64 = 5.0;
+
 #[test]
-fn shoulder_strength_against_holzbaur_and_hughes_pooled_by_subjects() -> TestResult {
-    // Shoulder round 6, item 1. Holzbaur's five men and Hughes's young men
-    // differ by 1.9 times in abduction at 60 degrees; the owner's rule takes
-    // their mean weighted by subjects. Each study is compared like for like
-    // (its own posture and size), and the two ratios are pooled. The check:
+fn shoulder_strength_against_every_study_pooled_by_subjects() -> TestResult {
+    // Shoulder rounds 6 and 7, item 1. Four studies of healthy men at 60
+    // degrees of abduction (Holzbaur 2007, Hughes 1999's young men,
+    // MacDonell and Keir 2005, Saul 2015), each compared like for like (its
+    // own posture and size), their ratios weighted by subjects. The check:
     // the like-for-like model (girdle moving, leverage about the
-    // glenohumeral joint, item 3) lies within one pooled SD of the pooled
-    // men, both ways. Each study's own comparison keeps its own test.
-    let fixed = pooled_60(Girdle::Fixed, Leverage::Coordinate)?;
-    let moving = pooled_60(Girdle::Rhythm, Leverage::Coordinate)?;
-    let held = pooled_60(Girdle::Rhythm, Leverage::Glenohumeral)?;
+    // glenohumeral joint) lies within one pooled SD of the pooled men, both
+    // ways. Each study's own comparison is printed; Holzbaur's and Hughes's
+    // keep their own tests.
+    let none: Adjust = &|_| {};
+    let fixed = pooled_60(Girdle::Fixed, Leverage::Coordinate, none)?;
+    let moving = pooled_60(Girdle::Rhythm, Leverage::Coordinate, none)?;
+    let held = pooled_60(Girdle::Rhythm, Leverage::Glenohumeral, none)?;
     for (label, found) in [
         ("fixed", &fixed),
         ("moving", &moving),
@@ -2514,6 +2840,46 @@ fn shoulder_strength_against_holzbaur_and_hughes_pooled_by_subjects() -> TestRes
         println!(
             "{label}: pooled abduction {:.2}, adduction {:.2}",
             found.pooled.0, found.pooled.1
+        );
+    }
+    // How robust the pass is (reported): each study left out in turn, and
+    // the deltoid's part shares as the atlas draws them or as Langenderfer
+    // et al. 2004's cadavers alone give them.
+    for (name, _, _) in &held.each {
+        let (a, d) = held.without(name);
+        println!("without {name}: abduction {a:.2}, adduction {d:.2}");
+    }
+    // Hughes's young men counted as 10 (round 6's inference) in place of 12.
+    let recounted: Vec<_> = held
+        .each
+        .iter()
+        .map(|(name, men, r)| {
+            (
+                *name,
+                if name.starts_with("Hughes") {
+                    10.0
+                } else {
+                    *men
+                },
+                *r,
+            )
+        })
+        .collect();
+    let (a, d) = weighted(&recounted.iter().collect::<Vec<_>>());
+    let bound = measured_spread(10.0)?;
+    println!(
+        "Hughes's young men as 10: abduction {a:.2} against 1 ± {:.2}, adduction {d:.2} against 1 ± {:.2}",
+        bound[0], bound[1]
+    );
+    for (label, shares) in [
+        ("the atlas's deltoid shares", [0.212, 0.320, 0.466]),
+        ("Langenderfer 2004's shares alone", [0.311, 0.421, 0.267]),
+    ] {
+        let adjust = move |d: &mut ArmDefinition| with_deltoid_shares(d, shares);
+        let found = pooled_60(Girdle::Rhythm, Leverage::Glenohumeral, &adjust)?;
+        println!(
+            "with {label}: abduction {:.2}, adduction {:.2} (the bound is 1 - {:.2})",
+            found.pooled.0, found.pooled.1, held.spread.0
         );
     }
     assert!(
