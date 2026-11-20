@@ -72,6 +72,16 @@ fn scale_surface(surface: &mut Surface, length: f64) {
                 *radius *= length;
             }
         }
+        Surface::HeadAndNeck {
+            centre,
+            radius,
+            neck_radius,
+            ..
+        } => {
+            scale3(centre, length);
+            *radius *= length;
+            *neck_radius *= length;
+        }
     }
 }
 

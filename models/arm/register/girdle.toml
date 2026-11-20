@@ -657,3 +657,20 @@ value = "0.89 (0.81-1.03 over parts), Table C2"
 subjects = "1 embalmed man, 56 y, right side, humerus 6.4 deg from the anatomical position"
 method = "laser diffraction of sarcomere lengths"
 used = false
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].insertion.measured.at"
+value = "serratus_anterior_superior (0.0277, 1.3269, 0.0701) m"
+unit = "m"
+quantity = "The upper serratus anterior's scapular attachment, mapped from a measured cadaver onto the atlas scapula"
+derivation = "constructed"
+how = "PCSA-weighted centre of the scapular nodes of parts 10-12 in Klein Breteler's file (l1091_2024.dsp; nodes 155, 158, 161), mapped by round 4's similarity fit of seven landmarks (scale 0.902, RMS 11.8 mm), then put on the nearest point of the atlas scapula's triangles (10.4 mm from the mapped point; the costal side, 0.86 of the scapula's height). tools/research/shoulder6/serratus_insertion.py (10 of 10), reports/shoulder-round6.md section 5."
+why = "Research beats the atlas (owner 2026-11-19): the atlas surface's contact centre lay 7.6 mm away. The path at the side grows from 54.8 to 58.3 mm; the fibres from 0.70 to 0.74 of optimal against 0.89 measured."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "scapular nodes 155, 158, 161 of parts 10-12, PCSA 0.63, 0.23, 1.12 cm2"
+subjects = "1 embalmed man, 56 y, right side"
+method = "digitised attachments, Delft parameter file (veeger2024-4tu, CC0)"
+used = true

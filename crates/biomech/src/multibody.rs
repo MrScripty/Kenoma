@@ -894,6 +894,27 @@ impl Multibody {
         Ok(self.contract(&tau, &driven))
     }
 
+    /// As [`Self::generalized_force`], with the driven joints held where the
+    /// drives put them at `q`: the joint forces on the free coordinates
+    /// alone, before the drives pass the driven joints' forces on to them
+    /// (`τ` restricted to the free coordinates, not `Jᵀτ`). Without drives
+    /// the two are the same. For a shoulder rhythm (shoulder round 6) this
+    /// is the moment about the glenohumeral joint that a dynamometer
+    /// holding the arm measures: forces on the shoulder blade, which the
+    /// rhythm would credit to the arm's elevation, are left out.
+    pub fn generalized_force_held(
+        &self,
+        q: &DVector<f64>,
+        external: &[Vector6<f64>],
+    ) -> Result<DVector<f64>, MultibodyError> {
+        if self.driven.is_empty() {
+            return self.generalized_force_full(q, external);
+        }
+        let full = self.full_configuration(q)?;
+        let tau = self.generalized_force_full(&full, external)?;
+        Ok(tau.rows(0, self.coordinate_count()).into_owned())
+    }
+
     /// The joint-space mass matrix at configuration `q`.
     pub fn mass_matrix(&self, q: &DVector<f64>) -> Result<DMatrix<f64>, MultibodyError> {
         if self.driven.is_empty() {

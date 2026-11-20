@@ -183,6 +183,10 @@ pub fn seat_forearm(
                     *axis = turned(&body, axis);
                     *major = turned(&body, major);
                 }
+                Surface::HeadAndNeck { centre, axis, .. } => {
+                    *centre = moved(&body, centre);
+                    *axis = turned(&body, axis);
+                }
             }
         }
     }

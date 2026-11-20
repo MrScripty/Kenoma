@@ -170,6 +170,45 @@ pub fn footprint(spec: &FootprintSpec) -> Result<Vec<(Vector3<f64>, f64)>, Build
         .collect()
 }
 
+/// One part for [`cross_section_shares`]: its name, its group, its share,
+/// its volume as drawn (m³) and its optimal fibre length (m).
+pub type PartShare = (String, String, f64, f64, f64);
+
+/// Shoulder round 6: the factor on each part's volume that gives the parts
+/// of one measured muscle, drawn as separate atlas surfaces, their measured
+/// shares of its cross-section, the group keeping its volume.
+///
+/// With `V_i` a part's volume as drawn (its size factor applied), `L_i` its
+/// optimal fibre length and `s_i` its share, the cross-section is
+/// `V_i m_i / L_i`; the factors `m_i = k s_i L_i / V_i` with
+/// `k = Σ V_i / Σ s_i L_i` give the shares and keep `Σ V_i m_i = Σ V_i`.
+/// `parts` holds, per muscle, its group, share, volume and fibre length.
+pub fn cross_section_shares(
+    parts: &[PartShare],
+) -> Result<std::collections::BTreeMap<String, f64>, String> {
+    let mut groups: std::collections::BTreeMap<&str, Vec<&PartShare>> =
+        std::collections::BTreeMap::new();
+    for part in parts {
+        groups.entry(part.1.as_str()).or_default().push(part);
+    }
+    let mut factors = std::collections::BTreeMap::new();
+    for (group, members) in groups {
+        let shares: f64 = members.iter().map(|m| m.2).sum();
+        if (shares - 1.0).abs() > 1e-3 || members.iter().any(|m| m.2 <= 0.0) {
+            return Err(format!(
+                "the cross-section shares of `{group}` add to {shares:.4}, not 1"
+            ));
+        }
+        let volume: f64 = members.iter().map(|m| m.3).sum();
+        let weighted: f64 = members.iter().map(|m| m.2 / shares * m.4).sum();
+        let k = volume / weighted;
+        for m in members {
+            factors.insert(m.0.clone(), k * m.2 / shares * m.4 / m.3);
+        }
+    }
+    Ok(factors)
+}
+
 /// The share of the surface's volume a part stands for.
 pub fn share(part: Option<&PartSpec>) -> f64 {
     part.map_or(1.0, |p| 1.0 / p.of as f64)
@@ -178,6 +217,25 @@ pub fn share(part: Option<&PartSpec>) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn measured_shares_keep_the_volume_and_give_the_cross_sections() {
+        let parts = vec![
+            ("a".to_string(), "g".to_string(), 0.25, 2.0, 0.1),
+            ("b".to_string(), "g".to_string(), 0.75, 1.0, 0.2),
+            ("c".to_string(), "h".to_string(), 1.0, 3.0, 0.3),
+        ];
+        let Ok(found) = cross_section_shares(&parts) else {
+            panic!("the shares add to 1");
+        };
+        let (ma, mb) = (found["a"], found["b"]);
+        assert!((2.0 * ma + 1.0 * mb - 3.0).abs() < 1e-12);
+        let (pa, pb) = (2.0 * ma / 0.1, 1.0 * mb / 0.2);
+        assert!((pa / (pa + pb) - 0.25).abs() < 1e-12);
+        assert!((found["c"] - 1.0).abs() < 1e-12);
+        let bad = vec![("a".to_string(), "g".to_string(), 0.5, 2.0, 0.1)];
+        assert!(cross_section_shares(&bad).is_err());
+    }
 
     #[test]
     fn bands_of_equal_area_cover_the_area_once_highest_first() {

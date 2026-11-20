@@ -407,6 +407,11 @@ impl WholeArmLab {
                     centre: carried(centre)?,
                     radius: *radius,
                 },
+                // Drawn as its head's sphere (shoulder round 6).
+                Surface::HeadAndNeck { centre, radius, .. } => Wrapping::Sphere {
+                    centre: carried(centre)?,
+                    radius: *radius,
+                },
                 // Only the girdle's own muscles pass over the rib cage's
                 // gliding surface, and this lab draws the arm's muscles.
                 Surface::EllipticCylinder { .. } => continue,
