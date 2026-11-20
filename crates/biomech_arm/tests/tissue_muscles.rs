@@ -2994,7 +2994,9 @@ fn turning_report(
 #[test]
 #[ignore = "a measurement that takes minutes"]
 fn measure_how_a_body_turns_the_elbow() -> TestResult {
-    let tissue = TissueDefinition::atlas()?;
+    // The committed atlas tissue, or the variant's or `TISSUE_PATH`'s
+    // surfaces (tissue round 18).
+    let tissue = common::variant::tissue()?;
     let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_else(|_| "brachioradialis".into());
     let names: Vec<&str> = chosen.split(',').map(str::trim).collect();
     let angles = numbers_from_env("TISSUE_ANGLES", &[11.9, 90.0, 110.0, 130.0]);
@@ -3421,6 +3423,375 @@ fn measure_pennation_and_shape_under_contraction() -> TestResult {
             }
             Err(error) => println!("| {name} | failed: {error} |"),
         }
+    }
+    Ok(())
+}
+
+/// One time step of every body of `bodies` from elbow angle `from.0` and
+/// activations `from.1` to `to` (degrees; one activation per body), in two
+/// halves, each again if need be, when the tissue's search fails (as
+/// [`advance`] for one body).
+fn advance_together(
+    bodies: &mut TissueArm,
+    skeleton: &Multibody,
+    from: (f64, &[f64]),
+    to: (f64, &[f64]),
+    time_step: f64,
+    halvings_left: usize,
+) -> Result<TissueLoad, CoupledError> {
+    let outcome = bodies
+        .tissue
+        .step(skeleton, &elbow(to.0), &bodies.activations(to.1), time_step);
+    match outcome {
+        Err(CoupledError::NotConverged { .. }) if halvings_left > 0 => {
+            let middle: Vec<f64> = from
+                .1
+                .iter()
+                .zip(to.1)
+                .map(|(a, b)| 0.5 * (a + b))
+                .collect();
+            let half = 0.5 * time_step;
+            let angle = 0.5 * (from.0 + to.0);
+            advance_together(
+                bodies,
+                skeleton,
+                from,
+                (angle, &middle),
+                half,
+                halvings_left - 1,
+            )?;
+            advance_together(
+                bodies,
+                skeleton,
+                (angle, &middle),
+                to,
+                half,
+                halvings_left - 1,
+            )
+        }
+        other => other,
+    }
+}
+
+/// Tissue round 18: the flexors at the front of the elbow together, to find
+/// which body or pair loses the volume curl's moment (tissue round 17,
+/// section 5). The bodies of `TISSUE_MUSCLES` (by default both heads of
+/// biceps, brachialis, brachioradialis, pronator teres and ECRL) on the
+/// surfaces `TISSUE_PATH` names (or the variant's), on 8 mm cubes, kept out
+/// of the bones and of each neighbouring body (`TISSUE_PAIRS=none` leaves
+/// them free of each other; `TISSUE_DROP=a+b,c+d` leaves those pairs
+/// free), are turned at rest from the atlas pose to `TISSUE_ANGLES`' first
+/// angle (80°), raised to their activations and left to settle. The
+/// activations are `TISSUE_ACTIVATIONS` (one per body), or else the
+/// committed atlas curl's (`models/arm/recordings/elbow-curl.kenrun`) at the
+/// first frame at or past the angle, times `TISSUE_SCALE` (1). Printed per
+/// body: its pull on its insertion and the elbow moment of its bindings and
+/// of its contact with the bones (each body's own link forces through the
+/// skeleton's Jacobian, so that they add up to the tissue's joint force),
+/// the lever of its pull, the moment about the elbow's axis of the other
+/// bodies' pressure on it, and its line muscle in the same state; then each
+/// pair's contact force and depth. Run with
+/// `cargo measure -p biomech_arm --test tissue_muscles -- --ignored --nocapture together`.
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_the_flexors_together_at_the_front_of_the_elbow() -> TestResult {
+    use biomech_arm::tissue_arm::MuscleContact;
+    use biomech_arm::tissue_recording::Recording;
+    use nalgebra::{Vector3, Vector6};
+    let tissue = common::variant::tissue()?;
+    let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_else(|_| {
+        "biceps_long,biceps_short,brachialis,brachioradialis,pronator_teres,\
+         extensor_carpi_radialis_longus"
+            .into()
+    });
+    let names: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    let angle = numbers_from_env("TISSUE_ANGLES", &[80.0])[0];
+    let scale = numbers_from_env("TISSUE_SCALE", &[1.0])[0];
+    let activations: Vec<f64> = match std::env::var("TISSUE_ACTIVATIONS") {
+        Ok(_) => numbers_from_env("TISSUE_ACTIVATIONS", &[]),
+        Err(_) => {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../models/arm/recordings/elbow-curl.kenrun");
+            let recording = Recording::from_bytes(&std::fs::read(&path)?)?;
+            let frame = recording
+                .frames
+                .iter()
+                .find(|f| f.q.first().is_some_and(|q| q.to_degrees() >= angle))
+                .ok_or("the recording never reaches the angle")?;
+            println!(
+                "activations of the recorded atlas curl at t {:.3} s, elbow {:.1}° (times {scale})",
+                frame.time,
+                frame.q[0].to_degrees()
+            );
+            names
+                .iter()
+                .map(|name| {
+                    recording
+                        .header
+                        .bodies
+                        .iter()
+                        .position(|b| b.name == *name)
+                        .map(|i| frame.activations[i])
+                        .ok_or_else(|| format!("{name} is not in the recording"))
+                })
+                .collect::<Result<_, _>>()?
+        }
+    }
+    .iter()
+    .map(|a| (a * scale).clamp(RESTING, 1.0))
+    .collect();
+    if activations.len() != names.len() {
+        return Err("TISSUE_ACTIVATIONS needs one activation per body".into());
+    }
+    let dropped: Vec<(String, String)> = std::env::var("TISSUE_DROP")
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(|pair| {
+            let (a, b) = pair.split_once('+')?;
+            Some((a.trim().to_string(), b.trim().to_string()))
+        })
+        .collect();
+    let mut kept: Vec<(&str, &str)> = Vec::new();
+    for (i, a) in names.iter().enumerate() {
+        for b in &names[i + 1..] {
+            let gone = dropped
+                .iter()
+                .any(|(x, y)| (x == a && y == b) || (x == b && y == a));
+            if !gone {
+                kept.push((a, b));
+            }
+        }
+    }
+    let muscles = match std::env::var("TISSUE_PAIRS").as_deref() {
+        Ok("none") => MuscleContact::None,
+        _ if dropped.is_empty() => MuscleContact::Near,
+        _ => MuscleContact::Between(&kept),
+    };
+    let arm = elbow_arm(&tissue, &names)?;
+    let skeleton = arm.model.skeleton();
+    let started = Instant::now();
+    let mut bodies = TissueArm::build(
+        &arm,
+        &tissue,
+        &names,
+        &Contact {
+            bones: true,
+            muscles,
+        },
+        &body_settings(0.008),
+        &SolveSettings::default(),
+    )?;
+    let pair_names: Vec<String> = bodies
+        .pairs
+        .iter()
+        .map(|&(a, b)| format!("{}–{}", bodies.bodies[a].name, bodies.bodies[b].name))
+        .collect();
+    println!(
+        "{} bodies, pairs kept apart: {}; activations {:?}; built in {:.1} s",
+        names.len(),
+        if pair_names.is_empty() {
+            "none".into()
+        } else {
+            pair_names.join(", ")
+        },
+        activations,
+        started.elapsed().as_secs_f64()
+    );
+    let resting = vec![RESTING; names.len()];
+    let mut now = arm.reference_pose()[0].to_degrees();
+    let (in_bone, in_body, _) = bodies.start(skeleton, &elbow(now), &resting)?;
+    println!(
+        "overlap at the start: {:.2} mm with bone, {:.2} mm between paired bodies",
+        in_bone * 1e3,
+        in_body * 1e3
+    );
+    let turns = ((angle - now).abs().ceil() as usize).max(1);
+    let from = now;
+    for turn in 1..=turns {
+        let next = from + (angle - from) * turn as f64 / turns as f64;
+        advance_together(
+            &mut bodies,
+            skeleton,
+            (now, &resting),
+            (next, &resting),
+            0.01,
+            3,
+        )
+        .map_err(|error| format!("turning to {next:.1}°: {error}"))?;
+        now = next;
+        if turn % 10 == 0 {
+            println!(
+                "turned to {now:.1}° at {:.0} s",
+                started.elapsed().as_secs_f64()
+            );
+        }
+    }
+    let largest = activations
+        .iter()
+        .map(|a| (a - RESTING).abs())
+        .fold(0.0, f64::max);
+    let ramps = ((largest / ACTIVATION_STEP).ceil() as usize).max(1);
+    let mut current = resting.clone();
+    for ramp in 1..=ramps {
+        let next: Vec<f64> = resting
+            .iter()
+            .zip(&activations)
+            .map(|(r, a)| r + (a - r) * ramp as f64 / ramps as f64)
+            .collect();
+        advance_together(
+            &mut bodies,
+            skeleton,
+            (now, &current),
+            (now, &next),
+            0.01,
+            3,
+        )
+        .map_err(|error| format!("raising the activations ({ramp} of {ramps}): {error}"))?;
+        current = next;
+    }
+    let mut load = None;
+    let mut drift = f64::INFINITY;
+    let mut previous = f64::NAN;
+    for _ in 0..20 {
+        let found = advance_together(
+            &mut bodies,
+            skeleton,
+            (now, &current),
+            (now, &current),
+            0.05,
+            3,
+        )
+        .map_err(|error| format!("held at {now:.1}°: {error}"))?;
+        let total = found.joint_forces[0];
+        drift = (total - previous).abs() / total.abs().max(1e-9);
+        previous = total;
+        load = Some(found);
+        if drift < 1e-3 {
+            break;
+        }
+    }
+    let load = load.ok_or("no step")?;
+    let q = elbow(now);
+    let kinematics = skeleton.kinematics(&q)?;
+    let (on_axis, u) = elbow_axis(&arm, &q)?;
+    let spatial = |link: usize, force: &Vector3<f64>, moment: &Vector3<f64>| {
+        kinematics.rotation(link).map(|r| {
+            let to_link = r.transpose();
+            let (m, f) = (to_link * moment, to_link * force);
+            Vector6::new(m.x, m.y, m.z, f.x, f.y, f.z)
+        })
+    };
+    let pressure = bodies
+        .tissue
+        .node_forces(skeleton, &q, &bodies.activations(&current))?;
+    println!(
+        "elbow {now:.1}°: tissue joint force {:+.2} N·m (contact with bone {:+.2}); drift in the \
+         last step {drift:.1e}; deepest in bone {:.2} mm, in a paired body {:.2} mm; {:.0} s",
+        load.joint_forces[0],
+        load.contact_joint_forces[0],
+        load.deepest_in_obstacle * 1e3,
+        load.deepest_in_body * 1e3,
+        started.elapsed().as_secs_f64()
+    );
+    println!(
+        "| body | activation | pull on its insertion | moment: bindings | moment: contact with bone \
+         | moment: both | lever of the pull (bindings) | moment of the other bodies' pressure on \
+         it about the axis | line pull | line moment | line moment arm | moment body ÷ line |"
+    );
+    println!("|---|---|---|---|---|---|---|---|---|---|---|---|");
+    let (mut sum_body, mut sum_line) = (0.0, 0.0);
+    for (index, info) in bodies.bodies.iter().enumerate() {
+        let entry = &load.bodies[index];
+        let mut bound = vec![Vector6::zeros(); skeleton.link_count()];
+        let mut touching = vec![Vector6::zeros(); skeleton.link_count()];
+        for a in &entry.attachments {
+            bound[a.link] += spatial(a.link, &a.force, &a.moment)?;
+        }
+        for o in &entry.obstacles {
+            let link = bodies.tissue.obstacles()[o.obstacle].link;
+            touching[link] += spatial(link, &o.force, &o.moment)?;
+        }
+        let m_bound = skeleton.generalized_force(&q, &bound)?[0];
+        let m_touch = skeleton.generalized_force(&q, &touching)?[0];
+        let pull: f64 = entry
+            .attachments
+            .iter()
+            .filter(|a| Some(a.link) == info.insertion_link)
+            .map(|a| a.force.norm())
+            .sum();
+        let x = bodies.tissue.positions(index);
+        let m_pressed: f64 = pressure[index]
+            .bodies
+            .iter()
+            .zip(x)
+            .map(|(f, p)| (p - on_axis).cross(f).dot(&u))
+            .sum();
+        let path = &arm.model.muscles()[info.line.index].path;
+        let state = path.state(skeleton, &q)?;
+        let hill = info
+            .line
+            .parameters
+            .equilibrium(state.length, 0.0, current[index])?;
+        let line_moment = state.moment_arms[0] * hill.tendon_force;
+        sum_body += m_bound + m_touch;
+        sum_line += line_moment;
+        println!(
+            "| {} | {:.3} | {:.1} N | {:+.2} N·m | {:+.2} N·m | {:+.2} N·m | {:.1} mm | {:+.2} N·m \
+             | {:.1} N | {:+.2} N·m | {:.1} mm | {:.3} |",
+            info.name,
+            current[index],
+            pull,
+            m_bound,
+            m_touch,
+            m_bound + m_touch,
+            1e3 * m_bound / pull.max(1e-9),
+            m_pressed,
+            hill.tendon_force,
+            line_moment,
+            1e3 * state.moment_arms[0],
+            (m_bound + m_touch) / line_moment,
+        );
+        for tie in &entry.ties {
+            println!(
+                "| {} | tied into {}: {:.1} N, largest separation {:.2} mm |",
+                info.name,
+                bodies.bodies[tie.into].name,
+                tie.force.norm(),
+                tie.largest_separation * 1e3
+            );
+        }
+    }
+    println!(
+        "| all | | | | | {sum_body:+.2} N·m (tissue joint force {:+.2}) | | | | {sum_line:+.2} N·m \
+         | | {:.3} |",
+        load.joint_forces[0],
+        sum_body / sum_line
+    );
+    println!(
+        "| pair | force of the first on the second | of the second on the first | deepest | \
+         points touching |"
+    );
+    println!("|---|---|---|---|---|");
+    for &(a, b) in &bodies.pairs {
+        let find = |from: usize, to: usize| {
+            load.bodies[from]
+                .bodies
+                .iter()
+                .find(|r| r.other == to)
+                .copied()
+        };
+        let (ab, ba) = (find(a, b), find(b, a));
+        println!(
+            "| {}–{} | {} | {} | {:.2} mm | {} |",
+            bodies.bodies[a].name,
+            bodies.bodies[b].name,
+            ab.map_or("—".into(), |r| format!("{:.1} N", r.force.norm())),
+            ba.map_or("—".into(), |r| format!("{:.1} N", r.force.norm())),
+            1e3 * ab
+                .map_or(0.0, |r| r.deepest)
+                .max(ba.map_or(0.0, |r| r.deepest)),
+            ab.map_or(0, |r| r.touching) + ba.map_or(0, |r| r.touching),
+        );
     }
     Ok(())
 }
