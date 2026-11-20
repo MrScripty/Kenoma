@@ -1829,3 +1829,16 @@ On `worktree-agent-a0e93171444e27ba8` (base `296b0534`, joint round 12 merged; `
   - labcheck: 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From joint round 13".
 - **For the owner:** reshape the atlas ulna's head from the CT heads; draw the shortened ulna (the labs still draw it as drawn); the distal joint's laxity; T4h's rig.
+
+## 2026-11-19 — Tissue round 18 (lane T): the triceps test converged, the fascia as membranes, vessels displacing muscles, the volume curl diagnosed
+
+On `worktree-agent-a308e406af56b7cdf` (base `556b43eb`, merged up to `31e0a0fe`; the helper's `worktree-agent-ab6c80d00176af8b7` merged). Reports: `reports/tissue-round18.md`, `reports/tissue-round18-volume.md`.
+
+- **Triceps test:** `a_muscle_held_at_both_ends…` runs on 5 mm cubes and passes (0.873, 0.944; limits unchanged). Convergence over 8/7/6/5/4 mm: 0.850/0.885/0.877/0.873/0.885 and 0.924/0.958/0.951/0.944/0.945; 8 mm's discretisation error −0.028 and −0.023.
+- **Solver (toggle-free unless used):** `biomech::tissue::membrane_body` (membranes on nodes of their own, built stretched), `CoupledTissue::add_membrane`, `add_slide`, `slide_tractions`; `InterfaceLaw::Touching` (frictionless contact that may lift off). Test `tissue_membrane_body.rs`: Laplace within 0.9 %, frictionless slip 0.088 mm, bonded 0.0009 mm (the first pass mark, five times the bonded motion, failed at 4.6 and was replaced by the slip, reported).
+- **Anatomy (`biomech_arm::tissue_fascia`, `TISSUE_FASCIA`):** brachial sleeve, septa, forearm fascia, lacertus. 2 kg curls: sleeve with the tied normal stopped after its first balance (it pulled the muscles outward); **sleeve MET** (0.08°, stray 1.03°, −14.59 N·m, 14,026 its); **sleeve and septa MET** (0.06°, stray 1.14°, −14.86 N·m, 11,957 its); **forearm fascia and lacertus met by claim only** (stray 2.95°, −35.03 N·m, brachialis at 1.000): not adopted; one forearm run stopped when the lacertus was found unbuilt. Unpaired overlap biceps short in triceps medial 4.5–5.3 mm with the sleeve (0.68 mm before).
+- **Default:** the sleeve and septa (`DEFAULT_PARTS`), whole arm only; `TISSUE_FASCIA=none` restores the old bodies. Re-recorded on the merged base: see the report, section 8.
+- **Not built:** the articularis cubiti's capsule ties (no capsule surface; research says the tie carries little).
+- **Volume (helper):** vessels displace atlas muscle (`[gap.displace] bundles = "vessels"`, on; 12.88 cm³; budget holds). Volume curl diagnosed: the volume's brachialis body (pull 0.18 of its line at 80°) and the biceps–brachialis contact; not retried.
+- **`bae2021` registered** (read in full; CC BY-NC 4.0).
+- **Book items:** `book-pass-numbers.md`, "From tissue round 18". Roadmap 2d.
