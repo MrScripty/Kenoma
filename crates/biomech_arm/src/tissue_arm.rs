@@ -2169,6 +2169,9 @@ impl TissueArm {
         let penalty =
             ContactSettings::for_pressure(solve.contact_pressure, settings.spacing).stiffness;
         let bones = &tissue.bones;
+        // The fascia wraps the whole arm: it is built only when every body
+        // of the definition is (a measurement of some bodies alone has none).
+        let whole_arm = chosen.len() == tissue.muscles.len();
         let mut tissue = CoupledTissue::new(
             bodies,
             obstacles,
@@ -2205,7 +2208,7 @@ impl TissueArm {
                 tissue.add_sheet(index, sheet)?;
             }
         }
-        let fascia = if settings.fascia.any() {
+        let fascia = if settings.fascia.any() && whole_arm {
             let carriers = infos
                 .iter()
                 .enumerate()

@@ -67,8 +67,9 @@
 //!
 //! # The bicipital aponeurosis ([`FasciaParts::lacertus`], with the forearm)
 //!
-//! A band from the short head of biceps just above the elbow's centre,
-//! bonded to it over 18 mm across (`joshi2014`: 15.7–17.6 mm at its start),
+//! A band from the biceps's distal tendon just above the elbow's centre (the
+//! short head where it reaches there; on the atlas the long head's body
+//! carries the common tendon), bonded to it over 18 mm across (`joshi2014`: 15.7–17.6 mm at its start),
 //! to the forearm fascia's nodes on the medial front of the forearm about
 //! [`LACERTUS_REACH`] below its start (`stecco2009myo` 4.7 cm high,
 //! `caetano2018` 4.5–6.2 cm), so that it runs down and medially, as
@@ -838,8 +839,8 @@ fn septa(
     }
 }
 
-/// The bicipital aponeurosis: three nodes bonded to the short head of
-/// biceps on its medial face just above the elbow's centre, joined to the
+/// The bicipital aponeurosis: three nodes bonded to the biceps's distal
+/// tendon on its medial face just above the elbow's centre, joined to the
 /// three forearm-fascia nodes nearest the medial front of the forearm about
 /// [`LACERTUS_REACH`] below the fascia's start.
 fn lacertus(
@@ -851,21 +852,30 @@ fn lacertus(
     lateral: Vector3<f64>,
     spacing: f64,
 ) {
-    let Some(biceps) = carriers.iter().find(|c| c.name == "biceps_short") else {
+    let medial = -lateral;
+    // The origin: the biceps's surface within half a cube edge of the level
+    // 10 mm above the elbow's centre, its most medial vertices across 18 mm.
+    // The short head where it reaches that level; on the atlas it ends
+    // 25 mm above the elbow's centre and the long head's body carries the
+    // common distal tendon, so the band is bonded there.
+    let level = -0.010;
+    let near_level = |carrier: &Carrier<'_>| -> Vec<(usize, Vector3<f64>)> {
+        carrier
+            .mesh
+            .vertices()
+            .iter()
+            .copied()
+            .enumerate()
+            .filter(|(_, p)| ((p - elbow).dot(&arm_axis) - level).abs() <= 0.5 * spacing)
+            .collect()
+    };
+    let Some((biceps, candidates)) = ["biceps_short", "biceps_long"].iter().find_map(|name| {
+        let carrier = carriers.iter().find(|c| c.name == *name)?;
+        let candidates = near_level(carrier);
+        (!candidates.is_empty()).then_some((carrier, candidates))
+    }) else {
         return;
     };
-    let medial = -lateral;
-    // The origin: the short head's surface within a cube edge of the level
-    // 10 mm above the elbow's centre, its most medial vertices across 18 mm.
-    let level = -0.010;
-    let candidates: Vec<(usize, Vector3<f64>)> = biceps
-        .mesh
-        .vertices()
-        .iter()
-        .copied()
-        .enumerate()
-        .filter(|(_, p)| ((p - elbow).dot(&arm_axis) - level).abs() <= 0.5 * spacing)
-        .collect();
     let Some(&(_, inner)) = candidates
         .iter()
         .max_by(|a, b| a.1.dot(&medial).total_cmp(&b.1.dot(&medial)))
