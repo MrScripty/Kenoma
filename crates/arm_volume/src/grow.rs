@@ -54,6 +54,12 @@ pub struct Space<'a> {
     /// (tissue round 17, [`crate::bundles`]): they count toward the
     /// budget's share of the section.
     pub reserved: &'a [usize],
+    /// Per label, the voxels the bundles displaced from it (tissue round
+    /// 18): a member of a `space` group keeps them in its target, so that
+    /// it grows its measured volume back elsewhere; an `atlas` group's
+    /// total leaves them out, since the atlas drew its muscle over the
+    /// vessel there (its measured shares are of muscle).
+    pub displaced: &'a [usize],
 }
 
 /// One member as grown, for the report.
@@ -234,8 +240,19 @@ pub fn by_share(
                 .map(|l| space.atlas_voxels.get(l).copied().unwrap_or(0.0))
                 .sum::<f64>()
         };
+        // The voxels the bundles displaced from the members (tissue round
+        // 18): the atlas drew muscle over its own vessels there, so they
+        // are not muscle in an `atlas` group's total.
+        let displaced = |list: &[u8]| {
+            list.iter()
+                .map(|&l| space.displaced.get(l as usize).copied().unwrap_or(0))
+                .sum::<usize>()
+        };
         let total = match rule.basis {
-            ShareBasis::Atlas => ids.iter().map(|l| atlas(l)).sum::<f64>(),
+            ShareBasis::Atlas => ids
+                .iter()
+                .map(|l| atlas(l) - displaced(l) as f64)
+                .sum::<f64>(),
             ShareBasis::Space => {
                 let room: usize = (0..grid.n[2])
                     .filter(|&k| {
@@ -251,9 +268,11 @@ pub fn by_share(
             let share = m.measured.value / measured;
             let before = voxels(list);
             let wanted = share * total;
+            // What the member had before the bundles displaced any of it.
+            let undisplaced = before + displaced(list);
             let target = match rule.basis {
                 ShareBasis::Atlas => wanted,
-                ShareBasis::Space => wanted.max(before as f64),
+                ShareBasis::Space => wanted.max(undisplaced as f64),
             };
             let mut areas = vec![0usize; grid.n[2]];
             for (at, &l) in labels.iter().enumerate() {
@@ -534,6 +553,7 @@ pub fn by_share(
             gap: gap[k] as f64 * h * h,
             filler: filler[k] as f64 * h * h,
             reach: reach[k],
+            bundles: space.reserved.get(k).copied().unwrap_or(0) as f64 * h * h,
         });
     }
     for (log, member) in logs.iter_mut().zip(&members) {
