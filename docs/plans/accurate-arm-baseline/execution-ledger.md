@@ -1764,6 +1764,42 @@ Branch `worktree-agent-ae42dd7ed3872a023`, base af8e06cc (shoulder round 5). Rep
 - **Book items:** `book-pass-numbers.md`, "From shoulder round 6".
 - **For the owner:** Hughes's n of 10 (inferred) and whether MacDonell 2005 joins the pool; the judged 0.3; the deltoid shares' weak basis (they decide whether the pooled check passes); the head-and-neck surface's three-piece limit; the upper serratus; the default.
 
+## 2026-11-19 — Shoulder round 7 (lane E): strength over four studies, the head–neck–head wrap, the cuff's leverage under the rhythm
+
+Branch `worktree-agent-a5f63373bee12780c`, base 4de60844 (shoulder round 6). Report: `reports/shoulder-round7.md`. One helper agent did the literature search.
+
+- **Strength pool (item 1):**
+  - `shoulder_strength_against_every_study_pooled_by_subjects` replaces round 6's two-study test.
+  - It pools Holzbaur 2007 (5 men), Hughes 1999's men aged 20–29 (**12, inferred**: Kritzer 2024 tabulates five age bands, not six; the count per band was not found), MacDonell & Keir 2005 (8, abduction only, elbow judged straight) and Saul 2015 (J Appl Biomech, 5 men, Holzbaur's protocol). Each is compared like for like and weighted by men.
+  - Measured: 56.1 (SD 18.3) N·m abduction over 30 men, 84.3 (19.5) adduction over 22.
+  - Moving girdle, about the glenohumeral joint: **0.68 / 1.12** against ±0.33 / ±0.23. **It passes by 0.01.**
+  - It fails without Hughes (0.57), with Hughes as 10 (0.67 against 0.68), with Langenderfer's deltoid shares alone (0.65) or with the atlas's (0.52).
+  - Mayer, Harbo, Lannersten and Kim are not pooled: no arm angle was found.
+- **Deltoid shares (item 2):** no better data reached.
+  - Kälin 2018 (76 adults, MRI) gives the whole deltoid only.
+  - Peterson & Rayan 2011 (`peterson2011`, 10 limbs) has per-part PCSA, but its values were not reached.
+  - Langenderfer 2004's PCSAs via a 2025 paper confirm 31 / 42 / 27 %.
+  - Not replaced.
+- **Head–neck–head path (item 3):** `HeadAndNeck::round_neck_between` (`wrap/head_neck.rs`).
+  - It searches four unknowns with Newton's method, with an active set at the crease, where the cord ends up lying. It runs only when nothing simpler keeps outside, so earlier paths are bit-exact (`arm_builder --check` passes; Ackland lists unchanged).
+  - New `atlas_shoulder` sweep, 315 poses × 4 lines × 2 girdles: worst 0.06 mm inside the surface. Without the search: 13.4 mm into the surface, 12.0 mm into the humerus.
+  - Remaining bone depth, 5–8.5 mm, is at the tubercles beyond the sphere.
+- **Blockers (item 4):**
+  - Ackland signs unchanged (2 / 3).
+  - Upper infraspinatus at 28° with the girdle moving: **7.6 mm about the glenohumeral joint**, against 2.7 about the coordinate (13.4 measured). The rhythm turns the scapula from 10°. Ackland's rig is read only beyond 30° (2:1); whether its scapula moved below 30° decides the like-for-like comparison (full text not fetchable this round).
+  - Rest fit, tilt and upper serratus: no new evidence.
+  - Capsule: tissue round 18's membrane solver is not in the base; plan in report 4.5.
+- **Default (item 5):** **`Girdle::Rhythm` stays off** (report section 5).
+- **Tests:** workspace (measure profile, `--no-fail-fast`) **1,308 passed, 17 failed**, the same 17 as the base after round 6: supraspinatus with the fixed girdle (`shoulder_fibre_lengths_over_the_ranges_of_motion`), the triceps body (`a_muscle_held_at_both_ends…`), `fibre_lengths_stay_within_reach…` (forearm), `the_real_elbow_agrees…`, `no_stature_puts…`, `every_path_is_in_the_chapter_tables…` (round 6's chapter quote), and the lab and chapter tests of `joint_levers` (4), `fit_to_person` (3), `beside_the_bodies` and `arm_catchup`'s one. None is in a file or path this round changed.
+- **Checks:** clippy clean; `arm_builder --check` passes. `./book/build.sh` built (wasm32 included); labcheck 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From shoulder round 7".
+- **For the owner:**
+  - the fragile pool (Hughes's n; whether to add the large series once their angles are read);
+  - MacDonell's elbow, judged straight;
+  - Peterson & Rayan 2011 as the deltoid data request;
+  - Ackland's protocol below 30°;
+  - the capsule membrane.
+
 ## 2026-11-19 — Joint round 13 (lane J): which bone carries the ulnar variance, the radius pivoting on the distal radio-ulnar joint
 
 On `worktree-agent-a0e93171444e27ba8` (base `296b0534`, joint round 12 merged; `4de60844` merged before the checks). Report: `reports/joint-round13.md`. One helper agent did the bone-length literature.
