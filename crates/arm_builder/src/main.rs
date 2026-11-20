@@ -249,6 +249,7 @@ fn run() -> Result<(), BuildError> {
     if looking {
         return Ok(());
     }
+    write_drawn_ulna(&atlas, &arm_directory, check)?;
     elbow::build(&atlas, &arm_directory, &definition, &skeleton.frames, check)?;
     // The tissue bodies at the line muscles' measured sizes (tissue round
     // 14's scaling; the default since the owner's ruling of 2026-11-19,
@@ -381,6 +382,43 @@ fn arm_report(
     report.push_str(&report::fibre_lengths(arm)?);
     report.push_str(&clearance::report(arm, atlas, spec)?);
     Ok(report)
+}
+
+/// Writes the ulna's surface as the model has it
+/// (`models/arm/bones/ulna.obj`, [`ulna_length::UlnaLength::obj`]), or with
+/// `check` compares it: the bone the laboratories and the desktop draw
+/// (joint round 14). Without the correction it is the atlas's as drawn.
+fn write_drawn_ulna(
+    atlas: &atlas::Atlas,
+    arm_directory: &Path,
+    check: bool,
+) -> Result<(), BuildError> {
+    let source = atlas
+        .mesh_directory()
+        .join(format!("{}.obj", ulna_length::ULNA));
+    let as_drawn;
+    let ulna = match atlas.ulna_length() {
+        Some(ulna) => ulna,
+        None => {
+            as_drawn = ulna_length::UlnaLength::new(
+                atlas.landmark("olecranon_tip")?,
+                atlas.landmark("ulnar_styloid_tip")?,
+                0.0,
+            );
+            &as_drawn
+        }
+    };
+    let text = ulna
+        .obj(&read(&source)?)
+        .map_err(BuildError::Atlas)?;
+    let path = arm_directory.join(ulna_length::DRAWN);
+    if let Some(directory) = path.parent().filter(|_| !check) {
+        std::fs::create_dir_all(directory).map_err(|source| BuildError::Write {
+            path: directory.to_path_buf(),
+            source,
+        })?;
+    }
+    emit(&path, &text, check)
 }
 
 /// Writes `arm.json` and its build report (or with `check` compares them),

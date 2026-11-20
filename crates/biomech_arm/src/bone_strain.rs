@@ -20,8 +20,9 @@
 //!
 //! The bone surfaces are the atlas files themselves (BodyParts3D release
 //! 4.0: humerus `FJ3368`, ulna `FJ3391`, radius `FJ3349`, CC BY 4.0), the
-//! closed meshes R18f measured. The caller reads them and passes their text;
-//! nothing here reads files.
+//! closed meshes R18f measured, except the ulna, which is the model's
+//! corrected one (`crate::bone_surfaces`, joint round 14). The caller reads
+//! them and passes their text; nothing here reads files.
 //!
 //! The muscle forces enter on the line model's paths: for a tissue
 //! recording, the pull each body put on its insertion is applied along the
@@ -1027,9 +1028,19 @@ pub struct BoneTexts {
 impl BoneTexts {
     /// Reads the atlas files from the workspace at `root`
     /// (`models/atlas/bodyparts3d/original/release4.0_isa_obj99/`), each
-    /// checked against [`ATLAS_SHA256`].
+    /// checked against [`ATLAS_SHA256`], with the ulna as the model has it
+    /// (joint round 14, `crate::bone_surfaces`).
     #[cfg(not(target_arch = "wasm32"))]
     pub fn read(root: &std::path::Path) -> Result<Self, BoneStrainError> {
+        let mut texts = Self::read_atlas(root)?;
+        texts.ulna = crate::bone_surfaces::ULNA_OBJ.to_string();
+        Ok(texts)
+    }
+
+    /// The three atlas files as drawn, each checked against
+    /// [`ATLAS_SHA256`]: R18f's inputs, for reproducing its numbers.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn read_atlas(root: &std::path::Path) -> Result<Self, BoneStrainError> {
         use sha2::{Digest, Sha256};
         let directory = root.join("models/atlas/bodyparts3d/original/release4.0_isa_obj99");
         let read = |id: &str| -> Result<String, BoneStrainError> {

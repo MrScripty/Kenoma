@@ -24,7 +24,8 @@ use crate::{Lab, LabError};
 const HUMERUS: &str = include_str!(
     "../../../../../models/atlas/bodyparts3d/original/release4.0_isa_obj99/FJ3368.obj"
 );
-const ULNA: &str = include_str!("../../../assets/bones/ulna.obj");
+/// The ulna as the model has it (joint round 14), not the atlas's.
+const ULNA: &str = biomech_arm::bone_surfaces::ULNA_OBJ;
 const RADIUS: &str = include_str!("../../../assets/bones/radius.obj");
 /// Standard gravity, m/s².
 const GRAVITY: f64 = 9.80665;

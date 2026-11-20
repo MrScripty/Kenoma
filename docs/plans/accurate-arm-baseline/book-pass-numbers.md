@@ -1225,3 +1225,21 @@ These apply on top of the items "From joint round 12".
   - `joints/real-elbow.md` (`flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`): eleven muscles, not twelve, keep their moment arm within 2.0 mm of the hinged arm's at every angle; brachialis is 2.01 mm off at 20°.
   - The real elbow's curl (`real_elbow.rs`, re-pinned here): the hinged arm's fibre work 8.611 J and 884 steps, the real elbow's 1,988 steps, 61 N on the radius at the peak. The whole arm with stretching tendons (`atlas_shoulder.rs`, re-pinned): 9.34 and 8.47 J.
 
+## From joint round 14 (the drawn ulna, the ulnar head's shape, the distal radio-ulnar joint's laxity; `reports/joint-round14.md`)
+
+These apply on top of the items "From joint round 13".
+
+- **The wrist (joint round 13's ulnar-variance sentences).**
+  - Replace "its dome reaches its styloid's level, where in living wrists the styloid stands 1.3–2.9 mm beyond it" with: read in the radius's own frame, the atlas's ulnar head has the shape of the CT heads (its dome 2.1 mm below its styloid, against 0.9–2.4 mm). The excess is in where the ulna's end lies, not in its shape.
+  - Keep "+1.1 mm" and the lunate-to-ulna limit. Add: what stops the full correction is the lunate's place against the ulnar head, 2–4 mm further from it than in the three wrists.
+  - The teaching point "compare like with like" gains a second example: joint round 13's dome reading itself mixed the two frames.
+- **Every picture of the ulna** (the skeleton, joints, arm and bone-bending chapters): the bone drawn is now the model's shortened ulna, not the atlas file. A caption that says the bones are "the atlas's surfaces" should say that the ulna is corrected from the atlas (`models/arm/bones/ulna.obj`).
+- **`joints/real-elbow.md`, the radius's pivot.**
+  - "The radius tilts on the distal radio-ulnar joint" gains: the joint is not a pin. The radius may shift a few millimetres on the ulna there: dorsally and palmarly at 4.4 N/mm in neutral and about 5.7 N/mm towards either end of rotation (cadaver measurements), and across the joint at 17.7 N/mm.
+  - Smithson's hand-loaded rig: **70.8 %** (was 72.2 %), at the band's top and still a known disagreement; T6h **10 of 12** (was 8).
+  - Markolf's rig with the forearm held in neutral: **75.8 %** (73–77, now inside; was 77.7 %).
+  - Kahmann's potted rig: **51.4 %** (was 51.3 %). Biewener, Roth and Solitro are unchanged.
+- **Glossary** (check `glossary/joints.md` first): **laxity**: how far a joint moves under a small load before its ligaments hold it, given as translation (mm) at a stated force or as stiffness (N/mm).
+- **Chapter numbers this round moves** (the labs' tests that fail on this round and pass on the base; re-measure and update with the chapters):
+  - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`): the lab now bends the model's ulna. The forearm's largest shaft strain is 771.6 µε (quoted 767); the hand moves 8.55 mm, the forearm turns 1.42°. Re-measure the soft and stiff wall sets with it.
+

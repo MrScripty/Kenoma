@@ -1829,3 +1829,22 @@ On `worktree-agent-a0e93171444e27ba8` (base `296b0534`, joint round 12 merged; `
   - labcheck: 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From joint round 13".
 - **For the owner:** reshape the atlas ulna's head from the CT heads; draw the shortened ulna (the labs still draw it as drawn); the distal joint's laxity; T4h's rig.
+
+## 2026-11-19 — Joint round 14 (lane J): the drawn ulna, the ulnar head's shape, the distal radio-ulnar joint's laxity
+
+On `worktree-agent-a8e0e177a7caea80f` (base `31e0a0fe`, joint round 13 merged). Report: `reports/joint-round14.md`. One helper agent did the DRUJ laxity literature.
+
+- **Fixed: the drawing matches the model.** The builder writes the corrected ulna (`models/arm/bones/ulna.obj`, `UlnaLength::obj`; held by `--check`). The labs (whole-arm, skeleton, elbow, bone bending), the desktop's bone fallback and bone strain read it through `biomech_arm::bone_surfaces`. The labs' atlas copy is deleted. A test checks the tissue definition's ulna against the drawn file vertex for vertex.
+- **Not reshaped: the ulnar head.** Read like for like along each radius's own shaft (`tools/research/jr14/ulnar_head_shape.py`), the atlas's central dome lies 2.11 mm below its styloid tip, against 0.87–2.37 mm in the three CT heads (mean 1.71). Joint round 13's 0.00 was read along the forearm axis. The variance rule reads the styloid in all four bones. Variance +1.08 mm and 17 of 17 carpal spaces, unchanged; the residual goes with the lunate's place.
+- **Built: DRUJ laxity** (`druj_laxity.rs`, `ForearmPaths::PIVOTED_LAX`, `FOREARM_PATHS=druj|pin|pivoted-lax`). The pivot slides on the ulna at 4.38 / 5.62 / 5.68 N/mm dorsal–palmar in neutral, supination and pronation (`orbay2021`), 17.7 N/mm across (`lamas2023`). It is freed in the rigs that keep the DRUJ. **Seated default.**
+  - T4h 72.2 → 70.83 % (FAIL by 0.03, known disagreement), T6h 8 → 10 of 12, Markolf neutral 77.7 → 75.8 % (pass);
+  - T4k 51.4 %, T1 16.7°, Biewener 1.50 / 0.70 / 1.61, Roth, Solitro, T5m 1.24 mm: unchanged, pass;
+  - elbow suites: the same failing functions as joint round 13.
+- **Checks:**
+  - workspace 22 failing after two bone-strain tests were pointed back at R18f's atlas inputs: the base's 21 and 1 chapter number (the bone-bending lab, 771.6 against 767 µε);
+  - elbow suites: the same failing functions as joint round 13;
+  - clippy clean;
+  - book built;
+  - labcheck: 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 14".
+- **For the owner:** a joint re-seat of the carpus and ulna against the CT lunate–ulna relation; an intact across-joint DRUJ stiffness and the DRUJ toe region; T4h's rig.

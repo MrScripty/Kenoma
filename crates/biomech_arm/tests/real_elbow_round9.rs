@@ -114,8 +114,13 @@ fn variants() -> Vec<Variant> {
             wrist: None,
         },
         Variant {
-            name: "pivoted on the distal radio-ulnar joint (round 13, default)",
+            name: "pivoted on the distal radio-ulnar joint (round 13)",
             paths: ForearmPaths::PIVOTED,
+            wrist: None,
+        },
+        Variant {
+            name: "pivoted, the distal joint lax (round 14, default)",
+            paths: ForearmPaths::PIVOTED_LAX,
             wrist: None,
         },
     ];
@@ -340,8 +345,9 @@ fn with_every_path_off_the_elbow_is_unchanged_and_each_path_adds_its_part() -> T
     // annular capture, and the ring net of them. Joint round 13: its play
     // pivots on the distal radio-ulnar joint, two tilts in place of the two
     // slides (the same count of coordinates).
-    assert_eq!(plain.forearm, ForearmPaths::PIVOTED);
-    assert_eq!(off.arm.coordinates.len() + 1, plain.arm.coordinates.len());
+    // Joint round 14: the pivot is lax, two slides more on the ulna.
+    assert_eq!(plain.forearm, ForearmPaths::PIVOTED_LAX);
+    assert_eq!(off.arm.coordinates.len() + 3, plain.arm.coordinates.len());
     assert!(plain.arm.body(PIVOT_BODY).is_some() && off.arm.body(PIVOT_BODY).is_none());
     let tilts = plain.coordinates.radius_slides.ok_or("no play")?;
     let length = plain.coordinates.pivot_length.ok_or("no pivot")?;
@@ -606,7 +612,8 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                         let judged_variant = (variant.paths == OFF
                             || variant.paths == ForearmPaths::MEASURED
                             || variant.paths == ForearmPaths::RESTRAINED
-                            || variant.paths == ForearmPaths::PIVOTED)
+                            || variant.paths == ForearmPaths::PIVOTED
+                            || variant.paths == ForearmPaths::PIVOTED_LAX)
                             && variant.wrist.is_none();
                         if judged && judged_variant {
                             passed &= ok;
@@ -741,6 +748,8 @@ fn hand_loaded(
     if let Some(slides) = c.radius_slides {
         free.extend(slides);
     }
+    // Joint round 14: the lax distal radio-ulnar joint's slides.
+    free.extend(c.druj_slides.into_iter().flatten());
     free.extend(c.radius_axial);
     match alignment {
         Alignment::Held => {}
@@ -838,8 +847,9 @@ fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
             mark(ok),
             mark(t2)
         );
-        // Joint round 13: the model's default is the pivoted forearm.
-        if variant.paths == ForearmPaths::PIVOTED && variant.wrist.is_none() {
+        // Joint round 14: the model's default is the pivoted forearm, its
+        // distal joint lax.
+        if variant.paths == ForearmPaths::PIVOTED_LAX && variant.wrist.is_none() {
             default_passed &= ok && t2 && t6 == cases;
         }
     }
@@ -913,6 +923,8 @@ fn membrane_gap_test_against_shepard() -> TestResult {
         if let Some(slides) = c.radius_slides {
             free.extend(slides);
         }
+        // Joint round 14: the lax distal radio-ulnar joint's slides.
+        free.extend(c.druj_slides.into_iter().flatten());
         let mut closed = None;
         for step in 1..=200 {
             let force = step as f64;
