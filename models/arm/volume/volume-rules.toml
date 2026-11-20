@@ -754,7 +754,7 @@ note = "The vessels' centrelines and diameters are the repaired BodyParts3D surf
 [gap.displace]
 bundles = "vessels"
 keep_tendons = true
-source = "judgement"
+source = "bodyparts3d-2009"
 note = "Research beats the atlas: the vessels' courses and sizes are the repaired BodyParts3D surfaces', checked against measurement by R18b (section 2.1) and reports/vessels-geometry-interim.md (section 3: the brachial artery's sizes and the bifurcation level within the measured ranges, the radial and ulnar arteries about one standard deviation below), while the atlas's muscle surfaces carry no check of where a vessel runs through them. Every muscle voxel within a vessel's tube (its station radius and the 0.5 mm sheath) becomes filler, where the vessel's centreline lies inside the deep fascia's envelope (so that the basilic vein below its hiatus, drawn in the subcutaneous fat, displaces nothing), in this rule's levels; tendon voxels stay (a tendon keeps its course to its bone; judgement). The nerves do not displace: R18a's paths are coarse polylines (the ulnar and musculocutaneous one straight segment each, not snapped to the artery, R18a 2.4 not applied), and a coarse path through a muscle would carve a channel where no nerve runs (judgement). The displaced voxels count toward the filler's measured budget (gallagher2014, which includes the bundles), and the share growth gives each member of a share group its measured volume back elsewhere."
 
 [[gap.bundle]]
