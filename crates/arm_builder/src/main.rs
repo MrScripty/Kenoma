@@ -40,6 +40,7 @@ mod spec;
 mod surface;
 mod tissue;
 mod tissue_overlap;
+mod ulna_length;
 mod variants;
 
 use std::path::{Path, PathBuf};
@@ -167,6 +168,26 @@ fn run() -> Result<(), BuildError> {
         atlas.mesh_directory(),
     )?;
     let atlas = atlas.seated(seat);
+    // Joint round 13: the ulna shortened to the measured ulnar variance.
+    let ulna = match spec.ulna.as_ref().filter(|u| u.correct_variance) {
+        Some(_) => Some(
+            ulna_length::UlnaLength::new(
+                atlas.landmark("olecranon_tip")?,
+                atlas.landmark("ulnar_styloid_tip")?,
+                biomech_arm::forearm_paths::ULNAR_VARIANCE_CORRECTION,
+            )
+            .carrying(
+                &atlas.mesh(ulna_length::ULNA)?,
+                spec.muscles
+                    .iter()
+                    .filter(|muscle| muscle.origin.bone == "ulna")
+                    .filter_map(|muscle| muscle.mesh.clone()),
+                spec.contact_reach_mm * 1e-3,
+            ),
+        ),
+        None => None,
+    };
+    let atlas = atlas.with_ulna(ulna);
     if variants {
         return variants::build(&atlas, &root, &arm_directory);
     }

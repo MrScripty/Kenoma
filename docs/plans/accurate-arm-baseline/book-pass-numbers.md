@@ -1147,3 +1147,81 @@ The tissue curl's bodies now bind the brachialis's tendon at its enthesis (the d
 - **Where a tendon's attachment to bone is described** (the tissue chapters on attachments and lattices): a tendon is held at its enthesis, the footprint itself; binding the whole cubes that hold a footprint bound the brachialis over the coronoid and the joint capsule, and at 90° moved its pull 10 mm toward the elbow's axis (16.7 against 26.3 mm; measured 26 ± 3 mm, `murray2002`). On 8, 6 and 5 mm cubes the enthesis gives the same lever.
 - **A future chapter on the labelled volume:** the filler keeps a minimum round the neurovascular bundles (vessels and nerve trunks with a 0.5 mm sheath), within the measured filler share; the volume curl still does not complete (stopped at 79.8°).
 - **Glossary** (check first): **enthesis** (where a tendon or ligament attaches to bone).
+
+## From joint round 12 (the ring counted once, the restrained forearm as the default, ulnar variance; `reports/joint-round12.md`)
+
+- **`joints/real-elbow.md`, the forearm-as-load-path paragraph.** The paths are now the seated elbow's default. Apply joint round 11's items above, then:
+  - Say that the forearm now carries a hand load through the radius, the membrane's central band and the wrist's ulnar path. The radius slides on the ulna. The oblique fibres and the annular ligament hold it against being pulled towards the hand.
+  - Replace any figures for the rigid forearm with the default's:
+    - Kahmann's potted rig: **50.4 %** through the radius (was 44.6 %);
+    - Roth's valgus secant with the slides free: **1.38 N·m/°** (was 1.50);
+    - Solitro's slopes: unchanged (1.79, 0.99).
+  - Add, as a known disagreement: in a hand-loaded rig like Smithson's the model sends **73.8 %** through the radial head, against 57.8 ± 13.0 %. The membrane hands back too little because the head starts seated. A cadaver's head may start 1–2 mm low (68.8 % at 1 mm).
+- **`joints/real-elbow.md` (or wherever the radial head's play is described), the ring.**
+  - "The ring's stiffness is the whole joint's measured secant" becomes: the ring carries what the forearm's fibres do not.
+  - Fitted to `biewener2019` with the fibres built, it is 16.8 N/mm forwards, 24.1 backwards and 52.6 sideways, against the whole joint's 25.8 / 25.8 / 57.1.
+  - A teaching point, **counting a restraint once**: a structure measured as part of a whole must not be counted again when it is built on its own.
+- **The wrist (where the TFCC or the wrist's load split is described).**
+  - The atlas's ulna reaches about 5 mm further past the radius than in healthy wrists: +4.3 mm against −0.9 (healthy CT −1.6 ± 1.5 mm).
+  - The model's split is prescribed, so no number changes.
+  - A split computed from the atlas's bones would send several times the measured ulnar share (`palmer1984`: 18 % at neutral variance, about 42 % at +2.5 mm).
+- **Glossary** (check `glossary/joints.md` first):
+  - **ulnar variance**: how far the ulna's head reaches towards the hand compared with the radius's joint surface, positive when the ulna is longer. It is about 0 to −2 mm in healthy adults, and larger in pronation and in a grip.
+  - **TFCC (triangular fibrocartilage complex)**: the disc and ligaments over the ulna's head. They carry part of the wrist's load to the ulna and hold the distal radio-ulnar joint. Its disc is thinner when the ulna is longer.
+
+## From shoulder round 6 (strength pooled and like for like, the head-and-neck wrap, the deltoid's measured shares; `reports/shoulder-round6.md`)
+
+These apply on top of the items "From shoulder round 5", which the book has not taken yet.
+
+- **`book/src/muscle/whole-arm-1d.md`, "Strength at the shoulder"** (line 282):
+  - Fixed girdle against Holzbaur's men: abduction **0.62**, adduction **1.04** (round 5: 0.51 and 1.20).
+  - "The front part of the model's deltoid has 7.6 mm of leverage": unchanged, but add that the deltoid's three parts now have their measured shares of its cross-section (27 / 47 / 25 per cent, front / middle / rear; three cadavers), where the atlas gave the rear part almost half.
+  - New sentence: in a shoulder test the two-joint muscles are driven at 0.3, a judgement (no measurement exists), and biceps at 0.80 in raising the arm forward (measured); the long head of triceps no longer counts as a prime mover of adduction.
+  - New sentence: the two strength studies disagree 1.9 times in abduction; pooled by their men, the model holds 0.74 and 1.07 of them with the girdle moving, its leverage taken about the glenohumeral joint.
+- **Same chapter, "Leverage at the shoulder"** (line 276): unchanged values (two wrong signs; the upper infraspinatus 9.4 mm at 28°, round 5's item). New sentence: subscapularis and the lower infraspinatus wrap a head joined to its neck, not the head's sphere alone, so their lines no longer pass under the head through the neck (deepest in the bone 8 mm, was 11.5).
+- **Same chapter, "All seven joints at once"** (lines 322–326; values on the merged base): grasp rigid **0.36°, 8.87 J, 8.00 J**, activations upper infraspinatus **0.45**, middle deltoid **0.38**, front deltoid **0.49**; grasp stretching **0.33°, 0.01°, 9.35 J, 8.48 J, tendons 0.26 J** ("more work than with rigid tendons" becomes **0.48 J**); welded rigid 0.31°, 8.93 J, 8.07 J; welded stretching 0.36°, 9.46 J, 8.59 J, 0.31 J. The ranking of the hardest-working muscles changes: re-read it from the run (the front deltoid, 0.49, now leads the shoulder's muscles).
+- **`book/src/arm/shoulder-girdle.md`:**
+  - **Line 73** (Strength): fixed 0.62 / 1.04; moving, about the coordinate, 0.67 / 1.09; about the glenohumeral joint, 0.52 / 1.05 (new); Hughes mean **1.07** (the chapter says 1.26; round 5: 1.12).
+  - **Line 79** ("Built, but not the default"): the strength sentence becomes the like-for-like one (0.52 / 1.05 Holzbaur, 0.85 / 1.08 Hughes, 0.74 / 1.07 pooled); the upper serratus is **0.74** against 0.89 (round 5: 0.70), its insertion now Klein Breteler's too; the moving whole-arm task's passive fibres give up **3.66 J** (round 5: 3.29).
+  - **New paragraph (the one round 5 listed as optional):** why a held-arm test measures the moment about the glenohumeral joint, and that the model now compares that.
+- **`book/src/arm/anatomy.md`**, the deltoid rows: forces 541 / 937 / 503 N (were 393 / 605 / 871); volumes 90.4 / 172.4 / 117.4 cm³.
+- **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab (all moved: deltoid shares and the two-joint rule). Step 2's range is now **0.54 to 0.87** (round 5: 0.42 to 0.69).
+- **The anatomy chapter's force table** read by `arm_part.rs` (`every_path_is_in_the_chapter_tables…`): the deltoid's forces 541 / 937 / 503 N.
+- **Glossary:** **two-joint muscle**; **glenohumeral joint** if not there; **crease** (where the head's sphere meets the neck), if wanted.
+
+## From shoulder round 7 (strength over four studies, the head–neck–head wrap; `reports/shoulder-round7.md`)
+
+These apply on top of the items "From shoulder round 6".
+
+- **`book/src/muscle/whole-arm-1d.md`, "Strength at the shoulder":** the pooled sentence from round 6 changes.
+  - Four studies of 30 men in all (Holzbaur, Hughes's young men, MacDonell & Keir, Saul), pooled by their men.
+  - With the girdle moving, its leverage about the glenohumeral joint, the model holds **0.68** of their abduction and **1.12** of their adduction (round 6, two studies: 0.74 and 1.07).
+  - Add that the abduction result lies 0.01 inside one pooled SD and rests on the deltoid's three-cadaver shares.
+  - Fixed girdle, pooled: 0.80 / 1.10.
+- **Same chapter, "Leverage at the shoulder":** round 6's new sentence (subscapularis and the lower infraspinatus wrap a head joined to its neck) gains a clause. Where both ends lie level with the head, the cord now runs round the neck at the crease between two arcs over the head, so no pose sends the lines through the neck. Deepest in the bone over the full ranges: 8.5 mm, at the lesser tubercle.
+- **`book/src/arm/shoulder-girdle.md`, line 79 ("Built, but not the default"):** the strength sentence takes the four-study figures (0.68 / 1.12). New sentence: with the girdle moving, the upper infraspinatus has 7.6 mm of abduction leverage about the glenohumeral joint at 28°, but 2.7 mm about the arm's elevation, because the shoulder blade turns with the arm. Whether the measurement at that angle had a still blade is not yet read.
+- **`book/src/arm/limits.md`, line 53:** the moving-blade strength clause may cite the pooled 0.68 / 1.12 beside the Holzbaur ratios.
+- **Glossary:** **pooled SD** (the spread of several studies' subjects about their common mean), if wanted.
+
+## From joint round 13 (which bone carries the ulnar variance, the radius pivoting on the distal radio-ulnar joint; `reports/joint-round13.md`)
+
+These apply on top of the items "From joint round 12".
+
+- **The wrist (where joint round 12's ulnar-variance sentence goes).**
+  - Replace "about 5 mm further … +4.3 mm against −0.9" with: read as radiographs read it, along the radius's own shaft, the atlas's ulna reaches **2.7 mm** past the radius, against −0.6 to −0.9 mm in three healthy CT wrists.
+  - Add: the atlas's bone lengths are ordinary (radius 237.5, ulna 255.1 mm, ratio 0.931 against 0.926–0.936 in East Asian men), and its radial head sits as measured at the elbow. What is unusual is the ulna's end: its dome reaches its styloid's level, where in living wrists the styloid stands 1.3–2.9 mm beyond it.
+  - Add: the model shortens the ulna by **1.70 mm**, to **+1.1 mm**. The same wrists' lunate-to-ulna joint space allows no more, so the rest is a known disagreement.
+  - A teaching point, **compare like with like**: a measurement must be read in the same frame in both. Read along the forearm's rotation axis, 13° from the radius's shaft, the atlas seemed 5 mm out, not 3.5.
+- **`joints/real-elbow.md`, the radial head's play and the ring.**
+  - "The radius slides on the ulna" becomes: the radius tilts on the distal radio-ulnar joint, so a point of the radius moves in proportion to its distance from the wrist.
+  - Replace the net ring's figures (16.8 / 24.1 / 52.6 N/mm) with **25.6 / 24.0 / 55.6 N/mm**, close to the whole joint's 25.8 / 25.8 / 57.1. The forearm's fibres now carry **2.8 N** of Biewener's 40 N, not 14.9.
+  - Kahmann's potted rig: **51.3 %** through the radius (was 50.4 %). Roth's secant with the slides free: **1.40 N·m/°** (was 1.38).
+  - Smithson's hand-loaded rig: **72.2 %** (was 73.8 %), still a known disagreement.
+- **Glossary** (check `glossary/joints.md` first): **distal radio-ulnar joint (DRUJ)**: the joint at the wrist where the radius's notch turns round the head of the ulna. The forearm's rotation axis passes through it, so the radius pivots there.
+- **Chapter numbers the shortened ulna moves** (the labs' tests that fail on this round's `arm.json` and pass on the base's; re-measure and update with the chapters):
+  - `muscle/retinacula.md` (`held_tendons_reproduces_the_worked_example`): ECRB's held moment arm, quoted 10.8 mm.
+  - the grasp chapter (`grasp_reproduces_the_worked_example`): "FDS + FDP per newton held", quoted 4.56.
+  - `interfaces/remeshing.md` (`the_laboratory_reproduces_the_chapter`): 2,350 triangles where 2,344 are quoted; re-measure the median edge, angles and volume with it.
+  - `joints/real-elbow.md` (`flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`): eleven muscles, not twelve, keep their moment arm within 2.0 mm of the hinged arm's at every angle; brachialis is 2.01 mm off at 20°.
+  - The real elbow's curl (`real_elbow.rs`, re-pinned here): the hinged arm's fibre work 8.611 J and 884 steps, the real elbow's 1,988 steps, 61 N on the radius at the peak. The whole arm with stretching tendons (`atlas_shoulder.rs`, re-pinned): 9.34 and 8.47 J.
+

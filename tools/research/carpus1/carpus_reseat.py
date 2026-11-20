@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Carpus round 1, item 2: re-seat the atlas carpus on its radius from the measured relations (R19a 5.5).
 
-    python3 -I tools/research/carpus1/carpus_reseat.py [--write] [--cache FILE]
+    python3 -I tools/research/carpus1/carpus_reseat.py [--write] [--cache FILE] [--ulna-shortening MM]
 
 Reads the committed BodyParts3D 4.0 bones (sha256-checked, tools/research/r14/atlas_obj.py) and the committed
 Andreassen 2026 CT bones (CC BY 4.0, models/ct/andreassen2026/, sha256-checked by r19a_lib). Standard library
@@ -9,6 +9,11 @@ only; about five minutes (the registrations are R19a's, sections C and B/D, reco
 keeps the registrations between runs while developing. `--write` writes
 models/atlas/bodyparts3d/carpus_seating.json; without it the script checks that the committed file is what it
 computes (exit 1 otherwise) and prints the report tables of reports/carpus-round1.md section 2.
+
+`--ulna-shortening MM` (joint round 13) re-seats against the atlas ulna shortened as the arm builder shortens
+it (crates/arm_builder/src/ulna_length.rs: the head and styloid moved MM towards the elbow along the line from
+the olecranon tip to the ulnar styloid tip, the shaft shortened evenly from 30 % of that line to 25 mm from its
+end). Without it the ulna is as drawn and the output is unchanged.
 
 Method (every step is a rule written here, so that a different rule can be tried and compared):
 
@@ -294,11 +299,32 @@ def registrations(atl, ds):
 
 
 # ------------------------------------------------------------------ main
+def shortened_ulna(V, mm):
+    """The atlas ulna's vertices (atlas mm) shortened by `mm` as the arm builder shortens it (joint round 13)."""
+    with open(os.path.join(ROOT, "models", "atlas", "bodyparts3d", "landmarks.json")) as fh:
+        marks = {e["landmark"]: [1000.0 * x for x in e["release4_mesh_m"]]
+                 for e in json.load(fh)["landmarks"] if "release4_mesh_m" in e}
+    o, s_tip = marks["olecranon_tip"], marks["ulnar_styloid_tip"]
+    line = L.sub(s_tip, o)
+    length = math.sqrt(sum(x * x for x in line))
+    along = [x / length for x in line]
+    start, end = 0.30 * length, length - 25.0
+    out = []
+    for v in V:
+        s = sum((v[k] - o[k]) * along[k] for k in range(3))
+        w = min(1.0, max(0.0, (s - start) / (end - start)))
+        out.append(tuple(v[k] - mm * w * along[k] for k in range(3)))
+    return out
+
+
 def main():
     args = sys.argv[1:]
     cache = args[args.index("--cache") + 1] if "--cache" in args else None
     atl = {b: atlas_obj.load(f) for b, f in ATLAS.items()}
     atl = {b: ([tuple(v) for v in V], F) for b, (V, F) in atl.items()}
+    if "--ulna-shortening" in args:
+        V, F = atl["Ulna"]
+        atl["Ulna"] = (shortened_ulna(V, float(args[args.index("--ulna-shortening") + 1])), F)
     mcs = {b: atlas_obj.load(f) for b, f in METACARPALS.items()}
     ds = {p: {b: L.load_stl(L.COMMITTED, p, b) for b in L.CARPALS + FIXED} for p in "123"}
 

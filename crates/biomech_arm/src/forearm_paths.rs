@@ -13,7 +13,9 @@
 //!
 //! - **the radius's axial slide** on the ulna (`radius_axial`), held by the
 //!   radio-ulnar complex that remains when the membrane is cut (the TFCC and
-//!   the distal radio-ulnar joint's ligaments, with the annular ligament): a
+//!   the distal radio-ulnar joint's ligaments; not the annular ligament,
+//!   which gives no elastic resistance to the head riding up out of its
+//!   ring, joint round 12): a
 //!   linear spring along the axis at the ulnar head, 11.75 N/mm, **derived**
 //!   from `shepard2001jor` (abstract): with the membrane cut, 25 N on the
 //!   wrist closed a 2 mm radiocapitellar gap; of it 94 % enters the radius in
@@ -57,9 +59,16 @@
 //!   restraint: `shepard2001jbjs` (abstract) found its force fall to 0 as the
 //!   radius was shortened 6 mm, because the band slackens.
 //!
-//! All are off by default: with every option off the elbow is built exactly
-//! as before. [`ForearmPaths::MEASURED`] switches joint round 10's on with the
-//! measured seat; [`ForearmPaths::RESTRAINED`] adds the distal restraints.
+//! - **the ring net of the forearm's fibres** (`ring`, joint round 12): the
+//!   proximal radio-ulnar joint's ring spring fitted to `biewener2019` with
+//!   the fibres above built, so that each restraint is counted once
+//!   ([`RingNet`]).
+//!
+//! With every option off the elbow is built exactly as before.
+//! [`ForearmPaths::MEASURED`] switches joint round 10's on with the measured
+//! seat; [`ForearmPaths::RESTRAINED`] adds the distal restraints and the net
+//! ring, and since joint round 12 is the seated elbow's default
+//! (`crate::real_elbow::ElbowOptions::default_forearm`).
 
 use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
 use nalgebra::{Vector3, Vector6};
@@ -175,11 +184,9 @@ pub const RESTRAINTS: [Restraint; 3] = [
 /// pull-out, a 3-year-old's whole elbow (`meadows2024`, full, 2 elbows of
 /// one donor: the ligament slipped at 20-31 N after 2.6-4.6 mm, secant about
 /// 6 N/mm), is a lower bound for an adult's.
-pub const ANNULAR_CAPTURE_STIFFNESS: f64 = 2.0 * std::f64::consts::PI * 55e6 * 9.5e-6
-    * 0.36397023426620234
-    * 0.36397023426620234
-    / 11e-3
-    * (279.0 / 360.0);
+pub const ANNULAR_CAPTURE_STIFFNESS: f64 =
+    2.0 * std::f64::consts::PI * 55e6 * 9.5e-6 * 0.36397023426620234 * 0.36397023426620234 / 11e-3
+        * (279.0 / 360.0);
 
 /// The annular capture's toe, m (constructed: the ring fits the head
 /// snugly, so it engages at once, with a 0.5 mm toe).
@@ -224,7 +231,60 @@ impl ForearmPathsDefinition {
     pub fn atlas() -> Result<Self, serde_json::Error> {
         serde_json::from_str(ATLAS_FOREARM_PATHS_JSON)
     }
+
+    /// Where the wrist's ulnar path enters the ulna (joint rounds 12-13): the
+    /// atlas's ulnar head (`elbow-forearm-paths.json`, written from the atlas
+    /// as drawn) moved along the forearm's axis by
+    /// [`ULNAR_VARIANCE_CORRECTION`], towards the elbow, where the arm
+    /// builder's shortened ulna has it (to within the 5° between the ulna's
+    /// line and that axis: 0.02 mm). `towards_elbow`
+    /// is the forearm's axis (unit) in the reference pose.
+    pub fn ulnar_head_corrected(&self, towards_elbow: &Vector3<f64>) -> Vector3<f64> {
+        Vector3::from(self.ulnar_head) + towards_elbow * ULNAR_VARIANCE_CORRECTION
+    }
 }
+
+/// The atlas's ulnar variance, m (+ the ulna reaching further towards the
+/// hand): the ulnar dome's most distal point against the radius's most
+/// distal point within 8 mm of the ulna (joint round 11's constructed rule,
+/// `tools/research/jr11/druj_relation.py`), read along the radius's own
+/// distal-shaft axis, as radiographs read variance square to the radius
+/// (joint round 13, `tools/research/jr13/forearm_lengths.py`). Joint round
+/// 12's +4.26 mm read the atlas along the seated forearm's rotation axis,
+/// 13° from that shaft, against the CT wrists read along theirs: unlike
+/// frames.
+pub const ATLAS_ULNAR_VARIANCE: f64 = 2.69e-3;
+
+/// The measured ulnar variance by the same rule, m: the mean of the three
+/// healthy wrists of `andreassen2026data` (static CT, −0.58, −0.86 and
+/// −0.87 mm along each radius's own distal-shaft axis; joint round 13). It
+/// lies inside the healthy distribution on 3-D imaging (joint round 12:
+/// cone-beam CT −1.6 ± 1.5 mm, men −1.9, in 121 wrists; the 3-D
+/// Steyers–Blair rule a median −0.4 mm in 59; 100 cadaver forearms
+/// −0.9 ± 1.8 mm).
+pub const MEASURED_ULNAR_VARIANCE: f64 = -0.77e-3;
+
+/// How far the atlas ulna is shortened, m (joint round 13; research beats
+/// the atlas): its head moved this far towards the elbow along its own line
+/// by the arm builder (`crates/arm_builder/src/ulna_length.rs`).
+///
+/// The same three CT wrists bound it from two sides:
+/// - their variance asks for 3.88 mm (to [`MEASURED_ULNAR_VARIANCE`] by the
+///   same rule, `tools/research/jr13/ulna_correction.py`);
+/// - their lunate-to-ulna joint space (2.04-4.71 mm, carpus round 1's
+///   window) allows at most 1.70 mm with the carpus seated on the radius:
+///   3.88 mm opens it to 6.72 mm, and re-seating the carpus against the
+///   shortened ulna leaves 7 of the 17 joint spaces outside their windows
+///   (`tools/research/jr13/joint_spaces_shortened.py`,
+///   `tools/research/carpus1/carpus_reseat.py --ulna-shortening`).
+///
+/// 1.70 mm is the largest shortening that keeps all 17 joint spaces in
+/// their windows (lunate-ulna 4.67 mm); the variance is then +1.08 mm along
+/// the radius's shaft, inside the healthy radiographic range (+0.2 ± 1.6 mm)
+/// but above the three wrists (a known disagreement, `reports/joint-round13.md`
+/// section 1). Joint round 12 moved only the wrist's ulnar path's entry
+/// point, by 5.15 mm read in unlike frames; it now moves with the bone.
+pub const ULNAR_VARIANCE_CORRECTION: f64 = 1.70e-3;
 
 /// Which of the forearm's axial load paths the elbow is built with.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -246,16 +306,75 @@ pub struct ForearmPaths {
     /// The radius's distal restraints (joint round 11; need `slide` to carry
     /// load): the oblique fibres of [`RESTRAINTS`] and the annular capture.
     pub restraints: bool,
+    /// The ring's spring net of the forearm's fibres (joint round 12):
+    /// when given, it replaces the seated play's stiffness by the sense of
+    /// the head's travel. `None` keeps the play's.
+    pub ring: Option<RingNet>,
+    /// The radial head's play pivots on the distal radio-ulnar joint (joint
+    /// round 13): the radius tilts about the forearm's axis's point at the
+    /// ulnar head, so a point of the radius moves in proportion to its
+    /// distance from that joint, instead of sliding as a whole. Applies only
+    /// when the elbow has radial play (see [`crate::radial_play`] and
+    /// `crate::real_elbow::PIVOT_TURNS`).
+    pub pivot: bool,
 }
+
+/// The proximal radio-ulnar joint's ring net of the forearm's fibres (joint
+/// round 12, **derived**), N/m by the sense of the head's travel.
+///
+/// R16's ring spring is `biewener2019`'s whole-joint secant (full: 8
+/// fresh-frozen arms, 5 F 3 M, 81.6 ± 9.4 y; "stripped to the proximal
+/// radio-ulnar joint and the forearm ligaments", distal ulna clamped, 40 N on
+/// the proximal radius). The specimens kept the interosseous membrane and
+/// the oblique fibres, so the secant already holds what they carry. Once the
+/// model builds those fibres apart, the ring must carry only the rest — the
+/// annular and quadrate ligaments, the capsule and the head's seat in the
+/// notch — or each fibre is counted twice (joint round 11's 1.24 mm against
+/// 1.5). So each sense is fitted to its own measurement with the fibres
+/// built: k = (40 N − what the fibres carry at the measured travel) / the
+/// measured travel, in the model's own Biewener rig (`real_elbow_round3.rs`,
+/// `radial_head_under_40_n_against_biewener`): anterior 1.5 mm, posterior
+/// 1.6 mm, lateral (away from the notch) 0.7 mm. Medially the head bears on
+/// the notch and the play's 57 N/mm is kept.
+///
+/// The fibres take part because the play moves the whole radius (see
+/// [`crate::radial_play`]): a fibre near the wrist travels with the head,
+/// where a radius pivoting on the distal radio-ulnar joint would move it
+/// less. Fitting the ring in the same kinematics keeps the joint's total.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RingNet {
+    pub anterior: f64,
+    pub posterior: f64,
+    pub lateral: f64,
+}
+
+/// [`RingNet`] for [`ForearmPaths::RESTRAINED`]'s fibres (the membrane's
+/// central band and the distal restraints), fitted in joint round 12.
+pub const RING_NET_RESTRAINED: RingNet = RingNet {
+    anterior: 16.8e3,
+    posterior: 24.1e3,
+    lateral: 52.6e3,
+};
+
+/// [`RingNet`] for [`ForearmPaths::PIVOTED`]: the same fit as
+/// [`RING_NET_RESTRAINED`], with the radius pivoting on the distal
+/// radio-ulnar joint (joint round 13).
+pub const RING_NET_PIVOT: RingNet = RingNet {
+    anterior: 25.6e3,
+    posterior: 24.0e3,
+    lateral: 55.6e3,
+};
 
 impl ForearmPaths {
     /// Whether any path changes the elbow.
     pub fn any(&self) -> bool {
         self.slide
+            || self.ring.is_some()
             || self.membrane
             || self.restraints
             || self.seat_height != 0.0
             || self.seat_rotation != [0.0; 2]
+            || self.pivot
     }
 
     /// Every path off: the elbow as before joint round 9.
@@ -265,6 +384,8 @@ impl ForearmPaths {
         seat_height: 0.0,
         seat_rotation: [0.0; 2],
         restraints: false,
+        ring: None,
+        pivot: false,
     };
 
     /// Every path on, with joint round 10's measured seat: the radius at the
@@ -282,12 +403,34 @@ impl ForearmPaths {
         seat_height: 0.0,
         seat_rotation: [0.0, SEAT_PRONATION_SLOPE],
         restraints: false,
+        ring: None,
+        pivot: false,
     };
 
     /// [`Self::MEASURED`] with the radius's distal restraints (joint round 11).
+    ///
+    /// Joint round 12: with the ring net of the fibres ([`RING_NET_RESTRAINED`]),
+    /// so each restraint is counted once.
     pub const RESTRAINED: Self = Self {
         restraints: true,
+        ring: Some(RING_NET_RESTRAINED),
         ..Self::MEASURED
+    };
+
+    /// Joint round 11's [`Self::RESTRAINED`], the ring at the seated play's
+    /// whole-joint stiffness (counts the fibres twice in Biewener's rig).
+    pub const RESTRAINED_JR11: Self = Self {
+        restraints: true,
+        ..Self::MEASURED
+    };
+
+    /// [`Self::RESTRAINED`] with the play pivoting on the distal radio-ulnar
+    /// joint (joint round 13) and the ring net of the fibres refitted in that
+    /// kinematics ([`RING_NET_PIVOT`]).
+    pub const PIVOTED: Self = Self {
+        pivot: true,
+        ring: Some(RING_NET_PIVOT),
+        ..Self::RESTRAINED
     };
 }
 
@@ -465,7 +608,7 @@ pub fn wrist_loads(
     if share > 0.0 {
         body_forces.push(BodyForce {
             body: definition.ulna.clone(),
-            at: Vector3::from(ForearmPathsDefinition::atlas()?.ulnar_head),
+            at: ForearmPathsDefinition::atlas()?.ulnar_head_corrected(&axis),
             force: axis * (force * share),
             follows: true,
         });
@@ -509,6 +652,42 @@ mod tests {
         // 30.7 N/mm (derived).
         assert!((ANNULAR_CAPTURE_STIFFNESS - 30.7e3).abs() < 0.1e3);
         Ok(())
+    }
+
+    #[test]
+    fn the_ulnar_head_moves_towards_the_elbow_by_the_variance_correction(
+    ) -> Result<(), serde_json::Error> {
+        // Joint round 13: +2.69 mm (atlas) against -0.77 mm (measured), read
+        // along each radius's own distal-shaft axis; the carpus's lunate-ulna
+        // joint space limits the shortening to 1.70 mm, short of closing it.
+        const { assert!(ULNAR_VARIANCE_CORRECTION < ATLAS_ULNAR_VARIANCE - MEASURED_ULNAR_VARIANCE) };
+        assert!((ULNAR_VARIANCE_CORRECTION - 1.70e-3).abs() < 1e-12);
+        let paths = ForearmPathsDefinition::atlas()?;
+        let up = Vector3::new(0.0, 1.0, 0.0);
+        let moved = paths.ulnar_head_corrected(&up) - Vector3::from(paths.ulnar_head);
+        assert!((moved - up * 1.70e-3).norm() < 1e-12);
+        Ok(())
+    }
+
+    #[test]
+    fn the_ring_net_of_the_fibres_is_softer_than_the_whole_joint() {
+        // Joint round 12: the fibres carry part of biewener2019's 40 N, so
+        // the ring alone is softer than R16's whole-joint 25.8 / 57.1 N/mm.
+        let whole = crate::radial_play::RadialPlay::r17().stiffness;
+        let net = RING_NET_RESTRAINED;
+        assert!(net.anterior < net.posterior && net.posterior < whole[0]);
+        assert!(net.lateral < whole[1]);
+        assert_eq!(ForearmPaths::RESTRAINED.ring, Some(net));
+        assert_eq!(ForearmPaths::RESTRAINED_JR11.ring, None);
+        // Joint round 13: with the play pivoting on the distal radio-ulnar
+        // joint the fibres carry far less of the head's load (2.8 N of 40
+        // anteriorly against 14.9), so the refitted ring is near the whole
+        // joint's.
+        let pivot = RING_NET_PIVOT;
+        assert!(pivot.anterior > net.anterior && pivot.lateral > net.lateral);
+        assert!(pivot.anterior < whole[0] && pivot.lateral < whole[1]);
+        assert_eq!(ForearmPaths::PIVOTED.ring, Some(pivot));
+        const { assert!(ForearmPaths::PIVOTED.pivot && !ForearmPaths::RESTRAINED.pivot) };
     }
 
     #[test]

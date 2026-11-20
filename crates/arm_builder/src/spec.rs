@@ -35,6 +35,10 @@ pub struct Spec {
     /// The two-row wrist (carpus round 1, `crate::carpus`).
     #[serde(default)]
     pub carpus: Option<crate::carpus::CarpusSpec>,
+    /// The ulna shortened to the measured ulnar variance (joint round 13,
+    /// `crate::ulna_length`).
+    #[serde(default)]
+    pub ulna: Option<crate::ulna_length::UlnaSpec>,
     /// Friction where tendons slide in sheaths (R18g), written on the
     /// surfaces that hold them; used only when asked for.
     pub sheath_friction: SheathFriction,
@@ -355,6 +359,12 @@ pub struct MuscleSpec {
     /// one atlas surface (`muscle_parts.rs`). `None` is the whole muscle.
     #[serde(default)]
     pub part: Option<PartSpec>,
+    /// Shoulder round 6: this muscle is one of several drawn as separate
+    /// atlas surfaces that make up one measured muscle (the deltoid's three
+    /// parts), and takes its measured share of their cross-section
+    /// (`muscle_parts::cross_section_shares`).
+    #[serde(default)]
+    pub pcsa_share: Option<PcsaShareSpec>,
     /// The anatomy the entries above encode, in words.
     pub note: String,
 }
@@ -372,6 +382,22 @@ pub struct PartSpec {
     /// Registry id of the source the division follows.
     pub source: String,
     pub note: String,
+}
+
+/// A part's measured share of a muscle's cross-section (shoulder round 6).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PcsaShareSpec {
+    /// The muscles that share, by a common name (every muscle with the same
+    /// `group` is one measured muscle).
+    pub group: String,
+    /// This part's share of the group's cross-section, 0 to 1; the group's
+    /// shares add to 1.
+    pub share: f64,
+    /// Registry id or proposed id.
+    pub source: String,
+    /// How the share was derived.
+    pub locator: String,
 }
 
 /// A muscle's volume relative to its atlas surface's, and where it comes
@@ -462,7 +488,6 @@ pub struct AxisBandSpec {
     pub note: String,
 }
 
-
 /// A measured attachment area committed as points on an atlas bone.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -532,6 +557,11 @@ pub enum WrapKind {
     Shaft,
     /// A sphere about the centre of the head of the humerus.
     Shoulder,
+    /// The head of the humerus joined to its neck (shoulder round 6): the
+    /// shoulder's sphere, and below the circle where it meets the neck, a
+    /// cylinder about the humerus's long axis through the head's centre,
+    /// of the neck's radius (`muscles::head_and_neck`).
+    HeadAndNeck,
 }
 
 /// The two ends of a muscle.

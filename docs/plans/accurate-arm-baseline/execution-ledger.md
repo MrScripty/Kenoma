@@ -1716,3 +1716,116 @@ On `worktree-agent-af5feed5ad8577230` (base `58c8da5b`, merged up to `496428d4` 
 - **Checks:** workspace (merged `496428d4`) 1,293 passed, 18 failed, all the base's (the tissue's is the triceps body); clippy clean on the three crates; `arm_volume --check` passes; builder outputs rebuilt on the merged base; `./book/build.sh` built; labcheck 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From tissue round 17".
 - **For the owner:** the triceps test's lattice; whether the bundles' filler stays in the committed volume rules before a volume curl completes; letting the vessels displace the muscles drawn over them; `bae2021` to register.
+
+## 2026-11-19 — Joint round 12 (lane J): the ring counted once, the restrained forearm as the default, ulnar variance
+
+On `worktree-agent-a22d017d57ff59c14` (base `35c96987`, joint round 11 merged; `556b43eb` merged before the checks). Report: `reports/joint-round12.md`. One helper agent did the ulnar-variance literature.
+
+- **Biewener's 1.24 mm explained.** The double count was R16's ring spring against the membrane's and the restraints' rods. The ring spring is `biewener2019`'s whole-joint secant, measured with the forearm's ligaments in place, and the rods carried 15.6 N of the 40 N. The annular capture carried 0.1–0.2 N; it is not double-counted along the axis either.
+- **Built: the ring net of the fibres** (`RingNet`, `RING_NET_RESTRAINED`, `AnnularSpring::signed`). Each sense is fitted to its own measured travel with the fibres built: anterior 16.8, posterior 24.1, lateral 52.6 N/mm. Biewener reads 1.50 / 0.70 / 1.60 mm (pass; band unchanged). Joint round 11's version is `RESTRAINED_JR11`.
+- **Default changed:** the seated elbow builds `ForearmPaths::RESTRAINED` (`ElbowOptions::forearm` is now an `Option`; `default_forearm`). The atlas elbow and the labs are unchanged. On the like-for-like tests it matches or beats the rigid forearm:
+  - T4k 50.4 % (rigid 44.6);
+  - Solitro 1.79 / 0.99 (same);
+  - Roth, slides free, 1.38 pass (1.50 FAIL);
+  - T1 in Kahmann's rig 17.1° (18.2°);
+  - Biewener pass (pass).
+- **T4h is a known model disagreement:** 73.8 % against 44.8–70.8 (the rigid forearm 30.0 %).
+  - The membrane hands back 2–9 % against Pfaeffle's 19 %, because the seated head bears within the band's toe.
+  - A head starting 1 mm low gives 68.8 % (pass). Not adopted: no source for Smithson's mounting.
+- **Ulnar variance.**
+  - The atlas reads +4.06 to +5.02 mm under every variant of the rule, 5.0–6.5 mm above Andreassen's wrists.
+  - That is above mean + 2 SD on radiographs (+0.2 ± 1.6) and on 3-D CT (men −1.9 ± 1.5).
+  - The wrist's ulnar path's entry point moves 5.15 mm towards the elbow (`ULNAR_VARIANCE_CORRECTION`); no force changes.
+  - The bones' meshes are for the owner. The MULTIS wrist reading did not work and is not used.
+- **Data requests:** `yamazaki2024` (widened), `christensen1968`, and an adult annular-ligament pull-out study.
+- **Checks:**
+  - elbow suites rounds 3, 4, 5, 8 and 9: the same failing test functions as before, with the verdicts in the report;
+  - `real_elbow_seating`: the three non-ignored tests pass once a held rotation is handled;
+  - workspace: the report's section 4;
+  - clippy clean;
+  - `./book/build.sh` built;
+  - labcheck: 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 12".
+- **For the owner:** which bone carries the ulnar variance; the play's pivot at the distal radio-ulnar joint; T4h's rig.
+
+## 2026-11-19 — Shoulder round 6 (lane E): strength pooled and like for like, the head-and-neck wrap, the deltoid's measured shares
+
+Branch `worktree-agent-ae42dd7ed3872a023`, base af8e06cc (shoulder round 5). Report: `reports/shoulder-round6.md`. One helper agent did the literature search.
+
+- **Pooled strength (item 1):** new `shoulder_strength_against_holzbaur_and_hughes_pooled_by_subjects`. Holzbaur's 5 men and Hughes's young men (n 10, inferred) at 60°, each compared like for like, weighted by subjects, held within one pooled SD (abduction ±0.41, adduction ±0.22). Girdle moving, about the glenohumeral joint: **0.74 / 1.07**, passes. Each study's own comparison is kept.
+- **Two-joint muscles (item 2):** `Protocol::Shoulder` drives biceps at **0.80** in shoulder flexion (measured, `aronis2025`, 14 men) and biceps and the long head of triceps at **0.3 (judged, R19c's value)** in every other shoulder effort; no EMG of them in maximal adduction, abduction, extension or rotation exists. New groups `Group::Biceps`, `Group::TricepsLong`; `Protocol::Elbow` unchanged. Fixed-girdle adduction against Holzbaur 1.20 → 1.04 (passes).
+- **Glenohumeral strength (item 3):** `Multibody::generalized_force_held` (additive) and `strength::glenohumeral_strength`: the moment about the glenohumeral joint at the rhythm's posture; the girdle's own muscles carry 0 about it. Atlas man at 60°: abduction 29.6 N·m (38.0 about the coordinate). `girdle_shoulder_strength_compared_with_holzbaur_2007` is now like for like: 0.52 / 1.05.
+- **Head-and-neck wrap (item 4):** `biomech::wrap::Obstacle::HeadAndNeck` (`wrap/head_neck.rs`, 8 tests): the head's sphere and a narrower neck cylinder on the humerus's long axis meeting at a concave crease; candidates over one part, or over the head and round the neck (Newton on the meeting point). Used by subscapularis's three parts and the lower infraspinatus (`head_and_neck` in the builder). Deepest in the humerus: subscapularis 11.4 / 11.5 → **8.0 / 7.9 mm**; the lower infraspinatus 10.4 → none (its deepest is 7.5 mm in the scapula). Limit: a path over the head, round the neck and over the head again is not searched (falls back to the sphere's; tested). Ackland lists unchanged.
+- **Upper serratus (item 5):** insertion mapped from `kleinbreteler1996` (`tools/research/shoulder6/serratus_insertion.py`, 10 of 10; `insertion.measured`), 7.6 mm from the atlas's. Path at the side 58.3 mm (54.8), fibres 0.74 (0.70) against 0.89. No rib wrap: no source says the fibres curve over the first ribs.
+- **Deltoid (item 6):** measured PCSA shares, front / middle / rear 27.3 / 47.3 / 25.4 % (n 3: Langenderfer 2004 via `ruggiero2016`, and `ruggiero2016`; weak), the deltoid keeping its volume (`pcsa_share`, `muscle_parts::cross_section_shares`). Forces 393 / 605 / 871 → 541 / 937 / 503 N. `sakoma2011`'s segments give no PCSA: not built. Fixed-girdle abduction against Holzbaur 0.47 → 0.62.
+- **Re-check (item 7):** Ackland wrong signs 2 fixed / 3 moving (unchanged); upper infraspinatus at 28°: 9.4 / 2.7 mm against 13.4; supraspinatus fixed 0.38 (fails); Hughes mean 1.07; moving-girdle whole-arm task passes. **`Girdle::Rhythm` stays off** (report section 7).
+- **Tests:** workspace (measure profile, after merging 296b0534) **1,309 passed, 17 failed**: the base's 18 less the two Holzbaur shoulder tests (now passing, like for like), plus one chapter-quote test for the book pass (the deltoid's forces in the chapter table). `atlas_shoulder.rs` 27 passed, 1 failed (supraspinatus fixed, known). Re-pinned: the four whole-arm quoted runs (e.g. rigid grasp 8.87 J on the merged base, was 9.46; the stretching run's tendon-energy floor 0.3 → 0.2 J, a window on the model), `ABDUCTION_BAND` (0.55–0.75, the model moved towards the measurement), the girdle Holzbaur windows (now like for like).
+- **Checks:** clippy clean; `arm_builder --check` passes; `sources.py check` passes (register entries for the deltoid shares and the upper serratus insertion); `./book/build.sh` built; labcheck 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From shoulder round 6".
+- **For the owner:** Hughes's n of 10 (inferred) and whether MacDonell 2005 joins the pool; the judged 0.3; the deltoid shares' weak basis (they decide whether the pooled check passes); the head-and-neck surface's three-piece limit; the upper serratus; the default.
+
+## 2026-11-19 — Shoulder round 7 (lane E): strength over four studies, the head–neck–head wrap, the cuff's leverage under the rhythm
+
+Branch `worktree-agent-a5f63373bee12780c`, base 4de60844 (shoulder round 6). Report: `reports/shoulder-round7.md`. One helper agent did the literature search.
+
+- **Strength pool (item 1):**
+  - `shoulder_strength_against_every_study_pooled_by_subjects` replaces round 6's two-study test.
+  - It pools Holzbaur 2007 (5 men), Hughes 1999's men aged 20–29 (**12, inferred**: Kritzer 2024 tabulates five age bands, not six; the count per band was not found), MacDonell & Keir 2005 (8, abduction only, elbow judged straight) and Saul 2015 (J Appl Biomech, 5 men, Holzbaur's protocol). Each is compared like for like and weighted by men.
+  - Measured: 56.1 (SD 18.3) N·m abduction over 30 men, 84.3 (19.5) adduction over 22.
+  - Moving girdle, about the glenohumeral joint: **0.68 / 1.12** against ±0.33 / ±0.23. **It passes by 0.01.**
+  - It fails without Hughes (0.57), with Hughes as 10 (0.67 against 0.68), with Langenderfer's deltoid shares alone (0.65) or with the atlas's (0.52).
+  - Mayer, Harbo, Lannersten and Kim are not pooled: no arm angle was found.
+- **Deltoid shares (item 2):** no better data reached.
+  - Kälin 2018 (76 adults, MRI) gives the whole deltoid only.
+  - Peterson & Rayan 2011 (`peterson2011`, 10 limbs) has per-part PCSA, but its values were not reached.
+  - Langenderfer 2004's PCSAs via a 2025 paper confirm 31 / 42 / 27 %.
+  - Not replaced.
+- **Head–neck–head path (item 3):** `HeadAndNeck::round_neck_between` (`wrap/head_neck.rs`).
+  - It searches four unknowns with Newton's method, with an active set at the crease, where the cord ends up lying. It runs only when nothing simpler keeps outside, so earlier paths are bit-exact (`arm_builder --check` passes; Ackland lists unchanged).
+  - New `atlas_shoulder` sweep, 315 poses × 4 lines × 2 girdles: worst 0.06 mm inside the surface. Without the search: 13.4 mm into the surface, 12.0 mm into the humerus.
+  - Remaining bone depth, 5–8.5 mm, is at the tubercles beyond the sphere.
+- **Blockers (item 4):**
+  - Ackland signs unchanged (2 / 3).
+  - Upper infraspinatus at 28° with the girdle moving: **7.6 mm about the glenohumeral joint**, against 2.7 about the coordinate (13.4 measured). The rhythm turns the scapula from 10°. Ackland's rig is read only beyond 30° (2:1); whether its scapula moved below 30° decides the like-for-like comparison (full text not fetchable this round).
+  - Rest fit, tilt and upper serratus: no new evidence.
+  - Capsule: tissue round 18's membrane solver is not in the base; plan in report 4.5.
+- **Default (item 5):** **`Girdle::Rhythm` stays off** (report section 5).
+- **Tests:** workspace (measure profile, `--no-fail-fast`) **1,308 passed, 17 failed**, the same 17 as the base after round 6: supraspinatus with the fixed girdle (`shoulder_fibre_lengths_over_the_ranges_of_motion`), the triceps body (`a_muscle_held_at_both_ends…`), `fibre_lengths_stay_within_reach…` (forearm), `the_real_elbow_agrees…`, `no_stature_puts…`, `every_path_is_in_the_chapter_tables…` (round 6's chapter quote), and the lab and chapter tests of `joint_levers` (4), `fit_to_person` (3), `beside_the_bodies` and `arm_catchup`'s one. None is in a file or path this round changed.
+- **Checks:** clippy clean; `arm_builder --check` passes. `./book/build.sh` built (wasm32 included); labcheck 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From shoulder round 7".
+- **For the owner:**
+  - the fragile pool (Hughes's n; whether to add the large series once their angles are read);
+  - MacDonell's elbow, judged straight;
+  - Peterson & Rayan 2011 as the deltoid data request;
+  - Ackland's protocol below 30°;
+  - the capsule membrane.
+
+## 2026-11-19 — Joint round 13 (lane J): which bone carries the ulnar variance, the radius pivoting on the distal radio-ulnar joint
+
+On `worktree-agent-a0e93171444e27ba8` (base `296b0534`, joint round 12 merged; `4de60844` merged before the checks). Report: `reports/joint-round13.md`. One helper agent did the bone-length literature.
+
+- **Ulnar variance, like for like.** Joint round 12's +4.26 mm read the atlas along the forearm's rotation axis, 13° off the radius's shaft. Along each radius's own distal-shaft axis the atlas is +2.69 mm, against −0.58 / −0.86 / −0.87 mm in Andreassen's wrists (`tools/research/jr13/forearm_lengths.py`).
+- **Which bone: the ulna.**
+  - The lengths are ordinary: radius 237.5 and ulna 255.1 mm, ratio 0.931 against 0.926–0.936 in Japanese, Korean and Thai men, both about 1 % under a Korean stature proportion.
+  - The radial head sits 0.57 mm proximal of the coronoid (0.8–0.9 mm measured).
+  - The atlas ulna's dome reaches its styloid's level, where each CT ulna's styloid stands 1.3–2.9 mm beyond the dome.
+- **Built: the ulna shortened** in the arm builder (`ulna_length.rs`, `[ulna] correct_variance`; head and styloid moved rigidly, shaft shortened evenly, ulnar-origin muscles carried where they lie on it), by 1.70 mm (`ULNAR_VARIANCE_CORRECTION`).
+  - 3.88 mm would reach the wrists' mean but opens their lunate-to-ulna joint space to 6.72 mm (window 2.04–4.71). Re-seating the carpus against it leaves 7 of 17 spaces outside.
+  - At 1.70 mm all 17 spaces are inside, and the variance is +1.08 mm (known disagreement).
+- **What it moves:**
+  - wrist centre none; axes 0.04°;
+  - Garland's 12 moment arms within 2 SD as before;
+  - wrist strength within 0.2 N·m;
+  - the base's four wrist test failures, as before.
+- **Built: the play pivots on the distal radio-ulnar joint** (`ForearmPaths::PIVOTED`, `PIVOT_BODY`, `PIVOT_TURNS`). This is now the **seated default**.
+  - The ring is refitted to 25.6 / 24.0 / 55.6 N/mm; the fibres carry 2.8 N of Biewener's 40 N (14.9 before).
+  - Biewener 1.50 / 0.70 / 1.61 mm; T4k 51.3 %; T1 16.8°; Roth 1.40; Solitro 1.79 / 0.99 (all pass).
+  - T4h 72.2 % (known disagreement; the seat not tuned).
+- **Checks:**
+  - workspace 21 failing after three quotes were re-pinned: the base's 17 and 4 chapter numbers (report section 4);
+  - elbow suites: the same failing functions as joint round 12;
+  - clippy clean;
+  - book built;
+  - labcheck: 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 13".
+- **For the owner:** reshape the atlas ulna's head from the CT heads; draw the shortened ulna (the labs still draw it as drawn); the distal joint's laxity; T4h's rig.

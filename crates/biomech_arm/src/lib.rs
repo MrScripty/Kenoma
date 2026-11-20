@@ -358,6 +358,28 @@ pub fn path_on(
                     ),
                 }
             }
+            Surface::HeadAndNeck {
+                centre,
+                axis,
+                radius,
+                neck_radius,
+            } => {
+                let radius = positive(owner, "a head's radius", *radius)?;
+                let neck_radius = positive(owner, "a neck's radius", *neck_radius)?;
+                if neck_radius > radius {
+                    return Err(ArmError::NotPositive {
+                        owner: owner.into(),
+                        quantity: "the head's radius less its neck's",
+                        value: radius - neck_radius,
+                    });
+                }
+                Obstacle::HeadAndNeck {
+                    center: vector(centre) - body.reference_origin,
+                    axis: vector(axis).normalize(),
+                    radius,
+                    neck_radius,
+                }
+            }
         };
         wraps.push(PathWrap {
             after_point: wrap.after_point,

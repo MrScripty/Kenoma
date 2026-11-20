@@ -91,6 +91,11 @@ pub struct GirdleInsertionSpec {
     /// height from the inferior angle (0) to its highest point (1).
     #[serde(default)]
     pub height: Option<[f64; 2]>,
+    /// Shoulder round 6: a measured attachment mapped onto the atlas
+    /// scapula, in place of the centre of the surface's contact area. The
+    /// origin is still chosen from the atlas contact (`far_end_mm`).
+    #[serde(default)]
+    pub measured: Option<MeasuredOrigin>,
 }
 
 /// One of the girdle's muscles, or one part of one.
@@ -211,7 +216,7 @@ pub fn build(
                 (low..=high).contains(&h)
             });
         }
-        let insertion = surface
+        let mut insertion = surface
             .centre_of(&inserting)
             .ok_or_else(|| error("its surface does not touch its insertion bone".into()))?;
         let insertion_area: f64 = inserting.iter().map(|&v| surface.area[v]).sum();
@@ -252,6 +257,10 @@ pub fn build(
         let atlas_origin = origin;
         if let Some(measured) = &muscle.origin.measured {
             origin = Vector3::from(measured.at);
+        }
+        let atlas_insertion = insertion;
+        if let Some(measured) = &muscle.insertion.measured {
+            insertion = Vector3::from(measured.at);
         }
 
         // The rib cage at the muscle's level: a circle fitted to the right
@@ -511,6 +520,20 @@ pub fn build(
                 },
             },
         ];
+        if let Some(measured) = &muscle.insertion.measured {
+            definition.provenance.push(Provenance {
+                of: "path: insertion".into(),
+                kind: "measured".into(),
+                source: measured.source.clone(),
+                note: format!(
+                    "{} The atlas surface's contact centre, which it replaces, lay {:.1} mm away \
+                     ({}).",
+                    measured.note,
+                    (atlas_insertion - insertion).norm() * 1e3,
+                    mm_point(&atlas_insertion)
+                ),
+            });
+        }
         if let Some(measured) = &muscle.origin.measured {
             definition.provenance.push(Provenance {
                 of: "path: origin".into(),

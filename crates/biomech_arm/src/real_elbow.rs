@@ -41,15 +41,16 @@ use crate::cartilage_layers::{
     CartilageLayers, CartilageLayersDefinition, CartilageLayersError, CartilageOptions,
 };
 use crate::definition::{
-    ArmDefinition, JointDefinition, JointKind, PointDefinition, Provenance, Surface, WrapDefinition,
+    ArmDefinition, BodyDefinition, JointDefinition, JointKind, PointDefinition, Provenance,
+    Surface, WrapDefinition,
 };
 use crate::elbow_incongruity::{notch_cells, NotchIncongruity};
 use crate::elbow_layers::{DishLayers, FlankDefinition, NotchLayers, NotchOutline};
 use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
 use crate::forearm_paths::{
-    AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, SeatRotation, AXIAL_RANGE,
-    ANNULAR_CAPTURE_STIFFNESS, ANNULAR_CAPTURE_TOE, MEMBRANE_STIFFNESS, MEMBRANE_TOE, PRONATION,
-    RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS, RESTRAINTS,
+    AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, SeatRotation,
+    ANNULAR_CAPTURE_STIFFNESS, ANNULAR_CAPTURE_TOE, AXIAL_RANGE, MEMBRANE_STIFFNESS, MEMBRANE_TOE,
+    PRONATION, RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS, RESTRAINTS,
 };
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
@@ -81,6 +82,17 @@ pub const RADIUS_SLIDES: [&str; 2] = ["radius_shift_to_notch", "radius_shift_acr
 /// towards the back of the forearm (dorsal) and towards the thumb side
 /// (lateral), square to the forearm's axis in the reference pose.
 pub const RADIAL_PLAY_SLIDES: [&str; 2] = ["radius_play_dorsal", "radius_play_lateral"];
+
+/// Names of the radius's two tilts on the distal radio-ulnar joint, which
+/// take the place of [`RADIAL_PLAY_SLIDES`] when the play pivots there
+/// ([`ForearmPaths::pivot`], joint round 13): a positive tilt moves the
+/// radial head dorsally, and laterally, as the slides do.
+pub const PIVOT_TURNS: [&str; 2] = ["radius_pivot_dorsal", "radius_pivot_lateral"];
+
+/// The massless body between the ulna and the radius that carries the
+/// pivot's two tilts, its joint centre on the forearm's axis at the ulnar
+/// head.
+pub const PIVOT_BODY: &str = "radius_druj_pivot";
 
 /// The elbow definition file. Positions and directions are in the world
 /// frame in the arm's reference pose, in metres.
@@ -412,7 +424,9 @@ pub enum ElbowError {
     SeatedNeedsLines,
     #[error("the radius is either freed on its notch or given play in its ring, not both")]
     PlayAndFree,
-    #[error("the radial head's seat height and the distal restraints need the radius's axial slide")]
+    #[error(
+        "the radial head's seat height and the distal restraints need the radius's axial slide"
+    )]
     SeatNeedsSlide,
 }
 
@@ -508,8 +522,29 @@ pub struct ElbowOptions {
     /// [`ElbowOptions::radial_play`], when given, still applies.
     pub rigid_radius: bool,
     /// The forearm's axial load paths (joint round 9,
-    /// [`crate::forearm_paths`]); all off by default.
-    pub forearm: ForearmPaths,
+    /// [`crate::forearm_paths`]). `None` takes the definition's default
+    /// ([`ElbowOptions::default_forearm`]): for the seated elbow
+    /// [`ForearmPaths::PIVOTED`] (joint round 13), for the atlas one none.
+    pub forearm: Option<ForearmPaths>,
+}
+
+impl ElbowOptions {
+    /// The forearm's paths an elbow is built with when none are asked for
+    /// (joint round 12, the owner's rule that validated anatomy is on by
+    /// default): the seated elbow gets [`ForearmPaths::PIVOTED`] (joint round
+    /// 13: the restrained forearm of joint round 12, its play pivoting on the
+    /// distal radio-ulnar joint), which meets the like-for-like rigs as well
+    /// as or better than [`ForearmPaths::RESTRAINED`] and the rigid forearm
+    /// (`reports/joint-round12.md`, `reports/joint-round13.md`); the
+    /// unseated atlas elbow, for which the paths' footprints were not
+    /// placed, gets none.
+    pub fn default_forearm(definition: &ElbowDefinition) -> ForearmPaths {
+        if definition.seating.is_some() {
+            ForearmPaths::PIVOTED
+        } else {
+            ForearmPaths::OFF
+        }
+    }
 }
 
 impl Default for ElbowOptions {
@@ -526,13 +561,13 @@ impl Default for ElbowOptions {
             congruent_notch: false,
             radial_play: None,
             rigid_radius: false,
-            forearm: ForearmPaths::default(),
+            forearm: None,
         }
     }
 }
 
 /// Indices of the elbow's six joint coordinates in the arm's coordinates.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ElbowCoordinates {
     pub slides: [usize; 3],
     pub flexion: usize,
@@ -547,6 +582,11 @@ pub struct ElbowCoordinates {
     /// The radius's slide along the forearm's axis, when the forearm's axial
     /// paths give it one ([`ForearmPaths::slide`]).
     pub radius_axial: Option<usize>,
+    /// When the radial play pivots on the distal radio-ulnar joint
+    /// ([`ForearmPaths::pivot`]), `radius_slides` are its two tilts
+    /// ([`PIVOT_TURNS`], radians) and this is the distance from the pivot to
+    /// the radial head, in metres: a tilt of θ moves the head by θ times it.
+    pub pivot_length: Option<f64>,
 }
 
 impl ElbowCoordinates {
@@ -568,12 +608,31 @@ impl ElbowCoordinates {
     }
 
     /// Whether `index` is one of the slides (of the ulna or the radius).
+    /// The pivot's tilts are turns and are not slides.
     pub fn is_slide(&self, index: usize) -> bool {
         self.slides.contains(&index)
-            || self
-                .radius_slides
-                .is_some_and(|slides| slides.contains(&index))
+            || (self.pivot_length.is_none()
+                && self
+                    .radius_slides
+                    .is_some_and(|slides| slides.contains(&index)))
             || self.radius_axial == Some(index)
+    }
+
+    /// The characteristic step of coordinate `index` when solving for
+    /// balance: a slide's, a turn's, or for a pivot's tilt the turn that
+    /// moves the radial head by a slide's step.
+    fn balance_step(&self, index: usize) -> f64 {
+        match self.pivot_length {
+            Some(length)
+                if self
+                    .radius_slides
+                    .is_some_and(|slides| slides.contains(&index)) =>
+            {
+                SLIDE_STEP / length
+            }
+            _ if self.is_slide(index) => SLIDE_STEP,
+            _ => TURN_STEP,
+        }
     }
 }
 
@@ -650,6 +709,9 @@ pub struct RealElbow {
     pub membrane: Vec<Arc<LigamentBundle>>,
     /// The radius's distal restraints ([`ForearmPaths::restraints`]).
     pub restraints: Vec<Arc<LigamentBundle>>,
+    /// The forearm's paths the elbow was built with (joint round 12: the
+    /// options' or the definition's default).
+    pub forearm: ForearmPaths,
     /// The line bundles; empty when the ligaments are bodies.
     pub ligaments: Vec<Arc<LigamentBundle>>,
     /// The ligament bodies, when the elbow is held by them.
@@ -764,6 +826,60 @@ impl ElbowDefinition {
     }
 }
 
+/// The massless body that carries the radius's play as two tilts on the
+/// distal radio-ulnar joint (joint round 13, [`ForearmPaths::pivot`]).
+///
+/// The pivot is the forearm's rotation axis's point at the ulnar head: the
+/// axis runs from the radial head's centre through the ulnar head, near the
+/// fovea at its base (the seating's `forearm_axis`), and in Biewener's rig
+/// the distal radio-ulnar joint held the radius's lower end while the head
+/// was pushed (`biewener2019`, full). The ulnar head's centre is
+/// [`ForearmPathsDefinition::ulnar_head_corrected`], projected on the axis.
+/// A tilt of θ about `axis × direction` through it moves the head by L θ
+/// along `direction` (L the pivot-to-head distance), and a point of the
+/// radius at a fraction f of L from the pivot by f L θ. Each tilt's range is
+/// the play's, carried to the head.
+fn pivot_body(
+    radius: &BodyDefinition,
+    axis: &Vector3<f64>,
+    directions: [&Vector3<f64>; 2],
+    play: &RadialPlay,
+) -> Result<BodyDefinition, ElbowError> {
+    let head = vector(&radius.joint_centre);
+    let ulnar_head = ForearmPathsDefinition::atlas()?.ulnar_head_corrected(axis);
+    let pivot = head + axis * (ulnar_head - head).dot(axis);
+    let length = (head - pivot).norm();
+    // From the pivot towards the head.
+    let up = (head - pivot) / length;
+    let tilt = |name: &str, direction: &Vector3<f64>| {
+        let about = up.cross(direction);
+        JointDefinition {
+            coordinate: name.into(),
+            kind: JointKind::Turn,
+            axis: [about.x, about.y, about.z],
+            reference_angle: 0.0,
+            range: [-play.range / length, play.range / length],
+            source: String::new(),
+        }
+    };
+    Ok(BodyDefinition {
+        name: PIVOT_BODY.into(),
+        parent: radius.parent.clone(),
+        joint_centre: [pivot.x, pivot.y, pivot.z],
+        joints: vec![
+            tilt(PIVOT_TURNS[0], directions[0]),
+            tilt(PIVOT_TURNS[1], directions[1]),
+        ],
+        mass: 0.0,
+        centre_of_mass: [pivot.x, pivot.y, pivot.z],
+        inertia: [[0.0; 3]; 3],
+        meshes: Vec::new(),
+        source:
+            "Joint round 13: the radial play's pivot on the distal radio-ulnar joint (massless)."
+                .into(),
+    })
+}
+
 /// The forearm's axial spring and membrane rods (joint round 9), for the
 /// arm already assembled with the radius's axial slide when asked for.
 #[allow(clippy::type_complexity)]
@@ -782,7 +898,9 @@ fn forearm_elements(
     if !paths.any() {
         return Ok((None, Vec::new(), Vec::new()));
     }
-    if (paths.seat_height != 0.0 || paths.seat_rotation != [0.0; 2] || paths.restraints) && !paths.slide {
+    if (paths.seat_height != 0.0 || paths.seat_rotation != [0.0; 2] || paths.restraints)
+        && !paths.slide
+    {
         return Err(ElbowError::SeatNeedsSlide);
     }
     let definition = ForearmPathsDefinition::atlas()?;
@@ -793,27 +911,31 @@ fn forearm_elements(
     };
     let (radius, radius_origin) = body(&elbow.radius)?;
     let (ulna, ulna_origin) = body(&elbow.ulna)?;
-    let head = vector(&definition.ulnar_head);
+    // Joint round 12: the ulnar head where a wrist of the measured ulnar
+    // variance has it (a move along the axis, so no force changes).
+    let head = definition.ulnar_head_corrected(&vector(&elbow.joints[5].axis).normalize());
     // The rest's dependence on rotation (joint round 10), about the
-    // rotation joint's own axis in the seated arm.
-    let rotation = if paths.seat_rotation == [0.0; 2] {
-        None
-    } else {
-        let coordinate = arm
-            .coordinate(PRONATION)
-            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
-        let joint = arm
-            .definition
-            .bodies
-            .iter()
-            .flat_map(|body| body.joints.iter())
-            .find(|joint| joint.coordinate == PRONATION)
-            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
-        Some(SeatRotation {
+    // rotation joint's own axis in the seated arm. With the rotation held
+    // (an arm built `holding` it; joint round 12, now that the paths are the
+    // seated default) the forearm stays in the reference pose's rotation,
+    // the atlas's supination, where the seat does not move: no dependence.
+    let pronation_joint = arm
+        .definition
+        .bodies
+        .iter()
+        .flat_map(|body| body.joints.iter())
+        .find(|joint| joint.coordinate == PRONATION);
+    let rotation = match (
+        paths.seat_rotation == [0.0; 2],
+        arm.coordinate(PRONATION),
+        pronation_joint,
+    ) {
+        (true, ..) | (false, None, _) | (false, _, None) => None,
+        (false, Some(coordinate), Some(joint)) => Some(SeatRotation {
             coordinate,
             axis_in_ulna: vector(&joint.axis).normalize(),
             slope: paths.seat_rotation,
-        })
+        }),
     };
     let axial = paths.slide.then(|| {
         Arc::new(AxialSpring {
@@ -829,7 +951,8 @@ fn forearm_elements(
         })
     });
     // Zero-load length of a rod: its length in neutral rotation with the
-    // radius at its seat (constructed).
+    // radius at its seat (constructed). With the rotation held, in the held
+    // (reference) rotation instead.
     let mut neutral = arm.reference_pose();
     if let Some(index) = arm.coordinate("forearm_pronation") {
         neutral[index] = 0.0;
@@ -931,16 +1054,11 @@ fn forearm_elements(
         // point 20 mm towards the hand on the radius. Both ends lie on the
         // axis, so rotation leaves it alone; a radius moving towards the hand
         // stretches it by as much (constructed).
-        let joint = arm
-            .definition
-            .bodies
-            .iter()
-            .flat_map(|body| body.joints.iter())
-            .find(|joint| joint.coordinate == PRONATION)
-            .ok_or_else(|| ElbowError::UnknownBody(PRONATION.into()))?;
         let towards_elbow = vector(&elbow.joints[5].axis).normalize();
         let along = {
-            let a = vector(&joint.axis).normalize();
+            // The rotation joint's axis, or the forearm's when the rotation
+            // is held.
+            let a = pronation_joint.map_or(towards_elbow, |joint| vector(&joint.axis).normalize());
             if a.dot(&towards_elbow) < 0.0 {
                 -a
             } else {
@@ -980,6 +1098,9 @@ impl RealElbow {
         options: &ElbowOptions,
     ) -> Result<Self, ElbowError> {
         let elbow = with_groups(elbow, &options.ligament_groups)?;
+        let forearm = options
+            .forearm
+            .unwrap_or_else(|| ElbowOptions::default_forearm(&elbow));
         if elbow.seating.is_some()
             && (!matches!(options.ligaments, LigamentModel::Lines)
                 || !matches!(options.cartilage, CartilageModel::Foundation))
@@ -1011,6 +1132,7 @@ impl RealElbow {
         // The play's slide directions in the reference pose and the forearm
         // rotation the radius is seated in.
         let mut play_frame = None;
+        let mut pivot_length = None;
         if let Some(play) = &radial_play {
             let body = arm
                 .bodies
@@ -1043,12 +1165,25 @@ impl RealElbow {
                 .find(|joint| joint.kind == JointKind::Turn)
                 .map_or(0.0, |joint| joint.reference_angle);
             play_frame = Some((dorsal, lateral, reference_rotation));
-            let mut joints = vec![
-                slide(RADIAL_PLAY_SLIDES[0], &dorsal),
-                slide(RADIAL_PLAY_SLIDES[1], &lateral),
-            ];
-            joints.append(&mut body.joints);
-            body.joints = joints;
+            if forearm.pivot {
+                let pivot = pivot_body(body, &axis, [&dorsal, &lateral], play)?;
+                pivot_length =
+                    Some((vector(&body.joint_centre) - vector(&pivot.joint_centre)).norm());
+                body.parent = Some(PIVOT_BODY.into());
+                let at = arm
+                    .bodies
+                    .iter()
+                    .position(|body| body.name == elbow.radius)
+                    .ok_or_else(|| ElbowError::UnknownBody(elbow.radius.clone()))?;
+                arm.bodies.insert(at, pivot);
+            } else {
+                let mut joints = vec![
+                    slide(RADIAL_PLAY_SLIDES[0], &dorsal),
+                    slide(RADIAL_PLAY_SLIDES[1], &lateral),
+                ];
+                joints.append(&mut body.joints);
+                body.joints = joints;
+            }
         }
         if let Some(joint) = &radioulnar {
             let body = arm
@@ -1071,7 +1206,7 @@ impl RealElbow {
             joints.append(&mut body.joints);
             body.joints = joints;
         }
-        if options.forearm.slide {
+        if forearm.slide {
             let body = arm
                 .bodies
                 .iter_mut()
@@ -1108,13 +1243,16 @@ impl RealElbow {
                 };
                 match (&radioulnar, &radial_play) {
                     (Some(_), _) => Some([find(RADIUS_SLIDES[0])?, find(RADIUS_SLIDES[1])?]),
+                    (None, Some(_)) if pivot_length.is_some() => {
+                        Some([find(PIVOT_TURNS[0])?, find(PIVOT_TURNS[1])?])
+                    }
                     (None, Some(_)) => {
                         Some([find(RADIAL_PLAY_SLIDES[0])?, find(RADIAL_PLAY_SLIDES[1])?])
                     }
                     (None, None) => None,
                 }
             },
-            radius_axial: if options.forearm.slide {
+            radius_axial: if forearm.slide {
                 Some(
                     arm.coordinate(RADIUS_AXIAL_SLIDE)
                         .ok_or_else(|| ElbowError::UnknownBody(RADIUS_AXIAL_SLIDE.into()))?,
@@ -1122,6 +1260,7 @@ impl RealElbow {
             } else {
                 None
             },
+            pivot_length,
         };
         let body = |name: &str| {
             arm.body(name)
@@ -1429,13 +1568,23 @@ impl RealElbow {
                     marker_in_radius: dorsal,
                     reference_rotation,
                     play: *play,
+                    // Joint round 12: the ring net of the forearm's fibres.
+                    // The dorsal slide points back, so anterior travel is
+                    // its negative sense; the lateral one points away from
+                    // the notch.
+                    signed: forearm.ring.map(|net| {
+                        [
+                            [net.anterior, net.posterior],
+                            [play.stiffness[1], net.lateral],
+                        ]
+                    }),
                 });
                 elements.push(spring.clone());
                 Some(spring)
             }
             _ => None,
         };
-        let (axial, membrane, restraints) = forearm_elements(&arm, &elbow, &options.forearm)?;
+        let (axial, membrane, restraints) = forearm_elements(&arm, &elbow, &forearm)?;
         if let Some(spring) = &axial {
             elements.push(spring.clone());
         }
@@ -1460,6 +1609,7 @@ impl RealElbow {
             axial,
             membrane,
             restraints,
+            forearm,
             ligaments,
             solid_ligaments: solids,
             cartilage_layers: layers,
@@ -1659,13 +1809,7 @@ impl RealElbow {
         let coordinates = self.coordinates;
         let step: Vec<f64> = free
             .iter()
-            .map(|index| {
-                if coordinates.is_slide(*index) {
-                    SLIDE_STEP
-                } else {
-                    TURN_STEP
-                }
-            })
+            .map(|index| coordinates.balance_step(*index))
             .collect();
         let applied = |q: &DVector<f64>| {
             self.applied(q, loads)

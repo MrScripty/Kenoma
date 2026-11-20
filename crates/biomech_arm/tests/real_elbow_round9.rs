@@ -31,7 +31,7 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::forearm_paths::{wrist_loads, ForearmPaths, WRIST_ULNAR_FRACTION};
 use biomech_arm::real_elbow::{
-    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow, PIVOT_BODY,
 };
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -79,7 +79,7 @@ fn variants() -> Vec<Variant> {
     };
     let mut all = vec![
         Variant {
-            name: "default (rigid forearm)",
+            name: "rigid forearm (default to round 11)",
             paths: OFF,
             wrist: None,
         },
@@ -104,14 +104,23 @@ fn variants() -> Vec<Variant> {
             wrist: None,
         },
         Variant {
-            name: "restrained (round 11)",
+            name: "restrained, ring whole (round 11)",
+            paths: ForearmPaths::RESTRAINED_JR11,
+            wrist: None,
+        },
+        Variant {
+            name: "restrained (round 12)",
             paths: ForearmPaths::RESTRAINED,
+            wrist: None,
+        },
+        Variant {
+            name: "pivoted on the distal radio-ulnar joint (round 13, default)",
+            paths: ForearmPaths::PIVOTED,
             wrist: None,
         },
     ];
     // `FOREARM_PATHS=…` adds the paths it names as a sixth variant.
-    let asked = common::forearm_variant::paths();
-    if asked != OFF {
+    if let Some(asked) = common::forearm_variant::paths() {
         all.push(Variant {
             name: "FOREARM_PATHS",
             paths: asked,
@@ -138,7 +147,7 @@ fn model(definition: ElbowDefinition, paths: ForearmPaths) -> Result<RealElbow, 
     let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     arm.gravity = [0.0; 3];
     let options = ElbowOptions {
-        forearm: paths,
+        forearm: Some(paths),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
@@ -326,11 +335,32 @@ fn with_every_path_off_the_elbow_is_unchanged_and_each_path_adds_its_part() -> T
         Tendon::Rigid,
         &ElbowOptions::default(),
     )?;
-    assert_eq!(off.arm.coordinates.len(), plain.arm.coordinates.len());
+    // Joint round 12: the seated elbow's default is the restrained forearm,
+    // with its axial slide, the band's two rods, three restraints and the
+    // annular capture, and the ring net of them. Joint round 13: its play
+    // pivots on the distal radio-ulnar joint, two tilts in place of the two
+    // slides (the same count of coordinates).
+    assert_eq!(plain.forearm, ForearmPaths::PIVOTED);
+    assert_eq!(off.arm.coordinates.len() + 1, plain.arm.coordinates.len());
+    assert!(plain.arm.body(PIVOT_BODY).is_some() && off.arm.body(PIVOT_BODY).is_none());
+    let tilts = plain.coordinates.radius_slides.ok_or("no play")?;
+    let length = plain.coordinates.pivot_length.ok_or("no pivot")?;
+    assert!(tilts.iter().all(|i| !plain.coordinates.is_slide(*i)));
+    // The pivot lies at the ulnar head, about the radius's length from its head.
+    assert!((0.20..0.25).contains(&length), "pivot to head {length} m");
+    assert_eq!((plain.membrane.len(), plain.restraints.len()), (2, 4));
+    assert!(plain
+        .annular
+        .as_ref()
+        .is_some_and(|ring| ring.signed.is_some()));
+    assert!(off
+        .annular
+        .as_ref()
+        .is_some_and(|ring| ring.signed.is_none()));
     assert!(off.axial.is_none() && off.membrane.is_empty());
     assert!(off.coordinates.radius_axial.is_none());
     let slide = model(seated()?, ForearmPaths { slide: true, ..OFF })?;
-    assert_eq!(slide.arm.coordinates.len(), plain.arm.coordinates.len() + 1);
+    assert_eq!(slide.arm.coordinates.len(), off.arm.coordinates.len() + 1);
     let index = slide.coordinates.radius_axial.ok_or("no axial slide")?;
     assert!(slide.coordinates.free().contains(&index));
     assert!(slide.coordinates.is_slide(index));
@@ -569,11 +599,14 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                             r.bearing_deg,
                             mark(r.bearing_deg <= 20.0)
                         );
-                        // Judged: the model's default, and joint round
-                        // 10's measured paths (which are to become it).
+                        // Judged: the model's default (joint round 13, the
+                        // pivoted forearm), joint round 12's restrained one,
+                        // the rigid forearm before it and joint round 10's
+                        // measured paths.
                         let judged_variant = (variant.paths == OFF
                             || variant.paths == ForearmPaths::MEASURED
-                            || variant.paths == ForearmPaths::RESTRAINED)
+                            || variant.paths == ForearmPaths::RESTRAINED
+                            || variant.paths == ForearmPaths::PIVOTED)
                             && variant.wrist.is_none();
                         if judged && judged_variant {
                             passed &= ok;
@@ -805,7 +838,8 @@ fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
             mark(ok),
             mark(t2)
         );
-        if variant.paths == OFF && variant.wrist.is_none() {
+        // Joint round 13: the model's default is the pivoted forearm.
+        if variant.paths == ForearmPaths::PIVOTED && variant.wrist.is_none() {
             default_passed &= ok && t2 && t6 == cases;
         }
     }

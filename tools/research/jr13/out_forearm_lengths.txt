@@ -1,0 +1,37 @@
+## Atlas bones, maximum length (Martin M1, mm)
+radius: extent along own axis 237.5; largest end-to-end chord 238.4
+ulna: extent along own axis 255.1; largest end-to-end chord 255.3
+ratio radius/ulna (extent): 0.931
+
+## Seated pose: levels along the forearm axis (mm, + distal, from the radial head's top)
+olecranon tip: -21.31
+radial head top (rim): +0.00
+radial head fovea (deepest): +0.63
+coronoid tip: +0.57
+ulnar dome (styloid cut 6 mm): +232.98
+radius distal rim at the ulna (8 mm): +228.72
+radial styloid tip: +234.25
+ulnar styloid tip: +232.98
+ulnar variance (rule of joint round 11): +4.26
+radius head-top to distal rim (along axis): 228.72
+radius fovea to distal rim (physiological, constructed): 228.10
+radius head top to styloid (M1 along the forearm axis): 234.25
+ulna olecranon to ulnar styloid (M1 along the forearm axis): 254.29
+ulna coronoid tip to dome (along axis): 232.41
+coronoid tip relative to radial head top: +0.57 (+ = coronoid distal)
+radial styloid beyond the ulnar dome (radial length-like): 1.27
+radial styloid beyond the distal rim (radial height on the axis): 5.53
+ulnar head sphere: radius 7.73 mm, dome 10.75 mm beyond its centre
+
+## The variance along the radius's own distal-shaft axis (as radiographs read it)
+atlas distal-shaft axis is 13.0 deg from the seated forearm axis
+atlas, along it: variance +2.69; radial styloid beyond the rim 7.77
+ulna's distal end: the head's central dome (within 3 mm of the head's axis) +0.00 mm from the ulna's most distal point
+
+## Andreassen 2026 CT wrists (radius frame, +z distal), distal ends only
+participant 1: captured radius 37.9 mm, ulna 29.4 mm; variance -0.51; styloid beyond rim 8.30; styloid beyond dome 8.81; ulnar styloid beyond dome 0.00; head sphere r 7.26, dome 10.22 beyond centre
+    own distal-shaft axis 1.4 deg from z: variance -0.58; styloid beyond rim 8.15; central dome -1.30 mm from the ulna's most distal point
+participant 2: captured radius 41.3 mm, ulna 36.7 mm; variance -0.71; styloid beyond rim 6.47; styloid beyond dome 7.18; ulnar styloid beyond dome 0.06; head sphere r 8.45, dome 8.56 beyond centre
+    own distal-shaft axis 0.5 deg from z: variance -0.86; styloid beyond rim 6.56; central dome -2.00 mm from the ulna's most distal point
+participant 3: captured radius 46.1 mm, ulna 39.2 mm; variance -1.46; styloid beyond rim 6.73; styloid beyond dome 8.19; ulnar styloid beyond dome 0.19; head sphere r 7.98, dome 9.90 beyond centre
+    own distal-shaft axis 3.6 deg from z: variance -0.87; styloid beyond rim 5.47; central dome -2.94 mm from the ulna's most distal point

@@ -948,12 +948,31 @@ fn radial_head_under_40_n_against_biewener() -> TestResult {
             ..Loads::default()
         };
         let q = balance(&elbow, &start, &free, &loads)?.ok_or("no balance")?;
-        let ring = elbow.state(&q)?.annular.ok_or("no ring")?;
+        let found = elbow.state(&q)?;
+        let ring = found.annular.ok_or("no ring")?;
         let moved = 1e3 * (ring.displacement - ring.rest).dot(&direction);
         let ok = (moved - measured).abs() <= 0.15;
         println!(
             "radial head, 40 N {name}: moves {moved:.2} mm (biewener2019 {measured:.1}) {}",
             mark(ok)
+        );
+        // Joint round 12: what else holds the head (the forearm's fibres,
+        // when built), so that each restraint is seen counted once.
+        let ring_share = -ring.force_on_radius.dot(&direction);
+        let fibres: Vec<String> = found
+            .membrane
+            .iter()
+            .chain(&found.restraints)
+            .filter(|(_, rod)| rod.tension > 1e-3)
+            .map(|(rod, bundle)| format!("{rod} {:.1} N", bundle.tension))
+            .collect();
+        println!(
+            "    ring {ring_share:.1} N of 40; fibres in tension: {}",
+            if fibres.is_empty() {
+                "none".to_string()
+            } else {
+                fibres.join(", ")
+            }
         );
         passed &= ok;
     }

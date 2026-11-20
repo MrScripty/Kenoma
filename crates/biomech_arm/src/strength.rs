@@ -35,9 +35,16 @@ pub const REST: f64 = 0.01;
 /// What a muscle is, for the activation rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Group {
-    /// A muscle that crosses the elbow and acts mainly there: biceps,
-    /// brachialis, brachioradialis, pronator teres, anconeus, triceps.
+    /// A muscle that crosses the elbow and acts mainly there: brachialis,
+    /// brachioradialis, pronator teres, anconeus, the lateral and medial
+    /// heads of triceps.
     Elbow,
+    /// The two heads of biceps, which cross the shoulder too. In every
+    /// protocol but [`Protocol::Shoulder`] they are as [`Group::Elbow`].
+    Biceps,
+    /// The long head of triceps, which crosses the shoulder too. In every
+    /// protocol but [`Protocol::Shoulder`] it is as [`Group::Elbow`].
+    TricepsLong,
     /// Flexor digitorum superficialis.
     FingerFlexorSuperficial,
     /// Flexor digitorum profundus, with flexor pollicis longus taken as it
@@ -61,8 +68,13 @@ pub enum Group {
 impl Group {
     /// The group of a muscle of `models/arm/arm.json`, by name.
     pub fn of(name: &str) -> Self {
+        if name.starts_with("biceps") {
+            return Group::Biceps;
+        }
+        if name.starts_with("triceps_long") {
+            return Group::TricepsLong;
+        }
         let elbow = [
-            "biceps",
             "brachialis",
             "brachioradialis",
             "pronator_teres",
@@ -102,6 +114,12 @@ impl Group {
         } else {
             Group::Shoulder
         }
+    }
+
+    /// A muscle that crosses the elbow and acts mainly there, the two-joint
+    /// arm muscles included.
+    pub fn crosses_elbow(self) -> bool {
+        matches!(self, Group::Elbow | Group::Biceps | Group::TricepsLong)
     }
 
     /// A long muscle of the fingers or thumb.
@@ -188,6 +206,8 @@ pub struct Effort {
     /// The tested coordinate's value and range, in degrees.
     pub angle: f64,
     pub range: [f64; 2],
+    /// Whether the tested coordinate is the shoulder's flexion.
+    pub shoulder_flexion: bool,
 }
 
 /// `delp1996`'s agonist drive at the ends of the range: constant over the
@@ -315,14 +335,14 @@ impl Protocol {
                 (Negative, _, false) => 0.10,
             },
             Protocol::Elbow => match (effort.group, effort.agonist) {
-                (Group::Elbow, true) => VOLUNTARY,
+                (group, true) if group.crosses_elbow() => VOLUNTARY,
                 // Triceps co-contracts in maximal flexion: 26 (SD 19) per
                 // cent of its own maximal EMG (bazzucchi2006, abstract),
                 // an upper value because of crosstalk; R19c's central 0.10.
                 // Biceps, brachialis, brachioradialis and pronator teres
                 // at 0.05 in maximal extension (bazzucchi2006, 5.7 per
                 // cent).
-                (Group::Elbow, false) => match effort.direction {
+                (group, false) if group.crosses_elbow() => match effort.direction {
                     Positive => 0.10,
                     Negative => 0.05,
                 },
@@ -331,7 +351,30 @@ impl Protocol {
                 (_, true) => 0.3,
                 (_, false) => REST,
             },
-            Protocol::Shoulder | Protocol::Grip => {
+            Protocol::Shoulder => match (effort.group, effort.agonist) {
+                // Biceps in maximal shoulder flexion with the elbow
+                // straight: 75.7 (SD 28.0) to 85.1 per cent of its own
+                // maximal EMG between 90 and 130 degrees of flexion, no
+                // trend with angle (Aronis et al. 2025, 14 men, full text);
+                // their mean, 0.80. Taken for every flexion angle and elbow
+                // posture (judgement: measured from 90 degrees up, elbow
+                // straight).
+                (Group::Biceps, true)
+                    if effort.shoulder_flexion && effort.direction == Positive =>
+                {
+                    0.80
+                }
+                // The two-joint arm muscles in every other shoulder effort:
+                // judged 0.3, R19c's value for a muscle that acts mainly at
+                // another joint (the wrist and finger muscles in the elbow
+                // test). No EMG of the long head of triceps or of biceps in
+                // a maximal shoulder adduction, abduction, extension or
+                // rotation was found (shoulder round 6).
+                (Group::Biceps | Group::TricepsLong, true) => 0.3,
+                (_, true) => VOLUNTARY,
+                (_, false) => REST,
+            },
+            Protocol::Grip => {
                 if effort.agonist {
                     VOLUNTARY
                 } else {
@@ -388,10 +431,10 @@ impl Protocol {
                 judged: "triceps 0.10 of a measured 0.26 (crosstalk); the wrist and finger muscles that cross the elbow 0.3; voluntary activation of the extensors taken as the flexors'",
             },
             Protocol::Shoulder => Record {
-                sources: &["arney2025", "kohn2018"],
-                subjects: "as the elbow flexors' (no shoulder source read)",
+                sources: &["arney2025", "kohn2018", "aronis2025"],
+                subjects: "as the elbow flexors'; aronis2025: 14 men, 37.1 (12.6) y, 1.81 m, 87.9 kg",
                 conditions: "maximal isometric shoulder effort",
-                judged: "voluntary activation 0.96 from the elbow flexors; antagonists at rest (no co-contraction source read)",
+                judged: "voluntary activation 0.96 from the elbow flexors; antagonists at rest (no co-contraction source read); biceps at 0.80 in flexion at every angle and elbow posture (measured 90-130 deg, elbow straight); biceps and the long head of triceps at 0.3 in every other effort (no EMG found)",
             },
             Protocol::Grip => Record {
                 sources: &["arney2025", "kohn2018"],
@@ -422,6 +465,33 @@ pub fn strength(
     q: &nalgebra::DVector<f64>,
     protocol: Protocol,
 ) -> Result<(f64, f64), StrengthError> {
+    strength_with(arm, coordinate, q, protocol, false)
+}
+
+/// As [`strength`], with each muscle's leverage taken about the joint the
+/// coordinate turns with any driven joints held still (shoulder round 6):
+/// with the girdle moved by its rhythm ([`crate::Girdle::Rhythm`]), the
+/// moment about the glenohumeral joint at the rhythm's posture, which is
+/// what a dynamometer holding the arm measures. The shoulder blade's own
+/// muscles then carry nothing, and the arm's muscles are not credited with
+/// the turn of the shoulder blade that the rhythm gears to the arm. With
+/// no driven joints it is [`strength`].
+pub fn glenohumeral_strength(
+    arm: &Arm,
+    coordinate: &str,
+    q: &nalgebra::DVector<f64>,
+    protocol: Protocol,
+) -> Result<(f64, f64), StrengthError> {
+    strength_with(arm, coordinate, q, protocol, true)
+}
+
+fn strength_with(
+    arm: &Arm,
+    coordinate: &str,
+    q: &nalgebra::DVector<f64>,
+    protocol: Protocol,
+    held: bool,
+) -> Result<(f64, f64), StrengthError> {
     let index = arm
         .coordinate(coordinate)
         .ok_or_else(|| StrengthError::Coordinate(coordinate.to_string()))?;
@@ -438,7 +508,18 @@ pub fn strength(
             .path
             .state_in(arm.model.skeleton(), q, &kinematics)
             .map_err(|error| StrengthError::Model(format!("{}: {error}", muscle.name)))?;
-        let lever = path.moment_arms[index];
+        let lever = if held {
+            let unit = muscle
+                .path
+                .unit_tension_forces(arm.model.skeleton(), &kinematics)
+                .map_err(|error| StrengthError::Model(format!("{}: {error}", muscle.name)))?;
+            arm.model
+                .skeleton()
+                .generalized_force_held(q, &unit.forces)
+                .map_err(|error| StrengthError::Model(format!("{}: {error}", muscle.name)))?[index]
+        } else {
+            path.moment_arms[index]
+        };
         let group = Group::of(&muscle.name);
         for direction in [Direction::Positive, Direction::Negative] {
             let agonist = match direction {
@@ -451,6 +532,7 @@ pub fn strength(
                 direction,
                 angle,
                 range,
+                shoulder_flexion: coordinate == "shoulder_flexion",
             });
             let moment = lever * pull(muscle, path.length, activation)?;
             match direction {
@@ -482,6 +564,7 @@ mod tests {
             direction,
             angle,
             range: [-79.0, 70.0],
+            shoulder_flexion: false,
         }
     }
 
@@ -531,6 +614,8 @@ mod tests {
         ];
         let groups = [
             Group::Elbow,
+            Group::Biceps,
+            Group::TricepsLong,
             Group::FingerFlexorSuperficial,
             Group::FingerFlexorDeep,
             Group::DigitExtensor,
@@ -552,9 +637,38 @@ mod tests {
     }
 
     #[test]
+    fn the_two_joint_arm_muscles_are_part_driven_in_shoulder_tests() {
+        let rule = Protocol::Shoulder;
+        let flexing = |group| {
+            rule.activation(&Effort {
+                shoulder_flexion: true,
+                ..effort(group, true, Direction::Positive, 60.0)
+            })
+        };
+        assert_eq!(flexing(Group::Biceps), 0.80);
+        assert_eq!(flexing(Group::TricepsLong), 0.3);
+        assert_eq!(flexing(Group::Shoulder), VOLUNTARY);
+        // Adduction (negative abduction): the long head of triceps judged.
+        let adducting = |group| rule.activation(&effort(group, true, Direction::Negative, 60.0));
+        assert_eq!(adducting(Group::TricepsLong), 0.3);
+        assert_eq!(adducting(Group::Biceps), 0.3);
+        assert_eq!(adducting(Group::Shoulder), VOLUNTARY);
+        // In the elbow test they are elbow muscles, as before.
+        let elbow =
+            |group| Protocol::Elbow.activation(&effort(group, true, Direction::Positive, 90.0));
+        assert_eq!(elbow(Group::Biceps), VOLUNTARY);
+        assert_eq!(elbow(Group::TricepsLong), VOLUNTARY);
+        let against =
+            |group| Protocol::Elbow.activation(&effort(group, false, Direction::Positive, 90.0));
+        assert_eq!(against(Group::TricepsLong), 0.10);
+    }
+
+    #[test]
     fn the_groups_of_the_arms_muscles() {
         assert_eq!(Group::of("brachialis"), Group::Elbow);
-        assert_eq!(Group::of("triceps_long"), Group::Elbow);
+        assert_eq!(Group::of("triceps_long"), Group::TricepsLong);
+        assert_eq!(Group::of("triceps_lateral"), Group::Elbow);
+        assert_eq!(Group::of("biceps_short"), Group::Biceps);
         assert_eq!(
             Group::of("flexor_digitorum_superficialis_radial"),
             Group::FingerFlexorSuperficial
