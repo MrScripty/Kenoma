@@ -1188,3 +1188,20 @@ These apply on top of the items "From shoulder round 5", which the book has not 
 - **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab (all moved: deltoid shares and the two-joint rule). Step 2's range is now **0.54 to 0.87** (round 5: 0.42 to 0.69).
 - **The anatomy chapter's force table** read by `arm_part.rs` (`every_path_is_in_the_chapter_tables…`): the deltoid's forces 541 / 937 / 503 N.
 - **Glossary:** **two-joint muscle**; **glenohumeral joint** if not there; **crease** (where the head's sphere meets the neck), if wanted.
+
+## From joint round 13 (which bone carries the ulnar variance, the radius pivoting on the distal radio-ulnar joint; `reports/joint-round13.md`)
+
+These apply on top of the items "From joint round 12".
+
+- **The wrist (where joint round 12's ulnar-variance sentence goes).**
+  - Replace "about 5 mm further … +4.3 mm against −0.9" with: read as radiographs read it, along the radius's own shaft, the atlas's ulna reaches **2.7 mm** past the radius, against −0.6 to −0.9 mm in three healthy CT wrists.
+  - Add: the atlas's bone lengths are ordinary (radius 237.5, ulna 255.1 mm, ratio 0.931 against 0.926–0.936 in East Asian men), and its radial head sits as measured at the elbow. What is unusual is the ulna's end: its dome reaches its styloid's level, where in living wrists the styloid stands 1.3–2.9 mm beyond it.
+  - Add: the model shortens the ulna by **1.70 mm**, to **+1.1 mm**. The same wrists' lunate-to-ulna joint space allows no more, so the rest is a known disagreement.
+  - A teaching point, **compare like with like**: a measurement must be read in the same frame in both. Read along the forearm's rotation axis, 13° from the radius's shaft, the atlas seemed 5 mm out, not 3.5.
+- **`joints/real-elbow.md`, the radial head's play and the ring.**
+  - "The radius slides on the ulna" becomes: the radius tilts on the distal radio-ulnar joint, so a point of the radius moves in proportion to its distance from the wrist.
+  - Replace the net ring's figures (16.8 / 24.1 / 52.6 N/mm) with **25.6 / 24.0 / 55.6 N/mm**, close to the whole joint's 25.8 / 25.8 / 57.1. The forearm's fibres now carry **2.8 N** of Biewener's 40 N, not 14.9.
+  - Kahmann's potted rig: **51.3 %** through the radius (was 50.4 %). Roth's secant with the slides free: **1.40 N·m/°** (was 1.38).
+  - Smithson's hand-loaded rig: **72.2 %** (was 73.8 %), still a known disagreement.
+- **Glossary** (check `glossary/joints.md` first): **distal radio-ulnar joint (DRUJ)**: the joint at the wrist where the radius's notch turns round the head of the ulna. The forearm's rotation axis passes through it, so the radius pivots there.
+
