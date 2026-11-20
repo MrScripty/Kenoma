@@ -1,6 +1,8 @@
 //! Joint round 14: the distal radio-ulnar joint's laxity
 //! (`ForearmPaths::druj`, `reports/joint-round14.md` section 3).
 
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
 mod common;
 
 use std::error::Error;
@@ -79,7 +81,10 @@ fn the_lax_pivot_slides_on_the_ulna_at_the_measured_stiffness() -> TestResult {
         })?;
         let force = found.force_on_radius.norm();
         assert!((found.rotation - f64::to_radians(degrees)).abs() < 1e-6);
-        assert!((force - k * 1e-3).abs() < 0.02 * k * 1e-3, "{degrees}°: {force} N");
+        assert!(
+            (force - k * 1e-3).abs() < 0.02 * k * 1e-3,
+            "{degrees}°: {force} N"
+        );
     }
     Ok(())
 }

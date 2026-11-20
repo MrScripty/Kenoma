@@ -1642,21 +1642,21 @@ impl RealElbow {
         // Joint round 14: the distal radio-ulnar joint's spring, at the pivot.
         let druj = match (forearm.druj, druj_centre, play_frame) {
             (Some(laxity), Some(centre), Some((dorsal, lateral, reference_rotation))) => {
-            let spring = Arc::new(crate::druj_laxity::DrujSpring {
-                name: "druj_laxity".into(),
-                radius_link: radius,
-                ulna_link: ulna,
-                on_radius: centre - radius_origin,
-                on_ulna: centre - ulna_origin,
-                axis_in_ulna: vector(&elbow.joints[5].axis).normalize(),
-                dorsal_in_ulna: dorsal,
-                lateral_in_ulna: lateral,
-                marker_in_radius: dorsal,
-                reference_rotation,
-                laxity,
-            });
-            elements.push(spring.clone());
-            Some(spring)
+                let spring = Arc::new(crate::druj_laxity::DrujSpring {
+                    name: "druj_laxity".into(),
+                    radius_link: radius,
+                    ulna_link: ulna,
+                    on_radius: centre - radius_origin,
+                    on_ulna: centre - ulna_origin,
+                    axis_in_ulna: vector(&elbow.joints[5].axis).normalize(),
+                    dorsal_in_ulna: dorsal,
+                    lateral_in_ulna: lateral,
+                    marker_in_radius: dorsal,
+                    reference_rotation,
+                    laxity,
+                });
+                elements.push(spring.clone());
+                Some(spring)
             }
             _ => None,
         };

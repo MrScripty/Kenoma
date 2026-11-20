@@ -1028,9 +1028,19 @@ pub struct BoneTexts {
 impl BoneTexts {
     /// Reads the atlas files from the workspace at `root`
     /// (`models/atlas/bodyparts3d/original/release4.0_isa_obj99/`), each
-    /// checked against [`ATLAS_SHA256`].
+    /// checked against [`ATLAS_SHA256`], with the ulna as the model has it
+    /// (joint round 14, `crate::bone_surfaces`).
     #[cfg(not(target_arch = "wasm32"))]
     pub fn read(root: &std::path::Path) -> Result<Self, BoneStrainError> {
+        let mut texts = Self::read_atlas(root)?;
+        texts.ulna = crate::bone_surfaces::ULNA_OBJ.to_string();
+        Ok(texts)
+    }
+
+    /// The three atlas files as drawn, each checked against
+    /// [`ATLAS_SHA256`]: R18f's inputs, for reproducing its numbers.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn read_atlas(root: &std::path::Path) -> Result<Self, BoneStrainError> {
         use sha2::{Digest, Sha256};
         let directory = root.join("models/atlas/bodyparts3d/original/release4.0_isa_obj99");
         let read = |id: &str| -> Result<String, BoneStrainError> {
@@ -1058,12 +1068,9 @@ impl BoneTexts {
                 reason: error.to_string(),
             })
         };
-        // The ulna as the model has it (joint round 14,
-        // `crate::bone_surfaces`): its atlas file is still checked.
-        read(ULNA_FILE)?;
         Ok(Self {
             humerus: read(HUMERUS_FILE)?,
-            ulna: crate::bone_surfaces::ULNA_OBJ.to_string(),
+            ulna: read(ULNA_FILE)?,
             radius: read(RADIUS_FILE)?,
         })
     }

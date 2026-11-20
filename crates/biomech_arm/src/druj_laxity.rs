@@ -68,7 +68,10 @@ impl DrujLaxity {
             return (end, 0.0);
         }
         let slope = (end - neutral) / END_ROTATION * rotation.signum();
-        (neutral + (end - neutral) * rotation.abs() / END_ROTATION, slope)
+        (
+            neutral + (end - neutral) * rotation.abs() / END_ROTATION,
+            slope,
+        )
     }
 }
 
@@ -115,7 +118,8 @@ impl DrujSpring {
         let axis = ulna * self.axis_in_ulna;
         let dorsal = ulna * self.dorsal_in_ulna;
         let lateral = ulna * self.lateral_in_ulna;
-        let offset = k.point(self.radius_link, &self.on_radius)? - k.point(self.ulna_link, &self.on_ulna)?;
+        let offset =
+            k.point(self.radius_link, &self.on_radius)? - k.point(self.ulna_link, &self.on_ulna)?;
         let marker = k.rotation(self.radius_link)? * self.marker_in_radius;
         let turn = axis.cross(&dorsal).dot(&marker).atan2(dorsal.dot(&marker));
         let rotation = self.reference_rotation + turn;
