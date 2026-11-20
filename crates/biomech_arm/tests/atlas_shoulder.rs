@@ -2571,10 +2571,11 @@ struct Study {
 ///   N·m at 60 degrees; adduction not measured. The elbow's posture was not
 ///   found: taken straight (judgement; only the two-joint muscles at a
 ///   judged 0.3 depend on it).
-/// - Saul et al. 2015 (`saul2015`, full text): 5 men, 53.4 (6.3) y, 1.763 m,
-///   80.9 kg; seated, the torso restrained, the hand braced, Biodex System 3,
-///   Holzbaur's protocol (the elbow straight): 58.1 (14.9) and 75.7 (18.3)
-///   N·m.
+/// - Saul et al. 2015 (proposed `saul2015strength`, J Appl Biomech 31:484,
+///   full text; not the registry's `saul2015`): 5 men, 53.4 (6.3) y,
+///   1.763 m, 80.9 kg; seated, the torso restrained, the hand braced,
+///   Biodex System 3, Holzbaur's protocol (the elbow straight): 58.1 (14.9)
+///   and 75.7 (18.3) N·m.
 ///
 /// Not pooled, the arm's angle not being found: Mayer et al. 1994 (32 men),
 /// Harbo et al. 2012 (93), Lannersten et al. 1993 (179), Kim et al. 2009

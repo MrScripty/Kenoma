@@ -1188,3 +1188,17 @@ These apply on top of the items "From shoulder round 5", which the book has not 
 - **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab (all moved: deltoid shares and the two-joint rule). Step 2's range is now **0.54 to 0.87** (round 5: 0.42 to 0.69).
 - **The anatomy chapter's force table** read by `arm_part.rs` (`every_path_is_in_the_chapter_tables…`): the deltoid's forces 541 / 937 / 503 N.
 - **Glossary:** **two-joint muscle**; **glenohumeral joint** if not there; **crease** (where the head's sphere meets the neck), if wanted.
+
+## From shoulder round 7 (strength over four studies, the head–neck–head wrap; `reports/shoulder-round7.md`)
+
+These apply on top of the items "From shoulder round 6".
+
+- **`book/src/muscle/whole-arm-1d.md`, "Strength at the shoulder":** the pooled sentence from round 6 changes.
+  - Four studies of 30 men in all (Holzbaur, Hughes's young men, MacDonell & Keir, Saul), pooled by their men.
+  - With the girdle moving, its leverage about the glenohumeral joint, the model holds **0.68** of their abduction and **1.12** of their adduction (round 6, two studies: 0.74 and 1.07).
+  - Add that the abduction result lies 0.01 inside one pooled SD and rests on the deltoid's three-cadaver shares.
+  - Fixed girdle, pooled: 0.80 / 1.10.
+- **Same chapter, "Leverage at the shoulder":** round 6's new sentence (subscapularis and the lower infraspinatus wrap a head joined to its neck) gains a clause. Where both ends lie level with the head, the cord now runs round the neck at the crease between two arcs over the head, so no pose sends the lines through the neck. Deepest in the bone over the full ranges: 8.5 mm, at the lesser tubercle.
+- **`book/src/arm/shoulder-girdle.md`, line 79 ("Built, but not the default"):** the strength sentence takes the four-study figures (0.68 / 1.12). New sentence: with the girdle moving, the upper infraspinatus has 7.6 mm of abduction leverage about the glenohumeral joint at 28°, but 2.7 mm about the arm's elevation, because the shoulder blade turns with the arm. Whether the measurement at that angle had a still blade is not yet read.
+- **`book/src/arm/limits.md`, line 53:** the moving-blade strength clause may cite the pooled 0.68 / 1.12 beside the Holzbaur ratios.
+- **Glossary:** **pooled SD** (the spread of several studies' subjects about their common mean), if wanted.
