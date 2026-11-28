@@ -1848,3 +1848,16 @@ On `worktree-agent-a8e0e177a7caea80f` (base `31e0a0fe`, joint round 13 merged). 
   - labcheck: 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From joint round 14".
 - **For the owner:** a joint re-seat of the carpus and ulna against the CT lunate–ulna relation; an intact across-joint DRUJ stiffness and the DRUJ toe region; T4h's rig.
+
+## 2026-11-27 — Proofs round (lane P): bone beams, the head-and-neck wrap, the grip law, the activation rule, the forearm's rods
+
+On `worktree-agent-ac6711609537a6907` (base `300a4d70`, later merged with `c12d90ae`). Report: `reports/proofs-round-bone-wrap-grasp.md`.
+
+- **Proved (16 theorems, no sorry, no new axiom):** the wall rule's annulus, Bredt below polar for a round tube, the beam strain carries the section's load, the frame element exact for cubics, the two-bar frame's closed form; a cord's moment arm round an axis-centred cylinder (`r` when level, less when climbing), `clear`'s nearest point, the crease between head and neck; the grip law's bounds, monotonicity, safety margin below the ceiling and the still squeeze; activations in `[REST, 1]`; the specific tension's least-squares fit (`strength::fitted_factor`, now used by `strength_refit`); the forearm's rods; binding by area with its fallback.
+- **Tested, not proved:** the activation table's values (data); the grip margin where the ceiling binds and along the plan's spline; Bredt below polar for non-round outlines; the frame's penalty ties; the head-and-neck search.
+- **Checks:**
+  - `proofs/check.sh`: 134 theorems, 134 Rust tests;
+  - both `proved_properties` suites pass (126 and 8);
+  - workspace: 22 failing, the base's 22 (chapter numbers and known disagreements awaiting the book pass; none in changed code);
+  - clippy clean on `biomech` and `biomech_arm`; `arm_builder --check` passes; `sources.py check` ok.
+- **Book items:** `book-pass-numbers.md`, "From the proofs round".

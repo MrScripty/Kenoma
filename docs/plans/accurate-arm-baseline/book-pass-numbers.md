@@ -1243,3 +1243,13 @@ These apply on top of the items "From joint round 13".
 - **Chapter numbers this round moves** (the labs' tests that fail on this round and pass on the base; re-measure and update with the chapters):
   - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`): the lab now bends the model's ulna. The forearm's largest shaft strain is 771.6 µε (quoted 767); the hand moves 8.55 mm, the forearm turns 1.42°. Re-measure the soft and stiff wall sets with it.
 
+## From the proofs round (bone beams, the head-and-neck wrap, the grip law, the activation rule, the forearm's rods; `reports/proofs-round-bone-wrap-grasp.md`)
+
+The appendix (`appendix/proofs.md`) already carries the new statements. The chapters may point to them:
+
+- **`arm/grasp.md`**: where the grip law is given, add that below the hand's greatest grip the law's squeeze is proved to leave the weaker contact a margin of at least the safety factor (1.67), and that the still squeeze `W √(g² + 1/4)` is proved to be the worst orientation's. Link "Holding a handle" in the appendix. Do not say the margin holds where the squeeze is at the ceiling (341 N) or between the plan's samples.
+- **`muscle/whole-arm-1d.md`**: where the 58.7 N/cm² fit is described, the factor is the weighted least-squares one (proved). Keep the caveat that the fit scales each moment in proportion to the specific tension.
+- **`arm/bone-bending.md`**: the two torsion settings bracket a round tube's stiffness, Bredt's the softer (proved for round tubes only); the forearm's frame is checked against two bars joined at their ends.
+- **`muscle/moment-arms.md`** (wrapping): a cord round a cylinder on the joint's own axis has the radius for its moment arm when its ends are level, less when it climbs (`r` times the cosine of its climb).
+- No chapter number moves this round.
+
