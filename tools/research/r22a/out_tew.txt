@@ -1,0 +1,22 @@
+Transepicondylar width (TEW), mm
+donor 005 (M 65 y, 162.6 cm, 63.5 kg), pixel 0.334 mm, slice 0.60 mm
+  sha256 d005_elbow.npy ffacfd42ad2afcba244d0d8d1b91124862645db5e2a4b0b6046550be027a06d9
+  sha256 d005_labels.npz be8397d7f4fdba1530eda9324009505698f56499dc0e56b5d2ae701cd757972c
+  400 HU (jr6)     TEW   66.3   axis tilt to slices  6.1 deg from 91 shaft slices; ends 22.0 and 22.2 mm above the distal end
+  250 HU grown     TEW   66.7   axis tilt to slices  5.8 deg from 91 shaft slices; ends 21.6 and 21.3 mm above the distal end
+donor 006 (M 55 y, 177.8 cm, 77.1 kg), pixel 0.479 mm, slice 0.60 mm
+  sha256 d006_elbow.npy 526de06542ed55965ca935722ac12cdb48a4fdd54c4e4dbe16954c57047869c7
+  sha256 d006_labels.npz c334b02c34f3adac5fc92da14ae573584eb271d0640159605b44e3e7621d36ff
+  400 HU (jr6)     TEW   69.8   axis tilt to slices 10.8 deg from 84 shaft slices; ends 20.5 and 27.0 mm above the distal end
+  250 HU grown     TEW   70.5   axis tilt to slices 10.5 deg from 84 shaft slices; ends 23.0 and 26.3 mm above the distal end
+donor 007 (F 55 y, 157.5 cm, 61.7 kg), pixel 0.322 mm, slice 0.60 mm
+  sha256 d007_elbow.npy 030a390fb5ed447bedcf8bd4d93d003dfc694046367a3e5d7d59a867e3e32686
+  sha256 d007_labels.npz c4f24f51e05d991c434214b6748157a6cd622b530f45f5a4edb3e6ca1f4295bc
+  400 HU (jr6)     TEW   53.0   axis tilt to slices  8.0 deg from 84 shaft slices; ends 14.9 and 20.4 mm above the distal end
+  250 HU grown     TEW   53.7   axis tilt to slices  8.0 deg from 84 shaft slices; ends 17.1 and 18.9 mm above the distal end
+atlas humerus (BodyParts3D 4.0 FJ3368)
+  sha256 FJ3368.obj 85f5445a11ecb029b027db0b9b34933982836d442b19ff531d1ca35a3bc3a237
+  projected 2-D diameter   63.7   landmark to landmark   63.8   axis tilt 10.7 deg
+murray2000, 7 cadaver arms (3 M, 4 F): 62.0 +/- 5.3 mm (55-68)
+MULTIS 400 HU (jr6)     mean  63.0 +/-  8.9 mm (n 3); atlas/mean 1.011
+MULTIS 250 HU grown     mean  63.6 +/-  8.8 mm (n 3); atlas/mean 1.002
