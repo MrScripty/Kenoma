@@ -3082,3 +3082,15 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Proposed labs** (report section 4, not built): a shape-mode slider, a Procrustes-average toy, a two-number PCA, the modes-kept rule, and Euler handles.
 - **No number re-measured.** Every number is from a merged report, except the worked examples' arithmetic.
 - **Checks:** `sources.py check` and `render` ok; `mdbook build book` built, every link in the new chapter resolves. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-28 — Research lane R40a: elbow cartilage at stated loading times; the vein tube law
+
+Report: `reports/r40a-cartilage-veins.md`. Branch `worktree-agent-a21ecd00667d05a47` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `d20fc846`. Research only (low-resource mode): no cargo, tests or simulations; a few lines of Python arithmetic. One research helper (cartilage literature).
+
+- **Cartilage (gaps rank 9):** the only elbow tissue test, `schenck1994`, is closed. Its numbers are found second-hand in `sverrisdottir2019` (read in full): biphasic creep indentation of the capitellum and radial head, equilibrium H_A 0.8 MPa, ν 0.07, thickness 1.14 ± 0.29 mm. No trochlea or ulna test, no elbow permeability and no short-time elbow modulus are open.
+- **Like for like:** the model's tests are quasi-static over seconds. A 1 mm layer drains in about 18–24 min (*derived*: first-mode time with an analogue permeability from `cutcliffe2020`), so the short-time regime applies: the 6 MPa joint fit (`kahmann2023`) and knee moduli of 4.4–27 MPa. `schenck1994`'s value is the elbow's equilibrium value for long holds; `ateshian2007` is the basis for the t = 0⁺ equivalence. No default change is proposed.
+- **Tube law (gaps rank 22):** no open measured human arm-vein law through collapse. `bassez2001`, `drzewiecki1997`, `shapiro1977`, `shoemaker1999` and `halliwill1999` are closed to our tools, and `oue2017` gives figures only. New open evidence: `ryder1944` (arm veins freely collapsible; a shut vein's pressure is the tissue pressure, about 2 mmHg in the forearm; full column when dependent), `mcintire1935` (hand-vein pressure at heart level unchanged on tilt: conflicts with `shoemaker1999`), `tomoeda2020` and `holmlund2017` (analogues).
+- **The 30.9 % against 36.6 %:** the cause is the column only. The reference lumens cancel and the walls never cap the lumen. The 36.6 % is the law at `cappelletti2022`'s 23 mmHg to the elbow of 30 cm arms. The 30.9 % is the arm model at site A′, 0.212 m below the atlas humeral head's centre (16.4 mmHg; recomputed +31.0 %). Like for like with Cappelletti's probe "above the elbow" is 33–37 % (*derived*). All pass inside 27.2–41.8 %.
+- **Registry:** 10 new sources in `reference/sources/r40a.toml`; `schenck1994`'s notes updated (`joints.toml`).
+- **Gaps:** notes on ranks 9 and 22. **Data requests:** `data-requests.md` section 1.R40a, two rows in section 4 and two in section 5.
+- **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck and workspace tests.
