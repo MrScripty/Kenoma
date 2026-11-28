@@ -64,6 +64,16 @@ FLOOR_GAP = 0.10
 DEEPEST = 1.5
 FLOOR_POS = 0.5
 SCALARS = ["c", "L", "p", "dr", "dv"]
+# Joint round 16 (`--floor MM`): a non-penetration floor on the distal radio-ulnar space, the cartilage between the
+# bones (reports/joint-round16.md section 2). Below the floor a hinge residual (floor - space) / FLOOR_SD is added,
+# for the line model's radius and for the radius slid by the seated elbow's `radius_slide`, whichever is nearer;
+# above it the residual is 0. `--floor-offset MM` raises the floor that the fit's sampled gap must meet, so that the
+# closest-surface gap (`write_seating.py`) meets the floor itself.
+FLOOR_SD = 0.01
+
+
+def floor_arg(name):
+    return float(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else None
 
 # Relations measured in populations (mean, SD, source, how).
 RELATIONS = {
@@ -214,6 +224,10 @@ class Model:
             seat = json.load(fh)["seating"]
         rot = np.array(seat["ulna"]["rotation"])
         self.a_x = unit(W.T @ (rot.T @ -np.array(seat["forearm_axis"])))
+        # the seated elbow's further slide of the radius on the ulna, atlas mm (for the floor)
+        self.slide = W.T @ (rot.T @ np.array(seat["radius_slide"])) * 1e3
+        self.floor = floor_arg("--floor")
+        self.floor_offset = floor_arg("--floor-offset") or 0.0
         self.radius_dense = densify(np.array(mesh["Radius"][0], float), np.array(mesh["Radius"][1]), 0.5)
         self.ulna_dense = densify(np.array(mesh["Ulna"][0], float), np.array(mesh["Ulna"][1]), 0.5)
         self.a_s = FL.shaft_axis(self.radius_dense, self.distal)
@@ -378,6 +392,29 @@ class Model:
             val.append(v)
             z.append((v - mean) / sd)
             J.append(row / sd)
+        if self.floor is not None:
+            # the non-penetration floor (joint round 16): the nearer of the line model's and the seated elbow's
+            # radio-ulnar space
+            least = None
+            for key, shift in ((("Radius", "Ulna"), np.zeros(3)), (("Radius", "Ulna", "slid"), self.slide)):
+                radius_end = self.radius_end + shift
+                ia, ib = self.region(key, radius_end, self.ulna_end + u, u - shift)
+                v, g = softgap(radius_end[ia], (self.ulna_end + u)[ib],
+                               (self.meshes["Radius"][0] + shift, self.meshes["Radius"][1]),
+                               (self.meshes["Ulna"][0] + u, self.meshes["Ulna"][1]))
+                if least is None or v < least[0]:
+                    least = (v, g)
+            v, g = least
+            row = np.zeros(n_x)
+            target = self.floor + self.floor_offset
+            if v < target:
+                for key, vec in du.items():
+                    row[col[key]] = -(g @ vec) / FLOOR_SD
+                z.append((target - v) / FLOOR_SD)
+            else:
+                z.append(0.0)
+            val.append(v)
+            J.append(row)
         return np.array(z), np.array(J), np.array(val)
 
     def fit(self, free_scalars, free_carpus, start=None, iters=60):

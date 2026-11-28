@@ -88,7 +88,10 @@ impl Setup {
 }
 
 fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
-    Ok(serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?)
+    let mut definition: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
+    // `ELBOW_VARIANT` (joint round 16: the play's head, for the weighted fit).
+    common::elbow_variant::apply(&mut definition);
+    Ok(definition)
 }
 
 fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
