@@ -50,3 +50,13 @@ verified = "2026-11-28"
 licence = "CC BY 4.0"
 licence_class = "open"
 notes = "Carpus round 4 research helper, full text (XML). Ten volunteers (7 M, 3 F, 36 y), active forearm rotation in real-time MRI: ECU subluxed or out of its groove in 3 wrists pronated, 9 neutral and 11 supinated (of 15). Counts only, no mm. A lead for ECU's place in its groove by forearm rotation."
+
+[tang1998]
+citation = "Tang JB, Ryu J, Kish V (1998). The triangular fibrocartilage complex: an important component of the pulley for the ulnar wrist extensor. Journal of Hand Surgery (American) 23(6):986-991."
+doi = "10.1016/S0363-5023(98)80004-X"
+url = "https://doi.org/10.1016/S0363-5023(98)80004-X"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed in carpus round 3, registered in carpus round 4 (research helper, abstract only). Eight fresh-frozen wrists: ECU's excursion over 60 deg of wrist extension 4.8 (1.9) mm intact and 6.3 (2.0) mm after the TFCC was released, 1.4 mm of bowstringing; an average extension lever of about 4.6 mm intact (the helper's arithmetic). Forearm rotation not stated in the abstract. A lead, compared in reports/carpus-round4.md section 1."
