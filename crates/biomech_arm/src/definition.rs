@@ -367,6 +367,53 @@ pub struct MuscleDefinition {
     /// for anything derived or chosen.
     #[serde(default)]
     pub provenance: Vec<Provenance>,
+    /// Further paths counted in this one's length and pull in their shares
+    /// (hand H2b, `biomech::path::PathPart`): the branches of a tendon
+    /// network, or the tendon a muscle's origin rides on.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<PathPartDefinition>,
+}
+
+/// A part of a muscle's path ([`MuscleDefinition::parts`]). A branch's first
+/// point is the muscle's last; `after_point` counts in the part's points.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PathPartDefinition {
+    /// The part's length and pull count this many times (negative: the
+    /// muscle's origin rides on the part).
+    pub share: f64,
+    /// Metres added to the length. With `relative` it is set when the hand
+    /// is added (`ArmDefinition::with_hand`) so that the part adds nothing
+    /// in the reference pose.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub offset: f64,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub relative: bool,
+    pub points: Vec<PointDefinition>,
+    #[serde(default)]
+    pub wraps: Vec<WrapDefinition>,
+    pub note: String,
+}
+
+/// A held pulley's moment arm made to follow a measured curve of its joint's
+/// angle (`biomech::path::Cam`).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CamDefinition {
+    /// The measured moment arm, metres: `a θ² + b θ + c` as `[a, b, c]`,
+    /// with θ the joint angle in radians, positive in the joint's positive
+    /// sense about the pulley's axis.
+    pub moment_arm: [f64; 3],
+    /// The range the curve was fitted over, radians; beyond it the end
+    /// values hold.
+    pub range: [f64; 2],
+    /// The moment arm the pulley itself gives (its radius, signed as
+    /// `moment_arm`); the cam adds the difference.
+    pub pulley: f64,
+    /// Perpendicular to the axis: the direction from the axis to the path's
+    /// point after the pulley when the joint angle is zero (reference pose).
+    pub zero: [f64; 3],
+    pub source: String,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -444,6 +491,10 @@ pub enum Surface {
         /// ([`crate::tendon_friction`]); off, the path is frictionless.
         #[serde(default, skip_serializing_if = "is_zero")]
         friction: f64,
+        /// With `held`: the moment arm follows a measured curve of the
+        /// joint's angle (hand H2b).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cam: Option<CamDefinition>,
     },
     /// An elliptic cylinder through `point` along `axis`, its cross-section
     /// the ellipse with semi-axes `radii` along `major` and `axis × major`
