@@ -1602,3 +1602,11 @@ No model number changed and no chapter quotes these values yet. If a chapter on 
 - **Glossary** (check `glossary/` first):
   - **girth:** a limb's circumference measured square to its axis;
   - **Kraissl lines:** surgical lines of skin tension that follow the wrinkles.
+
+## From the book lane's new chapters (`reports/book-new-chapters-2026-11-28.md`)
+
+- **Covered, no longer pending:** the chapter items of nerves rounds 1–2 (R18a's "A cable that slides", "Who carries the load?", "Toe regions and thresholds"; the lab "Pin, wrap or slide" as `nerve-bed`), of vessels rounds 2–4 (`arm/vessels.md`, lab `vein-tube-law`), and of joint rounds 15–16 with R24a/R24b (`joints/fitting-to-ct.md`, lab `weighted-fit`). Their numbers are pinned in `crates/biomech_labs/tests/arm_nerves.rs`, `arm_vessels.rs` and `joints_ct_fit.rs`: a change to the nerves, the vessel manifest, the tube law, the joint fit's outputs or the seating file fails there first.
+- **`arm/limits.md`** (the dated chapter of open work) should gain the nerves' and vessels' open items: no waviness, no tunnel pressure, the plexus's bed, the Wright series' conflict, the two lines without a cross-section; the veins' push-back staged; and the fit's open items (the styloid's shape, the radial head against the coronoid, young adults' olecranon data).
+- **Joint round 17** (merged during the lane) is mentioned in `fitting-to-ct.md` only where it changed a "leaves out" item (the olecranon's stop at 4.65° from `jr17/out_olecranon_contact.txt`, the DRUJ contact and axis re-fit). The DRUJ contact itself (its geometry, the 2.49 mm dorsal glide against `matsuki2010`) has no chapter yet.
+- **Glossary:** added 21 nerve terms and the helper's 27 vessel terms to `glossary/arm.md`, and 12 fitting terms to `glossary/joints.md`. "Weighted misfit" is distinct from the joints glossary's existing "Misfit" (a point's distance from a fitted shape).
+- **Lead's notes from the vessels helper:** the brief's atlas 5.35 mm is the manifest's verdict text only (the model's numbers are 5.04 at the measured site, median 5.29); `cappelletti2022`'s registry read level (abstract) disagrees with its notes (full); `vessels-round3.md`'s 2.43 mm, 3.0 % and 8.9 % do not reproduce from the code (2.42 mm, 3.3 %, 9.4 %).

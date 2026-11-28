@@ -2480,3 +2480,15 @@ Same branch, from `feature/accurate-arm-baseline` (merged forward). Report: `rep
   - `arm_builder --check` passed (12 min 40 s debug, `-j 4`, 45 W);
   - `decimate_bones.py --check` failed (above);
   - the workspace tests were not run: no code was changed.
+
+## 2026-11-28 — Book lane: three new chapters (nerves, vessels, fitting bones to CT)
+
+Branch `worktree-agent-a5a77fc886478e4bb`, from `f532fc30`, merged forward to `f7b81b71` (joint round 17). Report: `reports/book-new-chapters-2026-11-28.md`. One helper (vessels chapter, branch `worktree-agent-a426276c4fd318adc`, merged).
+
+- **Chapters:** `arm/nerves.md` ("Nerves that slide"), `arm/vessels.md` ("Arteries and veins", helper), `joints/fitting-to-ct.md` ("Fitting bones to CT scans"); SUMMARY lines added; the **Next** lines of `joints/real-elbow.md` and `arm/bone-bending.md` point to them. No other existing chapter was edited.
+- **Labs:** `nerve-bed` (a nerve in frictionless rings, the living or the cadaver bed, through an elbow bend; `NerveSet` only), `vein-tube-law` (helper), `weighted-fit` (one unknown against two relations, SD sliders, AIC). No solver code.
+- **Pinned:** every model number of the three chapters, in `crates/biomech_labs/tests/arm_nerves.rs`, `arm_vessels.rs`, `joints_ct_fit.rs` (the CT chapter's numbers are read from the joint fit's committed outputs and the seating file, checked against the model's constants, and the built bones' M1 measured).
+- **Changed by the merges:** vessels round 4 made the veins' one-way channels the default (the vessels chapter says so; only the push-back is staged); joint round 17's olecranon stop and DRUJ contact rewrote two "leaves out" items of the CT chapter.
+- **Registered:** `waris2023uv` (abstract), `akaike1974` (registry); lab constants in `models/arm/register/labs.toml`.
+- **Checks (merged tree):** workspace tests (measure, `--no-fail-fast`) 1,422 passed, 32 failed, 115 ignored; none in this lane's files: the failures are the base's chapter-number tests waiting for the book pass (`arm`, `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`) and known model disagreements (`atlas_forearm` 4, `atlas_shoulder` 1, `grasp` 2, `hand_h2` 2, `hand_h2_grip` 1, `tissue_muscles` 1). Clippy (`--workspace --all-targets -D warnings`) clean. `sources.py check` ok. Book built; labcheck 112, 0 failed; `arm_builder --check` passes.
+- **Book-pass items:** `book-pass-numbers.md`, "From the book lane's new chapters".
