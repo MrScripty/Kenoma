@@ -91,4 +91,4 @@ Listed in order of value to the reader.
 
 ## 7. Final merge
 
-`feature/accurate-arm-baseline` was merged again before hand-back. Both checks were rerun afterwards; the execution ledger's entry gives their results.
+`feature/accurate-arm-baseline` was merged again before hand-back. It brought in book lane B2. The only conflicts were in `execution-ledger.md` and `book-pass-numbers.md`, both from appended sections, and both sides were kept. B2 left no glossary term that duplicates one of B1's. After the merge, `sources.py check` reported 2,332 sources ok, and `mdbook build book` built with no KaTeX errors in the new chapter.
