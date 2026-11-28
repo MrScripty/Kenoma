@@ -80,6 +80,7 @@ use super::dynamics::Integrator;
 use super::dynamics::{
     BodyMass, GroupMass, Inertia, MassError, NodeMotion, Prediction, TissueDynamics, Weight,
 };
+use super::economy;
 use super::interface::{InterfaceTraction, SharedInterface, SharedInterfaces};
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
@@ -99,6 +100,7 @@ use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
 mod in_time;
 mod ledger;
+mod membranes;
 mod viscoelastic;
 pub use in_time::{ContactInTime, LaggedUpdate, LIMITED_SHARES};
 pub use ledger::{EnergyStep, LEDGER_CSV_HEADER};
@@ -227,6 +229,10 @@ pub enum CoupledError {
     NoStages,
     #[error("body {body}: a viscosity must be finite and not negative")]
     InvalidViscosity { body: usize },
+    #[error(
+        "a membrane must be added before the first balance and before the bodies are given mass"
+    )]
+    MembraneTooLate,
     #[error(
         "the bodies {bodies:?} did not reach equilibrium: {iterations} iterations left {residual} N unbalanced, most at ({}, {}, {}) m", at[0], at[1], at[2]
     )]
@@ -535,6 +541,10 @@ pub struct CoupledTissue {
     /// balance (`None` for the second direction of a pair, which the
     /// interface of the first covers); empty until then.
     shared: Vec<Option<SharedInterface>>,
+    /// Tissue round 18: the interfaces of membranes carried on nodes of
+    /// their own ([`Self::add_membrane`], [`super::membrane_body`]) with
+    /// the bodies they lie on ([`Self::add_slide`]); none unless given.
+    slides: Vec<super::membrane_body::Slide>,
     /// The pose and activations the last balance ended with, kept while
     /// [`TissuePath::contact_in_time`] or [`TissuePath::consistent_start`]
     /// needs them for the next step's start ([`in_time`]).
@@ -657,6 +667,20 @@ pub fn points_away_from_nodes(
         .collect()
 }
 
+/// The largest distance of a bound node from where it starts to its target,
+/// over the groups (round P19's record, [`near_balance::set_bound_move`]).
+fn largest_move(starts: &[Vec<Vector3<f64>>], targets: &[Vec<(usize, Vector3<f64>)>]) -> f64 {
+    starts
+        .iter()
+        .zip(targets)
+        .flat_map(|(start, targets)| {
+            targets
+                .iter()
+                .filter_map(|(node, target)| start.get(*node).map(|p| (p - target).norm()))
+        })
+        .fold(0.0, f64::max)
+}
+
 /// A group's kept analysis. A search that panicked while holding it left
 /// it as it was or half replaced; either way it is used again only for a
 /// matrix it was made for, so the poisoning is ignored.
@@ -679,6 +703,9 @@ struct GroupTerms<'a> {
     viscoelastic: Option<super::prony::Viscoelastic<'a>>,
     /// The sheets the group's bodies carry ([`CoupledTissue::set_sheet`]).
     sheets: Vec<super::embedded_sheet::SheetTerm<'a>>,
+    /// The interfaces of the group's membranes with the bodies they lie on
+    /// ([`CoupledTissue::add_slide`]); empty unless given.
+    slides: Vec<&'a SharedInterface>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -1097,6 +1124,7 @@ impl CoupledTissue {
             ledger: None,
             ledger_start: None,
             shared: Vec::new(),
+            slides: Vec::new(),
             last_balance: None,
             lagged_updates: Vec::new(),
             step_kinetic: 0.0,
@@ -1754,6 +1782,7 @@ impl CoupledTissue {
             viscous,
             viscoelastic: self.viscoelastic_term(group),
             sheets,
+            slides: self.group_slides(group),
         })
     }
 
@@ -1819,6 +1848,9 @@ impl CoupledTissue {
         }
         for sheet in &terms.sheets {
             system.add_term(sheet);
+        }
+        for slide in &terms.slides {
+            system.add_term(*slide);
         }
         system
     }
@@ -2308,6 +2340,7 @@ impl CoupledTissue {
             None => self.take_planes(kinematics, activations, histories, starts)?,
         }
         let (moved, stale) = self.hold_interfaces(starts)?;
+        self.hold_slides(starts)?;
         if let (Some(trace), true) = (self.trace, self.shared.iter().any(Option::is_some)) {
             trace(&format!(
                 "interfaces at the start: {moved} points paired on another triangle, {stale} with another gap"
@@ -2909,7 +2942,8 @@ impl CoupledTissue {
             .iter()
             .zip(starts)
             .zip(&targets)
-            .map(|((group, start), targets)| {
+            .enumerate()
+            .map(|(index, ((group, start), targets))| {
                 let mut guess = match (&group.earlier, histories) {
                     (Some((earlier, last_step)), Some(histories))
                         if extrapolate && *last_step > 0.0 =>
@@ -2925,12 +2959,28 @@ impl CoupledTissue {
                     }
                     _ => start.clone(),
                 };
+                // Round P19 ([`EconomyOptions::predict_start`]): the
+                // tangent prediction of the bound nodes' move from there.
+                if self.path.newton.economy.predict_start && extrapolate {
+                    if let Some(predicted) = economy::bound_predictor(
+                        &systems[index],
+                        &guess,
+                        targets,
+                        &group.held,
+                        &loads[index],
+                    ) {
+                        return predicted;
+                    }
+                }
                 for (node, target) in targets {
                     guess[*node] = *target;
                 }
                 guess
             })
             .collect();
+        if self.path.newton.near.observe {
+            near_balance::set_bound_move(largest_move(starts, &targets));
+        }
         let first: Vec<Result<NewtonReport, SolidError>> = {
             let mut problems: Vec<Problem<'_>> = systems
                 .iter()
@@ -3020,7 +3070,25 @@ impl CoupledTissue {
         for (node, target) in targets {
             x[*node] = *target;
         }
-        near_balance::set_origin(SearchOrigin::Halving);
+        // Round P19 ([`EconomyOptions::predict_carry`]): from the tangent
+        // prediction of the move instead.
+        if self.path.newton.economy.predict_carry {
+            if let Some(predicted) =
+                economy::bound_predictor(system, &before, targets, &group.held, loads)
+            {
+                *x = predicted;
+            }
+        }
+        let depth = self.settings.max_halvings.saturating_sub(halvings_left);
+        near_balance::set_origin(SearchOrigin::Halving(depth.min(255) as u8));
+        if self.path.newton.near.observe {
+            near_balance::set_bound_move(
+                targets
+                    .iter()
+                    .map(|(node, target)| (before[*node] - target).norm())
+                    .fold(0.0, f64::max),
+            );
+        }
         let outcome = match self.factorisations.get(index) {
             Some(kept) => minimise_with(
                 system,

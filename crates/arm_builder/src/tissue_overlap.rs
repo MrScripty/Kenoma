@@ -338,9 +338,12 @@ pub fn relax(
     // Without the internal tendons too: they change only which cubes are
     // tendon, and the shapes are made free of overlap on the bodies as the
     // atlas divides them (tissue round 10 kept the shapes of round 9).
+    // Without the fascia's membranes (tissue round 18): the relaxation
+    // removes the atlas's overlap between the bodies and the bones alone.
     let settings = BodySettings {
         fibres: false,
         internal_tendons: false,
+        fascia: biomech_arm::tissue_fascia::FasciaParts::default(),
         ..BodySettings::with_spacing(RELAX_SPACING)
     };
     let solve = SolveSettings {

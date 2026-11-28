@@ -1899,6 +1899,64 @@ On `worktree-agent-ae9d30c722fc8c181` (base `300a4d70`, merged with `8efebc42`).
   - the radial and ulnar vein sizes, and keeping the radial vein's move;
   - the 0.1 mm gap.
 
+## 2026-11-19 — Tissue round 18 (lane T): the triceps test converged, the fascia as membranes, vessels displacing muscles, the volume curl diagnosed
+
+On `worktree-agent-a308e406af56b7cdf` (base `556b43eb`, merged up to vessels round 2; the helper's `worktree-agent-ab6c80d00176af8b7` merged). Reports: `reports/tissue-round18.md`, `reports/tissue-round18-volume.md`.
+
+- **Triceps test:** `a_muscle_held_at_both_ends…` runs on 5 mm cubes and passes (0.873, 0.944; limits unchanged). Convergence over 8/7/6/5/4 mm: 0.850/0.885/0.877/0.873/0.885 and 0.924/0.958/0.951/0.944/0.945; 8 mm's discretisation error −0.028 and −0.023.
+- **Solver (toggle-free unless used):** `biomech::tissue::membrane_body` (membranes on nodes of their own, built stretched), `CoupledTissue::add_membrane`, `add_slide`, `slide_tractions`; `InterfaceLaw::Touching` (frictionless contact that may lift off). Test `tissue_membrane_body.rs`: Laplace within 0.9 %, frictionless slip 0.088 mm, bonded 0.0009 mm (the first pass mark, five times the bonded motion, failed at 4.6 and was replaced by the slip, reported).
+- **Anatomy (`biomech_arm::tissue_fascia`, `TISSUE_FASCIA`):** brachial sleeve, septa, forearm fascia, lacertus. 2 kg curls: sleeve with the tied normal stopped after its first balance (it pulled the muscles outward); **sleeve MET** (0.08°, stray 1.03°, −14.59 N·m, 14,026 its); **sleeve and septa MET** (0.06°, stray 1.14°, −14.86 N·m, 11,957 its); **forearm fascia and lacertus met by claim only** (stray 2.95°, −35.03 N·m, brachialis at 1.000): not adopted; one forearm run stopped when the lacertus was found unbuilt. Unpaired overlap biceps short in triceps medial 4.5–5.3 mm with the sleeve (0.68 mm before): **fixed after review** by keeping all 36 pairs of the nine bodies apart whenever the fascia is on; re-run: MET, 0.13° off, stray 1.05°, every pair under 0.4 mm (biceps short in triceps medial 0.22 mm), model-error −13.54 N·m, 12,524 iterations; recorded.
+- **Default:** the sleeve and septa (`DEFAULT_PARTS`), whole arm only; `TISSUE_FASCIA=none` restores the old bodies. **Re-recorded on the merged base** (`31e0a0fe`; `300a4d70` changes no tissue input): MET, 110.2°, 0.12° off, stray 1.28° lead-in / 1.03° moving, model-error −13.64 N·m, tissue 5.80 against 19.13 N·m, brachialis 0.521, 12,261 iterations (18.5 a solve), 0.68 mm into bone, 0.40 mm between pairs, unpaired overlap 4.45 mm (biceps short in triceps medial), contact updates and re-pairings +32.1 J in place; steps 2,578 s, run 2,825 s; `models/arm/recordings/elbow-curl.kenrun`.
+- **Not built:** the articularis cubiti's capsule ties (no capsule surface; research says the tie carries little).
+- **Volume (helper):** vessels displace atlas muscle (`[gap.displace] bundles = "vessels"`, on; rebuilt from vessels round 2's centrelines with its three second venae comitantes: 12.30; the helper's first build 12.88 cm³; budget holds). Volume curl diagnosed: the volume's brachialis body (pull 0.18 of its line at 80°) and the biceps–brachialis contact; not retried.
+- **`bae2021` registered** (read in full; CC BY-NC 4.0).
+- **Checks** (last, merged `c12d90ae`): workspace 1,334 passed, 20 failed, all the base's; earlier (merged `300a4d70`): 1,316 passed, 21 failed, all the base's (the base reported 22; `a_muscle_held_at_both_ends…` now passes); clippy clean on the four crates; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 109, 0 failed. `arm_volume --check` and `arm_builder --volume --check` pass after the fix: on the shortened ulna the triceps long head joined with its common tendon had 3 non-manifold edges; `arm_volume::surface::make_manifold_grouped` repairs joined groups as one label (unit test), and the volume was rebuilt.
+- **Book items:** `book-pass-numbers.md`, "From tissue round 18". Roadmap 2d.
+## 2026-11-27 — Proofs round (lane P): bone beams, the head-and-neck wrap, the grip law, the activation rule, the forearm's rods
+
+On `worktree-agent-ac6711609537a6907` (base `300a4d70`, later merged with `c12d90ae`). Report: `reports/proofs-round-bone-wrap-grasp.md`.
+
+- **Proved (16 theorems, no sorry, no new axiom):** the wall rule's annulus, Bredt below polar for a round tube, the beam strain carries the section's load, the frame element exact for cubics, the two-bar frame's closed form; a cord's moment arm round an axis-centred cylinder (`r` when level, less when climbing), `clear`'s nearest point, the crease between head and neck; the grip law's bounds, monotonicity, safety margin below the ceiling and the still squeeze; activations in `[REST, 1]`; the specific tension's least-squares fit (`strength::fitted_factor`, now used by `strength_refit`); the forearm's rods; binding by area with its fallback.
+- **Tested, not proved:** the activation table's values (data); the grip margin where the ceiling binds and along the plan's spline; Bredt below polar for non-round outlines; the frame's penalty ties; the head-and-neck search.
+- **Checks:**
+  - `proofs/check.sh`: 134 theorems, 134 Rust tests;
+  - both `proved_properties` suites pass (126 and 8);
+  - workspace: 22 failing, the base's 22 (chapter numbers and known disagreements awaiting the book pass; none in changed code);
+  - clippy clean on `biomech` and `biomech_arm`; `arm_builder --check` passes; `sources.py check` ok; book built; labcheck: 109, 0 failed.
+- **Not covered:** `joined_station_strain` (new in the base) and `vessel/` (identities, or a GOH derivative proof beyond this round).
+- **Book items:** `book-pass-numbers.md`, "From the proofs round".
+## 2026-11-27 — Nerves round 1 (lane N): the nerves as sliding lines
+
+On `worktree-agent-adc4d0b2653021cec` (base `300a4d70`; `feature/accurate-arm-baseline` merged to `c12d90ae`). Report: `reports/nerves-round1.md`. No helper agent.
+
+- **Built** (new files only; `lib.rs` gains `pub mod nerves;`): `biomech_arm::nerves`, `models/arm/nerves/nerve-spec.toml` and `nerves.json`, `tools/meshes/nerves_from_annotations.py` (`--check` reproduces the file from the git-ignored AnatomicMaps annotations, Apache-2.0), `tests/nerves.rs`.
+  - Eight tension-only lines (median with the AIN, ulnar, radial with the PIN and SRN, musculocutaneous, axillary) from their spinal roots to their ends, sliding without friction through rings at R18a's fixed points, held on cylinders at the elbow at each nerve's own offset; one-way coupled; R18a's composite law (0.08 in situ, toe to 0.18, 15 MPa).
+  - Annotations corrected by the measured landmarks (AIN origin 32.9 mm, palmar branch 49.1 mm, dorsal ulnar branch 24.3 mm, radial division 14.0 mm, the fixed points added).
+  - Outputs: strain, strain beyond in situ against the thresholds, stress, tension and its would-be moment, excursion at every station. Pressure not computed.
+- **Validation:** 6 pass, **3 fail** and are left failing:
+  - pass: the median's distal-forearm excursion 3.99 mm (`tomazin2026` 3.8 ± 1.2), its upper-arm excursion 5.55 mm (`dilley2003` ≤ 10.4), the landmarks, the in situ strain, the coupling bound;
+  - fail: the median's strain change over the elbow 2.21 % (`dilley2003` 1.0–1.1 %), the ulnar cubital segment 2.05 % (`mihata2025` 9.3 ± 2.6 %), the ulnar excursion 3 cm above the epicondyle 11.3 mm (`novak2012` 7 ± 3). Cause: frictionless rings give one strain along a line; localising it needs a bed shear stiffness no source measures.
+- **Committed motions** (recorded tissue curl, line curl, three wrist motions): no threshold passed (largest ulnar +2.81 % beyond in situ); largest nerve moment 0.19 % of the gravity moment.
+- **Checks:**
+  - workspace: 33 failing, 3 of them this round's (above); the other 30 are in files this round does not touch (`atlas_forearm` 4, `atlas_shoulder` 1, `tissue_muscles` 1, `biomech_labs` chapter numbers: `arm_catchup` 4, `arm_part` 9, `interfaces_remesh` 1, `joints` 2; run before the last merge, which changed documents and vessel files the nerves reproduce unchanged);
+  - clippy clean (workspace, all targets); rustfmt clean on the new files;
+  - `arm_builder --check` ok; `nerves_from_annotations.py --check` ok; `sources.py check` ok;
+  - book built; labcheck: 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From nerves round 1".
+- **For the owner:** a bed with shear (measure, or bracket a judged value); the corrected lines in the volume's filler minimum; the pooled radial division level.
+
+## 2026-11-27 — P19 (lane S): the default curl's halved moves, the tangent prediction, the curl's reproducibility
+
+On `worktree-agent-a66bf1d86e2ea6b64` (base `300a4d70`, then `cecb275b` merged). Report: `reports/p19-solver-cost.md`. No helper agents.
+
+- **Diagnosed** (`near` extended: how each search ended, the halving depth, the bound move; failed searches kept; assemblies and trials timed). On the default 2 kg curl 65 of 345 solves halve: each first search **fails at its start** (the bound nodes moved alone by 2–4 mm invert a brick); 25 recover on the whole move from the start shape, 13 in halves, 27 in quarters that start nearly inverted. The carried searches are **53 % of the iterations** (3,935 of 7,415). Assemblies 36 %, trials 15 %, factorisations 13 % of the steps' time; half the factorisations are failed first shift tries.
+- **Built, all off by default; bit-exact off** (28/28 dumps on both bases; the whole curl with `near` writes the base's recording byte for byte): `predict-carry` and `predict-start` (the tangent prediction of the bound move, `economy::bound_predictor`), `cubic` (line search), `hold-shift`. Halves-first was refuted by the diagnosis and removed.
+- **Curl with `predict-carry`:** 4,570 and 4,232 iterations in two runs against 7,415 and 6,179 for the default (0.65); assemblies 0.67, trials 0.60, factorisations 0.63; MET with contact checks met. Differences from the default up to 0.56° / 0.68 N·m / 22.7 N, **beyond I46's 0.13° / 4.6 N; but the default with the shift changed by 10⁻⁵ differs from itself by 0.40° / 0.50 N·m / 14.5 N.** Not switched.
+- **12 steps:** `predict-carry` turning 252 against 483 iterations; `predict-start` 223; `cubic` 664 (worse); `hold-shift` more iterations for fewer factorisations (worse).
+- **Checks** (merged `cecb275b`): workspace 1,362 passed, 23 failed, all in files this round does not touch (`atlas_forearm` 4, `atlas_shoulder` 1, `nerves` 3, `biomech_labs` chapter numbers in `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`); clippy clean (biomech, biomech_arm, all targets, `parallel`); WASM check clean; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From solver round P19".
+- **For the owner:** a tolerance for path changes that the default itself meets (the I46 one no longer is); then `predict-carry` as the default.
+
 ## 2026-11-27 — Joint round 15 (lane J): the carpus and the ulna re-seated together
 
 On `worktree-agent-a0697ca625ffd7311` (base `300a4d70`, joint round 14 merged; `00f64c0f` merged before the final checks). Report: `reports/joint-round15.md`. No helper agent.
