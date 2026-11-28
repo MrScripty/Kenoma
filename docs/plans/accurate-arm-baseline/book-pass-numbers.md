@@ -1446,7 +1446,12 @@ No chapter quotes the nerves yet. These items are for the new section that round
   - turned rigidly about the model's fixed axis, the radius passes up to 1.9 mm into the ulnar head near neutral, and it did so on the atlas's open joint too;
   - in living forearms the radius also slides on the head as it turns; the model has the slides, not the contact that drives them;
   - lab candidate: "Turn the forearm", the DRUJ space plotted against rotation for the atlas, shortened and seated ulna (`tools/research/jr16/out_druj_rotation*.txt`).
-- **Chapter numbers this change moves:** see the report's section 6.1.
+- **Chapter numbers this change moves:**
+  - the anatomy chapter's medial triceps tendon: **23.7 mm** (quoted 25.0; its insertion now lies on the extended beak);
+  - the whole arm moving a held kilogram: fibre work 8.93 J, front deltoid 0.39, stray 0.36°; with stretching tendons, tendons 0.23 J;
+  - the hand moved 4.77 mm from the atlas (4.98);
+  - six freedoms: elbow to wrist 253.8 mm;
+  - joint balance: the cut joint at 30° opens 29.55° (29.57).
 - **Glossary** (check `glossary/` first): **non-penetration floor**: the least bone-to-bone space a joint can show, set by the cartilage between the bones.
 
 ## From hand round H2b (`reports/hand-h2b.md`)

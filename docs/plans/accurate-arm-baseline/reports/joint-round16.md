@@ -269,7 +269,35 @@ The curl's quotes are re-pinned (section 3).
 
 ### 6.1 Workspace and tools
 
-PENDING
+**Workspace.** Measure profile, after merging `c039c99c` (hand H2b): **1,386 passed, 33 failed, 108 ignored.**
+- **Fixed since.** Two of the 33 were quotes of this round's model, re-pinned afterwards and re-run alone (pass):
+  - the real elbow's curl (section 3);
+  - the whole arm moving a held kilogram (fibre work 8.92 → 8.93 J, front deltoid 0.38 → 0.39, stray 0.37 → 0.36°; with stretching tendons, tendons 0.24 → 0.23 J).
+- **Re-pinned earlier**, then also passing:
+  - the hand's move in `carpus` (4.98 → 4.77 mm);
+  - the joined frame's ulna peak in `bone_strain` (1.14 µε against a 1 µε window, now 1.2).
+- **Expected failing: 31.**
+  - **30 fail on the base**, hand H2b's list, unchanged in function:
+    - wrist strength ×3; palmaris longus's and supraspinatus's fibre ranges; the stature test;
+    - `arm_part`'s eight chapter tests; beside-the-bodies, held tendons, `the_laboratory_reproduces_the_chapter`;
+    - the real elbow ×2; the weight curl, grip strength and grasp chapter numbers;
+    - bone bending, six freedoms, ligament bundles, joint balance ×2;
+    - H2b's three hand targets.
+  - **1 is a chapter number this round moves**, for the book pass. `the_tendons_and_forces_the_anatomy_chapter_singles_out` expects the medial triceps's tendon at 25.0 mm; it reads 23.7 mm, because its insertion now lies on the extended beak.
+  - **No measured comparison newly fails.** `the_tissue_definition_belongs_to_the_arm` failed while the triceps' surface was carried with the beak, and passes now (section 3).
+- **Chapter numbers that this round also moves** (in tests that already fail):
+  - six freedoms, elbow to wrist 253.8 mm;
+  - joint balance, the cut joint at 30° 29.55° (29.57).
+
+**Tools.**
+- `cargo clippy --workspace --all-targets -D warnings`: clean.
+- `rustfmt --check` on this round's changed files: clean. The base's `elbow/seating.rs` and `main.rs` (line 462 on) differ, as before, and were not reformatted.
+- `cargo run -p arm_builder -- --check`: passes (after the H2b merge and regeneration).
+- `write_seating.py --check`: matches.
+- `python3 tools/book/sources.py check`: 2,130 sources ok.
+- `./book/build.sh`: built (WASM and mdBook). `node tools/labcheck/labcheck.mjs`: 109 laboratories, 0 failed.
+- Proofs: not touched.
+- **The elbow and forearm suites** (`--include-ignored`) fail in the same functions as the base, the curl re-pinned since.
 
 ## 7. For the owner
 
