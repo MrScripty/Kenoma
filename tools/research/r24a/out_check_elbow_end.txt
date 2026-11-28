@@ -1,0 +1,84 @@
+## 1. Ulna - radius (M1): target and spread
+mean of the four population means (joint round 15's target): computed 17.18, printed 17.18 ok
+hong2021 per-donor SD of the difference, mean of the four side-sex groups: computed 3.17, printed 3.17 ok
+duangto2020 difference of means, mean of the four groups: computed 17.45, printed 17.45 ok
+model's difference after joint round 15 (ulna M1 - c - radius M1): computed 13.74, printed 13.74 ok
+its z with joint round 15's derived SD 2.4: computed -1.44, printed -1.44 ok
+its z with hong2021's measured per-donor SD: computed -1.09, printed -1.09 ok
+
+## 2. The wrist end, like for like
+CT ulnar styloid beyond the dome, n: computed 3, printed 3 ok
+CT ulnar styloid beyond the dome, mean (andreassen2026, n 3): computed 2.08, printed 2.08 ok
+its SD: computed 0.82, printed 0.82 ok
+atlas ulnar styloid beyond the dome: computed 0.00, printed 0.00 ok
+CT radial styloid beyond the rim, mean (n 3): computed 6.73, printed 6.73 ok
+its SD: computed 1.35, printed 1.35 ok
+atlas radial styloid beyond the rim: computed 7.77, printed 7.77 ok
+model difference measured to a styloid as the CT wrists' (13.74 + 2.08): computed 15.82, printed 15.82 ok
+  its z (hong2021 SD): computed -0.44, printed -0.44 ok
+model difference with li2023's styloid (13.74 + 4.44): computed 18.18, printed 18.18 ok
+  its z (hong2021 SD): computed 0.31, printed 0.31 ok
+CT styloid and the CT wrists' mean radial styloid (+2.08, +1.04): computed 16.86, printed 16.86 ok
+  its z (hong2021 SD): computed -0.11, printed -0.11 ok
+
+## 3. The elbow end (MULTIS 005-007 and the atlas, one rule)
+olecranon_beyond_head_top_on_ulna_axis: MULTIS mean: computed 29.08, printed 29.08 ok
+olecranon_beyond_head_top_on_ulna_axis: MULTIS SD: computed 2.98, printed 2.98 ok
+olecranon_beyond_head_top_on_ulna_axis: atlas: computed 22.86, printed 22.86 ok
+coronoid_beyond_head_top_on_ulna_axis: MULTIS mean: computed -1.27, printed -1.27 ok
+coronoid_beyond_head_top_on_ulna_axis: MULTIS SD: computed 1.49, printed 1.49 ok
+coronoid_beyond_head_top_on_ulna_axis: atlas: computed 1.07, printed 1.07 ok
+coronoid_level_jr13_rule: MULTIS mean: computed -1.76, printed -1.76 ok
+coronoid_level_jr13_rule: MULTIS SD: computed 0.87, printed 0.87 ok
+coronoid_level_jr13_rule: atlas: computed 0.69, printed 0.69 ok
+notch_arc_deg: MULTIS mean: computed 178.68, printed 178.68 ok
+notch_arc_deg: MULTIS SD: computed 9.72, printed 9.72 ok
+notch_arc_deg: atlas: computed 187.28, printed 187.28 ok
+notch_tip_to_tip_mm: MULTIS mean: computed 26.03, printed 26.03 ok
+notch_tip_to_tip_mm: MULTIS SD: computed 3.67, printed 3.67 ok
+notch_tip_to_tip_mm: atlas: computed 25.56, printed 25.56 ok
+olecranon_tip_from_flexion_axis: MULTIS mean: computed 15.46, printed 15.46 ok
+olecranon_tip_from_flexion_axis: MULTIS SD: computed 2.20, printed 2.20 ok
+olecranon_tip_from_flexion_axis: atlas: computed 16.63, printed 16.63 ok
+coronoid_tip_from_flexion_axis: MULTIS mean: computed 14.46, printed 14.46 ok
+coronoid_tip_from_flexion_axis: MULTIS SD: computed 0.93, printed 0.93 ok
+coronoid_tip_from_flexion_axis: atlas: computed 13.42, printed 13.42 ok
+olecranon_tip_angle_deg: MULTIS mean: computed -145.32, printed -145.32 ok
+olecranon_tip_angle_deg: MULTIS SD: computed 4.34, printed 4.34 ok
+olecranon_tip_angle_deg: atlas: computed -136.26, printed -136.26 ok
+coronoid_tip_angle_deg: MULTIS mean: computed 20.76, printed 20.76 ok
+coronoid_tip_angle_deg: MULTIS SD: computed 1.91, printed 1.91 ok
+coronoid_tip_angle_deg: atlas: computed 40.98, printed 40.98 ok
+radial_head_top_from_flexion_axis: MULTIS mean: computed 14.98, printed 14.98 ok
+radial_head_top_from_flexion_axis: MULTIS SD: computed 2.60, printed 2.60 ok
+radial_head_top_from_flexion_axis: atlas: computed 16.64, printed 16.64 ok
+flexion_axis_level: MULTIS mean: computed -13.49, printed -13.49 ok
+flexion_axis_level: MULTIS SD: computed 2.20, printed 2.20 ok
+flexion_axis_level: atlas: computed -12.38, printed -12.38 ok
+flexion_axis_to_forearm_axis_deg: MULTIS mean: computed 86.67, printed 86.67 ok
+flexion_axis_to_forearm_axis_deg: MULTIS SD: computed 4.25, printed 4.25 ok
+flexion_axis_to_forearm_axis_deg: atlas: computed 79.84, printed 79.84 ok
+trochlear_groove_radius: MULTIS mean: computed 9.21, printed 9.21 ok
+trochlear_groove_radius: MULTIS SD: computed 1.37, printed 1.37 ok
+trochlear_groove_radius: atlas: computed 8.31, printed 8.31 ok
+olecranon tip along the forearm axis, MULTIS mean: computed -27.07, printed -27.07 ok
+  atlas: computed -21.18, printed -21.18 ok
+atlas olecranon against MULTIS, z: computed -2.09, printed -2.09 ok
+
+## 4. Each reading's effect on the difference (z in hong2021's SD)
+olecranon moved to the MULTIS mean, mm: computed 6.22, printed 6.22 ok
+difference after the styloid (CT) and the MULTIS olecranon: computed 22.04, printed 22.04 ok
+  its z: computed 1.53, printed 1.53 ok
+olecranon change the difference would ask after the CT styloid: computed 1.38, printed 1.38 ok
+  in the MULTIS SD: computed 0.46, printed 0.46 ok
+
+## 5. Illustration (constructed): the styloid at the CT mean, then an olecranon unknown o against the two
+##    relations it touches (difference, hong2021 SD; olecranon beyond the head, MULTIS mean and SD)
+weighted optimum o, mm: computed 3.95, printed 3.95 ok
+misfit of the two without o: computed 4.55, printed 4.55 ok
+misfit with o: computed 1.24, printed 1.24 ok
+AIC gain (misfit drop - 2): computed 1.31, printed 1.31 ok
+difference with o, z: computed 0.81, printed 0.81 ok
+olecranon with o, z: computed -0.76, printed -0.76 ok
+
+72 of 72 checks match
