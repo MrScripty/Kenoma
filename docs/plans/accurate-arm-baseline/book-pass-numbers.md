@@ -1243,6 +1243,16 @@ These apply on top of the items "From joint round 13".
 - **Chapter numbers this round moves** (the labs' tests that fail on this round and pass on the base; re-measure and update with the chapters):
   - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`): the lab now bends the model's ulna. The forearm's largest shaft strain is 771.6 µε (quoted 767); the hand moves 8.55 mm, the forearm turns 1.42°. Re-measure the soft and stiff wall sets with it.
 
+
+## From nerves round 1 (the nerves as sliding lines; `reports/nerves-round1.md`)
+
+No chapter quotes the nerves yet; these are for a new section (R18a section 10's "A cable that slides", "Toe regions and thresholds", "Who carries the load?").
+
+- **A cable that slides.** A tension-only line through frictionless rings has one tension, so one strain, from end to end; the excursion at a ring depends on where the ring lies along the bed. The ends matter: lines ending on the cords and in the palm gave the median 2.37 mm of distal-forearm excursion and 3.51 % strain change from 90° to full extension; run from the C7 root to the index finger, 3.99 mm (living: 3.8 ± 1.2, `tomazin2026`) and 2.21 % (living: 1.0–1.1 % per joint, `dilley2003`, a failure).
+- **Where the strain goes.** The model cannot concentrate strain over the joint: the ulnar nerve's strain from extension to 90° is 2.05 % everywhere, where the cadaver segment over the joint takes 9.3 ± 2.6 % (`mihata2025`). Tied at Struthers and at the FCU heads it would be about 20 %. The teaching point: sliding spreads the bed's change, tethering concentrates it (R18a 4.4).
+- **Toe regions and thresholds.** The composite law: A = 1.583 kPa, B = 31.67, σ(0.18) = 0.47 MPa, then 15 MPa. In the committed curls and wrist motions no nerve passes a threshold; the largest is the ulnar nerve's +2.81 % beyond in situ (conduction is affected from about 6 %).
+- **Who carries the load?** The nerves' largest moment in those motions is 0.0043 N·m, 0.19 % of the forearm and hand's 2.30 N·m gravity moment.
+- **Glossary** (check `glossary/` first): **excursion** (a nerve's slide along its bed, mm); **in situ strain** (the strain a nerve carries in the body, from its slack length); **tension-only line** (a cable that pulls and goes slack instead of pushing).
 **Done** (bone round 4, 2026-11-27): the bone-bending chapter re-measured with the model's ulna and the joined frame's strains; see "From bone round 4" below.
 
 ## From bone round 4 (the joined frame's bending in the bone strains, three grip sources; `reports/bone-round4.md`)

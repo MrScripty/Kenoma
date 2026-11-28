@@ -1925,3 +1925,22 @@ On `worktree-agent-ac6711609537a6907` (base `300a4d70`, later merged with `c12d9
   - clippy clean on `biomech` and `biomech_arm`; `arm_builder --check` passes; `sources.py check` ok; book built; labcheck: 109, 0 failed.
 - **Not covered:** `joined_station_strain` (new in the base) and `vessel/` (identities, or a GOH derivative proof beyond this round).
 - **Book items:** `book-pass-numbers.md`, "From the proofs round".
+## 2026-11-27 — Nerves round 1 (lane N): the nerves as sliding lines
+
+On `worktree-agent-adc4d0b2653021cec` (base `300a4d70`; `feature/accurate-arm-baseline` merged to `c12d90ae`). Report: `reports/nerves-round1.md`. No helper agent.
+
+- **Built** (new files only; `lib.rs` gains `pub mod nerves;`): `biomech_arm::nerves`, `models/arm/nerves/nerve-spec.toml` and `nerves.json`, `tools/meshes/nerves_from_annotations.py` (`--check` reproduces the file from the git-ignored AnatomicMaps annotations, Apache-2.0), `tests/nerves.rs`.
+  - Eight tension-only lines (median with the AIN, ulnar, radial with the PIN and SRN, musculocutaneous, axillary) from their spinal roots to their ends, sliding without friction through rings at R18a's fixed points, held on cylinders at the elbow at each nerve's own offset; one-way coupled; R18a's composite law (0.08 in situ, toe to 0.18, 15 MPa).
+  - Annotations corrected by the measured landmarks (AIN origin 32.9 mm, palmar branch 49.1 mm, dorsal ulnar branch 24.3 mm, radial division 14.0 mm, the fixed points added).
+  - Outputs: strain, strain beyond in situ against the thresholds, stress, tension and its would-be moment, excursion at every station. Pressure not computed.
+- **Validation:** 6 pass, **3 fail** and are left failing:
+  - pass: the median's distal-forearm excursion 3.99 mm (`tomazin2026` 3.8 ± 1.2), its upper-arm excursion 5.55 mm (`dilley2003` ≤ 10.4), the landmarks, the in situ strain, the coupling bound;
+  - fail: the median's strain change over the elbow 2.21 % (`dilley2003` 1.0–1.1 %), the ulnar cubital segment 2.05 % (`mihata2025` 9.3 ± 2.6 %), the ulnar excursion 3 cm above the epicondyle 11.3 mm (`novak2012` 7 ± 3). Cause: frictionless rings give one strain along a line; localising it needs a bed shear stiffness no source measures.
+- **Committed motions** (recorded tissue curl, line curl, three wrist motions): no threshold passed (largest ulnar +2.81 % beyond in situ); largest nerve moment 0.19 % of the gravity moment.
+- **Checks:**
+  - workspace: 33 failing, 3 of them this round's (above); the other 30 are in files this round does not touch (`atlas_forearm` 4, `atlas_shoulder` 1, `tissue_muscles` 1, `biomech_labs` chapter numbers: `arm_catchup` 4, `arm_part` 9, `interfaces_remesh` 1, `joints` 2; run before the last merge, which changed documents and vessel files the nerves reproduce unchanged);
+  - clippy clean (workspace, all targets); rustfmt clean on the new files;
+  - `arm_builder --check` ok; `nerves_from_annotations.py --check` ok; `sources.py check` ok;
+  - book built; labcheck: 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From nerves round 1".
+- **For the owner:** a bed with shear (measure, or bracket a judged value); the corrected lines in the volume's filler minimum; the pooled radial division level.
