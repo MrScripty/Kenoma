@@ -2386,3 +2386,28 @@ Same branch, from `2dd045a1`, merged forward (joint round 16). Report: `reports/
 - **For the owner:**
   - the interossei's capacity: cadaver PCSA (and fail `sars2018`), or the in vivo moment;
   - check the thumb CMC's sense against `crisco2015`'s frame before more thumb work.
+
+## 2026-11-28 — Publish-readiness audit (audit lane): licences, restricted material, privacy, the Pages build, the merge path
+
+- **Report:** `reports/publish-readiness-2026-11-28.md`. Audit only; nothing pushed or published.
+- **Blockers:**
+  - `book.yml` cannot publish as written: its Pages upload follows the test steps. `decimate_bones.py --check` fails on the ulna that joint round 14 removed, and the workspace's 30 to 34 measurement tests fail by design. Proposed: publish from a job that needs only the book and labcheck.
+  - Three workflows deploy to the one Pages site; publishing this book replaces the education book (owner decision).
+  - The never-pushed history holds the staging trees removed on 2026-11-18, including the DBCLS terms-of-use PDF (owner decision: accept or rewrite before the first push). No share-alike, non-commercial, release-2.0 or release-3.0 file is in the branch's history.
+- **Clean:**
+  - no `local/` or OpenStax material; no Wikipedia citation; no secrets;
+  - the locally built wasm carries home paths, which a CI build would not;
+  - 0 broken internal links in 95 pages; built book 44 MB.
+- **Attribution fixed:**
+  - credit fields for `openarm_simtk`, `hong2021`, `kolz2021data`, `vanbeesel2025`, `veeger2024-4tu` and `shimawaki2019`;
+  - MULTIS's Cleveland Clinic copyright line and funding acknowledgement;
+  - `data.md` brought up to date (open data sets, vessels and laboratory surfaces, prefixes `i_` to `l_`, Rust crates);
+  - `<id>` placeholders in the MULTIS notes no longer break the sources page.
+- **Merge:** 1,176 commits ahead of `origin/main` (`66e76ca0`), 0 behind, so a fast-forward; 1,960 files; 164 MB packed.
+- **Checks:**
+  - `./book/build.sh` built (warnings: mdbook-katex built for mdBook 0.5.3; search index 12.5 MB);
+  - labcheck 109, 0 failed;
+  - `sources.py check` 2,151 ok, also with the local `extra-citations`;
+  - `arm_builder --check` passed (12 min 40 s debug, `-j 4`, 45 W);
+  - `decimate_bones.py --check` failed (above);
+  - the workspace tests were not run: no code was changed.
