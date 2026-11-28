@@ -14,9 +14,15 @@
 //! the vein, as a contact does:
 //!
 //! - the channel's **room** now: its built area, `π (r + sheath)²`, plus
-//!   the area its walls have moved out by since the bodies were built
-//!   (minus each face's movement along its built normal, times its built
-//!   area, over the station's length: [`WallReader::area_changes`]); the
+//!   the area its walls have moved out by since the reference shape (minus
+//!   each face's movement along its normal then, times its area then,
+//!   over the station's length: [`WallReader::area_changes`]). The
+//!   reference is the bodies' built shape unless [`WallReader::settle`]
+//!   takes the resting balance instead, which the measurements do: the
+//!   first balance moves walls that border one side of a channel by
+//!   millimetres, and such a wall cannot tell a squeeze from the body's
+//!   own shift. In a motion the same holds for a body carried by the
+//!   forearm, so the reading is validated in static states only; the
 //!   rest of the channel's round, where no body borders it (filler, fat,
 //!   septum, bone), is taken as still (judgement; the share of the round
 //!   the bodies make is printed by the measurement);
@@ -147,14 +153,18 @@ impl VeinBinding {
 /// vein's free lumen (its tube law with the interstitial pressure outside),
 /// else the pressure that holds the vein at the room's share of its
 /// reference area (`holding_pressure`: the venous pressure less the tube
-/// law's transmural pressure there, at most a few mmHg above the venous
-/// pressure however far the walls close).
+/// law's transmural pressure there). Once the room is below a tenth of the
+/// vein's zero-pressure lumen, vessels round 3's reading of "fully
+/// compressed" (`thalhammer2007`), the vein is shut and the pressure is
+/// held there: the walls then meet each other, which is contact, not the
+/// vein (judgement).
 pub fn held_pressure(law: &VenousTubeLaw, venous: f64, reference: f64, room: f64) -> f64 {
     let free = reference * law.area_ratio(venous - super::INTERSTITIAL);
     if room >= free {
         return super::INTERSTITIAL;
     }
-    let share = (room / reference).max(f64::EPSILON);
+    let shut = 0.1 * law.area(0.0) / law.area(law.reference_pressure);
+    let share = (room / reference).max(shut);
     holding_pressure(law, venous, share)
         .unwrap_or(super::INTERSTITIAL)
         .max(super::INTERSTITIAL)
@@ -228,6 +238,41 @@ impl WallReader {
             .map(|b| arm.tissue.surface_positions(b))
             .collect();
         Ok(Self { recoveries, built })
+    }
+
+    /// Takes the arm's present shape as the channels' measured one: the
+    /// resting balanced shape, where the veins have their measured size
+    /// (the atlas's built shape is not a balance: the first balance moves
+    /// the walls by millimetres; judgement, see the report). Returns each
+    /// station's room in the present shape as a share of its built room
+    /// (1 where a station has no wall), before it is reset.
+    pub fn settle(
+        &mut self,
+        veins: &VeinSet,
+        binding: &VeinBinding,
+        arm: &TissueArm,
+    ) -> Result<Vec<Vec<f64>>, VeinError> {
+        let changes = Self::area_changes(veins, binding, arm, &self.built)?;
+        let shares = veins
+            .veins
+            .iter()
+            .zip(&changes)
+            .map(|(vein, changes)| {
+                vein.radii
+                    .iter()
+                    .zip(changes)
+                    .map(|(r, change)| {
+                        let reach = r + super::SHEATH;
+                        let built = std::f64::consts::PI * reach * reach;
+                        (built + change) / built
+                    })
+                    .collect()
+            })
+            .collect();
+        self.built = (0..arm.bodies.len())
+            .map(|b| arm.tissue.surface_positions(b))
+            .collect();
+        Ok(shares)
     }
 
     /// Every station's position and outside pressure in the arm's present

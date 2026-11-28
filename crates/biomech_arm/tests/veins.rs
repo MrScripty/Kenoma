@@ -186,6 +186,48 @@ fn epicondylar_height() -> Result<f64, Box<dyn std::error::Error>> {
     Ok(0.5 * (heights[0] + heights[1]))
 }
 
+/// Brings the elbow's bodies to rest (every body at the resting 0.02) and
+/// takes that balance as the channels' measured shape
+/// (`WallReader::settle`), printing how far the first balance moved the
+/// channels' walls from the built shape.
+fn settle_at_rest(
+    elbow: &mut TissueElbow,
+    reader: &mut biomech_arm::veins::WallReader,
+    veins: &VeinSet,
+    binding: &VeinBinding,
+) -> TestResult {
+    let rest: Vec<f64> = elbow
+        .bodies
+        .bodies
+        .iter()
+        .map(|_| elbow.activations[0].min(0.02))
+        .collect();
+    let angle = elbow.q;
+    elbow.bring(angle, &rest, 0.01)?;
+    let shares = reader.settle(veins, binding, &elbow.bodies)?;
+    for ((vein, readings), shares) in veins.veins.iter().zip(&binding.readings).zip(&shares) {
+        let mut on: Vec<f64> = readings
+            .iter()
+            .zip(shares)
+            .filter(|(r, _)| matches!(r, biomech_arm::veins::Reading::Walls { .. }))
+            .map(|(_, s)| *s)
+            .collect();
+        if on.is_empty() {
+            continue;
+        }
+        on.sort_by(f64::total_cmp);
+        println!(
+            "  {}: the resting balance leaves its wall stations {:.2} to {:.2} (median {:.2}) of \
+             their built room",
+            vein.channel.name,
+            on[0],
+            on[on.len() - 1],
+            on[on.len() / 2]
+        );
+    }
+    Ok(())
+}
+
 /// Vessels round 4: the deep veins on their channels' walls in the labelled
 /// volume's bodies (`surfaces=volume`, `tissue-volume.json`'s
 /// `channel_walls`), each station's outside pressure the normal traction of
@@ -293,9 +335,9 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
             }
         );
     }
-    // made in the built shape: the channels' room is measured from it
-    let reader = WallReader::new(&elbow.bodies, &binding)?;
+    let mut reader = WallReader::new(&elbow.bodies, &binding)?;
     elbow.start()?;
+    settle_at_rest(&mut elbow, &mut reader, &veins, &binding)?;
     let supine = veins.clone().with_venous(VenousPressure::supine());
     let mut resting: Option<(f64, f64)> = None;
     for level in levels {
@@ -463,7 +505,7 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
     )?;
     let veins = VeinSet::atlas()?.with_venous(VenousPressure::supine());
     let binding = VeinBinding::from_walls(&veins, &elbow.bodies, &tissue.channel_walls)?;
-    let reader = WallReader::new(&elbow.bodies, &binding)?;
+    let mut reader = WallReader::new(&elbow.bodies, &binding)?;
     let site = epicondylar_height()? + 0.05;
     let at_site: Vec<usize> = veins.veins[..2]
         .iter()
@@ -478,6 +520,7 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
         })
         .collect();
     elbow.start()?;
+    settle_at_rest(&mut elbow, &mut reader, &veins, &binding)?;
     let angle = elbow.q;
     for level in levels {
         let activations: Vec<f64> = elbow
