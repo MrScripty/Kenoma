@@ -54,6 +54,19 @@ struct Variant {
     /// ruling of 2026-11-19 (variant `sizes-atlas`).
     #[serde(default)]
     atlas_sizes: bool,
+    /// Hand H2g: moment arms of `[[hand.intrinsics]]` entries replaced, by
+    /// joint (the entry's other moment arms kept).
+    #[serde(default)]
+    hand_arms: Vec<HandArmChange>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HandArmChange {
+    muscle: String,
+    arms_mm: std::collections::BTreeMap<String, f64>,
+    source: String,
+    locator: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -131,6 +144,29 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 source: change.source.clone(),
                 locator: change.locator.clone(),
             });
+        }
+        for change in &variant.hand_arms {
+            let intrinsic = spec
+                .hand
+                .as_mut()
+                .and_then(|hand| hand.intrinsics.iter_mut().find(|m| m.name == change.muscle))
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "variant `{}`: spec.toml has no hand intrinsic `{}`",
+                        variant.name, change.muscle
+                    ))
+                })?;
+            for (joint, arm) in &change.arms_mm {
+                if !intrinsic.arms_mm.contains_key(joint) {
+                    return Err(BuildError::Spec(format!(
+                        "variant `{}`: {} has no moment arm at {joint}",
+                        variant.name, change.muscle
+                    )));
+                }
+                intrinsic.arms_mm.insert(joint.clone(), *arm);
+            }
+            intrinsic.source = change.source.clone();
+            intrinsic.note = format!("Variant `{}`: {}", variant.name, change.locator);
         }
         let (mut definition, skeleton, built) = crate::arm_definition(atlas, &spec)?;
         let out = arm_directory.join("variants").join(&variant.name);
