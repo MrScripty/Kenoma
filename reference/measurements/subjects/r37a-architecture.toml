@@ -1,0 +1,112 @@
+# Subject and method records for the tables added by research lane R37a (2026-11-28;
+# docs/plans/accurate-arm-baseline/reports/r37a-architecture.md). Schema: README.md beside this file.
+
+[jacobson1992]
+source = "jacobson1992"
+tables = ["b_r37a_series_at_2p7um"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "9 cadaver upper limbs; 180 muscles of 20 kinds (Methods p. 805); n 9 for APL and EPB (Table I)"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "In situ formalin fixation of cadaver upper extremities, as reported for the forearm muscles (lieber1990, lieber1992); fixation posture not restated."
+method_class = ["cadaver muscle architecture"]
+method_detail = "Muscle length, mass, surface pennation, fibre-bundle length and laser-diffraction sarcomere length after Sacks and Roy; normalising sarcomere length not printed (2.2 um derived from holzbaur2005's renormalisation and the cited method)."
+basis = "Methods p. 805 and Table I p. 806 of the scanned laboratory PDF through the Internet Archive, read 2026-11-28 by R37a from page images."
+
+[friden2001deltoid]
+source = "friden2001deltoid"
+tables = ["b_r37a_series_at_2p7um", "k_multi_triceps_r14a"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 deltoids and 10 triceps; 7 for fibre lengths (3 excluded for poor fixation, Table 2 footnote)"
+subject_type = ["cadaveric fresh"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Fresh cadavers fixed by high-pressure perfusion of 10 % buffered formaldehyde through the carotid artery over about 3 days; joint posture during fixation not stated."
+method_class = ["cadaver muscle architecture"]
+method_detail = "Three fibre bundles (5-50 fibres) per muscle from proximal, middle and distal regions; dial calipers; laser-diffraction sarcomere length (first order); muscle and fibre lengths normalised to 2.5 um; surface pennation by goniometer; PCSA with density 1.056 g/cm3."
+basis = "Methods pp. 148-149 and Table 2 p. 151 of the laboratory PDF through the Internet Archive, read 2026-11-28 by R37a. Replaces the abstract-only record proposed in R14a section 6 (moved here from muscle-tendon-and-body.toml), which gave the specimens as embalmed: the paper says fresh cadavers perfusion-fixed."
+
+[viladieguez2026]
+source = "viladieguez2026"
+tables = ["b_r37a_series_at_2p7um"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = "12 middle-aged shoulders (per-muscle n not stated); the paper's 20 elderly shoulders are ward2006cuff's data and are not in this table"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 50, sd = 6, min = "not reported", max = "not reported" }
+height_m = { mean = 1.708, sd = 0.114, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 73.4, sd = 11.0, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 5, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Shoulders positioned at 0 deg abduction, 0 deg flexion and 0 deg lateral rotation; immersed in 10 % buffered formaldehyde for 72 h or perfusion-fixed by gravity feed."
+method_class = ["cadaver muscle architecture"]
+method_detail = "Fibre bundles of about 10-20 fibres, three per region; laser-diffraction sarcomere length; fibre and muscle lengths normalised to 2.7 um; surface pennation; PCSA; mean +/- SE."
+basis = "Methods and Table 1 of the PMC author manuscript (PMC13814345), read 2026-11-28 through two text extractions (R37a helper and lane)."
+
+[langenderfer2006]
+source = "langenderfer2006"
+tables = ["b_r37a_series_at_2p7um"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 shoulders (humerus-scapula specimens)"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 3, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Frozen at -20 C about 2 weeks, thawed 24 h; rigor assumed with the humerus in neutral rotation and 10 deg abduction; lengths measured fresh immediately after dissection; muscles then fixed in 20 % neutral buffered formalin for 1 week."
+method_class = ["cadaver muscle architecture"]
+method_detail = "Caliper muscle and fascicle lengths on fresh muscle; fascicles dissected from the fixed muscle interior for laser-diffraction sarcomere length (45 per sub-region); optimal fascicle length = fresh fascicle length x 2.8 um / sarcomere length."
+basis = "Methods and Table 2 of the PMC author manuscript (PMC1540460), read 2026-11-28 through two text extractions (R37a helper and lane)."
+
+[llewellyn2008]
+source = "llewellyn2008"
+tables = ["b_r37a_series_at_2p7um"]
+provenance = "primary"
+read = "full"
+n_subjects = 3
+n_specimens = "3 healthy adults; 7-17 imaging trials per posture"
+subject_type = ["living"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy"
+preparation = "Forearm and wrist braced (angles not stated), fingers free; fingers held fully flexed and fully extended."
+method_class = ["in vivo imaging"]
+method_detail = "Second-harmonic-generation microendoscopy through a 350 um probe inserted by a 20-gauge needle into the proximal extensor digitorum; sarcomere length from the autocorrelation of line scans."
+basis = "Results, Methods and Fig. 4 legend of the authors' laboratory PDF, read 2026-11-28 by R37a."
