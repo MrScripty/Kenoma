@@ -527,3 +527,139 @@ value = "Keep the adopted curve; if refitted, make active force reach zero near 
 basis = "Chosen: the filament-overlap bound (gokhin2012, full text) and the broader fibre curves (gollapudi2009, abstract) disagree; only fibre lengths beyond 1.5 L0 are affected."
 population = "4 living patients (shoulder arthroplasty biopsies; gokhin2012)."
 changes = "Only muscles stretched beyond 1.5 L0: the long-length ends of fibre_lengths_stay_within_reach_over_the_ranges_of_motion and shoulder_fibre_lengths_over_the_ranges_of_motion, and strength at the ends of each range."
+
+# Vessels round 3 (reports/vessels-round3.md): the brachial venae comitantes' calibre and the veins' tube law.
+
+[[parameter]]
+key = "code:tools/meshes/repair_bp3d_vessels.py::BRACHIAL_VEIN"
+value = 2.8159
+unit = "mm"
+quantity = "Lumen diameter of each brachial vena comitans 5 cm above the epicondylar line (the medial atlas vein scaled to it there, the lateral generated vein at it throughout)"
+derivation = "pooled"
+how = "Subject-weighted mean of the two full-text measurements: shima1992's 2.7 mm at site A' (59 sides, the two sides' SDs pooled, 0.75 mm) and decastrosantos2019's 3.5 mm (10 patients); pooled SD with the between-study spread 0.80 mm."
+why = "Research beats the atlas (5.35 mm median of stations); the default is the mean of the measured distribution."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "shima1992"
+value = "2.7 +/- 0.8 mm (right), 2.7 +/- 0.7 mm (left) at A'; 2.6 / 2.5 +/- 0.9 on the epicondylar line"
+subjects = "31 embalmed cadavers, 59 sides (of 52: 43 M 9 F, 19-95 y, mean 62.3)"
+method = "inner circumference of a 2-3 mm ring under a stereo microscope, diameter = circumference / pi"
+used = true
+[[parameter.candidates]]
+source = "decastrosantos2019"
+value = "3.5 +/- 0.77 mm"
+subjects = "10 living haemodialysis patients (6 M 4 F, 8-74 y, mean 37.5)"
+method = "preoperative colour duplex mapping; posture, tourniquet and level not reported"
+used = true
+[[parameter.candidates]]
+source = "kadiwar2021"
+value = "median 2.8 mm"
+subjects = "63 healthy volunteers"
+method = "portable ultrasound (preprint abstract)"
+note = "cross-check only"
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::oue2017_brachial"
+value = 0.0
+unit = "A0 3.6092 mm2, dA 4.5331 mm2, pc 21.552 mmHg, cs 0.00677 mm2/mmHg"
+quantity = "A vein's distension branch: lumen area against transmural pressure from 0 up, A(p) = A0 + dA tanh(p/pc) + cs p, used as a ratio to the area at the reference pressure"
+derivation = "pooled"
+how = "Least-squares fit (rms 0.031 mm2) to the subject-weighted mean of oue2017's two resting brachial-vein curves (Fig. 2A CON, 8 men; Fig. 3A Rest, 13 adults), 10-58 mmHg, read off the figures by tools/research/vessels3/oue2017_tube_law.py."
+why = "The only measured pressure-area curve of a single arm vein; Shapiro's power law does not follow it."
+evidence = "one source"
+[[parameter.candidates]]
+source = "oue2017"
+value = "CSA 5.7 to 10.3 mm2 (men) and 5.7 to 7.4 mm2 (mixed) from 10 to 58 mmHg cuff pressure"
+subjects = "21 healthy young adults (11 M 10 F, about 21.5 y), semi-recumbent or supine, at rest"
+method = "B-mode 5-6 cm above the elbow during cuff deflation at 1 mmHg/s"
+cohort = "oue2017"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::thalhammer_collapse_stiffness"
+value = 0.0841
+unit = "mmHg"
+quantity = "K_p of the collapse branch, A(p) = A(0) (1 - p/K_p)^(-2/3) for p < 0"
+derivation = "calibrated"
+how = "Set so that the lumen is at 10 % of its zero-pressure area (judgement: 'fully compressed' on ultrasound) 3.5 cmH2O below zero transmural pressure: the one-SD agreement of the compressing probe pressure with the venous pressure in thalhammer2007."
+why = "No arm-vein tube law through collapse is published; the exponent -3/2 is Shapiro's (lotti2024, toro2022)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "thalhammer2007"
+value = "compression pressure against central venous pressure: bias -0.1 +/- 3.5 cmH2O"
+subjects = "50 ICU patients; healthy subjects against invasive forearm venous pressure (r 0.95)"
+method = "controlled compression sonography at the forearm (abstract)"
+used = true
+[[parameter.candidates]]
+source = "bassez2001"
+value = "six-parameter law through collapse (not read)"
+subjects = "living human leg veins"
+method = "abstract only"
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::REFERENCE_VENOUS_PRESSURE_MMHG"
+value = 11.3
+unit = "mmHg"
+quantity = "Resting antecubital venous pressure, supine, arm at heart level: the pressure at which a vein has its measured (reference) size"
+derivation = "direct"
+how = "As printed."
+why = "The one value found with the posture stated."
+evidence = "one source"
+[[parameter.candidates]]
+source = "shoemaker1999"
+value = "11.3 +/- 1.9 mmHg supine; 4.55 +/- 1.3 at 70 deg head-up tilt"
+subjects = "6 adults"
+method = "antecubital venous catheter, arm at heart level (abstract)"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/channel.rs::upright"
+value = 4.55
+unit = "mmHg"
+quantity = "Antecubital venous pressure upright (70 deg head-up tilt), arm at heart level"
+derivation = "direct"
+how = "As printed."
+why = "The tissue model's arm hangs, so the upright pressure plus the column below the shoulder is the veins' pressure."
+evidence = "one source"
+[[parameter.candidates]]
+source = "shoemaker1999"
+value = "4.55 +/- 1.3 mmHg"
+subjects = "6 adults"
+method = "antecubital venous catheter (abstract)"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/veins.rs::REACH"
+value = 2.0
+unit = "mm"
+quantity = "How far beyond a vein's wall and sheath a body's surface counts as the channel's wall"
+derivation = "chosen"
+how = "About two voxels of the volume (1 mm)."
+why = "No measurement; the surfaces of the atlas bodies lie near but not on the vessels."
+evidence = "constructed only"
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/veins.rs::INSIDE_FILL"
+value = 0.5
+unit = "1"
+quantity = "Share of tissue in a lattice cube for a vein station there to count as inside the body"
+derivation = "chosen"
+how = "Half."
+why = "A rule of this project."
+evidence = "constructed only"
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/veins.rs::INTERSTITIAL"
+value = 0.0
+unit = "mmHg"
+quantity = "Pressure outside a vein with no tissue body near it"
+derivation = "direct"
+how = "The wick value."
+why = "The subcutaneous interstitial pressure by wick; micropuncture gives -3.1 mmHg."
+evidence = "one source"
+[[parameter.candidates]]
+source = "wiig1983"
+value = "0.0 mmHg (wick), -3.1 mmHg (micropuncture)"
+subjects = "skin (abstract)"
+method = "wick and micropipette"
+used = true

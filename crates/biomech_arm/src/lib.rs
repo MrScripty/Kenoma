@@ -15,13 +15,14 @@ pub mod capsule;
 pub mod carpus;
 pub mod cartilage_layers;
 pub mod definition;
+pub mod druj_laxity;
 pub mod elbow_incongruity;
 pub mod elbow_layers;
 pub mod elbow_seating;
-pub mod druj_laxity;
 pub mod forearm_paths;
 pub mod girdle;
 pub mod grasp;
+pub mod hand;
 pub mod ligament_solids;
 pub mod nerves;
 pub mod radial_play;
@@ -41,6 +42,7 @@ pub mod tissue_recording;
 pub mod tissue_stress;
 pub mod tissue_surfaces;
 pub mod tissue_viscoelastic;
+pub mod veins;
 
 pub use girdle::Girdle;
 use girdle::{carry_on_girdle, girdle_link, girdle_skeleton};
@@ -50,7 +52,7 @@ use biomech::model::{Model, Muscle, Tendon};
 use biomech::multibody::{Joint, Kinematics, LinkSpec, Multibody, MultibodyError};
 use biomech::muscle::curves::ForceVelocity;
 use biomech::muscle::unit::MuscleParameters;
-use biomech::path::{MusclePath, PathError, PathPoint, PathWrap};
+use biomech::path::{Cam, MusclePath, PathError, PathPart, PathPoint, PathWrap};
 use biomech::spatial::rotation_about;
 use biomech::wrap::{Obstacle, Sense};
 use nalgebra::{DVector, Matrix3, Vector3};
@@ -97,6 +99,8 @@ pub enum ArmError {
     UnknownLandmark(String),
     #[error("grasp: {0}")]
     Grasp(String),
+    #[error("hand: {0}")]
+    Hand(String),
     #[error("the arm has no muscle `{0}`")]
     UnknownMuscle(String),
     #[error(transparent)]
@@ -268,7 +272,22 @@ fn body_links(
 }
 
 fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath, ArmError> {
-    path_on(&muscle.name, &muscle.points, &muscle.wraps, bodies)
+    let path = path_on(&muscle.name, &muscle.points, &muscle.wraps, bodies)?;
+    if muscle.parts.is_empty() {
+        return Ok(path);
+    }
+    let parts = muscle
+        .parts
+        .iter()
+        .map(|part| {
+            Ok(PathPart {
+                share: part.share,
+                offset: part.offset,
+                path: path_on(&muscle.name, &part.points, &part.wraps, bodies)?,
+            })
+        })
+        .collect::<Result<Vec<_>, ArmError>>()?;
+    Ok(path.with_parts(parts))
 }
 
 /// A path over the skeleton from points and wrapping surfaces given in the
@@ -302,6 +321,7 @@ pub fn path_on(
         WrapSense::Shortest => Sense::Shortest,
     };
     let mut wraps = Vec::with_capacity(path_wraps.len());
+    let mut cams = Vec::new();
     for wrap in path_wraps {
         let body = find(&wrap.body)?;
         let obstacle = match &wrap.surface {
@@ -318,7 +338,17 @@ pub fn path_on(
                 ends,
                 held,
                 friction: _,
+                cam,
             } => {
+                if let Some(found) = cam {
+                    let [a, b, c] = found.moment_arm;
+                    cams.push(Cam {
+                        wrap: wraps.len(),
+                        zero: vector(&found.zero).normalize(),
+                        extra: [c - found.pulley, b, a],
+                        range: found.range,
+                    });
+                }
                 let point = vector(point) - body.reference_origin;
                 let axis = vector(axis).normalize();
                 let radius = positive(owner, "a wrapping cylinder's radius", *radius)?;
@@ -390,10 +420,12 @@ pub fn path_on(
             obstacle,
         });
     }
-    MusclePath::with_wraps(points, wraps).map_err(|source| ArmError::Path {
-        muscle: owner.into(),
-        source,
-    })
+    MusclePath::with_wraps(points, wraps)
+        .and_then(|path| path.with_cams(cams))
+        .map_err(|source| ArmError::Path {
+            muscle: owner.into(),
+            source,
+        })
 }
 
 impl ArmDefinition {
@@ -799,6 +831,11 @@ impl Arm {
         let held = grasp::held_elements(&arm)?;
         if !held.is_empty() {
             arm.model = arm.model.with_elements(held);
+        }
+        // The digits' own joint moments (hand stage H2, `ArmDefinition::with_hand`).
+        let capsules = hand::passive_elements(&arm)?;
+        if !capsules.is_empty() {
+            arm.model = arm.model.with_elements(capsules);
         }
         Ok(arm)
     }

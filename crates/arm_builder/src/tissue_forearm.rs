@@ -1,0 +1,559 @@
+//! Lane T, stage F0: the staged forearm bodies (`models/arm/tissue-forearm.json`)
+//! and the interface law of every pair of neighbouring bodies
+//! (`models/arm/tissue-interfaces.toml`, report R22b section 4).
+//!
+//! A forearm muscle's body ends at its musculotendinous junction and its
+//! tendon runs on as a line through the retinacula to its insertion
+//! (`biomech::tissue::tendon_line`). For each muscle of the hand-written
+//! `models/arm/tissue-forearm-spec.toml` this step takes its atlas surface,
+//! finds the place on its line muscle's path (in the atlas pose) the
+//! measured length of free tendon short of the insertion, cuts the surface
+//! there square to the path and closes the cut with a flat cap. The cap is
+//! the body's end, which its tendon line pulls; the origin is where the
+//! surface lies on the bone named, by the rule of `tissue-spec.toml`.
+//!
+//! The bodies are staged: written beside the committed `tissue.json`, not
+//! into it, and built only when a run asks for them (the owner's rule: a
+//! part is staged until it is validated, then on by default). With them go
+//! the laws of the interface table's pairs whose two bodies are then built.
+//! Their surfaces are not relaxed against the nine committed bodies (the
+//! relaxation would move those); the report gives the overlap left.
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use biomech::geometry::mesh::TriangleMesh;
+use biomech::model::Tendon;
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::tissue_definition::{
+    AttachedTo, AttachmentDefinition, PairLaw, PairLawDefinition, StagedBodies,
+    TendonLineDefinition, TissueDefinition, TissueMuscleDefinition, TISSUE_SCHEMA,
+};
+use biomech_arm::Arm;
+use nalgebra::Vector3;
+use serde::Deserialize;
+
+use crate::atlas::Atlas;
+use crate::surface::{Bone, Surface};
+use crate::tissue::{as_written, main_part, rounded, surface_definition, write_json, Sizes};
+use crate::{emit, read, BuildError};
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ForearmSpec {
+    muscles: Vec<StagedSpec>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StagedSpec {
+    name: String,
+    surface: String,
+    /// The bone the origin lies on (an obstacle of `tissue.json`).
+    origin: String,
+    /// The bone the tendon inserts on and the arm's body that carries it.
+    insertion: InsertionSpec,
+    /// The edge of the body's own cubes, in millimetres.
+    cube_edge_mm: f64,
+    cube_edge_note: String,
+    tendon_line: TendonLineSpec,
+    #[serde(default)]
+    note: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InsertionSpec {
+    bone: String,
+    body: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TendonLineSpec {
+    /// Free tendon from the junction to the insertion, in millimetres.
+    from_insertion_mm: f64,
+    source: String,
+    note: String,
+}
+
+/// `tissue-interfaces.toml`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InterfaceTable {
+    /// The table's labels for the bodies, by the arm's muscle names.
+    names: Vec<NameSpec>,
+    pairs: Vec<PairSpec>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NameSpec {
+    label: String,
+    muscle: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PairSpec {
+    first: String,
+    second: String,
+    /// Shared area in the atlas pose (R22b section 4.3), cm².
+    area_cm2: f64,
+    law: PairLaw,
+    #[serde(default)]
+    bonded_near_origin_mm: Option<f64>,
+    source: String,
+    note: String,
+}
+
+/// The part of `mesh` on the side of the plane through `point` that
+/// `normal` points to, closed by a flat cap over the cut (a fan from the
+/// centre of each loop of the cut), and the indices of the cap's vertices.
+/// Vertices that lie within `clearance` of the plane are moved off it first
+/// (by shifting the plane), so that no sliver is made.
+pub fn cut(
+    mesh: &TriangleMesh,
+    point: &Vector3<f64>,
+    normal: &Vector3<f64>,
+    clearance: f64,
+) -> Result<(TriangleMesh, Vec<usize>, usize), BuildError> {
+    let normal = normal
+        .try_normalize(1e-12)
+        .ok_or_else(|| BuildError::Atlas("a cut needs a direction".into()))?;
+    let mut offset = 0.0;
+    let side = |offset: f64| -> Vec<f64> {
+        mesh.vertices()
+            .iter()
+            .map(|v| normal.dot(&(v - point)) - offset)
+            .collect()
+    };
+    let mut distance = side(offset);
+    for _ in 0..50 {
+        if distance.iter().all(|d| d.abs() >= clearance) {
+            break;
+        }
+        offset += clearance;
+        distance = side(offset);
+    }
+    if distance.iter().any(|d| d.abs() < clearance) {
+        return Err(BuildError::Atlas(
+            "no plane near the cut clears the vertices".into(),
+        ));
+    }
+    let mut vertices: Vec<Vector3<f64>> = Vec::new();
+    let mut kept = vec![u32::MAX; mesh.vertices().len()];
+    for (index, vertex) in mesh.vertices().iter().enumerate() {
+        if distance[index] > 0.0 {
+            kept[index] = vertices.len() as u32;
+            vertices.push(*vertex);
+        }
+    }
+    let mut crossing = std::collections::BTreeMap::new();
+    let mut cross = |a: u32, b: u32, vertices: &mut Vec<Vector3<f64>>| -> u32 {
+        let key = (a.min(b), a.max(b));
+        *crossing.entry(key).or_insert_with(|| {
+            let (va, vb) = (mesh.vertices()[a as usize], mesh.vertices()[b as usize]);
+            let (da, db) = (distance[a as usize], distance[b as usize]);
+            vertices.push(va + (vb - va) * (da / (da - db)));
+            (vertices.len() - 1) as u32
+        })
+    };
+    let mut triangles: Vec<[u32; 3]> = Vec::new();
+    // Edges of the cap, each the reverse of the kept surface's new edge.
+    let mut cap_edges: Vec<(u32, u32)> = Vec::new();
+    for corners in mesh.triangles() {
+        let inside = corners.map(|c| distance[c as usize] > 0.0);
+        let count = inside.iter().filter(|&&i| i).count();
+        match count {
+            3 => triangles.push(corners.map(|c| kept[c as usize])),
+            0 => {}
+            _ => {
+                // Turn the triangle so that its odd corner comes first.
+                let odd = (0..3)
+                    .find(|&k| inside[k] != inside[(k + 1) % 3] && inside[k] != inside[(k + 2) % 3])
+                    .ok_or_else(|| BuildError::Atlas("a cut triangle has no odd corner".into()))?;
+                let [a, b, c] = [corners[odd], corners[(odd + 1) % 3], corners[(odd + 2) % 3]];
+                let ab = cross(a, b, &mut vertices);
+                let ca = cross(c, a, &mut vertices);
+                if count == 1 {
+                    // a kept, b and c cut away.
+                    triangles.push([kept[a as usize], ab, ca]);
+                    cap_edges.push((ca, ab));
+                } else {
+                    // b and c kept, a cut away.
+                    let bc_b = kept[b as usize];
+                    let bc_c = kept[c as usize];
+                    triangles.push([ab, bc_b, bc_c]);
+                    triangles.push([ab, bc_c, ca]);
+                    cap_edges.push((ab, ca));
+                }
+            }
+        }
+    }
+    // Walk the cap's edges into loops and close each by a fan from its
+    // centre.
+    let mut next: std::collections::BTreeMap<u32, u32> = std::collections::BTreeMap::new();
+    for &(from, to) in &cap_edges {
+        if next.insert(from, to).is_some() {
+            return Err(BuildError::Atlas(
+                "the cut is not a set of simple loops".into(),
+            ));
+        }
+    }
+    let mut cap = Vec::new();
+    let mut loops = 0;
+    let mut seen = std::collections::BTreeSet::new();
+    for &(start, _) in &cap_edges {
+        if !seen.insert(start) {
+            continue;
+        }
+        let mut ring = vec![start];
+        let mut at = start;
+        loop {
+            at = *next
+                .get(&at)
+                .ok_or_else(|| BuildError::Atlas("the cut leaves an open edge".into()))?;
+            if at == start {
+                break;
+            }
+            seen.insert(at);
+            ring.push(at);
+        }
+        let centre: Vector3<f64> = ring
+            .iter()
+            .map(|&v| vertices[v as usize])
+            .sum::<Vector3<f64>>()
+            / ring.len() as f64;
+        let middle = vertices.len() as u32;
+        vertices.push(centre);
+        for (index, &from) in ring.iter().enumerate() {
+            let to = ring[(index + 1) % ring.len()];
+            triangles.push([middle, from, to]);
+        }
+        cap.extend(ring.iter().map(|&v| v as usize));
+        cap.push(middle as usize);
+        loops += 1;
+    }
+    let mesh = TriangleMesh::new(vertices, triangles)
+        .map_err(|error| BuildError::Atlas(format!("the cut surface: {error}")))?;
+    if !mesh.topology().is_closed_and_oriented() || mesh.signed_volume() <= 0.0 {
+        return Err(BuildError::Atlas("the cut surface is not closed".into()));
+    }
+    cap.sort_unstable();
+    Ok((mesh, cap, loops))
+}
+
+/// Where along the line muscle `name`'s path in the atlas pose the body is
+/// cut, `from_insertion` short of the insertion: the place, the path's
+/// direction there toward the origin, and the first point of the arm
+/// definition's path beyond it.
+fn cut_place(
+    assembled: &Arm,
+    arm: &ArmDefinition,
+    name: &str,
+    from_insertion: f64,
+) -> Result<(Vector3<f64>, Vector3<f64>, usize), BuildError> {
+    let index = assembled
+        .muscle(name)
+        .ok_or_else(|| BuildError::Spec(format!("the arm has no muscle `{name}`")))?;
+    let line = &assembled.model.muscles()[index];
+    let skeleton = assembled.model.skeleton();
+    let kinematics = skeleton
+        .kinematics(&assembled.reference_pose())
+        .map_err(|error| BuildError::Spec(format!("{name}: {error}")))?;
+    let points: Vec<Vector3<f64>> = line
+        .path
+        .points()
+        .iter()
+        .map(|p| kinematics.point(p.link, &p.location))
+        .collect::<Result<_, _>>()
+        .map_err(|error| BuildError::Spec(format!("{name}: {error}")))?;
+    let definition = arm
+        .muscles
+        .iter()
+        .find(|m| m.name == name)
+        .ok_or_else(|| BuildError::Spec(format!("the arm has no muscle `{name}`")))?;
+    // Length of the path beyond each point, to the insertion, with its
+    // wraps: the path from that point on.
+    let beyond = |first: usize| -> Result<f64, BuildError> {
+        if first + 1 == points.len() {
+            return Ok(0.0);
+        }
+        let wraps = line
+            .path
+            .wraps()
+            .iter()
+            .filter(|w| w.after_point >= first)
+            .map(|w| biomech::path::PathWrap {
+                after_point: w.after_point - first,
+                ..*w
+            })
+            .collect();
+        biomech::path::MusclePath::with_wraps(line.path.points()[first..].to_vec(), wraps)
+            .and_then(|path| path.length_in(&kinematics))
+            .map_err(|error| BuildError::Spec(format!("{name}: {error}")))
+    };
+    for first in 1..points.len() {
+        let (inner, outer) = (beyond(first)?, beyond(first - 1)?);
+        if from_insertion >= inner && from_insertion < outer {
+            if line.path.wraps().iter().any(|w| w.after_point == first - 1) {
+                return Err(BuildError::Spec(format!(
+                    "{name}: the junction falls in a span with a wrap ({} of the {} points)",
+                    first,
+                    definition.points.len()
+                )));
+            }
+            let toward_origin = (points[first - 1] - points[first]).normalize();
+            let at = points[first] + toward_origin * (from_insertion - inner);
+            return Ok((at, toward_origin, first));
+        }
+    }
+    Err(BuildError::Spec(format!(
+        "{name}: the path is shorter than {:.1} mm of free tendon",
+        from_insertion * 1e3
+    )))
+}
+
+/// Builds `tissue-forearm.json` and its report from the staged spec and the
+/// interface table, beside the committed `tissue.json` (read from
+/// `arm_directory`, which must be built first).
+pub fn build(
+    atlas: &Atlas,
+    arm_directory: &Path,
+    arm: &ArmDefinition,
+    sizes: &Sizes,
+    check: bool,
+) -> Result<(), BuildError> {
+    let spec: ForearmSpec =
+        toml::from_str(&read(&arm_directory.join("tissue-forearm-spec.toml"))?)?;
+    let table: InterfaceTable =
+        toml::from_str(&read(&arm_directory.join("tissue-interfaces.toml"))?)?;
+    let committed = TissueDefinition::from_json(&read(&arm_directory.join("tissue.json"))?)
+        .map_err(|error| BuildError::Spec(format!("tissue.json: {error}")))?;
+    let assembled = Arm::assemble(arm.clone(), Tendon::Rigid)
+        .map_err(|error| BuildError::Spec(format!("the arm for the staged bodies: {error}")))?;
+    let reach = committed.contact_reach;
+    let mut report = String::from(
+        "# Staged forearm bodies build report\n\nWritten by `cargo run -p arm_builder` \
+         (`tissue-forearm.json`, lane T stage F0). Do not edit.\n\n## Bodies\n\n",
+    );
+    let mut muscles = Vec::new();
+    for staged in &spec.muscles {
+        let whole = Surface::new(as_written(&atlas.mesh(&staged.surface)?, &staged.name)?);
+        let mesh = main_part(&whole)
+            .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", staged.name)))?;
+        let from_insertion = staged.tendon_line.from_insertion_mm * 1e-3;
+        let (at, toward_origin, first) = cut_place(&assembled, arm, &staged.name, from_insertion)?;
+        let (cut_mesh, cap, loops) = cut(&mesh, &at, &toward_origin, 2e-4)?;
+        let cut_mesh = as_written(&cut_mesh, &staged.name)?;
+        let surface = Surface::new(cut_mesh);
+        let bone = committed
+            .bones
+            .iter()
+            .find(|b| b.name == staged.origin)
+            .ok_or_else(|| {
+                BuildError::Spec(format!("{}: no bone `{}`", staged.name, staged.origin))
+            })?;
+        let bone_mesh = bone
+            .surface
+            .mesh()
+            .map_err(|error| BuildError::Atlas(format!("{}: {error}", bone.name)))?;
+        let origin = surface.touching(&Bone::new(&bone.name, vec![bone_mesh])?, reach);
+        if origin.is_empty() {
+            return Err(BuildError::Spec(format!(
+                "{}: its surface does not touch the {}",
+                staged.name, staged.origin
+            )));
+        }
+        let area = |vertices: &[usize]| vertices.iter().map(|&v| surface.area[v]).sum::<f64>();
+        // The line muscle's volume (its atlas surface, whole, at the size
+        // `spec.toml` gives it), which sets its peak force.
+        let factor = sizes.get(&staged.name).copied().unwrap_or(1.0);
+        let volume = rounded(mesh.signed_volume() * 1e6) / 1e6 * factor;
+        let body_volume = surface.mesh.signed_volume();
+        let _ = writeln!(
+            report,
+            "- **{}** ({}): cut {:.1} mm along its line short of the insertion ({}), square to \
+             the line, {loops} loop(s); cap {:.1} mm² over {} vertices; the body {:.2} cm³ of \
+             the whole surface's {:.2} cm³ (the line muscle's volume, at the size factor \
+             {factor}, {:.2} cm³, sets its peak force). Origin on the {}: {:.2} cm² over {} \
+             vertices (the surface within {} mm of the bone). Cubes of {} mm: {}",
+            staged.name,
+            staged.surface,
+            staged.tendon_line.from_insertion_mm,
+            staged.tendon_line.source,
+            area(&cap) * 1e6,
+            cap.len(),
+            body_volume * 1e6,
+            mesh.signed_volume() * 1e6,
+            volume * 1e6,
+            staged.origin,
+            area(&origin) * 1e4,
+            origin.len(),
+            reach * 1e3,
+            staged.cube_edge_mm,
+            staged.cube_edge_note
+        );
+        let indices = |vertices: &[usize]| vertices.iter().map(|&v| v as u32).collect();
+        muscles.push(TissueMuscleDefinition {
+            name: staged.name.clone(),
+            atlas_file: staged.surface.clone(),
+            volume,
+            surface: surface_definition(&surface.mesh),
+            origin: AttachmentDefinition {
+                on: AttachedTo::Bone {
+                    bone: bone.name.clone(),
+                    body: bone.body.clone(),
+                },
+                vertices: indices(&origin),
+                area: rounded(area(&origin)),
+                rule: format!(
+                    "the whole area within {} mm of the {}",
+                    reach * 1e3,
+                    bone.name
+                ),
+                enthesis: false,
+            },
+            insertion: AttachmentDefinition {
+                on: AttachedTo::TendonLine {
+                    bone: staged.insertion.bone.clone(),
+                    body: staged.insertion.body.clone(),
+                },
+                vertices: indices(&cap),
+                area: rounded(area(&cap)),
+                rule: format!(
+                    "the cap of the cut {} mm along the line short of the insertion ({})",
+                    staged.tendon_line.from_insertion_mm, staged.tendon_line.source
+                ),
+                enthesis: false,
+            },
+            held: Vec::new(),
+            held_tendon_of_origin_only: false,
+            internal_tendon: None,
+            matrix_transverse_ratio: None,
+            fascia: None,
+            tendon_line: Some(TendonLineDefinition {
+                first_point: first,
+                from_insertion: rounded(from_insertion),
+                source: staged.tendon_line.source.clone(),
+                note: staged.tendon_line.note.clone(),
+            }),
+            cube_edge: Some(staged.cube_edge_mm * 1e-3),
+        });
+        if !staged.note.is_empty() {
+            let _ = writeln!(report, "  {}", staged.note);
+        }
+    }
+    // The interface table's pairs whose bodies are all committed or staged
+    // and one of them staged.
+    let muscle_of = |label: &str| {
+        table
+            .names
+            .iter()
+            .find(|n| n.label == label)
+            .map(|n| n.muscle.clone())
+    };
+    let staged_names: Vec<&str> = muscles.iter().map(|m| m.name.as_str()).collect();
+    let known = |name: &str| staged_names.contains(&name) || committed.muscle(name).is_some();
+    let mut interfaces = Vec::new();
+    let _ = writeln!(
+        report,
+        "\n## Interfaces\n\n{} pairs in `tissue-interfaces.toml`; those of a staged body with \
+         another body:\n",
+        table.pairs.len()
+    );
+    for pair in &table.pairs {
+        let (Some(first), Some(second)) = (muscle_of(&pair.first), muscle_of(&pair.second)) else {
+            continue;
+        };
+        if !(known(&first) && known(&second))
+            || !(staged_names.contains(&first.as_str()) || staged_names.contains(&second.as_str()))
+        {
+            continue;
+        }
+        let _ = writeln!(
+            report,
+            "- {} / {} ({} cm²): {:?}{} ({})",
+            pair.first,
+            pair.second,
+            pair.area_cm2,
+            pair.law,
+            pair.bonded_near_origin_mm
+                .map_or(String::new(), |mm| format!(
+                    ", bonded within {mm} mm of the origin"
+                )),
+            pair.source
+        );
+        interfaces.push(PairLawDefinition {
+            first,
+            second,
+            law: pair.law,
+            bonded_near_origin: pair.bonded_near_origin_mm.map(|mm| mm * 1e-3),
+            source: pair.source.clone(),
+            note: pair.note.clone(),
+        });
+    }
+    let staged = StagedBodies {
+        schema: TISSUE_SCHEMA,
+        arm: arm.name.clone(),
+        muscles,
+        interfaces,
+    };
+    // The staged file must pass the reader's checks with every body added.
+    let names: Vec<&str> = staged.muscles.iter().map(|m| m.name.as_str()).collect();
+    committed
+        .with_staged(&staged, &names)
+        .map_err(|error| BuildError::Spec(format!("the staged bodies: {error}")))?;
+    let value = serde_json::to_value(&staged).map_err(BuildError::Serialize)?;
+    let mut json = String::new();
+    write_json(&value, 0, &mut json);
+    json.push('\n');
+    emit(&arm_directory.join("tissue-forearm.json"), &json, check)?;
+    emit(
+        &arm_directory.join("tissue-forearm-report.md"),
+        &report,
+        check,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cut_box_is_closed_by_its_cap_and_keeps_the_side_asked_for() -> Result<(), BuildError> {
+        // A unit cube cut at x = 0.3, keeping x > 0.3: a box 0.7 long.
+        let vertices: Vec<Vector3<f64>> = (0..8)
+            .map(|k| Vector3::new((k & 1) as f64, ((k >> 1) & 1) as f64, ((k >> 2) & 1) as f64))
+            .collect();
+        let triangles = vec![
+            [0, 2, 3],
+            [0, 3, 1],
+            [4, 5, 7],
+            [4, 7, 6],
+            [0, 1, 5],
+            [0, 5, 4],
+            [2, 6, 7],
+            [2, 7, 3],
+            [0, 4, 6],
+            [0, 6, 2],
+            [1, 3, 7],
+            [1, 7, 5],
+        ];
+        let cube = TriangleMesh::new(vertices, triangles)
+            .map_err(|error| BuildError::Atlas(error.to_string()))?;
+        let (part, cap, loops) = cut(&cube, &Vector3::new(0.3, 0.0, 0.0), &Vector3::x(), 1e-6)?;
+        assert_eq!(loops, 1);
+        assert!(
+            (part.signed_volume() - 0.7).abs() < 1e-12,
+            "{}",
+            part.signed_volume()
+        );
+        assert!(cap
+            .iter()
+            .all(|&v| (part.vertices()[v].x - 0.3).abs() < 1e-12));
+        assert!(part.vertices().iter().all(|v| v.x >= 0.3 - 1e-12));
+        Ok(())
+    }
+}

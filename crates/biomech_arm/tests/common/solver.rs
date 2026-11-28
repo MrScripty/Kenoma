@@ -20,6 +20,7 @@ use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{BalanceCap, StepControl, Wrist, ACTIVE};
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_surfaces::TissueSurfaces;
+use biomech_arm::veins::Veins;
 
 /// The ways of reaching the tissue's balance that change its path, named in
 /// `TISSUE_PATH` as a comma-separated list, each off unless named
@@ -172,6 +173,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("force-tolerance", _)) => {}
             Some(("line-muscles", _)) => {}
             Some(("wrist", _)) => {}
+            Some(("veins", _)) => {}
             None if item == "volume-tolerance" => {
                 path.newton.near.volume_scaled = Some(VOLUME_FLOOR)
             }
@@ -292,7 +294,30 @@ pub fn tissue_definition() -> Result<TissueDefinition, Box<dyn Error>> {
     if surfaces != TissueSurfaces::Atlas {
         println!("tissue surfaces: {surfaces:?}");
     }
-    Ok(surfaces.definition()?)
+    staged_forearm(surfaces.definition()?)
+}
+
+/// Lane T, stage F0's toggle `TISSUE_FOREARM`: the staged forearm bodies
+/// (`models/arm/tissue-forearm.json`) added to `definition`, by name
+/// (separated by commas), or `all`; unset or `none`, the definition as it
+/// is. With them come the interface laws of their pairs.
+pub fn staged_forearm(definition: TissueDefinition) -> Result<TissueDefinition, Box<dyn Error>> {
+    let wanted = std::env::var("TISSUE_FOREARM").unwrap_or_default();
+    if wanted.is_empty() || wanted == "none" {
+        return Ok(definition);
+    }
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../models/arm/tissue-forearm.json");
+    let text =
+        std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let staged = biomech_arm::tissue_definition::StagedBodies::from_json(&text)?;
+    let names: Vec<&str> = if wanted == "all" {
+        staged.muscles.iter().map(|m| m.name.as_str()).collect()
+    } else {
+        wanted.split(',').map(str::trim).collect()
+    };
+    println!("staged forearm bodies: {}", names.join(", "));
+    Ok(definition.with_staged(&staged, &names)?)
 }
 
 /// The floor of each node's share of the force tolerance under
@@ -356,6 +381,17 @@ pub fn wrist() -> Result<Wrist, Box<dyn Error>> {
     }
     println!("wrist in the controller: {wrist:?}");
     Ok(wrist)
+}
+
+/// Whether the deep veins are read from each recorded state as
+/// compressible channels (vessels round 3, `biomech_arm::veins::Veins`):
+/// `veins=channels` or `veins=off` (the default, until validated) in `TISSUE_PATH`. The
+/// model's anatomy, not the solver's path, so `legacy` does not change it;
+/// it changes nothing in the run.
+pub fn veins() -> Result<Veins, Box<dyn Error>> {
+    let list = items();
+    let (veins, _) = Veins::from_items(list.iter().map(String::as_str))?;
+    Ok(veins)
 }
 
 /// The cap on what a balance stopped by its energy test may leave

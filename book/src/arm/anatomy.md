@@ -111,7 +111,7 @@ The two muscles that move the shoulder most visibly by their names, biceps and t
 | triceps long | the shoulder ball; back of the elbow | 13.4 | 584 |
 | triceps lateral | back of the elbow | 9.0 | 847 |
 | triceps medial | back of the elbow | 8.5 | 443 |
-| anconeus | back of the elbow | 4.4 | 100 |
+| anconeus | back of the elbow | 4.4 | 126 |
 
 ## Muscles that turn the forearm
 
@@ -125,8 +125,8 @@ The two muscles that move the shoulder most visibly by their names, biceps and t
 |---|---|---|---|
 | pronator teres | front of the elbow; the shaft of the radius | 4.9 | 287 |
 | pronator teres ulnar | the shaft of the radius | 4.9 | 117 |
-| pronator quadratus | the shaft of the ulna | 2.8 | 137 |
-| supinator | the shaft of the radius | 3.3 | 201 |
+| pronator quadratus | the shaft of the ulna | 2.8 | 206 |
+| supinator | the shaft of the radius | 3.3 | 308 |
 
 Biceps is the strongest of the muscles that turn the palm up, and brachioradialis has a small leverage either way: about the forearm's axis they are as much in this group as in the last.
 
@@ -134,20 +134,20 @@ Biceps is the strongest of the muscles that turn the palm up, and brachioradiali
 
 The tendons of this group and the next cross the wrist close to the bones, most of them under bands of tissue that hold them there. In the model each tendon is held by a via point or two where the atlas shows it bound to the bones, and bends round one cylinder at the wrist, on the side of the wrist where the atlas draws it: in front of the axis of wrist flexion for a muscle that bends the wrist towards the palm, behind it for one that bends it back, and beside the axis of deviation for the four tendons that lie at the sides of the wrist. Most of these muscles start on one of the two epicondyles, close to the elbow's axis, and run straight past the elbow with no surface there; they have small actions at the elbow too.
 
-**The wrist's bending muscles.** Three start on the medial epicondyle by a shared tendon: **flexor carpi radialis**, which ends on the base of the second metacarpal; **palmaris longus**, which ends in the tough sheet of the palm; and **flexor carpi ulnaris**, which also has a second head from the olecranon and the back border of the ulna, and ends on the pisiform, a small round bone that lies in front of the other bones of the wrist ([Gray 1918, pp. 225 and 446–448](../appendix/sources.md#gray1918)). All three bend the wrist towards the palm and help bend the elbow; flexor carpi radialis also tilts the hand towards the thumb and helps turn the palm down, and flexor carpi ulnaris tilts it towards the little finger ([Gray 1918, p. 450](../appendix/sources.md#gray1918); [p. 330](../appendix/sources.md#gray1918)). In the model flexor carpi radialis runs so close to the forearm's axis that it hardly turns the palm at all, where measured arms gave it several millimetres of leverage ([Ettema et al. 1998, Table 2](../appendix/sources.md#ettema1998)). Flexor carpi ulnaris has two paths. Both run through the pisiform and on to the hand along the **pisohamate and pisometacarpal ligaments**, the continuations of its tendon from the pisiform to the hook of the hamate and to the base of the fifth metacarpal. Its volume is the one measured in living adults, 34.6 cm³ pooled from three MRI series ([Holzbaur et al. 2007, Table 2](../appendix/sources.md#holzbaur2007vol); [Smeulders et al. 2010](../appendix/sources.md#smeulders2010); [Greybe et al. 2013](../appendix/sources.md#greybe2013)), where the atlas draws 46.4 cm³. Its leverage about the tilt towards the little finger is 11.0 mm, against 11.7 mm (SD 4.2 mm) measured by tendon travel in ten wrists ([Garland et al. 2018](../appendix/sources.md#garland2018)). With the elbow fully bent and the wrist fully bent towards the palm, the fibres of flexor carpi radialis and palmaris longus are squeezed to about four tenths of their optimal length.
+**The wrist's bending muscles.** Three start on the medial epicondyle by a shared tendon: **flexor carpi radialis**, which ends on the base of the second metacarpal; **palmaris longus**, which ends in the tough sheet of the palm; and **flexor carpi ulnaris**, which also has a second head from the olecranon and the back border of the ulna, and ends on the pisiform, a small round bone that lies in front of the other bones of the wrist ([Gray 1918, pp. 225 and 446–448](../appendix/sources.md#gray1918)). All three bend the wrist towards the palm and help bend the elbow; flexor carpi radialis also tilts the hand towards the thumb and helps turn the palm down, and flexor carpi ulnaris tilts it towards the little finger ([Gray 1918, p. 450](../appendix/sources.md#gray1918); [p. 330](../appendix/sources.md#gray1918)). In the model flexor carpi radialis runs so close to the forearm's axis that it hardly turns the palm at all, where measured arms gave it several millimetres of leverage ([Ettema et al. 1998, Table 2](../appendix/sources.md#ettema1998)). Flexor carpi ulnaris has two paths. Both run through the pisiform and on to the hand along the **pisohamate and pisometacarpal ligaments**, the continuations of its tendon from the pisiform to the hook of the hamate and to the base of the fifth metacarpal. Like every muscle of the forearm, it takes its share of the forearm muscles' volume measured in ten young adults, 8.3 per cent ([Holzbaur et al. 2007, Table 2](../appendix/sources.md#holzbaur2007vol); see [Stage 3: the whole arm in one dimension](../muscle/whole-arm-1d.md)): 32.6 cm³, where the atlas draws 46.4 cm³. Three MRI series of living adults pooled by number give 34.6 cm³ ([Holzbaur et al. 2007, Table 2](../appendix/sources.md#holzbaur2007vol); [Smeulders et al. 2010](../appendix/sources.md#smeulders2010); [Greybe et al. 2013](../appendix/sources.md#greybe2013)). Its leverage about the tilt towards the little finger is 11.0 mm, against 11.7 mm (SD 4.2 mm) measured by tendon travel in ten wrists ([Garland et al. 2018](../appendix/sources.md#garland2018)). With the elbow fully bent and the wrist fully bent towards the palm, the fibres of flexor carpi radialis and palmaris longus are squeezed to about four tenths of their optimal length.
 
 **The wrist's straightening muscles.** **Extensor carpi radialis longus** starts on the lower part of the ridge above the lateral epicondyle, **extensor carpi radialis brevis** on the lateral epicondyle itself; they end on the bases of the second and third metacarpals. **Extensor carpi ulnaris** starts on the lateral epicondyle and on the back border of the ulna, runs in a groove beside the head of the ulna, and ends on the base of the fifth metacarpal ([Gray 1918, pp. 452 and 454](../appendix/sources.md#gray1918)). All three bend the wrist back. The two radial ones also tilt the hand towards the thumb, and the longer one may help bend the elbow; extensor carpi ulnaris tilts the hand towards the little finger ([Gray 1918, p. 456](../appendix/sources.md#gray1918)). In the model extensor carpi radialis longus is the one of the three with a cylinder in front of the elbow, because it starts well above the epicondyle, and its elbow leverage agrees with measurement. Its fibres and those of the short one shorten to a third and a half of their optimal length with the elbow fully bent and the wrist bent fully back and towards the thumb. Extensor carpi ulnaris has two paths, from the humerus and from the ulna. Its tendon lies so close to the axis of wrist flexion that in the model it bends the wrist towards the palm with the thumb up, where the measured tendon bent it back ([Garland et al. 2018, Table 1](../appendix/sources.md#garland2018)).
 
 | Path | Bends round | Optimal fibre length (cm) | Maximum isometric force (N) |
 |---|---|---|---|
-| flexor carpi radialis | front of the wrist | 6.3 | 205 |
-| palmaris longus | front of the wrist | 6.4 | 144 |
-| flexor carpi ulnaris | front of the wrist | 5.1 | 224 |
-| flexor carpi ulnaris ulnar | front of the wrist | 5.1 | 175 |
-| extensor carpi radialis longus | front of the elbow; back of the wrist | 8.1 | 183 |
-| extensor carpi radialis brevis | back of the wrist | 5.9 | 197 |
-| extensor carpi ulnaris | the side of the wrist, at the little finger | 4.1 | 147 |
-| extensor carpi ulnaris ulnar | the side of the wrist, at the little finger | 4.1 | 91 |
+| flexor carpi radialis | front of the wrist | 6.3 | 285 |
+| palmaris longus | front of the wrist | 6.4 | 80 |
+| flexor carpi ulnaris | front of the wrist | 5.1 | 211 |
+| flexor carpi ulnaris ulnar | front of the wrist | 5.1 | 164 |
+| extensor carpi radialis longus | front of the elbow; back of the wrist | 8.1 | 239 |
+| extensor carpi radialis brevis | back of the wrist | 5.9 | 189 |
+| extensor carpi ulnaris | the side of the wrist, at the little finger | 4.1 | 132 |
+| extensor carpi ulnaris ulnar | the side of the wrist, at the little finger | 4.1 | 81 |
 
 ## Muscles that move the fingers and thumb
 
@@ -159,16 +159,16 @@ These muscles start in the forearm and send their tendons to the fingers and the
 
 | Path | Bends round | Optimal fibre length (cm) | Maximum isometric force (N) |
 |---|---|---|---|
-| flexor digitorum superficialis | front of the wrist | 7.5 | 371 |
-| flexor digitorum superficialis radial | front of the wrist | 7.5 | 130 |
-| flexor digitorum profundus | front of the wrist | 7.9 | 403 |
-| flexor pollicis longus | front of the wrist | 5.5 | 58 |
-| extensor digitorum | back of the wrist | 6.8 | 252 |
-| extensor digiti minimi | back of the wrist | 6.8 | 58 |
-| extensor indicis | back of the wrist | 5.9 | 30 |
-| extensor pollicis longus | back of the wrist | 5.4 | 54 |
-| extensor pollicis brevis | the side of the wrist, at the thumb | 3.7 | 58 |
-| abductor pollicis longus | the side of the wrist, at the thumb | 3.8 | 246 |
+| flexor digitorum superficialis | front of the wrist | 7.5 | 375 |
+| flexor digitorum superficialis radial | front of the wrist | 7.5 | 132 |
+| flexor digitorum profundus | front of the wrist | 7.9 | 600 |
+| flexor pollicis longus | front of the wrist | 5.5 | 160 |
+| extensor digitorum | back of the wrist | 6.8 | 218 |
+| extensor digiti minimi | back of the wrist | 6.8 | 53 |
+| extensor indicis | back of the wrist | 5.9 | 37 |
+| extensor pollicis longus | back of the wrist | 5.4 | 63 |
+| extensor pollicis brevis | the side of the wrist, at the thumb | 3.7 | 61 |
+| abductor pollicis longus | the side of the wrist, at the thumb | 3.8 | 161 |
 
 ## A worked example
 

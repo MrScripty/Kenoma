@@ -115,6 +115,11 @@ pub struct Kinematics {
 }
 
 impl Kinematics {
+    /// How many links the pose holds.
+    pub fn link_count(&self) -> usize {
+        self.rotations.len()
+    }
+
     /// Rotation taking link coordinates to world coordinates.
     pub fn rotation(&self, link: usize) -> Result<&Matrix3<f64>, MultibodyError> {
         self.rotations

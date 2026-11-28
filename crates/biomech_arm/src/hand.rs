@@ -1,0 +1,611 @@
+//! Hand stage H2 (R18e section 7.3; designed in R22c, built in the hand H2
+//! round): the four fingers and the thumb as their own bones, in place of
+//! the lumped grasp of stage H1 ([`crate::grasp`]).
+//!
+//! Each finger has a proximal, a middle and a distal phalanx on three
+//! joints: the knuckle (MCP: flexion, then radial–ulnar deviation about an
+//! axis carried by the flexion, both through the metacarpal head's centre),
+//! the PIP and the DIP (one turn each, about the two-sphere axes of the
+//! condyles, with their measured tilts). The thumb's metacarpal turns on the
+//! trapezium about two axes that do not meet (the CMC: flexion in the
+//! trapezium, then abduction in the metacarpal's base, laid on the bones
+//! from `crisco2015`'s mean kinematic axes), carried by a massless link
+//! between them; its proximal phalanx on the MCP (flexion, then abduction)
+//! and its distal phalanx on the IP. That is 4 × 4 + 5 = 21 coordinates.
+//! Geometry, lengths and axes are the mean of three CT hands
+//! (`andreassen2026data`), scaled to the atlas hand by its third
+//! metacarpal and laid on the atlas metacarpals by the builder
+//! (`arm_builder`'s `hand.rs`); every coordinate is zero with the digit
+//! straight and its reference angle is the posture the atlas draws.
+//!
+//! The long finger flexors and extensors are split into one slip per finger
+//! in the proportions of Holzbaur's per-compartment forces, each keeping its
+//! muscle's path to the hand; across each finger joint a tendon is held on a
+//! pulley (a held cylinder on the joint's axis, [`Surface::Cylinder`] with
+//! `held`) whose radius is its measured moment arm there, so that its
+//! excursion per radian is that moment arm. The intrinsic muscles are lines
+//! to the proximal phalanx (or the thumb's metacarpal), ARMS style, at their
+//! cadaver PCSA. Each coordinate has a passive joint moment
+//! ([`JointMoment`]): the capsule and ligaments of that joint alone, the
+//! extrinsic tendons' passive force coming from the muscles.
+//!
+//! Like the grasp, the hand is added on demand ([`ArmDefinition::with_hand`])
+//! from the definition the builder writes (`ArmDefinition::hand`), so that
+//! the default arm is unchanged while H2 is staged. With the hand at its
+//! reference pose every long tendon's fibres are as long as before: the
+//! tendons' slack lengths take up the change of path beyond the hand's
+//! first held point.
+
+use std::sync::Arc;
+
+use nalgebra::{Matrix3, Vector3, Vector6};
+use serde::{Deserialize, Serialize};
+
+use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
+use biomech::model::Tendon;
+
+use crate::definition::{
+    ArmDefinition, BodyDefinition, LandmarkDefinition, MuscleDefinition, PathPartDefinition,
+    PointDefinition, Provenance, WrapDefinition,
+};
+use crate::{Arm, ArmError};
+
+pub mod handle;
+pub use handle::{Handle, HandleContacts, PhalanxContact};
+
+/// The four fingers, from the radial side.
+pub const FINGERS: [&str; 4] = ["index", "middle", "ring", "little"];
+
+/// The name of a finger's bone body: `index_proximal`, `ring_distal`, ...
+pub fn phalanx(finger: &str, bone: &str) -> String {
+    format!("{finger}_{bone}")
+}
+
+/// The thumb's bodies: the massless link between the CMC's two axes, the
+/// metacarpal and the two phalanges.
+pub const THUMB_CMC: &str = "thumb_cmc";
+pub const THUMB_METACARPAL: &str = "thumb_metacarpal";
+pub const THUMB_PROXIMAL: &str = "thumb_proximal";
+pub const THUMB_DISTAL: &str = "thumb_distal";
+
+/// The individual digits as the CT and the research give them.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct HandDefinition {
+    /// The atlas third metacarpal's length over the CT hands' mean, by
+    /// which every CT length is scaled.
+    pub scale: f64,
+    /// The digits' bodies, each after its parent (the hand or another).
+    pub bodies: Vec<BodyDefinition>,
+    /// The long tendons that reach the digits.
+    pub tendons: Vec<HandTendon>,
+    /// The intrinsic muscles, complete but for their tendon slack lengths.
+    pub muscles: Vec<HandMuscle>,
+    /// The joints' own passive moments, one per coordinate.
+    pub passive: Vec<JointMomentDefinition>,
+    /// Landmarks on the digits (the tips: `index_tip`, ..., `thumb_tip`),
+    /// added with them.
+    pub landmarks: Vec<LandmarkDefinition>,
+    /// The volar soft tissue between a phalanx's bone line and a handle it
+    /// holds, metres ([`handle`], hand H2b; chosen).
+    #[serde(default)]
+    pub handle_pad: f64,
+    pub provenance: Vec<Provenance>,
+}
+
+/// One long tendon to a digit: a muscle of the arm, or a share of one.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct HandTendon {
+    /// The muscle this tendon becomes (the same as `from` when it is not
+    /// split).
+    pub name: String,
+    /// The arm's muscle it is taken from.
+    pub from: String,
+    /// Its share of that muscle's peak force.
+    pub share: f64,
+    /// The points that replace the muscle's points from its first on the
+    /// hand on (reference pose, world).
+    pub points: Vec<PointDefinition>,
+    /// Pulleys between those points: `after_point` counts in `points`.
+    pub wraps: Vec<WrapDefinition>,
+    /// The branches of the extensor network it feeds (hand H2b), if any.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<PathPartDefinition>,
+    pub provenance: Vec<Provenance>,
+}
+
+/// An intrinsic muscle and the coordinate over whose range its operating
+/// length is set.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct HandMuscle {
+    pub muscle: MuscleDefinition,
+    /// The tendon slack length puts the fibres at their optimal length in
+    /// the middle of the path's range of length over this coordinate's
+    /// range (the rule of the lumped intrinsic, H1).
+    pub sweep: String,
+}
+
+/// A joint's own passive moment about one coordinate.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct JointMomentDefinition {
+    pub coordinate: String,
+    pub law: PassiveLaw,
+    pub source: String,
+    pub note: String,
+}
+
+/// How a joint's passive moment depends on its coordinate. Positive moments
+/// act in the coordinate's positive sense.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum PassiveLaw {
+    /// The mean of double-exponential fits, each
+    /// τ = A (e^(−B(θ−E)) − 1) − C (e^(D(θ−F)) − 1) N·m with θ the
+    /// coordinate in degrees less `shift_deg` (`shi2020`'s form).
+    DoubleExponentials { fits: Vec<[f64; 6]>, shift_deg: f64 },
+    /// τ = −stiffness (q − rest), and beyond `low` or `high` (radians) a
+    /// wall of `wall` N·m/rad more.
+    Linear {
+        stiffness: f64,
+        rest: f64,
+        low: f64,
+        high: f64,
+        wall: f64,
+    },
+}
+
+impl PassiveLaw {
+    /// The moment at `q` (radians), N·m.
+    pub fn moment(&self, q: f64) -> f64 {
+        match self {
+            PassiveLaw::DoubleExponentials { fits, shift_deg } => {
+                let theta = q.to_degrees() - shift_deg;
+                fits.iter()
+                    .map(|[a, b, c, d, e, f]| {
+                        a * ((-b * (theta - e)).exp() - 1.0) - c * ((d * (theta - f)).exp() - 1.0)
+                    })
+                    .sum::<f64>()
+                    / fits.len().max(1) as f64
+            }
+            PassiveLaw::Linear {
+                stiffness,
+                rest,
+                low,
+                high,
+                wall,
+            } => -stiffness * (q - rest) - wall * (q - high).max(0.0) + wall * (low - q).max(0.0),
+        }
+    }
+
+    /// The elastic energy at `q`, J, up to a constant: −∫ τ dq.
+    pub fn energy(&self, q: f64) -> f64 {
+        match self {
+            PassiveLaw::DoubleExponentials { fits, shift_deg } => {
+                let theta = q.to_degrees() - shift_deg;
+                let integral = fits
+                    .iter()
+                    .map(|[a, b, c, d, e, f]| {
+                        -a / b * (-b * (theta - e)).exp()
+                            - a * theta
+                            - c / d * (d * (theta - f)).exp()
+                            + c * theta
+                    })
+                    .sum::<f64>()
+                    / fits.len().max(1) as f64;
+                -integral * std::f64::consts::PI / 180.0
+            }
+            PassiveLaw::Linear {
+                stiffness,
+                rest,
+                low,
+                high,
+                wall,
+            } => {
+                0.5 * stiffness * (q - rest).powi(2)
+                    + 0.5 * wall * ((q - high).max(0.0).powi(2) + (low - q).max(0.0).powi(2))
+            }
+        }
+    }
+}
+
+/// A joint's passive moment: equal and opposite couples about the joint's
+/// axis on the link it turns and on that link's parent, so that it loads
+/// that coordinate alone.
+#[derive(Clone, Debug)]
+pub struct JointMoment {
+    name: String,
+    coordinate: usize,
+    link: usize,
+    parent: usize,
+    law: PassiveLaw,
+}
+
+impl JointMoment {
+    pub fn coordinate(&self) -> usize {
+        self.coordinate
+    }
+
+    pub fn law(&self) -> &PassiveLaw {
+        &self.law
+    }
+}
+
+impl ForceElement for JointMoment {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn kind(&self) -> ElementKind {
+        ElementKind::Ligament
+    }
+
+    fn apply(
+        &self,
+        state: &SkeletonState<'_>,
+        forces: &mut [Vector6<f64>],
+    ) -> Result<ElementLoad, ElementError> {
+        let q = state.q.get(self.coordinate).copied().unwrap_or(0.0);
+        let moment = self.law.moment(q);
+        let axis = state
+            .skeleton
+            .joint_axis(state.kinematics, self.link)?
+            .ok_or(ElementError::UnknownLink {
+                element: self.name.clone(),
+                link: self.link,
+            })?;
+        for (link, sign) in [(self.link, 1.0), (self.parent, -1.0)] {
+            let local = state.kinematics.rotation(link)?.transpose() * axis * (sign * moment);
+            let total = forces.get_mut(link).ok_or(ElementError::UnknownLink {
+                element: self.name.clone(),
+                link,
+            })?;
+            let mut couple = Vector6::zeros();
+            couple.fixed_rows_mut::<3>(0).copy_from(&local);
+            *total += couple;
+        }
+        Ok(ElementLoad {
+            energy: self.law.energy(q),
+            dissipation: 0.0,
+        })
+    }
+}
+
+fn invalid(message: impl Into<String>) -> ArmError {
+    ArmError::Hand(message.into())
+}
+
+fn vec3(v: &[f64; 3]) -> Vector3<f64> {
+    Vector3::new(v[0], v[1], v[2])
+}
+
+fn array(v: &Vector3<f64>) -> [f64; 3] {
+    [v.x, v.y, v.z]
+}
+
+fn matrix(m: &[[f64; 3]; 3]) -> Matrix3<f64> {
+    Matrix3::from_fn(|row, column| m[row][column])
+}
+
+fn shifted(mass: f64, offset: &Vector3<f64>) -> Matrix3<f64> {
+    (Matrix3::identity() * offset.norm_squared() - offset * offset.transpose()) * mass
+}
+
+/// The length of a muscle's path in pose `q`.
+fn path_length(arm: &Arm, muscle: &str, q: &nalgebra::DVector<f64>) -> Result<f64, ArmError> {
+    let unit = arm
+        .muscle(muscle)
+        .and_then(|index| arm.model.muscles().get(index))
+        .ok_or_else(|| invalid(format!("no muscle {muscle}")))?;
+    unit.path
+        .state(arm.model.skeleton(), q)
+        .map(|state| state.length)
+        .map_err(|source| ArmError::Path {
+            muscle: muscle.into(),
+            source,
+        })
+}
+
+/// Whether an arm definition has the individual digits added.
+pub fn has_digits(definition: &ArmDefinition) -> bool {
+    definition
+        .bodies
+        .iter()
+        .any(|body| body.name == phalanx(FINGERS[0], "proximal"))
+}
+
+impl ArmDefinition {
+    /// The same arm with the individual fingers and thumb added (see the
+    /// module's notes). The lumped grasp is not added with it: H2 replaces
+    /// H1.
+    pub fn with_hand(self) -> Result<Self, ArmError> {
+        let hand = self
+            .hand
+            .clone()
+            .ok_or_else(|| invalid("the definition has no hand"))?;
+        if has_digits(&self) || self.bodies.iter().any(|b| b.name == crate::grasp::FINGERS) {
+            return Err(invalid(
+                "the digits or the lumped grasp have been added already",
+            ));
+        }
+        let before = Arm::assemble(self.clone(), Tendon::Rigid)?;
+        let mut arm = self;
+        // The digits leave the hand: the hand keeps the rest of the segment.
+        let parts: Vec<&BodyDefinition> = hand.bodies.iter().collect();
+        let palm = arm
+            .bodies
+            .iter_mut()
+            .find(|body| body.name == "hand")
+            .ok_or_else(|| invalid("the definition has no hand"))?;
+        let (whole, centre) = (palm.mass, vec3(&palm.centre_of_mass));
+        let moved: f64 = parts.iter().map(|part| part.mass).sum();
+        let rest = whole - moved;
+        if rest <= 0.0 {
+            return Err(invalid("the digits are heavier than the hand"));
+        }
+        let first_moment: Vector3<f64> = parts
+            .iter()
+            .map(|part| vec3(&part.centre_of_mass) * part.mass)
+            .sum();
+        let rest_centre = (centre * whole - first_moment) / rest;
+        let mut rest_inertia = matrix(&palm.inertia) - shifted(rest, &(rest_centre - centre));
+        for part in &parts {
+            rest_inertia -=
+                matrix(&part.inertia) + shifted(part.mass, &(vec3(&part.centre_of_mass) - centre));
+        }
+        if rest_inertia.symmetric_eigenvalues().min() <= 0.0 {
+            return Err(invalid("the hand less the digits has no positive inertia"));
+        }
+        palm.mass = rest;
+        palm.centre_of_mass = array(&rest_centre);
+        palm.inertia = [0, 1, 2].map(|r| [0, 1, 2].map(|c| rest_inertia[(r, c)]));
+        let drawn: Vec<String> = parts.iter().flat_map(|p| p.meshes.clone()).collect();
+        palm.meshes.retain(|mesh| !drawn.contains(mesh));
+        arm.bodies.extend(hand.bodies.iter().cloned());
+        arm.landmarks.extend(hand.landmarks.iter().cloned());
+
+        // The long tendons: each source muscle's points from its first on
+        // the hand give way to each tendon's.
+        let mut sources: Vec<String> = Vec::new();
+        for tendon in &hand.tendons {
+            if !sources.contains(&tendon.from) {
+                sources.push(tendon.from.clone());
+            }
+        }
+        let mut new_muscles = Vec::new();
+        for from in &sources {
+            let source = arm
+                .muscles
+                .iter()
+                .find(|m| &m.name == from)
+                .cloned()
+                .ok_or_else(|| invalid(format!("no muscle {from}")))?;
+            let kept = source
+                .points
+                .iter()
+                .position(|point| point.body == "hand")
+                .ok_or_else(|| invalid(format!("{from} does not reach the hand")))?;
+            if source.wraps.iter().any(|wrap| wrap.after_point >= kept) {
+                return Err(invalid(format!(
+                    "{from} wraps beyond its first point on the hand"
+                )));
+            }
+            let shares: f64 = hand
+                .tendons
+                .iter()
+                .filter(|t| &t.from == from)
+                .map(|t| t.share)
+                .sum();
+            if (shares - 1.0).abs() > 1e-9 {
+                return Err(invalid(format!(
+                    "the shares of {from} sum to {shares}, not 1"
+                )));
+            }
+            for tendon in hand.tendons.iter().filter(|t| &t.from == from) {
+                let mut muscle = source.clone();
+                muscle.name = tendon.name.clone();
+                muscle.peak_force = source.peak_force * tendon.share;
+                muscle.points.truncate(kept);
+                muscle.points.extend(tendon.points.iter().cloned());
+                muscle
+                    .wraps
+                    .extend(tendon.wraps.iter().map(|wrap| WrapDefinition {
+                        after_point: wrap.after_point + kept,
+                        ..wrap.clone()
+                    }));
+                muscle.parts = tendon.parts.clone();
+                muscle.provenance.extend(tendon.provenance.iter().cloned());
+                new_muscles.push((from.clone(), muscle));
+            }
+            arm.muscles.retain(|m| &m.name != from);
+        }
+        arm.muscles
+            .extend(new_muscles.iter().map(|(_, muscle)| muscle.clone()));
+        arm.muscles
+            .extend(hand.muscles.iter().map(|m| m.muscle.clone()));
+
+        // A part counted relative to the reference pose (an origin riding
+        // on a tendon) adds nothing there.
+        let first = Arm::assemble(arm.clone(), Tendon::Rigid)?;
+        let q_first = first.reference_pose();
+        let mut moved = false;
+        for muscle in &mut arm.muscles {
+            for part in muscle.parts.iter_mut().filter(|part| part.relative) {
+                let path = crate::path_on(&muscle.name, &part.points, &part.wraps, &first.bodies)?;
+                let length = path
+                    .state(first.model.skeleton(), &q_first)
+                    .map_err(|source| ArmError::Path {
+                        muscle: muscle.name.clone(),
+                        source,
+                    })?
+                    .length;
+                part.offset = -part.share * length;
+                moved = true;
+            }
+        }
+        // Each long tendon keeps its fibres' length in the reference pose:
+        // its slack length takes up the change of path.
+        let after = if moved {
+            Arm::assemble(arm.clone(), Tendon::Rigid)?
+        } else {
+            first
+        };
+        let (q_before, mut q_after) = (before.reference_pose(), after.reference_pose());
+        for (from, muscle) in &new_muscles {
+            let change = path_length(&after, &muscle.name, &q_after)?
+                - path_length(&before, from, &q_before)?;
+            let found = arm
+                .muscles
+                .iter_mut()
+                .find(|m| m.name == muscle.name)
+                .ok_or_else(|| invalid(format!("no muscle {}", muscle.name)))?;
+            found.tendon_slack_length += change;
+            if found.tendon_slack_length <= 0.0 {
+                return Err(invalid(format!(
+                    "{}'s tendon would be shorter than nothing",
+                    muscle.name
+                )));
+            }
+        }
+        // The intrinsic muscles: fibres at their optimal length in the
+        // middle of the path's range of length over the named coordinate.
+        for intrinsic in &hand.muscles {
+            let index = after
+                .coordinate(&intrinsic.sweep)
+                .ok_or_else(|| invalid(format!("no coordinate {}", intrinsic.sweep)))?;
+            let [low, high] = after.coordinates[index].range;
+            let reference = q_after[index];
+            let (mut shortest, mut longest) = (f64::INFINITY, 0.0_f64);
+            for step in 0..=40 {
+                q_after[index] = low + (high - low) * f64::from(step) / 40.0;
+                let length = path_length(&after, &intrinsic.muscle.name, &q_after)?;
+                (shortest, longest) = (shortest.min(length), longest.max(length));
+            }
+            q_after[index] = reference;
+            let fibre = intrinsic.muscle.optimal_fibre_length * intrinsic.muscle.pennation.cos();
+            let slack = (shortest + longest) / 2.0 - fibre;
+            if slack <= 0.0 {
+                return Err(invalid(format!(
+                    "{}'s path is shorter than its fibres",
+                    intrinsic.muscle.name
+                )));
+            }
+            if let Some(found) = arm
+                .muscles
+                .iter_mut()
+                .find(|m| m.name == intrinsic.muscle.name)
+            {
+                found.tendon_slack_length = slack;
+            }
+        }
+        Ok(arm)
+    }
+}
+
+/// The joints' passive moments of an arm assembled with the digits.
+pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, ArmError> {
+    let Some(hand) = arm.definition.hand.as_ref() else {
+        return Ok(Vec::new());
+    };
+    if !has_digits(&arm.definition) {
+        return Ok(Vec::new());
+    }
+    let skeleton = arm.model.skeleton();
+    let mut out: Vec<Arc<dyn ForceElement>> = Vec::new();
+    for passive in &hand.passive {
+        // A coordinate held (`ArmDefinition::holding`) has no moment.
+        let Some(coordinate) = arm.coordinate(&passive.coordinate) else {
+            continue;
+        };
+        let body = arm
+            .definition
+            .bodies
+            .iter()
+            .find(|body| {
+                body.joints
+                    .iter()
+                    .any(|j| j.coordinate == passive.coordinate)
+            })
+            .ok_or_else(|| invalid(format!("no body turns about {}", passive.coordinate)))?;
+        let step = body
+            .joints
+            .iter()
+            .position(|j| j.coordinate == passive.coordinate)
+            .unwrap_or(0);
+        let link_of = |name: &str| {
+            skeleton
+                .link_index(name)
+                .ok_or_else(|| invalid(format!("no link {name}")))
+        };
+        let link = if step + 1 == body.joints.len() {
+            link_of(&body.name)?
+        } else {
+            link_of(&format!("{}:{}", body.name, passive.coordinate))?
+        };
+        let parent = if step == 0 {
+            let parent = body.parent.clone().unwrap_or_default();
+            arm.body(&parent)
+                .map(|found| found.link)
+                .ok_or_else(|| invalid(format!("no body {parent}")))?
+        } else {
+            link_of(&format!(
+                "{}:{}",
+                body.name,
+                body.joints[step - 1].coordinate
+            ))?
+        };
+        if skeleton.coordinate_of(link) != Some(coordinate) {
+            return Err(invalid(format!(
+                "the link of {} does not carry its coordinate",
+                passive.coordinate
+            )));
+        }
+        out.push(Arc::new(JointMoment {
+            name: format!("{} capsule", passive.coordinate),
+            coordinate,
+            link,
+            parent,
+            law: passive.law.clone(),
+        }));
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_passive_law_is_the_negative_slope_of_its_energy() {
+        let laws = [
+            PassiveLaw::DoubleExponentials {
+                fits: vec![
+                    [0.001, 0.097, 0.100, 0.032, 19.23, 75.34],
+                    [0.006, 0.077, 0.016, 0.081, 17.33, 60.25],
+                ],
+                shift_deg: 3.0,
+            },
+            PassiveLaw::Linear {
+                stiffness: 0.029,
+                rest: 0.4,
+                low: -0.2,
+                high: 1.6,
+                wall: 0.3,
+            },
+        ];
+        for law in &laws {
+            for step in -10..=40 {
+                let q = f64::from(step) * 0.05;
+                let h = 1e-6;
+                let slope = (law.energy(q + h) - law.energy(q - h)) / (2.0 * h);
+                assert!(
+                    (slope + law.moment(q)).abs() < 1e-6,
+                    "{law:?} at {q}: {slope} against {}",
+                    law.moment(q)
+                );
+            }
+        }
+    }
+}

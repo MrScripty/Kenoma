@@ -15,12 +15,12 @@ Written by `cargo run -p arm_builder`. Do not edit.
 - Sublime tubercle (most medial point of the upper ulna): -1.6 mm anterior, -16.6 mm proximal, -22.9 mm lateral of the elbow centre.
 - Posterior bundle: origin -4.1 mm anterior, -1.1 mm proximal, -28.4 mm lateral of the elbow centre, 5.2 mm from the anterior bundle's; insertion -13.6 mm anterior, 1.3 mm proximal, -15.8 mm lateral of the elbow centre, 11.8 mm from the olecranon tip landmark; the distances between them differ from the measured ones by 0.13 mm (root mean square).
 - Lateral origin (where the axis leaves the humerus): 0.1 mm anterior, -0.7 mm proximal, 22.3 mm lateral of the elbow centre; 8.9 mm from the lateral epicondyle landmark.
-- Annular ligament point: 4.1 mm anterior, -20.0 mm proximal, 20.0 mm lateral of the elbow centre. Supinator crest: -7.8 mm anterior, -24.7 mm proximal, 2.7 mm lateral of the elbow centre; lateral ulnar insertion -7.1 mm anterior, -27.8 mm proximal, 1.9 mm lateral of the elbow centre.
+- Annular ligament point: 4.1 mm anterior, -19.9 mm proximal, 20.0 mm lateral of the elbow centre. Supinator crest: -7.8 mm anterior, -24.7 mm proximal, 2.7 mm lateral of the elbow centre; lateral ulnar insertion -7.1 mm anterior, -27.8 mm proximal, 1.9 mm lateral of the elbow centre.
 
 ## Ligament bundles
 
-- **mcl_anterior_bundle_anterior_band** — 20.6 mm in the atlas pose, zero-load length 20.4 mm; strain with the forearm turning about the fitted axis: 0° +0.0%; 20° +2.0%; 40° +3.8%; 60° +5.2%; 80° +6.0%; 100° +6.3%; 120° +5.8%; 140° +4.7%
+- **mcl_anterior_bundle_anterior_band** — 20.6 mm in the atlas pose, zero-load length 20.4 mm; strain with the forearm turning about the fitted axis: 0° +0.0%; 20° +2.0%; 40° +3.8%; 60° +5.2%; 80° +6.1%; 100° +6.3%; 120° +5.8%; 140° +4.8%
 - **mcl_anterior_bundle_posterior_band** — 20.5 mm in the atlas pose, zero-load length 23.5 mm; strain with the forearm turning about the fitted axis: 0° -15.2%; 20° -11.1%; 40° -7.0%; 60° -3.4%; 80° -0.5%; 100° +1.2%; 120° +1.7%; 140° +0.9%
-- **mcl_posterior_bundle** — 16.0 mm in the atlas pose, zero-load length 16.5 mm; strain with the forearm turning about the fitted axis: 0° +0.0%; 20° -4.7%; 40° -7.5%; 60° -7.9%; 80° -5.7%; 100° -1.5%; 120° +4.1%; 140° +10.3%
-- **lcl_radial** — 19.9 mm in the atlas pose, zero-load length 19.9 mm; strain with the forearm turning about the fitted axis: 0° -0.0%; 20° -0.0%; 40° +0.0%; 60° -0.0%; 80° -0.0%; 100° -0.0%; 120° -0.0%; 140° -0.0%
-- **lcl_lateral_ulnar** — 35.0 mm in the atlas pose, zero-load length 35.0 mm; strain with the forearm turning about the fitted axis: 0° +0.0%; 20° +0.0%; 40° +0.0%; 60° +0.0%; 80° +0.0%; 100° +0.0%; 120° +0.0%; 140° +0.0%
+- **mcl_posterior_bundle** — 16.0 mm in the atlas pose, zero-load length 16.5 mm; strain with the forearm turning about the fitted axis: 0° +0.0%; 20° -4.7%; 40° -7.5%; 60° -7.9%; 80° -5.8%; 100° -1.5%; 120° +4.1%; 140° +10.2%
+- **lcl_radial** — 19.8 mm in the atlas pose, zero-load length 19.8 mm; strain with the forearm turning about the fitted axis: 0° -0.0%; 20° +0.0%; 40° -0.0%; 60° +0.0%; 80° -0.0%; 100° -0.0%; 120° -0.0%; 140° -0.0%
+- **lcl_lateral_ulnar** — 35.0 mm in the atlas pose, zero-load length 35.0 mm; strain with the forearm turning about the fitted axis: 0° -0.0%; 20° -0.0%; 40° -0.0%; 60° +0.0%; 80° -0.0%; 100° -0.0%; 120° -0.0%; 140° -0.0%

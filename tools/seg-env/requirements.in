@@ -1,0 +1,7 @@
+# Segmentation environment for the own-mesh pipeline (R22a item 2; owner approved 2026-11-28).
+# All Apache-2.0, BSD or MIT. Install with tools/seg-env/install.sh into .tools/seg-env.
+SimpleITK==2.5.8
+itk-elastix==0.25.4
+scipy==1.18.*
+scikit-image==0.26.*
+nibabel==5.5.*
