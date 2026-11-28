@@ -2085,3 +2085,70 @@ Branch `worktree-agent-a41a0f3a6bd869159`. Research only; no Rust, solver or vol
 - **Registry:** `schimmoeller2019probe` new (abstract); notes of `neumann2019stiff`, `neumann2023` and `multis-simtk` extended.
 - **Data requests:** the two MULTIS rows marked fetched; two new studies (the arm fat's in vivo relaxation; the arm skin's modulus across the limb).
 - **Checks:** `r25b_checks.py` 164/164, `ct/check_ct.py` 277/277, `layer_indent_fe.py` self-checks, `r14e_arithmetic.py` 28/28, `r14h_arithmetic.py` 29/30 (its one mismatch is older, unrelated: R14h's −0.49 strain), `r25a_checks.py` all agree, `sources.py check` ok.
+
+## 2026-11-28 — Hand stage H2, build round (lane H): the individual fingers and the thumb, staged
+
+Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, staged, and make it the default if it meets the measurements. Report: `reports/hand-h2-build.md`.
+
+- **Data:**
+  - the 57 Andreassen 2026 digit meshes are committed (CC BY 4.0), copied by `tools/research/hand2/copy_digit_meshes.py` with each sha256 checked;
+  - the manifest covers 128 files;
+  - R22c's 1,303 CT values reproduce from the committed copy;
+  - the joint table is `models/ct/andreassen2026/digit_joints_h2.json` (`tools/research/hand2/digit_joints.py`): each hand's values and their mean, with the thumb CMC on `crisco2015`'s axes.
+- **Built:**
+  - `arm_builder::hand` and `[hand]` in `spec.toml`; `biomech_arm::hand` (`HandDefinition`, `ArmDefinition::with_hand`, `JointMoment`);
+  - 21 coordinates, 22 long tendons on held pulleys, 17 intrinsics, a passive moment per coordinate;
+  - `arm.json` gains `hand` and nothing else changes.
+- **Tests** (`tests/hand_h2.rs`):
+  - pass: T-M2 (lengths; CMC 54.1° and 10.7 mm against 56 (19)° and 9.2 (2.5)); T-M1 against Table 1, Lee and Smutz;
+  - fail: franko2011's curves (12 of 84 samples); Kursa's press (FDP 1.64, −1.1 SD; FDS 2.13); Valero-Cuevas's fingertip forces (2–4 SD weak);
+  - tenodesis is smooth and curls the measured way (slopes 0.14, 0.56, 0.25 against su2005's 0.30, 0.42, 0.16, reported).
+- **Not the default:** the three failures, and no several-body handle for the grip law. H1, the grip law and the 8.5 kg curl are unchanged.
+- **Reported differences:** specific tension 58.7 (model) against R22c's 50.8 N/cm²; FDS > FDP totals kept for the forearm-share round; no extensor network; no angle-dependent moment arms; no lumbrical path on FDP; no friction in the dynamics.
+- **Registered:** `franko2011`, `martin2012`, `valerocuevas1998`, `shi2020`, `dionysian2005`, `kalshoven2024`, `crisco2015`, `halilaj2013`, `bk2024`, `kursa2006niosh`, `su2005`, `massywestropp2023`.
+- **Checks:**
+  - workspace 1,360 passed and 33 failed: the 3 H2 measured tests and 30 not this round's;
+  - clippy clean; `arm_builder --check` passes; sources 2,085 ok; book built; labcheck 109, 0 failed.
+- **For the owner:** the order of angle-dependent moment arms, the network and the handle; the intrinsics' specific tension; the flexor totals; keeping the digit meshes in git.
+
+## 2026-11-27 — Nerves round 2 (lane N): a bed that holds each nerve
+
+On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-baseline` merged at `248d9ec8`, and the nerve values re-measured). Report: `reports/nerves-round2.md`. One helper agent registered R23a's sources.
+
+- **Built:**
+  - `biomech_arm::nerves::bed` (new):
+    - a distributed elastic-plastic bed along every line with a cross-section: limit *f* per metre of nerve, 5 mm of slip to the limit (judged), the slip remembered;
+    - `NerveMotion` follows a motion in steps of at most 1°;
+    - a Newton solve with a fill-free tree elimination: the radial division is one shared node, and the anterior interosseous nerve follows the median;
+    - `BedLine` is R23a's 1-D model on the same solver.
+  - `nerves.rs`: the bed conditions; the largest local strain against the thresholds; tension and moments span by span; a profile per line.
+  - `nerve-spec.toml` and `nerves.json`, rebuilt by the generator (`--check` ok): `[bed]`, the radial pool with `caetano2020rb`, the musculocutaneous area.
+  - `tunnel-pressures.toml`: R23a's tables, data only; the generator checks their form.
+  - `tools/research/r23a/` is left pinned to R23a's inputs: 60 of 60 before the merge with `nerves.json` repinned; the merged `arm.json` shifts 18 values by up to 0.03.
+- **Values:**
+  - living bed 0.05 N/m (derived; the default);
+  - cadaver bed 18.7 N/m (from `kleinrensink1995`; cadaver comparisons only);
+  - radial division 13.22 mm above the flexion axis (three series, n 79);
+  - musculocutaneous 3.81 mm² (`bae2021`, sex-weighted, n 107), so it reports its tension (0.070 N in situ).
+- **R23a reproduced:** 24 values within 0.004 (0.011 after the merge). Quarter-degree steps change the results by under 0.001.
+- **Validation:** all 9 of round 1's tests pass. Those that changed:
+  - **Replaced target:** `dilley2003`'s forearm strain for 40° of wrist extension, computed as `julius2004` computes it: 1.03 % against 1.1 ± 0.2 (SEM). The old median elbow target compared unlike conditions.
+  - `mihata2025`, in the cadaver bed: 7.22 % against 9.3 ± 2.6. It is run with the shoulder at rest, because the specimens ended at the scapula and had no root to tension. Methods re-read; at 60° against the model's C8 tie the segment strains 5.87 %, printed.
+  - `novak2012`, in the cadaver bed: 7.12 and 1.16 mm against 7 ± 3 and 2 ± 2.
+  - Others still passing: `tomazin2026` 3.81 mm; upper arm 5.17 mm; round 1 reproduced with *f* = 0.
+- **Printed references:**
+  - `wright1996` at the elbow: −1.88 mm against 12.3. This is a conflict: the bed shortens in flexion and the held line goes slack.
+  - The Wright series' wrist and radial excursions match only the frictionless line. Their nerves were dissected and marked.
+  - `nagashima2021`: 6.49 mm against 10.5. `nagashima2022`: 5.21 % against 13.2, with the shoulder pre-tensioning the line.
+- **Committed motions** (living): no threshold passed (largest local strain: ulnar +2.90 %); largest moment 0.18 % of the gravity moment.
+- **Checks:**
+  - nerve tests: 13 of 13 integration and 5 of 5 unit tests pass, before and after the merge;
+  - workspace (before the merge): 20 failing, all in files this round does not touch, the base's known disagreements and chapter numbers: `atlas_forearm` 4, `atlas_shoulder` 1, `biomech_labs` `arm_catchup` 3, `arm_part` 9, `interfaces_remesh` 1, `joints` 2;
+  - clippy clean (workspace, all targets); rustfmt clean on the changed files;
+  - `arm_builder --check` ok (before the merge); `nerves_from_annotations.py --check` ok after rebuilding `nerves.json` on the merged `arm.json`;
+  - `sources.py check` ok (2,115 sources after the merge);
+  - book built; labcheck: 109, 0 failed (before the merge).
+- **Book items:** `book-pass-numbers.md`, "From nerves round 2".
+- **For the owner:**
+  - Should dissected cadaver specimens (the Wright series) be compared with a frictionless bed rather than the cadaver bed?
+  - The corrected lines in the volume's filler minimum wait for the forearm lane.

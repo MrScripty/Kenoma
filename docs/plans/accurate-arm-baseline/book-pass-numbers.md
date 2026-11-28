@@ -1380,3 +1380,37 @@ If a chapter on fat or skin is drafted, take from R25b:
 - why the published "fat modulus" of 37 kPa (`neumann2023`) is an apparent modulus: a thin, nearly incompressible layer under a wide probe has to flow sideways to thin;
 - the reproduction of `neumann2023` Table 1 (within 1 %) as a worked example of reading open data like for like.
 - **Glossary (proposed):** *compliance* (thinning per unit pressure); *apparent modulus* (pressure over strain in a test that is not a pure compression); *plane strain*.
+
+## From hand stage H2's build round (`reports/hand-h2-build.md`)
+
+No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the default hand is still H1. For the book pass when H2 is made the default, or now as a staged section:
+
+- **`arm/anatomy.md` or a hand chapter — "A finger is a chain of hinges":**
+  - The joints come from three CT hands. Each centre fits a sphere (MCP) or two condyles (PIP, DIP) to a fraction of a millimetre, and the PIP axes tilt 9° (index, middle).
+  - The model's index links are 45.8, 24.8, 20.6 mm, the CT's scaled by the atlas's third metacarpal (×1.069).
+- **"Two tendons, three joints":**
+  - Kursa's press (FDP 2.4, FDS 1.5 N per N) is a fingertip press, not a grip.
+  - H2 gives FDP 1.64 and FDS 2.13 with constant moment arms. FDP is set by the DIP's moment arm alone: the teaching point.
+  - H1's 0.98 was one joint's arithmetic (r·F²).
+- **"A saddle with skewed axes":** the thumb CMC's two axes are 54° apart and 10.7 mm apart in the model (Crisco 56 (19)°, 9.2 (2.5) mm). The saddle's curvature axes would give 86°, because each surface's principal directions are perpendicular.
+- **"The relaxed hand":** with each joint's own moment (shi2020, dionysian2005), the fingers curl smoothly as the wrist extends: MCP 55 → 71°, PIP −9 → 58°, DIP −7 → 23° over 120° (su2005: 27 → 63, 19 → 70, 12 → 31°).
+- **Labs (R22c):** "Press with one finger" can read H2's numbers above.
+- **Glossary:** **held pulley** (a cylinder on a joint's axis the tendon cannot leave, so that its moment arm is the radius); **slip** (one finger's share of a muscle with tendons to several fingers).
+
+## From nerves round 2 (a bed that holds each nerve; `reports/nerves-round2.md`)
+
+No chapter quotes the nerves yet. These items are for the new section that round 1 proposed (R18a section 10, "A cable that slides"):
+
+- **Where the strain goes** replaces round 1's item of the same name. A bed that grips the nerve concentrates the strain at the joint whose bed lengthens:
+  - In the cadaver bed (18.7 N/m, `kleinrensink1995`), the ulnar segment from Struthers to the tunnel strains +7.22 % from extension to 90°. Frictionless, it strains +2.05 %. `mihata2025` measured 9.3 ± 2.6 %.
+  - The excursion falls away from the joint: 9.93 mm at the tunnel, 7.12 mm 3 cm above and 1.16 mm 14 cm above (`novak2012`: about 0, 7 ± 3 and 2 ± 2).
+  - The teaching point: the bed's resistance against the nerve's tension sets how far the pull reaches.
+- **Living and cadaver beds.** In the body, the median nerve carries only 0.15 N in situ. If its bed resisted more than about 0.4 N/m, it could not slide the 3.8 mm measured in living people. The living bed is therefore derived as 0.05 N/m. Cadaver profiles need at least 11 N/m. Two conditions are used, and each comparison uses its subjects' condition.
+- **How strain is measured in living nerves.** Dilley's group measures it as the difference between two sites' excursions over their distance (`julius2004`). The model, measured the same way, gives +1.03 % for 40° of wrist extension (`dilley2003`: +1.1, SEM 0.2).
+- **A trap in like-for-like.** `mihata2025`'s specimens ended at the scapula, so its 60° of shoulder abduction could not tension the nerve. In the model, the same abduction against the C8 root raises the ulnar tension from 0.11 to 3.07 N.
+- **Who carries the load?** The largest moment in the committed motions is now 0.18 % of the gravity moment (round 1: 0.19 %). In the cadaver bed at 140° it is 0.99 %.
+- **Lab candidate.** "Pin, wrap or slide" can now drive a `BedLine` directly, with a slider for *f* from 0 to 20 N/m.
+- **Lean candidate.** A frictionless bed (*f* = 0) gives uniform strain, and the tree solve's elimination has no fill.
+- **Glossary** (check `glossary/` first):
+  - **paraneurium (mesoneurium):** the loose tissue round a nerve that lets it glide;
+  - **bed resistance:** the force per metre needed to slide a nerve through its bed.

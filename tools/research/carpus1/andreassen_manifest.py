@@ -2,7 +2,8 @@
 
 The committed subset of the Andreassen 2026 wrist data (CC BY 4.0, registry id `andreassen2026data`):
 the 41 4-D CT transform CSVs and the smoothed static-CT meshes of the eight carpal bones, the radius and
-the ulna of the three participants, copied byte for byte from the archive that
+the ulna of the three participants (carpus round 1), and of their 19 digit bones (metacarpals and
+phalanges; hand stage H2, copied by tools/research/hand2/copy_digit_meshes.py), byte for byte from the archive that
 tools/research/r19a/r19a_fetch.py downloads and checks. Every file's sha256 is also the one recorded in
 tools/research/r19a/r19a_inputs.py, which this script confirms.
 
@@ -21,7 +22,10 @@ sys.path.insert(0, os.path.join(HERE, "..", "r19a"))
 from r19a_inputs import SHA256  # noqa: E402
 
 BONES = ["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate",
-         "Radius", "Ulna"]
+         "Radius", "Ulna",
+         # the digits (hand stage H2)
+         "Mc1", "Mc2", "Mc3", "Mc4", "Mc5", "Fp1", "Fp2", "Fp3", "Fp4", "Fp5", "Sp2", "Sp3", "Sp4", "Sp5",
+         "Tp1", "Tp2", "Tp3", "Tp4", "Tp5"]
 
 
 def wanted():
@@ -79,7 +83,7 @@ def build():
             "2": {"sex": "M", "age_y": 38, "side": "right", "motion": "grip"},
             "3": {"sex": "F", "age_y": 29, "side": "right", "motion": "flexion-extension"},
         },
-        "not_included": ("Raw ASCII meshes, metacarpal and phalanx meshes, videos and MATLAB files (in the archive; "
+        "not_included": ("Raw ASCII meshes, videos and MATLAB files (in the archive; "
                          "fetch with tools/research/r19a/r19a_fetch.py). The sister model and code records "
                          "(Zenodo 18354296, 18166629) are CC BY-NC 4.0 and are not used."),
         "generated_by": "tools/research/carpus1/andreassen_manifest.py",
