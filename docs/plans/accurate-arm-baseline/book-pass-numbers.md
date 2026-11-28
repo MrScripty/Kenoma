@@ -2158,6 +2158,49 @@ Book lane W5 (2026-11-28, `reports/book-w5-editorial.md`). **No number was re-me
 - Solver round P20: no chapter quotes P19's or P20's reproducibility or stopping figures, so nothing was replaced. Adding them waits for a run on the present model; the report asks for a re-measure on the book's base.
 - Soft-tissue round ST1, vessels round 5 with nerves round 4, and hand round H2g: their chapters are W4's and W2's.
 
+## From B2 (the one-dimensional muscle chapters; `reports/book-b2-muscle.md`)
+
+Book lane B2 (2026-11-28). **No number was re-measured or recomputed.** Each number below is copied from the report named. Chapter arithmetic on quoted numbers is marked so. Nothing here changes the model: every new value is a proposal ("planned").
+
+**`muscle/force-length.md`, "Research update: which passive curve?"** (`r29a-passive-muscle.md` sections 1.1–1.3, 5)
+- Model curve: strain at F0 0.6, shape 4, 1.8 % of F0 at l = 1, rate 4/0.6 = 6.67.
+- `persad2021` (gracilis, 11 patients, 10 M 1 F, 33 ± 12 y): f = exp(−9.86 + 19.77 (l − 1)); F0 at l = 1.50, strain 0.50 (derived); 5e-5 vs 0.018 at l = 1; 0.0027 vs 0.069 at l = 1.2; measured to l = 1.34; model's long muscles reach 1.37–1.40.
+- Muscle-strain reading: 15 % → 59 %, stress ×17.4, rate 6.49 vs 6.67 (derived).
+- Sarcomeres stretch 12 % while the muscle lengthens 44 % of fibre length (section 1.3).
+- `debruin2014` FCU (10 controls, 3 M 7 F, 21–62 y, 20 °C): slack 2.44 ± 0.06 µm (fibres), 2.49 ± 0.05 µm (fascicles).
+- `bindermarkey2021` (80 papers, 28 human data sets): muscle:fascicle 7.17, muscle:fibre 2.10 (Table 5).
+- Biceps conflict: 3.53 µm at 25° (`adkins2021pnas`, 7 arms); slack angle 95° (`lacourpaille2013`, 10 men); onset near l ≈ 1.0 (derived, section 1.3).
+- Elbow predictions (pointer to `joints/passive-elbow.md`): 2.66 N·m/rad (+4.7 SD), 0.29 (−2.2 SD); unmeasured strain 0.8–1.0 not to be chosen.
+
+**`muscle/tendon.md`, "Research update: the model's tendon slack lengths"** (`r29b-slack-lengths.md`)
+- Definition: tss = l_path(pose) − √((n L0)² − (L0 sin α)²) (section 1.1).
+- Path / model tss / `murray2000` Table 2 tendon, shoulder 0, elbow 10° (section 1.2): long triceps 248 / 154 / 217 ± 29 (9); lateral 158 / 95 / 187 ± 18 (8); biceps long 361 / 215 / 229 ± 16 (6); brachialis 123 / 20 / 116 ± 13 (9); brachioradialis 315 / 79 / 169 ± 17 (10); brachialis fibres at 0.18 if Murray's tendon were taken.
+- Operating lengths (sections 3.1–3.4, 5): triceps 0.75 → 0.789 at 10° (2.131 µm pooled over 6 cadavers: `murray2000` 5 × 2.13, `kleinbreteler1996` via `veeger2024-4tu` 1 × 2.135, 57 y); tss shorten ≈ 5.4 / 3.6 / 3.4 mm; biceps 1.23 at 10° → 1.307 at 25°, shoulder abducted 85° (3.53 µm; `adkins2021pnas` 3.59 × 7, 5 M 2 F, 59 ± 10 y; `sanchez2015` 3.10 × 1); brachioradialis 1.40 → 1.42 (3.83 µm; `lieber2005br` 3.90 × 8, `murray2005isb` 3.78 ± 0.27 × 11); brachialis 1.23 calibrated, unchanged.
+- Correction: triceps 2.1 µm measured (2.13 µm, `murray2000` Fig. 2B), not assumed (section 7).
+- Living vs cadaver flexors: ratios 1.09–1.30 (section 3.3); triceps sensitivities ×1.09 and ×1.25.
+- Predictions, persad curve, hinge × 0.894 (section 4.1): today 60.6° (−1.24) / 0.29 (−2.27); triceps 0.789: 54.1° (−1.89) / 0.40 (−1.95); + biceps 1.307: 55.1° (−1.79) / 0.44 (−1.83); margin 0.05–0.17 SD; living-length sensitivities 0.62–1.39 N·m/rad, rest 42° or below (−3.1 SD).
+- Fascicle shares (section 2.2): lateral triceps fascicles 15.3 mm over 80° → 25° (`nelson2016`, 11 adults) against the model path's 20.4 mm, share ≈ 0.75 (derived); brachialis 0.65 (`thom2017`, 15 adults).
+
+**`muscle/load-sharing.md`, "Research update: how living flexors share a held load"** (`r35a-flexor-sharing.md`, `p20-solver-band.md`)
+- Curl end activations BL 0.312, BS 0.268, BA 0.670, BR 0.460; BA/BL 2.15, BR/BL 1.47 (R35a section 0, from tissue round 19's default curl as tabulated in tissue round 20's report).
+- `naito1998` (9: 6 M 3 F, 22–34 y), 90°, 7.2 N·m: supine BL 41.3, BS 23.8, BA 35.0, BR 11.3 %Max (BA/BL 0.85, BR/BL 0.27); prone 4.9, 3.4, 42.6, 17.9 (8.8, 3.7); windows BA/BL 0.30–1.20, BR/BL 0.04–0.58 (R35a section 1.2).
+- `grinspan2023` (13 M): BA plateau by ≈ 14 % MVC; biceps above ≈ 11 % MVC; ICC 0.89–0.97 (sections 1.3, 3.1).
+- `vanwijk2011` R² 0.0009 (BL) to 0.30 (BR); `gastaldi2021` biceps over-estimate up to 0.23 at 4 kg (section 2).
+- Power-law ratios with BR/BL k-ratio 1.47: p = 2, 3, 4, 10 → 1.47, 1.21, 1.14, 1.04; min/max → 1 (section 3.2, T1).
+- P20: activations differ ≤ 0.054; BL end pull 22–40 N; BA 166–186 N; end moments ±0.07 N·m; perturbation 10⁻⁵–10⁻⁶ (P20 summary; R35a section 3.1).
+- Press: 90.5 N, biceps pull 108.5 → 30.8 N (−72 %), lever 32.9 → 20.4 mm (`tissue-round18-volume.md` 2.3 via R35a section 4); `siebert2018` −4.8 ± 7.0 % under 108 N, 15 young men; rat to −12.8 / −14.1 % (`siebert2014`, `siebert2016`).
+- T3 expectation: 0.33 at 10 % MVC against 0.05 ± 0.08 (R35a section 3.2).
+
+**`muscle/moment-arms.md`, "Research update: where a muscle is held decides which way it turns"** (`tissue-round20-ecrb.md`, unmerged branch `worktree-agent-aa5504e69adbc1923`, sections 2.1–2.4; **re-check against the merged report when it lands**)
+- `ettema1998` ECRB ranges 0.7–13.9 / 1.3–17.0 / 3.4–19.7 mm at 60 / 85 / 110°; line model +6.4 / +13.1 / +17.7 mm.
+- Round 19's body −10.7 mm at 60°; atlas binding over 31 mm; pull 10–12 mm behind the axis.
+- `bernholt2020` (10 male arms): ECRB footprint from the epicondyle (5.5 mm anterior) to 20.7 mm distal, 18.2 mm anterior.
+- Tendon of origin 12.6–12.9 mm; levers +4.2 / +4.9 / +4.7 mm; test `the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do` (passes on the branch).
+
+**Corrections elsewhere** (R29b section 7): `joints/passive-elbow.md` (stiffness-share table and the triceps paragraph), `accuracy/disagreements.md` (the stiffness item's cause), `muscle/whole-arm-1d.md` (the "assumed value" bullet) now say the 2.1 µm was measured in cadavers and only the 10° was assumed. `passive-elbow.md` adds R29b's 0.789 and its 0.05–0.17 SD margin.
+
+**Glossary added** (`glossary/muscle.md`): fine-wire EMG, hinge reading, intraclass correlation, laser diffraction, maximal voluntary contraction (MVC), normalised EMG (% MVC), operating length, power-law cost, shear-wave elastography, tendon of origin, transverse loading.
+
 ## From B1 (book lane: bones from CT scans; `reports/book-b1-bone-shapes.md`)
 
 New chapter `arm/bone-shapes.md` (between `arm/shape-variation.md` and `arm/bone-bending.md`). **No number was re-measured** (writing lane; no cargo). Each number is copied from the report named. The model's bones are unchanged, so no model test pins any of them. A later pass could pin them with a chapter-number test that reads `models/imaging/multis-invitro/shape/shape_model.json`, `tools/research/ownmesh1/out_tables.txt` and `tools/research/ownmesh2/out_tables.txt`. All MULTIS values are measured on, or derived from, `multis-simtk` / `schimmoeller2020` (n 9: 4 F, 5 M, 39–65 y, 51.8 ± 8.9; statures 145–198 cm, mean 171.6; cadaver right arms, CT).
