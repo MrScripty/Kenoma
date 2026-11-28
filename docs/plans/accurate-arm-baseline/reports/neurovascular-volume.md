@@ -201,7 +201,7 @@ recovered normal traction is taken on the wall faces, `−n·σ·n` from the nod
 - **Why rest and posture do not test the walls.** At rest every wall station has 1.21–3.13 times the room its free
   lumen needs, so the walls hold nothing. The two passes test the tube law and the posture inside the volume's
   channels. Only contraction tests the walls.
-- **Run time.** Measured: the rest state took 430 s, and 0.30 took a further 924 s.
+- **Run time** (CPU limit 30 W, before the owner raised it to 45 W at 09:25 MST; load about 20): the rest state took 430 s, and 0.30 took a further 924 s.
 
 ### 2.4 Contraction (flexors 0.30; printed, not asserted)
 
@@ -243,7 +243,7 @@ recovered normal traction is taken on the wall faces, `−n·σ·n` from the nod
     the balance's 10 mN force tolerance per node.
   - What the passes show is therefore the solver's tolerance, not the vein's push-back. Deciding it needs a finer
     lattice at the channels or a tighter tolerance.
-- **Cost.** About 100–240 s a pass at 0.30, at machine load about 20.
+- **Cost.** About 100–240 s a pass at 0.30 (30 W, load about 20); no counts were recorded for the static passes.
 - **Why it stays staged.** It is measured in static states only, it is not wired into the curl's steps, and its
   rest result equals the one-way result.
 
@@ -317,7 +317,7 @@ about 20, the recording written to `/tmp`.
 | Largest stray | 1.24° in the lead-in; 1.11° from the move's start |
 | Contact | 0.40 mm into bone (brachialis in humerus); 36 pairs kept apart, deepest 0.40 mm; deepest overlap of any two surfaces 0.40 mm (brachioradialis in brachialis at 1.15 s); all within the 1 mm limits |
 | Work | the tissue did 10.043 J, the line muscles 1.072 J and damping took 0.696 J; the skeleton gained 10.419 J, unaccounted −0.0000 J |
-| Cost | 340 steps in 4,650 s (13.7 s a step), 344 solves, 16.1 iterations a solve, 10,267 iterations; 5,109 s in all; 555 MB |
+| Cost (counts) | 340 steps, 344 solves, 16.1 iterations a solve: 10,267 iterations, 10,955 assemblies, 22,355 factorisations, 22,372 line-search trials; 555 MB. Wall time 4,650 s of steps, 5,109 s in all, at the CPU limit of 30 W (before the 45 W change at 09:25 MST), load about 20: not comparable with later runs |
 
 - **What this lane changes in the curl: nothing, by construction.**
   - The atlas bodies have no channel walls, so the veins read the interstitial pressure there and push nothing.
@@ -330,8 +330,8 @@ about 20, the recording written to `/tmp`.
 - **The veins' reading in a run costs nothing yet,** because nothing reads them in the curl. The static
   measurements cost:
   - the one-way wall reading: one stress recovery per walled body per state (seconds);
-  - two-way: 100–240 s a pass at 0.30;
-  - the rest state: 430 s; flexors at 0.30: a further 924 s.
+  - two-way: 100–240 s a pass at 0.30 (30 W);
+  - the rest state: 430 s; flexors at 0.30: a further 924 s (30 W). The counts of the default curl are not changed by this lane: the veins and nerves add no term to its system.
 
 ### 4.2 Checks
 
@@ -357,7 +357,7 @@ All on the merge with `0522dfbc`, unless stated.
 - **Clippy** (`biomech`, `biomech_arm`, `arm_volume`, `arm_builder`, all targets): clean, after two negated-comparison
   warnings in `walls.rs` were fixed.
 - **rustfmt:** rustfmt ran on the changed crates. Its edits to two files this lane does not own were reverted.
-- **Generators:** `arm_builder --check`, `arm_builder --volume --check` and `arm_volume --check` pass.
+- **Generators:** `arm_builder --check`, `arm_builder --volume --check` and `arm_volume --check` pass, again after the last merge (`f532fc30`, hand H2d and `nv-regen-only`), with `nerves` 14/14, the `biomech_arm` library 65/65 and `sources.py check` 2,152 ok re-run there.
 - **`python3 tools/book/sources.py check`:** 2,131 sources ok.
 - **`./book/build.sh`:** built (WASM and mdBook).
 - **labcheck:** 109 laboratories, 0 failed.
