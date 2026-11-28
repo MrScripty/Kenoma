@@ -50,6 +50,8 @@
 
 **Contractile element** — the part of a Hill-type model that produces the active force.
 
+**Crease** — the circle where the sphere of the head of the humerus meets its narrower neck. A taut cord never lies in it: it runs over the head, round the neck, or both, with a straight piece between.
+
 **Cross-bridge** — a projection from a thick filament that takes hold of a neighbouring thin filament and pulls on it.
 
 **Damping** — a force that opposes velocity and so removes oscillation.
@@ -172,6 +174,8 @@
 
 **Physiological cross-sectional area (PCSA)** — a muscle's volume divided by its optimal fibre length; it stands for the total cross-section of all the fibres.
 
+**Pooled standard deviation** — the spread of the subjects of several studies about their common mean; it counts both the spread within each study and the gaps between the studies.
+
 **Post-activation potentiation** — the larger twitch a muscle gives just after a maximal effort, while its greatest force is unchanged; in the model, a gain on the activation capped at full activation.
 
 **Power** — the rate of doing work, in watts (W); for a force moving its point of application, force multiplied by speed.
@@ -193,6 +197,8 @@
 **Sarcomere** — the repeating unit of a fibril, from one Z-disc to the next, in which thick and thin filaments overlap.
 
 **Series elastic element** — the spring in line with the fibres in a Hill-type model; it stands for the tendon.
+
+**Share rule** — a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or itself measured.
 
 **Shortfall** — the part of a wanted joint torque that the muscles cannot deliver even when every agonist is fully on.
 
@@ -255,6 +261,8 @@
 **Virtual work** — comparing the work done in two parts of a system during an imagined small movement, to relate the forces in one part to the forces in the other.
 
 **Voluntary activation** — the share of a muscle's full drive that a person reaches in a maximal effort, measured by laying an electrical twitch over the effort and seeing how much it adds; about 0.96 in young men's elbow flexors.
+
+**Weighted least-squares fit** — the choice of an unknown that makes a weighted sum of squared differences between model and measurement as small as it can be; in the arm, the one specific tension, each difference counted in its study's standard deviations and each study given equal weight.
 
 **Work done by the active fibres** — the active fibre force times the distance the fibres shorten, added up over a movement. It is the only source of mechanical energy in a model moved by its muscles.
 
