@@ -2854,3 +2854,15 @@ Report: `reports/neurovascular-volume-2.md`. Base `37d56cb8` (round 1 merged), m
 - **Default:** `veins=channels` (one way, the bone-frame room); `veins=two-way` staged.
 - **Checks:** workspace tests NOT RUN (wind-down); generator checks, book build and labcheck not run (no generator, book or lab input changed). Clippy clean (biomech, biomech_arm); `sources.py check` 2,227 ok; `biomech_arm` lib 71/71; `nerves` 13/14 (the `mihata2025` assertion fails).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 5 and nerves round 4". Roadmap rows and step 10.
+
+## 2026-11-28 — Own-mesh lane, stage 2: shape models of the humerus, ulna and radius (own Rust code); stopped early
+
+Report: `reports/ownmesh-stage2.md`. Base `c7a0d396`. New crate `crates/bone_shape`; scripts `tools/research/ownmesh2/`; outputs `models/imaging/multis-invitro/shape/` (5.9 MB, MULTIS CC BY 4.0 credited). No helper. Wound down at the coordinator's request (machine needed).
+
+- **Correspondence:** a genus-0 template per bone (medoid donor remeshed to 1.5 mm, then the pass-1 mean), fitted by non-rigid ICP with falling bending stiffness, held to the ISB landmarks. Both-ways distance per donor: mean 0.026–0.065 mm, p95 0.074–0.196, RMS ≤ 0.14 (criterion 0.65). All fits Euler 2 (the four stage-1 handles removed). Folds 0–0.8 % of triangles at tips and creases.
+- **Statistics:** form mode 1 is size (94–97 %, |r| 0.91 with stature); 2 form modes kept per bone by a stated leave-one-out rule (≥ 5 % lowering, ≤ 3 modes); size-free shape 3, 1, 0 modes (humerus, ulna, radius).
+- **Mean against the donors (stage-1 rules):** lengths, head, TEW and the elbow-end relations within 0.8 mm of the n 9 means (H1 323.9, ulna − radius 17.64, span 27.85, coronoid −2.25). The styloid is blunted by averaging (0.66 against 2.54, jr13 rule); notch arc 180.0° (surfaces read about 6° under voxels). The atlas is 4.4–4.7 % shorter; its ulna's area 27 % smaller.
+- **Not swapped;** stage 3 plan and two owner questions (sex weighting; size) in report section 6.
+- **Checks:** crate tests 14 of 14, clippy and fmt clean; `sources.py check` 2,263 ok after the merge. **Not run:** workspace tests, `arm_builder --check`, book build, labcheck, a completed `bone_shape --check`; the measurement check covers the mean, 004 (fit and surface) and 008 (fit) only. Resume per report section 8.
+- **Registered:** `amberg2007nicp`, `umeyama1991`, `gower1975`, `davies2002ssm`, `taubin1995` (`shape-models.toml`, registry records).
+- **Book items:** `book-pass-numbers.md`, "From own-mesh stage 2".

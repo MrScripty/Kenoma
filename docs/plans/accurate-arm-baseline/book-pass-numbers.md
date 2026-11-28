@@ -1923,3 +1923,11 @@ Measured on the default 2 kg curl at `af85a62f` (F0 merged). Re-measure on the b
     embalmed arms).
 - **Glossary** (check first): **tied node** (a lattice corner outside the body that follows the cubes inside it
   instead of moving freely).
+
+## From own-mesh stage 2 (`reports/ownmesh-stage2.md`)
+
+No model number moves (the bones are not swapped). For a later chapter on our own meshes:
+
+- **`appendix/data.md`:** add `models/imaging/multis-invitro/shape/`: the mean forms and modes of the humerus, ulna and radius of the nine MULTIS donors, derived from MULTIS (CC BY 4.0, the credit of `multis-simtk`); changes: segmented, meshed, template-fitted, averaged.
+- **"A mean bone"** (new, short): one template surface fitted to every donor gives each point a partner on every bone; the mean bone is the mean of those points. Size is 94–97 % of how the nine bones differ. A mean blunts features that sit in different places on different bones (the ulnar styloid).
+- **Glossary** (check `glossary/` first): **correspondence**, **Procrustes alignment**, **principal component (mode)**, **leave-one-out**.
