@@ -15,6 +15,9 @@
 //! `druj` (joint round 14: the pivot lax, at the distal radio-ulnar joint's
 //! measured stiffness), `pin` (the pivot a pin again), `pivoted-lax`
 //! (`ForearmPaths::PIVOTED_LAX`),
+//! `druj-contact` (joint round 17: the distal radio-ulnar joint's cartilage
+//! contact), `pivoted-contact` (`ForearmPaths::PIVOTED_CONTACT`), `no-contact`
+//! (the contact off),
 //! `measured` (joint round 10's
 //! `ForearmPaths::MEASURED`), and for joint round 16's weighted fit
 //! `ring-net:A,P,L` (the ring net's anterior, posterior and lateral
@@ -55,6 +58,9 @@ pub fn paths() -> Option<ForearmPaths> {
             None if part == "druj" => paths.druj = Some(DRUJ_MEASURED),
             None if part == "pin" => paths.druj = None,
             None if part == "pivoted-lax" => paths = ForearmPaths::PIVOTED_LAX,
+            None if part == "druj-contact" => paths.druj_contact = true,
+            None if part == "pivoted-contact" => paths = ForearmPaths::PIVOTED_CONTACT,
+            None if part == "no-contact" => paths.druj_contact = false,
             Some(("seat", text)) => paths.seat_height = mm(text),
             Some(("ring-net", text)) => {
                 let k: Vec<f64> = text

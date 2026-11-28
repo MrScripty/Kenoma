@@ -1,0 +1,35 @@
+
+## FOREARM_PATHS pivoted-contact (+ the ring net): ring_a 25.600, ring_p 24.000, ring_l 55.600, offset 1.120, lateral_at -15.000; misfit 53.18
+reading | model | measured mean (SD) | residual (SD)
+T4h mean | 69.500 | 57.8 (13.0) | +0.90
+T6h 0 -45 | 58.600 | 77.0 (33.0) | -0.56
+T6h 0 +0 | 54.700 | 77.0 (33.0) | -0.68
+T6h 0 +45 | 28.700 | 77.0 (33.0) | -1.46
+T6h 30 -45 | 62.400 | 77.0 (33.0) | -0.44
+T6h 30 +0 | 48.000 | 77.0 (33.0) | -0.88
+T6h 30 +45 | 39.800 | 77.0 (33.0) | -1.13
+T6h 60 -45 | 70.500 | 77.0 (33.0) | -0.20
+T6h 60 +0 | 56.600 | 77.0 (33.0) | -0.62
+T6h 60 +45 | 75.200 | 77.0 (33.0) | -0.05
+T6h 90 -45 | 76.000 | 77.0 (33.0) | -0.03
+T6h 90 +0 | 61.100 | 77.0 (33.0) | -0.48
+T6h 90 +45 | 84.500 | 77.0 (33.0) | +0.23
+T4k | 59.900 | 57.2 (18.2) | +0.15
+Markolf varus | 19.500 | 18.3 (10.3) | +0.12
+Markolf neutral | 73.800 | 75.0 (2.0) | -0.60
+Markolf free | 72.900 | 90.0 (2.6) | -6.58
+Roth intact secant | 1.360 | 1.335 (0.12) | +0.21
+Roth released secant | 0.670 | 0.52 (0.2) | +0.75
+Roth intact slope | 1.760 | 2.225 (0.74) | -0.63
+Roth released slope | 0.880 | 1.075 (0.52) | -0.37
+Solitro intact slope | 1.590 | 1.52 (0.51) | +0.14
+Solitro AOL slope | 1.010 | 1.26 (0.32) | -0.78
+Solitro neutral zone | 2.390 | 3.69 (1.65) | -0.79
+Biewener anterior | 1.490 | 1.5 (1.08) | -0.01
+Biewener lateral | 0.690 | 0.7 (1.28) | -0.01
+Biewener posterior | 1.600 | 1.6 (1.57) | +0.00
+T5m 0 N | 1.220 | 1.17 (0.56) | +0.09
+T5m 10 N | 0.790 | 1.17 (0.56) | -0.68
+Solitro secant at 2 N m | 0.31 | <= 0.41 | +0.00
+Roth secants, all held | 2.38 / 2.25 | 1.25-1.42 / 0.38-0.66 | (not in the fit)
+verdicts: T4h 69.5 % (44.8-70.8) pass; T6h 10 of 12; T4k 59.9 % (39.0-75.4); Roth released secant 0.67 (0.38-0.66) FAIL, intact 1.36 (1.25-1.42); T5m 1.22 / 0.79 mm (kim2011 0.61-1.73); Biewener 1.49 / 0.69 / 1.60 (each +/- 0.15); Markolf 19.5 / 73.8 / 72.9

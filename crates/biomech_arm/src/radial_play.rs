@@ -158,6 +158,24 @@ impl RadialPlay {
             ..Self::r17()
         }
     }
+
+    /// Joint round 17, the seated default: [`Self::jr16`] with the pose in
+    /// which the head's centre lies straight lateral of the axis re-fitted
+    /// on the re-fitted forearm axis, with the distal radio-ulnar joint's
+    /// contact and the olecranon's stop, by joint round 16's grid and scan
+    /// (`tools/research/jr17/out_rig_grid.txt`, `reports/joint-round17.md`
+    /// section 4): 25° of supination, the least misfit (44.19 against 45.95
+    /// at 15°, where Smithson's rig reads 70.9 %, just outside its band).
+    /// The offset stays at 1.12 mm, the grid's least at every pose.
+    pub fn jr17() -> Self {
+        Self {
+            centre: Some(HeadCentre {
+                offset: 1.12e-3,
+                lateral_at: (-25.0_f64).to_radians(),
+            }),
+            ..Self::r17()
+        }
+    }
 }
 
 /// The ring's spring between the radius and the ulna.
