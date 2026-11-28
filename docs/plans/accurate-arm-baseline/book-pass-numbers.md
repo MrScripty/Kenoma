@@ -1765,6 +1765,8 @@ Pronator teres's optimal fibre length changes, so its peak force changes. Each n
 - **Glossary** (check `glossary/` first):
   - **operating range:** the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
 
+**Done in the book pass, 2026-11-28**, re-measured on 2b0a439b in the measure profile: the anatomy rows (6.0 cm, 234 / 95 N; R26b's lane) pass; the helper's chapters moved as follows: joint-levers positive side 83.34 N·m; fit-to-person 68.19 / 76.47 / 76.32 N·m, 0.976, M4 77.50, F5 2.56, M2 1.302 → 1.068, means 1.104 / 0.976, the elbow-bending column (M2 1.30, M4 0.94, M5 1.21, mean 1.10), women 2.12 / 1.44 / 1.58 / 1.65 / 2.56, Holzbaur 0.87 / 0.72; `whole-arm-1d.md` pronator teres in the pooled-fibre paragraph (6.0 cm, 39 specimens of six series, `lieber1992`), sixteen exceptions, the refit 1.036 (SE 0.111), Holzbaur alone 1.135, the band 1.04–1.30 with the best 1.09–1.14 (1.73 SD) and 1.23 at 1.84 SD, the elbow-strength lab 82.59 N·m, Frey-Law bending 31.6 / 47.2 / 65.1 / 64.0 / 50.6 N·m (−1.84 SD at 15°), the weight curl (8.61 J …, 8.5 kg 33.20 J, 0.25 s at the ceiling, 2.1 N·m short), the held kilogram (0.41°, 8.88 / 8.01 J; stretching 9.32 J), the twitch 0.201 of 62.1 N·m, the moving girdle's release 3.68 J. Lead: the real elbow's curl (471 N, 8.593 / 8.684 J, 884 / 2,074 steps, 17.4 %, 7.975 J, 2.6 / 27.2 mJ; welded 443 N; `real_elbow.rs` re-pinned), the holding forces (321 N at 60°, 316 at 25°, 261 at 110°, 247–364 N; `joints.rs` re-pinned), the bodies beside the lines 51.7 N·m (`arm_catchup.rs` re-pinned), `limits.md`'s calibration and weight-curl rows. **Not done:** the two optional boxes ("How far a muscle's fibres can shorten" rests on the abstract-only `burkholder2001`; ECU's measured 23–29 mm has no registered source); "operating range" is used by no chapter. **Not re-measured:** the 2 kg tissue curl, run on the base before R26b (pronator teres's body and stand-in strength moved with it).
+
 ## From hand round H2e (`reports/hand-h2e.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -1800,6 +1802,8 @@ No chapter quotes a number this round moved, except as below. For the book pass:
   - **partial-volume effect:** a CT voxel that straddles two tissues reads an intensity between them, so a thin gap between bones reads brighter, and narrower, than it is;
   - **half-maximum edge:** where the intensity is halfway between a bone's peak and the gap's minimum, the usual estimate of a blurred surface.
 
+**Done in the book pass, 2026-11-28** (lead): `joints/real-elbow.md`'s seated-elbow paragraph rewritten: the CT space is not the cartilage's (the humeroulnar space on nine MULTIS elbows 0.4–0.9 mm short of its cartilage, as joint round 18 measured it; not re-run here), the seat not fitted to the wrists' 0.12–0.28 mm, the clearance standing for the shapes' mismatch, the glide 2.52 mm (re-run); `li2026druj`'s 1.3 mm no longer quoted as the seat; the olecranon's stop at 3.6° with the anterior capsule (`real_elbow_round17`, re-run); the hyperextension against `chen1986` (0 / 0.13 / 0.77 N·m against 3.7 / 7.1 / 12.2; `real_elbow_round18`, re-run), also in `limits.md`. `joints/fitting-to-ct.md` (the writing lane's chapter): not edited in this pass. Glossary: partial-volume effect and half-maximum edge not added (the text explains the blur without the terms).
+
 ## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
 
 - **`appendix/data.md`:** add the committed bone meshes, `models/imaging/multis-invitro/bones/`: 27 PLY files, the humerus, ulna and radius of the nine MULTIS in vitro donors. They are derived from MULTIS (Cleveland Clinic Foundation), CC BY 4.0, with the credit and funding line of `multis-simtk`. The changes made: segmented, smoothed and resampled.
@@ -1816,6 +1820,8 @@ No chapter quotes a number this round moved, except as below. For the book pass:
   - **Euler characteristic:** vertices − edges + faces; 2 for a closed surface with no handles;
   - **GH (glenohumeral rotation centre):** the humeral head's centre, here a fitted sphere's.
 
+**Done in the book pass, 2026-11-28**: `appendix/data.md`'s MULTIS row lists the 27 committed bone meshes and how they were made (segmented, smoothed, resampled); the credit is the registry's `multis-simtk`. `fitting-to-ct.md`'s styloid and ulna − radius: the writing lane's chapter, waiting for the joint fit to take them (as the item says). The pipeline section and its glossary: for a later chapter.
+
 ## From hand round H2f (`reports/hand-h2f.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -1831,3 +1837,5 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - The thumb's base turns about its own long axis as it opposes. No open study has measured how far each thumb muscle's line passes from that axis, so the model's thumb cannot yet pinch.
 - **Glossary** (check `glossary/` first):
   - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
+
+**Done in the book pass, 2026-11-28** (checked): H1 is still the default; the staged hand section is not written.
