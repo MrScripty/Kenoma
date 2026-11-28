@@ -1,18 +1,16 @@
-**Acceleration** — how fast velocity is changing, in metres per second per second (m/s²).
-
 **Angle** — how far a body has turned about an axis, in radians (rad).
 
 **Angular acceleration** — how fast angular velocity is changing, in radians per second per second (rad/s²).
 
-**Angular velocity** — how fast an angle is changing, in radians per second (rad/s).
+**Angular velocity** — how fast an angle is changing, in radians per second (rad/s). In three dimensions it is a vector along the line the body is turning about at that instant, whose length is the rate of turning.
 
 **Balance** — the condition of a body on which the forces add up to zero and the torques add up to zero, so that its motion does not change.
 
 **Conservation of energy** — the rule that energy is never created or destroyed, only moved from one form to another; kinetic plus potential energy stays constant when nothing else takes energy in or out.
 
-**Damping** — a force or torque that always opposes motion and so removes mechanical energy.
+**Damping** — a force or torque that always opposes motion and so removes mechanical energy, and with it oscillation.
 
-**Elbow angle** — the angle of the forearm measured from hanging straight down, so that 90° is a level forearm.
+**Elbow angle** — the angle through which the elbow is bent, zero when the arm is straight; with the upper arm hanging, the forearm is measured from hanging straight down, so that 90° is a level forearm.
 
 **Explicit Euler** — the stepping rule that advances both position and velocity using the values at the start of the step.
 
@@ -42,11 +40,7 @@
 
 **Pivot** — the fixed point a body turns about.
 
-**Position** — where an object is, in metres (m) from a chosen mark.
-
 **Power** — the rate at which work is done, in watts: force times velocity, or torque times angular velocity.
-
-**Radian** — the unit of angle (rad): the angle at which a point on a turning body has travelled along its circle a distance equal to its distance from the pivot. A full turn is 2π rad.
 
 **Rotational inertia** — how hard a body is to spin up about a given axis: the sum over its pieces of mass times distance from the axis squared, in kg·m². Also called the moment of inertia.
 
@@ -61,8 +55,6 @@
 **Time step** — the short interval of time by which a stepping rule advances a model.
 
 **Torque** — the turning effect of a force about a pivot: lever arm times force, in newton metres (N·m). As a vector it is r × F and points along the axis of turning.
-
-**Velocity** — how fast position is changing, in metres per second (m/s).
 
 **Watt** — the unit of power (W): one joule per second.
 

@@ -1,5 +1,3 @@
-**Angular velocity** — a vector along the line a body is turning about at this instant, whose length is the rate of turning in radians per second (rad/s).
-
 **Ball and socket** — an ideal joint that keeps one point of two bones together and leaves all three turns free; three degrees of freedom.
 
 **Bias** — the torque the joints of a chain must supply when nothing accelerates: the velocity terms plus the torque that holds the chain up against gravity, in newton-metres (N·m).
@@ -26,7 +24,7 @@
 
 **Inertia tensor** — the symmetric 3×3 table of a body's rotational inertia, from which the inertia about any axis through the reference point can be read, in kg·m².
 
-**Inverse dynamics** — computing the joint torques that produce a given motion of a chain.
+**Inverse dynamics** — using the equations of motion backwards: computing the joint torques that produce a given motion, or a wanted acceleration, of a chain.
 
 **Joint** — a connection between two bones that removes some of the freedoms one has relative to the other.
 
@@ -38,9 +36,7 @@
 
 **Parallel-axis rule** — the rotational inertia about an axis a distance d from a parallel axis through the centre of mass is larger by the mass times d squared.
 
-**Pivot** — an ideal joint that leaves one turn free about a line running along the bone, as when the radius turns about the ulna; one degree of freedom.
-
-**Power** — the rate of doing work, in watts (W); one watt is one joule per second. For a torque it is the torque times the angular velocity.
+**Pivot (joint)** — an ideal joint that leaves one turn free about a line running along the bone, as when the radius turns about the ulna; one degree of freedom.
 
 **Principal axes** — the three perpendicular directions in a body along which its inertia tensor has entries only on the diagonal.
 
@@ -52,11 +48,9 @@
 
 **Rotation matrix** — the 3×3 matrix whose columns are a body's three axes written in the room's coordinates; it converts the body's coordinates into the room's.
 
-**Rotational inertia** — how hard a body is to speed up in turning about a given axis: the sum over the body of mass times squared distance from the axis, in kg·m².
-
 **Segment** — the part of a limb between two joints, treated as one rigid body: bone, muscle, fat and skin together.
 
-**Standard deviation** — the typical distance of one individual's value from the mean of a group.
+**Standard deviation (SD)** — the typical distance of one individual's value from the mean of a group.
 
 **Stature** — standing height, in metres.
 

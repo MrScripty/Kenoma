@@ -18,7 +18,7 @@
 
 **Bundle** — a group of a ligament's fibres treated as one straight tie with one length and one tension.
 
-**Calibration** — setting a number of a model so that the model matches a measurement. A calibrated result shows that the model can be made to agree, not that it is right.
+**Calibration** — setting a number of a model so that the model matches a measurement. A calibrated result shows that the model can be made to agree, not that it is right, and measurements used for calibration cannot also serve as validation.
 
 **Capitellum** — the joint surface on the lateral side of the lower end of the humerus, shaped like part of a ball; the head of the radius bears on it.
 
@@ -42,13 +42,13 @@
 
 **Elastic foundation** — the picture of a cartilage layer as a bed of separate springs standing side by side on the bone, each squeezed by the local overlap.
 
-**Extension** — straightening of the elbow.
+**Electromyography** — recording the electrical signals of muscles; in tests of a relaxed joint it checks that the muscles are switched off.
 
 **Failure strain** — the strain at which a ligament tears.
 
-**Flexion** — bending of the elbow.
-
 **Floor (of a spread)** — the least standard deviation a relation is given, standing for the error of tracing and lining up the scans.
+
+**Fluoroscopy** — X-ray imaging watched as a moving picture, so that bones can be followed while a joint moves.
 
 **Forearm axis** — the line from the centre of the radial head to the head of the ulna about which the radius turns in pronation and supination.
 
@@ -56,17 +56,23 @@
 
 **Gap** — the distance between two joint surfaces at a place where they do not overlap.
 
+**Goniometer** — a protractor with two arms, laid along a limb to read a joint's angle.
+
 **Hard end feel** — the firm stop an examiner meets at the end of a joint's range, where the joint stops giving.
 
 **Head of the radius** — the short drum at the upper end of the radius, whose dished top sits against the capitellum.
 
 **Hyperextension** — straightening a joint past 0°; this book writes the angle beyond straight as a positive number.
 
-**Isometric** — said of a ligament bundle whose length does not change as the joint moves.
+**Isometric (of a ligament bundle)** — said of a ligament bundle whose length does not change as the joint moves.
 
 **Joint force** — the force that one bone exerts on the other through their joint surfaces, in newtons.
 
+**Joint round** — one numbered round of work on the model's joints, each with its own report; a figure marked "joint round 12" comes from that round. Research lanes, named like R29a, are separate searches of the literature with reports of their own.
+
 **Joint surface** — the part of a bone that bears on its neighbour in a joint.
+
+**Lateral ulnar collateral ligament** — the part of the lateral collateral ligaments that runs from the lateral side of the humerus to the ulna, passing round the head of the radius.
 
 **Laxity** — the movement a joint allows, under a stated load, in a direction it is meant to resist.
 
@@ -76,15 +82,19 @@
 
 **Linear fit** — a fit in which the unknown numbers appear in each point's equation only multiplied by known numbers, so that the best values are found in one step.
 
+**Lunate** — a wrist bone of the row next to the forearm, beside the end of the ulna.
+
 **Martin's maximum length (M1)** — a long bone's greatest length along its axis: for the ulna from the olecranon's tip to the tip of its styloid process, for the radius from the top of its head to the tip of its styloid.
 
 **Mates** — two joint surfaces of the same shape, one set off from the other by a small gap. The model's notch of the ulna and dish of the radius are built as mates of the fitted surfaces of the humerus.
+
+**Micro-CT** — computed tomography in very fine detail, used on small specimens such as a strip of capsule.
 
 **Misfit** — the distance by which a measured point misses a fitted line or shape.
 
 **Moment–angle curve** — the moment needed to hold a joint at each angle, read slowly with the muscles relaxed.
 
-**Newton's method** — finding where a quantity is zero by repeated steps, each the size the tangent at the present point says would reach zero. For a joint: move by the out-of-balance force divided by the stiffness.
+**Newton's method** — finding where a quantity is zero by repeated steps, each the size the tangent at the present point says would reach zero. For a joint: move by the out-of-balance force divided by the stiffness. Used to find the lowest point of an energy, it fits a parabola, or a bowl in many dimensions, at the present place and steps to the bottom of it.
 
 **Normal** — the direction square to a surface at a point.
 
@@ -100,7 +110,7 @@
 
 **Play (of the radial head)** — the small movement the radial head is allowed on the ulna: its centre orbits the forearm axis about a millimetre off it, and slides against the springs of its ring.
 
-**Poisson's ratio** — the sideways strain of a block divided by its lengthways strain, when it is squeezed along its length and free at its sides. It is 0.5 for a material that keeps its volume.
+**Poisson's ratio** — the sideways strain of a block divided by its lengthways strain, when it is squeezed along its length and free at its sides. It is 0.5 for a material that keeps its volume. With Young's modulus it fixes the shear and bulk moduli of a solid; from them, $\nu = E/2\mu - 1$.
 
 **Polynomial** — a sum of powers of a quantity, each multiplied by a number.
 
@@ -120,7 +130,11 @@
 
 **Proximal radio-ulnar joint** — the joint at the elbow where the head of the radius turns against the radial notch of the ulna, held by the annular ligament.
 
+**Radial collateral ligament** — the part of the lateral collateral ligaments that runs from the lateral side of the humerus to the ring round the head of the radius.
+
 **Radial notch (of the ulna)** — the small hollow on the side of the upper ulna in which the head of the radius turns.
+
+**Radiograph** — an ordinary X-ray picture: one flat image, not the stack of slices of CT.
 
 **Relation** — one measured quantity about how bones sit, such as a joint space, one bone's place in another's frame or a difference of lengths, with the rule it is measured by.
 
@@ -130,9 +144,11 @@
 
 **Resting pose** — the pose in which an unloaded joint sits, with every push and pull in balance.
 
-**Root-mean-square misfit** — the square root of the mean of the squared misfits: the typical size of a misfit, with large ones counting for more.
+**Root mean square** — the square root of the mean of the squares of many numbers, used to sum up many errors as one. The root-mean-square misfit is the typical size of a misfit, with large ones counting for more.
 
 **Rule (of a relation)** — the exact recipe by which a relation is measured: which points, along which direction, in which frame.
+
+**Seated elbow** — the model's second, optional elbow, with the forearm bones moved onto the humerus as their cartilage would seat them; in it the radius rides on the ulna. The chapters of the Real joints part run the atlas elbow unless they say otherwise.
 
 **Sigmoid notch** — the shallow hollow on the lower end of the radius that turns round the head of the ulna in the distal radio-ulnar joint.
 
@@ -157,7 +173,5 @@
 **Trochlear notch** — the inner face of the hook at the upper end of the ulna, which fits round the trochlea.
 
 **Ulnar variance** — how far the end of the ulna's head lies short of (negative) or beyond (positive) the end of the radius beside it, along the radius's shaft.
-
-**Weighted least squares** — least squares in which each misfit is divided by its measured spread before it is squared, so that a closely shared relation counts for more.
 
 **Weighted misfit** — the sum of the squared residuals of a set of relations.

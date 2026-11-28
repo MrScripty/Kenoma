@@ -54,7 +54,7 @@
 
 **Projection** — the part of one vector that lies along another: the shadow it casts on the other's line.
 
-**Radian** — the unit of angle in which an angle equals the length of the arc it cuts from a circle of radius 1. A half turn is $\pi$ radians.
+**Radian** — the unit of angle in which an angle equals the length of the arc it cuts from a circle of radius 1. A half turn is $\pi$ radians and a full turn $2\pi$; written rad.
 
 **Rectangles** — adding up with pieces that hold the value found at the start of each piece.
 

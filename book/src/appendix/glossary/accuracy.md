@@ -2,11 +2,13 @@
 
 **27-node brick** — a brick with three nodes along each direction (corners, edge middles, face middles and centre), whose weights are products of quadratic weights.
 
+**ArtiSynth** — a widely used open toolkit for simulating muscles and bones, whose manual advises how to keep volume in tetrahedra and in hexahedra.
+
 **Asymptotic range** — the brick sizes small enough for the error to behave as $C\,h^p$; an order read from larger bricks means nothing.
 
 **Average nodal pressure tetrahedron** — a four-node tetrahedron whose volume change is averaged at each node over the tetrahedra round it, so that the volume is charged once per node.
 
-**B-spline** — a curve, or a set of weights, built from pieces of polynomial joined smoothly; its weights are never negative, add up to 1 and each touches only a few spans.
+**B-spline** — a curve, or a set of weights, built from pieces of polynomial joined smoothly; its weights are never negative, add up to 1 and each touches only a few spans. As a curve it is a weighted mix of a few control values, each mattering over a short stretch only.
 
 **Cauchy stress** — force divided by the area it acts on in the deformed body, a symmetric matrix $\sigma = P F^{\mathsf T} / J$; the same as the true stress.
 
@@ -34,7 +36,13 @@
 
 **Hanging node** — a node of small bricks that lies in the middle of an edge or face of a larger neighbour and is not one of its corners.
 
+**Hexahedron** — an element with six faces and eight corners, such as a brick; conforming hexahedra are bent to fill a body's outline.
+
 **Inf–sup condition** — the precise condition that a pairing of displacement and pressure in an element is stable: no pattern of pressure exists that the displacements do not feel.
+
+**Interquartile range** — the span that holds the middle half of a set of values, from the value a quarter of the way up to the value three quarters of the way up.
+
+**Isogeometric analysis** — using splines as elements, so that one set of weights describes both a body's shape and its deformation.
 
 **Local support** — the property of a weight that it is non-zero only near its own node.
 
@@ -74,15 +82,15 @@
 
 **Richardson extrapolation** — estimating the answer on bricks of size zero from answers on two sizes and the order: $u_{h/4} + (u_{h/4} - u_{h/2})/(2^p - 1)$.
 
-**Shear locking** — the over-stiffness of a straight-edged element in bending, which can bend only by shearing.
-
 **Symmetric** — said of a matrix whose entry in row $i$, column $j$ equals the one in row $j$, column $i$.
 
 **Tetrahedron** — an element with four triangular faces and four corners.
 
-**Tie** — the rule that fixes a hanging node at the average of the corners of the edge or face it lies on, so that the mesh stays in one piece.
+**Tie (of a hanging node)** — the rule that fixes a hanging node at the average of the corners of the edge or face it lies on, so that the mesh stays in one piece; a node so held is a tied node, and a force on it is passed half to each end it is tied to.
 
 **Traction** — the force per unit area on a small plane through a point, $\sigma\,\mathbf n$ for the plane's unit normal $\mathbf n$.
+
+**Trilinear** — said of the weights of an eight-cornered brick, each of which changes in a straight line along each of the cube's three directions; they carry every point of the unit cube to a point of the brick.
 
 **von Mises stress** — the size of the deviator, $\sqrt{\tfrac32\,s : s}$; it ignores the pressure and has no direction.
 
