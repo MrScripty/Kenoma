@@ -82,6 +82,8 @@
 
 **Fibril** — one of the many strands inside a muscle fibre, each a chain of sarcomeres.
 
+**Fine-wire EMG** — electromyography recorded by thin wires passed through a needle into a muscle; the only reliable way to record a deep muscle such as brachialis, which lies under biceps.
+
 **First-order (of a rate equation)** — said of a rule that gives one rate of change in terms of the present value and nothing more.
 
 **Fixed-end contraction** — a contraction in which both ends of a muscle are held still, so that its fibres can shorten only by stretching its tendon.
@@ -108,6 +110,8 @@
 
 **Hill-type model** — a muscle model made of a contractile element that follows force–length and force–velocity curves, with one spring beside it and another in series.
 
+**Hinge reading** — an estimate of a relaxed joint's rest angle or stiffness made with every other joint held still and each muscle keeping its moment arm, then scaled to the full balance by a measured factor; quicker than the full balance and less exact.
+
 **Implicit rule** — a time-stepping rule in which the rates at the end of the step appear, so that every step means solving an equation. It can be built to stay stable however long the step.
 
 **In parallel** — lying side by side and fastened to the same two things, so that the forces of the parts add and the parts change length together.
@@ -118,9 +122,13 @@
 
 **Insertion** — the attachment of a muscle–tendon unit farther from the trunk, usually on the bone that moves.
 
+**Intraclass correlation** — a measure of how well repeated measurements of the same people agree, on a scale where 1 means identical every time.
+
 **Isometric** — at fixed length; for a fibre, a contraction in which the fibre does not change length, and for a joint, one in which the joint does not move.
 
 **Jerk** — the rate of change of acceleration.
+
+**Laser diffraction** — measuring sarcomere length by shining a laser through a fibre or fascicle: the regular sarcomeres spread the light into bands whose spacing gives their length.
 
 **Lateral** — on the side away from the middle of the body.
 
@@ -137,6 +145,8 @@
 **Linear region** — the nearly straight part of a tendon's stress–strain curve, beyond the toe region.
 
 **Magnetic resonance imaging (MRI)** — scanning that makes pictures of the inside of the body in thin slices without X-rays; outlining a muscle in each slice gives its volume in living people.
+
+**Maximal voluntary contraction (MVC)** — the hardest a person can pull on purpose; electrical activity and torques are often given as a percentage of it, as % MVC.
 
 **Maximum isometric force** — the force $F_0$, in newtons, that a fully active fibre bundle holds at its optimal length without moving.
 
@@ -164,11 +174,15 @@
 
 **Muscle–tendon unit** — a muscle's fibres and its tendon joined end to end, from one bone attachment to the other.
 
+**Normalised EMG (% MVC)** — a muscle's electrical activity given as a percentage of its activity in a maximal voluntary contraction, so that muscles can be compared; related to activation, but not identical to it.
+
 **Normalised fibre length** — fibre length divided by optimal fibre length, written $\widetilde l$.
 
 **Normalised velocity** — the rate of change of fibre length divided by the maximum shortening velocity, written $\widetilde v$; negative when the fibre shortens.
 
 **OpenSim** — a widely used open program for simulating muscles and bones, the reference program for the muscle model the simulator follows; the simulator takes its muscle and tendon curves in the form given by OpenSim 4.6.
+
+**Operating length** — a muscle's normalised fibre length in one stated pose, usually a measured sarcomere length divided by 2.7 µm; the model sets each tendon slack length from it.
 
 **Operating range** — the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
 
@@ -193,6 +207,8 @@
 **Physiological cross-sectional area (PCSA)** — a muscle's volume divided by its optimal fibre length; it stands for the total cross-section of all the fibres.
 
 **Pooled standard deviation** — the spread of the subjects of several studies about their common mean; it counts both the spread within each study and the gaps between the studies.
+
+**Power-law cost** — a load-sharing rule that minimises the sum of each activation raised to one power $p$; $p = 2$ is the model's least squared activation. With $p > 1$ the muscle with the larger capacity is always the more active.
 
 **Post-activation potentiation** — the larger twitch a muscle gives just after a maximal effort, while its greatest force is unchanged; in the model, a gain on the activation capped at full activation.
 
@@ -221,6 +237,8 @@
 **Series elastic element** — the spring in line with the fibres in a Hill-type model; it stands for the tendon.
 
 **Share rule** — a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or itself measured.
+
+**Shear-wave elastography** — ultrasound that times a shear wave crossing a muscle; the muscle's shear modulus, its stiffness to shearing, rises with its force, so it serves as a stand-in for force.
 
 **Shortfall** — the part of a wanted joint torque that the muscles cannot deliver even when every agonist is fully on.
 
@@ -254,6 +272,8 @@
 
 **Tendon excursion** — the shortening of a muscle path between two joint angles: the distance the tendon end would travel if the muscle belly were held still.
 
+**Tendon of origin** — a short tendon by which a muscle arises from bone; in the tissue arm, a tendon line that holds a muscle body's cut end at a measured point of origin, so that its pull passes through that point.
+
 **Tendon sheath** — a sleeve of tissue lined with a slippery fluid in which a tendon slides where it passes a joint.
 
 **Tendon-to-fibre ratio** — tendon slack length divided by optimal fibre length.
@@ -273,6 +293,8 @@
 **Toe** — the first part of a ligament's response beyond its slack length, in which tension grows with the square of strain. It ends at twice the toe strain.
 
 **Toe region** — the first part of a tendon's stress–strain curve, where the tendon stiffens as it is stretched.
+
+**Transverse loading** — pressing on a muscle from the side, across its fibres; measured in human calves and rat muscle, it lowers the muscle's force by a few per cent up to about 15 %.
 
 **Triquetrum** — a wrist bone of the row next to the forearm, on the little-finger side; the extensor retinaculum holds extensor carpi ulnaris over it.
 

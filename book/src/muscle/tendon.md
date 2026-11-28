@@ -84,7 +84,7 @@ In words: the stored energy $U$, in joules, is the muscle's maximum force times 
 
 ## A worked example
 
-The tendon of the long head of the biceps. In cadavers the part of this muscle–tendon unit that is not fibre measured 22.9 cm ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000)); we take that as the slack length, which is an assumption. Its muscle has $F_0 = 350$ N. For the cross-section we use 23 mm², measured by ultrasound on the tendon at the elbow in young men ([Smart et al. 2021, Results](../appendix/sources.md#smart2021)).
+The tendon of the long head of the biceps. In cadavers the part of this muscle–tendon unit that is not fibre measured 22.9 cm ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000)); we take that as the slack length, which is an assumption. The model of the whole arm cannot take it so, for a reason given [later in this chapter](#research-update-the-models-tendon-slack-lengths). Its muscle has $F_0 = 350$ N. For the cross-section we use 23 mm², measured by ultrasound on the tendon at the elbow in young men ([Smart et al. 2021, Results](../appendix/sources.md#smart2021)).
 
 | Quantity | At 2.5 % strain | At 4.9 % strain |
 |---|---|---|
@@ -126,6 +126,73 @@ The lab pulls on the biceps tendon. The lower strip shows the stretch alone, dra
 **Stiffness.** For the biceps tendon at the elbow, ultrasound in living subjects gave 170 ± 133 N/mm in nine young men and 56 ± 43 N/mm in eight young women ([Smart et al. 2021, Table 1](../appendix/sources.md#smart2021)). Our example has 67 N/mm at 350 N. The comparison is loose. The measured values were taken at tendon forces up to about 1,100 N, because that study computed the tendon force by assigning the whole turning effect at the elbow to this one tendon; and the scatter is almost as large as the mean.
 
 **Modulus.** At its muscle's greatest force our example tendon has a tangent modulus of 0.67 GPa. Measured values are 1.2 GPa for tibialis anterior, 1.05 and 1.47 GPa at the two calf sites, and 0.88 ± 0.22 GPa for the donor tendons ([Maganaris & Paul 1999](../appendix/sources.md#maganaris1999); [Magnusson et al. 2001](../appendix/sources.md#magnusson2001); [Zhang et al. 2022](../appendix/sources.md#zhang2022)). The example is softer than all of them, which agrees with the suspicion about strain.
+
+## Research update: the model's tendon slack lengths
+
+*From research lane R29b (`r29b-slack-lengths.md`, 28 November 2026), which follows R29a. The model has not changed. The new values below are **planned**, not built.*
+
+The worked example above took a cadaver tendon length as the slack length. The model of the whole arm cannot do that, and this section explains why.
+
+### How the model sets a slack length
+
+The model never reads a tendon length off the atlas. For each muscle it states how long the fibres are in one pose, as a multiple $n$ of their optimal length. This multiple is the muscle's **operating length** in that pose. The path length in that pose is known. The fibres take up their share of it, and the tendon slack length $l_s$ is what remains:
+
+$$ l_s = l_\text{path}(\text{pose}) - \sqrt{(n\,l_0)^2 - (l_0 \sin\alpha)^2} $$
+
+In words: the path length less the length the fibres cover along the path. The square root turns a fibre at pennation angle $\alpha$ into its length along the line ([Fibres at an angle](pennation.md)). This is the classic definition, $l_T = l_{MT} - l\cos\alpha$ ([Zajac 1989](../appendix/sources.md#zajac1989)). The slack length therefore stands for all the series tissue at zero force, the free tendon and the sheets of tendon inside the muscle together. The code is `operating_length` in `crates/arm_builder/src/muscles.rs`. Each muscle's pose and $n$ are in `models/arm/spec.toml`.
+
+### Why measured tendon lengths cannot be carried over
+
+Cadaver studies measured exactly this quantity, the muscle–tendon length less the fibre length. But the model's paths run between the **centroids** of the attachment areas, the middle points of the patches where each muscle meets bone. A muscle with a long fleshy origin, such as brachialis, the lateral and medial heads of triceps, or brachioradialis, gets a path far shorter than its real length from origin to insertion. Its slack length absorbs the difference. R29b compared the two, with the shoulder at 0° and the elbow at 10°:
+
+| Muscle | Model path | Model slack length | Measured tendon, cadavers ([Murray et al. 2000](../appendix/sources.md#murray2000), Table 2) |
+|---|---|---|---|
+| Triceps, long head | 248 mm | 154 mm | 217 ± 29 mm (9) |
+| Triceps, lateral head | 158 mm | 95 mm | 187 ± 18 mm (8) |
+| Biceps, long head | 361 mm | 215 mm | 229 ± 16 mm (6) |
+| Brachialis | 123 mm | 20 mm | 116 ± 13 mm (9) |
+| Brachioradialis | 315 mm | 79 mm | 169 ± 17 mm (10) |
+
+The lateral head's measured tendon is longer than its whole model path. Brachialis's tendon alone is almost as long as its path: taken over, it would leave the fibres at 0.18 of their optimal length. Only the biceps, whose two ends are both tendon, comes close: 229 against 215 mm. So **a model slack length is not an anatomical tendon length**, and the book should not set the two side by side without saying so.
+
+### What does carry over: the operating length at a known pose
+
+A sarcomere length measured at a known pose, divided by the model's 2.7 µm, is $n$ directly. It is a ratio, so it does not depend on how long the path is. This is the like-for-like quantity, and R29b collected it for each elbow muscle:
+
+| Muscle | Today | R29b | Kind | Basis |
+|---|---|---|---|---|
+| Triceps, all three heads | 0.75 at 10° | **0.789** at 10° | **derived** from cadavers | 2.131 µm pooled over 6 cadavers, divided by 2.7 |
+| Biceps, both heads | 1.23 at 10° (calibrated) | **1.307** at 25°, shoulder abducted 85° | **measured** in living arms | 3.53 µm, n 8 |
+| Brachioradialis | 1.40 at full extension | **1.42** at full extension | measured during surgery | 3.83 µm, 19 limbs |
+| Brachialis | 1.23 at 10° | unchanged | **calibrated** | no measurement exists |
+
+- **Triceps.** Five frozen and thawed arms fixed in extension gave 2.13 µm in the long and lateral heads, measured by **laser diffraction**: a laser shone through a fixed fascicle spreads into bands whose spacing gives the sarcomere length ([Murray et al. 2000](../appendix/sources.md#murray2000), Fig. 2B). One embalmed man of 57 gave 2.135 µm in the long head ([Klein Breteler's report, through Veeger and van der Helm 2024](../appendix/sources.md#veeger2024-4tu), Table C2). Pooled by specimen, that is 2.131 µm, and 2.131 / 2.7 = 0.789. Today's 0.75 is Murray's figure rounded to 2.1 µm and divided by Murray's optimum of 2.8 µm, not the model's 2.7. Three steps are **judged**: that "extended" means 10°, which was Murray's choice; that the medial head shares the other two heads' value; and that a cadaver's sarcomeres stand for a living arm's. The tendons would shorten by about 5.4 mm (long head), 3.6 mm (lateral) and 3.4 mm (medial).
+- **Biceps.** In living arms a fine probe through the skin imaged the long head's sarcomeres at 3.59 µm in 7 arms, with the elbow at 25° and the shoulder abducted 85° ([Adkins et al. 2021](../appendix/sources.md#adkins2021pnas): the unaffected arms of stroke survivors, 5 men and 2 women, 59 ± 10 years), and at 3.10 µm in one healthy person ([Sanchez et al. 2015](../appendix/sources.md#sanchez2015)). Pooled, that is 3.53 µm, and 3.53 / 2.7 = 1.307. It would replace a value calibrated to strength with a measurement. The strength comparison it was calibrated against must then be run again. If it fails, the failure is recorded, and the calibration does not come back.
+- **Brachioradialis.** A first-hand abstract gives 3.78 ± 0.27 µm in 11 limbs during surgery ([Murray et al. 2005](../appendix/sources.md#murray2005isb)). It replaces the second-hand 3.7 µm. Pooled with the 8 patients of [Lieber et al. 2005](../appendix/sources.md#lieber2005br), it gives 3.83 µm and 1.42, 0.02 above today's value.
+- **Brachialis.** No sarcomere length has been published for it alone at a known pose, so it stays calibrated.
+
+**A correction to the record.** The model's settings file and R29a called the triceps' 2.1 µm "assumed". It is **measured** in cadavers. Murray assumed only the elbow angle, 10°, and the use of one value for both heads. What nobody has measured is the triceps' sarcomere length in a living arm. Where a flexor has been measured both ways, the living sarcomeres read 9 to 30 % longer than the cadaver ones (**derived**). Whether extensors differ in the same way is unknown.
+
+### A pass that would not be robust
+
+R29b predicted the relaxed elbow under the gracilis curve of [How a fibre makes force: length](force-length.md#research-update-which-passive-curve), with these lengths. The prediction is a **hinge reading**: every other joint is held still, each muscle keeps its moment arm, and the stiffness is scaled by R29a's factor of 0.894 to the full balance (**derived**). The targets are a rest angle of 73 ± 10° and a stiffness of 1.06 ± 0.34 N·m per radian ([The relaxed elbow](../joints/passive-elbow.md)).
+
+| Slack lengths | Rest | Stiffness |
+|---|---|---|
+| Today's | 60.6° (−1.24 SD) | 0.29 N·m/rad (−2.27 SD): fails |
+| Triceps 0.789 | 54.1° (−1.89 SD) | 0.40 N·m/rad (−1.95 SD) |
+| Triceps 0.789 and biceps 1.307 | 55.1° (−1.79 SD) | 0.44 N·m/rad (−1.83 SD) |
+
+Both new rows pass every check, but only by 0.05 to 0.17 SD, which is smaller than the method's own error. Each of the following moves one check outside 2 SD:
+- reading "extended" as 0° or as 20°;
+- one standard error of the cadaver mean;
+- the hinge factor, which was worked out for today's curve and not for the gracilis curve.
+
+The rest angle and the stiffness pull against each other. A longer triceps adds stiffness but draws the rest towards straight, because under the gracilis curve the flexors carry almost nothing. If the living triceps were 9 to 25 % longer than the cadaver one (**judged**, from the flexors' ratios), the stiffness would reach 0.62 to 1.39 N·m per radian, but the rest would fall to 42° or below (−3.1 SD). So no single triceps length meets both targets.
+
+A second, structural reason also argues against reading a narrow pass or fail as decisive. In living arms, ultrasound shows the fascicles of the lateral triceps taking about 0.75 of the muscle's passive lengthening, and those of brachialis 0.65 ([Nelson et al. 2016](../appendix/sources.md#nelson2016); [Thom et al. 2017](../appendix/sources.md#thom2017)). A line model with a rigid tendon gives all of it to the fibres.
+
+**Planned** (R29b, section 4.3; not built): set the triceps to 0.789 and give the biceps its own measured entry at 1.307; adopt the brachioradialis's 1.42; rebuild; then run the relaxed elbow's full balance, the strength comparisons and the curls, and report pass or fail as found. None of the three values may be moved to meet the stiffness. The living triceps' sarcomere length, and any measurement of brachialis, are on the data request list.
 
 ## What this model leaves out
 
