@@ -27,9 +27,9 @@ population's spread is used (stated per relation). The misfit is the sum of squa
 it and by AIC = misfit + 2 x (number of free unknowns), so that a correction is chosen only if it pays for itself.
 
 Model, in the atlas frame (atlas millimetres; the line model's frame, in which the carpus is seated):
-  - surfaces sampled 0.3 mm apart (`densify`); a joint space is the soft minimum (tau = 0.03 mm) of the point-to-point
-    distances, so that it is smooth; the candidates' optimum is then re-measured with the signed closest-surface gap
-    (`carpus_reseat.gap`) by `joint_reseat.py`;
+  - surfaces sampled 0.4 mm apart, each point with its outward normal; a joint space is the soft minimum
+    of each point's signed distance to the other surface (negative inside, so an overlap is seen), its gradient
+    the soft minimum's (tau = 0.03 mm), so that the fit is smooth; the chosen optimum is then re-measured with the closest-surface gap (`carpus_reseat.gap`);
   - at the wrist, c, L, p, dr and dv move the ulna's distal end relative to the radius and the carpus rigidly (the
     ramp is 1 over the ulna's distal 25 mm, where every wrist relation lies);
   - the variance is joint round 11's rule along the radius's own distal-shaft axis (`forearm_lengths.dome_and_rim`),
@@ -59,8 +59,9 @@ ATLAS = {"Scaphoid": "FJ3383", "Lunate": "FJ3374", "Triquetrum": "FJ3390", "Pisi
 CARPALS = ["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate"]
 W = np.array([[0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0]])  # world = W atlas
 TAU = 0.03
-SPACING = 0.3
+SPACING = 0.4
 FLOOR_GAP = 0.10
+DEEPEST = 1.5
 FLOOR_POS = 0.5
 SCALARS = ["c", "L", "p", "dr", "dv"]
 
@@ -109,19 +110,73 @@ def contact(A, B, margin=3.0):
     return ia[near(A[ia], B[ib][::8], margin, True)], ib[near(B[ib], A[ia][::8], margin, True)]
 
 
-def softgap(a, b):
-    """Soft minimum distance between point sets a and b (already reduced to their contact regions), and its
-    gradient with respect to a translation of b."""
+def sampled(V, F, spacing):
+    """The surface sampled about `spacing` apart over its triangles, each point with its triangle's outward unit
+    normal (the mesh's orientation is taken from the sign of its enclosed volume)."""
+    V = np.asarray(V, float)
+    F = np.asarray(F)
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    n = np.cross(b - a, c - a)
+    if np.einsum("ij,ij->i", a, n).sum() < 0:
+        n = -n
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+    pts, nrm = [], []
+    for k in range(len(F)):
+        m = int(np.ceil(max(np.linalg.norm(b[k] - a[k]), np.linalg.norm(c[k] - a[k]),
+                            np.linalg.norm(c[k] - b[k])) / spacing))
+        m = max(m, 1)
+        i, j = np.meshgrid(np.arange(m + 1), np.arange(m + 1))
+        keep = i + j <= m
+        u, w = i[keep] / m, j[keep] / m
+        pts.append(a[k] + np.outer(u, b[k] - a[k]) + np.outer(w, c[k] - a[k]))
+        nrm.append(np.repeat(n[k][None, :], len(u), 0))
+    return np.concatenate(pts), np.concatenate(nrm)
+
+
+def winding(P, V, F):
+    """Generalised winding number of the closed triangle mesh (V, F) about each point of P (1 inside, 0 outside)."""
+    out = np.zeros(len(P))
+    A, B, C = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    for i in range(0, len(P), 256):
+        p = P[i:i + 256, None, :]
+        a, b, c = A[None] - p, B[None] - p, C[None] - p
+        la, lb, lc = (np.linalg.norm(x, axis=2) for x in (a, b, c))
+        num = np.einsum("ijk,ijk->ij", a, np.cross(b, c))
+        den = (la * lb * lc + np.einsum("ijk,ijk->ij", a, b) * lc + np.einsum("ijk,ijk->ij", b, c) * la
+               + np.einsum("ijk,ijk->ij", c, a) * lb)
+        out[i:i + 256] = np.arctan2(num, den).sum(1) / (2 * math.pi)
+    return out
+
+
+def softgap(a, b, mesh_a, mesh_b):
+    """Signed gap between two surfaces sampled as points (both already reduced to their contact regions), and its
+    gradient with respect to a translation of b. Each point's distance to the other surface's nearest point is
+    negative when the point lies inside that surface (the generalised winding number, as carpus_reseat.gap); the
+    gap is the least of them, and its gradient the soft minimum's (tau), so that the fit is smooth. `mesh_a` and
+    `mesh_b` are (vertices, triangles) where the points are."""
     if len(a) == 0 or len(b) == 0:
         return 10.0, np.zeros(3)
-    diff = b[None, :, :] - a[:, None, :]
-    d = np.sqrt((diff ** 2).sum(-1))
-    m = d.min()
-    w = np.exp(-(d - m) / TAU)
-    s = w.sum()
-    g = m - TAU * math.log(s)
-    grad = ((w / s)[:, :, None] * diff / np.maximum(d, 1e-9)[:, :, None]).sum((0, 1))
-    return g, grad
+    d2 = ((b[None, :, :] - a[:, None, :]) ** 2).sum(-1)
+    ia = d2.argmin(0)  # for each b point, its nearest a point
+    jb = d2.argmin(1)  # for each a point, its nearest b point
+    rb, ra = b - a[ia], a - b[jb]
+    db, da = np.linalg.norm(rb, axis=1), np.linalg.norm(ra, axis=1)
+    sb, sa = db.copy(), da.copy()
+    close_b, close_a = db < DEEPEST, da < DEEPEST
+    if close_b.any():
+        inside = winding(b[close_b], *mesh_a) > 0.5
+        sb[np.nonzero(close_b)[0][inside]] *= -1.0
+    if close_a.any():
+        inside = winding(a[close_a], *mesh_b) > 0.5
+        sa[np.nonzero(close_a)[0][inside]] *= -1.0
+    vals = np.concatenate([sb, sa])
+    m = vals.min()
+    w = np.exp(-(vals - m) / TAU)
+    w /= w.sum()
+    # d sb / d(translation of b) = rb / sb; d sa / d(translation of b) = -ra / sa
+    grad = (w[:len(sb), None] * rb / np.where(np.abs(sb) > 1e-9, sb, 1e-9)[:, None]).sum(0) \
+        - (w[len(sb):, None] * ra / np.where(np.abs(sa) > 1e-9, sa, 1e-9)[:, None]).sum(0)
+    return m, grad
 
 
 class Model:
@@ -136,14 +191,15 @@ class Model:
         adopted = seating["adopted"]
         self.windows = [tuple(k.split("-")) for k in adopted["gaps_mm"]]
         mesh = {b: atlas_obj.load(f) for b, f in ATLAS.items()}
-        self.pts, self.cent = {}, {}
+        self.pts, self.nrm, self.cent, self.meshes = {}, {}, {}, {}
         for b, (V, F) in mesh.items():
             V = np.array(V, float)
             if b in CARPALS:
                 R = np.array(adopted["bones"][b]["rotation"])
                 t = np.array(adopted["bones"][b]["translation"])
                 V = V @ R.T + t
-            self.pts[b] = densify(V, np.array(F), SPACING)
+            self.pts[b], self.nrm[b] = sampled(V, F, SPACING)
+            self.meshes[b] = (V, np.array(F))
             if b in CARPALS:
                 self.cent[b] = np.array(R19.centroid_volume([tuple(v) for v in V], F)[1])
         self.vertices = {b: np.array(mesh[b][0], float) for b in ("Ulna",)}
@@ -169,7 +225,9 @@ class Model:
         # distal regions for the radio-ulnar joint (45 mm, as joint_reseat.py)
         sr, su = self.pts["Radius"] @ self.distal, self.pts["Ulna"] @ self.distal
         self.radius_end = self.pts["Radius"][sr > sr.max() - 45.0]
+        self.radius_end_n = self.nrm["Radius"][sr > sr.max() - 45.0]
         self.ulna_end = self.pts["Ulna"][su > su.max() - 45.0]
+        self.ulna_end_n = self.nrm["Ulna"][su > su.max() - 45.0]
         sv = self.vertices["Ulna"] @ self.distal
         self.head0 = self.vertices["Ulna"][sv > sv.max() - 12.0].mean(0)
         # the variance and its frame at no correction
@@ -279,14 +337,18 @@ class Model:
                 _, a, b = kind
                 if a == "Radius" and b == "Ulna":
                     ia, ib = self.region(("Radius", "Ulna"), self.radius_end, self.ulna_end + u, u)
-                    v, g = softgap(self.radius_end[ia], (self.ulna_end + u)[ib])
+                    v, g = softgap(self.radius_end[ia], (self.ulna_end + u)[ib], self.meshes["Radius"],
+                                   (self.meshes["Ulna"][0] + u, self.meshes["Ulna"][1]))
                     for key, vec in du.items():
                         row[col[key]] = g @ vec
                 else:
                     off = {"Radius": np.zeros(3), "Ulna": u}
                     rel = t.get(b, off.get(b)) - t.get(a, off.get(a))
                     ia, ib = self.region((a, b), pos[a], pos[b], rel)
-                    v, g = softgap(pos[a][ia], pos[b][ib])
+                    shift = {"Radius": np.zeros(3), "Ulna": u}
+                    ma = (self.meshes[a][0] + t.get(a, shift.get(a)), self.meshes[a][1])
+                    mb = (self.meshes[b][0] + t.get(b, shift.get(b)), self.meshes[b][1])
+                    v, g = softgap(pos[a][ia], pos[b][ib], ma, mb)
                     if b in ccol:
                         row[ccol[b]:ccol[b] + 3] += g
                     if a in ccol:
@@ -358,14 +420,10 @@ class Model:
 CANDIDATES = [
     ("none (carpus round 1's seat, the atlas ulna)", [], False),
     ("re-place the carpus on the radius", [], True),
-    ("shorten the ulna", ["c"], False),
-    ("lengthen the radius distally", ["L"], False),
-    ("re-place the radius distally", ["p"], False),
-    ("seat the ulnar head in the notch", ["dr", "dv"], False),
     ("shorten the ulna + carpus", ["c"], True),
     ("lengthen the radius + carpus", ["L"], True),
-    ("seat the head + carpus", ["dr", "dv"], True),
-    ("shorten the ulna + seat the head", ["c", "dr", "dv"], False),
+    ("re-place the radius distally + carpus", ["p"], True),
+    ("seat the ulnar head + carpus", ["dr", "dv"], True),
     ("shorten the ulna + seat the head + carpus", ["c", "dr", "dv"], True),
     ("lengthen the radius + seat the head + carpus", ["L", "dr", "dv"], True),
     ("ulna, radius length, head seat + carpus", ["c", "L", "dr", "dv"], True),
