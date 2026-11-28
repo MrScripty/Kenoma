@@ -1570,3 +1570,17 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - on a recorded tissue run the nerve's bed moves with the muscles round it; in the living bed this changes excursions by under 0.3 mm;
   - cut at the cords, as in Mihata's scapula-to-fingers specimens, the ulnar nerve's cubital segment strains 7.0 % for 0–90° of flexion at 60° abduction (measured 9.3 ± 2.6 %, `mihata2025`): the like-for-like specimen, not the root-tied arm.
 - **Glossary** (check first): **channel** (the space kept for a vein: its lumen and a sheath of loose tissue); **free lumen** (a vein's lumen with nothing pressing on it).
+
+## From research round R27a (targets for the skin, the fat and the arm's outer shape; `reports/r27a-skin-shape-targets.md`)
+
+No model number changed and no chapter quotes these values yet. If a chapter on skin, fat or the arm's shape is drafted, take from R27a:
+
+- **"The arm changes shape as it bends"** (new):
+  - The mid upper arm's girth grows by about 1.9 cm (6.6 %) from a straight to a right-angled elbow, in every one of ten young adults (OpenArm 2.0 data). The elbow's own girth grows by 2.8 cm.
+  - Lying down at 30 % of a maximal effort, the elbow flexors stand about 1.0–1.4 cm taller over the humerus and become 0.6–1.4 cm narrower (Akagi 2011, MRI, 11 men).
+- **"Skin stretches by half at the back of the elbow"**: Obropta's six subjects at 90° reach principal Green strains of +0.36 to +0.60 and −0.34 to −0.49 on the lateral elbow (MIT thesis 2015).
+- **"Skin is stiffer in one direction"** (a caution for R14h's section): on the volar forearm, suction finds the stiff direction about 70° from the limb's axis, on Kraissl's lines, with a ratio of 1.85 (Lakhani 2021). An extensometer study's abstract (Khatyr 2004) finds it along the axis. Different tests load the skin differently; the book should say so.
+- **"The fat slides on the fascia, not within itself"**: under a 7.5 mm skin shear, tissue 2 mm deep follows the skin almost fully, and tissue 4–5 mm deep moves only 10–30 % as far (Yamada 2024, 5 men).
+- **Glossary** (check `glossary/` first):
+  - **girth:** a limb's circumference measured square to its axis;
+  - **Kraissl lines:** surgical lines of skin tension that follow the wrinkles.

@@ -1,0 +1,215 @@
+# Sources registered by R27a (reports/r27a-skin-shape-targets.md, 2026-11-28): like-for-like
+# targets for the skin, the subcutaneous fat and the arm's outer shape in motion (rounds ST2-ST3).
+#
+# Bibliographic details and DOIs were confirmed against Crossref on 2026-11-28 (the two theses
+# against their repository pages). "full" means the methods and the tables or figures the values
+# come from were read; licences are those stated by the copy that was read.
+
+[obropta2015thesis]
+citation = "Obropta EW Jr (2015). On the deformation of human skin for mechanical counter pressure space suit development. S.M. thesis, Department of Aeronautics and Astronautics, Massachusetts Institute of Technology."
+url = "https://dspace.mit.edu/handle/1721.1/98588"
+read = "full"
+verified = "2026-11-28"
+licence = "MIT copyright (DSpace: reproduction not permitted without the author's permission); copy kept git-ignored under local/research-data/r27a-helper-pdfs/"
+licence_class = "closed"
+notes = "Read in full (R27a). Six subjects A-F (male and female, 23.2 +/- 2.8 y); 3-D DIC (four cameras, VIC-3D) of the lateral right elbow skin, poses every 15 deg from 0 deg to about 135 deg, forearm supinated, upper arm on a rig. Table 6.1, principal Green strain range at 90 deg: min -0.41, -0.43, -0.34, -0.44, -0.42, -0.49; max 0.46, 0.36, 0.49, 0.60, 0.42, 0.46. Subject A: E1 about 0.5, E2 about 0.3 at the olecranon; E2 about -0.4 in the cubital fossa. Table 4.1: per-subject forearm and upper-arm length and biceps girth relaxed (31, 29, 22.5, 29, 28, 29 cm) and flexed (34, 32, 24, 30.4, 28, 30 cm). R27a targets T-S11 (replaces the patent lead T-S3) and T-A9."
+
+[klepser2020]
+citation = "Klepser A, Morlock S (2020). 4D scanning - the dynamic view on body measurements. Communications in Development and Assembling of Textile Products 1(1):30-38."
+doi = "10.25367/cdatp.2020.1.p30-38"
+url = "https://cdatp.journals.qucosa.de/cdatp/article/download/6/7/131"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (R27a). 4-D photogrammetry (38 cameras, 3 frames/s); six men (German sizes 50 and 58, 25-55 y). Biceps curl: standing, arms forward at shoulder level, fists down, 1 kg dumbbells, elbow 0 to 90 deg. Upper-arm girths every 1 cm (up to 21): change -1.3 to +2.8 cm, mean deviation 3.61 %, largest in the third nearest the elbow. Summary statistics only. R27a T-A8 (an envelope)."
+
+[wang2016sms]
+citation = "Wang X, Tao X, So RCH, Shu L, Yang B, Li Y (2016). Monitoring elbow isometric contraction by novel wearable fabric sensing device. Smart Materials and Structures 25(12):125022."
+doi = "10.1088/0964-1726/25/12/125022"
+url = "https://ira.lib.polyu.edu.hk/bitstream/10397/65509/1/Wang_Monitoring_Elbow_Isometric.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "accepted manuscript, CC BY-NC-ND 4.0 (PolyU repository)"
+licence_class = "non-commercial"
+notes = "Read in full (accepted manuscript). Eight men analysed (24-35 y, BMI 21.1-26.0, relaxed extended upper-arm girth 27.5-33.0 cm; Table 4). Fabric strain-sensor belt at the largest upper-arm girth (pressure up to 4.3 kPa), Biodex isometric maximal efforts at several elbow positions (text: 30, 60, 75, 90, 120 deg; Table 5 labels 0-90 deg). Table 5: kappa = normalised torque / limb girth strain per trial; R27a derives the girth strain at MVC as 1/kappa: medians 4.8 to 11.1 % by position (r27a_checks.py C1). R27a T-A7 (trend)."
+
+[wang2017scirep]
+citation = "Wang X, Tao X, So RCH (2017). A bio-mechanical model for elbow isokinetic and isotonic flexions. Scientific Reports 7:8919."
+doi = "10.1038/s41598-017-09071-x"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5567174/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (main text; supplementary tables not read). Thirteen men; the same fabric belt on the upper arm during isokinetic (60-120 deg/s) and isotonic flexion, 30-120 deg; girth calibrated against passive flexion; no girth values in the main text. Context for R27a T-A7."
+
+[nozik2019]
+citation = "Nozik Y, Hallock LA, Ho D, Mandava S, Mitchell C, Li TH, Bajcsy R (2019). OpenArm 2.0: automated segmentation of 3D tissue structures for multi-subject study of muscle deformation dynamics. 41st Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC), 982-988."
+doi = "10.1109/embc.2019.8857669"
+url = "https://laurahallock.org/publication/nozikhallock2019embc/files/nozikhallock2019embc_preprint.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "author preprint (IEEE copyright)"
+licence_class = "closed"
+notes = "Read in full (author preprint, R27a). OpenArm 2.0's subjects: 10 (6 M, 4 F, 21.4 +/- 2.46 y, 66.9 +/- 10.1 kg, 1.72 +/- 0.088 m, BMI 22.5 +/- 2.63) and one woman of 85 (BMI 26.4); seated, shoulder abducted 90 deg, forearm supinated, distal humerus supported; 0, 30, 60, 90 deg x fully supported and 0, 10, 30, 50 % MVC. The release's tape circumferences (demographics.csv; openarm_simtk) are not described here. R27a T-A5."
+
+[hallock2021thesis]
+citation = "Hallock LA (2021). A systematic study of the muscle force-deformation relationship at the human elbow: toward physiology-aware assistive device control and noninvasive muscle force sensing. PhD dissertation, University of California, Berkeley, Technical Report UCB/EECS-2021-198."
+url = "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2021/EECS-2021-198.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "copyright the author (personal and classroom use permitted)"
+licence_class = "closed"
+notes = "Chapter 7 (data-set collection) read in full; the rest not read (R27a): OpenArm 1.0 (supine, shoulder abducted 90 deg, forearm supinated; 0-90 deg; fully supported, gravity compensation and wrist weights of 227, 727, 954 g; three subjects, one annotated) and OpenArm 2.0 protocols. The circumference measurements in the 2.0 release are not described."
+
+[yamada2024]
+citation = "Yamada H, Tanoue Y, Shimoide S, Tanaka M (2024). Deformation analysis of forearm soft tissues surrounding the cephalic vein under shear on the skin surface using ultrasound imaging and finite element analysis. Mechanical Engineering Journal 11(6):24-00191."
+doi = "10.1299/mej.24-00191"
+url = "https://www.jstage.jst.go.jp/article/mej/11/6/11_24-00191/_pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (R27a, through its helper; subjects and licence rechecked). Five men in their early 20s (BMI 22, 19, 17, 26, 22). Forearm, supine, short-axis B-mode over the cephalic vein; 10 mm compression then +/-7.5 mm skin shear at 5 mm/s by a slide sheet; displacement relative to bone as a fraction of the skin's (Table 2): vein top (about 2 mm deep) 0.8-1.1 in four subjects; vein bottom 0.1-0.3 in three, about 0.7 in one; BMI-26 subject (top at 4 mm) 0.5 and 0.3-0.5. Their bonded FE (skin 80 kPa, subcutis 6 kPa, muscle 80 kPa) missed the deep slip. Title as printed in Crossref, abbreviated there. R27a T-F7."
+
+[lakhani2021]
+citation = "Lakhani P, Dwivedi KK, Parashar A, Kumar N (2021). Non-invasive in vivo quantification of directional dependent variation in mechanical properties for human skin. Frontiers in Bioengineering and Biotechnology 9:749492."
+doi = "10.3389/fbioe.2021.749492"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8569611/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (R27a; the axis convention checked in the text). Twelve men (26-31 y, BMI 20-27, skin 1.10-1.25 mm); volar forearm, elbow about 90 deg, relaxed on a table; 30 mm suction with stereo DIC to 17-26 kPa. Toe modulus 0.52 +/- 0.09 to 0.59 +/- 0.11 MPa, linear 3.09 +/- 0.47 to 5.52 +/- 1.13 MPa; max/min ratio 1.85 +/- 0.31; direction of the largest linear modulus 110.3 +/- 10.4 deg from X (the limb axis, pointing to the elbow), i.e. about 70 deg off the axis, on Kraissl's lines (112.1 +/- 5.9 deg). Conflicts with khatyr2004's abstract (5.3 deg from the axis). R27a T-S13 and section 4.2."
+
+[fujimoto2023]
+citation = "Fujimoto Y, Yuri Y, Kato Y, Kinoshita S, Tamiya H (2023). Intra- and inter-rater reliabilities of skin mechanical properties measured in healthy individuals using skin elasticity meter. Annals of Medicine 55(2):2279747."
+doi = "10.1080/07853890.2023.2279747"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10653741/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (R27a). Ten men (33.7 +/- 7.9 y, BMI 21.7 +/- 2.0), supine, elbow straight; Cutometer, 2 mm probe, 450 mbar 3 s on and 3 s off. Rater A, first session: upper arm (10 cm proximal of the elbow crease) R0 0.421 +/- 0.078 mm, R2 90.1 +/- 4.1 %, R5 103.0 +/- 8.6 %, R7 72.6 +/- 6.4 %; lower arm (5 cm distal) R0 0.328 +/- 0.048 mm, R2 88.5 +/- 4.1 %, R5 111.7 +/- 8.3 %, R7 75.7 +/- 6.6 %. Title as in Crossref, abbreviated there. R27a T-S12."
+
+[soedirdjo2016]
+citation = "Soedirdjo SDH (2016). Analysis of sEMG on biceps brachii and brachioradialis in static conditions: effect of joint angle and contraction level. PhD thesis, Politecnico di Torino."
+url = "https://iris.polito.it/retrieve/handle/11583/2676390/120738/S%20Soedirdjo%20-%20Doctoral%20Thesis.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated on the copy read"
+licence_class = "unknown"
+notes = "Chapter IV part A read in full (R27a). Five sedentary men (median 25 y, 171 cm, 70 kg); seated, upper arm on a brace, forearm supinated; longitudinal B-mode 0.5 cm lateral of the biceps midline, 1 cm below the deltoid's end, with a silicone stand-off held by an elastic band. Subcutaneous layer 2-5 mm (135 deg internal angle) and 3-5 mm (75 deg) at rest; significantly thinner at rest at 135 than 75 deg, and at MVC than rest at 75 deg; no change at 135 deg or between angles at MVC. Means in figures only. R27a T-F8 (signs)."
+
+[latella2019]
+citation = "Latella C, Ruas CV, Mesquita RN, Nosaka K, Taylor JL (2019). Test-retest reliability of elbow flexor contraction characteristics with tensiomyography for different elbow joint angles. Journal of Electromyography and Kinesiology 45:26-32."
+doi = "10.1016/j.jelekin.2019.02.002"
+url = "https://ro.ecu.edu.au/ecuworkspost2013/5854"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Elsevier (closed)"
+licence_class = "closed"
+notes = "Abstract only: 15 adults (13 M, 2 F, 29.5 +/- 7.4 y); tensiomyography of biceps at 10, 45 and 90 deg; radial displacement Dm largest at 90 deg (about 17 mm). A lead for the bulge under an evoked twitch (dynamic, probe-loaded)."
+
+[akagi2008]
+citation = "Akagi R, Kanehisa H, Kawakami Y, Fukunaga T (2008). Establishing a new index of muscle cross-sectional area and its relationship with isometric muscle strength. Journal of Strength and Conditioning Research 22(1):82-87."
+doi = "10.1519/jsc.0b013e31815ef675"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only (via search records): MRI elbow-flexor CSA at 60 % of upper-arm length and maximum in 26 men and 8 women; ultrasound thickness and tape girth at the same level at rest and during isometric MVC of elbow flexion. The paired girth change, rest to MVC, would be a population target for R27a's T-A; requested."
+
+[nagami1987]
+citation = "Nagami K (1987). Utilization and significance of girth changes in human muscles following contraction: a case of handgrip. Japanese Journal of Physical Fitness and Sports Medicine 36(5):243-251."
+doi = "10.7600/jspfsm1949.36.243"
+url = "https://www.jstage.jst.go.jp/article/jspfsm1949/36/5/36_5_243/_article/-char/en"
+read = "abstract"
+verified = "2026-11-28"
+licence = "J-STAGE free access (no licence stated)"
+licence_class = "unknown"
+notes = "Abstract only: forearm girth by rubber strain gauge during handgrip at 10-30 % MVC; girth rises about 20 ms after EMG onset and before the load, recovers more slowly with load, and rises during fatigue at 30 % MVC. The full text (Japanese, free) has the magnitudes. Lead."
+
+[russell2009]
+citation = "Russell CJ, Bush JA, Russell GW, Thorlby A, McGrouther DA, Lees VC (2009). Dynamic skin tension in the forearm: effects of pronation and supination. Journal of Hand Surgery (American Volume) 34(3):423-431."
+doi = "10.1016/j.jhsa.2008.10.029"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Elsevier (closed)"
+licence_class = "closed"
+notes = "Abstract only (R27a's helper): circles drawn round the forearm at several levels deform into ellipses in pronation and supination (axes and angle by caliper and goniometer); the lines of greatest tension rotate, most on the radial distal forearm. n and values are in the full text. The most like-for-like forearm-rotation skin stretch target not in hand; requested."
+
+[laiacona2019]
+citation = "Laiacona D, Cohen J, Coulon K, Lipsky Z, Maiorana C, Boltyanskiy R, Dufresne E, German G (2019). Non-invasive in vivo quantification of human skin tension lines. Acta Biomaterialia 88:141-148."
+doi = "10.1016/j.actbio.2019.02.003"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Elsevier (closed)"
+licence_class = "closed"
+notes = "Abstract only (R14h; R27a): aspiration at 17 kPa on the posterior upper arm (18-30 y); a transversely isotropic 2-D model fits; measured tension lines agree with published maps on average but differ significantly between individuals. Requested."
+
+[diridollou2000b]
+citation = "Diridollou S, Black D, Lagarde JM, Gall Y, Berson M, Vabre V, Patat F, Vaillant L (2000). Sex- and site-dependent variations in the thickness and mechanical properties of human skin in vivo. International Journal of Cosmetic Science 22(6):421-435."
+doi = "10.1111/j.1468-2494.2000.00037.x"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Wiley (closed)"
+licence_class = "closed"
+notes = "Abstract only: suction with ultrasound on the volar forearm and forehead of 30 men and 30 women (28 +/- 6 y); the forearm has lower E and higher initial stress. The values by sex would replace diridollou2000's 10-man pre-stress; requested."
+
+[cua1990]
+citation = "Cua AB, Wilhelm KP, Maibach HI (1990). Elastic properties of human skin: relation to age, sex, and anatomical region. Archives of Dermatological Research 282(5):283-288."
+doi = "10.1007/bf00375720"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Springer (closed)"
+licence_class = "closed"
+notes = "Abstract only: suction (Cutometer-type) at 11 sites and three loads in 33 people by age and sex. Site values for the arm would extend fujimoto2023; requested."
+
+[ryu2008]
+citation = "Ryu HS, Joo YH, Kim SO, Park KC, Youn SW (2008). Influence of age and regional differences on skin elasticity as measured by the Cutometer. Skin Research and Technology 14(3):354-358."
+doi = "10.1111/j.1600-0846.2008.00302.x"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Wiley (closed)"
+licence_class = "closed"
+notes = "Abstract only: Cutometer on face, upper arm and back of 96 women aged 20-75; no site values in the abstract. Requested."
+
+[liang2010]
+citation = "Liang X, Boppart SA (2010). Biomechanical properties of in vivo human skin from dynamic optical coherence elastography. IEEE Transactions on Biomedical Engineering 57(4):953-959."
+doi = "10.1109/tbme.2009.2033464"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3699319/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "IEEE; author manuscript in PMC (blocked to our tools)"
+licence_class = "closed"
+notes = "Abstract and a ratio quoted by lakhani2021: Young's modulus of volar and dorsal forearm and palm skin, parallel and perpendicular to Langer's lines; volar forearm anisotropy ratio 1.93 (as quoted). Open the PMC manuscript in a browser for the dorsal-volar comparison."
+
+[itamura2009]
+citation = "Itamura JM, Papadakis SA, Vaishnav S, Gurmet R (2009). The relationship between main elbow flexion skin crease and osseous anatomy of the elbow joint. Surgical and Radiologic Anatomy 31(1):55-58."
+doi = "10.1007/s00276-008-0385-7"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Springer (closed)"
+licence_class = "closed"
+notes = "Abstract only (R27a's helper): 50 volunteers, both elbows; distance from the main flexion crease to medial epicondyle 6.93 mm, lateral epicondyle -0.25 mm, olecranon 9.97 mm, radial head -21.97 mm. A lead for the placement of the crease ties (R25a 3.5)."
+
+[wang2026jose]
+citation = "Wang Y, Cui H, Liu Y, Wang L (2026). Characterizing skin surface variations during motions to improve the design of sEMG monitoring upper-body training garments. International Journal of Occupational Safety and Ergonomics 32(3):903-913."
+doi = "10.1080/10803548.2026.2613517"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Taylor & Francis (closed)"
+licence_class = "closed"
+notes = "Abstract only (R27a's helper): surface tracing and 3-D scanning of the upper body in 11 poses; longitudinal strain at the elbow's most prominent part over 30 %, sleeve-cap transverse over 40 %, underarm longitudinal about 80 %. Lead."
+
+[dfaust2017]
+citation = "Bogo F, Romero J, Pons-Moll G, Black MJ (2017). Dynamic FAUST: registering human bodies in motion. 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 5573-5582."
+doi = "10.1109/cvpr.2017.591"
+url = "https://dfaust.is.tue.mpg.de/"
+read = "registry"
+verified = "2026-11-28"
+licence = "Perceiving Systems licence 1.0 (research use; registration)"
+licence_class = "non-commercial"
+notes = "Dataset record only: 4-D scans (60 frames/s) of 10 people in 129 sequences of free motion, raw and registered meshes. Elbow angle and load are not controlled; listed by R27a as a low-value outer-shape dataset (local only if ever fetched)."

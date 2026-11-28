@@ -719,10 +719,10 @@ notes = "Narrative review. Summarises Olewnik et al. cadaveric classification: b
 citation = "Akagi R, Iwanuma S, Fukuoka M, Kanehisa H, Fukunaga T, Kawakami Y (2011). Methodological issues related to thickness-based muscle size evaluation. Journal of Physiological Anthropology 30(4):169-174."
 doi = "10.2114/jpa2.30.169"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2114/jpa2.30.169%22&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-16"
+read = "full"
+verified = "2026-11-28"
 licence_class = "unknown"
-notes = "11 young men; MRI elbow flexor CSA, thickness and width from 60% upper-arm length to 5 cm distal, at rest and 30% MVC. Abstract: on contraction thickness rises and width falls at every site. J-STAGE free full text exists but our fetches failed (HTTP 500 / HTML); per-site numbers are a lead."
+notes = "11 young men; MRI elbow flexor CSA, thickness and width from 60% upper-arm length to 5 cm distal, at rest and 30% MVC. Abstract: on contraction thickness rises and width falls at every site. Read in full by R14b (J-STAGE PDF; free access, copyright the society) and again by R27a, which digitised Fig. 3 reproducibly (tools/research/r27a/akagi2011_fig3.py; within 0.044 cm of R14b's by-eye reading): supine, elbow 80 deg, forearm neutral, 30 % MVC; 11 men 22.8 +/- 2.0 y, 172.2 +/- 5.1 cm, 62.8 +/- 5.9 kg; group depth +1.02 to +1.36 cm (+34 to +41 %), width -0.60 to -1.37 cm (-9 to -21 %), CSA +6.8 to +9.5 % at 0-3 cm and +0.8 % at 5 cm. R27a target T-A6."
 
 [akagi2010]
 citation = "Akagi R, Takai Y, Kato E, Wakahara T, Ohta M, Kanehisa H, Fukunaga T, Kawakami Y (2010). Development of an equation to predict muscle volume of elbow flexors for men and women with a wide range of age. European Journal of Applied Physiology 108(4):689-694."
