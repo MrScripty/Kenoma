@@ -1,0 +1,66 @@
+{
+ "generated_by": "tools/research/jr15/joint_fit.py --ct-bias tools/research/jr19/out_ct_bias.json --hold-built --only 1 --write --out tools/research/jr19/out_joint_fit_bias_carpus.json",
+ "report": "docs/plans/accurate-arm-baseline/reports/joint-round16.md (joint-round15.md sections 7-9)",
+ "chosen": "re-place the carpus on the radius",
+ "scalars_mm": {
+  "c": 3.911,
+  "L": 0.0,
+  "p": 0.0,
+  "dr": 2.337,
+  "dv": 0.811,
+  "s": 0.0,
+  "o": 3.563,
+  "ad": 0.0,
+  "ar": 0.0
+ },
+ "carpus_translation_atlas_mm": {
+  "Scaphoid": [
+   -0.3576,
+   -1.0881,
+   -0.3077
+  ],
+  "Lunate": [
+   -0.2909,
+   0.2956,
+   0.7233
+  ],
+  "Triquetrum": [
+   1.0546,
+   2.4341,
+   0.7883
+  ],
+  "Pisiform": [
+   0.0737,
+   2.3518,
+   3.9975
+  ],
+  "Trapezium": [
+   1.3629,
+   -3.4643,
+   -2.3872
+  ],
+  "Trapezoid": [
+   -0.2095,
+   1.0935,
+   -1.3393
+  ],
+  "Capitate": [
+   0.55,
+   0.072,
+   -0.7696
+  ],
+  "Hamate": [
+   0.4958,
+   -3.1329,
+   -1.2183
+  ]
+ },
+ "candidates": [
+  {
+   "name": "re-place the carpus on the radius",
+   "misfit": 84.6,
+   "unknowns": 24,
+   "scalars_mm": {}
+  }
+ ]
+}

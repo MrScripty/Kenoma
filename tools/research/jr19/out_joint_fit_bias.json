@@ -1,0 +1,77 @@
+{
+ "generated_by": "tools/research/jr15/joint_fit.py --ct-bias tools/research/jr19/out_ct_bias.json --hold-built --only 1,12 --write --out tools/research/jr19/out_joint_fit_bias.json",
+ "report": "docs/plans/accurate-arm-baseline/reports/joint-round16.md (joint-round15.md sections 7-9)",
+ "chosen": "shorten the ulna + seat the head + olecranon + carpus",
+ "scalars_mm": {
+  "c": 4.706,
+  "L": 0.0,
+  "p": 0.0,
+  "dr": 1.583,
+  "dv": 0.676,
+  "s": 0.0,
+  "o": 3.709,
+  "ad": 0.0,
+  "ar": 0.0
+ },
+ "carpus_translation_atlas_mm": {
+  "Scaphoid": [
+   -0.3453,
+   -1.0754,
+   -0.3117
+  ],
+  "Lunate": [
+   -0.1169,
+   0.3338,
+   0.7789
+  ],
+  "Triquetrum": [
+   1.1782,
+   2.4516,
+   0.7923
+  ],
+  "Pisiform": [
+   0.1497,
+   2.3724,
+   4.045
+  ],
+  "Trapezium": [
+   1.3656,
+   -3.4705,
+   -2.3762
+  ],
+  "Trapezoid": [
+   -0.2118,
+   1.0935,
+   -1.344
+  ],
+  "Capitate": [
+   0.5607,
+   0.0541,
+   -0.7167
+  ],
+  "Hamate": [
+   0.4709,
+   -3.2871,
+   -1.1359
+  ]
+ },
+ "candidates": [
+  {
+   "name": "re-place the carpus on the radius",
+   "misfit": 84.6,
+   "unknowns": 24,
+   "scalars_mm": {}
+  },
+  {
+   "name": "shorten the ulna + seat the head + olecranon + carpus",
+   "misfit": 58.29,
+   "unknowns": 28,
+   "scalars_mm": {
+    "c": 4.706,
+    "dr": 1.583,
+    "dv": 0.676,
+    "o": 3.709
+   }
+  }
+ ]
+}
