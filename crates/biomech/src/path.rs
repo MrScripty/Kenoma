@@ -475,11 +475,10 @@ impl MusclePath {
             }
         }
         // The parts: their lengths and pulls in their shares; a branch's
-        // polyline is drawn out and back from the node.
+        // polyline is drawn out and back from the node. Their own surfaces
+        // are frictionless (`sliding` numbers this path's wraps only).
         for part in &self.parts {
-            let inner = part
-                .path
-                .unit_tension_forces_sliding(skeleton, kinematics, sliding)?;
+            let inner = part.path.unit_tension_forces(skeleton, kinematics)?;
             length += part.share * inner.length + part.offset;
             let scale = part.share * tension;
             for (total, add) in forces.iter_mut().zip(&inner.forces) {

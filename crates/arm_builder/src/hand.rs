@@ -81,6 +81,10 @@ pub struct HandSpec {
     /// phalanx) and at the other joints.
     pub knuckle_lead_m: [f64; 2],
     pub joint_lead_m: f64,
+    /// The volar soft tissue between a phalanx's bone line and a handle
+    /// (hand H2b), metres, and why.
+    pub handle_pad_m: f64,
+    pub handle_pad_note: String,
     /// A long tendon's first point on the hand is kept where it lies no
     /// further than this share of the way from the wrist to the knuckle;
     /// otherwise a point on the line to it at that share takes its place, so
@@ -1392,7 +1396,16 @@ pub fn build(
             let share = ((reach - at(&last)) / (at(&first) - at(&last))).clamp(0.0, 1.0);
             last + (first - last) * share
         };
-        let sheath = if tendon.on_floor.is_empty() && tendon.arms_mm.values().all(|a| *a >= 0.0) {
+        // Flexors (every flexion moment arm positive) run in synovial
+        // sheaths and pulleys, extensors on paratenon; a sideways moment
+        // arm's sign says nothing about which (hand H2b: FDP's index slip,
+        // whose deviation arm is negative, had been given paratenon).
+        let flexor = tendon
+            .arms_mm
+            .iter()
+            .filter(|(joint, _)| joint.ends_with("flexion"))
+            .all(|(_, arm)| *arm >= 0.0);
+        let sheath = if tendon.on_floor.is_empty() && tendon.network.is_none() && flexor {
             friction.synovial
         } else {
             friction.paratenon
@@ -1652,7 +1665,14 @@ pub fn build(
         muscles,
         passive,
         landmarks,
+        handle_pad: hand.handle_pad_m,
         provenance: vec![
+            Provenance {
+                of: "handle_pad".into(),
+                kind: "chosen".into(),
+                source: String::new(),
+                note: hand.handle_pad_note.clone(),
+            },
             Provenance {
                 of: "joints".into(),
                 kind: "measured".into(),

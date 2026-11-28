@@ -7304,7 +7304,7 @@
                 "sense": "negative",
                 "least_turn": -2.5455485057,
                 "held": true,
-                "friction": 0.1
+                "friction": 0.03
               }
             }
           },
@@ -7327,7 +7327,7 @@
                 "sense": "negative",
                 "least_turn": -3.211944392,
                 "held": true,
-                "friction": 0.1,
+                "friction": 0.03,
                 "cam": {
                   "moment_arm": [
                     0.0153,
@@ -7368,7 +7368,7 @@
                 "sense": "negative",
                 "least_turn": -2.9403008141,
                 "held": true,
-                "friction": 0.1,
+                "friction": 0.03,
                 "cam": {
                   "moment_arm": [
                     0.0412,
@@ -11136,7 +11136,7 @@
                       "sense": "negative",
                       "least_turn": -2.5455485057,
                       "held": true,
-                      "friction": 0.1
+                      "friction": 0.03
                     }
                   }
                 },
@@ -11159,7 +11159,7 @@
                       "sense": "negative",
                       "least_turn": -3.211944392,
                       "held": true,
-                      "friction": 0.1,
+                      "friction": 0.03,
                       "cam": {
                         "moment_arm": [
                           0.0153,
@@ -11200,7 +11200,7 @@
                       "sense": "negative",
                       "least_turn": -2.9403008141,
                       "held": true,
-                      "friction": 0.1,
+                      "friction": 0.03,
                       "cam": {
                         "moment_arm": [
                           0.0412,
@@ -13552,7 +13552,14 @@
         ]
       }
     ],
+    "handle_pad": 0.006,
     "provenance": [
+      {
+        "of": "handle_pad",
+        "kind": "chosen",
+        "source": "",
+        "note": "Chosen (hand H2b): a phalanx touches a handle 6 mm volar of the line through its joint centres, the flexor tendons, their sheath and the pulp between bone and skin. No measured volar soft-tissue thickness per phalanx was found this round (a search for ultrasound or CT values returned none); the CT gives the bones only. The contacts and the wrapped grip posture move with it."
+      },
       {
         "of": "joints",
         "kind": "measured",

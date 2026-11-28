@@ -50,6 +50,9 @@ use crate::definition::{
 };
 use crate::{Arm, ArmError};
 
+pub mod handle;
+pub use handle::{Handle, HandleContacts, PhalanxContact};
+
 /// The four fingers, from the radial side.
 pub const FINGERS: [&str; 4] = ["index", "middle", "ring", "little"];
 
@@ -83,6 +86,10 @@ pub struct HandDefinition {
     /// Landmarks on the digits (the tips: `index_tip`, ..., `thumb_tip`),
     /// added with them.
     pub landmarks: Vec<LandmarkDefinition>,
+    /// The volar soft tissue between a phalanx's bone line and a handle it
+    /// holds, metres ([`handle`], hand H2b; chosen).
+    #[serde(default)]
+    pub handle_pad: f64,
     pub provenance: Vec<Provenance>,
 }
 
