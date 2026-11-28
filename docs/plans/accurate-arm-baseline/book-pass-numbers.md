@@ -1978,6 +1978,71 @@ No model number moves (the bones are not swapped). For a later chapter on our ow
 - **"A mean bone"** (new, short): one template surface fitted to every donor gives each point a partner on every bone; the mean bone is the mean of those points. Size is 94–97 % of how the nine bones differ. A mean blunts features that sit in different places on different bones (the ulnar styloid).
 - **Glossary** (check `glossary/` first): **correspondence**, **Procrustes alignment**, **principal component (mode)**, **leave-one-out**.
 
+## From W1 (evidence pages)
+
+Writing lane W1, 2026-11-28: `book/src/accuracy/evidence.md` and `book/src/accuracy/disagreements.md` (report `reports/book-w1-evidence.md`). No number was re-measured; each is quoted from the report named. "WE" marks the worked example's own arithmetic on quoted inputs. Numbers later rounds will move: the stiffness target (if R29a's pooling is applied), the capsule (if 1.12 mm is adopted), and every failing test's value. A chapter-number test could pin the rows marked **pin**.
+
+**`accuracy/evidence.md`**
+
+| Number in the chapter | Source |
+|---|---|
+| 0.96 ± 0.40 N·m/rad, 19 adults (11 M, 8 F, 20–78 y) (`wiegner1986`) | `joint-round19.md` 3.2; `r29a-passive-muscle.md` 2.1 |
+| 1.20 ± 0.17, 13 adults (6 M, 7 F, 22–32 y) (`howell1993`) | `r29a-passive-muscle.md` 2.1 |
+| **pin** pooled 1.06 ± 0.34 N·m/rad, n 32; ±2 SD window 0.37–1.75 against 0.16–1.76 | `r29a-passive-muscle.md` 2.2 |
+| WE: 18.24, 15.60, 2.88, 0.35, 3.23, 0.18, 0.26, 0.44 (the pooling arithmetic, rounded) | derived in the chapter from R29a's inputs |
+| `wu2018catch` 0.97 ± 0.46, 9 men (printed only) | `r29a-passive-muscle.md` 2.1–2.2 |
+| PT 4.9 → 6.00 cm, 39 specimens | `r26b-pronator-fibre-range.md` 1.1 |
+| ECRL 8.1 cm (one specimen), series mean 8.87 cm at 2.7 µm, pooled 8.93 cm | `r26a-forearm-fibre-lengths.md` 3 |
+| Ulnar deviation limit 28.3° → 39.9° → 40°, 582 adults, 18–49 y | register finding `wrist-ulnar-deviation-low` (`models/arm/register/arm.toml`) |
+| Index abduction: `tracy2015` 27 (12 M, 15 F, 18–30 y) 41.0 (12.7) N; `cho2026himdna` 48 (21 M, 27 F, 20–39 y) 23.4 (6.4) / 15.3 (3.8) N; `sars2018` 51 (26 M, 25 F, 19–77 y) 37.6 (10.7) N | `hand-h2g.md` 5 |
+| **pin** pooled 26.8 (14.1) N, n 75; model 22.3 N, −0.32 SD; against `sars2018` −1.50 SD | `hand-h2g.md` 5 (test `the_index_abducts_with_its_measured_strength`) |
+| Capsule `fukai2022` 1.3 ± 0.4 mm (20), `cohen2007` 0.6 ± 0.2 mm (7); pooled 1.12 ± 0.47 mm, 27 elbows; the model still 1.3 mm | `r29a-passive-muscle.md` 4; `joint-round19.md` 6 item 3; `models/arm/elbow-spec.toml` |
+| R26a's rule: a second series of n ≥ 5; donors of 87 and 104 y; PL kept at 6.4 cm, pool 6.70 cm | `r26a-forearm-fibre-lengths.md` 3; `r26b-pronator-fibre-range.md` (rule confirmed, judged) |
+| T4: the rounds' mean 36–41 %; band 50–60 %; load line 14.9 mm medial; 30.5 % / 55.6 %; 7 % to 88–93 %; model 36.5 %; Kahmann 57.2 ± 18.2 %, 39.0–75.4 % | `r21d-radial-share.md` summary; `joint-round9.md` 1–2 |
+| CT bias: humeroulnar 1.50 ± 0.23 mm against about 2.3 mm, 0.8 mm between 200 and 400 HU, nine donated elbows | `joint-round18.md` 1 |
+| Bias +0.42 to +1.30 mm; misfit 22.4 → 318.5; 3 of 18 (14 of 18 raw); re-seat moves up to 4.5 mm | `joint-round19.md` summary, 1.2–1.3 |
+| Mihata 9.3 ± 2.6 %, 7 fresh-frozen arms; opened 6.30 % (fails), intact 7.03 % | `neurovascular-volume-2.md` 1.2 |
+| FDS PCSA +1.4 SD against `holzbaur2007vol` (unlike) | `r26a-forearm-fibre-lengths.md` summary 1 |
+| Ulna shortened 3.91 mm; olecranon +3.56 mm; span 23.93 → 27.50 mm against 27.46 ± 1.52 mm, nine arms; "about fifty" relations | `joint-round16.md`; `joints/fitting-to-ct.md` |
+| ECU groove 30–60° (`nemeth2015`, 6 forearms), placed at 40°; lever 18.1 → 20.2 mm; `garland2018` 23.7 (3.3) mm, ten wrists; −1.7 → −1.1 SD | `carpus-round4.md` summary, 1.1–1.2, 2.2 |
+| Thenar origins 35–55 mm along the digit (chosen) against 25–44 mm ulnar (`mirakhorlo2016data`, n 1, F 87 y); four of six levers reversed; OP −7.21 → +5.95 mm | `r28a-hand-gaps.md` 1.2; `hand-h2g.md` 1.2 |
+| SD score (2.66 − 0.96)/0.40 = +4.3 | `joint-round19.md` 3.2 |
+| Mihata ±1.0 (SEM, n 7) → SD 2.6 | `nerves-round1.md` ("SD from SEM"); `r18a-nerves.md` (9.3 ± 1.0, SEM) |
+| Loren: SD 4.0 mm from SE 1.8 × √5, five arms | `carpus-round4.md` 3 |
+| AIC 78.4 (olecranon) against 82.7 (styloid) | `joint-round16.md`; `joints/fitting-to-ct.md` |
+| Passive curves: 2.66 (+4.7 SD), 0.29 (−2.2), 4.35 (+9.6), strain 0.8 1.79 (+2.1), strain 1.0 1.38 (+0.9) | `r29a-passive-muscle.md` summary, 5 item 3 |
+| Triceps 62 % of the stiffness about rest | `r29a-passive-muscle.md` 3.2 |
+| Try it: 1.12 mm; +4.7 against +4.3 | as above |
+
+**`accuracy/disagreements.md`**
+
+| Number in the chapter | Source |
+|---|---|
+| **pin** book pass: 1,420 passed, 12 failed, 117 ignored, at `32d4e8f1` | `book-pass-2026-11-28.md` 5 |
+| Lane counts: joint round 19 34; H2g 32; carpus round 4 37 (34 after its re-pins); R26b 33 after re-pins; ST1 34; "about twenty" chapter-number tests | each report's checks section; the twenty counted from `joint-round19.md` 7's list |
+| Ulnar deviation: `delp1996` 9.5 (2.2) N·m, 10 men; model 7.0 N·m; −1.16 / −1.13 SD; within 1 SD required | `r26b-pronator-fibre-range.md` 3; `carpus-round4.md` 4; `book-pass-2026-11-28.md` 5; register (`delp1996`'s 10 men) |
+| ECU 17–18 against 23–29 mm (R26b); `nichols2015` about 17.5–19.5 mm, 8 arms; span 17.5–29.3 mm; 18.1 → 20.2 mm; 0.05 N·m; FCU 14.0 mm at 20°, −5 mm at 28°; 0.77 of optimal | `r26b-pronator-fibre-range.md` summary, 3; `carpus-round4.md` summary, 1.1, 4 |
+| Across studies: extension −1.87 / flexion +1.14 (R26b, book pass), −1.79 / +1.13 (carpus round 4); studies of 6–27 men; extension differs by about two | `r26b-pronator-fibre-range.md` 4; `carpus-round4.md` 4; register finding `wrist-strength-across-studies` |
+| Holzbaur's five men: 0.83 of flexion | `book-pass-2026-11-28.md` 5; `carpus-round4.md` 4 |
+| Fibre range 0.40–1.70; 90 ranges; extremes 0.37 / 1.63; FCR 0.381, PL 0.372; FCR's path 1.24 of its fibre length | `r26b-pronator-fibre-range.md` 2 |
+| `hauraix2018`, 11 men; the model 1.134 (supinated) against about 1.14 | `carpus-round4.md` 5 |
+| ECU through rotation: `loren1996` 21 / 28 / 28.2 mm, 5 arms, SD 4.0; model 20.3 (−0.2), 19.6 (−2.1), 17.1 (−2.8); −2.9 against +7.2 mm | `carpus-round4.md` 3 (test `ecu_deviation_moment_arm_as_the_forearm_turns_compared_with_loren_1996`) |
+| Supraspinatus 0.38 (book pass), 0.377 (register) | `book-pass-2026-11-28.md` 5; register finding `supraspinatus-shortest-with-fixed-blade` |
+| Stiffness 2.66 N·m/rad, +4.3 SD (Wiegner), +4.7 SD (pooled proposal 1.06 ± 0.34, 32 adults); rest 72.8° against 73 ± 10°; `chen1986` 10 men; triceps 62 %; `persad2021`'s curve 0.29 (−2.2 SD) | `joint-round19.md` 3.2; `r29a-passive-muscle.md` summary, 3.2, 5 |
+| Rigs: Markolf 75.3 % against 88–93 %; Roth 0.68 against 0.38–0.66 N·m/°; Solitro's neutral zone 1.67° against 3.69 (1.65)°; T6h 10 of 12 inside 44–110 mm²; misfit 44.31 → 207.33 with passive tension | `joint-round17.md` 3–4; `joint-round18.md` 4; `joint-round16.md` (Solitro's measured value); `joint-round19.md` 3.3 |
+| Seating: axes 1.7 mm apart against about 4 mm; carrying angle −0.5° against 11.6 ± 3.2° | `joint-round17.md` 3; the `real_elbow_seating` test output |
+| Ulnar head +2.8 SD; corrected CT spaces 3 of 18, misfit 318.5; re-seat 10 of 18, 84.6, up to 4.5 mm, radiolunate 0.9 mm short | `joints/fitting-to-ct.md` (joint round 16); `joint-round19.md` 1.3, 6 |
+| Grasp: band 1.5–3.9 N per newton, `kursa2005` 15 patients; model 3.94; FDP:FDS 2.30 against 1.6 | `line-model-forearm-shares.md` 4; `r26a-forearm-fibre-lengths.md` summary 5 |
+| T-F2: `valerocuevas1998`, 8 subjects; palmar 38.8 against 27.9 (4.1) N, +2.7 SD; medial 2.2 against 22.9 (7.8), −2.7; dorsal 4.1 against 7.5 (1.5), −2.3 | `hand-h2g.md` 4, 7; `hand-h2-build.md` (n) |
+| Pinches: norms 5.80 (2.16), 7.50 (2.29), 8.45 (2.35) kg, 18–25 y; model 0.27 (−2.57), 0.47 (−3.07), 0.00 kg (−3.60); the thumb at its IP 1–17 N against 26–105 N, 8 adults; FPL 22–27 of 126–162 N | `hand-h2g.md` 2.2–2.3; `hand_h2_grip` test output (18–25 y) |
+| H2 curl: nine muscles at their ceiling | `hand-h2g.md` 3 |
+| Index abduction 22.3 N, −0.32 SD (now passes) | `hand-h2g.md` 5 |
+| Mihata 9.3 ± 2.6 %, 7 arms (2 F, 5 M, 66.4 y), band 6.7–11.9 %; 6.30 % opened, 7.03 % intact, 6.39 % variant; round 1's "passes either way" | `neurovascular-volume-2.md` 1.2; `neurovascular-volume.md` 5 item 3 |
+| ST1: the tendon 4–7.5 mm off the tip at 20–45°, target under 0.2 mm; sleeve 30.7–33.8 mmHg inside 30–49; short head 22.7 mmHg; void 0.13 against 0.048 (+4.3 SD), volume 0.052; nine arms | `soft-tissue-st1.md` summary, 4 |
+| Triceps body 1.008 against a window ending at 1.0 | `soft-tissue-st1.md` 7; `book-pass-2026-11-28.md` 5 |
+
+**Glossary added** (`appendix/glossary/accuracy.md`): chapter-number test, default (of a value), finding (of the register), ignored test, like-for-like comparison, parameter register, printed reference, SD score, subject metadata, weighted misfit.
+
 ## From W2 (hand chapters) (`reports/book-w2-hand.md`)
 
 Two new chapters describe the staged hand H2: `arm/fingers.md` and `arm/thumb.md`. No number was re-measured (writing lane; no cargo). Every quote below is copied from a merged report; a later pass should pin them with a chapter-number test (for example a new `crates/biomech_labs/tests/arm_hand.rs` reading the `hand_h2*.rs` prints). H1 is still the default; no H1 number moved. Test files: `crates/biomech_arm/tests/hand_h2.rs` (`h2`), `hand_h2_grip.rs` (`grip`), `hand_h2_curl.rs` (`curl`).

@@ -2878,6 +2878,15 @@ Report: `reports/ownmesh-stage2.md`. Base `c7a0d396`. New crate `crates/bone_sha
 - **Registered:** `amberg2007nicp`, `umeyama1991`, `gower1975`, `davies2002ssm`, `taubin1995` (`shape-models.toml`, registry records).
 - **Book items:** `book-pass-numbers.md`, "From own-mesh stage 2".
 
+## 2026-11-28 — Book lane W1: the evidence pages
+
+Report: `reports/book-w1-evidence.md`. Base `87eb86c8`, fast-forwarded to `2811e131`. Low-resource mode: no cargo, no tests.
+
+- **Written:** `book/src/accuracy/evidence.md` ("Where the numbers come from": labels, defaults and subject metadata, pooling with R29a's 1.06 ± 0.34 N·m/rad as the worked example, like for like, research over the atlas, SD scores and AIC by link, why calibration is refused) and `book/src/accuracy/disagreements.md` (every failing measured comparison by region, with source, n, model value, SD score, cause and plan; the counts' disagreement explained: book pass 12 against the lanes' 32–37).
+- **Also:** `SUMMARY.md`; `other-methods.md`'s Next; one cross-link sentence in `arm/limits.md`; ten glossary terms (`glossary/accuracy.md`).
+- **Numbers:** all traced (`book-pass-numbers.md`, "From W1 (evidence pages)"); three subject counts not in any report read were dropped from the chapter (report section 3).
+- **Checks:** `sources.py check` 2,265 ok after merging `5c4f6710` (W2, W3; append-only conflicts, both sides kept); `mdbook build book` built. **Not run:** `./book/build.sh`, labcheck.
+
 ## 2026-11-28 — Book lane W2: the staged hand's chapters (the fingers, the thumb)
 
 Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a1f692ea14b3bf162` from `87eb86c8`. Report: `reports/book-w2-hand.md`. No helper.
