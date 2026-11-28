@@ -1,0 +1,60 @@
+# Methods of the bone shape models (own-mesh stage 2, `crates/bone_shape`,
+# `docs/plans/accurate-arm-baseline/reports/ownmesh-stage2.md`). Each is named
+# as the method a part of the code follows; none was read for this code, which
+# is held by its own tests on synthetic shapes with known answers. Bibliographic
+# records checked on Crossref.
+
+[amberg2007nicp]
+citation = "Amberg B, Romdhani S, Vetter T (2007). Optimal step nonrigid ICP algorithms for surface registration. 2007 IEEE Conference on Computer Vision and Pattern Recognition, 1-8."
+doi = "10.1109/CVPR.2007.383165"
+url = "https://doi.org/10.1109/CVPR.2007.383165"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named as the approach of `bone_shape::fit`: a template fitted by closest points under a stiffness that falls in steps, with landmarks. The code replaces the paper's per-vertex affine unknowns by vertex positions with a bending term on the displacement (constructed)."
+
+[umeyama1991]
+citation = "Umeyama S (1991). Least-squares estimation of transformation parameters between two point patterns. IEEE Transactions on Pattern Analysis and Machine Intelligence 13(4):376-380."
+doi = "10.1109/34.88573"
+url = "https://doi.org/10.1109/34.88573"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named as the method of `bone_shape::procrustes::align`: the rotation from the singular value decomposition of the cross-covariance, its smallest direction turned over to avoid a reflection, and the scale. The code is checked against known similarities."
+
+[gower1975]
+citation = "Gower JC (1975). Generalized Procrustes analysis. Psychometrika 40(1):33-51."
+doi = "10.1007/BF02291478"
+url = "https://doi.org/10.1007/BF02291478"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named as the method of `bone_shape::procrustes::generalized`: every shape aligned to the mean of all, the mean recomputed until it stops changing."
+
+[davies2002ssm]
+citation = "Davies RH, Twining CJ, Cootes TF, Waterton JC, Taylor CJ (2002). A minimum description length approach to statistical shape modeling. IEEE Transactions on Medical Imaging 21(5):525-537."
+doi = "10.1109/TMI.2002.1009388"
+url = "https://doi.org/10.1109/TMI.2002.1009388"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named (as in R22a section 3.3) for the three measures of a shape model's quality that `bone_shape::pca` reports: compactness, leave-one-out generalisation and specificity. Their definitions in the code are the usual ones, stated in its documentation."
+
+[taubin1995]
+citation = "Taubin G (1995). A signal processing approach to fair surface design. Proceedings of the 22nd Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH 95), 351-358."
+doi = "10.1145/218380.218473"
+url = "https://doi.org/10.1145/218380.218473"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named as the method of `bone_shape::fit::taubin_smooth` (alternating Laplacian steps of lambda 0.5 and mu -0.53), used lightly on the second-pass template."

@@ -44,6 +44,11 @@
 //!   the first fraction of a millimetre and bounded by `τ` beyond. `φ` is
 //!   even, convex and smooth, so its exact second derivative is positive
 //!   semi-definite and the law needs no lagging.
+//! - **Tethered** (soft-tissue round ST1): `E_t` alone, no normal term. The
+//!   two bodies keep the contact that keeps them apart, and the tether adds
+//!   the bounded shear of the loose tissue between them: the intermuscular
+//!   filler where the surfaces are drawn apart or overlapping at rest, as
+//!   the atlas's are (see *What it leaves*).
 //!
 //! **The slip `r` is a chord, not a convected surface coordinate.** R13c
 //! measures slip on B's reference surface from the current projection's
@@ -121,14 +126,22 @@ use crate::geometry::mesh::TriangleMesh;
 use crate::geometry::winding::WindingTree;
 
 /// Tangential stiffness of loose connective tissue between muscles, in
-/// pascals per metre of slip: R13c's value, from `iatridis2003`'s shear
-/// modulus over a 0.1–1 mm layer and `bernabei2016`'s rat intermuscular
-/// stiffness (section 4.4; a judgement bounded by data, range 3e5–1e7).
-pub const LOOSE_TISSUE_SHEAR_STIFFNESS: f64 = 1.0e6;
+/// pascals per metre of slip: R14i's composite (section 5.1, derived; range
+/// 5e5–1e7), the geometric mean of four estimates, `iatridis2003`'s rat
+/// subcutis G/h (3e6), `osamura2007`'s human SSCT (5.6e6, an upper
+/// analogue), `bernabei2016`'s rat pathway (1.6e6 at its low end) and an
+/// MR-elastography slip bound (2e6), 2.7e6, lowered for the two upper
+/// bounds (`tools/research/st1/st1_checks.py`). R13c's 1e6, the value until
+/// soft-tissue round ST1, lies in the range; past 0.45 mm of slip the law is
+/// its limit to 0.5 %, so arm results hardly depend on it.
+pub const LOOSE_TISSUE_SHEAR_STIFFNESS: f64 = 2.0e6;
 
 /// Largest shear traction of loose connective tissue between muscles, in
-/// pascals: R13c's value, bounded by the small force passed between healthy
-/// human muscles (`tian2012`, `diong2019`; section 4.4, range 30–1000).
+/// pascals: R13c's value, kept by R14i (section 5.1, derived; range
+/// 30–1000) on three human or rat routes, the small force passed between
+/// healthy muscles spread over an assumed area (`tian2012`, `diong2019`)
+/// and rat passive transmission (`bernabei2016`); the geometric mean of
+/// their central values is 329 Pa (`tools/research/st1/st1_checks.py`).
 pub const LOOSE_TISSUE_SHEAR_LIMIT: f64 = 300.0;
 
 /// A held point is stale when its gap against its new pairing differs from
@@ -177,6 +190,30 @@ pub enum InterfaceLaw {
     /// free to slide and to lift off: a membrane laid on a body that can
     /// press on it but not pull it ([`super::membrane_body`]).
     Touching,
+    /// Soft-tissue round ST1: a tether of loose tissue, the saturating
+    /// shear `A φ(|r|)` of [`Tangential::Saturating`] alone, with no normal
+    /// term. The normal is left to what else holds the pair (in the arm,
+    /// the contact that keeps the two bodies apart), so surfaces drawn
+    /// apart or overlapping at rest keep no gap of their own: round P10's
+    /// tied normal failed on the atlas's surfaces by holding each point's
+    /// rest gap after it had slid elsewhere.
+    Tethered {
+        /// `k_t`, in pascals per metre of slip.
+        stiffness: f64,
+        /// `τ`, the largest shear traction, in pascals.
+        limit: f64,
+    },
+}
+
+impl InterfaceLaw {
+    /// R14i's loose tissue between muscles as a tether
+    /// ([`Self::Tethered`]).
+    pub fn loose_tether() -> Self {
+        Self::Tethered {
+            stiffness: LOOSE_TISSUE_SHEAR_STIFFNESS,
+            limit: LOOSE_TISSUE_SHEAR_LIMIT,
+        }
+    }
 }
 
 /// An interface's law and its penalty.
@@ -580,6 +617,11 @@ impl SharedInterface {
                     response.slope = reading.direction * (k * point.area * stretch);
                 }
             }
+            InterfaceLaw::Tethered { stiffness, limit } => {
+                let law = SaturatingShear::at(offset.norm(), stiffness, limit);
+                response.energy = point.area * law.energy;
+                response.slope = offset * (point.area * law.slope_over_slip);
+            }
         }
         response
     }
@@ -698,9 +740,9 @@ impl SharedInterface {
                         Some(reading.triangle),
                         match self.settings.law {
                             InterfaceLaw::Bonded => 0.0,
-                            InterfaceLaw::Sliding(_) | InterfaceLaw::Touching => {
-                                reading.gap - point.rest_gap
-                            }
+                            InterfaceLaw::Sliding(_)
+                            | InterfaceLaw::Touching
+                            | InterfaceLaw::Tethered { .. } => reading.gap - point.rest_gap,
                         },
                     ),
                     None => (Vector3::zeros(), at, None, 0.0),
@@ -730,6 +772,18 @@ impl SharedInterface {
             largest_slip: 0.0,
             unpaired: 0,
         };
+        // A tether has no normal of its own (the pair's contact reports how
+        // deep the bodies go), and no closest point to find: its force is
+        // its shear's, its slip the whole offset from its anchor.
+        if matches!(self.settings.law, InterfaceLaw::Tethered { .. }) {
+            self.check_length(x, &[])?;
+            for (index, point) in self.points.iter().enumerate() {
+                let response = self.respond(None, x, index, point);
+                load.force += response.slope;
+                load.largest_slip = load.largest_slip.max(response.offset.norm());
+            }
+            return Ok(load);
+        }
         for (traction, point) in self.tractions(x)?.iter().zip(&self.points) {
             load.force -= traction.traction * point.area;
             load.largest_slip = load.largest_slip.max(traction.slip.norm());
@@ -745,6 +799,8 @@ impl SharedInterface {
                 InterfaceLaw::Sliding(_) => traction.gap.abs(),
                 // An open gap is allowed; only a point pressed in counts.
                 InterfaceLaw::Touching => (-traction.gap).max(0.0),
+                // Answered above.
+                InterfaceLaw::Tethered { .. } => 0.0,
             };
             load.largest_gap = load.largest_gap.max(gap);
         }
@@ -823,7 +879,11 @@ impl EnergyTerm for SharedInterface {
         _curvature: Curvature,
     ) -> Result<f64, SolidError> {
         self.check_length(x, &[])?;
-        let placed = self.held.is_none().then(|| self.patch.place(x)).flatten();
+        // A tether reads no closest point: its shear acts through the anchor.
+        let tethered = matches!(self.settings.law, InterfaceLaw::Tethered { .. });
+        let placed = (self.held.is_none() && !tethered)
+            .then(|| self.patch.place(x))
+            .flatten();
         let k = self.settings.stiffness;
         let mut energy = 0.0;
         for (index, point) in self.points.iter().enumerate() {
@@ -833,7 +893,9 @@ impl EnergyTerm for SharedInterface {
             // The normal term acts through the closest point, the bond and
             // the shear through the anchor.
             let (normal_slope, anchor_slope) = match self.settings.law {
-                InterfaceLaw::Bonded => (Vector3::zeros(), response.slope),
+                InterfaceLaw::Bonded | InterfaceLaw::Tethered { .. } => {
+                    (Vector3::zeros(), response.slope)
+                }
                 InterfaceLaw::Sliding(_) => {
                     let normal = response.reading.map_or_else(Vector3::zeros, |reading| {
                         reading.direction * (k * point.area * (reading.gap - point.rest_gap))
@@ -854,7 +916,8 @@ impl EnergyTerm for SharedInterface {
             let anchor_block = match self.settings.law {
                 InterfaceLaw::Bonded => Some(Matrix3::identity() * (k * point.area)),
                 InterfaceLaw::Sliding(Tangential::Free) | InterfaceLaw::Touching => None,
-                InterfaceLaw::Sliding(Tangential::Saturating { stiffness, limit }) => {
+                InterfaceLaw::Sliding(Tangential::Saturating { stiffness, limit })
+                | InterfaceLaw::Tethered { stiffness, limit } => {
                     let slip = response.offset.norm();
                     let law = SaturatingShear::at(slip, stiffness, limit);
                     let mut block = Matrix3::identity() * law.slope_over_slip;
