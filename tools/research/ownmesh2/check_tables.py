@@ -93,32 +93,42 @@ def main():
                     + " ".join(f"{x:+.2f}" for x in sc["scores_sd"][:3]) for sc in s["scores"]))
 
     p("\n## Measurement check: stage 1's rules on surfaces sampled 0.5 mm apart")
-    p("quantity | voxels (stage 1) mean +/- SD | surfaces mean | fit - surface: mean, largest |.| (donor) | "
-      "STOP 250 sensitivity | mean shape | mean shape - surfaces mean (in SD) | atlas")
+    p("voxels: stage 1's readings (n 9); fits: the fitted templates (n 9); surfaces: stage 1's meshes, measured as the "
+      "fits (the donors with a surfaces case); STOP 250: stage 1's partial-volume band (largest change over 004, 008, "
+      "012); mean shape - fits in SD of the fits")
+    p("quantity | voxels mean +/- SD | fits mean +/- SD | fits - voxels, largest |.| (donor) | fit - surface by donor | "
+      "surface - voxels by donor | STOP 250 | mean shape | mean shape - fits (SD) | atlas")
     rows = []
     for key, label, g, k in T1.Q:
-        vx = [T1.value(voxel[d], g) for d in DONORS]
-        ms = [T1.value(mesh[d], g) if mesh[d] else None for d in DONORS]
-        ft = [T1.value(fit[d], g) if fit[d] else None for d in DONORS]
-        vm, vsd, _ = T1.stats(vx)
-        mm, msd, mn = T1.stats(ms)
-        diffs = [(d, f - m) for d, f, m in zip(DONORS, ft, ms) if f is not None and m is not None]
-        dm = sum(x for _, x in diffs) / len(diffs) if diffs else None
-        worst = max(diffs, key=lambda t: abs(t[1])) if diffs else None
+        vx = {d: T1.value(voxel[d], g) for d in DONORS}
+        ms = {d: T1.value(mesh[d], g) for d in DONORS if mesh[d]}
+        ft = {d: T1.value(fit[d], g) for d in DONORS if fit[d]}
+        vm, vsd, _ = T1.stats(list(vx.values()))
+        fm, fsd, fn = T1.stats(list(ft.values()))
+        fv = [(d, ft[d] - vx[d]) for d in ft if ft[d] is not None and vx[d] is not None]
+        worst = max(fv, key=lambda t: abs(t[1])) if fv else None
+        fit_surface = {d: ft[d] - ms[d] for d in ms if d in ft}
+        surface_voxel = {d: ms[d] - vx[d] for d in ms}
         sv = [abs(T1.value(sens[d], g) - T1.value(voxel[d], g)) for d in T1.SENS_DONORS if sens[d]]
         band = max(sv) if sv else None
         mv = T1.value(mean, g) if mean else None
-        z = (mv - mm) / msd if mv is not None and mm is not None and msd else None
+        z = (mv - fm) / fsd if mv is not None and fm is not None and fsd else None
         av = T1.value(atlas, g)
         flag = " (posture)" if key in POSTURE else ""
-        p(f"{label}{flag} | {fmt(vm, k)} +/- {fmt(vsd, k)} | {fmt(mm, k)} | {fmt(dm, 2, True)}, "
-          f"{fmt(abs(worst[1]) if worst else None, 2)} ({worst[0] if worst else ''}) | {fmt(band, 2)} | "
-          f"{fmt(mv, k)} | {fmt(z, 2, True)} | {fmt(av, k)}")
+
+        def by_donor(m):
+            return ", ".join(f"{d} {fmt(v, 2, True)}" for d, v in sorted(m.items()))
+
+        p(f"{label}{flag} | {fmt(vm, k)} +/- {fmt(vsd, k)} | {fmt(fm, k)} +/- {fmt(fsd, k)} (n {fn}) | "
+          f"{fmt(abs(worst[1]) if worst else None, 2)} ({worst[0] if worst else ''}) | {by_donor(fit_surface)} | "
+          f"{by_donor(surface_voxel)} | {fmt(band, 2)} | {fmt(mv, k)} | {fmt(z, 2, True)} | {fmt(av, k)}")
         rows.append({"quantity": key, "label": label, "posture_dependent": key in POSTURE,
-                     "voxel_mean": vm, "voxel_sd": vsd, "surface_mean": mm, "surface_sd": msd, "surface_n": mn,
-                     "fit_minus_surface_mean": dm, "fit_minus_surface_largest": abs(worst[1]) if worst else None,
-                     "fit_minus_surface_largest_donor": worst[0] if worst else None, "stop250_sensitivity": band,
-                     "mean_shape": mv, "mean_shape_z": z, "atlas": av})
+                     "voxel_mean": vm, "voxel_sd": vsd, "fit_mean": fm, "fit_sd": fsd, "fit_n": fn,
+                     "fit_minus_voxel_largest": abs(worst[1]) if worst else None,
+                     "fit_minus_voxel_largest_donor": worst[0] if worst else None,
+                     "fit_minus_surface": "; ".join(f"{d} {v:.3f}" for d, v in sorted(fit_surface.items())),
+                     "surface_minus_voxel": "; ".join(f"{d} {v:.3f}" for d, v in sorted(surface_voxel.items())),
+                     "stop250_sensitivity": band, "mean_shape": mv, "mean_shape_minus_fits_sd": z, "atlas": av})
 
     p("\n## The joint fit's relations (`../jr15/joint_fit.py`) on the mean shape")
     pairs = [("difference", "difference"), ("styloid", "styloid_ulna_axis"), ("olecranon_span", "olecranon_span"),

@@ -89,7 +89,7 @@ pub fn align(
         cov += b * a.transpose();
         spread += a.norm_squared();
     }
-    if !(spread > 0.0) {
+    if spread.is_nan() || spread <= 0.0 {
         return Err(ProcrustesError::Degenerate);
     }
     let svd = cov.svd(true, true);
@@ -164,7 +164,7 @@ pub fn generalized(
         return Err(ProcrustesError::Mismatch(n, s.len()));
     }
     let sizes: Vec<f64> = shapes.iter().map(|s| centroid_size(s)).collect();
-    if sizes.iter().any(|&s| !(s > 0.0)) {
+    if sizes.iter().any(|&s| s.is_nan() || s <= 0.0) {
         return Err(ProcrustesError::Degenerate);
     }
     // Each shape first centred and (when size is removed) scaled, so that

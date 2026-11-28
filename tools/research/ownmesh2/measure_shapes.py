@@ -13,9 +13,14 @@ Cases:
 
 Every case is measured the way stage 1 measured the atlas (`../ownmesh1/measure.py`, `atlas`): each surface sampled
 0.5 mm apart over its triangles; R24a's `measure`, R24b's `extras` and `distal`, and stage 1's humerus measures and
-frames, unchanged; the forearm's distal direction from the ulna's ISB Y axis, anterior +X and lateral +Z of the
-humerus frame (the atlas's model frame has the same axes). The humerus is cut to its distal 70 mm for R24a's elbow
-rules, as stage 1 did for the donors. So `mesh:<d>` against stage 1's voxel readings shows what the change of
+frames, unchanged; anterior +X and lateral +Z of the humerus frame (the atlas's model frame has the same axes). The
+humerus is cut to its distal 70 mm for R24a's elbow rules, as stage 1 did for the donors.
+
+The distal direction the rules start from is the scanner's (world -z, the arm lying along the scanner's axis, which
+stage 1 passed as R24b's `DISTAL`) in the case's humerus frame; for the mean, the mean of the nine donors' (unit). It
+matters: the radius's distal-shaft axis (`jr13`'s `shaft_axis`) does not converge to one line from every start. On
+donor 004's surfaces, started from the ulna's ISB axis (10 degrees away) it reads the radial styloid beyond the rim
+11.35 mm and the variance 1.19 mm; started from the scanner's axis, 7.73 and 2.97 mm (voxels: 5.53 and 3.83). So `mesh:<d>` against stage 1's voxel readings shows what the change of
 input (surface samples for boundary voxels) does, and `fit:<d>` against `mesh:<d>` what the template fit does.
 
 Writes `out/<case>_measure.json` (':' becomes '_'). numpy, scipy (stage 1's k-d tree `near`).
@@ -36,6 +41,9 @@ OUT = os.path.join(HERE, "out")
 SHAPE = "models/imaging/multis-invitro/shape"
 BONES = "models/imaging/multis-invitro/bones"
 SPACING = 0.5
+# The scanner's distal axis in world coordinates (the CT's z rises proximally; R24b's `DISTAL`).
+SCANNER_DISTAL = np.array([0.0, 0.0, -1.0])
+DONORS = ("004", "005", "006", "007", "008", "009", "010", "011", "012")
 
 
 def read_ply(path):
@@ -82,7 +90,7 @@ def frames_of(root, d):
 
 
 def surfaces(root, case):
-    """The three surfaces (vertices, triangles) in the case's humerus frame, and the frames of the ulna there."""
+    """The three surfaces (vertices, triangles) in the case's humerus frame, and the distal direction to start from."""
     root = Path(root)
     if case == "mean":
         place = json.loads((root / SHAPE / "shape_model.json").read_text())["mean_placement"]
@@ -92,7 +100,9 @@ def surfaces(root, case):
             cols, F = read_ply(root / SHAPE / f"{b}_mean.ply")
             V = np.c_[cols["x"], cols["y"], cols["z"]]
             out[b] = (apply(rel[b], V), F)
-        return out, rel["ulna"]
+        hints = [np.linalg.inv(frames_of(root, d)["humerus"])[:3, :3] @ SCANNER_DISTAL for d in DONORS]
+        h = np.mean(hints, axis=0)
+        return out, h / np.linalg.norm(h)
     kind, d = case.split(":")
     T = frames_of(root, d)
     inv_h = np.linalg.inv(T["humerus"])
@@ -105,13 +115,12 @@ def surfaces(root, case):
             cols, F = read_ply(root / BONES / f"d{d}_{b}.ply")
             V = apply(inv_h, np.c_[cols["x"], cols["y"], cols["z"]])
         out[b] = (V, F)
-    return out, inv_h @ T["ulna"]
+    return out, inv_h[:3, :3] @ SCANNER_DISTAL
 
 
 def measure_case(root, case):
-    S, Tu = surfaces(root, case)
+    S, distal = surfaces(root, case)
     H, U, R = (sample(*S[b]) for b in ("humerus", "ulna", "radius"))
-    distal = -Tu[:3, 1]
     ant, lateral = np.array([1.0, 0, 0]), np.array([0, 0, 1.0])
     Hd = H[H[:, 1] < H[:, 1].min() + 70.0]
     res = r24a.measure(case, R, U, Hd, R, U, distal, ant, lateral)
@@ -122,6 +131,7 @@ def measure_case(root, case):
     res.update(hm)
     T, lm, checks = M.frames(H, R, U, U, gh, el, em, res, distal)
     res.update({"case": case, "frame": "humerus ISB frame of the case, mm", "sample_spacing_mm": SPACING,
+                "distal_start": [float(x) for x in distal],
                 "isb_frames": {b: t.tolist() for b, t in T.items()},
                 "landmarks": {k: [float(x) for x in v] for k, v in lm.items()}, "frame_checks": checks,
                 "surface_points": {"humerus": int(len(H)), "ulna": int(len(U)), "radius": int(len(R))}})

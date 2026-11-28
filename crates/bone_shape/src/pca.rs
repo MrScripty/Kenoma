@@ -96,7 +96,7 @@ pub fn pca(shapes: &[Shape], mean: &[Vector3<f64>]) -> Pca {
     let mut scores = vec![Vec::new(); n_shapes];
     for &i in &order {
         let lambda = eigen.eigenvalues[i];
-        if !(lambda > NULL_SHARE * largest) || modes.len() + 1 >= n_shapes {
+        if lambda.is_nan() || lambda <= NULL_SHARE * largest || modes.len() + 1 >= n_shapes {
             continue;
         }
         let u = eigen.eigenvectors.column(i);

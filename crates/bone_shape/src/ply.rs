@@ -173,7 +173,7 @@ pub fn write(
     if properties.len() < 3 || properties[..3] != ["x", "y", "z"] {
         return Err(PlyError::Coordinates);
     }
-    if values.len() % properties.len() != 0 {
+    if !values.len().is_multiple_of(properties.len()) {
         return Err(PlyError::Table {
             expected: properties.len() * (values.len() / properties.len() + 1),
             found: values.len(),

@@ -191,4 +191,8 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - R24b's slabs had cut the radial styloid of donors 005 and 006: ulna − radius is 17.40 ± 2.48 (was 18.05), and the radial styloid beyond the rim 7.92 ± 1.79 (was 7.23).
     - The hand bones are not resolved one by one (the distal carpal row is bridged at 0.6 mm slices). They need seeds or a carpal prior (stage 1b).
     - **Next:** stage 2, correspondence by our own genus-0 template fit (Rust), Procrustes and PCA (report section 7). The joint fit's `REPORTED` radial styloid can take the n 9 whole-bone value (lead).
+  - **Stage 2, built 2026-11-28, stopped early** (`reports/ownmesh-stage2.md`, `crates/bone_shape`, `models/imaging/multis-invitro/shape/`).
+    - Genus-0 templates fitted to all nine donors (RMS ≤ 0.14 mm, handles removed); Procrustes and PCA; 2 form modes kept per bone (size and one more).
+    - The mean form keeps the donors' lengths and elbow relations within 0.8 mm; its styloid is blunted by averaging.
+    - **Next:** finish the measurement check and the checks (report section 8); then stage 3, the atlas bones replaced by the mean (report section 6), after the owner's answers on sex weighting and size.
 - **Default surfaces:** the switch from the atlas to the volume surfaces is to be decided on evidence: P22 compares both against measurements and makes the curl complete on the volume surfaces. **P22 result (2026-11-18): not yet.** The volume curl fails at 98.6° at the triceps medial head's insertion, which the volume's rules cut; against measurements the two sets are about equal, and both carry the atlas's elbow-flexor proportions (`reports/p22-volume-curl-and-muscle-geometry.md`).

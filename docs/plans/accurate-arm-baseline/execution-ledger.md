@@ -2625,3 +2625,15 @@ Same branch, from `c263d35b` (R26a merged). Report: `reports/hand-h2f.md`. The l
 - **Registered:** `kong2005grip`, `radhakrishnan1993`, `lee2016apb`, `yi2021thenar`, `williamshatala2016`, `wu2009thumb`, `wohlman2013` (`hand-h2f.toml`).
 - **Checks:** workspace (measure, `--no-fail-fast`, on `c263d35b`): 1,408 passed, 33 failed, 115 ignored; this round's three are the hand's measured misses (T-F2, the abduction test, the pinches), the other 30 are the base's (report section 5.1); the H2 curl (ignored) fails at t = 0; clippy clean; `arm_builder --check` ok; `sources.py check` 2,194 ok; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; proofs not touched.
 - **Book items:** `book-pass-numbers.md`, "From hand round H2f".
+
+## 2026-11-28 — Own-mesh lane, stage 2: shape models of the humerus, ulna and radius (own Rust code); stopped early
+
+Report: `reports/ownmesh-stage2.md`. Base `c7a0d396`. New crate `crates/bone_shape`; scripts `tools/research/ownmesh2/`; outputs `models/imaging/multis-invitro/shape/` (5.9 MB, MULTIS CC BY 4.0 credited). No helper. Wound down at the coordinator's request (machine needed).
+
+- **Correspondence:** a genus-0 template per bone (medoid donor remeshed to 1.5 mm, then the pass-1 mean), fitted by non-rigid ICP with falling bending stiffness, held to the ISB landmarks. Both-ways distance per donor: mean 0.026–0.065 mm, p95 0.074–0.196, RMS ≤ 0.14 (criterion 0.65). All fits Euler 2 (the four stage-1 handles removed). Folds 0–0.8 % of triangles at tips and creases.
+- **Statistics:** form mode 1 is size (94–97 %, |r| 0.91 with stature); 2 form modes kept per bone by a stated leave-one-out rule (≥ 5 % lowering, ≤ 3 modes); size-free shape 3, 1, 0 modes (humerus, ulna, radius).
+- **Mean against the donors (stage-1 rules):** lengths, head, TEW and the elbow-end relations within 0.8 mm of the n 9 means (H1 323.9, ulna − radius 17.64, span 27.85, coronoid −2.25). The styloid is blunted by averaging (0.66 against 2.54, jr13 rule); notch arc 180.0° (surfaces read about 6° under voxels). The atlas is 4.4–4.7 % shorter; its ulna's area 27 % smaller.
+- **Not swapped;** stage 3 plan and two owner questions (sex weighting; size) in report section 6.
+- **Checks:** crate tests 14 of 14, clippy and fmt clean. **Not run:** workspace tests, `arm_builder --check`, book build, labcheck, a completed `bone_shape --check`; the measurement check covers the mean, 004 (fit and surface) and 008 (fit) only. Resume per report section 8.
+- **Registered:** `amberg2007nicp`, `umeyama1991`, `gower1975`, `davies2002ssm`, `taubin1995` (`shape-models.toml`, registry records).
+- **Book items:** `book-pass-numbers.md`, "From own-mesh stage 2".
