@@ -1360,3 +1360,30 @@ These replace the part-1 items above where they differ.
   - the curl's fibre work 8.637 and 8.723 J, 2018 steps.
 - **Chapter numbers this change moves** (on top of part 1's): weight curl 2.1 N·m short; grip 377 and 284 N; grasp FDS 27.2 N; bone bending humerus 693 µε, forearm 777 µε, hand 8.56 mm; six freedoms 253.9 mm; ligament bundles slack 20.400 mm; joint balance cut at 30° 29.57°, intact at 90° 2.27°.
 - **Glossary:** **AIC** (Akaike's information criterion): a fit's misfit plus twice its number of free unknowns, so that an extra correction is kept only if it lowers the misfit by more than it costs.
+
+## From research round R25a (the soft-tissue design; `reports/r25a-soft-tissue-design.md`)
+
+No model number changed. No chapter quotes the values R25a recomputed:
+- R14e's 18 N squeeze-film force is 17.45 N;
+- R14h's skin fibre tangents of 78 and 1,560 MPa are 76 and 1,532 MPa.
+
+If a chapter on fillers, fat or skin is drafted (R25a section 7 item 8), take these values and the MULTIS composite from R25a section 2.1:
+- fat 5.46 mm on the upper arm and 2.59 mm on the forearm (men aged 18–35, BMI 18.5–25);
+- skin 1.41 and 1.30 mm (all men).
+
+## From hand stage H2's build round (`reports/hand-h2-build.md`)
+
+No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the default hand is still H1. For the book pass when H2 is made the default, or now as a staged section:
+
+- **`arm/anatomy.md` or a hand chapter — "A finger is a chain of hinges":**
+  - The joints come from three CT hands. Each centre fits a sphere (MCP) or two condyles (PIP, DIP) to a fraction of a millimetre, and the PIP axes tilt 9° (index, middle).
+  - The model's index links are 45.8, 24.8, 20.6 mm, the CT's scaled by the atlas's third metacarpal (×1.069).
+- **"Two tendons, three joints":**
+  - Kursa's press (FDP 2.4, FDS 1.5 N per N) is a fingertip press, not a grip.
+  - H2 gives FDP 1.64 and FDS 2.13 with constant moment arms. FDP is set by the DIP's moment arm alone: the teaching point.
+  - H1's 0.98 was one joint's arithmetic (r·F²).
+- **"A saddle with skewed axes":** the thumb CMC's two axes are 54° apart and 10.7 mm apart in the model (Crisco 56 (19)°, 9.2 (2.5) mm). The saddle's curvature axes would give 86°, because each surface's principal directions are perpendicular.
+- **"The relaxed hand":** with each joint's own moment (shi2020, dionysian2005), the fingers curl smoothly as the wrist extends: MCP 55 → 71°, PIP −9 → 58°, DIP −7 → 23° over 120° (su2005: 27 → 63, 19 → 70, 12 → 31°).
+- **Labs (R22c):** "Press with one finger" can read H2's numbers above.
+- **Glossary:** **held pulley** (a cylinder on a joint's axis the tendon cannot leave, so that its moment arm is the radius); **slip** (one finger's share of a muscle with tendons to several fingers).
+
