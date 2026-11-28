@@ -2,6 +2,7 @@
 
 Usage:
     <python with numpy, scipy> -I tools/research/r25b/grid_responses.py <trials.csv> <out .npz> [case]
+    <python with numpy, scipy> -I tools/research/r25b/grid_responses.py check <trials.csv> <grid .npz> <case>
 
 case: sliding (the fat slides on the muscle: tied normal, free slip; default) or bonded.
 For every UA and LA trial of both cohorts, layer_indent_fe.Model is built with the trial's skin,
@@ -60,19 +61,46 @@ def main():
                         site=np.array([r["site"] for r in rows]), cohort=np.array([r["cohort"] for r in rows]),
                         case=np.array(case))
     print("wrote", out)
-    # interpolation check: 20 random points of 5 trials, direct solve against the cubic interpolation
+
+
+def scaled(C, R_F, R_M):
+    """The grid's compliances times the modulus each mostly depends on (smooth, bounded; the fat's
+    compliance crosses zero at a stiff-fat, soft-muscle corner, where the fat bends instead of
+    thinning): q_fat = c_fat r_f, q_muscle = c_muscle r_m, q_skin = c_skin, q_bulk = c_bulk r_m."""
+    q = C.copy()
+    q[..., 0] *= R_F[:, None]
+    q[..., 1] *= R_M[None, :]
+    q[..., 3] *= R_M[None, :]
+    return q
+
+
+def check(trials, path, case):
+    """Direct solves at 20 random points of 5 trials against the cubic interpolation of the grid."""
     from scipy.interpolate import RegularGridInterpolator
+    z = np.load(path, allow_pickle=False)
+    C, R_F, R_M = z["C"], z["R_F"], z["R_M"]
+    rows = [r for r in csv.DictReader(open(trials)) if r["site"][:2] in ("UA", "LA")]
     rng = np.random.default_rng(1)
-    worst = 0.0
+    worst = [0.0] * 4
     for i in rng.choice([k for k in range(len(rows)) if not np.isnan(C[k]).any()], 5, replace=False):
-        m = fe.Model(*jobs[i][:4], fat_muscle="frictionless" if case == "sliding" else "bonded", n_per_mm=2.0, dx=0.4)
-        f = RegularGridInterpolator((np.log(R_F), np.log(R_M)), np.log(C[i, :, :, 0]), method="cubic")
+        r = rows[i]
+        m = fe.Model(float(r["skin0_mm"]), float(r["fat0_mm"]), float(r["muscle0_mm"]), float(r["half_width_mm"]),
+                     fat_muscle="frictionless" if case == "sliding" else "bonded", n_per_mm=2.0, dx=0.4)
+        q = scaled(C[i], R_F, R_M)
+        f = [RegularGridInterpolator((np.log(R_F), np.log(R_M)), q[:, :, k], method="cubic") for k in range(4)]
         for _ in range(4):
-            lf, lm = rng.uniform(np.log(R_F[1]), np.log(R_F[-2])), rng.uniform(np.log(R_M[1]), np.log(R_M[-2]))
+            lf, lm = rng.uniform(np.log(1e-3), np.log(0.3)), rng.uniform(np.log(5e-3), np.log(1.0))
             s = m.response(np.exp(lf), np.exp(lm), 1.0)
-            worst = max(worst, abs(np.exp(f([[lf, lm]])[0]) / (s["d_fat"] / s["P"]) - 1))
-    print(f"interpolation check: largest relative error of the fat compliance {worst:.4f}")
+            direct = [s["d_fat"] / s["P"], s["d_muscle"] / s["P"], s["d_skin"] / s["P"], s["d_bulk"] / s["P"]]
+            div = [np.exp(lf), np.exp(lm), 1.0, np.exp(lm)]
+            for k in (0, 1, 3):
+                worst[k] = max(worst[k], abs(f[k]([[lf, lm]])[0] / div[k] / direct[k] - 1))
+    print(f"interpolation check ({case}): largest relative error, fat {worst[0]:.4f}, muscle {worst[1]:.4f}, bulk {worst[3]:.4f}"
+          " (mu_fat 0.13-39 kPa, mu_muscle 0.65-130 kPa at skin E 0.13 MPa)")
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1] == "check":
+        check(sys.argv[2], sys.argv[3], sys.argv[4])
+    else:
+        main()

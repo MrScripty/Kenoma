@@ -5,7 +5,8 @@ Usage (numpy, scipy):
 
 The measured quantities per trial are the fat's and the muscle's compliance under the probe
 (each layer's thinning regressed on the mean probe pressure through zero, mm/MPa; indent_table.py).
-The model's are the plane-strain compliances of grid_responses.py, interpolated (cubic, in logs).
+The model's are the plane-strain compliances of grid_responses.py, interpolated (cubic in the log
+moduli, on compliance times modulus; within 0.7 % of direct solves, `grid_responses.py check`).
 A pooled fit takes one mu_fat for the group and one mu_muscle per site, and minimises
     sum_i [(c_fat,model - c_fat,i) / SD_fat,site]^2 + [(c_muscle,model - c_muscle,i) / SD_muscle,site]^2
 over the group's trials: least squares on compliances, as `neumann2023` regressed compliance, so
@@ -30,6 +31,7 @@ from scipy.interpolate import RegularGridInterpolator
 from scipy.optimize import least_squares
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import grid_responses as gr  # noqa: E402
 import layer_indent_fe as fe  # noqa: E402
 
 ARM = ["UA_A", "UA_P", "LA_A", "LA_P"]
@@ -54,13 +56,16 @@ class Grid:
             if np.isnan(C[i]).any():
                 self.interp.append(None)
                 continue
-            self.interp.append([RegularGridInterpolator((lf, lm), np.log(C[i, :, :, k]), method="cubic",
+            q = gr.scaled(C[i], z["R_F"], z["R_M"])
+            self.interp.append([RegularGridInterpolator((lf, lm), q[:, :, k], method="cubic",
                                                         bounds_error=False, fill_value=None) for k in range(4)])
 
     def c(self, i, mu_f, mu_m, E_s=E_SKIN):
-        """(c_fat, c_muscle, c_skin, c_bulk) in mm/MPa at moduli in MPa."""
-        p = np.array([[math.log(mu_f / E_s), math.log(mu_m / E_s)]])
-        return [math.exp(float(f(p)[0])) / E_s for f in self.interp[i]]
+        """(c_fat, c_muscle, c_skin, c_bulk) in mm/MPa at moduli in MPa (grid at skin E 1, scaled)."""
+        rf, rm = mu_f / E_s, mu_m / E_s
+        p = np.array([[math.log(rf), math.log(rm)]])
+        div = (rf, rm, 1.0, rm)
+        return [float(f(p)[0]) / d / E_s for f, d in zip(self.interp[i], div)]
 
 
 def site_sd(rows, idx):
@@ -224,8 +229,8 @@ def main():
         ok = g.interp[i] is not None and cf > 0 and cm > 0
         mu = ("", "")
         if ok:
-            sol = least_squares(lambda x: [math.log(g.c(i, math.exp(x[0]), math.exp(x[1]))[0] / cf),
-                                           math.log(g.c(i, math.exp(x[0]), math.exp(x[1]))[1] / cm)],
+            sol = least_squares(lambda x: [g.c(i, math.exp(x[0]), math.exp(x[1]))[0] / cf - 1,
+                                           g.c(i, math.exp(x[0]), math.exp(x[1]))[1] / cm - 1],
                                 [math.log(0.004), math.log(0.005)], bounds=([math.log(2e-5), math.log(2e-4)], [math.log(0.13), math.log(0.4)]))
             if max(abs(v) for v in sol.fun) < 1e-3:
                 mu = (f"{1000 * math.exp(sol.x[0]):.4g}", f"{1000 * math.exp(sol.x[1]):.4g}")
