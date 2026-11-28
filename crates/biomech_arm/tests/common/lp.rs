@@ -12,18 +12,32 @@ use nalgebra::{DMatrix, DVector};
 /// The largest `t` with `rows · f = t · goal`, `0 ≤ f ≤ upper`: a small
 /// dense simplex (big-M, Bland's rule). Returns `t` and `f`.
 pub fn largest(rows: &DMatrix<f64>, goal: &DVector<f64>, upper: &[f64]) -> Option<(f64, Vec<f64>)> {
+    largest_with(rows, goal, &DVector::zeros(rows.nrows()), upper)
+}
+
+/// The largest `t ≥ 0` with `rows · f + offset = t · goal`, `0 ≤ f ≤ upper`
+/// (hand H2h: `offset` a fixed load the forces must hold as well, such as a
+/// joint's passive moment in its pose). `None` when no `t` is feasible.
+pub fn largest_with(
+    rows: &DMatrix<f64>,
+    goal: &DVector<f64>,
+    offset: &DVector<f64>,
+    upper: &[f64],
+) -> Option<(f64, Vec<f64>)> {
     let (m, n) = (rows.nrows(), rows.ncols());
     // Variables: f (n), t, slacks of f ≤ upper (n), artificials (m).
     let vars = 2 * n + 1 + m;
     let constraints = m + n;
     let mut tab = DMatrix::<f64>::zeros(constraints + 1, vars + 1);
     for i in 0..m {
-        // rows f − t goal = 0, made non-negative on the right (it is 0).
+        // rows f − t goal = −offset, made non-negative on the right.
+        let sign = if offset[i] > 0.0 { -1.0 } else { 1.0 };
         for j in 0..n {
-            tab[(i, j)] = rows[(i, j)];
+            tab[(i, j)] = sign * rows[(i, j)];
         }
-        tab[(i, n)] = -goal[i];
+        tab[(i, n)] = -sign * goal[i];
         tab[(i, 2 * n + 1 + i)] = 1.0;
+        tab[(i, vars)] = -sign * offset[i];
     }
     for j in 0..n {
         tab[(m + j, j)] = 1.0;
@@ -60,11 +74,17 @@ pub fn largest(rows: &DMatrix<f64>, goal: &DVector<f64>, upper: &[f64]) -> Optio
         let Some(j) = entering else {
             let mut f = vec![0.0; n];
             let mut t = 0.0;
+            // With no offset, t = 0 and f = 0 are feasible, so the artificials
+            // leave at zero; with one, an artificial still above zero means no
+            // t is feasible.
+            let tolerance = 1e-9 * (1.0 + offset.amax());
             for (i, &b) in basis.iter().enumerate() {
                 if b < n {
                     f[b] = tab[(i, vars)];
                 } else if b == n {
                     t = tab[(i, vars)];
+                } else if b > 2 * n && offset.amax() > 0.0 && tab[(i, vars)] > tolerance {
+                    return None;
                 }
             }
             return Some((t, f));
