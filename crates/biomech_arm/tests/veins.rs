@@ -533,13 +533,13 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
 /// activation of the flexors in `VEIN_ACTIVATIONS` (default 0.02 and 0.3),
 /// supine with the arm hanging, on the volume's bodies (the walled bodies on
 /// `VEIN_WALL_CUBES` cubes, default the arm's): the one-way balance, then
-/// for each force tolerance in `VEIN_TOLERANCES` (default 10 and 5 mN) two
-/// more one-way balances of the same state (the control: what a balance
-/// does by itself), then two two-way balances, the second with the venous
-/// pressures taken at the stations' new heights, each with the energy
-/// ledger kept: the channels' energy is booked with the contact, so the
-/// ledger's unaccounted line less the unbalanced force's work (its
-/// `newton` line) is the measure of the booking.
+/// for each force tolerance in `VEIN_TOLERANCES` (default 10 and 5 mN) the
+/// same step from the same shape one way and two way (the difference is the
+/// veins' push alone; a state the elbow's steps reach still creeps a little
+/// each step), each with the energy ledger kept: the channels' energy is
+/// booked with the contact, so the ledger's unaccounted line less the
+/// unbalanced force's work (its `newton` line) is the measure of the
+/// booking.
 ///
 /// ```text
 /// cargo test --profile measure --features biomech/parallel -p biomech_arm \
@@ -722,11 +722,19 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
         );
         for &tolerance in &tolerances {
             elbow.bodies.tissue.settings.newton.force_tolerance = tolerance;
-            let mut reading = one_way.clone();
-            let mut last: Option<Vec<f64>> = None;
-            // two balances one way (the control: what one more balance of
-            // the same state does by itself), then two two way
-            for (pass, two_way) in [false, false, true, true].into_iter().enumerate() {
+            // The same step from the same shape, one way and then two way:
+            // the elbow's solves are time steps, and a state reached by them
+            // still creeps by a few thousandths of the veins' volume a step
+            // (the fibres' rate laws), so only a pair of steps from one shape
+            // shows the veins' push alone. (A static balance with the
+            // fibres held still, `CoupledTissue::hold`, does not converge
+            // from here: 2.5 N left after 400 iterations.)
+            let start = elbow.bodies.tissue.shape();
+            let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+            let mut paired: Vec<Vec<f64>> = Vec::new();
+            let mut rooms: Vec<Vec<Option<f64>>> = Vec::new();
+            for two_way in [false, true] {
+                elbow.bodies.tissue.set_shape(&start)?;
                 let channels = if two_way {
                     reader.channels(&veins, &reading)?.0
                 } else {
@@ -739,19 +747,18 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                 elbow.bring(angle, &activations, 0.01)?;
                 let work = biomech::tissue::counters::snapshot().since(&before);
                 let pose_now = pose(&elbow)?;
-                reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose_now)?;
+                let after = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose_now)?;
                 let inside = elbow.bodies.tissue.channel_readings(&pose_now)?;
                 let largest = inside.iter().map(|c| c.pressure).fold(0.0, f64::max);
-                let (line, volumes) = describe(&reading)?;
+                let (line, volumes) = describe(&after)?;
                 let lines = elbow.bodies.tissue.ledger.as_deref().unwrap_or(&[]);
                 let total = EnergyStep::total(lines);
                 println!(
-                    "  {}, tolerance {:.0} mN, balance {} ({:.0} s): {line}\n    the channels' \
-                     own largest pressure {:.2} mmHg; {}; unaccounted less the unbalanced \
-                     force's work {:+.2e} J\n    {work}",
+                    "  {}, tolerance {:.0} mN ({:.0} s): {line}\n    the channels' own largest \
+                     pressure {:.2} mmHg; {}; unaccounted less the unbalanced force's work \
+                     {:+.2e} J\n    {work}",
                     if two_way { "two way" } else { "one way" },
                     tolerance * 1e3,
-                    pass + 1,
                     clock.elapsed().as_secs_f64(),
                     largest / MMHG,
                     ledger_since(&elbow, 0),
@@ -766,19 +773,35 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                         .collect::<Vec<_>>()
                         .join(", ")
                 );
-                if let Some(last) = &last {
-                    println!(
-                        "    change from the last balance: {}",
-                        volumes
-                            .iter()
-                            .zip(last)
-                            .map(|(a, b)| format!("{:+.5}", a - b))
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    );
-                }
-                last = Some(volumes);
+                paired.push(volumes);
+                rooms.push(
+                    after
+                        .walls
+                        .iter()
+                        .flatten()
+                        .map(|w| w.map(|w| w.room))
+                        .collect(),
+                );
             }
+            println!(
+                "    the veins' push alone (two way less one way, the same step): volumes {}; \
+                 the held stations' rooms {}",
+                paired[1]
+                    .iter()
+                    .zip(&paired[0])
+                    .map(|(a, b)| format!("{:+.5}", a - b))
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                rooms[1]
+                    .iter()
+                    .zip(&rooms[0])
+                    .filter_map(|(a, b)| Some((a.as_ref()?, b.as_ref()?)))
+                    .zip(reading.stations.1.iter().flatten())
+                    .filter(|(_, p)| **p > 0.0)
+                    .map(|((a, b), _)| format!("{:+.1} %", 100.0 * (a / b - 1.0)))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            );
         }
     }
     elbow.bodies.tissue.settings.newton.force_tolerance = tight;
@@ -1044,18 +1067,35 @@ fn measure_the_deep_veins_through_the_curls_angles() -> TestResult {
         elbow.bring(angle, &curl, 0.01)?;
         let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
         report(&format!("flexors at {level:.2}, one way"), &reading)?;
+        // the same step from the same shape one way, then two way (the
+        // elbow's steps still creep a little; the pair shows the push alone)
+        let start = elbow.bodies.tissue.shape();
+        elbow.bring(angle, &curl, 0.01)?;
+        let one_way = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        report(&format!("flexors at {level:.2}, one way, a step on"), &one_way)?;
+        elbow.bodies.tissue.set_shape(&start)?;
         let (channels, _) = reader.channels(&veins, &reading)?;
         elbow.bodies.tissue.set_channels(channels)?;
         let before = biomech::tissue::counters::snapshot();
         elbow.bring(angle, &curl, 0.01)?;
-        let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        let two_way = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
         report(
             &format!(
-                "flexors at {level:.2}, two way ({})",
+                "flexors at {level:.2}, two way, the same step ({})",
                 biomech::tissue::counters::snapshot().since(&before)
             ),
-            &reading,
+            &two_way,
         )?;
+        let pushed: Vec<String> = two_way
+            .walls
+            .iter()
+            .flatten()
+            .zip(one_way.walls.iter().flatten())
+            .zip(reading.stations.1.iter().flatten())
+            .filter(|(_, p)| **p > 0.0)
+            .filter_map(|((a, b), _)| Some(format!("{:+.1} %", 100.0 * (a.as_ref()?.room / b.as_ref()?.room - 1.0))))
+            .collect();
+        println!("    the held stations' rooms, two way against one way: {}", pushed.join(", "));
         elbow.bodies.tissue.set_channels(Vec::new())?;
     }
     Ok(())
