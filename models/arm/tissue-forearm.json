@@ -4,9 +4,9 @@
     {
       "first": "extensor_carpi_radialis_brevis",
       "law": "sliding_loose",
-      "note": "ECRB is the bed under the mobile wad's ECRL and BR.",
+      "note": "R10b, R14k (judgement). ECRB is the bed under the mobile wad's ECRL and BR.",
       "second": "extensor_carpi_radialis_longus",
-      "source": "R10b, R14k (judgement)"
+      "source": ""
     }
   ],
   "muscles": [
@@ -46,7 +46,7 @@
         "note": "The free tendon of ECRB, from where its aponeurosis ends to the insertion on the base of the third metacarpal: 114.4 mm, the mean of 8 fresh-frozen donors (5 M, 3 F, 49-65 y; our arithmetic from the article's open data set, registry note). The 6 mm by which belly and tendon run side by side (sarosi2026, abstract) is not added.",
         "source": "blaker2026"
       },
-      "volume": 0.000019773039799999998
+      "volume": 0.00001895641325626
     }
   ],
   "schema": 1
