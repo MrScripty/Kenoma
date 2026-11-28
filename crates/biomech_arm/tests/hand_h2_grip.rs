@@ -749,6 +749,28 @@ fn pinch_between_the_thumb_and_the_index_against_the_norms() -> TestResult {
             "{name} pinch with one coordinate held (a diagnosis), N: {}",
             binding.join(", ")
         );
+        // Hand H2f: with the CMC's axial rotation held, which binds next.
+        let mut next = Vec::new();
+        for held_one in PINCH_COORDINATES {
+            if held_one == "thumb_cmc_rotation" {
+                continue;
+            }
+            if let Ok((held, _)) = largest_pinch(
+                &arm,
+                &q,
+                &thumb_pad,
+                "index_distal",
+                &index_pad,
+                &(-index_volar),
+                &["thumb_cmc_rotation", held_one],
+            ) {
+                next.push(format!("{held_one} {held:.1}"));
+            }
+        }
+        println!(
+            "{name} pinch with the CMC rotation and one more held (a diagnosis), N: {}",
+            next.join(", ")
+        );
         let (mean, sd) = pooled(men, women);
         println!(
             "{name} pinch {force:.1} N = {:.2} kg ({:+.2} SD of the pooled {mean:.2} ({sd:.2}) kg; massywestropp2023, 18-25 y: men {} ({}), women {} ({}) kg); {}",
@@ -831,6 +853,27 @@ fn pinch_between_the_thumb_and_the_index_against_the_norms() -> TestResult {
     println!(
         "key pinch with one coordinate held (a diagnosis), N: {}",
         binding.join(", ")
+    );
+    let mut next = Vec::new();
+    for held_one in PINCH_COORDINATES {
+        if held_one == "thumb_cmc_rotation" {
+            continue;
+        }
+        if let Ok((held, _)) = largest_pinch(
+            &arm,
+            &q,
+            &thumb_pad,
+            "index_middle",
+            &side,
+            &(-radial),
+            &["thumb_cmc_rotation", held_one],
+        ) {
+            next.push(format!("{held_one} {held:.1}"));
+        }
+    }
+    println!(
+        "key pinch with the CMC rotation and one more held (a diagnosis), N: {}",
+        next.join(", ")
     );
     let (mean, sd) = pooled((9.8, 2.2), (7.1, 1.6));
     println!(
