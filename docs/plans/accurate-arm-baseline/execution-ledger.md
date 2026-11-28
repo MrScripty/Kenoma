@@ -2691,3 +2691,16 @@ Same branch, from `c263d35b` (R26a merged). Report: `reports/hand-h2f.md`. The l
 - **Registered:** `kong2005grip`, `radhakrishnan1993`, `lee2016apb`, `yi2021thenar`, `williamshatala2016`, `wu2009thumb`, `wohlman2013` (`hand-h2f.toml`).
 - **Checks:** workspace (measure, `--no-fail-fast`, on `c263d35b`): 1,408 passed, 33 failed, 115 ignored; this round's three are the hand's measured misses (T-F2, the abduction test, the pinches), the other 30 are the base's (report section 5.1); the H2 curl (ignored) fails at t = 0; clippy clean; `arm_builder --check` ok; `sources.py check` 2,194 ok; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; proofs not touched.
 - **Book items:** `book-pass-numbers.md`, "From hand round H2f".
+
+## 2026-11-28 — Tissue round 20 (lane T): ECRB's cost, its tendon of origin, the triceps footprints after joint round 16 (wound down early)
+
+Report: `reports/tissue-round20-ecrb.md`. Base `af85a62f`; merged `feature/accurate-arm-baseline` three times (joint round 16, H2c, R26b). Helper: one literature search (ECRB's measured elbow moment arm). Wound down at the lead's request: two curls stopped part-way, final checks not run. Power: 30 W for the 12-step runs, 45 W (from 09:25 MST) for the curls.
+
+- **Q1, cost (12 steps, counts):** with round 19's staged ECRB 338 iterations against 218; first searches failing at their start in 10 of 12 steps (1); assemblies 1.2–1.5× dearer; 2.08 factorisations an iteration against 1.68; one 0.00-full corner node of ECRB holds the largest residual in 117 of 338. Remedies for P20 (not edited): predict the first search's start, P17's volume tolerance, hold-shift.
+- **Q2, ECRB's moment:** measured target `ettema1998` (three arms, flexion 0.7–19.7 mm at 60–110°; five ECRB rows restored from `local/`). Cause: the origin bound over the atlas contact behind/above the lateral epicondyle (`bernholt2020`: ECRL's footprint there) acts as a clamp. Fix: the builder cuts ECRB through Bernholt's footprint's proximal point and a **tendon of origin** (`OriginTendonDefinition`, a tendon line on the humerus) holds it; +4.2 / +4.9 / +4.7 mm at 60 / 85 / 110° half active, new test passes. ECRL: not applicable (its long origin is measured).
+- **Q3:** iterations unchanged by the share rule (12,763 against round 18's 12,524); the curls part at 0.75–0.8 s where biceps long presses 1.00 mm into brachialis; activations ×1.3 at the end, brachialis pull 171 → 142 N. Cause not separated; variant `ecrl-atlas-size` built, not run.
+- **Q4:** ECRB's curl (tendon of origin, base before R26b): first balance 1,261 iterations (`SETTLING_ITERATIONS` 400 → 2,000; default unchanged), stopped at 0.66 s (3,960 iterations; round 19: 2,515 ECRB, 2,106 default). ECRB stays staged.
+- **Triceps (lead's addition):** footprints measured from the olecranon's tip as built (`Atlas::on_built_ulna`): `a_muscle_held_at_both_ends…` 1.008 → 0.945, passes. Long head's bound insertion 250 → 459 mm².
+- **Default curl on the R26b base:** stopped at 0.66 s, 4,393 iterations (2.1× round 19's); cause not separated.
+- **Checks:** not run (workspace, clippy, `arm_builder --check`, book, labcheck); `sources.py check` ok; the ECRB and triceps tests pass.
+- **Book items:** `book-pass-numbers.md`, "From tissue round 20". Roadmap step 5.
