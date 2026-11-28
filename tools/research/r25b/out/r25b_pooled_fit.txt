@@ -1,0 +1,44 @@
+Pooled fits of the fat's and muscle's shear moduli (plane strain; frictionless probe)
+default: all in vivo subjects, four arm sites, one mu_fat, one mu_muscle per site
+  [sliding skin E 0.130 MPa] trials 379 subjects 95: mu_fat  6.675 kPa (SE x/1.051); mu_muscle UA_A  2.93, UA_P  2.96, LA_A  3.68, LA_P  5.57 kPa
+  [sliding skin E 0.050 MPa] trials 379 subjects 95: mu_fat  8.383 kPa (SE x/1.048); mu_muscle UA_A  2.99, UA_P  3.00, LA_A  3.76, LA_P  5.70 kPa
+  [sliding skin E 0.657 MPa] trials 379 subjects 95: mu_fat  4.324 kPa (SE x/1.056); mu_muscle UA_A  2.72, UA_P  2.79, LA_A  3.33, LA_P  4.92 kPa
+  [bonded  skin E 0.130 MPa] trials 379 subjects 95: mu_fat  4.762 kPa (SE x/1.062); mu_muscle UA_A  2.89, UA_P  2.93, LA_A  3.92, LA_P  5.55 kPa
+  finite probe length: thin-layer factor 0.862 (trial mean); the 3-D fat modulus lies between 6.68 and 7.74 kPa (plane strain over-constrains the flow)
+  mean measured against mean predicted compliance (mm/MPa), default fit:
+    UA_A n 95: fat    62.9 model    86.9; muscle   528.4 model   504.7; bulk   593.9 model   593.7
+    UA_P n 95: fat   274.7 model   183.3; muscle   648.5 model   587.8; bulk   933.3 model   776.2
+    LA_A n 95: fat    85.9 model    95.5; muscle   229.0 model   198.9; bulk   330.2 model   299.2
+    LA_P n 94: fat    36.4 model    43.9; muscle   226.8 model   204.3; bulk   271.8 model   254.2
+per site (mu_fat per site):
+  UA_A: mu_fat  6.391 kPa (SE x/1.078), mu_muscle  2.950 kPa
+  UA_P: mu_fat  3.305 kPa (SE x/1.119), mu_muscle  3.241 kPa
+  LA_A: mu_fat  7.414 kPa (SE x/1.111), mu_muscle  3.619 kPa
+  LA_P: mu_fat  7.899 kPa (SE x/1.102), mu_muscle  5.479 kPa
+fit half (odd subject numbers) and check half (even):
+  fit on odd (47 subjects): mu_fat  7.036 kPa; check on even:
+    UA_A n 48: fat measured    70.0 predicted    83.3 (+19.0 %); bulk measured   593.8 predicted   619.1 ( +4.3 %)
+    UA_P n 48: fat measured   277.8 predicted   171.1 (-38.4 %); bulk measured   918.0 predicted   795.8 (-13.3 %)
+    LA_A n 48: fat measured    87.5 predicted    89.0 ( +1.8 %); bulk measured   333.0 predicted   289.4 (-13.1 %)
+    LA_P n 47: fat measured    32.9 predicted    41.3 (+25.5 %); bulk measured   266.4 predicted   272.5 ( +2.3 %)
+  fit on even (48 subjects): mu_fat  6.395 kPa; check on odd:
+    UA_A n 47: fat measured    55.6 predicted    89.9 (+61.8 %); bulk measured   594.0 predicted   571.4 ( -3.8 %)
+    UA_P n 47: fat measured   271.5 predicted   194.6 (-28.3 %); bulk measured   948.9 predicted   760.6 (-19.8 %)
+    LA_A n 47: fat measured    84.4 predicted   101.5 (+20.3 %); bulk measured   327.4 predicted   308.3 ( -5.8 %)
+    LA_P n 47: fat measured    40.0 predicted    46.4 (+15.9 %); bulk measured   277.2 predicted   239.2 (-13.7 %)
+subgroups (recorded for personalisation, not the default):
+  sex      Female             subjects  48 trials 191: mu_fat  6.164 kPa (SE x/1.060); mu_muscle UA_A  2.36, UA_P  2.14, LA_A  3.16, LA_P  4.94
+  sex      Male               subjects  47 trials 188: mu_fat  9.249 kPa (SE x/1.110); mu_muscle UA_A  3.15, UA_P  3.11, LA_A  4.06, LA_P  5.85
+  age band 18-35              subjects  46 trials 184: mu_fat  5.997 kPa (SE x/1.074); mu_muscle UA_A  3.32, UA_P  3.09, LA_A  4.03, LA_P  4.94
+  age band 36-55              subjects  29 trials 115: mu_fat  6.647 kPa (SE x/1.087); mu_muscle UA_A  2.71, UA_P  2.99, LA_A  3.34, LA_P  6.58
+  age band 56+                subjects  20 trials  80: mu_fat  8.571 kPa (SE x/1.123); mu_muscle UA_A  2.44, UA_P  2.65, LA_A  3.20, LA_P  5.40
+  BMI band 25-30              subjects  28 trials 112: mu_fat  5.894 kPa (SE x/1.090); mu_muscle UA_A  3.04, UA_P  3.22, LA_A  3.28, LA_P  6.02
+  BMI band 30+                subjects  29 trials 115: mu_fat  6.964 kPa (SE x/1.077); mu_muscle UA_A  2.64, UA_P  3.50, LA_A  3.10, LA_P  6.38
+  BMI band <25                subjects  38 trials 152: mu_fat  6.840 kPa (SE x/1.117); mu_muscle UA_A  3.07, UA_P  2.34, LA_A  4.38, LA_P  4.51
+  activity Active             subjects  32 trials 128: mu_fat  6.856 kPa (SE x/1.093); mu_muscle UA_A  3.22, UA_P  3.17, LA_A  4.15, LA_P  5.27
+  activity Moderately active  subjects  50 trials 200: mu_fat  6.957 kPa (SE x/1.067); mu_muscle UA_A  2.78, UA_P  2.59, LA_A  3.47, LA_P  6.13
+  activity Sedentary          subjects  13 trials  51: mu_fat  5.478 kPa (SE x/1.159); mu_muscle UA_A  2.74, UA_P  3.16, LA_A  3.21, LA_P  4.80
+  young lean men (18-35 y, BMI 18.5-25) subjects 11: mu_fat 10.036 kPa (SE x/1.476)
+in vitro (nine cadaver donors, same probes, arm in the fixture):
+  subjects 9 trials 36: mu_fat  4.947 kPa (SE x/1.127); mu_muscle UA_A  5.77, UA_P  4.49, LA_A  8.69, LA_P  4.46
+per-trial fits (in vivo): 341 of 379 trials fit (the others: fat thinned too little or not at all); mu_fat percentiles 10/25/50/75/90: 2.45, 4.51, 8.97, 19.09, 41.88 kPa

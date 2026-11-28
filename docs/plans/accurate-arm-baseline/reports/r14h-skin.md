@@ -405,7 +405,7 @@ Main source: Derler and Gerhardt 2012, a review of 60+ studies with an analysis 
 | Fibre direction | limb axis on the forearm; elsewhere the major principal direction of the pre-stretch solution | ±15° (`khatyr2004` 5.3 ± 5.8°; `laiacona2019` individual variation) | section 3 |
 | Fibre dispersion κ | 0.14 | 0.10–0.17 | `niannaidh2012b`, full |
 | Fibre k₁ (absolute, per family) | 0.13 MPa | 0.05–0.5 | derived: the initial fibre tangent 4k₁ = E₁ − E₂ ≈ 0.53 MPa (`khatyr2004`) |
-| Fibre k₂ | 5 | 3–10 | derived: with k₁ 0.13 MPa, the fibre tangent reaches 78 MPa at a stretch of 1.3 and 1,560 MPa at 1.4 (computed here). That brackets the ex vivo 40–160 MPa near 1.3. Higher k₂ stiffens too early |
+| Fibre k₂ | 5 | 3–10 | derived: with k₁ 0.13 MPa, the fibre tangent dσ/dλ of the uniaxial Cauchy fibre stress reaches 76 MPa at a stretch of 1.3 and 1,532 MPa at 1.4 (computed here; printed 78 and 1,560 until R25b's correction, which were rounding errors). That brackets the ex vivo 40–160 MPa near 1.3. Higher k₂ stiffens too early |
 | Pre-stretch λ₀ | 1.05 along the fibre, 1.08 across | 1.02–1.12 | section 4 |
 | Compression | none (tension field) | — | section 7.2 |
 | Viscosity | none for the curl; later two Prony terms (τ 0.1–1 s and 30–100 s, relative moduli 0.2–0.4) | — | section 5, derived |

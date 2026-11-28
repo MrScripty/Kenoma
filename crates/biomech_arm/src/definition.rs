@@ -37,6 +37,11 @@ pub struct ArmDefinition {
     /// [`ArmDefinition::with_grasp`]; see [`crate::grasp`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub grasp: Option<crate::grasp::GraspDefinition>,
+    /// The individual fingers and thumb (hand stage H2), added to the arm by
+    /// [`ArmDefinition::with_hand`] in place of the lumped grasp; see
+    /// [`crate::hand`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hand: Option<crate::hand::HandDefinition>,
     /// The shoulder girdle as moving bones, used when the arm is assembled
     /// with [`crate::Girdle::Rhythm`] ([`crate::girdle`]). Without it, or
     /// assembled with [`crate::Girdle::Fixed`], the collar bone and

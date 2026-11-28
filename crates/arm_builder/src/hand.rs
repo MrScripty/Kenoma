@@ -1,0 +1,1432 @@
+//! Hand stage H2's geometry and research values (`[hand]` of `spec.toml`;
+//! R22c section 7): the digits laid on the atlas hand from the CT joint table
+//! (`models/ct/andreassen2026/digit_joints_h2.json`, written by
+//! `tools/research/hand2/digit_joints.py`). What it builds is turned into
+//! bodies, joints and muscles by `biomech_arm::hand` when the arm is
+//! assembled with the hand (`ArmDefinition::with_hand`).
+//!
+//! **How the CT is laid on the atlas.** Each atlas metacarpal (seated with
+//! the hand, `crate::hand_seat`) gets the frame the CT script gives its CT
+//! counterpart: the long axis (the principal axis of least inertia, pointed
+//! distally), the volar direction (the hand's palmar direction made
+//! perpendicular to it) and their cross product. Its base is the proximal
+//! end along the long axis. The CT's mean joint centres, axes and lengths
+//! (in bone frames, millimetres) are scaled by the atlas third metacarpal's
+//! length over the CT's and laid out from the base with every phalanx
+//! straight along its metacarpal (each phalanx's CT frame put on the
+//! metacarpal's): that is the zero of every coordinate. The reference pose
+//! is the posture the atlas draws: each joint turned by the angle between the
+//! atlas bones' long axes about the joint's axis. The atlas surfaces are
+//! drawn as they are.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use biomech::geometry::mesh::TriangleMesh;
+use biomech::spatial::rotation_about;
+use biomech_arm::definition::{
+    ArmDefinition, BodyDefinition, JointDefinition, JointKind, LandmarkDefinition,
+    MuscleDefinition, PointDefinition, Provenance, Surface, WrapDefinition, WrapSense,
+};
+use biomech_arm::hand::{
+    phalanx, HandDefinition, HandMuscle, HandTendon, JointMomentDefinition, PassiveLaw, THUMB_CMC,
+    THUMB_DISTAL, THUMB_METACARPAL, THUMB_PROXIMAL,
+};
+use nalgebra::{Matrix3, Vector3};
+use serde::Deserialize;
+use serde_json::Value;
+
+use crate::atlas::Atlas;
+use crate::forearm_mass::solid;
+use crate::skeleton::{across, Frames};
+use crate::spec::Spec;
+use crate::BuildError;
+
+const MM: f64 = 1e-3;
+
+/// A path over a digit's pulleys: its points, its pulleys and what was used.
+type Laid = (Vec<PointDefinition>, Vec<WrapDefinition>, Vec<String>);
+
+fn hand_error(message: impl Into<String>) -> BuildError {
+    BuildError::Spec(format!("hand: {}", message.into()))
+}
+
+fn round(value: f64) -> f64 {
+    (value * 1e10).round() / 1e10
+}
+
+fn list(v: &Vector3<f64>) -> [f64; 3] {
+    [round(v.x), round(v.y), round(v.z)]
+}
+
+// ---------------------------------------------------------------- the spec
+
+/// `[hand]`: the individual digits (stage H2).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HandSpec {
+    /// The CT joint table, from the repository's root.
+    pub table: String,
+    pub table_note: String,
+    /// The finger whose metacarpal scales the CT to the atlas.
+    pub scale_by: String,
+    pub scale_note: String,
+    pub mass_note: String,
+    pub pose_note: String,
+    /// A tendon's points beside a pulley lie this far outside it, metres.
+    pub tendon_clear_m: f64,
+    /// How far before and after a joint a tendon's points beside its pulley
+    /// lie, along the bone, metres: at the knuckles (on the hand; on the
+    /// phalanx) and at the other joints.
+    pub knuckle_lead_m: [f64; 2],
+    pub joint_lead_m: f64,
+    /// A long tendon's first point on the hand is kept where it lies no
+    /// further than this share of the way from the wrist to the knuckle;
+    /// otherwise a point on the line to it at that share takes its place, so
+    /// that the tendon keeps its line across the wrist.
+    pub held_share: f64,
+    pub range_note: String,
+    pub path_note: String,
+    pub fingers: BTreeMap<String, FingerSpec>,
+    pub thumb: ThumbSpec,
+    pub tendons: Vec<HandTendonSpec>,
+    pub intrinsics: Vec<IntrinsicSpec>,
+    pub passive: Vec<PassiveSpec>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FingerSpec {
+    pub metacarpal: String,
+    pub proximal: String,
+    pub middle: String,
+    pub distal: String,
+    /// Ranges in degrees, flexion (or radial deviation) positive.
+    pub mcp_flexion_deg: [f64; 2],
+    pub mcp_deviation_deg: [f64; 2],
+    pub pip_flexion_deg: [f64; 2],
+    pub dip_flexion_deg: [f64; 2],
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ThumbSpec {
+    pub metacarpal: String,
+    pub proximal: String,
+    pub distal: String,
+    pub trapezium: String,
+    pub second_metacarpal: String,
+    pub cmc_flexion_deg: [f64; 2],
+    pub cmc_abduction_deg: [f64; 2],
+    pub mcp_flexion_deg: [f64; 2],
+    pub mcp_abduction_deg: [f64; 2],
+    pub ip_flexion_deg: [f64; 2],
+}
+
+/// A long tendon to a digit.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HandTendonSpec {
+    pub name: String,
+    pub from: String,
+    pub digit: String,
+    /// The bone it ends on: `proximal`, `middle`, `distal` or `metacarpal`
+    /// (the thumb's).
+    pub ends: String,
+    /// Its share of `from` is this over the sum of the same muscle's
+    /// tendons' (Holzbaur's per-compartment forces, N).
+    pub weight: f64,
+    /// Moment arms by joint, mm, positive flexing (abducting; deviating
+    /// radially): `mcp_flexion`, `mcp_deviation` (`mcp_abduction` on the
+    /// thumb), `pip_flexion`, `dip_flexion`, `cmc_flexion`,
+    /// `cmc_abduction`, `ip_flexion`.
+    pub arms_mm: BTreeMap<String, f64>,
+    /// Joints whose pulley lies on the CT's dorsal bony floor plus this band
+    /// (mm), in place of a moment arm (the extensor's hood, R22c section 4).
+    #[serde(default)]
+    pub on_floor: Vec<String>,
+    #[serde(default)]
+    pub band_mm: f64,
+    pub source: String,
+    pub note: String,
+}
+
+/// An intrinsic muscle: a line from the hand to a digit over the same
+/// pulleys as the long tendons.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IntrinsicSpec {
+    pub name: String,
+    pub digit: String,
+    pub ends: String,
+    pub pcsa_cm2: f64,
+    pub optimal_fibre_mm: f64,
+    /// Where it arises: this far before its first joint along the bone, mm.
+    pub origin_mm: f64,
+    pub arms_mm: BTreeMap<String, f64>,
+    /// The coordinate over whose range its operating length is set.
+    pub sweep: String,
+    pub tendon: String,
+    pub source: String,
+    pub note: String,
+}
+
+/// A joint's own passive moment.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PassiveSpec {
+    /// The joint, as in a tendon's `arms_mm`, and the digits it is for.
+    pub joint: String,
+    pub digits: Vec<String>,
+    /// Double-exponential fits (`shi2020`'s form, degrees, N·m), averaged.
+    #[serde(default)]
+    pub fits: Vec<[f64; 6]>,
+    /// Otherwise linear: stiffness, rest, and walls (at the coordinate's
+    /// range unless given) of a further stiffness.
+    #[serde(default)]
+    pub stiffness_nm_per_deg: f64,
+    #[serde(default)]
+    pub rest_deg: f64,
+    #[serde(default)]
+    pub walls_deg: Option<[f64; 2]>,
+    #[serde(default)]
+    pub wall_nm_per_deg: f64,
+    pub source: String,
+    pub note: String,
+}
+
+// ---------------------------------------------------------------- geometry
+
+/// A rigid motion `x ↦ r x + t`.
+#[derive(Clone, Copy, Debug)]
+struct Motion {
+    r: Matrix3<f64>,
+    t: Vector3<f64>,
+}
+
+impl Motion {
+    fn identity() -> Self {
+        Self {
+            r: Matrix3::identity(),
+            t: Vector3::zeros(),
+        }
+    }
+
+    /// The turn by `angle` about `axis` through `centre`.
+    fn about(centre: &Vector3<f64>, axis: &Vector3<f64>, angle: f64) -> Self {
+        let r = rotation_about(&axis.normalize(), angle);
+        Self {
+            r,
+            t: centre - r * centre,
+        }
+    }
+
+    /// `self ∘ other`: `other` first.
+    fn then_inner(&self, other: &Motion) -> Self {
+        Self {
+            r: self.r * other.r,
+            t: self.r * other.t + self.t,
+        }
+    }
+
+    fn point(&self, x: &Vector3<f64>) -> Vector3<f64> {
+        self.r * x + self.t
+    }
+
+    fn direction(&self, v: &Vector3<f64>) -> Vector3<f64> {
+        self.r * v
+    }
+}
+
+/// An atlas bone: volume, centroid, unit inertia, long axis and its reach.
+struct Bone {
+    mesh: TriangleMesh,
+    centroid: Vector3<f64>,
+    unit_inertia: Matrix3<f64>,
+    long: Vector3<f64>,
+    low: f64,
+}
+
+/// The bone in `file`, its long axis pointed away from `from`.
+fn bone(atlas: &Atlas, file: &str, from: &Vector3<f64>) -> Result<Bone, BuildError> {
+    let mesh = atlas.mesh(file)?;
+    let (volume, centroid, inertia) = solid(&mesh)?;
+    let eigen = inertia.symmetric_eigen();
+    let least = (0..3)
+        .min_by(|&a, &b| eigen.eigenvalues[a].total_cmp(&eigen.eigenvalues[b]))
+        .unwrap_or(0);
+    let mut long: Vector3<f64> = eigen.eigenvectors.column(least).into_owned().normalize();
+    if long.dot(&(centroid - from)) < 0.0 {
+        long = -long;
+    }
+    let low = mesh
+        .vertices()
+        .iter()
+        .map(|v| (v - centroid).dot(&long))
+        .fold(f64::INFINITY, f64::min);
+    Ok(Bone {
+        mesh,
+
+        centroid,
+        unit_inertia: inertia / volume,
+        long,
+        low,
+    })
+}
+
+/// A least-squares sphere through `points`: centre and radius.
+fn sphere(points: &[Vector3<f64>]) -> Option<(Vector3<f64>, f64)> {
+    let mut normal = nalgebra::Matrix4::<f64>::zeros();
+    let mut right = nalgebra::Vector4::<f64>::zeros();
+    for p in points {
+        let row = nalgebra::Vector4::new(2.0 * p.x, 2.0 * p.y, 2.0 * p.z, 1.0);
+        normal += row * row.transpose();
+        right += row * p.norm_squared();
+    }
+    let s = normal.lu().solve(&right)?;
+    let centre = Vector3::new(s[0], s[1], s[2]);
+    Some((centre, (s[3] + centre.norm_squared()).sqrt()))
+}
+
+/// The atlas metacarpal head's sphere centre (R22c's method: the vertices
+/// within 8 mm of the distal end whose normals face distally), a check on
+/// the CT-placed centre.
+fn head_centre(bone: &Bone) -> Option<Vector3<f64>> {
+    let normals = bone.mesh.vertex_normals();
+    let high = bone
+        .mesh
+        .vertices()
+        .iter()
+        .map(|v| (v - bone.centroid).dot(&bone.long))
+        .fold(f64::NEG_INFINITY, f64::max);
+    let chosen: Vec<Vector3<f64>> = bone
+        .mesh
+        .vertices()
+        .iter()
+        .zip(&normals)
+        .filter(|(v, n)| {
+            (*v - bone.centroid).dot(&bone.long) > high - 0.008 && n.dot(&bone.long) > 0.0
+        })
+        .map(|(v, _)| *v)
+        .collect();
+    sphere(&chosen).map(|(centre, _)| centre)
+}
+
+/// The table's numbers.
+struct Table(Value);
+
+impl Table {
+    fn read(root: &Path, path: &str) -> Result<Self, BuildError> {
+        let file = root.join(path);
+        let text = std::fs::read_to_string(&file).map_err(|source| BuildError::Read {
+            path: file.clone(),
+            source,
+        })?;
+        serde_json::from_str(&text)
+            .map(Table)
+            .map_err(|source| BuildError::Json { path: file, source })
+    }
+
+    fn at(&self, path: &[&str]) -> Result<&Value, BuildError> {
+        let mut here = self
+            .0
+            .get("mean")
+            .ok_or_else(|| hand_error("the table has no mean"))?;
+        for key in path {
+            here = here
+                .get(*key)
+                .ok_or_else(|| hand_error(format!("the table has no {}", path.join("."))))?;
+        }
+        Ok(here)
+    }
+
+    fn number(&self, path: &[&str]) -> Result<f64, BuildError> {
+        self.at(path)?
+            .as_f64()
+            .ok_or_else(|| hand_error(format!("{} is not a number", path.join("."))))
+    }
+
+    /// A vector in a bone frame (`frame` columns: long, volar, their cross).
+    fn vector(&self, path: &[&str], frame: &Matrix3<f64>) -> Result<Vector3<f64>, BuildError> {
+        let found = self.at(path)?;
+        let get = |i: usize| {
+            found
+                .get(i)
+                .and_then(Value::as_f64)
+                .ok_or_else(|| hand_error(format!("{} is not a vector", path.join("."))))
+        };
+        Ok(frame * Vector3::new(get(0)?, get(1)?, get(2)?))
+    }
+
+    fn volume(&self, bone: &str) -> Result<f64, BuildError> {
+        self.number(&["volume_mm3", bone])
+    }
+}
+
+/// One joint of a digit in its zero pose.
+#[derive(Clone)]
+struct Joint {
+    coordinate: String,
+    centre: Vector3<f64>,
+    axis: Vector3<f64>,
+    angle: f64,
+    range: [f64; 2],
+}
+
+impl Joint {
+    fn turn(&self) -> Motion {
+        Motion::about(&self.centre, &self.axis, self.angle)
+    }
+}
+
+/// One crossing of a joint by a tendon: the pulley on `parent`, from
+/// `parent` to `child`.
+struct Crossing<'a> {
+    parent: String,
+    child: String,
+    joint: &'a Joint,
+    /// The parent's and child's motions from the zero pose to the
+    /// reference pose.
+    on_parent: Motion,
+    on_child: Motion,
+    /// The tendon's direction past the joint (zero pose).
+    along: Vector3<f64>,
+    /// A sideways offset's axis and moment arm (the knuckle's deviation).
+    side: Option<(Vector3<f64>, f64)>,
+    lead: [f64; 2],
+}
+
+/// The points either side of a pulley and the pulley, for a moment arm `arm`
+/// (metres, positive turning the child the coordinate's positive way).
+fn cross(
+    crossing: &Crossing<'_>,
+    arm: f64,
+    clear: f64,
+    friction: f64,
+) -> Result<(PointDefinition, WrapDefinition, PointDefinition), BuildError> {
+    let joint = crossing.joint;
+    let a = joint.axis.normalize();
+    let t = across(&crossing.along, &a);
+    let radius = arm.abs();
+    if radius < 1e-5 {
+        return Err(hand_error(format!(
+            "a moment arm of {:.2} mm at {} is too small for a pulley",
+            arm / MM,
+            joint.coordinate
+        )));
+    }
+    // The tendon pulls the child back along `t` from the side `n`: the moment
+    // −(n × t) per unit tension, along `a` for a flexing arm.
+    let n = a.cross(&t).normalize() * arm.signum();
+    let sideways = crossing
+        .side
+        .map(|(axis, side_arm)| axis.normalize().cross(&t) * side_arm)
+        .unwrap_or_else(Vector3::zeros);
+    let off = n * (radius + clear) + sideways;
+    let before = joint.centre - t * crossing.lead[0] + off;
+    let after = joint.centre + t * crossing.lead[1] + off;
+    let way = a.dot(&n.cross(&t));
+    // The turn from the point before to the point after, about the axis in
+    // the pulley's sense, at the coordinate's range ends: the child turns
+    // with the coordinate from its zero pose.
+    let e1 = across(&(before - joint.centre), &a);
+    let e2 = a.cross(&e1);
+    let angle = |p: &Vector3<f64>| {
+        let flat = p - joint.centre;
+        flat.dot(&e2).atan2(flat.dot(&e1))
+    };
+    let mut straight = way * angle(&after);
+    while straight <= -std::f64::consts::PI {
+        straight += 2.0 * std::f64::consts::PI;
+    }
+    while straight > std::f64::consts::PI {
+        straight -= 2.0 * std::f64::consts::PI;
+    }
+    let turn = |q: f64| straight + way * q;
+    let (low, high) = (turn(joint.range[0]), turn(joint.range[1]));
+    let least_turn = (low.min(high) + low.max(high)) / 2.0 - std::f64::consts::PI;
+    let parent = &crossing.on_parent;
+    Ok((
+        PointDefinition {
+            body: crossing.parent.clone(),
+            at: list(&parent.point(&before)),
+        },
+        WrapDefinition {
+            after_point: 0,
+            body: crossing.parent.clone(),
+            surface: Surface::Cylinder {
+                point: list(&parent.point(&joint.centre)),
+                axis: list(&parent.direction(&a)),
+                radius: round(radius),
+                sense: if way > 0.0 {
+                    WrapSense::Positive
+                } else {
+                    WrapSense::Negative
+                },
+                least_turn: round(least_turn),
+                ends: None,
+                held: true,
+                friction,
+            },
+        },
+        PointDefinition {
+            body: crossing.child.clone(),
+            at: list(&crossing.on_child.point(&after)),
+        },
+    ))
+}
+
+/// A digit laid out: its joints in order from the hand, each joint's child
+/// body, the motions of the bodies to the reference pose, and its long axis
+/// in the zero pose.
+struct Digit {
+    joints: Vec<Joint>,
+    /// `(name, the index of its last joint, motion to the reference pose)`.
+    bodies: Vec<(String, usize, Motion)>,
+    along: Vector3<f64>,
+}
+
+impl Digit {
+    fn motion(&self, body: &str) -> Motion {
+        self.bodies
+            .iter()
+            .find(|(name, _, _)| name == body)
+            .map(|found| found.2)
+            .unwrap_or_else(Motion::identity)
+    }
+
+    fn joint(&self, coordinate: &str) -> Option<&Joint> {
+        self.joints.iter().find(|j| j.coordinate == coordinate)
+    }
+}
+
+/// The signed angle about `axis` from `from` to `to`.
+fn angle_about(axis: &Vector3<f64>, from: &Vector3<f64>, to: &Vector3<f64>) -> f64 {
+    let (a, b) = (across(from, axis), across(to, axis));
+    axis.dot(&a.cross(&b)).atan2(a.dot(&b))
+}
+
+fn degrees(range: [f64; 2]) -> [f64; 2] {
+    range.map(f64::to_radians)
+}
+
+/// Checks that a drawn angle lies in its range.
+fn within(coordinate: &str, angle: f64, range: [f64; 2]) -> Result<(), BuildError> {
+    if (range[0]..=range[1]).contains(&angle) {
+        Ok(())
+    } else {
+        Err(hand_error(format!(
+            "the atlas draws {coordinate} at {:.1}°, outside its range {:.1}° to {:.1}°",
+            angle.to_degrees(),
+            range[0].to_degrees(),
+            range[1].to_degrees()
+        )))
+    }
+}
+
+/// The hand, or `None` when the specification has none.
+pub fn build(
+    atlas: &Atlas,
+    spec: &Spec,
+    root: &Path,
+    definition: &ArmDefinition,
+    frames: &Frames,
+    notes: &mut Vec<String>,
+) -> Result<Option<HandDefinition>, BuildError> {
+    let Some(hand) = &spec.hand else {
+        return Ok(None);
+    };
+    let table = Table::read(root, &hand.table)?;
+    let landmark = |name: &str| {
+        definition
+            .landmarks
+            .iter()
+            .find(|mark| mark.name == name)
+            .map(|mark| Vector3::new(mark.at[0], mark.at[1], mark.at[2]))
+            .ok_or_else(|| hand_error(format!("no landmark {name}")))
+    };
+    let grip = landmark("grip")?;
+    let along = (frames.knuckle - frames.wrist).normalize();
+    let palmar = across(&(grip - (frames.wrist + frames.knuckle) / 2.0), &along);
+    let palm = definition
+        .bodies
+        .iter()
+        .find(|body| body.name == "hand")
+        .ok_or_else(|| hand_error("no hand"))?;
+    let capitate = atlas.mesh("FJ3361").and_then(|mesh| solid(&mesh))?.1;
+
+    // The scale: the atlas third metacarpal's length, base to the
+    // CT-placed head centre, over the CT's.
+    let scale_spec = hand
+        .fingers
+        .get(&hand.scale_by)
+        .ok_or_else(|| hand_error(format!("no finger {}", hand.scale_by)))?;
+    let third = bone(atlas, &scale_spec.metacarpal, &capitate)?;
+    let ct_third = table.number(&["fingers", &hand.scale_by, "metacarpal", "length"])?;
+    let atlas_head =
+        head_centre(&third).ok_or_else(|| hand_error("no head on the third metacarpal"))?;
+    let base_third = third.centroid + third.long * third.low;
+    let atlas_length = (atlas_head - base_third).norm();
+    let scale = atlas_length / (ct_third * MM);
+    notes.push(format!(
+        "Hand (H2): the atlas third metacarpal is {:.1} mm from its base to its head's sphere centre against the CT hands' {:.1} mm, so every CT length is scaled by {:.4}. {}",
+        atlas_length / MM,
+        ct_third,
+        scale,
+        hand.scale_note
+    ));
+
+    // Masses: the hand segment's mass shared as the CT hands' bone volumes.
+    let all_bones = table
+        .at(&["volume_mm3"])?
+        .as_object()
+        .ok_or_else(|| hand_error("no volumes"))?
+        .values()
+        .filter_map(Value::as_f64)
+        .sum::<f64>();
+    let share =
+        |ct_bone: &str| -> Result<f64, BuildError> { Ok(table.volume(ct_bone)? / all_bones) };
+
+    let mut bodies: Vec<BodyDefinition> = Vec::new();
+    let mut landmarks = Vec::new();
+    let mut digits: BTreeMap<String, Digit> = BTreeMap::new();
+    let mut radial_check = Vec::new();
+    let ct_index = ["index", "middle", "ring", "little"];
+    for (number, finger) in ct_index.iter().enumerate() {
+        let found = hand
+            .fingers
+            .get(*finger)
+            .ok_or_else(|| hand_error(format!("no finger {finger}")))?;
+        let digit_number = number + 2;
+        let metacarpal = bone(atlas, &found.metacarpal, &capitate)?;
+        let frame = metacarpal_frame(&metacarpal, &palmar);
+        let (e1, e2, e3) = (
+            frame.column(0).into_owned(),
+            frame.column(1).into_owned(),
+            frame.column(2).into_owned(),
+        );
+        let base = metacarpal.centroid + metacarpal.long * metacarpal.low;
+        let path = |bone: &'static str, key: &'static str| ["fingers", *finger, bone, key];
+        let mcp = base + table.vector(&path("metacarpal", "base_to_mcp"), &frame)? * (scale * MM);
+        if let Some(atlas_mcp) = head_centre(&metacarpal) {
+            notes.push(format!(
+                "Hand (H2): {finger} MCP centre laid {:.2} mm from the atlas head's sphere centre.",
+                (mcp - atlas_mcp).norm() / MM
+            ));
+        }
+        radial_check.push((mcp, e3));
+        let pip = mcp + table.vector(&path("proximal", "to_next"), &frame)? * (scale * MM);
+        let pip_axis = table
+            .vector(&path("proximal", "next_axis"), &frame)?
+            .normalize();
+        let dip = pip + table.vector(&path("middle", "to_next"), &frame)? * (scale * MM);
+        let dip_axis = table
+            .vector(&path("middle", "next_axis"), &frame)?
+            .normalize();
+        let tip = dip + table.vector(&path("distal", "to_next"), &frame)? * (scale * MM);
+        let coms = [
+            mcp + table.vector(&path("proximal", "centroid"), &frame)? * (scale * MM),
+            pip + table.vector(&path("middle", "centroid"), &frame)? * (scale * MM),
+            dip + table.vector(&path("distal", "centroid"), &frame)? * (scale * MM),
+        ];
+        // The atlas phalanges' long axes give the drawn posture.
+        let proximal = bone(atlas, &found.proximal, &metacarpal.centroid)?;
+        let middle = bone(atlas, &found.middle, &proximal.centroid)?;
+        let distal = bone(atlas, &found.distal, &middle.centroid)?;
+        let flexion = proximal.long.dot(&e2).atan2(proximal.long.dot(&e1));
+        let deviation = proximal.long.dot(&e3).clamp(-1.0, 1.0).asin();
+        let deviation_axis = e1.cross(&e3);
+        let name = |what: &str| format!("{finger}_{what}");
+        let mut joints = vec![
+            Joint {
+                coordinate: name("mcp_flexion"),
+                centre: mcp,
+                axis: e3,
+                angle: flexion,
+                range: degrees(found.mcp_flexion_deg),
+            },
+            Joint {
+                coordinate: name("mcp_deviation"),
+                centre: mcp,
+                axis: deviation_axis,
+                angle: deviation,
+                range: degrees(found.mcp_deviation_deg),
+            },
+        ];
+        let first = joints[0].turn().then_inner(&joints[1].turn());
+        let pip_flexion = angle_about(
+            &first.direction(&pip_axis),
+            &first.direction(&e1),
+            &middle.long,
+        );
+        joints.push(Joint {
+            coordinate: name("pip_flexion"),
+            centre: pip,
+            axis: pip_axis,
+            angle: pip_flexion,
+            range: degrees(found.pip_flexion_deg),
+        });
+        let second = first.then_inner(&joints[2].turn());
+        let dip_flexion = angle_about(
+            &second.direction(&dip_axis),
+            &second.direction(&e1),
+            &distal.long,
+        );
+        joints.push(Joint {
+            coordinate: name("dip_flexion"),
+            centre: dip,
+            axis: dip_axis,
+            angle: dip_flexion,
+            range: degrees(found.dip_flexion_deg),
+        });
+        let third_motion = second.then_inner(&joints[3].turn());
+        for joint in &joints {
+            within(&joint.coordinate, joint.angle, joint.range)?;
+        }
+        notes.push(format!(
+            "Hand (H2): {finger} drawn at MCP {:.1}° flexion, {:.1}° radial deviation, PIP {:.1}°, DIP {:.1}°; links {:.1}, {:.1}, {:.1} mm (MCP to PIP, PIP to DIP, DIP to the tip).",
+            flexion.to_degrees(),
+            deviation.to_degrees(),
+            pip_flexion.to_degrees(),
+            dip_flexion.to_degrees(),
+            (pip - mcp).norm() / MM,
+            (dip - pip).norm() / MM,
+            (tip - dip).norm() / MM
+        ));
+        let motions = [first, second, third_motion];
+        let parts = [
+            (
+                phalanx(finger, "proximal"),
+                "hand".to_string(),
+                &proximal,
+                vec![0usize, 1],
+                format!("Fp{digit_number}"),
+                found.proximal.clone(),
+                0usize,
+            ),
+            (
+                phalanx(finger, "middle"),
+                phalanx(finger, "proximal"),
+                &middle,
+                vec![2],
+                format!("Sp{digit_number}"),
+                found.middle.clone(),
+                1,
+            ),
+            (
+                phalanx(finger, "distal"),
+                phalanx(finger, "middle"),
+                &distal,
+                vec![3],
+                format!("Tp{digit_number}"),
+                found.distal.clone(),
+                2,
+            ),
+        ];
+        let mut digit_bodies = Vec::new();
+        for (body_name, parent, atlas_bone, joint_list, ct_bone, mesh, k) in parts {
+            let parent_motion = if k == 0 {
+                Motion::identity()
+            } else {
+                motions[k - 1]
+            };
+            let first_joint = &joints[joint_list[0]];
+            let mut body_joints = Vec::new();
+            let mut inner = parent_motion;
+            for &j in &joint_list {
+                let joint = &joints[j];
+                body_joints.push(JointDefinition {
+                    coordinate: joint.coordinate.clone(),
+                    kind: JointKind::default(),
+                    axis: list(&inner.direction(&joint.axis).normalize()),
+                    reference_angle: round(joint.angle),
+                    range: [round(joint.range[0]), round(joint.range[1])],
+                    source: "andreassen2026data".into(),
+                });
+                inner = inner.then_inner(&joint.turn());
+            }
+            // The CT bone's share of the segment; the atlas bone's shape at
+            // uniform density, scaled to that mass (judgement, as H1: the
+            // soft tissue's spread is left out).
+            let mass = palm.mass * share(&ct_bone)?;
+            let inertia = atlas_bone.unit_inertia * mass;
+            bodies.push(BodyDefinition {
+                name: body_name.clone(),
+                parent: Some(parent),
+                joint_centre: list(&parent_motion.point(&first_joint.centre)),
+                joints: body_joints,
+                mass: round(mass),
+                centre_of_mass: list(&motions[k].point(&coms[k])),
+                inertia: [0, 1, 2].map(|r| [0, 1, 2].map(|c| round(inertia[(r, c)]))),
+                meshes: vec![mesh],
+                source: "andreassen2026data".into(),
+            });
+            digit_bodies.push((body_name, *joint_list.last().unwrap_or(&0), motions[k]));
+        }
+        landmarks.push(LandmarkDefinition {
+            name: format!("{finger}_tip"),
+            body: phalanx(finger, "distal"),
+            at: list(&third_motion.point(&tip)),
+        });
+        digits.insert(
+            finger.to_string(),
+            Digit {
+                joints,
+                bodies: digit_bodies,
+                along: e1,
+            },
+        );
+    }
+    // The fingers' radial side: e3 must point from the little finger to the
+    // index, as the CT's does for a right hand.
+    let radial = (radial_check[0].0 - radial_check[3].0).normalize();
+    if radial_check.iter().any(|(_, e3)| e3.dot(&radial) <= 0.0) {
+        return Err(hand_error(
+            "the metacarpals' frames do not point radially as the CT's",
+        ));
+    }
+
+    // The thumb.
+    let thumb = &hand.thumb;
+    let trapezium = bone(atlas, &thumb.trapezium, &capitate)?;
+    let second = bone(atlas, &thumb.second_metacarpal, &capitate)?;
+    let first_mc = bone(atlas, &thumb.metacarpal, &trapezium.centroid)?;
+    let e1 = first_mc.long;
+    let reference = across(
+        &(palmar + (second.centroid - first_mc.centroid).normalize()),
+        &e1,
+    );
+    let turn = table
+        .number(&["thumb", "metacarpal", "head_volar_turn_deg"])?
+        .to_radians();
+    let e2 = rotation_about(&e1, turn) * reference;
+    let e3 = e1.cross(&e2);
+    let frame = Matrix3::from_columns(&[e1, e2, e3]);
+    let base = first_mc.centroid + e1 * first_mc.low;
+    let t = |bone: &str, key: &str| table.vector(&["thumb", bone, key], &frame);
+    let place = |v: Vector3<f64>| base + v * (scale * MM);
+    let fe_point = place(t("metacarpal", "cmc_fe_point")?);
+    let fe_axis = t("metacarpal", "cmc_fe_axis")?.normalize();
+    let aa_point = place(t("metacarpal", "cmc_aa_point")?);
+    let aa_axis = t("metacarpal", "cmc_aa_axis")?.normalize();
+    let mcp = place(t("metacarpal", "base_to_mcp")?);
+    let mcp_axis = t("metacarpal", "mcp_axis")?.normalize();
+    let ip = mcp + t("proximal", "to_next")? * (scale * MM);
+    let ip_axis = t("proximal", "next_axis")?.normalize();
+    let tip = ip + t("distal", "to_next")? * (scale * MM);
+    // Abduction at the MCP: about the axis across the flexion axis and the
+    // bone, positive moving the tip away from the index (judgement:
+    // Hollister 1995's axis is unread).
+    let away = -(second.centroid - first_mc.centroid).normalize();
+    let mut mcp_abduction_axis = mcp_axis.cross(&e1).normalize();
+    if mcp_abduction_axis.cross(&e1).dot(&away) < 0.0 {
+        mcp_abduction_axis = -mcp_abduction_axis;
+    }
+    let proximal = bone(atlas, &thumb.proximal, &first_mc.centroid)?;
+    let distal = bone(atlas, &thumb.distal, &proximal.centroid)?;
+    let mcp_flexion = angle_about(&mcp_axis, &e1, &proximal.long);
+    let tilted = Motion::about(&mcp, &mcp_axis, mcp_flexion);
+    let mcp_abduction = angle_about(
+        &tilted.direction(&mcp_abduction_axis),
+        &tilted.direction(&e1),
+        &proximal.long,
+    );
+    let mut joints = vec![
+        Joint {
+            coordinate: "thumb_cmc_flexion".into(),
+            centre: fe_point,
+            axis: fe_axis,
+            angle: 0.0,
+            range: degrees(thumb.cmc_flexion_deg),
+        },
+        Joint {
+            coordinate: "thumb_cmc_abduction".into(),
+            centre: aa_point,
+            axis: aa_axis,
+            angle: 0.0,
+            range: degrees(thumb.cmc_abduction_deg),
+        },
+        Joint {
+            coordinate: "thumb_mcp_flexion".into(),
+            centre: mcp,
+            axis: mcp_axis,
+            angle: mcp_flexion,
+            range: degrees(thumb.mcp_flexion_deg),
+        },
+        Joint {
+            coordinate: "thumb_mcp_abduction".into(),
+            centre: mcp,
+            axis: mcp_abduction_axis,
+            angle: mcp_abduction,
+            range: degrees(thumb.mcp_abduction_deg),
+        },
+    ];
+    let at_proximal = joints[2].turn().then_inner(&joints[3].turn());
+    let ip_flexion = angle_about(
+        &at_proximal.direction(&ip_axis),
+        &at_proximal.direction(&e1),
+        &distal.long,
+    );
+    joints.push(Joint {
+        coordinate: "thumb_ip_flexion".into(),
+        centre: ip,
+        axis: ip_axis,
+        angle: ip_flexion,
+        range: degrees(thumb.ip_flexion_deg),
+    });
+    for joint in &joints {
+        within(&joint.coordinate, joint.angle, joint.range)?;
+    }
+    let at_distal = at_proximal.then_inner(&joints[4].turn());
+    let angle_between = fe_axis.angle(&aa_axis).to_degrees();
+    let normal = fe_axis.cross(&aa_axis).normalize();
+    notes.push(format!(
+        "Hand (H2): thumb CMC axes (crisco2015's mean axes on the CT trapezia, laid on the atlas first metacarpal) {:.1}° apart and {:.1} mm apart at their closest; FE flexion moves the metacarpal's head ({:.2}, {:.2}, {:.2}) per radian in the hand's (distal, palmar, radial) axes and AA abduction ({:.2}, {:.2}, {:.2}); drawn at MCP {:.1}° flexion and {:.1}° abduction, IP {:.1}°; links {:.1} (FE axis to MCP), {:.1}, {:.1} mm.",
+        angle_between,
+        (aa_point - fe_point).dot(&normal).abs() / MM,
+        fe_axis.cross(&(mcp - fe_point)).dot(&along) / MM,
+        fe_axis.cross(&(mcp - fe_point)).dot(&palmar) / MM,
+        fe_axis.cross(&(mcp - fe_point)).dot(&radial) / MM,
+        aa_axis.cross(&(mcp - aa_point)).dot(&along) / MM,
+        aa_axis.cross(&(mcp - aa_point)).dot(&palmar) / MM,
+        aa_axis.cross(&(mcp - aa_point)).dot(&radial) / MM,
+        mcp_flexion.to_degrees(),
+        mcp_abduction.to_degrees(),
+        ip_flexion.to_degrees(),
+        (mcp - fe_point).norm() / MM,
+        (ip - mcp).norm() / MM,
+        (tip - ip).norm() / MM
+    ));
+    let com = |bone: &str, from: &Vector3<f64>| -> Result<Vector3<f64>, BuildError> {
+        Ok(from + t(bone, "centroid")? * (scale * MM))
+    };
+    let thumb_parts = [
+        (
+            THUMB_CMC,
+            "hand",
+            None,
+            vec![0usize],
+            Motion::identity(),
+            Motion::identity(),
+            fe_point,
+            None,
+        ),
+        (
+            THUMB_METACARPAL,
+            THUMB_CMC,
+            Some(("Mc1", &first_mc)),
+            vec![1],
+            Motion::identity(),
+            Motion::identity(),
+            com("metacarpal", &base)?,
+            Some(thumb.metacarpal.clone()),
+        ),
+        (
+            THUMB_PROXIMAL,
+            THUMB_METACARPAL,
+            Some(("Fp1", &proximal)),
+            vec![2, 3],
+            Motion::identity(),
+            at_proximal,
+            com("proximal", &mcp)?,
+            Some(thumb.proximal.clone()),
+        ),
+        (
+            THUMB_DISTAL,
+            THUMB_PROXIMAL,
+            Some(("Tp1", &distal)),
+            vec![4],
+            at_proximal,
+            at_distal,
+            com("distal", &ip)?,
+            Some(thumb.distal.clone()),
+        ),
+    ];
+    let mut thumb_bodies = Vec::new();
+    for (body_name, parent, mass_of, joint_list, parent_motion, own, centre, mesh) in thumb_parts {
+        let mut body_joints = Vec::new();
+        let mut inner = parent_motion;
+        for &j in &joint_list {
+            let joint = &joints[j];
+            body_joints.push(JointDefinition {
+                coordinate: joint.coordinate.clone(),
+                kind: JointKind::default(),
+                axis: list(&inner.direction(&joint.axis).normalize()),
+                reference_angle: round(joint.angle),
+                range: [round(joint.range[0]), round(joint.range[1])],
+                source: if joint.coordinate.starts_with("thumb_cmc") {
+                    "crisco2015".into()
+                } else {
+                    "andreassen2026data".into()
+                },
+            });
+            inner = inner.then_inner(&joint.turn());
+        }
+        let (mass, inertia) = match mass_of {
+            Some((ct_bone, atlas_bone)) => {
+                let mass = palm.mass * share(ct_bone)?;
+                (mass, atlas_bone.unit_inertia * mass)
+            }
+            None => (0.0, Matrix3::zeros()),
+        };
+        bodies.push(BodyDefinition {
+            name: body_name.into(),
+            parent: Some(parent.into()),
+            joint_centre: list(&parent_motion.point(&joints[joint_list[0]].centre)),
+            joints: body_joints,
+            mass: round(mass),
+            centre_of_mass: list(&own.point(&centre)),
+            inertia: [0, 1, 2].map(|r| [0, 1, 2].map(|c| round(inertia[(r, c)]))),
+            meshes: mesh.into_iter().collect(),
+            source: "andreassen2026data".into(),
+        });
+        thumb_bodies.push((body_name.to_string(), *joint_list.last().unwrap_or(&0), own));
+    }
+    landmarks.push(LandmarkDefinition {
+        name: "thumb_tip".into(),
+        body: THUMB_DISTAL.into(),
+        at: list(&at_distal.point(&tip)),
+    });
+    digits.insert(
+        "thumb".into(),
+        Digit {
+            joints,
+            bodies: thumb_bodies,
+            along: e1,
+        },
+    );
+    // The tendons and intrinsic muscles.
+    let friction = &spec.sheath_friction;
+    let crossings_of = |digit_name: &str,
+                        ends: &str,
+                        lead_first: Option<f64>|
+     -> Result<Vec<(String, Crossing<'_>)>, BuildError> {
+        let digit = digits
+            .get(digit_name)
+            .ok_or_else(|| hand_error(format!("no digit {digit_name}")))?;
+        let joint = |c: &str| {
+            digit
+                .joint(c)
+                .ok_or_else(|| hand_error(format!("no joint {c}")))
+        };
+        let mut out = Vec::new();
+        if digit_name == "thumb" {
+            let stops: &[&str] = match ends {
+                "metacarpal" => &["cmc"],
+                "proximal" => &["cmc", "mcp"],
+                "distal" => &["cmc", "mcp", "ip"],
+                other => return Err(hand_error(format!("the thumb has no {other}"))),
+            };
+            for stop in stops {
+                match *stop {
+                    "cmc" => {
+                        out.push((
+                            "cmc_flexion".to_string(),
+                            Crossing {
+                                parent: "hand".into(),
+                                child: THUMB_CMC.into(),
+                                joint: joint("thumb_cmc_flexion")?,
+                                on_parent: Motion::identity(),
+                                on_child: Motion::identity(),
+                                along: digit.along,
+                                side: None,
+                                lead: [
+                                    lead_first.unwrap_or(hand.knuckle_lead_m[0]),
+                                    hand.joint_lead_m,
+                                ],
+                            },
+                        ));
+                        out.push((
+                            "cmc_abduction".to_string(),
+                            Crossing {
+                                parent: THUMB_CMC.into(),
+                                child: THUMB_METACARPAL.into(),
+                                joint: joint("thumb_cmc_abduction")?,
+                                on_parent: Motion::identity(),
+                                on_child: Motion::identity(),
+                                along: digit.along,
+                                side: None,
+                                lead: [hand.joint_lead_m, hand.joint_lead_m],
+                            },
+                        ));
+                    }
+                    "mcp" => out.push((
+                        "mcp_flexion".to_string(),
+                        Crossing {
+                            parent: THUMB_METACARPAL.into(),
+                            child: THUMB_PROXIMAL.into(),
+                            joint: joint("thumb_mcp_flexion")?,
+                            on_parent: Motion::identity(),
+                            on_child: digit.motion(THUMB_PROXIMAL),
+                            along: digit.along,
+                            side: joint("thumb_mcp_abduction").ok().map(|j| (j.axis, 0.0)),
+                            lead: [hand.joint_lead_m, hand.joint_lead_m],
+                        },
+                    )),
+                    _ => out.push((
+                        "ip_flexion".to_string(),
+                        Crossing {
+                            parent: THUMB_PROXIMAL.into(),
+                            child: THUMB_DISTAL.into(),
+                            joint: joint("thumb_ip_flexion")?,
+                            on_parent: digit.motion(THUMB_PROXIMAL),
+                            on_child: digit.motion(THUMB_DISTAL),
+                            along: digit.along,
+                            side: None,
+                            lead: [hand.joint_lead_m, hand.joint_lead_m],
+                        },
+                    )),
+                }
+            }
+            return Ok(out);
+        }
+        let stops: &[&str] = match ends {
+            "proximal" => &["mcp"],
+            "middle" => &["mcp", "pip"],
+            "distal" => &["mcp", "pip", "dip"],
+            other => return Err(hand_error(format!("a finger has no {other}"))),
+        };
+        let prox = phalanx(digit_name, "proximal");
+        let mid = phalanx(digit_name, "middle");
+        let dist = phalanx(digit_name, "distal");
+        for stop in stops {
+            let c = |what: &str| format!("{digit_name}_{what}");
+            match *stop {
+                "mcp" => out.push((
+                    "mcp_flexion".to_string(),
+                    Crossing {
+                        parent: "hand".into(),
+                        child: prox.clone(),
+                        joint: joint(&c("mcp_flexion"))?,
+                        on_parent: Motion::identity(),
+                        on_child: digit.motion(&prox),
+                        along: digit.along,
+                        side: joint(&c("mcp_deviation")).ok().map(|j| (j.axis, 0.0)),
+                        lead: [
+                            lead_first.unwrap_or(hand.knuckle_lead_m[0]),
+                            hand.knuckle_lead_m[1],
+                        ],
+                    },
+                )),
+                "pip" => out.push((
+                    "pip_flexion".to_string(),
+                    Crossing {
+                        parent: prox.clone(),
+                        child: mid.clone(),
+                        joint: joint(&c("pip_flexion"))?,
+                        on_parent: digit.motion(&prox),
+                        on_child: digit.motion(&mid),
+                        along: digit.along,
+                        side: None,
+                        lead: [hand.joint_lead_m, hand.joint_lead_m],
+                    },
+                )),
+                _ => out.push((
+                    "dip_flexion".to_string(),
+                    Crossing {
+                        parent: mid.clone(),
+                        child: dist.clone(),
+                        joint: joint(&c("dip_flexion"))?,
+                        on_parent: digit.motion(&mid),
+                        on_child: digit.motion(&dist),
+                        along: digit.along,
+                        side: None,
+                        lead: [hand.joint_lead_m, hand.joint_lead_m],
+                    },
+                )),
+            }
+        }
+        Ok(out)
+    };
+    // A path over a digit's pulleys: the points either side of each, the
+    // pulleys between them (after_point counted from the first point given).
+    let floors = |digit: &str, joint: &str| -> Result<f64, BuildError> {
+        let key = match joint {
+            "pip_flexion" => "pip_dorsal",
+            "dip_flexion" => "dip_dorsal",
+            "mcp_flexion" => "mcp_dorsal",
+            other => return Err(hand_error(format!("no bony floor for {other}"))),
+        };
+        table.number(&["fingers", digit, "metacarpal", "floors", key])
+    };
+    let lay = |digit: &str,
+               ends: &str,
+               arms: &BTreeMap<String, f64>,
+               on_floor: &[String],
+               band: f64,
+               lead_first: Option<f64>,
+               sheath: f64|
+     -> Result<Laid, BuildError> {
+        let mut points = Vec::new();
+        let mut wraps = Vec::new();
+        let mut used = Vec::new();
+        for (kind, mut crossing) in crossings_of(digit, ends, lead_first)? {
+            let arm = if on_floor.contains(&kind) {
+                -(floors(digit, &kind)? * scale + band) * MM
+            } else {
+                arms.get(&kind)
+                    .copied()
+                    .ok_or_else(|| hand_error(format!("no moment arm at {kind} on {digit}")))?
+                    * MM
+            };
+            let side_kind = if digit == "thumb" {
+                "mcp_abduction"
+            } else {
+                "mcp_deviation"
+            };
+            if let Some((axis, _)) = crossing.side {
+                let side_arm = arms.get(side_kind).copied().unwrap_or(0.0) * MM;
+                crossing.side = Some((axis, side_arm));
+                used.push(format!("{side_kind} {:.2} mm (offset)", side_arm / MM));
+            }
+            let (before, mut wrap, after) = cross(&crossing, arm, hand.tendon_clear_m, sheath)?;
+            used.push(format!("{kind} {:.2} mm", arm / MM));
+            wrap.after_point = points.len();
+            points.push(before);
+            wraps.push(wrap);
+            points.push(after);
+        }
+        Ok((points, wraps, used))
+    };
+
+    let mut tendons = Vec::new();
+    let mut weights: BTreeMap<String, f64> = BTreeMap::new();
+    for tendon in &hand.tendons {
+        *weights.entry(tendon.from.clone()).or_default() += tendon.weight;
+    }
+    for tendon in &hand.tendons {
+        let source = definition
+            .muscles
+            .iter()
+            .find(|m| m.name == tendon.from)
+            .ok_or_else(|| hand_error(format!("no muscle {}", tendon.from)))?;
+        let kept = source
+            .points
+            .iter()
+            .position(|p| p.body == "hand")
+            .ok_or_else(|| hand_error(format!("{} does not reach the hand", tendon.from)))?;
+        if kept == 0 {
+            return Err(hand_error(format!("{} starts on the hand", tendon.from)));
+        }
+        // The first point on the hand, or a point on the line to it.
+        let last = Vector3::from(source.points[kept - 1].at);
+        let first = Vector3::from(source.points[kept].at);
+        let reach = (frames.knuckle - frames.wrist).norm() * hand.held_share;
+        let at = |p: &Vector3<f64>| (p - frames.wrist).dot(&along);
+        let held = if at(&first) <= reach {
+            first
+        } else {
+            let share = ((reach - at(&last)) / (at(&first) - at(&last))).clamp(0.0, 1.0);
+            last + (first - last) * share
+        };
+        let sheath = if tendon.on_floor.is_empty() && tendon.arms_mm.values().all(|a| *a >= 0.0) {
+            friction.synovial
+        } else {
+            friction.paratenon
+        };
+        let (mut points, wraps, used) = lay(
+            &tendon.digit,
+            &tendon.ends,
+            &tendon.arms_mm,
+            &tendon.on_floor,
+            tendon.band_mm,
+            None,
+            sheath,
+        )?;
+        points.insert(
+            0,
+            PointDefinition {
+                body: "hand".into(),
+                at: list(&held),
+            },
+        );
+        let wraps = wraps
+            .into_iter()
+            .map(|w| WrapDefinition {
+                after_point: w.after_point + 1,
+                ..w
+            })
+            .collect();
+        let share = tendon.weight / weights[&tendon.from];
+        tendons.push(HandTendon {
+            name: tendon.name.clone(),
+            from: tendon.from.clone(),
+            share: round(share),
+            points,
+            wraps,
+            provenance: vec![Provenance {
+                of: "path in the hand".into(),
+                kind: "derived".into(),
+                source: tendon.source.clone(),
+                note: format!(
+                    "{:.3} of {}'s peak force (weight {} of {}). Held on a pulley at each joint it crosses, of radius its moment arm: {}. {} {}",
+                    share,
+                    tendon.from,
+                    tendon.weight,
+                    weights[&tendon.from],
+                    used.join(", "),
+                    tendon.note,
+                    hand.path_note
+                ),
+            }],
+        });
+    }
+    // Shares are rounded: make each muscle's sum exactly 1 on its last tendon.
+    let mut sums: BTreeMap<String, f64> = BTreeMap::new();
+    for tendon in &tendons {
+        *sums.entry(tendon.from.clone()).or_default() += tendon.share;
+    }
+    for (from, sum) in sums {
+        if let Some(last) = tendons.iter_mut().rev().find(|t| t.from == from) {
+            last.share += 1.0 - sum;
+        }
+    }
+
+    let mut muscles = Vec::new();
+    for intrinsic in &hand.intrinsics {
+        let strain = spec
+            .tendons
+            .get(&intrinsic.tendon)
+            .ok_or_else(|| hand_error(format!("no tendon entry {}", intrinsic.tendon)))?;
+        let (points, wraps, used) = lay(
+            &intrinsic.digit,
+            &intrinsic.ends,
+            &intrinsic.arms_mm,
+            &[],
+            0.0,
+            Some(intrinsic.origin_mm * MM),
+            0.0,
+        )?;
+        let peak_force = intrinsic.pcsa_cm2 * 1e-4 * spec.specific_tension.pa;
+        muscles.push(HandMuscle {
+            muscle: MuscleDefinition {
+                name: intrinsic.name.clone(),
+                peak_force: round(peak_force),
+                optimal_fibre_length: round(intrinsic.optimal_fibre_mm * MM),
+                tendon_slack_length: round(intrinsic.optimal_fibre_mm * MM),
+                pennation: 0.0,
+                tendon_strain_at_peak_force: strain.strain_at_peak_force,
+                points,
+                wraps,
+                provenance: vec![
+                    Provenance {
+                        of: "peak_force".into(),
+                        kind: "derived".into(),
+                        source: intrinsic.source.clone(),
+                        note: format!(
+                            "Cadaver PCSA {:.3} cm² times {} N/cm² ({}) = {:.1} N (R22c section 5 used 50.8 N/cm², saul2015: {:.1} N). {}",
+                            intrinsic.pcsa_cm2,
+                            spec.specific_tension.pa * 1e-4,
+                            spec.specific_tension.source,
+                            peak_force,
+                            intrinsic.pcsa_cm2 * 50.8,
+                            intrinsic.note
+                        ),
+                    },
+                    Provenance {
+                        of: "path".into(),
+                        kind: "derived".into(),
+                        source: intrinsic.source.clone(),
+                        note: format!(
+                            "From {:.0} mm before its first joint, held on a pulley at each joint it crosses: {}. {}",
+                            intrinsic.origin_mm,
+                            used.join(", "),
+                            hand.path_note
+                        ),
+                    },
+                ],
+            },
+            sweep: intrinsic.sweep.clone(),
+        });
+    }
+
+    let mut passive = Vec::new();
+    for entry in &hand.passive {
+        for digit in &entry.digits {
+            let coordinate = if digit == "thumb" {
+                format!("thumb_{}", entry.joint)
+            } else {
+                format!("{digit}_{}", entry.joint)
+            };
+            let range = bodies
+                .iter()
+                .flat_map(|b| &b.joints)
+                .find(|j| j.coordinate == coordinate)
+                .map(|j| j.range)
+                .ok_or_else(|| hand_error(format!("no coordinate {coordinate}")))?;
+            let law = if entry.fits.is_empty() {
+                let walls = entry.walls_deg.map(degrees).unwrap_or(range);
+                PassiveLaw::Linear {
+                    stiffness: round(entry.stiffness_nm_per_deg.to_degrees()),
+                    rest: round(entry.rest_deg.to_radians()),
+                    low: round(walls[0]),
+                    high: round(walls[1]),
+                    wall: round(entry.wall_nm_per_deg.to_degrees()),
+                }
+            } else {
+                PassiveLaw::DoubleExponentials {
+                    fits: entry.fits.clone(),
+                    shift_deg: 0.0,
+                }
+            };
+            passive.push(JointMomentDefinition {
+                coordinate,
+                law,
+                source: entry.source.clone(),
+                note: entry.note.clone(),
+            });
+        }
+    }
+
+    // Every digit body's mass is its CT bone's share; the hand keeps the
+    // rest when the digits are added.
+    let moved: f64 = bodies.iter().map(|b| b.mass).sum();
+    notes.push(format!(
+        "Hand (H2): the digits take {:.4} kg of the hand segment's {:.4} kg, their CT bones' share of the hand's bone volume (27 bones). {}",
+        moved,
+        palm.mass,
+        hand.mass_note
+    ));
+    Ok(Some(HandDefinition {
+        scale: round(scale),
+        bodies,
+        tendons,
+        muscles,
+        passive,
+        landmarks,
+        provenance: vec![
+            Provenance {
+                of: "joints".into(),
+                kind: "measured".into(),
+                source: "andreassen2026data".into(),
+                note: hand.table_note.clone(),
+            },
+            Provenance {
+                of: "pose".into(),
+                kind: "derived".into(),
+                source: "bodyparts3d-2009".into(),
+                note: hand.pose_note.clone(),
+            },
+            Provenance {
+                of: "mass".into(),
+                kind: "derived".into(),
+                source: "deleva1996".into(),
+                note: hand.mass_note.clone(),
+            },
+            Provenance {
+                of: "range".into(),
+                kind: "measured".into(),
+                source: "bk2024".into(),
+                note: hand.range_note.clone(),
+            },
+        ],
+    }))
+}
+
+/// A finger metacarpal's frame: long axis, palmar made perpendicular to it,
+/// and their cross product (columns).
+fn metacarpal_frame(bone: &Bone, palmar: &Vector3<f64>) -> Matrix3<f64> {
+    let e1 = bone.long;
+    let e2 = across(palmar, &e1);
+    Matrix3::from_columns(&[e1, e2, e1.cross(&e2)])
+}

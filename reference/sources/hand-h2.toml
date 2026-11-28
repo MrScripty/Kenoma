@@ -1,0 +1,116 @@
+# Sources for hand stage H2, proposed by research round R22c (reports/r22c-hand-h2.md) and registered
+# when the stage was built (reports/hand-h2-build.md, 2026-11-27). Format: see reference/sources/README.md.
+# Read depth is R22c's (its helper read them through PMC's OAI service and author copies), except
+# crisco2015 and franko2011, whose numbers were read again in full for the build (NIHMS manuscripts
+# through the PMC OAI service) and halilaj2013, which is named there as the source of crisco2015's frame.
+
+[franko2011]
+citation = "Franko OI, Winters TM, Tirrell TF, Hentzen ER, Lieber RL (2011). Moment arms of the human digital flexors. Journal of Biomechanics 44:1987–1990."
+doi = "10.1016/j.jbiomech.2011.04.025"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3124620/"
+read = "full"
+verified = "2026-11-27"
+licence = "NIH author manuscript (NIHMS293371), no reuse licence"
+licence_class = "unknown"
+notes = "Six fresh-frozen arms (4 F, 80.6 y), tendon excursion at 10 mm/s with the digit's other joints pinned straight. Table 1 (first-order moment arms, mean ± SEM) gives the H2 pulleys' radii at the PIP and DIP and FPL's at the thumb's MCP and IP; Table 2 (quadratics in radians, five cells with a lost x restored as linear terms, checked against Table 1) is the angle-dependent target. Used in models/arm/spec.toml [hand] and crates/biomech_arm/tests/hand_h2.rs."
+
+[martin2012]
+citation = "Martin JR, Latash ML, Zatsiorsky VM (2012). Effects of the index finger position and force production on the flexor digitorum superficialis moment arms at the metacarpophalangeal joints — a magnetic resonance imaging study. Clinical Biomechanics 27:453–459."
+doi = "10.1016/j.clinbiomech.2011.11.008"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3328664/"
+read = "full"
+verified = "2026-11-27"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "unknown"
+notes = "In vivo FDS MCP moment arms by 3 T MRI, 10 young men: index 11.2 (0.7) mm at 0 deg; neutral middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm (R22c section 3.1). Their ratio to the index scales the H2 knuckle pulleys to the other fingers."
+
+[valerocuevas1998]
+citation = "Valero-Cuevas FJ, Zajac FE, Burgar CG (1998). Large index-fingertip forces are produced by subject-independent patterns of muscle excitation. Journal of Biomechanics 31:693–703."
+doi = "10.1016/S0021-9290(98)00082-7"
+url = "https://valerolab.org/"
+read = "full"
+verified = "2026-11-27"
+licence = "publisher PDF on the laboratory's site"
+licence_class = "closed"
+notes = "Index fingertip maximal forces by direction at MCP 45, PIP 45, DIP 10 deg, 8 subjects (R22c T-F2), and an1983's index moment arms as the paper lists them (interossei, lumbrical, FDP, extensor slips), used for the H2 intrinsics."
+
+[shi2020]
+citation = "Shi XQ, Heung HL, Tang ZQ, Li Z, Tong KY (2020). A robot-aided method for quantifying the passive stiffness of the index metacarpophalangeal joint in healthy and stroke subjects. Frontiers in Bioengineering and Biotechnology 8:592637."
+doi = "10.3389/fbioe.2020.592637"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7775510/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Double-exponential fits of the passive index MCP moment, four healthy subjects (Table 2); their mean is the H2 MCP flexion's joint moment."
+
+[dionysian2005]
+citation = "Dionysian E, Kabo JM, Dorey FJ, Meals RA (2005). Proximal interphalangeal joint stiffness: measurement and analysis. Journal of Hand Surgery (Am) 30:573–579."
+doi = "10.1016/j.jhsa.2004.10.010"
+read = "abstract"
+verified = "2026-11-27"
+licence_class = "closed"
+notes = "PIP passive stiffness 0.05 N cm/deg (0.029 N m/rad), 89 adults (abstract; R22c section 2.1): the H2 PIP law, scaled for the DIP; a model input from an abstract, on the gap list."
+
+[kalshoven2024]
+citation = "Kalshoven JM, Badida R, Morton AM, Molino J, Crisco JJ (2024). Thumb carpometacarpal joint stiffness and range of motion measured with a 6-DOF robot. Journal of Biomechanics 166:112129."
+doi = "10.1016/j.jbiomech.2024.112129"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11154835/"
+read = "full"
+verified = "2026-11-27"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "unknown"
+notes = "Ten cadaver thumbs: passive CMC ranges at 1 N m (FE 63.9, AA 67.3 deg) and the linear stiffness beyond about 0.3 N m (0.09-0.16 N m/deg): the H2 thumb CMC's ranges and joint moments."
+
+[crisco2015]
+citation = "Crisco JJ, Halilaj E, Moore DC, Patel T, Weiss APC, Ladd AL (2015). In vivo kinematics of the trapeziometacarpal joint during thumb extension–flexion and abduction–adduction. Journal of Hand Surgery (Am) 40:289–296."
+doi = "10.1016/j.jhsa.2014.10.062"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4306611/"
+read = "full"
+verified = "2026-11-27"
+licence = "NIH author manuscript (NIHMS651805), no reuse licence"
+licence_class = "unknown"
+notes = "44 subjects in vivo (20 M, 24 F, 18-75 y): the mean FE and AA helical axes of the first metacarpal in the trapezial frame (+x volar, +y proximal, +z radial; FE 63 deg radial of dorsal, elevated 21 deg proximally, through 3.1 mm proximal and 2.1 mm dorsal of the origin; AA 4 deg ulnar of volar, elevated 25 deg distally, through 9.2 mm distal and 0.6 mm ulnar), 124 (19) deg and 9.2 (2.5) mm apart; about 16 deg internal and 18 deg external conjunct rotation over the ranges. The H2 thumb CMC's axes (tools/research/hand2/digit_joints.py)."
+
+[halilaj2013]
+citation = "Halilaj E, Rainbow MJ, Got CJ, Moore DC, Crisco JJ (2013). A thumb carpometacarpal joint coordinate system based on articular surface geometry. Journal of Biomechanics 46:1031–1034."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3594374/"
+read = "registry"
+verified = "2026-11-27"
+licence_class = "unknown"
+notes = "The trapezial coordinate system crisco2015 uses (its reference 28), built from the principal directions of the articular surface's curvature; rebuilt on the CT trapezia from R22c's saddle fit (judgement: the patch's centroid stands for the saddle's inflection point)."
+
+[bk2024]
+citation = "B K et al. (2024). Normative finger active range of motion in 390 hands."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11436331/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY-NC-ND 4.0 (numbers cited, no copies)"
+licence_class = "non-commercial"
+notes = "Mean active MCP, PIP and DIP flexion and extension of each finger, 390 hands (Table 3; R22c section 1.4): the H2 finger joints' ranges. Thin citation from R22c's helper, to be completed from the record."
+
+[kursa2006niosh]
+citation = "Kursa K, Rempel D, et al. In vivo flexor tendon forces. NIOSH final report PB2006-101716."
+url = "https://stacks.cdc.gov/view/cdc/218306"
+read = "full"
+verified = "2026-11-27"
+licence = "US government work"
+licence_class = "open"
+notes = "The NIOSH report behind kursa2005: a second set of 14 patients, FDP and FDS per newton of fingertip force in flexed and extended postures (R22c section 6.1)."
+
+[su2005]
+citation = "Su FC, Chou YL, Yang CS, Lin GT, An KN (2005). Movement of finger joints induced by synergistic wrist motion. Clinical Biomechanics 20:491–497."
+doi = "10.1016/j.clinbiomech.2005.01.002"
+read = "abstract"
+verified = "2026-11-27"
+licence_class = "closed"
+notes = "Tenodesis of the relaxed hand, 50 adults: MCP 27 to 63, PIP 19 to 70, DIP 12 to 31 deg from 60 deg of wrist flexion to 60 of extension (abstract; R22c section 6.2). A lead: H2's tenodesis is reported against it, not judged (an acceptance target needs a full text)."
+
+[massywestropp2023]
+citation = "Massy-Westropp N et al. (2023). Pinch strength norms of 520 adults."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10264857/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY-NC-ND 4.0 (numbers cited, no copies)"
+licence_class = "non-commercial"
+notes = "Key, tip and palmar pinch by sex and age (R22c T-P1, T-P2). Thin citation from R22c's helper, to be completed from the record."

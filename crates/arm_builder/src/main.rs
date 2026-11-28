@@ -25,6 +25,7 @@ mod forearm_soft;
 mod girdle;
 mod girdle_muscles;
 mod grasp;
+mod hand;
 mod hand_seat;
 mod ligaments;
 mod look;
@@ -316,6 +317,7 @@ fn arm_definition(
         landmarks: skeleton.landmarks.clone(),
         muscles: Vec::new(),
         grasp: None,
+        hand: None,
         girdle: None,
         carpus: None,
     };
@@ -335,6 +337,14 @@ fn arm_definition(
     definition.grasp = grasp::build(
         atlas,
         spec,
+        &definition,
+        &skeleton.frames,
+        &mut skeleton.notes,
+    )?;
+    definition.hand = hand::build(
+        atlas,
+        spec,
+        &root,
         &definition,
         &skeleton.frames,
         &mut skeleton.notes,
