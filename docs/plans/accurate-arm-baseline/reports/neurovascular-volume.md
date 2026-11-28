@@ -132,6 +132,23 @@ none on the medial one (station 28).
 - **Removed.** `models/arm/volume/nerve-paths.json` and `tools/meshes/nerve_paths_from_annotations.py`, now that
   nothing uses them.
 
+### 1.4 Regenerated on the merged base (the lead's request)
+
+- **Why.** The forearm-share round found `arm_builder --volume --check` failing on the base: the volume predated
+  joint rounds 15–16.
+- **What was done.** After merging `feature/accurate-arm-baseline` at `0522dfbc`, the volume and
+  `tissue-volume.json` were rebuilt (commit `3338bc66`). `arm_builder --check` passed on the merged base before
+  that.
+- **What moved** (cm³, voxels unless stated):
+  - **posterior capsule:** 1.92 → 2.85 (surface 2.20 → 3.64); anterior capsule 1.40 → 1.41;
+  - **triceps:** long 128.94 → 128.50 and lateral 125.46 → 124.98, through their overlaps with the capsule. The
+    medial head keeps 1.10 cm³ the atlas also draws in the posterior capsule (was 0.93).
+  - **builder bodies:** brachialis 131.9 → 131.8, triceps long 134.9 → 134.4, triceps lateral 129.8 → 129.3. The
+    other six bodies move by under 0.05.
+  - **fat:** elbow fat pads 3.42 → 3.52, cubital fossa fat 19.85 → 19.90.
+  - **unchanged:** the displaced tissue (11.35) and the channel walls (94 walls, 1,136 triangles).
+- **Not counted.** The contact pairs a run keeps are picked when the run builds its bodies; they were not re-counted.
+
 ## 2. The veins
 
 ### 2.1 Why the walls' stress cannot be read (measured, `tests/veins.rs`)
@@ -287,6 +304,36 @@ same, bit for bit, as one without.
 Tests: `nerves` 14 of 14 and the nerve unit tests 7 of 7 pass (helper, before the merge; re-run after it, section 4).
 
 ## 4. Checks, the 2 kg curl and cost
+
+### 4.1 The 2 kg curl (default, atlas surfaces)
+
+Run on this lane's branch before the last base merge (`eea1d9ca`): `tissue_lift.rs`,
+`measure_the_tissue_elbow_curling_a_two_kilogram_weight`, measure profile, 8 threads, `nice -n 10`, machine load
+about 20, the recording written to `/tmp`.
+
+| Claim or check | Result |
+|---|---|
+| The curl | **MET**: the peak is 110.1°, and it ends 0.06° from 110°, turning at 0.022 rad/s |
+| Largest stray | 1.24° in the lead-in; 1.11° from the move's start |
+| Contact | 0.40 mm into bone (brachialis in humerus); 36 pairs kept apart, deepest 0.40 mm; deepest overlap of any two surfaces 0.40 mm (brachioradialis in brachialis at 1.15 s); all within the 1 mm limits |
+| Work | the tissue did 10.043 J, the line muscles 1.072 J and damping took 0.696 J; the skeleton gained 10.419 J, unaccounted −0.0000 J |
+| Cost | 340 steps in 4,650 s (13.7 s a step), 344 solves, 16.1 iterations a solve, 10,267 iterations; 5,109 s in all; 555 MB |
+
+- **What this lane changes in the curl: nothing, by construction.**
+  - The atlas bodies have no channel walls, so the veins read the interstitial pressure there and push nothing.
+  - No node load is set, so `GroupTerms::node_loads` is empty and the assembled system is the old one.
+  - Neither the nerve lines nor their bed act on the tissue.
+- **No byte-for-byte comparison.** The run's recording is not identical to the committed `elbow-curl.kenrun`. That
+  file was recorded by tissue round 19 on an earlier model, and the merges since then changed its numbers.
+  Tissue round 19 printed a 1.75° stray and 0.72 mm into bone; this base gives 1.11° and 0.40 mm.
+  - A comparison with the base itself would need a second 85-minute run on it, which was not done.
+- **The veins' reading in a run costs nothing yet,** because nothing reads them in the curl. The static
+  measurements cost:
+  - the one-way wall reading: one stress recovery per walled body per state (seconds);
+  - two-way: 100–240 s a pass at 0.30;
+  - the rest state: 430 s; flexors at 0.30: a further 924 s.
+
+### 4.2 Checks
 
 CHECKS
 
