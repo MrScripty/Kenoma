@@ -1,0 +1,106 @@
+# Research lane R40a (2026-11-28): elbow cartilage material at stated loading times, and the vein tube law
+# (docs/plans/accurate-arm-baseline/reports/r40a-cartilage-veins.md). Format: see reference/sources/README.md.
+# "R40a helper" marks what the lane's one research helper read; the lane re-read sverrisdottir2019's
+# Appendix B itself. Downloaded copies sit in local/research-data/r40a/ (not committed, nothing run).
+
+# ---------------------------------------------------------------- A. cartilage
+
+[sverrisdottir2019]
+citation = "Sverrisdottir K (2019). Improvements and Validation of THUMS Upper Extremity: Refinements of the Elbow Joint for Improved Biofidelity. Degree project in medical engineering, second cycle, KTH Royal Institute of Technology, Stockholm."
+url = "https://www.diva-portal.org/smash/get/diva2:1356550/FULLTEXT01.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (DiVA open deposit)"
+licence_class = "unknown"
+notes = "Read in full by the R40a helper; Appendix B re-read by R40a. The only text found that quotes schenck1994's numbers (second-hand): 'an indentation creep test of articular cartilage from capitellum and radial head areas of the human elbow. Linear biphasic theory was used yielding an aggregate modulus of H_A = 0.8 MPa. Average thickness of elbow cartilage was reported to be 1.14 mm with 0.29 mm standard deviation'; capitellum and radial head differ significantly in properties and thickness. States that willing2013 used schenck1994's averages, H_A 0.8 MPa and Poisson's ratio 0.07, to compute a neo-Hookean shear modulus G 0.37 MPa and bulk modulus K 0.31 MPa (Table B.1 credits that row to Eghan-Acquah 2016, a conference paper). Table B.1 also lists the elbow FE inputs E 10 MPa nu 0.4, E 1000 MPa nu 0.07, E 12 MPa nu 0.45, E 15 MPa nu 0.495 (merz1997, 'only the instantaneous response'), Mooney-Rivlin 0.7 MPa nu 0.47. R40a checked the arithmetic: E_s = H_A (1 + nu)(1 - 2 nu)/(1 - nu) = 0.79 MPa, G 0.37 and K 0.31 MPa."
+
+[ateshian2007]
+citation = "Ateshian GA, Ellis BJ, Weiss JA (2007). Equivalence between short-time biphasic and incompressible elastic material responses. Journal of Biomechanical Engineering 129(3):405-412."
+doi = "10.1115/1.2720918"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3312381/"
+read = "full"
+verified = "2026-11-28"
+licence = "PMC author manuscript; publisher copyright, no CC licence"
+licence_class = "closed"
+notes = "Read in full by the R40a helper (PMC author manuscript). Proves that at t = 0+ a biphasic material (solid matrix and fluid) responds as an incompressible elastic material with the solid matrix's shear modulus (the matrix's Lame lambda drops out), with the same displacements and stresses, the pressure differing only in a thin layer at free-draining boundaries; contact pressures inside a contact region are nearly identical. Validity window delta-t << Delta^2 / (|C4| |K|): about 5 s in their example (|C4| about 650 MPa, Delta 3 mm), so loads applied in about 0.5 s or less. Warns that tension-only fibre terms are not interchangeable between coupled and uncoupled forms. The basis of R40a's like-for-like reading (report section A.3)."
+
+[cutcliffe2020]
+citation = "Cutcliffe HC, DeFrate LE (2020). Comparison of cartilage mechanical properties measured during creep and recovery. Scientific Reports 10:1547."
+doi = "10.1038/s41598-020-58220-2"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6994684/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by the R40a helper. Porcine knee cartilage, confined-compression creep and recovery, fitted with the linear biphasic solution of Mow et al. 1980: gel time tau = h^2 / (H_A k), first-mode time tau0 = 4 h^2 / (pi^2 H_A k). Thickness 0.75 +/- 0.18 mm, H_A 0.71 +/- 0.50 MPa, tau0 11.6 +/- 5.2 min. R40a derived k = 4 h^2 / (pi^2 H_A tau0) = 4.6e-16 m^4/(N s) from the means (an analogue permeability: no elbow permeability is published in any text found)."
+
+[argatov2012]
+citation = "Argatov I (2012). Sinusoidally-driven unconfined compression test for a biphasic tissue. arXiv:1207.4679."
+url = "https://arxiv.org/abs/1207.4679"
+read = "full"
+verified = "2026-11-28"
+licence = "arXiv non-exclusive distribution licence"
+licence_class = "unknown"
+notes = "Read in full by the R40a helper. Linear biphasic unconfined compression (after Armstrong, Lai and Mow 1984): the instantaneous modulus is 3 E_s / (2 (1 + nu_s)) = 3 mu_s and the equilibrium modulus E_s; gel diffusion time a^2 / (H_A k) with a the sample radius for lateral flow. Used by R40a for the instantaneous modulus that schenck1994's constants imply (1.1 MPa)."
+
+[nishitani2008]
+citation = "Nishitani K, Nakagawa Y, Gotoh T, Kobayashi M, Nakamura T (2008). Intraoperative acoustic evaluation of living human cartilage of the elbow and knee during mosaicplasty for osteochondritis dissecans of the elbow: an in vivo study. American Journal of Sports Medicine 36(12):2345-2353."
+doi = "10.1177/0363546508322898"
+url = "https://doi.org/10.1177/0363546508322898"
+read = "abstract"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+notes = "Abstract read by the R40a helper. 10 young male athletes with capitellar osteochondritis dissecans; an ultrasound probe on the living cartilage during mosaicplasty. Relative signal intensity only (lesion below intact capitellum; radial head degenerate): no modulus. A lead that the elbow's living cartilage has been probed, not a material constant."
+
+# ---------------------------------------------------------------- B. veins
+
+[shapiro1977]
+citation = "Shapiro AH (1977). Steady flow in collapsible tubes. Journal of Biomechanical Engineering 99(3):126-147."
+doi = "10.1115/1.3426281"
+url = "https://doi.org/10.1115/1.3426281"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher (ASME); Unpaywall: closed"
+licence_class = "closed"
+notes = "Bibliographic record only (Crossref, Unpaywall closed). The theory paper whose tube law (p proportional to alpha^n, n = -3/2 in collapse) the model's collapse branch uses through lotti2024 and toro2022. Not a measurement of a human arm vein. Library request (data-requests.md section 1.R40a)."
+
+[ryder1944]
+citation = "Ryder HW, Molle WE, Ferris EB Jr (1944). The influence of the collapsibility of veins on venous pressure, including a new procedure for measuring tissue pressure. Journal of Clinical Investigation 23(3):333-341."
+doi = "10.1172/JCI101499"
+url = "https://www.jci.org/articles/view/101499"
+read = "full"
+verified = "2026-11-28"
+licence = "free to read on the publisher's site; no licence stated"
+licence_class = "unknown"
+notes = "Read in full by R40a (scanned PDF, text layer; figures not legible). Excised internal mammary and common iliac veins and a latex tube: a long range of free volume change at an internal pressure equal to the ambient. In vivo, arm veins of supine subjects 'in all stages of health and disease', direct needle manometry, zero at the atrium set from the chest's depth: with the vein distended, cuff pressure over it does not change its lumen pressure until the cuff exceeds it; once collapsed (raised above heart level, or by the cuff), cuff increments are 'exactly transmitted to the lumen', and the collapsed vein's pressure is the tissue pressure about it. Fig. 7 (one subject): raised from 27 cm below the atrial level, the vein stays distended and its pressure constant referred to the atrium until 4 cm above the atrium, where it collapses. Table I: tissue pressure on the dorsum of the forearm by the collapsed-vein method 27.60 +/- 3.98 (SE) mm H2O (36 readings, R40a's count of the table; 2.0 mmHg), against Burch and Sodeman's 23.60 +/- 3.14 mm H2O on the volar forearm (10 readings; 1.7 mmHg); no significant difference. Supports the model's two premises: the full blood column below the heart in a dependent arm vein, and a freely collapsible vein whose pressure, once shut, is the outside pressure (thalhammer2007's K_p)."
+
+[mcintire1935]
+citation = "McIntire JM, Turner AH (1935). Venous pressure and posture in normal young women. Journal of Clinical Investigation 14(1):16-21."
+doi = "10.1172/JCI100650"
+url = "https://www.jci.org/articles/view/100650"
+read = "full"
+verified = "2026-11-28"
+licence = "free to read on the publisher's site; no licence stated"
+licence_class = "unknown"
+notes = "Read in full by R40a (scanned PDF, text layer). Seven healthy college women, 18-22 y; indirect method (Krogh, Turner and Landis 1932: a counterweighted capsule over a superficial vein on the back of the hand, the pressure that interrupts flow); tilting table, hand supported at the level of the right auricle. Table III, hand veins at heart level: horizontal 7.2 cm H2O (range 6.0-8.4; 5.3 mmHg), tilted 45 deg 7.9 (6.0-9.5), tilted 75 deg 7.0 (5.0-9.0; 5.1 mmHg); foot veins 10.5, 78.4 and 114.4 cm H2O. The hand-vein pressure at heart level did not fall with tilt, unlike shoemaker1999's antecubital 11.3 to 4.55 mmHg at 70 deg (abstract); different veins, method and era. A conflicting lead for the upright venous pressure, not a replacement."
+
+[holmlund2017]
+citation = "Holmlund P, Johansson E, Qvarlander S, Wahlin A, Ambarki K, Koskinen LOD, Malm J, Eklund A (2017). Human jugular vein collapse in the upright posture: implications for postural intracranial pressure regulation. Fluids and Barriers of the CNS 14:17."
+doi = "10.1186/s12987-017-0065-2"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5473973/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Abstract and methods passages read by R40a (Europe PMC full-text XML; not read through). 17 healthy volunteers (10 F), 45 +/- 9 y, ultrasound with gel only. Internal jugular vein area 94.5 mm^2 supine and 6.5 +/- 5.1 mm^2 sitting, against 8.7 +/- 5.2 mm^2 predicted for a collapsed segment at zero transmural pressure (33 veins). The one open measurement found of a human vein in vivo in collapse; a neck vein, so an analogue for the shape of the collapse branch near zero transmural pressure, not an arm-vein tube law."
+
+[tomoeda2020]
+citation = "Tomoeda H, Sawada K, Chihara S (2020). Noninvasive technique for measuring central venous and arterial pressure using controlled compression sonography. Annals of Vascular Diseases 13(4):397-403."
+doi = "10.3400/avd.oa.20-00058"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7758583/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-SA (as stated in the article: attribution, non-commercial, share-alike)"
+licence_class = "share-alike"
+notes = "Read in full by R40a (through a summarising fetch of PMC). Probe behind a fluid-filled diaphragm, manometer; venous pressure taken as the lowest probe pressure that fully compresses the vein. Peripheral veins (cephalic at the wrist, great saphenous above the ankle), 3 healthy volunteers (1 M 2 F, 43.6 +/- 8.5 y), 58 measurements against an invasive cannula 1 cm away: y = 0.95x + 1.13, r^2 0.85, bias -0.29 +/- 7.83 mmHg. External jugular against CVP in 14 ICU patients (76.6 y): bias 0.25 +/- 2.30 mmHg. Like thalhammer2007, it gives only the end point of collapse (outside pressure = venous pressure), no partial-collapse curve. Numbers only; nothing verbatim in git."
