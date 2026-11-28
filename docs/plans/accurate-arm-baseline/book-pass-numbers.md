@@ -1766,3 +1766,13 @@ ECU's held point on the ulna moved into its groove; several ECU numbers in chapt
 - **New, short, for the wrist section ("Why the ulnar extensor's leverage changes as the forearm turns"):** the tendon lies in a groove on the back of the ulnar head beside the styloid, held by its own sheath, and the ulna does not turn with the hand. Measured in cadaver arms, its sideways leverage is larger with the palm down (28 mm) than with it up (21 mm) (Loren 1996); in the model it is the other way round (16.5 against 19.4 mm), a disagreement the model has not yet fixed.
 - **Glossary** (check `glossary/` first): **subsheath:** the tendon's own fibrous tunnel under the extensor retinaculum, fixed to the ulna; **fibro-osseous groove:** a groove in bone roofed by fibrous tissue that holds a tendon.
 - **`muscle/whole-arm-1d.md`, the held kilogram's quotes** (`atlas_shoulder.rs`, re-pinned): rigid tendons 0.39° largest stray, 0.06° at the end, fibre work 8.85 J, gained 7.99 J (were 0.41°, 0.05°, 8.88, 8.01), clavicular deltoid 0.51; stretching tendons 9.31 and 8.44 J (were 9.32, 8.45). The slack-length reckoning's run now ends 11.6° off in wrist deviation (was 12.5°, strayed 15.0°).
+
+## From solver round P20 (the default curl's reproducibility; `reports/p20-solver-band.md`)
+
+Measured on the default 2 kg curl at `af85a62f` (F0 merged). Re-measure on the book's base before quoting.
+
+- **Where the curl's accuracy or reproducibility is stated** (`accuracy/convergence.md`, `arm/limits.md`; replaces P19's quote):
+  - Changing one solver constant by 10⁻⁵ or 10⁻⁶ moves the default curl by up to **0.44–0.57°, 1.1 N·m and 33 N** in the overshoot and settling. A ten-times smaller change moves it as far.
+  - At the end of the hold the runs agree to ±0.012° and ±0.07 N·m. The long head of biceps, though, ends at 22–40 N, and brachialis takes the rest: the model does not determine how the two share the load to better than about ±10 N.
+- **Where the solver's stopping rule is described** (`solving/coupling.md`, `tissue/equilibrium.md`): the searches end with a median of 25–52 mN unbalanced (the energy stop). Asking ten and a hundred times tighter costs 1.6 times the iterations over the first steps and changes their angle by 10⁻³°.
+- **Where the fascia's cost is mentioned** (`arm/limits.md`): with the sleeve and septa, 207 of 345 steps' first searches fail at their start, and the searches after them take 80 % of the curl's iterations. Without the fascia it was 65 searches and 53 %.
