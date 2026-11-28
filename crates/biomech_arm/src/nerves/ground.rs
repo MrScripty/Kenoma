@@ -103,9 +103,12 @@ pub struct StretchBinding {
 
 /// Which bodies a node may be bound to.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Rule {
+enum Rule<'a> {
     /// Those of its stretch's ground (round 4).
     Embedded,
+    /// Those of its stretch's ground, with one stretch (line, the row's
+    /// first station) given another ground: a sensitivity.
+    Replaced(&'a str, &'a str, Ground),
     /// Any (round 3).
     AnyBody,
 }
@@ -413,6 +416,35 @@ impl TissueBinding {
         Self::bind(nerves, arm, names, surfaces, Rule::AnyBody)
     }
 
+    /// As [`TissueBinding::new`], with the stretch of line `line` that
+    /// starts at station `from` ([`super::embedding::EMBEDDING`]'s row)
+    /// given `ground` instead of its own: a printed sensitivity, such as the
+    /// radial nerve's spiral groove bound to the lateral head of triceps (its
+    /// ground in nerves round 4). An unknown stretch is an error.
+    pub fn with_ground(
+        nerves: &NerveSet,
+        arm: &Arm,
+        names: &[&str],
+        surfaces: &[Vec<Vector3<f64>>],
+        stretch: (&str, &str),
+        ground: Ground,
+    ) -> Result<Self, NerveError> {
+        let (line, from) = stretch;
+        if !EMBEDDING.iter().any(|r| r.line == line && r.from == from) {
+            return Err(NerveError::Definition {
+                line: line.into(),
+                problem: format!("no stretch of the embedding starts at `{from}`"),
+            });
+        }
+        Self::bind(
+            nerves,
+            arm,
+            names,
+            surfaces,
+            Rule::Replaced(line, from, ground),
+        )
+    }
+
     fn bind(
         nerves: &NerveSet,
         arm: &Arm,
@@ -466,10 +498,14 @@ impl TissueBinding {
             } else {
                 place.span
             };
-            let Some(&(ground, row)) = grounds[line].get(span) else {
+            let Some(&(own, row)) = grounds[line].get(span) else {
                 continue;
             };
             let name = &nerves.lines[line].file.name;
+            let ground = match rule {
+                Rule::Replaced(l, from, g) if l == name && from == EMBEDDING[row].from => g,
+                _ => own,
+            };
             let stretch = match stretches
                 .iter()
                 .position(|s| &s.line == name && s.from == EMBEDDING[row].from)
@@ -492,10 +528,10 @@ impl TissueBinding {
             counts[line].1 += 1;
             let allowed: Vec<bool> = match (rule, ground.carrier()) {
                 (Rule::AnyBody, _) => vec![true; names.len()],
-                (Rule::Embedded, Carrier::Bodies(bodies)) => {
+                (Rule::Embedded | Rule::Replaced(..), Carrier::Bodies(bodies)) => {
                     names.iter().map(|n| bodies.contains(n)).collect()
                 }
-                (Rule::Embedded, Carrier::Bones) => continue,
+                (Rule::Embedded | Rule::Replaced(..), Carrier::Bones) => continue,
             };
             let reach = (area / std::f64::consts::PI).sqrt() + TISSUE_REACH;
             let points: Vec<(usize, usize)> = surfaces

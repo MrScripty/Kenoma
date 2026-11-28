@@ -13,8 +13,7 @@
 //!
 //! - [`Ground::Muscle`]: the nerve runs **through or within** a muscle the
 //!   tissue model has a body for (the median nerve between the heads of
-//!   pronator teres; the radial nerve in the spiral groove between the
-//!   lateral and medial heads of triceps). Its nodes are bound to the
+//!   pronator teres, which unite round it). Its nodes are bound to the
 //!   surface points of those bodies only, by round 3's reach rule
 //!   ([`super::TissueBinding`]);
 //! - [`Ground::Fascia`]: the nerve lies in a fascial structure the model
@@ -23,8 +22,25 @@
 //!   brachial sleeve, the bicipital aponeurosis, the forearm's fascia;
 //! - [`Ground::Stations`]: no structure the nerve lies in is in the model
 //!   (the plexus, the axilla, a muscle that is not a body, an interval
-//!   between two bellies), so the bed is carried by the bones' stations, as
-//!   in rounds 1 and 2.
+//!   between two bellies), or the nerve lies on bone, so the bed is carried
+//!   by the bones' stations, as in rounds 1 and 2.
+//!
+//! **The spiral groove (neurovascular round 3, R31a section 1).** Round 4
+//! gave the radial nerve's groove stretch the triceps heads, reading Gray's
+//! "in a groove … between the medial and lateral heads" as "within". By the
+//! table's own rule that is *between* bellies, and the nerve's deep side is
+//! bone: it lies on the humerus's periosteum in all 27 specimens of
+//! `carlan2007` (abstract; 18 embalmed, 9 fresh-frozen), on periosteum in
+//! 56 % and on medial-head fibres beside their origin in 44 % of 18
+//! fresh-frozen specimens (`qawasmi2023rn`, abstract), and Gray puts the
+//! groove between the heads' **bony origins** (p. 444) and "between the
+//! Triceps and the humerus" (p. 943). The lateral head covers the nerve and
+//! is joined to it only by loose tissue and, in 15 of 20 arms, a band at its
+//! humeral attachment (`jenkins2021`, abstract). So the stretch is grounded
+//! on the bones' stations. The lateral head's drag of round 4 (up to
+//! +9.2 mm distally on the recorded curl, against the nerve's own proximal
+//! slide there) is kept as a printed sensitivity
+//! ([`super::TissueBinding::with_ground`]).
 //!
 //! **What carries a fascial ground** ([`Ground::carrier`]). The membranes'
 //! nodes are not in a recording (`crate::tissue_recording` stores the
@@ -56,10 +72,17 @@ use super::NerveError;
 /// A fascial structure a nerve lies in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Fascia {
-    /// The medial intermuscular septum, with the neurovascular bundle in
-    /// front of it (`crate::tissue_fascia`, `FasciaParts::septa`).
+    /// The medial intermuscular septum itself, which the ulnar nerve
+    /// pierces and lies behind (`crate::tissue_fascia`, `FasciaParts::septa`).
     MedialSeptum,
-    /// The lateral intermuscular septum (`FasciaParts::septa`).
+    /// The neurovascular sheath along the front of the medial septum, in
+    /// the anterior compartment, which the median nerve shares with the
+    /// brachial artery: held to the septum, not in it (`won2011`; R31a
+    /// section 3). Carried as the septum is.
+    MedialSheath,
+    /// The lateral intermuscular septum where the radial nerve pierces it,
+    /// and below it the interval between brachialis and brachioradialis,
+    /// both attached to the septum (`FasciaParts::septa`; R31a section 3).
     LateralSeptum,
     /// The bicipital aponeurosis (lacertus fibrosus; `FasciaParts::lacertus`,
     /// off by default).
@@ -70,7 +93,11 @@ impl Fascia {
     pub fn name(self) -> &'static str {
         match self {
             Self::MedialSeptum => "medial intermuscular septum",
-            Self::LateralSeptum => "lateral intermuscular septum",
+            Self::MedialSheath => "neurovascular sheath along the medial intermuscular septum",
+            Self::LateralSeptum => {
+                "lateral intermuscular septum at the piercing, then the brachialis–brachioradialis \
+                 interval"
+            }
             Self::Lacertus => "bicipital aponeurosis",
         }
     }
@@ -149,13 +176,14 @@ pub const EMBEDDING: &[Embedding] = &[
         line: "median",
         from: "medial bicipital groove, with the brachial artery",
         to: "medial to biceps, above the elbow",
-        ground: Ground::Fascia(Fascia::MedialSeptum),
-        anatomy: "with the brachial artery down the arm, lateral and then medial to it; the \
-                  artery lies on the medial head of triceps, the coracobrachialis insertion and \
-                  brachialis (which the medial septum separates from triceps), overlapped by \
-                  coracobrachialis and biceps and covered by the deep fascia; the nerve slides \
-                  independently of biceps",
-        source: "gray1918 pp. 442, 589, 938; buenogracia2022",
+        ground: Ground::Fascia(Fascia::MedialSheath),
+        anatomy: "with the brachial artery down the arm, lateral and then medial to it, in the \
+                  medial bicipital neurovascular sheath along the front of the medial septum \
+                  (held to the septum, not in it); the artery lies on the medial head of \
+                  triceps, the coracobrachialis insertion and brachialis (which the medial \
+                  septum separates from triceps), overlapped by coracobrachialis and biceps and \
+                  covered by the deep fascia; the nerve slides independently of biceps",
+        source: "gray1918 pp. 442, 589, 938; won2011; buenogracia2022",
     },
     Embedding {
         line: "median",
@@ -172,8 +200,11 @@ pub const EMBEDDING: &[Embedding] = &[
         to: "arch of flexor digitorum superficialis",
         ground: Ground::Muscle(&["pronator_teres"]),
         anatomy: "enters the forearm between the humeral and ulnar heads of pronator teres, \
-                  separated from the ulnar artery by the ulnar head",
-        source: "gray1918 pp. 446, 938",
+                  separated from the ulnar artery by the ulnar head (between the heads in 72 of \
+                  100 limbs, through the ulnar head in 11); the model's `pronator_teres` is the \
+                  humeral head only, superficial to the nerve, so the bound nodes grip its roof \
+                  and the ulnar head, the nerve's deep wall, is not a body",
+        source: "gray1918 pp. 446, 938; caetano2017pt; sharma2022pt",
     },
     Embedding {
         line: "median",
@@ -256,20 +287,24 @@ pub const EMBEDDING: &[Embedding] = &[
         line: "radial",
         from: "spiral groove",
         to: "through the lateral septum",
-        ground: Ground::Muscle(&["triceps_lateral", "triceps_medial"]),
+        ground: Ground::Stations,
         anatomy: "winds round the humerus in a groove between the medial and lateral heads of \
-                  triceps; its posterior antebrachial cutaneous branch perforates the lateral \
-                  head",
-        source: "gray1918 pp. 943-944",
+                  triceps, between the heads' bony origins and between triceps and the humerus: \
+                  on the periosteum (27 of 27; 56 %, or on medial-head fibres beside their \
+                  origin, 44 %), covered by the lateral head (between, not within); only its \
+                  posterior antebrachial cutaneous branch perforates the lateral head, at its \
+                  humeral attachment",
+        source: "gray1918 pp. 444, 943-944; carlan2007; qawasmi2023rn; jenkins2021",
     },
     Embedding {
         line: "radial",
         from: "through the lateral septum",
         to: "division",
         ground: Ground::Fascia(Fascia::LateralSeptum),
-        anatomy: "pierces the lateral intermuscular septum and passes between brachialis and \
-                  brachioradialis (both attached to the septum in front; between them, not \
-                  within either) to the front of the lateral epicondyle",
+        anatomy: "pierces the lateral intermuscular septum through a defect of about 1 cm, \
+                  wedged there with little mobility, and below it passes in the interval between \
+                  brachialis and brachioradialis (both attached to the septum in front; between \
+                  them, not within either) to the front of the lateral epicondyle",
         source: "gray1918 pp. 442, 943; tubbs2009; pirri2026",
     },
     Embedding {
@@ -338,7 +373,7 @@ pub const EMBEDDING: &[Embedding] = &[
         anatomy: "from the posterior cord, through the quadrilateral space (bounded medially by \
                   the long head of triceps, not within it) and round the surgical neck beneath \
                   deltoid, which is not a body of the tissue model; NO_PLEXUS",
-        source: "gray1918 p. 934",
+        source: "gray1918 pp. 934, 445",
     },
 ];
 
@@ -484,6 +519,9 @@ mod tests {
             include_str!("../../../../reference/sources/muscle-anatomy.toml"),
             include_str!("../../../../reference/sources/nerves.toml"),
             include_str!("../../../../reference/sources/arm-connective-tissue.toml"),
+            include_str!("../../../../reference/sources/bone-tissue.toml"),
+            include_str!("../../../../reference/sources/arm-muscle-geometry.toml"),
+            include_str!("../../../../reference/sources/r31a.toml"),
         ]
         .concat();
         for row in EMBEDDING {
