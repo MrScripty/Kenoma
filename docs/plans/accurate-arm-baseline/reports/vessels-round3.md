@@ -308,6 +308,9 @@ Merged with `feature/accurate-arm-baseline` at `248d9ec8` before the checks. The
   helper this round changed is `tests/common/solver.rs`, which now ignores the `veins` key; no failing test names
   that key. The five more than expected come from the lanes merged since the brief's count: `248d9ec8` brought in
   the hand stage H2 and R25a.
+- **After a second merge** (`69e8ce15`, nerves round 2): the `nerves` binary passes 13 of 13 and the
+  `biomech_arm` library 61 of 61, so 30 of the 33 failures are expected to remain. The full workspace was not
+  re-run.
 - **`cargo clippy --workspace --all-targets`**: no warnings. One type-complexity warning in `veins.rs` was fixed.
 - **`cargo fmt`**: the new files are formatted. `crates/biomech_arm/src/lib.rs` has a module-order difference
   from the base (`druj_laxity`), not this lane's.
