@@ -1430,25 +1430,62 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
     }
     let set_volume: f64 = groups.iter().map(|g| g.2).sum();
     let set_fraction: f64 = groups.iter().map(|g| g.3).sum();
-    // Flexor carpi ulnaris takes the volume measured in living adults,
-    // pooled by number (carpus round 2, item 4; line-model round 2, wrist,
-    // section 1): 37.1 cm³ in 10 (holzbaur2007vol), 31.0 in 10
-    // (smeulders2010, abstract) and 45.8 in 1 (greybe2013): 34.6 cm³, both
-    // heads by one factor.
-    let fcu_heads = ["flexor_carpi_ulnaris", "flexor_carpi_ulnaris_ulnar"];
-    let fcu_holzbaur = number(
-        row(
-            &measurements("b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv")?,
-            "abbreviation",
+    // Line-model forearm share round: the eighteen forearm rows of the table
+    // outside the elbow and shoulder sets each take their share of the set's
+    // measured mean volumes, and the set's total is the atlas elbow set's
+    // times the measured ratio of the forearm set's mean volumes to the
+    // elbow set's (the owner's decision on R22b section 5.2). Flexor carpi
+    // ulnaris, which took a pooled absolute volume (34.6 cm³) since carpus
+    // round 2, is one of them. Heads of one row share its factor.
+    let forearm_set: [(&str, &[&str]); 18] = [
+        ("FCR", &["flexor_carpi_radialis"]),
+        ("PL", &["palmaris_longus"]),
+        (
+            "FDS",
+            &[
+                "flexor_digitorum_superficialis",
+                "flexor_digitorum_superficialis_radial",
+            ],
+        ),
+        (
             "FCU",
-        )?,
-        "volume_mean_m3",
-    )?;
-    let fcu_pooled = (fcu_holzbaur * 10.0 + 31.0e-6 * 10.0 + 45.8e-6) / 21.0;
-    let fcu_atlas = fcu_heads
+            &["flexor_carpi_ulnaris", "flexor_carpi_ulnaris_ulnar"],
+        ),
+        ("FDP", &["flexor_digitorum_profundus"]),
+        ("FPL", &["flexor_pollicis_longus"]),
+        ("ECRL", &["extensor_carpi_radialis_longus"]),
+        ("ECRB", &["extensor_carpi_radialis_brevis"]),
+        ("EDC", &["extensor_digitorum"]),
+        ("EDM", &["extensor_digiti_minimi"]),
+        (
+            "ECU",
+            &["extensor_carpi_ulnaris", "extensor_carpi_ulnaris_ulnar"],
+        ),
+        ("ANC", &["anconeus"]),
+        ("APL", &["abductor_pollicis_longus"]),
+        ("EPB", &["extensor_pollicis_brevis"]),
+        ("EPL", &["extensor_pollicis_longus"]),
+        ("EIP", &["extensor_indicis"]),
+        ("SUP", &["supinator"]),
+        ("PQ", &["pronator_quadratus"]),
+    ];
+    let mean_volume = |row_name: &str| -> Result<f64, Box<dyn Error>> {
+        number(row(&fractions, "abbreviation", row_name)?, "volume_mean_m3")
+    };
+    let mut forearm = Vec::new();
+    for (row_name, members) in forearm_set {
+        let volume = members
+            .iter()
+            .map(|name| atlas_volume(name))
+            .sum::<Result<f64, _>>()?;
+        forearm.push((members, volume, mean_volume(row_name)?));
+    }
+    let elbow_mean = elbow_set
         .iter()
-        .map(|name| atlas_volume(name))
+        .map(|(row_name, _)| mean_volume(row_name))
         .sum::<Result<f64, _>>()?;
+    let forearm_mean: f64 = forearm.iter().map(|g| g.2).sum();
+    let forearm_total = set_volume * forearm_mean / elbow_mean;
     // Shoulder round 3: the shoulder set likewise, every row scaled. Each
     // row's surface is counted once (the first member); the parts of one
     // surface share its factor.
@@ -1499,8 +1536,8 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
             })
     };
     let size_factor = |name: &str| -> f64 {
-        if fcu_heads.contains(&name) {
-            return fcu_pooled / fcu_atlas;
+        if let Some(g) = forearm.iter().find(|g| g.0.contains(&name)) {
+            return forearm_total * g.2 / forearm_mean / g.1;
         }
         if let Some(g) = groups.iter().find(|g| g.0 != "TRI" && g.1.contains(&name)) {
             return set_volume * g.3 / set_fraction / g.2;

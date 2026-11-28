@@ -1057,7 +1057,7 @@
     },
     {
       "name": "pronator_quadratus",
-      "peak_force": 137.3920938325,
+      "peak_force": 206.0744015394,
       "optimal_fibre_length": 0.028,
       "tendon_slack_length": 0.001,
       "pennation": 0.1745329252,
@@ -1118,7 +1118,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1503 (6.6 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.8 cm³: the 6.6 cm³ enclosed by the atlas surface FJ1503 (with whatever tendon the atlas draws as part of it) times 1.4999, its measured size (tissue round 14): Pronator quadratus (PQ): atlas 6.55 cm3; share 0.0252 (11.2 of the set's 445.3 cm3); target 9.83 cm3; factor 1.4999. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1137,12 +1137,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.4999: Pronator quadratus (PQ): atlas 6.55 cm3; share 0.0252 (11.2 of the set's 445.3 cm3); target 9.83 cm3; factor 1.4999. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "supinator",
-      "peak_force": 200.9147437523,
+      "peak_force": 307.5401982617,
       "optimal_fibre_length": 0.033,
       "tendon_slack_length": 0.001,
       "pennation": 0.0,
@@ -1203,7 +1209,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1505 (11.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 17.3 cm³: the 11.3 cm³ enclosed by the atlas surface FJ1505 (with whatever tendon the atlas draws as part of it) times 1.5307, its measured size (tissue round 14): Supinator (SUP): atlas 11.30 cm3; share 0.0442 (19.7 of the set's 445.3 cm3); target 17.29 cm3; factor 1.5307. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1222,12 +1228,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.5307: Supinator (SUP): atlas 11.30 cm3; share 0.0442 (19.7 of the set's 445.3 cm3); target 17.29 cm3; factor 1.5307. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "anconeus",
-      "peak_force": 99.5895487977,
+      "peak_force": 126.4488501084,
       "optimal_fibre_length": 0.044,
       "tendon_slack_length": 0.0305469728,
       "pennation": 0.2268928028,
@@ -1284,7 +1296,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1485 (7.5 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.5 cm³: the 7.5 cm³ enclosed by the atlas surface FJ1485 (with whatever tendon the atlas draws as part of it) times 1.2697, its measured size (tissue round 14): Anconeus (ANC): atlas 7.46 cm3; share 0.0243 (10.8 of the set's 445.3 cm3); target 9.48 cm3; factor 1.2697. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1303,12 +1315,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.2697: Anconeus (ANC): atlas 7.46 cm3; share 0.0243 (10.8 of the set's 445.3 cm3); target 9.48 cm3; factor 1.2697. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_carpi_radialis_longus",
-      "peak_force": 183.2112804249,
+      "peak_force": 238.5044448571,
       "optimal_fibre_length": 0.081,
       "tendon_slack_length": 0.2078860084,
       "pennation": 0.0,
@@ -1396,7 +1414,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1490 (25.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 32.9 cm³: the 25.3 cm³ enclosed by the atlas surface FJ1490 (with whatever tendon the atlas draws as part of it) times 1.3018, its measured size (tissue round 14): Extensor carpi radialis longus (ECRL): atlas 25.28 cm3; share 0.0842 (37.5 of the set's 445.3 cm3); target 32.91 cm3; factor 1.3018. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Its 3-D tissue body (models/arm/tissue.json) is sized from the same factor, by name (tissue round 14)."
         },
         {
           "of": "path",
@@ -1415,12 +1433,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. 1.78 (SD 0.14) per cent at a load of the muscle's cross-section times 22.5 N/cm2, the smallest of the five wrist movers measured (registry id loren1995; abstract only); 4.0 per cent at the model's peak force in proportion, an upper bound; 3 per cent, the low end of the range set for the forearm's tendons, is used."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.3018: Extensor carpi radialis longus (ECRL): atlas 25.28 cm3; share 0.0842 (37.5 of the set's 445.3 cm3); target 32.91 cm3; factor 1.3018. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Its 3-D tissue body (models/arm/tissue.json) is sized from the same factor, by name (tissue round 14)."
         }
       ]
     },
     {
       "name": "extensor_carpi_radialis_brevis",
-      "peak_force": 196.7249780331,
+      "peak_force": 188.6002364404,
       "optimal_fibre_length": 0.059,
       "tendon_slack_length": 0.2194135778,
       "pennation": 0.1570796327,
@@ -1487,7 +1511,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1489 (19.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 19.0 cm³: the 19.8 cm³ enclosed by the atlas surface FJ1489 (with whatever tendon the atlas draws as part of it) times 0.9587, its measured size (tissue round 14): Extensor carpi radialis brevis (ECRB): atlas 19.77 cm3; share 0.0485 (21.6 of the set's 445.3 cm3); target 18.96 cm3; factor 0.9587. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1506,12 +1530,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.9587: Extensor carpi radialis brevis (ECRB): atlas 19.77 cm3; share 0.0485 (21.6 of the set's 445.3 cm3); target 18.96 cm3; factor 0.9587. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_carpi_ulnaris",
-      "peak_force": 147.2293517289,
+      "peak_force": 132.2119578525,
       "optimal_fibre_length": 0.041,
       "tendon_slack_length": 0.2506309536,
       "pennation": 0.0698131701,
@@ -1584,7 +1614,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1472 (10.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.2 cm³: the 10.3 cm³ enclosed by the atlas surface FJ1472 (with whatever tendon the atlas draws as part of it) times 0.8980, its measured size (tissue round 14): Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         },
         {
           "of": "path",
@@ -1603,12 +1633,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.898: Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         }
       ]
     },
     {
       "name": "extensor_carpi_ulnaris_ulnar",
-      "peak_force": 90.6442291182,
+      "peak_force": 81.3985177482,
       "optimal_fibre_length": 0.041,
       "tendon_slack_length": 0.0834590285,
       "pennation": 0.0698131701,
@@ -1681,7 +1717,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1517 (6.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 5.7 cm³: the 6.3 cm³ enclosed by the atlas surface FJ1517 (with whatever tendon the atlas draws as part of it) times 0.8980, its measured size (tissue round 14): Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         },
         {
           "of": "path",
@@ -1700,12 +1736,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.898: Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         }
       ]
     },
     {
       "name": "flexor_carpi_radialis",
-      "peak_force": 204.6321364794,
+      "peak_force": 284.5614489883,
       "optimal_fibre_length": 0.063,
       "tendon_slack_length": 0.2114322633,
       "pennation": 0.0523598776,
@@ -1772,7 +1814,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1496 (22.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 30.5 cm³: the 22.0 cm³ enclosed by the atlas surface FJ1496 (with whatever tendon the atlas draws as part of it) times 1.3906, its measured size (tissue round 14): Flexor carpi radialis (FCR): atlas 21.96 cm3; share 0.0781 (34.8 of the set's 445.3 cm3); target 30.54 cm3; factor 1.3906. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1791,12 +1833,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.3906: Flexor carpi radialis (FCR): atlas 21.96 cm3; share 0.0781 (34.8 of the set's 445.3 cm3); target 30.54 cm3; factor 1.3906. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "flexor_carpi_ulnaris",
-      "peak_force": 223.773984695,
+      "peak_force": 210.5208557609,
       "optimal_fibre_length": 0.051,
       "tendon_slack_length": 0.2272652091,
       "pennation": 0.2094395102,
@@ -1855,7 +1903,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 19.4 cm³: the 26.1 cm³ enclosed by the atlas surface FJ1473 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 18.3 cm³: the 26.1 cm³ enclosed by the atlas surface FJ1473 (with whatever tendon the atlas draws as part of it) times 0.7021, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 46.37 cm3; share 0.0833 (37.1 of the set's 445.3 cm3); target 32.56 cm3; factor 0.7021. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. It replaces the absolute volume pooled over three MRI series of living adults that carpus round 2 gave this muscle (34.61 cm3, factor 0.7463: holzbaur2007vol, smeulders2010 and greybe2013), so that the set has one rule (R22b section 5.2). The atlas FCU is +2.8 SD above its measured share. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied)."
         },
         {
           "of": "path",
@@ -1879,13 +1927,13 @@
           "of": "peak_force: size",
           "kind": "derived",
           "source": "holzbaur2007vol",
-          "note": "Volume factor 0.7463: Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Volume factor 0.7021: Flexor carpi ulnaris, both heads (the FCU row): atlas 46.37 cm3; share 0.0833 (37.1 of the set's 445.3 cm3); target 32.56 cm3; factor 0.7021. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. It replaces the absolute volume pooled over three MRI series of living adults that carpus round 2 gave this muscle (34.61 cm3, factor 0.7463: holzbaur2007vol, smeulders2010 and greybe2013), so that the set has one rule (R22b section 5.2). The atlas FCU is +2.8 SD above its measured share. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied)."
         }
       ]
     },
     {
       "name": "flexor_carpi_ulnaris_ulnar",
-      "peak_force": 174.5721205426,
+      "peak_force": 164.2329972302,
       "optimal_fibre_length": 0.051,
       "tendon_slack_length": 0.1549940245,
       "pennation": 0.2094395102,
@@ -1944,7 +1992,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 15.2 cm³: the 20.3 cm³ enclosed by the atlas surface FJ1518 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 14.3 cm³: the 20.3 cm³ enclosed by the atlas surface FJ1518 (with whatever tendon the atlas draws as part of it) times 0.7021, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 46.37 cm3; share 0.0833 (37.1 of the set's 445.3 cm3); target 32.56 cm3; factor 0.7021. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. It replaces the absolute volume pooled over three MRI series of living adults that carpus round 2 gave this muscle (34.61 cm3, factor 0.7463: holzbaur2007vol, smeulders2010 and greybe2013), so that the set has one rule (R22b section 5.2). The atlas FCU is +2.8 SD above its measured share. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied)."
         },
         {
           "of": "path",
@@ -1968,13 +2016,13 @@
           "of": "peak_force: size",
           "kind": "derived",
           "source": "holzbaur2007vol",
-          "note": "Volume factor 0.7463: Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Volume factor 0.7021: Flexor carpi ulnaris, both heads (the FCU row): atlas 46.37 cm3; share 0.0833 (37.1 of the set's 445.3 cm3); target 32.56 cm3; factor 0.7021. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. It replaces the absolute volume pooled over three MRI series of living adults that carpus round 2 gave this muscle (34.61 cm3, factor 0.7463: holzbaur2007vol, smeulders2010 and greybe2013), so that the set has one rule (R22b section 5.2). The atlas FCU is +2.8 SD above its measured share. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied)."
         }
       ]
     },
     {
       "name": "palmaris_longus",
-      "peak_force": 144.4085886173,
+      "peak_force": 80.4933472953,
       "optimal_fibre_length": 0.064,
       "tendon_slack_length": 0.2006446745,
       "pennation": 0.0698131701,
@@ -2039,7 +2087,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1502 (15.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 8.8 cm³: the 15.7 cm³ enclosed by the atlas surface FJ1502 (with whatever tendon the atlas draws as part of it) times 0.5574, its measured size (tissue round 14): Palmaris longus (PL): atlas 15.74 cm3; share 0.0225 (10.0 of the set's 445.3 cm3); target 8.78 cm3; factor 0.5574. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2058,12 +2106,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.5574: Palmaris longus (PL): atlas 15.74 cm3; share 0.0225 (10.0 of the set's 445.3 cm3); target 8.78 cm3; factor 0.5574. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "flexor_digitorum_superficialis",
-      "peak_force": 370.5996489246,
+      "peak_force": 374.5650651681,
       "optimal_fibre_length": 0.0755,
       "tendon_slack_length": 0.3040450966,
       "pennation": 0.1012290966,
@@ -2138,7 +2192,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1475 (47.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 48.2 cm³: the 47.7 cm³ enclosed by the atlas surface FJ1475 (with whatever tendon the atlas draws as part of it) times 1.0107, its measured size (tissue round 14): Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         },
         {
           "of": "path",
@@ -2157,12 +2211,18 @@
           "kind": "constructed",
           "source": "ward2006",
           "note": "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.0107: Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         }
       ]
     },
     {
       "name": "flexor_digitorum_superficialis_radial",
-      "peak_force": 130.3529672792,
+      "peak_force": 131.7477440291,
       "optimal_fibre_length": 0.0755,
       "tendon_slack_length": 0.2242440903,
       "pennation": 0.1012290966,
@@ -2237,7 +2297,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1499 (16.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 16.9 cm³: the 16.8 cm³ enclosed by the atlas surface FJ1499 (with whatever tendon the atlas draws as part of it) times 1.0107, its measured size (tissue round 14): Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         },
         {
           "of": "path",
@@ -2256,12 +2316,18 @@
           "kind": "constructed",
           "source": "ward2006",
           "note": "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.0107: Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         }
       ]
     },
     {
       "name": "flexor_digitorum_profundus",
-      "peak_force": 403.0498986277,
+      "peak_force": 600.3831289958,
       "optimal_fibre_length": 0.0786,
       "tendon_slack_length": 0.2133098837,
       "pennation": 0.1221730476,
@@ -2336,7 +2402,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1497 (54.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 80.4 cm³: the 54.0 cm³ enclosed by the atlas surface FJ1497 (with whatever tendon the atlas draws as part of it) times 1.4896, its measured size (tissue round 14): Flexor digitorum profundus (FDP): atlas 53.97 cm3; share 0.2057 (91.6 of the set's 445.3 cm3); target 80.39 cm3; factor 1.4896. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2355,12 +2421,18 @@
           "kind": "constructed",
           "source": "ward2006",
           "note": "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.4896: Flexor digitorum profundus (FDP): atlas 53.97 cm3; share 0.2057 (91.6 of the set's 445.3 cm3); target 80.39 cm3; factor 1.4896. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "flexor_pollicis_longus",
-      "peak_force": 58.1661376807,
+      "peak_force": 160.1720933312,
       "optimal_fibre_length": 0.055,
       "tendon_slack_length": 0.1403460382,
       "pennation": 0.1221730476,
@@ -2435,7 +2507,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1498 (5.4 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 15.0 cm³: the 5.4 cm³ enclosed by the atlas surface FJ1498 (with whatever tendon the atlas draws as part of it) times 2.7537, its measured size (tissue round 14): Flexor pollicis longus (FPL): atlas 5.45 cm3; share 0.0384 (17.1 of the set's 445.3 cm3); target 15.01 cm3; factor 2.7537. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2454,12 +2526,18 @@
           "kind": "constructed",
           "source": "ward2006",
           "note": "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 2.7537: Flexor pollicis longus (FPL): atlas 5.45 cm3; share 0.0384 (17.1 of the set's 445.3 cm3); target 15.01 cm3; factor 2.7537. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_digitorum",
-      "peak_force": 252.465608937,
+      "peak_force": 217.6253549037,
       "optimal_fibre_length": 0.0677,
       "tendon_slack_length": 0.3261090113,
       "pennation": 0.0506145483,
@@ -2534,7 +2612,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1492 (29.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 25.1 cm³: the 29.1 cm³ enclosed by the atlas surface FJ1492 (with whatever tendon the atlas draws as part of it) times 0.8620, its measured size (tissue round 14): Extensor digitorum (EDC): atlas 29.12 cm3; share 0.0642 (28.6 of the set's 445.3 cm3); target 25.10 cm3; factor 0.8620. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2553,12 +2631,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.862: Extensor digitorum (EDC): atlas 29.12 cm3; share 0.0642 (28.6 of the set's 445.3 cm3); target 25.10 cm3; factor 0.8620. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_digiti_minimi",
-      "peak_force": 57.936535934,
+      "peak_force": 53.0293113404,
       "optimal_fibre_length": 0.068,
       "tendon_slack_length": 0.2679166866,
       "pennation": 0.0523598776,
@@ -2625,7 +2709,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1491 (6.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 6.1 cm³: the 6.7 cm³ enclosed by the atlas surface FJ1491 (with whatever tendon the atlas draws as part of it) times 0.9153, its measured size (tissue round 14): Extensor digiti minimi (EDM): atlas 6.71 cm3; share 0.0157 (7.0 of the set's 445.3 cm3); target 6.14 cm3; factor 0.9153. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2644,12 +2728,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.9153: Extensor digiti minimi (EDM): atlas 6.71 cm3; share 0.0157 (7.0 of the set's 445.3 cm3); target 6.14 cm3; factor 0.9153. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_indicis",
-      "peak_force": 30.0408541978,
+      "peak_force": 36.6738748047,
       "optimal_fibre_length": 0.059,
       "tendon_slack_length": 0.158994708,
       "pennation": 0.1047197551,
@@ -2724,7 +2814,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1493 (3.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 3.7 cm³: the 3.0 cm³ enclosed by the atlas surface FJ1493 (with whatever tendon the atlas draws as part of it) times 1.2208, its measured size (tissue round 14): Extensor indicis (EIP): atlas 3.02 cm3; share 0.0094 (4.2 of the set's 445.3 cm3); target 3.69 cm3; factor 1.2208. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2743,12 +2833,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.2208: Extensor indicis (EIP): atlas 3.02 cm3; share 0.0094 (4.2 of the set's 445.3 cm3); target 3.69 cm3; factor 1.2208. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_pollicis_longus",
-      "peak_force": 54.2627351672,
+      "peak_force": 62.966477888,
       "optimal_fibre_length": 0.054,
       "tendon_slack_length": 0.1555179059,
       "pennation": 0.1047197551,
@@ -2815,7 +2911,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1495 (5.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 5.8 cm³: the 5.0 cm³ enclosed by the atlas surface FJ1495 (with whatever tendon the atlas draws as part of it) times 1.1604, its measured size (tissue round 14): Extensor pollicis longus (EPL): atlas 4.99 cm3; share 0.0148 (6.6 of the set's 445.3 cm3); target 5.79 cm3; factor 1.1604. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2834,12 +2930,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.1604: Extensor pollicis longus (EPL): atlas 4.99 cm3; share 0.0148 (6.6 of the set's 445.3 cm3); target 5.79 cm3; factor 1.1604. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_pollicis_brevis",
-      "peak_force": 58.2354450678,
+      "peak_force": 61.2636882114,
       "optimal_fibre_length": 0.037,
       "tendon_slack_length": 0.0826803734,
       "pennation": 0.1221730476,
@@ -2904,7 +3006,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1494 (3.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 3.9 cm³: the 3.7 cm³ enclosed by the atlas surface FJ1494 (with whatever tendon the atlas draws as part of it) times 1.0520, its measured size (tissue round 14): Extensor pollicis brevis (EPB): atlas 3.67 cm3; share 0.0099 (4.4 of the set's 445.3 cm3); target 3.86 cm3; factor 1.0520. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2923,12 +3025,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.052: Extensor pollicis brevis (EPB): atlas 3.67 cm3; share 0.0099 (4.4 of the set's 445.3 cm3); target 3.86 cm3; factor 1.0520. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "abductor_pollicis_longus",
-      "peak_force": 246.1731135891,
+      "peak_force": 161.317241335,
       "optimal_fibre_length": 0.038,
       "tendon_slack_length": 0.090091571,
       "pennation": 0.1396263402,
@@ -2993,7 +3101,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1484 (15.9 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 10.4 cm³: the 15.9 cm³ enclosed by the atlas surface FJ1484 (with whatever tendon the atlas draws as part of it) times 0.6553, its measured size (tissue round 14): Abductor pollicis longus (APL): atlas 15.94 cm3; share 0.0267 (11.9 of the set's 445.3 cm3); target 10.44 cm3; factor 0.6553. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3012,6 +3120,12 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.6553: Abductor pollicis longus (APL): atlas 15.94 cm3; share 0.0267 (11.9 of the set's 445.3 cm3); target 10.44 cm3; factor 0.6553. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
