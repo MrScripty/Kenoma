@@ -391,10 +391,14 @@ fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     // the forearm share round it is 2.12, because least squared activation
     // loads each muscle as the square of its strength and FDP is now the
     // stronger (600 against 506 N for both parts of FDS); this window pins
-    // the model's own value (0.9 to 1.1 before the round).
+    // the model's own value (0.9 to 1.1 before the round). Re-pinned in
+    // R26a, 2.12 to 2.30 (window 2.0-2.25 before): FDS's and FDP's fibre
+    // lengths became the pooled sarcomere-normalised means (8.45 and
+    // 8.44 cm), FDS losing a tenth of its strength and FDP 7 per cent; the
+    // ask per newton moved 4.00 to 3.94, still above the band.
     let per_newton = (flexors.0 + flexors.1) / weight;
     println!("FDS + FDP per newton of load: {per_newton:.2}");
-    assert!((2.0..=2.25).contains(&ratio), "FDP:FDS {ratio:.2}");
+    assert!((2.2..=2.4).contains(&ratio), "FDP:FDS {ratio:.2}");
     assert!((1.5..=3.9).contains(&per_newton), "{per_newton:.2}");
     Ok(())
 }

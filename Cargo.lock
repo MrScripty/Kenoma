@@ -222,6 +222,7 @@ name = "arm_volume"
 version = "0.1.0"
 dependencies = [
  "biomech",
+ "biomech_arm",
  "nalgebra",
  "serde",
  "serde_json",

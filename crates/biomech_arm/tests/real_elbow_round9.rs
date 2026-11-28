@@ -119,8 +119,13 @@ fn variants() -> Vec<Variant> {
             wrist: None,
         },
         Variant {
-            name: "pivoted, the distal joint lax (round 14, default)",
+            name: "pivoted, the distal joint lax (round 14)",
             paths: ForearmPaths::PIVOTED_LAX,
+            wrist: None,
+        },
+        Variant {
+            name: "pivoted, lax, with the distal joint's contact (round 17, default)",
+            paths: ForearmPaths::PIVOTED_CONTACT,
             wrist: None,
         },
     ];
@@ -345,8 +350,9 @@ fn with_every_path_off_the_elbow_is_unchanged_and_each_path_adds_its_part() -> T
     // annular capture, and the ring net of them. Joint round 13: its play
     // pivots on the distal radio-ulnar joint, two tilts in place of the two
     // slides (the same count of coordinates).
-    // Joint round 14: the pivot is lax, two slides more on the ulna.
-    assert_eq!(plain.forearm, ForearmPaths::PIVOTED_LAX);
+    // Joint round 14: the pivot is lax, two slides more on the ulna. Joint
+    // round 17: with the distal radio-ulnar joint's contact (no coordinate).
+    assert_eq!(plain.forearm, ForearmPaths::PIVOTED_CONTACT);
     assert_eq!(off.arm.coordinates.len() + 3, plain.arm.coordinates.len());
     assert!(plain.arm.body(PIVOT_BODY).is_some() && off.arm.body(PIVOT_BODY).is_none());
     let tilts = plain.coordinates.radius_slides.ok_or("no play")?;
@@ -613,7 +619,8 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                             || variant.paths == ForearmPaths::MEASURED
                             || variant.paths == ForearmPaths::RESTRAINED
                             || variant.paths == ForearmPaths::PIVOTED
-                            || variant.paths == ForearmPaths::PIVOTED_LAX)
+                            || variant.paths == ForearmPaths::PIVOTED_LAX
+                            || variant.paths == ForearmPaths::PIVOTED_CONTACT)
                             && variant.wrist.is_none();
                         if judged && judged_variant {
                             passed &= ok;
@@ -848,8 +855,8 @@ fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
             mark(t2)
         );
         // Joint round 14: the model's default is the pivoted forearm, its
-        // distal joint lax.
-        if variant.paths == ForearmPaths::PIVOTED_LAX && variant.wrist.is_none() {
+        // distal joint lax; joint round 17: with its contact.
+        if variant.paths == ForearmPaths::PIVOTED_CONTACT && variant.wrist.is_none() {
             default_passed &= ok && t2 && t6 == cases;
         }
     }
