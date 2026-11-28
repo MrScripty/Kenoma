@@ -1023,18 +1023,21 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // it 0.38°, 0.01°, 9.46 and 8.59 J, tendons 0.0 J,
         // 0.47, 0.49, 0.61.
         // Re-measured with carpus round 3, joint rounds 11 and 12 and tissue
-        // round 17 merged into shoulder round 6.
-        strayed: 0.36,
+        // round 17 merged into shoulder round 6. Joint round 15 (the ulna
+        // shortened 3.85 mm, the carpus and hand re-seated with it): before
+        // it 0.36°, 8.87 and 8.00 J.
+        strayed: 0.35,
         ended: 0.01,
-        work: 8.87,
+        work: 8.88,
         lost: 0.87,
-        gained: 8.00,
+        gained: 8.02,
         tendons: 0.0,
         activations: [
             ("infraspinatus_superior", 0.45),
             // 0.54 and 0.69 before carpus round 2.
             ("deltoid_acromial", 0.38),
-            ("deltoid_clavicular", 0.49),
+            // 0.49 before joint round 15.
+            ("deltoid_clavicular", 0.50),
         ],
     };
     let welded = Quoted {
@@ -1160,12 +1163,14 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // Re-measured with carpus round 3, joint rounds 11 and 12 and tissue
         // round 17 merged into shoulder round 6. Joint round 13 (the ulna
         // shortened 1.70 mm, its muscles carried): before it 9.35 and 8.48 J.
-        strayed: 0.33,
+        // Joint round 15 (3.85 mm, the carpus and hand re-seated): before it
+        // 0.33° and tendons 0.26 J.
+        strayed: 0.32,
         ended: 0.01,
         work: 9.34,
         lost: 0.87,
         gained: 8.47,
-        tendons: 0.26,
+        tendons: 0.24,
         activations: [
             ("infraspinatus_superior", 0.44),
             ("deltoid_acromial", 0.38),
