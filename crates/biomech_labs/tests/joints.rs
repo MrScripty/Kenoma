@@ -1049,7 +1049,8 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // and 341.4 N before; 261.7, 324.6 and 319.6 N before R26a's forearm
     // fibre lengths, merged later the same day).
     let weight = 2.0 * 9.80665;
-    for (bend, force) in [(110.0, 261.4), (60.0, 322.7), (25.0, 318.3)] {
+    // 261.4, 322.7 and 318.3 N before R26b's pronator teres.
+    for (bend, force) in [(110.0, 261.2), (60.0, 321.3), (25.0, 316.0)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
@@ -1075,7 +1076,8 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         });
     assert!(
         // 248.6 and 386.5 N before R26a.
-        (least - 246.8).abs() < 1.5 && (most - 389.9).abs() < 1.5,
+        // 246.8 and 389.9 N before R26b.
+        (least - 246.7).abs() < 1.5 && (most - 363.9).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
     assert!(least > 12.0 * weight && most < 20.0 * weight);

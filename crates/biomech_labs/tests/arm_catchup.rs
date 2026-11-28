@@ -570,7 +570,8 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // measured sizes, 58.7 N/cm²): 40.5, 11.8, 7.13 and 1.7 before it.
         // 52.3 before R26a's forearm fibre lengths (merged later the same
         // day), 12.5 and 2.2 for the lines.
-        52.0,
+        // 52.0 before R26b's pronator teres.
+        51.7,
         0.1
     ));
     assert!(quoted(
