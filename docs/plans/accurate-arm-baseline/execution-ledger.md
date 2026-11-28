@@ -3094,3 +3094,16 @@ Report: `reports/r40a-cartilage-veins.md`. Branch `worktree-agent-a21ecd00667d05
 - **Registry:** 10 new sources in `reference/sources/r40a.toml`; `schenck1994`'s notes updated (`joints.toml`).
 - **Gaps:** notes on ranks 9 and 22. **Data requests:** `data-requests.md` section 1.R40a, two rows in section 4 and two in section 5.
 - **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck and workspace tests.
+
+## 2026-11-28 — R41a: the thenar and hypothenar muscles' living size, the thumb's strength by direction, where the thumb's deficit lies
+
+Research lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a4dcaf6d425c11f42` from `d20fc846`. Report: `reports/r41a-hand-sizes.md`. One helper (in-vivo and cadaver sizes).
+
+- **Sizes:** volume-to-volume, living over `jacobson1992` is 1.56 (all intrinsics, `hsu2009thesis`, 9 young women) and 1.58 (thenar, `naarding2021`, 13 controls); ACSA/PCSA ratios are not like for like. 1.573 is general within Jacobson's series. The model's adductor 4.00 cm² is not Jacobson's (1.94; series unidentified). Proposed (derived): APB 1.03, FPB 0.99, OP 1.63, AdP 4.03 (keep 4.00), ADM 1.40, **FDM 0.78 (now 0.113)** cm².
+- **Sizes cannot close the pinch deficit (exact LP bound):** thenar × 1.573 gives tip ≤ 0.42 kg, palmar ≤ 0.74 kg, key 0.00. A pure-Python replica of H2g's IP-force LP (`tools/research/r41a/r41a_ip_force.py`, within 10 % of H2g's non-zero diagnostics) puts flexion, abduction and adduction outside the LP's cone (0 N with every muscle × 100). Cause: `smutz1998`'s CMC levers (measured about orthogonal axes) applied about `crisco2015`'s axes (67° from the MCP's flexion axis): the load asks 0.90 mm CMC flexion per mm MCP flexion, the thenar muscles give 2.5–6.5, FPL 0.86 but held to 28.6 N by EPL. Orthogonal axes give 95 N flexion with the IP braced. Passive CMC restraint up to ±1 N·m gives at most 14 / 19 / 24 / 13 N.
+- **Strength targets:** `valerocuevas2003` Table 3 (7 adults; key and opposition, 5 directions, point contact) proposed as T-P3; `li2004block` (6 men, CC BY; envelope 20,628 (7,747) N², median block −27.9 %) as T-P4 and T-P5. No open measured CMC/MCP moments by direction.
+- **BHaM:** CC BY 4.0 (Kaggle API); 808 files, 58.8 GB compressed, biomechanics HDF5 97.6 GB; tip and lateral pinch with 6-axis thumb force and thumb angles; owner's download decision.
+- **Ranked plan for H2h:** sizes (incl. FDM, for the curl); levers about the model's own CMC axes (owner question on T-M1's target); H2h decision 1; tests T-P3–T-P5; decision 2 muscle by muscle; thumb hood later.
+- **Registry:** 14 new in `reference/sources/r41a.toml`; `jacobson1992` now read in full (Table I), `valerocuevas2003` and `diaz2026-bham` notes extended.
+- **Data requests:** `data-requests.md` section 1.R41a and the BHaM row of section 3.
+- **Checks:** `sources.py check` and `mdbook build book` run (see report section 7). The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
