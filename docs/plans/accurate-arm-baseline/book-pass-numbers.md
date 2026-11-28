@@ -1676,3 +1676,53 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 - **Glossary** (check `glossary/` first):
   - **anatomical cross-section:** a muscle's area cut square to its length;
   - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.
+
+## From joint round 18 (the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus; `reports/joint-round18.md`)
+
+No chapter quotes a number this round moved, except as below. For the book pass:
+
+- **`joints/fitting-to-ct.md`, "What this model leaves out", the distal radio-ulnar item.** Add what round 18 found:
+  - CT bone surfaces read joint spaces 0.4–0.9 mm short of the cartilage between them. On nine MULTIS cadaver elbows the humeroulnar joint reads 1.50 ± 0.23 mm at half-maximum edges, against about 2.3 mm of measured cartilage. The reading moves 0.8 mm between 200 and 400 HU.
+  - So the three wrists' 0.12–0.28 mm radio-ulnar space is a closest point on biased surfaces. It is no longer what the seat is fitted to.
+  - Fitted instead against the joint's 1.28 mm of cartilage, the atlas bones cannot be seated without turning the forearm's axis volar of the head (matsuki2010 −4 SD). The contact's clearance (2.23 mm) now stands for that shape mismatch.
+  - li2026druj's 1.3 mm is a coronal point distance (0–4.5 mm), not the space the cartilage fills.
+- **The same chapter, "Straightening the elbow".** The geometry is unchanged (bone meets bone 4.65° beyond straight). With the anterior capsule now in the default elbow, the contact first carries force at 3.6° beyond straight in the model's force scan (`real_elbow_round17`; 5.2° before).
+- **A possible lab or chapter paragraph, "Why the elbow hyperextends too easily".**
+  - Ten relaxed men need 3.7, 7.1 and 12.2 N·m to push the elbow 5, 10 and 15° beyond straight (Chen 1986).
+  - The model's bones, capsule and ligaments give 0, 0.13 and 0.77 N·m.
+  - What is missing is the stretched flexors' passive pull, which the elbow's balance does not yet carry.
+- **Glossary** (check `glossary/` first):
+  - **partial-volume effect:** a CT voxel that straddles two tissues reads an intensity between them, so a thin gap between bones reads brighter, and narrower, than it is;
+  - **half-maximum edge:** where the intensity is halfway between a bone's peak and the gap's minimum, the usual estimate of a blurred surface.
+
+## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
+
+- **`appendix/data.md`:** add the committed bone meshes, `models/imaging/multis-invitro/bones/`: 27 PLY files, the humerus, ulna and radius of the nine MULTIS in vitro donors. They are derived from MULTIS (Cleveland Clinic Foundation), CC BY 4.0, with the credit and funding line of `multis-simtk`. The changes made: segmented, smoothed and resampled.
+- **`joints/fitting-to-ct.md`:** the radial styloid beyond the rim is 7.92 ± 1.79 mm on whole bones (n 9), against R24b's 7.23. Ulna − radius is 17.40 ± 2.48 mm, against 18.05. R24b's wrist slabs of donors 005 and 006 cut the styloid off. Quote the new numbers where the chapter quotes R24b's, once the lead takes them into the joint fit.
+- **A section on the pipeline**, for a later chapter on our own meshes. It could cover:
+  - the seeded watershed (why a threshold fails on osteopenic ends);
+  - volume-keeping smoothing;
+  - edge length as the decimation rule;
+  - the ISB frames;
+  - why the hand's distal carpal row is not resolved at 0.6 mm slices.
+- **Glossary** (check `glossary/` first):
+  - **watershed:** a segmentation that floods an image from seed points in order of intensity; regions meet along the darkest surfaces between them;
+  - **marching cubes:** a method that turns a voxel field into a triangle surface at a chosen level;
+  - **Euler characteristic:** vertices − edges + faces; 2 for a closed surface with no handles;
+  - **GH (glenohumeral rotation centre):** the humeral head's centre, here a fitted sphere's.
+
+## From hand round H2f (`reports/hand-h2f.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"How a hand shares a grip"** (new):
+  - In a full power grip on a handle about 5 cm across, the middle finger pushes most (about 37 %), then the index (26 %), the ring (24 %) and the little finger (13 %) (Kong & Lowe 2005, 24 adults).
+  - About half the fingers' force is under the fingertips' segments.
+  - The model's staged hand now presses each finger in these shares; before, it pressed every finger segment equally far, which gave the little finger a quarter of the grip.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - The small hand muscles between the bones (interossei) and the lumbricals are now sized from living adults through the first dorsal interosseous's measured ratio, about 1.6 times their cadaver size. Forearm muscles are about 1.9 times larger in living young adults than in the elderly cadavers measured.
+  - Pushing the index fingertip towards the middle finger is still weak: now the long extensors, not the interossei, run out first.
+- **"What the thumb still lacks"** (new, short):
+  - The thumb's base turns about its own long axis as it opposes. No open study has measured how far each thumb muscle's line passes from that axis, so the model's thumb cannot yet pinch.
+- **Glossary** (check `glossary/` first):
+  - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.

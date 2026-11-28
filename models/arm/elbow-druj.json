@@ -4682,7 +4682,7 @@
   "notch": 0.64,
   "head": 0.64
  },
- "clearance_mm": 2.2223,
+ "clearance_mm": 2.2296,
  "cartilage": {
   "youngs_modulus": 6000000.0,
   "poisson_ratio": 0.4,

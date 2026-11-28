@@ -267,6 +267,11 @@ struct CapsuleSpec {
     posterior_across: Vec<f64>,
     above_line_mm: [f64; 2],
     olecranon_from_tip_mm: f64,
+    /// Joint round 18: the anterior lines of `group` are in the default elbow
+    /// (left out only when `lead_group` replaces them); the posterior lines
+    /// stay in `group`.
+    anterior_default: bool,
+    anterior_default_note: String,
     note: String,
     lead_note: String,
 }
@@ -1193,6 +1198,24 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             ];
         }
     }
+    // Joint round 18 (the lead's decision 2): the anterior capsule resists
+    // hyperextension in the default elbow.
+    let capsule = &seated_spec.capsule;
+    let extra = extra.into_iter().map(|mut ligament| {
+        let anterior = ligament.name.starts_with("capsule_anterior_")
+            && ligament.group.as_deref() == Some(capsule.group.as_str());
+        if capsule.anterior_default && anterior {
+            ligament.group = None;
+            ligament.replaced_by = vec![capsule.lead_group.clone()];
+            ligament.provenance.push(super::provenance(
+                "default",
+                "constructed",
+                &capsule.source,
+                &capsule.anterior_default_note,
+            ));
+        }
+        ligament
+    });
     definition.ligaments.extend(extra);
     let every = vec![
         seated_spec.fan.group.clone(),
