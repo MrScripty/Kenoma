@@ -203,7 +203,9 @@ fn run() -> Result<(), BuildError> {
         }
     }
     if let Some(seated) = atlas.seat().and_then(|seat| seat.ulna_seat()) {
-        let built = ulna.as_ref().map_or(nalgebra::Vector3::zeros(), |u| u.seat());
+        let built = ulna
+            .as_ref()
+            .map_or(nalgebra::Vector3::zeros(), |u| u.seat());
         if (seated - built).norm() > 1e-9 {
             return Err(BuildError::Atlas(format!(
                 "the carpus is seated against the ulnar head moved {seated:?} m, but the ulna's is moved {built:?} m"
