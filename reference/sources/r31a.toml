@@ -1,0 +1,125 @@
+# Research lane R31a (2026-11-28): the radial nerve's drag in the spiral groove, Mihata's
+# protocol and the like-for-like ulnar strain series, and the nerve embedding table
+# (docs/plans/accurate-arm-baseline/reports/r31a-nerve-drag.md). Format: see
+# reference/sources/README.md. Every entry's details were checked against Crossref on
+# 2026-11-28; abstracts were read through PubMed or Europe PMC.
+
+[chen2018radial]
+citation = "Chen WA, Luo TD, Wigton MD, Li Z (2018). Anatomical factors contributing to radial nerve excursion at the brachium: a cadaveric study. The Journal of Hand Surgery (Am) 43(3):288.e1-288.e7."
+doi = "10.1016/j.jhsa.2017.09.023"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29122426&resultType=core"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R31a helper (abstract; the publisher returned 403). 8 paired fresh-frozen upper limbs; sex and age not in the abstract. The radial, median and ulnar nerves were cut at the level of the spiral groove and the cut end pulled at a constant 100 g; excursion is how far the end comes out, relative to the specimen (a measure of available slack, not of physiological sliding). Elbow 0 to 90 deg, lateral intermuscular septum intact and then released. Radial and median excursion rose with elbow flexion and the ulnar fell; flexion to 90 deg gave about 2 times the excursion and flexion with the septum released about 3 times (significant at 0, 60 and 90 deg). Authors: the lateral septum tethers the radial nerve in the arm. A search snippet of the full text (9.6 mm, 2.17 times, at 90 deg) could not be verified and is not taken. A lead."
+
+[duman2021]
+citation = "Duman IG, Davul S, Hallaceli H, Dogramaci Y, Uruc V (2021). Excursion of the median, ulnar and radial nerves during the nerve gliding exercises used in the orthopedic physiotherapy: a cadaveric study. Mustafa Kemal Universitesi Tip Dergisi 12(44):144-148."
+doi = "10.17944/mkutfd.905206"
+url = "https://dergipark.org.tr/en/download/article-file/1669875"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (open on DergiPark)"
+licence_class = "unknown"
+notes = "R31a helper (full text). 10 fresh cadavers (10 right arms), all male, 35-47 y, dissected on the day of death. Radial nerve exposed just above the elbow before its division, the lateral septum not widened; a K-wire in the humerus 5 cm above the medial epicondyle and a vascular clip on the nerve at that level; measured with a tape. Composite motion from the anatomical position to neck lateral flexion, shoulder 90 deg abduction, elbow full extension, full pronation and wrist and finger flexion (the elbow barely moves): radial excursion relative to the humerus 29.75 mm (range 25-36); median 11.37, ulnar 13.5. Quotes wright2005's elbow-site values by motion (shoulder 4.1, elbow 8.8, wrist 0.2, fingers 0.1 mm), second-hand. Not like for like with an elbow curl; a reference only."
+
+[suwannaphisit2021]
+citation = "Suwannaphisit S, Aonsong W, Suwanno P, Chuaychoosakoon C (2021). Location of the radial nerve along the humeral shaft between the prone and lateral decubitus positions at different elbow positions. Scientific Reports 11:17215."
+doi = "10.1038/s41598-021-96458-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8390647/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R31a (full text, Methods and Tables 1-3 read by the lane). 10 fresh-frozen cadavers, 20 limbs, 8 M 2 F, 74.10 +/- 5.74 y; triceps-splitting approach (the nerve's posterior bed opened), digital caliper, goniometer; elbow 0, 30, 60, 90, 120 deg; prone and lateral decubitus. Table 3, lateral epicondyle to the radial nerve at the lateral intermuscular septum (two points on or at the humerus, so a nerve position relative to the humerus), prone: 122.00, 123.21, 124.55, 125.38, 119.92 mm; lateral decubitus: 122.00, 124.94, 125.08, 124.24, 124.71 mm. So the nerve at the septum lies 2.2-3.4 mm further from the epicondyle (proximal) at 90 deg than at 0 deg (our arithmetic, unpaired means). Table 1 (landmark to the nerve's crossing of the posterior shaft, 130.00 to 123.12 mm prone) uses a K-wire in 'the upper part of the olecranon' (Methods) or 'upper olecranon fossa' (Fig. 3): whether the landmark is on the ulna or the humerus is ambiguous, so Table 1 is not taken as a nerve excursion. The printed spreads are labelled SD, but the minima lie 5-9 'SD' below the means (e.g. 122.00 +/- 2.33, minimum 102.27), so the spread type is doubtful (it behaves like an SEM). A printed reference only."
+
+[kasehagen2016]
+citation = "Kasehagen B, Ellis R, Mawston G, Allen S, Hing W (2016). Assessing the reliability of ultrasound imaging to examine radial nerve excursion. Ultrasound in Medicine & Biology 42(7):1651-1659."
+doi = "10.1016/j.ultrasmedbio.2016.02.013"
+url = "https://research.bond.edu.au/en/publications/assessing-the-reliability-of-ultrasound-imaging-to-examine-radial/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R31a helper (abstract). Healthy adults (n, sex, age not in the abstract); ultrasound with frame-by-frame cross-correlation; imaging site not stated. Active and passive wrist flexion and ulnar deviation with the forearm supinated or pronated: radial nerve excursion 0.41-4.03 mm with wrist flexion and 0.28-2.91 mm with ulnar deviation; supination 1.41 +/- 0.32 against pronation 1.06 +/- 0.31 mm (SD); ICC 0.63-0.86. The only in vivo radial nerve sliding study found; no elbow motion. A lead."
+
+[kasehagen2018]
+citation = "Kasehagen B, Ellis R, Pope R, Russell N, Hing W (2018). Assessing the reliability of ultrasound imaging to examine peripheral nerve excursion: a systematic literature review. Ultrasound in Medicine & Biology 44(1):1-13."
+doi = "10.1016/j.ultrasmedbio.2017.08.1886"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29100792&resultType=core"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R31a helper (abstract). A systematic review of ultrasound nerve-excursion reliability; it lists no radial nerve study with elbow motion. Registered to record that the search for in vivo radial nerve sliding with elbow flexion found nothing."
+
+[qawasmi2023rn]
+citation = "Qawasmi F, Dasari SP, Safadi H, Yari SS, Grindel SI (2023). Is the radial groove a myth? Is the radial nerve in direct contact with the posterior humerus? Surgical and Radiologic Anatomy 45(5):581-586."
+doi = "10.1007/s00276-023-03134-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:36964778&resultType=core"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R31a helper (abstract). 18 fresh-frozen specimens, triceps-splitting approach. The radial nerve lay directly on the periosteum of the posterior humerus in 56 % and on a layer of medial-head fibres in 44 %; 89 % had no visible or palpable groove. Taken (R31a, qualitative): the nerve's deep side in the spiral-groove stretch is bone or the medial head next to its origin, not the lateral head. A lead. Id suffix rn because qawasmi2023 may be wanted for another paper of the group."
+
+[mihata2019]
+citation = "Mihata T, Akeda M, Kunzler M, McGarry MH, Neo M, Lee TQ (2019). Ulnar collateral ligament insufficiency affects cubital tunnel syndrome during throwing motion: a cadaveric biomechanical study. Journal of Shoulder and Elbow Surgery 28(9):1758-1763."
+doi = "10.1016/j.jse.2019.02.009"
+url = "https://pubmed.ncbi.nlm.nih.gov/31053390/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R31a (abstract). The same group and elbow-testing system as mihata2025. 8 fresh-frozen upper limbs; simulated late cocking to acceleration with 2 N m of valgus torque; ulnar nerve length and strain at several elbow angles. Maximum ulnar nerve strain at 90 deg of elbow flexion 3.9 +/- 0.9 % with the UCL intact and 6.8 +/- 0.7 % after transection (spread type not stated in the abstract; the group reports SEM in mihata2025). Not pooled with mihata2025 (throwing posture, valgus torque, a strain at one angle rather than a change from extension). A lead; its full text might give an intact series in the same rig."
+
+[aoki2005]
+citation = "Aoki M, Takasaki H, Muraki T, Uchiyama E, Murakami G, Yamashita T (2005). Strain on the ulnar nerve at the elbow and wrist during throwing motion. The Journal of Bone and Joint Surgery (Am) 87(11):2508-2514."
+doi = "10.2106/JBJS.D.02989"
+url = "https://pubmed.ncbi.nlm.nih.gov/16264128/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R31a (abstract; Crossref lists only the first author, PubMed all six). 7 fresh-frozen transthoracic specimens fixed upright (plexus intact); four throwing phases simulated passively; in each the elbow flexed 45 -> 90 -> 120 deg -> maximum; caliper and a strain gauge at the proximal cubital tunnel and the proximal Guyon canal (gauge type and length not in the abstract). Largest movement at the cubital tunnel 12.4 +/- 2.4 mm (wind-up, maximum flexion); largest strain 13.1 +/- 6.1 % (early acceleration, maximum flexion); Guyon about two-thirds of the movement and half of the strain. Not pooled with mihata2025 (range starts at 45 deg, gauge unknown, shoulder postures). A lead."
+
+[caetano2017pt]
+citation = "Caetano EB, Vieira LA, Sprovieri FAA, Petta GC, Nakasone MT, Serafim BLC (2017). Anatomical variations of pronator teres muscle: predispositional role for nerve entrapment. Revista Brasileira de Ortopedia (English edition) 52(2):169-175."
+doi = "10.1016/j.rboe.2017.02.003"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC5380802&resultType=core"
+read = "abstract"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0 (numbers only)"
+licence_class = "non-commercial"
+notes = "R31a (abstract, Europe PMC). 100 cadaver upper limbs (the abstract gives 46 male and 4 female cadavers, 28-77 y; preparation not stated). Both heads of pronator teres present in 86: the median nerve passed between them in 72, through the ulnar head in 11 and behind both in 3, never through the humeral head. Ulnar head absent in 14: the nerve passed behind the humeral head in 11 and through it in 3. Ulnar head little developed (a fibrous band from the coronoid with a distal muscle part) in 17. Taken (R31a): the embedding table's 'between the heads of pronator teres' is the modal course (72 of 100 limbs). Id suffix pt because caetano2020 and caetano2020rb are other papers of the group."
+
+[sharma2022pt]
+citation = "Sharma N, Pandit R, Subedi S (2022). Median nerve passing below the ulnar head of pronator teres in cadavers of a medical college in Western Nepal: a descriptive cross-sectional study. Journal of Nepal Medical Association 60(245):31-34."
+doi = "10.31729/jnma.7230"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC9157673&resultType=core"
+read = "abstract"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R31a (abstract). 54 prosected upper limbs (sex, age and preparation not in the abstract): the median nerve passed between the two heads of pronator teres in 50 (92.6 %) and below the ulnar head in 4 (7.4 %, 95 % CI 0.4-14.4). A second modern series agreeing with gray1918 p. 938 and olewnik2018 (74 % between the heads, 26 % under them)."
+
+[patel1998]
+citation = "Patel VV, Heidenreich FP, Bindra RR, Yamaguchi K, Gelberman RH (1998). Morphologic changes in the ulnar nerve at the elbow with flexion and extension: a magnetic resonance imaging study with 3-dimensional reconstruction. Journal of Shoulder and Elbow Surgery 7(4):368-374."
+doi = "10.1016/s1058-2746(98)90025-8"
+url = "https://pubmed.ncbi.nlm.nih.gov/9752646/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R31a (abstract). Fresh cadavers (n not in the abstract), MRI in full extension, 90 deg and full flexion, 1 mm slices reconstructed in 3-D. The ulnar nerve follows a tortuous course in full extension and becomes progressively linear with flexion, shifts anteriorly in the cubital tunnel and flattens against the medial epicondyle. Taken (qualitative): mihata2025's negative strains in extension (chords shorter than the harvested length) are a slack, wavy nerve straightening, which a model line with no waviness cannot show. A lead."
+
+[hasegawa2022]
+citation = "Hasegawa H, Omokawa S, Nakanishi Y, Nakano K, Nagashima M, Sananpanich K, Kawamura K, Mahakkanukrauh P, Tanaka Y (2022). Dynamic analysis of the ulnar nerve and cubital tunnel morphology using ultrasonography: a cadaveric study. Journal of Shoulder and Elbow Surgery 31(11):2322-2327."
+doi = "10.1016/j.jse.2022.05.026"
+url = "https://pubmed.ncbi.nlm.nih.gov/35817372/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R31a (abstract). 10 fresh cadavers, an ultrasound probe fixed to the ulna; at 30, 60, 90 and 120 deg of flexion the Osborne band to trochlea and nerve to trochlea distances fell and the nerve flattened (significant from 60 deg). Cross-sectional only, no strain or excursion; recorded as the nearest cadaver imaging study of the cubital segment. A lead."
