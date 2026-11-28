@@ -1,7 +1,9 @@
 """R37a: muscle architecture beyond holzbaur2005's second-hand table.
 
 Run from the repository root with `python3 -I tools/research/r37a/r37a_architecture.py`.
-Reads only committed files, plus one local, git-ignored table (riem2026 Table 3, CC BY-NC-ND,
+Reads only committed files (the six series this lane read through our derived table
+reference/measurements/b_r37a_series_at_2p7um.csv, built by derive_series.py from the lane's
+local transcriptions), plus one local, git-ignored table (riem2026 Table 3, CC BY-NC-ND,
 kept out of git by the licence rule) for section 4. Prints every number the report
 (docs/plans/accurate-arm-baseline/reports/r37a-architecture.md) quotes and checks them against
 the values written in the report; exits 1 on any mismatch.
@@ -28,7 +30,6 @@ import tomllib
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 M = ROOT / "reference" / "measurements"
 S_MODEL = 2.7
-LIEBER_S = 2.2  # lieber1990, lieber1992 (Methods p. 789); jacobson1992 by its Methods' reference (derived)
 
 
 def rows(name):
@@ -58,11 +59,16 @@ def pool(ss):
 
 
 # ---------------------------------------------------------------- inputs
-L92 = {r["abbreviation_as_printed"]: r for r in rows("b_lieber1992_table1_forearm_architecture_r37a.csv")}
-JAC = {r["abbreviation_as_printed"]: r for r in rows("b_jacobson1992_table1_thumb_extrinsic_architecture.csv")}
-FRI = {r["muscle"]: r for r in rows("b_friden2001deltoid_table2_deltoid_triceps_architecture.csv")}
-VIL = {r["muscle"]: r for r in rows("b_viladieguez2026_table1_shoulder_architecture.csv")}
-LAN = rows("b_langenderfer2006_table2_external_rotator_architecture.csv")
+# The six series this lane read are committed only as our derived table (each series at 2.7 um
+# with its SD; built from the lane's local, git-ignored transcriptions by derive_series.py).
+D = rows("b_r37a_series_at_2p7um.csv")
+L92 = {r["row_key"]: r for r in D if r["source_id"] == "lieber1992"}
+JAC = {r["row_key"]: r for r in D if r["source_id"] == "jacobson1992"}
+FRI = {r["row_key"]: r for r in D if r["source_id"] == "friden2001deltoid"}
+VIL = {r["row_key"]: r for r in D if r["source_id"] == "viladieguez2026"}
+LAN = [r for r in D if r["source_id"] == "langenderfer2006"]
+LLE = {r["row_key"]: r for r in D if r["source_id"] == "llewellyn2008"}
+L0, SD = "optimal_fibre_length_cm_at_2p7um", "sd_cm_at_2p7um"
 WCF = {r["muscle"]: r for r in rows("b_ward2006cuff_table1_rotator_cuff_architecture.csv")}
 MAT = {r["muscle"]: r for r in rows("b_mathewson2014_table1_human_rotator_cuff_architecture.csv")}
 MIR = {r["muscle_as_printed"]: r for r in rows("b_mirakhorlo2016_table2_forearm_muscle_architecture.csv")}
@@ -71,38 +77,32 @@ MUR = {r["muscle"]: r for r in rows("a_murray2000_table2_elbow_muscle_summary.cs
 SPEC = {m["name"]: m for m in tomllib.load(open(ROOT / "models" / "arm" / "spec.toml", "rb"))["muscles"]}
 
 
-def lieber(ab, s=LIEBER_S):
-    r = L92[ab]
-    n = int(r["n"])
-    k = S_MODEL / s
-    return float(r["fibre_length_mm"]) / 10 * k, float(r["fibre_length_sem_mm"]) / 10 * k * math.sqrt(n), n
+def triple(r):
+    return float(r[L0]), float(r[SD]), int(r["n"])
+
+
+def lieber(ab):
+    return triple(L92[ab])
 
 
 def lieber_ed():
-    parts = [(float(L92[a]["fibre_length_mm"]) / 10 * S_MODEL / LIEBER_S, float(L92[a]["pcsa_cm2"]))
-             for a in ("EDC I", "EDC M", "EDC R", "EDC S")]
-    sds = [(float(L92[a]["fibre_length_sem_mm"]) / 10 * S_MODEL / LIEBER_S * math.sqrt(int(L92[a]["n"])),
-            float(L92[a]["pcsa_cm2"])) for a in ("EDC I", "EDC M", "EDC R", "EDC S")]
-    n = sum(int(L92[a]["n"]) for a in ("EDC I", "EDC M", "EDC R", "EDC S")) / 4  # mean compartment n (derived)
-    return reduce(parts), reduce(sds), n
+    slips = [L92[a] for a in ("EDC I", "EDC M", "EDC R", "EDC S")]
+    m = reduce([(float(r[L0]), float(r["pcsa_cm2"])) for r in slips])
+    sd = reduce([(float(r[SD]), float(r["pcsa_cm2"])) for r in slips])
+    n = sum(int(r["n"]) for r in slips) / 4  # mean compartment n (derived)
+    return m, sd, n
 
 
 def jac(ab):
-    r = JAC[ab]
-    k = S_MODEL / LIEBER_S
-    return float(r["fibre_length_mm"]) / 10 * k, float(r["fibre_length_sd_mm"]) / 10 * k, int(r["n"])
+    return triple(JAC[ab])
 
 
 def fri(m):
-    r = FRI[m]
-    k = S_MODEL / 2.5
-    n = int(r["n_fibre_length"])
-    return float(r["fibre_length_mm"]) / 10 * k, float(r["fibre_length_sem_mm"]) / 10 * k * math.sqrt(n), n
+    return triple(FRI[m])
 
 
 def vil(m):
-    r = VIL[m]
-    return float(r["normalised_fibre_length_mm"]) / 10, float(r["normalised_fibre_length_se_mm"]) / 10 * math.sqrt(12), 12
+    return triple(VIL[m])
 
 
 def mir(*names):
@@ -114,10 +114,10 @@ def rug(*names):
     return reduce([(float(RUG[n]["optimal_fascicle_length_cm"]), float(RUG[n]["pcsa_cm2"])) for n in names])
 
 
-def lan(muscle, col="optimal_fascicle_length_cm", sdcol="optimal_fascicle_length_sd_cm", scale=S_MODEL / 2.8):
+def lan(muscle):
     rs = [r for r in LAN if r["muscle"] == muscle]
-    m = reduce([(float(r[col]) * scale, float(r["pcsa_cm2"])) for r in rs])
-    sd = reduce([(float(r[sdcol]) * scale, float(r["pcsa_cm2"])) for r in rs])
+    m = reduce([(float(r[L0]), float(r["pcsa_cm2"])) for r in rs])
+    sd = reduce([(float(r[SD]), float(r["pcsa_cm2"])) for r in rs])
     return m, sd, 10
 
 
@@ -233,9 +233,8 @@ for m, op in (("supraspinatus", "supraspinatus"), ("infraspinatus", "infraspinat
     if lr:  # sensitivity only: fixed, excised fascicles, posture assumed (judged not like for like)
         la = reduce([(float(r["sarcomere_length_um"]), float(r["pcsa_cm2"])) for r in lr])
         print(f"  (langenderfer2006 {la:.3f} um; with it {(sl * 22 + la * 10) / 32:.3f} um)")
-LLE = rows("h_llewellyn2008_text_extensor_digitorum_sarcomere.csv")
-flex = sum(float(r["value_um"]) for r in LLE[:3]) / 3
-ext = sum(float(r["value_um"]) for r in LLE[3:]) / 3
+flex = float(LLE["fingers fully flexed"]["sarcomere_length_um"])
+ext = float(LLE["fingers fully extended"]["sarcomere_length_um"])
 print(f"extensor digitorum in vivo (llewellyn2008, 3 adults): fingers flexed {flex:.2f} um ({flex / S_MODEL:.2f}), extended {ext:.2f} um ({ext / S_MODEL:.2f})")
 
 # ---------------------------------------------------------------- section 4: volumes (riem2026 against holzbaur2007vol)

@@ -1,7 +1,0 @@
-quantity,subject,value_um,sem_um,trials,posture,population,method,locator,source_id
-extensor digitorum sarcomere length,1,3.15,0.03,12,fingers fully flexed; forearm and wrist braced (angles not stated),3 healthy adults (sex and age not reported),second-harmonic microendoscopy (350 um probe) in the proximal extensor digitorum,"Results text and Fig. 4 legend (pages 3-4 of the 9-page laboratory PDF; printed pp. 786-787)",llewellyn2008
-extensor digitorum sarcomere length,2,3.39,0.01,17,as above,as above,as above,as above,llewellyn2008
-extensor digitorum sarcomere length,3,3.25,0.05,11,as above,as above,as above,as above,llewellyn2008
-extensor digitorum sarcomere length,1,2.97,0.03,10,fingers fully extended; forearm and wrist braced (angles not stated),as above,as above,as above,llewellyn2008
-extensor digitorum sarcomere length,2,3.24,0.02,10,as above,as above,as above,as above,llewellyn2008
-extensor digitorum sarcomere length,3,3.12,0.02,7,as above,as above,as above,as above,llewellyn2008

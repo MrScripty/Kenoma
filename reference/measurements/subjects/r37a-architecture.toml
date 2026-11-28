@@ -3,7 +3,7 @@
 
 [jacobson1992]
 source = "jacobson1992"
-tables = ["b_jacobson1992_table1_thumb_extrinsic_architecture"]
+tables = ["b_r37a_series_at_2p7um"]
 provenance = "primary"
 read = "full"
 n_subjects = "not reported"
@@ -25,7 +25,7 @@ basis = "Methods p. 805 and Table I p. 806 of the scanned laboratory PDF through
 
 [friden2001deltoid]
 source = "friden2001deltoid"
-tables = ["b_friden2001deltoid_table2_deltoid_triceps_architecture", "k_multi_triceps_r14a"]
+tables = ["b_r37a_series_at_2p7um", "k_multi_triceps_r14a"]
 provenance = "primary"
 read = "full"
 n_subjects = 10
@@ -47,7 +47,7 @@ basis = "Methods pp. 148-149 and Table 2 p. 151 of the laboratory PDF through th
 
 [viladieguez2026]
 source = "viladieguez2026"
-tables = ["b_viladieguez2026_table1_shoulder_architecture"]
+tables = ["b_r37a_series_at_2p7um"]
 provenance = "primary"
 read = "full"
 n_subjects = 12
@@ -69,7 +69,7 @@ basis = "Methods and Table 1 of the PMC author manuscript (PMC13814345), read 20
 
 [langenderfer2006]
 source = "langenderfer2006"
-tables = ["b_langenderfer2006_table2_external_rotator_architecture"]
+tables = ["b_r37a_series_at_2p7um"]
 provenance = "primary"
 read = "full"
 n_subjects = 10
@@ -91,7 +91,7 @@ basis = "Methods and Table 2 of the PMC author manuscript (PMC1540460), read 202
 
 [llewellyn2008]
 source = "llewellyn2008"
-tables = ["h_llewellyn2008_text_extensor_digitorum_sarcomere"]
+tables = ["b_r37a_series_at_2p7um"]
 provenance = "primary"
 read = "full"
 n_subjects = 3

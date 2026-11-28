@@ -4200,7 +4200,7 @@ basis = "Methods p. 1069 and Table 2 p. 1071 read 2026-11-28 (R26a) in the labor
 
 [lieber1992]
 source = "lieber1992"
-tables = ["b_lieber1992_table1_pt_pl_fibre_length", "b_lieber1992_table1_forearm_architecture_r37a"]
+tables = ["b_lieber1992_table1_pt_pl_fibre_length", "b_r37a_series_at_2p7um"]
 provenance = "primary"
 read = "full"
 n_subjects = 18
