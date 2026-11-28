@@ -49,7 +49,7 @@ read = "abstract"
 verified = "2026-11-28"
 licence = "closed (Elsevier); numbers only"
 licence_class = "closed"
-notes = "17 elbows, quantitative 3-D CT. The plane of the radial head's articular surface lies 0.8 mm proximal of the coronoid's central ridge and 0.9 mm proximal of the lateral edge of the coronoid's articular surface; 'substantial variability', SD not in the abstract. Joint round 15's head-coronoid relation (0.57 +/- 0.74 mm with vanriet2007) uses it (proposed in joint-round13.md, registered here by R24a). Full text on the data-request list."
+notes = "17 elbows, quantitative 3-D CT. The plane of the radial head's articular surface lies 0.8 mm proximal of the coronoid's central ridge and 0.9 mm proximal of the lateral edge of the coronoid's articular surface; 'substantial variability', SD not in the abstract. Method (R24b's helper, abstract and baxi2025): 17 CTs; in the forearm's anatomic coronal plane, a 2-D image bisecting the radial head's joint surface; distances from the plane of the head's joint surface to parallel planes through the coronoid's most proximal point (its central ridge) and the lateral edge of its articular surface; baxi2025 quotes the SD as under 1 mm; the elbow's position is not reported. R24b reads it on MULTIS CT as the coronoid tip against a plane fitted to the head's proximal rim. Joint round 15's head-coronoid relation (0.57 +/- 0.74 mm with vanriet2007) uses it (proposed in joint-round13.md, registered here by R24a). Full text on the data-request list."
 
 [vanriet2007]
 citation = "van Riet RP, van Glabbeek F, de Weerdt W, Oemar J, Bortier H (2007). Validation of the lesser sigmoid notch of the ulna as a reference point for accurate placement of a prosthesis for the head of the radius. Journal of Bone and Joint Surgery (British) 89-B(3):413-416."
@@ -100,3 +100,24 @@ verified = "2026-11-28"
 licence = "closed (Elsevier); numbers only"
 licence_class = "closed"
 notes = "69 patients, both wrists, standard PA radiographs: ulnar styloid length 4.4 (1.2) mm; styloid-capitate ratio 0.18 (0.05). R24a."
+
+# R24b (reports/r24b-multis-elbow-wrist.md); read by R24b's research helper unless the note says otherwise.
+
+[mariotti2004]
+citation = "Mariotti V, Facchini F, Belcastro MG (2004). Enthesopathies - proposal of a standardized scoring method and applications. Collegium Antropologicum 28(1):145-159."
+url = "https://hrcak.srce.hr/26935"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (open on hrcak.srce.hr); numbers only"
+licence_class = "unknown"
+notes = "96 male skeletons of known age (late 19th to early 20th century; 20-29 y about 48, 30-39 y about 25, over 40 y 15). Triceps insertion on the ulna, any enthesophyte: right 4.2 %, 8.3 %, 33.3 % by age class (p 0.005); grade 2-3 (1 mm or more): 2.1 %, 0 %, 20 %. An age dose-response in a minority, mm-sized; the triceps inserts about 11 mm distal of the olecranon's tip (barco2017), so a spur grows from the olecranon's back, not its apex. R24b: age does not explain the olecranon's projection."
+
+[baxi2025]
+citation = "Baxi, Ahn, Congiusta, DalCortivo, Vosbikian, Ahmed (2025). Evaluation of the proximal radio-ulnar joint anatomy as a marker for radial head arthroplasty. SurgiColl 3(2)."
+doi = "10.58616/001c.130861"
+url = "https://doi.org/10.58616/001c.130861"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "50 AP elbow radiographs (37 M, 13 F, 40 +/- 16 y), elbow straight and supinated: the coronoid stands 2.2 +/- 1.5 mm proximal of the radial head's equator (range -2.6 to 5.2). Quotes doornberg2006's SD as 'less than 1 mm' (reliability 0.91 and 0.79). A radiographic, not a 3-D, rule; R24b compares it with the MULTIS coronoid against the head's rim plane. Bibliographic details checked against Crossref on 2026-11-28 (surnames only)."

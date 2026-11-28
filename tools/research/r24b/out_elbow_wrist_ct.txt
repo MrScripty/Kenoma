@@ -1,0 +1,75 @@
+arm | meta | olecranon_beyond_head_top_on_ulna_axis | coronoid_beyond_head_top_on_ulna_axis | coronoid_beyond_head_plane_doornberg | head_plane_tilt_deg | notch_arc_deg | notch_tip_to_tip_mm | olecranon_tip_from_flexion_axis | olecranon_tip_angle_deg | coronoid_tip_from_flexion_axis | coronoid_tip_angle_deg | flexion_axis_to_forearm_axis_deg | trochlear_groove_radius | capitellum_sphere_radius | capitellum_axis_radius_median | flexion_axis_rms_mm | rotation_proxy_deg | radius_m1_extent | ulna_m1_extent
+MULTIS 004 | F, 56 y, 157.5 cm | 29.44 | -2.04 | -1.98 | 10.10 | 186.72 | 22.88 | 30.14 | -116.45 | 13.32 | 34.30 | 86.34 | 9.16 | 11.51 | 11.45 | 1.42 | 22.13 | 219.59 | 236.86
+MULTIS 005 | M, 65 y, 162.6 cm | 28.77 | -0.78 | -1.08 | 7.55 | 175.43 | 26.19 | 15.71 | -146.01 | 14.62 | 21.44 | 89.40 | 9.70 | 11.19 | 13.12 | 1.54 | 18.40 | 239.65 | 261.52
+MULTIS 006 | M, 55 y, 177.8 cm | 32.35 | -3.36 | -3.10 | 6.99 | 177.47 | 27.76 | 17.15 | -141.30 | 15.55 | 25.94 | 89.95 | 10.87 | 12.19 | 14.10 | 1.36 | 70.11 | 237.36 | 259.52
+MULTIS 007 | F, 55 y, 157.5 cm | 27.21 | -1.73 | -1.11 | 10.90 | 201.83 | 23.11 | 17.24 | -142.01 | 12.69 | 26.84 | 88.04 | 8.39 | 9.94 | 10.29 | 1.67 | 60.68 | 222.82 | 238.25
+MULTIS 008 | F, 62 y, 180.3 cm | 31.42 | -2.19 | -1.50 | 10.57 | 195.47 | 28.95 | 22.34 | -131.02 | 15.30 | 27.75 | 87.82 | 11.32 | 11.20 | 12.73 | 1.98 | 55.73 | 269.06 | 291.46
+MULTIS 009 | M, 44 y, 188.0 cm | 29.98 | -1.91 | -4.14 | 2.39 | 188.39 | 27.01 | 19.08 | -138.58 | 15.33 | 37.31 | 84.07 | 11.27 | 13.39 | 13.17 | 1.52 | 36.08 | 272.07 | 286.75
+MULTIS 010 | F, 44 y, 145.0 cm | 27.92 | -3.27 | -3.18 | 9.97 | 194.35 | 21.98 | 20.20 | -131.43 | 12.30 | 30.66 | 87.65 | 9.16 | 9.33 | 10.54 | 1.77 | 111.85 | 219.55 | 235.63
+MULTIS 011 | M, 46 y, 177.8 cm | 30.89 | -3.72 | -3.59 | 6.64 | 195.78 | 28.47 | 17.90 | -144.82 | 14.66 | 39.10 | 88.52 | 8.94 | 11.45 | 12.77 | 1.26 | 104.06 | 271.14 | 288.08
+MULTIS 012 | M, 39 y, 198.1 cm | 30.06 | -1.89 | -2.07 | 7.00 | 190.80 | 28.17 | 19.78 | -135.42 | 15.83 | 39.65 | 81.15 | 10.11 | 13.05 | 14.12 | 1.09 | 85.41 | 283.57 | 299.15
+atlas (seated) | M, 22 y, 172.8 cm (nagaoka2002) | 22.86 | 1.07 | -0.08 | 5.64 | 187.28 | 25.56 | 16.63 | -136.26 | 13.42 | 40.98 | 79.84 | 8.31 | 10.05 | 10.83 | 0.75 | 18.06 | 237.49 | 255.08
+
+distal ends along the radius's distal-shaft axis, jr13 rule / neck rule: ulnar styloid beyond dome | variance | radial styloid beyond rim | ulnar styloid beyond dome along the ulna's own axis
+MULTIS 004 | 0.40 | +3.38 | 6.59 | 0.25 || 5.09 | +3.38 | 6.59 | 0.25
+    stop150_merge330: 0.46 | +3.47 | 6.31 | 0.43 || 5.11 | +3.49 | 6.31 | 0.00
+    stop250_merge330: 5.04 | +1.92 | 8.41 | 4.50 || 5.26 | +1.92 | 8.41 | 2.04
+    stop200_merge280: 0.40 | +3.38 | 6.59 | 0.25 || 5.09 | +3.38 | 6.59 | 0.25
+    stop200_merge400: 0.40 | +3.38 | 6.59 | 0.25 || 5.09 | +3.38 | 6.59 | 0.25
+MULTIS 005 | 5.60 | -1.03 | 4.94 | 5.84 || 5.10 | +0.11 | 4.94 | 4.69
+    stop150_merge330: 5.55 | -0.69 | 5.00 | 5.73 || 6.02 | -0.69 | 5.00 | 5.73
+    stop250_merge330: 5.62 | +0.17 | 5.50 | 5.31 || 5.12 | +0.74 | 5.50 | 4.16
+    stop200_merge280: 5.60 | -1.03 | 4.94 | 5.84 || 5.10 | +0.11 | 4.94 | 4.69
+    stop200_merge400: 5.60 | -1.03 | 4.94 | 5.84 || 5.10 | +0.11 | 4.94 | 4.69
+MULTIS 006 | 2.61 | -0.51 | 6.87 | 2.51 || 2.61 | -0.51 | 6.87 | 1.65
+    stop150_merge330: 3.04 | -0.45 | 6.66 | 2.84 || 3.02 | -0.45 | 6.66 | 1.56
+    stop250_merge330: 2.63 | -0.97 | 6.80 | 2.58 || 2.63 | -0.48 | 6.80 | 1.64
+    stop200_merge280: 2.61 | -0.51 | 6.87 | 2.51 || 2.61 | -0.51 | 6.87 | 1.65
+    stop200_merge400: 2.61 | -0.51 | 6.87 | 2.51 || 2.61 | -0.51 | 6.87 | 1.65
+MULTIS 007 | 0.00 | -4.20 | 5.43 | 0.10 || 0.74 | -4.20 | 5.43 | 0.48
+    stop150_merge330: 0.00 | -4.26 | 5.34 | 0.12 || 0.44 | -4.26 | 5.34 | 0.64
+    stop250_merge330: 0.07 | -4.18 | 5.33 | 0.01 || 0.57 | -4.20 | 5.33 | 0.41
+    stop200_merge280: 0.00 | -4.20 | 5.43 | 0.10 || 0.74 | -4.20 | 5.43 | 0.48
+    stop200_merge400: 0.00 | -4.20 | 5.43 | 0.10 || 0.74 | -4.20 | 5.43 | 0.48
+MULTIS 008 | 4.64 | +1.44 | 7.36 | 4.18 || 2.39 | +1.47 | 7.36 | 2.34
+    stop150_merge330: 4.42 | +0.99 | 7.41 | 4.63 || 3.46 | +1.03 | 7.41 | 2.84
+    stop250_merge330: 4.81 | +2.42 | 8.34 | 4.62 || 2.41 | +2.43 | 8.34 | 2.31
+    stop200_merge280: 4.64 | +1.44 | 7.36 | 4.18 || 2.39 | +1.47 | 7.36 | 2.34
+    stop200_merge400: 4.64 | +1.44 | 7.36 | 4.18 || 2.39 | +1.47 | 7.36 | 2.34
+MULTIS 009 | 2.87 | -5.40 | 9.66 | 2.93 || 2.90 | -5.40 | 9.66 | 3.01
+    stop150_merge330: 3.07 | -5.48 | 10.70 | 3.19 || 2.80 | -5.37 | 10.70 | 3.28
+    stop250_merge330: 2.92 | -4.22 | 9.44 | 3.01 || 2.93 | -4.22 | 9.44 | 3.34
+    stop200_merge280: 2.87 | -5.40 | 9.66 | 2.93 || 2.90 | -5.40 | 9.66 | 3.01
+    stop200_merge400: 2.87 | -5.40 | 9.66 | 2.93 || 2.90 | -5.40 | 9.66 | 3.01
+MULTIS 010 | 1.95 | -1.43 | 6.59 | 1.09 || 1.26 | -0.95 | 6.59 | 0.98
+    stop150_merge330: 1.86 | -1.28 | 6.67 | 1.16 || 1.33 | -1.11 | 6.67 | 0.95
+    stop250_merge330: 2.05 | -1.41 | 6.87 | 0.98 || 1.18 | -0.93 | 6.87 | 1.09
+    stop200_merge280: 1.95 | -1.43 | 6.59 | 1.09 || 1.26 | -0.95 | 6.59 | 0.98
+    stop200_merge400: 1.95 | -1.43 | 6.59 | 1.09 || 1.26 | -0.95 | 6.59 | 0.98
+MULTIS 011 | 2.53 | -2.28 | 9.09 | 2.79 || 0.74 | -2.24 | 9.09 | 0.16
+    stop150_merge330: 2.21 | -2.66 | 8.65 | 2.84 || 0.81 | -2.63 | 8.65 | 0.11
+    stop250_merge330: 2.57 | -1.94 | 8.73 | 3.00 || 1.31 | -1.91 | 8.73 | 0.11
+    stop200_merge280: 2.53 | -2.28 | 9.09 | 2.79 || 0.74 | -2.24 | 9.09 | 0.16
+    stop200_merge400: 2.53 | -2.28 | 9.09 | 2.79 || 0.74 | -2.24 | 9.09 | 0.16
+MULTIS 012 | 3.89 | -0.17 | 8.55 | 3.29 || 3.66 | +0.40 | 8.55 | 3.29
+    stop150_merge330: 3.95 | +0.82 | 8.50 | 2.79 || 3.78 | +0.92 | 8.50 | 2.91
+    stop250_merge330: 3.79 | +0.69 | 7.82 | 3.25 || 3.74 | +0.78 | 7.82 | 3.25
+    stop200_merge280: 3.89 | -0.17 | 8.55 | 3.29 || 3.66 | +0.40 | 8.55 | 3.29
+    stop200_merge400: 3.89 | -0.17 | 8.55 | 3.29 || 3.66 | +0.40 | 8.55 | 3.29
+atlas (seated) | 2.08 | +2.77 | 7.72 | 0.44 || 3.62 | +2.65 | 7.72 | 0.59
+atlas along the seated forearm axis | 0.00 | +4.16 | 5.76 | nan || 0.00 | +4.16 | 5.76 | nan
+Andreassen 1, own distal-shaft axis | 1.29 | -0.58 | 8.15 | nan || 0.00 | -0.58 | 8.15 | nan
+Andreassen 1, radius frame z | 1.30 | -0.51 | 8.30 | nan || 0.00 | -0.51 | 8.30 | nan
+Andreassen 2, own distal-shaft axis | 1.96 | -0.86 | 6.56 | nan || 1.90 | -0.81 | 6.56 | nan
+Andreassen 2, radius frame z | 2.00 | -0.71 | 6.47 | nan || 1.93 | -0.65 | 6.47 | nan
+Andreassen 3, own distal-shaft axis | 2.51 | -0.87 | 5.47 | nan || 0.29 | -0.83 | 5.47 | nan
+Andreassen 3, radius frame z | 2.94 | -1.46 | 6.73 | nan || 0.91 | -1.27 | 6.73 | nan
+MULTIS 004: regions joined {'elbow': {'humerus': 7, 'ulna': 3, 'radius': 3}, 'wrist': {'radius': 8, 'ulna': 8}}, shaft sections {'radius': 22, 'ulna': 22}, capitellum points 669, head rim rms 0.19 mm
+MULTIS 005: regions joined {'elbow': {'humerus': 11, 'ulna': 8, 'radius': 8}, 'wrist': {'radius': 7, 'ulna': 7}}, shaft sections {'radius': 29, 'ulna': 29}, capitellum points 621, head rim rms 0.28 mm, with jr6 labels {'olecranon_beyond_head_top_on_ulna_axis': 28.482205025606333, 'coronoid_beyond_head_top_on_ulna_axis': -1.0717649996875163, 'notch_arc_deg': 171.71249237308874, 'trochlear_groove_radius': 9.334375122617086}
+MULTIS 006: regions joined {'elbow': {'humerus': 2, 'ulna': 1, 'radius': 1}, 'wrist': {'radius': 2, 'ulna': 2}}, shaft sections {'radius': 26, 'ulna': 26}, capitellum points 657, head rim rms 0.24 mm, with jr6 labels {'olecranon_beyond_head_top_on_ulna_axis': 32.304560100560025, 'coronoid_beyond_head_top_on_ulna_axis': -2.715331837863107, 'notch_arc_deg': 174.53638945966605, 'trochlear_groove_radius': 10.524378694682532}
+MULTIS 007: regions joined {'elbow': {'humerus': 3, 'ulna': 4, 'radius': 4}, 'wrist': {'radius': 5, 'ulna': 5}}, shaft sections {'radius': 23, 'ulna': 23}, capitellum points 659, head rim rms 0.23 mm, with jr6 labels {'olecranon_beyond_head_top_on_ulna_axis': 26.363373018275126, 'coronoid_beyond_head_top_on_ulna_axis': 0.2669751875441118, 'notch_arc_deg': 189.77660932809613, 'trochlear_groove_radius': 7.784867378084522}
+MULTIS 008: regions joined {'elbow': {'humerus': 1, 'ulna': 4, 'radius': 4}, 'wrist': {'radius': 6, 'ulna': 6}}, shaft sections {'radius': 33, 'ulna': 33}, capitellum points 644, head rim rms 0.20 mm
+MULTIS 009: regions joined {'elbow': {'humerus': 6, 'ulna': 5, 'radius': 5}, 'wrist': {'radius': 3, 'ulna': 3}}, shaft sections {'radius': 33, 'ulna': 33}, capitellum points 796, head rim rms 0.37 mm
+MULTIS 010: regions joined {'elbow': {'humerus': 1, 'ulna': 4, 'radius': 4}, 'wrist': {'radius': 5, 'ulna': 5}}, shaft sections {'radius': 21, 'ulna': 21}, capitellum points 550, head rim rms 0.16 mm
+MULTIS 011: regions joined {'elbow': {'humerus': 0, 'ulna': 2, 'radius': 2}, 'wrist': {'radius': 4, 'ulna': 4}}, shaft sections {'radius': 33, 'ulna': 33}, capitellum points 675, head rim rms 0.25 mm
+MULTIS 012: regions joined {'elbow': {'humerus': 0, 'ulna': 1, 'radius': 1}, 'wrist': {'radius': 8, 'ulna': 8}}, shaft sections {'radius': 35, 'ulna': 35}, capitellum points 766, head rim rms 0.33 mm
