@@ -1641,6 +1641,27 @@ Nine line muscles change optimal fibre length, so their peak forces change. Each
 - **Glossary** (check `glossary/` first):
   - **sarcomere-length normalisation:** scaling a measured fibre to the length it would have at a standard sarcomere length (2.7 µm here), so that fibres fixed at different stretches can be compared.
 
+## From R26b, pronator teres and the forearm's ranges (`reports/r26b-pronator-fibre-range.md`)
+
+Pronator teres's optimal fibre length changes, so its peak force changes. Each number below is re-measured in the report.
+
+- **`arm/anatomy.md`, the path tables:**
+  - pronator teres 287.1 → 234.4 N (humeral head) and 116.7 → 95.3 N (ulnar head);
+  - fibre length 4.9 → 6.0 cm, both heads.
+
+  `arm_part.rs` and `arm_catchup.rs` may quote these, so re-run them after the change.
+- **Wherever the elbow set's fibre lengths are described:** pronator teres now comes from every sarcomere-normalised cadaver series (39 specimens), not from one specimen.
+- **The elbow strength chapter (Frey-Law), if it quotes the model:** flexion at 15° is 31.6 N·m (−1.84 SD), and Holzbaur's men 0.87 of their flexion.
+- **"How far a muscle's fibres can shorten"** (a box beside the fibre-length ranges):
+  - Measured muscles work over 0.81 to 1.17 of their optimal length on average, and never below about 0.38 or above 1.67 in the human data gathered by Burkholder & Lieber (2001).
+  - Two of the model's wrist flexors go further when the elbow and wrist are both fully flexed. No one has yet measured where those two muscles work.
+- **"Why ulnar deviation is weak in the model":**
+  - The tendon of extensor carpi ulnaris turns the hand towards the little finger with a lever of 17–18 mm in the model.
+  - Four sets of measurements put that lever at 23–29 mm.
+  - The study the model is compared with tested the wrist straight, the forearm thumb-up and the fingers free, as the model is tested.
+- **Glossary** (check `glossary/` first):
+  - **operating range:** the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
+
 ## From hand round H2e (`reports/hand-h2e.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -1655,6 +1676,24 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 - **Glossary** (check `glossary/` first):
   - **anatomical cross-section:** a muscle's area cut square to its length;
   - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.
+
+## From joint round 18 (the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus; `reports/joint-round18.md`)
+
+No chapter quotes a number this round moved, except as below. For the book pass:
+
+- **`joints/fitting-to-ct.md`, "What this model leaves out", the distal radio-ulnar item.** Add what round 18 found:
+  - CT bone surfaces read joint spaces 0.4–0.9 mm short of the cartilage between them. On nine MULTIS cadaver elbows the humeroulnar joint reads 1.50 ± 0.23 mm at half-maximum edges, against about 2.3 mm of measured cartilage. The reading moves 0.8 mm between 200 and 400 HU.
+  - So the three wrists' 0.12–0.28 mm radio-ulnar space is a closest point on biased surfaces. It is no longer what the seat is fitted to.
+  - Fitted instead against the joint's 1.28 mm of cartilage, the atlas bones cannot be seated without turning the forearm's axis volar of the head (matsuki2010 −4 SD). The contact's clearance (2.23 mm) now stands for that shape mismatch.
+  - li2026druj's 1.3 mm is a coronal point distance (0–4.5 mm), not the space the cartilage fills.
+- **The same chapter, "Straightening the elbow".** The geometry is unchanged (bone meets bone 4.65° beyond straight). With the anterior capsule now in the default elbow, the contact first carries force at 3.6° beyond straight in the model's force scan (`real_elbow_round17`; 5.2° before).
+- **A possible lab or chapter paragraph, "Why the elbow hyperextends too easily".**
+  - Ten relaxed men need 3.7, 7.1 and 12.2 N·m to push the elbow 5, 10 and 15° beyond straight (Chen 1986).
+  - The model's bones, capsule and ligaments give 0, 0.13 and 0.77 N·m.
+  - What is missing is the stretched flexors' passive pull, which the elbow's balance does not yet carry.
+- **Glossary** (check `glossary/` first):
+  - **partial-volume effect:** a CT voxel that straddles two tissues reads an intensity between them, so a thin gap between bones reads brighter, and narrower, than it is;
+  - **half-maximum edge:** where the intensity is halfway between a bone's peak and the gap's minimum, the usual estimate of a blurred surface.
 
 ## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
 
