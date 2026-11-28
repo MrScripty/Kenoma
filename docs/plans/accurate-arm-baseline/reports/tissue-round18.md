@@ -4,7 +4,19 @@ Lane T, 2026-11-19. Base `feature/accurate-arm-baseline` at `556b43eb` (tissue r
 
 **Labels.** *Measured* is a number this round's runs printed (logs in the worktree's `target/runs/`, not committed). **(judgement)** marks a reading no measurement decides. *(our arithmetic)* marks a number computed here. Registry ids are in `reference/sources/`. Runs were made at machine loads of 10–25 (other lanes' runs); wall times are for the record only.
 
-__SUMMARY__
+## Summary
+
+| Task | Outcome |
+|---|---|
+| 1. The triceps long head's test | **Fixed by convergence, not by a looser limit.** Over 8/7/6/5/4 mm cubes the half-active body pulls 0.850/0.885/0.877/0.873/0.885 of its line muscle in the atlas pose and 0.924/0.958/0.951/0.944/0.945 at 60°: converged from 7 mm down; the 8 mm value's discretisation error is −0.028 and −0.023. The test now runs on 5 mm cubes (passes: 0.873, 0.944; limits unchanged). |
+| 2. Solver features | **Built:** membranes on nodes of their own (`biomech::tissue::membrane_body`; `CoupledTissue::add_membrane`, `add_slide`), built stretched for a resting tension, held to the bodies by P10's interface with a new **frictionless contact law that may lift off** (`InterfaceLaw::Touching`) or bonded. Laplace within 0.9 % on a test sleeve. |
+| 2. Anatomy, each with a 2 kg curl | **Sliding sleeve: MET (default).** **Deep fascia's septa as membranes: MET (default with the sleeve).** **Forearm fascia with the lacertus fibrosus: met by its claim only** (stray 2.95°, brachialis at full activation, model-error −35 N·m): **a toggle, not adopted.** **Articularis cubiti's capsule ties: not built** (no capsule surface in the tissue solver; the research says the tie carries little). Re-recorded on the merged base: MET, 0.12° off, stray 1.03°. |
+| 3. Vessels displacing muscles | **Built, on in the committed volume rules:** 12.88 cm³ of atlas muscle within the measured vessels' tubes becomes bundle filler, inside the measured filler budget; the share growth restores every muscle's measured volume. |
+| 4. The volume curl | **Diagnosed:** the moment is lost first in the volume's brachialis body (0.18 of its line at 80°, pulling on its own origin) and second in the biceps–brachialis contact. **Not retried** (the cause is in the brachialis's body, not rebuilt this round). |
+| 5. `bae2021` | **Registered** (read in full; CC BY-NC 4.0). |
+
+Curls run: six 2 kg curls, all reported (sections 2.1 and 3): two stopped after their first balance (the tied-normal sleeve; a forearm run without its lacertus), four completed (sleeve, sleeve with septa, all four parts, the default re-recorded on the merged base).
+
 
 ## 1. The triceps long head's test at its converged resolution
 
@@ -145,6 +157,35 @@ At the failed curl's ×1.6 activations the order is the same without pairs (10.8
 
 `reference/sources/arm-connective-tissue.toml`, `[bae2021]`: Bae DW, An JY (2021), *Cross-sectional area reference values for high-resolution ultrasonography of the upper extremity nerves in healthy Asian adults*, Medicine (Baltimore) 100(18):e25812, doi 10.1097/md.0000000000025812, PMC8104199. Read in full this round (Europe PMC full text): 107 healthy Korean adults (mean 46.2 y, 24–75, 56 women) screened by nerve conduction; one examiner, Siemens ACUSON S2000, 6–18 MHz; dominant side only. Table 3, musculocutaneous nerve at the axilla: under 40 y 3.78 (1.25), 40–59 y 3.9 (1.43), 60 y and over 3.74 (1.13) mm² (no age effect, P 0.96); men 4.18 (1.35), women 3.48 (1.13) mm² (P 0.004). Licence printed on the article: CC BY-NC 4.0 (`non-commercial`; the derived area feeds the model, no verbatim copy is kept). `sources.py check`: 2,040 sources ok. Subject metadata for the 107 adults (R14f asks for `subjects/connective-tissue.toml`) are not entered: there is no `reference/subjects/` directory on this base.
 
-__CHECKS__
+## 8. Checks and toggles
 
-__OWNER__
+| Toggle | Default | Off |
+|---|---|---|
+| `TISSUE_FASCIA` (`BodySettings::fascia`, `tissue_fascia::FasciaParts`) | **`sleeve` + `septa`** (`DEFAULT_PARTS`), built only for the whole arm | `none`: the bodies as before (the membranes' code does not run: no membrane, no slides) |
+| `TISSUE_FASCIA=forearm`, `lacertus`, `all` | off | — |
+| `InterfaceLaw::Touching` | used by the fascia only | the other laws unchanged |
+| the volume's `[gap.displace] bundles` | `"vessels"` | `"none"`: round 17's volume voxel for voxel |
+
+- **Workspace tests** (measure profile, `--no-fail-fast`, merged `300a4d70`): **1,316 passed, 21 failed**, none of them this round's. The base reported 22 (joint round 14's ledger: its 21 and the bone-bending lab's chapter number); the one fewer is **`a_muscle_held_at_both_ends…`, which now passes**. The 21: the four wrist-strength and fibre-range tests of `atlas_forearm`, the shoulder's fibre lengths, the chapter-number and lab tests of `arm_catchup` (bone bending, beside the bodies, grasp, held tendons), `arm_part` (`joint_levers` ×4, `fit_to_person` ×3, `every_path_is_in_the_chapter_tables…`, `no_stature_puts…`), `interfaces_remesh`, and the real elbow's two (`flexion_moment_arms…`, `the_real_elbow_agrees…`), as joint rounds 13 and 14 list them.
+- New tests, passing: `membrane_body` (3 unit tests), `tissue_membrane_body.rs` (1), `tissue_fascia` (3 unit tests); the helper's `bundles` unit test.
+- `cargo clippy -p biomech -p biomech_arm -p arm_builder -p arm_volume --all-targets`: clean. rustfmt on every changed file (the workspace's other unformatted files, `arm_builder/src/elbow/seating.rs` and `biomech_labs/tests/joints.rs`, are not this round's).
+- `arm_builder --check`: passes (the relaxation never builds the fascia; `tissue.json` unchanged).
+- `sources.py check`: 2,040 sources ok (after the helper's displacement rule was given the atlas's registry id, `bodyparts3d-2009`, in place of `judgement`).
+- `./book/build.sh`: built (with the wasm32 build of `biomech`). `node tools/labcheck/labcheck.mjs`: 109 laboratories, 0 failed.
+- **`arm_volume --check` fails on the merged base**, and is reported, not fixed: joint rounds 13–14 shortened the ulna (`models/arm/bones/ulna.obj`), so the committed volume (built before they merged) differs from a fresh build. Rebuilt on the merged base, `arm_volume` runs, but `arm_builder --volume` refuses its triceps long head: *its surface encloses 1.35e-4 m³; it must be closed and face outwards*. The same happens with the vessels' displacement off (`bundles = "none"`), so it is the new ulna's, not this round's; the committed volume (the helper's, on the old ulna) is kept. The volume's lane should rebuild it once the long head's surface closes. `arm_builder --volume --check` fails for the same reason (its report differs).
+
+
+## 9. For the owner
+
+1. **The sleeve and septa are on by default** (their curls met with the checks passing). Costs measured: 1.5–1.7 times the Newton iterations and about twice the wall time of the curl, and the short head of biceps now lies up to 4.5–5.3 mm inside the triceps's medial head (0.68 mm before; that pair is not among those kept apart). Recommended next: keep that pair apart in the contact, or give the medial septum contact with the bodies so that it separates the compartments. `TISSUE_FASCIA=none` restores the old bodies.
+2. **The re-pairings' energy.** The contact updates and the membranes' re-pairings change the stored energy in place by 8.7–32 J a curl (P5: 0.3–2.2 J for the contact alone). The skeleton's energy still closes to 0.0001 J, but the tissue's own ledger does not separate the two; a finer ring (more nodes, each carrying less) or a smoothed patch would lower it.
+3. **The forearm fascia with the lacertus is a toggle**: its curl strayed 2.95° and stored 8.8 J passively. Its top ring is bound across the joint (humerus and ulna), and the forearm's flexors have no bodies to rest it on. Next: tie it to the brachial sleeve over the elbow instead of the epicondyles, or wait for the forearm's bodies (roadmap step 5).
+4. **The articularis cubiti's ties** wait for a capsule surface in the tissue solver.
+5. **The volume:** keep the vessels' displacement on (no default run reads the volume). Retry the volume curl only after R13a's two-headed brachialis is built; the medial brachial vein is one tube for a pair (about 1.8 times their area).
+6. **The volume must be rebuilt on the shortened ulna** (joint rounds 13–14): the rebuild's triceps long head surface is not closed, so `arm_volume --check` fails on the merged base (section 8).
+7. **The resting pressure** under the sleeve is 1–4.5 mmHg against the composite 8 mmHg (range 2–15): built for 8 mmHg, the bodies give way and the grooves lift off. Whether to build it tighter waits for a measured fascial prestrain (R14g2 section 3 proposes how to measure it).
+
+## Sources
+
+Registry ids: `murray2002`, `pirri2021`, `szotek2024`, `bonaldi2023`, `macchi2014`, `tubbs2009`, `joshi2014`, `caetano2018`, `blasi2019`, `vedsted2006`, `sejersted1984`, `gallagher2014`, `holzbaur2005`, `gray1918`, `tubbs2006subanc`, `benes2024`, `bodyparts3d-2009`, `bae2021` (registered this round). Cited through R14g and R14g2 but not in the registry (their proposed ids): `dones2015`, `stecco2009myo`, `rydholm1983`, `blangsted2005`. No new sources were read this round besides `bae2021`.
+

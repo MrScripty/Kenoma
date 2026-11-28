@@ -1860,4 +1860,5 @@ On `worktree-agent-a308e406af56b7cdf` (base `556b43eb`, merged up to `300a4d70`;
 - **Not built:** the articularis cubiti's capsule ties (no capsule surface; research says the tie carries little).
 - **Volume (helper):** vessels displace atlas muscle (`[gap.displace] bundles = "vessels"`, on; 12.88 cm³; budget holds). Volume curl diagnosed: the volume's brachialis body (pull 0.18 of its line at 80°) and the biceps–brachialis contact; not retried.
 - **`bae2021` registered** (read in full; CC BY-NC 4.0).
+- **Checks** (merged `300a4d70`): workspace 1,316 passed, 21 failed, all the base's (the base reported 22; `a_muscle_held_at_both_ends…` now passes); clippy clean on the four crates; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 109, 0 failed. **`arm_volume --check` fails** on the merged base: the joint rounds' shortened ulna changes the volume, and a rebuild gives a triceps long head surface the builder refuses as not closed (also with the displacement off); the committed volume is kept, for the volume lane.
 - **Book items:** `book-pass-numbers.md`, "From tissue round 18". Roadmap 2d.
