@@ -2057,3 +2057,29 @@ Branch `worktree-agent-acea7636c807a723a`. Research and design only; no model, s
   The whole-arm MULTIS row is marked approved (R24b).
 - **For the owner:** fat as a prism layer or a foundation; which subjects set the arm's fat stiffness.
 - **Checks:** `r25a_checks.py` 57/57; `sources.py check` ok. No Rust was changed, so the workspace tests, clippy and the builder checks were not rerun (see the report's hand-back).
+
+## 2026-11-28 — Hand stage H2, build round (lane H): the individual fingers and the thumb, staged
+
+Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, staged, and make it the default if it meets the measurements. Report: `reports/hand-h2-build.md`.
+
+- **Data:**
+  - the 57 Andreassen 2026 digit meshes are committed (CC BY 4.0), copied by `tools/research/hand2/copy_digit_meshes.py` with each sha256 checked;
+  - the manifest covers 128 files;
+  - R22c's 1,303 CT values reproduce from the committed copy;
+  - the joint table is `models/ct/andreassen2026/digit_joints_h2.json` (`tools/research/hand2/digit_joints.py`): each hand's values and their mean, with the thumb CMC on `crisco2015`'s axes.
+- **Built:**
+  - `arm_builder::hand` and `[hand]` in `spec.toml`; `biomech_arm::hand` (`HandDefinition`, `ArmDefinition::with_hand`, `JointMoment`);
+  - 21 coordinates, 22 long tendons on held pulleys, 17 intrinsics, a passive moment per coordinate;
+  - `arm.json` gains `hand` and nothing else changes.
+- **Tests** (`tests/hand_h2.rs`):
+  - pass: T-M2 (lengths; CMC 54.1° and 10.7 mm against 56 (19)° and 9.2 (2.5)); T-M1 against Table 1, Lee and Smutz;
+  - fail: franko2011's curves (12 of 84 samples); Kursa's press (FDP 1.64, −1.1 SD; FDS 2.13); Valero-Cuevas's fingertip forces (2–4 SD weak);
+  - tenodesis is smooth and curls the measured way (slopes 0.14, 0.56, 0.25 against su2005's 0.30, 0.42, 0.16, reported).
+- **Not the default:** the three failures, and no several-body handle for the grip law. H1, the grip law and the 8.5 kg curl are unchanged.
+- **Reported differences:** specific tension 58.7 (model) against R22c's 50.8 N/cm²; FDS > FDP totals kept for the forearm-share round; no extensor network; no angle-dependent moment arms; no lumbrical path on FDP; no friction in the dynamics.
+- **Registered:** `franko2011`, `martin2012`, `valerocuevas1998`, `shi2020`, `dionysian2005`, `kalshoven2024`, `crisco2015`, `halilaj2013`, `bk2024`, `kursa2006niosh`, `su2005`, `massywestropp2023`.
+- **Checks:**
+  - workspace 1,360 passed and 33 failed: the 3 H2 measured tests and 30 not this round's;
+  - clippy clean; `arm_builder --check` passes; sources 2,085 ok; book built; labcheck 109, 0 failed.
+- **For the owner:** the order of angle-dependent moment arms, the network and the handle; the intrinsics' specific tension; the flexor totals; keeping the digit meshes in git.
+

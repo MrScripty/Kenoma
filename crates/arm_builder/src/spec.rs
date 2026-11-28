@@ -32,6 +32,9 @@ pub struct Spec {
     /// The lumped grasp (stage H1 of R18e).
     #[serde(default)]
     pub grasp: Option<GraspSpec>,
+    /// The individual digits (hand stage H2, `crate::hand`).
+    #[serde(default)]
+    pub hand: Option<crate::hand::HandSpec>,
     /// The two-row wrist (carpus round 1, `crate::carpus`).
     #[serde(default)]
     pub carpus: Option<crate::carpus::CarpusSpec>,
