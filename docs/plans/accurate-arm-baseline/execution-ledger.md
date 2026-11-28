@@ -3033,3 +3033,40 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Sources:** no missing ids; `shoap2024` raised to full (carpus rounds 3 and 4); partial reads registered as "abstract" with their sections in the notes, left as the convention; `featherstone-2008` listed. Credits cover every CC BY data set used; the MULTIS line names the shape models.
 - **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
 - **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-28 — Research lane R38a: the muscle model's constructed constants (timing, force–velocity, tendon strain, shear moduli)
+
+Research only, low-resource mode (no cargo, builds, tests or simulations). Branch `worktree-agent-af14cf95f54aee453` from `d20fc846`. Report: `reports/r38a-muscle-constants.md`. One research helper read the tendon and elastography literature; it touched no repository files. Arithmetic: `tools/research/r38a/r38a_constants.py` (`python3 -I`, about 15 s; output in `out_r38a_constants.txt`). No model value or default was changed.
+
+- **Vmax (gap 18):**
+  - No measured human whole-muscle Vmax per L0 at 37 °C was found.
+  - `degens2025`'s 15 °C fibres, carried to 37 °C by three published Q10 routes over the arm's fibre-type areas, give 2.2–8.8 L0/s. The in vivo route (`deruiter2000`) gives 5.1–7.5.
+  - Men's elbow flexion at 180°/s (`freylaw2012`) is matched at 5.4–7.3. The model's 10 puts it 0.6–1.2 SD too high.
+  - Proposed: 6 L0/s (derived). One question for the owner: which temperature route to use.
+  - `srinivasan2007` read in full: its 1.2–1.8 L0/s use 12 °C fibre speeds.
+- **Curvature and lengthening:**
+  - a/F0 0.22 kept. `wilkie1949` is still blocked by PMC; `dekoning1985` is paywalled.
+  - The stimulated eccentric plateau is 1.4 (`dudley1990`). The model's biceps gives 1.14 at 1.57 rad/s with Vmax 10, and 1.22 with Vmax 6.
+- **Activation (gap 16):**
+  - Twitch time to peak: 41–43 ms in the biceps (`kohn2018`), 52–68 ms in the wrist flexors (`behrens2019`).
+  - EMD 8–12 ms; fascicle motion starts after 4–6 ms (`hug2011`).
+  - Proposed: fit τ_act to `kohn2018`'s time to peak, as τ_deact was fitted.
+- **Tendons (gap 21):**
+  - `loren1995` read in full (the laboratory PDF, through the Internet Archive): strain, stress and moduli at P0 for five wrist tendons.
+  - Carried to 58.7 N/cm²: ECRB 2.9, ECRL 2.6, ECU 3.1, FCR 3.3, FCU 5.0 % (derived). The load ratio is 2.61; the spec notes still say 2.26 at 50.8.
+  - The model's values are 0.1–2.5 SD above these.
+  - `ohta2004` supports the biceps' 11 %. No in vivo brachialis, deltoid or cuff strain was found.
+- **Shear moduli (gap 15):**
+  - Muscle: relaxed arm muscles near slack, n-weighted 6.08 kPa over 179 subjects (brachialis 7.69), against the model's 5.23.
+  - Tendon: the 50 kPa matrix is 13–58 times below the ligament analogues (`henninger2015` 0.66 MPa, `weiss2002`, the model's own ligament C1).
+  - Proposed: a sensitivity run first.
+- **Ranked plan** (report, section 6):
+  1. Vmax;
+  2. the tendon load ratio and per-tendon strains;
+  3. a tissue sensitivity run on the shear moduli;
+  4. the τ_act fit;
+  5. reads that need a browser.
+- **Registered:** `r38a.toml` (28 entries); `loren1995` and `srinivasan2007` upgraded to full.
+- **Gaps:** notes added to ranks 15, 16, 18 and 21.
+- **Data requests:** listed, not sent. Sections 1.R38a (5 rows), 2 (3), 4 (3) and 5 (2).
+- **Checks:** `sources.py check` and `mdbook build book` were run. The full book build (`book/build.sh`), labcheck and workspace tests were not run.

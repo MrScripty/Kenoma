@@ -393,12 +393,12 @@ notes = "Values read from it are in reference/measurements: d_multi_tendon_prope
 [loren1995]
 citation = "Loren GJ, Lieber RL (1995) Tendon biomechanical properties enhance human wrist muscle specialization. J Biomech 28(7):791-799."
 doi = "10.1016/0021-9290(94)00137-s"
-url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7657677&rettype=abstract&retmode=text"
-read = "abstract"
-verified = "2026-11-13"
-licence = "not stated"
+url = "https://web.archive.org/web/20170808024942id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Loren_JB_1995.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "Elsevier copyright; copy posted on the authors' laboratory site, read through the Internet Archive"
 licence_class = "unknown"
-notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract); e_multi_specific_tension.csv (Abstract (assumed 22.5 N/cm2)). Full text paywalled; no copy found on the authors' lab site (its PDF index starts in 2002). The paper is reported (abstract) to contain strain at P0 for all five prime wrist movers (ECRB, ECRL, ECU, FCR, FCU) and elongation-to-failure data; only the FCU and ECRL extremes are in the abstract."
+notes = "R38a (2026-11-28): read in full in the laboratory's own PDF (Internet Archive copy of muscle.ucsd.edu/More_HTML/papers/pdf/, which the earlier search had not reached; read by R38a's helper, Table 1's strain row re-read by the lane). Five cadaveric arms intact from mid-humerus, donors' age and sex not reported; a 40 mm segment of external tendon from 10 mm above the insertion, about 30 mm between clamps, video dimension analyser over a 10 mm gauge; 37 C saline; five linear load-unload cycles to P0 over 30 s each, fourth analysed; P0 = PCSA x 22.5 N/cm2 (Close 1972; Powell 1984); FCU of arm 5 excluded (P0 above the 100 N motor), so FCU n = 4. Table 1 (p. 794; mean +/- SE, n 5): strain at P0 ECRB 1.99 +/- 0.20, ECRL 1.78 +/- 0.14, ECU 2.35 +/- 0.30, FCR 2.48 +/- 0.45, FCU 3.68 +/- 0.31 %; stress at P0 4.06, 2.30, 3.36, 3.06, 3.54 MPa; modulus at P0 726, 438, 722, 595, 448 MPa; linear-region tangent modulus 905, 604, 1021, 858, 541 MPa; tendon CSA 14.6, 14.2, 15.7, 17.7, 27.4 mm2; external tendon length 102.7, 182.1, 61.4, 103.8, 47.0 mm; ultimate stress 51.6-74.0 MPa; ultimate strain 11.4-16.6 % (p. 796). The column layout of Table 1 is garbled in the text extraction; the strain row is clean. Used in reports/r38a-muscle-constants.md section 3. Earlier values read from the abstract are in reference/measurements: d_multi_tendon_properties.csv; e_multi_specific_tension.csv (assumed 22.5 N/cm2)."
 
 [ker1981]
 citation = "Ker RF (1981) Dynamic tensile properties of the plantaris tendon of sheep (Ovis aries). J Exp Biol 93:283-302."
