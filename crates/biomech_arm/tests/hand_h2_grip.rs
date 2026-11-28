@@ -386,6 +386,7 @@ fn pad(
 /// Gauss–Newton) until the thumb's pad meets the target `on` gives in the
 /// changed pose (hand H2e: the target moves with the index when the index's
 /// coordinates are among them).
+#[allow(clippy::type_complexity)]
 fn pads_to(
     arm: &Arm,
     q: &DVector<f64>,
