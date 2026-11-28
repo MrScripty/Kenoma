@@ -137,6 +137,27 @@ impl RadialPlay {
             ..Self::r16()
         }
     }
+
+    /// Joint round 16, the seated default: [`Self::r17`] with the head's
+    /// centre re-fitted on the seated distal radio-ulnar joint by one
+    /// weighted fit of every measured elbow and forearm rig
+    /// (`tools/research/jr16/rig_fit.py`, `reports/joint-round16.md`
+    /// section 4): 1.12 mm off the axis (the top of its measured range:
+    /// `baeyens2006`'s 1.96 + 0.24 mm of travel over `matsuki2010`'s arc;
+    /// `kim2011`'s 1.17 mm gives 0.60), lateral of it at 15° of supination
+    /// (fitted, ± 18° for one unit of misfit; R17 had constructed neutral,
+    /// as no source gives the pose). The fit is flat: R17's values lie
+    /// within one unit of its least misfit. The ring is unchanged: its own
+    /// rig, Biewener's, reads 1.50 / 0.70 / 1.60 mm on the seated joint.
+    pub fn jr16() -> Self {
+        Self {
+            centre: Some(HeadCentre {
+                offset: 1.12e-3,
+                lateral_at: (-15.0_f64).to_radians(),
+            }),
+            ..Self::r17()
+        }
+    }
 }
 
 /// The ring's spring between the radius and the ulna.

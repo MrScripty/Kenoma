@@ -21,7 +21,13 @@
 //! - `rectangle`: the widened part's whole rectangle bears, not only the
 //!   measured outline (joint round 8);
 //! - `uniform`: one combined cartilage thickness per pair, not the map
-//!   (joint round 8).
+//!   (joint round 8);
+//! - `offset:MM`, `lateral-at:DEG`, `long-axis:DEG` (joint round 16's fit
+//!   of the play on the seated distal radio-ulnar joint): the radial head's
+//!   centre MM off the forearm's axis, the rotation in which it lies
+//!   straight lateral of the axis, and the rotation in which the oval
+//!   head's long axis points at the radial notch
+//!   (`biomech_arm::radial_play::RadialPlay`).
 //!
 //! Unset, the definition is unchanged.
 
@@ -65,6 +71,33 @@ pub fn apply(definition: &mut ElbowDefinition) -> String {
                 );
             }
             other => match other.split_once(':') {
+                // Joint round 16: the play's head, for the weighted fit.
+                Some((part @ ("offset" | "lateral-at" | "long-axis"), text)) => {
+                    let value = text
+                        .parse::<f64>()
+                        .unwrap_or_else(|_| panic!("ELBOW_VARIANT part `{other}`"));
+                    let play = definition
+                        .radial_play
+                        .as_mut()
+                        .unwrap_or_else(|| panic!("ELBOW_VARIANT part `{other}`: no radial play"));
+                    let missing =
+                        || -> ! { panic!("ELBOW_VARIANT part `{other}`: not in the play") };
+                    match part {
+                        "offset" => {
+                            play.centre.as_mut().unwrap_or_else(|| missing()).offset = 1e-3 * value
+                        }
+                        "lateral-at" => {
+                            play.centre.as_mut().unwrap_or_else(|| missing()).lateral_at =
+                                value.to_radians()
+                        }
+                        _ => {
+                            play.head
+                                .as_mut()
+                                .unwrap_or_else(|| missing())
+                                .long_axis_at_notch = value.to_radians()
+                        }
+                    }
+                }
                 // `olecranon:D` / `coronoid:D`: the notch's arc lengthened
                 // (or, negative, shortened) by D degrees at that tip (joint
                 // round 6's geometry experiments).
