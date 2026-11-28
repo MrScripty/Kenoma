@@ -19,10 +19,15 @@ Scripts behind `docs/plans/accurate-arm-baseline/reports/joint-round16.md`. Run 
 - `ct_posture.py` (standard library): the CT ulnar heads against the model's head through the rotation
   (`out_ct_posture.txt`).
 - `styloid_axes.py` (numpy): the atlas styloid's projection beyond the dome along four axes (`out_styloid_axes.txt`).
-- The joint fit with R24a's relations and the floor is `../jr15/joint_fit.py`; this round's runs are kept here so
-  that joint round 15's `out_joint_fit.json`, which builds the seat, is not overwritten:
-  - `out_joint_fit_r24a.txt`: `--start in_jr15_fit.json --only 6,10`;
+- The joint fit is `../jr15/joint_fit.py`, now with R24a's and R24b's relations (the olecranon unknown `o`, the
+  styloid along the ulna's axis), the floor option and multiple starts. The **adopted** run,
+  `--start in_jr15_fit.json --only 6,10,12,13 --write`, writes `../jr15/out_joint_fit.json` (its printout:
+  `out_joint_fit_r24b.txt`); `../jr15/write_seating.py` then writes the seating file (`out_write_seating.txt`), and
+  the arm builder holds the ulna to it (`ulna.olecranon_mm`, `forearm_paths::OLECRANON_EXTENSION`). The other runs:
+  - `out_joint_fit_r24a.txt`: R24a's relations only, `--only 6,10`;
   - `out_joint_fit_floor.txt`, `.json`: `--floor 0.38 --start in_jr15_fit.json --both-starts --only 6,7,10 --write`
-    (the `.json` is the `--write` output, moved here);
+    (R24a's relations; the `.json` is that run's `--write` output, moved here; not adopted);
   - `out_joint_fit_floor_first.txt`: the first floor run (stiff hinge, from zero), which stalled in local minima;
   - `in_jr15_fit.json`: joint round 15's adopted `out_joint_fit.json`, the start and the comparison column.
+- `olecranon_stop.py [--extension MM ...]` (standard library): where the olecranon's tip meets the humerus as the
+  seated elbow extends, as drawn and extended by the builder's rule (`out_olecranon_stop.txt`).

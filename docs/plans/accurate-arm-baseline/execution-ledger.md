@@ -2165,21 +2165,22 @@ On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-ba
   - Should dissected cadaver specimens (the Wright series) be compared with a frictionless bed rather than the cadaver bed?
   - The corrected lines in the volume's filler minimum wait for the forearm lane.
 
-## 2026-11-28 — Joint round 16 (lane J): the forearm's fitted parameters re-fitted on the seated distal radio-ulnar joint
+## 2026-11-28 — Joint round 16 (lane J): the forearm's fitted parameters on the seated DRUJ, and the olecranon extended
 
-Branch `worktree-agent-a6fdab4a7a35f56b2`. The lead's brief of 2026-11-27 (re-tune what was fitted on the atlas's open joint; check the DRUJ; leave the elbow end) and its addition of 2026-11-28 (R24a's items in the joint fit). Report: `reports/joint-round16.md`.
+Branch `worktree-agent-a6fdab4a7a35f56b2`. The lead's brief of 2026-11-27 (re-tune what was fitted on the atlas's open joint; check the DRUJ) and its additions of 2026-11-28 (R24a's items, then R24b's, which move the olecranon). Report: `reports/joint-round16.md`.
 
 - **Audit:** only the ring net (`RING_NET_PIVOT`) had been fitted, to Biewener's rig; on the seated joint it reads 1.50 / 0.70 / 1.60 mm, so it is unchanged. Roth's and Solitro's rigs use a rigid radius: no play parameter reaches them.
-- **Built:** `tools/research/jr16/rig_fit.py` (33 rig readings in measured SDs, through new `ELBOW_VARIANT`/`FOREARM_PATHS` switches), `RadialPlay::jr16` (the seated default: head centre 1.12 mm off the axis, lateral at 15° of supination; `[seated.radial_play]`), `RADIAL_PLAY=default|jr16` in round 3, `real_elbow_round14::druj_path_through_rotation`, `druj_rotation.py`, `ct_posture.py`, `styloid_axes.py`; `joint_fit.py --floor/--start/--both-starts/--only` with R24a's relations.
-- **Results:**
-  - weighted misfit 55.75 → 55.46 (flat; the old values within one unit);
-  - T4h 69.6 % (pass; was 71.4 FAIL), T6h 10 of 12 (8), T4k 60.0 %, T5m 1.22 mm, Markolf neutral 73.8 %; Roth released 0.67 (FAIL, unreachable);
+- **The rig fit:** `tools/research/jr16/rig_fit.py` (33 rig readings in measured SDs, through new `ELBOW_VARIANT`/`FOREARM_PATHS` switches). `RadialPlay::jr16`, the seated default: head centre 1.12 mm off the axis (top of its measured range), lateral at 15° of supination (fitted ± 18°; the fit is flat). `RADIAL_PLAY=default|jr16` in round 3.
+  - T4h 69.5 % (pass; was 71.4 FAIL), T6h 10 of 12 (8), T4k 59.9 %, T5m 1.22 mm, Markolf neutral 73.8 %; Roth released 0.67 (FAIL, unreachable); misfit 55.75 → 54.97;
   - no measured band loosened; T5m's R17 span relabelled as printed, not judged.
-- **DRUJ:** not impeded in the model (no contact). The rigid turn passes up to 1.9 mm into the ulnar head mid-arc (1.7 on the atlas's open joint). A 0.38 mm cartilage floor (`miyamura2020`, derived) in the joint fit costs 10–13 units, moves AIC to a radius lengthening and leaves 1.3 mm of overlap: not adopted.
-- **R24a:** difference SD 3.17 (−1.09 SD, not −0.44: the atlas styloid stands 2.08 mm beyond the dome along the radius's shaft, the CT mean, so `s` is rejected by AIC and no mesh changes); Doornberg's rule −1.06 mm (−2.2 SD); the reported relations printed. The fit re-chooses the built seat to 0.07 mm, so it was not rebuilt.
+- **DRUJ:** not impeded in the model (no contact). The rigid turn passes up to 1.9 mm into the ulnar head mid-arc (1.7 on the atlas's open joint; `druj_rotation.py`, `real_elbow_round14::druj_path_through_rotation`). A 0.38 mm cartilage floor (`miyamura2020`, derived; `joint_fit.py --floor`) costs 10–13 units, moves AIC to a radius lengthening and leaves 1.3 mm of overlap: not adopted.
+- **R24a and R24b in the joint fit** (`joint_fit.py`): ulna − radius SD 3.17; the styloid along the ulna's own axis (2.55 ± 1.86 against 0.44; R24a's comparison was in unlike frames, `styloid_axes.py`); a free olecranon `o` against the tip-to-coronoid span (27.46 ± 1.52); Doornberg by R24b's rule; the elbow-end relations reported.
+  - **Chosen** (AIC 78.4): c 3.91, dr 2.34, dv 0.81, **o 3.56 mm**; the styloid change rejected. Ulna − radius 17.25 mm (0.0 SD; was −1.1), span 27.50; 15 of 17 carpal spaces in their windows (13).
+  - **Built:** `write_seating.py` (`ulna.olecranon_mm`), `forearm_paths::{ULNAR_VARIANCE_CORRECTION, ULNAR_HEAD_SEAT, OLECRANON_EXTENSION}`, `ulna_length.rs`: the olecranon's beak only (within 8 mm of the tip, beyond 15-16 mm of the elbow's axis), so the notch and the seating stay (forearm axis 0.03°); the triceps and anconeus follow the bone; the builder holds the ulna to the fit.
+  - **Re-checked:** the beak meets the humerus at about 4° of hyperextension (`olecranon_stop.py`), clear of the −0.8° limit; triceps moment arms within Murray's 18–28 mm; the MCL posterior bundle's strain as before (97 % of failure; a 12 mm reach gave 101 %); the rigs as above; the curl's quotes re-pinned. The ligament solids' pull tolerance is 5e-7 N (a rounding floor at 1.4e-7 N).
 - **Checks:** see the report, section 6.1.
 - **Book items:** `book-pass-numbers.md`, "From joint round 16".
-- **For the owner:** a DRUJ cartilage contact on the lax joint's slides; whether the CT's sub-cartilage spaces are artefacts; Doornberg's full text; Roth's released secant.
+- **For the owner:** a DRUJ cartilage contact on the lax joint's slides; whether the CT's sub-cartilage spaces are artefacts; Doornberg's full text and the radial head's place; Roth's released secant; an olecranon–fossa contact.
 
 ## 2026-11-28 — Hand round H2b (lane H): H2's departures from R22c finished; H2 still staged
 
