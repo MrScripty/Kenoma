@@ -406,6 +406,7 @@ fn pulp(
 type Target = (Vector3<f64>, Vector3<f64>);
 
 /// The thumb pulp centre's miss of the target `on` gives.
+#[allow(clippy::type_complexity)]
 fn pad_gap(
     arm: &Arm,
     q: &DVector<f64>,
@@ -418,6 +419,7 @@ fn pad_gap(
 /// Where on the thumb's pulp the contact lies: the angle from the pulp's
 /// volar pole to the contact, degrees (over 90°, the contact is on the
 /// nail's side).
+#[allow(clippy::type_complexity)]
 fn facing_miss(
     arm: &Arm,
     q: &DVector<f64>,
@@ -464,7 +466,7 @@ fn pads_to(
             let mut moved = q.clone();
             moved[c] += 1e-6;
             // The pad's approach: minus the gap's change.
-            let column = (&miss - gap(&moved)?) / 1e-6;
+            let column = (miss - gap(&moved)?) / 1e-6;
             jac.set_column(k, &column);
         }
         // Least change: J^T (J J^T + λ I)^-1 miss.
@@ -777,12 +779,12 @@ fn the_thumbs_force_at_its_ip_compared_with_li2003() -> TestResult {
             .unwrap_or(f64::NAN);
         // A diagnosis: with one coordinate held.
         let mut held = Vec::new();
-        for skip in 0..coordinates.len() {
+        for (skip, name) in THUMB.iter().enumerate() {
             let keep: Vec<usize> = (0..coordinates.len()).filter(|&i| i != skip).collect();
             let sub_rows = DMatrix::from_fn(keep.len(), muscles.len(), |i, j| rows[(keep[i], j)]);
             let sub_goal = DVector::from_iterator(keep.len(), keep.iter().map(|&i| goal[i]));
             if let Some((f, _)) = common::lp::largest(&sub_rows, &sub_goal, &upper) {
-                held.push(format!("{} {f:.1}", THUMB[skip]));
+                held.push(format!("{name} {f:.1}"));
             }
         }
         found.push(format!(

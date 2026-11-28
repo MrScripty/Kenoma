@@ -411,6 +411,8 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 | medium | Havelková L et al. (University of West Bohemia, Plzeň), `havelkova2020data` | The bone surfaces and segment frames of the MRI cadaver; the frame and unit of the 12 intrinsic-muscle files | Without bones the thumb's levers cannot be computed from that set | R28a |
 | medium | Nichols lab (University of Florida), BHaM | The Kaggle data's licence and file list | Pinch EMG and kinematics, 30 adults | R28a |
 | low | Barbič group (USC) | Data size of `usc-handmri`; whether Zheng 2022's segmented muscles, tendons and ligaments can be released | In vivo thenar geometry | R28a |
+| medium | Massy-Westropp et al., authors of `massywestropp2023` | The pinch gauge used (make, jaw thickness and shape) | Like-for-like pinch contact (the model's jaws have no thickness) | hand H2g |
+| low | Cho SY et al., authors of `cho2026himdna` | Which hand (dominant or not, right or left) Table 2 reports, and the index's start angle | The pooled index-abduction target | hand H2g |
 
 Authors who are also listed in section 1 as a route to a paper copy (Hughes group for Langenderfer, Gordon group for Ocran, Kanehisa lab for Yoshitake, Herbert group for Hodges, Flynn and Taberner at Auckland, the Weiss lab for Bonifasi-Lista) are not repeated here.
 
