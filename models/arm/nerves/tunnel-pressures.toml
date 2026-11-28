@@ -1,0 +1,254 @@
+# Pressure on the nerves in their tunnels, by posture and load (research round R23a section 5,
+# reports/r23a-nerve-tethering.md). Kept as data for when the tunnels get walls: the nerve lines
+# have no walls round them yet, so no pressure is computed and nothing here is a model input.
+# `tools/meshes/nerves_from_annotations.py` checks this file's form (and `--check` with it).
+#
+# Every `source` is an id in reference/sources/. `read` is the depth of R23a's read:
+#   full      the methods and the passages the numbers come from were read;
+#   abstract  only the abstract (sometimes with a later paper quoting it: `secondary`); leads;
+#   snippet   a search snippet only.
+# Pressures in mmHg (1 kPa = 7.50 mmHg). Postures are the source's; angles in degrees, wrist
+# extension and flexion from neutral. `subjects` records n, condition, age and method.
+# Only numbers are kept from closed or non-commercial texts.
+
+[units]
+pressure = "mmHg"
+mmhg_per_kpa = 7.50
+
+# ---------------------------------------------------------------------------
+# Carpal tunnel, healthy subjects (R23a 5.1). R23a's judgement for the walled tunnel's targets:
+# gelberman1981's posture series and weiss1995's minimum, with rempel2008 (full, healthy, by
+# angle) the best like-for-like set.
+
+[[carpal]]
+source = "gelberman1981"
+read = "abstract"
+subjects = "12 controls; wick catheter; passive wrist positions"
+rows = [
+  { posture = "wrist neutral", mmhg = 2.5 },
+  { posture = "wrist 90 flexion", mmhg = 31.0 },
+  { posture = "wrist 90 extension", mmhg = 30.0 },
+]
+
+[[carpal]]
+source = "weiss1995"
+read = "abstract"
+subjects = "20 controls; saline catheter and electrogoniometer; active positioning"
+rows = [
+  { posture = "the lowest pressure, at 2 +/- 9 extension and 2 +/- 6 ulnar deviation", mmhg = 8.0, sd = 4.0 },
+]
+
+[[carpal]]
+source = "rempel1997"
+read = "abstract"
+subjects = "15 healthy; saline catheter; forearm pronated, fingers straight; index fingertip press 0-12 N at 10 wrist postures"
+note = "Fingertip load adds pressure independently of posture, about 0.7 kPa per newton (5.3 mmHg per N, computed in R23a)."
+rows = [
+  { posture = "per newton of index fingertip load, any of the 10 postures", mmhg_per_n = 5.3 },
+  { posture = "radial deviation", mmhg = 28.0 },
+  { posture = "ulnar deviation", mmhg = 15.0 },
+]
+
+[[carpal]]
+source = "keir1998pinch"
+read = "abstract"
+subjects = "20 healthy; catheter; wrist at its lowest-pressure posture"
+rows = [
+  { posture = "press 0 N", mmhg = 7.8 },
+  { posture = "press 5 N", mmhg = 14.1 },
+  { posture = "press 10 N", mmhg = 20.0 },
+  { posture = "press 15 N", mmhg = 33.8 },
+  { posture = "pinch 0 N", mmhg = 14.2 },
+  { posture = "pinch 5 N", mmhg = 29.9 },
+  { posture = "pinch 10 N", mmhg = 41.9 },
+  { posture = "pinch 15 N", mmhg = 49.7 },
+]
+
+[[carpal]]
+source = "keir1998finger"
+read = "abstract"
+subjects = "14 healthy; catheter; MCP joints at 0, 45 and 90 during wrist motion"
+note = "Straight fingers (MCP 0) gave higher pressure than MCP 45 at every deviation and from 10 flexion through extension; above 30 mmHg beyond 10 extension. No table of values was read."
+rows = [
+  { posture = "MCP 0, wrist beyond 10 extension", mmhg_above = 30.0 },
+]
+
+[[carpal]]
+source = "rempel1998rot"
+read = "abstract"
+subjects = "17 healthy; catheter; full pronation to full supination"
+rows = [
+  { posture = "full supination", mmhg = 34.0 },
+  { posture = "full pronation", mmhg = 14.0 },
+  { posture = "45 pronation", mmhg = 13.0 },
+  { posture = "the largest: supination, MCP 90", mmhg = 55.0 },
+  { posture = "the smallest: 45 pronation, MCP 45", mmhg = 12.0 },
+]
+
+[[carpal]]
+source = "werner1997"
+read = "abstract"
+subjects = "7 healthy; slit catheter"
+note = "Lowest at a neutral wrist with relaxed fingers and the forearm semi-pronated."
+rows = [
+  { posture = "supination", mmhg = 14.0 },
+  { posture = "pronation", mmhg = 8.0 },
+  { posture = "fist", mmhg = 12.0 },
+]
+
+[[carpal]]
+source = "keir2007"
+read = "abstract"
+subjects = "37 healthy; slow active motion"
+note = "The 25th-percentile angle at which the pressure reaches 30 mmHg (95 % CI where printed)."
+rows = [
+  { posture = "extension", degrees_to_30_mmhg = 32.7, ci = [27.2, 38.1] },
+  { posture = "flexion", degrees_to_30_mmhg = 48.6, ci = [37.7, 59.4] },
+  { posture = "radial deviation", degrees_to_30_mmhg = 21.8 },
+  { posture = "ulnar deviation", degrees_to_30_mmhg = 14.5 },
+]
+
+[[carpal]]
+source = "rempel2008"
+read = "full"
+subjects = "20 healthy typists, 29.8 y; 20 G saline catheter at the hook of the hamate"
+note = "Static and typing at each wrist angle; typing adds 4.0 +/- 2.2 mmHg."
+rows = [
+  { posture = "15 flexion", static_mmhg = 10.5, typing_mmhg = 14.3 },
+  { posture = "0", static_mmhg = 9.0, typing_mmhg = 14.3 },
+  { posture = "15 extension", static_mmhg = 10.5, typing_mmhg = 17.3 },
+  { posture = "30 extension", static_mmhg = 17.3, typing_mmhg = 23.3 },
+  { posture = "38 extension", static_mmhg = 24.8, typing_mmhg = 30.0 },
+]
+
+[[carpal]]
+source = "luchetti1989"
+read = "abstract"
+subjects = "4 controls; infusion technique"
+rows = [{ posture = "at rest", mmhg = 13.0 }]
+
+[[carpal]]
+source = "okutsu1989"
+read = "secondary"
+subjects = "16 controls; infusion technique (via li2023ct)"
+rows = [{ posture = "at rest", mmhg = 14.3 }]
+
+# Carpal tunnel syndrome, for contrast only (not a healthy default).
+
+[[carpal_syndrome]]
+source = "gelberman1981"
+read = "abstract"
+subjects = "15 patients with carpal tunnel syndrome; wick catheter"
+rows = [
+  { posture = "wrist neutral", mmhg = 32.0 },
+  { posture = "wrist 90 flexion", mmhg = 94.0 },
+  { posture = "wrist 90 extension", mmhg = 110.0 },
+]
+
+[[carpal_syndrome]]
+source = "okutsu1989"
+read = "secondary"
+subjects = "46 patients; before and after endoscopic release"
+rows = [
+  { posture = "at rest, before release", mmhg = 43.0 },
+  { posture = "at rest, after release", mmhg = 6.2 },
+  { posture = "grip", mmhg_above = 200.0 },
+]
+
+[[carpal_syndrome]]
+source = "luchetti1989"
+read = "abstract"
+subjects = "patients"
+note = "The middle of the canal is about 50 % higher than its ends."
+rows = []
+
+# ---------------------------------------------------------------------------
+# Cubital tunnel (R23a 5.2). No healthy living cubital pressure was found: the data are patients
+# (werner1985, iba2006) or cadavers (gelberman1998, pechan1975, macnicol1982).
+
+[[cubital]]
+source = "werner1985"
+read = "full"
+subjects = "10 patients with ulnar neuropathy (9 M, 40-65 y), intraoperative under general anaesthesia; 1.5 mm saline-perfused catheter on the nerve under the FCU arcade"
+rows = [
+  { posture = "elbow extended, at rest", mmhg = 9.0, range = [0.0, 19.0] },
+  { posture = "elbow 120 flexion, at rest", mmhg = 63.0, range = [2.0, 187.0] },
+  { posture = "elbow extended, FCU tetanus", mmhg = 92.0 },
+  { posture = "elbow flexed, FCU tetanus", mmhg = 209.0 },
+]
+
+[[cubital]]
+source = "iba2006"
+read = "abstract"
+subjects = "8 patients, 62 y; fibre-optic micro-transducer; elbow 130"
+rows = [
+  { posture = "130 flexion, 1 cm distal to Osborne's ligament's proximal edge", mmhg = 105.0 },
+  { posture = "130 flexion, 2 cm distal", mmhg = 29.0 },
+  { posture = "130 flexion, 3 cm distal", mmhg = 18.0 },
+]
+
+[[cubital]]
+source = "gelberman1998"
+read = "abstract"
+subjects = "20 cadavers; ultrasound-guided catheters, 0-130 in 10 degree steps, intra- and extraneural"
+note = "Intraneural above extraneural at 90-130 (+45 % at 130); tunnel area -30 to -41 %, nerve area -33 to -50 %. The mmHg values seen were snippets only, so none is kept."
+rows = []
+
+[[cubital]]
+source = "pechan1975"
+read = "snippet"
+subjects = "cadaver; intraneural"
+rows = [{ posture = "the 'ulnar nerve manoeuvre' (elbow flexion contributes most)", mmhg = 46.0 }]
+
+[[cubital]]
+source = "macnicol1982"
+read = "abstract"
+subjects = "fresh cadavers; extraneural"
+note = "Rises significantly beyond 90 of flexion, more with the shoulder abducted; release halves it at full flexion. No values read."
+rows = []
+
+# ---------------------------------------------------------------------------
+# Other tunnels (R23a 5.3).
+
+[[radial_tunnel]]
+source = "werner1980"
+read = "abstract"
+subjects = "intraoperative"
+note = "The supinator's edge on the posterior interosseous nerve; about four times as much with contraction."
+rows = [{ posture = "passive stretch of the supinator", mmhg = [40.0, 50.0] }]
+
+[[lacertus]]
+source = "archambault2023"
+read = "abstract"
+subjects = "7 fresh limbs"
+rows = [
+  { posture = "before release of the lacertus fibrosus", mmhg = 669.0 },
+  { posture = "after release", mmhg = 77.0 },
+]
+
+# ---------------------------------------------------------------------------
+# Thresholds (R23a 5.3; the nerve model carries the same ones in nerve-spec.toml).
+
+[[threshold]]
+source = "lundborg1982"
+read = "abstract"
+subjects = "16 volunteers"
+rows = [
+  { effect = "paraesthesia and mild conduction change", mmhg = 30.0 },
+  { effect = "rapid conduction block", mmhg = [60.0, 90.0] },
+]
+
+[[threshold]]
+source = "szabo1984"
+read = "abstract"
+subjects = "review"
+rows = [
+  { effect = "critical pressure with a normal blood pressure", mmhg = [40.0, 50.0] },
+  { effect = "the critical pressure lies this far below the diastolic pressure", mmhg_below_diastolic = 30.0 },
+]
+
+[[threshold]]
+source = "keir2007"
+read = "abstract"
+subjects = "ergonomic practice"
+rows = [{ effect = "the limit used in ergonomics", mmhg = 30.0 }]

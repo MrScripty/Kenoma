@@ -15,7 +15,7 @@ read = "registry"
 verified = "2026-11-28"
 licence = "Elsevier (closed)"
 licence_class = "closed"
-notes = "Registry record and a search summary only. The same MULTIS in vivo indentation data by site and demographics; the summary gives the posterior forearm as the stiffest site on average (3.89e-3 MPa/mm). A lead: the per-site means and spreads would be the published indentation targets (data-requests.md, R25a)."
+notes = "Registry record and a search summary only. The same MULTIS in vivo indentation data by site and demographics; the summary gives the posterior forearm as the stiffest site on average (3.89e-3 MPa/mm). A lead: the per-site means and spreads would be the published indentation targets (data-requests.md, R25a). R25b processed the raw trials the same way (neumann2023's description): LA_P 4.13e-3 MPa/mm (n 94, +6.2 %) and UL_P 1.01e-3 (n 91, +2.9 %) against the abstract's two means; the full text is still requested for the other sites and the spreads."
 
 [obropta2020patent]
 citation = "Obropta EW Jr, Newman DJ (2020). Digital image correlation for measuring skin strain and deformation. US Patent 10,555,697 B2 (filed 2015-10-05, granted 2020-02-11), Massachusetts Institute of Technology."
@@ -109,3 +109,15 @@ verified = "2026-11-28"
 licence = "CC BY 4.0 (Crossref licence record, 2026-11-28; R14f had it as closed)"
 licence_class = "open"
 notes = "Registered by R25a for R14f's reading (abstract). Osteoarthritic knee fat pads from knee replacement: unconfined compression, final compressive modulus 84.4 kPa (infrapatellar) and 35.5 kPa (suprapatellar); equilibrium relative stiffness 0.13 and 0.11. The only fat-pad analogue for the elbow's pads (no elbow pad has been tested). Open access per Crossref, but the publisher's page refused automated fetches and Europe PMC has no full text: open by hand."
+
+# Registered by R25b (reports/r25b-fat-indentation.md, 2026-11-28): the MULTIS indentation trials
+# processed into the arm's fat and muscle moduli. Details confirmed on Crossref, 2026-11-28.
+
+[schimmoeller2019probe]
+citation = "Schimmoeller T, Colbrunn R, Nagle T, Lobosky M, Neumann EE, Owings TM, Landis B, Jelovsek JE, Erdemir A (2019). Instrumentation of off-the-shelf ultrasound system for measurement of probe forces during freehand imaging. Journal of Biomechanics 83:117-124."
+doi = "10.1016/j.jbiomech.2018.11.032"
+read = "abstract"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0 (Crossref licence record for the version of record)"
+licence_class = "non-commercial"
+notes = "Registered by R25b (abstract; cited in our own words). The MULTIS instrumented ultrasound: a 6-axis load cell (ATI Nano25) and an inertial unit on the probe, probe-weight compensation and synchronisation of force to the images through the ultrasound's ECG channel; demonstrated in vivo and in vitro during minimal-force and indentation imaging. Behind R25b's reading of the archive's force records (force reset at the start of indentation, magnitude of the compensated force)."

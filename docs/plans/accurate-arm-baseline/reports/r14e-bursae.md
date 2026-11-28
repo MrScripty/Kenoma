@@ -214,7 +214,7 @@ F = 3 π η R⁴ ḣ / (2 h³)
 | R | h | η | F at ḣ = 1 mm/s | Ambient pressure × area (largest suction before cavitation) |
 |---|---|---|---|---|
 | 10 mm | 10 µm | 0.01 Pa·s | 471 N | 31 N |
-| 10 mm | 30 µm | 0.01 Pa·s | 18 N | 31 N |
+| 10 mm | 30 µm | 0.01 Pa·s | 17.45 N (printed 18 N until R25b's correction) | 31 N |
 | 10 mm | 30 µm | 1 Pa·s | 1750 N | 31 N |
 | 5 mm | 30 µm | 0.01 Pa·s | 1.1 N | 7.9 N |
 | 10 mm | 100 µm | 0.01 Pa·s | 0.47 N | 31 N |
