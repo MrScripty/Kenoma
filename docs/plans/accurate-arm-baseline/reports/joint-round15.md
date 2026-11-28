@@ -527,7 +527,14 @@ That leaves **28 failing**:
   The joint-balance lab reads the seated elbow, whose forearm axis the seat turns.
 - **Desktop:** `kenoma_desktop`'s tests, headless included, pass.
 
-**Other checks:** listed in the ledger entry and below, after the runs.
+**Other checks:**
+- `cargo clippy --workspace --all-targets -D warnings`: clean.
+- `cargo fmt --check` is clean in this round's files. The base's `elbow/seating.rs`, `main.rs` (line 433) and `biomech_arm/src/lib.rs` differ, and were not reformatted.
+- `./book/build.sh`: built (WASM).
+- Labcheck: 109 laboratories, 0 failed.
+- `arm_builder --check`: passes, also after merging `338f814d` (nerves round 1, proofs, P19, R23a).
+- `write_seating.py --check`: matches.
+- After that merge, `nerves` fails nerves round 1's own three of nine (median strain over the elbow, ulnar strain and excursion with flexion), as on the base, and the `biomech_arm` unit tests pass.
 
 ## Sources
 
