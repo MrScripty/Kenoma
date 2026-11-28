@@ -1641,6 +1641,27 @@ Nine line muscles change optimal fibre length, so their peak forces change. Each
 - **Glossary** (check `glossary/` first):
   - **sarcomere-length normalisation:** scaling a measured fibre to the length it would have at a standard sarcomere length (2.7 µm here), so that fibres fixed at different stretches can be compared.
 
+## From R26b, pronator teres and the forearm's ranges (`reports/r26b-pronator-fibre-range.md`)
+
+Pronator teres's optimal fibre length changes, so its peak force changes. Each number below is re-measured in the report.
+
+- **`arm/anatomy.md`, the path tables:**
+  - pronator teres 287.1 → 234.4 N (humeral head) and 116.7 → 95.3 N (ulnar head);
+  - fibre length 4.9 → 6.0 cm, both heads.
+
+  `arm_part.rs` and `arm_catchup.rs` may quote these, so re-run them after the change.
+- **Wherever the elbow set's fibre lengths are described:** pronator teres now comes from every sarcomere-normalised cadaver series (39 specimens), not from one specimen.
+- **The elbow strength chapter (Frey-Law), if it quotes the model:** flexion at 15° is 31.6 N·m (−1.84 SD), and Holzbaur's men 0.87 of their flexion.
+- **"How far a muscle's fibres can shorten"** (a box beside the fibre-length ranges):
+  - Measured muscles work over 0.81 to 1.17 of their optimal length on average, and never below about 0.38 or above 1.67 in the human data gathered by Burkholder & Lieber (2001).
+  - Two of the model's wrist flexors go further when the elbow and wrist are both fully flexed. No one has yet measured where those two muscles work.
+- **"Why ulnar deviation is weak in the model":**
+  - The tendon of extensor carpi ulnaris turns the hand towards the little finger with a lever of 17–18 mm in the model.
+  - Four sets of measurements put that lever at 23–29 mm.
+  - The study the model is compared with tested the wrist straight, the forearm thumb-up and the fingers free, as the model is tested.
+- **Glossary** (check `glossary/` first):
+  - **operating range:** the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
+
 ## From hand round H2e (`reports/hand-h2e.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:

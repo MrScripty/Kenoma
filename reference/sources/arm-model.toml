@@ -624,12 +624,12 @@ title = "Musculoskeletal balance of the human wrist elucidated using intraoperat
 year = 1998
 venue = "Journal of Electromyography and Kinesiology 8(2):93-100"
 doi = "10.1016/S1050-6411(97)00025-4"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9680949%20AND%20SRC:MED&resultType=core&format=json"
+url = "https://web.archive.org/web/20170809141543id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Lieber_JEK_1998.pdf ; https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9680949%20AND%20SRC:MED&resultType=core&format=json"
 access = "partial"
-read = "abstract"
-verified = "2026-11-13"
+read = "full"
+verified = "2026-11-28"
 licence_class = "unknown"
-notes = "Review abstract, no numbers: ECRB works on the descending limb with maximum tension at full wrist extension; ECRL also on the descending limb over a narrower range; wrist flexors at shorter sarcomere lengths, on the ascending limb; both groups generate maximum force with the wrist fully extended; flexor-to-extensor torque ratio nearly constant."
+notes = "Review abstract, no numbers: ECRB works on the descending limb with maximum tension at full wrist extension; ECRL also on the descending limb over a narrower range; wrist flexors at shorter sarcomere lengths, on the ascending limb; both groups generate maximum force with the wrist fully extended; flexor-to-extensor torque ratio nearly constant. R26b (research helper, full text through the Internet Archive): no FCR sarcomere length measured in vivo; its Fig. 6 is loren1996's model. Intraoperative FCU with the elbow at 20 deg of flexion and the forearm supinated (p. 94). Prints the FCR moment arm r = -15 + 0.082 theta mm."
 
 [ljung1999]
 authors = "Ljung B. O., Friden J., Lieber R. L."
@@ -728,12 +728,12 @@ title = "Sarcomere length operating range of vertebrate muscles during movement"
 year = 2001
 venue = "Journal of Experimental Biology 204(9):1529-1536"
 doi = "10.1242/jeb.204.9.1529"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11296141%20AND%20SRC:MED&resultType=core&format=json"
+url = "https://web.archive.org/web/20170814152839id_/http://jeb.biologists.org/content/jexbio/204/9/1529.full.pdf ; https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11296141%20AND%20SRC:MED&resultType=core&format=json"
 access = "partial"
-read = "abstract"
-verified = "2026-11-13"
+read = "full"
+verified = "2026-11-28"
 licence_class = "unknown"
-notes = "Abstract: review; 'many muscles operate over a narrow range of sarcomere lengths, covering 94 +/- 13 % of optimal sarcomere length'; measurements depend on rigor state and method. The table of ranges by muscle (including human rows) is behind the publisher's paywall."
+notes = "Abstract: review; 'many muscles operate over a narrow range of sarcomere lengths, covering 94 +/- 13 % of optimal sarcomere length'; measurements depend on rigor state and method. The table of ranges by muscle (including human rows) is behind the publisher's paywall. R26b (research helper, full text through the Internet Archive): Table 1 (p. 1530) takes human optimal sarcomere length as 2.64 um (thick filament 1.60, thin 1.27 um). Table 2 (p. 1532), human rows, operating range in um and of optimal: FCR 1.20-2.40 (0.45-0.91) and FCU 1.10-2.40 (0.42-0.91) from loren1996's model; FCU 2.84-4.16 (1.08-1.58) intraoperative (Lieber et al.); FCU 2.40-2.90 and PL 2.40-2.70 (0.91-1.02) from Fleeter 1985; ECRB 2.00-3.10 (Loren) and 2.60-3.40 (lieber1994); ECRL 2.30-2.60 and ECU 2.20-2.60 (Loren). Over 90 data sets (p. 1531, Fig. 1) the least length of a range is 81 +/- 17 % of optimal and the greatest 117 +/- 21 %; 90 % of minima within 50-110 % and of maxima within 92-167 %; the human extremes 0.38 (gastrocnemius) and 1.67 (gastrocnemius, semimembranosus), masseter 1.89. Basis of atlas_forearm.rs's fibre-range limits (R26b)."
 
 [walker1974]
 authors = "Walker S. M., Schrodt G. R."
@@ -950,12 +950,12 @@ title = "Human wrist motors: biomechanical design and application to tendon tran
 year = 1996
 venue = "Journal of Biomechanics 29(3):331-342"
 doi = "10.1016/0021-9290(95)00055-0"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8850639%20AND%20SRC:MED&resultType=core&format=json"
+url = "https://web.archive.org/web/20170808111644id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Loren_JB_1996.pdf ; https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8850639%20AND%20SRC:MED&resultType=core&format=json"
 access = "partial"
-read = "abstract"
-verified = "2026-11-13"
+read = "full"
+verified = "2026-11-28"
 licence_class = "unknown"
-notes = "Existing registry id (was 'not read'); abstract now read. Cadaver moment arms, architecture and tendon compliance used to model wrist torque against joint angle; extensor torque profiles set mainly by moment arm, flexors produce near-maximal torque over the whole range. No numbers in the abstract. Stage A: OpenAlex reports no open copy and a web search found none, so the body is still unread. Its neutral-wrist moment arms for ECRB, ECRL, ECU, FCR and FCU are re-plotted in gonzalez1997 Fig. 3 (read off that figure to +/-0.15 cm in a_gonzalez1997_fig3_experimental_wrist_moment_arms.csv; secondary and approximate) and against wrist angle in gonzalez1997 Fig. 4B; garland2018 Fig. 2 caption gives 5 specimens."
+notes = "Existing registry id (was 'not read'); abstract now read. Cadaver moment arms, architecture and tendon compliance used to model wrist torque against joint angle; extensor torque profiles set mainly by moment arm, flexors produce near-maximal torque over the whole range. No numbers in the abstract. Stage A: OpenAlex reports no open copy and a web search found none, so the body is still unread. Its neutral-wrist moment arms for ECRB, ECRL, ECU, FCR and FCU are re-plotted in gonzalez1997 Fig. 3 (read off that figure to +/-0.15 cm in a_gonzalez1997_fig3_experimental_wrist_moment_arms.csv; secondary and approximate) and against wrist angle in gonzalez1997 Fig. 4B; garland2018 Fig. 2 caption gives 5 specimens. R26b (research helper, full text through the Internet Archive; Lieber laboratory copy): a model from five fresh cadaver arms, elbow fixed at 90 deg, forearm neutral; fibre lengths normalised to 2.5 um. Table 2 (p. 337): FCR fibre length 59.8 +/- 1.5 mm (SE), peak flexion moment arm 17.3 +/- 0.55 mm at 36 deg flexion, sarcomere change 11.5 +/- 0.5 nm/deg (flexion-extension) and 4.48 +/- 1.27 (deviation); peak ECU deviation moment arm 29.3 +/- 1.8 mm, FCU 27.5 +/- 2.1 mm at 9 deg radial deviation. Appendix (p. 342), deviation moment arms in mm against ulnar deviation x in degrees: ECU 28.0 + 0.082x pronated, 28 neutral, 21 supinated; FCU 19.0 - 9.4e-4 x^3 pronated, 23.0 - 0.24x - 4.0e-6 x^5 neutral, 22.0 - 0.45x supinated; FCR -8.7 - 0.21x, -5.7 - 0.27x + 8.0e-5 x^4, -7.3 - 0.26x + 0.017x^2. Its predicted FCU sarcomere lengths were about 1 um shorter than the intraoperative ones (p. 338, Fig. 7B), which the authors put down to the elbow posture."
 
 [bottlang2000]
 authors = "Bottlang M., Madey S. M., Steyers C. M., Marsh J. L., Brown T. D."
