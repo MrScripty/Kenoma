@@ -442,7 +442,12 @@ fn moment_arms_by_excursion_lie_within_the_measured_spread() -> TestResult {
         let q = arm.reference_pose();
         let fe = excursion(&arm, muscle, "thumb_cmc_flexion", &q)? * 1e3;
         let aa = excursion(&arm, muscle, "thumb_cmc_abduction", &q)? * 1e3;
-        println!("{muscle} at the CMC: flexion {fe:.2} mm (smutz1998 {flexion} ± {flexion_sd}), abduction {aa:.2} mm ({abduction} ± {abduction_sd})");
+        // Hand H2f: reported, not tested: the lever about the CMC's axial
+        // rotation (internal rotation positive) that the path's geometry
+        // gives; no measured one was found (smutz1998 measured FE and AA
+        // only; hand-h2f.md section 3).
+        let rotation = excursion(&arm, muscle, "thumb_cmc_rotation", &q)? * 1e3;
+        println!("{muscle} at the CMC: flexion {fe:.2} mm (smutz1998 {flexion} ± {flexion_sd}), abduction {aa:.2} mm ({abduction} ± {abduction_sd}); axial rotation {rotation:+.2} mm (from the path's geometry; none measured)");
         assert!((fe - flexion).abs() <= 2.0 * flexion_sd);
         assert!((aa - abduction).abs() <= 2.0 * abduction_sd);
     }
@@ -868,8 +873,7 @@ fn the_index_abducts_with_its_measured_strength() -> TestResult {
                 .iter()
                 .map(|c| external[arm.coordinate(c).unwrap_or(0)]),
         );
-        let (force, pattern) =
-            common::lp::largest(&rows, &(-goal), &upper).ok_or("no solution")?;
+        let (force, pattern) = common::lp::largest(&rows, &(-goal), &upper).ok_or("no solution")?;
         Ok((force, (pip - mcp).norm(), pattern))
     };
     let pattern_of = |pattern: &[f64]| {
@@ -897,7 +901,9 @@ fn the_index_abducts_with_its_measured_strength() -> TestResult {
         pattern_of(&pattern)
     );
     if (force - mean).abs() > sd {
-        misses.push(format!("sars2018: {force:.1} N against {mean:.1} ({sd:.1}) N"));
+        misses.push(format!(
+            "sars2018: {force:.1} N against {mean:.1} ({sd:.1}) N"
+        ));
     }
     // Hand H2e, a second, independent study: tracy2015 (full, CC BY; 27
     // young adults, 12 M and 15 F, 22.7 y): the index at 5° of abduction,
@@ -911,7 +917,9 @@ fn the_index_abducts_with_its_measured_strength() -> TestResult {
         pattern_of(&pattern)
     );
     if (force - mean).abs() > sd {
-        misses.push(format!("tracy2015: {force:.1} N against {mean:.1} ({sd:.1}) N"));
+        misses.push(format!(
+            "tracy2015: {force:.1} N against {mean:.1} ({sd:.1}) N"
+        ));
     }
     assert!(misses.is_empty(), "index abduction: {}", misses.join("; "));
     Ok(())
