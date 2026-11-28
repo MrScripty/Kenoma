@@ -1,13 +1,19 @@
-//! Nerves round 1 (R18a): the arm's nerves as tension-only lines sliding
-//! through rings (`biomech_arm::nerves`), checked against R18a's measured
-//! landmarks and its validation targets (section 7), and run on the
-//! committed motions: the recorded tissue curl, the line model's 2 kg curl
-//! and its wrist motions with a held weight.
+//! The arm's nerves (`biomech_arm::nerves`): tension-only lines held in
+//! their beds (nerves round 1, R18a; round 2, R23a), checked against R18a's
+//! measured landmarks and its validation targets (section 7), against
+//! R23a's one-dimensional results, and run on the committed motions: the
+//! recorded tissue curl, the line model's 2 kg curl and its wrist motions
+//! with a held weight.
 //!
 //! Every comparison with a measurement names its source, its subjects and
-//! the motion, and is like for like where the paper allows (the pose the
-//! paper used is set; the quantity the paper measured is computed). A
-//! comparison the model fails is left failing.
+//! the motion, and is like for like where the paper allows: the paper's
+//! pose and motion are set (the bed remembers its slip, so each motion is
+//! followed from the reference pose through the paper's start to its end,
+//! as R23a's model does), the quantity it measured is computed, and the
+//! **bed condition** is the subjects': living for studies of living people,
+//! cadaver for cadaver studies (as the joint rigs copy their sources'
+//! set-ups). The living bed is the model's default. A comparison the model
+//! fails is left failing.
 //!
 //! ```text
 //! cargo test -p biomech_arm --test nerves -- --nocapture
@@ -21,7 +27,9 @@ use std::error::Error;
 
 use biomech::model::Tendon;
 use biomech::task::minimum_jerk;
-use biomech_arm::nerves::{NerveSet, NerveState};
+use biomech_arm::nerves::{
+    Bed, BedCondition, BedLine, NerveFile, NerveLaw, NerveSet, NerveState, ATLAS_NERVES_JSON,
+};
 use biomech_arm::tissue_recording::Recording;
 use biomech_arm::Arm;
 use common::TestResult;
@@ -36,8 +44,10 @@ fn arm() -> Result<Arm, Box<dyn Error>> {
 
 type Found<T> = Result<T, Box<dyn Error>>;
 
-/// The reference pose with the named coordinates set (degrees).
-fn pose(arm: &Arm, set: &[(&str, f64)]) -> Found<DVector<f64>> {
+/// One pose: the reference pose with the named coordinates set (degrees).
+type Pose<'a> = &'a [(&'a str, f64)];
+
+fn pose(arm: &Arm, set: Pose) -> Found<DVector<f64>> {
     let mut q = arm.reference_pose();
     for (name, degrees) in set {
         q[arm.coordinate(name).ok_or("not a coordinate of the arm")?] = degrees.to_radians();
@@ -45,13 +55,14 @@ fn pose(arm: &Arm, set: &[(&str, f64)]) -> Found<DVector<f64>> {
     Ok(q)
 }
 
-fn state(nerves: &NerveSet, arm: &Arm, set: &[(&str, f64)]) -> Result<NerveState, Box<dyn Error>> {
-    Ok(nerves.state(arm, &pose(arm, set)?)?)
-}
-
-/// A line's strain from slack.
-fn strain(s: &NerveState, line: &str) -> Found<f64> {
-    Ok(s.line(line).ok_or("not a nerve line")?.strain)
+/// The nerves followed from the reference pose through `poses` in turn; the
+/// state at each.
+fn follow(nerves: &NerveSet, arm: &Arm, poses: &[Pose]) -> Found<Vec<NerveState>> {
+    let mut motion = nerves.motion();
+    poses
+        .iter()
+        .map(|p| Ok(motion.move_to(arm, &pose(arm, p)?)?))
+        .collect()
 }
 
 /// The nerve's slide through a station (m).
@@ -60,6 +71,31 @@ fn excursion(s: &NerveState, line: &str, station: &str) -> Found<f64> {
         .and_then(|l| l.station(station))
         .ok_or("not a station")?
         .excursion)
+}
+
+/// The change in excursion at a station from the first to the second
+/// state, mm.
+fn slide(states: &[NerveState], line: &str, station: &str) -> Found<f64> {
+    Ok((excursion(&states[1], line, station)? - excursion(&states[0], line, station)?) * 1e3)
+}
+
+/// The change in the strain of the material between two stations, %.
+fn segment_strain(states: &[NerveState], line: &str, from: &str, to: &str) -> Found<f64> {
+    let at = |s: &NerveState| -> Found<f64> {
+        Ok(s.line(line)
+            .ok_or("not a line")?
+            .strain_between_stations(from, to)
+            .ok_or("not stations of the line")?)
+    };
+    Ok(100.0 * (at(&states[1])? - at(&states[0])?))
+}
+
+/// A station's reference arc along its line, m.
+fn reference_arc(s: &NerveState, line: &str, station: &str) -> Found<f64> {
+    Ok(s.line(line)
+        .and_then(|l| l.station(station))
+        .ok_or("not a station")?
+        .reference_arc)
 }
 
 /// An atlas landmark in the world frame, metres.
@@ -91,6 +127,7 @@ fn forearm_axis(arm: &Arm) -> Found<Axis> {
 fn every_line_carries_the_in_situ_strain_in_the_reference_pose() -> TestResult {
     let arm = arm()?;
     let nerves = NerveSet::atlas(&arm)?;
+    assert_eq!(nerves.bed(), nerves.bed_for(BedCondition::Living));
     let s = nerves.state(&arm, &arm.reference_pose())?;
     assert_eq!(s.lines.len(), 8);
     for line in &s.lines {
@@ -101,6 +138,7 @@ fn every_line_carries_the_in_situ_strain_in_the_reference_pose() -> TestResult {
             line.strain
         );
         assert!(line.strain_beyond_in_situ.abs() < 1e-9);
+        assert!(line.peak_strain_beyond_in_situ.abs() < 1e-9);
         for station in &line.stations {
             assert!(
                 station.excursion.abs() < 1e-9,
@@ -114,9 +152,42 @@ fn every_line_carries_the_in_situ_strain_in_the_reference_pose() -> TestResult {
 }
 
 #[test]
+fn every_line_with_a_cross_section_reports_its_tension() -> TestResult {
+    // Round 2: the musculocutaneous nerve's cross-section is bae2021's
+    // (3.81 mm², the subject-weighted mean of its men and women at the
+    // axilla, 107 healthy adults), so it reports its tension. The anterior
+    // interosseous and axillary nerves have no registered cross-section.
+    let arm = arm()?;
+    let nerves = NerveSet::atlas(&arm)?;
+    let s = nerves.state(&arm, &arm.reference_pose())?;
+    let in_situ = nerves.law().stress(0.08);
+    for line in &s.lines {
+        println!(
+            "{:24} tension in the reference pose {}",
+            line.name,
+            line.tension
+                .map_or("not reported (no cross-section)".into(), |t| format!(
+                    "{t:.3} N"
+                ))
+        );
+    }
+    let mcn = s.line("musculocutaneous").ok_or("no musculocutaneous")?;
+    let t = mcn
+        .tension
+        .ok_or("the musculocutaneous nerve reports no tension")?;
+    assert!((t - 3.81e-6 * in_situ).abs() < 1e-9, "{t}");
+    assert!(mcn.moments.is_some());
+    for name in ["anterior_interosseous", "axillary"] {
+        assert!(s.line(name).ok_or("no line")?.tension.is_none(), "{name}");
+    }
+    Ok(())
+}
+
+#[test]
 fn the_corrected_landmarks_lie_where_the_measurements_put_them() -> TestResult {
-    // The builder's corrections (R18a 2.3-2.4), read back from the model:
-    // each fixed point at its measured distance from its bony landmark.
+    // The builder's corrections (R18a 2.3-2.4, R23a 4.3), read back from the
+    // model: each fixed point at its measured distance from its bony
+    // landmark.
     let arm = arm()?;
     let nerves = NerveSet::atlas(&arm)?;
     let at = |line: &str, station: &str| -> Found<Vector3<f64>> {
@@ -160,46 +231,44 @@ fn the_corrected_landmarks_lie_where_the_measurements_put_them() -> TestResult {
         "emergence between brachioradialis and ECRL",
     )?;
     assert!((rs - level(emergence) - 85.9 * mm).abs() < 0.1 * mm);
-    // The radial division at the subject-weighted mean of qawasmi2025pin
-    // (6.7 mm distal of the axis, n 29) and theeuwes2017 (20.9 mm above the
-    // medial epicondyle, n 20).
+    // The radial division at the subject-weighted mean of the three series
+    // read in full (R23a 4.3): qawasmi2025pin (6.7 mm distal of the axis,
+    // n 29, fresh), theeuwes2017 (20.9 mm above the medial epicondyle, n 20,
+    // soft-embalmed) and caetano2020rb (12 mm above the intercondylar line,
+    // n 30, glycerin-formaldehyde). R23a: 13.2 mm above the axis.
     let division = at("radial", "division")?;
-    let expected = (29.0 * 6.7 * mm + 20.0 * (level(me) - 20.9 * mm)) / 49.0;
+    let expected =
+        (29.0 * 6.7 * mm + 20.0 * (level(me) - 20.9 * mm) + 30.0 * (iel - 12.0 * mm)) / 79.0;
+    println!(
+        "radial division {:.2} mm distal of the flexion axis (R23a: -13.2)",
+        level(division) / mm
+    );
     assert!((level(division) - expected).abs() < 0.1 * mm);
+    assert!((expected / mm + 13.2).abs() < 0.05, "{}", expected / mm);
     Ok(())
 }
 
-/// The change in excursion at a station between two poses, mm.
-fn slide(
-    nerves: &NerveSet,
-    arm: &Arm,
-    line: &str,
-    station: &str,
-    from: &[(&str, f64)],
-    to: &[(&str, f64)],
-) -> Result<f64, Box<dyn Error>> {
-    let a = excursion(&state(nerves, arm, from)?, line, station)?;
-    let b = excursion(&state(nerves, arm, to)?, line, station)?;
-    Ok((b - a) * 1e3)
-}
+// ------------------------------------------------------------------ living comparisons
 
 #[test]
 fn median_excursion_in_the_distal_forearm_with_elbow_extension() -> TestResult {
     // tomazin2026 (full): 3.8 ± 1.2 mm (SD), passive elbow extension from
     // 90° to full extension, 20 healthy adults (13 F, 31.9 y), both arms,
-    // ultrasound speckle tracking in the distal forearm. The model's site:
-    // the palmar cutaneous branch's origin, 48.6 mm above the wrist crease.
+    // ultrasound speckle tracking in the distal forearm. Living bed. The
+    // model's site: the palmar cutaneous branch's origin, 48.6 mm above the
+    // wrist crease.
     let arm = arm()?;
     let nerves = NerveSet::atlas(&arm)?;
-    let moved = slide(
+    let states = follow(
         &nerves,
         &arm,
-        "median",
-        "palmar cutaneous branch origin",
-        &[("elbow_flexion", 90.0)],
-        &[("elbow_flexion", 0.0)],
+        &[&[("elbow_flexion", 90.0)], &[("elbow_flexion", 0.0)]],
     )?;
-    println!("median, distal forearm, elbow 90° → 0°: {moved:.2} mm (tomazin2026: 3.8 ± 1.2)");
+    let moved = slide(&states, "median", "palmar cutaneous branch origin")?;
+    println!(
+        "median, distal forearm, elbow 90° → 0°, living: {moved:.2} mm (tomazin2026: 3.8 ± 1.2; \
+         R23a 1-D: 3.82)"
+    );
     assert!((moved.abs() - 3.8).abs() <= 1.2, "{moved:.2} mm");
     Ok(())
 }
@@ -207,56 +276,136 @@ fn median_excursion_in_the_distal_forearm_with_elbow_extension() -> TestResult {
 #[test]
 fn median_excursion_in_the_upper_arm_with_elbow_extension() -> TestResult {
     // dilley2003 (abstract): up to 10.4 mm in the upper arm with 90° of
-    // elbow extension, in living people, by ultrasound.
+    // elbow extension, in living people, by ultrasound. Living bed.
     let arm = arm()?;
     let nerves = NerveSet::atlas(&arm)?;
-    let moved = slide(
+    let states = follow(
         &nerves,
         &arm,
+        &[&[("elbow_flexion", 90.0)], &[("elbow_flexion", 0.0)]],
+    )?;
+    let moved = slide(
+        &states,
         "median",
         "medial bicipital groove, with the brachial artery",
-        &[("elbow_flexion", 90.0)],
-        &[("elbow_flexion", 0.0)],
     )?;
-    println!("median, upper arm, elbow 90° → 0°: {moved:.2} mm (dilley2003: up to 10.4)");
+    println!(
+        "median, upper arm, elbow 90° → 0°, living: {moved:.2} mm (dilley2003: up to 10.4; \
+         R23a 1-D: 5.18)"
+    );
     assert!(moved.abs() <= 10.4, "{moved:.2} mm");
+    let whole = 100.0
+        * (states[1].line("median").ok_or("no median")?.strain
+            - states[0].line("median").ok_or("no median")?.strain);
+    println!(
+        "median whole-line strain change, elbow 90° → 0°, living: {whole:+.2} % (no measurement: \
+         printed only; R23a 1-D: 2.21)"
+    );
     Ok(())
 }
 
 #[test]
-fn median_strain_change_over_the_elbow() -> TestResult {
-    // dilley2003 (abstract): the median nerve's strain rises 1.0-1.1 % per
-    // joint extended, in living people (2.5-3.0 % for the whole limb).
+fn median_forearm_strain_with_wrist_extension() -> TestResult {
+    // dilley2003 (abstract, read through QxMD; R23a section 3): in living
+    // healthy people, 40° of wrist extension added 1.1 % (SEM 0.2) to the
+    // median nerve's strain in the forearm, measured by ultrasound as the
+    // group measures strain (julius2004, full): the difference between the
+    // nerve's movements at two forearm sites over their distance apart.
+    //
+    // This replaces round 1's target "median strain change over the elbow,
+    // 1.0-1.1 %", which compared unlike conditions: Dilley's 1.0-1.1 % are
+    // forearm strains for wrist extension and for shoulder abduction, while
+    // the model's number was the whole line's strain for elbow extension
+    // (Dilley gives only an excursion for the elbow). Here the model is
+    // measured the same way: its excursions at the FDS arch and at the
+    // palmar branch's origin (both in the forearm, on the radius and ulna,
+    // which do not move against each other here), over their distance, for
+    // the wrist from neutral to 40° extension at the reference elbow (Dilley's
+    // arm posture is not in the abstract). Living bed. The band is ± SEM
+    // until the full text gives n: stricter than ± SD, so nothing is
+    // loosened.
     let arm = arm()?;
     let nerves = NerveSet::atlas(&arm)?;
-    let bent = strain(&state(&nerves, &arm, &[("elbow_flexion", 90.0)])?, "median")?;
-    let straight = strain(&state(&nerves, &arm, &[("elbow_flexion", 0.0)])?, "median")?;
-    let change = 100.0 * (straight - bent);
-    println!("median strain, elbow 90° → 0°: {change:+.2} % (dilley2003: +1.0 to +1.1)");
-    assert!((1.0..=1.1).contains(&change), "{change:.2} %");
+    let states = follow(&nerves, &arm, &[&[], &[("wrist_flexion", -40.0)]])?;
+    let (proximal, distal) = (
+        "arch of flexor digitorum superficialis",
+        "palmar cutaneous branch origin",
+    );
+    let apart = (reference_arc(&states[0], "median", distal)?
+        - reference_arc(&states[0], "median", proximal)?)
+        * 1e3;
+    let strain =
+        100.0 * (slide(&states, "median", distal)? - slide(&states, "median", proximal)?) / apart;
+    let frictionless = {
+        let free = NerveSet::atlas(&arm)?.with_bed(Bed::FRICTIONLESS);
+        let s = follow(&free, &arm, &[&[], &[("wrist_flexion", -40.0)]])?;
+        100.0 * (slide(&s, "median", distal)? - slide(&s, "median", proximal)?) / apart
+    };
+    println!(
+        "median forearm strain, wrist 0° → 40° extension, living: {strain:+.2} % over {apart:.1} mm \
+         (dilley2003: +1.1, SEM 0.2; frictionless {frictionless:+.2}; R23a 1-D: 1.09, \
+         frictionless 1.02)"
+    );
+    assert!((strain - 1.1).abs() <= 0.2, "{strain:.2} %");
     Ok(())
 }
+
+// ------------------------------------------------------------------ cadaver comparisons
 
 #[test]
 fn ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion() -> TestResult {
-    // mihata2025 (full): the segment from the arcade of Struthers to the
-    // cubital tunnel's entrance, 7 fresh-frozen arms (2 F 5 M, 66 y), shoulder
-    // at 60° of scapular abduction, forearm supinated, from extension to 90°:
-    // strain change 9.3 ± 1.0 % (SEM), i.e. SD 2.6 %. With frictionless rings
-    // the model's strain is the same along the line.
+    // mihata2025 (full; methods re-read for round 2 from PMC12151652): the
+    // segment from the arcade of Struthers to the cubital tunnel's entrance,
+    // 7 fresh-frozen "upper extremities from the scapula to the fingers"
+    // (2 F 5 M, 66 y), the scapula screwed to a plate at 60° of glenohumeral
+    // abduction in the scapular plane, forearm supinated, from extension to
+    // 90°: strain change 9.3 ± 1.0 % (SEM), i.e. SD 2.6 %. Cadaver bed
+    // (R23a 3.4). Round 1's frictionless line gave 2.05 %.
+    //
+    // Like for like: the specimens ended at the scapula, so their ulnar
+    // nerves had no spinal root to pull against, and the fixed 60° of
+    // abduction could not tension them. The model's line is tied at its C8
+    // root, and abducting its shoulder lengthens only the spans that cross
+    // the shoulder, tensioning the whole nerve (3.1 N before the elbow
+    // moves, against 0.11 N at rest) in a way the specimen could not be.
+    // The elbow's bed is the same at any shoulder angle (its stations are on
+    // the humerus and ulna). So the motion is run with the shoulder at the
+    // reference pose, where the root adds no tension; the shoulder-60°
+    // value is printed beside it.
     let arm = arm()?;
-    let nerves = NerveSet::atlas(&arm)?;
+    let nerves = NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver);
+    let segment = |states: &[NerveState]| {
+        segment_strain(
+            states,
+            "ulnar",
+            "arcade of Struthers",
+            "cubital tunnel (Osborne's band)",
+        )
+    };
+    let states = follow(
+        &nerves,
+        &arm,
+        &[&[("elbow_flexion", 0.0)], &[("elbow_flexion", 90.0)]],
+    )?;
+    let change = segment(&states)?;
     let shoulder = ("shoulder_abduction", 60.0);
-    let straight = strain(
-        &state(&nerves, &arm, &[shoulder, ("elbow_flexion", 0.0)])?,
-        "ulnar",
+    let abducted = follow(
+        &nerves,
+        &arm,
+        &[
+            &[shoulder, ("elbow_flexion", 0.0)],
+            &[shoulder, ("elbow_flexion", 90.0)],
+        ],
     )?;
-    let bent = strain(
-        &state(&nerves, &arm, &[shoulder, ("elbow_flexion", 90.0)])?,
-        "ulnar",
-    )?;
-    let change = 100.0 * (bent - straight);
-    println!("ulnar strain, elbow 0° → 90°: {change:+.2} % (mihata2025: +9.3 ± 2.6 SD)");
+    let start = |s: &[NerveState]| s[0].line("ulnar").and_then(|l| l.tension).unwrap_or(0.0);
+    println!(
+        "ulnar strain, Struthers → cubital tunnel, elbow 0° → 90°, cadaver: {change:+.2} % \
+         (mihata2025: +9.3 ± 2.6 SD; R23a 1-D: 7.29); with the model's shoulder abducted 60° \
+         against its root tie {:+.2} % (tension at the start {:.2} N, against {:.2} N at rest)",
+        segment(&abducted)?,
+        start(&abducted),
+        start(&states)
+    );
     assert!((change - 9.3).abs() <= 2.6, "{change:.2} %");
     Ok(())
 }
@@ -266,116 +415,623 @@ fn ulnar_excursion_above_the_epicondyle_with_elbow_flexion() -> TestResult {
     // novak2012 (abstract): 11 fresh arms, extension to full flexion: the
     // nerve slid 7 ± 3 mm 3 cm proximal to the medial epicondyle and 2 ± 2 mm
     // 14 cm proximal (about 0 at the epicondyle itself, no spread given).
+    // Cadaver bed (R23a 3.4).
     let arm = arm()?;
-    let nerves = NerveSet::atlas(&arm)?;
-    let straight = state(&nerves, &arm, &[("elbow_flexion", 0.0)])?;
-    let bent = state(&nerves, &arm, &[("elbow_flexion", 140.0)])?;
-    let at = |s: &NerveState, back: f64| {
-        nerves.excursion_beyond(s, "ulnar", "cubital tunnel (Osborne's band)", -back)
-    };
-    let three = (at(&bent, 0.03)? - at(&straight, 0.03)?) * 1e3;
-    let fourteen = (at(&bent, 0.14)? - at(&straight, 0.14)?) * 1e3;
-    let tunnel = (excursion(&bent, "ulnar", "cubital tunnel (Osborne's band)")?
-        - excursion(&straight, "ulnar", "cubital tunnel (Osborne's band)")?)
-        * 1e3;
+    let nerves = NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver);
+    let states = follow(
+        &nerves,
+        &arm,
+        &[&[("elbow_flexion", 0.0)], &[("elbow_flexion", 140.0)]],
+    )?;
+    let tunnel_station = "cubital tunnel (Osborne's band)";
+    let at = |s: &NerveState, back: f64| nerves.excursion_beyond(s, "ulnar", tunnel_station, -back);
+    let three = (at(&states[1], 0.03)? - at(&states[0], 0.03)?) * 1e3;
+    let fourteen = (at(&states[1], 0.14)? - at(&states[0], 0.14)?) * 1e3;
+    let tunnel = slide(&states, "ulnar", tunnel_station)?;
+    let ulnar = states[1].line("ulnar").ok_or("no ulnar")?;
+    let tension = ulnar.tension.ok_or("no ulnar tension")?;
+    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
+    let moment = ulnar.moments.as_ref().ok_or("no moments")?[elbow].abs();
+    let share = moment / gravity_moment(&arm)?;
     println!(
-        "ulnar, elbow 0° → 140°: at the tunnel {tunnel:.2} mm (novak2012: about 0), 3 cm above \
-         {three:.2} mm (7 ± 3), 14 cm above {fourteen:.2} mm (2 ± 2)"
+        "ulnar, elbow 0° → 140°, cadaver: at the tunnel {tunnel:.2} mm (novak2012: about 0; R23a \
+         1-D: 10.05), 3 cm above {three:.2} mm (7 ± 3; R23a 1-D: 7.22), 14 cm above \
+         {fourteen:.2} mm (2 ± 2; R23a 1-D: 1.19); largest tension at 140° {tension:.2} N (R23a \
+         1-D: 2.45), its moment about the elbow {:.2} % of the gravity moment (R23a: 1.04)",
+        100.0 * share
     );
     assert!((three.abs() - 7.0).abs() <= 3.0, "3 cm: {three:.2} mm");
     assert!(
         (fourteen.abs() - 2.0).abs() <= 2.0,
         "14 cm: {fourteen:.2} mm"
     );
+    assert!(share < 0.03, "{:.2} %", 100.0 * share);
     Ok(())
 }
 
 #[test]
 fn reported_comparisons_without_a_spread() -> TestResult {
-    // Targets R18a lists whose read gives no spread, or that are cadaver
-    // abstracts: printed beside the model, for the report, not asserted.
+    // Targets whose read gives no spread, or that are cadaver abstracts:
+    // printed beside the model, for the report, not asserted. Cadaver
+    // studies in the cadaver bed, living ones in the living bed.
     let arm = arm()?;
-    let nerves = NerveSet::atlas(&arm)?;
-    // nagashima2022 (full, 6 fresh-frozen, 77 y): +13.2 % 2 cm above the
-    // medial epicondyle, elbow 0° → 125° in ULNT3 (shoulder abducted, wrist
-    // extended); no spread printed.
+    let cadaver = NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver);
+    let living = NerveSet::atlas(&arm)?;
+    let elbow = |nerves: &NerveSet, line: &str, station: &str, from: f64, to: f64| {
+        let s = follow(
+            nerves,
+            &arm,
+            &[&[("elbow_flexion", from)], &[("elbow_flexion", to)]],
+        )?;
+        slide(&s, line, station)
+    };
+    let wrist = |nerves: &NerveSet, line: &str, station: &str| {
+        let s = follow(
+            nerves,
+            &arm,
+            &[&[("wrist_flexion", -60.0)], &[("wrist_flexion", 65.0)]],
+        )?;
+        slide(&s, line, station)
+    };
+    let tunnel = "cubital tunnel (Osborne's band)";
+    // nagashima2022 (full, 6 fresh-frozen, 77 y): +13.2 % at a 15 mm gauge
+    // centred 2 cm above the medial epicondyle, elbow 0° → 125° in ULNT3
+    // (shoulder abducted, wrist extended); no spread printed.
     let ulnt3 = [("shoulder_abduction", 90.0), ("wrist_flexion", -60.0)];
-    let s0 = state(&nerves, &arm, &[ulnt3[0], ulnt3[1], ("elbow_flexion", 0.0)])?;
-    let s1 = state(
-        &nerves,
+    let s = follow(
+        &cadaver,
         &arm,
-        &[ulnt3[0], ulnt3[1], ("elbow_flexion", 125.0)],
+        &[
+            &[ulnt3[0], ulnt3[1], ("elbow_flexion", 0.0)],
+            &[ulnt3[0], ulnt3[1], ("elbow_flexion", 125.0)],
+        ],
     )?;
+    let centre = reference_arc(&s[0], "ulnar", tunnel)? - 0.020;
+    let gauge = |state: &NerveState| -> Found<f64> {
+        Ok(state
+            .line("ulnar")
+            .ok_or("no ulnar")?
+            .strain_between(centre - 0.0075, centre + 0.0075)
+            .ok_or("off the line")?)
+    };
     println!(
-        "ulnar strain, elbow 0° → 125° (shoulder 90°, wrist 60° extended): {:+.2} % \
-         (nagashima2022: +13.2)",
-        100.0 * (strain(&s1, "ulnar")? - strain(&s0, "ulnar")?)
+        "ulnar strain, 15 mm gauge 2 cm above the epicondyle, elbow 0° → 125° (shoulder 90°, \
+         wrist 60° extended), cadaver: {:+.2} % (nagashima2022: +13.2; R23a 1-D, shoulder and \
+         wrist at rest: +9.24)",
+        100.0 * (gauge(&s[1])? - gauge(&s[0])?)
+    );
+    // nagashima2021 (abstract, 4 fresh-frozen limbs): the largest excursion,
+    // 10.5 mm, 2 cm above the medial epicondyle, elbow 0° → 120°.
+    let s = follow(
+        &cadaver,
+        &arm,
+        &[&[("elbow_flexion", 0.0)], &[("elbow_flexion", 120.0)]],
+    )?;
+    let at = |state: &NerveState| cadaver.excursion_beyond(state, "ulnar", tunnel, -0.02);
+    println!(
+        "ulnar 2 cm above the epicondyle, elbow 0° → 120°, cadaver: {:.2} mm (nagashima2021: \
+         10.5; R23a 1-D: 6.58)",
+        (at(&s[1])? - at(&s[0])?) * 1e3
     );
     // mihata2025 (full): wrist flexion to extension at 90° of elbow flexion
     // adds 2.8 % to the cubital segment.
-    let flexed = state(
-        &nerves,
+    let s = follow(
+        &cadaver,
         &arm,
-        &[("elbow_flexion", 90.0), ("wrist_flexion", 60.0)],
-    )?;
-    let extended = state(
-        &nerves,
-        &arm,
-        &[("elbow_flexion", 90.0), ("wrist_flexion", -60.0)],
+        &[
+            &[("elbow_flexion", 90.0), ("wrist_flexion", 60.0)],
+            &[("elbow_flexion", 90.0), ("wrist_flexion", -60.0)],
+        ],
     )?;
     println!(
-        "ulnar strain, wrist 60° flexion → 60° extension at elbow 90°: {:+.2} % (mihata2025: +2.8)",
-        100.0 * (strain(&extended, "ulnar")? - strain(&flexed, "ulnar")?)
+        "ulnar strain, Struthers → cubital tunnel, wrist 60° flexion → 60° extension at elbow \
+         90°, cadaver: {:+.2} % (mihata2025: +2.8)",
+        segment_strain(&s, "ulnar", "arcade of Struthers", tunnel)?
     );
     // wright1996, wright2001, wright2005 (abstracts, 10 cadaver arms each).
-    let elbow = |line: &str, station: &str, from: f64, to: f64| {
-        slide(
-            &nerves,
-            &arm,
-            line,
-            station,
-            &[("elbow_flexion", from)],
-            &[("elbow_flexion", to)],
-        )
+    // wright1996's 12.3 mm at the elbow conflicts with a held line in a
+    // bed (R23a 3.4): in flexion the median's bed in front of the elbow
+    // shortens, and a tension-only line held there goes slack locally
+    // instead of sliding. Wright dissected the nerve to mark it; how much of
+    // its bed survived is not in the abstract (Access needed: the full text).
+    // So it is printed as a reference, not asserted.
+    println!(
+        "median at the elbow, full elbow motion 0° → 140°, cadaver: {:.2} mm (wright1996: 12.3 in \
+         flexion; R23a 1-D: -1.87; conflict: the bed shortens in flexion and the held line goes \
+         slack rather than sliding, and Wright freed the nerve to mark it); frictionless {:.2}",
+        elbow(
+            &cadaver,
+            "median",
+            "medial to biceps, above the elbow",
+            0.0,
+            140.0
+        )?,
+        elbow(
+            &NerveSet::atlas(&arm)?.with_bed(Bed::FRICTIONLESS),
+            "median",
+            "medial to biceps, above the elbow",
+            0.0,
+            140.0
+        )?
+    );
+    // The Wright series marked the nerves in dissected arms, so their beds
+    // were opened; each is printed in the cadaver bed and frictionless
+    // (round 1).
+    let free = NerveSet::atlas(&arm)?.with_bed(Bed::FRICTIONLESS);
+    println!(
+        "median at the wrist, 60° extension → 65° flexion, cadaver: {:.2} mm against the radius, \
+         {:.2} mm in the carpal tunnel; frictionless {:.2} and {:.2} (wright1996: 19.6)",
+        wrist(&cadaver, "median", "palmar cutaneous branch origin")?,
+        wrist(&cadaver, "median", "carpal tunnel, proximal")?,
+        wrist(&free, "median", "palmar cutaneous branch origin")?,
+        wrist(&free, "median", "carpal tunnel, proximal")?
+    );
+    println!(
+        "ulnar at the elbow, 10° → 90°, cadaver: {:.2} mm; frictionless {:.2} (wright2001: 5.1; \
+         R23a 1-D: 5.58)",
+        elbow(&cadaver, "ulnar", tunnel, 10.0, 90.0)?,
+        elbow(&free, "ulnar", tunnel, 10.0, 90.0)?
+    );
+    println!(
+        "ulnar at the wrist, 60° extension → 65° flexion, cadaver: {:.2} mm against the ulna, \
+         {:.2} mm in Guyon's canal; frictionless {:.2} and {:.2} (wright2001: 13.6)",
+        wrist(&cadaver, "ulnar", "distal forearm, with the ulnar artery")?,
+        wrist(&cadaver, "ulnar", "Guyon's canal, proximal")?,
+        wrist(&free, "ulnar", "distal forearm, with the ulnar artery")?,
+        wrist(&free, "ulnar", "Guyon's canal, proximal")?
+    );
+    println!(
+        "radial at the elbow, 10° → 90°, cadaver: {:.2} mm through the lateral septum, {:.2} mm \
+         at the Frohse arcade; frictionless {:.2} and {:.2} (wright2005: 8.8)",
+        elbow(&cadaver, "radial", "through the lateral septum", 10.0, 90.0)?,
+        elbow(
+            &cadaver,
+            "posterior_interosseous",
+            "arcade of Frohse",
+            10.0,
+            90.0
+        )?,
+        elbow(&free, "radial", "through the lateral septum", 10.0, 90.0)?,
+        elbow(
+            &free,
+            "posterior_interosseous",
+            "arcade of Frohse",
+            10.0,
+            90.0
+        )?
+    );
+    // dilley2007 (abstract, living): the ulnar nerve moved 0.7 ± 0.2 mm in
+    // the forearm (n 4) with 90° of elbow flexion, "remarkably little": it
+    // straightens instead. The model has no waviness, so it slides (R23a
+    // 3.3); printed to keep the disagreement in view.
+    println!(
+        "ulnar in the forearm, elbow 0° → 90°, living: {:.2} mm at the FCU heads (dilley2007: \
+         0.7 ± 0.2; the living nerve straightens, the model has no waviness)",
+        elbow(
+            &living,
+            "ulnar",
+            "between the heads of flexor carpi ulnaris",
+            0.0,
+            90.0
+        )?
+    );
+    // kleinrensink1995 (full, 10 embalmed arms): the median's tension change
+    // for elbow 90° → extension, 8.44 N at PP (2 cm above the pronator) and
+    // 4.81 N at Wr (2 cm above the radial styloid). The model's toe law
+    // carries a tenth of the embalmed tension, so only the gradient (the
+    // cadaver bed's 18.7 N/m) is taken from it (R23a 3.4).
+    let s = follow(
+        &cadaver,
+        &arm,
+        &[&[("elbow_flexion", 90.0)], &[("elbow_flexion", 0.0)]],
+    )?;
+    let pt = reference_arc(&s[0], "median", "between the heads of pronator teres")?;
+    let tension_near = |state: &NerveState, at: f64| -> Found<f64> {
+        let line = state.line("median").ok_or("no median")?;
+        let area = 8.3e-6;
+        Ok(area * stress_at(&cadaver, line, at)?)
     };
-    let wrist = |line: &str, station: &str| {
-        slide(
-            &nerves,
-            &arm,
-            line,
-            station,
-            &[("wrist_flexion", -60.0)],
-            &[("wrist_flexion", 65.0)],
-        )
-    };
     println!(
-        "median at the elbow, full elbow motion 0° → 140°: {:.2} mm (wright1996: 12.3)",
-        elbow("median", "medial to biceps, above the elbow", 0.0, 140.0)?
-    );
-    println!(
-        "median at the wrist, 60° extension → 65° flexion: {:.2} mm against the radius, \
-         {:.2} mm in the carpal tunnel (wright1996: 19.6)",
-        wrist("median", "palmar cutaneous branch origin")?,
-        wrist("median", "carpal tunnel, proximal")?
-    );
-    println!(
-        "ulnar at the elbow, 10° → 90°: {:.2} mm (wright2001: 5.1)",
-        elbow("ulnar", "cubital tunnel (Osborne's band)", 10.0, 90.0)?
-    );
-    println!(
-        "ulnar at the wrist, 60° extension → 65° flexion: {:.2} mm against the ulna, {:.2} mm in \
-         Guyon's canal (wright2001: 13.6)",
-        wrist("ulnar", "distal forearm, with the ulnar artery")?,
-        wrist("ulnar", "Guyon's canal, proximal")?
-    );
-    println!(
-        "radial at the elbow, 10° → 90°: {:.2} mm through the lateral septum, {:.2} mm at the \
-         Frohse arcade (wright2005: 8.8)",
-        elbow("radial", "through the lateral septum", 10.0, 90.0)?,
-        elbow("posterior_interosseous", "arcade of Frohse", 10.0, 90.0)?
+        "median tension change at PP, elbow 90° → 0°, cadaver: {:+.2} N (kleinrensink1995: 8.44, \
+         embalmed; R23a 1-D: 0.28)",
+        tension_near(&s[1], pt - 0.02)? - tension_near(&s[0], pt - 0.02)?
     );
     Ok(())
 }
+
+/// The stress at reference arc `at` along a line, from the strain of the
+/// millimetre of material there.
+fn stress_at(nerves: &NerveSet, line: &biomech_arm::nerves::LineState, at: f64) -> Found<f64> {
+    let strain = line
+        .strain_between(at - 0.0005, at + 0.0005)
+        .ok_or("off the line")?;
+    Ok(nerves.law().stress(strain))
+}
+
+// ------------------------------------------------------------------ R23a and round 1 reproduced
+
+#[test]
+fn a_frictionless_bed_is_round_1() -> TestResult {
+    // With f = 0 the bed is round 1's frictionless rings, and the model
+    // gives round 1's results (reports/nerves-round1.md section 3; a
+    // regression window on the model's own values).
+    let arm = arm()?;
+    let nerves = NerveSet::atlas(&arm)?.with_bed(Bed::FRICTIONLESS);
+    let s = follow(
+        &nerves,
+        &arm,
+        &[&[("elbow_flexion", 90.0)], &[("elbow_flexion", 0.0)]],
+    )?;
+    let palm = slide(&s, "median", "palmar cutaneous branch origin")?.abs();
+    let upper = slide(
+        &s,
+        "median",
+        "medial bicipital groove, with the brachial artery",
+    )?;
+    let strain =
+        100.0 * (s[1].line("median").ok_or("")?.strain - s[0].line("median").ok_or("")?.strain);
+    let shoulder = ("shoulder_abduction", 60.0);
+    let m = follow(
+        &nerves,
+        &arm,
+        &[
+            &[shoulder, ("elbow_flexion", 0.0)],
+            &[shoulder, ("elbow_flexion", 90.0)],
+        ],
+    )?;
+    let ulnar =
+        100.0 * (m[1].line("ulnar").ok_or("")?.strain - m[0].line("ulnar").ok_or("")?.strain);
+    let segment = segment_strain(
+        &m,
+        "ulnar",
+        "arcade of Struthers",
+        "cubital tunnel (Osborne's band)",
+    )?;
+    println!(
+        "frictionless: median palm {palm:.2} mm (round 1: 3.99), upper arm {upper:.2} (5.55), \
+         strain {strain:+.2} % (2.21); ulnar {ulnar:+.2} % (2.05), its Struthers-tunnel segment \
+         {segment:+.2} % (the same: uniform)"
+    );
+    assert!((palm - 3.99).abs() < 0.01);
+    assert!((upper - 5.55).abs() < 0.01);
+    assert!((strain - 2.21).abs() < 0.01);
+    assert!((ulnar - 2.05).abs() < 0.01);
+    assert!((segment - ulnar).abs() < 1e-6);
+    Ok(())
+}
+
+/// R23a's one-dimensional geometry (`tools/research/r23a/r23a_nerve_bed.py`):
+/// a line's station arcs as straight distances between its stations in
+/// `nerves.json`, mm.
+fn straight_arcs(file: &NerveFile, line: &str) -> Found<(Vec<String>, Vec<f64>)> {
+    let line = file
+        .lines
+        .iter()
+        .find(|l| l.name == line)
+        .ok_or("no such line")?;
+    let mut arcs = vec![0.0];
+    for pair in line.stations.windows(2) {
+        let d: f64 = (0..3)
+            .map(|i| (pair[1].at[i] - pair[0].at[i]).powi(2))
+            .sum();
+        arcs.push(arcs[arcs.len() - 1] + 1e3 * d.sqrt());
+    }
+    Ok((line.stations.iter().map(|s| s.name.clone()).collect(), arcs))
+}
+
+/// R23a's 1-D line: the bed lengthens on the span ending at each station
+/// named in `spans` by `change(q)` mm (q: elbow and wrist angles, rad).
+struct OneD {
+    names: Vec<String>,
+    arcs: Vec<f64>,
+    spans: Vec<(usize, f64)>,
+}
+
+impl OneD {
+    fn new(file: &NerveFile, line: &str, spans: &[(&str, f64)]) -> Found<Self> {
+        let (names, arcs) = straight_arcs(file, line)?;
+        let spans = spans
+            .iter()
+            .map(|(name, per_rad)| {
+                Ok((
+                    names.iter().position(|n| n == name).ok_or("no station")?,
+                    *per_rad,
+                ))
+            })
+            .collect::<Found<_>>()?;
+        Ok(Self { names, arcs, spans })
+    }
+
+    fn arc(&self, name: &str) -> Found<f64> {
+        Ok(self.arcs[self
+            .names
+            .iter()
+            .position(|n| n == name)
+            .ok_or("no station")?]
+            * 1e-3)
+    }
+
+    /// Station arcs (m) with the joints turned from the reference by `turn`
+    /// (rad, one per span).
+    fn at(&self, turn: &[f64]) -> Vec<f64> {
+        let mut added = vec![0.0; self.arcs.len()];
+        for (&(end, per_rad), &t) in self.spans.iter().zip(turn) {
+            for a in added.iter_mut().skip(end) {
+                *a += per_rad * t;
+            }
+        }
+        self.arcs
+            .iter()
+            .zip(added)
+            .map(|(a, d)| 1e-3 * (a + d))
+            .collect()
+    }
+
+    fn line(&self, law: NerveLaw, area_mm2: f64, bed: Bed) -> Found<BedLine> {
+        Ok(BedLine::new(
+            law,
+            area_mm2 * 1e-6,
+            bed,
+            &self.at(&[0.0; 2][..self.spans.len()]),
+        )?)
+    }
+}
+
+#[test]
+fn the_bed_reproduces_r23a_s_one_dimensional_results() -> TestResult {
+    // R23a's model (tools/research/r23a/nerve_bed.py) on the Rust solver:
+    // the same 1-D geometry (straight distances between the stations of
+    // nerves.json, the bed lengthening by radius × turn on the span either
+    // side of each held cylinder), the same law, beds and 40 steps per move.
+    // A regression window on R23a's printed values (r23a_nerve_bed.py,
+    // 60 of 60 match there): within 0.02 of each (mm, %, N); the Rust solver
+    // puts a node at every station where R23a's spaces them evenly.
+    let arm = arm()?;
+    let file = NerveFile::atlas()?;
+    let law = NerveLaw::new(&file.law)?;
+    let json: serde_json::Value = serde_json::from_str(ATLAS_NERVES_JSON)?;
+    let build = |q: &str| -> Found<f64> {
+        json["build"]
+            .as_array()
+            .ok_or("no build")?
+            .iter()
+            .find(|b| b["quantity"] == q)
+            .and_then(|b| b["value"].as_f64())
+            .ok_or_else(|| format!("no build value `{q}`").into())
+    };
+    let radius = |line: &str| -> Found<f64> {
+        let l = file
+            .lines
+            .iter()
+            .find(|l| l.name == line)
+            .ok_or("no line")?;
+        Ok(l.wraps.first().ok_or("no wrap")?.radius * 1e3)
+    };
+    let reference = arm.reference_pose();
+    let ref_elbow = reference[arm.coordinate("elbow_flexion").ok_or("no elbow")?];
+    let ref_wrist = reference[arm.coordinate("wrist_flexion").ok_or("no wrist")?];
+    let slip = file.bed.slip_to_limit_m;
+    let living = Bed::new(file.bed.living.resistance_n_per_m, slip)?;
+    let cadaver = Bed::new(file.bed.cadaver.resistance_n_per_m, slip)?;
+    let median = OneD::new(
+        &file,
+        "median",
+        &[
+            ("between the heads of pronator teres", -radius("median")?),
+            (
+                "carpal tunnel, distal (division in the palm)",
+                -build("median: carpal tunnel moment arm (mm)")?,
+            ),
+        ],
+    )?;
+    let ulnar = OneD::new(
+        &file,
+        "ulnar",
+        &[(
+            "between the heads of flexor carpi ulnaris",
+            radius("ulnar")?,
+        )],
+    )?;
+    let d = std::f64::consts::PI / 180.0;
+    let turn_m =
+        |elbow: f64, wrist: f64| median.at(&[elbow * d - ref_elbow, wrist * d - ref_wrist]);
+    let turn_u = |elbow: f64| ulnar.at(&[elbow * d - ref_elbow]);
+    let palm = median.arc("palmar cutaneous branch origin")?;
+    let arm_site = median.arc("medial bicipital groove, with the brachial artery")?;
+    let fds = median.arc("arch of flexor digitorum superficialis")?;
+    let pt = median.arc("between the heads of pronator teres")?;
+    let m_elbow = median.arc("medial to biceps, above the elbow")?;
+    let struthers = ulnar.arc("arcade of Struthers")?;
+    let tunnel = ulnar.arc("cubital tunnel (Osborne's band)")?;
+    let ex =
+        |l: &BedLine, s: f64| -> Found<f64> { Ok(l.excursion_at(s).ok_or("off the line")? * 1e3) };
+    let st = |l: &BedLine, a: f64, b: f64| -> Found<f64> {
+        Ok(l.strain_between(a, b).ok_or("off the line")? * 100.0)
+    };
+    let whole_m = *median.arcs.last().ok_or("empty")? * 1e-3;
+
+    let mut rows: Vec<(&str, f64, f64)> = Vec::new();
+    for (bed, tag) in [(Bed::FRICTIONLESS, 0), (living, 1), (cadaver, 2)] {
+        // Median, elbow 90 -> 0.
+        let mut m = median.line(law, 8.3, bed)?;
+        m.move_to(&turn_m(90.0, ref_wrist / d), 40)?;
+        let (p0, a0, w0) = (ex(&m, palm)?, ex(&m, arm_site)?, st(&m, 0.0, whole_m)?);
+        let t0 = m.tension_at(pt - 0.02).ok_or("off")?;
+        m.move_to(&turn_m(0.0, ref_wrist / d), 40)?;
+        let (p1, a1, w1) = (ex(&m, palm)?, ex(&m, arm_site)?, st(&m, 0.0, whole_m)?);
+        let t1 = m.tension_at(pt - 0.02).ok_or("off")?;
+        // Median, wrist 0 -> 40 extension at the reference elbow.
+        let mut w = median.line(law, 8.3, bed)?;
+        let (f0, q0) = (ex(&w, fds)?, ex(&w, palm)?);
+        w.move_to(&turn_m(ref_elbow / d, -40.0), 40)?;
+        let wrist = 100.0 * ((ex(&w, palm)? - q0) - (ex(&w, fds)? - f0)) / ((palm - fds) * 1e3);
+        // Ulnar, 0 -> 90 (mihata) and 0 -> 140 (novak).
+        let mut u = ulnar.line(law, 5.9, bed)?;
+        u.move_to(&turn_u(0.0), 40)?;
+        let s0 = st(&u, struthers, tunnel)?;
+        u.move_to(&turn_u(90.0), 40)?;
+        let mihata = st(&u, struthers, tunnel)? - s0;
+        let mut n = ulnar.line(law, 5.9, bed)?;
+        n.move_to(&turn_u(0.0), 40)?;
+        let e0: Vec<f64> = [0.0, 0.03, 0.14]
+            .iter()
+            .map(|b| ex(&n, tunnel - b))
+            .collect::<Found<_>>()?;
+        n.move_to(&turn_u(140.0), 40)?;
+        let e1: Vec<f64> = [0.0, 0.03, 0.14]
+            .iter()
+            .map(|b| ex(&n, tunnel - b))
+            .collect::<Found<_>>()?;
+        match tag {
+            0 => {
+                rows.push(("frictionless: median palm 90->0 (mm)", -(p1 - p0), 4.00));
+                rows.push(("frictionless: median upper arm 90->0 (mm)", a1 - a0, 5.56));
+                rows.push(("frictionless: median strain 90->0 (%)", w1 - w0, 2.21));
+                rows.push((
+                    "frictionless: ulnar Struthers-tunnel 0->90 (%)",
+                    mihata,
+                    2.07,
+                ));
+                rows.push((
+                    "frictionless: ulnar at the tunnel 0->140 (mm)",
+                    e1[0] - e0[0],
+                    12.31,
+                ));
+                rows.push((
+                    "frictionless: ulnar 3 cm above 0->140 (mm)",
+                    e1[1] - e0[1],
+                    11.42,
+                ));
+                rows.push((
+                    "frictionless: ulnar 14 cm above 0->140 (mm)",
+                    e1[2] - e0[2],
+                    8.14,
+                ));
+                rows.push((
+                    "frictionless: median forearm strain, wrist 40 ext (%)",
+                    wrist,
+                    1.02,
+                ));
+            }
+            1 => {
+                rows.push(("living: median palm 90->0 (mm)", -(p1 - p0), 3.82));
+                rows.push(("living: median upper arm 90->0 (mm)", a1 - a0, 5.18));
+                rows.push(("living: median strain 90->0 (%)", w1 - w0, 2.21));
+                rows.push((
+                    "living: median largest tension (N)",
+                    m.largest_tension(),
+                    0.17,
+                ));
+                rows.push((
+                    "living: median forearm strain, wrist 40 ext (%)",
+                    wrist,
+                    1.09,
+                ));
+                rows.push(("living: ulnar Struthers-tunnel 0->90 (%)", mihata, 2.19));
+                rows.push(("living: ulnar 3 cm above 0->140 (mm)", e1[1] - e0[1], 11.32));
+                rows.push(("living: ulnar 14 cm above 0->140 (mm)", e1[2] - e0[2], 7.98));
+            }
+            _ => {
+                rows.push(("cadaver: ulnar Struthers-tunnel 0->90 (%)", mihata, 7.29));
+                rows.push((
+                    "cadaver: ulnar at the tunnel 0->140 (mm)",
+                    e1[0] - e0[0],
+                    10.05,
+                ));
+                rows.push(("cadaver: ulnar 3 cm above 0->140 (mm)", e1[1] - e0[1], 7.22));
+                rows.push((
+                    "cadaver: ulnar 14 cm above 0->140 (mm)",
+                    e1[2] - e0[2],
+                    1.19,
+                ));
+                rows.push((
+                    "cadaver: ulnar largest tension at 140 (N)",
+                    n.largest_tension(),
+                    2.45,
+                ));
+                rows.push(("cadaver: median palm 90->0 (mm)", -(p1 - p0), 0.02));
+                rows.push((
+                    "cadaver: median tension change at PP 90->0 (N)",
+                    t1 - t0,
+                    0.28,
+                ));
+                // Median at the elbow station, 0 -> 140.
+                let mut e = median.line(law, 8.3, bed)?;
+                e.move_to(&turn_m(0.0, ref_wrist / d), 40)?;
+                let x0 = ex(&e, m_elbow)?;
+                e.move_to(&turn_m(140.0, ref_wrist / d), 40)?;
+                rows.push((
+                    "cadaver: median at the elbow 0->140 (mm)",
+                    ex(&e, m_elbow)? - x0,
+                    -1.87,
+                ));
+            }
+        }
+    }
+    let mut worst: f64 = 0.0;
+    for (what, rust, r23a) in &rows {
+        println!("{what:55} Rust {rust:8.3}   R23a 1-D {r23a:6.2}");
+        worst = worst.max((rust - r23a).abs());
+    }
+    println!("largest difference {worst:.3}");
+    for (what, rust, r23a) in &rows {
+        assert!(
+            (rust - r23a).abs() <= 0.02,
+            "{what}: {rust:.3} against {r23a}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn the_motion_step_is_fine_enough() -> TestResult {
+    // The bed's slip is solved step by step. Steps of a quarter of
+    // MOTION_STEP change the cadaver mihata2025 strain and the novak2012
+    // excursion by under 0.01 % and 0.01 mm.
+    let arm = arm()?;
+    let nerves = NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver);
+    let run = |substeps: usize| -> Found<(f64, f64)> {
+        let mut motion = nerves.motion();
+        let tunnel = "cubital tunnel (Osborne's band)";
+        let go = |motion: &mut biomech_arm::nerves::NerveMotion, to: f64| -> Found<NerveState> {
+            let from =
+                motion.pose()[arm.coordinate("elbow_flexion").ok_or("no elbow")?].to_degrees();
+            let n = substeps * ((to - from).abs().ceil() as usize).max(1);
+            let mut last = None;
+            for k in 1..=n {
+                let at = from + (to - from) * k as f64 / n as f64;
+                last = Some(motion.move_to(&arm, &pose(&arm, &[("elbow_flexion", at)])?)?);
+            }
+            Ok(last.ok_or("no step")?)
+        };
+        let a = go(&mut motion, 0.0)?;
+        let b = go(&mut motion, 140.0)?;
+        let three = (nerves.excursion_beyond(&b, "ulnar", tunnel, -0.03)?
+            - nerves.excursion_beyond(&a, "ulnar", tunnel, -0.03)?)
+            * 1e3;
+        let strain = 100.0
+            * (b.line("ulnar")
+                .ok_or("")?
+                .strain_between_stations("arcade of Struthers", tunnel)
+                .ok_or("")?
+                - a.line("ulnar")
+                    .ok_or("")?
+                    .strain_between_stations("arcade of Struthers", tunnel)
+                    .ok_or("")?);
+        Ok((three, strain))
+    };
+    let (coarse, fine) = (run(1)?, run(4)?);
+    println!(
+        "ulnar 0° → 140°, cadaver: 3 cm excursion {:.3} / {:.3} mm, Struthers-tunnel strain \
+         {:.3} / {:.3} % (1° / 0.25° steps)",
+        coarse.0, fine.0, coarse.1, fine.1
+    );
+    assert!((coarse.0 - fine.0).abs() < 0.01);
+    assert!((coarse.1 - fine.1).abs() < 0.01);
+    Ok(())
+}
+
+// ------------------------------------------------------------------ the committed motions
 
 /// The gravity moment of the forearm and hand about the elbow with the
 /// forearm horizontal (N·m), from the skeleton's potential energy.
@@ -465,9 +1121,11 @@ fn committed_motions(arm: &Arm) -> Result<Vec<Motion>, Box<dyn Error>> {
 
 #[test]
 fn the_nerves_on_the_committed_motions() -> TestResult {
-    // The outputs on every committed motion, and R18a section 5's claim that
-    // a one-way-coupled nerve is acceptable: no line's moment about the elbow
-    // or the wrist exceeds 3 % of the forearm's gravity moment.
+    // The outputs on every committed motion, in the living bed (the
+    // default), each followed from the reference pose through its frames,
+    // and R18a section 5's claim that a one-way-coupled nerve is acceptable:
+    // no line's moment about the elbow or the wrist exceeds 3 % of the
+    // forearm's gravity moment.
     let arm = arm()?;
     let nerves = NerveSet::atlas(&arm)?;
     let gravity = gravity_moment(&arm)?;
@@ -492,10 +1150,11 @@ fn the_nerves_on_the_committed_motions() -> TestResult {
     let mut largest_share: f64 = 0.0;
     for motion in committed_motions(&arm)? {
         println!("\n{} ({} poses)", motion.name, motion.poses.len());
+        let mut followed = nerves.motion();
         let states: Vec<NerveState> = motion
             .poses
             .iter()
-            .map(|q| nerves.state(&arm, q))
+            .map(|q| followed.move_to(&arm, q))
             .collect::<Result<_, _>>()?;
         let first = &states[0];
         for (i, line) in first.lines.iter().enumerate() {
@@ -506,6 +1165,10 @@ fn the_nerves_on_the_committed_motions() -> TestResult {
             let (low, high) = beyond
                 .iter()
                 .fold((f64::MAX, f64::MIN), |(a, b), &v| (a.min(v), b.max(v)));
+            let peak = states
+                .iter()
+                .map(|s| s.lines[i].peak_strain_beyond_in_situ)
+                .fold(f64::MIN, f64::max);
             let slack = states.iter().any(|s| s.lines[i].strain <= 0.0);
             let passed: Vec<&str> = states
                 .iter()
@@ -514,21 +1177,25 @@ fn the_nerves_on_the_committed_motions() -> TestResult {
                 .into_iter()
                 .collect();
             let mut moment: f64 = 0.0;
+            let mut tension: f64 = 0.0;
             for s in &states {
                 if let Some(m) = &s.lines[i].moments {
                     for &j in &joints {
                         moment = moment.max(m[j].abs());
                     }
                 }
+                tension = tension.max(s.lines[i].tension.unwrap_or(0.0));
             }
             largest_share = largest_share.max(moment / gravity);
             println!(
-                "  {:24} strain beyond in situ {:+6.2} to {:+6.2} %{}; largest moment {:.4} N·m \
-                 ({:.2} % of gravity's){}",
+                "  {:24} mean strain beyond in situ {:+6.2} to {:+6.2} %, local peak {:+6.2} %{}; \
+                 largest tension {:.3} N, moment {:.4} N·m ({:.2} % of gravity's){}",
                 line.name,
                 100.0 * low,
                 100.0 * high,
+                100.0 * peak,
                 if slack { " (goes slack)" } else { "" },
+                tension,
                 moment,
                 100.0 * moment / gravity,
                 if passed.is_empty() {
