@@ -381,7 +381,7 @@ pub fn wrist() -> Result<Wrist, Box<dyn Error>> {
 
 /// Whether the deep veins are read from each recorded state as
 /// compressible channels (vessels round 3, `biomech_arm::veins::Veins`):
-/// `veins=channels` or `veins=off` (the default, until validated) in `TISSUE_PATH`. The
+/// `veins=channels` (the default since vessels round 4), `veins=two-way` or `veins=off` in `TISSUE_PATH`. The
 /// model's anatomy, not the solver's path, so `legacy` does not change it;
 /// it changes nothing in the run.
 pub fn veins() -> Result<Veins, Box<dyn Error>> {
