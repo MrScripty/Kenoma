@@ -1,0 +1,4 @@
+donor,axis_z,t1_muscle,t1_fat,upper_arm_slices,upper_arm_fat_mean_mm,upper_arm_fat_share,upper_arm_skin_mm,forearm_slices,forearm_fat_mean_mm,forearm_fat_share,forearm_skin_mm,elbow_fat_mean_mm,elbow_fat_min_mm
+d005,120.71,218.933,518.042,9,12.924,0.494,1.506,9,4.846,0.257,1.294,5.214,0.0
+d006,96.41,245.783,529.083,9,7.661,0.233,1.761,9,2.547,0.105,1.617,2.205,0.0
+d007,100.0,224.542,450.625,10,6.368,0.267,2.105,6,4.184,0.277,1.367,3.356,0.0

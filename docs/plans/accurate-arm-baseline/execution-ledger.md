@@ -2009,6 +2009,55 @@ Same branch. The lead's brief: a correction must satisfy the measured relations 
   - clippy, fmt, the builder's `--check` and `write_seating.py --check`: see the report.
 - **For the owner:** windows as hard limits in the fit?; the lengths' difference (an elbow-end question); re-tune the radial play on the seated DRUJ; a two-head pronator quadratus.
 
+## 2026-11-28 — R24a (research lane): the elbow end and the ulna − radius length difference
+
+Branch `worktree-agent-a1d8e5d5a14a63a5a`. Research and design only; no model code changed. Report: `reports/r24a-elbow-end-lengths.md`; scripts `tools/research/r24a/`.
+
+- **Question:** joint round 15's ulna − radius is 13.7 mm (−1.4 SD), and only the elbow end seemed able to fix it.
+- **Found:**
+  - The model's ulna M1 ends at its dome, because the atlas's styloid does not project. Measured M1 ends at the styloid tip, which stands 2.08 ± 0.82 mm beyond the dome in the three CT wrists (`li2023ulna`: 4.4 mm, 100 adults, another rule).
+  - Like for like, the difference is 15.8 mm.
+  - `hong2021`'s per-donor workbook (CC BY) gives the per-person SD of the difference: 3.17 mm, not the derived 2.4. In it the model reads −0.44 SD.
+- **Elbow end** (MULTIS CT 005–007 and the atlas, one rule):
+  - The atlas's olecranon tip stands 22.9 mm beyond the radial head's top, against 29.1 ± 3.0 in three donors aged 55–65 y. Its notch is turned 9–20° anteriorly.
+  - Moving the olecranon there would give a difference of 22.0 mm (+1.5 SD), so it is not recommended without young-adult data.
+  - The coronoid–head relation is rule-sensitive by up to 1.2 mm on the atlas.
+- **Recommended:**
+  - a styloid-projection unknown and relation in `joint_fit.py`;
+  - the difference's SD set to 3.17;
+  - the elbow-end relations reported but not yet free.
+- **Registry:** new file `reference/sources/forearm-lengths.toml` (10 sources); `hong2021`'s note extended.
+- **Data requests:** four papers, two datasets (MULTIS donors 004 and 008–012, about 1 GB, owner; NMDID) and one study.
+- **Checks:** `check_elbow_end.py` 72/72, `hong2021_difference.py` 7/7, `sources.py check` ok.
+
+## 2026-11-28 — R25a (research lane): design of the filler, fat, skin and bursae in the 3-D tissue solver
+
+Branch `worktree-agent-acea7636c807a723a`. Research and design only; no model, solver or volume code changed. Report: `reports/r25a-soft-tissue-design.md`; scripts `tools/research/r25a/`.
+
+- **Design:**
+  - The shaft's filler is per-pair S T1 interfaces (F0), not a body.
+  - The cubital fossa fat and the three fat pads are solids at 4 and 2–3 mm (F0 refinement).
+  - The skin is a GOH, tension-field, pre-stretched membrane (F0 sheet body plus a new fibre law) on a new one-layer prism fat body that slides on the fascia.
+  - The bursae are interface laws (S T0; the bicipitoradial bursa as today's contact).
+  - The neurovascular channels wait for vessels round 3.
+- **Measured:** subcutaneous fat every 15 mm on MULTIS MRI 005–007:
+  - upper arm 12.9, 7.7 and 6.4 mm;
+  - forearm 4.8, 2.5 and 4.2 mm;
+  - thinning to zero over the elbow's bony points, where MULTIS in vivo has no site.
+
+  A fat-pad volume measure was tried and dropped (marrow as bright as fat, gas at the joint, 3 mm slices).
+- **Costs on the 2 kg curl (15–25 min):** ST1 ×1.0–1.5; ST2 ×1.3–2.3; ST3 ×2.9–4.0. Fat as a lattice solid is not viable (12,800 bricks at 4 mm).
+- **Registry:** `reference/sources/soft-tissue-design.toml` holds 11 sources: one new and ten ids that R14e/f/h cited unregistered, all confirmed on Crossref. `pettenuzzo2025` is CC BY, not closed.
+- **Data requests:**
+  - one paper (`neumann2019stiff`) and one to find (a same-subject girth study);
+  - one item blocked to tools (`pettenuzzo2025`);
+  - two MULTIS datasets (the in vivo indentation trials; the in vitro per-donor configuration, thickness and indentation);
+  - two studies.
+
+  The whole-arm MULTIS row is marked approved (R24b).
+- **For the owner:** fat as a prism layer or a foundation; which subjects set the arm's fat stiffness.
+- **Checks:** `r25a_checks.py` 57/57; `sources.py check` ok. No Rust was changed, so the workspace tests, clippy and the builder checks were not rerun (see the report's hand-back).
+
 ## 2026-11-28 — Hand stage H2, build round (lane H): the individual fingers and the thumb, staged
 
 Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, staged, and make it the default if it meets the measurements. Report: `reports/hand-h2-build.md`.
