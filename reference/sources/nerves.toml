@@ -451,7 +451,7 @@ read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC 4.0 (numbers only)"
 licence_class = "non-commercial"
-notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.3 Transverse properties, layers and prestrain; 3.4 Composite parameter set; 4.2 Ulnar nerve; 7. Validation targets; 8. Proposed model representation and build steps. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
+notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.3 Transverse properties, layers and prestrain; 3.4 Composite parameter set; 4.2 Ulnar nerve; 7. Validation targets; 8. Proposed model representation and build steps. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv. Nerves round 2 (2026-11-27) re-read the methods (PMC12151652): seven fresh-frozen upper extremities from the scapula to the fingers, the scapula screwed to a plate at 60 deg glenohumeral abduction in the scapular plane, the humerus and radius pinned; the nerve reached by a muscle-splitting approach 3 cm proximal to the arcade of Struthers, epineurium and Osborne's fascia left intact. So the nerve had no spinal root to pull against."
 
 [nagashima2022]
 citation = "Nagashima M, et al. (2022). A cadaveric study of ulnar nerve strain at the elbow associated with cubitus valgus/varus deformity. BMC Musculoskelet Disord 23:829."
