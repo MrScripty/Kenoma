@@ -123,7 +123,9 @@ Reported without a pass band (abstract-level cadaver means, or no spread printed
 
 ## 8. Checks
 
-See the execution ledger entry for this round (workspace tests, clippy, `arm_builder --check`, `sources.py check`, the book, labcheck).
+- Workspace tests: 33 failing, 3 of them this round's (section 3); the other 30 are in files this round does not touch (`atlas_forearm` 4, `atlas_shoulder` 1, `tissue_muscles` 1, and the labs' chapter numbers: `arm_catchup` 4, `arm_part` 9, `interfaces_remesh` 1, `joints` 2).
+- Clippy clean (workspace, all targets); rustfmt clean on the new files.
+- `arm_builder --check`, `nerves_from_annotations.py --check`, `sources.py check`: ok. Book built; labcheck 109, 0 failed.
 
 ## Sources
 
