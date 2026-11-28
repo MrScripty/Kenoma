@@ -178,7 +178,9 @@ impl PassiveLaw {
                 let integral = fits
                     .iter()
                     .map(|[a, b, c, d, e, f]| {
-                        -a / b * (-b * (theta - e)).exp() - a * theta - c / d * (d * (theta - f)).exp()
+                        -a / b * (-b * (theta - e)).exp()
+                            - a * theta
+                            - c / d * (d * (theta - f)).exp()
                             + c * theta
                     })
                     .sum::<f64>()
@@ -314,7 +316,9 @@ impl ArmDefinition {
             .clone()
             .ok_or_else(|| invalid("the definition has no hand"))?;
         if has_digits(&self) || self.bodies.iter().any(|b| b.name == crate::grasp::FINGERS) {
-            return Err(invalid("the digits or the lumped grasp have been added already"));
+            return Err(invalid(
+                "the digits or the lumped grasp have been added already",
+            ));
         }
         let before = Arm::assemble(self.clone(), Tendon::Rigid)?;
         let mut arm = self;
@@ -374,7 +378,9 @@ impl ArmDefinition {
                 .position(|point| point.body == "hand")
                 .ok_or_else(|| invalid(format!("{from} does not reach the hand")))?;
             if source.wraps.iter().any(|wrap| wrap.after_point >= kept) {
-                return Err(invalid(format!("{from} wraps beyond its first point on the hand")));
+                return Err(invalid(format!(
+                    "{from} wraps beyond its first point on the hand"
+                )));
             }
             let shares: f64 = hand
                 .tendons
@@ -383,7 +389,9 @@ impl ArmDefinition {
                 .map(|t| t.share)
                 .sum();
             if (shares - 1.0).abs() > 1e-9 {
-                return Err(invalid(format!("the shares of {from} sum to {shares}, not 1")));
+                return Err(invalid(format!(
+                    "the shares of {from} sum to {shares}, not 1"
+                )));
             }
             for tendon in hand.tendons.iter().filter(|t| &t.from == from) {
                 let mut muscle = source.clone();
@@ -391,10 +399,12 @@ impl ArmDefinition {
                 muscle.peak_force = source.peak_force * tendon.share;
                 muscle.points.truncate(kept);
                 muscle.points.extend(tendon.points.iter().cloned());
-                muscle.wraps.extend(tendon.wraps.iter().map(|wrap| WrapDefinition {
-                    after_point: wrap.after_point + kept,
-                    ..wrap.clone()
-                }));
+                muscle
+                    .wraps
+                    .extend(tendon.wraps.iter().map(|wrap| WrapDefinition {
+                        after_point: wrap.after_point + kept,
+                        ..wrap.clone()
+                    }));
                 muscle.provenance.extend(tendon.provenance.iter().cloned());
                 new_muscles.push((from.clone(), muscle));
             }
@@ -479,7 +489,11 @@ pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, 
             .definition
             .bodies
             .iter()
-            .find(|body| body.joints.iter().any(|j| j.coordinate == passive.coordinate))
+            .find(|body| {
+                body.joints
+                    .iter()
+                    .any(|j| j.coordinate == passive.coordinate)
+            })
             .ok_or_else(|| invalid(format!("no body turns about {}", passive.coordinate)))?;
         let step = body
             .joints
@@ -502,7 +516,11 @@ pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, 
                 .map(|found| found.link)
                 .ok_or_else(|| invalid(format!("no body {parent}")))?
         } else {
-            link_of(&format!("{}:{}", body.name, body.joints[step - 1].coordinate))?
+            link_of(&format!(
+                "{}:{}",
+                body.name,
+                body.joints[step - 1].coordinate
+            ))?
         };
         if skeleton.coordinate_of(link) != Some(coordinate) {
             return Err(invalid(format!(
