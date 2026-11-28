@@ -2855,6 +2855,38 @@ Report: `reports/neurovascular-volume-2.md`. Base `37d56cb8` (round 1 merged), m
 - **Checks:** workspace tests NOT RUN (wind-down); generator checks, book build and labcheck not run (no generator, book or lab input changed). Clippy clean (biomech, biomech_arm); `sources.py check` 2,227 ok; `biomech_arm` lib 71/71; `nerves` 13/14 (the `mihata2025` assertion fails).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 5 and nerves round 4". Roadmap rows and step 10.
 
+## 2026-11-28 — R31a (research only): the radial nerve's drag, Mihata's protocol, the nerve embedding table
+
+Research lane R31a, from `feature/accurate-arm-baseline` (fast-forwarded at the start). Report: `reports/r31a-nerve-drag.md`. One research helper searched the radial nerve literature (no forks, no repository files). The lane read `mihata2025` in full itself, and checked `embedding.rs` against Gray's text and modern series. No cargo, build, test or simulation.
+
+- **Radial drag (question 1).** The +9.2 mm offset is the lateral head's deep-surface displacement against the humerus. As muscle motion it is plausible; as the nerve's bed it is not supported.
+  - The nerve lies on periosteum (`carlan2007`, 27/27) or on medial-head fibres near their origin (`qawasmi2023rn`, 44 %).
+  - Gray puts it "between" the heads' bony origins (pp. 444, 943). By the table's own rule that means stations.
+  - No study measures tissue or nerve against the triceps.
+  - `suwannaphisit2021` (full, 20 fresh-frozen limbs) measures against the humerus. It puts the nerve at the lateral septum 2.2–3.4 mm more proximal at 90° than at 0°. That is the same sign as the model's own line (−9.41 mm frictionless) and opposite to the drag.
+- **Mihata (question 2).** The Discussion gives Table 3's posture as maximum supination and maximum wrist extension. So the like-for-like run is the **6.39 %** variant, and it also fails: 9.3 ± 2.6 SD, band 6.7–11.9.
+  - Not matched yet:
+    - chords against the harvested length, negative in extension (−4.6 ± 4.0 SD);
+    - beads set at 45° with the forearm and wrist neutral;
+    - Table 4's wrist series (+2.8 ± 1.9 SD) and Table 5's forearm series (−0.1 ± 0.5 SD);
+    - the gauge's no-slide bound.
+  - Nothing can be pooled with it: `mihata2019`, `aoki2005`, `nagashima2021`, `nagashima2022` and the abstracts are not like for like.
+- **Embedding table (question 3).**
+  - All the Gray pages cited are right.
+  - The radial spiral-groove row disagrees with modern anatomy.
+  - The median "medial septum" and radial "lateral septum to division" labels are loose. They have no effect, because both grounds are bone-carried.
+  - The pronator teres course agrees with modern series (`caetano2017pt`, `olewnik2018`, `sharma2022pt`), but the model's body is the humeral head only.
+- **Ranked plan:**
+  1. ground the spiral groove on the bones;
+  2. assert Mihata at 6.39 % (a posture correction, not a loosening);
+  3. print the no-slide bound, the absolute strains, the segment gradient and the 45° gauge;
+  4. run Mihata's wrist and forearm series like for like;
+  5. print `suwannaphisit2021` as a radial reference;
+  6. fix the labels.
+- **Registered:** `r31a.toml` (12 entries, checked against Crossref); `mihata2025`'s note extended.
+- **Data requests,** listed, not sent: section 1.R31a (6 rows), the Mihata row in section 4 extended, and section 5 (3 rows).
+- **Checks:** `sources.py check` ok; `mdbook build book` (text only, no lab widgets). The full book build and labcheck were not run; the lead runs them. No model, spec, Rust, book or lab file was touched.
+
 ## 2026-11-28 — Book lane W3: the forearm's rotation and the passive elbow
 
 Report: `reports/book-w3-forearm.md`. Branch `worktree-agent-a9698dda717b568eb`, from `feature/accurate-arm-baseline` at `87eb86c8`. Low-resource writing lane: no cargo, tests or labcheck.
