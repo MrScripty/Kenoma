@@ -2152,3 +2152,19 @@ On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-ba
 - **For the owner:**
   - Should dissected cadaver specimens (the Wright series) be compared with a frictionless bed rather than the cadaver bed?
   - The corrected lines in the volume's filler minimum wait for the forearm lane.
+
+## 2026-11-28 — Joint round 16 (lane J): the forearm's fitted parameters re-fitted on the seated distal radio-ulnar joint
+
+Branch `worktree-agent-a6fdab4a7a35f56b2`. The lead's brief of 2026-11-27 (re-tune what was fitted on the atlas's open joint; check the DRUJ; leave the elbow end) and its addition of 2026-11-28 (R24a's items in the joint fit). Report: `reports/joint-round16.md`.
+
+- **Audit:** only the ring net (`RING_NET_PIVOT`) had been fitted, to Biewener's rig; on the seated joint it reads 1.50 / 0.70 / 1.60 mm, so it is unchanged. Roth's and Solitro's rigs use a rigid radius: no play parameter reaches them.
+- **Built:** `tools/research/jr16/rig_fit.py` (33 rig readings in measured SDs, through new `ELBOW_VARIANT`/`FOREARM_PATHS` switches), `RadialPlay::jr16` (the seated default: head centre 1.12 mm off the axis, lateral at 15° of supination; `[seated.radial_play]`), `RADIAL_PLAY=default|jr16` in round 3, `real_elbow_round14::druj_path_through_rotation`, `druj_rotation.py`, `ct_posture.py`, `styloid_axes.py`; `joint_fit.py --floor/--start/--both-starts/--only` with R24a's relations.
+- **Results:**
+  - weighted misfit 55.75 → 55.46 (flat; the old values within one unit);
+  - T4h 69.6 % (pass; was 71.4 FAIL), T6h 10 of 12 (8), T4k 60.0 %, T5m 1.22 mm, Markolf neutral 73.8 %; Roth released 0.67 (FAIL, unreachable);
+  - no measured band loosened; T5m's R17 span relabelled as printed, not judged.
+- **DRUJ:** not impeded in the model (no contact). The rigid turn passes up to 1.9 mm into the ulnar head mid-arc (1.7 on the atlas's open joint). A 0.38 mm cartilage floor (`miyamura2020`, derived) in the joint fit costs 10–13 units, moves AIC to a radius lengthening and leaves 1.3 mm of overlap: not adopted.
+- **R24a:** difference SD 3.17 (−1.09 SD, not −0.44: the atlas styloid stands 2.08 mm beyond the dome along the radius's shaft, the CT mean, so `s` is rejected by AIC and no mesh changes); Doornberg's rule −1.06 mm (−2.2 SD); the reported relations printed. The fit re-chooses the built seat to 0.07 mm, so it was not rebuilt.
+- **Checks:** see the report, section 6.1.
+- **Book items:** `book-pass-numbers.md`, "From joint round 16".
+- **For the owner:** a DRUJ cartilage contact on the lax joint's slides; whether the CT's sub-cartilage spaces are artefacts; Doornberg's full text; Roth's released secant.

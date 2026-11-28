@@ -1414,3 +1414,23 @@ No chapter quotes the nerves yet. These items are for the new section that round
 - **Glossary** (check `glossary/` first):
   - **paraneurium (mesoneurium):** the loose tissue round a nerve that lets it glide;
   - **bed resistance:** the force per metre needed to slide a nerve through its bed.
+
+## From joint round 16 (the forearm's fitted parameters on the seated DRUJ; `reports/joint-round16.md`)
+
+- **`joints/real-elbow.md`** (and wherever joint round 15's elbow numbers are quoted):
+  - Smithson's rig **69.6 %** (was 71.4 %, now inside 44.8–70.8), T6h **10 of 12** (was 8);
+  - Kahmann's **60.0 %** (52.7);
+  - Markolf's neutral case **73.8 %** (74.9), varus 20.2 % (23.7);
+  - T5m **1.22 mm** (1.18) at 0 N, 0.79 mm at 10 N;
+  - Roth's released secant still 0.67 N·m/° (just outside 0.38–0.66), Biewener 1.50 / 0.70 / 1.60 mm, the curl unchanged.
+- **The radial head's play:** its centre now sits **1.12 mm** off the forearm's axis (was 1.0), straight lateral of it at **15° of supination** (was neutral). Both were fitted to every measured rig at once.
+  - Teaching point: a fit can be flat. Here the old values lie within one unit of misfit of the new ones, so the rigs fix the pose only to about ± 18°. Say so rather than quote the best value alone.
+- **The distal radio-ulnar joint through rotation** (for the forearm-rotation section or a lab):
+  - turned rigidly about the model's fixed axis, the radius passes up to 1.9 mm into the ulnar head near neutral, and it did so on the atlas's open joint too;
+  - in living forearms the radius also slides on the head as it turns; the model has the slides, not the contact that drives them;
+  - lab candidate: "Turn the forearm", the DRUJ space plotted against rotation for the atlas, shortened and seated ulna (`tools/research/jr16/out_druj_rotation*.txt`).
+- **The ulna's length relation:** ulna − radius stays 13.7 mm, now −1.1 SD in `hong2021`'s measured per-person SD of 3.17 mm.
+  - The atlas styloid already stands 2.08 mm beyond the dome along the radius's shaft, the CT wrists' mean, so it was not reshaped.
+  - Teaching point: a projection depends on the axis it is read along (2.08, 0.44 and 0.00 mm along three axes 8–13° apart).
+- **Chapter numbers this change moves:** see the report's section 6.1.
+- **Glossary** (check `glossary/` first): **non-penetration floor**: the least bone-to-bone space a joint can show, set by the cartilage between the bones.
