@@ -174,10 +174,7 @@ pub fn held_pressure(law: &VenousTubeLaw, venous: f64, reference: f64, room: f64
 /// points.
 fn corners(arm: &TissueArm, body: usize, triangle: usize) -> Option<[usize; 3]> {
     let touch = arm.tissue.body(body)?.touch.as_ref()?;
-    touch
-        .triangles
-        .get(triangle)
-        .map(|t| t.map(|v| v as usize))
+    touch.triangles.get(triangle).map(|t| t.map(|v| v as usize))
 }
 
 fn mean_centre(
@@ -328,8 +325,7 @@ impl WallReader {
         let mut positions = Vec::with_capacity(veins.veins.len());
         let mut outside = Vec::with_capacity(veins.veins.len());
         let mut walls = Vec::with_capacity(veins.veins.len());
-        for ((vein, readings), changes) in veins.veins.iter().zip(&binding.readings).zip(&changes)
-        {
+        for ((vein, readings), changes) in veins.veins.iter().zip(&binding.readings).zip(&changes) {
             let mut x = Vec::with_capacity(readings.len());
             let mut out = Vec::with_capacity(readings.len());
             let mut on_wall = Vec::with_capacity(readings.len());

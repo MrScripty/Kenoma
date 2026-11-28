@@ -1462,3 +1462,17 @@ No chapter number moves: H2 is still staged and the default hand is H1; the gras
   - "Capstan in a fist" has its number: 15.6 % at μ 0.03.
 - **Lean candidate:** a branched tendon whose shares are fixed has generalised force Σ sₖ rₖ T and length Σ sₖ Lₖ, so virtual work holds; a riding origin is a branch of share −1.
 - **Glossary** (check `glossary/` first): **cam** (a pulley whose moment arm follows a measured curve of the joint angle); **central slip**, **lateral bands**, **terminal tendon**; **riding origin**.
+
+## From vessels round 4 and nerves round 3 (the neurovascular volume; `reports/neurovascular-volume.md`)
+
+- **No chapter number moves:** no chapter quotes the veins or the nerves yet; the default curl is unchanged.
+- **For R18b's proposed section "Veins and collapse":**
+  - the deep veins now lie in channels of their own in the labelled volume (5.9 cm³), so the muscles round them have walls;
+  - a channel's wall is a free surface: it presses on its vein only once it closes below the vein's free lumen, and then with at most the venous pressure and a few mmHg (the tube law's holding pressure); at rest every wall leaves its vein room (1.2–3.1 times its free lumen);
+  - in the model the brachial vein 5 cm above the elbow is 2.82 mm across at rest (cadavers 2.7 ± 0.75 mm, `shima1992`) and swells by 31 % in area when the arm hangs (superficial veins 27–42 %, `cappelletti2022`);
+  - a lesson in reading a model: the stress recovered at a free wall should be nil and reads hundreds of mmHg on 8 mm cubes; that is the recovery's error at a surface that cuts its cubes, not a pressure;
+  - with the flexors at 0.30 the walls close on only 3 of 39 brachial stations, by 10–17 %: the model's channels are open to filler, which does not press, so a contraction barely squeezes the veins; measured intramuscular pressures (30–42 mmHg, `vedsted2006`, abstract) are not reproduced.
+- **For the nerve section ("A cable that slides"):**
+  - on a recorded tissue run the nerve's bed moves with the muscles round it; in the living bed this changes excursions by under 0.3 mm;
+  - cut at the cords, as in Mihata's scapula-to-fingers specimens, the ulnar nerve's cubital segment strains 7.0 % for 0–90° of flexion at 60° abduction (measured 9.3 ± 2.6 %, `mihata2025`): the like-for-like specimen, not the root-tied arm.
+- **Glossary** (check first): **channel** (the space kept for a vein: its lumen and a sheath of loose tissue); **free lumen** (a vein's lumen with nothing pressing on it).

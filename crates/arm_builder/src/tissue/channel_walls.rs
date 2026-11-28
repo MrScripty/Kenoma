@@ -124,12 +124,14 @@ pub fn of(
     // them, then of the stations.
     Ok(by_station
         .into_iter()
-        .map(|((muscle, vein, station), triangles)| ChannelWallDefinition {
-            muscle: muscles[muscle].name.clone(),
-            vein: DEEP_VEINS[vein].0.to_string(),
-            station,
-            triangles,
-        })
+        .map(
+            |((muscle, vein, station), triangles)| ChannelWallDefinition {
+                muscle: muscles[muscle].name.clone(),
+                vein: DEEP_VEINS[vein].0.to_string(),
+                station,
+                triangles,
+            },
+        )
         .collect())
 }
 

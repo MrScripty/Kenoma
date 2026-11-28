@@ -173,7 +173,8 @@ fn epicondylar_height() -> Result<f64, Box<dyn std::error::Error>> {
     let mut heights = Vec::new();
     for entry in file["landmarks"].as_array().ok_or("no landmarks")? {
         if entry["bone"] == "humerus"
-            && (entry["landmark"] == "medial_epicondyle" || entry["landmark"] == "lateral_epicondyle")
+            && (entry["landmark"] == "medial_epicondyle"
+                || entry["landmark"] == "lateral_epicondyle")
         {
             let z = entry["release4_mesh_m"][2].as_f64().ok_or("no z")?;
             heights.push(z);
@@ -262,7 +263,6 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
     use biomech_arm::tissue_surfaces::TissueSurfaces;
     use biomech_arm::veins::WallReader;
 
-
     let spacing: f64 = std::env::var("TISSUE_SPACING")
         .unwrap_or_else(|_| "0.008".into())
         .parse()?;
@@ -328,7 +328,10 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
         println!(
             "  site A′ of {}: station {s}, {} a wall",
             veins.veins[v].channel.name,
-            if matches!(binding.readings[v][s], biomech_arm::veins::Reading::Walls { .. }) {
+            if matches!(
+                binding.readings[v][s],
+                biomech_arm::veins::Reading::Walls { .. }
+            ) {
                 "on"
             } else {
                 "not on"
@@ -626,4 +629,3 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
     }
     Ok(())
 }
-
