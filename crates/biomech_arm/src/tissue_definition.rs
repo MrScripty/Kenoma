@@ -132,6 +132,12 @@ pub enum AttachedTo {
     Bone { bone: String, body: String },
     /// Another muscle of this file, which it joins.
     Muscle { muscle: String },
+    /// Lane T, stage F0: the body's end cut square at its musculotendinous
+    /// junction, whose tendon runs on as a line
+    /// ([`TissueMuscleDefinition::tendon_line`]) to the bone named, which
+    /// moves with the body of the arm definition named. The vertices are
+    /// the cut face's; nothing binds them.
+    TendonLine { bone: String, body: String },
 }
 
 /// Where a muscle's surface lies on what it is attached to.
@@ -197,6 +203,98 @@ pub struct TissueMuscleDefinition {
     /// definition): see [`FasciaDefinition`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fascia: Option<FasciaDefinition>,
+    /// Lane T, stage F0: the tendon that runs on from the body's cut end as
+    /// a line to the insertion; `None` for a body that reaches its
+    /// insertion itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tendon_line: Option<TendonLineDefinition>,
+    /// Lane T, stage F0: the edge of this body's own cubes, in metres, for
+    /// a body thinner than the arm's cubes (`tests/tissue_thin_bodies.rs`
+    /// in `biomech`); `None` takes the arm's
+    /// ([`crate::tissue_arm::BodySettings::spacing_for`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cube_edge: Option<f64>,
+}
+
+/// Lane T, stage F0: a body's tendon carried on as a line from its cut end
+/// ([`biomech::tissue::tendon_line`]).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct TendonLineDefinition {
+    /// The point of the line muscle's path (its index in the arm
+    /// definition) that the tendon runs to from the cut end; it and the
+    /// points after it, with the wraps after it, are the tendon's path.
+    pub first_point: usize,
+    /// How far along the line muscle's path from its insertion, in the
+    /// atlas pose, the body was cut, in metres.
+    pub from_insertion: f64,
+    /// Registry id of the measured length.
+    pub source: String,
+    pub note: String,
+}
+
+/// Lane T, stage F0: the interface law of one pair of neighbouring bodies
+/// (report R22b section 4.2).
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PairLaw {
+    /// Kept apart by contact, as the elbow's bodies are.
+    Contact,
+    /// Bonded (R22b's B).
+    Bonded,
+    /// Sliding without friction on a tied normal (S T0).
+    Sliding,
+    /// Sliding on a tied normal with loose tissue's saturating shear (S T1,
+    /// R14i: k_t 1e6 Pa/m in the code's default, τ_max 300 Pa).
+    SlidingLoose,
+    /// Frictionless contact that may lift off.
+    Touching,
+}
+
+/// Lane T, stage F0: the law of the interface between two bodies, from
+/// `models/arm/tissue-interfaces.toml`.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PairLawDefinition {
+    /// The pair: the first body's surface points are held against the
+    /// second's surface.
+    pub first: String,
+    pub second: String,
+    pub law: PairLaw,
+    /// When set, the first body's points within this distance (metres) of
+    /// its own origin are bonded (the shared origin's tendinous septa) and
+    /// `law` holds beyond.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bonded_near_origin: Option<f64>,
+    /// Registry ids and the reading behind the law.
+    pub source: String,
+    pub note: String,
+}
+
+/// Lane T, stage F0: bodies built only when asked for (staged, the owner's
+/// rule: a part is staged until it is validated against measurements, then
+/// on by default), and the interface laws of their pairs
+/// (`models/arm/tissue-forearm.json`, written by `arm_builder`).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct StagedBodies {
+    pub schema: u32,
+    pub arm: String,
+    pub muscles: Vec<TissueMuscleDefinition>,
+    pub interfaces: Vec<PairLawDefinition>,
+}
+
+impl StagedBodies {
+    /// Reads a staged file from JSON text.
+    pub fn from_json(text: &str) -> Result<Self, TissueDefinitionError> {
+        let staged: Self = serde_json::from_str(text)?;
+        if staged.schema != TISSUE_SCHEMA {
+            return Err(TissueDefinitionError::Schema {
+                found: staged.schema,
+            });
+        }
+        Ok(staged)
+    }
 }
 
 impl TissueMuscleDefinition {
@@ -346,6 +444,13 @@ pub struct TissueDefinition {
     /// them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ties: Vec<TissueTieDefinition>,
+    /// Lane T, stage F0: pairs of bodies with an interface law of their own
+    /// ([`PairLawDefinition`]); a pair not listed is kept apart by contact.
+    /// Empty in the committed definition: the elbow's nine bodies keep
+    /// their contact, and the staged forearm bodies bring their own
+    /// ([`StagedBodies`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub interfaces: Vec<PairLawDefinition>,
 }
 
 /// Part of one muscle's surface bonded to the material of another muscle
@@ -396,6 +501,35 @@ impl TissueDefinition {
 
     pub fn muscle(&self, name: &str) -> Option<&TissueMuscleDefinition> {
         self.muscles.iter().find(|muscle| muscle.name == name)
+    }
+
+    /// Lane T, stage F0: this definition with the staged bodies `names`
+    /// of `staged` added, and the interface laws of the staged file whose
+    /// two bodies are then both in it. Checked as a whole.
+    pub fn with_staged(
+        &self,
+        staged: &StagedBodies,
+        names: &[&str],
+    ) -> Result<Self, TissueDefinitionError> {
+        let mut definition = self.clone();
+        for name in names {
+            let muscle = staged
+                .muscles
+                .iter()
+                .find(|muscle| muscle.name == *name)
+                .ok_or_else(|| TissueDefinitionError::UnknownMuscle {
+                    owner: "the staged bodies".into(),
+                    muscle: (*name).into(),
+                })?;
+            definition.muscles.push(muscle.clone());
+        }
+        for law in &staged.interfaces {
+            if definition.muscle(&law.first).is_some() && definition.muscle(&law.second).is_some() {
+                definition.interfaces.push(law.clone());
+            }
+        }
+        definition.check()?;
+        Ok(definition)
     }
 
     /// Checks everything a reader relies on: the schema, positive constants,
@@ -493,6 +627,16 @@ impl TissueDefinition {
                         });
                     }
                 }
+            }
+            let cut = matches!(muscle.insertion.on, AttachedTo::TendonLine { .. });
+            if cut != muscle.tendon_line.is_some() {
+                return Err(TissueDefinitionError::UnknownMuscle {
+                    owner: muscle.name.clone(),
+                    muscle: "a tendon line for a cut end, and only for one".into(),
+                });
+            }
+            if let Some(edge) = muscle.cube_edge {
+                positive(&muscle.name, "the cube edge", edge)?;
             }
             if let Some(tendon) = &muscle.internal_tendon {
                 positive(

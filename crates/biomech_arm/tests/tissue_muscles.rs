@@ -148,6 +148,12 @@ fn body_settings(spacing: f64) -> BodySettings {
         Ok("own") => settings.own_fibre_lengths = true,
         _ => {}
     }
+    // `TISSUE_OWN_CUBES=no` builds a body whose definition gives it cubes
+    // of its own on the measurement's cubes instead (lane T, stage F0: the
+    // convergence of a thin body).
+    if std::env::var("TISSUE_OWN_CUBES").as_deref() == Ok("no") {
+        settings.own_cube_edges = false;
+    }
     settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
     (settings.bind_reach, settings.bind_reach_everywhere) = common::bind_reach(settings.bind_reach);
     settings
@@ -155,6 +161,15 @@ fn body_settings(spacing: f64) -> BodySettings {
 
 /// Pull of body `index` on the bone of its insertion, in newtons.
 fn insertion_pull(bodies: &TissueArm, index: usize, load: &TissueLoad) -> f64 {
+    // Lane T, stage F0: a body whose tendon runs on as a line pulls its
+    // insertion through it.
+    if !load.bodies[index].tendons.is_empty() {
+        return load.bodies[index]
+            .tendons
+            .iter()
+            .map(|tendon| tendon.tension)
+            .sum();
+    }
     let link = bodies.bodies[index].insertion_link;
     load.bodies[index]
         .attachments
@@ -572,14 +587,14 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
             }
         }
     }
-    // Together the nine surfaces enclose 694.3 cm³ (a model value: the
-    // bodies at the line muscles' measured sizes, biceps 125.8, brachialis
-    // 128.1, brachioradialis 56.2, pronator teres 24.0, triceps 327.3 and
-    // the long radial wrist extensor 32.9). Re-pinned in the line-model
-    // forearm share round, which gave the long radial wrist extensor its
-    // measured share of the forearm set (25.3 cm³ and 686.7 cm³ before it,
-    // as re-pinned in the cleanup pass of 2026-11-19; at the atlas sizes,
-    // variant `sizes-atlas`, they were 690 cm³).
+    // Together the nine surfaces enclose 686.7 cm³ (re-pinned in the
+    // cleanup pass of 2026-11-19, a model value: the bodies at the line
+    // muscles' measured sizes, biceps 125.8, brachialis 128.1,
+    // brachioradialis 56.2, pronator teres 24.0, triceps 327.3 and the long
+    // radial wrist extensor 25.3; at the atlas sizes, variant `sizes-atlas`,
+    // they were 690 cm³). Re-pinned in tissue round 19 (a model value): the
+    // forearm share rule gives the long radial wrist extensor its measured
+    // share, 32.9 cm³, and the nine enclose 694.3 cm³.
     let total: f64 = tissue.muscles.iter().map(|muscle| muscle.volume).sum();
     assert!((total * 1e6 - 694.3).abs() < 1.0, "{} cm³", total * 1e6);
     // Reading a definition of another schema, or a broken one, is refused.
@@ -971,6 +986,79 @@ fn report_overlap(bodies: &TissueArm) {
             radius(b)
         );
     }
+}
+
+/// Lane T, stage F0: a staged body whose tendon runs on as a line, alone,
+/// against its line muscle, with the pull of its origin beside its
+/// tendon's tension. Run with `TISSUE_FOREARM` naming the body (default
+/// `extensor_carpi_radialis_brevis`, also `TISSUE_MUSCLES`), `TISSUE_SPACINGS`
+/// and `TISSUE_OWN_CUBES=no` for a convergence study, and `TISSUE_BONES=0`
+/// for the balance: with no bone to press on, the massless body's origin
+/// carries its tendon's tension. Asserted to 50 mN, five times the searches'
+/// tolerance on a free node (10 mN, `SolveSettings::default`): the free
+/// nodes balance to that tolerance, not exactly (judgement; in `biomech`'s
+/// `tests/tissue_tendon_line.rs`, searched to 1e-6 N, they agree to 1e-10 N).
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_a_body_whose_tendon_runs_on_as_a_line() -> TestResult {
+    let tissue = common::variant::tissue()?;
+    let chosen =
+        std::env::var("TISSUE_MUSCLES").unwrap_or_else(|_| "extensor_carpi_radialis_brevis".into());
+    let spacings = numbers_from_env("TISSUE_SPACINGS", &[0.008]);
+    let angles = numbers_from_env("TISSUE_ANGLES", &[11.9, 60.0]);
+    let activations = numbers_from_env("TISSUE_ACTIVATIONS", &[RESTING, 0.5]);
+    let bones = std::env::var("TISSUE_BONES").as_deref() != Ok("0");
+    let mut worst: f64 = 0.0;
+    for name in chosen.split(',').map(str::trim) {
+        for &spacing in &spacings {
+            let started = Instant::now();
+            let (bodies, cases) = measure(
+                &tissue,
+                name,
+                spacing,
+                &angles,
+                &activations,
+                |_, bodies, case, load| {
+                    let origin: f64 = load.bodies[0]
+                        .attachments
+                        .iter()
+                        .filter(|entry| Some(entry.link) == bodies.bodies[0].origin_link)
+                        .map(|entry| entry.force)
+                        .sum::<nalgebra::Vector3<f64>>()
+                        .norm();
+                    let tension: f64 = load.bodies[0].tendons.iter().map(|t| t.tension).sum();
+                    let length: f64 = load.bodies[0].tendons.iter().map(|t| t.length).sum();
+                    println!(
+                        "  {:.1} deg, activation {:.2}: tendon line {tension:.3} N at {:.2} mm, \
+                         origin {origin:.3} N ({:+.2e} of the tension)",
+                        case.angle,
+                        case.activation,
+                        length * 1e3,
+                        (origin - tension) / tension.max(1e-9)
+                    );
+                    if !bones {
+                        worst = worst.max((origin - tension).abs());
+                    }
+                },
+            )?;
+            print_cases(name, spacing, &cases);
+            let facts = &bodies.bodies[0].facts;
+            let edge = tissue
+                .muscle(name)
+                .map_or(spacing, |muscle| bodies.settings.spacing_for(muscle));
+            println!(
+                "{name}: {} nodes, {} cubes on {:.1} mm cubes; {:.0} s\n",
+                facts.nodes,
+                facts.cubes,
+                edge * 1e3,
+                started.elapsed().as_secs_f64()
+            );
+        }
+    }
+    if !bones {
+        assert!(worst < 0.05, "origin and tendon differ by {worst:.4} N");
+    }
+    Ok(())
 }
 
 /// The measurement behind acceptance claim A7; see the top of the file for

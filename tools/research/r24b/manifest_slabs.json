@@ -1,0 +1,189 @@
+{
+ "note": "written by manifest.py; paths relative to the main checkout's local/research-data/",
+ "dataset": "MULTIS in vitro CT, doi 10.18735/JHE9-JH38 (multis-simtk, schimmoeller2020)",
+ "fetched": "2026-11-28 by fetch_slabs.sh (../jr6/fetch_slices.py, one range request a slab)",
+ "terms": "CC BY 4.0. SimTK project 1032 downloads page, licence of the InVitroTissueThickness StaticDataset (http://archive.simtk.org/multisgamma/), read 2026-11-28: 'Copyright (c) [2019], [Cleveland Clinic Foundation] This work is available under the Creative Commons Attribution 4.0 International Public License' - free to share and adapt 'for any purpose, even commercially', with attribution, 'No additional restrictions'. The archive's license.txt: 'Operation MULTIS by https://simtk.org/projects/multis is licensed under a Creative Commons Attribution 4.0 International License'; its link to the wiki's Licensing page returns 404 (2026-11-28). The archive index: 'This data is made available under a Creative Commons Attribution 4.0 International License'.",
+ "total_bytes": 975175680,
+ "files": [
+  {
+   "path": "multis-ct-r24b-d004/d004_elbow.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS004-1/CT/CMULTIS004-1_WA_CT.nii",
+   "slices": [
+    550,
+    750
+   ],
+   "byte_range": [
+    288358752,
+    393216351
+   ],
+   "bytes": 104857600,
+   "sha256_range": "238bcc337548787b0507ed4098c7a3b760acf158baf00c3c676e700d66662752",
+   "sha256_npy": "ecb27adc92672aae5670370bb4162ffd82aac3faa36bd35ca9a5b2e7978a4c84"
+  },
+  {
+   "path": "multis-ct-r24b-d004/d004_wrist.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS004-1/CT/CMULTIS004-1_WA_CT.nii",
+   "slices": [
+    260,
+    370
+   ],
+   "byte_range": [
+    136315232,
+    193986911
+   ],
+   "bytes": 57671680,
+   "sha256_range": "3bc14c7b10e5b0be4dc7cd13eab209f21ed817d687621406ca7942d186bf8356",
+   "sha256_npy": "effd9944e0beb764866b0726186032403c4982961311652a6c6337fcb9f08f65"
+  },
+  {
+   "path": "multis-ct-r24b-d008/d008_elbow.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS008-1/CT/CMULTIS008-1_WA_CT.nii",
+   "slices": [
+    654,
+    854
+   ],
+   "byte_range": [
+    342884704,
+    447742303
+   ],
+   "bytes": 104857600,
+   "sha256_range": "e69603da1d29dffde85fa424eee3bf4cc96b9bfef9fe7aa2533b86a08a8f1189",
+   "sha256_npy": "7e32bd71913775e4f50da593a95e8ef893a6c5842667b2df281ea385893e2cf7"
+  },
+  {
+   "path": "multis-ct-r24b-d008/d008_wrist.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS008-1/CT/CMULTIS008-1_WA_CT.nii",
+   "slices": [
+    276,
+    386
+   ],
+   "byte_range": [
+    144703840,
+    202375519
+   ],
+   "bytes": 57671680,
+   "sha256_range": "fa23930edfc6ca861b2f64dfbe3755bde0bdce889b44c8519f9d1ff69a0f14ff",
+   "sha256_npy": "b1a24ed8c4fbef54b5b89f408aab0d08907d1c45bdeca6e917235cf170a4bc3b"
+  },
+  {
+   "path": "multis-ct-r24b-d009/d009_elbow.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS009-1/CT/CMULTIS009-1_WA_CT.nii",
+   "slices": [
+    630,
+    830
+   ],
+   "byte_range": [
+    330301792,
+    435159391
+   ],
+   "bytes": 104857600,
+   "sha256_range": "e194b5c8628ffb1dc46b7cd63149691c038a9551571419538b0ef8ea755f3841",
+   "sha256_npy": "7495e11c0ac3607a66da58ba64aace6b9071d0464ad6cad42026abb5118e46eb"
+  },
+  {
+   "path": "multis-ct-r24b-d009/d009_wrist.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS009-1/CT/CMULTIS009-1_WA_CT.nii",
+   "slices": [
+    252,
+    362
+   ],
+   "byte_range": [
+    132120928,
+    189792607
+   ],
+   "bytes": 57671680,
+   "sha256_range": "bffd55ae558f3c29b607394eb04bb03a125e58dbcdb64e92deb65fc2ac305923",
+   "sha256_npy": "0dc54a586c9e1f15f1261b3ff0f3e01a7dc4d2822ea1be9a8440556738a4e682"
+  },
+  {
+   "path": "multis-ct-r24b-d010/d010_elbow.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS010-1/CT/CMULTIS010-1_WA_CT.nii",
+   "slices": [
+    534,
+    734
+   ],
+   "byte_range": [
+    279970144,
+    384827743
+   ],
+   "bytes": 104857600,
+   "sha256_range": "2d070cde16766886f7f8fec3744cbc657234d83bea655d3d1951ac71743e6344",
+   "sha256_npy": "d794ce0bb195de84b1fd83ea32eb896140a2510f01b59f44bed411665d00742a"
+  },
+  {
+   "path": "multis-ct-r24b-d010/d010_wrist.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS010-1/CT/CMULTIS010-1_WA_CT.nii",
+   "slices": [
+    252,
+    362
+   ],
+   "byte_range": [
+    132120928,
+    189792607
+   ],
+   "bytes": 57671680,
+   "sha256_range": "893496340744e9fc265fa17a1c57345c141e7b94228aa2e153d5a970200807d4",
+   "sha256_npy": "e14634c93057a53e1a348ce3f4bfc765f145b848efda618e794cc1f7eb127b00"
+  },
+  {
+   "path": "multis-ct-r24b-d011/d011_elbow.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS011-1/CT/CMULTIS011-1_WA_CT.nii",
+   "slices": [
+    686,
+    886
+   ],
+   "byte_range": [
+    359661920,
+    464519519
+   ],
+   "bytes": 104857600,
+   "sha256_range": "826c075c63713b82e40cc9985fa7a70cfcc5980c16d3c9d5f404cfe72a746887",
+   "sha256_npy": "4f5f8fd82de04a47e860993391595a5e28fd2898f1bfde277f972cfc667ac435"
+  },
+  {
+   "path": "multis-ct-r24b-d011/d011_wrist.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS011-1/CT/CMULTIS011-1_WA_CT.nii",
+   "slices": [
+    308,
+    418
+   ],
+   "byte_range": [
+    161481056,
+    219152735
+   ],
+   "bytes": 57671680,
+   "sha256_range": "80b2ac5915f6b62086fc7452d11b233b1f858ce1bf3e0253cdd611740c897a64",
+   "sha256_npy": "0c047d118c530c46960db0e55dd6300bda78668bca543087c8e18dc0cab5b41a"
+  },
+  {
+   "path": "multis-ct-r24b-d012/d012_elbow.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS012-1/CT/CMULTIS012-1_WA_CT.nii",
+   "slices": [
+    694,
+    894
+   ],
+   "byte_range": [
+    363856224,
+    468713823
+   ],
+   "bytes": 104857600,
+   "sha256_range": "ec675f32a9dc07e4ad0c82895f95a739bfef91f6ce51382eaedc64f049c3597b",
+   "sha256_npy": "f8c814cb956fa6736e04d3a1f7a381607655a829dc0c52c1ff3f9920a8da9ad3"
+  },
+  {
+   "path": "multis-ct-r24b-d012/d012_wrist.npy",
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS012-1/CT/CMULTIS012-1_WA_CT.nii",
+   "slices": [
+    300,
+    410
+   ],
+   "byte_range": [
+    157286752,
+    214958431
+   ],
+   "bytes": 57671680,
+   "sha256_range": "96d0b6d7eb41ff0de99b797e95a2c3239775393cd6798a16a6111c4ba7d7d39d",
+   "sha256_npy": "4efc06e40dc2048d54d2eb187564b798b3f670f68d505aff58909324d9dc590f"
+  }
+ ]
+}

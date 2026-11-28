@@ -824,6 +824,7 @@ pub fn build(
                 ends: Some([0.0, round(arch.length)]),
                 held: false,
                 friction: 0.0,
+                cam: None,
             },
         });
     }

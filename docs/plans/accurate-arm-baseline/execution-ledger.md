@@ -2111,6 +2111,18 @@ Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, st
   - clippy clean; `arm_builder --check` passes; sources 2,085 ok; book built; labcheck 109, 0 failed.
 - **For the owner:** the order of angle-dependent moment arms, the network and the handle; the intrinsics' specific tension; the flexor totals; keeping the digit meshes in git.
 
+
+## 2026-11-28 — Vessels round 3 (lane V3): the brachial veins' calibre; veins as compressible channels
+
+On `worktree-agent-aee709d12f69677f8` (base `66e76ca0`, fast-forwarded to `30e637fb`, merged with `248d9ec8`). Report: `reports/vessels-round3.md`. One helper agent searched the venous tube-law and arm-vein literature.
+
+- **Brachial veins (lead's decision, research beats the atlas):** both venae comitantes set to 2.82 ± 0.80 mm (subject-weighted, n 69) 5 cm above the epicondylar line: `shima1992` 2.7 mm (59 embalmed sides, circumference / π; Tables 1 and 4 read from the page images this round; vessels round 2's 2.5 mm was site H below the elbow) and `decastrosantos2019` 3.5 mm (10 patients). Was 5.35 mm (atlas, median) and 3.0 mm (generated). The atlas vein scaled by one factor (keeps its widening to the axilla); 2.25 mm on the epicondylar line against 2.55 ± 0.9 (check, within). `repair_bp3d_vessels.py --check` 20 files match (run twice, before and after the merge). `centrelines.json` changed for the brachial pair: the volume must be rebuilt after F0.
+- **Tube law (`biomech::vessel::tube_law`):** distension read off `oue2017` (brachial vein, 21 young adults, 10–58 mmHg; `tools/research/vessels3/oue2017_tube_law.py --check`), pooled by subjects, `A₀ + ΔA tanh(p/p_c) + c_s p`, rms 0.031 mm²; collapse Shapiro −3/2 with K_p 0.084 mmHg from `thalhammer2007` (abstract). Validations: the resting supine lumen 2.73 mm against `shima1992`'s 2.7 ± 0.75 (pass); hanging the arm +36.6 % against basilic +27.2 % and cephalic +41.8 % (`cappelletti2022`, pass); the 60–180 mmHg leads (`kolegard2009`, `kolegard2011`, abstracts) fail (3 % against 14 ± 5 %; 9 % against 23 %).
+- **Channels (`biomech::vessel::channel`, `biomech_arm::veins`):** six venae comitantes as stations at posture's venous pressure plus the blood column, less the tissue's pressure read one way from a solved state; `veins=channels|off`. **Measured on the tissue elbow (8 mm, rest and flexors 0.3): the solver's recovered pressure at the veins is −2,300 to +240 mmHg at rest and −7,900 to +390 at 0.3; the wall contact pressure is zero but for one vein with MPa spikes against bone. Not a vein's pressure, so the coupling is staged off (default `off`).** Design for after F0 (vein channel label and wall faces in the volume; normal-pressure read; two-way load as a hook in `coupled.rs`, P20's): report section 4. No solver or volume file touched.
+- **Registered:** `oue2017`, `halliwill1999`, `thalhammer2007`, `lotti2024`, `toro2022`, `kolegard2009`, `bassez2001`, `drzewiecki1997` (Crossref-checked); `shima1992`, `decastrosantos2019` notes updated; subject record `subjects/vessels-round3.toml`; register `code.toml` (8 entries) and `gaps.toml` rank 22.
+- **Data requests (listed, not sent):** `bassez2001` (high); Drzewiecki, Shapiro, Wesly; Thalhammer and Shoemaker in full; Kölegård 2009/2011; the Oue group's numbers; an ultrasound study of the deep veins in contraction and collapse.
+- **Checks:** vessel generator --check 20/20 (twice); oue2017 digitisation --check; vessel 21/21 and veins 3/3 unit tests; workspace (release, after the merge) 1,370 passed and **33 failed** (arm_part 9, joints 6, arm_catchup 5, atlas_forearm 4, hand_h2 3, nerves 3, arm, atlas_shoulder, interfaces_remesh 1 each; none reads a vessel file or the new modules; brief expected about 28, the difference from the lanes merged since); clippy clean; `arm_builder --check` passes; sources 2,093 ok; book built; labcheck 109, 0 failed. Not run: `arm_volume -- --check` (differs until F0 rebuilds the volume on the new centrelines). After a second merge (`69e8ce15`, nerves round 2) the `nerves` binary passes 13/13 and the `biomech_arm` lib 61/61 (30 failures expected to remain; workspace not re-run).
+- **Book items:** `book-pass-numbers.md`, "From vessels round 3" (no chapter number moves).
 ## 2026-11-27 — Nerves round 2 (lane N): a bed that holds each nerve
 
 On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-baseline` merged at `248d9ec8`, and the nerve values re-measured). Report: `reports/nerves-round2.md`. One helper agent registered R23a's sources.
@@ -2152,3 +2164,84 @@ On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-ba
 - **For the owner:**
   - Should dissected cadaver specimens (the Wright series) be compared with a frictionless bed rather than the cadaver bed?
   - The corrected lines in the volume's filler minimum wait for the forearm lane.
+
+## 2026-11-28 — Hand round H2b (lane H): H2's departures from R22c finished; H2 still staged
+
+Same branch, from `248d9ec8`, merged forward to `69e8ce15`. The lead's brief: angle-dependent moment arms, the minimal extensor network with lumbricals riding on FDP, a several-phalanx handle with the grip law per contact, tendon friction in the dynamics; rerun every measured test, and make H2 the default if it meets them. Report: `reports/hand-h2b.md`.
+
+- **Built:**
+  - `biomech::path::Cam`: a held pulley whose moment arm follows a measured curve, conservative, the moment arm staying −∂L/∂q;
+  - `biomech::path::PathPart`: weighted sub-paths, for the network's branches and a riding origin (share −1, relative to the reference pose);
+  - both reach the bone loads;
+  - `CamDefinition`, `PathPartDefinition`, `curves`, `network` and `rides_on` in `[hand]`;
+  - `biomech_arm::hand::handle` (`Handle`, `wrap`, `settled`, `HandleContacts`).
+- **Values:**
+  - `franko2011` Table 2 at the finger PIP and DIP and FPL's MCP and IP (re-read in full);
+  - extensor shares 0.1456 and 0.2416 (`lee2008-extensor`, mean of nine postures; computed here);
+  - intrinsic node split 0.7779 and 0.2701 (`valerocuevas1998`'s nominal floating net; assumed there);
+  - half of DI2–4 and ADM into the hood (judgement);
+  - handle pad 6 mm (chosen);
+  - the whole hand's 27 N/mm shared among the contacts.
+- **Tests:**
+  - **Replaced like for like:** T-M1 against Table 1 now uses first-order slopes over the arc, as Franko computed it. All 14 pass.
+  - **Pass:** the curves (0 of 98 outside 2 SD); Kursa's press (FDP 1.98, −0.6 SD; FDS 1.57); the network's construction; the contacts' energy; finger friction (fist: −15.6 % shortening; R22c 15 %).
+  - **Fail (measured, not loosened):**
+    - T-F2: palmar 34.1 N (+1.5 SD), distal 18.7 N ok, medial 0.9 N (−2.8), lateral 8.8 N (−1.2), dorsal 5.0 N (−1.6);
+    - T-G1: grip 140 N against 402 (131) N, −2.0 SD;
+    - the 8.5 kg curl's law squeeze, 155 N, against the 116 N the wrapped fingers hold.
+  - **Reported:** T-G2 shares 19/32/24/25 %; T-G3 distal largest; T-G4 −45 % (kozin1999 −49); tenodesis slopes 0.28, 0.27, 0.08 (su2005 0.30, 0.42, 0.16).
+  - **Not reached:** the pinches; the thumb cannot meet the index within its chosen ranges.
+- **Fixed:** FDP's index slip had paratenon (0.1) on its finger pulleys; flexors are now told by their flexion arms.
+- **Not the default:** H1, the grip law and the 8.5 kg curl are unchanged. `arm.json` differs from the base only in `hand`; `grasp.rs` 9 of 9 (grip 377 N).
+- **Specific tension:** 58.7 kept. Adductor pollicis 56.9 (2.5) N/cm² (doi 10.1007/s00421-015-3132-x, ultrasound ACSA, search abstract) is reported, not like for like.
+- **Registered:** `minami1984`, `kataoka2011`, `talsania1998`, `amis1987` (abstracts; PubMed search urls). The register gains `hand.handle_pad_m` and the network's and curves' candidates.
+- **Checks:**
+  - workspace (measure profile, after the merge): 1,376 passed, 30 failed, 106 ignored. 3 are this round's measured misses above; 27 are the base's known failures (H2 build's list less nerves round 1's three), none reading the hand;
+  - clippy clean (`biomech`, `biomech_arm`, `arm_builder`, all targets, `-D warnings`);
+  - `arm_builder --check` ok; `sources.py check` 2,120 ok;
+  - book built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From hand round H2b".
+- **For the owner:** T-F2's lateral and medial directions (`valerocuevas1998`'s own caveat); a measured grip posture against a grip-maximising one; re-zeroing the thumb at an anatomical neutral.
+
+## 2026-11-28 — R24b (research lane): the elbow end and the distal ends on nine MULTIS donors
+
+Branch `worktree-agent-ab5c5bf6c0fa04667`. Research only; no model code changed. Report: `reports/r24b-multis-elbow-wrist.md`; scripts `tools/research/r24b/`.
+
+- **Data:**
+  - Fetched the owner-approved elbow and wrist CT slabs of MULTIS donors 004 and 008–012: 975 MB, sha256 manifest `manifest_slabs.json`.
+  - Terms re-read: CC BY 4.0, no added restrictions.
+  - The lead's widened scope (the whole-arm CT and MRI, 7.6 GB) was refused by the session's permission check. `fetch_full.py` is ready for the owner to approve.
+- **Segmentation:**
+  - Why R24a's distal ends failed: the osteopenic epiphyses fragment above 550 HU, and each piece was kept as a bone of its own.
+  - Replaced by a seeded watershed on intensity with pass merging, a slice-wise radius–ulna split and three-way hole filling. All nine elbows and wrists were checked by eye.
+  - It reproduces R24a's olecranon readings on 005–007 within 0.8 mm.
+- **Elbow end, n 9 (4 F, 5 M, 39–65 y):**
+  - olecranon projection 29.78 ± 1.65 mm, with no age trend (r 0.04); the atlas reads 22.86 (−4.2 SD);
+  - olecranon-to-coronoid span 27.46 ± 1.52 (atlas 23.93);
+  - coronoid against the head's top −2.32 ± 0.94 (atlas +1.07; rotation-dependent);
+  - Doornberg's plane −2.42 ± 1.12, against his +0.8.
+- **Distal ends:**
+  - R24a's styloid comparison was unlike (atlas along the forearm axis, CT along the radius's axis).
+  - Along the ulna's own axis, MULTIS reads 2.55 ± 1.86 mm and the atlas 0.44, so the relation holds at about 2.1 mm.
+  - Variance −1.13 ± 2.68; radial styloid beyond the rim 7.23 ± 1.60. MULTIS's own ulna − radius is 18.05 ± 3.17.
+- **For joint round 16:**
+  - difference SD 3.17;
+  - styloid relation 2.55 ± 1.86 with s0 0.44;
+  - a free olecranon unknown against the span relation 27.46 ± 1.52 (expected o ≈ 3.1 mm, difference +0.56 SD);
+  - `head_coronoid` unchanged until Doornberg's full text settles the rule.
+- **Registry:** `mariotti2004`, `baxi2025` (new); `multis-simtk` and `doornberg2006` notes extended.
+- **Checks:** `check_r24b.py` 196/196; `manifest.py` 12/12; `sources.py check` ok.
+
+## 2026-11-28 — Tissue round 19 (lane T): forearm stage F0, the forearm share rule, ECRB staged
+
+Report: `reports/tissue-round19-forearm-f0.md`. Base `4324a7fa`; merged `feature/accurate-arm-baseline` twice (last `edc8285d`). Helper (line model): branch `worktree-agent-a34569495236531ba`, merged.
+
+- **Thin muscles:** each body may have cubes of its own (`TissueMuscleDefinition::cube_edge`, `BodySettings::spacing_for`; no committed body has one). Strip against Timoshenko (`biomech/tests/tissue_thin_bodies.rs`): ≤ 1 cube across −28 to +152 %, two across +4.8 %, six +2.1 %, extrapolated +1.1 % (order 1.2). ECRB alone, half active: body ÷ line 0.736 / 0.710 / 0.881 / 0.955 / 0.993 on 8 / 6 / 4 / 3 / 2 mm (11.9°), 0.874 / 0.801 / 0.964 / 0.995 / 0.997 (60°); its elbow moment at 60° the wrong sign at every size (−0.99 against +0.60 N·m on 3 mm).
+- **Tendon line:** `biomech::tissue::tendon_line`, `CoupledTissue::add_tendon_line`, `BodyLoad::tendons`; net force on body and skeleton 3e-11 N, joint force = −energy slope to 1e-5 (`tissue_tendon_line.rs`); in the arm, origin = tension to 1e-7 in balance (no bones).
+- **Per-pair laws:** `CoupledTissue::set_pair_law` (zones), `models/arm/tissue-interfaces.toml` (R22b's 85 pairs with laws), `TissueDefinition::interfaces`; each law = P10's option to 1e-9 (`tissue_pair_laws.rs`); the nine keep contact, `tissue.json` unchanged by it.
+- **Staged bodies:** `models/arm/tissue-forearm.json` from `tissue-forearm-spec.toml` (`arm_builder/src/tissue_forearm.rs`: cut at the free tendon, capped); `TISSUE_FOREARM`. ECRB: cut 114.4 mm short of the insertion (`blaker2026`), 3 mm cubes, ECRB/ECRL sliding with loose tissue's shear.
+- **Forearm share rule (helper):** the 18 forearm rows at their shares of `holzbaur2007vol`'s mean volumes, set ×1.0905 to the measured forearm/elbow proportion (390.8 cm³); FCU 32.56 cm³ (factor 0.7021; brief's 29.9 is the unscaled value); ECRL's body 25.28 → 32.91 cm³. Wrist strength fails as before (radial now passes; ulnar, flexion worse); Garland passes; grip 446 N (+0.33 SD); two `grasp.rs` tests newly fail (measured band 3.98 against 1.5–3.9 N/N; grip law 39.4 > 35.0 N).
+- **Curls (2 kg):** **ECRB staged: stopped** at t 1.235 s in the hold, 108.47° (1.53° short), stray 1.73°, 6,863 iterations, 3 h 35 min — staged, off. **Default on the share rule: MET**, 0.10° off, stray 1.75° (was 1.05°), model-error −20.25 N·m (was −13.54), tissue 5.50 against 25.25 N·m, brachialis 0.670, 0.72 mm into bone, 1.00 mm between pairs, overlap 0.62 mm, unaccounted −0.0000 J, 12,763 iterations (18.2 a solve), steps 5,729 s, run 7,290 s; re-recorded `models/arm/recordings/elbow-curl.kenrun`.
+- **Volume** rebuilt on vessels round 3's centrelines (the lead's request): displaced muscle 12.30 → 11.35 cm³; `tissue-volume.json` rebuilt; `arm_volume --check`, `arm_builder --check` and `--volume --check` pass.
+- **Checks:** workspace (measure, `--no-fail-fast`, merged `edc8285d`) 1,385 passed, 36 failed (35 after re-pinning the nine bodies' volume, 694.3 cm³); against vessels round 3's 33: `nerves` −3, `grasp` +2 (share rule, measured), `atlas_shoulder` +2 and `real_elbow` +1 (chapter numbers, likely the share rule), `tissue_muscles` +1 (re-pinned). Clippy clean (biomech, biomech_arm, arm_builder); `sources.py check` 2,126 ok; `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From tissue round 19". Roadmap step 5.

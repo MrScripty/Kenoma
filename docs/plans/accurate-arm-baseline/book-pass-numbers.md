@@ -1300,6 +1300,16 @@ The appendix (`appendix/proofs.md`) already carries the new statements. The chap
 - **`muscle/moment-arms.md`** (wrapping): a cord round a cylinder on the joint's own axis has the radius for its moment arm when its ends are level, less when it climbs (`r` times the cosine of its climb).
 - No chapter number moves this round.
 
+
+## From tissue round 19 (forearm stage F0: thin bodies, tendon lines, per-pair laws, the forearm share rule, ECRB staged; `reports/tissue-round19-forearm-f0.md`)
+
+- **`book/src/arm/anatomy.md`, `arm/grasp.md`, `muscle/whole-arm-1d.md`**: the helper updated the 21 forearm peak forces and FCU's prose to the share rule (FCU 32.56 cm³, factor 0.7021; FPL 160.2 N, PL 80.5 N, FCR 284.6 N, ECRB 188.6 N). **Still to re-measure** (stale before this round, not edited): the wrist-strength table in `muscle/whole-arm-1d.md`, `arm/limits.md` item 1, `muscle/retinacula.md` line 70, the Frey-Law calibration band in `whole-arm-1d.md`, `fit_to_person`'s 62.29.
+- **Any chapter quoting ECRL's body volume** (25.3 cm³): now 32.91 cm³ (share rule).
+- **Tissue chapter, a section "Thinner than a cube"**: R22b's proposed section; the measured case: a 3 mm strip against beam theory, one cube across or fewer errs by −28 to +152 %, two across +4.8 %, converged +1.1 % (`biomech/tests/tissue_thin_bodies.rs`); and ECRB alone pulling 0.74 of its line muscle on 8 mm cubes, 0.955 on 3 mm, 0.993 on 2 mm. Lean candidate (R22b): the trilinear map is affine across one cube.
+- **Tissue chapter, "Where a muscle becomes a line"** (R22b's proposal): the cut at the junction, the tendon line's energy `W(L)`, `L = |x_e − a| + L_d(q)`, and why action equals reaction exactly (net force 3e-11 N in the test).
+- **Interfaces chapter**: each pair with its own law; R22b's 85-pair table (`models/arm/tissue-interfaces.toml`); bonded near a shared origin, sliding beyond.
+- **Glossary** (check first): **musculotendinous junction**, **free tendon**, **local refinement**, **Richardson extrapolation**.
+- **Chapter numbers moved, their tests failing (re-measure in the book pass):** the whole arm moving a held kilogram (`atlas_shoulder.rs`: energy gained 8.00 / 8.45 J, quoted 8.06 / 8.51), the real elbow's curl (`real_elbow.rs`: cartilage 26.5 mJ, quoted 28.0; ligaments 2.64, quoted 2.5), the grasp lab's FDP (quoted 38.7 N) and the grip chapter's 446 N (`arm_catchup.rs`).
 ## From solver round P19 (the halved moves, the tangent prediction, the curl's reproducibility; `reports/p19-solver-cost.md`)
 
 Measured on the default 2 kg tissue curl at `300a4d70` (before nerves round 1 merged); re-measure on the book's base before quoting.
@@ -1397,6 +1407,18 @@ No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the defau
 - **Labs (R22c):** "Press with one finger" can read H2's numbers above.
 - **Glossary:** **held pulley** (a cylinder on a joint's axis the tendon cannot leave, so that its moment arm is the radius); **slip** (one finger's share of a muscle with tendons to several fingers).
 
+
+## From vessels round 3 (the brachial veins' calibre; the veins' tube law and channels; `reports/vessels-round3.md`)
+
+- **No chapter number moves:** no chapter describes the veins yet; the coupling to the tissue is staged off.
+- **For R18b's proposed section "Veins and collapse"** when it is written:
+  - one brachial vena comitans is 2.82 ± 0.80 mm across 5 cm above the elbow (subject-weighted, n 69: 2.7 mm in 59 cadaver sides, `shima1992`; 3.5 mm in 10 patients, `decastrosantos2019`), not the atlas's 5.35 mm;
+  - a living brachial vein's cross-section rises from 5.7 to 8.5 mm² as its pressure goes from 10 to 58 mmHg, steeply up to about 25 mmHg and then slowly (21 young adults, `oue2017`); at the resting supine pressure (11.3 mmHg, `shoemaker1999`) it is 2.73 mm across, the cadaver lumen;
+  - hanging the arm adds about 23 mmHg above the elbow and distends a vein by about a third (law 36.6 %; basilic 27 %, cephalic 42 %, `cappelletti2022`);
+  - a vein collapses as soon as the pressure outside exceeds the pressure inside: the probe pressure that shuts a forearm vein equals the venous pressure within 3.5 cmH₂O (`thalhammer2007`, abstract), which is why the deep veins are a compressible channel and not a solid;
+  - a lesson in what a model's numbers mean: the tissue solver's mean stress beside the veins (hundreds to thousands of mmHg at rest) is not the pressure a vein feels (a few mmHg), so the veins are not yet read from it.
+- **Lab idea (R18b's "raise-the-hand"):** the tube law and the blood column give each vein's calibre against the hand's height above or below the heart (`biomech::vessel::{tube_law, channel}`), instantly.
+- **Glossary** (check first): **transmural pressure**: the pressure inside a vessel less the pressure outside it; **tube law**: a vessel's lumen area against its transmural pressure.
 ## From nerves round 2 (a bed that holds each nerve; `reports/nerves-round2.md`)
 
 No chapter quotes the nerves yet. These items are for the new section that round 1 proposed (R18a section 10, "A cable that slides"):
@@ -1446,3 +1468,29 @@ Already changed in the chapters this round:
   - Kursa's press with the digits (H2) is statically determinate, so it does not change.
 - **Glossary** (check `glossary/muscle.md` first): **share rule**, a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or measured.
 - **Chapter numbers left for the chapters:** none beyond the above. The labs' grasp and grip quotes pass on this round.
+
+## From hand round H2b (`reports/hand-h2b.md`)
+
+No chapter number moves: H2 is still staged and the default hand is H1; the grasp, grip-strength and weight-curl quotes are H1's and unchanged. For the hand section when H2 is made the default, or now as a staged section, replacing the H2 build round's items where they differ:
+
+- **"Two tendons, three joints"** (replaces the build round's numbers):
+  - With Franko's angle-dependent moment arms, Kursa's press gives FDP 1.98 and FDS 1.57 N per N (measured 2.4 (0.7) and 1.5 (1.0)); FDP:FDS 1.26 against Kursa's 1.6.
+  - Teaching point: FDP is set by the DIP's moment arm in the posture, 6.4 mm at 20° on Franko's curve, against the 7.7 mm mean.
+- **"A finger's moment arms change with its angle":**
+  - Franko's curves dip by 3–4 mm from straight to about 35° and rise beyond.
+  - The model follows them within 2 SD at all 98 sampled angles.
+  - Table 1's single number is the slope of a straight-line fit over the arc, and the model's slope matches it.
+- **"The hood"** (new):
+  - Of the long extensor's tension, 0.15 reaches the central slip and 0.24 the terminal tendon (Lee 2008, averaged over nine postures); the rest goes into the capsule and the sagittal bands.
+  - The interossei and lumbricals reach the PIP and DIP only through the hood, which is why, without it, the fingertip's dorsal force was 1.0 N; with it, 5.0 N (measured 7.5 (1.5) N).
+- **"A muscle that starts on a tendon"** (new): the lumbrical pulls its own origin, the FDP tendon, towards the finger. Net, in this model, it extends the MCP (−4.7 mm), because FDP's 11.5 mm knuckle arm outweighs its own 7.0 mm. Flag this as a model result to check.
+- **"The relaxed hand"** (replaces the build round's numbers): MCP 39 → 73°, PIP 22 → 53°, DIP 13 → 22° from 60° of wrist flexion to 60° of extension (su2005, abstract: 27 → 63, 19 → 70, 12 → 31°).
+- **"Holding a handle with every phalanx"**:
+  - Wait until T-G1 passes. As built, the judged wrap lets mainly the fingertips touch, and the grip is 140 N against 402 N.
+  - Do not quote it as the hand's strength.
+- **Friction in a fist:** shortening, FDP's pull at the fingertip is 15.6 % less than frictionless after 0.17 of μθ of wrap (R22c's 15 %).
+- **Labs:**
+  - "Press with one finger" can use Franko's curves.
+  - "Capstan in a fist" has its number: 15.6 % at μ 0.03.
+- **Lean candidate:** a branched tendon whose shares are fixed has generalised force Σ sₖ rₖ T and length Σ sₖ Lₖ, so virtual work holds; a riding origin is a branch of share −1.
+- **Glossary** (check `glossary/` first): **cam** (a pulley whose moment arm follows a measured curve of the joint angle); **central slip**, **lateral bands**, **terminal tendon**; **riding origin**.

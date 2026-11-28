@@ -1110,3 +1110,34 @@ derivation = "numerical"
 how = "Two cells of the bones' 1.5 mm distance grid, so that the grid resolves the slab and no muscle node passes through it in one step."
 why = "The medial septum's thickness is not measured (R14g section 1.3); the lateral septum's is 1.0 mm on average (tubbs2009, abstract only; proposed id), which a 1.5 mm grid does not resolve."
 evidence = "not applicable"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].tendon_line.from_insertion_mm"
+value = 114.4
+unit = "mm"
+quantity = "Free tendon of ECRB, junction to insertion: where its staged body is cut and its tendon runs on as a line (lane T, stage F0)"
+derivation = "direct"
+how = "The mean free tendon length of ECRB over the 8 donors of blaker2026's open data set (our arithmetic; the registry note), the aponeurosis taken as the free tendon's boundary; laid along the line muscle's path from its insertion in the atlas pose."
+why = "The body ends where the muscle fibres end; beyond, the tendon is a line through the extensor compartment."
+evidence = "one source"
+[[parameter.candidates]]
+source = "blaker2026"
+value = "ECRB free tendon 114.4 mm, CSA 18.1 mm2 (per-tendon means from the open data set)"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y, one limb each"
+method = "dissection, ruler"
+used = true
+[[parameter.candidates]]
+source = "sarosi2026"
+value = "belly and tendon side by side over 0.6 cm (overlap zone; not added)"
+subjects = "9 soft-embalmed limbs (abstract)"
+method = "dissection"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].cube_edge_mm"
+value = 3.0
+unit = "mm"
+quantity = "Edge of the cubes of ECRB's own lattice (a body thinner than the arm's 8 mm cubes)"
+derivation = "numerical"
+how = "Two cubes across the atlas ECRB's 6.6 mm median belly thickness (R14k's census): from two cubes across, a clamped and guided strip of the muscles' ground substance is within 5 % of beam theory (crates/biomech/tests/tissue_thin_bodies.rs); the body alone's convergence is in the lane T stage F0 report."
+why = "A body one cube thick or less cannot bend across itself; finer cubes in this body alone cost little beside the nine bodies."
+evidence = "not applicable"

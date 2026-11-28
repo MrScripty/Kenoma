@@ -195,6 +195,7 @@ pub fn build(
             ends: None,
             held: true,
             friction,
+            cam: None,
         }
     };
     let mut tendons = Vec::new();
@@ -261,6 +262,7 @@ pub fn build(
     let peak_force = intrinsic.pcsa_m2 * spec.specific_tension.pa;
     let front = in_front * intrinsic.moment_arm_m;
     let intrinsic_muscle = MuscleDefinition {
+        parts: Vec::new(),
         name: intrinsic.name.clone(),
         peak_force: round(peak_force),
         optimal_fibre_length: intrinsic.optimal_fibre_length_m,

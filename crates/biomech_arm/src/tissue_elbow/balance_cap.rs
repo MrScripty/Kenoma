@@ -79,6 +79,11 @@ pub(super) fn body_pulls(bodies: &TissueArm, load: Option<&TissueLoad>) -> Vec<f
         .map(|(index, body)| {
             load.and_then(|load| load.bodies.get(index))
                 .map_or(0.0, |found| match body.insertion_link {
+                    // Lane T, stage F0: a body whose tendon runs on as a
+                    // line pulls through it.
+                    Some(_) if !found.tendons.is_empty() => {
+                        found.tendons.iter().map(|tendon| tendon.tension).sum()
+                    }
                     Some(link) => found
                         .attachments
                         .iter()
