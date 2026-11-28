@@ -275,10 +275,12 @@ impl Lab for BoneBendingLab {
                       weight in the hand and no muscle pulling: the strain along each shaft, \
                       worked out from the rigid skeleton's loads by treating each bone as a \
                       hollow beam, and how far the bending and twisting would move the hand. \
-                      For the twist the forearm's bones are a frame, joined at the elbow, at \
-                      the wrist's radioulnar joint and by the membrane between them, with the \
-                      forearm's turning held where its joint is. The beams are straight-line theory (sections stay plane), the bones' \
-                      material is uniform, and the muscles' relief of the bones is left out."
+                      For the twist, and for how the two forearm bones share it, the forearm's \
+                      bones are a frame, joined at the elbow, at the wrist's radioulnar joint \
+                      and by the membrane between them, with the forearm's turning held where \
+                      its joint is. The beams are straight-line theory (sections stay plane), \
+                      the bones' material is uniform, and the muscles' relief of the bones is \
+                      left out."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![plot_spec(

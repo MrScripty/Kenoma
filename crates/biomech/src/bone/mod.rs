@@ -40,8 +40,12 @@
 //! moment in proportion to their stiffness, as R18f section 4.3 treats them.
 //! They are not bonded into one section (no composite action through the
 //! interosseous membrane), which overstates their strain a little. How the
-//! two bones carry a torque as a joined frame, through their pivots and the
-//! membrane, is worked out separately in [`frame`].
+//! two bones carry a torque about the segment's axis as a joined frame,
+//! through their pivots and the membrane, is worked out in [`frame`]. When
+//! a frame is used, each bone's strain takes the torque the frame puts in
+//! it, with the bending, stretch and shear by which the pivots make the two
+//! bones share it, in place of the tubes' shares
+//! ([`beam::joined_station_strain`], bone round 4).
 
 pub mod beam;
 pub mod frame;
