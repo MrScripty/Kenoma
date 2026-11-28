@@ -6934,43 +6934,8 @@ changes = "shoulder_fibre_lengths_over_the_ranges_of_motion (atlas_shoulder.rs).
 # ---------------------------------------------------------------------------
 # Carpus round 2 (2026-11-19; reports/carpus-round2.md section 4): flexor carpi
 # ulnaris at its volume measured in living adults (owner's decision, item 4).
-
-[[parameter]]
-key = "spec.toml:muscles[flexor_carpi_ulnaris].size.volume_factor"
-value = 0.7463
-unit = "1"
-quantity = "Volume of the humeral head of flexor carpi ulnaris (both heads share the FCU row) relative to its atlas surface's, so that the muscle takes its volume measured in living adults"
-derivation = "pooled"
-how = "34.61 cm3, the in-vivo MRI volumes weighted by number: 37.1 (SD 13.6) cm3 in 10 young adults (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 (smeulders2010, abstract; proposed id, not registered) and 45.8 cm3 in one man of 27 (greybe2013, full; proposed id, not registered), (37.1 x 10 + 31.0 x 10 + 45.8)/21; over the atlas's 26.05 + 20.32 = 46.37 cm3 (line-model round 2, wrist, section 1; our arithmetic). Both heads take one factor and keep the atlas's split between them."
-why = "The atlas FCU is 1.25 of holzbaur2007vol's mean where the atlas's other forearm muscles are 0.80, about +2.5 SD of the measured volume fraction; the owner chose measured volumes for it on 2026-11-19."
-evidence = "several sources"
-sensitivity = "Its peak force falls by a quarter (259.5 + 202.4 to 193.6 + 151.0 N); with the hand seated and in series and FCU through the pisiform, ulnar deviation strength is 15.0 N-m against delp1996's 9.5 (2.2) (carpus-round2.md section 6). The tissue bodies keep the atlas sizes."
-
-[[parameter.candidates]]
-source = "holzbaur2007vol"
-value = "FCU: 37.1 (SD 13.6) cm3 (Table 2, mean of 10)"
-subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
-method = "MRI muscle volumes"
-cohort = "holzbaur2007vol"
-used = true
-
-[[parameter]]
-key = "spec.toml:muscles[flexor_carpi_ulnaris_ulnar].size.volume_factor"
-value = 0.7463
-unit = "1"
-quantity = "Volume of the ulnar head of flexor carpi ulnaris relative to its atlas surface's (the same factor as the humeral head)"
-derivation = "pooled"
-how = "As spec.toml:muscles[flexor_carpi_ulnaris].size.volume_factor: 34.61 cm3 pooled in vivo over the atlas's 46.37 cm3 for both heads."
-why = "One factor for the muscle; the measured split of the heads (liu2014, dissection, proposed id) is not applied."
-evidence = "several sources"
-
-[[parameter.candidates]]
-source = "holzbaur2007vol"
-value = "FCU: 37.1 (SD 13.6) cm3 (Table 2, mean of 10)"
-subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
-method = "MRI muscle volumes"
-cohort = "holzbaur2007vol"
-used = true
+# Replaced in the line-model forearm share round (2026-11-27) by its share of
+# the forearm set: see that section at the end of this file.
 
 # ---------------------------------------------------------------------------
 # Line-model round wrist-hand (2026-11-18; reports/line-model-round-wrist-hand.md):
@@ -8122,6 +8087,442 @@ basis = "One elderly specimen does not outweigh the composite table; the test is
 population = "lieber1992 cadavers (number not read); mirakhorlo2016 one 87-year-old woman"
 changes = "Taking 89.2 mm would lower PL's peak force by 0.72 and bring its fibre range inside 0.40-1.70."
 
+# ---------------------------------------------------------------------------
+# Line-model forearm share round (2026-11-27): the 18 forearm rows of
+# holzbaur2007vol's Table 2 at their measured shares of a set raised to the
+# measured proportion of the elbow set (owner's decision on R22b section 5.2).
+# Flexor carpi ulnaris's pooled in-vivo volume (carpus round 2) is replaced.
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_carpi_radialis].size.volume_factor"
+value = 1.3906
+unit = "1"
+quantity = "Volume of flexor carpi radialis (flexor_carpi_radialis) relative to its atlas surface's, so that the FCR row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the FCR row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 34.8 of 445.3 cm3 = 0.0781, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 30.54 cm3 over its atlas 21.96 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FCR: 34.8 (SD 17.1) cm3; volume fraction 1.3 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[palmaris_longus].size.volume_factor"
+value = 0.5574
+unit = "1"
+quantity = "Volume of palmaris longus (palmaris_longus) relative to its atlas surface's, so that the PL row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the PL row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 10.0 of 445.3 cm3 = 0.0225, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 8.78 cm3 over its atlas 15.74 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "PL: 10.0 (SD 3.9) cm3; volume fraction 0.4 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_digitorum_superficialis].size.volume_factor"
+value = 1.0107
+unit = "1"
+quantity = "Volume of flexor digitorum superficialis (both heads) (flexor_digitorum_superficialis) relative to its atlas surface's, so that the FDS row takes its measured share of the forearm set (both heads share the row and one factor, keeping the atlas split)"
+derivation = "calibrated"
+how = "Set so that the FDS row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 74.2 of 445.3 cm3 = 0.1666, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 65.12 cm3 over its atlas 64.43 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FDS: 74.2 (SD 27.4) cm3; volume fraction 3.0 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_digitorum_superficialis_radial].size.volume_factor"
+value = 1.0107
+unit = "1"
+quantity = "Volume of flexor digitorum superficialis (both heads) (flexor_digitorum_superficialis_radial) relative to its atlas surface's, so that the FDS row takes its measured share of the forearm set (both heads share the row and one factor, keeping the atlas split)"
+derivation = "calibrated"
+how = "As spec.toml:muscles[flexor_digitorum_superficialis].size.volume_factor: the FDS row's one factor."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FDS: 74.2 (SD 27.4) cm3; volume fraction 3.0 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_carpi_ulnaris].size.volume_factor"
+value = 0.7021
+unit = "1"
+quantity = "Volume of flexor carpi ulnaris (both heads) (flexor_carpi_ulnaris) relative to its atlas surface's, so that the FCU row takes its measured share of the forearm set (both heads share the row and one factor, keeping the atlas split)"
+derivation = "calibrated"
+how = "Set so that the FCU row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 37.1 of 445.3 cm3 = 0.0833, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 32.56 cm3 over its atlas 46.37 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept). Replaces carpus round 2's pooled in-vivo 34.61 cm3 (factor 0.7463) with the set's rule; peak force 223.8 + 174.6 to 210.5 + 164.2 N."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FCU: 37.1 (SD 13.6) cm3; volume fraction 1.5 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "smeulders2010"
+value = "FCU: 31.0 (SD 11.5) mL (abstract)"
+subjects = "10 subjects; MRI"
+method = "MRI muscle volumes"
+used = false
+note = "Pooled with holzbaur2007vol and greybe2013 to 34.61 cm3 in carpus round 2; not used since the forearm share round, which takes the shares of one cohort."
+
+[[parameter.candidates]]
+source = "greybe2013"
+value = "FCU: 45.8 cm3"
+subjects = "1 man, 27 y; MRI"
+method = "MRI muscle volumes"
+used = false
+note = "As smeulders2010."
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_carpi_ulnaris_ulnar].size.volume_factor"
+value = 0.7021
+unit = "1"
+quantity = "Volume of flexor carpi ulnaris (both heads) (flexor_carpi_ulnaris_ulnar) relative to its atlas surface's, so that the FCU row takes its measured share of the forearm set (both heads share the row and one factor, keeping the atlas split)"
+derivation = "calibrated"
+how = "As spec.toml:muscles[flexor_carpi_ulnaris].size.volume_factor: the FCU row's one factor."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "several sources"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept). Replaces carpus round 2's pooled in-vivo 34.61 cm3 (factor 0.7463) with the set's rule; peak force 223.8 + 174.6 to 210.5 + 164.2 N."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FCU: 37.1 (SD 13.6) cm3; volume fraction 1.5 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter.candidates]]
+source = "smeulders2010"
+value = "FCU: 31.0 (SD 11.5) mL (abstract)"
+subjects = "10 subjects; MRI"
+method = "MRI muscle volumes"
+used = false
+note = "Pooled with holzbaur2007vol and greybe2013 to 34.61 cm3 in carpus round 2; not used since the forearm share round, which takes the shares of one cohort."
+
+[[parameter.candidates]]
+source = "greybe2013"
+value = "FCU: 45.8 cm3"
+subjects = "1 man, 27 y; MRI"
+method = "MRI muscle volumes"
+used = false
+note = "As smeulders2010."
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_digitorum_profundus].size.volume_factor"
+value = 1.4896
+unit = "1"
+quantity = "Volume of flexor digitorum profundus (flexor_digitorum_profundus) relative to its atlas surface's, so that the FDP row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the FDP row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 91.6 of 445.3 cm3 = 0.2057, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 80.39 cm3 over its atlas 53.97 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FDP: 91.6 (SD 39.3) cm3; volume fraction 3.7 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_pollicis_longus].size.volume_factor"
+value = 2.7537
+unit = "1"
+quantity = "Volume of flexor pollicis longus (flexor_pollicis_longus) relative to its atlas surface's, so that the FPL row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the FPL row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 17.1 of 445.3 cm3 = 0.0384, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 15.01 cm3 over its atlas 5.45 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "FPL: 17.1 (SD 6.3) cm3; volume fraction 0.7 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_radialis_longus].size.volume_factor"
+value = 1.3018
+unit = "1"
+quantity = "Volume of extensor carpi radialis longus (extensor_carpi_radialis_longus) relative to its atlas surface's, so that the ECRL row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the ECRL row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 37.5 of 445.3 cm3 = 0.0842, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 32.91 cm3 over its atlas 25.28 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept). Its 3-D tissue body takes the same factor (tissue.json, 25.3 to 32.9 cm3)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "ECRL: 37.5 (SD 19.0) cm3; volume fraction 1.5 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_radialis_brevis].size.volume_factor"
+value = 0.9587
+unit = "1"
+quantity = "Volume of extensor carpi radialis brevis (extensor_carpi_radialis_brevis) relative to its atlas surface's, so that the ECRB row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the ECRB row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 21.6 of 445.3 cm3 = 0.0485, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 18.96 cm3 over its atlas 19.77 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "ECRB: 21.6 (SD 9.1) cm3; volume fraction 0.9 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_digitorum].size.volume_factor"
+value = 0.8620
+unit = "1"
+quantity = "Volume of extensor digitorum (extensor_digitorum) relative to its atlas surface's, so that the EDC row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the EDC row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 28.6 of 445.3 cm3 = 0.0642, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 25.10 cm3 over its atlas 29.12 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "EDC: 28.6 (SD 12.7) cm3; volume fraction 1.1 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_digiti_minimi].size.volume_factor"
+value = 0.9153
+unit = "1"
+quantity = "Volume of extensor digiti minimi (extensor_digiti_minimi) relative to its atlas surface's, so that the EDM row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the EDM row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 7.0 of 445.3 cm3 = 0.0157, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 6.14 cm3 over its atlas 6.71 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "EDM: 7.0 (SD 3.4) cm3; volume fraction 0.3 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris].size.volume_factor"
+value = 0.8980
+unit = "1"
+quantity = "Volume of extensor carpi ulnaris (both heads) (extensor_carpi_ulnaris) relative to its atlas surface's, so that the ECU row takes its measured share of the forearm set (both heads share the row and one factor, keeping the atlas split)"
+derivation = "calibrated"
+how = "Set so that the ECU row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 17.0 of 445.3 cm3 = 0.0382, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 14.92 cm3 over its atlas 16.61 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "ECU: 17.0 (SD 7.4) cm3; volume fraction 0.7 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].size.volume_factor"
+value = 0.8980
+unit = "1"
+quantity = "Volume of extensor carpi ulnaris (both heads) (extensor_carpi_ulnaris_ulnar) relative to its atlas surface's, so that the ECU row takes its measured share of the forearm set (both heads share the row and one factor, keeping the atlas split)"
+derivation = "calibrated"
+how = "As spec.toml:muscles[extensor_carpi_ulnaris].size.volume_factor: the ECU row's one factor."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "ECU: 17.0 (SD 7.4) cm3; volume fraction 0.7 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[anconeus].size.volume_factor"
+value = 1.2697
+unit = "1"
+quantity = "Volume of anconeus (anconeus) relative to its atlas surface's, so that the ANC row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the ANC row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 10.8 of 445.3 cm3 = 0.0243, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 9.48 cm3 over its atlas 7.46 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "ANC: 10.8 (SD 5.2) cm3; volume fraction 0.4 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[abductor_pollicis_longus].size.volume_factor"
+value = 0.6553
+unit = "1"
+quantity = "Volume of abductor pollicis longus (abductor_pollicis_longus) relative to its atlas surface's, so that the APL row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the APL row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 11.9 of 445.3 cm3 = 0.0267, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 10.44 cm3 over its atlas 15.94 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "APL: 11.9 (SD 5.7) cm3; volume fraction 0.5 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_pollicis_brevis].size.volume_factor"
+value = 1.0520
+unit = "1"
+quantity = "Volume of extensor pollicis brevis (extensor_pollicis_brevis) relative to its atlas surface's, so that the EPB row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the EPB row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 4.4 of 445.3 cm3 = 0.0099, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 3.86 cm3 over its atlas 3.67 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "EPB: 4.4 (SD 2.2) cm3; volume fraction 0.2 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_pollicis_longus].size.volume_factor"
+value = 1.1604
+unit = "1"
+quantity = "Volume of extensor pollicis longus (extensor_pollicis_longus) relative to its atlas surface's, so that the EPL row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the EPL row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 6.6 of 445.3 cm3 = 0.0148, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 5.79 cm3 over its atlas 4.99 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "EPL: 6.6 (SD 3.4) cm3; volume fraction 0.3 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_indicis].size.volume_factor"
+value = 1.2208
+unit = "1"
+quantity = "Volume of extensor indicis (extensor_indicis) relative to its atlas surface's, so that the EIP row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the EIP row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 4.2 of 445.3 cm3 = 0.0094, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 3.69 cm3 over its atlas 3.02 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "EIP: 4.2 (SD 1.6) cm3; volume fraction 0.2 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[supinator].size.volume_factor"
+value = 1.5307
+unit = "1"
+quantity = "Volume of supinator (supinator) relative to its atlas surface's, so that the SUP row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the SUP row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 19.7 of 445.3 cm3 = 0.0442, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 17.29 cm3 over its atlas 11.30 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "SUP: 19.7 (SD 8.4) cm3; volume fraction 0.8 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[pronator_quadratus].size.volume_factor"
+value = 1.4999
+unit = "1"
+quantity = "Volume of pronator quadratus (pronator_quadratus) relative to its atlas surface's, so that the PQ row takes its measured share of the forearm set"
+derivation = "calibrated"
+how = "Set so that the PQ row's share of the forearm set (the 18 rows of holzbaur2007vol's Table 2 outside the elbow and shoulder sets) equals its measured share of the set's mean volumes, 11.2 of 445.3 cm3 = 0.0252, of a set total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times 445.3 / 763.0 = 0.5836 (the atlas 0.5352), 390.8 cm3, 1.0905 times the atlas forearm; the row's target is 9.83 cm3 over its atlas 6.55 cm3 (our arithmetic; crates/arm_builder/src/size_shares.rs). Line-model forearm share round, 2026-11-27 (owner's decision on R22b section 5.2, reports/r22b-forearm-muscles-3d.md; the rule of tissue round 14 and shoulder round 3)."
+why = "Shares, not absolute volumes: Holzbaur's SDs mix women and men, so every absolute atlas volume is within 2 SD while six atlas shares lie beyond it (R22b section 5.2). Mean volumes, not the printed fractions, because those are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles'. The atlas body is a young man, as these adults are."
+evidence = "one source"
+sensitivity = "Scales the line muscle's peak force (PCSA = V / L0, fibre lengths kept)."
+
+[[parameter.candidates]]
+source = "holzbaur2007vol"
+value = "PQ: 11.2 (SD 5.8) cm3; volume fraction 0.4 per cent (Table 2, mean of 10)"
+subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of the dominant arm"
+method = "MRI muscle volumes"
+cohort = "holzbaur2007vol"
+used = true
 # Hand stage H2 (reports/r22c-hand-h2.md; reports/hand-h2-build.md): the individual digits, staged
 # behind ArmDefinition::with_hand. Geometry comes from the CT table (andreassen2026data), not from
 # these keys; these are the research values and constructions laid on it.
@@ -8147,11 +8548,24 @@ used = true
 key = "spec.toml:hand.thumb*"
 value = 0.0
 unit = "deg"
-quantity = "Ranges of the thumb's CMC, MCP and IP coordinates"
-derivation = "chosen"
-how = "CMC: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of the atlas's posture; MCP and IP chosen (hume1990, mallon1991: access needed)."
-why = "The CMC's measured passive range bounds the joint; the centring and the MCP and IP ranges are judgement until the ranges are read."
-evidence = "constructed only"
+quantity = "Ranges of the thumb's CMC, MCP and IP coordinates, and the CMC's zero"
+derivation = "constructed"
+how = "Hand H2c. CMC zero: the ISB's first-CMC neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's, halilaj2013's frame from the CT; the trapezium's frame laid on the hand from the CT's second metacarpal), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) AA from that alignment). CMC ranges: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of that zero (the per-direction split is in its supplement, not read). MCP and IP: barakat2013's means (MCP -8.1 to 60.0, IP -12 to 88 deg). Before: the CMC zero at the atlas's posture and the MCP and IP ranges chosen."
+why = "A sourced anatomical zero lets measured ranges and postures be set; the CMC's halving stays a derivation until the per-direction split is read."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "barakat2013"
+value = "MCP flexion 60 (5.5), extension 8.1 (4.4); IP flexion 88 (2.3), extension 12 (9.2) deg"
+subjects = "100 adults (62 F, 38 M), 26 (18-37) y, right thumbs"
+method = "goniometer"
+used = true
+
+[[parameter.candidates]]
+source = "jenkins1998"
+value = "active MCP flexion 59, IP 67 deg (abstract)"
+subjects = "119 people, 238 thumbs"
+method = "computerised goniometer"
 
 [[parameter.candidates]]
 source = "kalshoven2024"
@@ -8165,6 +8579,36 @@ source = "crisco2015"
 value = "active FE 45 (15), AA 42 (10) deg"
 subjects = "44 subjects in vivo"
 method = "CT at the extremes of motion"
+
+[[parameter]]
+key = "spec.toml:hand.grip_posture*"
+value = 0.0
+unit = "deg"
+quantity = "The fingers' MCP, PIP and DIP flexion gripping the 48 mm handle (hand H2c)"
+derivation = "constructed"
+how = "shimawaki2019's Table 2 means at the 10 and 60 mm cylinders, interpolated linearly in the diameter to 48 mm (0.76 of the way): index 45.9, 61.8, 38.3; middle 53.4, 61.7, 41.8; ring 47.8, 63.5, 34.3; little 42.1, 47.2, 38.6 deg. A curvature law (angle = a + b / (D/2 + 6 mm)) through the 60 and 120 mm means gives every finger's summed flexion 1.5-5.4 deg less. Before (hand H2b): a judged closing of the fingers until each phalanx touched."
+why = "The only open per-finger table of cylinder-grip angles found; no open table at 48 mm or on a dynamometer."
+evidence = "one source"
+sensitivity = "Placed on the fitted handle the posture leaves every phalanx within 2.4 mm of it (root mean square 1.5 mm); T-G1 325 N against 402.1 (131.4) with friction at the contacts."
+
+[[parameter.candidates]]
+source = "shimawaki2019"
+value = "MCP/PIP/DIP at 10, 60 and 120 mm cylinders, mean (SD), four fingers"
+subjects = "10 Japanese men, 21-25 y, hand length 185.8 (8.1) mm"
+method = "X-ray CT bone models, grip force not reported"
+used = true
+
+[[parameter.candidates]]
+source = "chao1989"
+value = "index power grasp MCP 62, PIP 48, DIP 23 deg (through lee2015jung; cylinder size not given)"
+subjects = "not read"
+method = "not read"
+
+[[parameter.candidates]]
+source = "caumes2019"
+value = "index angles on a 48 mm handle measured but not reported (data request)"
+subjects = "16 adults (8 M, 8 F), 21.7 (2.5) y"
+method = "motion capture, maximal four-finger grip"
 
 [[parameter]]
 key = "spec.toml:hand.tendons*"
@@ -8186,10 +8630,18 @@ used = true
 
 [[parameter.candidates]]
 source = "lee2015-finger"
-value = "index MCP FDS 12.4, FDP 11.5, EDC -7.4 mm"
+value = "index MCP FDS 12.4, FDP 11.5, EDC -7.4 mm; sideways FDS +2.2, FDP -2.8, EDC +2.5 mm (radial +; used for the sideways arms until hand H2c)"
 subjects = "model from an1979's attachments"
 method = "partial velocity"
 used = true
+
+[[parameter.candidates]]
+source = "an1983"
+value = "index MCP sideways (adduction +, through valerocuevas1998 Tables 1-2): FDP 2.90, FDS 0.5 of FDP, EIP 0.30, EDC -1.19 mm; in the model FDP -2.9, FDS -1.45, EI -0.3, ED +1.19 mm (radial +)"
+subjects = "one fresh cadaver (valerocuevas1998's wording)"
+method = "tendon excursion"
+used = true
+note = "Hand H2c: measured values over lee2015-finger's model-derived ones (owner's rule)."
 
 [[parameter.candidates]]
 source = "an1983"

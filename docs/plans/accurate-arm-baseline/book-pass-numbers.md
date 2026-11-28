@@ -1300,6 +1300,16 @@ The appendix (`appendix/proofs.md`) already carries the new statements. The chap
 - **`muscle/moment-arms.md`** (wrapping): a cord round a cylinder on the joint's own axis has the radius for its moment arm when its ends are level, less when it climbs (`r` times the cosine of its climb).
 - No chapter number moves this round.
 
+
+## From tissue round 19 (forearm stage F0: thin bodies, tendon lines, per-pair laws, the forearm share rule, ECRB staged; `reports/tissue-round19-forearm-f0.md`)
+
+- **`book/src/arm/anatomy.md`, `arm/grasp.md`, `muscle/whole-arm-1d.md`**: the helper updated the 21 forearm peak forces and FCU's prose to the share rule (FCU 32.56 cm³, factor 0.7021; FPL 160.2 N, PL 80.5 N, FCR 284.6 N, ECRB 188.6 N). **Still to re-measure** (stale before this round, not edited): the wrist-strength table in `muscle/whole-arm-1d.md`, `arm/limits.md` item 1, `muscle/retinacula.md` line 70, the Frey-Law calibration band in `whole-arm-1d.md`, `fit_to_person`'s 62.29.
+- **Any chapter quoting ECRL's body volume** (25.3 cm³): now 32.91 cm³ (share rule).
+- **Tissue chapter, a section "Thinner than a cube"**: R22b's proposed section; the measured case: a 3 mm strip against beam theory, one cube across or fewer errs by −28 to +152 %, two across +4.8 %, converged +1.1 % (`biomech/tests/tissue_thin_bodies.rs`); and ECRB alone pulling 0.74 of its line muscle on 8 mm cubes, 0.955 on 3 mm, 0.993 on 2 mm. Lean candidate (R22b): the trilinear map is affine across one cube.
+- **Tissue chapter, "Where a muscle becomes a line"** (R22b's proposal): the cut at the junction, the tendon line's energy `W(L)`, `L = |x_e − a| + L_d(q)`, and why action equals reaction exactly (net force 3e-11 N in the test).
+- **Interfaces chapter**: each pair with its own law; R22b's 85-pair table (`models/arm/tissue-interfaces.toml`); bonded near a shared origin, sliding beyond.
+- **Glossary** (check first): **musculotendinous junction**, **free tendon**, **local refinement**, **Richardson extrapolation**.
+- **Chapter numbers moved, their tests failing (re-measure in the book pass):** the whole arm moving a held kilogram (`atlas_shoulder.rs`: energy gained 8.00 / 8.45 J, quoted 8.06 / 8.51), the real elbow's curl (`real_elbow.rs`: cartilage 26.5 mJ, quoted 28.0; ligaments 2.64, quoted 2.5), the grasp lab's FDP (quoted 38.7 N) and the grip chapter's 446 N (`arm_catchup.rs`).
 ## From solver round P19 (the halved moves, the tangent prediction, the curl's reproducibility; `reports/p19-solver-cost.md`)
 
 Measured on the default 2 kg tissue curl at `300a4d70` (before nerves round 1 merged); re-measure on the book's base before quoting.
@@ -1479,3 +1489,23 @@ No chapter number moves: H2 is still staged and the default hand is H1; the gras
   - "Capstan in a fist" has its number: 15.6 % at μ 0.03.
 - **Lean candidate:** a branched tendon whose shares are fixed has generalised force Σ sₖ rₖ T and length Σ sₖ Lₖ, so virtual work holds; a riding origin is a branch of share −1.
 - **Glossary** (check `glossary/` first): **cam** (a pulley whose moment arm follows a measured curve of the joint angle); **central slip**, **lateral bands**, **terminal tendon**; **riding origin**.
+
+## From hand round H2c (`reports/hand-h2c.md`)
+
+No chapter number moves: H1 is still the default, and the grasp, grip-strength and weight-curl quotes are H1's. The items below are for the staged hand section and replace H2b's where they differ.
+
+- **"Holding a handle with every phalanx"** (replaces H2b's "wait"):
+  - The fingers are at a measured cylinder grip (Shimawaki 2019, CT, 10 men), interpolated to the 48 mm handle. MCP/PIP/DIP: index 46/62/38°, middle 53/62/42°, ring 48/64/34°, little 42/47/39°.
+  - Placed where it fits them best, the handle lies 23° oblique to the knuckles, and every phalanx is within 2.4 mm of it.
+  - Grip is 325 N with the wrist extended (measured 402 (131) N). It is 28 per cent weaker with the wrist flexed 40°.
+  - Teaching point: the same posture holds 194 N if the contacts can push only along their normals. Friction at each phalanx is what lets the flexors' pull reach the handle.
+- **"The thumb's zero"** (new):
+  - The ISB's neutral is the metacarpal's frame aligned with the trapezium's. It lies 8.5° of flexion from the posture the atlas draws.
+  - In Kalshoven's cadavers the passive CMC moment vanishes within 8° of it.
+- **"Why a fingertip pushes sideways weakly in the model"** (a model limit to flag, not a fact to teach):
+  - A sideways fingertip force has a 76 mm lever about the knuckle's floating deviation axis.
+  - The index's interossei and tendons together can turn the knuckle sideways by 0.65 N m. So the model holds at most 9 N, where people hold 15–23 N.
+- **"Pinch":** wait. The model's thumb cannot reach the index's pad; at best it stays 26 mm away.
+- **Glossary** (check `glossary/` first):
+  - **floating axis:** the ISB's middle axis, square to the first and the last;
+  - **friction cone:** the directions in which a contact can push without slipping.

@@ -2248,3 +2248,65 @@ Branch `worktree-agent-ab5c5bf6c0fa04667`. Research only; no model code changed.
   - `head_coronoid` unchanged until Doornberg's full text settles the rule.
 - **Registry:** `mariotti2004`, `baxi2025` (new); `multis-simtk` and `doornberg2006` notes extended.
 - **Checks:** `check_r24b.py` 196/196; `manifest.py` 12/12; `sources.py check` ok.
+
+## 2026-11-28 — Tissue round 19 (lane T): forearm stage F0, the forearm share rule, ECRB staged
+
+Report: `reports/tissue-round19-forearm-f0.md`. Base `4324a7fa`; merged `feature/accurate-arm-baseline` twice (last `edc8285d`). Helper (line model): branch `worktree-agent-a34569495236531ba`, merged.
+
+- **Thin muscles:** each body may have cubes of its own (`TissueMuscleDefinition::cube_edge`, `BodySettings::spacing_for`; no committed body has one). Strip against Timoshenko (`biomech/tests/tissue_thin_bodies.rs`): ≤ 1 cube across −28 to +152 %, two across +4.8 %, six +2.1 %, extrapolated +1.1 % (order 1.2). ECRB alone, half active: body ÷ line 0.736 / 0.710 / 0.881 / 0.955 / 0.993 on 8 / 6 / 4 / 3 / 2 mm (11.9°), 0.874 / 0.801 / 0.964 / 0.995 / 0.997 (60°); its elbow moment at 60° the wrong sign at every size (−0.99 against +0.60 N·m on 3 mm).
+- **Tendon line:** `biomech::tissue::tendon_line`, `CoupledTissue::add_tendon_line`, `BodyLoad::tendons`; net force on body and skeleton 3e-11 N, joint force = −energy slope to 1e-5 (`tissue_tendon_line.rs`); in the arm, origin = tension to 1e-7 in balance (no bones).
+- **Per-pair laws:** `CoupledTissue::set_pair_law` (zones), `models/arm/tissue-interfaces.toml` (R22b's 85 pairs with laws), `TissueDefinition::interfaces`; each law = P10's option to 1e-9 (`tissue_pair_laws.rs`); the nine keep contact, `tissue.json` unchanged by it.
+- **Staged bodies:** `models/arm/tissue-forearm.json` from `tissue-forearm-spec.toml` (`arm_builder/src/tissue_forearm.rs`: cut at the free tendon, capped); `TISSUE_FOREARM`. ECRB: cut 114.4 mm short of the insertion (`blaker2026`), 3 mm cubes, ECRB/ECRL sliding with loose tissue's shear.
+- **Forearm share rule (helper):** the 18 forearm rows at their shares of `holzbaur2007vol`'s mean volumes, set ×1.0905 to the measured forearm/elbow proportion (390.8 cm³); FCU 32.56 cm³ (factor 0.7021; brief's 29.9 is the unscaled value); ECRL's body 25.28 → 32.91 cm³. Wrist strength fails as before (radial now passes; ulnar, flexion worse); Garland passes; grip 446 N (+0.33 SD); two `grasp.rs` tests newly fail (measured band 3.98 against 1.5–3.9 N/N; grip law 39.4 > 35.0 N).
+- **Curls (2 kg):** **ECRB staged: stopped** at t 1.235 s in the hold, 108.47° (1.53° short), stray 1.73°, 6,863 iterations, 3 h 35 min — staged, off. **Default on the share rule: MET**, 0.10° off, stray 1.75° (was 1.05°), model-error −20.25 N·m (was −13.54), tissue 5.50 against 25.25 N·m, brachialis 0.670, 0.72 mm into bone, 1.00 mm between pairs, overlap 0.62 mm, unaccounted −0.0000 J, 12,763 iterations (18.2 a solve), steps 5,729 s, run 7,290 s; re-recorded `models/arm/recordings/elbow-curl.kenrun`.
+- **Volume** rebuilt on vessels round 3's centrelines (the lead's request): displaced muscle 12.30 → 11.35 cm³; `tissue-volume.json` rebuilt; `arm_volume --check`, `arm_builder --check` and `--volume --check` pass.
+- **Checks:** workspace (measure, `--no-fail-fast`, merged `edc8285d`) 1,385 passed, 36 failed (35 after re-pinning the nine bodies' volume, 694.3 cm³); against vessels round 3's 33: `nerves` −3, `grasp` +2 (share rule, measured), `atlas_shoulder` +2 and `real_elbow` +1 (chapter numbers, likely the share rule), `tissue_muscles` +1 (re-pinned). Clippy clean (biomech, biomech_arm, arm_builder); `sources.py check` 2,126 ok; `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From tissue round 19". Roadmap step 5.
+
+## 2026-11-28 — Hand round H2c (lane H): measured grip posture, the thumb's anatomical zero, T-F2 like for like; H2 still staged
+
+Same branch, from `c039c99c`, merged forward to `af85a62f`. Report: `reports/hand-h2c.md`. The lead's decisions, under the owner's rules:
+- T-F2 is not made a lower bound;
+- the grip posture is measured;
+- the thumb is re-zeroed at a sourced neutral with measured ranges, and the pinches are posed;
+- H2 becomes the default only if it meets every measured test and runs the curl.
+
+- **Built:**
+  - `[hand.grip_posture]` (`shimawaki2019`, CT, 10 men, CC BY), interpolated by the builder to the handle's diameter (derived), written as `HandDefinition::grip_posture`;
+  - `biomech_arm::hand::grip_pose`;
+  - `Handle::fitted`: the handle's place and axis fitted to the twelve pads;
+  - friction cones (μ 0.45) at the grip LP's contacts;
+  - H2b's judged `Handle::wrap` and `Handle::settled` removed.
+- **Thumb:**
+  - the CMC's zero is the ISB neutral (`wu-isb-upper-limb-2005`: the metacarpal's frame aligned with `halilaj2013`'s trapezial frame). It lies within `kalshoven2024`'s 0 N·m neutral;
+  - the trapezium's frame and the FE axis are laid on the hand from the CT's second metacarpal. They were on the atlas's first metacarpal, which the atlas draws 17.6° from where the CT's would lie. The CT table gains `trapezium_*_axis` and `in_second` (`digit_joints.py`);
+  - ranges: MCP −8.1 to 60.0° and IP −12 to 88° (`barakat2013`); CMC ±31.95 and ±33.65° about the neutral (`kalshoven2024`, halved: derived).
+- **T-F2 made like for like:**
+  - the wrist at full extension (`valerocuevas1998`; the model's measured 79°, `moromizato2016`);
+  - the index's sideways tendon moment arms are `an1983`'s measured values (via `valerocuevas1998`) in place of `lee2015-finger`'s model-derived ones: FDS −1.45, FDP −2.9, ED +1.19, EI −0.3 mm.
+- **Tests:**
+  - **Pass:**
+    - T-G1, grip 325 N against 402.1 (131.4) N, −0.59 SD (was 140 N); 28 % weaker at 40° of wrist flexion;
+    - the curl's squeeze: 279 N held against 155 N asked (was 116 N);
+    - the measured posture wraps the handle, every phalanx within 2.4 mm (RMS 1.46);
+    - T-M2's CMC axes: 63.8°, 8.1 mm (`crisco2015` 56 (19)°, 9.2 (2.5) mm).
+  - **Fail (measured, not loosened):**
+    - T-F2: palmar 37.5 (+2.4 SD), distal 19.7 (passes), medial 2.1 (−2.7), lateral 8.0 (−1.4), dorsal 4.1 (−2.2). Computed bounds: medial ≤ 8.5 N and lateral ≤ 9.0 N, with every sideways mover at capacity on a 75.7 mm lever. With Holzbaur's flexor slips, palmar would be 19.2 N;
+    - the pinches (now asserted against the pooled 18–25 y norms of `massywestropp2023`): tip, palmar and key not reached; the pads stay 29.4, 31.2 and 41.1 mm off; 0.19, 0.49 and 0.03 kg. With the measured MCP and IP, the nearest the thumb's pad can come to the index's, over a ±80° CMC grid, is 26.4 mm.
+  - **Reported:**
+    - T-G2 shares 26/44/25/6 %;
+    - T-G4 0 % (`kozin1999` −49 %, abstract);
+    - frictionless 194 N; deviation free 264 N.
+- **Not done:** the dynamic 8.5 kg curl on H2 (the grip law's planner and controller act only on H1's coordinate).
+- **Not the default:** H1, the grip law and the curl are unchanged. `arm.json` differs only in `hand`.
+- **Registered:** `shimawaki2019`, `caumes2019`, `lee2016jung`, `lee2015jung`, `chao1989`, `barakat2013`, `jenkins1998`, `halilaj2014`, `nataraj2015` (`hand-h2c.toml`). The register gains `hand.grip_posture` and the thumb's zero, and `an1983`'s sideways candidate.
+- **Checks:**
+  - workspace (measure, `--no-fail-fast`, merged `af85a62f`): 1,391 passed, 34 failed, 108 ignored. That is the base's 35 less T-G1 and the squeeze, plus the pinch test; the other 32 read no hand;
+  - clippy clean (`biomech_arm`, `arm_builder`, all targets, `-D warnings`);
+  - `arm_builder --check` ok; `sources.py check` 2,139 ok; `digit_joints.py` matches;
+  - `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From hand round H2c".
+- **For the owner:**
+  - the finger MCP's deviation axis, or its collaterals' restraint in flexion;
+  - a third, axial CMC freedom for opposition;
+  - the long flexors' totals, which belong to the forearm-share round.

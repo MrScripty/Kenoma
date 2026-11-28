@@ -1057,7 +1057,7 @@
     },
     {
       "name": "pronator_quadratus",
-      "peak_force": 137.3920938325,
+      "peak_force": 206.0744015394,
       "optimal_fibre_length": 0.028,
       "tendon_slack_length": 0.001,
       "pennation": 0.1745329252,
@@ -1118,7 +1118,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1503 (6.6 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.8 cm³: the 6.6 cm³ enclosed by the atlas surface FJ1503 (with whatever tendon the atlas draws as part of it) times 1.4999, its measured size (tissue round 14): Pronator quadratus (PQ): atlas 6.55 cm3; share 0.0252 (11.2 of the set's 445.3 cm3); target 9.83 cm3; factor 1.4999. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1137,12 +1137,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.4999: Pronator quadratus (PQ): atlas 6.55 cm3; share 0.0252 (11.2 of the set's 445.3 cm3); target 9.83 cm3; factor 1.4999. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "supinator",
-      "peak_force": 200.9147437523,
+      "peak_force": 307.5401982617,
       "optimal_fibre_length": 0.033,
       "tendon_slack_length": 0.001,
       "pennation": 0.0,
@@ -1203,7 +1209,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1505 (11.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 17.3 cm³: the 11.3 cm³ enclosed by the atlas surface FJ1505 (with whatever tendon the atlas draws as part of it) times 1.5307, its measured size (tissue round 14): Supinator (SUP): atlas 11.30 cm3; share 0.0442 (19.7 of the set's 445.3 cm3); target 17.29 cm3; factor 1.5307. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1222,12 +1228,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.5307: Supinator (SUP): atlas 11.30 cm3; share 0.0442 (19.7 of the set's 445.3 cm3); target 17.29 cm3; factor 1.5307. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "anconeus",
-      "peak_force": 99.5895487977,
+      "peak_force": 126.4488501084,
       "optimal_fibre_length": 0.044,
       "tendon_slack_length": 0.0305260956,
       "pennation": 0.2268928028,
@@ -1284,7 +1296,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1485 (7.5 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.5 cm³: the 7.5 cm³ enclosed by the atlas surface FJ1485 (with whatever tendon the atlas draws as part of it) times 1.2697, its measured size (tissue round 14): Anconeus (ANC): atlas 7.46 cm3; share 0.0243 (10.8 of the set's 445.3 cm3); target 9.48 cm3; factor 1.2697. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1303,12 +1315,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.2697: Anconeus (ANC): atlas 7.46 cm3; share 0.0243 (10.8 of the set's 445.3 cm3); target 9.48 cm3; factor 1.2697. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_carpi_radialis_longus",
-      "peak_force": 183.2112804249,
+      "peak_force": 238.5044448571,
       "optimal_fibre_length": 0.081,
       "tendon_slack_length": 0.2073802144,
       "pennation": 0.0,
@@ -1396,7 +1414,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1490 (25.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 32.9 cm³: the 25.3 cm³ enclosed by the atlas surface FJ1490 (with whatever tendon the atlas draws as part of it) times 1.3018, its measured size (tissue round 14): Extensor carpi radialis longus (ECRL): atlas 25.28 cm3; share 0.0842 (37.5 of the set's 445.3 cm3); target 32.91 cm3; factor 1.3018. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Its 3-D tissue body (models/arm/tissue.json) is sized from the same factor, by name (tissue round 14)."
         },
         {
           "of": "path",
@@ -1415,12 +1433,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. 1.78 (SD 0.14) per cent at a load of the muscle's cross-section times 22.5 N/cm2, the smallest of the five wrist movers measured (registry id loren1995; abstract only); 4.0 per cent at the model's peak force in proportion, an upper bound; 3 per cent, the low end of the range set for the forearm's tendons, is used."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.3018: Extensor carpi radialis longus (ECRL): atlas 25.28 cm3; share 0.0842 (37.5 of the set's 445.3 cm3); target 32.91 cm3; factor 1.3018. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Its 3-D tissue body (models/arm/tissue.json) is sized from the same factor, by name (tissue round 14)."
         }
       ]
     },
     {
       "name": "extensor_carpi_radialis_brevis",
-      "peak_force": 196.7249780331,
+      "peak_force": 188.6002364404,
       "optimal_fibre_length": 0.059,
       "tendon_slack_length": 0.2189452486,
       "pennation": 0.1570796327,
@@ -1487,7 +1511,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1489 (19.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 19.0 cm³: the 19.8 cm³ enclosed by the atlas surface FJ1489 (with whatever tendon the atlas draws as part of it) times 0.9587, its measured size (tissue round 14): Extensor carpi radialis brevis (ECRB): atlas 19.77 cm3; share 0.0485 (21.6 of the set's 445.3 cm3); target 18.96 cm3; factor 0.9587. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1506,12 +1530,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.9587: Extensor carpi radialis brevis (ECRB): atlas 19.77 cm3; share 0.0485 (21.6 of the set's 445.3 cm3); target 18.96 cm3; factor 0.9587. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_carpi_ulnaris",
-      "peak_force": 147.2293517289,
+      "peak_force": 132.2119578525,
       "optimal_fibre_length": 0.041,
       "tendon_slack_length": 0.2500599672,
       "pennation": 0.0698131701,
@@ -1584,7 +1614,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1472 (10.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 9.2 cm³: the 10.3 cm³ enclosed by the atlas surface FJ1472 (with whatever tendon the atlas draws as part of it) times 0.8980, its measured size (tissue round 14): Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         },
         {
           "of": "path",
@@ -1603,12 +1633,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.898: Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         }
       ]
     },
     {
       "name": "extensor_carpi_ulnaris_ulnar",
-      "peak_force": 90.6442291182,
+      "peak_force": 81.3985177482,
       "optimal_fibre_length": 0.041,
       "tendon_slack_length": 0.0839993249,
       "pennation": 0.0698131701,
@@ -1681,7 +1717,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1517 (6.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 5.7 cm³: the 6.3 cm³ enclosed by the atlas surface FJ1517 (with whatever tendon the atlas draws as part of it) times 0.8980, its measured size (tissue round 14): Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         },
         {
           "of": "path",
@@ -1700,12 +1736,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.898: Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         }
       ]
     },
     {
       "name": "flexor_carpi_radialis",
-      "peak_force": 204.6321364794,
+      "peak_force": 284.5614489883,
       "optimal_fibre_length": 0.063,
       "tendon_slack_length": 0.2113978424,
       "pennation": 0.0523598776,
@@ -1772,7 +1814,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1496 (22.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 30.5 cm³: the 22.0 cm³ enclosed by the atlas surface FJ1496 (with whatever tendon the atlas draws as part of it) times 1.3906, its measured size (tissue round 14): Flexor carpi radialis (FCR): atlas 21.96 cm3; share 0.0781 (34.8 of the set's 445.3 cm3); target 30.54 cm3; factor 1.3906. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -1791,12 +1833,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.3906: Flexor carpi radialis (FCR): atlas 21.96 cm3; share 0.0781 (34.8 of the set's 445.3 cm3); target 30.54 cm3; factor 1.3906. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "flexor_carpi_ulnaris",
-      "peak_force": 223.773984695,
+      "peak_force": 210.5208557609,
       "optimal_fibre_length": 0.051,
       "tendon_slack_length": 0.2268014732,
       "pennation": 0.2094395102,
@@ -1855,7 +1903,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 19.4 cm³: the 26.1 cm³ enclosed by the atlas surface FJ1473 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 18.3 cm³: the 26.1 cm³ enclosed by the atlas surface FJ1473 (with whatever tendon the atlas draws as part of it) times 0.7021, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 46.37 cm3; share 0.0833 (37.1 of the set's 445.3 cm3); target 32.56 cm3; factor 0.7021. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. It replaces the absolute volume pooled over three MRI series of living adults that carpus round 2 gave this muscle (34.61 cm3, factor 0.7463: holzbaur2007vol, smeulders2010 and greybe2013), so that the set has one rule (R22b section 5.2). The atlas FCU is +2.8 SD above its measured share. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied)."
         },
         {
           "of": "path",
@@ -1879,13 +1927,13 @@
           "of": "peak_force: size",
           "kind": "derived",
           "source": "holzbaur2007vol",
-          "note": "Volume factor 0.7463: Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Volume factor 0.7021: Flexor carpi ulnaris, both heads (the FCU row): atlas 46.37 cm3; share 0.0833 (37.1 of the set's 445.3 cm3); target 32.56 cm3; factor 0.7021. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. It replaces the absolute volume pooled over three MRI series of living adults that carpus round 2 gave this muscle (34.61 cm3, factor 0.7463: holzbaur2007vol, smeulders2010 and greybe2013), so that the set has one rule (R22b section 5.2). The atlas FCU is +2.8 SD above its measured share. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied)."
         }
       ]
     },
     {
       "name": "flexor_carpi_ulnaris_ulnar",
-      "peak_force": 174.5721205426,
+      "peak_force": 164.2329972302,
       "optimal_fibre_length": 0.051,
       "tendon_slack_length": 0.1666793357,
       "pennation": 0.2094395102,
@@ -1944,7 +1992,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 15.2 cm³: the 20.3 cm³ enclosed by the atlas surface FJ1518 (with whatever tendon the atlas draws as part of it) times 0.7463, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 14.3 cm³: the 20.3 cm³ enclosed by the atlas surface FJ1518 (with whatever tendon the atlas draws as part of it) times 0.7021, its measured size (tissue round 14): Flexor carpi ulnaris, both heads (the FCU row): atlas 46.37 cm3; share 0.0833 (37.1 of the set's 445.3 cm3); target 32.56 cm3; factor 0.7021. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. It replaces the absolute volume pooled over three MRI series of living adults that carpus round 2 gave this muscle (34.61 cm3, factor 0.7463: holzbaur2007vol, smeulders2010 and greybe2013), so that the set has one rule (R22b section 5.2). The atlas FCU is +2.8 SD above its measured share. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied)."
         },
         {
           "of": "path",
@@ -1968,13 +2016,13 @@
           "of": "peak_force: size",
           "kind": "derived",
           "source": "holzbaur2007vol",
-          "note": "Volume factor 0.7463: Flexor carpi ulnaris, both heads (the FCU row): atlas 26.05 + 20.32 = 46.37 cm3; measured 34.61 cm3, factor 0.7463 (34.61 / 46.37). The in-vivo volume pooled by number over every MRI series of living adults read: 37.1 (SD 13.6) cm3 in 10 young adults, 5 F and 5 M (holzbaur2007vol, Table 2, full), 31.0 (11.5) mL in 10 subjects (smeulders2010, abstract) and 45.8 cm3 in one man of 27 (greybe2013, full): (37.1 x 10 + 31.0 x 10 + 45.8 x 1)/21 = 34.61 cm3 (line-model round 2, wrist, section 1; our arithmetic). The owner approved the measured volume over the atlas volume for this muscle on 2026-11-19 (carpus round 2, item 4): the atlas FCU is 1.25 of the holzbaur2007vol mean where the other atlas forearm muscles are 0.80, about +2.5 SD of the measured volume fraction. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied). Fibre lengths are kept, so the cross-section and the peak force follow the volume."
+          "note": "Volume factor 0.7021: Flexor carpi ulnaris, both heads (the FCU row): atlas 46.37 cm3; share 0.0833 (37.1 of the set's 445.3 cm3); target 32.56 cm3; factor 0.7021. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. It replaces the absolute volume pooled over three MRI series of living adults that carpus round 2 gave this muscle (34.61 cm3, factor 0.7463: holzbaur2007vol, smeulders2010 and greybe2013), so that the set has one rule (R22b section 5.2). The atlas FCU is +2.8 SD above its measured share. Both heads take the same factor, keeping the atlas split between them (56 and 44 per cent; liu2014 dissected 34 and 66, not applied)."
         }
       ]
     },
     {
       "name": "palmaris_longus",
-      "peak_force": 144.4085886173,
+      "peak_force": 80.4933472953,
       "optimal_fibre_length": 0.064,
       "tendon_slack_length": 0.2008809742,
       "pennation": 0.0698131701,
@@ -2039,7 +2087,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1502 (15.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 8.8 cm³: the 15.7 cm³ enclosed by the atlas surface FJ1502 (with whatever tendon the atlas draws as part of it) times 0.5574, its measured size (tissue round 14): Palmaris longus (PL): atlas 15.74 cm3; share 0.0225 (10.0 of the set's 445.3 cm3); target 8.78 cm3; factor 0.5574. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2058,12 +2106,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.5574: Palmaris longus (PL): atlas 15.74 cm3; share 0.0225 (10.0 of the set's 445.3 cm3); target 8.78 cm3; factor 0.5574. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "flexor_digitorum_superficialis",
-      "peak_force": 370.5996489246,
+      "peak_force": 374.5650651681,
       "optimal_fibre_length": 0.0755,
       "tendon_slack_length": 0.3042767594,
       "pennation": 0.1012290966,
@@ -2138,7 +2192,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1475 (47.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 48.2 cm³: the 47.7 cm³ enclosed by the atlas surface FJ1475 (with whatever tendon the atlas draws as part of it) times 1.0107, its measured size (tissue round 14): Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         },
         {
           "of": "path",
@@ -2157,12 +2211,18 @@
           "kind": "constructed",
           "source": "ward2006",
           "note": "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.0107: Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         }
       ]
     },
     {
       "name": "flexor_digitorum_superficialis_radial",
-      "peak_force": 130.3529672792,
+      "peak_force": 131.7477440291,
       "optimal_fibre_length": 0.0755,
       "tendon_slack_length": 0.2238713094,
       "pennation": 0.1012290966,
@@ -2237,7 +2297,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1499 (16.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 16.9 cm³: the 16.8 cm³ enclosed by the atlas surface FJ1499 (with whatever tendon the atlas draws as part of it) times 1.0107, its measured size (tissue round 14): Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         },
         {
           "of": "path",
@@ -2256,12 +2316,18 @@
           "kind": "constructed",
           "source": "ward2006",
           "note": "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.0107: Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
         }
       ]
     },
     {
       "name": "flexor_digitorum_profundus",
-      "peak_force": 403.0498986277,
+      "peak_force": 600.3831289958,
       "optimal_fibre_length": 0.0786,
       "tendon_slack_length": 0.2129085732,
       "pennation": 0.1221730476,
@@ -2336,7 +2402,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1497 (54.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 80.4 cm³: the 54.0 cm³ enclosed by the atlas surface FJ1497 (with whatever tendon the atlas draws as part of it) times 1.4896, its measured size (tissue round 14): Flexor digitorum profundus (FDP): atlas 53.97 cm3; share 0.2057 (91.6 of the set's 445.3 cm3); target 80.39 cm3; factor 1.4896. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2355,12 +2421,18 @@
           "kind": "constructed",
           "source": "ward2006",
           "note": "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.4896: Flexor digitorum profundus (FDP): atlas 53.97 cm3; share 0.2057 (91.6 of the set's 445.3 cm3); target 80.39 cm3; factor 1.4896. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "flexor_pollicis_longus",
-      "peak_force": 58.1661376807,
+      "peak_force": 160.1720933312,
       "optimal_fibre_length": 0.055,
       "tendon_slack_length": 0.1402133354,
       "pennation": 0.1221730476,
@@ -2435,7 +2507,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1498 (5.4 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 15.0 cm³: the 5.4 cm³ enclosed by the atlas surface FJ1498 (with whatever tendon the atlas draws as part of it) times 2.7537, its measured size (tissue round 14): Flexor pollicis longus (FPL): atlas 5.45 cm3; share 0.0384 (17.1 of the set's 445.3 cm3); target 15.01 cm3; factor 2.7537. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2454,12 +2526,18 @@
           "kind": "constructed",
           "source": "ward2006",
           "note": "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 2.7537: Flexor pollicis longus (FPL): atlas 5.45 cm3; share 0.0384 (17.1 of the set's 445.3 cm3); target 15.01 cm3; factor 2.7537. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_digitorum",
-      "peak_force": 252.465608937,
+      "peak_force": 217.6253549037,
       "optimal_fibre_length": 0.0677,
       "tendon_slack_length": 0.3260743842,
       "pennation": 0.0506145483,
@@ -2534,7 +2612,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1492 (29.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 25.1 cm³: the 29.1 cm³ enclosed by the atlas surface FJ1492 (with whatever tendon the atlas draws as part of it) times 0.8620, its measured size (tissue round 14): Extensor digitorum (EDC): atlas 29.12 cm3; share 0.0642 (28.6 of the set's 445.3 cm3); target 25.10 cm3; factor 0.8620. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2553,12 +2631,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.862: Extensor digitorum (EDC): atlas 29.12 cm3; share 0.0642 (28.6 of the set's 445.3 cm3); target 25.10 cm3; factor 0.8620. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_digiti_minimi",
-      "peak_force": 57.936535934,
+      "peak_force": 53.0293113404,
       "optimal_fibre_length": 0.068,
       "tendon_slack_length": 0.2678519225,
       "pennation": 0.0523598776,
@@ -2625,7 +2709,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1491 (6.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 6.1 cm³: the 6.7 cm³ enclosed by the atlas surface FJ1491 (with whatever tendon the atlas draws as part of it) times 0.9153, its measured size (tissue round 14): Extensor digiti minimi (EDM): atlas 6.71 cm3; share 0.0157 (7.0 of the set's 445.3 cm3); target 6.14 cm3; factor 0.9153. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2644,12 +2728,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.9153: Extensor digiti minimi (EDM): atlas 6.71 cm3; share 0.0157 (7.0 of the set's 445.3 cm3); target 6.14 cm3; factor 0.9153. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_indicis",
-      "peak_force": 30.0408541978,
+      "peak_force": 36.6738748047,
       "optimal_fibre_length": 0.059,
       "tendon_slack_length": 0.1580433888,
       "pennation": 0.1047197551,
@@ -2724,7 +2814,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1493 (3.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 3.7 cm³: the 3.0 cm³ enclosed by the atlas surface FJ1493 (with whatever tendon the atlas draws as part of it) times 1.2208, its measured size (tissue round 14): Extensor indicis (EIP): atlas 3.02 cm3; share 0.0094 (4.2 of the set's 445.3 cm3); target 3.69 cm3; factor 1.2208. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2743,12 +2833,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.2208: Extensor indicis (EIP): atlas 3.02 cm3; share 0.0094 (4.2 of the set's 445.3 cm3); target 3.69 cm3; factor 1.2208. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_pollicis_longus",
-      "peak_force": 54.2627351672,
+      "peak_force": 62.966477888,
       "optimal_fibre_length": 0.054,
       "tendon_slack_length": 0.1555145198,
       "pennation": 0.1047197551,
@@ -2815,7 +2911,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1495 (5.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 5.8 cm³: the 5.0 cm³ enclosed by the atlas surface FJ1495 (with whatever tendon the atlas draws as part of it) times 1.1604, its measured size (tissue round 14): Extensor pollicis longus (EPL): atlas 4.99 cm3; share 0.0148 (6.6 of the set's 445.3 cm3); target 5.79 cm3; factor 1.1604. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2834,12 +2930,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.1604: Extensor pollicis longus (EPL): atlas 4.99 cm3; share 0.0148 (6.6 of the set's 445.3 cm3); target 5.79 cm3; factor 1.1604. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "extensor_pollicis_brevis",
-      "peak_force": 58.2354450678,
+      "peak_force": 61.2636882114,
       "optimal_fibre_length": 0.037,
       "tendon_slack_length": 0.0819439063,
       "pennation": 0.1221730476,
@@ -2904,7 +3006,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1494 (3.7 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 3.9 cm³: the 3.7 cm³ enclosed by the atlas surface FJ1494 (with whatever tendon the atlas draws as part of it) times 1.0520, its measured size (tissue round 14): Extensor pollicis brevis (EPB): atlas 3.67 cm3; share 0.0099 (4.4 of the set's 445.3 cm3); target 3.86 cm3; factor 1.0520. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -2923,12 +3025,18 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 1.052: Extensor pollicis brevis (EPB): atlas 3.67 cm3; share 0.0099 (4.4 of the set's 445.3 cm3); target 3.86 cm3; factor 1.0520. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
     {
       "name": "abductor_pollicis_longus",
-      "peak_force": 246.1731135891,
+      "peak_force": 161.317241335,
       "optimal_fibre_length": 0.038,
       "tendon_slack_length": 0.0894949444,
       "pennation": 0.1396263402,
@@ -2993,7 +3101,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "saul2015",
-          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1484 (15.9 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+          "note": "Specific tension 58.7 N/cm² times the cross-section, which is the volume over the optimal fibre length. The volume is 10.4 cm³: the 15.9 cm³ enclosed by the atlas surface FJ1484 (with whatever tendon the atlas draws as part of it) times 0.6553, its measured size (tissue round 14): Abductor pollicis longus (APL): atlas 15.94 cm3; share 0.0267 (11.9 of the set's 445.3 cm3); target 10.44 cm3; factor 0.6553. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         },
         {
           "of": "path",
@@ -3012,6 +3120,12 @@
           "kind": "constructed",
           "source": "loren1995",
           "note": "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+        },
+        {
+          "of": "peak_force: size",
+          "kind": "derived",
+          "source": "holzbaur2007vol",
+          "note": "Volume factor 0.6553: Abductor pollicis longus (APL): atlas 15.94 cm3; share 0.0267 (11.9 of the set's 445.3 cm3); target 10.44 cm3; factor 0.6553. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
       ]
     },
@@ -6036,31 +6150,31 @@
         "name": "thumb_cmc",
         "parent": "hand",
         "joint_centre": [
-          0.1279935213,
-          0.7892870916,
-          0.2756015857
+          0.1376502262,
+          0.7904055081,
+          0.2779447995
         ],
         "joints": [
           {
             "coordinate": "thumb_cmc_flexion",
             "axis": [
-              -0.9751428975,
-              0.1220379324,
-              0.1849407272
+              -0.9247621409,
+              0.2575341519,
+              0.2801627088
             ],
-            "reference_angle": 0.0,
+            "reference_angle": -0.1494534517,
             "range": [
-              -0.5585053606,
-              0.5585053606
+              -0.557632696,
+              0.557632696
             ],
             "source": "crisco2015"
           }
         ],
         "mass": 0.0,
         "centre_of_mass": [
-          0.1279935213,
-          0.7892870916,
-          0.2756015857
+          0.1376502262,
+          0.7904055081,
+          0.2779447995
         ],
         "inertia": [
           [
@@ -6098,10 +6212,10 @@
               -0.6335301265,
               -0.2565944492
             ],
-            "reference_angle": 0.0,
+            "reference_angle": -0.0312905371,
             "range": [
-              -0.5934119457,
-              0.5934119457
+              -0.5873032933,
+              0.5873032933
             ],
             "source": "crisco2015"
           }
@@ -6152,7 +6266,7 @@
             ],
             "reference_angle": 0.3144731049,
             "range": [
-              -0.1745329252,
+              -0.1413716694,
               1.0471975512
             ],
             "source": "andreassen2026data"
@@ -6218,8 +6332,8 @@
             ],
             "reference_angle": 0.0446708259,
             "range": [
-              -0.2617993878,
-              1.3962634016
+              -0.2094395102,
+              1.5358897418
             ],
             "source": "andreassen2026data"
           }
@@ -6270,17 +6384,17 @@
           {
             "body": "hand",
             "at": [
-              0.1496801792,
-              0.7386613888,
-              0.2861222279
+              0.1494310337,
+              0.7376612516,
+              0.2826207779
             ]
           },
           {
             "body": "index_proximal",
             "at": [
-              0.1531997981,
-              0.7266285272,
-              0.2896502355
+              0.1530309003,
+              0.7254508265,
+              0.2861995841
             ]
           },
           {
@@ -6371,7 +6485,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.270 of flexor_digitorum_superficialis's peak force (weight 61.2 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 2.20 mm (offset), mcp_flexion 12.40 mm, pip_flexion 9.07 mm, with a cam to 17.9 θ² -21.6 θ +13.9 mm over 0.06-1.20 rad. FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle, lee2015-finger's index MCP abduction moment arm, +2.2 mm (radial). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.270 of flexor_digitorum_superficialis's peak force (weight 61.2 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation -1.45 mm (offset), mcp_flexion 12.40 mm, pip_flexion 9.07 mm, with a cam to 17.9 θ² -21.6 θ +13.9 mm over 0.06-1.20 rad. FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full; Tables 1 and 2, one fresh cadaver): FDS 0.5 of FDP's adduction moment arm, -1.45 mm (ulnar), in place of lee2015-finger's +2.2 mm, which that paper derives from an1979's attachments in its model (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -6754,17 +6868,17 @@
           {
             "body": "hand",
             "at": [
-              0.1496801792,
-              0.7386613888,
-              0.2861222279
+              0.1494310337,
+              0.7376612516,
+              0.2826207779
             ]
           },
           {
             "body": "index_proximal",
             "at": [
-              0.1531997981,
-              0.7266285272,
-              0.2896502355
+              0.1530309003,
+              0.7254508265,
+              0.2861995841
             ]
           },
           {
@@ -6855,7 +6969,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.270 of flexor_digitorum_superficialis_radial's peak force (weight 61.2 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 2.20 mm (offset), mcp_flexion 12.40 mm, pip_flexion 9.07 mm, with a cam to 17.9 θ² -21.6 θ +13.9 mm over 0.06-1.20 rad. FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle, lee2015-finger's index MCP abduction moment arm, +2.2 mm (radial). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.270 of flexor_digitorum_superficialis_radial's peak force (weight 61.2 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation -1.45 mm (offset), mcp_flexion 12.40 mm, pip_flexion 9.07 mm, with a cam to 17.9 θ² -21.6 θ +13.9 mm over 0.06-1.20 rad. FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full; Tables 1 and 2, one fresh cadaver): FDS 0.5 of FDP's adduction moment arm, -1.45 mm (ulnar), in place of lee2015-finger's +2.2 mm, which that paper derives from an1979's attachments in its model (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7238,17 +7352,17 @@
           {
             "body": "hand",
             "at": [
-              0.1484592062,
-              0.7371344045,
-              0.2814331401
+              0.1484523803,
+              0.7371070034,
+              0.28133721
             ]
           },
           {
             "body": "index_proximal",
             "at": [
-              0.1521445967,
-              0.7246865464,
-              0.2850758218
+              0.1521399694,
+              0.7246542806,
+              0.2849812834
             ]
           },
           {
@@ -7396,7 +7510,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.232 of flexor_digitorum_profundus's peak force (weight 68.3 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation -2.80 mm (offset), mcp_flexion 11.50 mm, pip_flexion 10.71 mm, with a cam to 15.3 θ² -18 θ +14.5 mm over 0.07-1.20 rad, dip_flexion 7.71 mm, with a cam to 41.2 θ² -34.2 θ +13.3 mm over 0.05-0.71 rad. FDP slip to the index finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 10.71 and 7.71 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). Sideways at the knuckle, lee2015-finger's index MCP abduction moment arm, -2.8 mm (ulnar). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.232 of flexor_digitorum_profundus's peak force (weight 68.3 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation -2.90 mm (offset), mcp_flexion 11.50 mm, pip_flexion 10.71 mm, with a cam to 15.3 θ² -18 θ +14.5 mm over 0.07-1.20 rad, dip_flexion 7.71 mm, with a cam to 41.2 θ² -34.2 θ +13.3 mm over 0.05-0.71 rad. FDP slip to the index finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 10.71 and 7.71 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full, Table 1, one fresh cadaver): adduction 2.90 mm, -2.9 mm (ulnar), in place of lee2015-finger's model-derived -2.8 mm (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7950,17 +8064,17 @@
           {
             "body": "hand",
             "at": [
-              0.1283929054,
-              0.7349423174,
-              0.2890119478
+              0.128303486,
+              0.734583364,
+              0.287755263
             ]
           },
           {
             "body": "index_proximal",
             "at": [
-              0.1332585764,
-              0.7187636691,
-              0.2936278836
+              0.1331979583,
+              0.7183409875,
+              0.2923894307
             ]
           }
         ],
@@ -7996,9 +8110,9 @@
               {
                 "body": "index_proximal",
                 "at": [
-                  0.1332585764,
-                  0.7187636691,
-                  0.2936278836
+                  0.1331979583,
+                  0.7183409875,
+                  0.2923894307
                 ]
               },
               {
@@ -8051,9 +8165,9 @@
               {
                 "body": "index_proximal",
                 "at": [
-                  0.1332585764,
-                  0.7187636691,
-                  0.2936278836
+                  0.1331979583,
+                  0.7183409875,
+                  0.2923894307
                 ]
               },
               {
@@ -8114,7 +8228,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "lee2015-finger",
-            "note": "0.182 of extensor_digitorum's peak force (weight 18.3 of 100.69999999999999). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 2.50 mm (offset), mcp_flexion -7.40 mm, into the hood over the proximal phalanx: 0.1456 of the tension on as the central slip (pip_flexion -6.51 mm), 0.2416 as the lateral bands past the PIP on its axis and the terminal tendon (dip_flexion -4.52 mm); the rest ends on the proximal phalanx. Extensor digitorum slip to the index finger; share from holzbaur2005's per-compartment forces (18.3, 35.3, 34.0, 13.1 N). At the knuckle lee2015-finger's index EDC MCP extension moment arm, -7.4 mm, scaled by martin2012's finger ratio 1.0 (derived); sideways +2.5 mm (lee2015-finger, index abduction). Over the PIP and DIP its pulley lies on the CT's dorsal bony floor of the head (R22c section 1.2, scaled) plus 1.2 mm, the extensor hood's thickness (qian2014, 1.07-1.38 mm): R22c section 4's held nodes of the minimal network. Hand H2b: the slip ends in the hood over the proximal phalanx and feeds the minimal network (its network entry): the central slip over the PIP pulley, the lateral bands past the PIP on its axis and over the DIP pulley. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.182 of extensor_digitorum's peak force (weight 18.3 of 100.69999999999999). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 1.19 mm (offset), mcp_flexion -7.40 mm, into the hood over the proximal phalanx: 0.1456 of the tension on as the central slip (pip_flexion -6.51 mm), 0.2416 as the lateral bands past the PIP on its axis and the terminal tendon (dip_flexion -4.52 mm); the rest ends on the proximal phalanx. Extensor digitorum slip to the index finger; share from holzbaur2005's per-compartment forces (18.3, 35.3, 34.0, 13.1 N). At the knuckle lee2015-finger's index EDC MCP extension moment arm, -7.4 mm, scaled by martin2012's finger ratio 1.0 (derived); sideways +1.19 mm (hand H2c: an1983's measured index EDC abduction moment arm as valerocuevas1998 lists it, full, Table 1, one fresh cadaver, in place of lee2015-finger's model-derived +2.5 mm; measurement over model). Over the PIP and DIP its pulley lies on the CT's dorsal bony floor of the head (R22c section 1.2, scaled) plus 1.2 mm, the extensor hood's thickness (qian2014, 1.07-1.38 mm): R22c section 4's held nodes of the minimal network. Hand H2b: the slip ends in the hood over the proximal phalanx and feeds the minimal network (its network entry): the central slip over the PIP pulley, the lateral bands past the PIP on its axis and over the DIP pulley. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -8686,17 +8800,17 @@
           {
             "body": "hand",
             "at": [
-              0.1282222578,
-              0.7342572919,
-              0.2866136944
+              0.1282017801,
+              0.7341750888,
+              0.286325904
             ]
           },
           {
             "body": "index_proximal",
             "at": [
-              0.133142893,
-              0.7179570248,
-              0.2912644238
+              0.133129011,
+              0.7178602275,
+              0.2909808086
             ]
           }
         ],
@@ -8732,9 +8846,9 @@
               {
                 "body": "index_proximal",
                 "at": [
-                  0.133142893,
-                  0.7179570248,
-                  0.2912644238
+                  0.133129011,
+                  0.7178602275,
+                  0.2909808086
                 ]
               },
               {
@@ -8787,9 +8901,9 @@
               {
                 "body": "index_proximal",
                 "at": [
-                  0.133142893,
-                  0.7179570248,
-                  0.2912644238
+                  0.133129011,
+                  0.7178602275,
+                  0.2909808086
                 ]
               },
               {
@@ -8850,7 +8964,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "lee2015-finger",
-            "note": "1.000 of extensor_indicis's peak force (weight 1 of 1). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion -7.40 mm, into the hood over the proximal phalanx: 0.1456 of the tension on as the central slip (pip_flexion -6.51 mm), 0.2416 as the lateral bands past the PIP on its axis and the terminal tendon (dip_flexion -4.52 mm); the rest ends on the proximal phalanx. Into the index finger's hood with extensor digitorum (judgement), on the same pulleys. Over the PIP and DIP its pulley lies on the CT's dorsal bony floor of the head (R22c section 1.2, scaled) plus 1.2 mm, the extensor hood's thickness (qian2014, 1.07-1.38 mm): R22c section 4's held nodes of the minimal network. Hand H2b: the slip ends in the hood over the proximal phalanx and feeds the minimal network (its network entry): the central slip over the PIP pulley, the lateral bands past the PIP on its axis and over the DIP pulley. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "1.000 of extensor_indicis's peak force (weight 1 of 1). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation -0.30 mm (offset), mcp_flexion -7.40 mm, into the hood over the proximal phalanx: 0.1456 of the tension on as the central slip (pip_flexion -6.51 mm), 0.2416 as the lateral bands past the PIP on its axis and the terminal tendon (dip_flexion -4.52 mm); the rest ends on the proximal phalanx. Into the index finger's hood with extensor digitorum (judgement), on the same pulleys. Sideways at the knuckle (hand H2c): an1983's measured EIP adduction moment arm as valerocuevas1998 lists it (full, Table 1, one fresh cadaver), 0.30 mm, -0.3 mm (ulnar); before, none. Over the PIP and DIP its pulley lies on the CT's dorsal bony floor of the head (R22c section 1.2, scaled) plus 1.2 mm, the extensor hood's thickness (qian2014, 1.07-1.38 mm): R22c section 4's held nodes of the minimal network. Hand H2b: the slip ends in the hood over the proximal phalanx and feeds the minimal network (its network entry): the central slip over the PIP pulley, the lateral bands past the PIP on its axis and over the DIP pulley. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -9054,17 +9168,17 @@
           {
             "body": "hand",
             "at": [
-              0.1306118928,
-              0.8072726202,
-              0.27753934
+              0.1425664262,
+              0.8080100237,
+              0.2779896008
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1314956615,
-              0.7982138379,
-              0.2881768875
+              0.143661109,
+              0.7997232388,
+              0.2892204006
             ]
           },
           {
@@ -9123,14 +9237,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1279935213,
-                  0.7892870916,
-                  0.2756015857
+                  0.1376502262,
+                  0.7904055081,
+                  0.2779447995
                 ],
                 "axis": [
-                  -0.9751428975,
-                  0.1220379324,
-                  0.1849407272
+                  -0.9247621409,
+                  0.2575341519,
+                  0.2801627088
                 ],
                 "radius": 0.0143,
                 "sense": "negative",
@@ -9180,7 +9294,7 @@
                 ],
                 "radius": 0.01663,
                 "sense": "negative",
-                "least_turn": -3.1317073108,
+                "least_turn": -3.1482879387,
                 "held": true,
                 "friction": 0.03,
                 "cam": {
@@ -9221,7 +9335,7 @@
                 ],
                 "radius": 0.01174,
                 "sense": "negative",
-                "least_turn": -3.1003744393,
+                "least_turn": -3.1963675481,
                 "held": true,
                 "friction": 0.03,
                 "cam": {
@@ -9271,17 +9385,17 @@
           {
             "body": "hand",
             "at": [
-              0.1254358405,
-              0.7889314559,
-              0.2623502955
+              0.133490407,
+              0.7893974226,
+              0.2651407154
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1263196091,
-              0.7798726736,
-              0.272987843
+              0.1345850898,
+              0.7811106377,
+              0.2763715153
             ]
           },
           {
@@ -9340,14 +9454,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1279935213,
-                  0.7892870916,
-                  0.2756015857
+                  0.1376502262,
+                  0.7904055081,
+                  0.2779447995
                 ],
                 "axis": [
-                  -0.9751428975,
-                  0.1220379324,
-                  0.1849407272
+                  -0.9247621409,
+                  0.2575341519,
+                  0.2801627088
                 ],
                 "radius": 0.00807,
                 "sense": "positive",
@@ -9397,7 +9511,7 @@
                 ],
                 "radius": 0.0093,
                 "sense": "positive",
-                "least_turn": -1.96441497,
+                "least_turn": -1.9478343421,
                 "held": true,
                 "friction": 0.1
               }
@@ -9420,7 +9534,7 @@
                 ],
                 "radius": 0.0052,
                 "sense": "positive",
-                "least_turn": -1.4284283609,
+                "least_turn": -1.3324352521,
                 "held": true,
                 "friction": 0.1
               }
@@ -9452,17 +9566,17 @@
           {
             "body": "hand",
             "at": [
-              0.1243887359,
-              0.7852210767,
-              0.2592775836
+              0.1316543473,
+              0.7856321323,
+              0.2625414128
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1252725045,
-              0.7761622944,
-              0.2699151311
+              0.1327490301,
+              0.7773453475,
+              0.2737722127
             ]
           },
           {
@@ -9505,14 +9619,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1279935213,
-                  0.7892870916,
-                  0.2756015857
+                  0.1376502262,
+                  0.7904055081,
+                  0.2779447995
                 ],
                 "axis": [
-                  -0.9751428975,
-                  0.1220379324,
-                  0.1849407272
+                  -0.9247621409,
+                  0.2575341519,
+                  0.2801627088
                 ],
                 "radius": 0.013,
                 "sense": "positive",
@@ -9562,7 +9676,7 @@
                 ],
                 "radius": 0.0086,
                 "sense": "positive",
-                "least_turn": -1.9156781012,
+                "least_turn": -1.8990974733,
                 "held": true,
                 "friction": 0.1
               }
@@ -9594,17 +9708,17 @@
           {
             "body": "hand",
             "at": [
-              0.1256269955,
-              0.789608807,
-              0.2629112368
+              0.1338255903,
+              0.7900847981,
+              0.2656152331
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1265107641,
-              0.7805500247,
-              0.2735487843
+              0.1349202731,
+              0.7817980132,
+              0.276846033
             ]
           },
           {
@@ -9631,14 +9745,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1279935213,
-                  0.7892870916,
-                  0.2756015857
+                  0.1376502262,
+                  0.7904055081,
+                  0.2779447995
                 ],
                 "axis": [
-                  -0.9751428975,
-                  0.1220379324,
-                  0.1849407272
+                  -0.9247621409,
+                  0.2575341519,
+                  0.2801627088
                 ],
                 "radius": 0.00717,
                 "sense": "positive",
@@ -10884,9 +10998,9 @@
             {
               "body": "hand",
               "at": [
-                0.1345530255,
-                0.7864597245,
-                0.2596771258
+                0.1345521096,
+                0.7864560476,
+                0.2596642529
               ]
             },
             {
@@ -11062,25 +11176,25 @@
                 {
                   "body": "hand",
                   "at": [
-                    0.1345530255,
-                    0.7864597245,
-                    0.2596771258
+                    0.1345521096,
+                    0.7864560476,
+                    0.2596642529
                   ]
                 },
                 {
                   "body": "hand",
                   "at": [
-                    0.1484592062,
-                    0.7371344045,
-                    0.2814331401
+                    0.1484523803,
+                    0.7371070034,
+                    0.28133721
                   ]
                 },
                 {
                   "body": "index_proximal",
                   "at": [
-                    0.1521445967,
-                    0.7246865464,
-                    0.2850758218
+                    0.1521399694,
+                    0.7246542806,
+                    0.2849812834
                   ]
                 },
                 {
@@ -12566,17 +12680,17 @@
             {
               "body": "hand",
               "at": [
-                0.1321618527,
-                0.8432408155,
-                0.2619773173
+                0.1464216577,
+                0.8422453708,
+                0.2592447829
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.135255043,
-                0.8115350775,
-                0.2992087335
+                0.1502530474,
+                0.8132416237,
+                0.2985525824
               ]
             },
             {
@@ -12619,14 +12733,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1279935213,
-                    0.7892870916,
-                    0.2756015857
+                    0.1376502262,
+                    0.7904055081,
+                    0.2779447995
                   ],
                   "axis": [
-                    -0.9751428975,
-                    0.1220379324,
-                    0.1849407272
+                    -0.9247621409,
+                    0.2575341519,
+                    0.2801627088
                   ],
                   "radius": 0.032,
                   "sense": "negative",
@@ -12674,7 +12788,7 @@
                   ],
                   "radius": 0.0049,
                   "sense": "negative",
-                  "least_turn": -2.3863558713,
+                  "least_turn": -2.4029364992,
                   "held": true
                 }
               }
@@ -12709,17 +12823,17 @@
             {
               "body": "hand",
               "at": [
-                0.128863819,
-                0.8228469272,
-                0.258045105
+                0.1403136948,
+                0.8221968534,
+                0.2575128074
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1313257459,
-                0.797611748,
-                0.287678273
+                0.1433631683,
+                0.7991122384,
+                0.2887986071
               ]
             },
             {
@@ -12762,14 +12876,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1279935213,
-                    0.7892870916,
-                    0.2756015857
+                    0.1376502262,
+                    0.7904055081,
+                    0.2779447995
                   ],
                   "axis": [
-                    -0.9751428975,
-                    0.1220379324,
-                    0.1849407272
+                    -0.9247621409,
+                    0.2575341519,
+                    0.2801627088
                   ],
                   "radius": 0.0135,
                   "sense": "negative",
@@ -12817,7 +12931,7 @@
                   ],
                   "radius": 0.0053,
                   "sense": "negative",
-                  "least_turn": -2.4465220293,
+                  "least_turn": -2.4631026572,
                   "held": true
                 }
               }
@@ -12852,17 +12966,17 @@
             {
               "body": "hand",
               "at": [
-                0.1255686777,
-                0.828585544,
-                0.2368839325
+                0.1351857464,
+                0.8267260247,
+                0.2364231026
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1292931312,
-                0.7904092473,
-                0.2817135969
+                0.1397990524,
+                0.7918031455,
+                0.283752902
               ]
             },
             {
@@ -12905,14 +13019,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1279935213,
-                    0.7892870916,
-                    0.2756015857
+                    0.1376502262,
+                    0.7904055081,
+                    0.2779447995
                   ],
                   "axis": [
-                    -0.9751428975,
-                    0.1220379324,
-                    0.1849407272
+                    -0.9247621409,
+                    0.2575341519,
+                    0.2801627088
                   ],
                   "radius": 0.00393,
                   "sense": "negative",
@@ -12960,7 +13074,7 @@
                   ],
                   "radius": 0.0007,
                   "sense": "negative",
-                  "least_turn": -1.2400736079,
+                  "least_turn": -1.2566542358,
                   "held": true
                 }
               }
@@ -12995,17 +13109,17 @@
             {
               "body": "hand",
               "at": [
-                0.1287363824,
-                0.8223953598,
-                0.2576711441
+                0.1400902392,
+                0.8217386031,
+                0.2571964623
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1311983093,
-                0.7971601806,
-                0.2873043121
+                0.1431397127,
+                0.7986539881,
+                0.288482262
               ]
             },
             {
@@ -13032,14 +13146,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1279935213,
-                    0.7892870916,
-                    0.2756015857
+                    0.1376502262,
+                    0.7904055081,
+                    0.2779447995
                   ],
                   "axis": [
-                    -0.9751428975,
-                    0.1220379324,
-                    0.1849407272
+                    -0.9247621409,
+                    0.2575341519,
+                    0.2801627088
                   ],
                   "radius": 0.0129,
                   "sense": "negative",
@@ -13446,7 +13560,7 @@
           }
         },
         "source": "kalshoven2024",
-        "note": "Derived from kalshoven2024 (full, 10 cadavers): the thumb CMC's moment is small until about 0.3 N m and then linear at 0.09-0.16 N m/deg, reaching 1 N m over 63.9 deg of FE. Here 0.3 N m at the walls, 26.2 deg either side of the atlas's posture (where 0.125 N m/deg more reaches 1 N m at the half-range, 32 deg), linear inside (0.0115 N m/deg) and 0.125 N m/deg beyond."
+        "note": "Derived from kalshoven2024 (full, 10 cadavers): the thumb CMC's moment is small until about 0.3 N m and then linear at 0.09-0.16 N m/deg, reaching 1 N m over 63.9 deg of FE. Here 0.3 N m at the walls, 26.2 deg either side of the CMC's zero (the ISB neutral since hand H2c, near kalshoven2024's 0 N m posture; before, the atlas's posture) (where 0.125 N m/deg more reaches 1 N m at the half-range, 32 deg), linear inside (0.0115 N m/deg) and 0.125 N m/deg beyond."
       },
       {
         "coordinate": "thumb_cmc_abduction",
@@ -13468,7 +13582,7 @@
           "linear": {
             "stiffness": 0.0289916644,
             "rest": 0.2617993878,
-            "low": -0.1745329252,
+            "low": -0.1413716694,
             "high": 1.0471975512,
             "wall": 0.3000007015
           }
@@ -13496,8 +13610,8 @@
           "linear": {
             "stiffness": 0.0289916644,
             "rest": 0.2617993878,
-            "low": -0.2617993878,
-            "high": 1.3962634016,
+            "low": -0.2094395102,
+            "high": 1.5358897418,
             "wall": 0.3000007015
           }
         },
@@ -13553,7 +13667,42 @@
       }
     ],
     "handle_pad": 0.006,
+    "grip_posture": {
+      "diameter": 0.048,
+      "fingers": [
+        {
+          "finger": "index",
+          "mcp_flexion": 0.8013853793,
+          "pip_flexion": 1.0786134777,
+          "dip_flexion": 0.6688101694
+        },
+        {
+          "finger": "middle",
+          "mcp_flexion": 0.9320756337,
+          "pip_flexion": 1.0770077748,
+          "dip_flexion": 0.7290589351
+        },
+        {
+          "finger": "ring",
+          "mcp_flexion": 0.8341975693,
+          "pip_flexion": 1.1088425804,
+          "dip_flexion": 0.5990668125
+        },
+        {
+          "finger": "little",
+          "mcp_flexion": 0.7354119336,
+          "pip_flexion": 0.824633165,
+          "dip_flexion": 0.6735574649
+        }
+      ]
+    },
     "provenance": [
+      {
+        "of": "grip_posture",
+        "kind": "derived",
+        "source": "shimawaki2019",
+        "note": "Measured (shimawaki2019 Table 2, full, CC BY): MCP, PIP and DIP flexion, mean (SD), gripping cylinders 10, 60 and 120 mm across; the thumb was not measured. Derived (hand H2c): the posture on the grasp's 48 mm handle is the means interpolated linearly in the diameter between the 10 and 60 mm cylinders, 0.76 of the way; a curvature law, angle = a + b / (D/2 + t) with t the 6 mm pad, through the 60 and 120 mm means extrapolates every finger's summed flexion to 1.5-5.4 deg less (report hand-h2c.md section 2). No open table on a 48 mm cylinder or a dynamometer was found: lee2016jung's 40 and 60 mm and caumes2019's 48 mm handle are not open or not reported (hand-h2c.md section 2). The default is the mean; the SDs are kept for personalisation. Subjects: 10 Japanese men without hand injury or disease, 21-25 y, height 173.0 (4.4) cm, hand length 185.8 (8.1) mm; power grip with all five digits and the palm on polypropylene cylinders, forearm banded, wrist held neutral by a jig, grip force not reported; X-ray CT, bone models in 3D Slicer, each flexion angle between the base-to-head vectors of the two bones (zero with them in line, as the model's)."
+      },
       {
         "of": "handle_pad",
         "kind": "chosen",
@@ -13582,7 +13731,7 @@
         "of": "range",
         "kind": "measured",
         "source": "bk2024",
-        "note": "Ranges: the fingers' MCP, PIP and DIP flexion and extension are the mean active ranges of 390 hands (bk2024, full, Table 3); the MCP's radial and ulnar deviation, 20 deg either way, is chosen (no measured range read); the thumb's CMC ranges are the passive ranges at 1 N m (kalshoven2024, 63.9 deg FE and 67.3 deg AA) halved about the atlas's posture (chosen centring); the thumb's MCP and IP ranges are chosen (hume1990 and mallon1991: access needed)."
+        "note": "Ranges: the fingers' MCP, PIP and DIP flexion and extension are the mean active ranges of 390 hands (bk2024, full, Table 3); the MCP's radial and ulnar deviation, 20 deg either way, is chosen (no measured range read); the thumb's CMC ranges are the passive ranges at 1 N m (kalshoven2024, full, 10 cadavers: 63.9 deg FE and 67.3 deg AA) halved about the CMC's zero, which hand H2c puts at the ISB's anatomical neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) deg AA from that alignment); the split of each range between its two directions is in that paper's supplement, which could not be read (derived: halved); the thumb's MCP and IP ranges are barakat2013's (full, 100 adults, 62 F and 38 M, 26 (18-37) y, goniometer, zero with the bones in line): MCP flexion 60.0 (5.5), extension 8.1 (4.4); IP flexion 88 (2.3), extension 12 (9.2) deg. Before hand H2c the CMC was zero at the atlas's posture and the MCP and IP ranges were chosen."
       }
     ]
   },

@@ -167,6 +167,9 @@ def thumb_row(p):
     k_fe_dir, k_aa_dir = oriented(k_fe_dir, k_fe_pt, C.Y), oriented(k_aa_dir, k_aa_pt, away)
     fe_dir, aa_dir = oriented(fe_dir, fe_pt, C.Y), oriented(aa_dir, aa_pt, away)
     w = H.unit(H.cross(k_fe_dir, k_aa_dir))
+    mc2 = th["mc2"]
+    F2 = frame(mc2["L"], C.Y)
+    base2 = H.add(mc2["c"], H.scale(mc2["L"], mc2["hmin"]))
     return {
         "metacarpal": {
             "base_to_mcp": local(Fmc, H.sub(mcp["centre"], base)),
@@ -183,6 +186,24 @@ def thumb_row(p):
             "cmc_aa_point": local(Fmc, H.sub(k_aa_pt, base)),
             "cmc_axes_angle_deg": H.angle_deg(k_fe_dir, k_aa_dir),
             "cmc_axes_distance": abs(H.dot(H.sub(k_aa_pt, k_fe_pt), w)),
+            # hand H2c: the trapezial frame itself (+x volar, +y proximal, +z radial), in which the thumb's
+            # anatomical zero is set: the ISB's (wu-isb-upper-limb-2005) first-CMC neutral, the metacarpal's frame aligned
+            # with the trapezium's
+            "trapezium_x_axis": local(Fmc, xc),
+            "trapezium_y_axis": local(Fmc, yc),
+            "trapezium_z_axis": local(Fmc, zc),
+            # hand H2c: what is fixed in the trapezium (its frame and the CMC's FE axis), also in the second
+            # metacarpal's frame (a finger metacarpal's: e1 its long axis, e2 the participant's +y made
+            # perpendicular; origin its base), so that the builder can lay them on the hand rather than on the
+            # first metacarpal, whose posture in the atlas differs from the CT's
+            "in_second": {
+                "fe_axis": local(F2, k_fe_dir),
+                "fe_point": local(F2, H.sub(k_fe_pt, base2)),
+                "trapezium_x_axis": local(F2, xc),
+                "trapezium_y_axis": local(F2, yc),
+                "trapezium_z_axis": local(F2, zc),
+                "first_long_axis": local(F2, mc1["L"]),
+            },
             "saddle_origin": local(Fmc, H.sub(origin, base)),
             "saddle_fe_axis": local(Fmc, fe_dir),
             "saddle_fe_point": local(Fmc, H.sub(fe_pt, base)),

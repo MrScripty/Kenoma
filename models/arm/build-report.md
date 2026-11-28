@@ -47,8 +47,11 @@ Written by `cargo run -p arm_builder`. Do not edit.
 - Hand (H2): ring drawn at MCP 10.2° flexion, 4.6° radial deviation, PIP 14.9°, DIP 24.4°; links 47.9, 29.1, 21.6 mm (MCP to PIP, PIP to DIP, DIP to the tip).
 - Hand (H2): little MCP centre laid 2.86 mm from the atlas head's sphere centre.
 - Hand (H2): little drawn at MCP 9.1° flexion, 4.0° radial deviation, PIP 10.3°, DIP 10.0°; links 38.3, 20.3, 19.7 mm (MCP to PIP, PIP to DIP, DIP to the tip).
-- Hand (H2): thumb CMC axes (crisco2015's mean axes on the CT trapezia, laid on the atlas first metacarpal) 54.1° apart and 10.7 mm apart at their closest; FE flexion moves the metacarpal's head (-29.54, 11.91, 9.32) per radian in the hand's (distal, palmar, radial) axes and AA abduction (-12.73, -18.68, 19.69); drawn at MCP 18.0° flexion and -3.3° abduction, IP 2.6°; links 43.7 (FE axis to MCP), 34.0, 26.4 mm.
+- Hand (H2c): the atlas draws its first metacarpal 30.9° from its second (long axes); the CT hands' mean lies 13.4° from it, and the atlas's first metacarpal is 17.6° from where the CT's would lie on the atlas's second.
+- Hand (H2c): the thumb's CMC is zero at the ISB's neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's): from the posture the atlas draws, 8.6° of flexion and 1.8° of abduction bring the metacarpal's long axis onto the trapezium's (to 0.00°); the turn about it left between the metacarpal base's radial direction (its saddle's concave direction) and the trapezium's is 8.0° (two axes cannot take it out). The atlas's posture is therefore at CMC flexion -8.6° and abduction -1.8°.
+- Hand (H2): thumb CMC axes (crisco2015's mean axes on the CT trapezia, laid on the atlas first metacarpal) 63.9° apart and 8.1 mm apart at their closest; FE flexion moves the metacarpal's head (-24.00, 17.04, 9.87) per radian in the hand's (distal, palmar, radial) axes and AA abduction (-12.73, -18.68, 19.69); drawn at MCP 18.0° flexion and -3.3° abduction, IP 2.6°; links 38.9 (FE axis to MCP), 34.0, 26.4 mm.
 - Hand (H2): the digits take 0.1731 kg of the hand segment's 0.3965 kg, their CT bones' share of the hand's bone volume (27 bones). Derived (R22c section 7 step 2). The hand segment's mass (deleva1996) is shared among the bones as the CT hands' mean bone volumes share it (8 carpals, 5 metacarpals, 14 phalanges); the soft tissue is assumed to share it in the same proportion (judgement; consistent with bindermarkey2017's phalanx masses, R22c section 1.2). Each digit bone's inertia is its atlas surface's at uniform density, scaled to that mass, so it leaves out the soft tissue's spread (judgement, as the lumped grasp). The hand body keeps the rest of the segment.
+- Hand (H2c): the grip posture on the 48 mm handle, interpolated from shimawaki2019 (10 Japanese men without hand injury or disease, 21-25 y, height 173.0 (4.4) cm, hand length 185.8 (8.1) mm; power grip with all five digits and the palm on polypropylene cylinders, forearm banded, wrist held neutral by a jig, grip force not reported; X-ray CT, bone models in 3D Slicer, each flexion angle between the base-to-head vectors of the two bones (zero with them in line, as the model's)): index MCP 45.9°, PIP 61.8°, DIP 38.3°; middle MCP 53.4°, PIP 61.7°, DIP 41.8°; ring MCP 47.8°, PIP 63.5°, DIP 34.3°; little MCP 42.1°, PIP 47.2°, DIP 38.6°.
 - Shoulder girdle (report `shoulder-round1-girdle.md`): ISB landmarks of the atlas scapula AI (5.4, 1184.0, 94.8) mm, TS (11.0, 1298.0, 57.1) mm, AA (35.6, 1333.5, 161.8) mm; sternoclavicular centre (136.5, 1314.7, 16.6) mm and acromioclavicular centre (64.9, 1346.1, 141.9) mm (centroids of the clavicle's vertices within 4 mm of the manubrium and of the scapula); humeral head centre (75.5, 1314.7, 164.4) mm.
 - Resting posture, ISB angles against the atlas's thorax frame (degrees): angle | atlas | measured composite (SD) | adopted (z); scapular protraction | 15.5 | 28.7 (7.0) | 22.9 (-0.83); scapular upward rotation | 17.1 | 9.9 (5.4) | 9.4 (-0.09); scapular posterior tilt | -14.4 | -8.3 (5.7) | -12.8 (-0.79); clavicle retraction | 21.2 | 22.6 (5.2) | 15.1 (-1.44); clavicle elevation | 16.6 | 6.9 (3.9) | 9.7 (+0.72).
 - The scapula on the ribs (signed distance, negative inside the cage): AI 8.8 mm and TS 12.7 mm in the atlas; 14.2 mm and 25.3 mm with the composite angles applied as they are (the scapula would stand off the ribs); 8.7 mm and 12.9 mm as adopted. The adopted posture is the one nearest the composite, in standard deviations, at which AI and TS keep their atlas distances (weight 4 per mm²).
@@ -165,27 +168,27 @@ Peak force is the specific tension, 58.7 N/cm² (source `saul2015`), times the m
 | brachioradialis | FJ1487 × 0.7102 | 56.2 | 17.3 | 3.25 | 190.6 |
 | pronator_teres | FJ1474 × 1.9734 | 24.0 | 4.9 | 4.89 | 287.1 |
 | pronator_teres_ulnar | FJ1516 × 1.9734 | 9.7 | 4.9 | 1.99 | 116.7 |
-| pronator_quadratus | FJ1503 | 6.6 | 2.8 | 2.34 | 137.4 |
-| supinator | FJ1505 | 11.3 | 3.3 | 3.42 | 200.9 |
-| anconeus | FJ1485 | 7.5 | 4.4 | 1.70 | 99.6 |
-| extensor_carpi_radialis_longus | FJ1490 | 25.3 | 8.1 | 3.12 | 183.2 |
-| extensor_carpi_radialis_brevis | FJ1489 | 19.8 | 5.9 | 3.35 | 196.7 |
-| extensor_carpi_ulnaris | FJ1472 | 10.3 | 4.1 | 2.51 | 147.2 |
-| extensor_carpi_ulnaris_ulnar | FJ1517 | 6.3 | 4.1 | 1.54 | 90.6 |
-| flexor_carpi_radialis | FJ1496 | 22.0 | 6.3 | 3.49 | 204.6 |
-| flexor_carpi_ulnaris | FJ1473 × 0.7463 | 19.4 | 5.1 | 3.81 | 223.8 |
-| flexor_carpi_ulnaris_ulnar | FJ1518 × 0.7463 | 15.2 | 5.1 | 2.97 | 174.6 |
-| palmaris_longus | FJ1502 | 15.7 | 6.4 | 2.46 | 144.4 |
-| flexor_digitorum_superficialis | FJ1475 | 47.7 | 7.5 | 6.31 | 370.6 |
-| flexor_digitorum_superficialis_radial | FJ1499 | 16.8 | 7.5 | 2.22 | 130.4 |
-| flexor_digitorum_profundus | FJ1497 | 54.0 | 7.9 | 6.87 | 403.0 |
-| flexor_pollicis_longus | FJ1498 | 5.4 | 5.5 | 0.99 | 58.2 |
-| extensor_digitorum | FJ1492 | 29.1 | 6.8 | 4.30 | 252.5 |
-| extensor_digiti_minimi | FJ1491 | 6.7 | 6.8 | 0.99 | 57.9 |
-| extensor_indicis | FJ1493 | 3.0 | 5.9 | 0.51 | 30.0 |
-| extensor_pollicis_longus | FJ1495 | 5.0 | 5.4 | 0.92 | 54.3 |
-| extensor_pollicis_brevis | FJ1494 | 3.7 | 3.7 | 0.99 | 58.2 |
-| abductor_pollicis_longus | FJ1484 | 15.9 | 3.8 | 4.19 | 246.2 |
+| pronator_quadratus | FJ1503 × 1.4999 | 9.8 | 2.8 | 3.51 | 206.1 |
+| supinator | FJ1505 × 1.5307 | 17.3 | 3.3 | 5.24 | 307.5 |
+| anconeus | FJ1485 × 1.2697 | 9.5 | 4.4 | 2.15 | 126.4 |
+| extensor_carpi_radialis_longus | FJ1490 × 1.3018 | 32.9 | 8.1 | 4.06 | 238.5 |
+| extensor_carpi_radialis_brevis | FJ1489 × 0.9587 | 19.0 | 5.9 | 3.21 | 188.6 |
+| extensor_carpi_ulnaris | FJ1472 × 0.8980 | 9.2 | 4.1 | 2.25 | 132.2 |
+| extensor_carpi_ulnaris_ulnar | FJ1517 × 0.8980 | 5.7 | 4.1 | 1.39 | 81.4 |
+| flexor_carpi_radialis | FJ1496 × 1.3906 | 30.5 | 6.3 | 4.85 | 284.6 |
+| flexor_carpi_ulnaris | FJ1473 × 0.7021 | 18.3 | 5.1 | 3.59 | 210.5 |
+| flexor_carpi_ulnaris_ulnar | FJ1518 × 0.7021 | 14.3 | 5.1 | 2.80 | 164.2 |
+| palmaris_longus | FJ1502 × 0.5574 | 8.8 | 6.4 | 1.37 | 80.5 |
+| flexor_digitorum_superficialis | FJ1475 × 1.0107 | 48.2 | 7.5 | 6.38 | 374.6 |
+| flexor_digitorum_superficialis_radial | FJ1499 × 1.0107 | 16.9 | 7.5 | 2.24 | 131.7 |
+| flexor_digitorum_profundus | FJ1497 × 1.4896 | 80.4 | 7.9 | 10.23 | 600.4 |
+| flexor_pollicis_longus | FJ1498 × 2.7537 | 15.0 | 5.5 | 2.73 | 160.2 |
+| extensor_digitorum | FJ1492 × 0.8620 | 25.1 | 6.8 | 3.71 | 217.6 |
+| extensor_digiti_minimi | FJ1491 × 0.9153 | 6.1 | 6.8 | 0.90 | 53.0 |
+| extensor_indicis | FJ1493 × 1.2208 | 3.7 | 5.9 | 0.62 | 36.7 |
+| extensor_pollicis_longus | FJ1495 × 1.1604 | 5.8 | 5.4 | 1.07 | 63.0 |
+| extensor_pollicis_brevis | FJ1494 × 1.0520 | 3.9 | 3.7 | 1.04 | 61.3 |
+| abductor_pollicis_longus | FJ1484 × 0.6553 | 10.4 | 3.8 | 2.75 | 161.3 |
 | deltoid_clavicular | FJ1468 × 1.6435 | 90.4 | 9.8 | 9.22 | 541.4 |
 | deltoid_acromial | FJ1467 × 1.8509 | 172.4 | 10.8 | 15.97 | 937.3 |
 | deltoid_spinal | FJ1513 × 0.6894 | 117.4 | 13.7 | 8.57 | 502.9 |
@@ -216,24 +219,24 @@ The same, summed over the atlas surfaces that make up one muscle of the publishe
 | BRA | brachialis | 128.1 | 143.7 (63.7) | 874.3 | 987.3 (BRA) |
 | BRD | brachioradialis | 56.2 | 65.1 (36.0) | 190.6 | 261.3 (BRD) |
 | PT | pronator_teres, pronator_teres_ulnar | 33.7 | 38.4 (17.2) | 403.8 | 566.2 (PT) |
-| PQ | pronator_quadratus | 6.6 | 11.2 (5.8) | 137.4 | 75.5 (PQ) |
-| SUP | supinator | 11.3 | 19.7 (8.4) | 200.9 | 476.0 (SUP) |
-| ANC | anconeus | 7.5 | 10.8 (5.2) | 99.6 | 350.0 (ANC) |
-| ECRL | extensor_carpi_radialis_longus | 25.3 | 37.5 (19.0) | 183.2 | 304.9 (ECRL) |
-| ECRB | extensor_carpi_radialis_brevis | 19.8 | 21.6 (9.1) | 196.7 | 100.5 (ECRB) |
-| ECU | extensor_carpi_ulnaris, extensor_carpi_ulnaris_ulnar | 16.6 | 17.0 (7.4) | 237.9 | 93.2 (ECU) |
-| FCR | flexor_carpi_radialis | 22.0 | 34.8 (17.1) | 204.6 | 74.0 (FCR) |
-| FCU | flexor_carpi_ulnaris, flexor_carpi_ulnaris_ulnar | 34.6 | 37.1 (13.6) | 398.3 | 128.9 (FCU) |
-| PL | palmaris_longus | 15.7 | 10.0 (3.9) | 144.4 | 26.7 (PL) |
-| FDS | flexor_digitorum_superficialis, flexor_digitorum_superficialis_radial | 64.4 | 74.2 (27.4) | 501.0 | 226.6 (FDSI + FDSL + FDSM + FDSR) |
-| FDP | flexor_digitorum_profundus | 54.0 | 91.6 (39.3) | 403.0 | 293.8 (FDPI + FDPL + FDPM + FDPR) |
-| FPL | flexor_pollicis_longus | 5.4 | 17.1 (6.3) | 58.2 | 77.2 (FPL) |
-| EDC | extensor_digitorum | 29.1 | 28.6 (12.7) | 252.5 | 100.7 (EDCI + EDCL + EDCM + EDCR) |
-| EDM | extensor_digiti_minimi | 6.7 | 7.0 (3.4) | 57.9 | 25.3 (EDM) |
-| EIP | extensor_indicis | 3.0 | 4.2 (1.6) | 30.0 | 21.7 (EIP) |
-| EPL | extensor_pollicis_longus | 5.0 | 6.6 (3.4) | 54.3 | 39.5 (EPL) |
-| EPB | extensor_pollicis_brevis | 3.7 | 4.4 (2.2) | 58.2 | 14.2 (EPB) |
-| APL | abductor_pollicis_longus | 15.9 | 11.9 (5.7) | 246.2 | 59.5 (APL) |
+| PQ | pronator_quadratus | 9.8 | 11.2 (5.8) | 206.1 | 75.5 (PQ) |
+| SUP | supinator | 17.3 | 19.7 (8.4) | 307.5 | 476.0 (SUP) |
+| ANC | anconeus | 9.5 | 10.8 (5.2) | 126.4 | 350.0 (ANC) |
+| ECRL | extensor_carpi_radialis_longus | 32.9 | 37.5 (19.0) | 238.5 | 304.9 (ECRL) |
+| ECRB | extensor_carpi_radialis_brevis | 19.0 | 21.6 (9.1) | 188.6 | 100.5 (ECRB) |
+| ECU | extensor_carpi_ulnaris, extensor_carpi_ulnaris_ulnar | 14.9 | 17.0 (7.4) | 213.6 | 93.2 (ECU) |
+| FCR | flexor_carpi_radialis | 30.5 | 34.8 (17.1) | 284.6 | 74.0 (FCR) |
+| FCU | flexor_carpi_ulnaris, flexor_carpi_ulnaris_ulnar | 32.6 | 37.1 (13.6) | 374.8 | 128.9 (FCU) |
+| PL | palmaris_longus | 8.8 | 10.0 (3.9) | 80.5 | 26.7 (PL) |
+| FDS | flexor_digitorum_superficialis, flexor_digitorum_superficialis_radial | 65.1 | 74.2 (27.4) | 506.3 | 226.6 (FDSI + FDSL + FDSM + FDSR) |
+| FDP | flexor_digitorum_profundus | 80.4 | 91.6 (39.3) | 600.4 | 293.8 (FDPI + FDPL + FDPM + FDPR) |
+| FPL | flexor_pollicis_longus | 15.0 | 17.1 (6.3) | 160.2 | 77.2 (FPL) |
+| EDC | extensor_digitorum | 25.1 | 28.6 (12.7) | 217.6 | 100.7 (EDCI + EDCL + EDCM + EDCR) |
+| EDM | extensor_digiti_minimi | 6.1 | 7.0 (3.4) | 53.0 | 25.3 (EDM) |
+| EIP | extensor_indicis | 3.7 | 4.2 (1.6) | 36.7 | 21.7 (EIP) |
+| EPL | extensor_pollicis_longus | 5.8 | 6.6 (3.4) | 63.0 | 39.5 (EPL) |
+| EPB | extensor_pollicis_brevis | 3.9 | 4.4 (2.2) | 61.3 | 14.2 (EPB) |
+| APL | abductor_pollicis_longus | 10.4 | 11.9 (5.7) | 161.3 | 59.5 (APL) |
 | DELT | deltoid_clavicular, deltoid_acromial, deltoid_spinal | 380.2 | 380.5 (157.7) | 1981.6 | 2545.1 (DELT1 + DELT2 + DELT3) |
 | SUPRA | supraspinatus | 50.0 | 50.0 (20.4) | 533.9 | 487.8 (SUPRA) |
 | INFRA | infraspinatus_superior, infraspinatus_inferior | 120.1 | 118.6 (46.7) | 927.3 | 1210.8 (INFRA) |

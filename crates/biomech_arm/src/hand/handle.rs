@@ -6,10 +6,12 @@
 //!
 //! A phalanx's pad is the line from its joint to the next (or to the tip),
 //! carried a pad's thickness volar of the bone (the hand definition's
-//! `handle_pad`, chosen). [`Handle::wrap`] closes every finger onto the
-//! handle, one joint after the other from the knuckle, each until a phalanx
-//! it moves meets the handle; [`Handle::contacts`] gives each phalanx's
-//! nearest point to the handle and the handle's outward normal there.
+//! `handle_pad`, chosen). [`grip_pose`] puts the fingers at the measured
+//! grip posture on a cylinder as wide as the handle (hand H2c, in place of
+//! H2b's judged closing of the fingers), [`Handle::fitted`] places the
+//! handle where it fits their pads best, and [`Handle::contacts`] gives each
+//! phalanx's nearest point to the handle and the handle's outward normal
+//! there.
 //!
 //! [`HandleContacts`] is the contact as a force element: at each phalanx
 //! touching the handle, a spring along the handle's normal pushing the
@@ -173,134 +175,94 @@ impl Handle {
         }
         Ok(out)
     }
+}
 
-    /// The handle where the closing fingers hold it with the most phalanges
-    /// (judgement: the hand settles a handle into the fingers), with that
-    /// wrapped pose: slid from its centre towards the knuckles, across the
-    /// squeeze and the handle's axis, by up to 30 mm in 1 mm steps (the
-    /// least slide of the most contacts within 1 mm). H1's handle is
-    /// centred on the `grip` landmark, which suits the lumped fingers' one
-    /// contact; the individual phalanges reach round it only nearer the
-    /// knuckles.
-    pub fn settled(&self, arm: &Arm, q: &DVector<f64>) -> Result<(Self, DVector<f64>), ArmError> {
-        let grasp = arm
-            .definition
-            .grasp
-            .as_ref()
-            .ok_or_else(|| invalid("the definition has no grasp handle"))?;
-        let towards = vec3(&grasp.joint_centre) - self.centre;
-        let across = self.normal.cross(&self.axis).normalize();
-        let distal = if across.dot(&towards) >= 0.0 {
-            across
-        } else {
-            -across
-        };
-        let mut best: Option<(usize, Self, DVector<f64>)> = None;
-        for step in 0..=30 {
-            let mut moved = self.clone();
-            moved.centre = self.centre + distal * (1e-3 * f64::from(step));
-            let wrapped = moved.wrap(arm, q)?;
-            let contacts = moved.contacts(arm, &wrapped)?;
-            // A handle the open fingers already pass into is not held.
-            if contacts.iter().any(|c| c.gap < -1e-4) {
-                continue;
-            }
-            let count = contacts.iter().filter(|c| c.gap < 1e-3).count();
-            if best.as_ref().is_none_or(|(most, _, _)| count > *most) {
-                best = Some((count, moved, wrapped));
-            }
+/// The pose `q` with every finger at the measured grip posture of the hand
+/// definition (hand H2c: flexion of the MCP, PIP and DIP measured gripping
+/// cylinders, interpolated to the handle's diameter by the builder), the
+/// knuckles undeviated.
+pub fn grip_pose(arm: &Arm, q: &DVector<f64>) -> Result<DVector<f64>, ArmError> {
+    let posture = arm
+        .definition
+        .hand
+        .as_ref()
+        .and_then(|hand| hand.grip_posture.as_ref())
+        .ok_or_else(|| invalid("the hand has no measured grip posture"))?;
+    let mut q = q.clone();
+    for finger in &posture.fingers {
+        for (joint, angle) in [
+            ("mcp_flexion", finger.mcp_flexion),
+            ("mcp_deviation", 0.0),
+            ("pip_flexion", finger.pip_flexion),
+            ("dip_flexion", finger.dip_flexion),
+        ] {
+            let name = format!("{}_{joint}", finger.finger);
+            let index = arm
+                .coordinate(&name)
+                .ok_or_else(|| invalid(format!("no coordinate {name}")))?;
+            q[index] = angle;
         }
-        best.map(|(_, handle, q)| (handle, q))
-            .ok_or_else(|| invalid("no handle position"))
     }
+    Ok(q)
+}
 
-    /// The pose `q` with every finger closed onto the handle, as a hand
-    /// closes on a cylinder: a finger's three flexion joints turn together,
-    /// each in proportion to the range it has left, until a phalanx meets
-    /// the handle; that phalanx's joint and those before it then stop, and
-    /// the joints beyond it close one at a time from the nearest, each until
-    /// a phalanx it moves meets the handle or it reaches the end of its
-    /// range (judgement: the closing of grasp simulators; no measured
-    /// posture for this handle was read).
-    /// The knuckles' sideways deviation is left as `q` has it.
-    pub fn wrap(&self, arm: &Arm, q: &DVector<f64>) -> Result<DVector<f64>, ArmError> {
-        let mut q = q.clone();
-        for finger in FINGERS {
-            let links = chain(finger);
-            let index: Vec<usize> = links
-                .iter()
-                .map(|(_, c)| {
-                    arm.coordinate(c)
-                        .ok_or_else(|| invalid(format!("no coordinate {c}")))
-                })
-                .collect::<Result<_, _>>()?;
-            let high: Vec<f64> = index.iter().map(|&i| arm.coordinates[i].range[1]).collect();
-            let rate: Vec<f64> = index
-                .iter()
-                .zip(&high)
-                .map(|(&i, h)| (h - q[i]).max(0.0))
-                .collect();
-            let gaps = |q: &DVector<f64>| -> Result<Vec<f64>, ArmError> {
-                let contacts = self.contacts(arm, q)?;
-                links
-                    .iter()
-                    .map(|(body, _)| {
-                        contacts
-                            .iter()
-                            .find(|c| &c.body == body)
-                            .map(|c| c.gap)
-                            .ok_or_else(|| invalid(format!("no contact for {body}")))
-                    })
-                    .collect()
-            };
-            // Together (from `first` on) until the first contact, then the
-            // joint `first` alone.
-            let mut together = true;
-            let moved = |q: &DVector<f64>, first: usize, by: f64, together: bool| {
-                let mut out = q.clone();
-                let last = if together { 3 } else { (first + 1).min(3) };
-                for k in first..last {
-                    out[index[k]] = (q[index[k]] + rate[k] * by).min(high[k]);
+impl Handle {
+    /// The handle placed where it best fits the fingers' pads in pose `q`
+    /// (hand H2c): the least squares of the twelve finger phalanges' gaps,
+    /// by Gauss–Newton on the handle's place across its axis and its axis's
+    /// direction (a power grip holds the handle obliquely across the palm),
+    /// with the fitted gaps. The diameter is the handle's and the posture
+    /// the measured one, so the gaps the fit leaves are where the model's
+    /// finger geometry and the measured posture disagree. The squeeze's
+    /// direction stays square to the axis.
+    pub fn fitted(&self, arm: &Arm, q: &DVector<f64>) -> Result<(Self, Vec<f64>), ArmError> {
+        let gaps = |handle: &Self| -> Result<Vec<f64>, ArmError> {
+            Ok(handle.contacts(arm, q)?.iter().map(|c| c.gap).collect())
+        };
+        // The handle moved by `p`: across its axis along its squeeze and
+        // square to it (metres), and turned about those two directions.
+        let moved = |handle: &Self, p: &[f64; 4]| -> Self {
+            let across = handle.normal.cross(&handle.axis).normalize();
+            let turn = nalgebra::Rotation3::from_scaled_axis(handle.normal * p[2] + across * p[3]);
+            let mut out = handle.clone();
+            out.centre += handle.normal * p[0] + across * p[1];
+            out.axis = (turn * handle.axis).normalize();
+            let normal = turn * handle.normal;
+            out.normal = (normal - out.axis * out.axis.dot(&normal)).normalize();
+            out
+        };
+        let mut handle = self.clone();
+        let h = 1e-6;
+        for _ in 0..100 {
+            let r = gaps(&handle)?;
+            let mut jac = nalgebra::DMatrix::zeros(r.len(), 4);
+            for k in 0..4 {
+                let mut p = [0.0; 4];
+                p[k] = h;
+                for (i, g) in gaps(&moved(&handle, &p))?.iter().enumerate() {
+                    jac[(i, k)] = (g - r[i]) / h;
                 }
-                out
-            };
-            let touching = |gaps: &[f64], first: usize| (first..3).rev().find(|&k| gaps[k] <= 0.0);
-            // The first joint still closing: those before it have stopped.
-            let mut first = 0;
-            let step = 1.0 / 400.0;
-            for _ in 0..4000 {
-                if first >= 3 {
-                    break;
-                }
-                if together && (first..3).all(|k| q[index[k]] >= high[k]) {
-                    break;
-                }
-                if !together && q[index[first]] >= high[first] {
-                    first += 1;
-                    continue;
-                }
-                let trial = moved(&q, first, step, together);
-                if touching(&gaps(&trial)?, first).is_none() {
-                    q = trial;
-                    continue;
-                }
-                let (mut open, mut shut) = (0.0, step);
-                for _ in 0..40 {
-                    let middle = 0.5 * (open + shut);
-                    if touching(&gaps(&moved(&q, first, middle, together))?, first).is_some() {
-                        shut = middle;
-                    } else {
-                        open = middle;
-                    }
-                }
-                let link =
-                    touching(&gaps(&moved(&q, first, shut, together))?, first).unwrap_or(first);
-                q = moved(&q, first, open, together);
-                first = link + 1;
-                together = false;
+            }
+            let residual = DVector::from_vec(r);
+            let normal = jac.transpose() * &jac + nalgebra::DMatrix::identity(4, 4) * 1e-12;
+            let step = normal
+                .lu()
+                .solve(&(-(jac.transpose() * residual)))
+                .ok_or_else(|| invalid("the handle's fit is singular"))?;
+            // At most 2 mm and 2° a step.
+            let largest = (step[0].abs().max(step[1].abs()) / 0.002)
+                .max(step[2].abs().max(step[3].abs()) / 2.0_f64.to_radians());
+            let scale = (1.0 / largest).min(1.0);
+            handle = moved(
+                &handle,
+                &[step[0], step[1], step[2], step[3]].map(|s| s * scale),
+            );
+            if step.norm() < 1e-9 {
+                break;
             }
         }
-        Ok(q)
+        let fitted = gaps(&handle)?;
+        Ok((handle, fitted))
     }
 }
 
@@ -360,7 +322,8 @@ pub struct HandleContacts {
 
 impl HandleContacts {
     /// The contacts of the phalanges within `reach` of the handle in pose
-    /// `q` (a wrapped pose, [`Handle::wrap`]).
+    /// `q` (the grip posture, [`grip_pose`], on the handle placed by
+    /// [`Handle::fitted`]).
     pub fn new(arm: &Arm, handle: &Handle, q: &DVector<f64>, reach: f64) -> Result<Self, ArmError> {
         let kinematics = arm.model.skeleton().kinematics(q)?;
         let hand = arm
