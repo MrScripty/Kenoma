@@ -1,0 +1,235 @@
+## 1. Donors (Configuration XML via bone round 2)
+  004 F, 56 y, 157.5 cm, 59.0 kg, px 0.307 mm; 005 M, 65 y, 162.6 cm, 63.5 kg, px 0.334 mm; 006 M, 55 y, 177.8 cm, 77.1 kg, px 0.479 mm; 007 F, 55 y, 157.5 cm, 61.7 kg, px 0.322 mm; 008 F, 62 y, 180.3 cm, 68.0 kg, px 0.336 mm; 009 M, 44 y, 188.0 cm, 68.0 kg, px 0.326 mm; 010 F, 44 y, 145.0 cm, 45.0 kg, px 0.393 mm; 011 M, 46 y, 177.8 cm, 78.9 kg, px 0.539 mm; 012 M, 39 y, 198.1 cm, 90.7 kg, px 0.564 mm
+n donors: computed 9, printed 9 ok
+n female: computed 4, printed 4 ok
+age mean: computed 51.8, printed 51.8 ok
+age SD: computed 8.9, printed 8.9 ok
+n under 50 y: computed 4, printed 4 ok
+
+## 2. The elbow end, n 9
+  olecranon beyond head top, ulna axis: 29.44, 28.77, 32.35, 27.21, 31.42, 29.98, 27.92, 30.89, 30.06; atlas 22.86
+olecranon beyond head top, ulna axis mean: computed 29.78, printed 29.78 ok
+olecranon beyond head top, ulna axis SD: computed 1.65, printed 1.65 ok
+olecranon beyond head top, ulna axis atlas: computed 22.86, printed 22.86 ok
+olecranon beyond head top, ulna axis atlas z: computed -4.2, printed -4.2 ok
+olecranon beyond head top, ulna axis mean F: computed 29.00, printed 29.00 ok
+olecranon beyond head top, ulna axis mean M: computed 30.41, printed 30.41 ok
+  coronoid beyond head top, ulna axis: -2.04, -0.78, -3.36, -1.73, -2.19, -1.91, -3.27, -3.72, -1.89; atlas 1.07
+coronoid beyond head top, ulna axis mean: computed -2.32, printed -2.32 ok
+coronoid beyond head top, ulna axis SD: computed 0.94, printed 0.94 ok
+coronoid beyond head top, ulna axis atlas: computed 1.07, printed 1.07 ok
+coronoid beyond head top, ulna axis atlas z: computed 3.6, printed 3.6 ok
+coronoid beyond head top, ulna axis mean F: computed -2.31, printed -2.31 ok
+coronoid beyond head top, ulna axis mean M: computed -2.33, printed -2.33 ok
+  coronoid beyond head rim plane (Doornberg): -1.98, -1.08, -3.10, -1.11, -1.50, -4.14, -3.18, -3.59, -2.07; atlas -0.08
+coronoid beyond head rim plane (Doornberg) mean: computed -2.42, printed -2.42 ok
+coronoid beyond head rim plane (Doornberg) SD: computed 1.12, printed 1.12 ok
+coronoid beyond head rim plane (Doornberg) atlas: computed -0.08, printed -0.08 ok
+coronoid beyond head rim plane (Doornberg) atlas z: computed 2.1, printed 2.1 ok
+coronoid beyond head rim plane (Doornberg) mean F: computed -1.94, printed -1.94 ok
+coronoid beyond head rim plane (Doornberg) mean M: computed -2.79, printed -2.79 ok
+  head plane tilt: 10.1, 7.5, 7.0, 10.9, 10.6, 2.4, 10.0, 6.6, 7.0; atlas 5.6
+head plane tilt mean: computed 8.0, printed 8.0 ok
+head plane tilt SD: computed 2.7, printed 2.7 ok
+head plane tilt atlas: computed 5.6, printed 5.6 ok
+head plane tilt atlas z: computed -0.9, printed -0.9 ok
+head plane tilt mean F: computed 10.4, printed 10.4 ok
+head plane tilt mean M: computed 6.1, printed 6.1 ok
+  notch arc: 186.7, 175.4, 177.5, 201.8, 195.5, 188.4, 194.3, 195.8, 190.8; atlas 187.3
+notch arc mean: computed 189.6, printed 189.6 ok
+notch arc SD: computed 8.7, printed 8.7 ok
+notch arc atlas: computed 187.3, printed 187.3 ok
+notch arc atlas z: computed -0.3, printed -0.3 ok
+notch arc mean F: computed 194.6, printed 194.6 ok
+notch arc mean M: computed 185.6, printed 185.6 ok
+  notch tip to tip: 22.9, 26.2, 27.8, 23.1, 28.9, 27.0, 22.0, 28.5, 28.2; atlas 25.6
+notch tip to tip mean: computed 26.1, printed 26.1 ok
+notch tip to tip SD: computed 2.7, printed 2.7 ok
+notch tip to tip atlas: computed 25.6, printed 25.6 ok
+notch tip to tip atlas z: computed -0.2, printed -0.2 ok
+notch tip to tip mean F: computed 24.2, printed 24.2 ok
+notch tip to tip mean M: computed 27.5, printed 27.5 ok
+  coronoid tip angle: 34.3, 21.4, 25.9, 26.8, 27.8, 37.3, 30.7, 39.1, 39.6; atlas 41.0
+coronoid tip angle mean: computed 31.4, printed 31.4 ok
+coronoid tip angle SD: computed 6.5, printed 6.5 ok
+coronoid tip angle atlas: computed 41.0, printed 41.0 ok
+coronoid tip angle atlas z: computed 1.5, printed 1.5 ok
+coronoid tip angle mean F: computed 29.9, printed 29.9 ok
+coronoid tip angle mean M: computed 32.7, printed 32.7 ok
+  olecranon tip angle: -116.5, -146.0, -141.3, -142.0, -131.0, -138.6, -131.4, -144.8, -135.4; atlas -136.3
+olecranon tip angle mean: computed -136.3, printed -136.3 ok
+olecranon tip angle SD: computed 9.2, printed 9.2 ok
+olecranon tip angle atlas: computed -136.3, printed -136.3 ok
+olecranon tip angle atlas z: computed 0.0, printed 0.0 ok
+olecranon tip angle mean F: computed -130.2, printed -130.2 ok
+olecranon tip angle mean M: computed -141.2, printed -141.2 ok
+  flexion axis to forearm axis: 86.3, 89.4, 89.9, 88.0, 87.8, 84.1, 87.7, 88.5, 81.1; atlas 79.8
+flexion axis to forearm axis mean: computed 87.0, printed 87.0 ok
+flexion axis to forearm axis SD: computed 2.8, printed 2.8 ok
+flexion axis to forearm axis atlas: computed 79.8, printed 79.8 ok
+flexion axis to forearm axis atlas z: computed -2.6, printed -2.6 ok
+flexion axis to forearm axis mean F: computed 87.5, printed 87.5 ok
+flexion axis to forearm axis mean M: computed 86.6, printed 86.6 ok
+  trochlear groove radius: 9.16, 9.70, 10.87, 8.39, 11.32, 11.27, 9.16, 8.94, 10.11; atlas 8.31
+trochlear groove radius mean: computed 9.88, printed 9.88 ok
+trochlear groove radius SD: computed 1.07, printed 1.07 ok
+trochlear groove radius atlas: computed 8.31, printed 8.31 ok
+trochlear groove radius atlas z: computed -1.5, printed -1.5 ok
+trochlear groove radius mean F: computed 9.51, printed 9.51 ok
+trochlear groove radius mean M: computed 10.18, printed 10.18 ok
+  capitellum sphere radius: 11.51, 11.19, 12.19, 9.94, 11.20, 13.39, 9.33, 11.45, 13.05; atlas 10.05
+capitellum sphere radius mean: computed 11.47, printed 11.47 ok
+capitellum sphere radius SD: computed 1.31, printed 1.31 ok
+capitellum sphere radius atlas: computed 10.05, printed 10.05 ok
+capitellum sphere radius atlas z: computed -1.1, printed -1.1 ok
+capitellum sphere radius mean F: computed 10.50, printed 10.50 ok
+capitellum sphere radius mean M: computed 12.26, printed 12.26 ok
+  capitellum median axis radius: 11.45, 13.12, 14.10, 10.29, 12.73, 13.17, 10.54, 12.77, 14.12; atlas 10.83
+capitellum median axis radius mean: computed 12.48, printed 12.48 ok
+capitellum median axis radius SD: computed 1.41, printed 1.41 ok
+capitellum median axis radius atlas: computed 10.83, printed 10.83 ok
+capitellum median axis radius atlas z: computed -1.2, printed -1.2 ok
+capitellum median axis radius mean F: computed 11.25, printed 11.25 ok
+capitellum median axis radius mean M: computed 13.46, printed 13.46 ok
+olecranon mean, under 50 y: computed 29.71, printed 29.71 ok
+olecranon mean, 55-65 y: computed 29.84, printed 29.84 ok
+olecranon r with age: computed 0.04, printed 0.04 ok
+olecranon slope with age (mm per decade): computed 0.08, printed 0.08 ok
+olecranon r with height: computed 0.66, printed 0.66 ok
+olecranon r with ulna M1: computed 0.60, printed 0.60 ok
+olecranon / ulna M1 (%) mean: computed 11.24, printed 11.24 ok
+olecranon / ulna M1 (%) SD: computed 0.86, printed 0.86 ok
+olecranon expected at the atlas's ulna M1 (ratio): computed 28.68, printed 28.68 ok
+olecranon tip to coronoid tip, ulna axis mean: computed 27.46, printed 27.46 ok
+olecranon tip to coronoid tip, ulna axis SD: computed 1.52, printed 1.52 ok
+same, atlas: computed 23.93, printed 23.93 ok
+rotation proxy, lowest: computed 18.4, printed 18.4 ok
+rotation proxy, highest: computed 111.8, printed 111.8 ok
+rotation proxy, atlas: computed 18.1, printed 18.1 ok
+coronoid relation r with rotation: computed -0.77, printed -0.77 ok
+coronoid relation slope (mm per 10 deg of rotation): computed -0.22, printed -0.22 ok
+coronoid relation at the atlas's rotation (regression): computed -1.36, printed -1.36 ok
+olecranon r with rotation: computed 0.06, printed 0.06 ok
+atlas coronoid relation minus the MULTIS regression at its rotation: computed 2.44, printed 2.44 ok
+
+## 3. This round's segmentation against R24a's on 005-007
+005 olecranon, R24a: computed 28.54, printed 28.54 ok
+005 olecranon, R24a labels + this round's shafts: computed 28.48, printed 28.48 ok
+005 olecranon, this round: computed 28.77, printed 28.77 ok
+005 notch arc, this round minus R24a: computed 3.7, printed 3.7 ok
+006 olecranon, R24a: computed 32.29, printed 32.29 ok
+006 olecranon, R24a labels + this round's shafts: computed 32.30, printed 32.30 ok
+006 olecranon, this round: computed 32.35, printed 32.35 ok
+006 notch arc, this round minus R24a: computed 2.9, printed 2.9 ok
+007 olecranon, R24a: computed 26.41, printed 26.41 ok
+007 olecranon, R24a labels + this round's shafts: computed 26.36, printed 26.36 ok
+007 olecranon, this round: computed 27.21, printed 27.21 ok
+007 notch arc, this round minus R24a: computed 12.1, printed 12.1 ok
+
+## 4. The distal ends
+  jr13 styloid, shaft axis: 0.40, 5.60, 2.61, 0.00, 4.64, 2.87, 1.95, 2.53, 3.89
+jr13 styloid, shaft axis mean: computed 2.72, printed 2.72 ok
+jr13 styloid, shaft axis SD: computed 1.83, printed 1.83 ok
+jr13 styloid, shaft axis atlas: computed 2.08, printed 2.08 ok
+jr13 styloid, shaft axis largest change, STOP and MERGE sensitivity: computed 4.64, printed 4.64 ok
+  jr13 styloid, ulna axis: 0.25, 5.84, 2.51, 0.10, 4.18, 2.93, 1.09, 2.79, 3.29
+jr13 styloid, ulna axis mean: computed 2.55, printed 2.55 ok
+jr13 styloid, ulna axis SD: computed 1.86, printed 1.86 ok
+jr13 styloid, ulna axis atlas: computed 0.44, printed 0.44 ok
+jr13 styloid, ulna axis largest change, STOP and MERGE sensitivity: computed 4.25, printed 4.25 ok
+  jr13 variance: 3.38, -1.03, -0.51, -4.20, 1.44, -5.40, -1.43, -2.28, -0.17
+jr13 variance mean: computed -1.13, printed -1.13 ok
+jr13 variance SD: computed 2.68, printed 2.68 ok
+jr13 variance atlas: computed 2.77, printed 2.77 ok
+jr13 variance largest change, STOP and MERGE sensitivity: computed 1.47, printed 1.47 ok
+  jr13 radial styloid beyond rim: 6.59, 4.94, 6.87, 5.43, 7.36, 9.66, 6.59, 9.09, 8.55
+jr13 radial styloid beyond rim mean: computed 7.23, printed 7.23 ok
+jr13 radial styloid beyond rim SD: computed 1.60, printed 1.60 ok
+jr13 radial styloid beyond rim atlas: computed 7.72, printed 7.72 ok
+jr13 radial styloid beyond rim largest change, STOP and MERGE sensitivity: computed 1.82, printed 1.82 ok
+jr13 styloid, atlas along the forearm axis: computed 0.00, printed 0.00 ok
+  Andreassen jr13 shaft_axis: 1.29, 1.96, 2.51
+Andreassen jr13 styloid shaft_axis mean: computed 1.92, printed 1.92 ok
+Andreassen jr13 styloid shaft_axis SD: computed 0.61, printed 0.61 ok
+Andreassen jr13 variance shaft_axis mean: computed -0.77, printed -0.77 ok
+Andreassen jr13 variance shaft_axis SD: computed 0.16, printed 0.16 ok
+  Andreassen jr13 z: 1.30, 2.00, 2.94
+Andreassen jr13 styloid z mean: computed 2.08, printed 2.08 ok
+Andreassen jr13 styloid z SD: computed 0.83, printed 0.83 ok
+Andreassen jr13 variance z mean: computed -0.89, printed -0.89 ok
+Andreassen jr13 variance z SD: computed 0.50, printed 0.50 ok
+  neck styloid, shaft axis: 5.09, 5.10, 2.61, 0.74, 2.39, 2.90, 1.26, 0.74, 3.66
+neck styloid, shaft axis mean: computed 2.72, printed 2.72 ok
+neck styloid, shaft axis SD: computed 1.67, printed 1.67 ok
+neck styloid, shaft axis atlas: computed 3.62, printed 3.62 ok
+neck styloid, shaft axis largest change, STOP and MERGE sensitivity: computed 1.07, printed 1.07 ok
+  neck styloid, ulna axis: 0.25, 4.69, 1.65, 0.48, 2.34, 3.01, 0.98, 0.16, 3.29
+neck styloid, ulna axis mean: computed 1.87, printed 1.87 ok
+neck styloid, ulna axis SD: computed 1.57, printed 1.57 ok
+neck styloid, ulna axis atlas: computed 0.59, printed 0.59 ok
+neck styloid, ulna axis largest change, STOP and MERGE sensitivity: computed 1.78, printed 1.78 ok
+  neck variance: 3.38, 0.11, -0.51, -4.20, 1.47, -5.40, -0.95, -2.24, 0.40
+neck variance mean: computed -0.88, printed -0.88 ok
+neck variance SD: computed 2.73, printed 2.73 ok
+neck variance atlas: computed 2.65, printed 2.65 ok
+neck variance largest change, STOP and MERGE sensitivity: computed 1.47, printed 1.47 ok
+  neck radial styloid beyond rim: 6.59, 4.94, 6.87, 5.43, 7.36, 9.66, 6.59, 9.09, 8.55
+neck radial styloid beyond rim mean: computed 7.23, printed 7.23 ok
+neck radial styloid beyond rim SD: computed 1.60, printed 1.60 ok
+neck radial styloid beyond rim atlas: computed 7.72, printed 7.72 ok
+neck radial styloid beyond rim largest change, STOP and MERGE sensitivity: computed 1.82, printed 1.82 ok
+neck styloid, atlas along the forearm axis: computed 0.00, printed 0.00 ok
+  Andreassen neck shaft_axis: 0.00, 1.90, 0.29
+Andreassen neck styloid shaft_axis mean: computed 0.73, printed 0.73 ok
+Andreassen neck styloid shaft_axis SD: computed 1.02, printed 1.02 ok
+Andreassen neck variance shaft_axis mean: computed -0.74, printed -0.74 ok
+Andreassen neck variance shaft_axis SD: computed 0.14, printed 0.14 ok
+  Andreassen neck z: 0.00, 1.93, 0.91
+Andreassen neck styloid z mean: computed 0.95, printed 0.95 ok
+Andreassen neck styloid z SD: computed 0.97, printed 0.97 ok
+Andreassen neck variance z mean: computed -0.81, printed -0.81 ok
+Andreassen neck variance z SD: computed 0.40, printed 0.40 ok
+jr13 styloid, ulna axis, without 004 and 007 mean: computed 3.23, printed 3.23 ok
+jr13 styloid, ulna axis, without 004 and 007 SD: computed 1.48, printed 1.48 ok
+neck styloid, ulna axis, without 004 and 007 mean: computed 2.30, printed 2.30 ok
+neck styloid, ulna axis, without 004 and 007 SD: computed 1.53, printed 1.53 ok
+jr13 styloid, shaft axis, MULTIS and Andreassen pooled (n 12) mean: computed 2.52, printed 2.52 ok
+jr13 styloid, shaft axis, MULTIS and Andreassen pooled (n 12) SD: computed 1.62, printed 1.62 ok
+
+## 5. The lengths' difference (M1 extents along each bone's own axis)
+  17.27, 21.87, 22.16, 15.43, 22.40, 14.68, 16.08, 16.94, 15.58
+ulna - radius, MULTIS mean: computed 18.05, printed 18.05 ok
+ulna - radius, MULTIS SD: computed 3.17, printed 3.17 ok
+ulna - radius, atlas raw: computed 17.60, printed 17.60 ok
+ulna M1, MULTIS mean: computed 266.4, printed 266.4 ok
+ulna M1, MULTIS SD: computed 25.7, printed 25.7 ok
+radius M1, MULTIS mean: computed 248.3, printed 248.3 ok
+radius M1, MULTIS SD: computed 25.6, printed 25.6 ok
+r(radius M1, ulna M1): computed 0.992, printed 0.992 ok
+
+## 6. Joint round 16
+model difference as built (atlas extents, c 3.86): computed 13.74, printed 13.74 ok
+styloid relation mean (jr13, ulna axis, n 9): computed 2.55, printed 2.55 ok
+styloid relation SD: computed 1.86, printed 1.86 ok
+s0, the atlas by the same rule: computed 0.44, printed 0.44 ok
+model difference with s at the mean: computed 15.85, printed 15.85 ok
+its z: computed -0.42, printed -0.42 ok
+olecranon relation mean: computed 29.78, printed 29.78 ok
+olecranon relation SD: computed 1.65, printed 1.65 ok
+coronoid relation mean (ulna axis): computed -2.32, printed -2.32 ok
+coronoid relation SD: computed 0.94, printed 0.94 ok
+Doornberg relation mean (MULTIS): computed -2.42, printed -2.42 ok
+Doornberg relation SD (MULTIS): computed 1.12, printed 1.12 ok
+olecranon lengthened by (span to the MULTIS mean): computed 3.53, printed 3.53 ok
+radial head moved proximally by (coronoid relation to the MULTIS mean): computed 3.40, printed 3.40 ok
+model difference with s and the olecranon both at the MULTIS means: computed 19.38, printed 19.38 ok
+its z : computed 0.69, printed 0.69 ok
+model difference with the olecranon moved alone (R24a's illustration, n 9): computed 22.78, printed 22.78 ok
+o, the olecranon's lengthening weighed against span and difference: computed 3.12, printed 3.12 ok
+difference with s and o: computed 18.97, printed 18.97 ok
+its z  : computed 0.56, printed 0.56 ok
+span z with o: computed -0.27, printed -0.27 ok
+olecranon projection with o (radial head not moved): computed 25.98, printed 25.98 ok
+its z in the MULTIS SD: computed -2.30, printed -2.30 ok
+
+196 of 196 match

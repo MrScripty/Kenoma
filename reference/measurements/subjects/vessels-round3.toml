@@ -1,0 +1,24 @@
+# Subject and method records for vessels round 3 (docs/plans/accurate-arm-baseline/reports/vessels-round3.md).
+# Schema: README.md beside this file.
+
+[oue2017]
+source = "oue2017"
+tables = ["k_oue2017_brachial_vein_pressure_area"]
+provenance = "primary"
+read = "full"
+n_subjects = 21
+n_specimens = "not recorded"
+subject_type = ["living"]
+age_y = { mean = 21.5, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 11, female = 10 }
+side = "right"
+dominance = "not recorded"
+condition = "healthy young adults at rest, thermoneutral"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Two groups: 8 men, 21.4 +/- 1.1 y, 173.4 +/- 1.4 cm, 69.6 +/- 2.0 kg, semi-recumbent (protocol 2, CON); 13 adults (3 M 10 F), 21.5 +/- 0.5 y, 162.7 +/- 4.4 cm, 53.7 +/- 5.5 kg, supine (protocol 3, Rest); means +/- SE. B-mode (8.7 MHz linear probe) cross-section of the brachial vein 5-6 cm above the elbow, traced every 4 s while an upper-arm cuff, held at 60 mmHg for 8 min, was let down at 1 mmHg/s; the cuff pressure stands for the venous pressure (halliwill1999)."
+basis = "Read in full (Methods; Figs 2A and 3A read off the figures by tools/research/vessels3/oue2017_tube_law.py), vessels round 3, 2026-11-28."

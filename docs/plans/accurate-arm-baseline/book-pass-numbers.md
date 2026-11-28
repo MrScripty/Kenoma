@@ -1397,6 +1397,18 @@ No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the defau
 - **Labs (R22c):** "Press with one finger" can read H2's numbers above.
 - **Glossary:** **held pulley** (a cylinder on a joint's axis the tendon cannot leave, so that its moment arm is the radius); **slip** (one finger's share of a muscle with tendons to several fingers).
 
+
+## From vessels round 3 (the brachial veins' calibre; the veins' tube law and channels; `reports/vessels-round3.md`)
+
+- **No chapter number moves:** no chapter describes the veins yet; the coupling to the tissue is staged off.
+- **For R18b's proposed section "Veins and collapse"** when it is written:
+  - one brachial vena comitans is 2.82 ± 0.80 mm across 5 cm above the elbow (subject-weighted, n 69: 2.7 mm in 59 cadaver sides, `shima1992`; 3.5 mm in 10 patients, `decastrosantos2019`), not the atlas's 5.35 mm;
+  - a living brachial vein's cross-section rises from 5.7 to 8.5 mm² as its pressure goes from 10 to 58 mmHg, steeply up to about 25 mmHg and then slowly (21 young adults, `oue2017`); at the resting supine pressure (11.3 mmHg, `shoemaker1999`) it is 2.73 mm across, the cadaver lumen;
+  - hanging the arm adds about 23 mmHg above the elbow and distends a vein by about a third (law 36.6 %; basilic 27 %, cephalic 42 %, `cappelletti2022`);
+  - a vein collapses as soon as the pressure outside exceeds the pressure inside: the probe pressure that shuts a forearm vein equals the venous pressure within 3.5 cmH₂O (`thalhammer2007`, abstract), which is why the deep veins are a compressible channel and not a solid;
+  - a lesson in what a model's numbers mean: the tissue solver's mean stress beside the veins (hundreds to thousands of mmHg at rest) is not the pressure a vein feels (a few mmHg), so the veins are not yet read from it.
+- **Lab idea (R18b's "raise-the-hand"):** the tube law and the blood column give each vein's calibre against the hand's height above or below the heart (`biomech::vessel::{tube_law, channel}`), instantly.
+- **Glossary** (check first): **transmural pressure**: the pressure inside a vessel less the pressure outside it; **tube law**: a vessel's lumen area against its transmural pressure.
 ## From nerves round 2 (a bed that holds each nerve; `reports/nerves-round2.md`)
 
 No chapter quotes the nerves yet. These items are for the new section that round 1 proposed (R18a section 10, "A cable that slides"):

@@ -1,0 +1,55 @@
+004 wrist: anchors [16, 17], regions joined {16: 8, 17: 8}, crop (110, 161, 229)
+   group 16+17: weakest link taken 450 HU; strongest link to a region left out 274 HU (region 8, slices 5-22)
+004 elbow: anchors [6, 0, 1], regions joined {6: 7, 0: 3, 1: 3}, crop (200, 220, 340)
+   group 0+1: weakest link taken 571 HU; strongest link to a region left out none
+   group 6: weakest link taken 407 HU; strongest link to a region left out none
+   between groups 0+1 and 6 (never joined): strongest pass 327 HU
+005 wrist: anchors [9, 10], regions joined {9: 7, 10: 7}, crop (105, 142, 198)
+   group 9+10: weakest link taken 398 HU; strongest link to a region left out none
+005 elbow: anchors [12, 1, 0], regions joined {12: 11, 1: 8, 0: 8}, crop (200, 198, 284)
+   group 1+0: weakest link taken 462 HU; strongest link to a region left out none
+   group 12: weakest link taken 499 HU; strongest link to a region left out none
+   between groups 1+0 and 12 (never joined): strongest pass 340 HU
+006 wrist: anchors [6, 7], regions joined {6: 2, 7: 2}, crop (110, 126, 165)
+   group 6+7: weakest link taken 379 HU; strongest link to a region left out none
+006 elbow: anchors [3, 1, 0], regions joined {3: 2, 1: 1, 0: 1}, crop (200, 178, 244)
+   group 1+0: weakest link taken 433 HU; strongest link to a region left out none
+   group 3: weakest link taken 563 HU; strongest link to a region left out none
+   between groups 1+0 and 3 (never joined): strongest pass 393 HU
+007 wrist: anchors [12, 18], regions joined {12: 5, 18: 5}, crop (105, 135, 186)
+   group 12+18: weakest link taken 455 HU; strongest link to a region left out none
+007 elbow: anchors [4, 1, 0], regions joined {4: 3, 1: 4, 0: 4}, crop (200, 183, 267)
+   group 1+0: weakest link taken 594 HU; strongest link to a region left out none
+   group 4: weakest link taken 636 HU; strongest link to a region left out none
+   between groups 1+0 and 4 (never joined): strongest pass 476 HU
+008 wrist: anchors [3, 10], regions joined {3: 6, 10: 6}, crop (110, 134, 187)
+   group 3+10: weakest link taken 526 HU; strongest link to a region left out 233 HU (region 1, slices 0-18)
+008 elbow: anchors [6, 1, 0], regions joined {6: 1, 1: 4, 0: 4}, crop (200, 204, 306)
+   group 1+0: weakest link taken 409 HU; strongest link to a region left out none
+   group 6: weakest link taken 627 HU; strongest link to a region left out none
+   between groups 1+0 and 6 (never joined): strongest pass 772 HU
+009 wrist: anchors [6, 14], regions joined {6: 3, 14: 3}, crop (110, 145, 208)
+   group 6+14: weakest link taken 328 HU; strongest link to a region left out none
+009 elbow: anchors [5, 1, 0], regions joined {5: 6, 1: 5, 0: 5}, crop (200, 216, 302)
+   group 1+0: weakest link taken 269 HU; strongest link to a region left out none
+   group 5: weakest link taken 562 HU; strongest link to a region left out none
+   between groups 1+0 and 5 (never joined): strongest pass 571 HU
+010 wrist: anchors [11, 12], regions joined {11: 5, 12: 5}, crop (110, 126, 145)
+   group 11+12: weakest link taken 396 HU; strongest link to a region left out none
+010 elbow: anchors [3, 1, 0], regions joined {3: 1, 1: 4, 0: 4}, crop (200, 170, 221)
+   group 1+0: weakest link taken 455 HU; strongest link to a region left out none
+   group 3: weakest link taken 679 HU; strongest link to a region left out none
+   between groups 3 and 1+0 (never joined): strongest pass 378 HU
+   between groups 1+0 and 3 (never joined): strongest pass 290 HU
+011 wrist: anchors [8, 9], regions joined {8: 4, 9: 4}, crop (110, 116, 138)
+   group 8+9: weakest link taken 407 HU; strongest link to a region left out none
+011 elbow: anchors [3, 1, 0], regions joined {3: 0, 1: 2, 0: 2}, crop (200, 165, 200)
+   group 1+0: weakest link taken 277 HU; strongest link to a region left out none
+   group 3: weakest link taken nan HU; strongest link to a region left out none
+   between groups 1+0 and 3 (never joined): strongest pass 301 HU
+012 wrist: anchors [15, 16], regions joined {15: 8, 16: 8}, crop (110, 103, 141)
+   group 15+16: weakest link taken 459 HU; strongest link to a region left out none
+012 elbow: anchors [3, 0, 1], regions joined {3: 0, 0: 1, 1: 1}, crop (200, 143, 206)
+   group 0+1: weakest link taken 636 HU; strongest link to a region left out none
+   group 3: weakest link taken nan HU; strongest link to a region left out none
+   between groups 0+1 and 3 (never joined): strongest pass 256 HU

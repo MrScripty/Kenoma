@@ -24,8 +24,9 @@ What is done to each surface (each step is recorded per file in manifest.json an
    toward the wrist, the origin kept; the deep brachial artery (DEEP_BRACHIAL) is thinned and cut back to its
    measured length and capped (vessels round 2, owner decision 2026-11-27);
 4. the venae comitantes the atlas draws inside or away from their artery (the medial brachial, radial and ulnar
-   veins) are moved beside it (VENAE), each cross-section translated as a whole, so size and shape are kept; the
-   junctions with the other veins are held in place;
+   veins) are moved beside it (VENAE), each rebuilt as a round tube of its own station areas; the junctions with
+   the other veins are held in place. The medial brachial vein's station areas are scaled to the measured
+   brachial vein (BRACHIAL_VEIN; vessels round 3, research beats the atlas);
 5. the second vena comitans of each deep artery, which the atlas lacks, is generated as a tube of its measured
    diameter on the artery's other side (VENAE), joining the first at its upper end.
 
@@ -134,10 +135,52 @@ DEEP_BRACHIAL = {
 #   radial: the circle of leclerc2026's mean area over the three sites, for the side it lies on;
 #   ulnar: the smaller of the two, 1.0 mm (larger 1.2 mm; ulnar artery 2.0 mm; yamakawa2023, abstract, 24 living
 #     patients 27-79 y; the only ulnar measurement found; abstract-only input on the gap list);
-#   brachial: 3.0 mm, the mean of the two full-text measurements: 2.5 +/- 0.8 mm (cadaver, shima1992, full) and
-#     3.5 +/- 0.77 mm (10 living haemodialysis patients, duplex, decastrosantos2019, full) (derived). The healthy
-#     volunteers' median 2.8 mm (kadiwar2021, preprint abstract, n = 63) lies between them.
+#   brachial: BRACHIAL_VEIN's pooled mean (below), the same as the first vein's size at the measured site.
 # A diameter measured at one site is held constant along the vein (judgement).
+#
+# Brachial venae comitantes (vessels round 3, reports/vessels-round3.md section 1). Research beats the atlas: the
+# atlas's single medial brachial vein is 5.35 mm (median of stations) against every measurement of one brachial
+# vein. The two full-text measurements, with their subjects:
+#   shima1992 (full; Table 4 read from the page image): 52 cadavers (43 M 9 F, 19-95 y, mean 62.3 y), embalmed
+#     (10 % formalin through the femoral artery, then 70 % alcohol); 31 bodies, 59 sides measured. Each vein was
+#     opened, a 2-3 mm ring cut, its inner circumference measured under a stereo microscope and the lumen
+#     diameter taken as circumference / pi. Brachial vena comitans 5 cm above the epicondylar line (site A'):
+#     2.7 +/- 0.8 mm right, 2.7 +/- 0.7 mm left; on the epicondylar line (C'): 2.6 +/- 0.9 and 2.5 +/- 0.9 mm;
+#     1 cm above the radial-ulnar division (H): 2.5 +/- 0.9 and 2.5 +/- 0.8 mm (the value vessels round 2 quoted).
+#     The sides' split of the 59 is not printed, so the two sides' SDs are pooled with equal weight (0.75 mm).
+#   decastrosantos2019 (full): 10 living haemodialysis patients (6 M 4 F, 8-74 y, mean 37.5 y), preoperative
+#     colour duplex mapping; posture, tourniquet and level not reported; 3.5 +/- 0.77 mm (Table 2, where the row
+#     is labelled "recipient vein"). Patients chosen for brachial vein transposition, so possibly the larger veins.
+# The default is the subject-weighted mean of the measured distribution, 2.82 mm (pooled SD with the
+# between-study spread 0.80 mm) (derived), set at shima1992's site A' (5 cm above the epicondylar line, measured
+# here along z: the atlas arm hangs extended). The healthy volunteers' median 2.8 mm (kadiwar2021, preprint
+# abstract, n = 63) agrees; it is a cross-check, not an input. A cadaver circumference over pi is the round
+# lumen at the vein's own perimeter, which a living vein at its supine pressure also fills (it is round above
+# a transmural pressure of a few mmHg; the tube law of reports/vessels-round3.md section 2), so the two kinds of
+# measurement are pooled as one quantity: the lumen of the round vein (judgement). The atlas vein is scaled
+# by one factor, so it keeps its own widening toward the axilla (judgement; only shima1992's three distal
+# sites are measured, and they widen proximally too).
+BRACHIAL_VEIN = {
+    "studies": (
+        {"source": "shima1992", "mean_mm": 2.7, "sd_mm": math.sqrt(0.5 * (0.8 ** 2 + 0.7 ** 2)), "n": 59},
+        {"source": "decastrosantos2019", "mean_mm": 3.5, "sd_mm": 0.77, "n": 10},
+    ),
+    "site_above_epicondyles_mm": 50.0,
+    "cross_check": {"source": "shima1992", "site": "on the epicondylar line (C')", "mean_mm": 2.55,
+                    "sd_mm": 0.9},
+}
+
+
+def pooled(studies):
+    """The subject-weighted mean and SD of several studies' means and SDs (the SD includes the spread between
+    their means)."""
+    n = sum(st["n"] for st in studies)
+    mean = sum(st["n"] * st["mean_mm"] for st in studies) / n
+    ss = sum((st["n"] - 1) * st["sd_mm"] ** 2 + st["n"] * (st["mean_mm"] - mean) ** 2 for st in studies)
+    return mean, math.sqrt(ss / (n - 1)), n
+
+
+BRACHIAL_VEIN_MM, BRACHIAL_VEIN_SD_MM, BRACHIAL_VEIN_N = pooled(BRACHIAL_VEIN["studies"])
 VENA_GAP_MM = 0.1
 VENA_BLEND_MM = 25.0       # length over which a moved vein returns to the atlas course at a junction (judgement)
 VENA_SMOOTH_MM = 10.0      # moving-average window of the displacement along a moved vein (judgement)
@@ -156,8 +199,9 @@ LECLERC_DEPTH = {
 }
 VENAE = (
     {"artery": "FJ2271", "vein": "FJ2341", "name": "brachial",
-     "second_diameter_mm": {"medial": 3.0, "lateral": 3.0},
-     "second_sources": ["shima1992", "decastrosantos2019"], "depth_mm": None},
+     "second_diameter_mm": {"medial": BRACHIAL_VEIN_MM, "lateral": BRACHIAL_VEIN_MM},
+     "second_sources": ["shima1992", "decastrosantos2019"], "depth_mm": None,
+     "first_size": BRACHIAL_VEIN},
     {"artery": "FJ2294", "vein": "FJ2296", "name": "radial",
      "second_diameter_mm": {s: circle_d(sum(a) / 3.0) for s, a in LECLERC_AREAS.items()},
      "second_sources": ["leclerc2026"], "depth_mm": LECLERC_DEPTH},
@@ -1086,8 +1130,9 @@ def correct_sizes(stages, site_z):
                                                          (b["V"], b["F"], b["line"], b["prof"]))
     st["steps"].append(desc)
     st["corrections"]["size_correction"] = corr
-    for st in stages.values():
-        if not st["corrections"]:
+    sized_later = {spec["vein"] for spec in VENAE if spec.get("first_size")}   # by place_venae
+    for fid, st in stages.items():
+        if not st["corrections"] and fid not in sized_later:
             st["steps"].append("size unchanged (no measurement shows it wrong; see "
                                "comparison_with_measurements)")
     for fid in [CEPHALIC["file"], DEEP_BRACHIAL["file"], *WRIST_TAPER]:
@@ -1096,6 +1141,31 @@ def correct_sizes(stages, site_z):
 
 def geo_of(st):
     return (st["V"], st["F"], st["line"], st["prof"])
+
+
+def size_first_vein(prof, size):
+    """The station profile of an atlas vena comitans scaled by one factor so that the mean station diameter within
+    5 mm of the measured site's height is the pooled measured mean. Returns the profile and the record."""
+    L = landmarks()
+    epi_z = 0.5 * (L[("humerus", "medial_epicondyle")][2] + L[("humerus", "lateral_epicondyle")][2])
+    site_z = epi_z + size["site_above_epicondyles_mm"]
+    near = [d for _, p, d in prof if abs(p[2] - site_z) <= 5.0]
+    if not near:
+        sys.exit("the brachial vein has no station within 5 mm of the measured site")
+    before = sum(near) / len(near)
+    k = BRACHIAL_VEIN_MM / before
+    ds = sorted(d for _, _, d in prof)
+    record = {
+        "site": f"{size['site_above_epicondyles_mm']:.0f} mm above the epicondylar line (shima1992's site A')",
+        "atlas_at_site_mm": round(before, 4), "atlas_median_mm": round(ds[len(ds) // 2], 4),
+        "target_mm": round(BRACHIAL_VEIN_MM, 4), "target_sd_mm": round(BRACHIAL_VEIN_SD_MM, 4),
+        "subjects": BRACHIAL_VEIN_N,
+        "studies": [{key: (round(v, 4) if isinstance(v, float) else v) for key, v in st.items()}
+                    for st in size["studies"]],
+        "scale": round(k, 6),
+        "how": "one scale on every station diameter, so the atlas's widening toward the axilla is kept (judgement)",
+    }
+    return [(s, p, d * k) for s, p, d in prof], record
 
 
 def place_venae(stages):
@@ -1110,7 +1180,12 @@ def place_venae(stages):
         other = "lateral" if side > 0 else "medial"
         depth = spec["depth_mm"][own] if spec["depth_mm"] else 0.0
         joined_by = [geo_of(stages[f]) for f in veins if f != spec["vein"]]
-        path, radii, moved = relocate_vein(vein["line"], vein["prof"], geo_of(art), side, depth, joined_by)
+        prof, sized = vein["prof"], None
+        if spec.get("first_size"):
+            prof, sized = size_first_vein(vein["prof"], spec["first_size"])
+            sized["sources"] = spec["second_sources"]
+            vein["corrections"]["size_correction"] = sized
+        path, radii, moved = relocate_vein(vein["line"], prof, geo_of(art), side, depth, joined_by)
         vein["V"], vein["F"] = sweep_tube(path, radii)
         vein["steps"].append(
             f"moved beside the {spec['name']} artery on its {own} side ({moved['largest_move_mm']:.1f} mm at most, "
@@ -1118,7 +1193,11 @@ def place_venae(stages):
             f"each station, along a course beside the artery's outer wall (gap {VENA_GAP_MM} mm) "
             + (f"with its centre {depth:+.2f} mm behind the artery's (leclerc2026)" if spec["depth_mm"] else
                "level with it") + f", fading back to the atlas's course within {VENA_BLEND_MM:.0f} mm of its "
-            "junctions; its size is the atlas's")
+            "junctions; "
+            + (f"its station areas scaled by {sized['scale'] ** 2:.4f} (diameter x {sized['scale']:.4f}) so that it "
+               f"measures {sized['target_mm']:.2f} mm {sized['site']}, the subject-weighted mean of "
+               f"{', '.join(sized['sources'])} (reports/vessels-round3.md section 1)"
+               if sized else "its size is the atlas's"))
         moved["sources"] = ["leclerc2026", "santos2011"]
         vein["corrections"]["position_correction"] = moved
         restage(vein)
@@ -1250,14 +1329,20 @@ def comparisons(geo):
         "maximum diameter 4.4 +/- 1.1 mm at the elbow (n 20; veins flattened, so the area-equivalent is smaller)",
         "mukai2020 (full)", f"{within(mc, 3.3, 5.5)} 4.4 +/- 1.1 mm; not corrected")
     vm, vlo, vhi = interior("FJ2341")
-    row("diameter", "medial brachial vein (one of the pair), median of stations",
-        f"{vm:.2f} mm (range {vlo:.2f}-{vhi:.2f})",
-        "one brachial vein: 2.5 +/- 0.8 mm (cadaver); 3.5 +/- 0.77 mm (10 living haemodialysis patients, duplex); "
-        "median 2.8 mm (63 healthy volunteers, preprint)",
+    va, _ = d_near_z("FJ2341", epi[2] + BRACHIAL_VEIN["site_above_epicondyles_mm"])
+    row("diameter", "medial brachial vein (one of the pair) 5 cm above the epicondylar line (after correction)",
+        f"{va:.2f} mm (median of stations {vm:.2f}, range {vlo:.2f}-{vhi:.2f})",
+        f"subject-weighted mean {BRACHIAL_VEIN_MM:.2f} +/- {BRACHIAL_VEIN_SD_MM:.2f} mm (n {BRACHIAL_VEIN_N}): "
+        "2.7 +/- 0.75 mm at this site (59 cadaver sides, circumference / pi); 3.5 +/- 0.77 mm (10 living "
+        "haemodialysis patients, duplex, site not reported); median 2.8 mm (63 healthy volunteers, preprint)",
         "shima1992 (full); decastrosantos2019 (full); kadiwar2021 (preprint abstract)",
-        f"{'above' if vm > 3.5 + 0.77 else 'within'} every measurement; not corrected: the owner left it on "
-        "2026-11-27, when only an abstract and a preprint disputed it; the two full-text measurements found in "
-        "vessels round 2 are new evidence, put to the owner")
+        f"set to {BRACHIAL_VEIN_MM:.2f} mm (research beats the atlas; it was 5.35 mm, median of stations)")
+    cc = BRACHIAL_VEIN["cross_check"]
+    vc, _ = d_near_z("FJ2341", epi[2])
+    row("diameter", "medial brachial vein on the epicondylar line (after correction)", f"{vc:.2f} mm",
+        f"{cc['mean_mm']} +/- {cc['sd_mm']} mm (59 cadaver sides, both sides' means)", "shima1992 (full)",
+        f"{within(vc, cc['mean_mm'] - cc['sd_mm'], cc['mean_mm'] + cc['sd_mm'])} {cc['mean_mm']} +/- "
+        f"{cc['sd_mm']} mm (a check, not fitted)")
     for k, cm_ in enumerate((20.0, 40.0, 60.0)):
         rv, _ = d_near_z("FJ2296", sty_z + cm_)
         area, sd = LECLERC_AREAS["medial"][k], (0.98, 0.84, 0.85)[k]
@@ -1461,13 +1546,15 @@ def build(src_dir):
     manifest = {
         "schema_version": "1.0",
         "description": "Interim arm vessel surfaces repaired from BodyParts3D release 4.0 (watertight, one piece "
-                       "each; cephalic vein, radial and ulnar arteries at the wrist and the deep brachial artery "
-                       "resized to measured calibre and length; the venae comitantes moved beside their arteries "
-                       "and the second of each pair generated, VC_*). The arm volume reads centrelines.json "
+                       "each; cephalic vein, radial and ulnar arteries at the wrist, the deep brachial artery and "
+                       "the brachial venae comitantes resized to measured calibre and length; the venae comitantes "
+                       "moved beside their arteries and the second of each pair generated, VC_*). The arm volume "
+                       "reads centrelines.json "
                        "(crates/arm_volume/src/bundles.rs); the solver does not use them yet (roadmap step 10).",
         "generated_by": TOOL,
         "report": "docs/plans/accurate-arm-baseline/reports/vessels-geometry-interim.md; "
-                  "docs/plans/accurate-arm-baseline/reports/vessels-round2.md",
+                  "docs/plans/accurate-arm-baseline/reports/vessels-round2.md; "
+                  "docs/plans/accurate-arm-baseline/reports/vessels-round3.md",
         "licence": "CC-BY-4.0 (adaptation of BodyParts3D release 4.0; see ../LICENSE-AND-ATTRIBUTION.md)",
         "attribution": ATTRIBUTION,
         "changes_notice": "Modified from the original: see `repairs` per file; the VC_* files are generated along "

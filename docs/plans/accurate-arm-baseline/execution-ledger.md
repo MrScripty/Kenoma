@@ -2111,6 +2111,18 @@ Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, st
   - clippy clean; `arm_builder --check` passes; sources 2,085 ok; book built; labcheck 109, 0 failed.
 - **For the owner:** the order of angle-dependent moment arms, the network and the handle; the intrinsics' specific tension; the flexor totals; keeping the digit meshes in git.
 
+
+## 2026-11-28 — Vessels round 3 (lane V3): the brachial veins' calibre; veins as compressible channels
+
+On `worktree-agent-aee709d12f69677f8` (base `66e76ca0`, fast-forwarded to `30e637fb`, merged with `248d9ec8`). Report: `reports/vessels-round3.md`. One helper agent searched the venous tube-law and arm-vein literature.
+
+- **Brachial veins (lead's decision, research beats the atlas):** both venae comitantes set to 2.82 ± 0.80 mm (subject-weighted, n 69) 5 cm above the epicondylar line: `shima1992` 2.7 mm (59 embalmed sides, circumference / π; Tables 1 and 4 read from the page images this round; vessels round 2's 2.5 mm was site H below the elbow) and `decastrosantos2019` 3.5 mm (10 patients). Was 5.35 mm (atlas, median) and 3.0 mm (generated). The atlas vein scaled by one factor (keeps its widening to the axilla); 2.25 mm on the epicondylar line against 2.55 ± 0.9 (check, within). `repair_bp3d_vessels.py --check` 20 files match (run twice, before and after the merge). `centrelines.json` changed for the brachial pair: the volume must be rebuilt after F0.
+- **Tube law (`biomech::vessel::tube_law`):** distension read off `oue2017` (brachial vein, 21 young adults, 10–58 mmHg; `tools/research/vessels3/oue2017_tube_law.py --check`), pooled by subjects, `A₀ + ΔA tanh(p/p_c) + c_s p`, rms 0.031 mm²; collapse Shapiro −3/2 with K_p 0.084 mmHg from `thalhammer2007` (abstract). Validations: the resting supine lumen 2.73 mm against `shima1992`'s 2.7 ± 0.75 (pass); hanging the arm +36.6 % against basilic +27.2 % and cephalic +41.8 % (`cappelletti2022`, pass); the 60–180 mmHg leads (`kolegard2009`, `kolegard2011`, abstracts) fail (3 % against 14 ± 5 %; 9 % against 23 %).
+- **Channels (`biomech::vessel::channel`, `biomech_arm::veins`):** six venae comitantes as stations at posture's venous pressure plus the blood column, less the tissue's pressure read one way from a solved state; `veins=channels|off`. **Measured on the tissue elbow (8 mm, rest and flexors 0.3): the solver's recovered pressure at the veins is −2,300 to +240 mmHg at rest and −7,900 to +390 at 0.3; the wall contact pressure is zero but for one vein with MPa spikes against bone. Not a vein's pressure, so the coupling is staged off (default `off`).** Design for after F0 (vein channel label and wall faces in the volume; normal-pressure read; two-way load as a hook in `coupled.rs`, P20's): report section 4. No solver or volume file touched.
+- **Registered:** `oue2017`, `halliwill1999`, `thalhammer2007`, `lotti2024`, `toro2022`, `kolegard2009`, `bassez2001`, `drzewiecki1997` (Crossref-checked); `shima1992`, `decastrosantos2019` notes updated; subject record `subjects/vessels-round3.toml`; register `code.toml` (8 entries) and `gaps.toml` rank 22.
+- **Data requests (listed, not sent):** `bassez2001` (high); Drzewiecki, Shapiro, Wesly; Thalhammer and Shoemaker in full; Kölegård 2009/2011; the Oue group's numbers; an ultrasound study of the deep veins in contraction and collapse.
+- **Checks:** vessel generator --check 20/20 (twice); oue2017 digitisation --check; vessel 21/21 and veins 3/3 unit tests; workspace (release, after the merge) 1,370 passed and **33 failed** (arm_part 9, joints 6, arm_catchup 5, atlas_forearm 4, hand_h2 3, nerves 3, arm, atlas_shoulder, interfaces_remesh 1 each; none reads a vessel file or the new modules; brief expected about 28, the difference from the lanes merged since); clippy clean; `arm_builder --check` passes; sources 2,093 ok; book built; labcheck 109, 0 failed. Not run: `arm_volume -- --check` (differs until F0 rebuilds the volume on the new centrelines). After a second merge (`69e8ce15`, nerves round 2) the `nerves` binary passes 13/13 and the `biomech_arm` lib 61/61 (30 failures expected to remain; workspace not re-run).
+- **Book items:** `book-pass-numbers.md`, "From vessels round 3" (no chapter number moves).
 ## 2026-11-27 — Nerves round 2 (lane N): a bed that holds each nerve
 
 On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-baseline` merged at `248d9ec8`, and the nerve values re-measured). Report: `reports/nerves-round2.md`. One helper agent registered R23a's sources.
@@ -2168,3 +2180,32 @@ Branch `worktree-agent-a6fdab4a7a35f56b2`. The lead's brief of 2026-11-27 (re-tu
 - **Checks:** see the report, section 6.1.
 - **Book items:** `book-pass-numbers.md`, "From joint round 16".
 - **For the owner:** a DRUJ cartilage contact on the lax joint's slides; whether the CT's sub-cartilage spaces are artefacts; Doornberg's full text; Roth's released secant.
+
+## 2026-11-28 — R24b (research lane): the elbow end and the distal ends on nine MULTIS donors
+
+Branch `worktree-agent-ab5c5bf6c0fa04667`. Research only; no model code changed. Report: `reports/r24b-multis-elbow-wrist.md`; scripts `tools/research/r24b/`.
+
+- **Data:**
+  - Fetched the owner-approved elbow and wrist CT slabs of MULTIS donors 004 and 008–012: 975 MB, sha256 manifest `manifest_slabs.json`.
+  - Terms re-read: CC BY 4.0, no added restrictions.
+  - The lead's widened scope (the whole-arm CT and MRI, 7.6 GB) was refused by the session's permission check. `fetch_full.py` is ready for the owner to approve.
+- **Segmentation:**
+  - Why R24a's distal ends failed: the osteopenic epiphyses fragment above 550 HU, and each piece was kept as a bone of its own.
+  - Replaced by a seeded watershed on intensity with pass merging, a slice-wise radius–ulna split and three-way hole filling. All nine elbows and wrists were checked by eye.
+  - It reproduces R24a's olecranon readings on 005–007 within 0.8 mm.
+- **Elbow end, n 9 (4 F, 5 M, 39–65 y):**
+  - olecranon projection 29.78 ± 1.65 mm, with no age trend (r 0.04); the atlas reads 22.86 (−4.2 SD);
+  - olecranon-to-coronoid span 27.46 ± 1.52 (atlas 23.93);
+  - coronoid against the head's top −2.32 ± 0.94 (atlas +1.07; rotation-dependent);
+  - Doornberg's plane −2.42 ± 1.12, against his +0.8.
+- **Distal ends:**
+  - R24a's styloid comparison was unlike (atlas along the forearm axis, CT along the radius's axis).
+  - Along the ulna's own axis, MULTIS reads 2.55 ± 1.86 mm and the atlas 0.44, so the relation holds at about 2.1 mm.
+  - Variance −1.13 ± 2.68; radial styloid beyond the rim 7.23 ± 1.60. MULTIS's own ulna − radius is 18.05 ± 3.17.
+- **For joint round 16:**
+  - difference SD 3.17;
+  - styloid relation 2.55 ± 1.86 with s0 0.44;
+  - a free olecranon unknown against the span relation 27.46 ± 1.52 (expected o ≈ 3.1 mm, difference +0.56 SD);
+  - `head_coronoid` unchanged until Doornberg's full text settles the rule.
+- **Registry:** `mariotti2004`, `baxi2025` (new); `multis-simtk` and `doornberg2006` notes extended.
+- **Checks:** `check_r24b.py` 196/196; `manifest.py` 12/12; `sources.py check` ok.
