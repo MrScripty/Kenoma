@@ -62,6 +62,8 @@
 
 **Head of the radius** — the short drum at the upper end of the radius, whose dished top sits against the capitellum.
 
+**Hounsfield unit (HU)** — the scale on which CT records how strongly each voxel absorbs X-rays: water is 0 and air −1000 by definition, and bone is brighter, from a few hundred to over a thousand.
+
 **Hyperextension** — straightening a joint past 0°; this book writes the angle beyond straight as a positive number.
 
 **Isometric (of a ligament bundle)** — said of a ligament bundle whose length does not change as the joint moves.

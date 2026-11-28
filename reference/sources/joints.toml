@@ -433,12 +433,12 @@ notes = "RCL and annular ligament footprints are in the full text - NOT READ"
 [frangiamore2018]
 citation = "Frangiamore SJ, Moatshe G, Kruckeberg BM, Civitarese DM, et al. Qualitative and Quantitative Analyses of the Dynamic and Static Stabilizers of the Medial Elbow: An Anatomic Study. Am J Sports Med 2018;46:687-694."
 doi = "10.1177/0363546517743749"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29266961%20AND%20SRC:MED&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-13"
-licence = "not stated in what was read"
-licence_class = "unknown"
-notes = "Values read from it are in reference/joints: ligaments.csv."
+url = "https://drrobertlaprademd.com/wp-content/uploads/2018/03/qualitative-quantitative-analyses-dynamic-static-stabilizers-medial-elbow.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "copyright SAGE (the author's own posting of the published PDF, on a co-author's site; a lawful copy under the owner's 2026-11-16 rule); numbers only"
+licence_class = "closed"
+notes = "Values read from it are in reference/joints: ligaments.csv. R36a (2026-11-28): read in full (Methods, Results, Tables 2-6; the PDF prints minus signs as '2', e.g. '-8.5 (210.0 to 26.9)' is -8.5 (-10.0 to -6.9)). 10 non-paired fresh-frozen male elbows, 54.1 y (42-64); Romer digitiser in a humeral frame (long axis, anterior, lateral); the elbow angle at digitising is not stated, so only the 'Total' distances to ulnar landmarks are frame-independent. Mean (95 % CI). Table 2: anterior bundle ulnar 66.4 (54.0-78.7), humeral 17.0 (14.9-19.1) mm2, length 21.5 (20.0-23.0) mm; posterior bundle ulnar 18.5 (13.6-23.4), humeral 17.6 (14.7-20.6) mm2, length 15.0 (13.5-16.5) mm; oblique bundle 13.9 mm long, anterior ulnar 15.9 and posterior ulnar 16.1 mm2. Table 3 (from the medial epicondyle, total / anterior / proximal / lateral): AB 12.9 (11.4-14.5) / 5.5 / -8.5 / 7.8 mm; PB 12.5 (11.2-13.7) / 2.4 / -7.2 / 9.5 mm; its row 'PBUCL from centre of ABUCL 21.5 mm' repeats the AB's length and is probably an error (the mean components put the two centres 3.8 mm apart; R36a arithmetic). Table 5 (ulnar landmarks to the PB ulnar centre, totals): sublime tubercle 24.7 (22.8-26.6), joint line 6.4 (4.1-8.8), ulnar ridge 25.9 (23.9-27.9), coronoid 31.8 (30.2-33.4), olecranon tip 15.2 (11.4-18.9) mm; AB ulnar centre 2.5 (1.3-3.7) mm from the sublime tubercle and 7.3 (6.1-8.5) from the joint line. Table 6: PB ulnar centre 26.2 (24.2-28.2) mm from the AB ulnar centre. The only full-text coordinates of the posterior bundle's ulnar footprint located (gap 11) and a second full-text measurement of the AB origin (gap 19). ikezu2020's compilation of it (register ligament.toml, mcl_posterior_bundle footprints) swaps the PB's humeral and ulnar areas. Copy in local/research-data/r36a/helper-r36a-lig/ (not committed)."
 
 [hackl2016]
 citation = "Hackl M, Bercher M, Wegmann K, Muller LP, Dargel J. Functional anatomy of the lateral collateral ligament of the elbow. Arch Orthop Trauma Surg 2016;136:1031-1037."
@@ -746,7 +746,7 @@ read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
 licence_class = "unknown"
-notes = "the only elbow cartilage material-property source found; numbers NOT READ"
+notes = "the only elbow cartilage material-property source found; full text closed (the Cyprus University of Technology record marks it closed access). R40a (2026-11-28): its numbers second-hand through sverrisdottir2019 (read in full): biphasic creep indentation of the capitellum and radial head of fresh cadaveric elbows, average aggregate modulus 0.8 MPa and Poisson's ratio 0.07 (equilibrium, drained), thickness 1.14 +/- 0.29 mm; capitellum and radial head differ significantly. n, ages, permeability and per-site values not found in any open text (data-requests.md section 1.R40a)."
 
 [graichen2000]
 citation = "Graichen H, Springer V, Flaman T, Stammberger T, Glaser C, Englmeier KH, Reiser M, Eckstein F. Validation of high-resolution water-excitation magnetic resonance imaging for quantitative assessment of thin cartilage layers. Osteoarthritis Cartilage 2000;8(2):106-114."

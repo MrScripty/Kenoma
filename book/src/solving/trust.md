@@ -142,6 +142,7 @@ The lab opens with steps of 20 ms. Each press of **Step** halves the step and co
 - **How uncertain the inputs are.** The checks above take the model's inputs as given. A muscle's strength and a tendon's slack length are themselves measurements with a spread, and that spread passes through the model into its results. Following it through is a study of its own ([Thacker et al. 2004, section 4.4](../appendix/sources.md#thacker-2004)); [What the model leaves out](../arm/limits.md) lists what is known to matter for the arm.
 - **Experiments made for the purpose.** The measurements used here were found in the literature. An experiment designed to test a model records everything the model needs as input, on the same person ([Thacker et al. 2004, section 4.3](../appendix/sources.md#thacker-2004)).
 - **Other people.** One model of one arm is compared with groups of other people. [Fitting the arm to a person](../arm/scaling.md) is about closing that gap.
+- **How far two runs may differ.** Halving the step checks a stepping rule; it does not say how much a whole run moves when a solver setting changes by a negligible amount. [When two runs disagree](two-runs.md) measures that spread on the arm's curl.
 
 ## Summary
 
@@ -151,4 +152,4 @@ The lab opens with steps of 20 ms. Each press of **Step** halves the step and co
 - Published measurements are the only check against a body. The arm model matches most of them within the spread of people and misses some, and a measurement used to set one of the model's numbers no longer counts as a check.
 - Halving the step should divide a rule's error by two to the power of its order. It is a check anyone can run.
 
-**Next:** games and films use far cheaper methods than these; what does each of them give when it is run to the end? [Fast methods and what they converge to](fast-methods.md).
+**Next:** a solver can be verified and still give two runs that disagree. How large a difference is the model's own spread? [When two runs disagree](two-runs.md).

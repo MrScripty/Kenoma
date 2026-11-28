@@ -1,0 +1,295 @@
+# Research lane R38a (2026-11-28): the muscle model's constructed constants: excitation-to-force
+# timing, force-velocity, in vivo tendon strain and the relaxed muscles' shear modulus
+# (docs/plans/accurate-arm-baseline/reports/r38a-muscle-constants.md). Format: see
+# reference/sources/README.md. "R38a helper" marks what the lane's one research helper read; its
+# downloads are in local/research-data/r38a-helper/, the lane's in local/research-data/r38a/
+# (neither committed). Upgraded in place rather than added here: loren1995 (measurements.toml,
+# now full) and srinivasan2007 (muscle-models.toml, now full).
+
+# --- Excitation-to-force timing
+
+[hug2011]
+citation = "Hug F, Gallot T, Catheline S, Nordez A (2011). Electromechanical delay in biceps brachii assessed by ultrafast ultrasonography. Muscle & Nerve 43(3):441-443."
+doi = "10.1002/mus.21948"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1002/mus.21948&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract (Europe PMC; the HAL copy is behind a bot check). 9 subjects, electrically evoked biceps contractions, ultrafast ultrasound over the belly and the myotendinous junction: onset of fascicle motion 5.57 +/- 1.37 ms and of junction motion 5.47 +/- 1.38 ms after the stimulus, electromechanical delay about 10 ms. Sex and age not in the abstract. A second biceps series beside lacourpaille2013 (11.1 +/- 1.7 ms; fascicle onset 3.9 ms)."
+
+[behrens2019]
+citation = "Behrens M, Husmann F, Mau-Moeller A, Schlegel J, Reuter EM, Zschorlich VR (2019). Neuromuscular properties of the human wrist flexors as a function of the wrist joint angle. Frontiers in Bioengineering and Biotechnology 7:181."
+doi = "10.3389/fbioe.2019.00181"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6713036/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML). 18 recreationally active right-handed men, 26.8 +/- 3.8 y, 183.7 cm, 84.8 kg; left forearm; median-nerve stimulation near the cubital fossa, wrist at -30 (extension), 0 and +30 deg (flexion). Table 1 (mean +/- SD): electromechanical delay of single twitches 9.04 +/- 0.82, 9.80 +/- 1.03, 11.61 +/- 2.65 ms (extension, neutral, flexion); twitch contraction time (torque onset to peak) single 68.2 +/- 5.3, 67.3 +/- 5.3, 63.4 +/- 8.5 ms, potentiated single 56.6 +/- 6.2, 53.6 +/- 5.0, 51.8 +/- 9.0 ms, 100 Hz doublet 77.1, 73.0, 71.9 ms; half-relaxation single 63.2 +/- 9.9, 57.6 +/- 7.7, 52.0 +/- 6.9 ms, potentiated 50.3, 44.8, 41.7 ms; peak twitch torque single 1.58, 1.25, 0.98 N m; maximal voluntary torque 16.1, 19.2, 18.5 N m. The forearm's evoked twitch timing (R38a section 1)."
+
+[potvin2004]
+citation = "Potvin JR, Brown SHM (2004). Less is more: high pass filtering, to remove up to 99% of the surface EMG signal power, improves EMG-based biceps brachii muscle force estimates. Journal of Electromyography and Kinesiology 14(3):389-399."
+doi = "10.1016/j.jelekin.2003.10.005"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15094152&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. 25 subjects, rapid static anisotonic biceps contractions, biceps force estimated from wrist force; an EMG-to-force processing chain optimised per trial. A search snippet of the full text (not read) gives an optimal low-pass cut-off of 1.6 Hz on the rectified EMG for one trial: a lead for the whole excitation-to-force lag, not an activation constant."
+
+[desplenter2018]
+citation = "Desplenter T, Trejos AL (2018). Evaluating muscle activation models for elbow motion estimation. Sensors 18(4):1004."
+doi = "10.3390/s18041004"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5948752/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML). 6 healthy adults (3 M, 3 F, 21-26 y), surface EMG of biceps and triceps long head, elbow motion in a brace; seven activation models optimised to the motion. States that elbow-muscle activation and deactivation time constants of 5-40 ms and 20-70 ms are listed in the literature (second-hand; its own fitted constants are not tabulated). No measured constant; recorded so that the range is not taken for one."
+
+# --- Force-velocity
+
+[lionikas2006]
+citation = "Lionikas A, Li M, Larsson L (2006). Human skeletal muscle myosin function at physiological and non-physiological temperatures. Acta Physiologica 186(2):151-158."
+doi = "10.1111/j.1748-1716.2005.01516.x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16497192&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. Single-fibre in vitro motility of myosin from human fibres typed by MyHC (type I n 9, IIa 6, IIax 4, I/IIa 1) at 15, 20, 25, 30 and 35 C. Q10 over 15-35 C: type I 2.09 +/- 0.12, IIa 1.85 +/- 0.08, IIax 1.60 +/- 0.04; activation energy 54.5, 45.4, 34.7 kJ/mol. The type I to IIax speed ratio falls from 7.5 at 15 C to 2 at 35 C. Donors' sex and age not in the abstract. A motility speed, not a fibre Vmax: one of R38a's three ways of carrying degens2025's 15 C fibre velocities to 37 C (the low one)."
+
+[deruiter2000]
+citation = "De Ruiter CJ, De Haan A (2000). Temperature effect on the force/velocity relationship of the fresh and fatigued human adductor pollicis muscle. Pflugers Archiv 440(1):163-170."
+doi = "10.1007/s004240000284"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10864011&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. Electrically activated human adductor pollicis in vivo after 20 min forearm immersion; muscle temperatures 37.1, 31.4, 25.6 and 22.2 C. Q10 of the maximal rates of force development and relaxation about 2.0 between 37.1 and 25.6 C and about 3.5 below 25.6 C; the Q10 of the maximal shortening velocity and of the velocity of peak power 'similar to those of the isometric speed parameters'; isometric force at 22.2 C 79.3 +/- 2.9 % of that at 37.1 C. Subjects not in the abstract. The in vivo temperature coefficient R38a uses (the middle of its three ways); the full text would give the Vmax and a/F0 values by temperature (data request)."
+
+[chow1999]
+citation = "Chow JW, Darling WG (1999). The maximum shortening velocity of muscle should be scaled with activation. Journal of Applied Physiology 86(3):1025-1031."
+doi = "10.1152/jappl.1999.86.3.1025"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10066719&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. Quick-release force-velocity of the wrist flexors of 4 subjects at 20-100 % of maximal activation; Hill's equation fitted well at each level and shortening velocity fell with activation; a Vmax scaled with activation differed significantly from a constant Vmax. The model keeps one Vmax at every activation (book chapter force-velocity.md, 'What this model leaves out')."
+
+[kubo2023]
+citation = "Kubo K (2023). Maximal fascicle shortening velocity measurements in human medial gastrocnemius muscle in vivo. Physiological Reports 11(1):e15541."
+doi = "10.14814/phy2.15541"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9810790/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML). 14 healthy men, 29.4 +/- 6.9 y, 172.7 cm, 69.3 kg; ultrasound at 125 Hz of medial gastrocnemius fascicles during maximal voluntary plantar flexion against a dynamometer driven at 300-1000 deg/s. Near-unloaded at 678.6 +/- 147.7 deg/s: exerted torque 1.4 +/- 1.3 N m, maximal fascicle shortening velocity 251.0 +/- 40.5 mm/s (mean over the analysed range); quotes hauraix2015's 294 mm/s mean and 340 mm/s instantaneous. Fascicle length is not printed in the text read, so no per-L0 value. A leg muscle, voluntary: a lead on in vivo whole-muscle Vmax at body temperature."
+
+[dudley1990]
+citation = "Dudley GA, Harris RT, Duvoisin MR, Hather BM, Buchanan P (1990). Effect of voluntary vs. artificial activation on the relationship of muscle torque to speed. Journal of Applied Physiology 69(6):2215-2221."
+doi = "10.1152/jappl.1990.69.6.2215"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2077019&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. 8 untrained subjects, 28 +/- 2 y; knee extensors, isokinetic 0.17-3.66 rad/s, maximal voluntary or transcutaneous tetanic stimulation (60 % and 45 % of voluntary isometric torque). Stimulated: eccentric torque rose to 1.4 times isometric by 1.57 rad/s and no further; concentric torque fell by two-thirds by 3.66 rad/s. Voluntary: no eccentric rise above isometric; concentric fell by one-half. The stimulated in vivo eccentric plateau (R38a section 2.4)."
+
+[westing1990]
+citation = "Westing SH, Seger JY, Thorstensson A (1990). Effects of electrical stimulation on eccentric and concentric torque-velocity relationships during knee extension in man. Acta Physiologica Scandinavica 140(1):17-22."
+doi = "10.1111/j.1748-1716.1990.tb08971.x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2275401&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. 9 well-trained men, 19-43 y; knee extension at 60, 180 and 360 deg/s and isometric; 50 Hz percutaneous stimulation superimposed on maximal effort raised eccentric torque by 21-24 % above voluntary, with no change in isometric or concentric torque. Evidence that voluntary eccentric torque understates the muscle's eccentric capacity."
+
+[hahn2018]
+citation = "Hahn D (2018). Stretching the limits of maximal voluntary eccentric force production in vivo. Journal of Sport and Health Science 7(3):275-281."
+doi = "10.1016/j.jshs.2018.05.003"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6189274/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Review, read in full (Europe PMC XML). Isolated preparations and electrically stimulated human muscle reach 1.2-2.4 times isometric force in lengthening, largely independent of speed beyond a critical speed; maximal voluntary eccentric force exceeds isometric by 1.2-1.4 on average (single participants 1.5-1.8) when the fascicles are actively stretched; elbow flexors: lower at 1 rad/s than at 2 and 4 rad/s, no difference between the two fast speeds (linnamo2006). Cited facts only; nothing transcribed."
+
+[linnamo2006]
+citation = "Linnamo V, Strojnik V, Komi PV (2006). Maximal force during eccentric and isometric actions at different elbow angles. European Journal of Applied Physiology 96(6):672-678."
+doi = "10.1007/s00421-005-0129-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16416319&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. 10 healthy men; maximal voluntary elbow flexion, isometric and isokinetic eccentric at 1, 2 and 4 rad/s from 80 or 110 to 140 deg; surface EMG of biceps and brachioradialis. Eccentric force in the first 10 deg of motion exceeded the isometric preactivation force at every speed and start angle; the relative enhancement was smallest at the lowest speed. Values are in the full text (data request)."
+
+[linari2004]
+citation = "Linari M, Bottinelli R, Pellegrino MA, Reconditi M, Reggiani C, Lombardi V (2004). The mechanism of the force response to stretch in human skinned muscle fibres with different myosin isoforms. Journal of Physiology 554(2):335-352."
+doi = "10.1113/jphysiol.2003.051748"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:14555725&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract (the PMC copy, PMC1664769, was behind a browser check and Europe PMC returned 500). Human skinned fibres typed by MyHC, temperature-jump activation at about 12 C: force enhancement by stretch comes from recruiting more myosin heads, more in slow than fast fibres, so that the steady force during lengthening becomes similar in both types. The steady lengthening force over isometric force by type is in the full text (data request)."
+
+[leeherzog2002]
+citation = "Lee HD, Herzog W (2002). Force enhancement following muscle stretch of electrically stimulated and voluntarily activated human adductor pollicis. Journal of Physiology 545(1):321-330."
+doi = "10.1113/jphysiol.2002.018010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12433972&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. Adductor pollicis of 12 subjects, electrically stimulated and maximal voluntary contractions, stretches of 10-30 deg at 10-60 deg/s: peak force during stretch and steady force after it exceed the isometric force; voluntary and stimulated contractions give similar enhancement. The same muscle as jones2006's curvature; the ratios are in the full text (PMC2290659, not fetched)."
+
+# --- Tendon (R38a helper)
+
+[ohta2004]
+citation = "Ohta M, Kanehisa H, Fukunaga T (2004). Ultrasonographic determination of tendon compliance in human biceps brachii muscle. Japanese Journal of Physical Fitness and Sports Medicine 53(3):337-345."
+doi = "10.7600/jspfsm1949.53.337"
+url = "https://www.jstage.jst.go.jp/article/jspfsm1949/53/3/53_3_337/_pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "J-STAGE free access; no licence stated"
+licence_class = "unknown"
+notes = "R38a helper (full text in Japanese with an English abstract). 8 healthy male students, 22.6 +/- 1.8 y, 170.0 cm, 65.3 kg; elbow 70 deg flexion, shoulder abducted 90 deg; ultrasound of the distal biceps muscle-tendon junction (tendon and aponeurosis) during ramps to 80 % MVC; biceps force from torque x a 47 % biceps share / moment arm. Elongation at 80 % MVC 10.6 +/- 2.6 mm horizontal, 10.9 +/- 2.6 mm with vertical displacement (body text; the abstract prints 10.24 +/- 2.52); compliance 0.010 +/- 0.005 mm/N over 50-80 % MVC (0.008 with co-contraction), about 100 N/mm. No resting tendon length, so no strain. Agrees with calkins2026's 9.0-11.3 mm at 100 % MVC in women."
+
+[itoi1995]
+citation = "Itoi E, Berglund LJ, Grabowski JJ, Schultz FM, Growney ES, Morrey BF, An KN (1995). Tensile properties of the supraspinatus tendon. Journal of Orthopaedic Research 13(4):578-584."
+doi = "10.1002/jor.1100130413"
+url = "https://doi.org/10.1002/jor.1100130413"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R38a helper (abstract). 11 fresh cadaver shoulders, the supraspinatus tendon cut into anterior, middle and posterior strips, video-marker strain: ultimate stress 16.5 +/- 7.1, 6.0 +/- 2.6 and 4.1 +/- 1.3 MPa; modulus highest anteriorly (not in the abstract). In vitro failure testing; not a strain at peak muscle force."
+
+[lake2009]
+citation = "Lake SP, Miller KS, Elliott DM, Soslowsky LJ (2009). Effect of fiber distribution and realignment on the nonlinear and inhomogeneous mechanical properties of human supraspinatus tendon under longitudinal tensile loading. Journal of Orthopaedic Research 27(12):1596-1602."
+doi = "10.1002/jor.20938"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=2813200"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript; no licence stated"
+licence_class = "unknown"
+notes = "R38a helper (full text, NIH author manuscript). 16 cadaver supraspinatus tendons, donors 57.4 +/- 15.0 y; six regions, about 400 um slices; 0.1 %/s from slack; bilinear fit. Table 1 transition (toe-to-linear) strain medians 0.03-0.06 by region; toe and linear moduli in Fig. 5 only (linear about 10-140 MPa, about ten times the toe modulus). Not like for like with strain at peak force; the end of the toe region."
+
+[lake2010]
+citation = "Lake SP, Miller KS, Elliott DM, Soslowsky LJ (2010). Tensile properties and fiber alignment of human supraspinatus tendon in the transverse direction demonstrate inhomogeneity, nonlinearity, and regional isotropy. Journal of Biomechanics 43(4):727-732."
+doi = "10.1016/j.jbiomech.2009.10.017"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=2823853"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript; no licence stated"
+licence_class = "unknown"
+notes = "R38a helper (full text; values in figures only). 11 supraspinatus tendons, donors 35-67 y, transverse tensile tests: bursal moduli near the insertion 15-30 times the joint-side ones and close to longitudinal values; medial longitudinal about 1000 times transverse, joint side about 10 times. Bears on the tendon's anisotropy, not its strain."
+
+[huang2005sst]
+citation = "Huang CY, Wang VM, Pawluk RJ, Bucchieri JS, Levine WN, Bigliani LU, Mow VC, Flatow EL (2005). Inhomogeneous mechanical behavior of the human supraspinatus tendon under uniaxial loading. Journal of Orthopaedic Research 23(4):924-930."
+doi = "10.1016/j.orthres.2004.02.016"
+url = "https://doi.org/10.1016/j.orthres.2004.02.016"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R38a helper (abstract). 8 intact cadaver supraspinatus tendons loaded at three abduction angles: articular-side against bursal-side strain 7.4 +/- 2.6 vs 1.3 +/- 0.7 % at 22 deg, 6.4 +/- 1.6 vs 2.7 +/- 1.2 % at 63 deg, 4.9 +/- 0.4 vs 7.6 +/- 2.8 % at 90 deg; the load is not in the abstract. Evidence of shear between the tendon's layers, not a strain at peak muscle force. (huang2005 is a different paper, on cartilage.)"
+
+[kim2011sst]
+citation = "Kim YS, Kim JM, Bigliani LU, Kim HJ, Jung HW (2011). In vivo strain analysis of the intact supraspinatus tendon by ultrasound speckles tracking imaging. Journal of Orthopaedic Research 29(12):1931-1937."
+doi = "10.1002/jor.21470"
+url = "https://doi.org/10.1002/jor.21470"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R38a helper (abstract). 15 shoulders, 2D speckle tracking of the intact supraspinatus tendon in vivo: isometric peak strain 17.03 % superficial against 3.42 % deep; isotonic 4.73 % against 15.69 %; the effort level is not stated. The one in vivo rotator-cuff tendon strain found; not like for like (undefined effort, speckle strain rather than junction displacement)."
+
+# --- Relaxed muscle and tendon shear (R38a helper unless marked)
+
+[seo2018]
+citation = "Seo JB, Yoon SH, Lee JY, Kim JK, Yoo JS (2018). What is the most effective eccentric stretching position in lateral elbow tendinopathy? Clinics in Orthopedic Surgery 10(1):47-54."
+doi = "10.4055/cios.2018.10.1.47"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5851854"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "R38a helper (full text). 20 men, 28.75 +/- 3.74 y; Siemens S2000 ARFI shear-wave imaging along the ECRB fascicles 2 inches distal to the lateral epicondyle, supine, shoulder abducted 30 deg. Table 1: resting (elbow 90 deg, forearm and wrist neutral) 19.56 +/- 7.67 kPa, called a shear elastic modulus but computed as E = 3 rho V^2, so a shear modulus of about 6.5 kPa (our arithmetic); stretched positions up to 87.64 +/- 32.85 kPa. Derived values only in the repository (non-commercial licence)."
+
+[perezporta2025]
+citation = "Perez-Porta I, Bueno-Horcajadas AL, Garcia-Perez F, Martinez-Ponce DC, Corrales-Mantecon S, Florez-Garcia MT (2025). Normative data of supraspinatus muscle shear wave elastography in healthy shoulders: a cross-sectional study. Journal of Clinical Medicine 14(4):1121."
+doi = "10.3390/jcm14041121"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=11856093"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R38a helper (full text). 46 healthy adults (32 F), 50.37 +/- 13.16 y; Canon Aplio i600 along the supraspinatus muscle, seated, arm at the side, elbow 90 deg. Shear-wave speed at rest 3.47 +/- 0.78 m/s (Table 1; men 3.72 +/- 0.86, women 3.36 +/- 0.73, Table 2), about 12 kPa (our arithmetic, rho c^2); maximal contraction 7.47 +/- 1.03 m/s; percentiles by age in Table 3. The arm hanging loads the supraspinatus, so not at slack."
+
+[rosskopf2016]
+citation = "Rosskopf AB, Ehrmann C, Buck FM, Gerber C, Fluck M, Pfirrmann CWA (2016). Quantitative shear-wave US elastography of the supraspinatus muscle: reliability of the method and relation to tendon integrity and muscle quality. Radiology 278(2):465-474."
+doi = "10.1148/radiol.2015150908"
+url = "https://doi.org/10.1148/radiol.2015150908"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R38a helper (abstract). 22 volunteers (11 F), 53.8 +/- 15.3 y: supraspinatus shear-wave speed 3.0 +/- 0.5 m/s, about 9 kPa (our arithmetic); posture not in the abstract."
+
+[galvao2022]
+citation = "Galvao S, de Oliveira LF, de Lima R, Xerez D, Menegaldo LL (2022). Shear wave elastography of the brachioradialis spastic muscle and its correlations with biceps brachii and clinical scales. Clinical Biomechanics 97:105687."
+doi = "10.1016/j.clinbiomech.2022.105687"
+url = "https://doi.org/10.1016/j.clinbiomech.2022.105687"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R38a helper (abstract). Unaffected side of 11 stroke patients, elbow fully extended: brachioradialis 13.13 +/- 2.81 kPa, biceps 15.25 +/- 5.00 kPa (Aixplorer shear modulus). Stretched, not slack; patients; comparison only."
+
+[eby2013]
+citation = "Eby SF, Song P, Chen S, Chen Q, Greenleaf JF, An KN (2013). Validation of shear wave elastography in skeletal muscle. Journal of Biomechanics 46(14):2381-2387."
+doi = "10.1016/j.jbiomech.2013.07.033"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3818126"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript; no licence stated"
+licence_class = "unknown"
+notes = "R38a helper (full text). 4 ex vivo porcine brachialis muscles stretched in a tensile tester: with the transducer along the fibres, the shear-wave shear modulus regresses on the tensile Young's modulus with slope 0.1944 (95 % CI 0.1463-0.2425), so E/mu about 5.1 rather than the isotropic 3 (our arithmetic); at 45 deg or across, no relation; mu at slack length 5.81 kPa. It describes gennisson2010's 5.40 to 29.54 kPa as biceps; gennisson2010's abstract says brachialis (R38a section 4)."
+
+[koo2013]
+citation = "Koo TK, Guo JY, Cohen JH, Parker KJ (2013). Relationship between shear elastic modulus and passive muscle force: an ex-vivo study. Journal of Biomechanics 46(12):2053-2059."
+doi = "10.1016/j.jbiomech.2013.05.016"
+url = "https://doi.org/10.1016/j.jbiomech.2013.05.016"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R38a helper (abstract). Chicken muscles ex vivo: the supersonic shear-imaging modulus rises linearly with passive load (R2 0.971-0.999). Why a stretched muscle's shear modulus carries fibre tension, and the slack value is the ground substance's."
+
+[nordez2010]
+citation = "Nordez A, Hug F (2010). Muscle shear elastic modulus measured using supersonic shear imaging is highly related to muscle activity level. Journal of Applied Physiology 108(5):1389-1394."
+doi = "10.1152/japplphysiol.01323.2009"
+url = "https://doi.org/10.1152/japplphysiol.01323.2009"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R38a helper (abstract; the HAL copy is behind a bot check). 6 subjects; biceps shear modulus 21.7 +/- 6.7 kPa at 3 % of maximal EMG and 42.6 +/- 14.1 at 7 %: a little activity raises it several-fold, so 'relaxed' values need EMG checks."
+
+[henninger2015]
+citation = "Henninger HB, Valdez WR, Scott SA, Weiss JA (2015). Elastin governs the mechanical response of medial collateral ligament under shear and transverse tensile loading. Acta Biomaterialia 25:304-312."
+doi = "10.1016/j.actbio.2015.07.011"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=4629914"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript; no licence stated"
+licence_class = "unknown"
+notes = "R38a helper (full text). Porcine medial collateral ligament (5-8 months, mixed sex, 8 pairs), simple shear along the fibres to tan(theta) 0.4 at 0.05 Hz, 10th cycle, room temperature: shear stiffness 0.66 +/- 0.37 MPa in controls, 0.33 +/- 0.47 MPa after elastase; transverse tensile stiffness 0.84 +/- 0.22 MPa. An analogue for the tendon ground substance's shear modulus (the tissue model's 50 kPa is chosen)."
