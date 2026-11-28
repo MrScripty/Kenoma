@@ -572,14 +572,16 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
             }
         }
     }
-    // Together the nine surfaces enclose 686.7 cm³ (re-pinned in the
-    // cleanup pass of 2026-11-19, a model value: the bodies at the line
-    // muscles' measured sizes, biceps 125.8, brachialis 128.1,
-    // brachioradialis 56.2, pronator teres 24.0, triceps 327.3 and the long
-    // radial wrist extensor 25.3; at the atlas sizes, variant `sizes-atlas`,
-    // they were 690 cm³).
+    // Together the nine surfaces enclose 694.3 cm³ (a model value: the
+    // bodies at the line muscles' measured sizes, biceps 125.8, brachialis
+    // 128.1, brachioradialis 56.2, pronator teres 24.0, triceps 327.3 and
+    // the long radial wrist extensor 32.9). Re-pinned in the line-model
+    // forearm share round, which gave the long radial wrist extensor its
+    // measured share of the forearm set (25.3 cm³ and 686.7 cm³ before it,
+    // as re-pinned in the cleanup pass of 2026-11-19; at the atlas sizes,
+    // variant `sizes-atlas`, they were 690 cm³).
     let total: f64 = tissue.muscles.iter().map(|muscle| muscle.volume).sum();
-    assert!((total * 1e6 - 686.7).abs() < 1.0, "{} cm³", total * 1e6);
+    assert!((total * 1e6 - 694.3).abs() < 1.0, "{} cm³", total * 1e6);
     // Reading a definition of another schema, or a broken one, is refused.
     let mut other = tissue.clone();
     other.schema += 1;
