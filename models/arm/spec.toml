@@ -1525,6 +1525,8 @@ trapezium = "FJ3388"
 second_metacarpal = "FJ3352"
 cmc_flexion_deg = [-31.95, 31.95]
 cmc_abduction_deg = [-33.65, 33.65]
+cmc_rotation_deg = [-34.2, 49.0]
+cmc_rotation_note = "Measured (kalshoven2024, full, 10 cadaver thumbs, 5 M and 5 F, 44.9 (14.7) y, 6-DOF robot): the passive range at 1 N m, internal rotation 49.0 (18.8) deg and external 34.2 (8.1) deg from the neutral, measured apart, so not halved. The axis is the metacarpal's long axis (principal axis of least inertia of the atlas bone, through its centroid), the ISB's third axis of the first CMC (wu-isb-upper-limb-2005); positive is internal rotation (pronation), as in opposition: the thumbnail, which faces radially at rest, turned towards the palm's side. Hand H2d: the third freedom, so that the thumb can oppose (hand-h2c.md section 3.3: with two axes the pads stayed 26 mm or more apart)."
 mcp_flexion_deg = [-8.1, 60.0]
 mcp_abduction_deg = [-10.0, 10.0]
 ip_flexion_deg = [-12.0, 88.0]
@@ -2095,6 +2097,19 @@ walls_deg = [-28.0, 28.0]
 wall_nm_per_deg = 0.125
 source = "kalshoven2024"
 note = "Derived from kalshoven2024 as for FE, over 67.3 deg of AA: walls 28.0 deg either side, 0.0107 N m/deg inside and 0.125 N m/deg beyond."
+
+[[hand.passive]]
+joint = "cmc_rotation"
+digits = ["thumb"]
+stiffness_nm_per_deg = 0.007692
+below_nm_per_deg = 0.011355
+rest_deg = 0.0
+walls_deg = [-26.42, 39.0]
+wall_nm_per_deg = 0.07
+wall_below_nm_per_deg = 0.09
+coupled = [{ joint = "cmc_flexion", slope = 0.358 }, { joint = "cmc_abduction", slope = 0.423 }]
+source = "kalshoven2024"
+note = "Rest coupled (derived from crisco2015, full, 44 adults in vivo, CT): the CMC rotates internally about 16 deg over 45 deg of extension to flexion and externally about 18 deg over 42 deg of abduction to adduction, through its helical axes' elevation of 21 (13) deg proximally and 25 (14) deg distally; so the rest of the axial rotation follows sin 21 deg = 0.358 deg per deg of flexion and sin 25 deg = 0.423 deg per deg of abduction (internal with abduction, external with adduction); no SD of the coupled rotation itself is reported. Stiffness and range derived from kalshoven2024 (full, 10 cadavers) as for FE and AA, each side apart since the paper measured them apart: the linear stiffness beyond about 0.3 N m is 0.07 (0.03) N m/deg in internal rotation and 0.09 (0.02) in external, reaching 1 N m at 49.0 deg and 34.2 deg; so the walls lie 0.7 N m short of those, at 39.0 deg internal (49.0 - 0.7/0.07) and 26.42 deg external (34.2 - 0.7/0.09), with 0.3 N m there and linear inside (0.007692 N m/deg internal, 0.011355 external)."
 
 [[hand.passive]]
 joint = "mcp_flexion"

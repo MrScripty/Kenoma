@@ -379,7 +379,7 @@ fn pad(
     Ok((joint + (tip_at - joint) * 0.8 + volar * thickness, volar))
 }
 
-/// The thumb's five coordinates moved from `q` (least change, damped
+/// The thumb's six coordinates moved from `q` (least change, damped
 /// Gauss–Newton) until its pad meets `target`.
 fn thumb_to(
     arm: &Arm,
@@ -387,13 +387,7 @@ fn thumb_to(
     target: &Vector3<f64>,
     thickness: f64,
 ) -> Result<DVector<f64>, Box<dyn Error>> {
-    let names = [
-        "thumb_cmc_flexion",
-        "thumb_cmc_abduction",
-        "thumb_mcp_flexion",
-        "thumb_mcp_abduction",
-        "thumb_ip_flexion",
-    ];
+    let names = THUMB;
     let index: Vec<usize> = names
         .iter()
         .map(|n| arm.coordinate(n).ok_or("no thumb coordinate"))
@@ -444,6 +438,7 @@ fn largest_pinch(
     for name in [
         "thumb_cmc_flexion",
         "thumb_cmc_abduction",
+        "thumb_cmc_rotation",
         "thumb_mcp_flexion",
         "thumb_mcp_abduction",
         "thumb_ip_flexion",
@@ -500,6 +495,7 @@ fn posed_pinch(
         ("index_dip_flexion", index[2]),
         ("thumb_cmc_flexion", 0.0),
         ("thumb_cmc_abduction", 0.0),
+        ("thumb_cmc_rotation", 0.0),
         ("thumb_mcp_flexion", thumb[0]),
         ("thumb_mcp_abduction", thumb[1]),
         ("thumb_ip_flexion", thumb[2]),
@@ -508,7 +504,69 @@ fn posed_pinch(
     }
     let measured = q.clone();
     let target = on(&q)?;
-    let q = thumb_to(arm, &q, &target, thickness)?;
+    // Hand H2d: from every CMC start on a grid over its ranges (10° in
+    // flexion and abduction, 15° in rotation), not the neutral alone, so
+    // that the least-change search does not stop at a range's end; of the
+    // starts that meet the pad, the posture nearest the measured one (least
+    // summed squared change), or else the nearest approach.
+    let cmc: Vec<usize> = THUMB[..3]
+        .iter()
+        .map(|n| arm.coordinate(n).ok_or("no coordinate"))
+        .collect::<Result<_, _>>()?;
+    let mut best: Option<(bool, f64, DVector<f64>)> = None;
+    for fe in (-3..=3).map(|k| f64::from(k) * 10.0) {
+        for aa in (-3..=3).map(|k| f64::from(k) * 10.0) {
+            for rot in (-2..=3).map(|k| f64::from(k) * 15.0) {
+                let mut start = measured.clone();
+                for (&c, degrees) in cmc.iter().zip([fe, aa, rot]) {
+                    let [low, high] = arm.coordinates[c].range;
+                    start[c] = degrees.to_radians().clamp(low, high);
+                }
+                let found = thumb_to(arm, &start, &target, thickness)?;
+                let miss =
+                    (pad(arm, "thumb_distal", "thumb_tip", &found, thickness)?.0 - target).norm();
+                let change: f64 = THUMB
+                    .iter()
+                    .filter_map(|n| arm.coordinate(n))
+                    .map(|c| (found[c] - measured[c]).to_degrees().powi(2))
+                    .sum();
+                let met = miss < 1e-4;
+                let better = match &best {
+                    None => true,
+                    Some((was_met, score, _)) => match (met, was_met) {
+                        (true, false) => true,
+                        (false, true) => false,
+                        (true, true) => change < *score,
+                        (false, false) => miss < *score,
+                    },
+                };
+                if better {
+                    best = Some((met, if met { change } else { miss }, found));
+                }
+            }
+        }
+    }
+    let q = best.ok_or("no posture")?.2;
+    // For comparison, the CMC at cooney1981's measured absolute postures
+    // (19 adults, biplane radiographs, Table III; flexion, abduction,
+    // pronation): tip pinch 28.0°, −18.2°, 18.7°; the lateral pinch (rest)
+    // 20.5°, −23.2°, 13.6°. Cooney's trapezial frame is not halilaj2013's,
+    // so these are a reading, not a target.
+    for (name, cooney) in [
+        ("tip", [28.0_f64, -18.2, 18.7]),
+        ("lateral", [20.5, -23.2, 13.6]),
+    ] {
+        let mut probe = measured.clone();
+        for (&c, degrees) in cmc.iter().zip(cooney) {
+            let [low, high] = arm.coordinates[c].range;
+            probe[c] = degrees.to_radians().clamp(low, high);
+        }
+        let at = pad(arm, "thumb_distal", "thumb_tip", &probe, thickness)?.0;
+        println!(
+            "with the CMC at cooney1981's {name} pinch posture {cooney:?}° the thumb's pad is {:.1} mm from its target",
+            (at - target).norm() * 1e3
+        );
+    }
     let moved = THUMB
         .iter()
         .map(|n| -> Result<(String, f64), Box<dyn Error>> {
@@ -519,10 +577,11 @@ fn posed_pinch(
     Ok((q, moved))
 }
 
-/// The thumb's five coordinates.
-const THUMB: [&str; 5] = [
+/// The thumb's six coordinates (the CMC's axial rotation since hand H2d).
+const THUMB: [&str; 6] = [
     "thumb_cmc_flexion",
     "thumb_cmc_abduction",
+    "thumb_cmc_rotation",
     "thumb_mcp_flexion",
     "thumb_mcp_abduction",
     "thumb_ip_flexion",
@@ -605,20 +664,36 @@ fn pinch_between_the_thumb_and_the_index_against_the_norms() -> TestResult {
         let (index_pad, index_volar) = pad(&arm, "index_distal", "index_tip", &q, thickness)?;
         let thumb_pad = pad(&arm, "thumb_distal", "thumb_tip", &q, thickness)?.0;
         let apart = (thumb_pad - index_pad).norm();
-        let (force, pattern) = largest_pinch(
+        println!(
+            "{name} pinch posture: {}; pads {:.2} mm apart",
+            report_pose(&q, &moved),
+            apart * 1e3
+        );
+        if apart > 1e-3 {
+            misses.push(format!(
+                "the {name} pinch's pads stay {:.1} mm apart",
+                apart * 1e3
+            ));
+        }
+        // Hand H2d: in the nearest posture a tendon may lie inside a pulley
+        // (the posture is at the ends of the CMC's ranges); that is reported
+        // as a miss, not an error.
+        let (force, pattern) = match largest_pinch(
             &arm,
             &q,
             &thumb_pad,
             "index_distal",
             &index_pad,
             &(-index_volar),
-        )?;
+        ) {
+            Ok(found) => found,
+            Err(error) => {
+                println!("{name} pinch: no force computed in that posture ({error})");
+                misses.push(format!("the {name} pinch cannot be computed ({error})"));
+                continue;
+            }
+        };
         let (mean, sd) = pooled(men, women);
-        println!(
-            "{name} pinch posture: {}; pads {:.2} mm apart",
-            report_pose(&q, &moved),
-            apart * 1e3
-        );
         println!(
             "{name} pinch {force:.1} N = {:.2} kg ({:+.2} SD of the pooled {mean:.2} ({sd:.2}) kg; massywestropp2023, 18-25 y: men {} ({}), women {} ({}) kg); {}",
             force / kg,
@@ -629,12 +704,6 @@ fn pinch_between_the_thumb_and_the_index_against_the_norms() -> TestResult {
             women.1,
             pattern_of(&pattern)
         );
-        if apart > 1e-3 {
-            misses.push(format!(
-                "the {name} pinch's pads stay {:.1} mm apart",
-                apart * 1e3
-            ));
-        }
         if (force / kg - mean).abs() > sd {
             misses.push(format!(
                 "{name} pinch {:.2} kg against {mean:.2} ({sd:.2})",
@@ -667,13 +736,21 @@ fn pinch_between_the_thumb_and_the_index_against_the_norms() -> TestResult {
     let (side, radial) = side_of(&q)?;
     let thumb_pad = pad(&arm, "thumb_distal", "thumb_tip", &q, thickness)?.0;
     let apart = (thumb_pad - (side + radial * thickness)).norm();
-    let (key, pattern) = largest_pinch(&arm, &q, &thumb_pad, "index_middle", &side, &(-radial))?;
-    let (mean, sd) = pooled((9.8, 2.2), (7.1, 1.6));
     println!(
         "key pinch posture: {}; pad {:.2} mm from its target",
         report_pose(&q, &moved),
         apart * 1e3
     );
+    let (key, pattern) =
+        match largest_pinch(&arm, &q, &thumb_pad, "index_middle", &side, &(-radial)) {
+            Ok(found) => found,
+            Err(error) => {
+                println!("key pinch: no force computed in that posture ({error})");
+                misses.push(format!("the key pinch cannot be computed ({error})"));
+                (f64::NAN, Vec::new())
+            }
+        };
+    let (mean, sd) = pooled((9.8, 2.2), (7.1, 1.6));
     println!(
         "key pinch {key:.1} N = {:.2} kg ({:+.2} SD of the pooled {mean:.2} ({sd:.2}) kg; massywestropp2023, 18-25 y: men 9.8 (2.2), women 7.1 (1.6) kg); {}",
         key / kg,
@@ -686,7 +763,7 @@ fn pinch_between_the_thumb_and_the_index_against_the_norms() -> TestResult {
             apart * 1e3
         ));
     }
-    if (key / kg - mean).abs() > sd {
+    if key.is_nan() || (key / kg - mean).abs() > sd {
         misses.push(format!(
             "key pinch {:.2} kg against {mean:.2} ({sd:.2})",
             key / kg
