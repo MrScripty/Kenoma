@@ -1,6 +1,6 @@
 # Joint round 15: the carpus and the ulna re-seated together
 
-Written on 2026-11-27 by one delegated implementation task (lane J), on branch `worktree-agent-a0697ca625ffd7311`. The base was `feature/accurate-arm-baseline` at `300a4d70` (joint round 14 merged). Source: `joint-round14.md` section 6 item 1, with `joint-round13.md`, `carpus-round1.md`, `carpus-round2.md` and `r19a-carpal-kinematics.md`. Tissue round 18 ran at the same time in the tissue files. No helper agent was used.
+Written on 2026-11-27 by one delegated implementation task (lane J), on branch `worktree-agent-a0697ca625ffd7311`. The base was `feature/accurate-arm-baseline` at `300a4d70` (joint round 14 merged). `00f64c0f` (R22a, documents only) was merged before the final checks. Source: `joint-round14.md` section 6 item 1, with `joint-round13.md`, `carpus-round1.md`, `carpus-round2.md` and `r19a-carpal-kinematics.md`. Tissue round 18 ran at the same time in the tissue files. No helper agent was used.
 
 **Labels.**
 - **Measured** numbers come from this round's runs (logs not kept; the numbers are quoted here).
@@ -258,7 +258,38 @@ Workspace, clippy, the book build and labcheck: section 5.1.
 
 ### 5.1 Workspace and tools
 
-(Filled in after the runs; see below.)
+**Workspace** (measure profile, after merging the base at `00f64c0f`, 56 min under a machine load of 30–70): 1,300 passed and 29 failed.
+- Two were quotes of this round's own change, the whole-arm runs in `atlas_shoulder.rs`. They were re-pinned and re-run (pass):
+  - rigid: stray 0.36 → 0.35°, fibre work 8.87 → 8.88 J, gained 8.00 → 8.02 J, front deltoid 0.49 → 0.50;
+  - stretching tendons: stray 0.33 → 0.32°, tendons 0.26 → 0.24 J.
+- That leaves **27 failing**. The labs and the whole-arm tests were also run on the base in this worktree (`300a4d70`'s crates and models checked out, then restored).
+  - **21 fail on the base too.** These are joint round 14's 22, less `grasp_reproduces_the_worked_example`, which now passes:
+    - the three wrist-strength tests;
+    - palmaris longus's fibre range;
+    - supraspinatus with the fixed girdle;
+    - the triceps tissue body;
+    - `arm_part`'s nine;
+    - `arm_catchup`'s beside-the-bodies, held tendons and bone bending;
+    - `interfaces_remesh`;
+    - `joints`' real-elbow moment arms and agreement.
+  - **2 are model checks this round makes fail** (sections 2.5 and 2.6), reported, not loosened:
+    - `forearm_and_wrist_muscles_act_as_anatomy_says` (pronator quadratus, 0.9 mm at 60°);
+    - `moment_arms_compared_with_the_published_models` (FPL, 0.48).
+  - **4 are chapter numbers this round moves**, listed for the book pass:
+    - `weight_curl_gives_the_numbers_its_chapter_quotes`: the too-fast 8.5 kg curl falls 2.2 N·m short, where 2.3 is quoted;
+    - `grip_strength_against_measurement_and_the_flexed_wrist`: 377 and 287 N, where 379 and 285 are quoted;
+    - `the_tendons_and_forces_the_anatomy_chapter_singles_out`: the medial head of triceps' tendon is 25.05 mm, where 25.0 is quoted;
+    - `six_freedoms_lab_reproduces_the_worked_example`: elbow to wrist is 0.2548 m, where 0.2543 is quoted.
+- **Desktop:** `kenoma_desktop`'s tests, headless included, pass.
+- **Not run:** the tissue curl (`#[ignore]`d, about 16 minutes).
+
+**Other checks:**
+- `cargo clippy --workspace --all-targets -D warnings`: clean.
+- `cargo fmt --check` is clean in this round's files. The base's `elbow/seating.rs`, `main.rs` (line 420) and `biomech_arm/src/lib.rs` differ, and were not reformatted.
+- `./book/build.sh`: built (WASM).
+- Labcheck: 109 laboratories, 0 failed.
+- `arm_builder --check`: passes.
+- `joint_reseat.py --check`: matches.
 
 ## 6. For the owner
 

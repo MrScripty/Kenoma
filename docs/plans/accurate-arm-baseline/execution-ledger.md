@@ -1848,3 +1848,32 @@ On `worktree-agent-a8e0e177a7caea80f` (base `31e0a0fe`, joint round 13 merged). 
   - labcheck: 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From joint round 14".
 - **For the owner:** a joint re-seat of the carpus and ulna against the CT lunate–ulna relation; an intact across-joint DRUJ stiffness and the DRUJ toe region; T4h's rig.
+
+## 2026-11-27 — Joint round 15 (lane J): the carpus and the ulna re-seated together
+
+On `worktree-agent-a0697ca625ffd7311` (base `300a4d70`, joint round 14 merged; `00f64c0f` merged before the final checks). Report: `reports/joint-round15.md`. No helper agent.
+
+- **Built: the joint re-seat** (`tools/research/jr15/joint_reseat.py` → `models/atlas/bodyparts3d/carpus_seating_jr15.json`; `[carpus] seating`). It finds each carpal's least translation from carpus round 1's seat that keeps the 17 joint spaces in the three CT wrists' windows against the shortened ulna. It uses sequential linearisation and a Hildreth QP, and converges in 13 steps. Joint round 13's relaxation did not converge.
+- **The ulna is shortened 3.85 mm** (`ULNAR_VARIANCE_CORRECTION`, was 1.70).
+  - Variance **−0.77 mm**, the CT mean (was +1.08).
+  - 17 of 17 joint spaces are inside; lunate–ulna 4.68 mm (2.04–4.71).
+  - The lunate's relation to the ulnar head is 1.91 mm from the CT mean (was 3.70). Its place on the radius is 4.32 mm from the CT mean (was 1.60).
+  - The builder refuses an ulna that differs from the seat's recorded shortening.
+- **The forearm paths' ulnar ends move with the bone** (`on_ulna_corrected`): the distal oblique bundle 3.48 mm, the membrane 1.56–2.52 mm.
+- **What moved:**
+  - the hand 4.09 mm from the atlas (was 5.25); the wrist centre 1.7 mm;
+  - Garland's 12 within 2 SD;
+  - strength: extension −1.64 → −1.37 SD, flexion +0.81 → +0.63, ulnar deviation +0.16 → +0.69, radial deviation −1.49 → −1.81;
+  - the two-row coupling unchanged;
+  - elbow suites: the same failing functions. T4h 70.9 % (FAIL), T6h 10 → 9 of 12, Markolf neutral 75.1 % (pass), T4k 51.3 %, Biewener, Roth and Solitro unchanged.
+- **Newly failing model checks (not loosened):**
+  - pronator quadratus at 60° of pronation, 0.9 mm against 1 mm;
+  - FPL against the published models, 0.48 against 0.5.
+- **Found:** the atlas's DRUJ is open, 2.40 mm bone to bone against 0.12–0.28 mm in the CT. The atlas ulnar head sits 3.8 mm ulnar of the CT heads on the registered radius. Not changed.
+- **Records:** the `lamas2023` (osteotomised control, across the joint) and `weber2023` (30° pronation, 5 kg; read full) condition corrections are applied.
+- **Checks:**
+  - workspace 27 failing after two whole-arm quote re-pins: the base's 21 (grasp now passes), the 2 model checks above, and 4 chapter numbers;
+  - clippy clean; book built; labcheck 109, 0 failed;
+  - `arm_builder --check` and `joint_reseat.py --check` pass.
+- **Book items:** `book-pass-numbers.md`, "From joint round 15".
+- **For the owner:** seat the atlas ulnar head in the sigmoid notch (a lateral ramp; the forearm axis turns about 0.5°); the lunate's trade between its radius and ulna relations; pronator quadratus and FPL; ulna − radius 13.7 mm against 16.5–18.0 in the length series.
