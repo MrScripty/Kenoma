@@ -1,25 +1,31 @@
-//! The bed's ground moving with the tissue round the nerve (nerves round 3).
+//! The bed's ground moving with the tissue round the nerve (nerves rounds 3
+//! and 4).
 //!
 //! In rounds 1 and 2 the bed a nerve slides against is carried by the bones:
 //! its stations are on the bones, and between two stations the bed stretches
-//! evenly. Where the tissue model has bodies round a nerve, the loose tissue
-//! the nerve slides in moves with those bodies instead, and the muscles
-//! slide along the bones as they shorten. So the bed's **ground** at a node
-//! is taken from the tissue:
+//! evenly. Where the nerve is embedded in tissue that moves on the bones,
+//! the loose tissue the nerve slides in moves with that tissue instead. So
+//! the bed's **ground** at a node is taken from the tissue:
 //!
-//! - **binding** ([`TissueBinding`]), in the atlas pose the tissue's bodies
-//!   are built in (the arm's reference pose): each node the bed grips is
-//!   bound to the surface points of every body within the nerve's radius
-//!   plus [`TISSUE_REACH`] of it, the rule the deep veins' wall reading uses
-//!   (`crate::veins`, `VeinBinding`);
+//! - **what it is embedded in** ([`super::embedding`], round 4): each
+//!   stretch of each line, between two of its stations, has a sourced
+//!   ground: a muscle body the nerve runs through or within, a fascial
+//!   structure, or the bones' stations. Only a muscle ground is carried by
+//!   the tissue's bodies; a fascial ground is carried by the bones in this
+//!   model ([`super::embedding`] says why);
+//! - **binding** ([`TissueBinding::new`]), in the atlas pose the tissue's
+//!   bodies are built in (the arm's reference pose): each node the bed grips
+//!   on a stretch with a muscle ground is bound to the surface points of
+//!   that stretch's bodies within the nerve's radius plus [`TISSUE_REACH`]
+//!   of it, the rule the deep veins' wall reading uses (`crate::veins`,
+//!   `VeinBinding`). Round 3 bound every gripped node to any body within
+//!   that reach ([`TissueBinding::to_any_body`], kept for comparison);
 //! - **motion** ([`TissueMotion`]): in a later shape of the tissue, the
 //!   node's ground moves by the mean displacement of its points since the
 //!   atlas pose. Its component along the nerve's present course, measured
 //!   from where the bone-carried bed puts the node, is the node's **ground
 //!   offset** ([`super::bed::Layout::solve`]);
-//! - a node with no body within reach keeps the bone-carried ground: the
-//!   tissue model has no body there (the plexus, the forearm beyond the
-//!   elbow's muscles, the hand).
+//! - a node that is not bound keeps the bone-carried ground.
 //!
 //! Between two recorded shapes the displacement is taken linearly over the
 //! motion's steps (judgement: the recorded frames are 50 ms apart, a few
@@ -29,22 +35,20 @@
 //!
 //! Still one-way: the nerves read the tissue and push nothing back.
 //!
-//! **What it does on the recorded curl** (`tests/nerves.rs`,
-//! `the_bed_moves_with_the_tissue_on_the_recorded_curl`). The ground offsets
-//! reach −61 to +31 mm, largest where a node is bound only to the belly of
-//! the short head of biceps, which slides 3–6 cm up the humerus as it
-//! shortens; nodes bound to brachialis move a few millimetres. In the living
-//! bed (*f* = 0.05 N/m) that changes the excursions by at most 0.25 mm and
-//! the peak strains by at most 0.1 %. Whether a sliding muscle belly is the
-//! nerve's bed is a judgement the data do not settle: the median nerve at
-//! the elbow moves and strains with neck motion while the biceps beside it
-//! does not (`buenogracia2022`, abstract, 9 fresh-frozen limbs), so the two
-//! slide on each other, but no measurement gives how far a muscle drags the
-//! nerve's sheath.
+//! **Why round 4 changed the binding** (`tests/nerves.rs`,
+//! `the_bed_moves_with_the_tissue_on_the_recorded_curl`). With round 3's
+//! rule the ground offsets on the recorded curl reached −61 to +31 mm
+//! (−69 to +32 on the curl re-recorded in tissue round 19), largest where
+//! a node was bound only to the belly of the short head of biceps, which
+//! slides 3–6 cm up the humerus as it shortens. But the median nerve moves
+//! and strains with neck motion while the biceps beside it does not
+//! (`buenogracia2022`, abstract, 9 fresh-frozen limbs): the two slide on
+//! each other, and a belly the nerve lies beside is not its bed.
 
 use nalgebra::{DVector, Vector3};
 
 use super::bed::NodePlace;
+use super::embedding::{grounds_of, Carrier, Ground, EMBEDDING};
 use super::{Beds, LineBed, NerveError, NerveSet, NerveState};
 use crate::tissue_definition::TissueDefinition;
 use crate::tissue_recording::Recording;
@@ -78,6 +82,32 @@ pub struct TissueBinding {
     vertices: Vec<usize>,
     /// For each line, the nodes the bed grips and how many are bound.
     counts: Vec<(String, usize, usize)>,
+    /// The same for each stretch of [`super::embedding::EMBEDDING`].
+    stretches: Vec<StretchBinding>,
+}
+
+/// How one stretch of a line ([`super::embedding::Embedding`]) is bound.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StretchBinding {
+    pub line: String,
+    pub from: String,
+    pub to: String,
+    pub ground: Ground,
+    /// The nodes of the stretch the bed grips.
+    pub gripped: usize,
+    /// How many of them are bound to the tissue.
+    pub bound: usize,
+    /// For each body, how many of the bound nodes have points on it.
+    pub bodies: Vec<(String, usize)>,
+}
+
+/// Which bodies a node may be bound to.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Rule {
+    /// Those of its stretch's ground (round 4).
+    Embedded,
+    /// Any (round 3).
+    AnyBody,
 }
 
 /// The tissue's displacement at each bound node in one shape of the tissue.
@@ -291,7 +321,13 @@ impl NerveSet {
         definition: &TissueDefinition,
     ) -> Result<Vec<NerveState>, NerveError> {
         let surfaces = reference_surfaces(definition, recording)?;
-        let binding = TissueBinding::new(self, arm, &surfaces)?;
+        let names: Vec<&str> = recording
+            .header
+            .bodies
+            .iter()
+            .map(|b| b.name.as_str())
+            .collect();
+        let binding = TissueBinding::new(self, arm, &names, &surfaces)?;
         let mut motion = self.motion();
         Self::recording_poses(arm, recording)?
             .iter()
@@ -351,14 +387,46 @@ pub fn reference_surfaces(
 }
 
 impl TissueBinding {
-    /// Binds every node the bed grips of `nerves` on `arm` to the bodies'
-    /// `surfaces` in the atlas pose (the arm's reference pose), body by
-    /// body, world m.
+    /// Binds every node the bed grips of `nerves` on `arm` to the bodies
+    /// its stretch is embedded in ([`super::embedding`]), of the bodies
+    /// named `names` whose surfaces in the atlas pose (the arm's reference
+    /// pose) are `surfaces`, world m. A node on a stretch whose ground is
+    /// not a muscle, or with no surface point of its bodies within reach,
+    /// is not bound: its ground is the bones'.
     pub fn new(
         nerves: &NerveSet,
         arm: &Arm,
+        names: &[&str],
         surfaces: &[Vec<Vector3<f64>>],
     ) -> Result<Self, NerveError> {
+        Self::bind(nerves, arm, names, surfaces, Rule::Embedded)
+    }
+
+    /// Round 3's binding, for comparison: every node the bed grips to the
+    /// surface points of any body within reach, whatever it is embedded in.
+    pub fn to_any_body(
+        nerves: &NerveSet,
+        arm: &Arm,
+        names: &[&str],
+        surfaces: &[Vec<Vector3<f64>>],
+    ) -> Result<Self, NerveError> {
+        Self::bind(nerves, arm, names, surfaces, Rule::AnyBody)
+    }
+
+    fn bind(
+        nerves: &NerveSet,
+        arm: &Arm,
+        names: &[&str],
+        surfaces: &[Vec<Vector3<f64>>],
+        rule: Rule,
+    ) -> Result<Self, NerveError> {
+        if names.len() != surfaces.len() {
+            return Err(NerveError::Tissue(format!(
+                "{} body names for {} surfaces",
+                names.len(),
+                surfaces.len()
+            )));
+        }
         let beds = nerves.beds(arm, &nerves.reference)?;
         let places = nerves.layout.places();
         let positions = nerves.node_positions(&beds, &places)?;
@@ -367,6 +435,16 @@ impl TissueBinding {
             .iter()
             .map(|l| (l.file.name.clone(), 0, 0))
             .collect();
+        // Each line's spans: their ground and row of the table.
+        let grounds: Vec<Vec<(Ground, usize)>> = nerves
+            .lines
+            .iter()
+            .map(|l| {
+                let stations: Vec<&str> = l.file.stations.iter().map(|s| s.name.as_str()).collect();
+                grounds_of(&l.file.name, &stations)
+            })
+            .collect::<Result<_, _>>()?;
+        let mut stretches: Vec<StretchBinding> = Vec::new();
         let mut nodes = vec![None; places.len()];
         for (i, place) in places.iter().enumerate() {
             let (Some(place), Some((x, _))) = (place, positions[i]) else {
@@ -381,11 +459,49 @@ impl TissueBinding {
             let Some(area) = nerves.lines[line].area else {
                 continue;
             };
+            // A station's node belongs to the stretch it begins.
+            let spans = grounds[line].len();
+            let span = if place.fraction >= 1.0 && place.span + 1 < spans {
+                place.span + 1
+            } else {
+                place.span
+            };
+            let Some(&(ground, row)) = grounds[line].get(span) else {
+                continue;
+            };
+            let name = &nerves.lines[line].file.name;
+            let stretch = match stretches
+                .iter()
+                .position(|s| &s.line == name && s.from == EMBEDDING[row].from)
+            {
+                Some(found) => found,
+                None => {
+                    stretches.push(StretchBinding {
+                        line: name.clone(),
+                        from: EMBEDDING[row].from.into(),
+                        to: EMBEDDING[row].to.into(),
+                        ground,
+                        gripped: 0,
+                        bound: 0,
+                        bodies: Vec::new(),
+                    });
+                    stretches.len() - 1
+                }
+            };
+            stretches[stretch].gripped += 1;
             counts[line].1 += 1;
+            let allowed: Vec<bool> = match (rule, ground.carrier()) {
+                (Rule::AnyBody, _) => vec![true; names.len()],
+                (Rule::Embedded, Carrier::Bodies(bodies)) => {
+                    names.iter().map(|n| bodies.contains(n)).collect()
+                }
+                (Rule::Embedded, Carrier::Bones) => continue,
+            };
             let reach = (area / std::f64::consts::PI).sqrt() + TISSUE_REACH;
             let points: Vec<(usize, usize)> = surfaces
                 .iter()
                 .enumerate()
+                .filter(|(b, _)| allowed[*b])
                 .flat_map(|(b, s)| {
                     s.iter()
                         .enumerate()
@@ -402,6 +518,16 @@ impl TissueBinding {
                 .sum::<Vector3<f64>>()
                 / points.len() as f64;
             counts[line].2 += 1;
+            let entry = &mut stretches[stretch];
+            entry.bound += 1;
+            let mut bodies: Vec<usize> = points.iter().map(|&(b, _)| b).collect();
+            bodies.dedup();
+            for b in bodies {
+                match entry.bodies.iter_mut().find(|(n, _)| n == names[b]) {
+                    Some((_, count)) => *count += 1,
+                    None => entry.bodies.push((names[b].to_string(), 1)),
+                }
+            }
             nodes[i] = Some(Bound {
                 points,
                 start,
@@ -412,13 +538,21 @@ impl TissueBinding {
             nodes,
             vertices: surfaces.iter().map(Vec::len).collect(),
             counts,
+            stretches,
         })
     }
 
     /// For each line: its name, the nodes the bed grips, and how many of
-    /// them have tissue within reach.
+    /// them are bound to the tissue.
     pub fn counts(&self) -> &[(String, usize, usize)] {
         &self.counts
+    }
+
+    /// For each stretch of each line ([`super::embedding::EMBEDDING`]) with
+    /// a node the bed grips: its ground and how its gripped nodes are
+    /// bound, in the order the stretches are met.
+    pub fn stretches(&self) -> &[StretchBinding] {
+        &self.stretches
     }
 
     /// The tissue's displacement at each bound node when the bodies'
