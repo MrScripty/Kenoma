@@ -292,3 +292,28 @@ See section 7, after the merge of `a379fbce`.
 | Leads, not registered | Thomas BP et al. 2021 (Indian J Plast Surg 54:63, CC BY-NC-ND); Kodek & Munih 2003 (passive elbow, figures only); Yoshida 2022 (upright CT, elbow 15.5° with the palms on the thighs); Taguchi 2021 and Mandl 2015 (joint-space phantoms and ultrasound) | (helper) |
 
 ## 7. Checks
+
+All after merging `a379fbce` (R26b, R28a, hand H2f).
+
+**Workspace** (measure profile, `--no-fail-fast`): 1,427 passed, 34 failed, 117 ignored.
+- **One of the 34 is this round's, and it is deliberate:** `real_elbow_round19`'s `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest` (2.66 against 0.96 ± 0.40 N·m/rad). It is a measured, like-for-like disagreement of the line model's passive curve (section 3.2), not loosened. The round's other three tests pass.
+- **33 are the base's:**
+  - round 18's 32: `atlas_forearm` ×4, `atlas_shoulder` ×1, `grasp` ×2, `hand_h2` ×2, `hand_h2_grip` ×1, `tissue_muscles` ×1; `biomech_labs` `arm` ×1, `arm_catchup` ×3, `arm_part` ×10, `interfaces_remesh` ×1, `joints` ×6;
+  - **`real_elbow`'s curl quotes**, moved by R26b's pronator teres fibre length. The hinged arm moved the same way: 8.555 → 8.593 J, as R26b's report gives for `atlas_lift`. The real elbow went 8.650 → 8.684 J and 2039 → 2074 steps. The curl meets its own claims (tracking error 0.025°, ends at 110.00°). Only the quoted digits differ, so it is left for the book pass and R26b rather than re-pinned here.
+- The new option changes no default. The rig tests (rounds 3, 4 and 9) take `Slack` explicitly and fail in the same functions as on the base.
+
+**Tools.**
+- `cargo clippy --profile measure --workspace --all-targets -D warnings`: clean.
+- `rustfmt` on the changed Rust files: clean.
+- `cargo run -p arm_builder -- --check`: passes. No model file was regenerated: the seating, the elbow and the arm are unchanged.
+- `python3 tools/book/sources.py check`: 2,238 sources ok.
+- `./book/build.sh`: built.
+- `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed.
+- Proofs: not touched.
+
+**Runs** (one long run at a time, `nice -n 10`):
+- the joint fit, `--only 1,12` and `--only 1`;
+- the rigs with `RELAXED_MUSCLES=passive`;
+- the workspace.
+
+**Disk.** Only the measure profile was built (`target/` 11 GB, 9.9 GB of it `measure`). 44 GB free at the lowest.
