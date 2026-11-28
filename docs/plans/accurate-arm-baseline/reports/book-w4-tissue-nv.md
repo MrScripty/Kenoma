@@ -43,7 +43,7 @@ As instructed, no chapter quotes the 2 kg tissue curl as current. `solving/line-
 
 ## 6. Checks
 
-- `python3 tools/book/sources.py check`: 2,257 sources ok (before the final merge; re-run after it, below). `sources.py render` then `mdbook build book`: built, no KaTeX errors in the eight edited chapters; every `sources.md#…` anchor in them resolves; every relative chapter link resolves.
+- `python3 tools/book/sources.py check`: 2,257 sources ok before the final merge, 2,265 after it (merge `9441b879` with `feature/accurate-arm-baseline` at `5c4f6710`, which brought W2, W3, own-mesh stage 2 and P20 and touched none of this lane's chapters; the glossary, numbers and ledger conflicts were resolved keeping both sides). `sources.py render` then `mdbook build book`, after the merge: built, no KaTeX errors in the eight edited chapters; every `sources.md#…` anchor in them resolves; every relative chapter link resolves.
 - **Not run (by the brief):** the full book build (`./book/build.sh`), labcheck, any cargo build or test. The chapter-number tests that read these chapters (`crates/biomech_labs/tests/arm_nerves.rs`, `arm_vessels.rs`) were not run; every quote they look for was kept in the text (the nerves table's 7.22 % now stands in the lab steps and the Mihata paragraph). The lead runs them.
 - Proofs: not touched.
 
