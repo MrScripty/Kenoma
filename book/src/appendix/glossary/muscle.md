@@ -196,6 +196,8 @@
 
 **Sarcomere** — the repeating unit of a fibril, from one Z-disc to the next, in which thick and thin filaments overlap.
 
+**Sarcomere-length normalisation** — scaling a measured fibre to the length it would have at a standard sarcomere length, 2.7 µm in the arm model, so that fibres fixed at different stretches can be compared.
+
 **Series elastic element** — the spring in line with the fibres in a Hill-type model; it stands for the tendon.
 
 **Share rule** — a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or itself measured.
