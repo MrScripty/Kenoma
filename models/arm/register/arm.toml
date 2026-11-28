@@ -8523,3 +8523,167 @@ subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of
 method = "MRI muscle volumes"
 cohort = "holzbaur2007vol"
 used = true
+
+# Hand stage H2 (reports/r22c-hand-h2.md; reports/hand-h2-build.md): the individual digits, staged
+# behind ArmDefinition::with_hand. Geometry comes from the CT table (andreassen2026data), not from
+# these keys; these are the research values and constructions laid on it.
+
+[[parameter]]
+key = "spec.toml:hand.fingers*"
+value = 0.0
+unit = "deg"
+quantity = "Ranges of the fingers' MCP flexion, MCP deviation, PIP and DIP flexion"
+derivation = "direct"
+how = "Mean active flexion and extension of each finger's joints, bk2024 Table 3 (390 hands); the MCP's radial and ulnar deviation, 20 deg either way, chosen."
+why = "The largest normative series read in full; no measured MCP deviation range was read (R22c section 1.4)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "bk2024"
+value = "index MCP 86.0/25.7, PIP 97.2/13.7, DIP 81.6/6.0 deg (flexion/extension); the other fingers in Table 3"
+subjects = "390 hands (116 M, 79 F), 32 (11) y"
+method = "goniometer, active range"
+used = true
+
+[[parameter]]
+key = "spec.toml:hand.thumb*"
+value = 0.0
+unit = "deg"
+quantity = "Ranges of the thumb's CMC, MCP and IP coordinates"
+derivation = "chosen"
+how = "CMC: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of the atlas's posture; MCP and IP chosen (hume1990, mallon1991: access needed)."
+why = "The CMC's measured passive range bounds the joint; the centring and the MCP and IP ranges are judgement until the ranges are read."
+evidence = "constructed only"
+
+[[parameter.candidates]]
+source = "kalshoven2024"
+value = "FE 63.9, AA 67.3 deg at 1 N m"
+subjects = "10 cadavers (5 M, 5 F), 44.9 (14.7) y"
+method = "6-DOF robot"
+used = true
+
+[[parameter.candidates]]
+source = "crisco2015"
+value = "active FE 45 (15), AA 42 (10) deg"
+subjects = "44 subjects in vivo"
+method = "CT at the extremes of motion"
+
+[[parameter]]
+key = "spec.toml:hand.tendons*"
+value = 0.0
+unit = "mm"
+quantity = "The long tendons' shares and moment arms at each digit joint (pulley radii)"
+derivation = "pooled"
+how = "Shares: holzbaur2005's per-compartment forces. MCP: lee2015-finger's index moment arms scaled to each finger by martin2012's in vivo FDS ratios. PIP and DIP: franko2011's Table 1 means. Extensor pulleys over the PIP and DIP: the CT's dorsal bony floor plus the hood's thickness (qian2014). Thumb: smutz1998 (through valerocuevas2003) at the CMC, franko2011 for FPL at the MCP and IP (R22c sections 3.1, 3.3)."
+why = "R22c section 3.1's defaults: franko2011 is the only per-finger measured set for the IP joints; at the MCP its cadaver excursions overstate against the in vivo MRI."
+evidence = "several sources"
+sensitivity = "FDP per newton of fingertip force is set by the DIP moment arm (R22c section 6.1: the choice of set moves Kursa's FDP by 1.75 times)."
+
+[[parameter.candidates]]
+source = "franko2011"
+value = "index PIP FDP 10.71, FDS 9.07, DIP FDP 7.71 mm (Table 1)"
+subjects = "6 cadaver arms (4 F, 80.6 y)"
+method = "tendon excursion, other joints pinned straight"
+used = true
+
+[[parameter.candidates]]
+source = "lee2015-finger"
+value = "index MCP FDS 12.4, FDP 11.5, EDC -7.4 mm"
+subjects = "model from an1979's attachments"
+method = "partial velocity"
+used = true
+
+[[parameter.candidates]]
+source = "an1983"
+value = "index PIP FDP 6.5, DIP 3.6 mm (through valerocuevas1998)"
+subjects = "7 cadaver specimens"
+method = "tendon excursion"
+note = "Within 0.6-1.0 mm of the CT's bony floor at the DIP (R22c judgement: too close)."
+
+[[parameter]]
+key = "spec.toml:hand.intrinsics*"
+value = 0.0
+unit = "mixed"
+quantity = "Intrinsic muscles' PCSA, fibre lengths, origins and MCP/CMC moment arms"
+derivation = "pooled"
+how = "PCSA and fibre lengths from jacobson1992 (through wang2014-lumbrical), valerocuevas2003 and mirakhorlo2016 (R22c section 5); finger MCP moment arms an1983's index values through valerocuevas1998, taken by side for the other fingers; thumb moment arms smutz1998; origins chosen (path length only)."
+why = "The cadaver PCSA, not the atlas volumes (0.22-0.38 of cadaver mass). Peak force uses the model's specific tension (spec specific_tension), not R22c's 50.8 N/cm2."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "jacobson1992"
+value = "dorsal interossei 1.50, 1.34, 0.95, 0.91; palmar 0.75, 0.65, 0.61; lumbricals 0.11, 0.08, 0.08, 0.06 cm2"
+subjects = "cadaver hands"
+method = "dissection"
+used = true
+
+[[parameter.candidates]]
+source = "valerocuevas1998"
+value = "index MCP: DI flexion 2.0, adduction -6.77; PI 4.0, 4.08; lumbrical 7.0, -3.84 mm (an1983)"
+subjects = "an1983's cadaver specimens"
+method = "tendon excursion"
+used = true
+
+[[parameter]]
+key = "spec.toml:hand.passive*"
+value = 0.0
+unit = "N m"
+quantity = "The digit joints' own passive moments"
+derivation = "pooled"
+how = "MCP flexion: the mean of shi2020's four healthy fits. PIP: dionysian2005's 0.029 N m/rad about 25 deg; DIP: scaled by the condyles' radii; MCP deviation and the thumb's MCP and IP: the PIP's (chosen). Walls of 0.3 N m/rad beyond the ranges (chosen). Thumb CMC: kalshoven2024's toe and linear stiffness."
+why = "R22c section 2.1: the joint-only term the extrinsic tendons' passive force does not give; without it a stimulated finger takes the wrong posture (kamper2002)."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "shi2020"
+value = "0.061 N m at 0 deg, -0.118 at 90 deg (mean of 4 fits), rest 52-75 deg"
+subjects = "4 healthy adults"
+method = "robot, stepped 90 to 0 deg"
+used = true
+
+[[parameter.candidates]]
+source = "dionysian2005"
+value = "PIP 0.029 N m/rad"
+subjects = "89 adults"
+method = "torque-angle (abstract)"
+used = true
+
+[[parameter]]
+key = "spec.toml:hand.tendon_clear_m"
+value = 0.001
+unit = "m"
+quantity = "How far outside its pulley a tendon's points beside it lie"
+derivation = "numerical"
+how = "1 mm: keeps the points off the pulley's surface; a held pulley's moment arm is its radius whatever the points' place."
+why = "A setting of the path construction, not a property of the hand."
+evidence = "not applicable"
+
+[[parameter]]
+key = "spec.toml:hand.knuckle_lead_m*"
+value = 0.0
+unit = "m"
+quantity = "How far before and after the knuckle a tendon's points beside its pulley lie (10, 6 mm)"
+derivation = "numerical"
+how = "Chosen within the metacarpal's head and the proximal phalanx's base."
+why = "Sets path length only (taken up by the slack length)."
+evidence = "not applicable"
+
+[[parameter]]
+key = "spec.toml:hand.joint_lead_m"
+value = 0.004
+unit = "m"
+quantity = "How far either side of a PIP, DIP, CMC or IP joint a tendon's points lie"
+derivation = "numerical"
+how = "4 mm, within the shortest phalanx's half-length."
+why = "Sets path length only."
+evidence = "not applicable"
+
+[[parameter]]
+key = "spec.toml:hand.held_share"
+value = 0.4
+unit = "1"
+quantity = "Share of the way from the wrist to the knuckle where a long tendon's first point on the hand is kept"
+derivation = "chosen"
+how = "The extensors' atlas ends lie at the knuckles; a point on the same line 0.4 of the way along keeps each tendon's line across the wrist."
+why = "Keeps the wrist moment arms the model has (R22c: each slip keeps the forearm path)."
+evidence = "constructed only"

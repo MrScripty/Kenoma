@@ -56,7 +56,7 @@ pub fn round(value: f64) -> f64 {
 }
 
 /// The part of `v` perpendicular to the unit vector `axis`, as a unit vector.
-fn across(v: &Vector3<f64>, axis: &Vector3<f64>) -> Vector3<f64> {
+pub(crate) fn across(v: &Vector3<f64>, axis: &Vector3<f64>) -> Vector3<f64> {
     (v - axis * v.dot(axis)).normalize()
 }
 

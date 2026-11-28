@@ -207,11 +207,11 @@ notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Ci
 citation = "Phillips JB, Smit X, De Zoysa N, Afoke A, Brown RA (2004). Peripheral nerves in the rat exhibit localized heterogeneity of tensile properties during limb movement. J Physiol 557(3):879–887."
 doi = "10.1113/jphysiol.2004.061804"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1665165/"
-read = "abstract"
+read = "full"
 verified = "2026-11-18"
 licence = "not stated in the report"
 licence_class = "unknown"
-notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.3 Transverse properties, layers and prestrain. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 3.3 Transverse properties, layers and prestrain. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. R23a read it in full on 2026-11-27, as reproduced in Smit X (2006), Struggle at the site of nerve injury, PhD thesis, Erasmus University Rotterdam (reports/r23a-nerve-tethering.md, Summary and section 2.3), so the sentence before this one no longer applies: it took the joint-region strain concentration in male Wistar rats, 200–250 g (median nerve more than twice the strain of the region 2 mm distal, in situ, n 5, and excised, n 6; sciatic 5–10 times over the hip) and the joint : non-joint stiffness ratios 0.5 ± 0.07 (median, n 6) and 0.8 ± 0.02 (sciatic, n 5)."
 
 [georgeu2005]
 citation = "Georgeu GA, Walbeehm ET, Tillett R, et al. (2005). Investigating the mechanical shear-plane between core and sheath elements of peripheral nerves. Cell Tissue Res 320(2):229–234."
@@ -417,11 +417,11 @@ notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Ci
 citation = "Kleinrensink GJ, Stoeckart R, Vleeming A, Snijders CJ, Mulder PG (1995). Mechanical tension in the median nerve. The effects of joint positions. Clin Biomech 10(5):240–244."
 doi = "10.1016/0268-0033(95)99801-8"
 url = "https://doi.org/10.1016/0268-0033(95)99801-8"
-read = "abstract"
+read = "full"
 verified = "2026-11-18"
 licence = "closed"
 licence_class = "closed"
-notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Listed in reports/r18a-nerves.md (Sources) without a section citing it by id. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Listed in reports/r18a-nerves.md (Sources) without a section citing it by id. Read depth as the reports record it: R18a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. R23a read it in full on 2026-11-27 (reports/r23a-nerve-tethering.md, sections 1.1, 2.2, 2.3 and 3.4; 5 bodies, 10 arms, embalmed 48–60 h post mortem and stored 3 months; buckle transducers at three sites, 22 positions), so the sentence before this one no longer applies: it took the median nerve's tension changes at the axilla, above the pronator and above the wrist for elbow extension and wrist dorsiflexion, and from them the forearm tension gradients (16.5 and 21.0 N/m, mean 18.7) behind the cadaver bed resistance."
 
 [kleinrensink2000]
 citation = "Kleinrensink GJ, et al. (2000). Upper limb tension tests as tools in the diagnosis of nerve and plexus lesions. Clin Biomech 15(1):9–14."
@@ -451,7 +451,7 @@ read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC 4.0 (numbers only)"
 licence_class = "non-commercial"
-notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.3 Transverse properties, layers and prestrain; 3.4 Composite parameter set; 4.2 Ulnar nerve; 7. Validation targets; 8. Proposed model representation and build steps. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv."
+notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: Summary; 3.3 Transverse properties, layers and prestrain; 3.4 Composite parameter set; 4.2 Ulnar nerve; 7. Validation targets; 8. Proposed model representation and build steps. Read depth as the reports record it: R18a: full. Values in reference/measurements/k_multi_nerves_r18a.csv. Nerves round 2 (2026-11-27) re-read the methods (PMC12151652): seven fresh-frozen upper extremities from the scapula to the fingers, the scapula screwed to a plate at 60 deg glenohumeral abduction in the scapular plane, the humerus and radius pinned; the nerve reached by a muscle-splitting approach 3 cm proximal to the arcade of Struthers, epineurium and Osborne's fascia left intact. So the nerve had no spinal root to pull against."
 
 [nagashima2022]
 citation = "Nagashima M, et al. (2022). A cadaveric study of ulnar nerve strain at the elbow associated with cubitus valgus/varus deformity. BMC Musculoskelet Disord 23:829."

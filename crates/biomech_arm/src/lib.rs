@@ -22,6 +22,7 @@ pub mod druj_laxity;
 pub mod forearm_paths;
 pub mod girdle;
 pub mod grasp;
+pub mod hand;
 pub mod ligament_solids;
 pub mod nerves;
 pub mod radial_play;
@@ -97,6 +98,8 @@ pub enum ArmError {
     UnknownLandmark(String),
     #[error("grasp: {0}")]
     Grasp(String),
+    #[error("hand: {0}")]
+    Hand(String),
     #[error("the arm has no muscle `{0}`")]
     UnknownMuscle(String),
     #[error(transparent)]
@@ -799,6 +802,11 @@ impl Arm {
         let held = grasp::held_elements(&arm)?;
         if !held.is_empty() {
             arm.model = arm.model.with_elements(held);
+        }
+        // The digits' own joint moments (hand stage H2, `ArmDefinition::with_hand`).
+        let capsules = hand::passive_elements(&arm)?;
+        if !capsules.is_empty() {
+            arm.model = arm.model.with_elements(capsules);
         }
         Ok(arm)
     }

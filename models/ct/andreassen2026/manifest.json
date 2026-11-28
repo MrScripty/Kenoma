@@ -44,13 +44,38 @@
    "motion": "flexion-extension"
   }
  },
- "not_included": "Raw ASCII meshes, metacarpal and phalanx meshes, videos and MATLAB files (in the archive; fetch with tools/research/r19a/r19a_fetch.py). The sister model and code records (Zenodo 18354296, 18166629) are CC BY-NC 4.0 and are not used.",
+ "not_included": "Raw ASCII meshes, videos and MATLAB files (in the archive; fetch with tools/research/r19a/r19a_fetch.py). The sister model and code records (Zenodo 18354296, 18166629) are CC BY-NC 4.0 and are not used.",
  "generated_by": "tools/research/carpus1/andreassen_manifest.py",
  "files": [
   {
    "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Capitate_Ac_Smooth.stl",
    "bytes": 218784,
    "sha256": "0874d3da62d83ade98d851e380fc868a0de337741c4a334eba80c1a81742ff53"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp1_Ac_Smooth.stl",
+   "bytes": 209684,
+   "sha256": "3ce83662c34402b490d19bb51f561a478f97bec158a78309042040c5cbf3225c"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp2_Ac_Smooth.stl",
+   "bytes": 267684,
+   "sha256": "f85ed0baa81cc53bf63cbd338bd8f22e53b635b2fefef995e957eed6ec63e53e"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp3_Ac_Smooth.stl",
+   "bytes": 315384,
+   "sha256": "d82644520a1543780c6cb2016c76843195d601649f2d5feba463b9eea6bd2532"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp4_Ac_Smooth.stl",
+   "bytes": 268484,
+   "sha256": "529f6040a652fc620a9f6f033d5d1b2bab7a407d37a4ec3969835af06421a5ea"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp5_Ac_Smooth.stl",
+   "bytes": 211484,
+   "sha256": "b23f6dbd4411e9bf8d147be089c5af8ebbca4d710bbfbeca2dd6415a5db9a29f"
   },
   {
    "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Hamate_Ac_Smooth.stl",
@@ -61,6 +86,31 @@
    "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Lunate_Ac_Smooth.stl",
    "bytes": 123684,
    "sha256": "52fbdce608a46866647e0411f9010e8b9211c73c97940b2175f790d5404ac258"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc1_Ac_Smooth.stl",
+   "bytes": 340984,
+   "sha256": "752acddb1aa250ededa28842a3484c45756407c73f4c9adb072324dc7f84e90f"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc2_Ac_Smooth.stl",
+   "bytes": 481284,
+   "sha256": "e8091b634d9c7b1188e09809e8d1ec5d08126f6816316bcabfc55da6302cadb1"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc3_Ac_Smooth.stl",
+   "bytes": 451184,
+   "sha256": "e5d14299d22141bf59753ec3124f0b271d756fb40e07db7ecca7548b5d7b237a"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc4_Ac_Smooth.stl",
+   "bytes": 318384,
+   "sha256": "cfaea73b4702853e4e7015bd35e1286793f95cf3f792b59079bf8c76230ea9e6"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc5_Ac_Smooth.stl",
+   "bytes": 297684,
+   "sha256": "f9f59edba44b8ba96bbad9578daa29a71406cb9075b39cc6ab53d5432f704691"
   },
   {
    "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Pisiform_Ac_Smooth.stl",
@@ -76,6 +126,51 @@
    "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Scaphoid_Ac_Smooth.stl",
    "bytes": 177384,
    "sha256": "e9dd9da8212fbf418b4fa4d4d9426707611e19f02f8b0493520815064528e243"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp2_Ac_Smooth.stl",
+   "bytes": 120484,
+   "sha256": "17148d4b3e21bae5e299469411453c5a9200ed13d7ba79c975dece28a5915bee"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp3_Ac_Smooth.stl",
+   "bytes": 167384,
+   "sha256": "32f97915695b0eac2086468b007fa8d35e7191c196cb4489697f3c15d8d5a082"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp4_Ac_Smooth.stl",
+   "bytes": 147784,
+   "sha256": "88e697d38b16cdf8a0195ae14fce95df1226007b96c952951e9d92feefb89e66"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp5_Ac_Smooth.stl",
+   "bytes": 95984,
+   "sha256": "951aadf78bb66ed84bb753f6d6b3af90d9c10c6f71a5f2282166095e168551d4"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp1_Ac_Smooth.stl",
+   "bytes": 108384,
+   "sha256": "4246b246196b84a8a75e972c5b9e6411cdff53f4964bd30c032e56f39f5676f3"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp2_Ac_Smooth.stl",
+   "bytes": 62284,
+   "sha256": "3423fdd3abd39f95cdd204a4ecc3e8889005db25399aaf10f8d9bef2b8a802bf"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp3_Ac_Smooth.stl",
+   "bytes": 71084,
+   "sha256": "d45b91ee50ecda21860df658efcdb1f3e9e672fe5528d39bce66d21e6ab0c899"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp4_Ac_Smooth.stl",
+   "bytes": 68884,
+   "sha256": "5daee97c5640b0e907cfcb8d958105f42415943f44581088968cfff8324d0ffd"
+  },
+  {
+   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp5_Ac_Smooth.stl",
+   "bytes": 55384,
+   "sha256": "c816ca628d68deee53dc130d26cf69450c00c487f13bfdc7d1b870efe2a1b438"
   },
   {
    "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Trapezium_Ac_Smooth.stl",
@@ -163,6 +258,31 @@
    "sha256": "8f99b575bee1490c579a98f911c84ae0248528f42c605aae3305590863bd4cb5"
   },
   {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp1_Ac_Smooth.stl",
+   "bytes": 229084,
+   "sha256": "27ad18d3185f8ea4bf0c4b9d0a0340c4e82ad0ed794f4f389347a7ca886fc6d3"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp2_Ac_Smooth.stl",
+   "bytes": 290984,
+   "sha256": "83757d66e8b0dd29ad386dd5ff45b6e2bfd5e1138eafd23b6cf7b941f1d1cb41"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp3_Ac_Smooth.stl",
+   "bytes": 343884,
+   "sha256": "42302f3fd13260378c28d008435a73941e278a0ba002862796377d84387441c9"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp4_Ac_Smooth.stl",
+   "bytes": 299584,
+   "sha256": "9a25163c2d498f7d71cef59328a20b695101eec39405e110e6908dae2cc46cc7"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp5_Ac_Smooth.stl",
+   "bytes": 213184,
+   "sha256": "ee54cbf1d7d02e0eaff9885470c22288a17b709b8d8c08c5deed467ac9642bbe"
+  },
+  {
    "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Hamate_Ac_Smooth.stl",
    "bytes": 182584,
    "sha256": "c4b71b03d67ae74dcf1d0ebb029a0b33b7498be3af8979da66719b5dcb836bea"
@@ -171,6 +291,31 @@
    "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Lunate_Ac_Smooth.stl",
    "bytes": 140184,
    "sha256": "a5f76cc0d1f53befd904821c50ee9b38ba020957994aac40bf1656ebcf5efb81"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc1_Ac_Smooth.stl",
+   "bytes": 374184,
+   "sha256": "2fa334ede2c77a9949cf19e22791f904bc3e0003181e4f0bba3f4448f51dfb4e"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc2_Ac_Smooth.stl",
+   "bytes": 522384,
+   "sha256": "f8935c95e38ba210fdca805fa11cae8735badd37a50f8cb5a2badffe63b8256e"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc3_Ac_Smooth.stl",
+   "bytes": 505284,
+   "sha256": "3633e2dda1195b2e9bdba1a017fa93d8d8aa753df57412a2d8a62fd3deab9c05"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc4_Ac_Smooth.stl",
+   "bytes": 382084,
+   "sha256": "a050d248053c0cf51435f0e62ffcd763c974b2678d4e342363c10e34ab5fe094"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc5_Ac_Smooth.stl",
+   "bytes": 348784,
+   "sha256": "a2324fb7e8cecc7a99fe4e291f70439abe3d74b313e0f2f8a061ef21df30cea5"
   },
   {
    "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Pisiform_Ac_Smooth.stl",
@@ -186,6 +331,51 @@
    "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Scaphoid_Ac_Smooth.stl",
    "bytes": 196484,
    "sha256": "3f8fe5f72a1cf90dd80438c964297f5ad844a6a38264439f8248f363b9a69af6"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp2_Ac_Smooth.stl",
+   "bytes": 132984,
+   "sha256": "1b9ff71864d7b91a1c650c02a41405239e5990661191922fbe8e43fc50e74bc6"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp3_Ac_Smooth.stl",
+   "bytes": 174284,
+   "sha256": "dc1d851b945a74337528260c326006fc7375c348d63744de6b1f7d3d673392c9"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp4_Ac_Smooth.stl",
+   "bytes": 154184,
+   "sha256": "6cf34c6b7e9391e127785307bc9f4c3fe5e7acd430d0f66011fa47d044a36cbc"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp5_Ac_Smooth.stl",
+   "bytes": 101284,
+   "sha256": "c7312f77862bf22246916a1d3626c19005a673f1f7e1d1fe062365398b9b9f3f"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp1_Ac_Smooth.stl",
+   "bytes": 127684,
+   "sha256": "5f0891712a15236767864a4c6cc60a295c0e5d1f1194896a9dada40a1dc0f194"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp2_Ac_Smooth.stl",
+   "bytes": 67384,
+   "sha256": "c0f8bb2a4b8fb83a3c2a8769b7fc890820a38346e5b6c6bfa1f4baba4c453c2d"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp3_Ac_Smooth.stl",
+   "bytes": 76684,
+   "sha256": "e48455c41dea2f75ab6bcb7e112b322af5d7b5175be196aa0edbec2ec98f92e2"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp4_Ac_Smooth.stl",
+   "bytes": 75484,
+   "sha256": "77ffcda5308b909b15b7ded8ca49d9a4787ab0769f701ceeac15bede8f495d75"
+  },
+  {
+   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp5_Ac_Smooth.stl",
+   "bytes": 60484,
+   "sha256": "05cff21f21fab99067d0940741582e8fa29513b2128264aae3b421c50ee9b7f4"
   },
   {
    "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Trapezium_Ac_Smooth.stl",
@@ -293,6 +483,31 @@
    "sha256": "24ad4275b16e2dc642a41a2a0e6d4633c10327acfc4a7708e061a3f1bd159146"
   },
   {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp1_Ac_Smooth.stl",
+   "bytes": 259384,
+   "sha256": "05c16f60d102fad31c8c8ad608906e132353e903e0d5b6df246941681d90ca03"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp2_Ac_Smooth.stl",
+   "bytes": 325884,
+   "sha256": "37acf4840e84a9062b7fb98e3879d8a829ef1f7d0f637dc290f850d39f6f290b"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp3_Ac_Smooth.stl",
+   "bytes": 354884,
+   "sha256": "868c8b85fa51bdfaaf28a18ac0edf82a83c66ac72d555cc159cb1891d306aa73"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp4_Ac_Smooth.stl",
+   "bytes": 304084,
+   "sha256": "ed3acb159329783bb3665b91c65417b03bb9c6a2675102448ae0a5a929a990e0"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp5_Ac_Smooth.stl",
+   "bytes": 220984,
+   "sha256": "aab3c9d0d0b0cb2e583521cd73439e6cd6c6c03c365b5f460e2290c7d3b941fd"
+  },
+  {
    "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Hamate_Ac_Smooth.stl",
    "bytes": 231284,
    "sha256": "943611343d24cd7f975e26e4b5e15575cd30c0b4716b731a33ef75a64b46e06c"
@@ -301,6 +516,31 @@
    "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Lunate_Ac_Smooth.stl",
    "bytes": 154984,
    "sha256": "472bcb48971af4472a5b9a20f8b05c49739e5201592c42aeda0161381f523c4b"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc1_Ac_Smooth.stl",
+   "bytes": 423984,
+   "sha256": "9ba41d55ed2b0a137ad76d78281a71e838d151800bddedc0632264b966d12230"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc2_Ac_Smooth.stl",
+   "bytes": 586684,
+   "sha256": "6ee15d1a4958a20864c3cd179b7fac08698b8eeb9a1e204f552789b948fca4a6"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc3_Ac_Smooth.stl",
+   "bytes": 541584,
+   "sha256": "65d826d6a0569eaf91500d273e15dbe5046b5523593a2d9cb77e0ac002c3be5c"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc4_Ac_Smooth.stl",
+   "bytes": 394684,
+   "sha256": "5a3b6af8b312f575e8d5592022158744c832942440f79a4ccc4018db68f2817a"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc5_Ac_Smooth.stl",
+   "bytes": 391084,
+   "sha256": "d91e52ad1c82df69307cb3f74d96a1f23d4a6400a1752c5ec6c46917fc025192"
   },
   {
    "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Pisiform_Ac_Smooth.stl",
@@ -316,6 +556,51 @@
    "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Scaphoid_Ac_Smooth.stl",
    "bytes": 195284,
    "sha256": "626dc81d5359a71873f15ae959c3253a2e4f8c857906aa7b7d3d9319f26ec397"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp2_Ac_Smooth.stl",
+   "bytes": 170184,
+   "sha256": "199d3838496f71cfe03394f2cdf0b20d00e987aebaae1ea1d695478cc489f76b"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp3_Ac_Smooth.stl",
+   "bytes": 208584,
+   "sha256": "5b5b79e9994b425266b1d068788c137161a86294bf8b7b042c96ff9302a1faf6"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp4_Ac_Smooth.stl",
+   "bytes": 183684,
+   "sha256": "24105927843a3cbdbc06d59c3e8f786e7cca2722cd972e6fb00f3314a0960923"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp5_Ac_Smooth.stl",
+   "bytes": 115984,
+   "sha256": "3c1080e5a554e287bab405795a3f1fcee421cfb06f0b2897da14068c3044efc9"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp1_Ac_Smooth.stl",
+   "bytes": 143684,
+   "sha256": "ece5ca7e89baa54c3d2aa1c4e99b7b74dbd37e91e951088df4d4c16bd24b6938"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp2_Ac_Smooth.stl",
+   "bytes": 82484,
+   "sha256": "773dbc059ee4b52626b28a92262bd8a29e96bb9e03fe19ea5c0afb84c24303b9"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp3_Ac_Smooth.stl",
+   "bytes": 91884,
+   "sha256": "17037701bde7bba2dd04b125bd7f53b16dbadbd4a07016e46626443bac549fd0"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp4_Ac_Smooth.stl",
+   "bytes": 93784,
+   "sha256": "607ac9eb2155c25bf0c99eab79749976d3eb1333afe52cd9e85e651cf22b6c64"
+  },
+  {
+   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp5_Ac_Smooth.stl",
+   "bytes": 70184,
+   "sha256": "3e607e0d9c8ba6e2d37e9c8c555610797d9de13fde2afbabee27a155701aaf35"
   },
   {
    "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Trapezium_Ac_Smooth.stl",
