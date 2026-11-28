@@ -1,0 +1,177 @@
+{
+ "generated_by": "tools/research/jr19/ct_bias.py",
+ "report": "docs/plans/accurate-arm-baseline/reports/joint-round19.md",
+ "label": "derived",
+ "layers_mm": {
+  "Radius-Scaphoid": {
+   "mean": 0.7,
+   "sd": 0.18,
+   "specimens": 17,
+   "source": "miyamura2020",
+   "how": "the radius's scaphoid fossa, 17 cadaver wrists, CT"
+  },
+  "Radius-Lunate": {
+   "mean": 0.75,
+   "sd": 0.17,
+   "specimens": 17,
+   "source": "miyamura2020",
+   "how": "the radius's lunate fossa"
+  },
+  "Radius-Ulna": {
+   "mean": 0.64,
+   "sd": 0.13,
+   "specimens": 17,
+   "source": "miyamura2020",
+   "how": "the sigmoid notch"
+  },
+  "Ulna": {
+   "mean": 0.64,
+   "sd": 0.13,
+   "specimens": null,
+   "source": "judged",
+   "how": "the ulnar head's seat, taken as the notch's (buck2010druj closed)"
+  },
+  "Scaphoid": {
+   "mean": 0.847,
+   "sd": 0.174,
+   "specimens": 2,
+   "source": "moore2011carpal",
+   "how": "whole bone, micro-CT, 133 points, 2 cadaver wrists (F 58, 69 y)"
+  },
+  "Lunate": {
+   "mean": 0.855,
+   "sd": 0.136,
+   "specimens": 2,
+   "source": "moore2011carpal",
+   "how": "whole bone, 160 points"
+  },
+  "Trapezoid": {
+   "mean": 0.658,
+   "sd": 0.163,
+   "specimens": 2,
+   "source": "moore2011carpal",
+   "how": "whole bone, 103 points (marai2006: 0.66 +/- 0.14, 1 wrist)"
+  },
+  "Triquetrum": {
+   "mean": 0.717,
+   "sd": 0.119,
+   "specimens": 2,
+   "source": "moore2011carpal",
+   "how": "whole bone, 189 points (the second section, 0.712, has a misprinted SD)"
+  },
+  "Hamate": {
+   "mean": 0.73,
+   "sd": 0.08,
+   "specimens": 6,
+   "source": "podolsky2019",
+   "how": "the distal (carpometacarpal) surface, 6 cadavers, 79 y, laser scan before and after the cartilage was dissolved"
+  },
+  "Trapezium": {
+   "mean": 0.8,
+   "sd": 0.2,
+   "specimens": 104,
+   "source": "koff2003",
+   "how": "the metacarpal facet, 104 cadaver joints, stereophotogrammetry (abstract)"
+  }
+ },
+ "intercarpal_bias_mm": {
+  "mean": 0.9758,
+  "sd": 0.2983
+ },
+ "per_surface_bias_mm": {
+  "mean": 0.3048,
+  "sd": 0.1312
+ },
+ "pairs": {
+  "Scaphoid-Lunate": {
+   "shift_mm": 0.4186,
+   "sd_mm": 0.4651,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  },
+  "Scaphoid-Trapezium": {
+   "shift_mm": 1.0525,
+   "sd_mm": 0.1598,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  },
+  "Scaphoid-Trapezoid": {
+   "shift_mm": 1.1095,
+   "sd_mm": 0.1909,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  },
+  "Scaphoid-Capitate": {
+   "shift_mm": 0.9758,
+   "sd_mm": 0.2983,
+   "how": "2: articular, one side unmeasured: the intercarpal joints' mean bias"
+  },
+  "Scaphoid-Radius": {
+   "shift_mm": 0.7636,
+   "sd_mm": 0.1574,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  },
+  "Lunate-Triquetrum": {
+   "shift_mm": 0.9401,
+   "sd_mm": 0.1495,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  },
+  "Lunate-Capitate": {
+   "shift_mm": 0.9758,
+   "sd_mm": 0.2983,
+   "how": "2: articular, one side unmeasured: the intercarpal joints' mean bias"
+  },
+  "Lunate-Hamate": {
+   "shift_mm": 0.6096,
+   "sd_mm": 0.2623,
+   "how": "3: wide space, twice the radiocarpal per-surface bias"
+  },
+  "Lunate-Radius": {
+   "shift_mm": 0.4556,
+   "sd_mm": 0.2464,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  },
+  "Lunate-Ulna": {
+   "shift_mm": 0.6096,
+   "sd_mm": 0.2623,
+   "how": "3: wide space, twice the radiocarpal per-surface bias"
+  },
+  "Triquetrum-Pisiform": {
+   "shift_mm": 0.9758,
+   "sd_mm": 0.2983,
+   "how": "2: articular, one side unmeasured: the intercarpal joints' mean bias"
+  },
+  "Triquetrum-Capitate": {
+   "shift_mm": 0.6096,
+   "sd_mm": 0.2623,
+   "how": "3: wide space, twice the radiocarpal per-surface bias"
+  },
+  "Triquetrum-Hamate": {
+   "shift_mm": 1.0327,
+   "sd_mm": 0.091,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  },
+  "Pisiform-Hamate": {
+   "shift_mm": 0.6096,
+   "sd_mm": 0.2623,
+   "how": "3: wide space, twice the radiocarpal per-surface bias"
+  },
+  "Trapezium-Trapezoid": {
+   "shift_mm": 1.3016,
+   "sd_mm": 0.119,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  },
+  "Trapezoid-Capitate": {
+   "shift_mm": 0.9758,
+   "sd_mm": 0.2983,
+   "how": "2: articular, one side unmeasured: the intercarpal joints' mean bias"
+  },
+  "Capitate-Hamate": {
+   "shift_mm": 0.9758,
+   "sd_mm": 0.2983,
+   "how": "2: articular, one side unmeasured: the intercarpal joints' mean bias"
+  },
+  "Radius-Ulna": {
+   "shift_mm": 1.065,
+   "sd_mm": 0.1421,
+   "how": "1: its own bias (cartilage measured on both sides)"
+  }
+ }
+}
