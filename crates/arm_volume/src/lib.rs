@@ -120,10 +120,25 @@ pub fn build(
         let (grid, padded) = surface::padded(&coarse, &cells);
         (grid, (padded, moved))
     };
+    // A common tendon is drawn as one body with the muscle that carries it
+    // (`file::SurfaceFile::body`, the builder's `joined`), so their union
+    // must be edge-manifold too (tissue round 18: on the ulna shortened by
+    // joint round 13 the triceps's tendon touched the long head along three
+    // edges only, and the joined body was not closed).
+    let id_of = |name: &str| volume.table.iter().position(|l| l.name == name);
+    let mut group: Vec<u8> = (0..=u8::MAX).collect();
+    for tendon in &rules.tendons {
+        if let (Some(t), Some(c)) = (id_of(&tendon.name), id_of(&tendon.carried_by)) {
+            if let (Ok(t), Ok(c)) = (u8::try_from(t), u8::try_from(c)) {
+                group[t as usize] = c;
+            }
+        }
+    }
     let mut repaired = 0;
     let mut unrepaired = 0;
     for round in 0..6 {
-        let (changed, left) = surface::make_manifold(&grid, &mut padded.0, &rank, 200);
+        let (changed, left) =
+            surface::make_manifold_grouped(&grid, &mut padded.0, &rank, &group, 200);
         repaired += changed;
         unrepaired = left;
         if round == 5 {
