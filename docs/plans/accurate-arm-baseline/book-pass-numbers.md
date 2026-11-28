@@ -1632,3 +1632,18 @@ Nine line muscles change optimal fibre length, so their peak forces change. Each
   - Its FDS PCSA implies fibres of 12.4 cm, longer than any measured.
 - **Glossary** (check `glossary/` first):
   - **sarcomere-length normalisation:** scaling a measured fibre to the length it would have at a standard sarcomere length (2.7 µm here), so that fibres fixed at different stretches can be compared.
+
+## From hand round H2e (`reports/hand-h2e.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"How the thumb's base moves"** (replaces H2d's "The thumb turns about its own axis"):
+  - The thumb's base joint (the CMC) has a saddle on the trapezium. Flexion turns about an axis along the saddle's ridge and carries the thumb across the palm. Abduction lifts it away from the palm.
+  - Both axes tilt out of the saddle's plane, so the thumb pronates as it flexes and as it abducts: about 16° over 45° and 18° over 42° (Crisco 2015, 44 adults).
+  - The model had its trapezium's frame turned a quarter turn, which swapped the two motions. It is now corrected.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - The first dorsal interosseous is now sized from living adults: 2.8 cm² in young men and 2.0 in young women by ultrasound (Nishikawa 2024). The cadaver value was 1.5 cm².
+  - The index abducts with 22 N at the PIP, against 32–43 N measured (Sars 2018, Tracy 2015).
+- **Glossary** (check `glossary/` first):
+  - **anatomical cross-section:** a muscle's area cut square to its length;
+  - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.
