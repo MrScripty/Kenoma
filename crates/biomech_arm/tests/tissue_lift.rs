@@ -160,6 +160,9 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             settings
         },
         &SolveSettings {
+            // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
+            force_tolerance: common::solver::force_tolerance()?
+                .unwrap_or(SolveSettings::default().force_tolerance),
             // `TISSUE_CONTACT=mesh` keeps paired muscles apart against each
             // other's triangles, `surface` against the reconstructed
             // surfaces.
