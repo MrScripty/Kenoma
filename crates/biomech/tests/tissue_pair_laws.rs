@@ -276,3 +276,64 @@ fn a_pair_bonded_in_one_zone_and_sliding_beyond_carries_shear_through_its_bonded
         .all(|(a, b, _, points)| *a == 0 && *b == 1 && !points.is_empty()));
     Ok(())
 }
+
+#[test]
+fn a_tethered_pair_keeps_its_contact_and_adds_the_loose_tissues_bounded_shear() -> TestResult {
+    // Soft-tissue round ST1: the filler's tether between two bodies kept
+    // apart by contact. The slider is held back by the contact (nothing to
+    // speak of, frictionless) plus the tether's shear, which is bounded by
+    // the loose tissue's limit over the shared face and is the same shear
+    // as the tied-normal law's where the blocks stay together.
+    let free = holding_back(&mut pair()?)?;
+    let mut tethered = pair()?;
+    tethered.set_pair_law(
+        0,
+        1,
+        vec![PairZone {
+            law: InterfaceLaw::loose_tether(),
+            reach: REACH,
+            points: ZonePoints::All,
+        }],
+    )?;
+    let own = -holding_back(&mut tethered)?;
+    let mut sliding = pair()?;
+    sliding.set_pair_law(
+        0,
+        1,
+        vec![PairZone {
+            law: InterfaceLaw::Sliding(Tangential::loose_tissue()),
+            reach: REACH,
+            points: ZonePoints::All,
+        }],
+    )?;
+    let tied = -holding_back(&mut sliding)?;
+    // The tether's own account of its shear along the slider's axis.
+    let tractions = tethered.pair_law_tractions()?;
+    assert_eq!(tractions.len(), 1);
+    let (a, b, law, points) = &tractions[0];
+    assert_eq!((*a, *b, *law), (0, 1, InterfaceLaw::loose_tether()));
+    assert!(!points.is_empty());
+    let shear: f64 = points.iter().map(|p| p.shear.y * p.area).sum();
+    let tau = 300.0;
+    let face = 0.02 * 0.01;
+    println!(
+        "tethered: slider held back by {own:.6e} N (contact alone {free:.6e} N, the tether's \
+         shear {shear:.6e} N on {} points); tied normal with the same shear {tied:.6e} N; limit \
+         {:.6e} N",
+        points.len(),
+        tau * face
+    );
+    assert!(own > 10.0 * free.abs(), "tether {own} N, contact {free} N");
+    assert!(own <= tau * face * 1.05, "tether {own} N over the limit");
+    assert!(
+        (own - tied).abs() <= 0.05 * tied,
+        "tether {own} N against the tied normal's {tied} N"
+    );
+    // What holds the slider back is the contact's (frictionless) and the
+    // tether's shear.
+    assert!(
+        (own - (shear.abs() + free.abs())).abs() <= 0.05 * own,
+        "held back {own} N, tether's shear {shear} N"
+    );
+    Ok(())
+}

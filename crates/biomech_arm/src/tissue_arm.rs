@@ -317,6 +317,14 @@ pub struct BodySettings {
     /// the arm's cubes) is built on them ([`Self::spacing_for`]). On in
     /// [`Self::with_spacing`]; no committed body has its own.
     pub own_cube_edges: bool,
+    /// Soft-tissue round ST1 (report R25a section 3.1): whether the pairs
+    /// of the definition's own bodies take the intermuscular filler's laws
+    /// ([`TissueDefinition::filler`]); off, they keep contact alone, as
+    /// before. On in [`Self::with_spacing`] since round ST1: its 2 kg curl met
+    /// (0.15° off, stray 1.19°, contact 0.40 / 0.48 / 0.37 mm) and the passive
+    /// moment moved by 4.7–10.7 mN·m, within R14f's 12 mN·m bound
+    /// (`docs/plans/accurate-arm-baseline/reports/soft-tissue-st1.md`).
+    pub filler: bool,
 }
 
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
@@ -348,6 +356,7 @@ impl BodySettings {
             bind_reach_everywhere: false,
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
             own_cube_edges: true,
+            filler: true,
         }
     }
 
@@ -1805,6 +1814,7 @@ pub fn pair_zones(law: &PairLawDefinition, origin: &[Vector3<f64>], reach: f64) 
         PairLaw::Sliding => InterfaceLaw::Sliding(Tangential::Free),
         PairLaw::SlidingLoose => InterfaceLaw::Sliding(Tangential::loose_tissue()),
         PairLaw::Touching => InterfaceLaw::Touching,
+        PairLaw::LooseTether => InterfaceLaw::loose_tether(),
     };
     match law.bonded_near_origin {
         Some(distance) => vec![
@@ -2208,9 +2218,12 @@ impl TissueArm {
         // own (`models/arm/tissue-interfaces.toml`) are paired whether or
         // not they come within a cube of each other.
         let interface_reach = tissue.contact_reach;
+        // Soft-tissue round ST1: with the filler, its laws come too.
+        let filler: &[PairLawDefinition] = if settings.filler { &tissue.filler } else { &[] };
         let laws: Vec<(usize, usize, &PairLawDefinition)> = tissue
             .interfaces
             .iter()
+            .chain(filler)
             .filter(|law| law.law != PairLaw::Contact)
             .filter_map(|law| {
                 let a = chosen.iter().position(|m| m.name == law.first)?;

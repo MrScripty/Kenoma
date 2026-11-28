@@ -51,6 +51,8 @@
 - [Ligaments between real bones](joints/ligaments-3d.md)
 - [Finding the pose where every force balances](joints/balance.md)
 - [Stage 4: the real elbow](joints/real-elbow.md)
+- [The forearm turns: the radius around the ulna](joints/forearm-rotation.md)
+- [Why a relaxed elbow resists: capsule, bony stop and passive muscle](joints/passive-elbow.md)
 - [Fitting bones to CT scans](joints/fitting-to-ct.md)
 
 # Deformable tissue
