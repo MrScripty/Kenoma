@@ -261,6 +261,8 @@ read = "full"
 verified = "2026-11-19"
 licence = "CC0 1.0 (DataCite rights record for this DOI, checked 2026-11-19)"
 licence_class = "open"
+credit_to = "Veeger and van der Helm (Delft University of Technology and Vrije Universiteit Amsterdam): the shoulder dissection data on 4TU.ResearchData"
+credit_for = "The deposit of anatomical shoulder parameters from dissection studies (CC0 1.0), including Klein Breteler's 1996 research report, from which the serratus anterior's attachments and sarcomere lengths are taken."
 notes = "The citation path for Klein Breteler's shoulder cadaver data and the VU dissection study (owner, 2026-11-19): cite their values through this CC0 deposit, not through the paywalled journal papers. A 2011 page inside the deposit's VU.zip says 'non-commercial use only'. It conflicts with the deposit's CC0 licence and is recorded as an open question for the authors (data-requests.md, listed, not sent). Contains Klein Breteler's 1996 research report (Leiden.zip) and the VU seven-cadaver study. Used by R21a."
 
 [kleinbreteler1996]
