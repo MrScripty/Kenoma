@@ -99,7 +99,7 @@
    "capitellum_axis_radius_median": 11.447492560018206,
    "capitellum_points": 669,
    "capitellum_sphere_radius": 11.510898604707569,
-   "coronoid_beyond_head_plane_doornberg": -2.5924564852250955,
+   "coronoid_beyond_head_plane_doornberg": -1.979359316871545,
    "coronoid_beyond_head_top_on_ulna_axis": -2.0431397767312984,
    "coronoid_check": [
     372.0,
@@ -195,8 +195,8 @@
    "flexion_axis_level": -11.760391028840274,
    "flexion_axis_rms_mm": 1.418601903353265,
    "flexion_axis_to_forearm_axis_deg": 86.33626488536875,
-   "head_plane_tilt_deg": 8.728289242582724,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 10.103069017283424,
+   "head_rim_rms_mm": 0.18542961465493987,
    "height_cm": 157.48,
    "levels_from_radial_head_top": {
     "coronoid_tip": -1.981313615936699,
@@ -251,7 +251,7 @@
    "capitellum_axis_radius_median": 13.116292695806269,
    "capitellum_points": 621,
    "capitellum_sphere_radius": 11.18629258621042,
-   "coronoid_beyond_head_plane_doornberg": -1.358662369890804,
+   "coronoid_beyond_head_plane_doornberg": -1.0814889005991335,
    "coronoid_beyond_head_top_on_ulna_axis": -0.780156668505154,
    "coronoid_check": [
     381.0,
@@ -347,8 +347,8 @@
    "flexion_axis_level": -13.569219474410204,
    "flexion_axis_rms_mm": 1.538322213926301,
    "flexion_axis_to_forearm_axis_deg": 89.40015354859727,
-   "head_plane_tilt_deg": 6.499193402838616,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 7.546674091150419,
+   "head_rim_rms_mm": 0.2825616512271523,
    "height_cm": 162.6,
    "levels_from_radial_head_top": {
     "coronoid_tip": -0.1363263635422527,
@@ -409,7 +409,7 @@
    "capitellum_axis_radius_median": 14.102474678380304,
    "capitellum_points": 657,
    "capitellum_sphere_radius": 12.193041403418857,
-   "coronoid_beyond_head_plane_doornberg": -3.069550902828913,
+   "coronoid_beyond_head_plane_doornberg": -3.0950742712632513,
    "coronoid_beyond_head_top_on_ulna_axis": -3.3622520340205346,
    "coronoid_check": [
     396.59999999999997,
@@ -505,8 +505,8 @@
    "flexion_axis_level": -16.51142433453174,
    "flexion_axis_rms_mm": 1.3576850385074324,
    "flexion_axis_to_forearm_axis_deg": 89.94918392606179,
-   "head_plane_tilt_deg": 6.339454113964864,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 6.986761896647652,
+   "head_rim_rms_mm": 0.23800134215067115,
    "height_cm": 177.8,
    "levels_from_radial_head_top": {
     "coronoid_tip": -2.535761120773884,
@@ -567,7 +567,7 @@
    "capitellum_axis_radius_median": 10.289743324953266,
    "capitellum_points": 659,
    "capitellum_sphere_radius": 9.936192795260308,
-   "coronoid_beyond_head_plane_doornberg": -1.1777380691828334,
+   "coronoid_beyond_head_plane_doornberg": -1.1060975967166826,
    "coronoid_beyond_head_top_on_ulna_axis": -1.7296917445817095,
    "coronoid_check": [
     383.4,
@@ -663,8 +663,8 @@
    "flexion_axis_level": -11.85385425408964,
    "flexion_axis_rms_mm": 1.6675808528501674,
    "flexion_axis_to_forearm_axis_deg": 88.04470264200266,
-   "head_plane_tilt_deg": 10.723348382119033,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 10.895040675741908,
+   "head_rim_rms_mm": 0.2290335907948552,
    "height_cm": 157.5,
    "levels_from_radial_head_top": {
     "coronoid_tip": -1.193136827579508,
@@ -725,7 +725,7 @@
    "capitellum_axis_radius_median": 12.731124761520103,
    "capitellum_points": 644,
    "capitellum_sphere_radius": 11.204581017848556,
-   "coronoid_beyond_head_plane_doornberg": -1.5778219430770946,
+   "coronoid_beyond_head_plane_doornberg": -1.502616171176311,
    "coronoid_beyond_head_top_on_ulna_axis": -2.1891208606088317,
    "coronoid_check": [
     433.8,
@@ -821,8 +821,8 @@
    "flexion_axis_level": -14.410576189252993,
    "flexion_axis_rms_mm": 1.9842277974597378,
    "flexion_axis_to_forearm_axis_deg": 87.81980164365017,
-   "head_plane_tilt_deg": 9.095158626752152,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 10.573682846065514,
+   "head_rim_rms_mm": 0.1985298577237139,
    "height_cm": 180.3,
    "levels_from_radial_head_top": {
     "coronoid_tip": -1.7340691845899983,
@@ -877,7 +877,7 @@
    "capitellum_axis_radius_median": 13.169398118882874,
    "capitellum_points": 796,
    "capitellum_sphere_radius": 13.388548849357813,
-   "coronoid_beyond_head_plane_doornberg": -3.524045988476087,
+   "coronoid_beyond_head_plane_doornberg": -4.13743840953605,
    "coronoid_beyond_head_top_on_ulna_axis": -1.9080920314290437,
    "coronoid_check": [
     421.8,
@@ -973,8 +973,8 @@
    "flexion_axis_level": -13.703253871160086,
    "flexion_axis_rms_mm": 1.5247519588679312,
    "flexion_axis_to_forearm_axis_deg": 84.06921633820002,
-   "head_plane_tilt_deg": 0.7759195305247976,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 2.385617498580658,
+   "head_rim_rms_mm": 0.3735355810430821,
    "height_cm": 188.0,
    "levels_from_radial_head_top": {
     "coronoid_tip": 1.0103515214572099,
@@ -1029,7 +1029,7 @@
    "capitellum_axis_radius_median": 10.54317559185441,
    "capitellum_points": 550,
    "capitellum_sphere_radius": 9.329092407110073,
-   "coronoid_beyond_head_plane_doornberg": -3.042389891648519,
+   "coronoid_beyond_head_plane_doornberg": -3.1760518468646506,
    "coronoid_beyond_head_top_on_ulna_axis": -3.268185780340089,
    "coronoid_check": [
     363.0,
@@ -1125,8 +1125,8 @@
    "flexion_axis_level": -13.0476557900555,
    "flexion_axis_rms_mm": 1.7725161293606373,
    "flexion_axis_to_forearm_axis_deg": 87.65148601387875,
-   "head_plane_tilt_deg": 8.080974716779844,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 9.966918572997725,
+   "head_rim_rms_mm": 0.16332517361744545,
    "height_cm": 145.0,
    "levels_from_radial_head_top": {
     "coronoid_tip": -2.8916946207207275,
@@ -1181,7 +1181,7 @@
    "capitellum_axis_radius_median": 12.765142008896111,
    "capitellum_points": 675,
    "capitellum_sphere_radius": 11.454842243660828,
-   "coronoid_beyond_head_plane_doornberg": -3.5114381693524175,
+   "coronoid_beyond_head_plane_doornberg": -3.5883997766749607,
    "coronoid_beyond_head_top_on_ulna_axis": -3.7234231060788154,
    "coronoid_check": [
     451.8,
@@ -1277,8 +1277,8 @@
    "flexion_axis_level": -13.494670313595407,
    "flexion_axis_rms_mm": 1.255457720055311,
    "flexion_axis_to_forearm_axis_deg": 88.52193811794503,
-   "head_plane_tilt_deg": 6.19253314016948,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 6.641588796998209,
+   "head_rim_rms_mm": 0.2481064558433627,
    "height_cm": 177.8,
    "levels_from_radial_head_top": {
     "coronoid_tip": -2.687172474455849,
@@ -1333,7 +1333,7 @@
    "capitellum_axis_radius_median": 14.123607353866262,
    "capitellum_points": 766,
    "capitellum_sphere_radius": 13.052734842128986,
-   "coronoid_beyond_head_plane_doornberg": -1.3293902505053223,
+   "coronoid_beyond_head_plane_doornberg": -2.0702526771761485,
    "coronoid_beyond_head_top_on_ulna_axis": -1.8944089960056703,
    "coronoid_check": [
     459.59999999999997,
@@ -1429,8 +1429,8 @@
    "flexion_axis_level": -14.726312805382861,
    "flexion_axis_rms_mm": 1.086653139894816,
    "flexion_axis_to_forearm_axis_deg": 81.1497982737664,
-   "head_plane_tilt_deg": 4.918016023448986,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 7.0043691632823455,
+   "head_rim_rms_mm": 0.325197830732937,
    "height_cm": 198.1,
    "levels_from_radial_head_top": {
     "coronoid_tip": -0.09283052877486853,
@@ -1484,7 +1484,7 @@
    "capitellum_axis_radius_median": 10.825948962299687,
    "capitellum_points": 683,
    "capitellum_sphere_radius": 10.054280271650848,
-   "coronoid_beyond_head_plane_doornberg": -3.283845422340808,
+   "coronoid_beyond_head_plane_doornberg": -0.07743639233192257,
    "coronoid_beyond_head_top_on_ulna_axis": 1.0749892359413642,
    "coronoid_check": [
     79.79877130960239,
@@ -1531,8 +1531,8 @@
    "flexion_axis_level": -12.378365118235138,
    "flexion_axis_rms_mm": 0.7514806210885424,
    "flexion_axis_to_forearm_axis_deg": 79.84075941165814,
-   "head_plane_tilt_deg": 6.035346528277492,
-   "head_rim_points": 36,
+   "head_plane_tilt_deg": 5.637271198852992,
+   "head_rim_rms_mm": 0.28017526883449273,
    "levels_from_radial_head_top": {
     "coronoid_tip": 1.1464829442317068,
     "olecranon_tip": -21.18103110387483,

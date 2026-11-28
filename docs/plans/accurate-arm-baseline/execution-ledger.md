@@ -2029,3 +2029,32 @@ Branch `worktree-agent-a1d8e5d5a14a63a5a`. Research and design only; no model co
 - **Registry:** new file `reference/sources/forearm-lengths.toml` (10 sources); `hong2021`'s note extended.
 - **Data requests:** four papers, two datasets (MULTIS donors 004 and 008–012, about 1 GB, owner; NMDID) and one study.
 - **Checks:** `check_elbow_end.py` 72/72, `hong2021_difference.py` 7/7, `sources.py check` ok.
+
+## 2026-11-28 — R24b (research lane): the elbow end and the distal ends on nine MULTIS donors
+
+Branch `worktree-agent-ab5c5bf6c0fa04667`. Research only; no model code changed. Report: `reports/r24b-multis-elbow-wrist.md`; scripts `tools/research/r24b/`.
+
+- **Data:**
+  - Fetched the owner-approved elbow and wrist CT slabs of MULTIS donors 004 and 008–012: 975 MB, sha256 manifest `manifest_slabs.json`.
+  - Terms re-read: CC BY 4.0, no added restrictions.
+  - The lead's widened scope (the whole-arm CT and MRI, 7.6 GB) was refused by the session's permission check. `fetch_full.py` is ready for the owner to approve.
+- **Segmentation:**
+  - Why R24a's distal ends failed: the osteopenic epiphyses fragment above 550 HU, and each piece was kept as a bone of its own.
+  - Replaced by a seeded watershed on intensity with pass merging, a slice-wise radius–ulna split and three-way hole filling. All nine elbows and wrists were checked by eye.
+  - It reproduces R24a's olecranon readings on 005–007 within 0.8 mm.
+- **Elbow end, n 9 (4 F, 5 M, 39–65 y):**
+  - olecranon projection 29.78 ± 1.65 mm, with no age trend (r 0.04); the atlas reads 22.86 (−4.2 SD);
+  - olecranon-to-coronoid span 27.46 ± 1.52 (atlas 23.93);
+  - coronoid against the head's top −2.32 ± 0.94 (atlas +1.07; rotation-dependent);
+  - Doornberg's plane −2.42 ± 1.12, against his +0.8.
+- **Distal ends:**
+  - R24a's styloid comparison was unlike (atlas along the forearm axis, CT along the radius's axis).
+  - Along the ulna's own axis, MULTIS reads 2.55 ± 1.86 mm and the atlas 0.44, so the relation holds at about 2.1 mm.
+  - Variance −1.13 ± 2.68; radial styloid beyond the rim 7.23 ± 1.60. MULTIS's own ulna − radius is 18.05 ± 3.17.
+- **For joint round 16:**
+  - difference SD 3.17;
+  - styloid relation 2.55 ± 1.86 with s0 0.44;
+  - a free olecranon unknown against the span relation 27.46 ± 1.52 (expected o ≈ 3.1 mm, difference +0.56 SD);
+  - `head_coronoid` unchanged until Doornberg's full text settles the rule.
+- **Registry:** `mariotti2004`, `baxi2025` (new); `multis-simtk` and `doornberg2006` notes extended.
+- **Checks:** `check_r24b.py` 196/196; `manifest.py` 12/12; `sources.py check` ok.
