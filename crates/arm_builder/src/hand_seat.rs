@@ -84,6 +84,9 @@ pub struct HandSeat {
     /// The ulnar head's seat it was solved against (world, metres;
     /// `ulna.seat_world_m`).
     ulna_seat: Option<Vector3<f64>>,
+    /// The olecranon's extension the same fit chose (metres;
+    /// `ulna.olecranon_mm`, joint round 16).
+    ulna_olecranon: Option<f64>,
 }
 
 fn triple(value: &Value, what: &str) -> Result<Vector3<f64>, BuildError> {
@@ -230,6 +233,14 @@ impl HandSeat {
             Value::Null => None,
             value => Some(triple(value, "ulna.seat_world_m")?),
         };
+        let ulna_olecranon = match &seating["ulna"]["olecranon_mm"] {
+            Value::Null => None,
+            value => Some(
+                value.as_f64().ok_or_else(|| {
+                    seat_error("the seating's olecranon extension is not a number")
+                })? * 1e-3,
+            ),
+        };
         Ok(Some(Self {
             carpals,
             translation,
@@ -240,6 +251,7 @@ impl HandSeat {
             band: (start, end),
             ulna_shortening,
             ulna_seat,
+            ulna_olecranon,
         }))
     }
 
@@ -253,6 +265,12 @@ impl HandSeat {
     /// The ulnar head's seat the carpus was seated against, world, metres.
     pub fn ulna_seat(&self) -> Option<Vector3<f64>> {
         self.ulna_seat
+    }
+
+    /// The olecranon's extension the same fit chose, metres (joint round
+    /// 16): the builder holds the ulna to it.
+    pub fn ulna_olecranon(&self) -> Option<f64> {
+        self.ulna_olecranon
     }
 
     /// The hand's translation, atlas millimetres.

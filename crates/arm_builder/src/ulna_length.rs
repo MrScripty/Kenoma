@@ -65,6 +65,24 @@ const HEAD: f64 = 25e-3;
 /// How far beyond the contact reach a muscle's surface still follows the
 /// bone, metres (constructed).
 pub const SOFT_FALLOFF: f64 = 10e-3;
+/// The olecranon's tip region that its extension moves (joint round 16):
+/// a point at s along the ulna's line from the tip and rho from the elbow's
+/// axis (the line through the trochlea's and the capitellum's centres)
+/// moves proximally along the line by the extension times
+/// `clamp(1 - s / OLECRANON_REACH) * clamp((rho - OLECRANON_INNER) /
+/// (OLECRANON_OUTER - OLECRANON_INNER))` (constructed; R24b's "tip
+/// region"). The trochlear notch's surface, its olecranon lip included,
+/// lies 10-14 mm from the axis and does not move, so the notch, the seating
+/// and the contact stay as fitted; the beak (the tip 16.3 mm from the axis)
+/// and the olecranon's back move in full. Two first rules moved the notch's
+/// olecranon lip too (a ramp along the line alone, 8 mm; then 13-15 mm from
+/// the axis): the seating turned 0.75° and the elbow rigs moved
+/// (`reports/joint-round16.md` section 3).
+pub const OLECRANON_REACH: f64 = 8e-3;
+/// See [`OLECRANON_REACH`], metres from the elbow's axis.
+pub const OLECRANON_INNER: f64 = 15e-3;
+/// See [`OLECRANON_REACH`].
+pub const OLECRANON_OUTER: f64 = 16e-3;
 
 /// `[ulna]` in the specification.
 #[derive(Debug, Deserialize)]
@@ -85,6 +103,12 @@ pub struct UlnaLength {
     /// The ulnar head's move into the radius's sigmoid notch (joint round
     /// 15), world, metres, by the same ramp.
     seat: Vector3<f64>,
+    /// How far the olecranon's tip region is moved proximally along the
+    /// line (joint round 16), metres, by [`OLECRANON_REACH`]'s rule, and
+    /// the elbow's axis that rule measures from (a point and a unit
+    /// direction, world).
+    olecranon_extension: f64,
+    elbow_axis: (Vector3<f64>, Vector3<f64>),
     /// The ulna's surface points as drawn, for the muscles' distance to it.
     bone: Vec<Vector3<f64>>,
     /// Surfaces of the muscles that arise from the ulna.
@@ -106,6 +130,8 @@ impl UlnaLength {
             ramp: (RAMP_START * length, length - HEAD),
             shortening,
             seat: Vector3::zeros(),
+            olecranon_extension: 0.0,
+            elbow_axis: (Vector3::zeros(), Vector3::z()),
             bone: Vec::new(),
             soft: Default::default(),
             reach: 0.0,
@@ -145,6 +171,27 @@ impl UlnaLength {
         self.seat
     }
 
+    /// The same correction with the olecranon's tip region also moved
+    /// `extension` metres proximally along the line
+    /// (`biomech_arm::forearm_paths::OLECRANON_EXTENSION`, joint round 16),
+    /// the region found from the elbow's axis through `trochlea` and
+    /// `capitellum` (their centres, world, metres).
+    pub fn with_olecranon(
+        mut self,
+        extension: f64,
+        trochlea: Vector3<f64>,
+        capitellum: Vector3<f64>,
+    ) -> Self {
+        self.olecranon_extension = extension;
+        self.elbow_axis = (trochlea, (capitellum - trochlea).normalize());
+        self
+    }
+
+    /// The olecranon's extension, metres.
+    pub fn olecranon_extension(&self) -> f64 {
+        self.olecranon_extension
+    }
+
     /// The shortening, metres.
     pub fn shortening(&self) -> f64 {
         self.shortening
@@ -155,10 +202,20 @@ impl UlnaLength {
         let s = (x - self.olecranon).dot(&self.along);
         let (start, end) = self.ramp;
         let w = ((s - start) / (end - start)).clamp(0.0, 1.0);
-        if w == 0.0 {
+        let tip = if self.olecranon_extension == 0.0 {
+            0.0
+        } else {
+            let (point, axis) = self.elbow_axis;
+            let off = x - point;
+            let rho = (off - axis * off.dot(&axis)).norm();
+            (1.0 - s / OLECRANON_REACH).clamp(0.0, 1.0)
+                * ((rho - OLECRANON_INNER) / (OLECRANON_OUTER - OLECRANON_INNER)).clamp(0.0, 1.0)
+                * self.olecranon_extension
+        };
+        if w == 0.0 && tip == 0.0 {
             *x
         } else {
-            x + (self.seat - self.along * self.shortening) * w
+            x + (self.seat - self.along * self.shortening) * w - self.along * tip
         }
     }
 
@@ -249,8 +306,9 @@ const DRAWN_HEADER: &str = "\
 # The right ulna as the arm model has it. Written by `cargo run -p arm_builder`; do not edit.
 # From BodyParts3D 4.0 (IS-A archive, 99 % reduction) FJ3391.obj (FMA23467), (c) The Database
 # Center for Life Science, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; source id
-# `bodyparts3d-2009`). Changed: the ulna shortened towards the measured ulnar variance
-# (crates/arm_builder/src/ulna_length.rs; reports/joint-round13.md and joint-round14.md). Atlas axes (x to the body's left, y to its back, z up), millimetres; the
+# `bodyparts3d-2009`). Changed: the ulna shortened towards the measured ulnar variance, its head
+# seated in the radius's notch and its olecranon's tip region extended
+# (crates/arm_builder/src/ulna_length.rs; reports/joint-round13.md to joint-round16.md). Atlas axes (x to the body's left, y to its back, z up), millimetres; the
 # atlas file's vertices and faces in its order (its normals left out).
 ";
 
@@ -270,5 +328,29 @@ mod tests {
         // Mid-shaft moves part of the way, along the line.
         let mid = ulna.place(&Vector3::new(0.0, 0.85, 0.0));
         assert!(mid.y > 0.85 && mid.y < 0.8535 && mid.x == 0.0);
+    }
+
+    #[test]
+    fn the_olecranon_s_tip_region_extends_and_the_notch_beyond_it_stays() {
+        // Joint round 16: the tip moves by the whole extension, a point
+        // half the reach from it by half, the notch beyond the reach not at
+        // all; the head still moves by the shortening alone.
+        let olecranon = Vector3::new(0.0, 1.0, 0.0);
+        let styloid = Vector3::new(0.0, 0.75, 0.0);
+        // The elbow's axis along z through (0.02, 0.99, 0): the tip lies
+        // 22 mm from it, the notch's surface 10 mm.
+        let axis = Vector3::new(0.02, 0.99, 0.0);
+        let ulna = UlnaLength::new(olecranon, styloid, 3.5e-3).with_olecranon(
+            3e-3,
+            axis,
+            axis + Vector3::z(),
+        );
+        assert!((ulna.place(&olecranon) - Vector3::new(0.0, 1.003, 0.0)).norm() < 1e-12);
+        let half = Vector3::new(0.0, 1.0 - OLECRANON_REACH / 2.0, 0.0);
+        assert!((ulna.place(&half) - half - Vector3::new(0.0, 1.5e-3, 0.0)).norm() < 1e-12);
+        let notch = Vector3::new(0.01, 0.99, 0.0);
+        assert_eq!(ulna.place(&notch), notch);
+        let head = ulna.place(&Vector3::new(0.0, 0.76, 0.0));
+        assert!((head - Vector3::new(0.0, 0.7635, 0.0)).norm() < 1e-12);
     }
 }
