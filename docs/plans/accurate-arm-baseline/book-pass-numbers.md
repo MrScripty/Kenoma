@@ -1610,3 +1610,48 @@ No model number changed and no chapter quotes these values yet. If a chapter on 
 - **Joint round 17** (merged during the lane) is mentioned in `fitting-to-ct.md` only where it changed a "leaves out" item (the olecranon's stop at 4.65° from `jr17/out_olecranon_contact.txt`, the DRUJ contact and axis re-fit). The DRUJ contact itself (its geometry, the 2.49 mm dorsal glide against `matsuki2010`) has no chapter yet.
 - **Glossary:** added 21 nerve terms and the helper's 27 vessel terms to `glossary/arm.md`, and 12 fitting terms to `glossary/joints.md`. "Weighted misfit" is distinct from the joints glossary's existing "Misfit" (a point's distance from a fitted shape).
 - **Lead's notes from the vessels helper:** the brief's atlas 5.35 mm is the manifest's verdict text only (the model's numbers are 5.04 at the measured site, median 5.29); `cappelletti2022`'s registry read level (abstract) disagrees with its notes (full); `vessels-round3.md`'s 2.43 mm, 3.0 % and 8.9 % do not reproduce from the code (2.42 mm, 3.3 %, 9.4 %).
+
+## From R26a, the forearm fibre lengths (`reports/r26a-forearm-fibre-lengths.md`)
+
+Nine line muscles change optimal fibre length, so their peak forces change. Each number below is re-measured in the report. The first two items are already done in this round's chapters, checked by `arm_part.rs` and `arm_catchup.rs`; the book pass need only read them.
+
+- **`arm/anatomy.md`, the path tables' peak forces (done):**
+  - FCR 284.6 → 312.3 N;
+  - FDS 374.6 + 131.7 → 334.7 + 117.7 N;
+  - FDP 600.4 → 559.1 N;
+  - ECRL 238.5 → 216.3 N;
+  - ECRB 188.6 → 183.9 N;
+  - ECU 132.2 + 81.4 → 118.6 + 73.0 N;
+  - EPL 63.0 → 64.6 N.
+
+  The fibre lengths, where quoted: FCR 5.74, FDS 8.45, FDP 8.44, ECRL 8.93, ECRB 6.05, ECU 4.57 and EPL 5.26 cm.
+- **`arm/grasp.md` (done):**
+  - grip 444 → 412 N; at 40° of flexion 337 → 328 N, 20 % weaker (27 % measured);
+  - the FDP:FDS paragraph: 2.1 → 2.3 times, 559 against 452 N;
+  - the held 2 kg's ask 4.0 → 3.9 N per newton;
+  - the worked example: FDS 17.1, FDP 39.3 and the interossei 11.2 N; strongest squeeze 363 N; 4.8 N per newton at the margin;
+  - the curl's flexor forces: 34–132 N, welded 35–39 N.
+- **The tendon-reckoning run**, wherever the chapter on whole-arm control says that reckoning the tendons at slack length sends the wrist off its range: it now reaches its end 12.5° off in deviation (`atlas_shoulder.rs`).
+- **`muscle/whole-arm-1d.md`, "Muscle strength":** a sentence after the forearm step:
+  - The fibre lengths come from every cadaver series whose fibres were measured with their sarcomere length and scaled to the same 2.7 µm. Seven muscles changed where a second series of five or more specimens agrees.
+  - Living-arm ultrasound lengths are not used for this, because a resting fibre in a living arm is not at its optimal length.
+- **"Why a PCSA from MRI is not a cadaver PCSA"** (a box wherever `holzbaur2007vol`'s PCSA is quoted):
+  - That paper divides an MRI volume by an MRI muscle length times a cadaver ratio, so it estimates fibre length rather than measuring optimal fibre length.
+  - Its FDS PCSA implies fibres of 12.4 cm, longer than any measured.
+- **Glossary** (check `glossary/` first):
+  - **sarcomere-length normalisation:** scaling a measured fibre to the length it would have at a standard sarcomere length (2.7 µm here), so that fibres fixed at different stretches can be compared.
+
+## From hand round H2e (`reports/hand-h2e.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"How the thumb's base moves"** (replaces H2d's "The thumb turns about its own axis"):
+  - The thumb's base joint (the CMC) has a saddle on the trapezium. Flexion turns about an axis along the saddle's ridge and carries the thumb across the palm. Abduction lifts it away from the palm.
+  - Both axes tilt out of the saddle's plane, so the thumb pronates as it flexes and as it abducts: about 16° over 45° and 18° over 42° (Crisco 2015, 44 adults).
+  - The model had its trapezium's frame turned a quarter turn, which swapped the two motions. It is now corrected.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - The first dorsal interosseous is now sized from living adults: 2.8 cm² in young men and 2.0 in young women by ultrasound (Nishikawa 2024). The cadaver value was 1.5 cm².
+  - The index abducts with 22 N at the PIP, against 32–43 N measured (Sars 2018, Tracy 2015).
+- **Glossary** (check `glossary/` first):
+  - **anatomical cross-section:** a muscle's area cut square to its length;
+  - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.

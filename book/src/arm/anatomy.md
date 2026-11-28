@@ -140,14 +140,14 @@ The tendons of this group and the next cross the wrist close to the bones, most 
 
 | Path | Bends round | Optimal fibre length (cm) | Maximum isometric force (N) |
 |---|---|---|---|
-| flexor carpi radialis | front of the wrist | 6.3 | 285 |
+| flexor carpi radialis | front of the wrist | 5.7 | 312 |
 | palmaris longus | front of the wrist | 6.4 | 80 |
 | flexor carpi ulnaris | front of the wrist | 5.1 | 211 |
 | flexor carpi ulnaris ulnar | front of the wrist | 5.1 | 164 |
-| extensor carpi radialis longus | front of the elbow; back of the wrist | 8.1 | 239 |
-| extensor carpi radialis brevis | back of the wrist | 5.9 | 189 |
-| extensor carpi ulnaris | the side of the wrist, at the little finger | 4.1 | 132 |
-| extensor carpi ulnaris ulnar | the side of the wrist, at the little finger | 4.1 | 81 |
+| extensor carpi radialis longus | front of the elbow; back of the wrist | 8.9 | 216 |
+| extensor carpi radialis brevis | back of the wrist | 6.0 | 184 |
+| extensor carpi ulnaris | the side of the wrist, at the little finger | 4.6 | 119 |
+| extensor carpi ulnaris ulnar | the side of the wrist, at the little finger | 4.6 | 73 |
 
 ## Muscles that move the fingers and thumb
 
@@ -159,14 +159,14 @@ These muscles start in the forearm and send their tendons to the fingers and the
 
 | Path | Bends round | Optimal fibre length (cm) | Maximum isometric force (N) |
 |---|---|---|---|
-| flexor digitorum superficialis | front of the wrist | 7.5 | 375 |
-| flexor digitorum superficialis radial | front of the wrist | 7.5 | 132 |
-| flexor digitorum profundus | front of the wrist | 7.9 | 600 |
+| flexor digitorum superficialis | front of the wrist | 8.4 | 335 |
+| flexor digitorum superficialis radial | front of the wrist | 8.4 | 118 |
+| flexor digitorum profundus | front of the wrist | 8.4 | 559 |
 | flexor pollicis longus | front of the wrist | 5.5 | 160 |
 | extensor digitorum | back of the wrist | 6.8 | 218 |
 | extensor digiti minimi | back of the wrist | 6.8 | 53 |
 | extensor indicis | back of the wrist | 5.9 | 37 |
-| extensor pollicis longus | back of the wrist | 5.4 | 63 |
+| extensor pollicis longus | back of the wrist | 5.3 | 65 |
 | extensor pollicis brevis | the side of the wrist, at the thumb | 3.7 | 61 |
 | abductor pollicis longus | the side of the wrist, at the thumb | 3.8 | 161 |
 

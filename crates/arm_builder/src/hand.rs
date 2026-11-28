@@ -976,8 +976,6 @@ pub fn build(
         ct_first.angle(&second.long).to_degrees(),
         e1.angle(&ct_first).to_degrees()
     ));
-    let aa_point = place(t("metacarpal", "cmc_aa_point")?);
-    let aa_axis = t("metacarpal", "cmc_aa_axis")?.normalize();
     let mcp = place(t("metacarpal", "base_to_mcp")?);
     let mcp_axis = t("metacarpal", "mcp_axis")?.normalize();
     let ip = mcp + t("proximal", "to_next")? * (scale * MM);
@@ -1005,20 +1003,37 @@ pub fn build(
     // trapezium's (`halilaj2013`'s frame, in which crisco2015's axes are
     // laid). Two turns can align the metacarpal's long axis with the
     // trapezium's proximal axis; the turn about it that is left is reported.
-    let trapezium_z = on_second("trapezium_z_axis")?.normalize();
     let trapezium_y = on_second("trapezium_y_axis")?.normalize();
-    let (fe_to_neutral, aa_to_neutral) = cmc_neutral(&fe_axis, &aa_axis, &(-e1), &trapezium_y)?;
+    // Hand H2e: crisco2015's AA axis is a line in the trapezial frame, so
+    // it is laid where it lies with the metacarpal at the CMC's neutral (on
+    // the hand, from the CT's second metacarpal, as the FE axis), and
+    // carried back to the posture the atlas draws by the flexion that
+    // neutral needs. Before, it was laid through the CT scan's first
+    // metacarpal on the atlas's, which the atlas draws 17.6° from where the
+    // CT's would lie, and its conjunct rotation came out 0.63 rather than
+    // the 0.42 its 25° elevation carries.
+    let aa_at_neutral = on_second("aa_axis_at_neutral")?.normalize();
+    let aa_point_at_neutral = second_base + on_second("aa_point_at_neutral")? * (scale * MM);
+    let (fe_to_neutral, aa_to_neutral) =
+        cmc_neutral(&fe_axis, &aa_at_neutral, &(-e1), &trapezium_y)?;
+    let back = rotation_about(&fe_axis, -fe_to_neutral);
+    let aa_axis = back * aa_at_neutral;
+    let aa_point = fe_point + back * (aa_point_at_neutral - fe_point);
     let at_neutral =
         rotation_about(&fe_axis, fe_to_neutral) * rotation_about(&aa_axis, aa_to_neutral);
-    // The metacarpal's own radial direction: its base's concave direction
-    // (the saddle's AA direction), as halilaj2013 builds the frame.
-    let mut radial_mc = t("metacarpal", "saddle_aa_axis")?.normalize();
-    if radial_mc.dot(&trapezium_z) < 0.0 {
-        radial_mc = -radial_mc;
+    // The metacarpal's own volar direction: its base's concave direction
+    // (the saddle's AA direction), as halilaj2013 builds the frame (X of
+    // the first metacarpal along its i, the AA axis). Hand H2e: it is
+    // aligned with the trapezium's x; before the table's trapezial frame
+    // was corrected it was aligned with its z, which then lay where x lies.
+    let trapezium_x = on_second("trapezium_x_axis")?.normalize();
+    let mut volar_mc = t("metacarpal", "saddle_aa_axis")?.normalize();
+    if volar_mc.dot(&trapezium_x) < 0.0 {
+        volar_mc = -volar_mc;
     }
-    let volar_left = angle_about(&trapezium_y, &(at_neutral * radial_mc), &trapezium_z);
+    let volar_left = angle_about(&trapezium_y, &(at_neutral * volar_mc), &trapezium_x);
     notes.push(format!(
-        "Hand (H2c): the thumb's CMC is zero at the ISB's neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's): from the posture the atlas draws, {:.1}° of flexion and {:.1}° of abduction bring the metacarpal's long axis onto the trapezium's (to {:.2}°); the turn about it left between the metacarpal base's radial direction (its saddle's concave direction) and the trapezium's is {:.1}° (two axes cannot take it out). The atlas's posture is therefore at CMC flexion {:.1}° and abduction {:.1}°.",
+        "Hand (H2c): the thumb's CMC is zero at the ISB's neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's): from the posture the atlas draws, {:.1}° of flexion and {:.1}° of abduction bring the metacarpal's long axis onto the trapezium's (to {:.2}°); the turn about it left between the metacarpal base's volar direction (its saddle's concave direction) and the trapezium's is {:.1}° (two axes cannot take it out). The atlas's posture is therefore at CMC flexion {:.1}° and abduction {:.1}°.",
         fe_to_neutral.to_degrees(),
         aa_to_neutral.to_degrees(),
         (at_neutral * (-e1)).angle(&trapezium_y).to_degrees(),
@@ -1041,15 +1056,15 @@ pub fn build(
     };
     let rotation_to_neutral = angle_about(
         &(at_neutral * rotation_axis),
-        &(at_neutral * radial_mc),
-        &trapezium_z,
+        &(at_neutral * volar_mc),
+        &trapezium_x,
     );
     let full_neutral = at_neutral * rotation_about(&rotation_axis, rotation_to_neutral);
     notes.push(format!(
-        "Hand (H2d): the thumb's CMC rotates about the metacarpal's long axis, internal rotation (pronation) positive; {:.1}° of it takes out the turn the two axes leave, so that at the CMC's zero the metacarpal's long axis lies on the trapezium's to {:.2}° and its radial direction on the trapezium's to {:.2}°. The atlas's posture is therefore at CMC rotation {:.1}°.",
+        "Hand (H2d): the thumb's CMC rotates about the metacarpal's long axis, internal rotation (pronation) positive; {:.1}° of it takes out the turn the two axes leave, so that at the CMC's zero the metacarpal's long axis lies on the trapezium's to {:.2}° and its volar direction on the trapezium's to {:.2}°. The atlas's posture is therefore at CMC rotation {:.1}°.",
         rotation_to_neutral.to_degrees(),
         (full_neutral * (-e1)).angle(&trapezium_y).to_degrees(),
-        angle_about(&trapezium_y, &(full_neutral * radial_mc), &trapezium_z)
+        angle_about(&trapezium_y, &(full_neutral * volar_mc), &trapezium_x)
             .abs()
             .to_degrees(),
         -rotation_to_neutral.to_degrees()
@@ -1111,7 +1126,7 @@ pub fn build(
     let angle_between = fe_axis.angle(&aa_axis).to_degrees();
     let normal = fe_axis.cross(&aa_axis).normalize();
     notes.push(format!(
-        "Hand (H2): thumb CMC axes (crisco2015's mean axes on the CT trapezia, laid on the atlas first metacarpal) {:.1}° apart and {:.1} mm apart at their closest; FE flexion moves the metacarpal's head ({:.2}, {:.2}, {:.2}) per radian in the hand's (distal, palmar, radial) axes and AA abduction ({:.2}, {:.2}, {:.2}); drawn at MCP {:.1}° flexion and {:.1}° abduction, IP {:.1}°; links {:.1} (FE axis to MCP), {:.1}, {:.1} mm.",
+        "Hand (H2): thumb CMC axes (crisco2015's mean axes on the CT trapezia: since hand H2e the FE axis on the hand, fixed in the trapezium, and the AA axis where it lies at the CMC's neutral) {:.1}° apart and {:.1} mm apart at their closest; FE flexion moves the metacarpal's head ({:.2}, {:.2}, {:.2}) per radian in the hand's (distal, palmar, radial) axes and AA abduction ({:.2}, {:.2}, {:.2}); drawn at MCP {:.1}° flexion and {:.1}° abduction, IP {:.1}°; links {:.1} (FE axis to MCP), {:.1}, {:.1} mm.",
         angle_between,
         (aa_point - fe_point).dot(&normal).abs() / MM,
         fe_axis.cross(&(mcp - fe_point)).dot(&along) / MM,
@@ -1126,6 +1141,34 @@ pub fn build(
         (mcp - fe_point).norm() / MM,
         (ip - mcp).norm() / MM,
         (tip - ip).norm() / MM
+    ));
+    // Hand H2e: the check of the CMC's senses against crisco2015's and the
+    // ISB's definitions, at the CMC's zero: flexion turns the metacarpal's
+    // long axis towards the trapezium's +x (volar), abduction towards its +z
+    // (radial, the hand's palmar side), and each turn's own part about the
+    // long axis is the conjunct rotation its axis's elevation carries.
+    let long_n = at_neutral * e1;
+    let aa_n = aa_at_neutral;
+    let internal_n = full_neutral * rotation_axis;
+    let in_trapezium = |v: Vector3<f64>| {
+        [
+            v.dot(&trapezium_x),
+            v.dot(&trapezium_y),
+            v.dot(&trapezium_x.cross(&trapezium_y)),
+        ]
+    };
+    let fe_turn = in_trapezium(fe_axis.cross(&long_n));
+    let aa_turn = in_trapezium(aa_n.cross(&long_n));
+    notes.push(format!(
+        "Hand (H2e): at the CMC's zero, flexion turns the first metacarpal's long axis ({:.2}, {:.2}, {:.2}) per radian in the trapezium's (volar, proximal, radial) axes and abduction ({:.2}, {:.2}, {:.2}); the axes carry {:.3} and {:.3} of internal rotation per unit of flexion and abduction (crisco2015's elevations: sin 21° = 0.358 and sin 25° = 0.423, internal with flexion and with abduction).",
+        fe_turn[0],
+        fe_turn[1],
+        fe_turn[2],
+        aa_turn[0],
+        aa_turn[1],
+        aa_turn[2],
+        fe_axis.dot(&internal_n),
+        aa_n.dot(&internal_n)
     ));
     let com = |bone: &str, from: &Vector3<f64>| -> Result<Vector3<f64>, BuildError> {
         Ok(from + t(bone, "centroid")? * (scale * MM))
@@ -1277,11 +1320,22 @@ pub fn build(
                                 ],
                             },
                         ));
+                        // Hand H2e: the pulley's far point rides on the
+                        // link the abduction turns, not on the metacarpal,
+                        // which the CMC's axial rotation (hand H2d) turns
+                        // further about another axis: there the point
+                        // swung into the pulley (abductor pollicis brevis
+                        // and extensor pollicis brevis in the pinches,
+                        // adductor pollicis at the ranges' ends). The
+                        // tendon's leverage about the axial rotation is
+                        // then its line's, from that point to the next (a
+                        // muscle that ends on the metacarpal gets its end
+                        // there, past the pulley: see `lay`).
                         out.push((
                             "cmc_abduction".to_string(),
                             Crossing {
                                 parent: THUMB_CMC.into(),
-                                child: THUMB_METACARPAL.into(),
+                                child: THUMB_CMC_ABDUCTED.into(),
                                 joint: joint("thumb_cmc_abduction")?,
                                 on_parent: Motion::identity(),
                                 on_child: Motion::identity(),
@@ -1445,6 +1499,26 @@ pub fn build(
             points.push(before);
             wraps.push(wrap);
             points.push(after);
+        }
+        // Hand H2e: a thumb muscle that ends on the metacarpal (abductor
+        // pollicis longus, opponens) ends on it a joint's lead further along
+        // the bone from the abduction pulley's far point, which rides on the
+        // link before the axial rotation (judgement: the lead the other
+        // joints' points keep; the attachments' measured places are not in
+        // the model), so that it crosses the rotation and turns the bone.
+        if digit == "thumb" && ends == "metacarpal" {
+            let along = digits
+                .get("thumb")
+                .ok_or_else(|| hand_error("no thumb"))?
+                .along;
+            let last = points
+                .last()
+                .ok_or_else(|| hand_error("the thumb's path has no point"))?;
+            let at = Vector3::new(last.at[0], last.at[1], last.at[2]) + along * hand.joint_lead_m;
+            points.push(PointDefinition {
+                body: THUMB_METACARPAL.into(),
+                at: list(&at),
+            });
         }
         Ok((points, wraps, used))
     };
@@ -1965,17 +2039,20 @@ pub fn build(
 }
 
 /// The turns about the thumb CMC's flexion axis (fixed in the trapezium)
-/// and abduction axis (carried by the flexion) that bring `long` (the
+/// and abduction axis (carried by the flexion; `aa_at_neutral` is where it
+/// lies once the flexion is done, hand H2e) that bring `long` (the
 /// metacarpal's proximal long axis) onto `target`: Gauss–Newton from no
 /// turn (hand H2c); where they cannot bring it exactly, the nearest (the
-/// build report gives the angle left).
+/// build report gives the angle left). A turn about the carried axis after
+/// the flexion is the same as one about where it then lies, done last.
 fn cmc_neutral(
     fe_axis: &Vector3<f64>,
-    aa_axis: &Vector3<f64>,
+    aa_at_neutral: &Vector3<f64>,
     long: &Vector3<f64>,
     target: &Vector3<f64>,
 ) -> Result<(f64, f64), BuildError> {
-    let turned = |a: f64, b: f64| rotation_about(fe_axis, a) * rotation_about(aa_axis, b) * long;
+    let turned =
+        |a: f64, b: f64| rotation_about(aa_at_neutral, b) * rotation_about(fe_axis, a) * long;
     let (mut a, mut b) = (0.0, 0.0);
     for _ in 0..100 {
         let miss = turned(a, b) - target;
