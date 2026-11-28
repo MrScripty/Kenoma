@@ -63,9 +63,19 @@ mod tests {
                     .fold(f64::INFINITY, f64::min);
                 assert!(nearest < 1e-6, "{name} {}: {nearest}", station.name);
             }
+            // no shorter than the chords between the stations, and within
+            // 1 % of the line's length in the reference pose (the course
+            // draws a held arc by its points)
             let length: f64 = course.windows(2).map(|w| (w[1] - w[0]).norm()).sum();
+            let chords: f64 = line
+                .file
+                .stations
+                .windows(2)
+                .map(|w| (Vector3::from(w[1].at) - Vector3::from(w[0].at)).norm())
+                .sum();
+            assert!(length >= chords - 1e-9, "{name}: {length} < {chords}");
             assert!(
-                (length - line.reference_length).abs() < 1e-6,
+                (length / line.reference_length - 1.0).abs() < 0.01,
                 "{name}: course {length}, line {}",
                 line.reference_length
             );
