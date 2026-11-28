@@ -2877,3 +2877,24 @@ Report: `reports/ownmesh-stage2.md`. Base `c7a0d396`. New crate `crates/bone_sha
 - **Checks:** crate tests 14 of 14, clippy and fmt clean; `sources.py check` 2,263 ok after the merge. **Not run:** workspace tests, `arm_builder --check`, book build, labcheck, a completed `bone_shape --check`; the measurement check covers the mean, 004 (fit and surface) and 008 (fit) only. Resume per report section 8.
 - **Registered:** `amberg2007nicp`, `umeyama1991`, `gower1975`, `davies2002ssm`, `taubin1995` (`shape-models.toml`, registry records).
 - **Book items:** `book-pass-numbers.md`, "From own-mesh stage 2".
+
+## 2026-11-28 — Book lane W2: the staged hand's chapters (the fingers, the thumb)
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a1f692ea14b3bf162` from `87eb86c8`. Report: `reports/book-w2-hand.md`. No helper.
+
+- **Written:** `book/src/arm/fingers.md` ("The fingers: joints, tendons and the extensor sheet") and `book/src/arm/thumb.md` ("The thumb"), after `grasp.md` in `SUMMARY.md`. Both say H2 is staged and H1 the default, and list the failing tests (T-F2 in three directions, the three pinches, the curl's start).
+- **Touched:** `arm/grasp.md` (Next line, two "leaves out" links), `arm/limits.md` (Hand row: links, staged, FDP:FDS 2.3 to 1).
+- **Glossary:** 34 hand terms in `glossary/arm.md`.
+- **Registry:** `mirakhorlo2016data` gains its CC BY 4.0 `credit` line and a fuller `credit_for` (credits page checked after `render`).
+- **Book items:** `book-pass-numbers.md`, "From W2 (hand chapters)": every number with its report, section and test. Proposed labs (thumb-lever explorer, press with one finger, five-direction fingertip force, hood sharing, pinch gauge, grip shares) in the report only.
+- **Checks:** `sources.py check` ok; `mdbook build book` built. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-28 — Book lane W4: tissue round 19's F0 sections, R26b's boxes, neurovascular round 2
+
+Lane W4 (book writing, low-resource mode: no cargo, no tests). From `feature/accurate-arm-baseline` at `87eb86c8`. Report: `reports/book-w4-tissue-nv.md`.
+
+- **Rule:** numbers copied from merged reports only, none re-measured; each listed with its source in `book-pass-numbers.md`, "From W4".
+- **Written:** `solving/line-and-tissue.md` "Where a muscle becomes a line" (the tendon line) and "The first forearm body: staged" (ECRB); `accuracy/convergence.md` "Cubes of a body's own"; `interfaces/interface-laws.md` "Each pair its own law" (the 85-pair table and its six rules); `interfaces/tendon-volumes.md` "Or a line beyond the body"; `muscle/whole-arm-1d.md` "Pronator teres, worked through" and "How far a muscle's fibres can shorten"; `arm/nerves.md` (Mihata now failing at 6.30 %, "The bed in the tissue arm"); `arm/vessels.md` (why the wall's stress cannot be read, the channel's contact pressure, the push as an energy term, staged); `accuracy/stress.md` (cut cubes). Twelve glossary terms.
+- **Tissue curl:** dated note in `line-and-tissue.md` that its numbers await re-measurement after R26b; five more chapters quoting it listed for the lead.
+- **Re-check:** the vessels chapter's 2.42 mm, 3.3 % and 9.4 % unchanged (tube law is round 3's). Found, not resolved: the arm's +30.9 % hanging distension against the chapter's tube-law 36.6 %.
+- **Checks:** `sources.py check` ok; `mdbook build book` built (labs absent, as expected). **Not run:** `./book/build.sh`, labcheck, `arm_nerves.rs` / `arm_vessels.rs` and every other test.
