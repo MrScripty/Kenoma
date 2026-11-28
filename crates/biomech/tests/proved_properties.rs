@@ -13,7 +13,13 @@ use std::convert::Infallible;
 use std::error::Error;
 use std::f64::consts::{PI, SQRT_2};
 
-use biomech::bone::section::BoneSection;
+use biomech::bone::beam::{reference_point, station_strain, BeamSettings, SectionLoad};
+use biomech::bone::frame::{forearm_twist, Joining};
+use biomech::bone::material::CorticalBone;
+use biomech::bone::section::{
+    station_fractions, BoneSection, Member, SegmentGeometry, Solid as BoneSolid,
+    Station as BoneStation, Torsion, Wall,
+};
 use biomech::control::{box_constrained_quadratic, share_load};
 use biomech::convergence::{observed_order, richardson};
 use biomech::geometry::mesh::TriangleMesh;
@@ -4291,5 +4297,422 @@ fn binding_by_area_binds_at_most_the_footprint_over_the_threshold() -> TestResul
             }
         }
     }
+    Ok(())
+}
+
+// ------------------------------------------- bone: wall, torsion, strain, frame
+
+/// A closed cylinder along z of radius `r` from 0 to `length`, `sides`
+/// faces round it, wound outward.
+fn closed_cylinder(r: f64, length: f64, sides: u32) -> Result<TriangleMesh, Box<dyn Error>> {
+    let mut vertices = vec![Vector3::zeros(), Vector3::new(0.0, 0.0, length)];
+    for k in 0..sides {
+        let a = 2.0 * PI * f64::from(k) / f64::from(sides);
+        vertices.push(Vector3::new(r * a.cos(), r * a.sin(), 0.0));
+        vertices.push(Vector3::new(r * a.cos(), r * a.sin(), length));
+    }
+    let mut triangles = Vec::new();
+    for k in 0..sides {
+        let (b0, t0) = (2 + 2 * k, 3 + 2 * k);
+        let (b1, t1) = (2 + 2 * ((k + 1) % sides), 3 + 2 * ((k + 1) % sides));
+        triangles.extend([[0, b1, b0], [1, t0, t1], [b0, b1, t1], [b0, t1, t0]]);
+    }
+    Ok(TriangleMesh::new(vertices, triangles)?)
+}
+
+/// [`round_section`] with its centre at `centre`.
+fn round_section_at(r: f64, t: f64, centre: Vector3<f64>) -> BoneSection {
+    BoneSection {
+        centre,
+        ..round_section(r, t)
+    }
+}
+
+/// A segment along z, `length` long, with the members' sections
+/// `sections(position)` at each of `positions` (m from the origin).
+fn straight_segment(
+    length: f64,
+    positions: &[f64],
+    sections: impl Fn(f64) -> Vec<Option<BoneSection>>,
+) -> SegmentGeometry {
+    let count = sections(0.0).len();
+    SegmentGeometry {
+        axis: Vector3::z(),
+        e1: Vector3::x(),
+        e2: Vector3::y(),
+        origin: Vector3::zeros(),
+        length,
+        spans: vec![[0.0, length]; count],
+        solid: BoneSolid {
+            volume: 0.0,
+            centroid: Vector3::zeros(),
+            inertia: Matrix3::zeros(),
+        },
+        stations: positions
+            .iter()
+            .map(|&position| BoneStation {
+                position,
+                fraction: position / length,
+                point: Vector3::new(0.0, 0.0, position),
+                sections: sections(position),
+            })
+            .collect(),
+    }
+}
+
+// Kenoma.Bone.round_wall_is_the_annulus
+#[test]
+fn the_wall_rule_cuts_a_round_outline_to_its_annulus() -> TestResult {
+    // The cortex `cut` gives a cylinder's sections, min(A, P t − π t²), is
+    // the annulus inside the outline, and the hollow ratio is (R − t)/R.
+    // The outline is a polygon of 720 sides, whose area and perimeter differ
+    // from the circle's by about (2π/720)²/6, 1.3e-5.
+    let (r, length) = (0.01, 0.2);
+    let mesh = closed_cylinder(r, length, 720)?;
+    for t in [0.0005, 0.002, 0.004, 0.008] {
+        let geometry = SegmentGeometry::new(
+            &[Member {
+                mesh: mesh.clone(),
+                wall: Wall::uniform(t, t),
+            }],
+            &Vector3::z(),
+            &station_fractions(4),
+        )?;
+        for station in &geometry.stations {
+            let section = station.sections[0].as_ref().ok_or("no section")?;
+            let annulus = PI * (r * r - (r - t) * (r - t));
+            assert!(
+                (section.cortical_area - annulus).abs() < 1e-4 * annulus,
+                "t {t}: {} against {annulus}",
+                section.cortical_area
+            );
+            let s = section.hollow_ratio();
+            assert!((s - (r - t) / r).abs() < 1e-4, "t {t}: s {s}");
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Bone.round_tube_bredt_below_polar
+#[test]
+fn bredts_constant_of_a_round_tube_is_the_thin_tubes_and_below_its_polar_moment() -> TestResult {
+    // Walls up to 95 % of the radius: for a nearly solid section the hollow
+    // ratio √(1 − A_c/A) magnifies the quotient's rounding (1e-16 becomes
+    // 1e-8), which is the arithmetic, not the formula.
+    for r in [0.006, 0.01, 0.012] {
+        for t in grid(0.0002, 0.95 * r, 30) {
+            let section = round_section(r, t);
+            let inner = r - t;
+            let mid = 0.5 * (r + inner);
+            let bredt = section.torsion_constant(Torsion::Bredt);
+            let polar = section.torsion_constant(Torsion::Polar);
+            let thin = 2.0 * PI * mid.powi(3) * t;
+            let exact = PI * (r.powi(4) - inner.powi(4)) / 2.0;
+            assert!(
+                (bredt - thin).abs() < 1e-10 * thin,
+                "r {r}, t {t}: {bredt} {thin}"
+            );
+            assert!(
+                (polar - exact).abs() < 1e-10 * exact,
+                "r {r}, t {t}: {polar} {exact}"
+            );
+            assert!(
+                bredt <= polar * (1.0 + 1e-12),
+                "r {r}, t {t}: {bredt} > {polar}"
+            );
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Bone.shared_curvature_carries_the_load
+#[test]
+fn the_beam_strain_carries_the_stations_force_and_moment() -> TestResult {
+    // Two round tubes side by side at one station, of different sizes and
+    // walls. The strain `station_strain` sets up, integrated over the two
+    // hollow sections, gives back the axial force and the bending moment
+    // about the reference point. The quadrature (two Gauss points across
+    // the wall, 64 angles round it) is exact for the polynomials involved.
+    let tubes = [
+        (0.008, 0.0025, Vector3::new(-0.011, 0.003, 0.0)),
+        (0.006, 0.0015, Vector3::new(0.012, -0.004, 0.0)),
+    ];
+    let geometry = straight_segment(0.25, &[0.0, 0.1, 0.25], |_| {
+        tubes
+            .iter()
+            .map(|(r, t, c)| Some(round_section_at(*r, *t, *c)))
+            .collect()
+    });
+    let station = &geometry.stations[1];
+    let settings = BeamSettings {
+        material: CorticalBone::central(),
+        torsion: Torsion::Polar,
+    };
+    let e = settings.material.longitudinal;
+    let centre = reference_point(station).ok_or("no reference point")?;
+    let gauss = [0.5 - 0.5 / 3.0_f64.sqrt(), 0.5 + 0.5 / 3.0_f64.sqrt()];
+    let mut random = Lcg(29);
+    for _ in 0..30 {
+        let load = SectionLoad {
+            force: Vector3::new(random.next(), random.next(), random.next()) * 800.0,
+            moment: Vector3::new(random.next(), random.next(), random.next()) * 20.0,
+        };
+        let strain = station_strain(&geometry, station, &load, &settings)?;
+        // The gradient g in the plane: the curvature is g × axis.
+        let g = geometry.axis.cross(&strain.curvature);
+        let (mut force, mut moment) = (0.0, Vector2::zeros());
+        for (section, (r, _, _)) in station.sections.iter().flatten().zip(&tubes) {
+            let inner = section.hollow_ratio() * r;
+            let offset = Vector2::new(section.centre.x - centre.x, section.centre.y - centre.y);
+            for x in gauss {
+                let rho = inner + (r - inner) * x;
+                for k in 0..64 {
+                    let a = 2.0 * PI * f64::from(k) / 64.0;
+                    let local = Vector2::new(rho * a.cos(), rho * a.sin());
+                    let area = 0.5 * (r - inner) * rho * 2.0 * PI / 64.0;
+                    let stress = e * (strain.axial + g.x * local.x + g.y * local.y);
+                    force += stress * area;
+                    moment += (offset + local) * (stress * area);
+                }
+            }
+        }
+        let axial_force = -load.force.dot(&geometry.axis);
+        let turned = geometry.axis.cross(&strain.bending);
+        assert!(
+            (force - axial_force).abs() < 1e-9 * 800.0,
+            "{force} against {axial_force}"
+        );
+        assert!(
+            (moment.x - turned.x).abs() < 1e-9 * 20.0 && (moment.y - turned.y).abs() < 1e-9 * 20.0,
+            "{moment} against {turned}"
+        );
+    }
+    Ok(())
+}
+
+/// Two equal round bars along z, `spacing` apart across x, cut at
+/// `count + 1` stations: the twist per unit torque `forearm_twist` gives
+/// with their ends joined rigidly, and the closed form of
+/// `two_bar_frame_twist`.
+fn two_bar_twist(
+    r: f64,
+    wall: f64,
+    spacing: f64,
+    count: u32,
+) -> Result<(f64, f64), Box<dyn Error>> {
+    let length = 0.25;
+    let positions: Vec<f64> = grid(0.0, length, count).collect();
+    let a = 0.5 * spacing;
+    let geometry = straight_segment(length, &positions, |z| {
+        vec![
+            Some(round_section_at(r, wall, Vector3::new(-a, 0.0, z))),
+            Some(round_section_at(r, wall, Vector3::new(a, 0.0, z))),
+        ]
+    });
+    let settings = BeamSettings {
+        material: CorticalBone::central(),
+        torsion: Torsion::Polar,
+    };
+    let found = forearm_twist(&geometry, &settings, &Joining::RigidEnds)?;
+    let section = round_section(r, wall);
+    let ei = settings.material.longitudinal * section.moment()[(0, 0)];
+    let gj = settings.material.shear * section.torsion_constant(Torsion::Polar);
+    let closed = 1.0 / (2.0 * gj / length + 24.0 * ei * a * a / length.powi(3));
+    Ok((found, closed))
+}
+
+// Kenoma.Bone.two_bar_frame_twist
+#[test]
+fn two_bars_joined_at_their_ends_twist_as_the_frames_closed_form() -> TestResult {
+    // The ties are stiff penalty springs (10⁵ times the stiffest term), so
+    // the frame agrees with the closed form to the penalty's error, not to
+    // rounding.
+    for (r, wall, spacing) in [
+        (0.005, 0.002, 0.024),
+        (0.004, 0.0015, 0.06),
+        (0.006, 0.006, 0.04),
+    ] {
+        let (found, closed) = two_bar_twist(r, wall, spacing, 40)?;
+        assert!(
+            (found / closed - 1.0).abs() < 1e-3,
+            "r {r}, spacing {spacing}: {found} against {closed}"
+        );
+    }
+    Ok(())
+}
+
+// Kenoma.Bone.element_exact_for_cubics
+#[test]
+fn the_frames_twist_does_not_depend_on_how_many_elements_it_has() -> TestResult {
+    // The bars bend as a cubic, which the element carries exactly: one
+    // element per bar gives the twist forty do, to the ties' penalty error.
+    for (r, wall, spacing) in [(0.005, 0.002, 0.024), (0.004, 0.0015, 0.06)] {
+        let (one, closed) = two_bar_twist(r, wall, spacing, 1)?;
+        for count in [2, 3, 7, 40] {
+            let (found, _) = two_bar_twist(r, wall, spacing, count)?;
+            assert!(
+                (found / one - 1.0).abs() < 1e-3,
+                "{count} elements: {found} against one element's {one}"
+            );
+        }
+        assert!((one / closed - 1.0).abs() < 1e-3, "{one} {closed}");
+    }
+    Ok(())
+}
+
+// --------------------------------------------- the head of a bone and its neck
+
+/// The joined surface of `wrap::head_neck`'s own tests: a head of radius
+/// 21 mm and a neck of 13 mm on a skew axis.
+const HEAD: f64 = 0.021;
+const NECK: f64 = 0.013;
+
+fn head_and_neck() -> (Vector3<f64>, Vector3<f64>, Obstacle) {
+    let center = Vector3::new(0.001, -0.002, 0.003);
+    let axis = Vector3::new(0.1, -1.0, 0.05).normalize();
+    (
+        center,
+        axis,
+        Obstacle::HeadAndNeck {
+            center,
+            axis,
+            radius: HEAD,
+            neck_radius: NECK,
+        },
+    )
+}
+
+/// The point at height `h` along the axis from the head's centre, `out`
+/// from the axis, at bearing `angle` about it.
+fn on_head_and_neck(h: f64, out: f64, angle: f64) -> Vector3<f64> {
+    let (center, axis, _) = head_and_neck();
+    let e1 = (Vector3::x() - axis * axis.x).normalize();
+    let e2 = axis.cross(&e1);
+    center + axis * h + (e1 * angle.cos() + e2 * angle.sin()) * out
+}
+
+/// Height along the axis and distance from it of `x`.
+fn height_and_reach(x: &Vector3<f64>) -> (f64, f64) {
+    let (center, axis, _) = head_and_neck();
+    let r = x - center;
+    let h = r.dot(&axis);
+    (h, (r - axis * h).norm())
+}
+
+// Kenoma.Path.axis_cylinder_moment_arm
+#[test]
+fn a_cord_round_the_neck_has_the_necks_radius_for_its_moment_arm() -> TestResult {
+    // Both ends beyond the crease, the path round the neck. Turning the far
+    // end about the neck's axis changes the length at r √(L² − Δh²) / L:
+    // the radius exactly when the ends are level.
+    let crease = (HEAD * HEAD - NECK * NECK).sqrt();
+    let (_, _, obstacle) = head_and_neck();
+    for (hp, hs) in [(0.03, 0.03), (0.025, 0.04), (0.05, 0.022), (0.035, 0.035)] {
+        assert!(hp > crease && hs > crease);
+        let p = on_head_and_neck(hp, 0.03, 0.2);
+        for angle in grid(2.7, 3.2, 10) {
+            let at = |a: f64| on_head_and_neck(hs, 0.028, a);
+            let s = at(angle);
+            let Some(found) = wrap(&p, &s, &obstacle)? else {
+                return Err(format!("no wrap at {angle} rad").into());
+            };
+            assert!(found.arc_length > 0.0);
+            let rate = central(|a| wrapped_total(&p, &at(a), &obstacle), angle, 1e-6);
+            let length = wrapped_total(&p, &s, &obstacle);
+            let rise = hs - hp;
+            let expected = NECK * (length * length - rise * rise).sqrt() / length;
+            assert!(
+                (rate.abs() - expected).abs() < 1e-6,
+                "heights {hp} {hs}, at {angle} rad: {rate} against {expected}"
+            );
+            assert!(rate.abs() <= NECK + 1e-6);
+            if rise == 0.0 {
+                assert!((rate.abs() - NECK).abs() < 1e-6);
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Path.clamped_projection_is_nearest
+#[test]
+fn a_wrapped_paths_straight_pieces_keep_outside_the_head_and_neck() -> TestResult {
+    // The straight pieces at each end of the path, sampled densely, keep
+    // outside the sphere and, beyond the crease, outside the neck: the
+    // nearest point of each piece was tested, so every point passes.
+    let crease = (HEAD * HEAD - NECK * NECK).sqrt();
+    let (center, _, obstacle) = head_and_neck();
+    let p = on_head_and_neck(-0.01, 0.05, 0.1);
+    let mut pieces = 0;
+    for k in 0..=60 {
+        let angle = 0.5 + 2.5 * f64::from(k) / 60.0;
+        for h in [0.0, 0.012, 0.02, 0.03] {
+            let s = on_head_and_neck(h, 0.03, angle);
+            let Some(found) = wrap(&p, &s, &obstacle)? else {
+                continue;
+            };
+            for (from, to) in [(p, found.first), (found.second, s)] {
+                pieces += 1;
+                for i in 0..=400 {
+                    let x = from + (to - from) * (f64::from(i) / 400.0);
+                    assert!(
+                        (x - center).norm() >= HEAD - 1e-8,
+                        "into the head at {angle}, {h}"
+                    );
+                    let (height, reach) = height_and_reach(&x);
+                    if height >= crease {
+                        assert!(reach >= NECK - 1e-8, "into the neck at {angle}, {h}");
+                    }
+                }
+            }
+        }
+    }
+    assert!(pieces > 100, "only {pieces} pieces");
+    Ok(())
+}
+
+// Kenoma.Path.crease_divides_the_surface
+#[test]
+fn a_wrapped_path_lies_on_the_head_below_the_crease_and_on_the_neck_beyond_it() -> TestResult {
+    // Every point of the path on the surface is outside or on the sphere
+    // and, beyond the crease, outside or on the neck: the helix beyond the
+    // crease misses the head, and the sphere's arc keeps below the crease.
+    let crease = (HEAD * HEAD - NECK * NECK).sqrt();
+    let (center, _, obstacle) = head_and_neck();
+    let (mut on_neck, mut on_head) = (0, 0);
+    for p in [
+        on_head_and_neck(-0.01, 0.05, 0.1),
+        on_head_and_neck(-0.005, 0.045, 0.0),
+        on_head_and_neck(0.03, 0.03, 0.2),
+    ] {
+        for k in 0..=40 {
+            let angle = 0.5 + 2.5 * f64::from(k) / 40.0;
+            for h in [-0.012, 0.0, 0.012, 0.02, 0.03, 0.045] {
+                let s = on_head_and_neck(h, 0.03, angle);
+                let Some(found) = wrap(&p, &s, &obstacle)? else {
+                    continue;
+                };
+                for x in &found.arc {
+                    let distance = (x - center).norm();
+                    let (height, reach) = height_and_reach(x);
+                    assert!(distance >= HEAD - 1e-9, "inside the head: {distance}");
+                    if height >= crease {
+                        assert!(reach >= NECK - 1e-9, "inside the neck: {reach}");
+                    }
+                    if (reach - NECK).abs() < 1e-9 && height > crease + 1e-6 {
+                        on_neck += 1;
+                    }
+                    if (distance - HEAD).abs() < 1e-9 {
+                        assert!(height <= crease + 1e-6, "on the head beyond the crease");
+                        on_head += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        on_neck > 100 && on_head > 100,
+        "{on_neck} on the neck, {on_head} on the head"
+    );
     Ok(())
 }

@@ -1,0 +1,4 @@
+radius: attachment length along the bone 51.8 mm; from the bone's distal end 15.3 to 67.1 mm
+ulna: attachment length along the bone 47.9 mm; from the bone's distal end 17.7 to 65.6 mm
+muscle: 123624 points; extent [45.7 23.6 50.1] mm (atlas x, y, z)
+zeybek2025 (full): radius attachment length, median, female 44.56 mm (n 16), male 51.19 mm (n 28)

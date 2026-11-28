@@ -237,6 +237,15 @@ rust_item = "biomech::ligament::LigamentLaw::state"
 rust_test = "ligament_energy_is_the_area_under_force"
 hypotheses = "Zero-load length positive, toe parameter positive."
 
+[[claim]]
+id = "ligament.rod.linear-stiffness"
+lean = "Kenoma.Ligament.linear_stiffness_rod"
+file = "Kenoma/Ligament.lean"
+statement = "A rod built as from_linear_stiffness(l0, k, 0.5 e / l0), as the forearm's membrane rods and distal restraints are, never pushes, is slack at and below l0, is the line k (l - l0 - e/2) of slope exactly k beyond the toe's elongation e, and its energy changes along any motion at its force times the rate of lengthening."
+rust_item = "biomech::ligament::LigamentLaw::from_linear_stiffness (the rods of biomech_arm::real_elbow from forearm_paths::MEMBRANE_STIFFNESS, MEMBRANE_TOE and RESTRAINTS)"
+rust_test = "the_forearms_rods_pull_never_push_at_their_measured_stiffness"
+hypotheses = "Zero-load length positive, stiffness not negative, toe elongation positive; the motion's length differentiable."
+
 # ------------------------------------------------------------------ path ----
 
 [[claim]]
@@ -310,6 +319,33 @@ statement = "Friction past a wrap multiplies the tension by exp(-mu theta s), a 
 rust_item = "biomech::path::MusclePath::unit_tension_forces_sliding"
 rust_test = "friction_past_a_wrap_scales_the_tension_by_the_capstan_factor"
 hypotheses = "mu theta s not negative for the bound; none for the combination."
+
+[[claim]]
+id = "path.head-neck.axis-cylinder-moment-arm"
+lean = "Kenoma.Path.axis_cylinder_moment_arm"
+file = "Kenoma/Path.lean"
+statement = "A path wrapped on a cylinder about the joint's own axis, its far end turned about that axis, has the moment arm r (f + r theta) / L: never more than the radius r, and exactly r when its ends are level."
+rust_item = "biomech::wrap::wrap (Obstacle::Cylinder and the neck of Obstacle::HeadAndNeck)"
+rust_test = "a_cord_round_the_neck_has_the_necks_radius_for_its_moment_arm"
+hypotheses = "Radius not negative; the unrolled shadow f + r theta positive (the path wraps); turning about the cylinder's axis leaves the ends' distances from the axis and heights unchanged."
+
+[[claim]]
+id = "path.head-neck.clear-is-nearest"
+lean = "Kenoma.Path.clamped_projection_is_nearest"
+file = "Kenoma/Path.lean"
+statement = "The clamped projection clear() tests is the point of a straight piece nearest the centre (or, across the axis, nearest the axis), so a piece that passes keeps outside the sphere and the neck at every point."
+rust_item = "biomech::wrap::head_neck::HeadAndNeck::clear"
+rust_test = "a_wrapped_paths_straight_pieces_keep_outside_the_head_and_neck"
+hypotheses = "lo <= hi and t in [lo, hi]; any inner-product space, any direction (a zero direction included)."
+
+[[claim]]
+id = "path.head-neck.crease"
+lean = "Kenoma.Path.crease_divides_the_surface"
+file = "Kenoma/Path.lean"
+statement = "The crease circle lies on the sphere, and beyond the crease a point on or outside the neck is on or outside the head while a point of the sphere is on or inside the neck."
+rust_item = "biomech::wrap::head_neck::HeadAndNeck::crease, over_neck, on_its_part"
+rust_test = "a_wrapped_path_lies_on_the_head_below_the_crease_and_on_the_neck_beyond_it"
+hypotheses = "Neck radius between 0 and the head's; height at or beyond the crease sqrt(R^2 - r^2)."
 
 # ---------------------------------------------------------- time stepping ----
 
@@ -1091,6 +1127,51 @@ rust_item = "biomech::bone::section::BoneSection::hollow_factor"
 rust_test = "a_hollow_section_keeps_at_least_its_area_share_of_stiffness"
 hypotheses = "Hollow ratio between 0 and 1."
 
+[[claim]]
+id = "bone.wall.round-annulus"
+lean = "Kenoma.Bone.round_wall_is_the_annulus"
+file = "Kenoma/Bone.lean"
+statement = "For a round outline the wall rule min(A, P t - pi t^2) gives exactly the annulus pi R^2 - pi (R - t)^2, and the hollow ratio is (R - t)/R."
+rust_item = "biomech::bone::section::cut (the cortex), BoneSection::hollow_ratio"
+rust_test = "the_wall_rule_cuts_a_round_outline_to_its_annulus"
+hypotheses = "Positive radius; wall no thicker than the radius."
+
+[[claim]]
+id = "bone.torsion.bredt-below-polar"
+lean = "Kenoma.Bone.round_tube_bredt_below_polar"
+file = "Kenoma/Bone.lean"
+statement = "For a round tube Bredt's constant as the code writes it is the thin tube's 2 pi r_m^3 t, the polar moment is the exact pi (R^4 - r^4)/2, and Bredt's is never the larger."
+rust_item = "biomech::bone::section::BoneSection::torsion_constant"
+rust_test = "bredts_constant_of_a_round_tube_is_the_thin_tubes_and_below_its_polar_moment"
+hypotheses = "Positive outer radius; the hollow's radius between 0 and it (the wall rule's hollow, s = r/R)."
+
+[[claim]]
+id = "bone.strain.carries-the-load"
+lean = "Kenoma.Bone.shared_curvature_carries_the_load"
+file = "Kenoma/Bone.lean"
+statement = "The strain N/(E A) + g . y, with one gradient g solving E S g = axis x M shared by side-by-side members, integrates over their sections to the axial force N and, about the cortex-weighted reference point, to the turned bending moment axis x M."
+rust_item = "biomech::bone::beam::station_strain"
+rust_test = "the_beam_strain_carries_the_stations_force_and_moment"
+hypotheses = "E and A not zero; each member's first moment about its own centre zero; the members' centres placed about the reference point with zero area-weighted sum; the members' second moments summing to S."
+
+[[claim]]
+id = "bone.frame.element-exact"
+lean = "Kenoma.Bone.element_exact_for_cubics"
+file = "Kenoma/Bone.lean"
+statement = "The frame's beam element, given the end values of any cubic deflection, returns EI (w''', -w''(0), -w''', w''(l)): the beam equation's end forces, so a row of elements carries end loads exactly."
+rust_item = "biomech::bone::frame::element (through forearm_twist)"
+rust_test = "the_frames_twist_does_not_depend_on_how_many_elements_it_has"
+hypotheses = "Element length not zero."
+
+[[claim]]
+id = "bone.frame.two-bar-twist"
+lean = "Kenoma.Bone.two_bar_frame_twist"
+file = "Kenoma/Bone.lean"
+statement = "Two equal bars 2a apart, clamped at one end and joined by a rigid plate at the other, bend as the guided cubic and need the torque phi (2 GJ/L + 24 EI a^2/L^3) to twist the plate by phi."
+rust_item = "biomech::bone::frame::forearm_twist (Joining::RigidEnds)"
+rust_test = "two_bars_joined_at_their_ends_twist_as_the_frames_closed_form"
+hypotheses = "Length not zero; small rotations (the plate's turn moves each bar's end a phi sideways)."
+
 # ------------------------------------------------------------ attachment ----
 
 [[claim]]
@@ -1100,5 +1181,72 @@ file = "Kenoma/Attachment.lean"
 statement = "Binding by area binds every cube holding at least t of the footprint's area; the number of cubes bound times t is at most the footprint's whole area, whatever the triangles."
 rust_item = "biomech_arm::tissue_binding::nodes_by_area"
 rust_test = "binding_by_area_binds_at_most_the_footprint_over_the_threshold"
-hypotheses = "Each cube's share of the area not negative. The rule's fallback, binding the one cube holding the most when none reaches t, is outside the statement."
+hypotheses = "Each cube's share of the area not negative. The rule's fallback, binding the one cube holding the most when none reaches t, is outside the statement (see attachment.bind-by-area.fallback)."
+
+[[claim]]
+id = "attachment.bind-by-area.fallback"
+lean = "Kenoma.Attachment.bound_cubes_with_fallback"
+file = "Kenoma/Attachment.lean"
+statement = "With its fallback (the one cube holding the most when none reaches t), binding by area binds at most max(1, A/t) cubes."
+rust_item = "biomech_arm::tissue_binding::nodes_by_area"
+rust_test = "binding_by_area_with_its_fallback_binds_at_most_one_cube_or_the_area_over_the_threshold"
+hypotheses = "Each cube's share of the area not negative; t positive."
+
+# ----------------------------------------------------------------- grasp ----
+
+[[claim]]
+id = "grasp.squeeze.bounds"
+lean = "Kenoma.Grasp.squeeze_bounds"
+file = "Kenoma/Grasp.lean"
+statement = "The grip law's squeeze is never above the ceiling N_max, and never below the guard whenever the guard is below the ceiling."
+rust_item = "biomech_arm::grasp::grip::GripLaw::squeeze"
+rust_test = "the_grip_law_keeps_the_squeeze_between_its_guard_and_ceiling"
+hypotheses = "None for the ceiling; guard <= ceiling for the guard."
+
+[[claim]]
+id = "grasp.squeeze.monotone"
+lean = "Kenoma.Grasp.squeeze_monotone_in_load"
+file = "Kenoma/Grasp.lean"
+statement = "A larger load across the squeeze, a load along it larger in size, or a larger offset never gives a smaller squeeze."
+rust_item = "biomech_arm::grasp::grip::GripLaw::squeeze"
+rust_test = "the_grip_law_never_squeezes_less_for_more_load"
+hypotheses = "Gain not negative; the same guard and ceiling."
+
+[[claim]]
+id = "grasp.squeeze.safety-margin"
+lean = "Kenoma.Grasp.squeeze_keeps_the_safety_margin"
+file = "Kenoma/Grasp.lean"
+statement = "With the gain S/(2 w mu), where the ceiling does not cut the wanted squeeze off, the weaker contact's margin 2 w mu (N - |L_along|/2) / L_across is at least the safety factor S."
+rust_item = "biomech_arm::grasp::grip::GripLaw::squeeze, GripPlan::margin, grasp::HandleContact::contact_margin"
+rust_test = "the_grip_law_holds_the_load_with_its_safety_factor_below_the_ceiling"
+hypotheses = "w mu positive; load across the squeeze positive; offset not negative; the wanted squeeze within the ceiling; any guard."
+
+[[claim]]
+id = "grasp.static-squeeze.worst-orientation"
+lean = "Kenoma.Grasp.static_squeeze_is_the_worst_orientation"
+file = "Kenoma/Grasp.lean"
+statement = "g W sin(phi) + W |cos(phi)| / 2 is never more than W sqrt(g^2 + 1/4), and reaches it at phi = arctan(2 g): the still squeeze is the largest any orientation of the weight asks."
+rust_item = "biomech_arm::grasp::grip::GripLaw::static_squeeze"
+rust_test = "the_still_squeeze_is_the_largest_any_orientation_of_the_weight_asks"
+hypotheses = "Weight not negative."
+
+# -------------------------------------------------------------- strength ----
+
+[[claim]]
+id = "strength.activation.unit-interval"
+lean = "Kenoma.Strength.activation_in_unit_interval"
+file = "Kenoma/Strength.lean"
+statement = "The end-of-range drive lies in [0.4, 1] and never rises towards the end of the range, and max(REST, a) lies in [REST, 1] for the agonists' VOLUNTARY times it and for any table value a <= 1."
+rust_item = "biomech_arm::strength::Protocol::activation, end_of_range"
+rust_test = "every_studys_activation_lies_between_rest_and_full"
+hypotheses = "None for the drive; table values at most 1, which the Rust test checks over the whole table (data, not proved)."
+
+[[claim]]
+id = "strength.specific-tension.least-squares"
+lean = "Kenoma.Strength.fitted_factor_is_least_squares"
+file = "Kenoma/Strength.lean"
+statement = "The factor sum(w m y) / sum(w m^2) makes the weighted squared misfit least: sum w (c m - y)^2 = sum w (c* m - y)^2 + (c - c*)^2 sum w m^2 for every c."
+rust_item = "biomech_arm::strength::fitted_factor (used by tests/strength_refit.rs fit)"
+rust_test = "the_fitted_factor_makes_the_weighted_misfit_least"
+hypotheses = "sum w m^2 positive. About the fit only: the model's moments are taken as proportional to the specific tension, exact with rigid tendons, near with compliant ones."
 

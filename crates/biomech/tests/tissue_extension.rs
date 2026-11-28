@@ -11,6 +11,7 @@ mod tissue_shapes;
 
 use std::error::Error;
 
+use biomech::tissue::economy::{self, EconomyOptions};
 use biomech::tissue::extension::{
     Aggregation, Extension, ExtensionError, TiedNode, MAX_AGGREGATION_STEPS,
 };
@@ -616,6 +617,14 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
             },
             ..fallback(continuation(ShiftMetric::Identity, 1.0))
         },
+        // Round P19's cubic line search.
+        PathOptions {
+            economy: EconomyOptions {
+                cubic: true,
+                ..EconomyOptions::default()
+            },
+            ..PathOptions::default()
+        },
     ] {
         let (x, iterations) = solve(&path)?;
         let apart = x
@@ -626,6 +635,120 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
         println!("{path:?}: {iterations} iterations, {apart:.2e} m from the default's balance");
         assert!(apart < 1e-7, "{path:?}: {apart} m");
     }
+    Ok(())
+}
+
+#[test]
+fn the_tangent_prediction_of_a_bound_move_starts_nearer_its_balance() -> TestResult {
+    // Round P19 (`economy::bound_predictor`): a tied bar balanced with its
+    // far end pulled by 2 mm, then pulled on to 4 mm. Moving the
+    // bound nodes alone leaves the bricks beside them sheared; the tangent
+    // prediction carries the free nodes with them, so the search starts
+    // with a smaller unbalanced force and needs fewer iterations to the
+    // same balance.
+    let (lattice, _) = bar(0.013, 0.005)?;
+    let ends = lattice.nodes_where(|p| p.z < 1e-9 || p.z > 0.06 - 1e-9);
+    let aggregation = Aggregation::of(&lattice, &ends)?;
+    let solid = lattice
+        .solid(vec![material()], |_| CellTissue {
+            material: 0,
+            fibre: Vector3::z(),
+            activation_group: 0,
+        })?
+        .with_extension(aggregation.extension.clone())?;
+    let mut system = System::new();
+    let activations = [0.0];
+    system.add_body(&solid, &activations, None);
+    let mut held: Vec<Held> = vec![[false; 3]; lattice.nodes().len()];
+    for &node in &ends {
+        held[node] = [true; 3];
+    }
+    let loads = vec![Vector3::zeros(); held.len()];
+    let options = NewtonOptions {
+        force_tolerance: 1e-6,
+        max_iterations: 200,
+        linear_tolerance: 1e-12,
+        max_linear_iterations: 20_000,
+    };
+    // Pulled from 2 to 4 mm. (Under a twist the tangent's straight-line
+    // motion of a turning node changes the nearly incompressible bricks'
+    // volume to second order, and the prediction is worse than the bound
+    // nodes moved alone: 0.17 against 0.05 N from 0.30 to 0.35 rad.)
+    let (first, second) = ((0.0, 0.002), (0.0, 0.004));
+    let far_end = |(angle, pull): (f64, f64)| -> Vec<(usize, Vector3<f64>)> {
+        ends.iter()
+            .filter(|&&node| lattice.nodes()[node].z > 0.03)
+            .map(|&node| {
+                let p = lattice.nodes()[node];
+                let (sin, cos) = angle.sin_cos();
+                (
+                    node,
+                    Vector3::new(p.x * cos - p.y * sin, p.x * sin + p.y * cos, p.z + pull),
+                )
+            })
+            .collect()
+    };
+    let largest_force = |x: &[Vector3<f64>]| -> Result<f64, SolidError> {
+        let state = system.evaluate(x, None, Curvature::Exact)?;
+        Ok(state
+            .gradient
+            .iter()
+            .zip(&held)
+            .flat_map(|(g, flags)| (0..3).filter(|&a| !flags[a]).map(move |a| g[a].abs()))
+            .fold(0.0, f64::max))
+    };
+    let mut start = lattice.nodes().to_vec();
+    for (node, target) in far_end(first) {
+        start[node] = target;
+    }
+    let path = PathOptions::default();
+    let report = minimise_with(
+        &system,
+        &mut start,
+        &held,
+        &loads,
+        &options,
+        &path,
+        &mut Factorisation::default(),
+    )?;
+    assert!(report.converged);
+    let targets = far_end(second);
+    let mut jumped = start.clone();
+    for (node, target) in &targets {
+        jumped[*node] = *target;
+    }
+    let mut predicted = economy::bound_predictor(&system, &start, &targets, &held, &loads)
+        .ok_or("no prediction")?;
+    for (node, target) in &targets {
+        assert_eq!(predicted[*node], *target);
+    }
+    let (before, after) = (largest_force(&jumped)?, largest_force(&predicted)?);
+    println!("largest force: bound nodes moved alone {before:.3e} N, predicted {after:.3e} N");
+    assert!(after < 0.2 * before, "{after} against {before}");
+    let mut reports = Vec::new();
+    for x in [&mut jumped, &mut predicted] {
+        reports.push(minimise_with(
+            &system,
+            x,
+            &held,
+            &loads,
+            &options,
+            &path,
+            &mut Factorisation::default(),
+        )?);
+    }
+    println!(
+        "iterations: from the moved shape {}, from the prediction {}",
+        reports[0].iterations, reports[1].iterations
+    );
+    assert!(reports.iter().all(|report| report.converged));
+    assert!(reports[1].iterations < reports[0].iterations);
+    let apart = jumped
+        .iter()
+        .zip(&predicted)
+        .map(|(a, b)| (a - b).norm())
+        .fold(0.0, f64::max);
+    assert!(apart < 1e-7, "{apart} m");
     Ok(())
 }
 

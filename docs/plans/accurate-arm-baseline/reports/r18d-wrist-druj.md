@@ -32,7 +32,7 @@ Every "computed here" number comes from one of two scripts (standard library, `p
 3. **DRUJ and TFCC** (the joint between the lower ends of radius and ulna, and the fibrocartilage pad and ligaments that bind them).
    - Footprints and disc size are now measured (`yi2026`: deep footprint 43 mm², disc 0.60 mm thick).
    - The ligament limbs' lengths through rotation are measured in vivo (`crowe2020`). These lengths settle the old disagreement over which limb is taut when: the whole dorsal ligament is taut in pronation and the palmar one in supination; the limbs follow their insertion geometry.
-   - DRUJ transverse stiffness is about 18–24 N/mm intact (computed from `lamas2023` Table 1).
+   - DRUJ transverse stiffness is about 18–24 N/mm in `lamas2023`'s osteotomised control, every soft tissue intact, loaded across the joint (computed from Table 1). It is a lower bound for an intact forearm (corrected in joint round 15 from joint round 14's reading).
    - No tensile test of the native ligaments could be read.
 4. **Interosseous membrane (IOM; the sheet joining radius and ulna).**
    - Its central band changes length only 1–2 % through rotation in vivo (`shiode2024`). It is a load path for axial force, used mainly when the radius rides up (varus, or no radial-head contact), not a rotation restraint.
@@ -96,12 +96,12 @@ Open questions for the owner: whether to adopt the two-sided retinaculum wrap (a
 |---|---|---|---|
 | Tensile modulus of the TFCC parts (volar, ulnar, dorsal, foveal) | 7.0 ± 2.4, 8.7 ± 2.3, 5.4 ± 1.7, 6.1 ± 3.3 MPa; lengths 16.6, 15.2, 16.0, 8.5 mm; areas 8.1, 7.6, 8.8, 13.3 mm² | 12 limbs of 6 fresh-frozen donors (3 M, 3 F, 78 y); forceps grip, 5 mm/min, no preconditioning, failure not measured | `yamazaki2020tfcc` (full) |
 | Disc in compression | E 8.1 ± 1.2 MPa | as above, 2 mm/min | as above |
-| DRUJ displacement under transverse load, radius osteotomised, intact soft tissue | 1.41 ± 0.79 mm at 25 N, 2.60 ± 1.26 at 50 N, 3.47 ± 1.78 at 75 N, 4.17 ± 0.83 at 100 N | 12 fresh-frozen (6 M, 6 F, 74 y); neutral rotation; load direction not stated | `lamas2023` (full, Table 1) |
+| DRUJ displacement under transverse load, radius osteotomised, intact soft tissue | 1.41 ± 0.79 mm at 25 N, 2.60 ± 1.26 at 50 N, 3.47 ± 1.78 at 75 N, 4.17 ± 0.83 at 100 N | 12 fresh-frozen (6 M, 6 F, 74 y); neutral rotation; load radioulnar, across the joint, not dorsal–palmar (joint round 14) | `lamas2023` (full, Table 1) |
 | Same after cutting the central band (G1); plus distal membranous IOM and DOB (G2); plus the TFCC (G3) | at 75 N: 6.20, 7.56, 9.60 mm | as above | as above |
 | Ulnar share of axial wrist load | 18.4 % intact; 41.9 % with the ulna 2.5 mm longer; 4.3 % with it 2.5 mm shorter; 6.2 % with the disc removed; peak ulnolunate pressure 1.4 → 3.3 N/mm² with lengthening | cadaver | `werner1986` (abstract; restates `palmer1984`) |
 | Ulnar share with dorsal tilt of the radius | 21 % at 10° palmar tilt → 67 % at 45° dorsal tilt | cadaver | `short1987` (abstract) |
 | DRUJ compressive reaction at rest | 7.5 N | 8 cadavers | `canham2015` (abstract) |
-| Dorsopalmar laxity, in vivo | 4.1 ± 1.08 mm relaxed, 1.2 ± 0.54 mm with FCU and ECU active (−70 %) | 40 healthy adults, ultrasound | `weber2023` (abstract) |
+| Dorsopalmar laxity, in vivo | 4.1 ± 1.08 mm relaxed, 1.2 ± 0.54 mm with FCU and ECU active (−70 %) | 40 healthy adults (19 M, 21 F, 34 ± 8 y), ultrasound, **30° pronation with 5 kg on the hand**, not neutral (joint round 14, full) | `weber2023` (full) |
 
 **Computed here.**
 - The `lamas2023` control's secant stiffness rises from 17.7 N/mm at 25 N to 24.0 N/mm at 100 N, a stiffening spring. With the TFCC, central band, distal membrane and DOB all cut it is 7.8 N/mm at 75 N.

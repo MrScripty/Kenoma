@@ -1,0 +1,259 @@
+# The nerves of the arm as sliding lines (nerves round 1, from report R18a).
+#
+# `python3 -I tools/meshes/nerves_from_annotations.py <human-nerves dir> models/arm/nerves/nerves.json`
+# combines this file with the AnatomicMaps `human-nerves` point annotations (Apache-2.0,
+# commit 4e64bd1b, fetched by tools/research/r18a/r18a_human_nerves_fetch.py into the
+# git-ignored local/research-data/human-nerves/), the atlas landmarks
+# (models/atlas/bodyparts3d/landmarks.json), the brachial artery's centreline
+# (models/atlas/bodyparts3d/vessels_interim/centrelines.json) and the arm (models/arm/arm.json),
+# and writes nerves.json beside it; `--check` compares instead of writing.
+#
+# Every `source` is an id in reference/sources/. `kind` is one of:
+#   measured  a measured mean, used as printed;
+#   pooled    the subject-weighted mean of several measured means (the owner's rule: a default
+#             is the average of the measured distribution);
+#   derived   computed from measured values and a stated assumption;
+#   judged    a reading of the evidence that no source states (said why in `note`).
+# Lengths in millimetres unless the key says otherwise.
+
+# ---------------------------------------------------------------------------
+# The line's law (R18a section 3.4). Strain is measured from the slack length.
+
+[law.in_situ_strain]
+value = 0.08
+range = [0.05, 0.13]
+kind = "judged"
+source = ["kwan1992", "mihata2025"]
+note = "R18a 3.3-3.4: rabbit tibial nerve in situ strain 11.0 +/- 1.5 % (kwan1992, full, n 9); fresh rat nerve retracts 12.7 % when cut but 5.3 % an hour after death (georgeu2005, abstract), so cadaver lengths underestimate it; the human ulnar nerve runs -4.6 to +4.7 % against its excised length from extension to 90 deg (mihata2025, full, n 7). No direct human value. Applied at the arm's reference pose (the atlas pose: elbow 12 deg, wrist neutral) to every line."
+
+[law.toe_end_strain]
+value = 0.18
+range = [0.15, 0.20]
+kind = "measured"
+source = ["kwan1992"]
+note = "End of the exponential toe: rabbit tibial nerve toe to about 15-20 % (kwan1992, full)."
+
+[law.linear_modulus_mpa]
+value = 15.0
+range = [7.5, 35.0]
+kind = "judged"
+source = ["stouthandel2020", "kerns2019", "perruisseaucarrier2024", "singh2025nerve"]
+note = "R18a 3.1 and 3.4: human values 7.45-9.20 MPa (median at the wrist, stouthandel2020, secondary), 9.5-10.4 MPa (tibial and peroneal, kerns2019, secondary), 8.7-26.4 MPa (plexus to peripheral, perruisseaucarrier2024, abstract), 32 MPa (infant sural, singh2025nerve, full); 15 MPa is R18a's composite."
+
+[law.in_situ_stress_point]
+strain = 0.11
+stress_mpa = 0.05
+kind = "measured"
+source = ["kwan1992"]
+note = "The toe passes through the rabbit's in situ point: strain 11.0 % at 0.05 +/- 0.03 MPa (kwan1992, full, n 9). With the slope at the toe's end equal to the linear modulus this fixes the toe sigma = A (exp(B e) - 1): A 1.583 kPa, B 31.67 for 15 MPa (R18a 3.1, computed there and checked in nerves.rs)."
+
+[law.failure]
+strain = 0.35
+stress_mpa = 4.0
+kind = "judged"
+source = ["sunderland1961", "kwan1992", "orozco2021", "kerns2019"]
+note = "R18a 3.4: failure strain 0.35 (0.20-0.59), stress 4 MPa (1.3-30). Reported as a margin, not used in the law."
+
+# ---------------------------------------------------------------------------
+# Thresholds (R18a summary, point 5). Strains are beyond the in situ length; mostly animal.
+
+[[threshold]]
+name = "conduction_reduced"
+effect = "reversible conduction loss within 1 h"
+strain_beyond_in_situ = 0.06
+source = ["kwan1992", "wall1992"]
+
+[[threshold]]
+name = "blood_flow_halved"
+effect = "intraneural blood flow about halved"
+strain_beyond_in_situ = 0.08
+source = ["clark1992", "lundborg1973"]
+
+[[threshold]]
+name = "near_block"
+effect = "conduction near-block within 1 h"
+strain_beyond_in_situ = 0.12
+source = ["kwan1992", "wall1992"]
+
+[[threshold]]
+name = "ischaemia"
+effect = "ischaemia"
+strain_beyond_in_situ = 0.15
+source = ["kwan1992", "wall1992"]
+
+[[threshold]]
+name = "perineurial_rupture"
+effect = "perineurial rupture"
+strain_beyond_in_situ = 0.25
+source = ["kwan1992"]
+
+[[pressure_threshold]]
+name = "venular_flow"
+effect = "venular flow and axonal transport impaired"
+mmhg = [20.0, 30.0]
+source = ["rydevik1981", "dahlin1984"]
+
+[[pressure_threshold]]
+name = "paraesthesia"
+effect = "paraesthesia in people"
+mmhg = [30.0, 30.0]
+source = ["lundborg1982", "gelberman1983"]
+
+[[pressure_threshold]]
+name = "conduction_block"
+effect = "conduction block in people"
+mmhg = [40.0, 50.0]
+source = ["lundborg1982", "gelberman1983"]
+
+# ---------------------------------------------------------------------------
+# Cross-sections (for the tension; the strain does not need them). R10a, fisse2021 meta-analysis
+# of 74 studies, 4,186 healthy adults; chen2014radial 200 adults.
+
+[area_mm2]
+median = { value = 8.3, kind = "measured", source = ["fisse2021"], note = "upper arm, where R18a's force bound is taken (forearm 6.4)" }
+ulnar = { value = 5.9, kind = "measured", source = ["fisse2021"], note = "at the elbow (tissue round 17: fisse2021's upper-arm interval is misprinted)" }
+radial = { value = 5.08, kind = "measured", source = ["chen2014radial"], note = "mid-humerus, 5.08 +/- 1.23 mm2, n 200" }
+
+# The radial nerve's two branches share its fascicles (judged): each takes half its area. No
+# cross-section of the posterior interosseous or superficial radial nerve is in the registry.
+[division]
+posterior_interosseous_area_fraction = { value = 0.5, kind = "judged", note = "no measured split; fascicles conserved at the division and shared equally" }
+superficial_radial_area_fraction = { value = 0.5, kind = "judged", note = "as above" }
+
+# ---------------------------------------------------------------------------
+# Landmarks that correct the annotations (R18a section 1 and 2.3).
+
+[landmark.struthers_above_me]
+value = 48.2
+sd = 12.5
+n = 37
+kind = "measured"
+source = ["patra2026"]
+note = "Arcade of Struthers 4.82 +/- 1.25 cm from the medial epicondyle (23 formalin cadavers, 46 limbs, present in 80 %; k_multi_deep_fascia_septa_r10a.csv). R18a section 8 wrote 'about 8 cm'; the measurement is used. Placed on the ulnar course at that distance from the epicondyle."
+
+[landmark.cubital_tunnel]
+kind = "judged"
+source = ["odriscoll1991"]
+note = "R18a section 8: the medial epicondyle-olecranon midpoint, on the humerus (under Osborne's band); the annotation's ulnar elbow point is 4.6 mm from it."
+
+[landmark.cubital_exit_below_iel]
+value = 30.0
+kind = "judged"
+note = "Where the nerve passes between the heads of flexor carpi ulnaris, the end of the cubital tunnel: no measured distance in R18a or R10a. 30 mm below the inter-epicondylar line along the forearm, on the annotated course."
+
+[landmark.ain_origin_below_iel]
+values = [41.6, 52.0]
+n = [44, 50]
+value = 47.1
+kind = "pooled"
+source = ["ankolekar2021", "caetano2018ain"]
+note = "41.6 mm (24-60; 44 formalin limbs, ankolekar2021, full) and 5.2 cm (1.5-7.5; 50 limbs, caetano2018ain, full): subject-weighted mean 47.1 mm below the inter-epicondylar line. The annotation's 5.5 mm below the elbow axis sits at the pronator's humeral head (R18a 2.3)."
+
+[landmark.fds_arch_from_me]
+value = 75.0
+range = [64.0, 82.0]
+n = 50
+kind = "measured"
+source = ["caetano2018fds"]
+note = "The point of the arch on the nerve is 7.5 cm (6.4-8.2) from the medial epicondyle (50 arms, 21 M / 4 F, 28-77 y); elbow and forearm motion did not change the relation in fresh specimens."
+
+[landmark.palmar_branch_above_crease]
+value = 48.6
+sd = 18.0
+n = 16
+kind = "measured"
+source = ["contimica2016"]
+note = "Palmar cutaneous branch 48.6 +/- 18 mm proximal to the wrist crease (16 fresh-frozen arms). The crease is taken at the mid-styloid level, as R18a 2.3 compares it (judged)."
+
+[landmark.dorsal_ulnar_above_articular]
+value = 51.0
+sd = 20.0
+n = 28
+kind = "measured"
+source = ["root2013"]
+note = "Dorsal cutaneous branch 5.1 +/- 2.0 cm proximal to the distal ulnar articular surface (28 fresh-frozen arms, 14 M / 14 F, 73 y). Taken from the mid-styloid level, as R18a 2.3 compares it (judged)."
+
+[landmark.radial_division_below_axis]
+# Levels along the forearm axis, distal of the elbow's flexion axis positive.
+qawasmi_mm = 6.7
+qawasmi_n = 29
+theeuwes_above_me_mm = 20.9
+theeuwes_n = 20
+kind = "pooled"
+source = ["qawasmi2025pin", "theeuwes2017"]
+note = "5 +/- 3 mm proximal to the radiocapitellar joint (29 fresh arms, qawasmi2025pin, full), i.e. 6.7 mm distal to the flexion axis with the capitellum's 11.7 mm radius (R18a 1.4, derived); and 2.09 +/- 1.43 cm above the medial epicondyle (20 embalmed arms, AP radiographs, theeuwes2017, full; k_multi_neurovascular_r10a.csv). The level is their subject-weighted mean, each turned into a level along the forearm axis from the elbow axis."
+
+[landmark.radiocapitellar_below_axis]
+value = 11.7
+kind = "derived"
+source = ["qawasmi2025pin"]
+note = "The capitellum's radius (R3), as R18a 1.4 uses it to place the radiocapitellar joint line below the flexion axis."
+
+[landmark.frohse_below_rcj]
+value = 22.0
+sd = 1.0
+n = 29
+kind = "measured"
+source = ["qawasmi2025pin"]
+note = "Arcade of Frohse 22 +/- 1 mm (17-28) distal to the radiocapitellar joint (29 fresh arms)."
+
+[landmark.supinator_exit_below_frohse]
+value = 38.0
+kind = "measured"
+source = ["thomas2000"]
+note = "The posterior interosseous nerve leaves the supinator 3.8 cm below its proximal edge (R10a). The nerve's line ends there (judged): beyond it the nerve breaks into muscular branches."
+
+[landmark.srn_emergence_above_rs]
+values = [85.4, 86.5]
+n = [25, 23]
+value = 85.9
+kind = "pooled"
+source = ["samarakoon2011", "folberg2009"]
+note = "Emergence between brachioradialis and ECRL 8.54 +/- 1.32 cm (25 embalmed, samarakoon2011) and 8.65 cm (23 fresh, folberg2009) above the radial styloid; subject-weighted mean 85.9 mm. The nerve pierces the deep fascia there (a ring)."
+
+[landmark.srn_division_above_rs]
+value = 55.7
+sd = 14.3
+n = 25
+kind = "measured"
+source = ["samarakoon2011"]
+note = "The superficial radial nerve divides 5.57 +/- 1.43 cm above the radial styloid. Its line ends there (judged): its branches are cutaneous, in the fat, which R18a section 5 leaves out mechanically."
+
+[landmark.mcn_entry_below_coracoid]
+value = 51.1
+sd = 14.4
+n = 24
+kind = "measured"
+source = ["singh2020mcn"]
+note = "Entry into coracobrachialis 51.1 +/- 14.4 mm below the coracoid tip (24 fresh-frozen shoulders, 8 M / 16 F, 64.8 y). The coracoid tip is taken as the origin of the coracobrachialis line in arm.json, and the entry on that line (derived)."
+
+[landmark.guyon_bifurcation_below_pisiform]
+value = 24.5
+range = [23.0, 26.0]
+kind = "measured"
+source = ["depukat2017"]
+note = "Bifurcation 2.3-2.6 cm distal to the proximal pisiform (50 fresh cadavers, Table 1); the middle of that range."
+
+[landmark.guyon_radial_of_pisiform]
+value = 5.0
+kind = "judged"
+note = "Guyon's canal lies on the radial side of the pisiform, between it and the hook of the hamate: no measured offset. 5 mm radial of the pisiform point where flexor carpi ulnaris meets the bone in arm.json, at its palmar depth."
+
+[landmark.artery_offset]
+range = [3.0, 8.0]
+kind = "judged"
+source = ["mukai2020"]
+note = "R18a 2.4 step 4: the median (and, in the upper arm, the ulnar) nerve held 3-8 mm from the brachial artery's centreline (R10a: the median nerve 7.6 mm from the median cubital vein at the artery's depth)."
+
+# ---------------------------------------------------------------------------
+# How each nerve crosses the elbow and the wrist.
+
+[elbow]
+kind = "derived"
+note = "A held cylinder about the elbow's flexion axis on the humerus (as the elbow muscles' wraps): the line keeps its distance from the axis on both sides, so that the bed's length changes by the radius times the turn (R18a section 4's pin-and-wrap, with the nerve's own offset). The radius is the nerve's offset from the axis, square to the axis and to the humerus, at its corrected point nearest the joint: the median's pronator point (R18a 2.2: 12.2 mm anterior), the ulnar nerve's cubital tunnel point, the radial nerve's division."
+
+[wrist.median_beyond_fds_mm]
+value = 1.08
+kind = "derived"
+source = ["fisse2021", "li2023ct"]
+note = "The median lies on the palmar side of the superficial flexor tendons in the carpal tunnel. Its moment arm about the wrist's flexion axis is taken as the FDS tendon's held wrap radius in arm.json plus the half-thickness of the flattened nerve: area 6.4 mm2 (fisse2021, forearm) at a flattening ratio of 1.76 (Kotevoglu 2005 via li2023ct, proximal tunnel), semi-minor axis 1.08 mm."
