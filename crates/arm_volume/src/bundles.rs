@@ -15,10 +15,16 @@
 //!   `models/atlas/bodyparts3d/vessels_interim/centrelines.json` (points
 //!   every 2 mm, sections every 5 mm with the equivalent diameter of the
 //!   vessel's own surface; `reports/vessels-geometry-interim.md`).
-//! - **Nerves**: the coarse paths of `models/arm/volume/nerve-paths.json`
-//!   (R18a's AnatomicMaps annotations, ordered by height,
-//!   `tools/meshes/nerve_paths_from_annotations.py`), each a round nerve of
-//!   its measured cross-sectional area in the upper arm or the forearm.
+//! - **Nerves** (nerves round 3): the nerve lines of
+//!   `models/arm/nerves/nerves.json` (nerves rounds 1 and 2: R18a's
+//!   annotations corrected by the measured landmarks, through the measured
+//!   fixed points), each along its course in the arm's reference pose, the
+//!   atlas pose the volume is built in, round its held cylinders
+//!   ([`biomech_arm::nerves::NerveSet::reference_course`]); each a round
+//!   nerve of its measured cross-sectional area in the upper arm or the
+//!   forearm. They replace R18a's coarse annotated trunks
+//!   (`models/arm/volume/nerve-paths.json`, tissue round 17), which ran as
+//!   straight segments between a few annotated points.
 //!
 //! Tissue round 18: with a rule's `displace`, the chosen bundles (the
 //! vessels, whose geometry R18b checked against measurement) also take the
@@ -34,8 +40,6 @@ use crate::{sources, VolumeError};
 
 /// The vessel centrelines, relative to the repository root.
 pub const VESSELS: &str = "models/atlas/bodyparts3d/vessels_interim/centrelines.json";
-/// The nerve paths, relative to the repository root.
-pub const NERVES: &str = "models/arm/volume/nerve-paths.json";
 
 /// One bundle as a polyline in the atlas frame (mm) with its radius at
 /// each point (mm).
@@ -85,7 +89,7 @@ pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle
         .bundles
         .iter()
         .any(|b| b.nerve.is_some())
-        .then(|| read(NERVES))
+        .then(nerve_lines)
         .transpose()?;
     let mut out = Vec::new();
     for bundle in &gap.bundles {
@@ -139,17 +143,21 @@ pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle
                 });
             }
             (None, Some(key)) => {
-                let entry = nerves
+                let (arm, set) = nerves
                     .as_ref()
-                    .and_then(|v| v["nerves"].get(key))
-                    .ok_or_else(|| VolumeError::Rules(format!("no nerve path `{key}`")))?;
-                let what = format!("nerve `{key}`");
-                let points: Vec<[f64; 3]> = entry["points_mm"]
-                    .as_array()
-                    .ok_or_else(|| VolumeError::Input(format!("{what} has no points")))?
+                    .ok_or_else(|| VolumeError::Input("no nerve lines".into()))?;
+                let points: Vec<[f64; 3]> = set
+                    .reference_course(arm, key)
+                    .ok_or_else(|| VolumeError::Rules(format!("no nerve line `{key}`")))?
+                    .map_err(|error| VolumeError::Input(format!("nerve line `{key}`: {error}")))?
                     .iter()
-                    .map(|p| point(p, &what))
-                    .collect::<Result<_, _>>()?;
+                    .map(|p| crate::sources::world_to_atlas([p.x, p.y, p.z]))
+                    .collect();
+                if points.len() < 2 {
+                    return Err(VolumeError::Input(format!(
+                        "nerve line `{key}` is too short"
+                    )));
+                }
                 let (Some(upper), Some(fore)) =
                     (&bundle.area_upper_arm_mm2, &bundle.area_forearm_mm2)
                 else {
@@ -185,6 +193,16 @@ pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle
         }
     }
     Ok(out)
+}
+
+/// The arm and its nerve lines (`models/arm/nerves/nerves.json` on the
+/// committed arm, both compiled into `biomech_arm`).
+fn nerve_lines() -> Result<(biomech_arm::Arm, biomech_arm::nerves::NerveSet), VolumeError> {
+    let arm = biomech_arm::Arm::atlas(biomech::model::Tendon::Rigid)
+        .map_err(|error| VolumeError::Input(format!("the arm: {error}")))?;
+    let set = biomech_arm::nerves::NerveSet::atlas(&arm)
+        .map_err(|error| VolumeError::Input(format!("the nerve lines: {error}")))?;
+    Ok((arm, set))
 }
 
 fn distance(a: &[f64; 3], b: &[f64; 3]) -> f64 {

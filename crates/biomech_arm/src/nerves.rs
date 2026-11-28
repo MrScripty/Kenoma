@@ -66,6 +66,7 @@
 //! with.
 
 pub mod bed;
+mod course;
 
 pub use bed::{Bed, BedLine, BedPoint};
 

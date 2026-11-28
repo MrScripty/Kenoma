@@ -165,3 +165,239 @@ fn measure_the_deep_veins_in_the_tissue_elbow() -> TestResult {
     }
     Ok(())
 }
+
+/// The epicondylar line's height (world y, m): the mean of the two
+/// epicondyles of the atlas humerus.
+fn epicondylar_height() -> Result<f64, Box<dyn std::error::Error>> {
+    let file: serde_json::Value = serde_json::from_str(biomech_arm::veins::ATLAS_LANDMARKS_JSON)?;
+    let mut heights = Vec::new();
+    for entry in file["landmarks"].as_array().ok_or("no landmarks")? {
+        if entry["bone"] == "humerus"
+            && (entry["landmark"] == "medial_epicondyle" || entry["landmark"] == "lateral_epicondyle")
+        {
+            let z = entry["release4_mesh_m"][2].as_f64().ok_or("no z")?;
+            heights.push(z);
+        }
+    }
+    if heights.len() != 2 {
+        return Err("two epicondyles".into());
+    }
+    // the atlas's z (up) is the world's y
+    Ok(0.5 * (heights[0] + heights[1]))
+}
+
+/// Vessels round 4: the deep veins on their channels' walls in the labelled
+/// volume's bodies (`surfaces=volume`, `tissue-volume.json`'s
+/// `channel_walls`), each station's outside pressure the normal traction of
+/// its wall (`biomech_arm::veins::WallReader`). One static state per
+/// activation of the flexors in `VEIN_ACTIVATIONS` (default 0.02 and 0.3),
+/// the other bodies at rest, the arm hanging, on `TISSUE_SPACING` (8 mm).
+///
+/// Asserted against vessels round 3's measured targets, like for like:
+///
+/// - **resting lumen**: the brachial pair at `shima1992`'s site A′, 5 cm
+///   above the epicondylar line, at rest, supine with the arm at heart
+///   level (the resting supine venous pressure at every station): within
+///   2.7 ± 0.75 mm (59 cadaver sides, the lumen's circumference over π);
+/// - **distension when hanging**: the same stations, supine with the arm
+///   hanging (the blood column down from the shoulder's centre,
+///   `cappelletti2022`'s posture), against the arm at heart level: the
+///   area rise between the basilic and cephalic veins' 27.2 % and 41.8 %
+///   (`cappelletti2022`, 30 adults; a transfer from the superficial veins,
+///   as in vessels round 3: no deep-vein posture study is known).
+///
+/// The rise of the outside pressure with activation (`vedsted2006`, 30–42
+/// mmHg in biceps at 10–20 % MVC) is printed: it is an abstract, a lead.
+///
+/// ```text
+/// TISSUE_PATH=surfaces=volume cargo measure -p biomech_arm --test veins -- \
+///     --ignored --nocapture measure_the_deep_veins_on_their_channel_walls
+/// ```
+#[test]
+#[ignore = "a measurement that takes several minutes per state"]
+fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
+    use biomech::vessel::channel::VenousPressure;
+    use biomech_arm::tissue_surfaces::TissueSurfaces;
+    use biomech_arm::veins::WallReader;
+    use nalgebra::Vector3;
+
+    let spacing: f64 = std::env::var("TISSUE_SPACING")
+        .unwrap_or_else(|_| "0.008".into())
+        .parse()?;
+    let levels: Vec<f64> = std::env::var("VEIN_ACTIVATIONS")
+        .unwrap_or_else(|_| "0.02,0.3".into())
+        .split(',')
+        .map(str::parse)
+        .collect::<Result<_, _>>()?;
+    let tissue = TissueSurfaces::Volume.definition()?;
+    assert!(
+        !tissue.channel_walls.is_empty(),
+        "tissue-volume.json has no channel walls: rebuild it (arm_volume, arm_builder --volume)"
+    );
+    let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let started = Instant::now();
+    let mut elbow = TissueElbow::new(
+        &definition,
+        &tissue,
+        &Contact {
+            bones: true,
+            muscles: MuscleContact::Near,
+        },
+        &BodySettings::with_spacing(spacing),
+        &SolveSettings::default(),
+        ElbowSettings::default(),
+    )?;
+    let veins = VeinSet::atlas()?;
+    let binding = VeinBinding::from_walls(&veins, &elbow.bodies, &tissue.channel_walls)?;
+    let counts = binding.counts();
+    println!(
+        "\nvolume surfaces, spacing {:.1} mm, {} channel walls; stations on a wall {}, free {}",
+        spacing * 1e3,
+        tissue.channel_walls.len(),
+        counts.walls,
+        counts.free
+    );
+    // The brachial pair's stations at shima1992's site A′.
+    let site = epicondylar_height()? + 0.05;
+    let at_site: Vec<usize> = veins.veins[..2]
+        .iter()
+        .map(|v| {
+            (0..v.positions.len())
+                .min_by(|&a, &b| {
+                    (v.positions[a].y - site)
+                        .abs()
+                        .total_cmp(&(v.positions[b].y - site).abs())
+                })
+                .unwrap_or(0)
+        })
+        .collect();
+    for (vein, readings) in veins.veins.iter().zip(&binding.readings) {
+        let on_wall = readings
+            .iter()
+            .filter(|r| matches!(r, biomech_arm::veins::Reading::Walls { .. }))
+            .count();
+        println!(
+            "  {}: {} stations, {on_wall} on a wall",
+            vein.channel.name,
+            readings.len()
+        );
+    }
+    for (v, &s) in at_site.iter().enumerate() {
+        println!(
+            "  site A′ of {}: station {s}, {} a wall",
+            veins.veins[v].channel.name,
+            if matches!(binding.readings[v][s], biomech_arm::veins::Reading::Walls { .. }) {
+                "on"
+            } else {
+                "not on"
+            }
+        );
+    }
+    elbow.start()?;
+    let reader = WallReader::new(&elbow.bodies, &binding)?;
+    let supine = veins.clone().with_venous(VenousPressure::supine());
+    let mut resting: Option<(f64, f64)> = None;
+    for level in levels {
+        let activations: Vec<f64> = elbow
+            .bodies
+            .bodies
+            .iter()
+            .map(|body| {
+                if FLEXORS.contains(&body.name.as_str()) {
+                    level
+                } else {
+                    elbow.activations[0].min(0.02)
+                }
+            })
+            .collect();
+        let angle = elbow.q;
+        elbow.bring(angle, &activations, 0.01)?;
+        let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations)?;
+        let (positions, outside) = &reading.stations;
+        let hanging = veins.states(positions, outside)?;
+        println!(
+            "\nflexors at {level:.2}, elbow {:.1}°, {:.0} s; upright, the arm hanging:",
+            elbow.q.to_degrees(),
+            started.elapsed().as_secs_f64()
+        );
+        for ((line, walls), out) in summary(&veins, &hanging)
+            .iter()
+            .zip(&reading.walls)
+            .zip(outside)
+        {
+            let on: Vec<f64> = walls
+                .iter()
+                .zip(out)
+                .filter(|(w, _)| w.is_some())
+                .map(|(_, p)| p / MMHG)
+                .collect();
+            let lo = on.iter().copied().fold(f64::INFINITY, f64::min);
+            let hi = on.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            let mean = on.iter().sum::<f64>() / on.len().max(1) as f64;
+            let faces_lo = walls
+                .iter()
+                .flatten()
+                .map(|w| w.lowest / MMHG)
+                .fold(f64::INFINITY, f64::min);
+            let faces_hi = walls
+                .iter()
+                .flatten()
+                .map(|w| w.highest / MMHG)
+                .fold(f64::NEG_INFINITY, f64::max);
+            println!(
+                "  {line}; on its {} wall stations the wall's traction {lo:.1} to {hi:.1} mmHg \
+                 (mean {mean:.1}; single faces {faces_lo:.1} to {faces_hi:.1})",
+                on.len()
+            );
+        }
+        // Supine, the arm at heart level, and supine with the arm hanging,
+        // at site A′ of the brachial pair.
+        let at_heart: Vec<Vec<Vector3<f64>>> = positions
+            .iter()
+            .map(|x| {
+                x.iter()
+                    .map(|p| Vector3::new(p.x, supine.heart_height, p.z))
+                    .collect()
+            })
+            .collect();
+        let level_arm = supine.states(&at_heart, outside)?;
+        let hanging_arm = supine.states(positions, outside)?;
+        let mut diameters = Vec::new();
+        let mut rises = Vec::new();
+        for (v, &s) in at_site.iter().enumerate() {
+            let flat = level_arm[v].areas[s];
+            let down = hanging_arm[v].areas[s];
+            let d = 2.0 * (flat / std::f64::consts::PI).sqrt() * 1e3;
+            diameters.push(d);
+            rises.push(down / flat - 1.0);
+            println!(
+                "  {} at site A′ (station {s}): outside {:.2} mmHg; supine at heart level {d:.2} \
+                 mm across; arm hanging (venous {:.1} mmHg) area +{:.1} %",
+                veins.veins[v].channel.name,
+                outside[v][s] / MMHG,
+                supine.venous.at_depth(supine.heart_height - positions[v][s].y) / MMHG,
+                100.0 * (down / flat - 1.0)
+            );
+        }
+        let mean = |list: &[f64]| list.iter().sum::<f64>() / list.len() as f64;
+        if resting.is_none() {
+            resting = Some((mean(&diameters), mean(&rises)));
+        }
+    }
+    let (diameter, rise) = resting.ok_or("no state")?;
+    println!(
+        "\nat rest: the brachial pair at site A′ {diameter:.2} mm across (shima1992 2.7 ± 0.75); \
+         area +{:.1} % with the arm hanging (cappelletti2022 27.2–41.8 %)",
+        100.0 * rise
+    );
+    assert!(
+        (diameter - 2.7).abs() <= 0.75,
+        "resting lumen {diameter:.2} mm"
+    );
+    assert!(
+        (0.272..=0.418).contains(&rise),
+        "hanging distension {:.1} %",
+        100.0 * rise
+    );
+    Ok(())
+}

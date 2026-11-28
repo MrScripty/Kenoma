@@ -68,6 +68,9 @@ use biomech::vessel::tube_law::VenousTubeLaw;
 use crate::tissue_arm::TissueArm;
 use crate::tissue_stress::{BodyStress, RECORDED};
 
+mod walls;
+pub use walls::{WallReader, WallReading, WallStation};
+
 /// The repaired vessels' centrelines and stations.
 pub const VESSEL_CENTRELINES_JSON: &str =
     include_str!("../../../models/atlas/bodyparts3d/vessels_interim/centrelines.json");
@@ -120,6 +123,8 @@ pub enum VeinError {
     NoLattice(usize),
     #[error("veins={0}: channels or off")]
     Setting(String),
+    #[error("a vein's channel wall: {0}")]
+    Wall(String),
 }
 
 #[derive(Deserialize)]
@@ -292,6 +297,14 @@ pub enum Reading {
         points: Vec<(usize, usize)>,
         start: Vector3<f64>,
     },
+    /// Vessels round 4: on the channel wall made of the faces `faces`
+    /// (body, triangle of its surface) of the volume's bodies, whose centres'
+    /// mean was `start` when bound ([`VeinBinding::from_walls`],
+    /// [`WallReader`]).
+    Walls {
+        faces: Vec<(usize, usize)>,
+        start: Vector3<f64>,
+    },
     /// No tissue: the interstitial pressure.
     Free,
 }
@@ -312,6 +325,8 @@ pub type StationReadings = (Vec<Vec<Vector3<f64>>>, Vec<Vec<f64>>);
 pub struct BindingCounts {
     pub inside: usize,
     pub wall: usize,
+    /// Stations on a channel wall of the volume's bodies (vessels round 4).
+    pub walls: usize,
     pub free: usize,
 }
 
@@ -384,6 +399,7 @@ impl VeinBinding {
             match reading {
                 Reading::Inside { .. } => counts.inside += 1,
                 Reading::Wall { .. } => counts.wall += 1,
+                Reading::Walls { .. } => counts.walls += 1,
                 Reading::Free => counts.free += 1,
             }
         }
@@ -463,6 +479,11 @@ impl VeinBinding {
                     Reading::Free => {
                         out.push(INTERSTITIAL);
                         x.push(*reference);
+                    }
+                    Reading::Walls { .. } => {
+                        return Err(VeinError::Wall(
+                            "a station on a channel wall is read by WallReader".into(),
+                        ))
                     }
                 }
             }
