@@ -263,3 +263,7 @@ Report the full-balance stiffness, rest and `chen1986` against the same targets,
 - `python3 tools/book/sources.py check`: 2,256 sources ok.
 - Nothing was built and no binary was run. The owner's 2026-11-28 instruction was Python only, so there were no timings and no power setting to record.
 - No workspace tests were run (a research lane). No model, spec, Rust, book, lab or proof file was touched.
+
+## 10. After merging the latest `feature/accurate-arm-baseline`
+
+Merged `4493ce72` (R31a, P20). The conflicts in `data-requests.md` and `execution-ledger.md` were resolved by keeping both sides. The merge did not touch `models/arm/spec.toml`, `crates/arm_builder/src/muscles.rs` or R29a's probe output, so the predictions stand. `sources.py check`: 2,279 sources ok. `r29b_slack.py`: 4 of 4, output unchanged.
