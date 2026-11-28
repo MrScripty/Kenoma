@@ -568,7 +568,9 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // ulna and carpus): 46.2, 13.3 and 2.0 before it. Re-measured in
         // the cleanup pass of 2026-11-19 (bodies at the line muscles'
         // measured sizes, 58.7 N/cm²): 40.5, 11.8, 7.13 and 1.7 before it.
-        52.3,
+        // 52.3 before R26a's forearm fibre lengths (merged later the same
+        // day), 12.5 and 2.2 for the lines.
+        52.0,
         0.1
     ));
     assert!(quoted(
@@ -591,7 +593,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        2.2,
+        2.4,
         0.1
     ));
     Ok(())

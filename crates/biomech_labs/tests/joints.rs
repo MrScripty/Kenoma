@@ -1046,9 +1046,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // the muscle refit and the lead's rulings (268.6, 327.8 and 340.2 N
     // before). Re-pinned in the book pass 2026-11-28, after joint rounds
     // 13-16 (the ulna and carpus) and the forearm share round (282.8, 349.7
-    // and 341.4 N before).
+    // and 341.4 N before; 261.7, 324.6 and 319.6 N before R26a's forearm
+    // fibre lengths, merged later the same day).
     let weight = 2.0 * 9.80665;
-    for (bend, force) in [(110.0, 261.7), (60.0, 324.6), (25.0, 319.6)] {
+    for (bend, force) in [(110.0, 261.4), (60.0, 322.7), (25.0, 318.3)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
@@ -1073,7 +1074,8 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
             (low.min(p[1]), high.max(p[1]))
         });
     assert!(
-        (least - 248.6).abs() < 1.5 && (most - 386.5).abs() < 1.5,
+        // 248.6 and 386.5 N before R26a.
+        (least - 246.8).abs() < 1.5 && (most - 389.9).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
     assert!(least > 12.0 * weight && most < 20.0 * weight);
@@ -1090,7 +1092,8 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     assert!(
         // 8.54 since the book pass of 2026-11-28 (8.30 before it; 8.51
         // before the cleanup pass).
-        (strained - 8.54).abs() < 0.05,
+        // 8.49 since R26a (8.54 before).
+        (strained - 8.49).abs() < 0.05,
         "holding at 140°: {strained} %"
     );
     assert!(

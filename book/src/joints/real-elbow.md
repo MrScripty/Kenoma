@@ -42,7 +42,7 @@ The lab shows the assembled joint. For each bend it finds the pose of balance un
 4. **Cut the anterior bundle.** Choose the valgus torque again, 60°, and "anterior bundle cut". The forearm tips 12.9°, and the notice reports both a bundle beyond its failure strain and cartilage overlapping by more than a quarter of its thickness. At 30° it tips 29.6°. The first plot shows the intact joint beside the cut one.
 5. **Let the forearm hang.** Choose "every ligament intact" and "forearm hanging relaxed", which acts under gravity. At 60° the joint surfaces carry 14.7 N; at 20° only 2.4 N. The joint is barely loaded and its pose is only loosely held.
 6. **Push along the forearm.** Choose 134 N along the forearm. At 60° the radius carries 165.0 N and the ulna 13.7 N. The greatest pressure on the dish of the radius is 1.40 MPa, and 274 mm² of it is in contact.
-7. **Hold a weight.** Choose "holding 2 kg in the hand". The muscles pull just hard enough to hold the bend. At 60° the joint surfaces carry 325 N, about seventeen times the weight in the hand. The third plot shows that force at every bend: it stays between 249 N and 387 N, the most with the elbow nearly straight. Press **Play** to bend the elbow further. At 140°, the last bend the lab shows, the posterior bundle reads 8.5%: close to the failure strain of step 3, but short of it, and the lab gives no warning.
+7. **Hold a weight.** Choose "holding 2 kg in the hand". The muscles pull just hard enough to hold the bend. At 60° the joint surfaces carry 323 N, about sixteen times the weight in the hand. The third plot shows that force at every bend: it stays between 247 N and 390 N, the most with the elbow nearly straight. Press **Play** to bend the elbow further. At 140°, the last bend the lab shows, the posterior bundle reads 8.5%: close to the failure strain of step 3, but short of it, and the lab gives no warning.
 
 ## Check against measurement
 
@@ -118,7 +118,7 @@ The strains of the five bundles were followed from 10° to 130° with the joint 
 
 ### Cartilage
 
-**Overlap.** The pressure law of [the contact chapter](contact.md) is for overlaps that are a small share of the layer's thickness, and the model is held to a quarter. Bending through the range, the deepest overlap is 6.8% of the thickness with the forearm hanging, 10.7% under 134 N along the forearm, 12.6% with the triceps and brachialis pulling, and 17.2% during the curl described below. Two cases in the lab pass the quarter: the cut ligament of step 4, and the varus torque of step 3, with 28.6% at 60°.
+**Overlap.** The pressure law of [the contact chapter](contact.md) is for overlaps that are a small share of the layer's thickness, and the model is held to a quarter. Bending through the range, the deepest overlap is 6.8% of the thickness with the forearm hanging, 10.7% under 134 N along the forearm, 12.6% with the triceps and brachialis pulling, and 17.7% during the curl described below. Two cases in the lab pass the quarter: the cut ligament of step 4, and the varus torque of step 3, with 28.6% at 60°.
 
 **Pressure and area.** Under 134 N along the forearm the radius carries 162 to 165 N between 30° and 90°. The greatest pressure on its dish is 1.38 to 1.40 MPa, and the area in contact is 270 to 274 mm². Loads of 50 to 200 N through the head of the radius in elbows from donors gave greatest pressures of 1.34 to 3.84 MPa over contact areas of 30 to 83 mm² ([Kim and Miller 2016](../appendix/sources.md#kimmiller2016); only the abstract was read). The model's pressure is just above the bottom of the measured range and its contact area is more than three times the largest measured. That is the mark of a constructed surface: the model's dish is a perfect mate of the capitellum and touches it everywhere at once, where a real dish touches over a part.
 
@@ -136,22 +136,24 @@ A **pressure film** is a thin sensor laid between joint surfaces that records pr
 
 | Rig | Measured | Seated elbow |
 |---|---|---|
-| Bones potted together, 1,000 N along the forearm, 60° of pronation: share through the radius by film | 57.2 ± 18.2% in eight elbows ([Kahmann et al. 2023](../appendix/sources.md#kahmann2023)) | 59.9%; film area 377 mm² against 395 mm² |
-| Loaded through the hand, 100 N, the forearm free: mean share through the radial head by film over twelve conditions | 57.8 ± 13.0% in eight arms ([Smithson et al. 2021](../appendix/sources.md#smithson2021)) | 69.5%, at the top of the measured spread |
+| Bones potted together, 1,000 N along the forearm, 60° of pronation: share through the radius by film | 57.2 ± 18.2% in eight elbows ([Kahmann et al. 2023](../appendix/sources.md#kahmann2023)) | 63.4%; film area 341 mm² against 395 mm² |
+| Loaded through the hand, 100 N, the forearm free: mean share through the radial head by film over twelve conditions | 57.8 ± 13.0% in eight arms ([Smithson et al. 2021](../appendix/sources.md#smithson2021)) | 69.3%, at the top of the measured spread |
 | The same rig: area of the film between ulna and humerus | 77 ± 33 mm² | inside that spread in 10 of the 12 conditions |
-| Forearm held in neutral alignment, 134 N through the hand: share reaching the proximal radius | 75 ± 2% in twelve forearms under 136 N ([Pfaeffle et al. 2005](../appendix/sources.md#pfaeffle2005), abstract) | 73.8%; the membrane carries 12.3% and the TFCC 7.5% |
-| The forearm tipped towards varus, a 2 mm gap at the radial head: shares of the membrane and the lower ulna | 51.2% and 27.9% ([Shepard et al. 2001](../appendix/sources.md#shepard2001jbjs), abstract) | 42.4% and 19.2% |
-| The forearm left free to tip towards valgus: share reaching the proximal radius | 88% ([Markolf et al. 1998](../appendix/sources.md#markolf1998), abstract) | 72.9%, a failure |
-| Valgus at 90°, the slides free: secant stiffness to 5°, intact and with the anterior bundle released | 1.25 to 1.42 and 0.38 to 0.66 N·m per degree, the means of two groups ([Roth et al. 2021, Table 1](../appendix/sources.md#roth2021)) | 1.36, and 0.67 just outside |
-| Valgus at 90°, flexion held: slope intact and with the anterior bundle cut | 1.52 ± 0.51 and 1.26 N·m per degree in twelve elbows ([Solitro et al. 2021](../appendix/sources.md#solitro2021)) | 1.80 and 0.99 |
+| Forearm held in neutral alignment, 134 N through the hand: share reaching the proximal radius | 75 ± 2% in twelve forearms under 136 N ([Pfaeffle et al. 2005](../appendix/sources.md#pfaeffle2005), abstract) | 73.1%; the membrane carries 13.0% and the TFCC 7.6% |
+| The forearm tipped towards varus, a 2 mm gap at the radial head: shares of the membrane and the lower ulna | 51.2% and 27.9% ([Shepard et al. 2001](../appendix/sources.md#shepard2001jbjs), abstract) | 46.2% and 20.6% |
+| The forearm left free to tip towards valgus: share reaching the proximal radius | 88% ([Markolf et al. 1998](../appendix/sources.md#markolf1998), abstract) | 75.3%, a failure |
+| Valgus at 90°, the slides free: secant stiffness to 5°, intact and with the anterior bundle released | 1.25 to 1.42 and 0.38 to 0.66 N·m per degree, the means of two groups ([Roth et al. 2021, Table 1](../appendix/sources.md#roth2021)) | 1.37, and 0.68 just outside |
+| Valgus at 90°, flexion held: slope intact and with the anterior bundle cut | 1.52 ± 0.51 and 1.26 N·m per degree in twelve elbows ([Solitro et al. 2021](../appendix/sources.md#solitro2021)) | 1.81 and 1.00 |
 
-Three lessons come out of the table. First, the forearm's own paths matter: with the forearm one rigid body, the hand-loaded rig sent only 31.9% through the radial head, and it is the radius riding on the ulna that brings the share up to what was measured. Second, the comparison has to be made rig by rig: the same model gives 59.9%, 69.5% and 73.8% in three rigs, because each rig holds the forearm differently. Third, a rig can mislead if it is not copied whole: in Solitro's rig the radius and the ulna were potted together, so the radius could not slide, and the model's copy holds it the same way.
+Three lessons come out of the table. First, the forearm's own paths matter: with the forearm one rigid body, the hand-loaded rig sent only 34.9% through the radial head, and it is the radius riding on the ulna that brings the share up to what was measured. Second, the comparison has to be made rig by rig: the same model gives 63.4%, 69.3% and 73.1% in three rigs, because each rig holds the forearm differently. Third, a rig can mislead if it is not copied whole: in Solitro's rig the radius and the ulna were potted together, so the radius could not slide, and the model's copy holds it the same way.
 
 **Counting a restraint once.** The ring that holds the head of the radius was first given the stiffness of the whole joint measured in cadavers: 40 N on the head moved it 1.5 mm forward, 0.7 mm sideways and 1.6 mm back ([Biewener et al. 2019](../appendix/sources.md#biewener2019)). But those specimens kept the membrane and the oblique fibres, and the model builds those as well. A structure measured as part of a whole must not be counted again when it is built on its own. The ring is therefore fitted to the same travels with the fibres in place, and comes out at 25.6, 24.0 and 55.6 N/mm forward, back and sideways. Its agreement with Biewener's travels is then a calibration, not a test.
 
-**A fit can be flat.** The centre of the radial head stands 1.12 mm off the forearm's axis of turning, straight lateral of it at 15° of supination. Both numbers were fitted to all the rigs at once, each reading weighted by the spread measured in it. Moving the pose by 18° either way changes the weighted misfit by less than one unit, so the rigs fix that pose only to about ±18°, and a best value alone would claim more than the data can say.
+**A fit can be flat.** The centre of the radial head stands 1.12 mm off the forearm's axis of turning, straight lateral of it at 25° of supination. Both numbers were fitted to all the rigs at once, each reading weighted by the spread measured in it. Moving the pose by 18° either way changes the weighted misfit by less than one unit, so the rigs fix that pose only to about ±18°, and a best value alone would claim more than the data can say.
 
-The seated elbow fails in one rig: left free to tip towards valgus, its forearm sends 72.9% of the load through the radius, where 88% was measured. In the hand-loaded rig its share sits at the top of the measured spread. The membrane hands back to the ulna less than in a cadaver, and the radial head starts fully seated, where a cadaver's may start a millimetre or two short.
+**Cartilage at the wrist end, and bone at the straight elbow.** The distal radio-ulnar joint has cartilage of its own in the seated elbow: the head of the ulna, a seat of radius 7.7 mm, bears on the radius's notch through 0.64 mm of cartilage on each side, with the elbow's cartilage law. A joint space read from CT is the space between the bones, and it can be thinner than the cartilage in it: 0.12 to 0.28 mm in the scanned wrists, where two layers make 1.28 mm. The model therefore seats the joint at the gap between the bones measured in living wrists at rest, 1.3 mm ([Li et al. 2026](../appendix/sources.md#li2026druj)), so that the cartilage just touches. As the forearm turns from palm up to palm down the head of the ulna glides 2.52 mm towards the back of the hand in its notch, against 3.9 ± 1.5 mm measured ([Matsuki et al. 2010](../appendix/sources.md#matsuki2010), abstract). At the other end of the ulna the tip of the olecranon first presses on the humerus at 5.4° beyond straight, where healthy elbows go 3.85 ± 4.85° beyond straight when pushed ([CDC normal joint range of motion](../appendix/sources.md#cdc-normal-rom)). Bone stops a joint only together with soft tissue: with the muscles relaxed and no front capsule, an extending moment of 0.5 N·m opens the elbow to 13° beyond straight, because the ulna pivots on the tip and the joint opens in front.
+
+The seated elbow fails in one rig: left free to tip towards valgus, its forearm sends 75.3% of the load through the radius, where 88% was measured. In the hand-loaded rig its share sits at the top of the measured spread. The membrane hands back to the ulna less than in a cadaver, and the radial head starts fully seated, where a cadaver's may start a millimetre or two short.
 
 ### The joint force in a curl
 
@@ -161,14 +163,14 @@ The arm is given a task on which it can be compared with the hinged arm of Stage
 |---|---|---|
 | Largest departure from the wanted bend | 0.019° | 0.025° |
 | Bend at the end | 110.00° | 110.00° |
-| Work done by the muscle fibres | 8.582 J | 8.676 J |
-| Time steps taken | 889 | 2,146 |
+| Work done by the muscle fibres | 8.555 J | 8.650 J |
+| Time steps taken | 887 | 2,039 |
 
-The curl succeeds as it did on the hinge. The fibres do 1% more work. The joint stays together: the slides stay within 1.16 mm and the tip and twist within 2.3°. The real elbow needs more than twice as many time steps, because cartilage is a very stiff spring ([Stiff equations and implicit steps](../solving/stiff-steps.md)).
+The curl succeeds as it did on the hinge. The fibres do 1% more work. The joint stays together: the slides stay within 1.17 mm and the tip and twist within 2.3°. The real elbow needs more than twice as many time steps, because cartilage is a very stiff spring ([Stiff equations and implicit steps](../solving/stiff-steps.md)).
 
-What the hinge could not report is this: the force of the forearm on the humerus through the two cartilage contacts peaks at 476 N, at 31° of bend, early in the lift. Of that, 419 N passes between ulna and humerus and 68 N between radius and humerus; the two do not point the same way, so they add to less than their sum. Holding at 110° at the end, the force is 262 N. The weight in the hand is $2 \times 9.81 = 19.6$ N. The joint carries 24.3 times that at the peak and 13.3 times that while holding.
+What the hinge could not report is this: the force of the forearm on the humerus through the two cartilage contacts peaks at 473 N, at 31° of bend, early in the lift. Of that, 421 N passes between ulna and humerus and 64 N between radius and humerus; the two do not point the same way, so they add to less than their sum. Holding at 110° at the end, the force is 262 N. The weight in the hand is $2 \times 9.81 = 19.6$ N. The joint carries 24.1 times that at the peak and 13.3 times that while holding.
 
-The lab's last load separates the parts of the peak. The lab fixes the weight to the hand. Held still at 25°, the joint carries 320 N; held at 110° it carries 262 N, the force at the end of the curl. The remaining 156 N or so of the peak is the extra muscle force that sets the weight moving, and about 29 N of it comes from the finger muscles that squeeze the handle: with the weight fixed to the hand, the same curl peaks at 447 N.
+The lab's last load separates the parts of the peak. The lab fixes the weight to the hand. Held still at 25°, the joint carries 318 N; held at 110° it carries 261 N, about the force at the end of the curl. The remaining 155 N or so of the peak is the extra muscle force that sets the weight moving, and about 28 N of it comes from the finger muscles that squeeze the handle: with the weight fixed to the hand, the same curl peaks at 445 N.
 
 No measurement of the force inside a living elbow was read for this book. Other models give forces of the same size. A model used to test artificial elbows gives 450 N for bending and straightening with a 2.3 kg weight in the hand, 20 times the weight, according to a review ([Meijering et al. 2023](../appendix/sources.md#meijering2023), which notes that the studies it gathers do not say between which bones the force acts; the abstract of the study itself, [King et al. 2019](../appendix/sources.md#king2019), confirms the task and prints no force). A second gives a peak of 1,511 N between ulna and humerus for a 100 N weight, 15 times the weight, near 10° of bend ([Varadarajan and Kincaid 2019, Table 1](../appendix/sources.md#varadarajan2019)). The muscles that bend the elbow pull hard at short levers to hold a small weight at a long one, and the joint carries the difference.
 
@@ -178,13 +180,13 @@ No measurement of the force inside a living elbow was read for this book. Other 
 
 | Over the curl | Energy |
 |---|---|
-| Work done by the muscle fibres | 8.676 J |
+| Work done by the muscle fibres | 8.650 J |
 | Lost to the damping of the bend | −0.705 J |
 | Turned to heat in ligaments and cartilage | −0.004 J |
-| Left over | 7.967 J |
-| Gained by the model, counted from its state at the end | 7.967 J |
+| Left over | 7.941 J |
+| Gained by the model, counted from its state at the end | 7.941 J |
 
-The last two lines are computed separately and agree to better than a thousandth of a joule. At the end of the curl, 2.6 mJ is stored in the ligaments, 26.9 mJ in the cartilage and 11.5 mJ in the handle the fingers squeeze. Those are small beside 8 J, and the account would not close without them. With the resistance to speed switched off, a body held by ligaments and cartilage alone passes energy to and fro between its stores and loses none.
+The last two lines are computed separately and agree to better than a thousandth of a joule. At the end of the curl, 2.5 mJ is stored in the ligaments, 27.4 mJ in the cartilage and 11.5 mJ in the handle the fingers squeeze. Those are small beside 8 J, and the account would not close without them. With the resistance to speed switched off, a body held by ligaments and cartilage alone passes energy to and fro between its stores and loses none.
 
 ## What this model leaves out
 
@@ -208,6 +210,6 @@ Every shortcoming met in this part is gathered here.
 - It is still very nearly a hinge. Its turning axis wanders by 2.1° to 3.9° and 0.5 to 0.9 mm through a bend, inside the 5.7° and 2.0 mm measured. Of the eighteen muscle paths that cross it, fourteen keep their moment arms to within 2.0 mm. Four forearm muscles that begin far out on the inner side of the elbow lose up to 3.1 mm at 120°.
 - Under 2 N·m of valgus it opens 2.7° to 1.8° from 30° to 120°, within two standard deviations of measurement at each bend. The gap between its surfaces was chosen to bring this about, so it is a calibration. Its stiffness beyond 2 N·m, 2.2 N·m per degree, does not depend on that choice and lies within the measured spread.
 - Its ligaments are strained close to the published failure strain under small loads and past it at the end of the bend, and a cut ligament opens it far more than was measured: this joint model has no capsule and no bony stop.
-- Curling 2 kg loads the joint with up to 476 N, about twenty-four times the weight in the hand, and the energy account closes with the energy of ligaments and cartilage included.
+- Curling 2 kg loads the joint with up to 473 N, about twenty-four times the weight in the hand, and the energy account closes with the energy of ligaments and cartilage included.
 
 **Next:** bones, joints, ligaments and cartilage are in place, and every muscle is still a line. The next part gives tissue a volume, beginning with [Measuring a change of shape](../tissue/deformation.md).
