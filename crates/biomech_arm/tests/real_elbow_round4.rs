@@ -300,7 +300,10 @@ fn t5_head_travel_with_the_muscles_acting() -> TestResult {
                 let kim = (0.61..=1.73).contains(&travel);
                 let deciding = each <= 10.0;
                 println!(
-                    "T5m {} {each:3.0} N: travel supination to pronation {travel:.2} mm; {}; baeyens2006 1.96 ± 0.24 {}; R17 target 1.2-2.0 {}",
+                    // Joint round 16: R17's 1.2-2.0 mm runs from kim2011's
+                    // static mean to baeyens2006's active one, so it is not a
+                    // measured band; it is printed beside, not judged.
+                    "T5m {} {each:3.0} N: travel supination to pronation {travel:.2} mm; {}; baeyens2006 1.96 ± 0.24 {}; R17's span of the two means 1.2-2.0 (static to active, not judged) {}",
                     radius.name(),
                     if deciding {
                         format!("kim2011 1.17 ± 0.56 (deciding) {}", mark(kim))
