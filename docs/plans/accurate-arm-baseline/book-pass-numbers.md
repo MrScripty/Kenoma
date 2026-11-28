@@ -2103,3 +2103,21 @@ Every number below was copied from a merged report, not re-measured (the lane ru
 - **Re-check of the vessels chapter's 2.42 mm, 3.3 % and 9.4 %:** unchanged. The tube law is round 3's (`neurovascular-volume-2.md`, Sources: "the shut lumen and the tube law are round 3's"). The committed constants give 2.4156 mm at 4.55 mmHg, and widths +3.33 % (60 → 140 mmHg) and +9.43 % (30 → 180 mmHg) (our arithmetic). Nothing moved.
 - **Glossary added:** `solving.md` free tendon, musculotendinous junction, tendon line; `muscle.md` operating range; `interfaces.md` pair law, zone (of an interface); `accuracy.md` cubes of a body's own; `arm.md` channel (of a vein), ground (of a nerve's bed), ground offset, Lamé's solution, tied node. Not added: local refinement (not used); Richardson extrapolation (already there).
 - **Not written:** R26b's "Why ulnar deviation is weak in the model" box (not in W4's brief; `garland2018` and `loren1996` are now registered, so it could be); R26a's "Why a PCSA from MRI is not a cadaver PCSA" box; carpus round 4's ECU leverage section.
+
+
+## From R34a (`reports/r34a-traction-recovery.md`): stress at a body's surface
+
+New section "Stress at a body's surface (pending implementation)" in `accuracy/stress.md`. Its numbers:
+
+- 0.15 (free corners, 0.75 mm) and 0.36–0.43 (tied, 1.5 mm down) of the load: the free channel wall's traction error,
+  `reports/neurovascular-volume-2.md` §2.2, test `measure_the_traction_on_a_channels_wall_as_the_cubes_shrink`
+  (`crates/biomech/tests/tissue_channel_walls.rs`, ignored).
+- 0.137 tied / 0.132 free (deviator part) and 0.234 tied / 0.015 free (pressure part) on 0.75 mm bricks, the outside
+  pressed: the same test's printed output (NV run), quoted in R34a §1. To pin them, the test should print and assert
+  the split (R34a plan, step 0).
+- 0.047 (compressible control, tied), 0.035 (one volume law per aggregate) and about 0.39 (tied, as the arm) of the
+  load at h = a/20, and the tie reactions falling to about a tenth: R34a §3, `tools/research/r34a/tied_traction_2d.py`
+  (`out_tied_traction_2d.txt`, `out_control_compressible.txt`). A 2-D demonstration, not a model test.
+- 4 to 8 mm bricks against a 2 to 4 mm channel: `reports/neurovascular-volume-2.md` §2.1.
+- Glossary added (`glossary/accuracy.md`): aggregate, free surface, tie reaction (tied node is W4's, `glossary/arm.md`).
+- `arm/vessels.md`, "Channels" paragraph: W4's sentence on why ties stall the traction is replaced by R34a's refined cause (the pressure; tied cut cubes keep their own volume rule), linking to the new section. No number changed.

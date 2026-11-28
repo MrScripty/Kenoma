@@ -2960,3 +2960,26 @@ Lane W4 (book writing, low-resource mode: no cargo, no tests). From `feature/acc
 - **Tissue curl:** dated note in `line-and-tissue.md` that its numbers await re-measurement after R26b; five more chapters quoting it listed for the lead.
 - **Re-check:** the vessels chapter's 2.42 mm, 3.3 % and 9.4 % unchanged (tube law is round 3's). Found, not resolved: the arm's +30.9 % hanging distension against the chapter's tube-law 36.6 %.
 - **Checks:** `sources.py check` ok; `mdbook build book` built (labs absent, as expected). **Not run:** `./book/build.sh`, labcheck, `arm_nerves.rs` / `arm_vessels.rs` and every other test.
+
+
+## 2026-11-28 — Research lane R34a: traction recovered at a cut surface with tied outer nodes
+
+Report: `reports/r34a-traction-recovery.md`. Base `87eb86c8`. A research lane: no cargo, builds or tests. One numpy script (about 1 s per lattice, 45 W).
+
+- **Cause, refined:** the 3-D tube test's own printed split shows that the ties spoil the **pressure** and not the deviator.
+  - Free wall, tied: pressure part 0.044 → 0.234 of the load as the cubes shrink from 2 to 0.75 mm.
+  - Deviator part 0.137, against 0.132 untied.
+  - Mechanism: tied cut cubes keep one volume law each, so an aggregate has more volume conditions than free corners (the inf–sup failure near the surface; `badia2018-mixed-aggregated` aggregates the pressure).
+  - The tie reactions carrying the result add to no force or moment and do no work, so the balance and the ledger cannot see them.
+- **2-D analogue** (`tools/research/r34a/tied_traction_2d.py`): the free wall's error at h = a/20 is
+  - tied 0.387 (pressure part 0.357);
+  - one volume law per aggregate 0.035;
+  - free 0.039;
+  - compressible control, tied, 0.047.
+  - Imposing the wall's known traction converges the hoop stress with ties (0.084). Fitting whole cubes only does not converge (0.14–0.17).
+- **Ranking:** (1) one volume law per aggregate in the solve; (2) a constrained surface readout; (3) the aggregate's mean pressure in the recovery; (4) ghost penalty or weak aggregation; (5) untie (rejected).
+- **Found:** the tube test's exact pressure has the wrong sign when the channel's wall is pressed. Only the printed split is affected; the assertions are not.
+- **Plan** for the stress owner, with the tissue lane and P20 for the solve change: R34a §6, steps 0–5, with acceptance bars that are not loosened.
+- **Book:** `accuracy/stress.md`, new section "Stress at a body's surface (pending implementation)". Three glossary terms (`glossary/accuracy.md`); `arm/vessels.md`'s sentence on the cause refined, with a link. Numbers listed in `book-pass-numbers.md` under "From R34a".
+- **Registered:** `r34a.toml` (12 entries).
+- **Checks:** `sources.py check` ok; `mdbook build book` (without labs). The full book build and labcheck were NOT run. No Rust, model, spec or lab file was touched.

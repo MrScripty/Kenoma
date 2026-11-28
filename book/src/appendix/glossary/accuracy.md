@@ -2,6 +2,8 @@
 
 **27-node brick** — a brick with three nodes along each direction (corners, edge middles, face middles and centre), whose weights are products of quadratic weights.
 
+**Aggregate** — a brick wholly inside an embedded body together with the cut bricks at the surface whose outer corners are tied to it.
+
 **Asymptotic range** — the brick sizes small enough for the error to behave as $C\,h^p$; an order read from larger bricks means nothing.
 
 **Average nodal pressure tetrahedron** — a four-node tetrahedron whose volume change is averaged at each node over the tetrahedra round it, so that the volume is charged once per node.
@@ -37,6 +39,8 @@
 **Finite cell method** — higher-order elements on a lattice that does not follow the body, with the cells the surface cuts integrated accurately.
 
 **Four-node square** — the flat counterpart of the eight-node brick: four corners, weights that are products of straight-line edge weights.
+
+**Free surface** — a surface of a body that nothing presses on or pulls, so that the traction across it is zero.
 
 **Hanging node** — a node of small bricks that lies in the middle of an edge or face of a larger neighbour and is not one of its corners.
 
@@ -99,6 +103,8 @@
 **Tetrahedron** — an element with four triangular faces and four corners.
 
 **Tie** — the rule that fixes a hanging node at the average of the corners of the edge or face it lies on, so that the mesh stays in one piece.
+
+**Tie reaction** — the force that holds a tied node where its rule puts it: the force the balance leaves unbalanced on that node. Tie reactions add up to no force and no moment, and they do no work on the motions the ties allow.
 
 **Traction** — the force per unit area on a small plane through a point, $\sigma\,\mathbf n$ for the plane's unit normal $\mathbf n$.
 
