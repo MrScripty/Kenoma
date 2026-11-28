@@ -214,6 +214,27 @@ pub struct TissueMuscleDefinition {
     /// ([`crate::tissue_arm::BodySettings::spacing_for`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cube_edge: Option<f64>,
+    /// Lane T, round 20: a tendon of origin from a measured place on the
+    /// origin's bone to the body, which then is not bound to that bone;
+    /// `None` binds the origin's vertices.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin_tendon: Option<OriginTendonDefinition>,
+}
+
+/// Lane T, round 20: a body's tendon of origin, a line from a place on the
+/// origin's bone to the origin's vertices (their centre by area), with the
+/// line muscle's tendon curve ([`biomech::tissue::tendon_line`]). A muscle
+/// that arises by a tendon from a small footprint cannot hold the body's
+/// end in place as binding the body over its drawn contact does.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct OriginTendonDefinition {
+    /// Where the tendon is attached, in the world frame of the atlas pose,
+    /// in metres.
+    pub at: [f64; 3],
+    /// Registry id of the measured place.
+    pub source: String,
+    pub note: String,
 }
 
 /// Lane T, stage F0: a body's tendon carried on as a line from its cut end
@@ -674,6 +695,14 @@ impl TissueDefinition {
             }
             if let Some(edge) = muscle.cube_edge {
                 positive(&muscle.name, "the cube edge", edge)?;
+            }
+            if muscle.origin_tendon.is_some()
+                && !matches!(muscle.origin.on, AttachedTo::Bone { .. })
+            {
+                return Err(TissueDefinitionError::UnknownMuscle {
+                    owner: muscle.name.clone(),
+                    muscle: "a tendon of origin for an origin on bone, and only for one".into(),
+                });
             }
             if let Some(tendon) = &muscle.internal_tendon {
                 positive(

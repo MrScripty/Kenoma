@@ -229,6 +229,17 @@ atlas_sizes = true
 tissue = ["brachialis_origin"]
 note = "Tissue round 16: the tissue at the atlas sizes (the committed tissue before 2026-11-19) with brachialis bound down to Gray's lower limit (option `brachialis_origin`)."
 
+[[variants]]
+name = "ecrl-atlas-size"
+own_tissue = true
+note = "Tissue round 20 (a diagnosis): ECRL, line muscle and body, at the atlas size it had before the forearm share round (factor 1.0, 25.28 cm3, against the share rule's 1.3018), everything else as committed: whether ECRL's growth made the default curl's controller drive harder (tissue round 19, section 5.2)."
+
+[[variants.sizes]]
+muscle = "extensor_carpi_radialis_longus"
+volume_factor = 1.0
+source = "bodyparts3d-2009"
+locator = "The atlas surface FJ1490's own volume, 25.28 cm3: the size before the forearm share round (a diagnosis, not a measurement)."
+
 # Hand H2g (R28a section 7 step 4; report hand-h2g.md): the index's
 # intrinsic muscles with the MCP moment arms of mirakhorlo2016data's
 # measured lines (one donor, F 87 y; derived, n 1) in place of an1983's

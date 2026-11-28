@@ -159,9 +159,15 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         },
         &BodySettings::with_spacing(spacing),
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
+        // `SOLVER_ITERATIONS` allows each search more iterations (round 20:
+        // the first balance with ECRB held by its tendon of origin).
         &SolveSettings {
             force_tolerance: common::solver::force_tolerance()?
                 .unwrap_or(SolveSettings::default().force_tolerance),
+            max_iterations: std::env::var("SOLVER_ITERATIONS")
+                .ok()
+                .and_then(|text| text.parse().ok())
+                .unwrap_or(SolveSettings::default().max_iterations),
             ..SolveSettings::default()
         },
         ElbowSettings {
