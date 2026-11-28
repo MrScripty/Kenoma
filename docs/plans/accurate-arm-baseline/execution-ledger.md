@@ -2812,3 +2812,13 @@ Report: `reports/neurovascular-volume-2.md`. Base `37d56cb8` (round 1 merged), m
 - **Default:** `veins=channels` (one way, the bone-frame room); `veins=two-way` staged.
 - **Checks:** workspace tests NOT RUN (wind-down); generator checks, book build and labcheck not run (no generator, book or lab input changed). Clippy clean (biomech, biomech_arm); `sources.py check` 2,227 ok; `biomech_arm` lib 71/71; `nerves` 13/14 (the `mihata2025` assertion fails).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 5 and nerves round 4". Roadmap rows and step 10.
+
+## 2026-11-28 — Book lane W4: tissue round 19's F0 sections, R26b's boxes, neurovascular round 2
+
+Lane W4 (book writing, low-resource mode: no cargo, no tests). From `feature/accurate-arm-baseline` at `87eb86c8`. Report: `reports/book-w4-tissue-nv.md`.
+
+- **Rule:** numbers copied from merged reports only, none re-measured; each listed with its source in `book-pass-numbers.md`, "From W4".
+- **Written:** `solving/line-and-tissue.md` "Where a muscle becomes a line" (the tendon line) and "The first forearm body: staged" (ECRB); `accuracy/convergence.md` "Cubes of a body's own"; `interfaces/interface-laws.md` "Each pair its own law" (the 85-pair table and its six rules); `interfaces/tendon-volumes.md` "Or a line beyond the body"; `muscle/whole-arm-1d.md` "Pronator teres, worked through" and "How far a muscle's fibres can shorten"; `arm/nerves.md` (Mihata now failing at 6.30 %, "The bed in the tissue arm"); `arm/vessels.md` (why the wall's stress cannot be read, the channel's contact pressure, the push as an energy term, staged); `accuracy/stress.md` (cut cubes). Twelve glossary terms.
+- **Tissue curl:** dated note in `line-and-tissue.md` that its numbers await re-measurement after R26b; five more chapters quoting it listed for the lead.
+- **Re-check:** the vessels chapter's 2.42 mm, 3.3 % and 9.4 % unchanged (tube law is round 3's). Found, not resolved: the arm's +30.9 % hanging distension against the chapter's tube-law 36.6 %.
+- **Checks:** `sources.py check` ok; `mdbook build book` built (labs absent, as expected). **Not run:** `./book/build.sh`, labcheck, `arm_nerves.rs` / `arm_vessels.rs` and every other test.
