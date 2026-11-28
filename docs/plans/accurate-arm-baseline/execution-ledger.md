@@ -2386,3 +2386,40 @@ Same branch, from `2dd045a1`, merged forward (joint round 16). Report: `reports/
 - **For the owner:**
   - the interossei's capacity: cadaver PCSA (and fail `sars2018`), or the in vivo moment;
   - check the thumb CMC's sense against `crisco2015`'s frame before more thumb work.
+
+## 2026-11-28 — Hand round H2e (lane H): the thumb CMC's frame, the pinches from measured postures, the FDI's in vivo size, friction at the contacts; H2 still staged
+
+Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/hand-h2e.md`. The lead's decisions:
+- check the thumb CMC's frame and senses against `crisco2015` and the ISB first, then the pinches from measured postures;
+- size the interossei in vivo, keeping `sars2018` as a test and adding an independent one;
+- friction at the dynamic contacts, the handle's angle, and why H2's curl cannot start;
+- the default only if H2 meets every measured test and runs the curl.
+
+- **Thumb CMC: a real error, fixed.**
+  - `digit_joints.py` laid the trapezial x along the saddle's concave direction, which `halilaj2013` and the ISB put along z (the ridge flexion turns about). The frame was turned 90° about its proximal axis, so `crisco2015`'s FE axis lay where its AA axis belongs.
+  - Corrected, Crisco's axes lie 34° and 23–25° from the CT saddle's own (65° and 78–84° before). Flexion moves the head palmarly and ulnarly, and abduction palmarly.
+  - The AA axis is laid in the trapezial frame at the neutral. The axes are 54.1° and 10.6 mm apart (Crisco 56 (19)°, 9.2 (2.5) mm).
+  - H2d's coupled rest of the axial rotation counted the conjunct rotation twice, and is removed. The axes carry 0.363 and 0.425 internal per unit; a new test passes.
+- **Pinches:**
+  - The CMC starts at `cooney1981`'s postures, and the thumb and index meet by least change. The pads meet in all three pinches.
+  - The abduction pulley's far point rides on the abducted link; the axial rotation had swung it into the pulley.
+  - The forces are about 0 against 5.8, 7.5 and 8.45 kg. The binding coordinate is the CMC's axial rotation, with no measured lever (data request).
+- **Interossei:**
+  - The first dorsal interosseous takes `nishikawa2024`'s in vivo cross-section (27 young adults, ultrasound): 2.36 cm², 139 N (was 1.5 cm², 90 N). This is a lower bound for the physiological one.
+  - No open in vivo size exists for the other interossei or the lumbricals; they are unchanged.
+  - Abduction: `sars2018` 21.5 N (−1.49 SD, was −2.18), and the new `tracy2015` test 23.3 N (−1.39 SD). Both fail. T-F2 lateral passes (11.5 N, −0.7 SD).
+- **Curl:**
+  - `HandleContacts::with_friction` gives Coulomb friction, μ 0.45, with a tangential spring as stiff as the normal one (judgement); `HeldInHand::with_friction_at`. A new test passes.
+  - `shimawaki2019` gives no handle angle (data request).
+  - The start cannot be held: the equal-depth steering gives the little finger 25 % of the squeeze, and it can hold 0.33 of its load statically. The curl stops at t = 0 with 10 muscles at their ceiling (12 in H2d).
+- **Default:** H1. No H1 number moves.
+- **Registered:** `nishikawa2024`, `tracy2015`, `ro2025`, `cleary2022`, `mcgee2020`, `infantolino2014`, `jenkins2013` (`hand-h2e.toml`).
+- **Checks:**
+  - workspace (measure, `--no-fail-fast`, merged to `f532fc30`): 1,397 passed, 32 failed, 110 ignored;
+  - this round's three failures are the hand's measured misses (T-F2, the abduction test, the pinches), the same names as H2d's; the other 29 read no hand change (list in the report, section 6);
+  - the H2 curl (ignored) fails at t = 0;
+  - clippy clean; `arm_builder --check` ok; `sources.py check` 2,158 ok; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; proofs not touched.
+- **Book items:** `book-pass-numbers.md`, "From hand round H2e".
+- **For the owner:**
+  - the other interossei: keep cadaver sizes, or scale by the FDI's measured in vivo ratio (derived)?
+  - H2's grip steering: measured finger shares, or equal depths?
