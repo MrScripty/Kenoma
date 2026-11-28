@@ -1243,3 +1243,12 @@ These apply on top of the items "From joint round 13".
 - **Chapter numbers this round moves** (the labs' tests that fail on this round and pass on the base; re-measure and update with the chapters):
   - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`): the lab now bends the model's ulna. The forearm's largest shaft strain is 771.6 µε (quoted 767); the hand moves 8.55 mm, the forearm turns 1.42°. Re-measure the soft and stiff wall sets with it.
 
+## From vessels round 2 (measured vessel sizes, the venae comitantes, the artery as a rod; `reports/vessels-round2.md`)
+
+- **No chapter number moves:** no chapter describes the vessel geometry or the artery rod yet.
+- **For R18b's proposed sections** ("Tubes under pressure", "Slack across a hinge", "Veins and collapse") when they are written:
+  - pressure loads a tube as the effective axial force `N_wall − p A`; a brachial-sized tube at mean pressure, taut at an in-situ stretch of 1.2, goes slack at 1.037, so the elbow can take up 13.6 % of the span (not 16.7 %) before the artery folds (`biomech::vessel`, computed);
+  - each deep artery has two venae comitantes, one each side, touching it: radial ones about 1.3–1.4 mm at the wrist (`leclerc2026`), brachial ones 2.5–3.5 mm (`shima1992`, `decastrosantos2019`);
+  - the radial and ulnar arteries are 3.36 and 3.26 mm across (outer) 2 cm above the wrist (`zhang2025` plus walls); the deep brachial 2.86 mm and 57.6 mm long (`vandepol2016`; `przybycien2025`, abstract).
+- **Glossary** (check first): **vena comitans** (plural venae comitantes): one of the paired deep veins that run beside a deep artery in one sheath.
+

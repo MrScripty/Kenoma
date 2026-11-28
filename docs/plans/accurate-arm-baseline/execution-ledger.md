@@ -1848,3 +1848,33 @@ On `worktree-agent-a8e0e177a7caea80f` (base `31e0a0fe`, joint round 13 merged). 
   - labcheck: 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From joint round 14".
 - **For the owner:** a joint re-seat of the carpus and ulna against the CT lunate–ulna relation; an intact across-joint DRUJ stiffness and the DRUJ toe region; T4h's rig.
+
+## 2026-11-27 — Vessels round 2 (lane V2): measured sizes, the venae comitantes beside their arteries, the artery rod
+
+On `worktree-agent-ae9d30c722fc8c181` (base `300a4d70`, merged with `8efebc42`). Report: `reports/vessels-round2.md`. One helper agent did the venae comitantes and deep brachial literature.
+
+- **Corrected (owner decision 2026-11-27), `tools/meshes/repair_bp3d_vessels.py`:**
+  - radial and ulnar arteries 2 cm above the wrist 2.65 → 3.36 / 3.26 mm outer (`zhang2025`), a taper with the origin kept;
+  - deep brachial 3.42 → 2.86 mm (`vandepol2016`) and 73.1 → 57.6 mm from the brachial artery (`przybycien2025`, abstract-only), cut and capped.
+- **Left (owner decision):** the axillary and medial brachial vein sizes. Two full-text brachial-vein measurements found this round (2.5 and 3.5 mm against 5.35) are put back to the owner.
+- **Venae comitantes:**
+  - the medial brachial, radial and ulnar veins are rebuilt as round tubes of their own station areas beside their arteries: 0.1 mm wall gap (judgement), `leclerc2026` depths for the radial; junctions held;
+  - three second veins are generated (`VC_*.obj`): brachial 3.0 mm, radial 1.30 mm, ulnar 1.0 mm (abstract);
+  - along their courses no vein enters its artery's tube (one point 0.06 mm); what overlap is left lies at the elbow junction.
+- **Built:** `crates/biomech/src/vessel/` (GOH wall, hydrostatic, rod with ties, channel, self-contact, FIRE), 14 tests pass. Not connected to the arm; plan in the report, section 5.
+- **Hand-back:** `vessels_interim/centrelines.json` changed for 6 entries and gained 3 keys. Same schema and keys; the other 9 entries are byte-identical. `arm_volume -- --check` will differ until tissue round 18 rebuilds the volume.
+- **Checks:**
+  - `repair_bp3d_vessels.py --check`: 20 files match, run twice;
+  - workspace 22 failing, the same 22 as joint round 14's;
+  - clippy clean;
+  - `arm_builder --check` passes;
+  - `arm_builder --volume --check` FAILS (`tissue-volume-report.md` differs from a fresh build; `arm_builder` reads no vessel file, so not this lane's; the tissue lane's file, not rebuilt here);
+  - sources check ok (2,048);
+  - book built;
+  - labcheck: 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From vessels round 2" (no chapter number moves).
+- **Data requests:** `przybycien2025`'s full text; the artery–vena comitans spacing.
+- **For the owner:**
+  - the medial brachial vein's size;
+  - the radial and ulnar vein sizes, and keeping the radial vein's move;
+  - the 0.1 mm gap.
