@@ -1574,3 +1574,17 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 - **The olecranon's stop:** the tip meets its fossa at **5.2° beyond straight** (healthy elbows extend passively 3.85 ± 4.85° beyond straight).
   - Teaching point: bone stops the joint only together with soft tissue. With relaxed muscles and no anterior capsule the stop lets the elbow open to 13° under 0.5 N·m, because the ulna pivots on the tip and the joint opens in front.
 - **Glossary** (check `glossary/` first): **clearance** (of a joint): the gap left between two cartilage surfaces at rest; **bony end feel**: the hard stop an examiner feels when bone meets bone at the end of a joint's range.
+
+## From vessels round 4 and nerves round 3 (the neurovascular volume; `reports/neurovascular-volume.md`)
+
+- **No chapter number moves:** no chapter quotes the veins or the nerves yet; the default curl is unchanged.
+- **For R18b's proposed section "Veins and collapse":**
+  - the deep veins now lie in channels of their own in the labelled volume (5.9 cm³), so the muscles round them have walls;
+  - a channel's wall is a free surface: it presses on its vein only once it closes below the vein's free lumen, and then with at most the venous pressure and a few mmHg (the tube law's holding pressure); at rest every wall leaves its vein room (1.2–3.1 times its free lumen);
+  - in the model the brachial vein 5 cm above the elbow is 2.82 mm across at rest (cadavers 2.7 ± 0.75 mm, `shima1992`) and swells by 31 % in area when the arm hangs (superficial veins 27–42 %, `cappelletti2022`);
+  - a lesson in reading a model: the stress recovered at a free wall should be nil and reads hundreds of mmHg on 8 mm cubes; that is the recovery's error at a surface that cuts its cubes, not a pressure;
+  - with the flexors at 0.30 the walls close on only 3 of 39 brachial stations, by 10–17 %: the model's channels are open to filler, which does not press, so a contraction barely squeezes the veins; measured intramuscular pressures (30–42 mmHg, `vedsted2006`, abstract) are not reproduced.
+- **For the nerve section ("A cable that slides"):**
+  - on a recorded tissue run the nerve's bed moves with the muscles round it; in the living bed this changes excursions by under 0.3 mm;
+  - cut at the cords, as in Mihata's scapula-to-fingers specimens, the ulnar nerve's cubital segment strains 7.0 % for 0–90° of flexion at 60° abduction (measured 9.3 ± 2.6 %, `mihata2025`): the like-for-like specimen, not the root-tied arm.
+- **Glossary** (check first): **channel** (the space kept for a vein: its lumen and a sheath of loose tissue); **free lumen** (a vein's lumen with nothing pressing on it).

@@ -451,6 +451,30 @@ pub struct TissueDefinition {
     /// ([`StagedBodies`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub interfaces: Vec<PairLawDefinition>,
+    /// Vessels round 4: the walls of the deep veins' channels on the
+    /// bodies' surfaces (the labelled volume's `vein_channel` faces, so
+    /// only in `tissue-volume.json`), by vein station
+    /// ([`crate::veins::VeinBinding::from_walls`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub channel_walls: Vec<ChannelWallDefinition>,
+}
+
+/// The part of one muscle's surface that is the wall of one deep vein's
+/// channel at one of its stations (vessels round 4): the surface's
+/// triangles that face the volume's `vein_channel` label and lie nearest
+/// that station of that vein's centreline.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ChannelWallDefinition {
+    /// The muscle whose surface it is.
+    pub muscle: String,
+    /// The vein's file in the repaired vessel set
+    /// (`models/atlas/bodyparts3d/vessels_interim/centrelines.json`).
+    pub vein: String,
+    /// The station of that vein, counted from 0 along its centreline.
+    pub station: usize,
+    /// Indices of the muscle surface's triangles.
+    pub triangles: Vec<u32>,
 }
 
 /// Part of one muscle's surface bonded to the material of another muscle
@@ -695,6 +719,29 @@ impl TissueDefinition {
                     owner: tie.from.clone(),
                     end: "tie",
                     vertex,
+                    count,
+                });
+            }
+        }
+        for wall in &self.channel_walls {
+            let muscle =
+                self.muscle(&wall.muscle)
+                    .ok_or_else(|| TissueDefinitionError::UnknownMuscle {
+                        owner: format!("the channel wall of `{}`", wall.vein),
+                        muscle: wall.muscle.clone(),
+                    })?;
+            let count = muscle.surface.triangles.len();
+            if wall.triangles.is_empty() {
+                return Err(TissueDefinitionError::EmptyAttachment {
+                    owner: wall.muscle.clone(),
+                    end: "channel wall",
+                });
+            }
+            if let Some(&triangle) = wall.triangles.iter().find(|&&t| t as usize >= count) {
+                return Err(TissueDefinitionError::UnknownVertex {
+                    owner: wall.muscle.clone(),
+                    end: "channel wall (a triangle)",
+                    vertex: triangle,
                     count,
                 });
             }
