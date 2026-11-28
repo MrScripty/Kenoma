@@ -819,12 +819,11 @@ title = "Quantitative evaluation of the posterior deltoid to triceps tendon tran
 year = 2001
 venue = "Journal of Hand Surgery (American) 26(1):147-155"
 doi = "10.1053/jhsu.2001.20161"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11172382%20AND%20SRC:MED&resultType=core&format=json"
-access = "partial"
-read = "abstract"
-verified = "2026-11-13"
+url = "https://web.archive.org/web/2020id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Friden_JHS_2001.pdf"
+read = "full"
+verified = "2026-11-28"
 licence_class = "unknown"
-notes = "Abstract: ten fresh cadaver specimens, perfusion fixed; fibre bundle length posterior deltoid 123.1 +/- 7.8 mm, triceps medial 64.5 +/- 3.8, lateral 66.5 +/- 5.4, long 85.3 +/- 9.5 mm; sarcomere length was measured but its values and the fixation posture are not in the abstract. Only deltoid sarcomere lead found; the 'Gokeler / Hawkins deltoid' reference could not be identified."
+notes = "Abstract: ten fresh cadaver specimens, perfusion fixed; fibre bundle length posterior deltoid 123.1 +/- 7.8 mm, triceps medial 64.5 +/- 3.8, lateral 66.5 +/- 5.4, long 85.3 +/- 9.5 mm; sarcomere length was measured but its values and the fixation posture are not in the abstract. Only deltoid sarcomere lead found; the 'Gokeler / Hawkins deltoid' reference could not be identified. R37a (2026-11-28): read in full (laboratory PDF through the Internet Archive). 10 fresh cadavers perfusion-fixed through the carotid artery with buffered formaldehyde over about 3 days (posture not stated); donor sex and age not given; 3 specimens excluded from fibre lengths for poor fixation (n 7). Three bundles per muscle, laser diffraction; muscle and fibre lengths normalised to 2.5 um (p. 149). Table 2 (p. 151, mean +/- SEM): posterior deltoid (the posterior quarter) fibre 123.1 +/- 7.8 mm, pennation 0, mass 65.0 g, PCSA 5.1 cm2; triceps medial 64.5 +/- 3.8 mm (14.5 deg), lateral 66.5 +/- 5.4 (8.3 deg), long 85.3 +/- 9.5 (6.3 deg); whole triceps 294.1 g, 39.2 cm2: b_friden2001deltoid_table2_deltoid_triceps_architecture.csv. At 2.7 um: 132.9, 69.7, 71.8 and 92.1 mm."
 
 # ----------------------------------------------------------------------------------------------
 # Q5  Latissimus dorsi

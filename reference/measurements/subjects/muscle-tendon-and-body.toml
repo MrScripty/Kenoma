@@ -4154,28 +4154,6 @@ method_detail = "Custom jig constraining shoulder and wrist; supination and pron
 basis = "Data round 3 (2026-11-15): Abstract via Europe PMC REST."
 population = "not read"
 
-[friden2001deltoid]
-source = "friden2001deltoid"
-tables = ["k_multi_triceps_r14a"]
-provenance = "primary"
-read = "abstract"
-n_subjects = "not reported"
-n_specimens = 10
-subject_type = ["cadaveric embalmed"]
-sex = "not reported"
-bmi = "not reported"
-body_fat_percent = "not reported"
-side = "not reported"
-dominance = "not reported"
-condition = "not reported"
-preparation = "high-pressure perfusion with buffered formaldehyde"
-age_y = "not reported"
-height_m = "not reported"
-body_mass_kg = "not reported"
-method_class = ["cadaver dissection measurement"]
-method_detail = "microdissection after high-pressure formaldehyde perfusion; laser diffraction sarcomere length (values not in abstract)"
-basis = "Abstract (Europe PMC, PMID 11172382); record proposed in R14a section 6"
-
 [liu2014]
 source = "liu2014"
 tables = ["b_liu2014_table1_forearm_compartment_architecture"]
@@ -4222,22 +4200,22 @@ basis = "Methods p. 1069 and Table 2 p. 1071 read 2026-11-28 (R26a) in the labor
 
 [lieber1992]
 source = "lieber1992"
-tables = ["b_lieber1992_table1_pt_pl_fibre_length"]
+tables = ["b_lieber1992_table1_pt_pl_fibre_length", "b_lieber1992_table1_forearm_architecture_r37a"]
 provenance = "primary"
 read = "full"
-n_subjects = "not read"
-n_specimens = "8 for pronator teres, 6 for palmaris longus (Table I)"
+n_subjects = 18
+n_specimens = "154 muscles of 21 kinds from 18 cadaver specimens (Methods p. 788); per muscle 5 to 9 (Table I), e.g. 8 for pronator teres and pronator quadratus, 6 for palmaris longus, 9 for flexor pollicis longus"
 subject_type = ["cadaveric, preservation not reported"]
-age_y = "not read"
+age_y = "not reported"
 height_m = "not reported"
 body_mass_kg = "not reported"
 bmi = "not reported"
 body_fat_percent = "not reported"
-sex = "not read"
+sex = "not reported"
 side = "not read"
 dominance = "not reported"
 condition = "not read"
-preparation = "Fixed with the elbow at 90 deg, the wrist neutral, the forearm supinated and the fingers free."
+preparation = "Cadaver upper extremities amputated above the elbow, mounted with the elbow at 90 deg, the wrist neutral, the forearm supinated and the fingers free, and immersed in 10 % phosphate-buffered formalin for 24-48 h (Methods p. 788)."
 method_class = ["cadaver muscle architecture"]
 method_detail = "Fibre bundles microdissected; sarcomere length by laser diffraction; fibre length normalised to 2.2 um."
-basis = "Table I (p. 791) and text (p. 793) of the scanned laboratory PDF through the Internet Archive, read 2026-11-28 by the R26b research helper; donor sex and age not taken."
+basis = "Table I (p. 791) and text (p. 793) of the scanned laboratory PDF through the Internet Archive, read 2026-11-28 by the R26b research helper; donor sex and age not taken. R37a (2026-11-28) re-read Methods pp. 788-789 and Table I from the page images: donor sex and age are not reported."
