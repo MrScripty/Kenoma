@@ -517,6 +517,47 @@ pub fn build(
     )
 }
 
+/// Soft-tissue round ST1: the interface table's laws of the pairs whose two
+/// bodies are both among `bodies` (the committed definition's own), other
+/// than contact, for [`TissueDefinition::filler`]. Rows against a bone or
+/// with a staged body are left to their own builders.
+pub fn filler_laws(
+    arm_directory: &Path,
+    bodies: &[&str],
+) -> Result<Vec<PairLawDefinition>, BuildError> {
+    let table: InterfaceTable =
+        toml::from_str(&read(&arm_directory.join("tissue-interfaces.toml"))?)?;
+    let muscle_of = |label: &str| {
+        table
+            .names
+            .iter()
+            .find(|n| n.label == label)
+            .map(|n| n.muscle.clone())
+    };
+    let mut laws = Vec::new();
+    for pair in table
+        .pairs
+        .iter()
+        .filter(|pair| pair.law != PairLaw::Contact)
+    {
+        let (Some(first), Some(second)) = (muscle_of(&pair.first), muscle_of(&pair.second)) else {
+            continue;
+        };
+        if !(bodies.contains(&first.as_str()) && bodies.contains(&second.as_str())) {
+            continue;
+        }
+        laws.push(PairLawDefinition {
+            first,
+            second,
+            law: pair.law,
+            bonded_near_origin: pair.bonded_near_origin_mm.map(|mm| mm * 1e-3),
+            source: pair.source.clone(),
+            note: pair.note.clone(),
+        });
+    }
+    Ok(laws)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

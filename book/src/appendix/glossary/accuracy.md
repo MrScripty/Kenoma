@@ -12,11 +12,17 @@
 
 **Cauchy stress** — force divided by the area it acts on in the deformed body, a symmetric matrix $\sigma = P F^{\mathsf T} / J$; the same as the true stress.
 
+**Chapter-number test** — a test that pins a number the model gives, or reads a number from a chapter, so that the book stays in step with the model; it does not compare the model with a measurement.
+
 **Checkerboard** — a spurious pattern of pressure that alternates from brick to brick in elements with one pressure per brick; also, for one brick, its own pressure less the mean of its corners' averaged pressures.
 
 **Conforming** — said of a mesh whose element faces follow the body's surface, so that no element is cut by it.
 
 **Converge** — said of a method whose answers approach one value as its bricks, or steps, are made smaller.
+
+**Cubes of a body's own** — a lattice finer than the arm's for one thin body; possible because bodies meet only at their surfaces, so no ties between lattices are needed.
+
+**Default (of a value)** — the value the model uses unless an option changes it; in this model, the mean of the measured distribution.
 
 **Deviator** — the part of a stress left when its pressure is taken out, $\sigma + p\,I$.
 
@@ -28,6 +34,8 @@
 
 **Fibre tension** — the part of the Cauchy stress the fibres carry, $\bar\lambda\,w'(\bar\lambda)/J$, split into an active part (made because the fibres are switched on) and a passive part.
 
+**Finding (of the register)** — a recorded case where sources conflict or the evidence argues for another value, with a proposal; the model's value is not changed by it until a modelling round acts.
+
 **Finite cell method** — higher-order elements on a lattice that does not follow the body, with the cells the surface cuts integrated accurately.
 
 **Four-node square** — the flat counterpart of the eight-node brick: four corners, weights that are products of straight-line edge weights.
@@ -36,7 +44,11 @@
 
 **Hanging node** — a node of small bricks that lies in the middle of an edge or face of a larger neighbour and is not one of its corners.
 
+**Ignored test** — a test left out of the ordinary run, because it is long or tests a part that is an option; it is run on request.
+
 **Inf–sup condition** — the precise condition that a pairing of displacement and pressure in an element is stable: no pattern of pressure exists that the displacements do not feel.
+
+**Like-for-like comparison** — a comparison in which the model is set up, loaded and read out as the measured people or specimens were. An unlike comparison is replaced by a like-for-like one, not loosened.
 
 **Local support** — the property of a weight that it is non-zero only near its own node.
 
@@ -56,6 +68,8 @@
 
 **Order of convergence** — the power $p$ in an error of $C\,h^p$: halving the bricks divides the error by $2^p$.
 
+**Parameter register** — the record, one entry per number of the model's specifications, of each value, every candidate source with its subjects and method, and the rule that chose the value (`models/arm/register/`).
+
 **Patch** — the bricks round one node.
 
 **Patch recovery** — fitting a linear function of position by least squares to the stress at the sample points of a node's patch, and taking its value at the node.
@@ -68,6 +82,8 @@
 
 **Principal stresses** — the normal stresses on the planes of the principal directions, the eigenvalues of the stress; the largest is the greatest tension through the point, the smallest the greatest compression.
 
+**Printed reference** — a measurement shown beside a test but neither pooled into its target nor tested against, because its protocol differs from the model's.
+
 **Quadratic weights** — the weights of the three nodes of an edge at $\xi = -1$, 0 and 1: $\tfrac12\xi(\xi - 1)$, $1 - \xi^2$ and $\tfrac12\xi(\xi + 1)$.
 
 **Reduced model** — a model of a body with far fewer unknowns than its mesh.
@@ -76,7 +92,11 @@
 
 **Richardson extrapolation** — estimating the answer on bricks of size zero from answers on two sizes and the order: $u_{h/4} + (u_{h/4} - u_{h/2})/(2^p - 1)$.
 
+**SD score** — the model's value less the measured mean, divided by the measured standard deviation: how many standard deviations the model lies from the average subject. The CT fit calls it a residual.
+
 **Shear locking** — the over-stiffness of a straight-edged element in bending, which can bend only by shearing.
+
+**Subject metadata** — who was measured for a value: how many, their sex, age and size, and the method; kept so that the model can later be fitted to a person or a group.
 
 **Symmetric** — said of a matrix whose entry in row $i$, column $j$ equals the one in row $j$, column $i$.
 
@@ -86,10 +106,10 @@
 
 **Tie reaction** — the force that holds a tied node where its rule puts it: the force the balance leaves unbalanced on that node. Tie reactions add up to no force and no moment, and they do no work on the motions the ties allow.
 
-**Tied node** — a corner of a cut brick, outside an embedded body, that is not an unknown but follows the bricks wholly inside the body beside it, as if they were carried on outward.
-
 **Traction** — the force per unit area on a small plane through a point, $\sigma\,\mathbf n$ for the plane's unit normal $\mathbf n$.
 
 **von Mises stress** — the size of the deviator, $\sqrt{\tfrac32\,s : s}$; it ignores the pressure and has no direction.
+
+**Weighted misfit** — the sum of the squared SD scores of several relations; making it least is weighted least squares.
 
 **Zienkiewicz–Zhu error indicator** — the difference between the recovered and the raw stress at a brick's sample points, squared and weighted by volume: an estimate of where the bricks are too coarse.

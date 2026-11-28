@@ -154,6 +154,8 @@
 
 **Normalised velocity** — the rate of change of fibre length divided by the maximum shortening velocity, written $\widetilde v$; negative when the fibre shortens.
 
+**Operating range** — the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
+
 **Optimal fibre length** — the fibre length $l_0$, in metres, at which a fully active fibre holds its greatest force.
 
 **Origin (of a muscle)** — the attachment of a muscle–tendon unit nearer the trunk, usually on the bone that stays still.

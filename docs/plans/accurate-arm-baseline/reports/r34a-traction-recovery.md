@@ -258,8 +258,12 @@ A section "Stress at a body's surface (pending implementation)" is added to `boo
 "What this model leaves out". It explains the cut surface, the tube test, the hidden forces, and the
 "one volume rule per group" fix, and it says what the model does meanwhile (reads the vein's pressure from the
 channel term). The leave-out bullet "Stress in cut cubes … has not been measured" now points to it. Glossary
-(`appendix/glossary/accuracy.md`): **aggregate**, **free surface**, **tie reaction**, **tied node**. The chapter
-says "the stress along the wall" rather than "hoop stress".
+(`appendix/glossary/accuracy.md`): **aggregate**, **free surface**, **tie reaction** (**tied node** was already in
+`glossary/arm.md`, from book lane W4). The chapter says "the stress along the wall" rather than "hoop stress".
+- After the merge, the chapter's leave-out bullet keeps W4's wording and the link to *Arteries and veins*, now
+  pointing to the new section. Its "fitting the whole cubes only" candidate is corrected: that does not help.
+- `arm/vessels.md` (W4): the sentence giving the ties' mechanism is replaced by the refined cause (the pressure), with
+  a link. No number changed.
 Its numbers are listed in `book-pass-numbers.md` under "From R34a".
 
 **Proposed lab (not built; it needs WebAssembly):** "A tube on bricks". The 2-D tube of section 3, with a toggle for

@@ -245,10 +245,16 @@ pub enum PairLaw {
     /// Sliding without friction on a tied normal (S T0).
     Sliding,
     /// Sliding on a tied normal with loose tissue's saturating shear (S T1,
-    /// R14i: k_t 1e6 Pa/m in the code's default, τ_max 300 Pa).
+    /// R14i: k_t 2e6 Pa/m, τ_max 300 Pa).
     SlidingLoose,
     /// Frictionless contact that may lift off.
     Touching,
+    /// Soft-tissue round ST1: kept apart by contact, as [`Self::Contact`],
+    /// and tethered by loose tissue's saturating shear (R14i's S T1 law
+    /// without its tied normal; `biomech::tissue::interface::InterfaceLaw::
+    /// Tethered`): the intermuscular filler on surfaces the atlas draws
+    /// apart or overlapping (report R25a section 3.1).
+    LooseTether,
 }
 
 /// Lane T, stage F0: the law of the interface between two bodies, from
@@ -451,6 +457,13 @@ pub struct TissueDefinition {
     /// ([`StagedBodies`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub interfaces: Vec<PairLawDefinition>,
+    /// Soft-tissue round ST1 (report R25a section 3.1): the intermuscular
+    /// filler between the definition's own bodies, as the laws of their
+    /// pairs (`models/arm/tissue-interfaces.toml`'s rows whose two bodies
+    /// are both here), applied when
+    /// [`crate::tissue_arm::BodySettings::filler`] is on.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub filler: Vec<PairLawDefinition>,
     /// Vessels round 4: the walls of the deep veins' channels on the
     /// bodies' surfaces (the labelled volume's `vein_channel` faces, so
     /// only in `tissue-volume.json`), by vein station
@@ -693,6 +706,16 @@ impl TissueDefinition {
                 });
             }
             closed(&bone.name, &bone.surface)?;
+        }
+        for law in &self.filler {
+            for name in [&law.first, &law.second] {
+                if self.muscle(name).is_none() || law.first == law.second {
+                    return Err(TissueDefinitionError::UnknownMuscle {
+                        owner: "the filler".into(),
+                        muscle: name.clone(),
+                    });
+                }
+            }
         }
         for tie in &self.ties {
             let from =
