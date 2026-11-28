@@ -51,6 +51,7 @@
 - [Ligaments between real bones](joints/ligaments-3d.md)
 - [Finding the pose where every force balances](joints/balance.md)
 - [Stage 4: the real elbow](joints/real-elbow.md)
+- [Fitting bones to CT scans](joints/fitting-to-ct.md)
 
 # Deformable tissue
 
