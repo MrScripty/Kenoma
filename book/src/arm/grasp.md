@@ -86,7 +86,7 @@ where $L_\perp$ is the load across the squeeze, $L_\parallel$ the load along it 
 - **The joints of the fingers.** The four fingers bend only at the knuckles, together. FDP's share and the pulleys along each finger need the finger joints.
 - **The thumb.** It is part of the hand's body; its long flexor does not help the grip.
 - **The fingers' own passive stiffness**, which makes tenodesis gradual.
-- **A grip under control of a nervous system.** The grip law is a rule fitted to what people do, not a model of how they learn the load; the reflex's size is chosen, and its 150 ms rise is the middle of the 100 to 200 ms that the triggered grip responses of a pinch grip last.
+- **A grip under control of a nervous system.** The grip law is a rule fitted to what people do, not a model of how they learn the load; the reflex's size is chosen, and its 150 ms rise is the middle of the 100 to 200 ms that the triggered grip responses of a pinch grip last ([Cole & Abbs 1988, abstract](../appendix/sources.md#cole1988)).
 - **Soft pads, as pads.** The handle meets the fingers through a spring of 27 N/mm, the palm and fingers in series as measured on a cylinder handle ([Dong et al. 2013](../appendix/sources.md#dong2013)). Those values were measured vibrating; the stiffness held still is probably lower. Holding 2 kg still, the fingers close 2.0° past the handle's surface.
 - **In the laboratories of earlier chapters**, a weight is still welded to the hand: the simpler step.
 

@@ -12,6 +12,8 @@
 //!   skeleton, sections square to each segment's own axis).
 //! - The section loads against the skeleton's inverse dynamics.
 //! - The committed 2 kg tissue curl and the line model's curl, reported.
+//! - The forearm as a joined frame: the hand's twist (bone round 3) and
+//!   the bending the frame puts in each forearm bone (bone round 4).
 //!
 //! ```text
 //! cargo test -p biomech_arm --test bone_strain -- --nocapture
@@ -24,14 +26,15 @@ mod common;
 use std::error::Error;
 use std::path::{Path, PathBuf};
 
+use biomech::bone::beam::reference_point;
 use biomech::bone::frame::{forearm_twist, parallel_tubes_twist, Joining, PronationHold};
 use biomech::bone::loads::path_point_forces;
 use biomech::bone::section::{solid, station_fractions, Member, SegmentGeometry, Torsion, Wall};
 use biomech::model::Tendon;
 use biomech_arm::bone_strain::{
     atlas_bone, differentiate, recording_states, ArmBones, ArmState, BoneAssumptions, BoneFrame,
-    BoneRange, BoneTexts, RunPeaks, HUMERUS_FILE, RADIUS_FILE, RADIUS_WALL_PROFILE, ULNA_FILE,
-    ULNA_WALL_PROFILE,
+    BoneRange, BoneTexts, ForearmTorsion, RunPeaks, HUMERUS_FILE, RADIUS_FILE, RADIUS_WALL_PROFILE,
+    SHAFT, ULNA_FILE, ULNA_WALL_PROFILE,
 };
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::held_line_definition;
@@ -575,7 +578,7 @@ fn print_frame(time: f64, q: f64, frame: &BoneFrame) {
 fn print_peaks(label: &str, p: &RunPeaks) {
     println!(
         "{label}: humerus {:+.0} µε at {:.2} s, forearm {:+.0} µε ({}) at {:.2} s; shear {:.0} / {:.0} µε; \
-         hand {:.2} mm at {:.2} s; rotation {:.3}° / {:.3}°, twist {:+.3}° / {:+.3}°",
+         hand {:.3} mm at {:.2} s; rotation {:.3}° / {:.3}°, twist {:+.3}° / {:+.3}°",
         p.humerus.0 * 1e6,
         p.humerus.1,
         p.forearm.0 * 1e6,
@@ -698,12 +701,10 @@ fn the_recorded_tissue_curl() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn the_line_model_curl() -> TestResult {
-    // The line model's own 2 kg curl (`tissue_elbow::line_curl`, the plan
-    // of `atlas_lift.rs`), sampled every 5 ms; accelerations by central
-    // differences of the sampled speeds.
-    let texts = Texts::read()?;
+/// The line model's own 2 kg curl (`tissue_elbow::line_curl`, the plan of
+/// `atlas_lift.rs`), sampled every 5 ms; accelerations by central
+/// differences of the sampled speeds.
+fn line_curl_states() -> Result<(Arm, Vec<ArmState>), Box<dyn Error>> {
     let arm = line_model(2.0)?;
     let settings = ElbowSettings::default();
     let model = arm
@@ -725,6 +726,13 @@ fn the_line_model_curl() -> TestResult {
             tensions: sample.pulls.clone(),
         })
         .collect();
+    Ok((arm, states))
+}
+
+#[test]
+fn the_line_model_curl() -> TestResult {
+    let texts = Texts::read()?;
+    let (arm, states) = line_curl_states()?;
     let bones = ArmBones::new(&arm, &texts.files(), BoneAssumptions::central())?;
     for state in states.iter().step_by(10) {
         let frame = bones.analyse(&arm, &state.q, &state.qd, &state.qdd, &state.tensions)?;
@@ -965,7 +973,16 @@ fn the_hand_turns_with_the_radius_of_the_joined_forearm() -> TestResult {
                 let torque = framed.forearm.strains[station].torque;
                 assert!((sum - torque).abs() <= 1e-9 * (1.0 + torque.abs()));
             }
-            assert_eq!(framed.forearm.strains, tubed.forearm.strains);
+            // Since bone round 4 the frame sets each bone's own strain; the
+            // section loads, the shared bending and the humerus are the
+            // tubes'.
+            assert_eq!(framed.forearm.loads, tubed.forearm.loads);
+            for (f, t) in framed.forearm.strains.iter().zip(&tubed.forearm.strains) {
+                assert_eq!(
+                    (f.axial, f.torque, f.bending, f.curvature, f.twist_rate),
+                    (t.axial, t.torque, t.bending, t.curvature, t.twist_rate)
+                );
+            }
             assert_eq!(framed.humerus, tubed.humerus);
             println!(
                 "| {name}, {elbow}° | {:.3} | {:.3} | {:+.4} | {:+.4} |",
@@ -979,6 +996,178 @@ fn the_hand_turns_with_the_radius_of_the_joined_forearm() -> TestResult {
             if t.abs() > 1e-6 {
                 assert!(t * f > 0.0 && f.abs() > t.abs(), "{t} against {f}");
             }
+        }
+    }
+    Ok(())
+}
+
+/// Each forearm bone's largest axial shaft strain in size, signed
+/// (compression negative), with its time; and its largest shear strain:
+/// `[ulna, radius]`.
+type BonePeaks = ([(f64, f64); 2], [f64; 2]);
+
+/// [`BonePeaks`] over `states`.
+fn forearm_bone_peaks(
+    arm: &Arm,
+    bones: &ArmBones,
+    states: &[ArmState],
+) -> Result<BonePeaks, Box<dyn Error>> {
+    let mut peaks = [(0.0_f64, 0.0); 2];
+    let mut shear = [0.0_f64; 2];
+    for state in states {
+        let frame = bones.analyse(arm, &state.q, &state.qd, &state.qdd, &state.tensions)?;
+        let stations = &bones.forearm.geometry.stations;
+        for (station, strain) in stations.iter().zip(&frame.forearm.strains) {
+            for (member, (section, s)) in station.sections.iter().zip(&strain.members).enumerate() {
+                let (Some(section), Some(s)) = (section, s) else {
+                    continue;
+                };
+                if !(SHAFT[0]..=SHAFT[1]).contains(&section.fraction) {
+                    continue;
+                }
+                if s.extreme().abs() > peaks[member].0.abs() {
+                    peaks[member] = (s.extreme(), state.time);
+                }
+                shear[member] = shear[member].max(s.shear);
+            }
+        }
+    }
+    Ok((peaks, shear))
+}
+
+#[test]
+fn the_joined_frame_bends_the_forearm_bones() -> TestResult {
+    // Bone round 4: the forearm's strains take what the joined frame puts
+    // in each bone (its torsion, and the bending, stretch and shear with
+    // which the pivots make the two bones share the torque) in place of the
+    // parallel tubes' shares.
+    //
+    // First, the frame carries the whole torque and nothing else: with the
+    // membrane slack (no spring crossing the shaft's cuts), the two bones'
+    // loads at each shaft station add up to the section's torque about its
+    // reference point, with no net force or bending, in the 2 kg hold.
+    let texts = Texts::read()?;
+    let arm = weight_alone(2.0)?;
+    let slack = BoneAssumptions {
+        forearm_torsion: ForearmTorsion::Frame {
+            druj: 21e3,
+            membrane: 0.0,
+        },
+        ..BoneAssumptions::central()
+    };
+    let bones = ArmBones::new(&arm, &texts.files(), slack)?;
+    let frame = bones.forearm_frame.as_ref().ok_or("no frame")?;
+    let geometry = &bones.forearm.geometry;
+    for elbow in [30.0_f64, 90.0, 130.0] {
+        let held = hold(&arm, &bones, elbow.to_radians())?;
+        let answer = bones.frame_response(frame, &held.forearm)?;
+        let mut worst = 0.0_f64;
+        // The largest torque in the shaft, each bone's largest torsion and
+        // bending moment from the frame, and the tubes' bending moment, N·m.
+        let (mut torque, mut torsion, mut bending, mut shared) =
+            (0.0_f64, [0.0_f64; 2], [0.0_f64; 2], 0.0_f64);
+        for ((station, strain), own) in geometry
+            .stations
+            .iter()
+            .zip(&held.forearm.strains)
+            .zip(&answer.own)
+        {
+            let shaft = station
+                .sections
+                .iter()
+                .flatten()
+                .all(|s| (SHAFT[0]..=SHAFT[1]).contains(&s.fraction));
+            if !shaft {
+                continue;
+            }
+            let about = reference_point(station).ok_or("no reference point")?;
+            let (mut force, mut moment) = (Vector3::zeros(), Vector3::zeros());
+            torque = torque.max(strain.torque.abs());
+            shared = shared.max(strain.bending.norm());
+            for (bone, (section, load)) in station.sections.iter().zip(own).enumerate() {
+                let (Some(section), Some(load)) = (section, load) else {
+                    return Err("a shaft station without both bones".into());
+                };
+                let along = load.moment.dot(&geometry.axis);
+                torsion[bone] = torsion[bone].max(along.abs());
+                bending[bone] = bending[bone].max((load.moment - geometry.axis * along).norm());
+                force += load.force;
+                moment += load.moment + (section.centre - about).cross(&load.force);
+            }
+            // The proximal part's moment on the part beyond is minus the
+            // internal torque; the net force is weighed at a 20 mm lever.
+            let error = (moment + geometry.axis * strain.torque).norm() + force.norm() * 0.02;
+            worst = worst.max(error / strain.torque.abs().max(1e-3));
+        }
+        println!(
+            "hold at {elbow}°: the frame's loads against the torque, worst {worst:.2e}; largest \
+             torque {torque:.3} N·m, carried in torsion by the ulna {:.2e} and the radius {:.3}; \
+             the frame's bending in the ulna {:.2e} and the radius {:.2e}, against the section's \
+             {shared:.3} N·m",
+            torsion[0], torsion[1], bending[0], bending[1]
+        );
+        assert!(worst < 1e-4, "{worst}");
+        assert!(
+            bending.iter().chain(&torsion[..1]).all(|m| *m < 1e-9),
+            "{bending:?}"
+        );
+    }
+
+    // Then the committed recording and the line curl: each forearm bone's
+    // peak shaft strain, the tubes against the frame, in every set.
+    println!(
+        "| run, set | ulna, tubes (µε) | ulna, frame | radius, tubes | radius, frame | forearm peak, \
+         frame | shear, ulna, tubes / frame | shear, radius, tubes / frame |\n\
+         |---|---|---|---|---|---|---|---|"
+    );
+    for (run, (arm, states)) in [
+        ("tissue curl", recorded_curl()?),
+        ("line curl", line_curl_states()?),
+    ] {
+        for (name, set) in BoneAssumptions::range() {
+            let framed = ArmBones::new(&arm, &texts.files(), set)?;
+            let tubed = ArmBones::new(&arm, &texts.files(), BoneAssumptions::tubes(set))?;
+            let (with, with_shear) = forearm_bone_peaks(&arm, &framed, &states)?;
+            let (without, without_shear) = forearm_bone_peaks(&arm, &tubed, &states)?;
+            let mut peaks = RunPeaks::default();
+            for state in &states {
+                peaks.add(
+                    state.time,
+                    &framed.analyse(&arm, &state.q, &state.qd, &state.qdd, &state.tensions)?,
+                );
+            }
+            println!(
+                "| {run}, {name} | {:+.1} at {:.2} s | {:+.1} at {:.2} s | {:+.1} at {:.2} s | \
+                 {:+.1} at {:.2} s | {:+.1} ({}) | {:.1} / {:.1} | {:.1} / {:.1} |",
+                without[0].0 * 1e6,
+                without[0].1,
+                with[0].0 * 1e6,
+                with[0].1,
+                without[1].0 * 1e6,
+                without[1].1,
+                with[1].0 * 1e6,
+                with[1].1,
+                peaks.forearm.0 * 1e6,
+                peaks.forearm_bone(),
+                without_shear[0] * 1e6,
+                with_shear[0] * 1e6,
+                without_shear[1] * 1e6,
+                with_shear[1] * 1e6,
+            );
+            for (bone, (w, o)) in with.iter().zip(&without).enumerate() {
+                assert!(w.0.is_finite() && w.0.abs() < 0.0067, "{bone}: {}", w.0);
+                // The frame changes every bone's peak, but by under 1 µε
+                // (bone round 4: at most 0.6 µε). With pronation held at
+                // the radial head the radius turns about the line from
+                // its head to the DRUJ and carries the torque in torsion
+                // alone: the pivots need no sideways force, and only the
+                // membrane's pull bends the bones (with it slack, the
+                // frame's bending is under 1e-9 N·m, above).
+                assert!(w.0 != o.0, "{bone}");
+                assert!((w.0 - o.0).abs() < 1e-6, "{bone}: {} against {}", w.0, o.0);
+            }
+            // So the torsion's shear moves from the ulna to the radius.
+            assert!(with_shear[0] < without_shear[0] && with_shear[1] > without_shear[1]);
         }
     }
     Ok(())

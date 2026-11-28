@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenoma Curl Stress</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #efede7;
+  --text: #1c1c1e;
+  --muted: #5d5d63;
+  --border: #d8d5cc;
+  --accent: #1f5fbf;
+  --accent-text: #ffffff;
+  --view-bg: #e9ebee;
+  --bone: #e6dfcc;
+  --ghost: #a4a9b0;
+  --weight: #3a3a40;
+  --focus: #1f5fbf;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #131416;
+    --surface: #1c1d20;
+    --surface-2: #26272b;
+    --text: #ececef;
+    --muted: #a3a3ab;
+    --border: #36373c;
+    --accent: #7fb0ff;
+    --accent-text: #0d1320;
+    --view-bg: #0d0e10;
+    --bone: #b9b3a2;
+    --ghost: #5d626a;
+    --weight: #c9c9cf;
+    --focus: #7fb0ff;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131416;
+  --surface: #1c1d20;
+  --surface-2: #26272b;
+  --text: #ececef;
+  --muted: #a3a3ab;
+  --border: #36373c;
+  --accent: #7fb0ff;
+  --accent-text: #0d1320;
+  --view-bg: #0d0e10;
+  --bone: #b9b3a2;
+  --ghost: #5d626a;
+  --weight: #c9c9cf;
+  --focus: #7fb0ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 32px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 0 10px; flex-wrap: wrap; }
+h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 2px 0 0; font-size: 0.92rem; }
+button, select, input { font: inherit; color: inherit; }
+button, select {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; min-height: 36px;
+}
+button:hover, select:hover { border-color: var(--muted); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.view {
+  position: relative; background: var(--view-bg); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; min-height: 280px; max-height: 76vh; width: 100%;
+}
+.view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.view canvas:active { cursor: grabbing; }
+.hud {
+  position: absolute; left: 10px; top: 10px; background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-variant-numeric: tabular-nums;
+  font-size: 0.9rem; pointer-events: none;
+}
+.hud b { font-size: 1.05rem; }
+.probe {
+  position: absolute; right: 10px; bottom: 10px; max-width: calc(100% - 20px);
+  background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--border);
+  border-radius: 8px; padding: 5px 9px; font-size: 0.85rem; font-variant-numeric: tabular-nums; display: none;
+}
+.status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); padding: 16px; text-align: center; }
+.transport { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.transport input[type=range] { flex: 1 1 200px; min-width: 0; accent-color: var(--accent); height: 36px; }
+#play { min-width: 84px; background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 12px; }
+.field { display: grid; gap: 4px; }
+.field > span { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.field select { width: 100%; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--surface); }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.seg button:disabled { opacity: 0.45; }
+.legend { display: grid; gap: 4px; }
+.legend .title { font-weight: 600; font-size: 0.92rem; }
+.legend canvas { width: 100%; height: 16px; border-radius: 4px; border: 1px solid var(--border); display: block; }
+.ticks { position: relative; height: 18px; font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.small { font-size: 0.84rem; color: var(--muted); margin: 0; }
+.readout { font-variant-numeric: tabular-nums; font-size: 0.88rem; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+.readout dt { color: var(--muted); }
+.readout dd { margin: 0; text-align: right; }
+.note { margin-top: 16px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; }
+.note p { margin: 0 0 8px; }
+.note p:last-child { margin: 0; }
+.note code { font-size: 0.85em; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .view { aspect-ratio: 4 / 5; } h1 { font-size: 1.15rem; } .hud { font-size: 0.78rem; padding: 4px 8px; } .hud b { font-size: 0.95rem; } }
+details summary { cursor: pointer; color: var(--muted); font-size: 0.86rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Kenoma: 2 kg curl, tissue stress</h1>
+      <p class="sub">Nine elbow muscles as deforming solids, lifting 2 kg from 20° to 110°</p>
+    </div>
+    <button id="theme" type="button" aria-label="Colour theme">Theme: auto</button>
+  </header>
+
+  <div class="layout">
+    <section aria-label="3-D view">
+      <div class="view" id="view">
+        <div class="status" id="status">Loading the recording…</div>
+        <div class="hud" id="hud" hidden></div>
+        <div class="probe" id="probe" role="status"></div>
+      </div>
+      <div class="transport">
+        <button id="play" type="button" disabled>Play</button>
+        <input id="scrub" type="range" min="0" max="0" value="0" step="1" aria-label="Frame" disabled>
+        <select id="speed" aria-label="Playback speed">
+          <option value="0.1">0.1×</option>
+          <option value="0.25" selected>0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1">1× (real time)</option>
+        </select>
+      </div>
+      <p class="small" style="margin-top:6px">Drag to turn, scroll or pinch to zoom, tap a muscle to read its value. Space plays or pauses; arrow keys step.</p>
+    </section>
+
+    <aside class="panel" aria-label="Controls">
+      <label class="field"><span>Measure</span><select id="channel"></select></label>
+      <div class="field">
+        <span>Stress values</span>
+        <div class="seg" role="group" aria-label="Raw or recovered">
+          <button type="button" id="mode-recovered" aria-pressed="true">Recovered</button>
+          <button type="button" id="mode-raw" aria-pressed="false">Raw</button>
+        </div>
+      </div>
+      <label class="field"><span>Colour range</span>
+        <select id="range">
+          <option value="run" selected>Whole curl, 1st–99th percentile</option>
+          <option value="frame">This frame, 1st–99th percentile</option>
+          <option value="extremes">Whole curl, smallest to largest</option>
+        </select>
+      </label>
+      <div class="legend" aria-live="polite">
+        <div class="title" id="legend-title"></div>
+        <canvas id="legend-bar" width="256" height="1"></canvas>
+        <div class="ticks" id="legend-ticks"></div>
+        <p class="small" id="legend-note"></p>
+      </div>
+      <label class="field"><span>Muscle</span><select id="muscle"></select></label>
+      <dl class="readout" id="readout"></dl>
+      <label class="small"><input type="checkbox" id="bones" checked> Show bones</label>
+      <details>
+        <summary>What the measure is</summary>
+        <p class="small" id="definition"></p>
+        <p class="small" id="mode-definition"></p>
+      </details>
+    </aside>
+  </div>
+
+  <div class="note" id="note">
+    <p>__LABEL__</p>
+    <p>Shown: the humerus, ulna and radius, and the surfaces of the nine muscle bodies (biceps long and short heads, brachialis, brachioradialis, pronator teres, extensor carpi radialis longus, triceps long, lateral and medial heads), coloured by stress in kPa. <b>Recovered</b> is the stress smoothed onto the lattice's nodes and interpolated to each surface point; <b>raw</b> is each lattice cube's own value, which every surface point inside that cube takes. Contact pressures are recorded only as recovered values.</p>
+    <p>The dark sphere marks the 2 kg weight at the grip; the hand is not drawn. Data as recorded: all 35 frames (every 0.05 s; no frames dropped, none interpolated), surface positions in the recording's 16-bit encoding, and each stress value kept to 1/255 of its muscle's range in that frame, as the stress file stores it. Values beyond the colour range are drawn in the end colours.</p>
+    <p>Bone and muscle surfaces: BodyParts3D, &#169; The Database Center for Life Science, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a> (release 4.0); the muscles are deformed by the simulation.</p>
+  </div>
+</div>
+
+<script type="text/plain" id="data">__DATA__</script>
+<script type="module">
+import * as THREE from "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.170.0/three.module.min.js";
+
+const META = /*__META__*/null;
+const $ = (id) => document.getElementById(id);
+const F = META.frames;
+
+const PRETTY = {
+  biceps_long: "Biceps, long head",
+  biceps_short: "Biceps, short head",
+  brachialis: "Brachialis",
+  brachioradialis: "Brachioradialis",
+  pronator_teres: "Pronator teres",
+  extensor_carpi_radialis_longus: "Extensor carpi radialis longus",
+  triceps_long: "Triceps, long head",
+  triceps_lateral: "Triceps, lateral head",
+  triceps_medial: "Triceps, medial head",
+};
+const pretty = (n) => PRETTY[n] || n.replace(/_/g, " ");
+
+// Colour maps shared with the desktop and the book (biomech_labs::view::ColourMap).
+const VIRIDIS = [0x440154, 0x472d7b, 0x3b528b, 0x2c728e, 0x21918c, 0x28ae80, 0x5ec962, 0xaddc30, 0xfde725];
+const COOL_WARM = [0x3b4cc0, 0x6282ea, 0x8db0fe, 0xb8d0f9, 0xdddcdc, 0xf5c4ad, 0xf49a7b, 0xde604d, 0xb40426];
+function mapColour(table, t) {
+  t = Number.isNaN(t) ? 0.5 : Math.min(1, Math.max(0, t));
+  const place = t * (table.length - 1);
+  const below = Math.min(Math.floor(place), table.length - 2);
+  const s = place - below;
+  const a = table[below], b = table[below + 1];
+  return [16, 8, 0].map((sh) => { const x = (a >> sh) & 255, y = (b >> sh) & 255; return (x + (y - x) * s) / 255; });
+}
+const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+const LUT_SIZE = 512;
+function lut(table) {
+  const out = new Float32Array(LUT_SIZE * 3);
+  for (let i = 0; i < LUT_SIZE; i++) {
+    const c = mapColour(table, i / (LUT_SIZE - 1));
+    out[3 * i] = toLinear(c[0]); out[3 * i + 1] = toLinear(c[1]); out[3 * i + 2] = toLinear(c[2]);
+  }
+  return out;
+}
+const LUTS = { viridis: lut(VIRIDIS), coolwarm: lut(COOL_WARM) };
+
+async function loadBlob() {
+  const text = $("data").textContent.trim();
+  if (!("DecompressionStream" in window)) throw new Error("This browser cannot unpack the data (no DecompressionStream). Use a current Firefox, Chrome, Edge or Safari.");
+  const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(stream).arrayBuffer();
+}
+
+let buffer;
+const view = (e) => {
+  if (e.t === "f32") return new Float32Array(buffer, e.o, e.n);
+  if (e.t === "u16") return new Uint16Array(buffer, e.o, e.n);
+  return new Uint8Array(buffer, e.o, e.n);
+};
+
+const state = { frame: 0, playing: false, channel: 0, mode: "recovered", range: "run", muscle: -1, speed: 0.25 };
+let muscles = [], bones = [], weight, series;
+let renderer, scene, camera, light;
+const cache = new Map(); // `${channel}:${mode}` -> per muscle Float32Array [F * V], Pa
+const rangeCache = new Map();
+
+function values(channel, mode) {
+  const key = `${channel}:${mode}`;
+  if (cache.has(key)) return cache.get(key);
+  const out = META.muscles.map((m) => {
+    const V = m.v;
+    const arr = new Float32Array(F * V);
+    if (mode === "recovered") {
+      const ch = m.recovered[channel];
+      const q = view(ch.values), r = view(ch.ranges);
+      for (let f = 0; f < F; f++) {
+        const lo = r[2 * f], hi = r[2 * f + 1], k = (hi - lo) / 255;
+        for (let i = 0; i < V; i++) arr[f * V + i] = lo + q[f * V + i] * k;
+      }
+    } else {
+      const ch = m.raw[META.channels[channel].raw];
+      const q = view(ch.values), r = view(ch.ranges), brick = view(m.brick), B = m.bricks;
+      for (let f = 0; f < F; f++) {
+        const lo = r[2 * f], hi = r[2 * f + 1], k = (hi - lo) / 255;
+        for (let i = 0; i < V; i++) arr[f * V + i] = lo + q[f * B + brick[f * V + i]] * k;
+      }
+    }
+    return arr;
+  });
+  cache.set(key, out);
+  return out;
+}
+
+function percentiles(list, lo, hi) {
+  if (!list.length) return [0, 0];
+  const s = Float32Array.from(list).sort();
+  const at = (p) => s[Math.min(s.length - 1, Math.round(p * (s.length - 1)))];
+  return [at(lo), at(hi)];
+}
+
+// The colour scale, as the desktop's ColourScale::for_extent.
+function scale() {
+  const ch = META.channels[state.channel];
+  const key = `${state.channel}:${state.mode}:${state.range}:${state.range === "frame" ? state.frame : ""}`;
+  let extent = rangeCache.get(key);
+  if (!extent) {
+    const all = values(state.channel, state.mode);
+    let list = [];
+    for (let m = 0; m < all.length; m++) {
+      const V = META.muscles[m].v;
+      const arr = state.range === "frame" ? all[m].subarray(state.frame * V, (state.frame + 1) * V) : all[m];
+      list.push(arr);
+    }
+    const n = list.reduce((s, a) => s + a.length, 0);
+    const flat = new Float32Array(n); let o = 0;
+    for (const a of list) { flat.set(a, o); o += a.length; }
+    if (state.range === "extremes") {
+      let lo = Infinity, hi = -Infinity;
+      for (const v of flat) { if (v < lo) lo = v; if (v > hi) hi = v; }
+      extent = [lo, hi];
+    } else extent = percentiles(flat, 0.01, 0.99);
+    rangeCache.set(key, extent);
+  }
+  let [lo, hi] = extent;
+  if (ch.signed) { const reach = Math.max(Math.abs(lo), Math.abs(hi), 1); return { low: -reach, high: reach, map: "coolwarm" }; }
+  return { low: Math.min(lo, 0), high: Math.max(hi, 1), map: "viridis" };
+}
+
+function fmtKpa(pa) {
+  const k = pa / 1000, a = Math.abs(k);
+  if (a === 0) return "0";
+  if (a >= 100) return k.toFixed(0);
+  if (a >= 10) return k.toFixed(1);
+  if (a >= 1) return k.toFixed(2);
+  return k.toPrecision(2);
+}
+
+function cssColour(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function applyTheme() {
+  if (!renderer) return;
+  scene.background = new THREE.Color(cssColour("--view-bg"));
+  for (const b of bones) b.mesh.material.color.set(cssColour("--bone"));
+  weight.material.color.set(cssColour("--weight"));
+  ghostColour.set(cssColour("--ghost"));
+  drawLegend(); colourMuscles(); render();
+}
+const ghostColour = new THREE.Color();
+
+function build() {
+  const canvas = document.createElement("canvas");
+  $("view").prepend(canvas);
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.005, 5);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 1.4));
+  light = new THREE.DirectionalLight(0xffffff, 1.6);
+  scene.add(light); scene.add(light.target);
+
+  for (const m of META.muscles) {
+    const g = new THREE.BufferGeometry();
+    g.setIndex(new THREE.BufferAttribute(view(m.indices), 1));
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3 * m.v), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(3 * m.v), 3));
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.userData.index = muscles.length;
+    scene.add(mesh);
+    muscles.push({ meta: m, mesh, q: view(m.positions) });
+  }
+  for (const b of META.bones) {
+    const g = new THREE.BufferGeometry();
+    g.setIndex(new THREE.BufferAttribute(view(b.indices), 1));
+    g.setAttribute("position", new THREE.BufferAttribute(view(b.vertices), 3));
+    g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xe6dfcc }));
+    mesh.matrixAutoUpdate = false;
+    scene.add(mesh);
+    bones.push({ meta: b, mesh, t: view(b.transforms) });
+  }
+  weight = new THREE.Mesh(new THREE.SphereGeometry(0.012, 24, 16), new THREE.MeshLambertMaterial({ color: 0x3a3a40 }));
+  scene.add(weight);
+  series = { time: view(META.time), elbow: view(META.elbow), target: view(META.target), act: view(META.activation), weight: view(META.weight_position) };
+
+  // Frame the muscles over the whole curl, seen from the subject's right.
+  setFrame(0, false);
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const m of muscles) for (let i = 0; i < m.q.length; i++) { const a = i % 3; if (m.q[i] < lo[a]) lo[a] = m.q[i]; if (m.q[i] > hi[a]) hi[a] = m.q[i]; }
+  const box = new THREE.Box3(new THREE.Vector3(...lo.map((n, a) => META.origin[a] + n * META.step)), new THREE.Vector3(...hi.map((n, a) => META.origin[a] + n * META.step)));
+  for (let f = 0; f < F; f++) box.expandByPoint(new THREE.Vector3().fromArray(series.weight, 3 * f));
+  orbit.target.copy(box.getCenter(new THREE.Vector3()));
+  fitRadius = box.getSize(new THREE.Vector3()).length() / 2;
+  resize(true);
+}
+
+// A small orbit control: drag to turn, wheel or pinch to zoom.
+const orbit = { target: new THREE.Vector3(), radius: 0.6, theta: 0.3, phi: 1.4 };
+function placeCamera() {
+  const s = Math.sin(orbit.phi);
+  // theta 0 looks from +z (the subject's right) toward the arm.
+  camera.position.set(orbit.target.x + orbit.radius * s * Math.sin(orbit.theta), orbit.target.y + orbit.radius * Math.cos(orbit.phi), orbit.target.z + orbit.radius * s * Math.cos(orbit.theta));
+  camera.lookAt(orbit.target);
+  light.position.copy(camera.position).add(new THREE.Vector3(0, orbit.radius * 0.5, 0));
+  light.target.position.copy(orbit.target);
+}
+
+function setFrame(f, draw = true) {
+  state.frame = f;
+  const { origin, step } = META;
+  for (const m of muscles) {
+    const V = m.meta.v, pos = m.mesh.geometry.attributes.position.array, base = 3 * V * f;
+    for (let i = 0; i < V; i++) {
+      pos[3 * i] = origin[0] + m.q[base + 3 * i] * step;
+      pos[3 * i + 1] = origin[1] + m.q[base + 3 * i + 1] * step;
+      pos[3 * i + 2] = origin[2] + m.q[base + 3 * i + 2] * step;
+    }
+    m.mesh.geometry.attributes.position.needsUpdate = true;
+    m.mesh.geometry.computeVertexNormals();
+    m.mesh.geometry.computeBoundingSphere();
+  }
+  for (const b of bones) { b.mesh.matrix.fromArray(b.t, 16 * f); b.mesh.matrixWorldNeedsUpdate = true; }
+  weight.position.fromArray(series ? series.weight : [0, 0, 0], series ? 3 * f : 0);
+  if (!draw) return;
+  $("scrub").value = String(f);
+  if (state.range === "frame") drawLegend();
+  colourMuscles(); updateReadouts(); render();
+}
+
+function colourMuscles() {
+  if (!muscles.length) return;
+  const sc = scale(), table = LUTS[sc.map], span = sc.high - sc.low || 1;
+  const all = values(state.channel, state.mode);
+  muscles.forEach((m, k) => {
+    const V = m.meta.v, col = m.mesh.geometry.attributes.color.array, vals = all[k], base = state.frame * V;
+    const ghost = state.muscle >= 0 && state.muscle !== k;
+    for (let i = 0; i < V; i++) {
+      if (ghost) { col[3 * i] = ghostColour.r; col[3 * i + 1] = ghostColour.g; col[3 * i + 2] = ghostColour.b; continue; }
+      const t = (vals[base + i] - sc.low) / span;
+      const j = 3 * Math.round(Math.min(1, Math.max(0, t)) * (LUT_SIZE - 1));
+      col[3 * i] = table[j]; col[3 * i + 1] = table[j + 1]; col[3 * i + 2] = table[j + 2];
+    }
+    m.mesh.geometry.attributes.color.needsUpdate = true;
+    const mat = m.mesh.material;
+    mat.transparent = ghost; mat.opacity = ghost ? 0.22 : 1; mat.depthWrite = !ghost; mat.needsUpdate = true;
+    m.mesh.renderOrder = ghost ? 1 : 0;
+  });
+}
+
+function drawLegend() {
+  const ch = META.channels[state.channel], sc = scale();
+  $("legend-title").textContent = `${ch.label} (${state.mode}), kPa`;
+  const bar = $("legend-bar"), ctx = bar.getContext("2d");
+  const table = sc.map === "viridis" ? VIRIDIS : COOL_WARM;
+  for (let x = 0; x < bar.width; x++) {
+    const c = mapColour(table, x / (bar.width - 1));
+    ctx.fillStyle = `rgb(${c.map((v) => Math.round(v * 255)).join(",")})`;
+    ctx.fillRect(x, 0, 1, bar.height);
+  }
+  const ticks = [sc.low, sc.low + (sc.high - sc.low) / 2, sc.high];
+  $("legend-ticks").innerHTML = ticks.map((v, i) => `<span style="left:${(i * 50)}%">${fmtKpa(v)}</span>`).join("");
+  const rangeText = { run: "1st–99th percentile over all muscles and frames", frame: "1st–99th percentile over all muscles in this frame", extremes: "smallest to largest over all muscles and frames" }[state.range];
+  $("legend-note").textContent = `${ch.signed ? "Signed: centred on zero (cool–warm). " : "One sign: viridis. "}Range: ${rangeText}${state.mode === "raw" ? ", raw values" : ""}.`;
+  $("definition").textContent = `${ch.label}: ${ch.definition}`;
+  $("mode-definition").textContent = state.mode === "raw" ? `Raw: ${META.raw_note}. Each surface point takes the value of the lattice cube it lies in.` : `Recovered: ${META.recovery}`;
+}
+
+function updateReadouts() {
+  const f = state.frame;
+  const deg = (r) => (r * 180 / Math.PI).toFixed(1);
+  $("hud").hidden = false;
+  $("hud").innerHTML = `<b>${deg(series.elbow[f])}°</b> elbow &nbsp; t = ${series.time[f].toFixed(2)} s<br><span style="color:var(--muted)">target ${deg(series.target[f])}° · frame ${f + 1} / ${F}</span>`;
+  const rows = [];
+  const all = values(state.channel, state.mode);
+  const show = state.muscle >= 0 ? [state.muscle] : muscles.map((_, k) => k);
+  if (state.muscle >= 0) {
+    const k = state.muscle, V = META.muscles[k].v;
+    const arr = all[k].subarray(f * V, (f + 1) * V);
+    const [p50, p99] = percentiles(arr, 0.5, 0.99);
+    let mx = -Infinity, mn = Infinity; for (const v of arr) { if (v > mx) mx = v; if (v < mn) mn = v; }
+    rows.push(["Activation", series.act[f * META.muscles.length + k].toFixed(3)]);
+    rows.push(["Median, kPa", fmtKpa(p50)], ["99th percentile, kPa", fmtKpa(p99)], ["Smallest, kPa", fmtKpa(mn)], ["Largest, kPa", fmtKpa(mx)]);
+  } else {
+    rows.push(["<b>Muscle</b>", "<b>Activation</b>"]);
+    for (const k of show) rows.push([pretty(META.muscles[k].name), series.act[f * META.muscles.length + k].toFixed(2)]);
+  }
+  $("readout").innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+}
+
+function render() { if (renderer) { placeCamera(); renderer.render(scene, camera); } }
+
+let fitRadius = 0.3;
+function resize(fit = false) {
+  const el = $("view"), w = el.clientWidth, h = el.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (fit) {
+    // Distance at which the curl's bounding sphere fills the narrower field of view.
+    const v = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
+    orbit.radius = 0.92 * fitRadius / Math.sin(Math.min(v, hf) / 2);
+  }
+  render();
+}
+
+// Playback: recorded frames only, at the chosen share of real time.
+let last = 0, clock = 0;
+function tick(now) {
+  if (!state.playing) return;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  clock += dt * state.speed;
+  if (clock >= META.interval) {
+    clock -= META.interval * Math.floor(clock / META.interval);
+    setFrame((state.frame + 1) % F);
+  }
+  requestAnimationFrame(tick);
+}
+function setPlaying(on) {
+  state.playing = on;
+  $("play").textContent = on ? "Pause" : "Play";
+  $("play").setAttribute("aria-pressed", String(on));
+  if (on) { last = performance.now(); clock = 0; if (state.frame === F - 1) setFrame(0); requestAnimationFrame(tick); }
+}
+
+function wire() {
+  const sel = $("channel");
+  META.channels.forEach((c, i) => { const o = document.createElement("option"); o.value = i; o.textContent = c.label; sel.append(o); });
+  state.channel = Math.max(0, META.channels.findIndex((c) => c.key === "fibre_active"));
+  sel.value = String(state.channel);
+  sel.onchange = () => { state.channel = +sel.value; if (META.channels[state.channel].raw === null) state.mode = "recovered"; syncMode(); refresh(); };
+  const ms = $("muscle");
+  ms.innerHTML = `<option value="-1">All muscles</option>` + META.muscles.map((m, i) => `<option value="${i}">${pretty(m.name)}</option>`).join("");
+  ms.onchange = () => { state.muscle = +ms.value; colourMuscles(); updateReadouts(); render(); };
+  $("mode-recovered").onclick = () => { state.mode = "recovered"; syncMode(); refresh(); };
+  $("mode-raw").onclick = () => { if (META.channels[state.channel].raw !== null) { state.mode = "raw"; syncMode(); refresh(); } };
+  $("range").onchange = (e) => { state.range = e.target.value; refresh(); };
+  $("speed").onchange = (e) => { state.speed = +e.target.value; };
+  $("bones").onchange = (e) => { for (const b of bones) b.mesh.visible = e.target.checked; render(); };
+  const scrub = $("scrub");
+  scrub.max = String(F - 1); scrub.disabled = false; $("play").disabled = false;
+  scrub.oninput = () => { setPlaying(false); setFrame(+scrub.value); };
+  $("play").onclick = () => setPlaying(!state.playing);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("select, input, button")) return;
+    if (e.code === "Space") { e.preventDefault(); setPlaying(!state.playing); }
+    else if (e.key === "ArrowRight") { setPlaying(false); setFrame(Math.min(F - 1, state.frame + 1)); }
+    else if (e.key === "ArrowLeft") { setPlaying(false); setFrame(Math.max(0, state.frame - 1)); }
+  });
+  syncMode();
+  new ResizeObserver(() => resize()).observe($("view"));
+
+  // Pointer: turn, zoom, and tap to probe.
+  const canvas = renderer.domElement, pointers = new Map();
+  let moved = 0, pinch = 0;
+  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const [x, y] = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pointers.size === 1) {
+      const dx = e.clientX - x, dy = e.clientY - y; moved += Math.abs(dx) + Math.abs(dy);
+      orbit.theta -= dx * 0.008; orbit.phi = Math.min(Math.PI - 0.05, Math.max(0.05, orbit.phi - dy * 0.008));
+      render();
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) { orbit.radius = Math.min(3, Math.max(0.08, orbit.radius * pinch / d)); render(); }
+      pinch = d; moved += 10;
+    }
+  });
+  const up = (e) => {
+    if (pointers.size === 1 && moved < 6) probe(e);
+    pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0;
+  };
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", (e) => { pointers.delete(e.pointerId); pinch = 0; });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); orbit.radius = Math.min(3, Math.max(0.08, orbit.radius * Math.exp(e.deltaY * 0.001))); render(); }, { passive: false });
+
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function probe(e) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const targets = muscles.filter((m, k) => state.muscle < 0 || state.muscle === k).map((m) => m.mesh);
+    const hit = ray.intersectObjects(targets, false)[0];
+    const box = $("probe");
+    if (!hit) { box.style.display = "none"; return; }
+    const k = hit.object.userData.index, V = META.muscles[k].v, pos = hit.object.geometry.attributes.position;
+    let best = hit.face.a, bd = Infinity;
+    for (const i of [hit.face.a, hit.face.b, hit.face.c]) { const d = hit.point.distanceToSquared(new THREE.Vector3().fromBufferAttribute(pos, i)); if (d < bd) { bd = d; best = i; } }
+    const v = values(state.channel, state.mode)[k][state.frame * V + best];
+    box.textContent = `${pretty(META.muscles[k].name)}: ${fmtKpa(v)} kPa (${META.channels[state.channel].label.toLowerCase()}, ${state.mode})`;
+    box.style.display = "block";
+  }
+}
+
+function syncMode() {
+  const hasRaw = META.channels[state.channel].raw !== null;
+  $("mode-raw").disabled = !hasRaw;
+  $("mode-raw").title = hasRaw ? "" : "Contact pressures have no raw values";
+  $("mode-recovered").setAttribute("aria-pressed", String(state.mode === "recovered"));
+  $("mode-raw").setAttribute("aria-pressed", String(state.mode === "raw"));
+}
+function refresh() { drawLegend(); colourMuscles(); updateReadouts(); render(); }
+
+// Theme: auto, light, dark.
+const THEMES = ["auto", "light", "dark"];
+let theme = 0;
+$("theme").onclick = () => {
+  theme = (theme + 1) % 3;
+  if (THEMES[theme] === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", THEMES[theme]);
+  $("theme").textContent = `Theme: ${THEMES[theme]}`;
+  applyTheme();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+function fromHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const c = META.channels.findIndex((x) => x.key === h.get("measure"));
+  if (c >= 0) { state.channel = c; $("channel").value = String(c); }
+  if (h.get("mode") === "raw" && META.channels[state.channel].raw !== null) state.mode = "raw";
+  if (["run", "frame", "extremes"].includes(h.get("range"))) { state.range = h.get("range"); $("range").value = state.range; }
+  const m = META.muscles.findIndex((x) => x.name === h.get("muscle"));
+  if (m >= 0) { state.muscle = m; $("muscle").value = String(m); }
+  const t = THEMES.indexOf(h.get("theme"));
+  if (t > 0) { theme = t - 1; $("theme").click(); }
+  syncMode();
+  const f = parseInt(h.get("frame"), 10);
+  return Number.isFinite(f) ? Math.min(F - 1, Math.max(0, f)) : 0;
+}
+
+try {
+  buffer = await loadBlob();
+  build();
+  wire();
+  $("status").remove();
+  const first = fromHash();
+  applyTheme();
+  setFrame(first);
+} catch (err) {
+  $("status").textContent = `The viewer could not start: ${err.message}`;
+  console.error(err);
+}
+</script>
+</body>
+</html>

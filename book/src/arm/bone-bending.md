@@ -51,10 +51,10 @@ The laboratory holds the arm still with the weight in the hand and works out the
 
 <kenoma-lab name="bone-bending"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens on 2 kg at 90° of elbow bend, the weight alone. The humerus's largest strain is 694 µε, more than the worked example's 600, because along the shaft the section is narrower in places, and the atlas humerus leans a little forward so that it also twists. The forearm's is 767 µε. The humerus's far end turns 0.86° and the forearm's 1.41°, and the hand moves 8.5 mm.
-2. **The range of the bone.** Choose the soft set: the thinnest donor's walls and $E = 14$ GPa. The humerus's strain rises to 1092 µε, the forearm's to 1077 µε, and the hand moves 14.6 mm. The stiff set gives 530 and 609 µε and 5.5 mm. With the walls measured, the bone's stiffness, its modulus, still moves the forearm's answer most; the humerus's thinnest wall moves its strain as much.
+1. **Check the worked example.** The lab opens on 2 kg at 90° of elbow bend, the weight alone. The humerus's largest strain is 694 µε, more than the worked example's 600, because along the shaft the section is narrower in places, and the atlas humerus leans a little forward so that it also twists. The forearm's is 772 µε. The humerus's far end turns 0.86° and the forearm's 1.42°, and the hand moves 8.6 mm.
+2. **The range of the bone.** Choose the soft set: the thinnest donor's walls and $E = 14$ GPa. The humerus's strain rises to 1092 µε, the forearm's to 1083 µε, and the hand moves 14.6 mm. The stiff set gives 530 and 613 µε and 5.5 mm. With the walls measured, the bone's stiffness, its modulus, still moves the forearm's answer most; the humerus's thinnest wall moves its strain as much.
 3. **Predict, then check.** Before doubling the weight to 4 kg, predict the strain. It doubles exactly: beam theory is linear.
-4. **The arm's own weight.** Add it. The forearm and hand weigh more than the 2 kg, and the hand moves 11.7 mm.
+4. **The arm's own weight.** Add it. The forearm and hand weigh more than the 2 kg, and the hand moves 11.8 mm.
 
 ## Check against measurement
 
@@ -63,7 +63,7 @@ No strain gauge has ever been fixed to a living person's humerus, ulna or radius
 - the shin bone of two people running uphill and downhill reached nearly 2000 µε ([Burr et al. 1996, abstract](../appendix/sources.md#burr1996)), a value the lab draws as a reference;
 - the lower end of the radius of ten women doing push-ups and falling on their hands reached 1345 to 3146 µε in compression ([Földhazy et al. 2005, abstract](../appendix/sources.md#foldhazy2005)).
 
-**The model's 2 kg curls.** Applied to the recorded tissue curl of [When tissue's own inertia matters](../solving/inertia.md), with the bodies' pulls along their muscles, the post-processor finds the humerus's largest shaft strain at 558 µε and the forearm's at 866 µε, about a quarter and two fifths of the running ceiling. The hand is at most 4.1 mm from where rigid bones put it. Across the range of wall and modulus it is 2.8 to 6.4 mm. In the line model's own curl the strains are 640 and 809 µε and the hand moves 5.1 mm, less than with the weight alone because the elbow flexors' pull relieves the humerus.
+**The model's 2 kg curls.** Applied to the recorded tissue curl of [When tissue's own inertia matters](../solving/inertia.md), with the bodies' pulls along their muscles, the post-processor finds the humerus's largest shaft strain at 576 µε and the forearm's at 856 µε, in the ulna, about three tenths and two fifths of the running ceiling. The hand is at most 4.0 mm from where rigid bones put it. Across the range of wall and modulus it is 2.7 to 6.2 mm. In the line model's own curl the strains are 662 and 784 µε and the hand moves 5.1 mm, less than with the weight alone because the elbow flexors' pull relieves the humerus.
 
 ## When rigid bones are enough, and when not
 
@@ -82,13 +82,13 @@ The joint angles themselves are untouched: bending only adds a small extra "join
 - **Elastic bones in motion.** The strain is worked out after the run; the skeleton that moved was rigid. An elastic bone, a few vibration shapes riding on each rigid body, is planned but not built.
 - **Fleshy attachments.** A muscle pulls at points; a muscle that arises along a shaft, as brachialis does, is one point, which overstates the bending next to it.
 - **Muscles that relieve the bones.** In the tissue curl's post-processing only the elbow's muscles pull; the wrist and finger flexors, which lie along the forearm bones, are left out.
-- **The forearm as a frame.** The ulna and radius are two tubes twisting side by side. Joined as the anatomy joins them, by pivots at both radioulnar joints and the membrane between them with the forearm's turn held, they twist 1.5 to 2.3 times as much per N·m as the two tubes side by side, because the pivots stop them sharing the torque; so two tubes side by side would make the forearm's twist too small. Only bones rigidly joined at both ends would be stiffer, 0.71 times the twist. The membrane hardly resists twist. The hand's twist in this chapter's numbers comes from that frame, with the forearm's turn held where the model holds it, at its joint by the radial head: there a torque at the wrist twists the bones 1.6 times as much as the tubes. Each station's torque is put on the bone that carries it, the hand's on the radius.
+- **The forearm as a frame.** Two tubes twisting side by side, each taking a share of the torque, do not give the most the forearm can twist; they give too little. Joined as the anatomy joins them, by pivots at both radioulnar joints and the membrane between them with the forearm's turn held, the two bones twist 1.5 to 2.2 times as much per N·m as two tubes side by side (1.5 to 2.5 over the range of wall and modulus), because the pivots stop them sharing the torque. Only bones rigidly joined at both ends would be stiffer, 0.70 times the twist. The membrane hardly resists twist. This chapter's numbers take the hand's twist and each bone's strain from that frame, with the forearm's turn held where the model holds it, at its joint by the radial head: there a torque at the wrist twists the bones 1.6 times as much as the tubes. Each station's torque is put on the bone that carries it, the hand's on the radius. Held there, the radius turns about the line from its head to the lower radioulnar joint and carries the whole torque by itself. The pivots then push sideways on neither bone, so the largest strains along the bones change by less than 1 µε; the twisting shear moves from the ulna to the radius. Where the turn is really held, by the pronator and supinator muscles along the radius, is not yet modelled.
 - **Arm bone itself.** The material constants are the thigh bone's; no tests of arm cortical bone were found.
 
 ## Summary
 
 - Strain in a bent bone is $\varepsilon = Mc/(EI)$; a tube's second moment is the solid outline's times $1 - s^4$, so a hollow bone keeps more of its stiffness than of its area.
-- Holding 2 kg with no muscle help strains the humerus by about 690 µε and the forearm by about 770 µε, and would move the hand 8.5 mm.
+- Holding 2 kg with no muscle help strains the humerus by about 690 µε and the forearm by about 770 µε, and would move the hand 8.6 mm.
 - In the model's 2 kg curls the bones reach a quarter to a half of the 2000 µε measured in running, and the hand moves 3 to 6 mm.
 - Rigid bones are enough for joint angles, moment arms and muscle forces; for where the hand is, an error budget of a few millimetres goes with them, and throwing and impacts need elastic bone.
 

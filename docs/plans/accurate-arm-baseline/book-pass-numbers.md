@@ -1243,6 +1243,32 @@ These apply on top of the items "From joint round 13".
 - **Chapter numbers this round moves** (the labs' tests that fail on this round and pass on the base; re-measure and update with the chapters):
   - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`): the lab now bends the model's ulna. The forearm's largest shaft strain is 771.6 µε (quoted 767); the hand moves 8.55 mm, the forearm turns 1.42°. Re-measure the soft and stiff wall sets with it.
 
+**Done** (bone round 4, 2026-11-27): the bone-bending chapter re-measured with the model's ulna and the joined frame's strains; see "From bone round 4" below.
+
+## From bone round 4 (the joined frame's bending in the bone strains, three grip sources; `reports/bone-round4.md`)
+
+**Done in this round** (measured on `300a4d70` with bone round 4; the lab test `bone_bending_reproduces_the_worked_example` re-quoted with the chapter):
+
+- **`arm/bone-bending.md`**
+  - :54 (lab, opening): forearm 767 → **772 µε** (771.7 with the frame, 771.6 as tubes), the forearm's turn 1.41° → **1.42°**, hand 8.5 → **8.6 mm** (8.553); humerus 694 µε and 0.86° unchanged.
+  - :55 (lab, the range): soft forearm 1077 → **1083 µε**, stiff 609 → **613 µε**; humerus 1092 / 530 µε, hand 14.6 / 5.5 mm unchanged.
+  - :57 (lab, the arm's own weight): hand 11.7 → **11.8 mm** (11.753).
+  - :66 (the 2 kg curls; `the_recorded_tissue_curl`, `the_line_model_curl`): tissue curl humerus 558 → **576 µε**, forearm 866 → **856 µε** (ulna), "about a quarter" → "about three tenths", hand at most 4.1 → **4.0 mm**, range 2.8–6.4 → **2.7–6.2 mm**; line curl 640 / 809 → **662 / 784 µε**, hand 5.1 mm unchanged. These moved with joint round 14's ulna, not with the frame; a re-recorded curl (tissue round 18) would move them again.
+  - :85 the frame bullet: opens on two tubes giving too little twist (the "upper bound" itself was already gone since the cleanup pass); the frame's ratios re-measured on the model's ulna: 1.5–2.2 times central (1.5–2.5 over the sets), rigid ends 0.70; the strains now come from the frame too; held at the radial head the radius carries the torque alone, the axial strains move by under 1 µε and the twisting shear moves from the ulna to the radius; the real hold (the pronators) not modelled.
+  - Summary: 8.5 → **8.6 mm**.
+- **`arm/grasp.md`** :89: `cole1988` linked (registered this round).
+
+**Left:** none. If a chapter later quotes shear strain, the forearm's now sits in the radius (809 µε central in the tissue curl; the ulna 75 µε).
+
+## From vessels round 2 (measured vessel sizes, the venae comitantes, the artery as a rod; `reports/vessels-round2.md`)
+
+- **No chapter number moves:** no chapter describes the vessel geometry or the artery rod yet.
+- **For R18b's proposed sections** ("Tubes under pressure", "Slack across a hinge", "Veins and collapse") when they are written:
+  - pressure loads a tube as the effective axial force `N_wall − p A`; a brachial-sized tube at mean pressure, taut at an in-situ stretch of 1.2, goes slack at 1.037, so the elbow can take up 13.6 % of the span (not 16.7 %) before the artery folds (`biomech::vessel`, computed);
+  - each deep artery has two venae comitantes, one each side, touching it: radial ones about 1.3–1.4 mm at the wrist (`leclerc2026`), brachial ones 2.5–3.5 mm (`shima1992`, `decastrosantos2019`);
+  - the radial and ulnar arteries are 3.36 and 3.26 mm across (outer) 2 cm above the wrist (`zhang2025` plus walls); the deep brachial 2.86 mm and 57.6 mm long (`vandepol2016`; `przybycien2025`, abstract).
+- **Glossary** (check first): **vena comitans** (plural venae comitantes): one of the paired deep veins that run beside a deep artery in one sheath.
+
 ## From tissue round 18 (the fascia's sleeve and septa as membranes; the triceps test at 5 mm; `reports/tissue-round18.md`)
 
 The tissue curl now carries the brachial fascia as a membrane sleeve that the muscles slide in, joined to the humerus by the medial and lateral septa (the default). The recording is re-made on the merged base. Re-measure every number from the run; this round's are in the report, section 3.

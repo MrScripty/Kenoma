@@ -917,3 +917,95 @@ verified = "2026-11-18"
 licence = "CC BY"
 licence_class = "open"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+# Vessels round 2 (reports/vessels-round2.md, 2026-11-27): the venae comitantes' sizes and positions and the
+# deep brachial artery's other measurements. Read depth as that report records it.
+
+[leclerc2026]
+citation = "Leclerc MA, Mesko M, Daoud Y, Enger SA (2026). Ultrasound wrist mapping to develop a noninvasive radiation detector for dynamic positron emission tomography. Sci Rep 16:7772."
+doi = "10.1038/s41598-026-39073-7"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12949017/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "147 healthy adults (63 M, 84 F, 34.9 +/- 14.4 y), 12 MHz B-mode, left arm supinated, minimal probe pressure. Table 2: depth and cross-sectional area of the radial artery and of the lateral and medial radial veins (the two radial venae comitantes, 'identified as circular shapes next to the radial artery') at 2, 4 and 6 cm from the distal wrist crease. Used for the second radial vena comitans' diameter and the pair's depths (tools/meshes/repair_bp3d_vessels.py)."
+
+[shima1992]
+citation = "Shima H (1992). Clinicoanatomical study of forearm flap. On the forearm vessels (in Japanese, English abstract). Jpn J Oral Maxillofac Surg 38(1):60-76."
+doi = "10.5794/jjoms.38.60"
+url = "https://doi.org/10.5794/jjoms.38.60"
+read = "full"
+verified = "2026-11-27"
+licence = "publisher (J-STAGE free access)"
+licence_class = "closed"
+notes = "Cadavers (52 bodies; text measurements from 31 bodies, 59 sides), inner circumference of excised segments. Radial vena comitans 1.6 +/- 0.5 mm; radial artery 2.3 +/- 0.5 mm; brachial vein after the venae comitantes join 2.5 +/- 0.8 mm; two radial and two ulnar veins forming two brachial veins in 70.0 %. Japanese text read by machine extraction; Table 4 (an image) not read. Used, with decastrosantos2019, for the second brachial vena comitans' diameter."
+
+[decastrosantos2019]
+citation = "de Castro-Santos G, Salles AG, dos Anjos GS, Procópio RJ, Navarro TP (2019). Transposição da veia braquial como acesso para hemodiálise: uma alternativa ao uso de prótese sintética (brachial vein transposition for haemodialysis access). J Vasc Bras 18:e20190077."
+doi = "10.1590/1677-5449.190077"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6880615/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY"
+licence_class = "open"
+notes = "Living haemodialysis patients, preoperative duplex: brachial vein 3.5 +/- 0.77 mm (n 10), Table 2. Patients, not healthy adults. Used, with shima1992, for the second brachial vena comitans' diameter."
+
+[santos2011]
+citation = "Santos CAS, Figueiredo LFP, Gusmão LCB, Araújo A (2011). Anatomic study of the common brachial vein as a collateral drainage channel of the upper limb. J Vasc Bras 10(1):40-43."
+url = "https://www.redalyc.org/pdf/2450/245018740007.pdf"
+read = "full"
+verified = "2026-11-27"
+licence = "open access (Redalyc)"
+licence_class = "unknown"
+notes = "30 formalin-fixed male cadavers: a common brachial vein 'formed from the union of the lateral and medial brachial veins' in 73 % (22/30), draining into the axillary vein in 82 % of them. Cited for the pair lying lateral and medial of the brachial artery and uniting proximally."
+
+[yamakawa2023]
+citation = "Yamakawa S, Suda S, Hayashida K (2023). Safety of ulnar forearm flaps in head and neck reconstruction: a clinical study of vascular anastomosis in 24 patients. J Jpn Soc Cranio-Maxillo-Facial Surg 39(4):84-89."
+doi = "10.32154/jjscmfs.39.4_84"
+url = "https://www.jstage.jst.go.jp/article/jjscmfs/39/4/39_84/_article/-char/en"
+read = "abstract"
+verified = "2026-11-27"
+licence = "publisher (restricted)"
+licence_class = "closed"
+notes = "24 living patients, 27-79 y: of the two ulnar venae comitantes the larger 1.2 mm and the smaller 1.0 mm on average; ulnar artery 2.0 mm; method not stated in the abstract. The only ulnar vena comitans measurement found: an abstract-only input (the second ulnar vena comitans' 1.0 mm), on the gap list."
+
+[kadiwar2021]
+citation = "Kadiwar S, Griffiths J, Ailoaei S, Barton B, Samchkuashvili N, Adams L, Browne S, Paynter A, Kempny A, Ernst S (2021). Peripheral vascular access from the arms for electrophysiology procedures using ultrasound guidance. Authorea preprint."
+doi = "10.22541/au.161865182.29595670"
+url = "https://doi.org/10.22541/au.161865182.29595670"
+read = "abstract"
+verified = "2026-11-27"
+licence = "preprint"
+licence_class = "unknown"
+notes = "63 healthy volunteers, portable ultrasound: brachial vein median 2.8 mm. The R14f lead. Abstract only (the full text is behind a bot check); a cross-check, not an input."
+
+[uzawa2026]
+citation = "Uzawa H, Kobayashi H, Hashizume W, et al. (2026). Profunda brachii vein revisited: anatomy of the vein in the posterior upper arm and its relationship to the triangular interval. Cureus 18:e110997."
+doi = "10.7759/cureus.110997"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13378872/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "65 cadavers (26 M, 39 F, 86.2 +/- 7.9 y), formalin, caliper: profunda brachii vein median 1.89 mm (IQR 1.59-2.49) where it crosses the humerus; paired in 48.1 % of 129 sides (Table 1). A missing structure for a later round."
+
+[sanliturk2024]
+citation = "Şanlıtürk YN, Zeybek N, Gayretli Ö, et al. (2024). Anatomical and morphometric features of the profunda brachii artery. Anat Cell Biol 57(4):511-516."
+doi = "10.5115/acb.23.243"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11663526/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "24 cadavers (7 F, 17 M, 69.6 +/- 9.5 y), caliper: deep brachial artery origin outer diameter 2.5 +/- 0.6 mm (1.6-3.8, n 29); origin 99.0 +/- 13.2 mm from the humeral head (Table 2). Cross-check of the corrected deep brachial."
+
+[yoshimatsu2023]
+citation = "Yoshimatsu H et al. (2023). The use of the deep brachial artery as the recipient artery for free perforator flap transfer: an anatomic study and clinical applications. Medicina 59(6):1087."
+doi = "10.3390/medicina59061087"
+url = "https://doi.org/10.3390/medicina59061087"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "9 cadavers (18 arms), formalin: deep brachial artery 2.7 +/- 0.71 mm at its origin and 1.9 +/- 0.49 mm where it crosses the acromion-medial epicondyle line, 13.2 +/- 2.9 cm from the acromion (Results 3.1). Cross-check of the corrected deep brachial."

@@ -296,6 +296,7 @@ These are free to read, but the host refused automated fetches (HAL bot protecti
 | low | Knowles NK et al. (2020). J Orthop Res 38:503 | [10.1002/jor.24482](https://doi.org/10.1002/jor.24482) (stated free at Wiley) | Humeral-head density–modulus coefficients of normal bone | 18f |
 | low | Benjamin M et al. (2006); Apostolakos J et al. (2014); Moffat KL et al. (2008) | PMC2100202; PMC4241425; PMC2430342 | Enthesis zone thicknesses and moduli; the arm-specific classification | 18f |
 | low | Akamatsu FE et al. (2020). Acta Cir Bras 35 | PMC7709896 (figures) | Dimensions of the pre-tricipital space, if the figures show them | 18g |
+| medium | Przybycień W et al. (2026). Folia Morphol 85 | [10.5603/fm.105743](https://doi.org/10.5603/fm.105743); open PDF `journals.viamedica.pl/folia_morphologica/article/download/105743/82822` (behind a bot check) | The deep brachial artery's length: its endpoint, spread, sex and age (the corrected length rests on the abstract's median 57.64 mm) | vessels round 2 |
 
 ---
 
@@ -378,6 +379,7 @@ Nothing found in the literature for these. Each line names the report with the p
 | medium | Ultrasound of the brachial artery across 0–145° of elbow flexion: longitudinal sliding, bend radius and calibre, with an ultrasound group working on nerve excursion. **Owner: not sending now, listed only.** | R18b Access needed; section 4.2 |
 | medium | A direct weighing of fresh human humerus, ulna and radius (an anatomy department or body-donation programme) | R18f section 2 (the derived bone masses are unchecked) |
 | medium | Surface or fine-wire EMG of FDS, FDP and ED during maximal radial and ulnar deviation with the fingers free (`delp1996`-style trials): the one missing measurement behind the wrist deviation rule | R19c Access needed |
+| low | Ultrasound of the sideways spacing (wall-to-wall gap) between the brachial, radial and ulnar arteries and each of their venae comitantes, and of the ulnar pair's sizes, in healthy adults: no study found; the model places them 0.1 mm apart (judgement) | vessels round 2 |
 
 Literature searches still open (no measurement needed yet): a measured elbow flexion moment arm of ECRB, ECU and ED (I29c, R14k); Lam 1990's citation (R14d); cartilage thickness of the scaphoid, lunate and capitate surfaces (R19a, R18d: no measurement found).
 
