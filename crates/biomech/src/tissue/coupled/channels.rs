@@ -139,7 +139,8 @@ impl WallChannel {
                 }
             }
             // twice the face's area along its normal, in the link's frame
-            let cross = rotation.transpose() * (corner[1] - corner[0]).cross(&(corner[2] - corner[0]));
+            let cross =
+                rotation.transpose() * (corner[1] - corner[0]).cross(&(corner[2] - corner[0]));
             for nodes in &face.corners {
                 for &(node, weight) in nodes {
                     let g = -cross * (weight / (6.0 * length));
@@ -173,7 +174,11 @@ impl WallChannel {
 
     /// The channel's room (m²) in the tissue's present shape with the
     /// skeleton in pose `kinematics`.
-    pub fn room(&self, tissue: &CoupledTissue, kinematics: &Kinematics) -> Result<f64, CoupledError> {
+    pub fn room(
+        &self,
+        tissue: &CoupledTissue,
+        kinematics: &Kinematics,
+    ) -> Result<f64, CoupledError> {
         let rotation = kinematics.rotation(self.link)?;
         let origin = kinematics.origin(self.link)?;
         let mut room = self.base;
@@ -446,7 +451,8 @@ mod tests {
                 down[node][axis] -= h;
                 let numeric = (energy(&up)? - energy(&down)?) / (2.0 * h);
                 assert!(
-                    (numeric - gradient[node][axis]).abs() < 1e-6 * gradient[node][axis].abs().max(1e-9),
+                    (numeric - gradient[node][axis]).abs()
+                        < 1e-6 * gradient[node][axis].abs().max(1e-9),
                     "{node} {axis}: {numeric} against {}",
                     gradient[node][axis]
                 );
@@ -459,10 +465,18 @@ mod tests {
         let mut g_up = vec![Vector3::zeros(); 3];
         term.accumulate(&up, &mut g_up, None, Curvature::Exact)?;
         let column = (g_up[0] - gradient[0]) / h;
-        let expected = block(term.nodes[0].1, term.nodes[1].1).column(0).into_owned();
-        assert!((column - expected).norm() < 1e-6 * expected.norm(), "{column} against {expected}");
+        let expected = block(term.nodes[0].1, term.nodes[1].1)
+            .column(0)
+            .into_owned();
+        assert!(
+            (column - expected).norm() < 1e-6 * expected.norm(),
+            "{column} against {expected}"
+        );
         // open: nothing
-        let open = ChannelTerm { base: 2.5e-6, ..term };
+        let open = ChannelTerm {
+            base: 2.5e-6,
+            ..term
+        };
         let mut g = vec![Vector3::zeros(); 3];
         assert_eq!(open.accumulate(&x, &mut g, None, Curvature::Exact)?, 0.0);
         assert!(g.iter().all(|v| *v == Vector3::zeros()));

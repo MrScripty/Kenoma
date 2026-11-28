@@ -255,8 +255,8 @@ impl HeldVein {
     fn held(&self, t: f64) -> (f64, f64, f64) {
         let c = self.scale();
         let free = self.venous - self.outside;
-        let energy =
-            c * (self.integral(free) - self.integral(t) - (self.venous - t) * self.law.area(t)
+        let energy = c
+            * (self.integral(free) - self.integral(t) - (self.venous - t) * self.law.area(t)
                 + (self.venous - free) * self.law.area(free));
         (energy, self.venous - t, -1.0 / (c * self.law.compliance(t)))
     }
@@ -345,7 +345,10 @@ mod tests {
                     state.slope
                 );
             }
-            assert!(state.slope <= 0.0 && state.energy > 0.0, "{share}: {state:?}");
+            assert!(
+                state.slope <= 0.0 && state.energy > 0.0,
+                "{share}: {state:?}"
+            );
         }
     }
 

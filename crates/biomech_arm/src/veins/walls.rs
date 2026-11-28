@@ -269,6 +269,9 @@ fn mean_centre(
     }
 }
 
+/// A station of a vein set: (vein, station).
+pub type StationIndex = (usize, usize);
+
 /// Reads the veins' walls.
 pub struct WallReader {
     /// The stress recovery of each body that has a wall.
@@ -347,10 +350,8 @@ impl WallReader {
                 .ok_or_else(|| VeinError::Wall(format!("no bone {bone} for {}", vein.file)))?
                 .link;
             let mut list = Vec::with_capacity(readings.len());
-            for ((reading, station), r) in readings
-                .iter()
-                .zip(&vein.channel.stations)
-                .zip(&vein.radii)
+            for ((reading, station), r) in
+                readings.iter().zip(&vein.channel.stations).zip(&vein.radii)
             {
                 let Reading::Walls { faces, .. } = reading else {
                     list.push(None);
@@ -539,7 +540,7 @@ impl WallReader {
         &self,
         veins: &VeinSet,
         reading: &WallReading,
-    ) -> Result<(Vec<WallChannel>, Vec<(usize, usize)>), VeinError> {
+    ) -> Result<(Vec<WallChannel>, Vec<StationIndex>), VeinError> {
         if self.channels.len() != veins.veins.len() {
             return Err(VeinError::Wall(
                 "the wall reader gives its channels once it is settled".into(),

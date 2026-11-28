@@ -196,7 +196,12 @@ fn intramuscular_pressure(
     elbow: &TissueElbow,
     name: &str,
 ) -> Result<Option<[f64; 4]>, Box<dyn std::error::Error>> {
-    let Some(b) = elbow.bodies.bodies.iter().position(|body| body.name == name) else {
+    let Some(b) = elbow
+        .bodies
+        .bodies
+        .iter()
+        .position(|body| body.name == name)
+    else {
         return Ok(None);
     };
     let body = elbow.bodies.tissue.body(b).ok_or("no body")?;
@@ -569,7 +574,11 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
     };
     let mut tissue = TissueSurfaces::Volume.definition()?;
     if let Some(edge) = wall_cubes {
-        let walled: Vec<String> = tissue.channel_walls.iter().map(|w| w.muscle.clone()).collect();
+        let walled: Vec<String> = tissue
+            .channel_walls
+            .iter()
+            .map(|w| w.muscle.clone())
+            .collect();
         for muscle in &mut tissue.muscles {
             if walled.contains(&muscle.name) {
                 muscle.cube_edge = Some(edge);
@@ -615,75 +624,76 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
     let tight = elbow.bodies.tissue.settings.newton.force_tolerance;
     // what one reading says: stations held, largest pressure, the brachial
     // pair at site A′ and every vein's volume over its reference
-    let describe = |reading: &WallReading| -> Result<(String, Vec<f64>), Box<dyn std::error::Error>> {
-        let (positions, outside) = &reading.stations;
-        let states = veins.states(positions, outside)?;
-        let volumes: Vec<f64> = states
-            .iter()
-            .zip(&reading.walls)
-            .zip(&veins.veins)
-            .map(|((state, walls), vein)| {
-                state
-                    .areas
-                    .iter()
-                    .zip(walls)
-                    .zip(&vein.channel.stations)
-                    .map(|((a, w), s)| a.min(w.map_or(f64::INFINITY, |w| w.room)) * s.length)
-                    .sum::<f64>()
-                    / state.reference_volume
-            })
-            .collect();
-        let held = outside.iter().flatten().filter(|p| **p > 0.0).count();
-        let largest = outside.iter().flatten().copied().fold(0.0, f64::max);
-        let site: Vec<String> = at_site
-            .iter()
-            .enumerate()
-            .map(|(v, &s)| match reading.walls[v][s] {
-                Some(w) => format!(
-                    "{}: room {:.3} of the free lumen, {:.2} mmHg",
-                    veins.veins[v].channel.name,
-                    w.room / w.free,
-                    outside[v][s] / MMHG
-                ),
-                None => format!("{}: no wall", veins.veins[v].channel.name),
-            })
-            .collect();
-        let tractions: Vec<f64> = reading
-            .walls
-            .iter()
-            .zip(outside)
-            .flat_map(|(walls, out)| {
-                walls
-                    .iter()
-                    .zip(out)
-                    .filter(|(w, p)| w.is_some() && **p > 0.0)
-                    .map(|(w, p)| w.map_or(0.0, |w| (w.traction - p) / MMHG))
-            })
-            .collect();
-        Ok((
-            format!(
-                "{held} stations held, the largest {:.2} mmHg; volumes {}; {}; held walls' \
+    let describe =
+        |reading: &WallReading| -> Result<(String, Vec<f64>), Box<dyn std::error::Error>> {
+            let (positions, outside) = &reading.stations;
+            let states = veins.states(positions, outside)?;
+            let volumes: Vec<f64> = states
+                .iter()
+                .zip(&reading.walls)
+                .zip(&veins.veins)
+                .map(|((state, walls), vein)| {
+                    state
+                        .areas
+                        .iter()
+                        .zip(walls)
+                        .zip(&vein.channel.stations)
+                        .map(|((a, w), s)| a.min(w.map_or(f64::INFINITY, |w| w.room)) * s.length)
+                        .sum::<f64>()
+                        / state.reference_volume
+                })
+                .collect();
+            let held = outside.iter().flatten().filter(|p| **p > 0.0).count();
+            let largest = outside.iter().flatten().copied().fold(0.0, f64::max);
+            let site: Vec<String> = at_site
+                .iter()
+                .enumerate()
+                .map(|(v, &s)| match reading.walls[v][s] {
+                    Some(w) => format!(
+                        "{}: room {:.3} of the free lumen, {:.2} mmHg",
+                        veins.veins[v].channel.name,
+                        w.room / w.free,
+                        outside[v][s] / MMHG
+                    ),
+                    None => format!("{}: no wall", veins.veins[v].channel.name),
+                })
+                .collect();
+            let tractions: Vec<f64> = reading
+                .walls
+                .iter()
+                .zip(outside)
+                .flat_map(|(walls, out)| {
+                    walls
+                        .iter()
+                        .zip(out)
+                        .filter(|(w, p)| w.is_some() && **p > 0.0)
+                        .map(|(w, p)| w.map_or(0.0, |w| (w.traction - p) / MMHG))
+                })
+                .collect();
+            Ok((
+                format!(
+                    "{held} stations held, the largest {:.2} mmHg; volumes {}; {}; held walls' \
                  recovered traction less their pressure {}",
-                largest / MMHG,
-                volumes
-                    .iter()
-                    .map(|v| format!("{v:.4}"))
-                    .collect::<Vec<_>>()
-                    .join(", "),
-                site.join("; "),
-                if tractions.is_empty() {
-                    "(none held)".to_string()
-                } else {
-                    format!(
-                        "{:.1} to {:.1} mmHg",
-                        tractions.iter().copied().fold(f64::INFINITY, f64::min),
-                        tractions.iter().copied().fold(f64::NEG_INFINITY, f64::max)
-                    )
-                }
-            ),
-            volumes,
-        ))
-    };
+                    largest / MMHG,
+                    volumes
+                        .iter()
+                        .map(|v| format!("{v:.4}"))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    site.join("; "),
+                    if tractions.is_empty() {
+                        "(none held)".to_string()
+                    } else {
+                        format!(
+                            "{:.1} to {:.1} mmHg",
+                            tractions.iter().copied().fold(f64::INFINITY, f64::min),
+                            tractions.iter().copied().fold(f64::NEG_INFINITY, f64::max)
+                        )
+                    }
+                ),
+                volumes,
+            ))
+        };
     let ledger_since = |elbow: &TissueElbow, from: usize| -> String {
         let lines = elbow.bodies.tissue.ledger.as_deref().unwrap_or(&[]);
         let total = EnergyStep::total(lines.get(from..).unwrap_or(&[]));
@@ -714,7 +724,13 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
         elbow.bodies.tissue.set_channels(Vec::new())?;
         elbow.bodies.tissue.settings.newton.force_tolerance = tight;
         elbow.bring(angle, &activations, 0.01)?;
-        let one_way = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        let one_way = reader.read(
+            &veins,
+            &binding,
+            &elbow.bodies,
+            &elbow.activations,
+            &pose(&elbow)?,
+        )?;
         let (line, first) = describe(&one_way)?;
         println!(
             "\nflexors at {level:.2}, supine, the arm hanging, {:.0} s:\n  one way: {line}",
@@ -730,7 +746,13 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
             // fibres held still, `CoupledTissue::hold`, does not converge
             // from here: 2.5 N left after 400 iterations.)
             let start = elbow.bodies.tissue.shape();
-            let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+            let reading = reader.read(
+                &veins,
+                &binding,
+                &elbow.bodies,
+                &elbow.activations,
+                &pose(&elbow)?,
+            )?;
             let mut paired: Vec<Vec<f64>> = Vec::new();
             let mut rooms: Vec<Vec<Option<f64>>> = Vec::new();
             for two_way in [false, true] {
@@ -747,7 +769,13 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                 elbow.bring(angle, &activations, 0.01)?;
                 let work = biomech::tissue::counters::snapshot().since(&before);
                 let pose_now = pose(&elbow)?;
-                let after = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose_now)?;
+                let after = reader.read(
+                    &veins,
+                    &binding,
+                    &elbow.bodies,
+                    &elbow.activations,
+                    &pose_now,
+                )?;
                 let inside = elbow.bodies.tissue.channel_readings(&pose_now)?;
                 let largest = inside.iter().map(|c| c.pressure).fold(0.0, f64::max);
                 let (line, volumes) = describe(&after)?;
@@ -842,8 +870,11 @@ fn measure_the_wall_traction_as_the_walls_cubes_shrink() -> TestResult {
         .map(str::parse)
         .collect::<Result<_, _>>()?;
     let base = TissueSurfaces::Volume.definition()?;
-    let walled: std::collections::BTreeSet<String> =
-        base.channel_walls.iter().map(|w| w.muscle.clone()).collect();
+    let walled: std::collections::BTreeSet<String> = base
+        .channel_walls
+        .iter()
+        .map(|w| w.muscle.clone())
+        .collect();
     println!("\nbodies with a wall: {walled:?}");
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let veins = VeinSet::atlas()?;
@@ -905,9 +936,11 @@ fn measure_the_wall_traction_as_the_walls_cubes_shrink() -> TestResult {
             .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), t| {
                 (lo.min(t), hi.max(t))
             });
-        let faces = walls.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), w| {
-            (lo.min(w.lowest / MMHG), hi.max(w.highest / MMHG))
-        });
+        let faces = walls
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), w| {
+                (lo.min(w.lowest / MMHG), hi.max(w.highest / MMHG))
+            });
         let held = reading
             .stations
             .1
@@ -1020,10 +1053,12 @@ fn measure_the_deep_veins_through_the_curls_angles() -> TestResult {
                 .filter(|(w, p)| w.is_some() && **p > 0.0)
                 .count();
             let hi = out.iter().copied().fold(0.0, f64::max) / MMHG;
-            let site = at_site.get(v).and_then(|&s| reading.walls[v][s]).map_or(
-                String::new(),
-                |w| format!("; at site A′ room {:.2} of the free lumen", w.room / w.free),
-            );
+            let site = at_site
+                .get(v)
+                .and_then(|&s| reading.walls[v][s])
+                .map_or(String::new(), |w| {
+                    format!("; at site A′ room {:.2} of the free lumen", w.room / w.free)
+                });
             println!(
                 "    {line}\n      {} wall stations, room {:.2} to {:.2} of the free lumen, {held} \
                  held, at up to {hi:.1} mmHg{site}",
@@ -1062,23 +1097,50 @@ fn measure_the_deep_veins_through_the_curls_angles() -> TestResult {
             started.elapsed().as_secs_f64(),
             biomech::tissue::counters::snapshot().since(&before)
         );
-        let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        let reading = reader.read(
+            &veins,
+            &binding,
+            &elbow.bodies,
+            &elbow.activations,
+            &pose(&elbow)?,
+        )?;
         report("at rest, one way", &reading)?;
         elbow.bring(angle, &curl, 0.01)?;
-        let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        let reading = reader.read(
+            &veins,
+            &binding,
+            &elbow.bodies,
+            &elbow.activations,
+            &pose(&elbow)?,
+        )?;
         report(&format!("flexors at {level:.2}, one way"), &reading)?;
         // the same step from the same shape one way, then two way (the
         // elbow's steps still creep a little; the pair shows the push alone)
         let start = elbow.bodies.tissue.shape();
         elbow.bring(angle, &curl, 0.01)?;
-        let one_way = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
-        report(&format!("flexors at {level:.2}, one way, a step on"), &one_way)?;
+        let one_way = reader.read(
+            &veins,
+            &binding,
+            &elbow.bodies,
+            &elbow.activations,
+            &pose(&elbow)?,
+        )?;
+        report(
+            &format!("flexors at {level:.2}, one way, a step on"),
+            &one_way,
+        )?;
         elbow.bodies.tissue.set_shape(&start)?;
         let (channels, _) = reader.channels(&veins, &reading)?;
         elbow.bodies.tissue.set_channels(channels)?;
         let before = biomech::tissue::counters::snapshot();
         elbow.bring(angle, &curl, 0.01)?;
-        let two_way = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        let two_way = reader.read(
+            &veins,
+            &binding,
+            &elbow.bodies,
+            &elbow.activations,
+            &pose(&elbow)?,
+        )?;
         report(
             &format!(
                 "flexors at {level:.2}, two way, the same step ({})",
@@ -1093,9 +1155,17 @@ fn measure_the_deep_veins_through_the_curls_angles() -> TestResult {
             .zip(one_way.walls.iter().flatten())
             .zip(reading.stations.1.iter().flatten())
             .filter(|(_, p)| **p > 0.0)
-            .filter_map(|((a, b), _)| Some(format!("{:+.1} %", 100.0 * (a.as_ref()?.room / b.as_ref()?.room - 1.0))))
+            .filter_map(|((a, b), _)| {
+                Some(format!(
+                    "{:+.1} %",
+                    100.0 * (a.as_ref()?.room / b.as_ref()?.room - 1.0)
+                ))
+            })
             .collect();
-        println!("    the held stations' rooms, two way against one way: {}", pushed.join(", "));
+        println!(
+            "    the held stations' rooms, two way against one way: {}",
+            pushed.join(", ")
+        );
         elbow.bodies.tissue.set_channels(Vec::new())?;
     }
     Ok(())

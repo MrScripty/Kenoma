@@ -64,16 +64,34 @@ fn tube() -> Result<TriangleMesh, Box<dyn Error>> {
         }
     }
     let ring = SEGMENTS * (LAYERS + 1);
-    let at = |side: usize, layer: usize, s: usize| (side * ring + layer * SEGMENTS + s % SEGMENTS) as u32;
+    let at = |side: usize, layer: usize, s: usize| {
+        (side * ring + layer * SEGMENTS + s % SEGMENTS) as u32
+    };
     let mut triangles = Vec::new();
     for layer in 0..LAYERS {
         for s in 0..SEGMENTS {
             // outside, normals out
-            triangles.push([at(0, layer, s), at(0, layer, s + 1), at(0, layer + 1, s + 1)]);
-            triangles.push([at(0, layer, s), at(0, layer + 1, s + 1), at(0, layer + 1, s)]);
+            triangles.push([
+                at(0, layer, s),
+                at(0, layer, s + 1),
+                at(0, layer + 1, s + 1),
+            ]);
+            triangles.push([
+                at(0, layer, s),
+                at(0, layer + 1, s + 1),
+                at(0, layer + 1, s),
+            ]);
             // the channel's wall, normals toward the axis
-            triangles.push([at(1, layer, s), at(1, layer + 1, s + 1), at(1, layer, s + 1)]);
-            triangles.push([at(1, layer, s), at(1, layer + 1, s), at(1, layer + 1, s + 1)]);
+            triangles.push([
+                at(1, layer, s),
+                at(1, layer + 1, s + 1),
+                at(1, layer, s + 1),
+            ]);
+            triangles.push([
+                at(1, layer, s),
+                at(1, layer + 1, s),
+                at(1, layer + 1, s + 1),
+            ]);
         }
     }
     for s in 0..SEGMENTS {
@@ -145,7 +163,9 @@ fn on_cubes(
             held[node][1] = true;
         }
     }
-    let bound: Vec<usize> = (0..nodes.len()).filter(|&n| held[n].iter().any(|h| *h)).collect();
+    let bound: Vec<usize> = (0..nodes.len())
+        .filter(|&n| held[n].iter().any(|h| *h))
+        .collect();
     let solid = if ties {
         solid.with_extension(Aggregation::of(&lattice, &bound)?.extension)?
     } else {
@@ -161,7 +181,10 @@ fn on_cubes(
         let normal = (b - a).cross(&(c - a));
         let radial = centre.x.hypot(centre.y);
         let side = normal.z.abs() < 0.5 * normal.norm();
-        (side && radial < 0.5 * (INNER + OUTER), side && radial > 0.5 * (INNER + OUTER))
+        (
+            side && radial < 0.5 * (INNER + OUTER),
+            side && radial > 0.5 * (INNER + OUTER),
+        )
     };
     for (index, corners) in mesh.triangles().iter().enumerate() {
         let (on_wall, outside) = wall(index);
@@ -199,8 +222,12 @@ fn on_cubes(
     let sampled = stress::sample(&solid, &x, &[0.0], None)?;
     let recoveries = [
         Recovery::new(&solid)?,
-        Recovery::with(&solid, RecoveryMethod::Average, stress::DEFAULT_TISSUE_FLOOR)?
-            .with_pressure(PressureRecovery::Average),
+        Recovery::with(
+            &solid,
+            RecoveryMethod::Average,
+            stress::DEFAULT_TISSUE_FLOOR,
+        )?
+        .with_pressure(PressureRecovery::Average),
         Recovery::with(&solid, RecoveryMethod::Patch, 0.5)?
             .with_pressure(PressureRecovery::Extended),
     ];
@@ -236,7 +263,11 @@ fn on_cubes(
             let (a2, b2) = (INNER * INNER, OUTER * OUTER);
             let exact_pressure = PRESSURE * if pressed_wall { a2 } else { b2 } / (b2 - a2);
             let side = if on_wall { 0 } else { 1 };
-            let exact = if on_wall == pressed_wall { PRESSURE } else { 0.0 };
+            let exact = if on_wall == pressed_wall {
+                PRESSURE
+            } else {
+                0.0
+            };
             let errors = [
                 traction - exact,
                 pressure - exact_pressure,
@@ -279,7 +310,11 @@ fn measure_the_traction_on_a_channels_wall_as_the_cubes_shrink() -> TestResult {
                 2e3 * INNER,
                 2e3 * OUTER,
                 1e3 * LENGTH,
-                if pressed_wall { "channel's wall" } else { "outside" },
+                if pressed_wall {
+                    "channel's wall"
+                } else {
+                    "outside"
+                },
                 if ties { "tied" } else { "free" }
             );
             println!(
@@ -411,9 +446,7 @@ mod as_a_term {
             reference
                 .iter()
                 .position(|p| {
-                    (p.x - x).abs() < 1e-12
-                        && (p.z - z).abs() < 1e-12
-                        && (p.y - SIDE).abs() < 1e-12
+                    (p.x - x).abs() < 1e-12 && (p.z - z).abs() < 1e-12 && (p.y - SIDE).abs() < 1e-12
                 })
                 .ok_or("no top node")
         };
