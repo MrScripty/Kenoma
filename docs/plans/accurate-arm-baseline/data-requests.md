@@ -332,6 +332,7 @@ Also, for section 4:
 - **Valero-Cuevas lab:** in `valerocuevas2003`, the key posture's CMC sign (Fig. 1 "extended 30°" against Table 1 "flexion 30°"); the bead positions on the thimble; the off-axis tolerance; the adductor PCSA's source.
 - **Li lab:** `li2004block`'s quadrant forces as numbers; `li2003thumbmotor`'s load point and whether its IP was braced.
 - **BHaM authors (Florida):** a per-task extract (tip and lateral pinch force with thumb angles) of `bham2025data`, as an alternative to the owner's 97.6 GB download (section 3).
+
 ### 1.R39a From R39a (the parameters of ST2 and ST3, and the bursae, `r39a-skin-fat-bursae.md`)
 
 Listed, not sent.
@@ -345,6 +346,16 @@ Listed, not sent.
 | medium | A new measurement: subcutaneous fat thickness over the elbow (olecranon, epicondyles, cubital fossa) in living young adults at 0° and 90° | An independent T-F2, now that R25b's cadaver profile becomes the geometry | R39a section 2.1 | ultrasound |
 | low | A new measurement: shear-wave elastography of the elbow's anterior and posterior fat pads in living adults at several elbow angles | The first elbow fat-pad stiffness; replaces the Hoffa analogue (`komatsu2026`) | R39a section 2.2 | ultrasound or physiotherapy groups (Kato, Komatsu) |
 | low | A new measurement: tribometer friction of human bursal wall (subacromial or olecranon, from surgery) with its PRG4 and hyaluronan content | The first measured bursa friction; replaces the synovium and sheath analogues | R39a section 3.1 | a cartilage-tribology group |
+
+### 1.R38a From R38a (the muscle model's constructed constants, `r38a-muscle-constants.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| De Ruiter CJ, De Haan A (2000). Pflugers Arch 440:163 (`deruiter2000`) | [10.1007/s004240000284](https://doi.org/10.1007/s004240000284) | The adductor pollicis's Vmax and a/F0 at 37.1, 31.4, 25.6 and 22.2 C with subjects: the in vivo temperature route that gives Vmax about 6 L0/s | R38a section 2.1 | library |
+| de Koning FL et al. (1985). Eur J Appl Physiol 54:89 (`dekoning1985`) | [10.1007/bf00426305](https://doi.org/10.1007/bf00426305) | Arm-flexion Hill constants (omega0, concavity H) for 281 young adults by sex: the one large elbow-flexor curvature | R38a section 2.3 | library |
+| Linnamo V, Strojnik V, Komi PV (2006). Eur J Appl Physiol 96:672 (`linnamo2006`) | [10.1007/s00421-005-0129-x](https://doi.org/10.1007/s00421-005-0129-x) | Elbow-flexor eccentric over isometric force at 1, 2 and 4 rad/s, 10 men | R38a section 2.4 | library |
+| Weiss JA, Gardiner JC, Bonifasi-Lista C (2002). J Biomech 35:943 (`weiss2002`) | [10.1016/S0021-9290(02)00041-6](https://doi.org/10.1016/S0021-9290(02)00041-6) | The fitted matrix coefficients of human MCL in shear: a like-for-like value for the tendon ground substance's 50 kPa | R38a section 4.2 | library |
+| Ohta M, Kanehisa H, Fukunaga T (2004) (`ohta2004`) and Kawakami-Fukunaga group biceps tendon papers | [10.7600/jspfsm1949.53.337](https://doi.org/10.7600/jspfsm1949.53.337) | The resting length of the measured distal biceps tendon and aponeurosis, to turn 10.9 mm at 80 % MVC into a strain | R38a section 3.3 | the authors |
 
 ---
 
@@ -437,6 +448,9 @@ These are free to read, but the host refused automated fetches (HAL bot protecti
 | low | Kennedy MS, Nicholson HD, Woodley SJ (2022). J Anat 240:941–958 (`kennedy2022`), Table 1 | PMC9005683 (PMC browser check) | Subacromial bursa extent: R39a's 5.6 × 6.0 cm came from a search snippet and is unverified | r39a |
 | low | Canoso JJ, Stack MT, Brandt KD (1983). Ann Rheum Dis 42:171 (`canoso1983`), full text | [10.1136/ard.42.2.171](https://doi.org/10.1136/ard.42.2.171) (PMC copy; PDF blocked) | Olecranon and prepatellar bursa surface areas from plaster casts (only ratios are in the abstract) | 14e, r39a |
 | low | van Doesburg MHM et al. (2012). J Ultrasound Med 31:1091 | [10.7863/jum.2012.31.7.1091](https://doi.org/10.7863/jum.2012.31.7.1091) | Healthy controls' sliding of the carpal tunnel's connective tissue relative to the tendon (a gliding analogue) | r39a |
+| high | Wilkie DR (1949). J Physiol 110:249 (`wilkie1949`), PMC scan | PMC1392741 (https://pmc.ncbi.nlm.nih.gov/articles/PMC1392741/; proof-of-work page to our tools) | The human elbow flexors' Hill constants (a/P0, Vmax): the classic arm force-velocity curve, still unread | R38a section 2.3 |
+| medium | Linari M et al. (2004). J Physiol 554:335 (`linari2004`); Lee HD, Herzog W (2002). J Physiol 545:321 (`leeherzog2002`) | PMC1664769; PMC2290659 | Steady lengthening force over isometric in human fibres by type; stimulated adductor pollicis force during and after stretch | R38a section 2.4 |
+| medium | Lacourpaille L et al. (2012) Physiol Meas 33:N19; Hug F et al. (2015) Exerc Sport Sci Rev; Ates F et al. (2015); Nordez A, Hug F (2010), HAL deposits | hal.science (Anubis bot check to our tools) | Resting shear moduli of triceps, brachioradialis and hand muscles by supersonic imaging | R38a section 4.1 |
 
 ---
 
@@ -520,6 +534,9 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 | low | Barbič group (USC) | Data size of `usc-handmri`; whether Zheng 2022's segmented muscles, tendons and ligaments can be released | In vivo thenar geometry | R28a |
 | medium | Massy-Westropp et al., authors of `massywestropp2023` | The pinch gauge used (make, jaw thickness and shape) | Like-for-like pinch contact (the model's jaws have no thickness) | hand H2g |
 | low | Cho SY et al., authors of `cho2026himdna` | Which hand (dominant or not, right or left) Table 2 reports, and the index's start angle | The pooled index-abduction target | hand H2g |
+| medium | Lieber RL (UCSD), for `loren1995` | Donor age and sex, and per-specimen strain and modulus at P0 for the five wrist tendons | The model's forearm tendon strains rest on its means; demographics are missing from the paper | R38a section 3.1 |
+| low | Grinspan GA, Benech N, authors of `grinspan2023` | Per-subject relaxed longitudinal shear moduli of biceps, brachialis and brachioradialis | The brachialis's ground-substance modulus (7.69 kPa pooled) on individual data | R38a section 4.1 |
+| low | Lake SP (Soslowsky lab), for `lake2009`, `lake2010` and the 2016-2017 shear papers | Tabulated supraspinatus tendon moduli and shear moduli | The cuff tendons' stiffness and a tendon matrix shear modulus | R38a sections 3.3, 4.2 |
 
 Authors who are also listed in section 1 as a route to a paper copy (Hughes group for Langenderfer, Gordon group for Ocran, Kanehisa lab for Yoshitake, Herbert group for Hodges, Flynn and Taberner at Auckland, the Weiss lab for Bonifasi-Lista) are not repeated here.
 
@@ -536,6 +553,8 @@ Nothing found in the literature for these. Each line names the report with the p
 | high | Longitudinal ultrasound speckle tracking of biceps sliding over brachialis: passive flexion 20–120° at 10 and 60°/s, forearm rotation at 100° and 160°, selective NMES of biceps; 10–15 adults of both sexes; repeat for brachioradialis beside brachialis | R14i section 6 item 1; R13c section 8 |
 | high | Regional fascicle lengths of the triceps medial head (proximal-septal, superficial distal, deep distal) by extended-field-of-view ultrasound, Nelson 2016 protocol at three sites; and of brachialis (SH, DH, distal DH) | R14a "What to measure" item 4; R13a "What to measure" item 1 |
 | high | Fascia prestrain: 5 mm dot grid on brachial fascia in fresh-frozen arms, stereo DIC, then incision; ideally after pressurising the compartment to 8 mmHg | R14g2 section 3 |
+| high | In vivo strain at maximal contraction of the forearm tendons (FCR, FCU, ECRB, ECRL, ECU, FDS, FDP), brachialis and the rotator cuff, by ultrasound junction tracking with resting tendon-plus-aponeurosis length, as `murata2008` and `calkins2026` did for triceps and biceps | R38a section 3 |
+| medium | Stimulated elbow-flexor force-velocity at 37 C with ultrasound fascicle velocity of biceps and brachialis (concentric and eccentric): a whole-muscle Vmax per L0, curvature and eccentric plateau of an arm muscle | R38a section 2 |
 | high | Adult annular-ligament pull-out (pull-through) test: fresh-frozen adult elbows stripped to the proximal radio-ulnar joint, the ulna potted, the radius pulled distally along its axis at 0, 45 and 90° of flexion and in three rotations, force against displacement to the ligament's slip or failure, before and after cutting the quadrate ligament; with the annular ligament's thickness and the radial head's bevel measured on each. No adult test exists (R16, R18d, joint rounds 11 and 12; one web search 2026-11-19 found only the 3-year-old's elbows of `meadows2024`, 20–31 N at 2.6–4.6 mm). It would replace the derived 30.7 N/mm annular capture of `ForearmPaths::RESTRAINED`, the model's default since joint round 12 (added 2026-11-19) | jr11, jr12 |
 | high | Elbow-flexor load sharing at the curl's posture: fine-wire brachialis with surface biceps (both heads) and brachioradialis, and shear-wave elastography of all three, in the same people; holding 1, 2 and 3 kg in the hand at elbow 90 and 110 deg, forearm supinated, neutral and pronated, shoulder at 0 deg; the forearm's rotation moment recorded; 15–20 adults of both sexes. Settles the EMG–elastography disagreement (brachioradialis quiet by EMG, stiff by SWE in supination) and gives windows at the curl's own posture. Listed, not sent | R35a section 6 |
 | medium | Elbow cartilage indentation at stated loading times: trochlea, trochlear notch, capitellum and radial head of fresh adult elbows, indentation at 0.1 s and 1 s and creep to equilibrium, with permeability and thickness at each site, donors' age and sex recorded. Listed, not sent | R40a A.5 |
