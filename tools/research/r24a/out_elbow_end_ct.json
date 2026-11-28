@@ -1,0 +1,217 @@
+{
+ "arms": [
+  {
+   "anterior_vs_image_deg": 8.773618933460163,
+   "axis_lengths": {
+    "radius_head_top_to_styloid": 224.35790369022976,
+    "ulna_olecranon_to_styloid": 249.39206067583783
+   },
+   "coronoid_beyond_head_top_on_ulna_axis": -1.2821247639153088,
+   "coronoid_level_jr13_rule": -0.7657028856253305,
+   "coronoid_tip_angle_deg": 21.558882302942056,
+   "coronoid_tip_from_flexion_axis": 14.75609270747983,
+   "counts": {
+    "humerus_articular": 9542,
+    "radius": 38780,
+    "ulna": 57542
+   },
+   "distal_ends_z": {
+    "radius": 259,
+    "ulna": 262
+   },
+   "distal_usable": false,
+   "flexion_axis_level": -13.698122724822326,
+   "flexion_axis_rms_mm": 1.4180463561720593,
+   "flexion_axis_to_forearm_axis_deg": 88.97147665704267,
+   "levels_from_radial_head_top": {
+    "coronoid_tip": -0.20025541685311055,
+    "olecranon_tip": -25.96884947032231,
+    "radial_styloid_tip": 224.35790369022976,
+    "radius_rim": 222.08574434230636,
+    "ulnar_dome": 223.4232112055155,
+    "ulnar_styloid_tip": 223.4232112055155
+   },
+   "meta": "M, 65 y, 162.6 cm",
+   "name": "MULTIS 005",
+   "notch_arc_deg": 171.71249237308874,
+   "notch_floor_radius": 9.4821195872122,
+   "notch_tip_to_tip_mm": 27.732972549268073,
+   "olecranon_beyond_head_top_on_ulna_axis": 28.54128525680278,
+   "olecranon_tip_angle_deg": -146.66240184740732,
+   "olecranon_tip_from_flexion_axis": 14.271886965616286,
+   "olecranon_to_coronoid_mm": 29.709987579415042,
+   "radial_head_top_from_flexion_axis": 16.4375221028155,
+   "radius_m1_chord": 225.84157171393667,
+   "radius_m1_extent": 225.36885860118264,
+   "rotation_proxy_deg": 19.641559204156717,
+   "trochlear_groove_radius": 9.334375122617086,
+   "ulna_m1_chord": 250.71141703217177,
+   "ulna_m1_extent": 250.56591547515796,
+   "wrist_components_voxels": [
+    85525,
+    47666
+   ],
+   "wrist_slab_z": [
+    240,
+    344
+   ]
+  },
+  {
+   "anterior_vs_image_deg": 34.8560563640781,
+   "axis_lengths": {
+    "radius_head_top_to_styloid": 222.04387189679454,
+    "ulna_olecranon_to_styloid": 250.38220903188693
+   },
+   "coronoid_beyond_head_top_on_ulna_axis": -2.7497629975971303,
+   "coronoid_level_jr13_rule": -2.3534400741388026,
+   "coronoid_tip_angle_deg": 22.140972101989338,
+   "coronoid_tip_from_flexion_axis": 15.198800139574983,
+   "counts": {
+    "humerus_articular": 4973,
+    "radius": 32752,
+    "ulna": 46733
+   },
+   "distal_ends_z": {
+    "radius": 292,
+    "ulna": 291
+   },
+   "distal_usable": false,
+   "flexion_axis_level": -15.571627192728158,
+   "flexion_axis_rms_mm": 1.2202594136764877,
+   "flexion_axis_to_forearm_axis_deg": 89.26393411164557,
+   "levels_from_radial_head_top": {
+    "coronoid_tip": -1.7153752097524375,
+    "olecranon_tip": -29.77468294237923,
+    "radial_styloid_tip": 222.04387189679454,
+    "radius_rim": 218.45451151429768,
+    "ulnar_dome": 220.6075260895077,
+    "ulnar_styloid_tip": 220.6075260895077
+   },
+   "meta": "M, 55 y, 177.8 cm",
+   "name": "MULTIS 006",
+   "notch_arc_deg": 174.53638945966603,
+   "notch_floor_radius": 11.152701466687594,
+   "notch_tip_to_tip_mm": 28.544475904188097,
+   "olecranon_beyond_head_top_on_ulna_axis": 32.2856182466179,
+   "olecranon_tip_angle_deg": -140.4765664852149,
+   "olecranon_tip_from_flexion_axis": 18.002979092867072,
+   "olecranon_to_coronoid_mm": 33.67581732875996,
+   "radial_head_top_from_flexion_axis": 16.527661990232573,
+   "radius_m1_chord": 225.3973153689795,
+   "radius_m1_extent": 225.08249504530013,
+   "rotation_proxy_deg": 51.79332697677643,
+   "trochlear_groove_radius": 10.524378694682532,
+   "ulna_m1_chord": 251.76839481310995,
+   "ulna_m1_extent": 251.7495082321635,
+   "wrist_components_voxels": [
+    59380,
+    36199
+   ],
+   "wrist_slab_z": [
+    275,
+    384
+   ]
+  },
+  {
+   "anterior_vs_image_deg": 46.75751520837559,
+   "axis_lengths": {
+    "radius_head_top_to_styloid": 219.62577809090058,
+    "ulna_olecranon_to_styloid": 234.91159972398313
+   },
+   "coronoid_beyond_head_top_on_ulna_axis": 0.22019478404746237,
+   "coronoid_level_jr13_rule": -2.1706761183814933,
+   "coronoid_tip_angle_deg": 18.57775292929761,
+   "coronoid_tip_from_flexion_axis": 13.416673434684368,
+   "counts": {
+    "humerus_articular": 7479,
+    "radius": 42620,
+    "ulna": 48805
+   },
+   "distal_ends_z": {
+    "radius": 287,
+    "ulna": 294
+   },
+   "distal_usable": false,
+   "flexion_axis_level": -11.185320911429073,
+   "flexion_axis_rms_mm": 1.3700351993088447,
+   "flexion_axis_to_forearm_axis_deg": 81.76920893487146,
+   "levels_from_radial_head_top": {
+    "coronoid_tip": 0.22480778349245156,
+    "olecranon_tip": -25.45189252512654,
+    "radial_styloid_tip": 219.62577809090058,
+    "radius_rim": 209.3533907035702,
+    "ulnar_dome": 209.4597071988566,
+    "ulnar_styloid_tip": 209.4597071988566
+   },
+   "meta": "F, 55 y, 157.5 cm",
+   "name": "MULTIS 007",
+   "notch_arc_deg": 189.77660932809613,
+   "notch_floor_radius": 7.5801383424949025,
+   "notch_tip_to_tip_mm": 21.826497134740904,
+   "olecranon_beyond_head_top_on_ulna_axis": 26.405774276101,
+   "olecranon_tip_angle_deg": -148.83138205600926,
+   "olecranon_tip_from_flexion_axis": 14.117500981968883,
+   "olecranon_to_coronoid_mm": 28.49335560493274,
+   "radial_head_top_from_flexion_axis": 11.971719320966775,
+   "radius_m1_chord": 222.69906201484108,
+   "radius_m1_extent": 221.9313573560927,
+   "rotation_proxy_deg": 64.5072826100026,
+   "trochlear_groove_radius": 7.784867378084522,
+   "ulna_m1_chord": 235.43822879136684,
+   "ulna_m1_extent": 235.11496174861537,
+   "wrist_components_voxels": [
+    104616,
+    39550
+   ],
+   "wrist_slab_z": [
+    265,
+    369
+   ]
+  },
+  {
+   "anterior_vs_image_deg": 9.146569198119005,
+   "axis_lengths": {
+    "radius_head_top_to_styloid": 234.16357894874773,
+    "ulna_olecranon_to_styloid": 254.24000549405457
+   },
+   "coronoid_beyond_head_top_on_ulna_axis": 1.0749892359413642,
+   "coronoid_level_jr13_rule": 0.6860708134338438,
+   "coronoid_tip_angle_deg": 40.975144090899896,
+   "coronoid_tip_from_flexion_axis": 13.415948180237491,
+   "counts": {
+    "humerus_articular": 15141,
+    "radius": 365671,
+    "ulna": 349297
+   },
+   "distal_usable": true,
+   "flexion_axis_level": -12.378365118235138,
+   "flexion_axis_rms_mm": 0.7514806210885424,
+   "flexion_axis_to_forearm_axis_deg": 79.84075941165814,
+   "levels_from_radial_head_top": {
+    "coronoid_tip": 1.1464829442317068,
+    "olecranon_tip": -21.18103110387483,
+    "radial_styloid_tip": 234.16357894874773,
+    "radius_rim": 228.6950232987224,
+    "ulnar_dome": 233.05897439017974,
+    "ulnar_styloid_tip": 233.05897439017974
+   },
+   "meta": "M, 22 y, 172.8 cm (nagaoka2002)",
+   "name": "atlas (seated)",
+   "notch_arc_deg": 187.28422112525928,
+   "notch_floor_radius": 9.62240528301452,
+   "notch_tip_to_tip_mm": 25.560444874728802,
+   "olecranon_beyond_head_top_on_ulna_axis": 22.85890681915123,
+   "olecranon_tip_angle_deg": -136.2598934970622,
+   "olecranon_tip_from_flexion_axis": 16.62527526089772,
+   "olecranon_to_coronoid_mm": 30.18490119233258,
+   "radial_head_top_from_flexion_axis": 16.635355106636414,
+   "radius_m1_chord": 238.4266741919939,
+   "radius_m1_extent": 237.4873560311355,
+   "rotation_proxy_deg": 18.058396738018054,
+   "trochlear_groove_radius": 8.314991715051297,
+   "ulna_m1_chord": 255.25047795574113,
+   "ulna_m1_extent": 255.0844686669152
+  }
+ ],
+ "note": "written by elbow_end_ct.py; mm"
+}
