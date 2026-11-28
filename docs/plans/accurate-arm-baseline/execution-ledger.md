@@ -3094,6 +3094,7 @@ Report: `reports/r40a-cartilage-veins.md`. Branch `worktree-agent-a21ecd00667d05
 - **Registry:** 10 new sources in `reference/sources/r40a.toml`; `schenck1994`'s notes updated (`joints.toml`).
 - **Gaps:** notes on ranks 9 and 22. **Data requests:** `data-requests.md` section 1.R40a, two rows in section 4 and two in section 5.
 - **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck and workspace tests.
+
 ## 2026-11-28 — R41a: the thenar and hypothenar muscles' living size, the thumb's strength by direction, where the thumb's deficit lies
 
 Research lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a4dcaf6d425c11f42` from `d20fc846`. Report: `reports/r41a-hand-sizes.md`. One helper (in-vivo and cadaver sizes).

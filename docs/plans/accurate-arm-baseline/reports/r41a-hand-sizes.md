@@ -299,7 +299,7 @@ Checked through Kaggle's public, unauthenticated API (`tools/research/r41a/bham_
 - `python3 -I tools/research/r41a/r41a_ip_force.py`: the replica and its what-ifs (sections 3.2–3.3).
 - `python3 -I tools/research/r41a/r41a_sizes.py`: the size table (section 1.4).
 - `python3 -I tools/research/r41a/bham_listing.py`: the BHaM listing (section 4).
-- `python3 tools/book/sources.py check` and `mdbook build book`: results in the ledger entry.
+- After merging the working branch (`cb33af76`): `python3 tools/book/sources.py check` 2,356 sources ok; `sources.py render` ok; `mdbook build book` built (search-index size warning only).
 - **The full book build (`./book/build.sh`) and labcheck were NOT run.** No cargo, no workspace tests, no simulation. No Rust, spec, register, book chapter or proof file was changed.
 - Downloads: `local/research-data/r41a/kuxhaus2005/` (author PDF) and the helper's `local/research-data/r41a-helper/` (git-ignored). Nothing was run inside them; scripts live in `tools/research/r41a/`.
 
