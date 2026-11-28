@@ -92,13 +92,14 @@ Segmenting the arm afresh from open imaging of many people, with a pipeline anyo
 
 ## Checking against imaging: begun (28 November 2026)
 
-The aim is to hold the whole arm against measured images: CT and MRI of bone and muscle shapes, volumes, lengths and cross-sections, and four-dimensional CT of joints in motion. Three comparisons have been made.
+The aim is to hold the whole arm against measured images: CT and MRI of bone and muscle shapes, volumes, lengths and cross-sections, and four-dimensional CT of joints in motion. Four comparisons have been made.
 
 - **The wrist bones.** Four-dimensional CT of living wrists ([Andreassen et al. 2026](../appendix/sources.md#andreassen2026)) gave the measured coupling of the first row of wrist bones and the gaps between them; the atlas's wrist bones were seated on the radius again, together with an ulna shortened and seated by one weighted fit of every measured relation, and 15 of the 17 gaps lie within the measured range ([The wrist as two rows of bones](carpus.md)).
 - **The muscles.** The atlas's elbow muscles were compared with MRI and cadaver measurements of volume, largest cross-section and length. Volumes lie within the wide spread of a mixed group of men and women; the shares of the elbow's set are sharper and showed the atlas's biceps too large and brachialis too small, so both arms now take the measured shares; the atlas biceps's largest cross-section is 2.7 standard deviations above [Kobayashi et al. 2026](../appendix/sources.md#kobayashi2026)'s mean ([The whole arm in three dimensions](whole-arm-3d.md)).
 - **The long bones.** Their cortical walls, sections and lengths were compared with CT of nine donated arms ([MULTIS](../appendix/sources.md#multis-simtk)): the atlas's forearm bones are 17 to 22 % smaller in section at mid-length than the donors' mean, at about their mean length, and the model's bone walls are the donors' measured ones ([How much does a bone bend?](bone-bending.md)).
+- **The long bones' shapes.** A mean humerus, ulna and radius, with their main modes of variation, were built from the same nine arms' CT; the atlas bones are 4.4 to 4.7 % shorter than the mean bones. The model still uses the atlas bones: the swap is staged, not made ([Bones from CT scans](bone-shapes.md)).
 
-Not yet compared: the bones' shapes against CT of many people, the cross-sections of the forearm's muscles, the joints' motion other than the wrist's first row, and the shoulder.
+Not yet compared: the cross-sections of the forearm's muscles, the joints' motion other than the wrist's first row, and the shoulder.
 
 ## Try it
 

@@ -82,6 +82,7 @@
 - [Tissue that loses energy](solving/damping.md)
 - [Keeping the books on energy](solving/energy-ledger.md)
 - [How the simulator is checked](solving/trust.md)
+- [When two runs disagree](solving/two-runs.md)
 - [Fast methods and what they converge to](solving/fast-methods.md)
 
 # Surfaces, sheets and tendons
@@ -123,6 +124,7 @@
 - [The moving shoulder girdle](arm/shoulder-girdle.md)
 - [Fitting the arm to a person](arm/scaling.md)
 - [One muscle, many people](arm/shape-variation.md)
+- [Bones from CT scans: one bone, many people](arm/bone-shapes.md)
 - [How much does a bone bend?](arm/bone-bending.md)
 - [Nerves that slide](arm/nerves.md)
 - [Arteries and veins](arm/vessels.md)

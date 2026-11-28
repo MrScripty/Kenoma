@@ -2104,7 +2104,6 @@ Every number below was copied from a merged report, not re-measured (the lane ru
 - **Glossary added:** `solving.md` free tendon, musculotendinous junction, tendon line; `muscle.md` operating range; `interfaces.md` pair law, zone (of an interface); `accuracy.md` cubes of a body's own; `arm.md` channel (of a vein), ground (of a nerve's bed), ground offset, Lamé's solution, tied node. Not added: local refinement (not used); Richardson extrapolation (already there).
 - **Not written:** R26b's "Why ulnar deviation is weak in the model" box (not in W4's brief; `garland2018` and `loren1996` are now registered, so it could be); R26a's "Why a PCSA from MRI is not a cadaver PCSA" box; carpus round 4's ECU leverage section.
 
-
 ## From R34a (`reports/r34a-traction-recovery.md`): stress at a body's surface
 
 New section "Stress at a body's surface (pending implementation)" in `accuracy/stress.md`. Its numbers:
@@ -2157,3 +2156,133 @@ Book lane W5 (2026-11-28, `reports/book-w5-editorial.md`). **No number was re-me
 **Checked, nothing to apply**
 - Solver round P20: no chapter quotes P19's or P20's reproducibility or stopping figures, so nothing was replaced. Adding them waits for a run on the present model; the report asks for a re-measure on the book's base.
 - Soft-tissue round ST1, vessels round 5 with nerves round 4, and hand round H2g: their chapters are W4's and W2's.
+
+## From B3 (the wrist's ulnar side; when two runs disagree; `reports/book-b3-wrist-trust.md`)
+
+Book lane B3 (2026-11-28). **No number was re-measured or recomputed.** Each is copied from the merged report named, so that a later pass can pin it with a chapter-number test.
+
+**`arm/carpus.md`, new section "The little-finger side of the wrist"**
+- ECU groove: one o'clock in 4 wrists, two o'clock in 2 (`nemeth2015`); 40° derived as (4 × 30 + 2 × 60)/6; subsheath 0.5–10.7 mm above the styloid's tip (`shoap2024`). Source: `carpus-round4.md` §1.2, §2.2.
+- ECU deviation lever at the neutral forearm: model 20.2 mm; `garland2018` 23.7 (3.3), 10 arms, 8 F 2 M, 49.7 y, −1.1 SD; `nichols2015` about 17.5–19.5 mm, 8 arms, 4 M 4 F, 62.3 y; `loren1996` 28 mm neutral, peak 29.3; pooled about 22.8 mm (judgement); range 17.5–29.3 mm. Source: `carpus-round4.md` summary, §1.1. Extension lever 5.3 mm against 4.0 (0.9): §3.
+- Rotation trend: model −2.9 mm, `loren1996` +7.2 mm; gap 10.1 mm (derived). Source: `carpus-round4.md` §3; `r30a-wrist-ulnar.md` §2.4. Test `carpus_round4::ecu_deviation_moment_arm_as_the_forearm_turns_compared_with_loren_1996` (fails).
+- Geometry: held point 7.5 mm from the axis; the hand turns about 162° round it; Loren 28 / 28.2 / 21 mm. Source: `r30a-wrist-ulnar.md` §2.4.
+- `lee2009ecu`: 40 wrists, 20 volunteers, 13 F 7 M, 22.3 y; −1.19 (1.67), −0.57 (1.72), +1.46 (2.03) mm; 2.65 mm (derived). Source: `r30a-wrist-ulnar.md` §2.2 and summary.
+- DRUJ glide 2.2–4.4 mm (`li2026druj`, `matsuki2010`, `wijffels2016` 0.25 widths, about 4.4 mm derived); `inoue2025ecu` 8 arms. Source: `r30a-wrist-ulnar.md` §2.3.
+- FCU pooled levers (derived): sweep mean 13.15 mm (total SD 4.70), model 11.0, −0.46 SD; neutral wrist 18.5 mm (Loren 23.0 n 5, Brand 16.5 n 11), model 13.9 (R26b); flexion 11.56 mm (2.51) from 11.3 / 10.6 / 14.0, model 14.1, +1.0 SD. Source: `r30a-wrist-ulnar.md` §1.1.
+- FCU curve: Loren peak 27.5 mm at 9° radial; zero at 21.4° ulnar (derived); Loren 5.4 mm at 20° ulnar; model 13.9 / 14.0 / −5 mm at 0 / 20 / 28°. Source: `r30a-wrist-ulnar.md` §1.1. `okeefe2013` 9 wrists: §1.2.
+- Strength: model 7.0 N·m at 20° ulnar, −1.13 SD against `delp1996` 9.5 (2.2), 10 men; the ECU groove moved it by 0.05 N·m. Source: `carpus-round4.md` §4; test `atlas_forearm::wrist_strength_compared_with_measurements` (fails).
+- Delp's protocol (R30a's re-read; palm down judged): 9.1 N·m at the neutral wrist, 2.8 N·m at full ulnar deviation (35°), mean limits 29° radial and 35° ulnar; model thumb-up at the neutral wrist 5.25 N·m (R26b), −1.75 SD (derived); pronation range end +76.9°, 13° short of 90°; ECU 16.5 mm pronated against Loren's 28.2. Source: `r30a-wrist-ulnar.md` §4.1, §4.3.
+- CT bias (closest-surface gap, 18 pairs including the DRUJ): built model 14 of 18 inside the raw windows, 3 of 18 inside the corrected; carpus re-seated alone 10 of 18; moves up to 4.5 mm (pisiform), 3.2 (trapezium), 2.6 (hamate). Source: `joint-round19.md` §1.3 and summary. Joint round 20's windows (unmerged) are described without numbers.
+
+**`solving/two-runs.md`, new page.** Every number is a report value, measured at `af85a62f` or earlier. Re-measure on the book's base before pinning.
+- Search stops: median 52 mN unbalanced over the first 12 steps (no fascia); 10× tighter 1.7 mN; 261 → 415 iterations; about 1 × 10⁻³° from the converged path at step 12. Source: `p20-solver-band.md` summary, §2.
+- Perturbation table: `n1` 0.283° / 1.111 N·m / 33.4 N / 0.027; `n2` 0.197° / 0.242 / 13.1 / 0.015; `n3` 0.443° / 0.446 / 16.7 / 0.054; old default up to 0.567° (`d2`). Source: `p20-solver-band.md` summary.
+- Setup differs by 3–4 mN·m at t = 0; 0.01–0.07 N·m until about 0.35 s. Source: summary, §4.
+- Long head 34–38 N (new runs), 22 / 40 / 27 N (old); brachialis 166–186 N; split from 0.85 s. Source: summary, §4.
+- Stale recording: up to 0.88°, 0.60 N·m, 52.6 N. Source: summary.
+- Envelope: under 0.03° and 0.08 N·m before 0.45 s; up to 0.07° and 0.2 N·m in the move; up to 0.44° (1.35 s), 0.45 N·m, 23.5 N and 0.054 in 1.0–1.7 s; spike of 1.1 N·m / 38 N at 0.85 s; end 0.11°, 0.08 N·m, 20.9 N. Source: summary, §3.
+- Band: floor 0.13°, 1.1 % of the peak moment, 4.6 N, 0.012 activation; end window 0.024° and 0.139 N·m; means agree to ±0.012° and ±0.07 N·m; leave-one-out 125 / 68 / 39 / 23 at margins 0 / 1 / 3 / 6; 6–8 runs needed (judgement). Source: summary, §5.
+- `predict-carry` (`pc1`): iterations 7,206 against 11,137 (10,267–12,439), 0.65; assemblies 8,010 / 11,893, 0.67; trials 12,773 / 23,717, 0.54; factorisations 15,134 / 24,007, 0.63; largest difference 0.198°, 0.174 N·m, 12.1 N; end +0.008°, +0.050 N·m; 26 frame-quantities outside at margin 1 (the long head in 14 frames, 1.05–1.2 s, by up to 4.8 N; 11 activations; the angle at 0.90 s by 0.046°); leave-one-out 31–70 against 4–48. Source: summary. P19's 0.65 over two pairs: `p19-solver-cost.md` summary.
+- Wall time 3,510 s against 4,781 s at the same setting, 0.73; default iterations ±10 %. Source: `p20-solver-band.md` summary.
+- About ±10 N for one run's muscle pulls (judgement). Source: §6.
+
+**Jargon defined at first use (no numbers):** `skeleton/scaling.md` dual-energy X-ray absorptiometry; `solving/fast-methods.md` quasi-Newton; `solving/multigrid.md` algebraic and geometric multigrid; `arm/nerves.md` tether. Glossary: 11 terms in `glossary/solving.md`, 1 in `skeleton.md`, 2 in `arm.md`.
+
+## From B2 (the one-dimensional muscle chapters; `reports/book-b2-muscle.md`)
+
+Book lane B2 (2026-11-28). **No number was re-measured or recomputed.** Each number below is copied from the report named. Chapter arithmetic on quoted numbers is marked so. Nothing here changes the model: every new value is a proposal ("planned").
+
+**`muscle/force-length.md`, "Research update: which passive curve?"** (`r29a-passive-muscle.md` sections 1.1–1.3, 5)
+- Model curve: strain at F0 0.6, shape 4, 1.8 % of F0 at l = 1, rate 4/0.6 = 6.67.
+- `persad2021` (gracilis, 11 patients, 10 M 1 F, 33 ± 12 y): f = exp(−9.86 + 19.77 (l − 1)); F0 at l = 1.50, strain 0.50 (derived); 5e-5 vs 0.018 at l = 1; 0.0027 vs 0.069 at l = 1.2; measured to l = 1.34; model's long muscles reach 1.37–1.40.
+- Muscle-strain reading: 15 % → 59 %, stress ×17.4, rate 6.49 vs 6.67 (derived).
+- Sarcomeres stretch 12 % while the muscle lengthens 44 % of fibre length (section 1.3).
+- `debruin2014` FCU (10 controls, 3 M 7 F, 21–62 y, 20 °C): slack 2.44 ± 0.06 µm (fibres), 2.49 ± 0.05 µm (fascicles).
+- `bindermarkey2021` (80 papers, 28 human data sets): muscle:fascicle 7.17, muscle:fibre 2.10 (Table 5).
+- Biceps conflict: 3.53 µm at 25° (`adkins2021pnas`, 7 arms); slack angle 95° (`lacourpaille2013`, 10 men); onset near l ≈ 1.0 (derived, section 1.3).
+- Elbow predictions (pointer to `joints/passive-elbow.md`): 2.66 N·m/rad (+4.7 SD), 0.29 (−2.2 SD); unmeasured strain 0.8–1.0 not to be chosen.
+
+**`muscle/tendon.md`, "Research update: the model's tendon slack lengths"** (`r29b-slack-lengths.md`)
+- Definition: tss = l_path(pose) − √((n L0)² − (L0 sin α)²) (section 1.1).
+- Path / model tss / `murray2000` Table 2 tendon, shoulder 0, elbow 10° (section 1.2): long triceps 248 / 154 / 217 ± 29 (9); lateral 158 / 95 / 187 ± 18 (8); biceps long 361 / 215 / 229 ± 16 (6); brachialis 123 / 20 / 116 ± 13 (9); brachioradialis 315 / 79 / 169 ± 17 (10); brachialis fibres at 0.18 if Murray's tendon were taken.
+- Operating lengths (sections 3.1–3.4, 5): triceps 0.75 → 0.789 at 10° (2.131 µm pooled over 6 cadavers: `murray2000` 5 × 2.13, `kleinbreteler1996` via `veeger2024-4tu` 1 × 2.135, 57 y); tss shorten ≈ 5.4 / 3.6 / 3.4 mm; biceps 1.23 at 10° → 1.307 at 25°, shoulder abducted 85° (3.53 µm; `adkins2021pnas` 3.59 × 7, 5 M 2 F, 59 ± 10 y; `sanchez2015` 3.10 × 1); brachioradialis 1.40 → 1.42 (3.83 µm; `lieber2005br` 3.90 × 8, `murray2005isb` 3.78 ± 0.27 × 11); brachialis 1.23 calibrated, unchanged.
+- Correction: triceps 2.1 µm measured (2.13 µm, `murray2000` Fig. 2B), not assumed (section 7).
+- Living vs cadaver flexors: ratios 1.09–1.30 (section 3.3); triceps sensitivities ×1.09 and ×1.25.
+- Predictions, persad curve, hinge × 0.894 (section 4.1): today 60.6° (−1.24) / 0.29 (−2.27); triceps 0.789: 54.1° (−1.89) / 0.40 (−1.95); + biceps 1.307: 55.1° (−1.79) / 0.44 (−1.83); margin 0.05–0.17 SD; living-length sensitivities 0.62–1.39 N·m/rad, rest 42° or below (−3.1 SD).
+- Fascicle shares (section 2.2): lateral triceps fascicles 15.3 mm over 80° → 25° (`nelson2016`, 11 adults) against the model path's 20.4 mm, share ≈ 0.75 (derived); brachialis 0.65 (`thom2017`, 15 adults).
+
+**`muscle/load-sharing.md`, "Research update: how living flexors share a held load"** (`r35a-flexor-sharing.md`, `p20-solver-band.md`)
+- Curl end activations BL 0.312, BS 0.268, BA 0.670, BR 0.460; BA/BL 2.15, BR/BL 1.47 (R35a section 0, from tissue round 19's default curl as tabulated in tissue round 20's report).
+- `naito1998` (9: 6 M 3 F, 22–34 y), 90°, 7.2 N·m: supine BL 41.3, BS 23.8, BA 35.0, BR 11.3 %Max (BA/BL 0.85, BR/BL 0.27); prone 4.9, 3.4, 42.6, 17.9 (8.8, 3.7); windows BA/BL 0.30–1.20, BR/BL 0.04–0.58 (R35a section 1.2).
+- `grinspan2023` (13 M): BA plateau by ≈ 14 % MVC; biceps above ≈ 11 % MVC; ICC 0.89–0.97 (sections 1.3, 3.1).
+- `vanwijk2011` R² 0.0009 (BL) to 0.30 (BR); `gastaldi2021` biceps over-estimate up to 0.23 at 4 kg (section 2).
+- Power-law ratios with BR/BL k-ratio 1.47: p = 2, 3, 4, 10 → 1.47, 1.21, 1.14, 1.04; min/max → 1 (section 3.2, T1).
+- P20: activations differ ≤ 0.054; BL end pull 22–40 N; BA 166–186 N; end moments ±0.07 N·m; perturbation 10⁻⁵–10⁻⁶ (P20 summary; R35a section 3.1).
+- Press: 90.5 N, biceps pull 108.5 → 30.8 N (−72 %), lever 32.9 → 20.4 mm (`tissue-round18-volume.md` 2.3 via R35a section 4); `siebert2018` −4.8 ± 7.0 % under 108 N, 15 young men; rat to −12.8 / −14.1 % (`siebert2014`, `siebert2016`).
+- T3 expectation: 0.33 at 10 % MVC against 0.05 ± 0.08 (R35a section 3.2).
+
+**`muscle/moment-arms.md`, "Research update: where a muscle is held decides which way it turns"** (`tissue-round20-ecrb.md`, unmerged branch `worktree-agent-aa5504e69adbc1923`, sections 2.1–2.4; **re-check against the merged report when it lands**)
+- `ettema1998` ECRB ranges 0.7–13.9 / 1.3–17.0 / 3.4–19.7 mm at 60 / 85 / 110°; line model +6.4 / +13.1 / +17.7 mm.
+- Round 19's body −10.7 mm at 60°; atlas binding over 31 mm; pull 10–12 mm behind the axis.
+- `bernholt2020` (10 male arms): ECRB footprint from the epicondyle (5.5 mm anterior) to 20.7 mm distal, 18.2 mm anterior.
+- Tendon of origin 12.6–12.9 mm; levers +4.2 / +4.9 / +4.7 mm; test `the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do` (passes on the branch).
+
+**Corrections elsewhere** (R29b section 7): `joints/passive-elbow.md` (stiffness-share table and the triceps paragraph), `accuracy/disagreements.md` (the stiffness item's cause), `muscle/whole-arm-1d.md` (the "assumed value" bullet) now say the 2.1 µm was measured in cadavers and only the 10° was assumed. `passive-elbow.md` adds R29b's 0.789 and its 0.05–0.17 SD margin.
+
+**Glossary added** (`glossary/muscle.md`): fine-wire EMG, hinge reading, intraclass correlation, laser diffraction, maximal voluntary contraction (MVC), normalised EMG (% MVC), operating length, power-law cost, shear-wave elastography, tendon of origin, transverse loading.
+
+## From B1 (book lane: bones from CT scans; `reports/book-b1-bone-shapes.md`)
+
+New chapter `arm/bone-shapes.md` (between `arm/shape-variation.md` and `arm/bone-bending.md`). **No number was re-measured** (writing lane; no cargo). Each number is copied from the report named. The model's bones are unchanged, so no model test pins any of them. A later pass could pin them with a chapter-number test that reads `models/imaging/multis-invitro/shape/shape_model.json`, `tools/research/ownmesh1/out_tables.txt` and `tools/research/ownmesh2/out_tables.txt`. All MULTIS values are measured on, or derived from, `multis-simtk` / `schimmoeller2020` (n 9: 4 F, 5 M, 39–65 y, 51.8 ± 8.9; statures 145–198 cm, mean 171.6; cadaver right arms, CT).
+
+**"Why replace the atlas bones?"**
+- Atlas humerus 309.8 against 324.0 ± 33.6 mm (−0.4 SD); head, TEW and forearm lengths −0.4 to −0.6 SD: `ownmesh-stage1.md` summary item 6 and section 5.2.
+- Olecranon beyond the radial head's top 22.86 against 29.75 ± 1.72 mm (−4.0 SD); coronoid +1.07 against −2.35 ± 0.92 mm (+3.7 SD); trochlea −1.6, capitellum −1.1 SD: `ownmesh-stage1.md` section 5.2 table.
+- Scan table: pixels 0.31–0.56 mm, slices 0.6 mm, 690–870 mm long; whole humerus with its head and the whole hand: `ownmesh-stage1.md` summary item 1. Statures: `ownmesh-stage2.md` section 1. Licence and credit: `multis-simtk` registry entry (`credit`, `credit_for`), `r24b-multis-elbow-wrist.md` section 1.
+
+**"Step 1: cutting the bones out of the scan"** (`ownmesh-stage1.md` sections 2–3; `r24b-multis-elbow-wrist.md` section 2)
+- Seeds above 550 HU, eroded once, pieces of 20 voxels or more; floor 200 HU; merge 330 HU; gaps of up to four slices closed: stage 1 section 2.1.
+- Humerus and ulna fused at 400 HU in three donors (008–010), condyles broken at 450 HU: R24b section 2.
+- One piece each; shaft wall closed in 95–100 % of slices; ends 66–99 %: stage 1 summary item 2 and section 2.2 table.
+- Floor 250 HU moves lengths, widths and elbow relations about 0.5 mm or less; 150 HU leaks: stage 1 section 5.3.
+- Blur σ 0.5 mm, 1.3 mm grid, 27 meshes, 17.8 MB, volume 98.4–99.7 %, rerun byte-identical: stage 1 summary item 4 and section 3.
+- Euler characteristic 2 in 23 of 27; 007 and 009 humerus 0, 010 humerus −2, 010 radius −4: stage 1 section 3 table.
+- "About 200 HU at its faintest edges to over 1000 HU": the 200 HU floor (stage 1 section 2.1) and radius–ulna contacts up to 1104 HU (section 2.2).
+
+**"Step 2: one template, fitted to every bone"** (`ownmesh-stage2.md` section 2)
+- Medoids humerus 005, ulna 010, radius 007; remeshed to 1.5 mm edges; templates 15,029 / 5,999 / 5,173 corners: section 2.1.
+- Smoothness weight 1000 → 1 in steps: section 2.1.
+- Surface distance table (mean 0.026–0.038 / 0.032–0.065 / 0.031–0.051 mm; 95th percentile 0.074–0.110 / 0.089–0.196 / 0.089–0.149; largest 0.50–2.93 / 0.53–2.06 / 0.50–2.22): section 2.2 table.
+- Criterion 0.65 mm, met 4.6 times or more; at most 0.4 % of corners beyond 1 mm (donors 008–010): section 2.2 readings 1–2.
+- Folds 0–0.8 %; ulna 009 92 of 11,994; second pass 233 → 204, 232 → 148, 40 → 23: section 2.2 reading 4.
+
+**"Step 3" and "Step 4"** (`ownmesh-stage2.md` section 3.1)
+- Procrustes 3–6 iterations.
+- Form mode shares 96.2 / 1.9 / 0.8, 93.9 / 2.5 / 1.2, 97.1 / 1.2 / 0.6 %; mode 1 RMS at 1 SD 11.7 / 7.9 / 8.3 mm; mode 2 1.6 / 1.3 / 0.9 mm: table and readings.
+- Mode 1 |r| 1.00 with centroid size, 0.91 with stature; mode 2 no variable above |r| 0.45: readings.
+- Shape mode 1 51.1 / 36.4 / 35.4 %: table.
+- Humerus template 15,029 corners × 3 = about 45,000 numbers (derived).
+- **Worked examples (constructed, invented numbers, arithmetic only):** two 300 mm bones turned 90° average to 212.1 mm, 300 mm when lined up; at 60°, 259.8 mm. Three bones (310, 62), (320, 66), (330, 64): variances 100 and 4 mm², covariance 10 mm², λ 101.03 and 2.97 mm², θ 5.9°, share 97.1 %. Exercise 4: B at (320, 64) gives 101.0 and 1.0 mm², 99.0 %.
+
+**"Step 5: how many modes"** (`ownmesh-stage2.md` sections 3.1–3.2)
+- Leave-one-out table (0 / 1 / 2 / 3 / 7 modes): humerus 10.40 / 2.53 / 2.18 / 2.16 / 1.67; ulna 7.23 / 2.09 / 1.72 / 1.68 / 1.55; radius 7.48 / 1.52 / 1.38 / 1.32 / 1.16 mm.
+- Lowering by modes 1–3: 75.7 / 14.0 / 0.6, 71.0 / 17.9 / 2.2, 79.6 / 9.3 / 4.8 %; form modes kept 2 / 2 / 2; shape 3 / 1 / 0; radius shape mode 1 3.1 %; humerus mode 4 21.5 %: section 3.2.
+- Specificity 2.3–3.8 → 3.0–3.9 mm: section 3.1.
+- Exercise 5: 71.1 / 17.7 / 2.3 % from the rounded errors (derived, arithmetic).
+
+**"What the mean bone gets right" and "What averaging blunts"** (`ownmesh-stage2.md` section 4.2)
+- The table's donors and atlas columns: stage 1 section 5.2; the mean column: stage 2 section 4.2 (323.9, 25.07, 64.9, 266.2, 248.6, 17.64, 30.09, −2.25, 27.85, 0.66, 6.16, 180.0°).
+- Within 0.1–0.8 mm: stage 2 summary item 4. Olecranon extension 3.56 mm: `joints/fitting-to-ct.md` (joint round 15's fit).
+- Styloid: landmark 2.09 against 2.23 mm; neck rule 0.00; styloids 10 mm dorsal to 6 mm volar; 3 mm core: stage 2 section 4.2 reading 3.
+- Notch arc on 004: 185.4° voxels, 179.0° surface, 179.5° fit; about 6° low; up to 10°: stage 2 section 4.2 reading 4; stage 1 summary item 7.
+- Radial styloid: 004 surface − voxels +2.21 mm (stage 2 section 4.2 table); 2.6 mm at STOP 250 (stage 1 section 5.3).
+- Measured so far: `mean`, `mesh:004`, `fit:004`, `fit:008`: stage 2 section 4.1.
+
+**"The atlas against the mean bone"** (`ownmesh-stage2.md` sections 4.3 and 6)
+- 323.9 / 309.8 (+4.6 %), 266.2 / 255.1 (+4.4 %), 248.6 / 237.5 (+4.7 %): section 6 item 4.
+- Area scale × 1.053 / 1.126 / 1.074; areas 10 / 27 / 15 % smaller; 1.12–2.00 mm after scaling and rigid ICP: section 4.3.
+- About 4 % longer than `hong2021`'s proportions of stature: stage 1 section 5.2 reading 3.
+
+**"What stage 3 will do"**: `ownmesh-stage2.md` section 6 (span 27.85 against 27.46 ± 1.52). The two owner questions are named in the chapter only as pending choices.
+
+**Also changed:** `arm/limits.md` ("Checking against imaging": four comparisons, a line on the staged mean bones, 4.4–4.7 %); `arm/shape-variation.md`'s Next line; 28 terms in `glossary/arm.md`, with "Mean shape" and "Shape mode" widened to bones; "Hounsfield unit" in `glossary/joints.md`.

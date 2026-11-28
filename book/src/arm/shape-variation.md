@@ -100,4 +100,4 @@ A remeshed or smoothed copy of an atlas surface is an adaptation of the atlas an
 - No shape model of an arm muscle exists; the section's shape cannot yet be personalised.
 - Without images of the person, a fitted muscle can be expected to lie some 4 to 6 mm from the real one, judging by hip and thigh muscles.
 
-**Next:** [How much does a bone bend?](bone-bending.md) asks how far the bones themselves give under load.
+**Next:** [Bones from CT scans: one bone, many people](bone-shapes.md) builds what this chapter could not find for muscles: a mean shape and its modes, for the arm's long bones.
