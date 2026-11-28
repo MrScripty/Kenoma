@@ -1673,3 +1673,19 @@ No chapter quotes a number this round moved, except as below. For the book pass:
 - **Glossary** (check `glossary/` first):
   - **partial-volume effect:** a CT voxel that straddles two tissues reads an intensity between them, so a thin gap between bones reads brighter, and narrower, than it is;
   - **half-maximum edge:** where the intensity is halfway between a bone's peak and the gap's minimum, the usual estimate of a blurred surface.
+
+## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
+
+- **`appendix/data.md`:** add the committed bone meshes, `models/imaging/multis-invitro/bones/`: 27 PLY files, the humerus, ulna and radius of the nine MULTIS in vitro donors. They are derived from MULTIS (Cleveland Clinic Foundation), CC BY 4.0, with the credit and funding line of `multis-simtk`. The changes made: segmented, smoothed and resampled.
+- **`joints/fitting-to-ct.md`:** the radial styloid beyond the rim is 7.92 ± 1.79 mm on whole bones (n 9), against R24b's 7.23. Ulna − radius is 17.40 ± 2.48 mm, against 18.05. R24b's wrist slabs of donors 005 and 006 cut the styloid off. Quote the new numbers where the chapter quotes R24b's, once the lead takes them into the joint fit.
+- **A section on the pipeline**, for a later chapter on our own meshes. It could cover:
+  - the seeded watershed (why a threshold fails on osteopenic ends);
+  - volume-keeping smoothing;
+  - edge length as the decimation rule;
+  - the ISB frames;
+  - why the hand's distal carpal row is not resolved at 0.6 mm slices.
+- **Glossary** (check `glossary/` first):
+  - **watershed:** a segmentation that floods an image from seed points in order of intensity; regions meet along the darkest surfaces between them;
+  - **marching cubes:** a method that turns a voxel field into a triangle surface at a chosen level;
+  - **Euler characteristic:** vertices − edges + faces; 2 for a closed surface with no handles;
+  - **GH (glenohumeral rotation centre):** the humeral head's centre, here a fitted sphere's.

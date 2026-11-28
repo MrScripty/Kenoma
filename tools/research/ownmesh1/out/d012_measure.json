@@ -1,0 +1,234 @@
+{
+ "age": 39.0,
+ "anterior_vs_image_deg": 51.4061002633707,
+ "axis_lengths": {
+  "radius_head_top_to_styloid": 279.8458305290012,
+  "ulna_olecranon_to_styloid": 297.4202493469715
+ },
+ "capitellum_axis_radius_median": 14.047481122122843,
+ "capitellum_points": 770,
+ "capitellum_sphere_radius": 13.030411061260178,
+ "coronoid_beyond_head_plane_doornberg": -1.3304265257972077,
+ "coronoid_beyond_head_top_on_ulna_axis": -1.9193043651854937,
+ "coronoid_check": [
+  459.60467529296875,
+  119.6640625,
+  187.962890625
+ ],
+ "coronoid_level_jr13_rule": -0.18298458296294484,
+ "coronoid_tip_angle_deg": 38.9961093935315,
+ "coronoid_tip_from_flexion_axis": 15.849716130623316,
+ "counts": {
+  "humerus_articular": 4619,
+  "radius": 49886,
+  "ulna": 54025
+ },
+ "distal": {
+  "jr13": {
+   "radial_styloid_beyond_rim": 8.281252010708101,
+   "ulnar_styloid_beyond_dome": 3.9376491384304018,
+   "ulnar_styloid_beyond_dome_ulna_axis": 3.288389299661418,
+   "variance": -0.09146490997753176
+  },
+  "neck": {
+   "radial_styloid_beyond_rim": 8.281252010708101,
+   "ulnar_styloid_beyond_dome": 3.6907952918936076,
+   "ulnar_styloid_beyond_dome_ulna_axis": 3.288389299661418,
+   "variance": 0.5271784771714181
+  },
+  "shaft_axis_vs_scanner_deg": 4.134495514979095
+ },
+ "donor": "012",
+ "flexion_axis_level": -13.559596994420303,
+ "flexion_axis_rms_mm": 1.096715877934037,
+ "flexion_axis_to_forearm_axis_deg": 81.65458476273862,
+ "frame": "CT world (nibabel affine, RAS mm)",
+ "frame_checks": {
+  "humerus_X_away_from_olecranon": true,
+  "humerus_Z_towards_radial_head": true,
+  "ulna_X_with_humerus_X": true,
+  "ulna_Z_towards_radial_head": true
+ },
+ "head_plane_tilt_deg": 4.738085795653267,
+ "head_rim_rms_mm": 0.20752010954461717,
+ "height_cm": 198.1,
+ "humeral_head_points": 10708,
+ "humeral_head_radius": 28.352894112392626,
+ "humeral_head_rms": 0.5522583071387598,
+ "humerus_axis_vs_distal_shaft_deg": 3.991902060388295,
+ "humerus_h1_chord": 376.5790831644512,
+ "humerus_h1_extent": 375.9943396451868,
+ "isb_frames": {
+  "humerus": [
+   [
+    0.5192715545523535,
+    0.044218295443225364,
+    0.8534645833195879,
+    -3.0174009564105972
+   ],
+   [
+    0.8476344493428124,
+    0.1006810346354792,
+    -0.5209406583787031,
+    210.37139845627826
+   ],
+   [
+    -0.10896280521393208,
+    0.9939356476215273,
+    0.01479984686020851,
+    1264.611941465995
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "radius": [
+   [
+    -0.5123922258870143,
+    -0.13331431603430205,
+    0.8483404387336827,
+    22.5635171875
+   ],
+   [
+    0.85737299422474,
+    -0.023464535387447878,
+    0.5141604461188701,
+    168.4817890625
+   ],
+   [
+    -0.04863903396095923,
+    0.9907959975289352,
+    0.12632313982793178,
+    786.2915984863281
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "ulna": [
+   [
+    0.8921704174452446,
+    -0.10492828249216955,
+    0.4393426928592547,
+    -6.429412059294871
+   ],
+   [
+    0.44585637415899426,
+    0.04863469118345225,
+    -0.8937822779823311,
+    151.74917680789264
+   ],
+   [
+    0.07241574315970856,
+    0.993289848104134,
+    0.09017337631415054,
+    791.4369846735245
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "landmarks_world": {
+  "EL": [
+   13.8330078125,
+   158.2177734375,
+   939.204833984375
+  ],
+  "EM": [
+   -48.8212890625,
+   196.6005859375,
+   939.204833984375
+  ],
+  "GH": [
+   -3.0174009564105972,
+   210.37139845627826,
+   1264.611941465995
+  ],
+  "RS": [
+   43.1845703125,
+   173.4580078125,
+   645.2018432617188
+  ],
+  "US": [
+   -0.8427734375,
+   141.8486328125,
+   654.2019348144531
+  ],
+  "coronoid_tip": [
+   -8.7451171875,
+   183.0537109375,
+   924.2046813964844
+  ],
+  "olecranon_tip": [
+   -34.7099609375,
+   172.8935546875,
+   950.0049438476562
+  ],
+  "radius_distal_centre": [
+   41.12318318295889,
+   171.7484595333413,
+   648.3556038325877
+  ],
+  "radius_head_top_centre": [
+   0.6142336572438163,
+   159.037859338192,
+   923.7110367989512
+  ],
+  "sigmoid_notch_base": [
+   12.369659781176814,
+   155.8502428827576,
+   661.091466255992
+  ],
+  "ulnar_dome_centre": [
+   7.6240234375,
+   145.2353515625,
+   658.4019775390625
+  ]
+ },
+ "levels_from_radial_head_top": {
+  "coronoid_tip": -0.15051824405793468,
+  "olecranon_tip": -25.85974061881501,
+  "radial_styloid_tip": 279.8458305290012,
+  "radius_rim": 271.0436500214073,
+  "ulnar_dome": 270.92500572531856,
+  "ulnar_styloid_tip": 271.5605087281565
+ },
+ "mass_kg": 90.7,
+ "name": "MULTIS 012",
+ "notch_arc_deg": 190.14106342330209,
+ "notch_floor_radius": 10.358360272472689,
+ "notch_tip_to_tip_mm": 28.169771017922198,
+ "olecranon_beyond_head_top_on_ulna_axis": 30.093032891606867,
+ "olecranon_tip_angle_deg": -135.46752476690645,
+ "olecranon_tip_from_flexion_axis": 19.7559363117826,
+ "olecranon_to_coronoid_mm": 35.677992013895455,
+ "px_mm": 0.564453125,
+ "radial_head_top_from_flexion_axis": 20.869863284527113,
+ "radius_m1_chord": 284.4453746310341,
+ "radius_m1_extent": 283.55910015864777,
+ "rotation_proxy_deg": 85.27796837132796,
+ "sex": "M",
+ "surface_points": {
+  "humerus": 108899,
+  "radius": 49886,
+  "ulna": 54025
+ },
+ "tew": 73.80637416479718,
+ "tew_end_above_distal_end": [
+  16.309517886409594,
+  22.1765626885998
+ ],
+ "trochlear_groove_radius": 10.146315816630711,
+ "ulna_m1_chord": 299.3496178659366,
+ "ulna_m1_extent": 299.1594210970726
+}

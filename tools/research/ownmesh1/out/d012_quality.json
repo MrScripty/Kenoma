@@ -1,0 +1,84 @@
+{
+ "contacts_hu": {
+  "1-2": 256.0,
+  "10-12": 316.0,
+  "10-16": 230.0,
+  "10-17": 216.0,
+  "10-18": 258.0,
+  "12-15": 329.0,
+  "12-19": 232.0,
+  "15-19": 239.0,
+  "15-20": 319.0,
+  "17-18": 250.0,
+  "2-3": 727.0
+ },
+ "donor": "012",
+ "dropped_groups_mm3": [
+  156441.6
+ ],
+ "hand_groups": {
+  "10": 59436.3,
+  "11": 8729.4,
+  "12": 9165.1,
+  "13": 7653.3,
+  "14": 7606.7,
+  "15": 5871.9,
+  "16": 4935.3,
+  "17": 3943.8,
+  "18": 3407.9,
+  "19": 300.3,
+  "20": 61.2,
+  "21": 39.4
+ },
+ "humerus": {
+  "axis_tilt_to_slices_deg": 7.7,
+  "end_surface_share_ge_400hu": {
+   "distal_15pct": 0.9791,
+   "proximal_15pct": 0.9318
+  },
+  "extent_principal_mm": 375.93,
+  "outside_largest_mm3": 0.0,
+  "pieces": 1,
+  "shaft_slices_with_closed_cortex_ring": {
+   "400": 1.0,
+   "550": 1.0
+  },
+  "volume_mm3": 303813.8
+ },
+ "merge_hu": 330.0,
+ "radius": {
+  "axis_tilt_to_slices_deg": 7.03,
+  "end_surface_share_ge_400hu": {
+   "distal_15pct": 0.9339,
+   "proximal_15pct": 0.8627
+  },
+  "extent_principal_mm": 283.48,
+  "outside_largest_mm3": 0.0,
+  "pieces": 1,
+  "shaft_slices_with_closed_cortex_ring": {
+   "400": 1.0,
+   "550": 1.0
+  },
+  "volume_mm3": 86413.3
+ },
+ "regions_joined": {
+  "forearm_pair": 9,
+  "forearm_pair_merged": true,
+  "humerus": 3
+ },
+ "ulna": {
+  "axis_tilt_to_slices_deg": 8.92,
+  "end_surface_share_ge_400hu": {
+   "distal_15pct": 0.9264,
+   "proximal_15pct": 0.9628
+  },
+  "extent_principal_mm": 299.17,
+  "outside_largest_mm3": 0.0,
+  "pieces": 1,
+  "shaft_slices_with_closed_cortex_ring": {
+   "400": 1.0,
+   "550": 1.0
+  },
+  "volume_mm3": 94513.2
+ }
+}
