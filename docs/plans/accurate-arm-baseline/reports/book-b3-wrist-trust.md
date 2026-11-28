@@ -85,7 +85,7 @@ Written 2026-11-28 by book lane B3 on `worktree-agent-af023b53fbd806f84`, fast-f
 
 ## 5. Checks
 
-- `python3 tools/book/sources.py check`: 2,332 sources ok (before the final merge; see the ledger for after).
+- `python3 tools/book/sources.py check`: 2,332 sources ok, before and after the final merge of `feature/accurate-arm-baseline` (B1 and B2 in; the ledger and book-pass-numbers conflicts kept both sides).
 - `sources.py render`: ok. `mdbook build book`: built. The only warnings are mdbook-katex's version notice and the search index's size. Lab widgets are absent, as expected.
 - The new anchors and every source id cited in the new text resolve in the built HTML.
 - **Not run (by the brief): the full book build (`./book/build.sh`), labcheck, and any cargo build or test.** The lead runs them later. No chapter-number test was re-run. The new numbers are listed for pinning.
