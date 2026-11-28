@@ -1,0 +1,33 @@
+# The staged forearm bodies (lane T, stage F0; report R22b, roadmap step 5).
+#
+# `cargo run -p arm_builder` cuts each muscle's atlas surface at its
+# musculotendinous junction, the measured length of free tendon short of
+# its insertion along its line muscle's path in the atlas pose, closes the
+# cut with a flat cap, and writes the body to tissue-forearm.json beside
+# tissue.json, with the interface laws of its pairs from
+# tissue-interfaces.toml. Its tendon runs on from the cap as a line along
+# the line muscle's path to the insertion (biomech::tissue::tendon_line).
+#
+# A staged body is built only when a run asks for it (TISSUE_FOREARM in the
+# tests): the owner's rule is that a part stays staged until its 2 kg curl
+# is met and its checks pass, and is then on by default.
+#
+# `cube_edge_mm`: the edge of the body's own cubes. Every forearm muscle is
+# thinner than the arm's 8 mm cubes (R22b section 7.1), and a body is
+# resolved only from two cubes across its thickness
+# (crates/biomech/tests/tissue_thin_bodies.rs: one cube across or fewer errs
+# by -28 to +152 % against beam theory, two across by +4.8 %).
+
+[[muscles]]
+name = "extensor_carpi_radialis_brevis"
+surface = "FJ1489"
+origin = "humerus"
+insertion = { bone = "third_metacarpal", body = "hand" }
+cube_edge_mm = 3.0
+cube_edge_note = "numerical choice: the atlas ECRB's belly median thickness is 6.6 mm (R14k's census; R22b section 7.1), so 3 mm cubes put two across it (tissue_thin_bodies: two across, +4.8 % against beam theory), at about a third of the cost of 2 mm."
+note = "R22b moves ECRB into stage F1 beside the superficial flexors: the thickest extensor and the bed of ECRL and brachioradialis, the bodies already built. Its origin is the atlas's contact with the humerus (3.0 cm2), larger than bernholt2020's measured tendinous footprint (237 mm2), which is not applied here."
+
+[muscles.tendon_line]
+from_insertion_mm = 114.4
+source = "blaker2026"
+note = "The free tendon of ECRB, from where its aponeurosis ends to the insertion on the base of the third metacarpal: 114.4 mm, the mean of 8 fresh-frozen donors (5 M, 3 F, 49-65 y; our arithmetic from the article's open data set, registry note). The 6 mm by which belly and tendon run side by side (sarosi2026, abstract) is not added."

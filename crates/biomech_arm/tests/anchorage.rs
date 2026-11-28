@@ -201,6 +201,7 @@ fn audit_row(
     let on = match &end.on {
         AttachedTo::Bone { bone, .. } => bone.clone(),
         AttachedTo::Muscle { muscle } => format!("muscle {muscle}"),
+        AttachedTo::TendonLine { bone, .. } => format!("tendon line to the {bone}"),
     };
     Ok(format!(
         "| {} | {label} | {on} | {} | {:.2} | {} ({}) | {thin} | {} | {:.1}, {:.1}, {beyond} | {any_cubes} ({any_nodes}) | {tenth_cubes} ({tenth_nodes}) | {quarter_cubes} ({quarter_nodes}) | {} ({fine_nodes}) |",

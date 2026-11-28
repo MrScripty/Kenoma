@@ -364,12 +364,39 @@ impl MusclePath {
         kinematics: &Kinematics,
         sliding: Option<Sliding<'_>>,
     ) -> Result<UnitTension, PathError> {
+        self.tension_forces(skeleton.link_count(), kinematics, sliding)
+    }
+
+    /// The path's length in the pose `kinematics` (lane T, stage F0: the
+    /// part of a tendon beyond a body's cut end,
+    /// [`crate::tissue::tendon_line`], read where only the pose is at hand).
+    pub fn length_in(&self, kinematics: &Kinematics) -> Result<f64, PathError> {
+        Ok(self
+            .tension_forces(kinematics.link_count(), kinematics, None)?
+            .length)
+    }
+
+    /// [`Self::unit_tension_forces`] for the links of the pose `kinematics`.
+    pub fn unit_tension_forces_in(
+        &self,
+        kinematics: &Kinematics,
+    ) -> Result<UnitTension, PathError> {
+        self.tension_forces(kinematics.link_count(), kinematics, None)
+    }
+
+    /// [`Self::unit_tension_forces_sliding`] over `links` links.
+    fn tension_forces(
+        &self,
+        links: usize,
+        kinematics: &Kinematics,
+        sliding: Option<Sliding<'_>>,
+    ) -> Result<UnitTension, PathError> {
         let world: Vec<Vector3<f64>> = self
             .points
             .iter()
             .map(|point| kinematics.point(point.link, &point.location))
             .collect::<Result<_, _>>()?;
-        let mut forces = vec![Vector6::zeros(); skeleton.link_count()];
+        let mut forces = vec![Vector6::zeros(); links];
         let mut length = 0.0;
         let mut polyline = vec![world[0]];
         // A straight piece from `from` (on link `a`) to `to` (on link `b`):
@@ -478,7 +505,7 @@ impl MusclePath {
         // polyline is drawn out and back from the node. Their own surfaces
         // are frictionless (`sliding` numbers this path's wraps only).
         for part in &self.parts {
-            let inner = part.path.unit_tension_forces(skeleton, kinematics)?;
+            let inner = part.path.tension_forces(links, kinematics, None)?;
             length += part.share * inner.length + part.offset;
             let scale = part.share * tension;
             for (total, add) in forces.iter_mut().zip(&inner.forces) {
