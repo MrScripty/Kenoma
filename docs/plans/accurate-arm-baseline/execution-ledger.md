@@ -2568,3 +2568,21 @@ Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/han
 - **For the owner:**
   - the other interossei: keep cadaver sizes, or scale by the FDI's measured in vivo ratio (derived)?
   - H2's grip steering: measured finger shares, or equal depths?
+
+## 2026-11-28 — Hand round H2f (lane H): the other intrinsics' in vivo size, the grip in measured finger shares, the thumb's axial levers; H2 still staged
+
+Same branch, from `c263d35b` (R26a merged). Report: `reports/hand-h2f.md`. The lead's decisions:
+- scale the other interossei and the lumbricals by the FDI's in vivo-to-cadaver ratio, after checking it against other muscles;
+- steer the grip by measured finger shares, then run the 8.5 kg curl on H2;
+- the thenar muscles' levers about the CMC's axial rotation from geometry, against measured ones; the CMC's passive restraint; the pinches;
+- the default only if every measured hand test passes and the curl runs.
+
+- **R26a re-run first:** T-F2 palmar 42.7 → 38.8 N (+2.7 SD); grip 377 → 344 N (−0.44 SD, passes), straight 301 N, 23 % weaker at 40° of flexion; the rest unchanged.
+- **Intrinsics (derived):** ×1.573 (2.36 / 1.50); the forearm set's in vivo MRI-to-cadaver volume ratio is 1.93 summed, 1.29–3.45 by muscle (n 16, `tools/research/h2f/h2f_size_ratios.py`), the thenar group's about 1.5. T-F2 distal 31.1 N (+0.8 SD, passes); medial 2.2 N unchanged (the index's extensors bind, not PI1); abduction 21.6 and 23.5 N, both still fail.
+- **Grip shares:** `[hand.grip_shares]` from `kong2005grip` (24 adults, 45 and 50 mm cylinders), 26.3/36.8/23.8/13.1 % at 48 mm; `FingerGrip` presses each finger in its share (least change within a finger), solved exactly every 10 N to 300 N and interpolated by cubic Hermite (H2d's straight line gave 123.6 N for 155). New test passes. Per-phalanx shares were tried and cannot be met (the middle distal pad saturates near 45 N); reported, not imposed.
+- **Curl on H2:** still stops at t = 0, 9 muscles at their ceiling (FDS ring and little, DI1, DI2, lumbricals 1, 2, 4, flexor digiti minimi); the test now prints the controller's shortfall (largest at the little DIP and the middle PIP).
+- **Thumb:** no measured lever about the CMC's axial rotation in open text (`smutz1998` FE and AA only; `wu2009thumb` inconsistent; `an1979` and Cooney & Chao 1977 closed: data request). The geometry's levers (now printed beside T-M1): OP −7.2, APB −5.9, FPB −7.2, AdP +0.8 mm at the CMC zero. Passive restraint as `kalshoven2024`. Pinches 0 kg; with the rotation held at most 17.1 N tip, so the rotation is not the only gap.
+- **Default:** H1. No H1 number moves.
+- **Registered:** `kong2005grip`, `radhakrishnan1993`, `lee2016apb`, `yi2021thenar`, `williamshatala2016`, `wu2009thumb`, `wohlman2013` (`hand-h2f.toml`).
+- **Checks:** workspace (measure, `--no-fail-fast`, on `c263d35b`): 1,408 passed, 33 failed, 115 ignored; this round's three are the hand's measured misses (T-F2, the abduction test, the pinches), the other 30 are the base's (report section 5.1); the H2 curl (ignored) fails at t = 0; clippy clean; `arm_builder --check` ok; `sources.py check` 2,194 ok; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; proofs not touched.
+- **Book items:** `book-pass-numbers.md`, "From hand round H2f".

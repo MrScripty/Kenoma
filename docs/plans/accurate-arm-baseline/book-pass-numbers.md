@@ -1647,3 +1647,19 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 - **Glossary** (check `glossary/` first):
   - **anatomical cross-section:** a muscle's area cut square to its length;
   - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.
+
+## From hand round H2f (`reports/hand-h2f.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"How a hand shares a grip"** (new):
+  - In a full power grip on a handle about 5 cm across, the middle finger pushes most (about 37 %), then the index (26 %), the ring (24 %) and the little finger (13 %) (Kong & Lowe 2005, 24 adults).
+  - About half the fingers' force is under the fingertips' segments.
+  - The model's staged hand now presses each finger in these shares; before, it pressed every finger segment equally far, which gave the little finger a quarter of the grip.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - The small hand muscles between the bones (interossei) and the lumbricals are now sized from living adults through the first dorsal interosseous's measured ratio, about 1.6 times their cadaver size. Forearm muscles are about 1.9 times larger in living young adults than in the elderly cadavers measured.
+  - Pushing the index fingertip towards the middle finger is still weak: now the long extensors, not the interossei, run out first.
+- **"What the thumb still lacks"** (new, short):
+  - The thumb's base turns about its own long axis as it opposes. No open study has measured how far each thumb muscle's line passes from that axis, so the model's thumb cannot yet pinch.
+- **Glossary** (check `glossary/` first):
+  - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
