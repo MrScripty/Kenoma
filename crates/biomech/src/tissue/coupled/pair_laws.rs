@@ -13,6 +13,12 @@
 //! surface; the second direction of the pair gets no contact of its own,
 //! since the interface holds both bodies. Nothing here runs unless a law is
 //! set: with none the solves are those of before, bit for bit.
+//!
+//! Soft-tissue round ST1 (the intermuscular filler, report R25a section
+//! 3.1): a pair whose zones are all tethers
+//! ([`crate::tissue::interface::InterfaceLaw::Tethered`]) keeps its contact
+//! in both directions, and the first body's points within the reach of the
+//! second at the first balance are tethered to it besides.
 
 use nalgebra::Vector3;
 
@@ -65,7 +71,9 @@ impl CoupledTissue {
     /// against each other's triangles ([`Self::with_mesh_pairs`]), by
     /// interfaces of the laws of `zones` instead of contact, from the first
     /// balance on. Call before the first balance. Setting a pair again
-    /// replaces its zones.
+    /// replaces its zones. A pair whose zones are all tethers
+    /// ([`InterfaceLaw::Tethered`], soft-tissue round ST1) keeps its contact
+    /// both ways, and the tethers are added to it.
     pub fn set_pair_law(
         &mut self,
         a: usize,
@@ -83,13 +91,16 @@ impl CoupledTissue {
         if self.covered.is_empty() {
             self.covered = vec![false; self.directed_pairs.len()];
         }
-        self.covered[pair] = true;
+        let replaces_contact = zones
+            .iter()
+            .any(|zone| !matches!(zone.law, InterfaceLaw::Tethered { .. }));
+        self.covered[pair] = replaces_contact;
         if let Some(back) = self
             .directed_pairs
             .iter()
             .position(|&found| found == (b, a))
         {
-            self.covered[back] = true;
+            self.covered[back] = replaces_contact;
         }
         self.pair_laws.retain(|(found, _)| *found != pair);
         self.pair_laws.push((pair, zones));
@@ -165,7 +176,11 @@ impl CoupledTissue {
     ) -> Result<(), CoupledError> {
         for index in 0..self.zoned.len() {
             let (pair, interface) = &self.zoned[index];
-            if matches!(interface.settings.law, InterfaceLaw::Bonded) {
+            // A bond and a tether act through their anchors alone.
+            if matches!(
+                interface.settings.law,
+                InterfaceLaw::Bonded | InterfaceLaw::Tethered { .. }
+            ) {
                 continue;
             }
             let (a, _) = self.directed_pairs[*pair];

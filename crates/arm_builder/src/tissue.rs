@@ -2284,6 +2284,7 @@ fn build_from(
         bones: obstacles.clone(),
         ties: Vec::new(),
         interfaces: Vec::new(),
+        filler: Vec::new(),
     };
     let atlas_meshes: Vec<TriangleMesh> = surfaces.iter().map(|s| s.mesh.clone()).collect();
     let separated = if source.is_volume() {
@@ -2697,6 +2698,9 @@ fn build_from(
         });
     }
 
+    // Soft-tissue round ST1: the intermuscular filler between these bodies.
+    let names: Vec<&str> = muscles.iter().map(|m| m.name.as_str()).collect();
+    let filler = crate::tissue_forearm::filler_laws(arm_directory, &names)?;
     let definition = TissueDefinition {
         schema: TISSUE_SCHEMA,
         arm: arm.name.clone(),
@@ -2724,6 +2728,7 @@ fn build_from(
         bones: obstacles,
         ties,
         interfaces: Vec::new(),
+        filler,
     };
     // The definition must pass the reader's checks before it is written.
     definition

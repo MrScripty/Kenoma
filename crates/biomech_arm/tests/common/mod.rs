@@ -68,6 +68,17 @@ pub fn fascia(
     }
 }
 
+/// Soft-tissue round ST1's toggle `TISSUE_FILLER` (`BodySettings::filler`):
+/// `on` or `off`. Unset, `default` stands.
+pub fn filler(default: bool) -> Result<bool, Box<dyn Error>> {
+    match std::env::var("TISSUE_FILLER").as_deref() {
+        Ok("on") => Ok(true),
+        Ok("off") => Ok(false),
+        Ok(text) => Err(format!("TISSUE_FILLER: `{text}` is neither on nor off").into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Splits one line of comma-separated values, honouring double quotes.
 fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];
