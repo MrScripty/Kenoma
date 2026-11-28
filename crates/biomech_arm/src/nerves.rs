@@ -29,6 +29,14 @@
 //!   measured tension gradients (`kleinrensink1995`), used only where the
 //!   model is compared with a cadaver study.
 //!
+//! **Round 3.** On a motion with tissue states (a recorded tissue run,
+//! [`NerveSet::follow_recording`], the default for one) the bed's ground
+//! moves with the tissue's bodies round the nerve where there are any
+//! ([`ground`]); set motions keep the bones' frames. A specimen's condition
+//! can be built: a nerve cut where the specimen was cut ([`NerveFile::cut_at`],
+//! its end free) and a stretch dissected out of its bed
+//! ([`NerveSet::opened`]).
+//!
 //! With *f* = 0 ([`Bed::FRICTIONLESS`]) a line is round 1's: its tension, and
 //! with one cross-section its strain, are the same all along it. Lines with
 //! no registered cross-section (the anterior interosseous and axillary
@@ -66,8 +74,11 @@
 //! with.
 
 pub mod bed;
+mod course;
+pub mod ground;
 
 pub use bed::{Bed, BedLine, BedPoint};
+pub use ground::{TissueBinding, TissueMotion, TISSUE_REACH};
 
 use nalgebra::{DVector, Vector3};
 use serde::Deserialize;
@@ -92,6 +103,10 @@ pub enum NerveError {
     Law(String),
     #[error("the nerves' bed: {0}")]
     Bed(String),
+    #[error("the tissue round the nerves: {0}")]
+    Tissue(String),
+    #[error(transparent)]
+    Recording(#[from] crate::tissue_recording::RecordingError),
     #[error(transparent)]
     Arm(#[from] ArmError),
 }
@@ -194,6 +209,9 @@ pub enum Origin {
     /// Starts where another line ends, sharing its pull with the other
     /// branches by `area_fraction` of the trunk's area each.
     Division { of: String, area_fraction: f64 },
+    /// Starts free, untied: a nerve cut where a specimen was cut
+    /// ([`NerveFile::cut_at`]). Not used by the atlas's lines.
+    Free,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -241,6 +259,54 @@ pub struct HeldCylinder {
 impl NerveFile {
     pub fn atlas() -> Result<Self, NerveError> {
         Ok(serde_json::from_str(ATLAS_NERVES_JSON)?)
+    }
+
+    /// The same nerves with line `line` cut at its station `station`: the
+    /// stations before it are gone and the line starts there free, as the
+    /// nerve of a specimen cut there (nerves round 3: `mihata2025`'s
+    /// specimens ended at the scapula). The line must start with a tie, and
+    /// no passenger may start on the stretch cut away.
+    pub fn cut_at(&self, line: &str, station: &str) -> Result<Self, NerveError> {
+        let problem = |p: String| NerveError::Definition {
+            line: line.into(),
+            problem: p,
+        };
+        let mut file = self.clone();
+        let found = file
+            .lines
+            .iter_mut()
+            .find(|l| l.name == line)
+            .ok_or_else(|| problem("no such line".into()))?;
+        if found.origin != Origin::Tie {
+            return Err(problem("only a line tied at its root can be cut".into()));
+        }
+        let k = found
+            .stations
+            .iter()
+            .position(|s| s.name == station)
+            .ok_or_else(|| problem(format!("no station `{station}`")))?;
+        if k + 1 >= found.stations.len() {
+            return Err(problem("a cut line needs a station after the cut".into()));
+        }
+        let gone: Vec<String> = found.stations[..k].iter().map(|s| s.name.clone()).collect();
+        found.stations.drain(..k);
+        found.origin = Origin::Free;
+        let wraps = std::mem::take(&mut found.wraps);
+        found.wraps = wraps
+            .into_iter()
+            .filter(|w| w.after_station >= k)
+            .map(|mut w| {
+                w.after_station -= k;
+                w
+            })
+            .collect();
+        let passengers = file.lines.iter().any(|l| {
+            matches!(&l.origin, Origin::Passenger { of, fork } if of == line && gone.contains(fork))
+        });
+        if passengers {
+            return Err(problem("a passenger starts on the stretch cut away".into()));
+        }
+        Ok(file)
     }
 }
 
@@ -509,26 +575,44 @@ fn line_path(arm: &Arm, file: &LineFile, upto: usize) -> Result<MusclePath, Nerv
     })
 }
 
-fn length_of(
+fn path_state(
     arm: &Arm,
     path: &MusclePath,
     q: &DVector<f64>,
     line: &str,
-) -> Result<(f64, DVector<f64>), NerveError> {
-    let state = path
-        .state(arm.model.skeleton(), q)
+) -> Result<biomech::path::PathState, NerveError> {
+    path.state(arm.model.skeleton(), q)
         .map_err(|e| NerveError::Path {
             line: line.into(),
             source: ArmError::Path {
                 muscle: line.into(),
                 source: e,
             },
-        })?;
+        })
+}
+
+fn length_of(
+    arm: &Arm,
+    path: &MusclePath,
+    q: &DVector<f64>,
+    line: &str,
+) -> Result<(f64, DVector<f64>), NerveError> {
+    let state = path_state(arm, path, q, line)?;
     Ok((state.length, state.moment_arms))
 }
 
-/// Each line's station arcs along its bed and their moment arms in a pose.
-type Beds = Vec<(Vec<f64>, Vec<DVector<f64>>)>;
+/// One line's bed in a pose: its station arcs, their moment arms, the
+/// stations' world positions and the whole line as a polyline (world, m).
+#[derive(Clone, Debug)]
+struct LineBed {
+    arcs: Vec<f64>,
+    arms: Vec<DVector<f64>>,
+    stations: Vec<Vector3<f64>>,
+    polyline: Vec<Vector3<f64>>,
+}
+
+/// Each line's bed in a pose.
+type Beds = Vec<LineBed>;
 
 impl NerveSet {
     /// The lines of `file` on `arm`, their slack lengths set so that each
@@ -570,6 +654,7 @@ impl NerveSet {
             };
             let (start, fraction) = match &line.origin {
                 Origin::Tie => (bed::Start::Tie, 1.0),
+                Origin::Free => (bed::Start::Free, 1.0),
                 Origin::Passenger { of, fork } => {
                     let p = parent(of)?;
                     let station = p
@@ -663,6 +748,31 @@ impl NerveSet {
         self.bed
     }
 
+    /// The same lines with no bed on line `line` between reference arcs
+    /// `from` and `to` (metres along it from its start): a stretch of nerve
+    /// dissected out of its bed, as in a specimen exposed to mark it
+    /// (nerves round 3). The rest of the bed is unchanged.
+    pub fn opened(mut self, line: &str, from: f64, to: f64) -> Result<Self, NerveError> {
+        let chain = self
+            .lines
+            .iter()
+            .find(|l| l.file.name == line)
+            .ok_or_else(|| NerveError::Definition {
+                line: line.into(),
+                problem: "no such line".into(),
+            })?
+            .chain;
+        self.layout.open(chain, from, to).map_err(NerveError::Bed)?;
+        Ok(self)
+    }
+
+    /// A station's reference arc along its line, metres.
+    pub fn station_arc(&self, line: &str, station: &str) -> Option<f64> {
+        let line = self.lines.iter().find(|l| l.file.name == line)?;
+        let k = line.file.stations.iter().position(|s| s.name == station)?;
+        line.reference_arcs.get(k).copied()
+    }
+
     /// The file's bed for `condition`.
     pub fn bed_for(&self, condition: BedCondition) -> Bed {
         match condition {
@@ -702,6 +812,8 @@ impl NerveSet {
             set: self,
             pose: self.reference.clone(),
             memory: self.layout.at_rest(),
+            tissue: vec![None; self.layout.nodes()],
+            ground: None,
         }
     }
 
@@ -717,14 +829,23 @@ impl NerveSet {
         self.lines
             .iter()
             .map(|line| {
-                let mut arcs = vec![0.0];
-                let mut arms = vec![DVector::zeros(q.len())];
+                let mut bed = LineBed {
+                    arcs: vec![0.0],
+                    arms: vec![DVector::zeros(q.len())],
+                    stations: Vec::with_capacity(line.prefixes.len()),
+                    polyline: Vec::new(),
+                };
                 for prefix in line.prefixes.iter().flatten() {
-                    let (length, arm_k) = length_of(arm, prefix, q, &line.file.name)?;
-                    arcs.push(length);
-                    arms.push(arm_k);
+                    let state = path_state(arm, prefix, q, &line.file.name)?;
+                    if bed.stations.is_empty() {
+                        bed.stations.extend(state.points.first().copied());
+                    }
+                    bed.stations.extend(state.points.last().copied());
+                    bed.arcs.push(state.length);
+                    bed.arms.push(state.moment_arms);
+                    bed.polyline = state.points;
                 }
-                Ok((arcs, arms))
+                Ok(bed)
             })
             .collect()
     }
@@ -737,7 +858,7 @@ impl NerveSet {
             .lines
             .iter()
             .zip(beds)
-            .map(|(line, (arcs, arms))| {
+            .map(|(line, LineBed { arcs, arms, .. })| {
                 let profile = self.layout.profile(line.chain, arcs, memory);
                 let elements = self.layout.elements(&self.law, line.chain, arcs, memory);
                 let material = |p: Option<&BedPoint>| p.map_or(0.0, |p| p.arc + p.excursion);
@@ -883,9 +1004,37 @@ pub struct NerveMotion<'s> {
     set: &'s NerveSet,
     pose: DVector<f64>,
     memory: bed::Memory,
+    /// Each node's tissue displacement since the reference pose (world,
+    /// m), where tissue holds it ([`NerveMotion::move_with_tissue`]).
+    tissue: Vec<Option<Vector3<f64>>>,
+    /// The ground offsets of the last step (none on the bones' frames).
+    ground: Option<Vec<f64>>,
 }
 
 impl NerveMotion<'_> {
+    /// For each line, the least and largest ground offset (m, distal
+    /// positive) of the last step: how far the tissue round it has moved
+    /// along the bed against the bone-carried bed. None when the last move
+    /// was on the bones' frames.
+    pub fn ground_offsets(&self) -> Option<Vec<(String, f64, f64)>> {
+        let offsets = self.ground.as_ref()?;
+        let places = self.set.layout.places();
+        Some(
+            self.set
+                .lines
+                .iter()
+                .map(|line| {
+                    let (low, high) = places
+                        .iter()
+                        .zip(offsets)
+                        .filter(|(p, _)| p.is_some_and(|p| p.chain == line.chain))
+                        .fold((0.0_f64, 0.0_f64), |(a, b), (_, &u)| (a.min(u), b.max(u)));
+                    (line.file.name.clone(), low, high)
+                })
+                .collect(),
+        )
+    }
+
     /// The pose the nerves are in.
     pub fn pose(&self) -> &DVector<f64> {
         &self.pose
@@ -893,8 +1042,31 @@ impl NerveMotion<'_> {
 
     /// Moves the arm straight from its pose to `q`, in steps of at most
     /// [`MOTION_STEP`] in any coordinate, and returns the nerves' state
-    /// there.
+    /// there. The bed's ground is carried by the bones' stations: for a
+    /// motion with no tissue states.
     pub fn move_to(&mut self, arm: &Arm, q: &DVector<f64>) -> Result<NerveState, NerveError> {
+        self.step_to(arm, q, None)
+    }
+
+    /// As [`NerveMotion::move_to`], with the bed's ground moving with the
+    /// tissue round the nerve where there is any (nerves round 3): `tissue`
+    /// gives each bound node's tissue displacement in pose `q`, taken
+    /// linearly from the last pose's over the steps between.
+    pub fn move_with_tissue(
+        &mut self,
+        arm: &Arm,
+        q: &DVector<f64>,
+        tissue: &TissueMotion,
+    ) -> Result<NerveState, NerveError> {
+        self.step_to(arm, q, Some(tissue))
+    }
+
+    fn step_to(
+        &mut self,
+        arm: &Arm,
+        q: &DVector<f64>,
+        tissue: Option<&TissueMotion>,
+    ) -> Result<NerveState, NerveError> {
         if q.len() != self.pose.len() {
             return Err(NerveError::Bed(format!(
                 "a pose of {} coordinates for an arm of {}",
@@ -909,14 +1081,32 @@ impl NerveMotion<'_> {
         }
         let steps = ((largest / MOTION_STEP).ceil() as usize).max(1);
         let from = self.pose.clone();
+        let tissue_from = self.tissue.clone();
         let mut beds = Vec::new();
         for s in 1..=steps {
-            let at = &from + &change * (s as f64 / steps as f64);
+            let fraction = s as f64 / steps as f64;
+            let at = &from + &change * fraction;
             beds = self.set.beds(arm, &at)?;
-            let arcs: Vec<Vec<f64>> = beds.iter().map(|(a, _)| a.clone()).collect();
+            let ground = match tissue {
+                Some(target) => {
+                    let now = target.from(&tissue_from, fraction)?;
+                    let offsets = self.set.ground_offsets(&beds, target, &now)?;
+                    self.tissue = now;
+                    Some(offsets)
+                }
+                None => None,
+            };
+            self.ground.clone_from(&ground);
+            let arcs: Vec<Vec<f64>> = beds.iter().map(|b| b.arcs.clone()).collect();
             self.set
                 .layout
-                .solve(&self.set.law, &self.set.bed, &arcs, &mut self.memory)
+                .solve(
+                    &self.set.law,
+                    &self.set.bed,
+                    &arcs,
+                    ground.as_deref(),
+                    &mut self.memory,
+                )
                 .map_err(NerveError::Bed)?;
         }
         self.pose = q.clone();

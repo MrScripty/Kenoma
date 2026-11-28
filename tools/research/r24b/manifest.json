@@ -1,0 +1,184 @@
+{
+ "note": "written by fetch_full.py; paths relative to the main checkout's local/research-data/",
+ "dataset": "MULTIS in vitro, doi 10.18735/JHE9-JH38",
+ "licence": "CC BY 4.0",
+ "terms": "Copyright (c) [2019], [Cleveland Clinic Foundation] This work is available under the Creative Commons Attribution 4.0 International Public License ... You are free to: Share - copy and redistribute the material in any medium or format; Adapt - remix, transform, and build upon the material for any purpose, even commercially. ... Attribution - You must give appropriate credit, provide a link to the license, and indicate if changes were made. ... No additional restrictions. (SimTK project 1032 downloads page, licence of the InVitroTissueThickness StaticDataset http://archive.simtk.org/multisgamma/, read 2026-11-28.) archive license.txt: 'Operation MULTIS by https://simtk.org/projects/multis is licensed under a Creative Commons Attribution 4.0 International License.' Its link to the wiki's Licensing page returns 404.",
+ "fetched": "2026-11-28",
+ "files": [
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS004-1/CT/CMULTIS004-1_WA_CT.nii",
+   "bytes": 603455840,
+   "last_modified": "Mon, 15 Oct 2018 15:43:40 GMT",
+   "sha256": "eeec26b4c4c40641e97db12ef25b58cd7cdd2317c18c3919f410b6b8e18ddec5",
+   "path": "multis-ct-full/004/CMULTIS004-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS005-1/CT/CMULTIS005-1_WA_CT.nii",
+   "bytes": 624951648,
+   "last_modified": "Mon, 15 Oct 2018 18:15:38 GMT",
+   "sha256": "1f26d96092007daf861c824a28772c6a2aef94717d47e0159788945d15725320",
+   "path": "multis-ct-full/005/CMULTIS005-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS006-1/CT/CMULTIS006-1_WA_CT.nii",
+   "bytes": 648020320,
+   "last_modified": "Mon, 15 Oct 2018 19:35:22 GMT",
+   "sha256": "aa3b9d338e68f396376a989a9013dcf824319bf6d319382ff268589dc1b0d98f",
+   "path": "multis-ct-full/006/CMULTIS006-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS007-1/CT/CMULTIS007-1_WA_CT.nii",
+   "bytes": 623378784,
+   "last_modified": "Tue, 16 Oct 2018 12:33:31 GMT",
+   "sha256": "8745eea5e78279c6e5ad8b982e30d53ea0fd53f59a66beb10153975d5f06d456",
+   "path": "multis-ct-full/007/CMULTIS007-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS008-1/CT/CMULTIS008-1_WA_CT.nii",
+   "bytes": 694681952,
+   "last_modified": "Tue, 16 Oct 2018 13:18:13 GMT",
+   "sha256": "b6cb8604b986a4df8a691a4f59472b56c2f438441447eab1b918ece17881548c",
+   "path": "multis-ct-full/008/CMULTIS008-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS009-1/CT/CMULTIS009-1_WA_CT.nii",
+   "bytes": 700449120,
+   "last_modified": "Tue, 16 Oct 2018 13:58:57 GMT",
+   "sha256": "552a74fba77c9a1ee40e2fe7ce80e118575fb91e03b87fd7f23b05641ab198a2",
+   "path": "multis-ct-full/009/CMULTIS009-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS010-1/CT/CMULTIS010-1_WA_CT.nii",
+   "bytes": 632815968,
+   "last_modified": "Tue, 16 Oct 2018 14:24:09 GMT",
+   "sha256": "2d2b944007f44944085de0d70a7a92365b049a20e0369d981d8b794cc3e912dd",
+   "path": "multis-ct-full/010/CMULTIS010-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS011-1/CT/CMULTIS011-1_WA_CT.nii",
+   "bytes": 713556320,
+   "last_modified": "Wed, 14 Nov 2018 16:42:10 GMT",
+   "sha256": "60f7c3fdad777da8c1b7b3d17f02c25703ac93251f56b50147789ce07451c247",
+   "path": "multis-ct-full/011/CMULTIS011-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS012-1/CT/CMULTIS012-1_WA_CT.nii",
+   "bytes": 762839392,
+   "last_modified": "Fri, 21 Dec 2018 15:40:16 GMT",
+   "sha256": "bc34224c623241b58ffc676d4d679856dd2996036b5b69cb8859ef01f0969659",
+   "path": "multis-ct-full/012/CMULTIS012-1_WA_CT.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS004-1/MRI/CMULTIS004-1_WA_MRI_FS.nii",
+   "bytes": 77414752,
+   "last_modified": "Mon, 15 Oct 2018 16:04:36 GMT",
+   "sha256": "b20a42898a156acf32febf654697d53faf75f3e93bd6ce23337a1e7aea3b2b05",
+   "path": "multis-mri-full/004/CMULTIS004-1_WA_MRI_FS.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS004-1/MRI/CMULTIS004-1_WA_MRI_T1.nii",
+   "bytes": 77414752,
+   "last_modified": "Mon, 15 Oct 2018 16:04:50 GMT",
+   "sha256": "03b2f2575e820a954e2a38f2def59b14f5dfe5f2ae53c5053ac068d71d93757a",
+   "path": "multis-mri-full/004/CMULTIS004-1_WA_MRI_T1.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS005-1/MRI/CMULTIS005-1_WA_MRI_FS.nii",
+   "bytes": 99533152,
+   "last_modified": "Mon, 15 Oct 2018 18:13:23 GMT",
+   "sha256": "9ff0be648660e3e99a7e0f0ce96cf4914ac71eecf86949572fbcd304969e3d62",
+   "path": "multis-mri-full/005/CMULTIS005-1_WA_MRI_FS.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS005-1/MRI/CMULTIS005-1_WA_MRI_T1.nii",
+   "bytes": 99533152,
+   "last_modified": "Mon, 15 Oct 2018 18:13:46 GMT",
+   "sha256": "0d32b9a3e136705b43bce9a49071d805a4791bb97fcc2016a39159842d846c6c",
+   "path": "multis-mri-full/005/CMULTIS005-1_WA_MRI_T1.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS006-1/MRI/CMULTIS006-1_WA_MRI_FS.nii",
+   "bytes": 88473952,
+   "last_modified": "Mon, 15 Oct 2018 19:33:04 GMT",
+   "sha256": "cddf2b94fe03e70f51edbe81989063805e3b535bf97a8410f5e4e72826c9660e",
+   "path": "multis-mri-full/006/CMULTIS006-1_WA_MRI_FS.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS006-1/MRI/CMULTIS006-1_WA_MRI_T1.nii",
+   "bytes": 88473952,
+   "last_modified": "Mon, 15 Oct 2018 19:33:26 GMT",
+   "sha256": "551d7c697e806620974ba16c4bbbceecf4882f5a315e40bf00e90492c890dfc6",
+   "path": "multis-mri-full/006/CMULTIS006-1_WA_MRI_T1.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS007-1/MRI/CMULTIS007-1_WA_MRI_FS.nii",
+   "bytes": 88473952,
+   "last_modified": "Tue, 16 Oct 2018 12:37:13 GMT",
+   "sha256": "326184f17bab817a1570b48cc57e0c75551260e819553263d820cde3ee8e4d47",
+   "path": "multis-mri-full/007/CMULTIS007-1_WA_MRI_FS.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS007-1/MRI/CMULTIS007-1_WA_MRI_T1.nii",
+   "bytes": 88473952,
+   "last_modified": "Tue, 16 Oct 2018 12:37:30 GMT",
+   "sha256": "b29ca1564b9fd3fefc00fabd388374ea65f1cae8a47422a0aa4e37519e8c45f1",
+   "path": "multis-mri-full/007/CMULTIS007-1_WA_MRI_T1.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS008-1/MRI/CMULTIS008-1_WA_MRI_FS.nii",
+   "bytes": 99533152,
+   "last_modified": "Tue, 16 Oct 2018 13:30:35 GMT",
+   "sha256": "adf5cb6525d561def9d8a5079f3015c55d8bb90574bb5a0a6069d011ac0e8a8b",
+   "path": "multis-mri-full/008/CMULTIS008-1_WA_MRI_FS.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS008-1/MRI/CMULTIS008-1_WA_MRI_T1.nii",
+   "bytes": 99533152,
+   "last_modified": "Tue, 16 Oct 2018 13:31:48 GMT",
+   "sha256": "c4e8d4422110ed077b30af361d5e7893bb2bbdbcaef8bc05a22f76af038f33ab",
+   "path": "multis-mri-full/008/CMULTIS008-1_WA_MRI_T1.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS009-1/MRI/CMULTIS009-1_WA_MRI_FS.nii",
+   "bytes": 99533152,
+   "last_modified": "Tue, 16 Oct 2018 15:43:58 GMT",
+   "sha256": "156fd696603b1e24dc87f7e1d55b0c4aa397fa1e9d6e5e98579c7694b0999d6a",
+   "path": "multis-mri-full/009/CMULTIS009-1_WA_MRI_FS.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS009-1/MRI/CMULTIS009-1_WA_MRI_T1.nii",
+   "bytes": 99533152,
+   "last_modified": "Tue, 16 Oct 2018 15:39:51 GMT",
+   "sha256": "a982ee5c76989e24ced70ebcdddb438a4154a2a840d96c4d6386cc4a9429372b",
+   "path": "multis-mri-full/009/CMULTIS009-1_WA_MRI_T1.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS010-1/MRI/CMULTIS010-1_WA_MRI_FS.nii",
+   "bytes": 77414752,
+   "last_modified": "Tue, 16 Oct 2018 14:44:46 GMT",
+   "sha256": "c7cfed6513144d49795367fe5dfebd6da2bd0e5d06cb341a74b9a92bd4577864",
+   "path": "multis-mri-full/010/CMULTIS010-1_WA_MRI_FS.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS010-1/MRI/CMULTIS010-1_WA_MRI_T1.nii",
+   "bytes": 77414752,
+   "last_modified": "Tue, 16 Oct 2018 14:46:25 GMT",
+   "sha256": "20f7868b50703b164cd3a40304a3077f09af41439671ee5d7fbc829193be824f",
+   "path": "multis-mri-full/010/CMULTIS010-1_WA_MRI_T1.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS011-1/MRI/CMULTIS011-1_WA_MRI_T1.nii",
+   "bytes": 99533152,
+   "last_modified": "Tue, 18 Dec 2018 21:25:10 GMT",
+   "sha256": "985289d70972b9ee535560e477edbb5faa3cb34e10d1115a69c8d57dff75dfb6",
+   "path": "multis-mri-full/011/CMULTIS011-1_WA_MRI_T1.nii"
+  },
+  {
+   "url": "http://archive.simtk.org/multisgamma/CMULTIS012-1/MRI/CMULTIS012-1_WA_MRI_T1.nii",
+   "bytes": 99533152,
+   "last_modified": "Wed, 19 Dec 2018 20:39:30 GMT",
+   "sha256": "dd8b26c0e49ef12642e6eb7266d23f78588697a02b53795cda6450d07a26b563",
+   "path": "multis-mri-full/012/CMULTIS012-1_WA_MRI_T1.nii"
+  }
+ ]
+}
