@@ -1944,3 +1944,15 @@ On `worktree-agent-adc4d0b2653021cec` (base `300a4d70`; `feature/accurate-arm-ba
   - book built; labcheck: 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From nerves round 1".
 - **For the owner:** a bed with shear (measure, or bracket a judged value); the corrected lines in the volume's filler minimum; the pooled radial division level.
+
+## 2026-11-27 — P19 (lane S): the default curl's halved moves, the tangent prediction, the curl's reproducibility
+
+On `worktree-agent-a66bf1d86e2ea6b64` (base `300a4d70`, then `cecb275b` merged). Report: `reports/p19-solver-cost.md`. No helper agents.
+
+- **Diagnosed** (`near` extended: how each search ended, the halving depth, the bound move; failed searches kept; assemblies and trials timed). On the default 2 kg curl 65 of 345 solves halve: each first search **fails at its start** (the bound nodes moved alone by 2–4 mm invert a brick); 25 recover on the whole move from the start shape, 13 in halves, 27 in quarters that start nearly inverted. The carried searches are **53 % of the iterations** (3,935 of 7,415). Assemblies 36 %, trials 15 %, factorisations 13 % of the steps' time; half the factorisations are failed first shift tries.
+- **Built, all off by default; bit-exact off** (28/28 dumps on both bases; the whole curl with `near` writes the base's recording byte for byte): `predict-carry` and `predict-start` (the tangent prediction of the bound move, `economy::bound_predictor`), `cubic` (line search), `hold-shift`. Halves-first was refuted by the diagnosis and removed.
+- **Curl with `predict-carry`:** 4,570 and 4,232 iterations in two runs against 7,415 and 6,179 for the default (0.65); assemblies 0.67, trials 0.60, factorisations 0.63; MET with contact checks met. Differences from the default up to 0.56° / 0.68 N·m / 22.7 N, **beyond I46's 0.13° / 4.6 N; but the default with the shift changed by 10⁻⁵ differs from itself by 0.40° / 0.50 N·m / 14.5 N.** Not switched.
+- **12 steps:** `predict-carry` turning 252 against 483 iterations; `predict-start` 223; `cubic` 664 (worse); `hold-shift` more iterations for fewer factorisations (worse).
+- **Checks** (merged `cecb275b`): workspace 1,362 passed, 23 failed, all in files this round does not touch (`atlas_forearm` 4, `atlas_shoulder` 1, `nerves` 3, `biomech_labs` chapter numbers in `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`); clippy clean (biomech, biomech_arm, all targets, `parallel`); WASM check clean; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From solver round P19".
+- **For the owner:** a tolerance for path changes that the default itself meets (the I46 one no longer is); then `predict-carry` as the default.

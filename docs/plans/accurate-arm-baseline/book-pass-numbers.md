@@ -1300,3 +1300,12 @@ The appendix (`appendix/proofs.md`) already carries the new statements. The chap
 - **`muscle/moment-arms.md`** (wrapping): a cord round a cylinder on the joint's own axis has the radius for its moment arm when its ends are level, less when it climbs (`r` times the cosine of its climb).
 - No chapter number moves this round.
 
+## From solver round P19 (the halved moves, the tangent prediction, the curl's reproducibility; `reports/p19-solver-cost.md`)
+
+Measured on the default 2 kg tissue curl at `300a4d70` (before nerves round 1 merged); re-measure on the book's base before quoting.
+
+- **`solving/saddles.md`:92** ("A third of them were in searches that had halved a move of the bones after a first search failed"): with today's defaults the halved moves are **42 %** of the iterations begun below 1 N and **53 % of all the curl's Newton iterations** (3,935 of 7,415), in a fifth of the solves (65 of 345). The first searches do not fail after many iterations: each fails **at its start**, because moving the bound nodes alone (by 2–4 mm in the fast part of the move) turns a brick beside them inside out; the halves and quarters then start nearly inverted (median 10¹¹ and 3.5 × 10⁵ N).
+- **Where the search's starting shape is described** (`tissue/equilibrium.md`, `solving/coupling.md`): carrying the free nodes with the bound ones by the stiffness's tangent (a Newton step from the moved shape linearised about the last balance) makes the whole move start evaluable; on the curl it takes 0.65 of the iterations (an option, not the default). Under a twist the straight-line tangent motion changes a nearly incompressible brick's volume to second order, so the prediction helps less there.
+- **`tissue/equilibrium.md`:133** ("A cleverer search, which fits a curve to the energy along the step"): the cubic fit was tried on the setup and 12 steps: it saved iterations in the steps and cost more in the turning (664 against 483); not adopted.
+- **Where the curl's accuracy or reproducibility is stated** (`accuracy/convergence.md`, `arm/limits.md`): changing the Levenberg–Marquardt shift by one part in 10⁵ moves the default curl by up to 0.40° and 14.5 N in the overshoot and settling at 110°, and its iterations by a sixth (7,415 against 6,179); the end state differs by 0.013°. The I46 tolerance of 0.13° is tighter than this.
+
