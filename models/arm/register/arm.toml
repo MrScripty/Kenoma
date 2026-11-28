@@ -8224,6 +8224,42 @@ basis = "Pooled, weighted by specimens (lead's rule for R26a): measured, like-fo
 population = "Lieber 1990 (5 per muscle) and 1992 (7.33 per muscle on average, n not read), via holzbaur2005; liu2014 10 formalin-perfused limbs (donors 26-49 y); abrams2005 10 (6 M, 4 F, 79 y); murray2000 10 arms; ward2006 5 fresh-frozen arms; mirakhorlo2016 one woman of 87 y; ruggiero2016 one woman of 104 y."
 changes = "Peak force varies inversely: FDS -11 %, FDP -7 %, ECRL -9 %, ECU -10 %, FCR +10 %. wrist_strength_compared_with_measurements, the index fingertip forces of hand_h2.rs (T-F2 palmar), the grasp tests, fibre_lengths_stay_within_reach_over_the_ranges_of_motion (FCR now; PL and ECRL pass) and ECRL's tissue body (tissue.json)."
 
+[[finding]]
+id = "pronator-teres-fibre-length-series"
+parameters = ["spec.toml:muscles[pronator_teres].fibres.optimal_fibre_length_m", "spec.toml:muscles[pronator_teres_ulnar].fibres.optimal_fibre_length_m"]
+kind = "evidence argues for another value"
+text = "R26b (2026-11-28; reports/r26b-pronator-fibre-range.md section 1; tools/research/r26b/r26b_pronator_teres.py). Pronator teres took holzbaur2005's 4.9 cm, one of murray2000's specimens. Pooled over every registered sarcomere-normalised cadaver series at 2.7 um, weighted by specimens: Lieber 1992 4.47 cm (n 8; read in full, 36.4 mm at 2.2 um), murray2000 5.30 (n 9), abrams2005 7.02 (n 10), liu2014 7.33 (n 10, heads reduced keeping volume and cross-section), mirakhorlo2016 3.81 and ruggiero2016 3.4 (n 1 each): 6.00 cm, +22.5 per cent. Without the two single donors 6.13 cm; by head from the two series that dissected heads, humeral 7.42 and ulnar 5.09 cm."
+[finding.proposal]
+status = "applied, 2026-11-28: (R26b) both heads 6.00 cm; tendon slack lengths re-derived by the unchanged operating rules (elbow_flexors for the humeral head, middle for the ulnar)"
+value = "6.00 cm for both heads."
+basis = "R26a's rule, confirmed by the lead for R26b (judged): a value moves where a second multi-specimen series (n 5 or more) joins Lieber's; here three do."
+population = "Lieber 1992 8 cadaver arms (donors not taken); murray2000 10 arms of 9 cadavers; abrams2005 10 (6 M, 4 F, 79 y); liu2014 10 formalin-perfused limbs (donors 26-49 y); mirakhorlo2016 one woman of 87 y; ruggiero2016 one woman of 104 y."
+changes = "Peak force x0.817 (287.1 to 234.4 N and 116.7 to 95.3 N); tendon slack 79.5 to 66.1 mm (humeral head); fibre range 0.50-1.42 to 0.63-1.38. Elbow flexion at 15 deg (freylaw2012) -1.79 to -1.84 SD; Holzbaur's five men 0.88 to 0.87 of their flexion. The tissue body pulls, half active on 5 mm cubes, 1.056, 0.896 and 0.875 of its line muscle at 11.9, 50 and 90 deg (were 1.072, 0.853 and 0.897); the curl's 12 steps end at 19.225933 deg and 3.912290 N m (were 19.215524 deg, 3.910129 N m)."
+
+[[finding]]
+id = "forearm-flexor-fibre-range"
+parameters = ["spec.toml:muscles[flexor_carpi_radialis].fibres.optimal_fibre_length_m", "spec.toml:muscles[palmaris_longus].fibres.optimal_fibre_length_m", "spec.toml:operating.middle.middle_of_range"]
+kind = "conflict"
+text = "R26b (reports/r26b-pronator-fibre-range.md section 2). FCR's fibres reach 0.381 of optimal length with the elbow fully flexed and the wrist fully flexed and radially deviated, PL's 0.372 (fibre_lengths_stay_within_reach_over_the_ranges_of_motion, limits 0.40-1.70, failing). The limits lie at the measured extremes: burkholder2001 (read in full) gathers 90 operating ranges, the least length 0.81 (SD 0.17) and the greatest 1.17 (0.21) of optimal, the human extremes 0.38 and 1.67 of its 2.64 um (0.37 and 1.63 of 2.7 um); they are kept. Cause: the middle-of-range rule (1.00, lower-limb evidence, ward2009) centres each range on optimal length, and FCR's path travels 1.24 of its measured pooled 5.74 cm between the extremes (23.8 mm over the elbow's range, 38.9 mm over wrist flexion, its moment arm 13.4 mm against garland2018's 12.2, SD 2.1; 6.6 and 5.0 mm over deviation and rotation). Measured forearm flexors sit longer than the rule places them (FCU 2.84-4.16 um intraoperatively, lieber1997fcu; PL 2.4-2.7 um, fleeter1985 via burkholder2001; FCR strongest between the neutral and the flexed wrist in 16 living adults, caumes2019), which would raise the least length; but no measurement gives FCR's or PL's operating range in numbers (burkholder2001's FCR row 0.45-0.91 is loren1996's model, and lieber1998 measured no FCR in vivo), and a longer placement would put the greatest length over 1.70 and raise the passive wrist moment at full extension, the reason FCU's own measurement is not used (spec note). The check's grid also takes the wrist's full flexion and full radial deviation together, a corner the measured envelope is narrowest in (crisco2011, abstract: the envelope is oblique, stiffest in radial flexion); with the wrist straight in deviation FCR reaches 0.418 (passes) and PL 0.394 (fails). crisco2011's full envelope is not read."
+[finding.proposal]
+status = "open 2026-11-28: check kept (now: no muscle may leave the range); FCR and PL fail it"
+value = "Place FCR and PL from a measured operating range when one is read (hauraix2018's FCR force-length relation from in vivo myotendinous-junction travel; crisco2011's envelope for the check's wrist grid)."
+basis = "No measurement places either muscle's range; the check's limits are the measured extremes and are not loosened."
+population = "burkholder2001's 90 data sets; lieber1997fcu 5 patients with radial nerve palsy; caumes2019 16 adults (8 M, 8 F, 21.7 y)."
+changes = "fibre_lengths_stay_within_reach_over_the_ranges_of_motion."
+
+[[finding]]
+id = "ecu-deviation-moment-arm-low"
+parameters = ["spec.toml:muscles[extensor_carpi_ulnaris].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].fibres.optimal_fibre_length_m"]
+kind = "conflict"
+text = "R26b (reports/r26b-pronator-fibre-range.md section 3). Ulnar deviation strength is 7.0 N m at 20 deg against delp1996's 9.5 (2.2), -1.16 SD; at the neutral wrist 5.25 against 9.1. The test's posture is like for like (delp1996 re-read: deviation with the forearm neutral, the wrist at 0 deg of flexion, the fingers unconstrained, elbow 90 deg, shoulder abducted 90 deg). ECU's fibre length (4.57 cm, pooled) is at optimum at the neutral wrist (0.98). ECU's deviation moment arm is below every measurement: 17.0 mm at the neutral wrist and 18.1 averaged over the range, against 23.7 (3.3) by tendon excursion and 23.0 (3.1) by MRI in ten wrists (garland2018), 28 mm at the neutral forearm and a 29.3 mm peak in five arms (loren1996, read in full), 25 mm (brand1993 via gonzalez1997); ECU's 3.15 N m at the neutral wrist would be about 4.4 at 23.7 mm (our arithmetic). The held point over the triquetrum already lies 21.4 and 22.9 mm ulnar of the deviation axis (moving it to garland2018's MRI 23.0 mm added 0 to 1.5 mm of lever) and holding the tendon on the hand there gave 14.4 mm (worse): the lever is set by the path's geometry over the carpus in series, not by that point. FCU's moment arm falls from 14 mm at 20 deg to -5 at 28 deg of ulnar deviation; loren1996's neutral-forearm fit (23.0 - 0.24x - 4.0e-6 x^5 mm) falls through zero near 23 deg too, so that collapse is measured, though the model's FCU is lower than Loren's at the neutral wrist (13.9 against 23.0 mm) and within garland2018's 11.7 (4.2)."
+[finding.proposal]
+status = "open 2026-11-28: not changed in R26b; wrist_strength_compared_with_measurements fails at ulnar deviation (-1.16 SD)"
+value = "Carry ECU round the ulnar side of the carpus on a surface that gives its measured excursion moment arm (garland2018 23.7 mm; loren1996 28 mm at the neutral forearm), checked against loren1996's curves against deviation and forearm rotation."
+basis = "Four measurement sets agree that ECU's deviation lever is 23-29 mm; the model's is 17-18 mm. The two direct changes tried do not reach it."
+population = "garland2018 10 cadaver wrists; loren1996 5 fresh cadaver arms; delp1996 10 men 23-33 y."
+changes = "wrist_strength_compared_with_measurements (ulnar), wrist_moment_arms_compared_with_measurements (ECU deviation, -1.7 SD), the grasp and hand tests through ECU."
+
 # ---------------------------------------------------------------------------
 # Line-model forearm share round (2026-11-27): the 18 forearm rows of
 # holzbaur2007vol's Table 2 at their measured shares of a set raised to the
