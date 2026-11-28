@@ -8,7 +8,6 @@ use biomech::tissue::counters::{self, Counts, ProbeKind};
 use biomech::tissue::coupled::{
     ContactInTime, CoupledTissue, EnergyStep, TissuePath, LEDGER_CSV_HEADER,
 };
-use biomech::tissue::economy::CarryRule;
 use biomech::tissue::fallback::{self, Continuation};
 use biomech::tissue::indefinite;
 use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
@@ -92,9 +91,7 @@ use biomech_arm::tissue_surfaces::TissueSurfaces;
 ///   tolerance at least `floor`, [`VOLUME_FLOOR`] unless given).
 /// - round P19 (`biomech::tissue::economy`): `cubic` (the line search
 ///   shortens a rejected step to the minimum of the cubic through the start
-///   and the last two trials), `carry=halves` (a step whose first search
-///   fails goes straight to carrying the bound nodes in halves),
-///   `predict-carry` and `predict-start` (the carried searches, or every
+///   and the last two trials), `predict-carry` and `predict-start` (the carried searches, or every
 ///   step's first search, start from the tangent prediction of the bound
 ///   nodes' move, `biomech::tissue::economy::bound_predictor`); with
 ///   `near`, the records also say how each search ended and how far its
@@ -176,8 +173,6 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
                 path.newton.near.volume_scaled = Some(floor.parse()?)
             }
             None if item == "cubic" => path.newton.economy.cubic = true,
-            Some(("carry", "halves")) => path.newton.economy.carry = CarryRule::Halves,
-            Some(("carry", "whole")) => path.newton.economy.carry = CarryRule::WholeThenHalves,
             None if item == "predict-carry" => path.newton.economy.predict_carry = true,
             None if item == "predict-start" => path.newton.economy.predict_start = true,
             None if item == "ncg" => path.newton.fallback.newton_cg = true,

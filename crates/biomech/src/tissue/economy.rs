@@ -3,9 +3,8 @@
 //! (`docs/plans/accurate-arm-baseline/reports/p19-solver-cost.md`).
 //!
 //! Every option here changes only the path the search takes to a shape
-//! that passes the same balance test: how a rejected step is shortened,
-//! where a search after a failed one starts, and how a failed step's move
-//! of the bound nodes is carried. With every option off the searches are
+//! that passes the same balance test: how a rejected step is shortened and
+//! where a search starts. With every option off the searches are
 //! those of the base bit for bit.
 
 use nalgebra::Vector3;
@@ -22,11 +21,11 @@ pub struct EconomyOptions {
     /// ([`super::newton::PathOptions::interpolate`] is the quadratic rule of
     /// round P3; this is the cubic of `nocedal-wright-2006` section 3.5).
     pub cubic: bool,
-    /// How a step whose first search fails carries the bound nodes.
-    pub carry: CarryRule,
-    /// Start each carried search ([`Self::carry`]) from the tangent
-    /// prediction of the bound nodes' move ([`bound_predictor`]) instead
-    /// of the start shape with the bound nodes moved alone.
+    /// Start each search of a step whose first search failed (the bound
+    /// nodes carried again from the step's start, whole and then in halves)
+    /// from the tangent prediction of the bound nodes' move
+    /// ([`bound_predictor`]) instead of the start shape with the bound
+    /// nodes moved alone.
     pub predict_carry: bool,
     /// Start each step's first search from the tangent prediction of the
     /// bound nodes' move from the extrapolated shape ([`bound_predictor`]).
@@ -168,19 +167,6 @@ fn predicted(
         }
     }
     Ok(None)
-}
-
-/// How [`super::coupled::CoupledTissue`] carries the bound nodes of a group
-/// whose first search of a step failed.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum CarryRule {
-    /// The base: the whole move again from the step's start shape, then,
-    /// if that fails too, in halves.
-    #[default]
-    WholeThenHalves,
-    /// Straight to the halves: the whole move from the start shape is the
-    /// search that has just failed, from a nearby guess.
-    Halves,
 }
 
 /// The next scale after the step of `scale` changed the potential by

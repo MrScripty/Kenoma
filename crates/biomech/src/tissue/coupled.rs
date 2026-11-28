@@ -80,7 +80,7 @@ use super::dynamics::Integrator;
 use super::dynamics::{
     BodyMass, GroupMass, Inertia, MassError, NodeMotion, Prediction, TissueDynamics, Weight,
 };
-use super::economy::{self, CarryRule};
+use super::economy;
 use super::interface::{InterfaceTraction, SharedInterface, SharedInterfaces};
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
@@ -658,9 +658,6 @@ pub fn points_away_from_nodes(
         .collect()
 }
 
-/// A group's kept analysis. A search that panicked while holding it left
-/// it as it was or half replaced; either way it is used again only for a
-/// matrix it was made for, so the poisoning is ignored.
 /// The largest distance of a bound node from where it starts to its target,
 /// over the groups (round P19's record, [`near_balance::set_bound_move`]).
 fn largest_move(starts: &[Vec<Vector3<f64>>], targets: &[Vec<(usize, Vector3<f64>)>]) -> f64 {
@@ -675,6 +672,9 @@ fn largest_move(starts: &[Vec<Vector3<f64>>], targets: &[Vec<(usize, Vector3<f64
         .fold(0.0, f64::max)
 }
 
+/// A group's kept analysis. A search that panicked while holding it left
+/// it as it was or half replaced; either way it is used again only for a
+/// matrix it was made for, so the poisoning is ignored.
 fn lock(kept: &Mutex<Factorisation>) -> MutexGuard<'_, Factorisation> {
     kept.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -2995,35 +2995,15 @@ impl CoupledTissue {
                         stores.reset(&terms[index]);
                     }
                     let mut halvings = 0;
-                    // Round P19 ([`CarryRule::Halves`]): straight to the
-                    // halves, where there is a move to halve.
-                    let moved = targets[index]
-                        .iter()
-                        .any(|(node, target)| (starts[index][*node] - target).norm() > 0.0);
-                    let report = if self.path.newton.economy.carry == CarryRule::Halves
-                        && self.settings.max_halvings > 0
-                        && moved
-                    {
-                        self.carry_in_halves(
-                            index,
-                            &systems[index],
-                            &mut shapes[index],
-                            &targets[index],
-                            &loads[index],
-                            self.settings.max_halvings,
-                            &mut halvings,
-                        )?
-                    } else {
-                        self.carry(
-                            index,
-                            &systems[index],
-                            &mut shapes[index],
-                            &targets[index],
-                            &loads[index],
-                            self.settings.max_halvings,
-                            &mut halvings,
-                        )?
-                    };
+                    let report = self.carry(
+                        index,
+                        &systems[index],
+                        &mut shapes[index],
+                        &targets[index],
+                        &loads[index],
+                        self.settings.max_halvings,
+                        &mut halvings,
+                    )?;
                     reports.push((report, halvings));
                 }
                 Err(error) => return Err(error.into()),
@@ -3143,29 +3123,12 @@ impl CoupledTissue {
                 at,
             });
         }
-        x.clone_from(&before);
-        self.carry_in_halves(index, system, x, targets, loads, halvings_left, halvings)
-    }
-
-    /// [`Self::carry`] of the bound nodes of group `index` from `x` to
-    /// `targets` in two halves, each with one halving fewer left; needs a
-    /// halving left.
-    #[allow(clippy::too_many_arguments)]
-    fn carry_in_halves(
-        &self,
-        index: usize,
-        system: &System<'_>,
-        x: &mut Vec<Vector3<f64>>,
-        targets: &[(usize, Vector3<f64>)],
-        loads: &[Vector3<f64>],
-        halvings_left: usize,
-        halvings: &mut usize,
-    ) -> Result<NewtonReport, CoupledError> {
         *halvings += 1;
         let halfway: Vec<(usize, Vector3<f64>)> = targets
             .iter()
-            .map(|(node, target)| (*node, (x[*node] + target) * 0.5))
+            .map(|(node, target)| (*node, (before[*node] + target) * 0.5))
             .collect();
+        x.clone_from(&before);
         self.carry(
             index,
             system,
