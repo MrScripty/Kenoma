@@ -47,7 +47,8 @@ From the reports the brief names (`book-pass-2026-11-28.md`, `joint-round19.md`,
 
 ## 5. Checks
 
-- `python3 tools/book/sources.py check`: 2,263 sources ok. `sources.py render`: 2,263 ok (the rendered pages are git-ignored).
+- `python3 tools/book/sources.py check`: 2,263 sources ok; 2,265 after merging `5c4f6710` (book lanes W2 and W3). `sources.py render`: ok (the rendered pages are git-ignored).
+- After that merge the disagreements page links W2's `arm/fingers.md` and `arm/thumb.md` and W3's `joints/passive-elbow.md` and `joints/forearm-rotation.md`; the conflicts in `book-pass-numbers.md` and `execution-ledger.md` were append-only, both sides kept.
 - `mdbook build book` (`.tools/cargo/bin`): built; both pages render, with no KaTeX errors in their HTML; lab widgets are absent, as expected without compiled labs.
 - Every source link on the two pages resolves to an anchor in the rendered sources page.
 - **Not run:** `./book/build.sh`, `node tools/labcheck/labcheck.mjs`, any cargo command or test.

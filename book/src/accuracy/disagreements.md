@@ -57,7 +57,7 @@ Some comparisons are **ignored** in the ordinary test run: they are long, or the
 - *Measured:* the tendon's leverage for tilting the wrist, in 5 fresh cadaver arms ([Loren et al. 1996](../appendix/sources.md#loren1996), read in full): 21 mm supinated, 28 mm neutral, 28.2 mm pronated. The standard deviation, 4.0 mm, is derived from the paper's standard error.
 - *Model:* 20.3 mm supinated 60° (−0.2 SD), 19.6 mm neutral (−2.1 SD), 17.1 mm pronated 60° (−2.8 SD). From supination to pronation the model's leverage falls 2.9 mm, where the measurement rises 7.2 mm. A second study also rises ([Horii et al. 1993](../appendix/sources.md#horii1993), abstract).
 - *Cause* (carpus round 4): "The held point is fixed to the ulna. As the radius and the carpus turn round it in pronation, the point swings towards the palm against the carpus, and the span to the triquetrum leans across the wrist." Not in the model, as possible causes: the radius's glide on the ulna's head in pronation, the distal part of the tendon's sheath, and the tendon riding out of its groove in supination. No source gives any of them in millimetres.
-- *Planned:* a measured position of the tendon at each forearm rotation (a data request), or the radius's glide in the line model.
+- *Planned:* a measured position of the tendon at each forearm rotation (a data request), or the radius's glide in the line model. [The forearm turns](../joints/forearm-rotation.md) describes the groove.
 
 ## The shoulder
 
@@ -75,7 +75,7 @@ Some comparisons are **ignored** in the ordinary test run: they are long, or the
 - *Measured:* 0.96 ± 0.40 N·m per radian about the elbow's rest, in 19 adults ([Wiegner & Watts 1986](../appendix/sources.md#wiegner1986)), and 1.20 ± 0.17 in 13 ([Howell et al. 1993](../appendix/sources.md#howell1993)). R29a proposes the two pooled, 1.06 ± 0.34 in 32 adults, as the test's target. On 28 November 2026 the test still compared with the first study alone.
 - *Model:* 2.66 N·m per radian: +4.3 SD against the first study (joint round 19), +4.7 SD against the proposed pooled target (R29a). The same option meets the other two measured checks: the rest angle, 72.8° against 73 ± 10°, and the moments beyond straight in ten men ([Chen 1986](../appendix/sources.md#chen1986)).
 - *Cause* (joint round 19): "The line model's passive force–length rule (strain 0.6 at F0) is too stiff in mid-range." R29a adds that the triceps carries 62 % of that stiffness, on an operating length that is assumed, not measured.
-- *Planned* (R29a): pool the target; then adopt the one measured human passive curve, which predicts 0.29 N·m per radian (−2.2 SD) and would fail low, or wait for a measured triceps operating length. Choosing an unmeasured curve that would pass was ruled out ([Where the numbers come from](evidence.md)). The choice is the owner's.
+- *Planned* (R29a): pool the target; then adopt the one measured human passive curve, which predicts 0.29 N·m per radian (−2.2 SD) and would fail low, or wait for a measured triceps operating length. Choosing an unmeasured curve that would pass was ruled out ([Where the numbers come from](evidence.md)). The choice is the owner's. [Why a relaxed elbow resists](../joints/passive-elbow.md) explains the three checks.
 
 **The seated elbow in the cadaver rigs** (ignored tests; the seated elbow is an option). Joint rounds 17 and 18 give these readings:
 
@@ -100,7 +100,7 @@ These are relations of the weighted fit, not tests ([Fitting bones to CT scans](
 
 ## The hand
 
-The default hand, H1, closes four lumped fingers on a handle. The hand with every digit's joints, H2, is **staged**: built and checked, not on by default.
+The default hand, H1, closes four lumped fingers on a handle. The hand with every digit's joints, H2, is **staged**: built and checked, not on by default ([The fingers](../arm/fingers.md), [The thumb](../arm/thumb.md)).
 
 **The default hand's squeeze** (`grasp`, `a_held_weight_needs_a_squeeze_the_finger_flexors_make`).
 

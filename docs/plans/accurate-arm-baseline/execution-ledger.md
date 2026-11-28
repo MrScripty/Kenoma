@@ -2855,6 +2855,17 @@ Report: `reports/neurovascular-volume-2.md`. Base `37d56cb8` (round 1 merged), m
 - **Checks:** workspace tests NOT RUN (wind-down); generator checks, book build and labcheck not run (no generator, book or lab input changed). Clippy clean (biomech, biomech_arm); `sources.py check` 2,227 ok; `biomech_arm` lib 71/71; `nerves` 13/14 (the `mihata2025` assertion fails).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 5 and nerves round 4". Roadmap rows and step 10.
 
+## 2026-11-28 — Book lane W3: the forearm's rotation and the passive elbow
+
+Report: `reports/book-w3-forearm.md`. Branch `worktree-agent-a9698dda717b568eb`, from `feature/accurate-arm-baseline` at `87eb86c8`. Low-resource writing lane: no cargo, tests or labcheck.
+
+- **New chapters** in Real joints, after Stage 4: `joints/forearm-rotation.md` (the radio-ulnar joints and the forearm axis, the forearm's load paths told round by round from joint rounds 9–19, the DRUJ's cartilage and its derived 2.23 mm clearance, why the seat waits for CT-derived bones, ulnar variance and the ulna's shortening, ECU's groove and its failing rotation test) and `joints/passive-elbow.md` (the olecranon stop, the anterior capsule, `RelaxedMuscles::Passive` staged: `chen1986` and the rest pass, the stiffness fails, 2.66 against 0.96 ± 0.40; `persad2021` predicts 0.29 against the pooled 1.06 ± 0.34; the triceps' slack length as the missing measurement, not calibrated).
+- **The stop's angle reconciled:** 4.65° is the rigid-hinge geometry (the tip's layer at 1.58°); the first force is 5.2° in joint round 17's build and 3.6° from round 18 on, and the force reading is the one compared with `cdc-normal-rom`. `joints/fitting-to-ct.md` corrected to say so.
+- **Registered:** `orbay2021` (with the caution that its values rest on quoted text) and `fu2009`, in `reference/sources/book-w3.toml`.
+- **Glossary:** 20 terms in `glossary/joints.md`. **Numbers:** `book-pass-numbers.md`, "From W3 (forearm and passive elbow)". **Labs:** six proposed in the report, none built.
+- **For the lead:** `real-elbow.md` quotes Kahmann's rig at 63.4 % where round 18 gives 63.2 %; its "no capsule and no bony end stop" describes the atlas elbow only.
+- **Checks:** `sources.py check` 2,259 ok; `mdbook build book` built. The full book build (`./book/build.sh`) and labcheck were not run.
+
 ## 2026-11-28 — Own-mesh lane, stage 2: shape models of the humerus, ulna and radius (own Rust code); stopped early
 
 Report: `reports/ownmesh-stage2.md`. Base `c7a0d396`. New crate `crates/bone_shape`; scripts `tools/research/ownmesh2/`; outputs `models/imaging/multis-invitro/shape/` (5.9 MB, MULTIS CC BY 4.0 credited). No helper. Wound down at the coordinator's request (machine needed).
@@ -2874,4 +2885,15 @@ Report: `reports/book-w1-evidence.md`. Base `87eb86c8`, fast-forwarded to `2811e
 - **Written:** `book/src/accuracy/evidence.md` ("Where the numbers come from": labels, defaults and subject metadata, pooling with R29a's 1.06 ± 0.34 N·m/rad as the worked example, like for like, research over the atlas, SD scores and AIC by link, why calibration is refused) and `book/src/accuracy/disagreements.md` (every failing measured comparison by region, with source, n, model value, SD score, cause and plan; the counts' disagreement explained: book pass 12 against the lanes' 32–37).
 - **Also:** `SUMMARY.md`; `other-methods.md`'s Next; one cross-link sentence in `arm/limits.md`; ten glossary terms (`glossary/accuracy.md`).
 - **Numbers:** all traced (`book-pass-numbers.md`, "From W1 (evidence pages)"); three subject counts not in any report read were dropped from the chapter (report section 3).
-- **Checks:** `sources.py check` 2,263 ok; `mdbook build book` built. **Not run:** `./book/build.sh`, labcheck.
+- **Checks:** `sources.py check` 2,265 ok after merging `5c4f6710` (W2, W3; append-only conflicts, both sides kept); `mdbook build book` built. **Not run:** `./book/build.sh`, labcheck.
+
+## 2026-11-28 — Book lane W2: the staged hand's chapters (the fingers, the thumb)
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a1f692ea14b3bf162` from `87eb86c8`. Report: `reports/book-w2-hand.md`. No helper.
+
+- **Written:** `book/src/arm/fingers.md` ("The fingers: joints, tendons and the extensor sheet") and `book/src/arm/thumb.md` ("The thumb"), after `grasp.md` in `SUMMARY.md`. Both say H2 is staged and H1 the default, and list the failing tests (T-F2 in three directions, the three pinches, the curl's start).
+- **Touched:** `arm/grasp.md` (Next line, two "leaves out" links), `arm/limits.md` (Hand row: links, staged, FDP:FDS 2.3 to 1).
+- **Glossary:** 34 hand terms in `glossary/arm.md`.
+- **Registry:** `mirakhorlo2016data` gains its CC BY 4.0 `credit` line and a fuller `credit_for` (credits page checked after `render`).
+- **Book items:** `book-pass-numbers.md`, "From W2 (hand chapters)": every number with its report, section and test. Proposed labs (thumb-lever explorer, press with one finger, five-direction fingertip force, hood sharing, pinch gauge, grip shares) in the report only.
+- **Checks:** `sources.py check` ok; `mdbook build book` built. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.

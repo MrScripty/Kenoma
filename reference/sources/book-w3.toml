@@ -1,0 +1,24 @@
+# Book-writing lane W3 (2026-11-28): the chapters "The forearm turns" (book/src/joints/forearm-rotation.md)
+# and "Why a relaxed elbow resists" (book/src/joints/passive-elbow.md). Two sources that joint rounds 10
+# and 14 used and that were never registered. Details checked against Crossref on 2026-11-28. Format: see
+# reference/sources/README.md.
+
+[orbay2021]
+citation = "Orbay J, Vernon L, Poirier S, Morales V, Cambo R, Mercer D (2021). Effect of ulnar head offset on distal radioulnar joint stability. Journal of Hand Surgery (American) 46(9):816.e1-816.e7."
+doi = "10.1016/j.jhsa.2020.12.014"
+url = "https://api.crossref.org/works/10.1016/j.jhsa.2020.12.014"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Crossref lists an Elsevier TDM licence and CC BY 4.0; the article's own statement was not read"
+licence_class = "unknown"
+notes = "Joint round 14 (reports/joint-round14.md section 3.1; helper, 'abstract and quoted text'): 10 cadaver forearms, intact controls; dorsal-palmar loading of the distal radio-ulnar joint to 50 N or 10 mm; stiffness 4.38 +/- 0.55 N/mm in neutral, 5.62 +/- 0.37 in supination and 5.68 +/- 0.47 in pronation, printed '4,383 N/mm' and read as N/m (judgement); the rotation angles were not seen (+/-60 degrees taken from kitamura2011, judgement). These are the means of druj_laxity::DRUJ_MEASURED (the seated elbow's lax DRUJ). The book pass (reports/book-pass-2026-11-28.md section 3) found that the abstract does not print these values; they rest on the quoted text, and the full text is wanted to confirm the units and angles (data request). Registered by book lane W3 so that the chapter can cite the input with that caution."
+
+[fu2009]
+citation = "Fu E, Li G, Souer JS, Lozano-Calderon S, Herndon JH, Jupiter JB, Chen NC (2009). Elbow position affects distal radioulnar joint kinematics. Journal of Hand Surgery (American) 34(7):1261-1268."
+doi = "10.1016/j.jhsa.2009.04.025"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2730984/"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript (PMC2730984)"
+licence_class = "unknown"
+notes = "Joint rounds 10 and 11 (reports/joint-round10.md section 1.2, joint-round11.md section 4; read in full there): 5 healthy subjects in vivo, CT models and two orthogonal fluoroscopes, elbow at 0, 45 and 90 degrees; the radius's proximal-distal travel against the neutral CT: +0.82 +/- 0.59 mm (towards the elbow) at mid-pronation with the elbow at 0 degrees, -1.10 +/- 0.35 mm at mid-supination, -0.24 +/- 0.34 at full supination. With shiode2024 it gives the seat's derived pronation slope, 0.021 mm per degree (forearm_paths::SEAT_PRONATION_SLOPE); the two disagree in sign at full supination, so the seat in supination is kept at neutral. Registration details checked against Crossref by book lane W3."
