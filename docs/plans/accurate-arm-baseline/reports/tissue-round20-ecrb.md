@@ -156,7 +156,7 @@ ECRB's curl did not complete, so **ECRB stays staged** (the owner's rule). Its m
 
 ## 6. Checks
 
-- **Not run (the lead's wind-down):** the workspace tests, clippy, `arm_builder --check`, `./book/build.sh`, labcheck. Proofs not touched.
+- **Not run (the lead's wind-down):** the workspace tests, clippy, `arm_builder --check`, `./book/build.sh`, labcheck. Proofs not touched. **The last merge of `feature/accurate-arm-baseline` (`314e9805`, which changed `spec.toml` and `arm.json`) was not followed by a builder run**: run `cargo run -p arm_builder` (and `-- --volume`) first when resuming, since this round's builder changes (the triceps footprints, ECRB's cut) must be regenerated over the other side's inputs.
 - **Run:** `python3 tools/book/sources.py check`: 2,139 sources ok (the three origin-tendon parameters registered). `cargo run -p arm_builder` and `-- --volume` rebuilt every output on the merged base (committed). `cargo check -p arm_builder -p biomech_arm --tests` clean before the last merges; `cargo fmt` on the two crates (unrelated files it touched were restored).
 - **Tests run, passing:** `the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do` (new; on `6227ab49` and `36392b7c`); `a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone` (0.878, 0.945 on `d8235990`; not re-run after R26b, which changed pronator teres only).
 - **Base failures:** about 35 by the lead's count; not re-counted this round.
