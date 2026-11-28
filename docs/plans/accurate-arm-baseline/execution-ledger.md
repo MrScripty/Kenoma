@@ -2599,7 +2599,7 @@ Branch `worktree-agent-a37ae466978c481c6`, from `feature/accurate-arm-baseline` 
 - **Pronator quadratus (decision 3).** Two heads built (`johnson1976pq` volumes, the superficial head over the deep head's 4 mm). The superficial head read 6.5 mm at neutral against 9.3 and supinated in full pronation, so it is not adopted (`jr18/pq_two_heads_attempt.diff`). The DRUJ share is still 45–64 % against `gordon2006`'s 2–10 % (survey; full text needed).
 - **Head cartilage (decision 4).** Buck 2010 is closed and listed in data-requests; the layer stays judged.
 - **Rigs.** Every verdict as on the base; misfit 44.19 → 44.31.
-- **Checks:** see the report's section 5.
+- **Checks:** workspace (measure) 1,425 passed, 34 failed: 2 this round's (the curl's quotes, the seated count), re-pinned and passing; 32 the base's. Clippy clean, `arm_builder --check` passes, sources 2,198 ok, book built, labcheck 112 of 112 (report section 8).
 - **Book items:** `book-pass-numbers.md`, "From joint round 18". Roadmap: joint round 18 note.
 
 ## 2026-11-28 — Own-mesh lane, stage 1 (R22a): humerus, ulna and radius of nine MULTIS donors

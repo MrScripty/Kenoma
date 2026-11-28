@@ -88,7 +88,7 @@ Every rig verdict is as on the base; no measured band was loosened (section 4).
 - **The threshold moves the reading by about 0.8 mm** between 200 and 400 HU at every joint. A CT joint space is only as good as its surface rule.
 - Even at each profile's own half-maximum, the humeroulnar joint reads about 0.8 mm under its cartilage. That fits `prevrhal1999` (widths under 0.7–0.9 mm are not resolved) and `turmezei2018` (joint-space bias and precision 0.13 / 0.32 mm, after deconvolution).
 - At the DRUJ, R24b's watershed splits the radius from the ulna slice by slice. The two labels touch, so this test reads no space there; it is uninformative for that joint.
-- **(judgement)** The CT's closest-surface spaces read the cartilage short by 0.4–0.9 mm, and the DRUJ's by 1.1 mm. Some of the DRUJ's extra shortfall may be a thinner head layer at the contact (unmeasured) or the pronated posture. So the CT DRUJ space is not a like-for-like target for a seat that must hold cartilage. The 17 carpal spaces of the joint fit are read on the same surfaces (section 6).
+- **(judgement)** The CT's closest-surface spaces read the cartilage short by 0.4–0.9 mm, and the DRUJ's by 1.1 mm. Some of the DRUJ's extra shortfall may be a thinner head layer at the contact (unmeasured) or the pronated posture. So the CT DRUJ space is not a like-for-like target for a seat that must hold cartilage. The 17 carpal spaces of the joint fit are read on the same surfaces (section 7).
 
 ### 1.3 In the joint fit
 
@@ -154,9 +154,9 @@ Model (`real_elbow_round18 passive_hyperextension_survey`; forearm at 45° of pr
 - The model reaches 9.6° beyond straight at 0.1 N·m, 13.6° at 0.5, 16.2° at 1 and 22.2° at 3 N·m. Adding the posterior capsule changes nothing.
 - **Test** (`the_elbows_own_structures_resist_hyperextension_no_more_than_living_arms`): the joint's own structures stay under the living arm's mean + 2 SD at 5, 10 and 15°. It passes.
   - **(judgement)** This is like for like only as an upper bound. The living moment includes the flexors' passive stretch and the skin, and the model's balance carries no passive muscle tension.
-- **The olecranon's stop** now first carries force at **−3.6°** (was −5.2°): +0.05 SD within `cdc-normal-rom`'s 3.85 ± 4.85°. It passes.
+- **The olecranon's stop** now first carries force at **−3.6°** (was −5.2°): +0.05 SD within `cdc-normal-rom`'s 3.85 ± 4.85°. It passes. The change comes with the anterior capsule and with the scan's new start; the two were not separated.
   - The scan in `real_elbow_round17` now starts each pose from the last balance. It accepts 10 µN of imbalance: at −2.8° the balance stalled at 1.5 µN against the default 1 µN, with the capsule just taut.
-- **(judgement)** The anterior capsule is anatomy, measured in its geometry and thickness. Its stiffness is an analogue, and it is too soft to matter at this modulus. The 10× shortfall in hyperextension is the relaxed muscles' passive tension and a possibly stiffer capsule. Both are owner items (section 6).
+- **(judgement)** The anterior capsule is anatomy, measured in its geometry and thickness. Its stiffness is an analogue, and it is too soft to matter at this modulus. The 10× shortfall in hyperextension is the relaxed muscles' passive tension and a possibly stiffer capsule. Both are owner items (section 7).
 
 ## 3. Pronator quadratus in two heads (decision 3)
 
@@ -212,11 +212,21 @@ The heads' separate attachments, pennation and depths were not found measured. O
 - Every verdict is as on the base. No measured band was loosened.
 - `real_elbow_round17`: the head's dorsal glide is 2.52 mm (`matsuki2010` 3.9 ± 1.5, pass). The stop meets at −3.6° (pass).
 
-## 5. Checks
+## 5. The joint fit's other relations (the lead's addition of 2026-11-28)
 
-See the final section of this report (filled after the merge of `c353515e`).
+Own-mesh stage 1 (`reports/ownmesh-stage1.md`) segmented the nine MULTIS donors' whole bones. R24b's wrist slabs had cut off the radial styloid in donors 005 and 006.
+- **Updated in `joint_fit.py`** (reported, not weighed):
+  - the radial styloid beyond the distal rim is now **7.92 ± 1.79 mm** (was 7.23 ± 1.60);
+  - MULTIS's own ulna − radius, **17.40 ± 2.48 mm** (was 18.05), is noted.
+  - The `difference` relation keeps `hong2021`'s SD, 3.17 mm (n 132 against MULTIS's 9).
+  - The round's `out_joint_fit_druj_*.txt` were printed before this update: their radial-styloid row reads the old 7.23.
+- **`head_coronoid` on whole bones reads −2.35 mm**, against the fit's 0.57 ± 0.74 target (`doornberg2006`, `vanriet2007`). This is the conflict R24b found, and it still waits on Doornberg's full text.
 
-## 6. For the owner
+## 6. Checks
+
+The checks are listed in section 8, after the merge of `900cfe3b` (own-mesh stage 1).
+
+## 7. For the owner
 
 1. **The DRUJ cannot be seated on its cartilage with the atlas bones.** Should the seat wait for bones reshaped from CT (the own-mesh lane's MULTIS bones), with the clearance (2.23 mm, now derived from the layers) standing for the mismatch until then?
 2. **The CT's carpal spaces.** The same bias test says CT surfaces read joint spaces 0.4–0.9 mm under their cartilage. The joint fit weighs 17 carpal spaces from those surfaces. Should those targets carry a bias, or should they be replaced by cartilage relations where the cartilage is measured?
@@ -238,3 +248,29 @@ See the final section of this report (filled after the merge of `c353515e`).
 | `turmezei2018` (new) | Turmezei TD et al. (2018). Sci Rep 8:9280 (CC BY) | full (helper) |
 | `pollock2013` (new) | Pollock J et al. (2013). J Hand Surg Am 38:1477 | abstract |
 | `buck2010druj` (new) | Buck FM et al. (2010). AJR 194:W202 | abstract; full text closed |
+
+## 8. Checks
+
+**Workspace** (measure profile, `--no-fail-fast`, after merging `c353515e`): 1,425 passed, 34 failed, 116 ignored.
+- **Two of the 34 were this round's.** Both are fixed and pass on re-run:
+  - `real_elbow`'s curl quotes, re-pinned with their earlier values in a comment. They moved with R26a's fibre lengths (the hinged arm too: 8.582 → 8.555 J) and with the anterior capsule (real elbow 8.676 → 8.650 J, 2146 → 2039 steps).
+  - `real_elbow_seating`'s ligament count: the default seated elbow now holds the capsule's three anterior lines.
+- **That leaves 32, none of them this round's.** They are the base's:
+  - `atlas_forearm` ×4 (wrist strength ×3, fibre ranges);
+  - `atlas_shoulder` ×1 (fibre ranges);
+  - `grasp` ×2; `hand_h2` ×2 and `hand_h2_grip` ×1;
+  - `tissue_muscles` ×1 (tissue round 20's long triceps);
+  - `biomech_labs`: `arm` ×1 (weight curl), `arm_catchup` ×3, `arm_part` ×10, `interfaces_remesh` ×1, `joints` ×6 (these read the atlas elbow, not the seated one).
+- `real_elbow_round17`: 5 of 5 with `--include-ignored`, after the stop's scan was made to start from the last balance.
+- `real_elbow_round18`: 2 of 2.
+
+**After merging `900cfe3b`** (own-mesh stage 1; append conflicts in the ledger and book-pass list, both sides kept):
+- `arm_builder --check` passes.
+- `cargo clippy --profile measure --workspace --all-targets -D warnings` is clean.
+- `python3 tools/book/sources.py check`: 2,198 sources ok.
+- `./book/build.sh` builds.
+- `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed.
+- The workspace was not re-run after this second merge (it brought meshes, a report and docs, no code the tests read).
+- Proofs: not touched.
+
+**Disk.** Only the `measure` profile was built: `target/` is 11 GB, all of it `target/measure`, with no `target/debug` to remove. 52 GB free at the end.
