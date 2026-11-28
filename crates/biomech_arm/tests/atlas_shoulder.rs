@@ -643,10 +643,13 @@ struct Stopped {
 
 impl std::fmt::Display for Stopped {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Since R26a no test reads `strayed` itself; the message carries it.
+        let largest = self.strayed.iter().fold(0.0_f64, |m, s| m.max(s.abs()));
         write!(
             f,
-            "the run stopped at {:.3} s, its step too small",
-            self.time
+            "the run stopped at {:.3} s, its step too small, a joint having strayed {:.1}°",
+            self.time,
+            largest.to_degrees()
         )
     }
 }
