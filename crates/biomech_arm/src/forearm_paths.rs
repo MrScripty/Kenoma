@@ -261,7 +261,8 @@ impl ForearmPathsDefinition {
         towards_elbow: &Vector3<f64>,
     ) -> Vector3<f64> {
         let point = Vector3::from(*on_ulna);
-        let from_tip = (point - Vector3::from(self.ulnar_head)).dot(towards_elbow) + ULNAR_HEAD_TO_TIP;
+        let from_tip =
+            (point - Vector3::from(self.ulnar_head)).dot(towards_elbow) + ULNAR_HEAD_TO_TIP;
         let fixed = (1.0 - 0.30) * self.bone_length.ulna;
         let share = ((fixed - from_tip) / (fixed - 25e-3)).clamp(0.0, 1.0);
         point + towards_elbow * (ULNAR_VARIANCE_CORRECTION * share)
