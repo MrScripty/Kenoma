@@ -720,6 +720,7 @@ pub fn articularis_line(
     let wraps: Vec<WrapDefinition> = Vec::new();
     let round = |v: f64| (v * 1e10).round() / 1e10;
     let mut line = MuscleDefinition {
+        parts: Vec::new(),
         name: spec.name.clone(),
         peak_force: round(specific_tension * volume / optimal),
         optimal_fibre_length: optimal,

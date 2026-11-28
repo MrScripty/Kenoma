@@ -25,8 +25,9 @@ use std::path::Path;
 use biomech::geometry::mesh::TriangleMesh;
 use biomech::spatial::rotation_about;
 use biomech_arm::definition::{
-    ArmDefinition, BodyDefinition, JointDefinition, JointKind, LandmarkDefinition,
-    MuscleDefinition, PointDefinition, Provenance, Surface, WrapDefinition, WrapSense,
+    ArmDefinition, BodyDefinition, CamDefinition, JointDefinition, JointKind, LandmarkDefinition,
+    MuscleDefinition, PathPartDefinition, PointDefinition, Provenance, Surface, WrapDefinition,
+    WrapSense,
 };
 use biomech_arm::hand::{
     phalanx, HandDefinition, HandMuscle, HandTendon, JointMomentDefinition, PassiveLaw, THUMB_CMC,
@@ -147,6 +148,40 @@ pub struct HandTendonSpec {
     pub on_floor: Vec<String>,
     #[serde(default)]
     pub band_mm: f64,
+    /// Measured moment-arm curves by joint (`franko2011` Table 2), which the
+    /// pulley there follows through a cam (hand H2b).
+    #[serde(default)]
+    pub curves: BTreeMap<String, CurveSpec>,
+    /// With a network the tendon ends in the extensor hood over the
+    /// proximal phalanx and its tension divides there (hand H2b).
+    #[serde(default)]
+    pub network: Option<NetworkSpec>,
+    pub source: String,
+    pub note: String,
+}
+
+/// A moment arm against joint angle: `a θ² + b θ + c` mm, θ in radians over
+/// the fitted range.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CurveSpec {
+    pub arm_mm: [f64; 3],
+    pub range_rad: [f64; 2],
+}
+
+/// The minimal extensor network a tendon feeds (R22c section 4, hand H2b):
+/// from the hood over the proximal phalanx, `central` of its tension runs
+/// on as the central slip over the PIP's dorsal pulley to the middle
+/// phalanx, `terminal` as the lateral bands, past the PIP on its axis and
+/// over the DIP's dorsal pulley to the distal phalanx as the terminal
+/// tendon; the rest ends on the proximal phalanx.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NetworkSpec {
+    pub central: f64,
+    pub terminal: f64,
+    /// The bands lie this far outside the CT's dorsal bony floor, mm.
+    pub band_mm: f64,
     pub source: String,
     pub note: String,
 }
@@ -167,6 +202,13 @@ pub struct IntrinsicSpec {
     /// The coordinate over whose range its operating length is set.
     pub sweep: String,
     pub tendon: String,
+    #[serde(default)]
+    pub network: Option<NetworkSpec>,
+    /// The long tendon its origin rides on (a lumbrical on its profundus
+    /// slip): the origin lies on that tendon's line in the palm, and moves
+    /// with it (hand H2b).
+    #[serde(default)]
+    pub rides_on: Option<String>,
     pub source: String,
     pub note: String,
 }
@@ -403,6 +445,7 @@ fn cross(
     arm: f64,
     clear: f64,
     friction: f64,
+    curve: Option<(&CurveSpec, &str)>,
 ) -> Result<(PointDefinition, WrapDefinition, PointDefinition), BuildError> {
     let joint = crossing.joint;
     let a = joint.axis.normalize();
@@ -446,6 +489,18 @@ fn cross(
     let (low, high) = (turn(joint.range[0]), turn(joint.range[1]));
     let least_turn = (low.min(high) + low.max(high)) / 2.0 - std::f64::consts::PI;
     let parent = &crossing.on_parent;
+    // A measured curve: the cam's zero is where the point after the pulley
+    // lies with the joint at zero, the child turned as the parent.
+    let cam = curve.map(|(found, source)| CamDefinition {
+        moment_arm: found.arm_mm.map(|c| round(c * MM)),
+        range: found.range_rad,
+        pulley: round(arm),
+        zero: list(&across(
+            &parent.direction(&(after - joint.centre)),
+            &parent.direction(&a),
+        )),
+        source: source.to_string(),
+    });
     Ok((
         PointDefinition {
             body: crossing.parent.clone(),
@@ -467,6 +522,7 @@ fn cross(
                 ends: None,
                 held: true,
                 friction,
+                cam,
             },
         },
         PointDefinition {
@@ -999,6 +1055,7 @@ pub fn build(
     let friction = &spec.sheath_friction;
     let crossings_of = |digit_name: &str,
                         ends: &str,
+                        from: &str,
                         lead_first: Option<f64>|
      -> Result<Vec<(String, Crossing<'_>)>, BuildError> {
         let digit = digits
@@ -1086,6 +1143,8 @@ pub fn build(
             "distal" => &["mcp", "pip", "dip"],
             other => return Err(hand_error(format!("a finger has no {other}"))),
         };
+        let start = stops.iter().position(|stop| *stop == from).unwrap_or(0);
+        let stops = &stops[start..];
         let prox = phalanx(digit_name, "proximal");
         let mid = phalanx(digit_name, "middle");
         let dist = phalanx(digit_name, "distal");
@@ -1149,18 +1208,22 @@ pub fn build(
         };
         table.number(&["fingers", digit, "metacarpal", "floors", key])
     };
+    let no_curves = BTreeMap::new();
     let lay = |digit: &str,
                ends: &str,
+               from: &str,
                arms: &BTreeMap<String, f64>,
                on_floor: &[String],
                band: f64,
                lead_first: Option<f64>,
-               sheath: f64|
+               sheath: f64,
+               curves: &BTreeMap<String, CurveSpec>,
+               source: &str|
      -> Result<Laid, BuildError> {
         let mut points = Vec::new();
         let mut wraps = Vec::new();
         let mut used = Vec::new();
-        for (kind, mut crossing) in crossings_of(digit, ends, lead_first)? {
+        for (kind, mut crossing) in crossings_of(digit, ends, from, lead_first)? {
             let arm = if on_floor.contains(&kind) {
                 -(floors(digit, &kind)? * scale + band) * MM
             } else {
@@ -1179,14 +1242,124 @@ pub fn build(
                 crossing.side = Some((axis, side_arm));
                 used.push(format!("{side_kind} {:.2} mm (offset)", side_arm / MM));
             }
-            let (before, mut wrap, after) = cross(&crossing, arm, hand.tendon_clear_m, sheath)?;
-            used.push(format!("{kind} {:.2} mm", arm / MM));
+            let curve = curves.get(&kind).map(|found| (found, source));
+            let (before, mut wrap, after) =
+                cross(&crossing, arm, hand.tendon_clear_m, sheath, curve)?;
+            match curve {
+                Some((found, _)) => used.push(format!(
+                    "{kind} {:.2} mm, with a cam to {} θ² {:+} θ {:+} mm over {:.2}-{:.2} rad",
+                    arm / MM,
+                    found.arm_mm[0],
+                    found.arm_mm[1],
+                    found.arm_mm[2],
+                    found.range_rad[0],
+                    found.range_rad[1]
+                )),
+                None => used.push(format!("{kind} {:.2} mm", arm / MM)),
+            }
             wrap.after_point = points.len();
             points.push(before);
             wraps.push(wrap);
             points.push(after);
         }
         Ok((points, wraps, used))
+    };
+    // The minimal extensor network's branches from the hood node `node` on
+    // the proximal phalanx (R22c section 4; NetworkSpec).
+    let no_arms = BTreeMap::new();
+    let network_parts = |node: &PointDefinition,
+                         digit_name: &str,
+                         network: &NetworkSpec,
+                         used: &mut Vec<String>|
+     -> Result<Vec<PathPartDefinition>, BuildError> {
+        if node.body != phalanx(digit_name, "proximal") {
+            return Err(hand_error(format!(
+                "a network on {digit_name} must leave the proximal phalanx"
+            )));
+        }
+        let digit = digits
+            .get(digit_name)
+            .ok_or_else(|| hand_error(format!("no digit {digit_name}")))?;
+        let floor = ["pip_flexion".to_string(), "dip_flexion".to_string()];
+        let shifted = |wraps: Vec<WrapDefinition>, by: usize| -> Vec<WrapDefinition> {
+            wraps
+                .into_iter()
+                .map(|w| WrapDefinition {
+                    after_point: w.after_point + by,
+                    ..w
+                })
+                .collect()
+        };
+        // The central slip: over the PIP's dorsal pulley to the middle phalanx.
+        let (slip, slip_wraps, slip_used) = lay(
+            digit_name,
+            "middle",
+            "pip",
+            &no_arms,
+            &floor,
+            network.band_mm,
+            None,
+            friction.paratenon,
+            &no_curves,
+            &network.source,
+        )?;
+        let mut central = vec![node.clone()];
+        central.extend(slip);
+        // The lateral bands: past the PIP on its axis (no moment arm there,
+        // as valerocuevas1998's network), then over the DIP's dorsal pulley
+        // to the distal phalanx as the terminal tendon.
+        let middle = phalanx(digit_name, "middle");
+        let pip = digit
+            .joint(&format!("{digit_name}_pip_flexion"))
+            .ok_or_else(|| hand_error(format!("no PIP on {digit_name}")))?;
+        let (end, end_wraps, end_used) = lay(
+            digit_name,
+            "distal",
+            "dip",
+            &no_arms,
+            &floor,
+            network.band_mm,
+            None,
+            friction.paratenon,
+            &no_curves,
+            &network.source,
+        )?;
+        let mut terminal = vec![
+            node.clone(),
+            PointDefinition {
+                body: middle.clone(),
+                at: list(&digit.motion(&middle).point(&pip.centre)),
+            },
+        ];
+        terminal.extend(end);
+        used.push(format!(
+            "into the hood over the proximal phalanx: {:.4} of the tension on as the central slip ({}), {:.4} as the lateral bands past the PIP on its axis and the terminal tendon ({}); the rest ends on the proximal phalanx",
+            network.central,
+            slip_used.join(", "),
+            network.terminal,
+            end_used.join(", ")
+        ));
+        Ok(vec![
+            PathPartDefinition {
+                share: network.central,
+                offset: 0.0,
+                relative: false,
+                points: central,
+                wraps: shifted(slip_wraps, 1),
+                note: format!("Central slip. {} {}", network.source, network.note),
+            },
+            PathPartDefinition {
+                share: network.terminal,
+                offset: 0.0,
+                relative: false,
+                points: terminal,
+                wraps: shifted(end_wraps, 2),
+                note: format!(
+                    "Lateral bands and terminal tendon. {} {}",
+                    network.source, network.note
+                ),
+            },
+        ])
     };
 
     let mut tendons = Vec::new();
@@ -1224,15 +1397,35 @@ pub fn build(
         } else {
             friction.paratenon
         };
-        let (mut points, wraps, used) = lay(
+        // With a network the tendon itself ends in the hood over the
+        // proximal phalanx, and its branches go on.
+        let ends = if tendon.network.is_some() {
+            "proximal"
+        } else {
+            tendon.ends.as_str()
+        };
+        let (mut points, wraps, mut used) = lay(
             &tendon.digit,
-            &tendon.ends,
+            ends,
+            "",
             &tendon.arms_mm,
             &tendon.on_floor,
             tendon.band_mm,
             None,
             sheath,
+            &tendon.curves,
+            &tendon.source,
         )?;
+        let parts = match &tendon.network {
+            Some(network) => {
+                let node = points
+                    .last()
+                    .cloned()
+                    .ok_or_else(|| hand_error(format!("{} has no path", tendon.name)))?;
+                network_parts(&node, &tendon.digit, network, &mut used)?
+            }
+            None => Vec::new(),
+        };
         points.insert(
             0,
             PointDefinition {
@@ -1254,6 +1447,7 @@ pub fn build(
             share: round(share),
             points,
             wraps,
+            parts,
             provenance: vec![Provenance {
                 of: "path in the hand".into(),
                 kind: "derived".into(),
@@ -1288,15 +1482,78 @@ pub fn build(
             .tendons
             .get(&intrinsic.tendon)
             .ok_or_else(|| hand_error(format!("no tendon entry {}", intrinsic.tendon)))?;
-        let (points, wraps, used) = lay(
+        let (mut points, wraps, mut used) = lay(
             &intrinsic.digit,
             &intrinsic.ends,
+            "",
             &intrinsic.arms_mm,
             &[],
             0.0,
             Some(intrinsic.origin_mm * MM),
             0.0,
+            &no_curves,
+            &intrinsic.source,
         )?;
+        let mut parts = match &intrinsic.network {
+            Some(network) => {
+                let node = points
+                    .last()
+                    .cloned()
+                    .ok_or_else(|| hand_error(format!("{} has no path", intrinsic.name)))?;
+                network_parts(&node, &intrinsic.digit, network, &mut used)?
+            }
+            None => Vec::new(),
+        };
+        // An origin riding on a long tendon: the origin moved onto that
+        // tendon's line in the palm, and the tendon's path from there to its
+        // insertion counted once negatively, relative to the reference
+        // pose (`ArmDefinition::with_hand` sets the offset).
+        if let Some(carrier) = &intrinsic.rides_on {
+            let found = tendons
+                .iter()
+                .find(|t| &t.name == carrier)
+                .ok_or_else(|| hand_error(format!("no tendon {carrier}")))?;
+            let (Some(held), Some(entry)) = (found.points.first(), found.points.get(1)) else {
+                return Err(hand_error(format!("{carrier} has no line in the palm")));
+            };
+            if held.body != "hand" || entry.body != "hand" {
+                return Err(hand_error(format!("{carrier} has no line in the palm")));
+            }
+            let (a, b) = (Vector3::from(held.at), Vector3::from(entry.at));
+            let digit = digits
+                .get(&intrinsic.digit)
+                .ok_or_else(|| hand_error(format!("no digit {}", intrinsic.digit)))?;
+            let knuckle = digit
+                .joints
+                .first()
+                .map(|j| j.centre)
+                .ok_or_else(|| hand_error("a digit has no joints"))?;
+            let t = digit.along;
+            let from_knuckle = |p: &Vector3<f64>| (knuckle - p).dot(&t);
+            let share = ((from_knuckle(&a) - intrinsic.origin_mm * MM)
+                / (from_knuckle(&a) - from_knuckle(&b)))
+            .clamp(0.0, 1.0);
+            let origin = a + (b - a) * share;
+            used.push(format!(
+                "origin on {carrier}'s line in the palm, {:.1} mm before the knuckle, riding on it",
+                from_knuckle(&origin) / MM
+            ));
+            if let Some(first) = points.first_mut() {
+                first.at = list(&origin);
+            }
+            let mut carried = found.points.clone();
+            carried[0].at = list(&origin);
+            parts.push(PathPartDefinition {
+                share: -1.0,
+                offset: 0.0,
+                relative: true,
+                points: carried,
+                wraps: found.wraps.clone(),
+                note: format!(
+                    "The origin rides on {carrier} (wang2014-lumbrical): its path from the origin to its insertion, counted once negatively, so that the origin moves with that tendon and pulls it."
+                ),
+            });
+        }
         let peak_force = intrinsic.pcsa_cm2 * 1e-4 * spec.specific_tension.pa;
         muscles.push(HandMuscle {
             muscle: MuscleDefinition {
@@ -1308,6 +1565,7 @@ pub fn build(
                 tendon_strain_at_peak_force: strain.strain_at_peak_force,
                 points,
                 wraps,
+                parts,
                 provenance: vec![
                     Provenance {
                         of: "peak_force".into(),

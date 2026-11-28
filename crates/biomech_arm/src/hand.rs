@@ -45,8 +45,8 @@ use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, Skele
 use biomech::model::Tendon;
 
 use crate::definition::{
-    ArmDefinition, BodyDefinition, LandmarkDefinition, MuscleDefinition, PointDefinition,
-    Provenance, WrapDefinition,
+    ArmDefinition, BodyDefinition, LandmarkDefinition, MuscleDefinition, PathPartDefinition,
+    PointDefinition, Provenance, WrapDefinition,
 };
 use crate::{Arm, ArmError};
 
@@ -102,6 +102,9 @@ pub struct HandTendon {
     pub points: Vec<PointDefinition>,
     /// Pulleys between those points: `after_point` counts in `points`.
     pub wraps: Vec<WrapDefinition>,
+    /// The branches of the extensor network it feeds (hand H2b), if any.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<PathPartDefinition>,
     pub provenance: Vec<Provenance>,
 }
 
@@ -405,6 +408,7 @@ impl ArmDefinition {
                         after_point: wrap.after_point + kept,
                         ..wrap.clone()
                     }));
+                muscle.parts = tendon.parts.clone();
                 muscle.provenance.extend(tendon.provenance.iter().cloned());
                 new_muscles.push((from.clone(), muscle));
             }
@@ -415,9 +419,32 @@ impl ArmDefinition {
         arm.muscles
             .extend(hand.muscles.iter().map(|m| m.muscle.clone()));
 
+        // A part counted relative to the reference pose (an origin riding
+        // on a tendon) adds nothing there.
+        let first = Arm::assemble(arm.clone(), Tendon::Rigid)?;
+        let q_first = first.reference_pose();
+        let mut moved = false;
+        for muscle in &mut arm.muscles {
+            for part in muscle.parts.iter_mut().filter(|part| part.relative) {
+                let path = crate::path_on(&muscle.name, &part.points, &part.wraps, &first.bodies)?;
+                let length = path
+                    .state(first.model.skeleton(), &q_first)
+                    .map_err(|source| ArmError::Path {
+                        muscle: muscle.name.clone(),
+                        source,
+                    })?
+                    .length;
+                part.offset = -part.share * length;
+                moved = true;
+            }
+        }
         // Each long tendon keeps its fibres' length in the reference pose:
         // its slack length takes up the change of path.
-        let after = Arm::assemble(arm.clone(), Tendon::Rigid)?;
+        let after = if moved {
+            Arm::assemble(arm.clone(), Tendon::Rigid)?
+        } else {
+            first
+        };
         let (q_before, mut q_after) = (before.reference_pose(), after.reference_pose());
         for (from, muscle) in &new_muscles {
             let change = path_length(&after, &muscle.name, &q_after)?
