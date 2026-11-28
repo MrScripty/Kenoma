@@ -28,7 +28,7 @@ So binding a little too much gives the body more pull and less moment: the bone 
 
 ## Try it
 
-The tissue arm is solved on a desktop computer, not in a browser: one 2 kg curl takes a couple of hours. Its run is recorded, and the desktop application replays the recording, every body's surface in every frame ([Building the book and the simulator](../appendix/build.md)):
+The tissue arm is solved on a desktop computer, not in a browser: one 2 kg curl takes hours. Its run is recorded, and the desktop application replays the recording, every body's surface in every frame ([Building the book and the simulator](../appendix/build.md)):
 
 ```sh
 cargo run --release -p kenoma_desktop -- --replay models/arm/recordings/elbow-curl.kenrun
