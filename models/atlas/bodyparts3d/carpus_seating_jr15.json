@@ -1,27 +1,26 @@
 {
  "schema_version": "1.0",
- "generated_by": "tools/research/jr15/joint_reseat.py",
+ "generated_by": "tools/research/jr15/write_seating.py",
  "report": "docs/plans/accurate-arm-baseline/reports/joint-round15.md",
  "sources": [
   "andreassen2026data",
   "bodyparts3d-2009"
  ],
  "units": "mm; atlas axes (x toward the subject's left, y toward the back, z up)",
- "meaning": "The carpus re-seated together with the ulna (joint round 15): every carpal's adopted pose of carpus_seating.json translated by the least movement that puts the 17 joint spaces inside the three wrists' CT windows against the ulna corrected by `ulna`. `adopted` has carpus_seating.json's schema, so the arm builder reads either file.",
+ "meaning": "The carpus and the ulna corrected together by one weighted fit of every measured forearm and wrist relation (joint round 15, tools/research/jr15/joint_fit.py): every carpal's adopted pose of carpus_seating.json translated by the fit, against the ulna shortened by `ulna.shortening_mm` and its head moved by `ulna.seat_atlas_mm` into the radius's sigmoid notch (both by the arm builder's ramp). `adopted` has carpus_seating.json's schema, so the arm builder reads either file; it holds its ulna to `ulna`.",
  "ulna": {
-  "shortening_mm": 3.85,
-  "druj_seat_mm": 0.0,
-  "druj_direction_atlas": [
-   -0.992814398,
-   0.005392549,
-   0.119542844
+  "shortening_mm": 3.86,
+  "seat_atlas_mm": [
+   -2.277246,
+   -0.87226,
+   0.475324
   ],
-  "druj_space_mm": 2.4,
-  "druj_space_ct_mm": [
-   0.28,
-   0.12,
-   0.25
-  ]
+  "seat_world_m": [
+   0.00087226,
+   0.000475324,
+   0.002277246
+  ],
+  "druj_space_mm": 0.01
  },
  "rcs_axes_in_atlas": {
   "ulnar": [
@@ -98,9 +97,9 @@
      ]
     ],
     "translation": [
-     158.215957895,
-     -86.630974446,
-     63.334983063
+     156.372228391,
+     -87.216487898,
+     63.322833711
     ],
     "centroid_moved_rcs_mm": [
      -6.39,
@@ -109,9 +108,9 @@
     ],
     "turned_deg": 43.8,
     "from_target_rcs_mm": [
-     1.84,
-     -0.73,
-     -0.34
+     0.0,
+     -1.12,
+     0.16
     ],
     "attitude_error": {
      "mean_fe_rud_twist_deg": [
@@ -139,9 +138,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     1.843,
-     0.386,
-     -0.501
+     0.022,
+     0.874,
+     -0.07
     ]
    },
    "Lunate": {
@@ -164,9 +163,9 @@
      ]
     ],
     "translation": [
-     -5.641304193,
-     0.745274605,
-     2.59045295
+     -8.265393009,
+     -2.165536623,
+     3.000129075
     ],
     "centroid_moved_rcs_mm": [
      -8.14,
@@ -175,9 +174,9 @@
     ],
     "turned_deg": 0.0,
     "from_target_rcs_mm": [
-     3.16,
-     -2.91,
-     -0.41
+     0.95,
+     0.08,
+     1.28
     ],
     "attitude_error": {
      "mean_fe_rud_twist_deg": [
@@ -205,9 +204,9 @@
      "re_posed": false
     },
     "moved_from_carpus_round1_rcs_mm": [
-     2.207,
-     -2.995,
-     -1.694
+     -0.425,
+     -0.195,
+     -0.821
     ]
    },
    "Triquetrum": {
@@ -230,9 +229,9 @@
      ]
     ],
     "translation": [
-     -5.015157016,
-     -1.554299713,
-     2.97323411
+     -6.142154131,
+     0.031852364,
+     3.866945269
     ],
     "centroid_moved_rcs_mm": [
      -6.12,
@@ -241,9 +240,9 @@
     ],
     "turned_deg": 0.0,
     "from_target_rcs_mm": [
-     2.21,
-     1.99,
-     1.38
+     1.44,
+     2.02,
+     1.41
     ],
     "attitude_error": {
      "mean_fe_rud_twist_deg": [
@@ -271,9 +270,9 @@
      "re_posed": false
     },
     "moved_from_carpus_round1_rcs_mm": [
-     0.773,
-     -0.03,
-     -0.033
+     -0.474,
+     -1.289,
+     -1.234
     ]
    },
    "Pisiform": {
@@ -296,9 +295,9 @@
      ]
     ],
     "translation": [
-     -305.84538369,
-     -87.151335233,
-     -38.218871451
+     -306.835991057,
+     -85.764127323,
+     -37.597805399
     ],
     "centroid_moved_rcs_mm": [
      -6.05,
@@ -307,9 +306,9 @@
     ],
     "turned_deg": 21.7,
     "from_target_rcs_mm": [
-     1.42,
-     2.48,
-     3.23
+     1.39,
+     2.35,
+     3.24
     ],
     "attitude_error": {
      "mean_fe_rud_twist_deg": [
@@ -337,9 +336,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     0.026,
-     0.125,
-     -0.009
+     -1.048,
+     -1.027,
+     -0.908
     ]
    },
    "Trapezium": {
@@ -362,9 +361,9 @@
      ]
     ],
     "translation": [
-     -69.996392323,
-     290.271677746,
-     86.945209675
+     -69.251775092,
+     288.546587364,
+     85.118315287
     ],
     "centroid_moved_rcs_mm": [
      -7.0,
@@ -373,9 +372,9 @@
     ],
     "turned_deg": 23.2,
     "from_target_rcs_mm": [
-     -1.19,
-     -1.37,
-     -2.72
+     -1.86,
+     -1.16,
+     -1.77
     ],
     "attitude_error": {
      "mean_fe_rud_twist_deg": [
@@ -403,9 +402,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     0.674,
-     -0.212,
-     -0.949
+     1.665,
+     0.871,
+     1.222
     ]
    },
    "Trapezoid": {
@@ -428,9 +427,9 @@
      ]
     ],
     "translation": [
-     -11.341802065,
-     271.188193686,
-     95.771122018
+     -12.029019944,
+     272.009071626,
+     95.812722794
     ],
     "centroid_moved_rcs_mm": [
      -5.7,
@@ -439,9 +438,9 @@
     ],
     "turned_deg": 20.7,
     "from_target_rcs_mm": [
-     0.35,
-     1.44,
-     -0.3
+     -0.61,
+     1.28,
+     0.12
     ],
     "attitude_error": {
      "mean_fe_rud_twist_deg": [
@@ -469,9 +468,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     0.961,
-     0.155,
-     -0.424
+     0.268,
+     -0.633,
+     -0.637
     ]
    },
    "Capitate": {
@@ -494,9 +493,9 @@
      ]
     ],
     "translation": [
-     -3.348136249,
-     -1.994452825,
-     -1.250681163
+     -4.181353333,
+     -2.709747783,
+     -0.004643229
     ],
     "centroid_moved_rcs_mm": [
      -4.3,
@@ -505,9 +504,9 @@
     ],
     "turned_deg": 0.0,
     "from_target_rcs_mm": [
-     0.52,
-     -1.06,
-     1.19
+     -0.64,
+     -0.03,
+     0.77
     ],
     "attitude_error": {
      "mean_fe_rud_twist_deg": [
@@ -535,9 +534,9 @@
      "re_posed": false
     },
     "moved_from_carpus_round1_rcs_mm": [
-     1.16,
-     -1.033,
-     0.422
+     0.176,
+     0.011,
+     -0.416
     ]
    },
    "Hamate": {
@@ -560,9 +559,9 @@
      ]
     ],
     "translation": [
-     -34.869085214,
-     147.8350732,
-     28.161527872
+     -36.053844395,
+     145.675854117,
+     28.42075971
     ],
     "centroid_moved_rcs_mm": [
      -4.03,
@@ -571,9 +570,9 @@
     ],
     "turned_deg": 14.4,
     "from_target_rcs_mm": [
-     1.69,
-     -2.07,
-     0.21
+     0.75,
+     -2.19,
+     -0.11
     ],
     "attitude_error": {
      "mean_fe_rud_twist_deg": [
@@ -601,9 +600,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     0.939,
-     0.124,
-     0.321
+     -0.252,
+     2.213,
+     0.914
     ]
    }
   },
@@ -625,7 +624,7 @@
   "gaps_mm": {
    "Scaphoid-Lunate": {
     "atlas": -0.05,
-    "reseated": 2.08,
+    "reseated": 1.59,
     "window": [
      0.61,
      2.11
@@ -634,7 +633,7 @@
    },
    "Scaphoid-Trapezium": {
     "atlas": 0.12,
-    "reseated": 0.62,
+    "reseated": 0.57,
     "window": [
      0.41,
      0.75
@@ -643,7 +642,7 @@
    },
    "Scaphoid-Trapezoid": {
     "atlas": 1.68,
-    "reseated": 0.5,
+    "reseated": 0.37,
     "window": [
      0.22,
      0.53
@@ -652,7 +651,7 @@
    },
    "Scaphoid-Capitate": {
     "atlas": -0.68,
-    "reseated": 0.39,
+    "reseated": 0.44,
     "window": [
      0.36,
      0.55
@@ -661,7 +660,7 @@
    },
    "Scaphoid-Radius": {
     "atlas": 0.52,
-    "reseated": 0.77,
+    "reseated": 0.75,
     "window": [
      0.62,
      0.91
@@ -670,7 +669,7 @@
    },
    "Lunate-Triquetrum": {
     "atlas": -0.01,
-    "reseated": 0.73,
+    "reseated": 0.62,
     "window": [
      0.52,
      0.78
@@ -679,7 +678,7 @@
    },
    "Lunate-Capitate": {
     "atlas": 0.16,
-    "reseated": 0.73,
+    "reseated": 0.62,
     "window": [
      0.52,
      0.77
@@ -688,7 +687,7 @@
    },
    "Lunate-Hamate": {
     "atlas": 0.67,
-    "reseated": 1.53,
+    "reseated": 2.05,
     "window": [
      0.7,
      3.86
@@ -697,25 +696,25 @@
    },
    "Lunate-Radius": {
     "atlas": 4.81,
-    "reseated": 0.81,
+    "reseated": 0.63,
     "window": [
      0.78,
      1.55
     ],
-    "inside": true
+    "inside": false
    },
    "Lunate-Ulna": {
     "atlas": 1.47,
-    "reseated": 4.68,
+    "reseated": 5.52,
     "window": [
      2.04,
      4.71
     ],
-    "inside": true
+    "inside": false
    },
    "Triquetrum-Pisiform": {
     "atlas": -0.02,
-    "reseated": 0.63,
+    "reseated": 0.77,
     "window": [
      0.6,
      0.86
@@ -724,7 +723,7 @@
    },
    "Triquetrum-Capitate": {
     "atlas": 6.05,
-    "reseated": 4.4,
+    "reseated": 4.62,
     "window": [
      2.09,
      6.96
@@ -733,16 +732,16 @@
    },
    "Triquetrum-Hamate": {
     "atlas": -0.02,
-    "reseated": 0.41,
+    "reseated": 0.47,
     "window": [
      0.4,
      0.44
     ],
-    "inside": true
+    "inside": false
    },
    "Pisiform-Hamate": {
     "atlas": 3.44,
-    "reseated": 5.17,
+    "reseated": 4.84,
     "window": [
      3.83,
      6.12
@@ -751,7 +750,7 @@
    },
    "Trapezium-Trapezoid": {
     "atlas": 0.04,
-    "reseated": 0.18,
+    "reseated": 0.19,
     "window": [
      0.12,
      0.2
@@ -760,7 +759,7 @@
    },
    "Trapezoid-Capitate": {
     "atlas": -0.18,
-    "reseated": 0.42,
+    "reseated": 0.23,
     "window": [
      0.07,
      0.45
@@ -769,12 +768,12 @@
    },
    "Capitate-Hamate": {
     "atlas": 0.16,
-    "reseated": 0.1,
+    "reseated": 0.3,
     "window": [
      0.07,
      0.29
     ],
-    "inside": true
+    "inside": false
    }
   },
   "deepest_overlap_mm": 0.0,
@@ -788,18 +787,18 @@
    "Trapezium-Mc2": 4.65
   },
   "hand_translation_rcs_mm": [
-   -3.14,
-   1.38,
-   2.23
+   -4.12,
+   2.43,
+   1.4
   ],
   "carpometacarpal_gaps_hand_moved_mm": {
-   "Trapezium-Mc1": -1.56,
-   "Trapezoid-Mc2": 4.3,
+   "Trapezium-Mc1": -2.06,
+   "Trapezoid-Mc2": 3.11,
    "Capitate-Mc3": 0.04,
-   "Hamate-Mc4": -0.02,
-   "Hamate-Mc5": -0.53,
+   "Hamate-Mc4": -0.19,
+   "Hamate-Mc5": -0.96,
    "Capitate-Mc2": 0.87,
-   "Trapezium-Mc2": 3.41
+   "Trapezium-Mc2": 1.77
   }
  }
 }

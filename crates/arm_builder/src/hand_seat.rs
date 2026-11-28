@@ -81,6 +81,9 @@ pub struct HandSeat {
     /// the seating file records one (joint round 15,
     /// `carpus_seating_jr15.json`, `ulna.shortening_mm`).
     ulna_shortening: Option<f64>,
+    /// The ulnar head's seat it was solved against (world, metres;
+    /// `ulna.seat_world_m`).
+    ulna_seat: Option<Vector3<f64>>,
 }
 
 fn triple(value: &Value, what: &str) -> Result<Vector3<f64>, BuildError> {
@@ -223,6 +226,10 @@ impl HandSeat {
                     * 1e-3,
             ),
         };
+        let ulna_seat = match &seating["ulna"]["seat_world_m"] {
+            Value::Null => None,
+            value => Some(triple(value, "ulna.seat_world_m")?),
+        };
         Ok(Some(Self {
             carpals,
             translation,
@@ -232,6 +239,7 @@ impl HandSeat {
             along,
             band: (start, end),
             ulna_shortening,
+            ulna_seat,
         }))
     }
 
@@ -240,6 +248,11 @@ impl HandSeat {
     /// builder holds the two to the same value.
     pub fn ulna_shortening(&self) -> Option<f64> {
         self.ulna_shortening
+    }
+
+    /// The ulnar head's seat the carpus was seated against, world, metres.
+    pub fn ulna_seat(&self) -> Option<Vector3<f64>> {
+        self.ulna_seat
     }
 
     /// The hand's translation, atlas millimetres.

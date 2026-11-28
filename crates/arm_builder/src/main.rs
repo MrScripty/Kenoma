@@ -176,6 +176,9 @@ fn run() -> Result<(), BuildError> {
                 atlas.landmark("ulnar_styloid_tip")?,
                 biomech_arm::forearm_paths::ULNAR_VARIANCE_CORRECTION,
             )
+            .seated(nalgebra::Vector3::from(
+                biomech_arm::forearm_paths::ULNAR_HEAD_SEAT,
+            ))
             .carrying(
                 &atlas.mesh(ulna_length::ULNA)?,
                 spec.muscles
@@ -196,6 +199,14 @@ fn run() -> Result<(), BuildError> {
                 "the carpus is seated against the ulna shortened {:.2} mm, but the ulna is shortened {:.2} mm",
                 seated * 1e3,
                 built * 1e3
+            )));
+        }
+    }
+    if let Some(seated) = atlas.seat().and_then(|seat| seat.ulna_seat()) {
+        let built = ulna.as_ref().map_or(nalgebra::Vector3::zeros(), |u| u.seat());
+        if (seated - built).norm() > 1e-9 {
+            return Err(BuildError::Atlas(format!(
+                "the carpus is seated against the ulnar head moved {seated:?} m, but the ulna's is moved {built:?} m"
             )));
         }
     }

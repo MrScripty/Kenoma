@@ -22,6 +22,14 @@
 //! (`reports/joint-round15.md` section 1). The seating file records the
 //! shortening it was solved against, and the builder refuses a different one.
 //!
+//! Joint round 15's weighted fit of every measured relation
+//! (`tools/research/jr15/joint_fit.py`) also seats the ulnar head in the
+//! radius's sigmoid notch: the atlas's distal radio-ulnar joint stands 2.4 mm
+//! open against 0.12–0.28 mm in the CT wrists. [`UlnaLength::seated`] moves
+//! the head by `biomech_arm::forearm_paths::ULNAR_HEAD_SEAT` (2.31 mm towards
+//! the radius, 0.91 mm volarly, square to the ulna's line) by the same ramp,
+//! and the fit chose 3.86 mm of shortening with it.
+//!
 //! [`UlnaLength`] moves a point of the ulna at s along its line from the
 //! olecranon tip to the ulnar styloid tip by −c w(s) along that line: w = 0
 //! over the first 30 % of the line (the elbow's joint surfaces and the
@@ -74,6 +82,9 @@ pub struct UlnaLength {
     along: Vector3<f64>,
     ramp: (f64, f64),
     shortening: f64,
+    /// The ulnar head's move into the radius's sigmoid notch (joint round
+    /// 15), world, metres, by the same ramp.
+    seat: Vector3<f64>,
     /// The ulna's surface points as drawn, for the muscles' distance to it.
     bone: Vec<Vector3<f64>>,
     /// Surfaces of the muscles that arise from the ulna.
@@ -94,6 +105,7 @@ impl UlnaLength {
             along: line / length,
             ramp: (RAMP_START * length, length - HEAD),
             shortening,
+            seat: Vector3::zeros(),
             bone: Vec::new(),
             soft: Default::default(),
             reach: 0.0,
@@ -120,6 +132,19 @@ impl UlnaLength {
         file == ULNA || self.soft.contains(file)
     }
 
+    /// The same correction with the ulnar head also moved by `seat` (world,
+    /// metres) by the same ramp: seated in the radius's sigmoid notch
+    /// (`biomech_arm::forearm_paths::ULNAR_HEAD_SEAT`, joint round 15).
+    pub fn seated(mut self, seat: Vector3<f64>) -> Self {
+        self.seat = seat;
+        self
+    }
+
+    /// The ulnar head's seat, world, metres.
+    pub fn seat(&self) -> Vector3<f64> {
+        self.seat
+    }
+
     /// The shortening, metres.
     pub fn shortening(&self) -> f64 {
         self.shortening
@@ -133,7 +158,7 @@ impl UlnaLength {
         if w == 0.0 {
             *x
         } else {
-            x - self.along * (self.shortening * w)
+            x + (self.seat - self.along * self.shortening) * w
         }
     }
 

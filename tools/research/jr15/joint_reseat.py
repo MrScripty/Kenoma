@@ -31,7 +31,7 @@ the seat from there towards carpus round 1's per-bone CT targets was tried and d
 edges left a space outside, the closest-surface gaps being non-smooth there; joint-round15.md section 1.)
 
 Without --write/--check it prints the result. `--write` writes `--out` (default
-models/atlas/bodyparts3d/carpus_seating_jr15.json), in carpus_seating.json's schema for `adopted` plus the ulna's
+tools/research/jr15/out_first_seat.json; superseded, see below), in carpus_seating.json's schema for `adopted` plus the ulna's
 correction; `--check` recomputes and compares with that file (exit 1 if it differs).
 """
 import json
@@ -46,7 +46,9 @@ from r19a_atlas_carpus import NN  # noqa: E402
 
 L = C.L
 ROOT = C.ROOT
-OUT = os.path.join(ROOT, "models", "atlas", "bodyparts3d", "carpus_seating_jr15.json")
+# Joint round 15's first solution (superseded by joint_fit.py and write_seating.py, which write
+# models/atlas/bodyparts3d/carpus_seating_jr15.json); kept as the record of the windows-only re-seat.
+OUT = os.path.join(HERE, "out_first_seat.json")
 STEP_MM = 0.4
 STEPS = 60
 TOL = 0.002
