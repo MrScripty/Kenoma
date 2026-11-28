@@ -74,7 +74,7 @@ No mechanical test of the arm's fascia, septa or brachialis aponeurosis has been
 - **The fibres' soft start.** Collagen bundles are wavy and straighten as they are first stretched, so a real fabric starts soft and stiffens. The capsule's fibres follow the ligament law of [Ligaments: passive ties](../muscle/ligaments.md); the sleeve's are straight from the start.
 - **Coupling between the families**, needed to fit tissue that stiffens across when stretched along.
 - **Slow give.** Fascia relaxes to about half its stress over a minute when held stretched ([Bonaldi et al. 2023](../appendix/sources.md#bonaldi2023)); the fabric here is elastic.
-- **The sheets themselves.** The tissue arm's only fabric is its elbow capsule. Fascia, septa and aponeuroses are not built.
+- **The sheets themselves.** The tissue arm's fabrics are its elbow capsule, built from bricks, and its sleeve of fascia with its septa, built as membranes ([Sheets that only pull](membranes.md)). The aponeuroses inside the muscles are not built.
 
 ## Summary
 

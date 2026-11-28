@@ -338,5 +338,5 @@ No open study uses Delp's set-up: a metacarpal cast, a capitate-aligned axis and
 ## 8. Checks
 
 - `python3 -I tools/research/r30a/r30a_wrist_ulnar.py`: 44 of 44.
-- `python3 tools/book/sources.py check`: 2,270 sources ok.
+- `python3 tools/book/sources.py check`: 2,270 sources ok; 2,307 after merging the latest `feature/accurate-arm-baseline` (no spec, muscle-path or model file changed in that merge, so every model value quoted here stands).
 - No model, spec, test, book, lab or proof file was changed. No cargo build or test was run (owner's request for this lane).

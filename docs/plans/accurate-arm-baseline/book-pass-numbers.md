@@ -173,6 +173,7 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
 
+**Done in the book pass, 2026-11-28** (checked): the shared interfaces are still not used between muscles, so `contact.md`:182 and :5/:7 stand. The fascia sleeve of tissue round 18 holds the muscles through P10's interface with a new frictionless law that may lift off; `interfaces/interface-laws.md` now says so ("Touching a sheet"). No number changed.
 
 ## From tissue round 12 (the triceps; `reports/tissue-round12-triceps.md`)
 
@@ -257,6 +258,9 @@ The new part sits after "Solving"; the part "How good is the answer?" was not on
 ## From round P12 (replay player follow-ups; `reports/p12-replay-followups.md`)
 
 No number or sentence of the book changes: the book does not describe the recording or stress file formats or the player's cut and dialogs. If P8's proposed additions to **`book/src/appendix/build.md`** are made, the `crates/kenoma_desktop` row could add "opened with its own or the desktop's file dialog".
+
+**Done in the book pass, 2026-11-28** (checked): no chapter describes the file formats or the player's dialogs; the optional `build.md` wording was not added.
+
 ## From the scaling-rule change (owner's ruling 2026-11-17; `reports/scaling-rule-change.md`)
 
 `ArmDefinition::scaled` no longer scales optimal fibre lengths with stature (`son2024`, `murray2000`): peak force now grows with body mass alone (× μ, not μ/λ), tendon slack lengths take up the growth of the path (derived; floor 1 mm), and torque near each muscle's optimum grows by about μλ, so **stature no longer drops out of strength**. `arm/scaling.md` is rewritten to match (and its "Next" now leads to `shape-variation.md`, B5's item above). Sentences elsewhere that assume the old rule, with the new values as the labs print them (re-measure before writing):
@@ -966,6 +970,8 @@ The tissue curl's controller now balances the wrist (`Wrist::Balanced`, the defa
 - **A new paragraph on the forearm as a load path** (`joints/real-elbow.md`, or a forearm chapter after R18d): the radius rides up on the ulna under a hand load. The interosseous membrane's central band (toe to 1 mm, then 43.5 N/mm) and the TFCC carry part of the load to the ulna. In the model at neutral alignment, 90°, 134 N: 76.2 % reaches the proximal radius (`pfaeffle2005`: 75 ± 2), the membrane carries 10.5 % (19 %) and the TFCC 6.4 % (6 %). Shepard's gap closes at 109 N (89 N measured). Only once these paths are the default.
 - **Glossary:** **interosseous membrane** (the fibrous sheet between radius and ulna whose central band runs from the radius down to the ulna; check `glossary/joints.md` first); **lever rule** (the share of a load that two supports take, set by where its line falls between them); **pressure film** (a thin sensor between joint surfaces that records pressure above a threshold; the force it reports is the sum of pressure times area where it registers).
 
+**Done in the book pass, 2026-11-28**, re-measured on the merged base (`real_elbow_round9`, `real_elbow`, `real_elbow_round3` and `round14` suites run with `--include-ignored`; the `real-elbow` lab printed): `joints/real-elbow.md` "Who carries the load" keeps the atlas elbow's own share, now 92 % with the forearm 2.3° towards valgus (was 91 %, 2.6°), and adds the like-for-like framing and the **lever rule** $(x-u)/(r-u)$; a new section "The seated elbow in the rigs of cadaver studies" gives the forearm as a load path (radius riding on the ulna, membrane's central band and oblique fibres as rods, the TFCC's share set) and a table of the rigs. T4's statics band (30.5–55.6 %) and the earlier 50–60 % target are not quoted (the like-for-like rigs replaced them). Glossary (`glossary/joints.md`): lever rule, pressure film; interosseous membrane already in `glossary/interfaces.md`.
+
 ## From bone round 3, grasp round 4 and the lab fixes (lane X; `reports/round-bone3-grasp4-labs.md`)
 
 Applied in this round with the tests that quote them (each test's comments keep the old value). Listed here for the book pass to check, and for the items still open.
@@ -1001,6 +1007,10 @@ Applied in this round with the tests that quote them (each test's comments keep 
   - :85 the frame bullet: the hand's twist now comes from the frame held at the joint, 1.6 times the tubes' per N·m.
 - **Elsewhere:** no other chapter quotes the tissue curl's bone budget (searched). The run summary's central hand error on the committed recording is 4.12 mm (was 4.01).
 - **Glossary:** none new. "Slip reflex" (`appendix/glossary/arm.md`:167) could add "over 150 ms".
+
+**Done in the book pass, 2026-11-28** (lead's part): `arm/grasp.md` re-read from the grasp lab and `grasp.rs` before the final merge, then taken at the merge from R26a's re-measurement on the base (grip 412 N, 328 N at 40° of flexion, 3.9 N per newton held, the curl 34–132 N; the grasp lab's and grip tests pass as quoted); `cole1988` linked (bone round 4). `arm/bone-bending.md`: below. Glossary "slip reflex" left as it is. The muscle-chapter items: helper (below).
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): `muscle/anatomy.md` already as the lab gives it (tests pass). `arm/scaling.md`: worked example 69.07 / 77.46 / 77.31 N·m, 0.989; 35.56 / 39.88 / 39.86 N·m, 0.640; steps: raising sideways 0.54–0.87, pulling down 1.11–1.29; M4 78.49 against 77.31 N·m (1.015); F5 2.59; M2 1.318 → 1.081, mean 1.118 → 0.989; both tables re-read (four columns now err one way for all five men); Holzbaur driven as the men 0.88 / 0.72. `whole-arm-1d.md` elbow-strength steps with them.
 
 ## From shoulder round 4 (serratus from Klein Breteler's cadaver, subscapularis on its measured footprint; `reports/shoulder-round4.md`)
 
@@ -1040,6 +1050,8 @@ Applied in this round with the tests that quote them (each test's comments keep 
 - **Glossary:** **footprint** (the area on a bone where a tendon attaches) and **registration** (the move, turn and scale that lays one bone's surface on another's), if not there.
 - **Sources appendix:** `kleinbreteler1996` and `veeger2024-4tu` where serratus is cited; never `kleinbreteler1999` (owner).
 
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base), together with shoulder rounds 5–7: fixed girdle 2 of 34 wrong signs, 10 over 20 mm; subscapularis 2 / −7 / −14 mm at the start of flexion, 8 / 11 / 17 mm sideways near 90° (Ackland 10 / 13 / 17); measured footprints (`vanbeesel2025`, `momma2018`, `mochizuki2008`); serratus from `kleinbreteler1996` via `veeger2024-4tu` (0.96 / 1.09 / 0.74 of optimal at the side; passive release 3.69 J); the 0.20 tilt marked interim; `joint-levers` step 4 3.109 / −2.978 / −8.580 mm. Strength as under round 7.
+
 ## From joint round 10 (the forearm's paths from measured anatomy; `reports/joint-round10.md`)
 
 - **`joints/real-elbow.md`** ("Who carries the load", the item from joint round 9):
@@ -1057,6 +1069,8 @@ Applied in this round with the tests that quote them (each test's comments keep 
   - **ulnar variance**: how far the ulna's end reaches past the radius's at the wrist; it rises as the forearm pronates.
   - **annular ligament**: the ring on the ulna that holds the radial head.
 - **No chapter number changes with the defaults:** the paths stay options.
+
+**Done in the book pass, 2026-11-28**: superseded by joint rounds 12–16 and applied as joint round 17's values (Kahmann 63.4 %, Smithson 69.3 %, Markolf neutral 73.1 % with membrane 13.0 % and TFCC 7.6 %). **Not done:** the wrist split through the tendons (`palmer1984` is registered as not read, `ekenstam1984` unregistered), the radius riding 0.02 mm per degree (`fu2009` unregistered) and the 21° band angle (left to the forearm chapter of the writing lane). Glossary: ulnar variance and annular ligament not added (the chapter calls the ligament the ring and does not use the variance by name).
 
 ## From shoulder round 5 (the middle serratus on its measured origin, infraspinatus on its measured footprint; `reports/shoulder-round5.md`)
 
@@ -1084,6 +1098,8 @@ These apply on top of the items "From shoulder round 4", which the book has not 
 - **`book/src/arm/anatomy.md`**, the infraspinatus rows: the forces are unchanged (same volumes). The text that the parts' insertion bands are cut from the atlas tendon's end now holds for neither cuff muscle.
 - **`book/src/arm/scaling.md`**, the Holzbaur table and step 2: re-read the "Shoulder" columns from the lab. Step 2's range is now **0.42 to 0.69** (round 4: 0.43 to 0.70; the chapter 0.44 to 0.71), and M1 raising sideways is 0.45 in the lab against the chapter's 0.43.
 - **Glossary:** **capsule band** (the strip of bone between the cartilage and a cuff tendon's footprint, where the joint capsule attaches), if wanted.
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): with round 4 above; upper infraspinatus 9.4 mm at 28° (13.4 measured).
 
 ## From carpus round 3 (forearm attachments and wrist paths from research, the pulley check in series; `reports/carpus-round3.md`)
 
@@ -1128,6 +1144,11 @@ Every elbow-flexor number that involves brachioradialis or pronator teres moves,
   - weight-curl lab: the too-fast move falls 2.3 N·m short, and its other quotes are re-measured;
   - wrist strength with APL on the judged thumb rule: flexion across studies +0.81, radial deviation −1.51, Delp radial 7.2 N·m and ulnar 7.3 N·m, Holzbaur's flexion 0.79;
   - real-elbow curl: 2008 steps.
+
+**Done in the book pass, 2026-11-28** (lead's part): the real elbow's curl and holding force re-measured on the merged base (above, joint round 16); the rest: helper (below).
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): elbow peaks BR 76.9 mm at 108°, PT 15.9 mm at 69°, 9 of 9 inside; the origins at `murray2002`'s Ds replace issue I9's text, the stature claim restated (both inside from 1.57 to 2.01 m); Garland 12 of 12 within 2 SD (ECU −4.3 / 18.1, APL +7.4, FCU 13.3, FCR deviation −6.3 mm); Frey-Law driven 32.2 / 48.1 / 66.3 / 64.8 / 51.1 N·m (−1.79 to −0.38 SD), fully active 39.6 / 59.7 / 84.0 / 86.9 / 73.6; fibres ECRL 0.35, PL 0.372; retinacula r + a·e·cos β, a 0.61, e 1.59 mm, at most r + 0.97 mm; twitch 68 ms (4.2 ms pulse, 12.6 N·m = 0.199 of 63.0; half-relaxation 65.9 ms; 64.8–68.3 ms); weight curl 0.386 m, 10.54 J, fibres 8.59 J, stretch −2.65 J, gained 7.89 J; 8.5 kg: brachialis at the ceiling 0.24 s, biceps never; in 0.5 s 1.7 N·m short. 75 ms elsewhere: only `limits.md` (lead, now 68 ms). `solving/trust.md`'s pre-carpus-round-3 moment-arm table and fibre travel (lead: all nine inside, BR 59 % against 55 %) and its strength paragraph (driven as the men).
+
 ## From joint round 11 (the radius's distal restraints, the forearm on CT; `reports/joint-round11.md`)
 
 - **`joints/real-elbow.md`, the forearm-as-load-path paragraph** (only once the paths are the default):
@@ -1139,6 +1160,8 @@ Every elbow-flexor number that involves brachioradialis or pronator teres moves,
   - **distal oblique bundle**: a band in the membrane's distal part, from the ulna's lower shaft to the radius near the wrist. It is present in about 4 arms in 10.
 - **No chapter number changes with the defaults:** the paths and restraints stay options.
 
+**Done in the book pass, 2026-11-28**: the restraints against being pulled towards the hand (oblique cord, the membrane's lower bundles; `noda2009`, `carrillo2020`) and Solitro's potted rig are in the new section of `real-elbow.md`; Solitro re-measured 1.81 and 1.00 N·m/° (joint round 17's base). The withdrawn "too close" sentence was never in the book. Glossary: oblique cord (the distal oblique bundle is described, not entered).
+
 ## From tissue round 17 (the brachialis held at its enthesis; `reports/tissue-round17.md`)
 
 The tissue curl's bodies now bind the brachialis's tendon at its enthesis (the default). The recording is re-made on the merged base (`496428d4`). Re-measure every number from the run; these are this round's.
@@ -1147,6 +1170,10 @@ The tissue curl's bodies now bind the brachialis's tendon at its enthesis (the d
 - **Where a tendon's attachment to bone is described** (the tissue chapters on attachments and lattices): a tendon is held at its enthesis, the footprint itself; binding the whole cubes that hold a footprint bound the brachialis over the coronoid and the joint capsule, and at 90° moved its pull 10 mm toward the elbow's axis (16.7 against 26.3 mm; measured 26 ± 3 mm, `murray2002`). On 8, 6 and 5 mm cubes the enthesis gives the same lever.
 - **A future chapter on the labelled volume:** the filler keeps a minimum round the neurovascular bundles (vessels and nerve trunks with a 0.5 mm sheath), within the measured filler share; the volume curl still does not complete (stopped at 79.8°).
 - **Glossary** (check first): **enthesis** (where a tendon or ligament attaches to bone).
+
+**Done in the book pass, 2026-11-28**: `tissue/attachment.md` gains "At the enthesis itself", re-measured with `measure_how_a_body_turns_the_elbow` (brachialis, 90°, fully active, dev profile): whole cubes 16.6 mm, enthesis 26.1 mm (453.6 N, 11.85 N·m), line 26.8 mm, `murray2002` 26 ± 3 mm (Table 3). The same-lever-on-three-cube-sizes sentence is not quoted (not re-run). The curl: under tissue round 18 below. The labelled-volume chapter: not written (no such chapter yet). Glossary: enthesis already in `glossary/interfaces.md`.
+
+**Done in the book pass, 2026-11-28 (the tissue curl)**, re-measured by running `measure_the_tissue_elbow_curling_a_two_kilogram_weight` on the merge with `c263d35b` (R26a, joint round 17; R26b came after and was not re-run) (measure profile, `biomech/parallel`, 6 threads, 45 W power limit, machine load 15–37 from other lanes; 8,674 s; recording written to a scratch file, the committed recording left as it is): `solving/inertia.md`, `solving/line-and-tissue.md`, `arm/whole-arm-3d.md`, `arm/limits.md` and the new `tissue/muscle-3d.md`: MET, peak 110.1°, 0.09° off at the end (0.017 rad/s), stray 1.26° in the lead-in and 1.13° once moving; at the end the tissue 5.65 N·m and the lines beside it 1.31 N·m (6.96 against the 7.15 N·m hold), the stand-ins in the same state 21.93 N·m (about a quarter; the old "less than a quarter" and "ends further off than the atlas sizes" withdrawn), the controller's model-error estimate −16.39 N·m; 17,789 Newton iterations, 27.5 a solve, 345 solves; into bone 0.45 mm, between bodies 0.40 mm, deepest overlap 0.38 mm (brachioradialis in brachialis); fibres 12.74 J, on the skeleton 9.98 J (tissue) and 1.13 J (lines); brachialis at 0.58, 182 N against its stand-in's 428 N, biceps long 24 against 58 N; the 22 lines −0.48 to +1.41 N·m at the elbow and +0.32 to +0.51 N·m pronating; a held wrist at most 0.58 N·m of flexion and 0.25 N·m of tilt; FDS and FDP 101 N halfway; FCR up to 0.58, ECRB up to 0.41, FDS at most 0.11 N·m. The whole run's time is not quoted as a number ("hours"). **Not re-measured:** the controller's finger flexors at 20° (118.5 N, `line-and-tissue.md`:23, `whole-arm-3d.md`), which no test prints on the tissue controller.
 
 ## From joint round 12 (the ring counted once, the restrained forearm as the default, ulnar variance; `reports/joint-round12.md`)
 
@@ -1169,6 +1196,8 @@ The tissue curl's bodies now bind the brachialis's tendon at its enthesis (the d
   - **ulnar variance**: how far the ulna's head reaches towards the hand compared with the radius's joint surface, positive when the ulna is longer. It is about 0 to −2 mm in healthy adults, and larger in pronation and in a grip.
   - **TFCC (triangular fibrocartilage complex)**: the disc and ligaments over the ulna's head. They carry part of the wrist's load to the ulna and hold the distal radio-ulnar joint. Its disc is thinner when the ulna is longer.
 
+**Done in the book pass, 2026-11-28**: the restrained forearm as the seated elbow's default, the teaching point **counting a restraint once**, the ring fitted net of the fibres (now joint round 13's 25.6 / 24.0 / 55.6 N/mm, `RING_NET_PIVOT`) against Biewener's travels (1.50 / 0.70 / 1.60 mm, a calibration), and the hand-loaded rig as the model's known weakness, all in `real-elbow.md`. The ulnar variance is carried in `arm/carpus.md` through joint rounds 15–16's seat. Glossary: TFCC.
+
 ## From shoulder round 6 (strength pooled and like for like, the head-and-neck wrap, the deltoid's measured shares; `reports/shoulder-round6.md`)
 
 These apply on top of the items "From shoulder round 5", which the book has not taken yet.
@@ -1189,6 +1218,8 @@ These apply on top of the items "From shoulder round 5", which the book has not 
 - **The anatomy chapter's force table** read by `arm_part.rs` (`every_path_is_in_the_chapter_tables…`): the deltoid's forces 541 / 937 / 503 N.
 - **Glossary:** **two-joint muscle**; **glenohumeral joint** if not there; **crease** (where the head's sphere meets the neck), if wanted.
 
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): deltoid 541 / 937 / 503 N at its measured shares 27 / 47 / 25 % (`ruggiero2016`); the two-joint rule (0.3 judged, biceps 0.80 measured, `aronis2025`, registered in this pass); the head-and-neck wrap; the glenohumeral paragraph; fixed girdle 0.62 / 1.04; moving 0.67 / 1.09 about the coordinate, 0.52 / 1.05 about the glenohumeral joint; Hughes mean 1.07 (0.61–1.51). Glossary: crease, glenohumeral joint, registration.
+
 ## From shoulder round 7 (strength over four studies, the head–neck–head wrap; `reports/shoulder-round7.md`)
 
 These apply on top of the items "From shoulder round 6".
@@ -1202,6 +1233,8 @@ These apply on top of the items "From shoulder round 6".
 - **`book/src/arm/shoulder-girdle.md`, line 79 ("Built, but not the default"):** the strength sentence takes the four-study figures (0.68 / 1.12). New sentence: with the girdle moving, the upper infraspinatus has 7.6 mm of abduction leverage about the glenohumeral joint at 28°, but 2.7 mm about the arm's elevation, because the shoulder blade turns with the arm. Whether the measurement at that angle had a still blade is not yet read.
 - **`book/src/arm/limits.md`, line 53:** the moving-blade strength clause may cite the pooled 0.68 / 1.12 beside the Holzbaur ratios.
 - **Glossary:** **pooled SD** (the spread of several studies' subjects about their common mean), if wanted.
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): pooled over four studies (`macdonell2005`, `saul2015strength` registered in this pass and cited): fixed 0.80 / 1.10, moving about the glenohumeral joint 0.68 / 1.12, inside one pooled SD by 0.01; the deepest point in bone 8.5 mm. `limits.md` line 53 takes these (lead). **Not done:** the upper infraspinatus's 7.6 mm about the glenohumeral joint against 2.7 mm about the elevation (no test prints it). Glossary: pooled SD.
 
 ## From joint round 13 (which bone carries the ulnar variance, the radius pivoting on the distal radio-ulnar joint; `reports/joint-round13.md`)
 
@@ -1225,6 +1258,10 @@ These apply on top of the items "From joint round 12".
   - `joints/real-elbow.md` (`flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`): eleven muscles, not twelve, keep their moment arm within 2.0 mm of the hinged arm's at every angle; brachialis is 2.01 mm off at 20°.
   - The real elbow's curl (`real_elbow.rs`, re-pinned here): the hinged arm's fibre work 8.611 J and 884 steps, the real elbow's 1,988 steps, 61 N on the radius at the peak. The whole arm with stretching tendons (`atlas_shoulder.rs`, re-pinned): 9.34 and 8.47 J.
 
+**Done in the book pass, 2026-11-28**: the radius tilting on the DRUJ and the ring's refit are in `real-elbow.md`; Kahmann, Roth and Smithson take joint round 17's values (re-measured). The variance sentences follow joint rounds 15–16 (`carpus.md`). Chapter numbers it listed: `held_tendons` (helper), grasp FDS+FDP per newton (the grasp lab's test passes as quoted), `interfaces/remeshing.md` (re-measured whole: 2,320 triangles, 4.07 / 9.04 mm, 51.8°, 1.6 %, 2.70 mm, −3.3 %, 0.148 mm; atlas 16,860 mm², 48.2 mm, 53.0 / 80.3 %; free 0.32 %, −59 / −100 / −14 %; 8 mm 650, −11.1 %, 5.4 mm; 3 mm 4,152, −1.9 %, 2.40 mm; `interfaces_remesh.rs` re-pinned), the real elbow's moment arms (now fourteen of eighteen within 2.0 mm, the triceps heads within 1.63 / 1.38 mm; `joints.rs` re-pinned and now prints each muscle), the curl (below). Glossary: DRUJ.
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): `muscle/retinacula.md` ECRB held 10.7 mm, cut 18.1 mm, radius 10.8 mm, 1.03 / 1.54; 10.8 mm at 60°; FCR 13.7 mm (`held_tendons…` re-pinned).
+
 ## From joint round 14 (the drawn ulna, the ulnar head's shape, the distal radio-ulnar joint's laxity; `reports/joint-round14.md`)
 
 These apply on top of the items "From joint round 13".
@@ -1243,6 +1280,7 @@ These apply on top of the items "From joint round 13".
 - **Chapter numbers this round moves** (the labs' tests that fail on this round and pass on the base; re-measure and update with the chapters):
   - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`): the lab now bends the model's ulna. The forearm's largest shaft strain is 771.6 µε (quoted 767); the hand moves 8.55 mm, the forearm turns 1.42°. Re-measure the soft and stiff wall sets with it.
 
+**Done in the book pass, 2026-11-28**: the DRUJ is not a pin (across 17.7 N/mm, `lamas2023`; the dorsal-palmar springs described without numbers, `orbay2021` being unregistered and its abstract silent on them); captions: no chapter says the bones drawn are the atlas's own surfaces (searched). The bone-bending numbers follow joint rounds 15–16 (below). Smithson's T6h 10 of 12, Markolf 73.1 %, Kahmann 63.4 % (joint round 17's values, re-measured). Laxity is already in `glossary/joints.md`.
 
 ## From nerves round 1 (the nerves as sliding lines; `reports/nerves-round1.md`)
 
@@ -1254,6 +1292,8 @@ No chapter quotes the nerves yet; these are for a new section (R18a section 10's
 - **Who carries the load?** The nerves' largest moment in those motions is 0.0043 N·m, 0.19 % of the forearm and hand's 2.30 N·m gravity moment.
 - **Glossary** (check `glossary/` first): **excursion** (a nerve's slide along its bed, mm); **in situ strain** (the strain a nerve carries in the body, from its slack length); **tension-only line** (a cable that pulls and goes slack instead of pushing).
 **Done** (bone round 4, 2026-11-27): the bone-bending chapter re-measured with the model's ulna and the joined frame's strains; see "From bone round 4" below.
+
+**Done in the book pass, 2026-11-28** (checked): no chapter quotes the nerves; the new section is the writing lane's.
 
 ## From bone round 4 (the joined frame's bending in the bone strains, three grip sources; `reports/bone-round4.md`)
 
@@ -1270,6 +1310,8 @@ No chapter quotes the nerves yet; these are for a new section (R18a section 10's
 
 **Left:** none. If a chapter later quotes shear strain, the forearm's now sits in the radius (809 µε central in the tissue curl; the ulna 75 µε).
 
+**Done in the book pass, 2026-11-28**, re-measured again after joint rounds 15–16 (the `bone-bending` lab; `bone_strain.rs` run): the lab 693 / 777 µε, 0.86° / 1.50°, hand 8.9 mm; soft 1091 / 1090 µε, 15.3 mm; stiff 529 / 617 µε, 5.7 mm; own weight 12.2 mm (`arm_catchup.rs` re-pinned); the tissue curl's recording 581 / 817 µε (ulna), hand at most 4.1 mm, 2.6–7.2 mm over the sets; the line curl 668 / 771 µε, 4.8 mm; the frame 1.5–2.2 times the tubes (1.4–2.5 over the sets), rigid ends 0.72, held at the joint 1.6; the summary 780 µε and 8.9 mm, "3 to 7 mm". The brief's "upper bound" correction: already applied (bone round 4); checked.
+
 ## From vessels round 2 (measured vessel sizes, the venae comitantes, the artery as a rod; `reports/vessels-round2.md`)
 
 - **No chapter number moves:** no chapter describes the vessel geometry or the artery rod yet.
@@ -1278,6 +1320,8 @@ No chapter quotes the nerves yet; these are for a new section (R18a section 10's
   - each deep artery has two venae comitantes, one each side, touching it: radial ones about 1.3–1.4 mm at the wrist (`leclerc2026`), brachial ones 2.5–3.5 mm (`shima1992`, `decastrosantos2019`);
   - the radial and ulnar arteries are 3.36 and 3.26 mm across (outer) 2 cm above the wrist (`zhang2025` plus walls); the deep brachial 2.86 mm and 57.6 mm long (`vandepol2016`; `przybycien2025`, abstract).
 - **Glossary** (check first): **vena comitans** (plural venae comitantes): one of the paired deep veins that run beside a deep artery in one sheath.
+
+**Done in the book pass, 2026-11-28** (checked): no chapter number moves; the vessel sections are the writing lane's new chapter, not this pass's.
 
 ## From tissue round 18 (the fascia's sleeve and septa as membranes; the triceps test at 5 mm; `reports/tissue-round18.md`)
 
@@ -1290,6 +1334,11 @@ The tissue curl now carries the brachial fascia as a membrane sleeve that the mu
 - **The tissue test chapter that quotes `a_muscle_held_at_both_ends…`**: it now runs on 5 mm cubes; the body pulls 0.873 / 0.944 of its line muscle (8 mm: 0.850 / 0.924, the lattice's error of about −0.03).
 - **A future chapter on the labelled volume**: the vessels displace the muscles the atlas draws over them (12.3 cm³, within the measured filler share); the volume curl's moment is lost in the volume's brachialis body and the biceps–brachialis contact.
 - **Glossary** (check first): **deep fascia**, **intermuscular septum**, **lacertus fibrosus (bicipital aponeurosis)**, **compartment pressure**, **prestretch**.
+
+**Done in the book pass, 2026-11-28**: the frictionless touching law and its lesson (a sheet a body slides in must be able to lift off) in `interfaces/interface-laws.md`. The triceps test at 5 mm: no chapter quotes `a_muscle_held_at_both_ends…` (searched). See also the curl and fascia items under "Done in the book pass, 2026-11-28 (the tissue curl)" below.
+
+**Done in the book pass, 2026-11-28 (the tissue curl)**, re-measured by running `measure_the_tissue_elbow_curling_a_two_kilogram_weight` on the merge with `c263d35b` (R26a, joint round 17; R26b came after and was not re-run) (measure profile, `biomech/parallel`, 6 threads, 45 W power limit, machine load 15–37 from other lanes; 8,674 s; recording written to a scratch file, the committed recording left as it is): the curl as under tissue round 17; with the fascia, every pair of the nine bodies is kept apart (`whole-arm-3d.md`'s default table, `muscle-3d.md`). The sleeve in `interfaces/membranes.md` ("The arm's sleeve"): 776 nodes, 587 cm² with its septa, 0.60 / 0.80 mm (`pirri2021`), built stretched 0.13–0.54 % for 8 mmHg (a composite), after the first balance 0.2–6.8 mmHg mean on the bodies, at the end 23–44 mmHg on biceps and brachialis (`vedsted2006`'s 30–42 mmHg, the order, not the same quantity), slides up to 7 cm (biceps short 69.6 mm); the touching law and its lesson (`interface-laws.md`); `fabrics.md` and `thin-bending.md` no longer say the sheets are not built. **Not done:** the labelled-volume chapter (none exists); glossary terms prestretch, compartment pressure and lacertus fibrosus not added (deep fascia, septum, enthesis are in `glossary/interfaces.md`; the bicipital aponeurosis is described in `membranes.md`). The triceps test (`a_muscle_held_at_both_ends…`) re-run on the merged base: 0.872 and 1.008 of its line on 5 mm cubes, above the test's 1.0 at 60°, so it **fails** now (a comparison with the line model, not with measurement; reported, not changed); `muscle-3d.md` quotes the new values.
+
 ## From the proofs round (bone beams, the head-and-neck wrap, the grip law, the activation rule, the forearm's rods; `reports/proofs-round-bone-wrap-grasp.md`)
 
 The appendix (`appendix/proofs.md`) already carries the new statements. The chapters may point to them:
@@ -1300,6 +1349,9 @@ The appendix (`appendix/proofs.md`) already carries the new statements. The chap
 - **`muscle/moment-arms.md`** (wrapping): a cord round a cylinder on the joint's own axis has the radius for its moment arm when its ends are level, less when it climbs (`r` times the cosine of its climb).
 - No chapter number moves this round.
 
+**Done in the book pass, 2026-11-28** (lead's part): `arm/grasp.md` states the two proved properties of the grip law and links "Holding a handle", with the caveat that neither holds at the ceiling; `arm/bone-bending.md` states that the two torsion settings bracket a round tube (Bredt's the softer; round tubes only) and that the frame is checked against two bars joined by a rigid plate, linking "Bone as a hollow beam". `whole-arm-1d.md` and `moment-arms.md`: helper (below).
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): `whole-arm-1d.md` describes the 58.7 N/cm² fit as the weighted least-squares factor with the proportionality caveat (refit on today's model 1.016 × 58.7, SE 0.108, so 58.7 is kept; Holzbaur alone 1.131); `moment-arms.md` gains R cos γ for a climbing cord. Glossary: weighted least squares.
 
 ## From tissue round 19 (forearm stage F0: thin bodies, tendon lines, per-pair laws, the forearm share rule, ECRB staged; `reports/tissue-round19-forearm-f0.md`)
 
@@ -1310,6 +1362,13 @@ The appendix (`appendix/proofs.md`) already carries the new statements. The chap
 - **Interfaces chapter**: each pair with its own law; R22b's 85-pair table (`models/arm/tissue-interfaces.toml`); bonded near a shared origin, sliding beyond.
 - **Glossary** (check first): **musculotendinous junction**, **free tendon**, **local refinement**, **Richardson extrapolation**.
 - **Chapter numbers moved, their tests failing (re-measure in the book pass):** the whole arm moving a held kilogram (`atlas_shoulder.rs`: energy gained 8.00 / 8.45 J, quoted 8.06 / 8.51), the real elbow's curl (`real_elbow.rs`: cartilage 26.5 mJ, quoted 28.0; ligaments 2.64, quoted 2.5), the grasp lab's FDP (quoted 38.7 N) and the grip chapter's 446 N (`arm_catchup.rs`).
+
+**Done in the book pass, 2026-11-28** (lead's part): **Thinner than a cube** added to `accuracy/convergence.md`, re-measured with `tissue_thin_bodies.rs` (beam theory 1.43e-3 N/m; 2.52 / 1.22 / 0.72 / 1.75 / 1.048 / 1.034 / 1.021 from 8 to 0.5 mm cubes; order 1.21, extrapolated 1.011); ECRB's 0.74 / 0.955 / 0.993 not quoted (not re-run). **Not done:** "Where a muscle becomes a line" (the tendon line) and the per-pair interface table: both are staged (ECRB and `tissue-forearm.json` off by default), new sections left for the forearm-bodies chapter. Chapter numbers: the real elbow's cartilage 27.4 mJ and ligaments 2.5 mJ (re-measured on the final base), the grasp lab's FDP and the grip (tests pass as quoted). ECRL's body volume: quoted by no chapter. Glossary: none of the four terms used, none added.
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): the wrist table (Delp: back 6.3, thumb 9.3, little finger 7.3, palm 19.9 N·m), the Frey-Law calibration band 1.05–1.30 (best 1.08–1.13 at 1.67 SD; 1.23 at 1.79 SD), `fit_to_person` 69.07 N·m, `retinacula.md` line 70.
+
+**Done by W4, 2026-11-28:** "Where a muscle becomes a line" and "The first forearm body: staged" in `solving/line-and-tissue.md`; "Cubes of a body's own" in `accuracy/convergence.md` (ECRB's 0.736–0.993 quoted from the report, dated, not re-run); "Each pair its own law" in `interfaces/interface-laws.md`; a pointer in `interfaces/tendon-volumes.md`. Glossary: musculotendinous junction, free tendon (`solving.md`); local refinement not used. See "From W4".
+
 ## From solver round P19 (the halved moves, the tangent prediction, the curl's reproducibility; `reports/p19-solver-cost.md`)
 
 Measured on the default 2 kg tissue curl at `300a4d70` (before nerves round 1 merged); re-measure on the book's base before quoting.
@@ -1318,6 +1377,10 @@ Measured on the default 2 kg tissue curl at `300a4d70` (before nerves round 1 me
 - **Where the search's starting shape is described** (`tissue/equilibrium.md`, `solving/coupling.md`): carrying the free nodes with the bound ones by the stiffness's tangent (a Newton step from the moved shape linearised about the last balance) makes the whole move start evaluable; on the curl it takes 0.65 of the iterations (an option, not the default). Under a twist the straight-line tangent motion changes a nearly incompressible brick's volume to second order, so the prediction helps less there.
 - **`tissue/equilibrium.md`:133** ("A cleverer search, which fits a curve to the energy along the step"): the cubic fit was tried on the setup and 12 steps: it saved iterations in the steps and cost more in the turning (664 against 483); not adopted.
 - **Where the curl's accuracy or reproducibility is stated** (`accuracy/convergence.md`, `arm/limits.md`): changing the Levenberg–Marquardt shift by one part in 10⁵ moves the default curl by up to 0.40° and 14.5 N in the overshoot and settling at 110°, and its iterations by a sixth (7,415 against 6,179); the end state differs by 0.013°. The I46 tolerance of 0.13° is tighter than this.
+
+**Done in the book pass, 2026-11-28**: `solving/coupling.md` (the halving paragraph) says a first search fails at its very start, because moving the bound nodes alone inverts a brick, and describes the tangent start as an option and why it helps less under a twist; `tissue/equilibrium.md`:133 adds that the cubic fit was tried again with the tissue's mass and not adopted (no counts quoted). **Not done:** `saddles.md`:92's shares (42 % / 53 %, 3,935 of 7,415) and the reproducibility sentence (0.40°, 14.5 N, a sixth; 0.013°) need a traced curl and two perturbed curls on the book's base; they were not run, and `saddles.md`:92 keeps its sentence.
+
+The curl above took 17,789 Newton iterations in 345 solves; the share of them in halved moves was not separated (no trace was taken).
 
 ## From joint round 15 (the carpus and the ulna re-seated together; `reports/joint-round15.md`)
 
@@ -1350,6 +1413,10 @@ These apply on top of the items "From joint round 14".
   - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`, on top of bone round 4's numbers): the forearm's largest shaft strain is **780 µε** (780.4; quoted 772), the hand moves 8.62 mm (8.6) and the forearm turns 1.45° (1.42). Re-measure the soft and stiff wall sets with it.
 - **No longer failing:** `grasp_reproduces_the_worked_example` (joint round 13's item) passes on this round's hand.
 
+**Done in the book pass, 2026-11-28**: `arm/carpus.md` keeps carpus round 1's numbers as the first seat and adds the ulna and carpus seated together by one weighted fit (joint round 16's values, the model's constants: 3.91 mm shortening, the head 2.34 mm radially and 0.81 mm volarly to 0.02 mm of the radius, the hand 4.77 mm from the atlas, `carpus.rs`); the joint spaces re-measured with `write_seating.py --check` (matches): 15 of 17 inside, lunate–radius 0.61 and lunate–ulna 5.59 mm outside, so "every one of the seventeen" is withdrawn; summary bullet. Wrist moment arms and strength, PQ: helper (below). Real elbow: joint round 16's values. Six freedoms, weight curl, grip, anatomy tendon, bone bending: re-measured (below and helper).
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): PQ arms re-measured 5.0 / 5.3 / 4.1 mm, quoted by no chapter; Garland and wrist strength as under the forearm share round; the weight curl 1.7 N·m short; the medial triceps tendon as under joint round 16.
+
 ## From joint round 15, part 2 (one weighted fit of every measured relation; `reports/joint-round15.md` sections 7–9)
 
 These replace the part-1 items above where they differ.
@@ -1371,6 +1438,8 @@ These replace the part-1 items above where they differ.
 - **Chapter numbers this change moves** (on top of part 1's): weight curl 2.1 N·m short; grip 377 and 284 N; grasp FDS 27.2 N; bone bending humerus 693 µε, forearm 777 µε, hand 8.56 mm; six freedoms 253.9 mm; ligament bundles slack 20.400 mm; joint balance cut at 30° 29.57°, intact at 90° 2.27°.
 - **Glossary:** **AIC** (Akaike's information criterion): a fit's misfit plus twice its number of free unknowns, so that an extra correction is kept only if it lowers the misfit by more than it costs.
 
+**Done in the book pass, 2026-11-28**: with part 1 above (`carpus.md`). The teaching point is given in one sentence; the variance (−1.6 / −1.70 mm) and the 1.5 SD relations are a fit's outputs (`joint_fit.py`, 80 min, not re-run), left to the CT-fit chapter of the writing lane. Forearm axis −78.4°: quoted nowhere. AIC: not used, not entered.
+
 ## From research round R25a (the soft-tissue design; `reports/r25a-soft-tissue-design.md`)
 
 No model number changed. No chapter quotes the values R25a recomputed:
@@ -1381,6 +1450,8 @@ If a chapter on fillers, fat or skin is drafted (R25a section 7 item 8), take th
 - fat 5.46 mm on the upper arm and 2.59 mm on the forearm (men aged 18–35, BMI 18.5–25);
 - skin 1.41 and 1.30 mm (all men).
 
+**Done in the book pass, 2026-11-28** (checked): no chapter quotes these values; no chapter on fillers, fat or skin was drafted in this pass.
+
 ## From research round R25b (the fat's stiffness from MULTIS indentation; `reports/r25b-fat-indentation.md`)
 
 No model number changed and no chapter quotes R25b's values. R14e and R14h now print the corrected 17.45 N and 76 / 1,532 MPa (R25a's list above).
@@ -1390,6 +1461,8 @@ If a chapter on fat or skin is drafted, take from R25b:
 - why the published "fat modulus" of 37 kPa (`neumann2023`) is an apparent modulus: a thin, nearly incompressible layer under a wide probe has to flow sideways to thin;
 - the reproduction of `neumann2023` Table 1 (within 1 %) as a worked example of reading open data like for like.
 - **Glossary (proposed):** *compliance* (thinning per unit pressure); *apparent modulus* (pressure over strain in a test that is not a pure compression); *plane strain*.
+
+**Done in the book pass, 2026-11-28** (checked): as R25a.
 
 ## From hand stage H2's build round (`reports/hand-h2-build.md`)
 
@@ -1407,6 +1480,7 @@ No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the defau
 - **Labs (R22c):** "Press with one finger" can read H2's numbers above.
 - **Glossary:** **held pulley** (a cylinder on a joint's axis the tendon cannot leave, so that its moment arm is the radius); **slip** (one finger's share of a muscle with tendons to several fingers).
 
+**Done in the book pass, 2026-11-28** (checked): H1 is still the default (the grasp, grip and weight-curl quotes are H1's and their tests pass). **Not done:** the staged hand section (a new chapter section on the digits, H2, H2b–H2d); left for when H2 is made the default or for a chapter writer.
 
 ## From vessels round 3 (the brachial veins' calibre; the veins' tube law and channels; `reports/vessels-round3.md`)
 
@@ -1419,6 +1493,9 @@ No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the defau
   - a lesson in what a model's numbers mean: the tissue solver's mean stress beside the veins (hundreds to thousands of mmHg at rest) is not the pressure a vein feels (a few mmHg), so the veins are not yet read from it.
 - **Lab idea (R18b's "raise-the-hand"):** the tube law and the blood column give each vein's calibre against the hand's height above or below the heart (`biomech::vessel::{tube_law, channel}`), instantly.
 - **Glossary** (check first): **transmural pressure**: the pressure inside a vessel less the pressure outside it; **tube law**: a vessel's lumen area against its transmural pressure.
+
+**Done in the book pass, 2026-11-28** (checked): as vessels round 2.
+
 ## From nerves round 2 (a bed that holds each nerve; `reports/nerves-round2.md`)
 
 No chapter quotes the nerves yet. These items are for the new section that round 1 proposed (R18a section 10, "A cable that slides"):
@@ -1436,6 +1513,8 @@ No chapter quotes the nerves yet. These items are for the new section that round
 - **Glossary** (check `glossary/` first):
   - **paraneurium (mesoneurium):** the loose tissue round a nerve that lets it glide;
   - **bed resistance:** the force per metre needed to slide a nerve through its bed.
+
+**Done in the book pass, 2026-11-28** (checked): no chapter quotes the nerves; their chapter is the writing lane's.
 
 ## From the line-model forearm share round (the forearm muscles at their measured shares; `reports/line-model-forearm-shares.md`)
 
@@ -1469,6 +1548,10 @@ Already changed in the chapters this round:
 - **Glossary** (check `glossary/muscle.md` first): **share rule**, a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or measured.
 - **Chapter numbers left for the chapters:** none beyond the above. The labs' grasp and grip quotes pass on this round.
 
+**Done in the book pass, 2026-11-28** (lead's part): the real elbow's curl (re-measured on the final base: 8.555 / 8.650 J, 887 / 2,039 steps, 473 N, 262 N); the grip and FDP:FDS in `arm/grasp.md` as R26a re-measured them (412 N; 2.3 times), checked against the grasp tests. The rest: helper (below).
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): the share rule taught in `whole-arm-1d.md` (bold, glossary "share rule"; a share rule needs a total, and the total can itself be measured); wrist strength across studies: extension −1.77, flexion +1.22, ulnar −0.66, radial −0.52 SD; Holzbaur 0.85 / 0.46; Delp flexion at 40° 16.5 N·m (+1.16 SD).
+
 ## From joint round 16 (the forearm's fitted parameters on the seated DRUJ, and the olecranon extended; `reports/joint-round16.md`)
 
 - **`joints/real-elbow.md`** (and wherever joint round 15's elbow numbers are quoted):
@@ -1496,6 +1579,10 @@ Already changed in the chapters this round:
   - joint balance: the cut joint at 30° opens 29.55° (29.57).
 - **Glossary** (check `glossary/` first): **non-penetration floor**: the least bone-to-bone space a joint can show, set by the cartilage between the bones.
 
+**Done in the book pass, 2026-11-28**, re-measured on the final merged base (with joint round 17 and R26a, below): `real-elbow.md` rigs as under joint round 17; the radial head's centre 1.12 mm off the axis with the teaching point **a fit can be flat** (±18°), its pose now joint round 17's 25° of supination; the olecranon extended 3.56 mm to about the 27.5 mm of nine CT donors (`carpus.md`, `multis-simtk`); the curl (`real_elbow.rs`, re-pinned): 8.555 / 8.650 J, 887 / 2,039 steps (joint round 16's 8.644 / 8.730 J and 881 / 2,004 no longer what the model gives), slides 1.17 mm, tip 2.3°, overlap 17.7 %, peak 473 N at 31° (421 / 64 N), holding 262 N, 24.1 and 13.3 times, 7.941 J, ligaments 2.5 and cartilage 27.4 mJ, handle 11.5 mJ; welded the peak is 445 N (`KENOMA_HAND=welded`); the lab's holding forces 323 N at 60°, 318 N at 25°, 261 N at 110°, 247–390 N over the range, 8.5 % at 140° (`joints.rs` re-pinned); six freedoms 253.8 mm (`joints.rs` re-pinned, with the lab's steps: 8.86 mm, −1.56 N·m, 27.0 mJ, 628 N, 97.5 mJ, 22 N, 14.7 N·m, 837 N); joint balance 29.55° at 30° cut (re-pinned with the whole laxity, varus, cut, gap and stiffness tables: 2.67 / 2.45 / 2.27 / 1.75°, gaps 1.37 / 2.21 / 2.81°, 1.76 / 2.27 / 2.75 / 3.17°, 0.88 and 2.2 N·m per degree); the ligament lab's slack 20.400 mm (6.24 %, 23.9 N). T5m and the DRUJ-through-rotation lab: not added. The projection teaching point: left to `joints/fitting-to-ct.md` (the writing lane). Glossary: non-penetration floor not added (no chapter uses it).
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base): the medial triceps tendon 23.7 mm (`arm_part.rs`); the held kilogram (`atlas_shoulder.rs`, run): rigid 0.41°, 8.87 J, gained 8.00 J, front deltoid and lower infraspinatus 0.50, upper infraspinatus 0.45; stretching 0.30°, 9.32 J, 8.45 J, tendons 0.23 J (the backlog's 8.93 J and 0.39 are not what the run gives). The `joint-levers` phone chart rescaled for BR's 77 mm peak (lead: `NARROW_PER_MM` 0.0072 → 0.0056, ruler every 30 mm; the label check re-pinned to "45.6 mm, 14.76 N·m").
+
 ## From hand round H2b (`reports/hand-h2b.md`)
 
 No chapter number moves: H2 is still staged and the default hand is H1; the grasp, grip-strength and weight-curl quotes are H1's and unchanged. For the hand section when H2 is made the default, or now as a staged section, replacing the H2 build round's items where they differ:
@@ -1522,6 +1609,8 @@ No chapter number moves: H2 is still staged and the default hand is H1; the gras
 - **Lean candidate:** a branched tendon whose shares are fixed has generalised force Σ sₖ rₖ T and length Σ sₖ Lₖ, so virtual work holds; a riding origin is a branch of share −1.
 - **Glossary** (check `glossary/` first): **cam** (a pulley whose moment arm follows a measured curve of the joint angle); **central slip**, **lateral bands**, **terminal tendon**; **riding origin**.
 
+**Done in the book pass, 2026-11-28** (checked): as the H2 build round.
+
 ## From hand round H2c (`reports/hand-h2c.md`)
 
 No chapter number moves: H1 is still the default, and the grasp, grip-strength and weight-curl quotes are H1's. The items below are for the staged hand section and replace H2b's where they differ.
@@ -1542,6 +1631,8 @@ No chapter number moves: H1 is still the default, and the grasp, grip-strength a
   - **floating axis:** the ISB's middle axis, square to the first and the last;
   - **friction cone:** the directions in which a contact can push without slipping.
 
+**Done in the book pass, 2026-11-28** (checked): as the H2 build round.
+
 ## From hand round H2d (`reports/hand-h2d.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -1556,6 +1647,8 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 - **Glossary** (check `glossary/` first):
   - **conjunct rotation:** a turn about a bone's long axis that comes with a joint's other motions;
   - **laxity:** how far a joint moves under a small load before its ligaments tighten.
+
+**Done in the book pass, 2026-11-28** (checked): as the H2 build round.
 
 ## From joint round 17 (the distal radio-ulnar joint's contact, the olecranon's stop, the forearm axis re-fitted; `reports/joint-round17.md`)
 
@@ -1575,6 +1668,8 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - Teaching point: bone stops the joint only together with soft tissue. With relaxed muscles and no anterior capsule the stop lets the elbow open to 13° under 0.5 N·m, because the ulna pivots on the tip and the joint opens in front.
 - **Glossary** (check `glossary/` first): **clearance** (of a joint): the gap left between two cartilage surfaces at rest; **bony end feel**: the hard stop an examiner feels when bone meets bone at the end of a joint's range.
 
+**Done in the book pass, 2026-11-28**, re-measured (`real_elbow_round9`, `round3`, `round17` with `--include-ignored`): `real-elbow.md`'s rig table Kahmann 63.4 % (film 341 mm² against 395), Smithson 69.3 % (T6h 10 of 12), Markolf neutral 73.1 % (membrane 13.0 %, TFCC 7.6 %), varus 15.7 % with membrane 46.2 % and TFCC 20.6 % (Shepard 51.2 / 27.9 %), free 75.3 % against 88 %, Roth 1.37 and 0.68, Solitro 1.81 / 1.00, Biewener 1.49 / 0.70 / 1.60 mm; the rigid forearm's hand-loaded share 34.9 %; the head's pose 25° of supination; a paragraph on the DRUJ's cartilage (seat 7.7 mm, 0.64 mm each side; the CT space thinner than the cartilage; seated at `li2026druj`'s 1.3 mm; the head glides 2.52 mm against `matsuki2010`'s 3.9 ± 1.5) and the olecranon's stop (5.4° beyond straight by the test, not the report's 5.2°; `cdc-normal-rom` 3.85 ± 4.85°; 13° open under 0.5 N·m without the front capsule). T5m (1.01 / 0.65 mm) not quoted. The DRUJ lab candidate: not built. Glossary: clearance and bony end feel not added (not used).
+
 ## From vessels round 4 and nerves round 3 (the neurovascular volume; `reports/neurovascular-volume.md`)
 
 - **No chapter number moves:** no chapter quotes the veins or the nerves yet; the default curl is unchanged.
@@ -1588,6 +1683,8 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - on a recorded tissue run the nerve's bed moves with the muscles round it; in the living bed this changes excursions by under 0.3 mm;
   - cut at the cords, as in Mihata's scapula-to-fingers specimens, the ulnar nerve's cubital segment strains 7.0 % for 0–90° of flexion at 60° abduction (measured 9.3 ± 2.6 %, `mihata2025`): the like-for-like specimen, not the root-tied arm.
 - **Glossary** (check first): **channel** (the space kept for a vein: its lumen and a sheath of loose tissue); **free lumen** (a vein's lumen with nothing pressing on it).
+
+**Done in the book pass, 2026-11-28** (checked): no existing chapter quotes these; the vessels and nerves chapters (the writing lane, merged) carry them. `limits.md` now lists the vessels' and nerves' open items, among them the veins under a contraction.
 
 ## From research round R27a (targets for the skin, the fat and the arm's outer shape; `reports/r27a-skin-shape-targets.md`)
 
@@ -1603,6 +1700,8 @@ No model number changed and no chapter quotes these values yet. If a chapter on 
   - **girth:** a limb's circumference measured square to its axis;
   - **Kraissl lines:** surgical lines of skin tension that follow the wrinkles.
 
+**Done in the book pass, 2026-11-28** (checked): no chapter on skin, fat or the arm's shape was drafted in this pass.
+
 ## From the book lane's new chapters (`reports/book-new-chapters-2026-11-28.md`)
 
 - **Covered, no longer pending:** the chapter items of nerves rounds 1–2 (R18a's "A cable that slides", "Who carries the load?", "Toe regions and thresholds"; the lab "Pin, wrap or slide" as `nerve-bed`), of vessels rounds 2–4 (`arm/vessels.md`, lab `vein-tube-law`), and of joint rounds 15–16 with R24a/R24b (`joints/fitting-to-ct.md`, lab `weighted-fit`). Their numbers are pinned in `crates/biomech_labs/tests/arm_nerves.rs`, `arm_vessels.rs` and `joints_ct_fit.rs`: a change to the nerves, the vessel manifest, the tube law, the joint fit's outputs or the seating file fails there first.
@@ -1610,6 +1709,8 @@ No model number changed and no chapter quotes these values yet. If a chapter on 
 - **Joint round 17** (merged during the lane) is mentioned in `fitting-to-ct.md` only where it changed a "leaves out" item (the olecranon's stop at 4.65° from `jr17/out_olecranon_contact.txt`, the DRUJ contact and axis re-fit). The DRUJ contact itself (its geometry, the 2.49 mm dorsal glide against `matsuki2010`) has no chapter yet.
 - **Glossary:** added 21 nerve terms and the helper's 27 vessel terms to `glossary/arm.md`, and 12 fitting terms to `glossary/joints.md`. "Weighted misfit" is distinct from the joints glossary's existing "Misfit" (a point's distance from a fitted shape).
 - **Lead's notes from the vessels helper:** the brief's atlas 5.35 mm is the manifest's verdict text only (the model's numbers are 5.04 at the measured site, median 5.29); `cappelletti2022`'s registry read level (abstract) disagrees with its notes (full); `vessels-round3.md`'s 2.43 mm, 3.0 % and 8.9 % do not reproduce from the code (2.42 mm, 3.3 %, 9.4 %).
+
+**Done in the book pass, 2026-11-28**: `arm/limits.md` gains the nerves' open items (the wavy course, branches as tethers, the plexus's bed, tunnel pressure, two lines without a cross-section, the exposed-nerve excursions that match only a frictionless line), the vessels' (the artery not in the moving arm, tone and pulse, walls and valves, the veins' push staged, missing vessels, the blood's mass, the veins under a contraction) and the CT fit's (the ulnar head 2.8 SD to the little-finger side, the styloid's shape, the radial head against the coronoid, the DRUJ weighed in one pose, the donors' ages), each linked to its chapter. `cappelletti2022`: corrected to the article's DOI (10.21037/qims-21-987) and `read = "full"` with R18b's reading recorded. `vessels-round3.md`: the table's 2.43 mm, +3.0 % and +8.9 % corrected to the committed law's 2.42 mm, +3.3 % and +9.4 % with a dated note. The DRUJ contact now has a paragraph in `joints/real-elbow.md` (re-measured: glide 2.52 mm against `matsuki2010`; the olecranon's stop first carries force at 5.4° beyond straight by `real_elbow_round17`, where `fitting-to-ct.md` quotes bone meeting bone at 4.65° from `jr17/out_olecranon_contact.txt`: two readings of the stop, for the owner to reconcile).
 
 ## From R26a, the forearm fibre lengths (`reports/r26a-forearm-fibre-lengths.md`)
 
@@ -1641,6 +1742,10 @@ Nine line muscles change optimal fibre length, so their peak forces change. Each
 - **Glossary** (check `glossary/` first):
   - **sarcomere-length normalisation:** scaling a measured fibre to the length it would have at a standard sarcomere length (2.7 µm here), so that fibres fixed at different stretches can be compared.
 
+**Done in the book pass, 2026-11-28** (lead's part): the anatomy and grasp chapters as R26a's lane re-measured them, kept at the merge (the grasp conflict resolved to the base's text); the real elbow's curl and holding forces, the `beside-the-bodies` lab (bodies 52.0, lines 12.5 N·m; at 20° 2.4 against 31.7 N·m) re-measured and re-pinned after it. The whole-arm-1d items: helper (below). The tendon-reckoning run's 12.5°: `whole-arm-1d.md` already says it.
+
+**Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base), after the final merge: `whole-arm-1d.md` gains R26a's sentence (every cadaver series with sarcomere length, scaled to 2.7 µm; living ultrasound lengths not used) and the bold term **sarcomere-length normalisation** (`glossary/muscle.md`); "nine exceptions" to the fibre table became fifteen. What moved with R26a: FDS rows 8.5 cm; joint-levers positive side 83.71 N·m; FCR's shortest 0.38, ECRL and ECRB 0.44 and 0.56; fit-to-person 68.69 / 77.03 / 76.89 N·m, 0.983, M4 78.06, F5 2.58, M2 1.311 → 1.075, means 1.112 / 0.983, the elbow-bending, wrist-to-palm and wrist-back columns and the women's; the refit 1.035 (SE 0.110), Holzbaur 1.132; the Frey-Law band 1.04–1.30; the elbow-strength lab 83.22 N·m (+1.82 SD), 65.08, 79.07; Frey-Law bending 66.2 / 64.7 / 51.0, straightening 32.4 at 15°; Delp: back 6.2 at 10° of extension, thumb 9.4, little finger 7.0 (−1.16 SD), palm 19.4 (+1.9 SD), 15.7 at 40° of flexion (+0.95 SD); across studies −1.87 / +1.14 / −0.90 / −0.51 SD; Holzbaur's wrist 0.83 / 0.45; the weight curl 8.57 / −2.67 / 7.86 J …, 8.5 kg 33.16 J; the held kilogram 0.42°, 8.85 / 7.99 J, stretching 9.31 J; the twitch 12.5 N·m, 0.200 of 62.6, 65.7 ms. The "Why a PCSA from MRI is not a cadaver PCSA" box: **not done** (a new box; for the chapter writer). `limits.md` takes the wrist and fibre values (lead). **Also:** the moving-girdle run's passive release (re-measured when the run finished: 3.69 → 3.70 J; fibre work 8.67 J, gained 7.80 J).
+
 ## From R26b, pronator teres and the forearm's ranges (`reports/r26b-pronator-fibre-range.md`)
 
 Pronator teres's optimal fibre length changes, so its peak force changes. Each number below is re-measured in the report.
@@ -1662,6 +1767,10 @@ Pronator teres's optimal fibre length changes, so its peak force changes. Each n
 - **Glossary** (check `glossary/` first):
   - **operating range:** the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
 
+**Done in the book pass, 2026-11-28**, re-measured on 2b0a439b in the measure profile: the anatomy rows (6.0 cm, 234 / 95 N; R26b's lane) pass; the helper's chapters moved as follows: joint-levers positive side 83.34 N·m; fit-to-person 68.19 / 76.47 / 76.32 N·m, 0.976, M4 77.50, F5 2.56, M2 1.302 → 1.068, means 1.104 / 0.976, the elbow-bending column (M2 1.30, M4 0.94, M5 1.21, mean 1.10), women 2.12 / 1.44 / 1.58 / 1.65 / 2.56, Holzbaur 0.87 / 0.72; `whole-arm-1d.md` pronator teres in the pooled-fibre paragraph (6.0 cm, 39 specimens of six series, `lieber1992`), sixteen exceptions, the refit 1.036 (SE 0.111), Holzbaur alone 1.135, the band 1.04–1.30 with the best 1.09–1.14 (1.73 SD) and 1.23 at 1.84 SD, the elbow-strength lab 82.59 N·m, Frey-Law bending 31.6 / 47.2 / 65.1 / 64.0 / 50.6 N·m (−1.84 SD at 15°), the weight curl (8.61 J …, 8.5 kg 33.20 J, 0.25 s at the ceiling, 2.1 N·m short), the held kilogram (0.41°, 8.88 / 8.01 J; stretching 9.32 J), the twitch 0.201 of 62.1 N·m, the moving girdle's release 3.68 J. Lead: the real elbow's curl (471 N, 8.593 / 8.684 J, 884 / 2,074 steps, 17.4 %, 7.975 J, 2.6 / 27.2 mJ; welded 443 N; `real_elbow.rs` re-pinned), the holding forces (321 N at 60°, 316 at 25°, 261 at 110°, 247–364 N; `joints.rs` re-pinned), the bodies beside the lines 51.7 N·m (`arm_catchup.rs` re-pinned), `limits.md`'s calibration and weight-curl rows. **Not done:** the two optional boxes ("How far a muscle's fibres can shorten" rests on the abstract-only `burkholder2001`; ECU's measured 23–29 mm has no registered source); "operating range" is used by no chapter. **Not re-measured:** the 2 kg tissue curl, run on the base before R26b (pronator teres's body and stand-in strength moved with it).
+
+**Done by W4, 2026-11-28:** "How far a muscle's fibres can shorten" and a worked pronator teres box in `muscle/whole-arm-1d.md` (`burkholder2001` is now read in full; `hauraix2018` from carpus round 4 added); **operating range** in `glossary/muscle.md`. "Why ulnar deviation is weak" not written. See "From W4".
+
 ## From hand round H2e (`reports/hand-h2e.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -1677,6 +1786,15 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - **anatomical cross-section:** a muscle's area cut square to its length;
   - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.
 
+**Done in the book pass, 2026-11-28** (checked): as the H2 build round; H1 is still the default.
+
+## From soft-tissue round ST1 (the intermuscular filler as the elbow bodies' pair laws; `reports/soft-tissue-st1.md`)
+
+- **`book/src/interfaces/interface-laws.md`**, the bounded shear law: the chapter gives k_t = 10⁶ Pa/m (R13c, from `iatridis2003` and `bernabei2016`). The code now uses R14i's composite **2 × 10⁶ Pa/m** (four estimates: `iatridis2003` 3.1 × 10⁶, `osamura2007` 5.6 × 10⁶, `bernabei2016` 1.6–4.8 × 10⁶, an MR-elastography bound 2 × 10⁶; geometric mean 2.7 × 10⁶, lowered for the two upper bounds). In the sliding-strips worked example, "a slip of 69 ÷ 10⁶ m, 0.07 mm" becomes 69 ÷ (2 × 10⁶) m, **0.035 mm**; the lab's stiffness slider now starts at 2.0 kPa/mm (it reads the constant), so `biomech_labs` `interfaces.rs` `the_strips_reproduce_the_worked_example` fails until the chapter is re-measured (A's end ahead of B's: 0.2282 against the quoted 0.3001). τ = 300 Pa is unchanged (its three routes' centres have a geometric mean of 329 Pa).
+- **Same chapter, after "the arm's muscles are kept apart by contact":** round ST1's answer to P10's failure: a **tether**, the bounded shear alone with the pair's contact as the normal. On the 2 kg curl the biceps' tethered face (9.9 cm²) passed 0.29 N, τ times its area, saturated; the bellies' shortening differed by 22.8 mm against Murray's moment arms' 25.1 mm over 20–110°. Of the 214 cm² the nine bodies share in the atlas, 40 cm² lie within the 2 mm reach.
+- **Same chapter or the tissue chapter: the filler's effect** (R14f 3.3's bound, 12 mN·m): the passive moment moved by −4.7 mN·m at 20° and −10.7 mN·m at 50°; the curl's iterations rose by 8 %.
+- **Bursae (if a section is drafted):** the triceps tendon lies 4–7.5 mm off the olecranon tip at 20–45° in the atlas bodies and comes onto it from about 65°; a measured friction for an arm bursa does not exist (synovium on glass 0.042 ± 0.024, `gangi2024`; tendon in pulley 0.016 ± 0.005, `uchiyama2008`).
+- **Glossary** (check first): **tether** (an interface law that carries shear only), **loose areolar tissue**, **subtendinous bursa**.
 ## From joint round 18 (the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus; `reports/joint-round18.md`)
 
 No chapter quotes a number this round moved, except as below. For the book pass:
@@ -1695,6 +1813,8 @@ No chapter quotes a number this round moved, except as below. For the book pass:
   - **partial-volume effect:** a CT voxel that straddles two tissues reads an intensity between them, so a thin gap between bones reads brighter, and narrower, than it is;
   - **half-maximum edge:** where the intensity is halfway between a bone's peak and the gap's minimum, the usual estimate of a blurred surface.
 
+**Done in the book pass, 2026-11-28** (lead): `joints/real-elbow.md`'s seated-elbow paragraph rewritten: the CT space is not the cartilage's (the humeroulnar space on nine MULTIS elbows 0.4–0.9 mm short of its cartilage, as joint round 18 measured it; not re-run here), the seat not fitted to the wrists' 0.12–0.28 mm, the clearance standing for the shapes' mismatch, the glide 2.52 mm (re-run); `li2026druj`'s 1.3 mm no longer quoted as the seat; the olecranon's stop at 3.6° with the anterior capsule (`real_elbow_round17`, re-run); the hyperextension against `chen1986` (0 / 0.13 / 0.77 N·m against 3.7 / 7.1 / 12.2; `real_elbow_round18`, re-run), also in `limits.md`. `joints/fitting-to-ct.md` (the writing lane's chapter): not edited in this pass. Glossary: partial-volume effect and half-maximum edge not added (the text explains the blur without the terms).
+
 ## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
 
 - **`appendix/data.md`:** add the committed bone meshes, `models/imaging/multis-invitro/bones/`: 27 PLY files, the humerus, ulna and radius of the nine MULTIS in vitro donors. They are derived from MULTIS (Cleveland Clinic Foundation), CC BY 4.0, with the credit and funding line of `multis-simtk`. The changes made: segmented, smoothed and resampled.
@@ -1711,6 +1831,8 @@ No chapter quotes a number this round moved, except as below. For the book pass:
   - **Euler characteristic:** vertices − edges + faces; 2 for a closed surface with no handles;
   - **GH (glenohumeral rotation centre):** the humeral head's centre, here a fitted sphere's.
 
+**Done in the book pass, 2026-11-28**: `appendix/data.md`'s MULTIS row lists the 27 committed bone meshes and how they were made (segmented, smoothed, resampled); the credit is the registry's `multis-simtk`. `fitting-to-ct.md`'s styloid and ulna − radius: the writing lane's chapter, waiting for the joint fit to take them (as the item says). The pipeline section and its glossary: for a later chapter.
+
 ## From hand round H2f (`reports/hand-h2f.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -1726,6 +1848,8 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - The thumb's base turns about its own long axis as it opposes. No open study has measured how far each thumb muscle's line passes from that axis, so the model's thumb cannot yet pinch.
 - **Glossary** (check `glossary/` first):
   - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
+
+**Done in the book pass, 2026-11-28** (checked): H1 is still the default; the staged hand section is not written.
 
 ## From hand round H2g (`reports/hand-h2g.md`)
 
@@ -1756,6 +1880,8 @@ No chapter quotes a number this round moved: the defaults are unchanged. For the
   - **neutral body posture:** the posture a relaxed body takes without gravity (NASA: the elbow about 122° between upper arm and forearm);
   - **passive stiffness:** the change of a relaxed joint's resisting moment per radian of rotation.
 
+**Done in the book pass, 2026-11-28** (lead): the hyperextension item, re-run with `real_elbow_round19` (measure profile): with `RelaxedMuscles::Passive` (an option) 2.49 / 3.77 / 6.07 N·m at 5 / 10 / 15° beyond straight against `chen1986`'s 3.66 / 7.08 / 12.16, the relaxed rest 72.8° (`wiegner1986` 73 ± 10°), the stiffness about it 2.66 N·m/rad against 0.96 ± 0.4 (that test **fails**, a measured comparison, round 19's); in `joints/real-elbow.md` and `arm/limits.md`. The CT-space items: `joints/fitting-to-ct.md`, the writing lane's chapter, not edited here. Glossary: neutral body posture and passive stiffness not added (not used).
+
 ## From carpus round 4 (`reports/carpus-round4.md`)
 
 ECU's held point on the ulna moved into its groove; several ECU numbers in chapters were already stale before this round (carpus round 3 held it over the triquetrum).
@@ -1766,3 +1892,232 @@ ECU's held point on the ulna moved into its groove; several ECU numbers in chapt
 - **New, short, for the wrist section ("Why the ulnar extensor's leverage changes as the forearm turns"):** the tendon lies in a groove on the back of the ulnar head beside the styloid, held by its own sheath, and the ulna does not turn with the hand. Measured in cadaver arms, its sideways leverage is larger with the palm down (28 mm) than with it up (21 mm) (Loren 1996); in the model it is the other way round (16.5 against 19.4 mm), a disagreement the model has not yet fixed.
 - **Glossary** (check `glossary/` first): **subsheath:** the tendon's own fibrous tunnel under the extensor retinaculum, fixed to the ulna; **fibro-osseous groove:** a groove in bone roofed by fibrous tissue that holds a tendon.
 - **`muscle/whole-arm-1d.md`, the held kilogram's quotes** (`atlas_shoulder.rs`, re-pinned): rigid tendons 0.39° largest stray, 0.06° at the end, fibre work 8.85 J, gained 7.99 J (were 0.41°, 0.05°, 8.88, 8.01), clavicular deltoid 0.51; stretching tendons 9.31 and 8.44 J (were 9.32, 8.45). The slack-length reckoning's run now ends 11.6° off in wrist deviation (was 12.5°, strayed 15.0°).
+
+## From solver round P20 (the default curl's reproducibility; `reports/p20-solver-band.md`)
+
+Measured on the default 2 kg curl at `af85a62f` (F0 merged). Re-measure on the book's base before quoting.
+
+- **Where the curl's accuracy or reproducibility is stated** (`accuracy/convergence.md`, `arm/limits.md`; replaces P19's quote):
+  - Changing one solver constant by 10⁻⁵ or 10⁻⁶ moves the default curl by up to **0.44–0.57°, 1.1 N·m and 33 N** in the overshoot and settling. A ten-times smaller change moves it as far.
+  - At the end of the hold the runs agree to ±0.012° and ±0.07 N·m. The long head of biceps, though, ends at 22–40 N, and brachialis takes the rest: the model does not determine how the two share the load to better than about ±10 N.
+- **Where the solver's stopping rule is described** (`solving/coupling.md`, `tissue/equilibrium.md`): the searches end with a median of 25–52 mN unbalanced (the energy stop). Asking ten and a hundred times tighter costs 1.6 times the iterations over the first steps and changes their angle by 10⁻³°.
+- **Where the fascia's cost is mentioned** (`arm/limits.md`): with the sleeve and septa, 207 of 345 steps' first searches fail at their start, and the searches after them take 80 % of the curl's iterations. Without the fascia it was 65 searches and 53 %.
+
+## From vessels round 5 and nerves round 4 (`reports/neurovascular-volume-2.md`)
+
+- **No chapter number moves:** no chapter quotes the veins or the nerves' ground yet, and the default curl does not
+  read them.
+- **For R18b's proposed section "Veins and collapse":**
+  - the vein pushes back on the walls that close on it, with at most its venous pressure and a few mmHg; in the model
+    that push hardly moves the walls (it opens a squeezed brachial vein by a few hundredths of a per cent);
+  - a contracting biceps does not squeeze the brachial veins much, because they lie beside the muscles, in the groove
+    along the medial septum, not inside them; the pressure measured inside biceps (30–42 mmHg, `vedsted2006`) is
+    not what presses on them;
+  - **a lesson in reading a model** (update of round 1's): the stress a model computes at a surface it does not
+    resolve need not get better with finer cubes. Against an exact solution for a tube, the recovered pressure on a
+    free channel wall converges only when the surface's own nodes are free to move; with them tied to the cubes
+    inside, as the arm's are for robustness, it stays at about 40 % of the load however fine the cubes. So the model
+    reads a vein's pressure from the contact itself, not from the wall's stress.
+- **For the nerve section ("A cable that slides"):**
+  - a nerve slides in the tissue that wraps it: the septa and the neurovascular sheath in the upper arm, the two heads
+    of pronator teres for the median nerve, the spiral groove under triceps for the radial nerve; not on the belly of
+    a muscle beside it (the median nerve slides independently of biceps, `buenogracia2022`);
+  - Mihata's dissected specimens had the septal part of the ulnar nerve exposed; modelled so, the cubital segment
+    strains 6.3 % for 0–90° of flexion, below the measured 9.3 ± 2.6 % (the model's cadaver bed is calibrated on
+    embalmed arms).
+- **Glossary** (check first): **tied node** (a lattice corner outside the body that follows the cubes inside it
+  instead of moving freely).
+
+**Done by W4, 2026-11-28** (`reports/book-w4-tissue-nv.md`): every item above is in `arm/nerves.md` and `arm/vessels.md`, and the "tied node" and "channel" terms in `glossary/arm.md`; see "From W4" below.
+
+## From W3 (forearm and passive elbow)
+
+Book-writing lane W3 (2026-11-28, `reports/book-w3-forearm.md`) wrote `joints/forearm-rotation.md` and `joints/passive-elbow.md` and corrected `joints/fitting-to-ct.md`. **No number was re-measured**: every number below is quoted from the report or test named, so a later pass can pin it with a chapter-number test. Arithmetic done in the chapters on quoted numbers is marked "chapter arithmetic".
+
+**`joints/forearm-rotation.md`**
+- Forearm range 85° supination to 76.9° pronation (`cdc-normal-rom`; `joint-round16.md` section 2); atlas reference pose 78.36° of supination (`joint-round15.md` section 7.4).
+- Worked example (chapter arithmetic, $d = 2e\sin 78.5°$ over `matsuki2010`'s 157°): 0.60 / 1.00 / 1.12 mm give 1.18 / 1.96 / 2.20 mm; inputs `kim2011` 1.17 mm, `baeyens2006` 1.96 ± 0.24 mm (`radial_play.rs` header; `elbow-spec.toml` `centre_note`).
+- Rigid forearm in Smithson's hand-loaded rig 30.0 % against 57.8 ± 13.0 % (`joint-round9.md` section 4, T4h default). With the slide, 71.5–74.8 % (same table).
+- Radio-ulnar spring 0.94 × 25 N / 2 mm = 11.75 N/mm (`joint-round10.md` section 1.3).
+- Solitro intact slope 1.79 → 0.79 N·m/° with the slide free (`joint-round10.md` section 3.2); 1.52 ± 0.51 measured.
+- Seat's pronation rise 0.021 mm/° (`shiode2024`, `fu2009`; `joint-round10.md` section 1.2); Kahmann's rig 29.0 → 50.2 % with it (`joint-round10.md` section 3.1).
+- Membrane: `noda2009` 53–64 % (radius) and 29–44 % (ulna); rods at 21° (`skahen1997`); 43.5 ± 18.6 N/mm (`carrillo2020`, n 5); k cos²θ = 0.87 k at 21° (`joint-round10.md` section 3.1); first rods 6–9°; atlas and donors 4.5–11 mm apart over the band (`joint-round11.md` section 2).
+- Prevalence weighting (`joint-round11.md` section 1.2): 77.2 × 4/5 = 61.8 N/mm; 23.6 × 26/61 = 10.1 N/mm; 13.1 × 6.7 × 0.526 = 46.2 N/mm (`forearm_paths.rs` comment: probably high); annular capture 30.7 N/mm (derived).
+- Solitro potted: 1.79 and 0.99 N·m/° (`joint-round11.md` section 3.2).
+- Counting once (`joint-round12.md` section 1): fibres carry 15.6 N of 40 N; anterior travel 1.24 mm against 1.5; net anterior (40 − 14.9)/1.5 = 16.8 N/mm; whole joint 25.8 N/mm.
+- Pivot (`joint-round13.md` section 2): 230 mm from the radial head; fibres 2.8 N of 40; ring 25.6 / 24.0 / 55.6 N/mm against 25.8 / 25.8 / 57.1.
+- Lax DRUJ (`joint-round14.md` section 3): `orbay2021` 4.38 / 5.68 / 5.62 N/mm (abstract and quoted text; newly registered by W3 with that caution), `lamas2023` 17.7 N/mm across (osteotomised, lower bound); Smithson 72.2 → 70.83 %; neutral alignment 77.7 → 75.8 % (73–77).
+- Radial play fits: offset 1.12 mm, range 0.60–1.12 (`joint-round16.md` section 4); pose 15° (`RadialPlay::jr16`) then 25° of supination (`RadialPlay::jr17`, `joint-round17.md` section 4); flat: 44.2–45.9 from 15° to 30°, ±18° for one unit; Smithson 69.3 %.
+- DRUJ contact (`joint-round17.md` section 1): seat radius 7.67 mm (`li2026druj` 8.3, 6.45–11, 38 wrists); notch 75.6 mm² (`yi2026` 63.1, 11; `malone2016` 80.75, 24); 0.64 mm each side (`miyamura2020`; head judged); old axis 1.9 mm dorsal, spread 2.7 mm, preload 15–18 N; new axis 0.65 mm dorsal and 0.5 mm radial; offset 0.42 mm (−2.1 SD of 1.9 ± 0.7); glide 2.52 mm (`joint-round18.md` section 4; test `the_ulnar_head_glides_dorsally_in_its_notch_as_the_forearm_pronates`) against 3.9 ± 1.5 (`matsuki2010`), 2.2 (`li2026druj`), 1.3–2.2 (`olerud1988`).
+- Clearance 0.95 + 1.28 = 2.23 mm, closest at 10–15° of supination (`joint-round18.md` section 1.4); touch at most 0.03 N (`joint-round17.md` section 1.3).
+- Seat: CT wrists 0.12–0.28 mm (`andreassen2026data`); MULTIS humeroulnar 1.50 ± 0.23 mm against about 2.3 mm of cartilage, 0.8 mm between thresholds (`joint-round18.md` section 1.2); best seat 0.67 mm (−3.3 SD), axis 1.0 mm volar (−4.1 SD) (`joint-round18.md` section 1.4); seat interim (`joint-round19.md` section 2).
+- Ulnar variance: +0.2 ± 1.6 mm (radiographs, pooled, `joint-round12.md` section 3.1); −1.6 ± 1.5 mm (`waris2023uv`, 121); atlas +4.26 against −0.51 / −0.71 / −1.46 (`joint-round11.md` section 2); +2.69 against mean −0.77, 13° shaft (`joint-round13.md` section 1.2); 1.70 mm shortening, +1.08 mm (`joint-round13.md` section 1.3); dome 2.11 mm below the tip, CT 0.87–2.37 (`joint-round14.md` section 2); 3.91 / 2.34 / 0.81 mm and variance −1.70 mm (−0.4 SD of −1.12) (`joint-round16.md` section 3).
+- ECU (`carpus-round4.md` sections 2–3): 40° from the styloid (`nemeth2015`); centre 1.9 mm above the floor; neutral lever 18.1 → 20.2 mm against 23.7 ± 3.3 (−1.7 → −1.1 SD, `garland2018`); the rotation table 19.4 / 20.3 / 19.6 / 17.1 / 16.5 mm against 21 / 21 / 28 / 28.2 / 28.2 (`loren1996`), −2.9 against +7.2 mm, SD 4.0 = 1.8 × √5; held point 13.1 → 7.5 mm from the axis; test `ecu_deviation_moment_arm_as_the_forearm_turns_compared_with_loren_1996` (fails).
+- Check table: Kahmann 63.2 % (`joint-round18.md` section 4, final; **`joints/real-elbow.md` quotes 63.4 %, the value before the anterior capsule**, to re-measure); T6h 10 of 12; Markolf free 75.3 % against 88–93; Roth released 0.68 against 0.38–0.66; Biewener 1.49 / 0.70 / 1.60 mm; T5m 0.99 mm against 1.17 ± 0.56 (`kim2011`); pronator quadratus's DRUJ load 45–64 % against 2–10 % (`gordon2006`; survey, `joint-round18.md` section 3).
+
+**`joints/passive-elbow.md`**
+- `cdc-normal-rom` 3.85 ± 4.85°, 674 people, 2–69 y (`joint-round17.md` section 3).
+- `chen1986` f(a) = 1.010 + 0.510 a − 0.00187 a² + 0.00116 a³ N·m; 1.01 ± 1.15, 3.66 ± 2.03, 7.08 ± 4.86, 12.16 ± 9.65 N·m at 0 / 5 / 10 / 15° (`joint-round18.md` section 2; `real_elbow_round18`).
+- `wiegner1986` rest 73 ± 10°, stiffness 0.96 ± 0.40 N·m/rad (19 adults); `howell1993` 1.20 ± 0.17 (13) (`joint-round19.md` section 3.2; `r29a-passive-muscle.md` section 2.1).
+- Model curve: 1.8 % of F0 at l = 1, F0 at l = 1.6 (`r29a-passive-muscle.md` section 1.1).
+- Worked example (chapter arithmetic): M(10) = 7.08 N·m; (3.77 − 7.08)/4.86 = −0.68; (2.66 − 0.96)/0.40 = +4.3; (2.66 − 1.06)/0.34 = +4.7.
+- Olecranon stop (`joint-round17.md` section 3): sphere 3.20 mm (rms 0.25) plus 0.78 mm (`miyamura2019`); fossa patch 181.6 mm²; `haque2024` 24.24 ± 2.52 × 16.86 ± 2.62 mm; the old range limit 0.8°.
+- **The stop's readings (reconciled):** rigid hinge, bone meets bone 4.65°, the tip's layer 1.58° (`tools/research/jr17/out_olecranon_contact.txt`); first force > 0.01 N, flexion held and the rest free, 5.2° in joint round 17's build (`joint-round17.md` section 3; the book pass's re-run read 5.4°, this file's joint round 17 "Done" note) and 3.6° from joint round 18 on (`joint-round18.md` section 2; test `the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight`); joint round 16's script about 4.3° (`joint-round16.md` section 3). `joints/fitting-to-ct.md` now quotes 4.65° as the rigid-hinge geometry and 3.6° as the first-force reading compared with `cdc-normal-rom`.
+- Holding without the capsule: 13.0 / 16.3 / 19.9° at 0.5 / 1 / 2 N·m, none at 5; force 14 mm from the axis (`joint-round17.md` section 3).
+- Anterior capsule (`joint-round18.md` section 2): 11.6 ± 3.2 and 13.5 ± 3.3 mm (`kamineni2015`, 22); about 6 mm (`cage1995`, `shimura2016`); 1.3 ± 0.4 mm (`fukai2022`, 20); 2.97 MPa (`moore2010`); 1.7–2.1 N/mm per line, 5.7 in all; 0 / 0.13 / 0.77 N·m; `capsule_lead` 0 / 0.23 / 1.16 N·m; test `the_elbows_own_structures_resist_hyperextension_no_more_than_living_arms`.
+- Capsule thickness: `cohen2007` 0.6 ± 0.2 mm (7); pooled 1.12 ± 0.47 mm over 27, 0.86 of 1.3 (`r29a-passive-muscle.md` section 4; **a proposal, not built**).
+- Passive pull (`joint-round19.md` section 3): 2.49 / 3.77 / 6.07 N·m (−0.6 / −0.7 / −0.6 SD); rest 72.8°; stiffness 2.66 N·m/rad (+4.3 SD); rigs' misfit 44.31 → 207.33; at straight 1.73 N·m: brachialis 79 N, brachioradialis 43, biceps long head 18, pronator teres 13, triceps long head 13; brachialis 108 N at 15° beyond; mid-range 10–80 N; Chen rises 5×, model 3×. Tests `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do`, `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest` (fails).
+- R29a (`r29a-passive-muscle.md` sections 1–3, 5): `persad2021` f = exp(−9.86 + 19.77 (l − 1)), F0 at 1.50, measured to 1.34; 5e-5 against 1.8e-2 at l = 1; pooled target 1.06 ± 0.34 (n 32), window 0.37–1.75; `wu2018catch` 0.97 ± 0.46; predictions: today's 72.3° / 2.66 (+4.7 SD), Persad 60.6° / 0.29 (−2.2 SD), FCU fascicles 75.8° / 4.35 (+9.6), strain 1.0 83.8° / 1.38 (+0.9); shares long head 41 %, brachioradialis 27 %, lateral 15 %, brachialis 11 %, medial 6 %, biceps 5 % (triceps 62 %), lengths at rest 1.24 / 1.13 / 0.97 / 1.00 / 0.96 / 0.92; triceps 2.1 µm assumed (`murray2000`); biceps 3.53 µm at 25° (`adkins2021pnas`, 7 arms).
+- **Glossary added** (`glossary/joints.md`): analogue, annular ligament, central band, clearance, distal oblique bundle, dorsal oblique accessory cord, forearm axis, hard end feel, hyperextension, moment–angle curve, olecranon fossa, passive stiffness, play of the radial head, prevalence weighting, proximal radio-ulnar joint, radial notch, rest angle, sigmoid notch, strain at F0, subsheath.
+
+## From own-mesh stage 2 (`reports/ownmesh-stage2.md`)
+
+No model number moves (the bones are not swapped). For a later chapter on our own meshes:
+
+- **`appendix/data.md`:** add `models/imaging/multis-invitro/shape/`: the mean forms and modes of the humerus, ulna and radius of the nine MULTIS donors, derived from MULTIS (CC BY 4.0, the credit of `multis-simtk`); changes: segmented, meshed, template-fitted, averaged.
+- **"A mean bone"** (new, short): one template surface fitted to every donor gives each point a partner on every bone; the mean bone is the mean of those points. Size is 94–97 % of how the nine bones differ. A mean blunts features that sit in different places on different bones (the ulnar styloid).
+- **Glossary** (check `glossary/` first): **correspondence**, **Procrustes alignment**, **principal component (mode)**, **leave-one-out**.
+
+## From W1 (evidence pages)
+
+Writing lane W1, 2026-11-28: `book/src/accuracy/evidence.md` and `book/src/accuracy/disagreements.md` (report `reports/book-w1-evidence.md`). No number was re-measured; each is quoted from the report named. "WE" marks the worked example's own arithmetic on quoted inputs. Numbers later rounds will move: the stiffness target (if R29a's pooling is applied), the capsule (if 1.12 mm is adopted), and every failing test's value. A chapter-number test could pin the rows marked **pin**.
+
+**`accuracy/evidence.md`**
+
+| Number in the chapter | Source |
+|---|---|
+| 0.96 ± 0.40 N·m/rad, 19 adults (11 M, 8 F, 20–78 y) (`wiegner1986`) | `joint-round19.md` 3.2; `r29a-passive-muscle.md` 2.1 |
+| 1.20 ± 0.17, 13 adults (6 M, 7 F, 22–32 y) (`howell1993`) | `r29a-passive-muscle.md` 2.1 |
+| **pin** pooled 1.06 ± 0.34 N·m/rad, n 32; ±2 SD window 0.37–1.75 against 0.16–1.76 | `r29a-passive-muscle.md` 2.2 |
+| WE: 18.24, 15.60, 2.88, 0.35, 3.23, 0.18, 0.26, 0.44 (the pooling arithmetic, rounded) | derived in the chapter from R29a's inputs |
+| `wu2018catch` 0.97 ± 0.46, 9 men (printed only) | `r29a-passive-muscle.md` 2.1–2.2 |
+| PT 4.9 → 6.00 cm, 39 specimens | `r26b-pronator-fibre-range.md` 1.1 |
+| ECRL 8.1 cm (one specimen), series mean 8.87 cm at 2.7 µm, pooled 8.93 cm | `r26a-forearm-fibre-lengths.md` 3 |
+| Ulnar deviation limit 28.3° → 39.9° → 40°, 582 adults, 18–49 y | register finding `wrist-ulnar-deviation-low` (`models/arm/register/arm.toml`) |
+| Index abduction: `tracy2015` 27 (12 M, 15 F, 18–30 y) 41.0 (12.7) N; `cho2026himdna` 48 (21 M, 27 F, 20–39 y) 23.4 (6.4) / 15.3 (3.8) N; `sars2018` 51 (26 M, 25 F, 19–77 y) 37.6 (10.7) N | `hand-h2g.md` 5 |
+| **pin** pooled 26.8 (14.1) N, n 75; model 22.3 N, −0.32 SD; against `sars2018` −1.50 SD | `hand-h2g.md` 5 (test `the_index_abducts_with_its_measured_strength`) |
+| Capsule `fukai2022` 1.3 ± 0.4 mm (20), `cohen2007` 0.6 ± 0.2 mm (7); pooled 1.12 ± 0.47 mm, 27 elbows; the model still 1.3 mm | `r29a-passive-muscle.md` 4; `joint-round19.md` 6 item 3; `models/arm/elbow-spec.toml` |
+| R26a's rule: a second series of n ≥ 5; donors of 87 and 104 y; PL kept at 6.4 cm, pool 6.70 cm | `r26a-forearm-fibre-lengths.md` 3; `r26b-pronator-fibre-range.md` (rule confirmed, judged) |
+| T4: the rounds' mean 36–41 %; band 50–60 %; load line 14.9 mm medial; 30.5 % / 55.6 %; 7 % to 88–93 %; model 36.5 %; Kahmann 57.2 ± 18.2 %, 39.0–75.4 % | `r21d-radial-share.md` summary; `joint-round9.md` 1–2 |
+| CT bias: humeroulnar 1.50 ± 0.23 mm against about 2.3 mm, 0.8 mm between 200 and 400 HU, nine donated elbows | `joint-round18.md` 1 |
+| Bias +0.42 to +1.30 mm; misfit 22.4 → 318.5; 3 of 18 (14 of 18 raw); re-seat moves up to 4.5 mm | `joint-round19.md` summary, 1.2–1.3 |
+| Mihata 9.3 ± 2.6 %, 7 fresh-frozen arms; opened 6.30 % (fails), intact 7.03 % | `neurovascular-volume-2.md` 1.2 |
+| FDS PCSA +1.4 SD against `holzbaur2007vol` (unlike) | `r26a-forearm-fibre-lengths.md` summary 1 |
+| Ulna shortened 3.91 mm; olecranon +3.56 mm; span 23.93 → 27.50 mm against 27.46 ± 1.52 mm, nine arms; "about fifty" relations | `joint-round16.md`; `joints/fitting-to-ct.md` |
+| ECU groove 30–60° (`nemeth2015`, 6 forearms), placed at 40°; lever 18.1 → 20.2 mm; `garland2018` 23.7 (3.3) mm, ten wrists; −1.7 → −1.1 SD | `carpus-round4.md` summary, 1.1–1.2, 2.2 |
+| Thenar origins 35–55 mm along the digit (chosen) against 25–44 mm ulnar (`mirakhorlo2016data`, n 1, F 87 y); four of six levers reversed; OP −7.21 → +5.95 mm | `r28a-hand-gaps.md` 1.2; `hand-h2g.md` 1.2 |
+| SD score (2.66 − 0.96)/0.40 = +4.3 | `joint-round19.md` 3.2 |
+| Mihata ±1.0 (SEM, n 7) → SD 2.6 | `nerves-round1.md` ("SD from SEM"); `r18a-nerves.md` (9.3 ± 1.0, SEM) |
+| Loren: SD 4.0 mm from SE 1.8 × √5, five arms | `carpus-round4.md` 3 |
+| AIC 78.4 (olecranon) against 82.7 (styloid) | `joint-round16.md`; `joints/fitting-to-ct.md` |
+| Passive curves: 2.66 (+4.7 SD), 0.29 (−2.2), 4.35 (+9.6), strain 0.8 1.79 (+2.1), strain 1.0 1.38 (+0.9) | `r29a-passive-muscle.md` summary, 5 item 3 |
+| Triceps 62 % of the stiffness about rest | `r29a-passive-muscle.md` 3.2 |
+| Try it: 1.12 mm; +4.7 against +4.3 | as above |
+
+**`accuracy/disagreements.md`**
+
+| Number in the chapter | Source |
+|---|---|
+| **pin** book pass: 1,420 passed, 12 failed, 117 ignored, at `32d4e8f1` | `book-pass-2026-11-28.md` 5 |
+| Lane counts: joint round 19 34; H2g 32; carpus round 4 37 (34 after its re-pins); R26b 33 after re-pins; ST1 34; "about twenty" chapter-number tests | each report's checks section; the twenty counted from `joint-round19.md` 7's list |
+| Ulnar deviation: `delp1996` 9.5 (2.2) N·m, 10 men; model 7.0 N·m; −1.16 / −1.13 SD; within 1 SD required | `r26b-pronator-fibre-range.md` 3; `carpus-round4.md` 4; `book-pass-2026-11-28.md` 5; register (`delp1996`'s 10 men) |
+| ECU 17–18 against 23–29 mm (R26b); `nichols2015` about 17.5–19.5 mm, 8 arms; span 17.5–29.3 mm; 18.1 → 20.2 mm; 0.05 N·m; FCU 14.0 mm at 20°, −5 mm at 28°; 0.77 of optimal | `r26b-pronator-fibre-range.md` summary, 3; `carpus-round4.md` summary, 1.1, 4 |
+| Across studies: extension −1.87 / flexion +1.14 (R26b, book pass), −1.79 / +1.13 (carpus round 4); studies of 6–27 men; extension differs by about two | `r26b-pronator-fibre-range.md` 4; `carpus-round4.md` 4; register finding `wrist-strength-across-studies` |
+| Holzbaur's five men: 0.83 of flexion | `book-pass-2026-11-28.md` 5; `carpus-round4.md` 4 |
+| Fibre range 0.40–1.70; 90 ranges; extremes 0.37 / 1.63; FCR 0.381, PL 0.372; FCR's path 1.24 of its fibre length | `r26b-pronator-fibre-range.md` 2 |
+| `hauraix2018`, 11 men; the model 1.134 (supinated) against about 1.14 | `carpus-round4.md` 5 |
+| ECU through rotation: `loren1996` 21 / 28 / 28.2 mm, 5 arms, SD 4.0; model 20.3 (−0.2), 19.6 (−2.1), 17.1 (−2.8); −2.9 against +7.2 mm | `carpus-round4.md` 3 (test `ecu_deviation_moment_arm_as_the_forearm_turns_compared_with_loren_1996`) |
+| Supraspinatus 0.38 (book pass), 0.377 (register) | `book-pass-2026-11-28.md` 5; register finding `supraspinatus-shortest-with-fixed-blade` |
+| Stiffness 2.66 N·m/rad, +4.3 SD (Wiegner), +4.7 SD (pooled proposal 1.06 ± 0.34, 32 adults); rest 72.8° against 73 ± 10°; `chen1986` 10 men; triceps 62 %; `persad2021`'s curve 0.29 (−2.2 SD) | `joint-round19.md` 3.2; `r29a-passive-muscle.md` summary, 3.2, 5 |
+| Rigs: Markolf 75.3 % against 88–93 %; Roth 0.68 against 0.38–0.66 N·m/°; Solitro's neutral zone 1.67° against 3.69 (1.65)°; T6h 10 of 12 inside 44–110 mm²; misfit 44.31 → 207.33 with passive tension | `joint-round17.md` 3–4; `joint-round18.md` 4; `joint-round16.md` (Solitro's measured value); `joint-round19.md` 3.3 |
+| Seating: axes 1.7 mm apart against about 4 mm; carrying angle −0.5° against 11.6 ± 3.2° | `joint-round17.md` 3; the `real_elbow_seating` test output |
+| Ulnar head +2.8 SD; corrected CT spaces 3 of 18, misfit 318.5; re-seat 10 of 18, 84.6, up to 4.5 mm, radiolunate 0.9 mm short | `joints/fitting-to-ct.md` (joint round 16); `joint-round19.md` 1.3, 6 |
+| Grasp: band 1.5–3.9 N per newton, `kursa2005` 15 patients; model 3.94; FDP:FDS 2.30 against 1.6 | `line-model-forearm-shares.md` 4; `r26a-forearm-fibre-lengths.md` summary 5 |
+| T-F2: `valerocuevas1998`, 8 subjects; palmar 38.8 against 27.9 (4.1) N, +2.7 SD; medial 2.2 against 22.9 (7.8), −2.7; dorsal 4.1 against 7.5 (1.5), −2.3 | `hand-h2g.md` 4, 7; `hand-h2-build.md` (n) |
+| Pinches: norms 5.80 (2.16), 7.50 (2.29), 8.45 (2.35) kg, 18–25 y; model 0.27 (−2.57), 0.47 (−3.07), 0.00 kg (−3.60); the thumb at its IP 1–17 N against 26–105 N, 8 adults; FPL 22–27 of 126–162 N | `hand-h2g.md` 2.2–2.3; `hand_h2_grip` test output (18–25 y) |
+| H2 curl: nine muscles at their ceiling | `hand-h2g.md` 3 |
+| Index abduction 22.3 N, −0.32 SD (now passes) | `hand-h2g.md` 5 |
+| Mihata 9.3 ± 2.6 %, 7 arms (2 F, 5 M, 66.4 y), band 6.7–11.9 %; 6.30 % opened, 7.03 % intact, 6.39 % variant; round 1's "passes either way" | `neurovascular-volume-2.md` 1.2; `neurovascular-volume.md` 5 item 3 |
+| ST1: the tendon 4–7.5 mm off the tip at 20–45°, target under 0.2 mm; sleeve 30.7–33.8 mmHg inside 30–49; short head 22.7 mmHg; void 0.13 against 0.048 (+4.3 SD), volume 0.052; nine arms | `soft-tissue-st1.md` summary, 4 |
+| Triceps body 1.008 against a window ending at 1.0 | `soft-tissue-st1.md` 7; `book-pass-2026-11-28.md` 5 |
+
+**Glossary added** (`appendix/glossary/accuracy.md`): chapter-number test, default (of a value), finding (of the register), ignored test, like-for-like comparison, parameter register, printed reference, SD score, subject metadata, weighted misfit.
+
+## From W2 (hand chapters) (`reports/book-w2-hand.md`)
+
+Two new chapters describe the staged hand H2: `arm/fingers.md` and `arm/thumb.md`. No number was re-measured (writing lane; no cargo). Every quote below is copied from a merged report; a later pass should pin them with a chapter-number test (for example a new `crates/biomech_labs/tests/arm_hand.rs` reading the `hand_h2*.rs` prints). H1 is still the default; no H1 number moved. Test files: `crates/biomech_arm/tests/hand_h2.rs` (`h2`), `hand_h2_grip.rs` (`grip`), `hand_h2_curl.rs` (`curl`).
+
+**`arm/fingers.md`**
+- CT hands 2 F, 1 M, 29–39 y; centre scatter under 0.8 mm (SD 0.24–0.79): `r22c-hand-h2.md` summary item 1. Scale ×1.0685; index links 45.8 / 24.8 / 20.6 mm: `hand-h2-build.md` §1.2; `h2::the_joint_centres_are_the_ct_hands_mean_after_scaling`.
+- Ranges table (`bk2024`, 390 hands, 116 M / 79 F, 32 (11) y; SDs 6–17°): `r22c-hand-h2.md` §1.4; MCP deviation ±20° chosen: `hand-h2c.md` §1.4. MCP passive `shi2020`, PIP 0.029 N·m/rad: `hand-h2-build.md` §1.2.
+- Franko's curves dip 3–4 mm to about 35°; 6 arms, 4 F, 80.6 y; 98 samples within 2 SD: `hand-h2b.md` §1.1, §1.3; `h2::moment_arms_follow_frankos_curves_at_every_sampled_angle`. MCP 12.4 / 11.5 / −7.4 mm and finger ratios 1 / 0.996 / 0.920 / 0.839: `hand-h2-build.md` §1.2.
+- FDS/FDP shares 0.1666 / 0.2057; volumes 65.1 / 80.4 cm³ against 74.2 (27.4) / 91.6 (39.3); ratio 1.234: `line-model-forearm-shares.md` §4.6. Forces 334.7 + 117.7 N and 559.1 N, fibres 8.45 / 8.44 cm: this file's R26a section.
+- FDI (`nishikawa2024`) 2.80 (0.97) / 1.95 (0.40) cm², mean 2.36, 139 N; cadaver 1.50 cm², 90 N: `hand-h2e.md` §2.2, `hand-h2d.md` §1.3. Ratio 1.573; forearm ratios 1.29–3.45, mean 1.96 (0.57), summed 1.93, 16 muscles; thenar 1.50; 0.7 SD below the mean: `hand-h2f.md` §1.1.
+- Worked example: PI1 0.75 → 1.18 cm², about 69 N; lumbrical 1 0.11 → 0.173 cm²: `hand-h2f.md` §1.2–1.3.
+- Hood shares 0.1456 / 0.2416 / 0.613 and 0.7779 / 0.2701 / −0.048; ED index PIP 0.948 mm (6.51 mm pulley), DIP 1.093 mm (4.52 mm); lumbrical 1 own 7.0 mm, FDP 11.5 mm, net −4.7 mm: `hand-h2b.md` §2.1; `h2::the_extensor_network_and_the_riding_lumbrical_share_out_their_tendons`. "About seven times" is arithmetic (7.4 / 1.093, 7.4 / 0.948). Dorsal 1.0 N without the hood: `hand-h2-build.md` §2.
+- `valerocuevas2007` 2.05 → 1.85 → 2.25; model 2.59 → 0.60; terminal share 0.63 (0.09) against about 0.31: `hand-h2g.md` §6, `hand-h2c.md` §1.4.
+- Grip posture table (Shimawaki, 10 men, 21–25 y, hand length 185.8 (8.1) mm); handle 23.3°, gaps within 2.4 mm: `hand-h2c.md` §2.1–2.2; `grip::the_measured_grip_posture_wraps_the_handle_with_every_phalanx`.
+- Kong shares 26.3 / 36.8 / 23.8 / 13.1 % (24 adults, 12 M / 12 F, 20–43 y), met within 0.5 points: `hand-h2f.md` §2.1–2.2; `grip::the_steering_presses_each_finger_in_its_measured_share`. Distal 33 % against about 55 %: `hand-h2f.md` §2.2.
+- Kursa: FDP 1.98, FDS 1.57 per N (−0.6, +0.1 SD), ratio 1.26 against 1.6; constant arms 1.64; DIP 6.4 against 7.7 mm: `hand-h2b.md` §1.3, `hand-h2-build.md` §2; `h2::kursas_press_loads_each_flexor_within_its_measured_spread`.
+- T-F2 38.8 / 31.1 / 2.2 / 11.5 / 4.1 N (+2.7, +0.8, −2.7, −0.7, −2.3 SD); wrist 79°; ED 35 N, EI 30 N in medial: `hand-h2f.md` §0, §1.3; `h2::the_index_fingertips_largest_forces_lie_within_the_measured_spread` (fails). Slips 1.4–2.2 × Holzbaur's, 19.2 N when scaled: `hand-h2c.md` §1.4.
+- Abduction: Tracy 27, 41.0 (12.7); Cho 48, 23.4 (6.4) and 15.3 (3.8); Sars 51, 43.0 (11.2) and 32.0 (6.6); pooled 26.8 (14.1), n 75; model 22.3 N, −0.32 SD; against Sars 37.6 (10.7), −1.50 SD; 14.1 N before the FDI's living size: `hand-h2g.md` §5, `hand-h2d.md` §1.3; `h2::the_index_abducts_with_its_measured_strength`.
+- Grip 344 N at 80° of extension (−0.44 SD), straight 301 N, 40° of flexion 265 N, 23 % (27 % measured); shares 27 / 44 / 24 / 5 %: `hand-h2f.md` §0; `grip::grip_on_the_phalanges_compared_with_measurements`. 325 / 194 N with and without friction: `hand-h2c.md` §2.3.
+- Curl stops at t = 0, nine muscles at their ceiling: `hand-h2g.md` §3, `hand-h2f.md` §2.3; `curl` (ignored). Fist friction 15.6 %: `hand-h2b.md` §4. Collateral laxity 18–40°: `hand-h2d.md` §1.1.
+
+**`arm/thumb.md`**
+- Trapezium radii 6.2 (2.9) / 17.5 (3.7) mm; saddle axes 86°: `r22c-hand-h2.md` summary item 2.
+- Crisco 44 people, 56 (19)°, 9.2 (2.5) mm; model 54.1°, 10.6 mm: `hand-h2e.md` §1.4; `h2::the_joint_centres_are_the_ct_hands_mean_after_scaling`.
+- ISB zero; Kalshoven's neutral 7.9 (12.9)° / 0.2 (0.8)°: `hand-h2c.md` §3.1. Atlas posture 7.7°, −11.0°, −9.9°: `hand-h2e.md` §1.3.
+- Frame error: +29.8 / −14.6 and +22.3 mm per rad; 34° and 23–25° (were 65° and 78–84°): `hand-h2e.md` summary, §1.2, §1.4.
+- Conjunct rotation 16° over 45°, 18° over 42°; sin 21° = 0.358, sin 25° = 0.423; model 0.363 / 0.425: `hand-h2d.md` §2.1, `hand-h2e.md` §1.4; `h2::the_thumb_cmc_turns_internally_with_flexion_and_abduction_as_measured`. Worked example 0.358 × 45 = 16.1° is arithmetic.
+- Rotation range −34.2 / +49.0°; 49.0 (18.8), 34.2 (8.1); 0.07 (0.03), 0.09 (0.02) N·m/° between 0.5 and 1 N·m; 10 cadavers, 5 M / 5 F, 44.9 (14.7) y: `hand-h2d.md` §2.1, `hand-h2f.md` §3.4. Ranges ±31.95, ±33.65 (63.9 and 67.3 halved), MCP −8.1 to 60.0, IP −12 to 88 (`barakat2013`, 100 adults, 62 F / 38 M, 26 y): `hand-h2c.md` §3.2.
+- Thenar PCSAs (cadaver, `valerocuevas2003`): AdP 2.83 + 1.17 = 4.00, FPB 0.37 + 0.29 = 0.66: `hand-h2g.md` §1.1; APB 0.68 and OP 1.02 cm²: `models/arm/spec.toml` `[[hand.intrinsics]]` (also in the status note `hand-h2h.md`, not yet merged). `smutz1998` 7 hands: `hand-h2f.md` §3.1.
+- Mirakhorlo: one arm, F 87 y; origins 25–44 mm ulnar; 14 of 14 signs; scale 47.5 / 44.5: `r28a-hand-gaps.md` §1.2, `hand-h2g.md` §1.1. Lever table (model, donor, before): `hand-h2g.md` §1.2; `h2::the_thenar_muscles_and_fpl_pronate_the_first_metacarpal_as_measured`. Worked example 11.10 × 47.5 / 44.5 = 11.85 (arithmetic), model 11.84.
+- FPL 160 N: `arm/anatomy.md` path table (R26a). Franko 16.63 (5.02), 11.74 (1.54); model 16.03, 11.82: `hand-h2b.md` §1.3.
+- Pinch norms (520 adults, 18–25 y): tip men 6.8 (2.1), women 4.8 (1.7); key 9.8 (2.2), 7.1 (1.6): `hand-h2b.md` §3.4; pooled 5.80 (2.16), 7.50 (2.29), 8.45 (2.35): `hand-h2c.md` §3.3. Cooney 19 adults, tip 28.0 (13), −18.2 (10), 18.7 (9): `hand-h2e.md` §1.5.
+- Pinches 0.27 / 0.47 / 0.00 kg (2.6 / 4.6 / 0.0 N; −2.57 / −3.07 / −3.60 SD); the pinch's pronation 21.0 / 0.8 / 8.7 mm per N; EPL at its ceiling; FPL 22–27 N of 126–162 N, 0.75–1.01 of L₀, IP levers 12.5–16.9 mm; old contact +19.1 mm per N; 1.12 kg with the levers alone; contact 117°, CMC abduction +17.5°, rotation −6.5°: `hand-h2g.md` §1.3, §2.1–2.3; `grip::pinch_between_the_thumb_and_the_index_against_the_norms` (fails). Rotation held 17.1 N (1.7 kg): `hand-h2f.md` §3.5.
+- Li and Goitz (abstract, 8 adults) 104.8 (14.2), 26.0, 59.9, 48.4 N; model 0.6, 16.8, 4.2, 1.4 N; one coordinate held 22.0, 25.7, 31.0, 16.5 N: `hand-h2g.md` §2.3; `grip::the_thumbs_force_at_its_ip_compared_with_li2003` (reported).
+- Next steps: Cooney's SDs 13°, 10°, 9°; the deflection plan: `hand-h2g.md` §8. Straight lines differ from Smutz by up to ×7: `r28a-hand-gaps.md` §1.2.
+
+**Other chapters touched:** `arm/grasp.md` (Next line; two "leaves out" items link the new chapters); `arm/limits.md` (the Hand row links them, says staged, and quotes FDP:FDS 2.3 to 1, R26a's lumped-grasp number already in `grasp.md`). `SUMMARY.md`: both chapters after `grasp.md`.
+
+**Glossary** (`glossary/arm.md`, 34 terms): abductor pollicis brevis, adductor pollicis, axial rotation (of the thumb), cam (pulley), carpometacarpal joint, central slip, condyles, conjunct rotation, DIP, extensor mechanism, first dorsal interosseous, flexor pollicis brevis, floating axis, friction cone, held pulley, interossei, ISB, IP, lateral bands, linear programme, lumbricals, MCP, opponens pollicis, opposition, pinch gauge, pinch (tip, palmar, key), PIP, pulleys (of a finger), riding origin, saddle joint, tendon slip, terminal tendon, thenar muscles, trapezium.
+
+**Registry:** `mirakhorlo2016data` gains a `credit` line (the CC BY 4.0 attribution, with the changes stated) and a fuller `credit_for`, so the credits page attributes it as CC BY requires.
+
+## From W4 (book-writing lane: tissue round 19's F0 sections, R26b's boxes, neurovascular round 2; `reports/book-w4-tissue-nv.md`)
+
+Every number below was copied from a merged report, not re-measured (the lane runs no cargo). None is pinned by a chapter-number test yet; `arm_nerves.rs` and `arm_vessels.rs` should still pass, since every number they look for is kept in the text. A later pass may pin the new ones.
+
+- **`solving/line-and-tissue.md`, "Where a muscle becomes a line"** (`tissue-round19-forearm-f0.md` 2.1–2.3, 5.1; `biomech/tests/tissue_tendon_line.rs`; `measure_a_body_whose_tendon_runs_on_as_a_line`): ECRB's free tendon 114.4 mm (`blaker2026`); cap 79.3 mm²; body 18.83 of 19.77 cm³; the test block's 3.1e-11 N, 0.385033 N·m, 12.834 N and (our arithmetic) 30.0 mm; origin against tendon within 2e-6 of 90–93 N once balanced, 0.024 N in the relaxed start.
+- **Same chapter, "The first forearm body: staged"** (round 19 1.3, 5.1–5.2): 3 mm cubes, 2,182 nodes, 1,351 cubes; pair with ECRL 18.2 cm²; at 60° the line +0.60 N·m, the body −0.99 N·m (3 mm), about 10 mm behind the axis; ECRL's body likewise at 90°; the ECRB curl stopped at 1.235 s, 108.5°, 1.5° short, 3 h 35 min, 108.34 / 108.59° at 1.20 s, 6,863 / 5,043 iterations (1.36×). Dated 27 November, before R26b. Re-measure when tissue round 20 re-runs ECRB.
+- **Same chapter, dated note:** the 2 kg tissue curl's numbers (worked example and "Check against the run") marked as awaiting re-measurement after R26b, unchanged. **Not edited by W4, same note wanted:** `solving/inertia.md` (the stage paragraph), `arm/whole-arm-3d.md` ("The 2 kg curl"), `tissue/muscle-3d.md` ("Check against measurement"), `arm/limits.md`, `interfaces/membranes.md`.
+- **`accuracy/convergence.md`, "Cubes of a body's own"** (round 19 1.1, 1.3; `measure_single_muscles_beside_their_line_muscles`): 21 forearm surfaces, 2V/A 2.1–5.8 mm; ECRB body ÷ line 0.736 / 0.710 / 0.881 / 0.955 / 0.993 at 11.9° and 0.874 / 0.801 / 0.964 / 0.995 / 0.997 at 60° on 8 / 6 / 4 / 3 / 2 mm; nodes 336 / 535 / 1,195 / 2,182 / 5,439; the 0.85 mark. Measured at ECRB's atlas size; the share rule later scaled it ×0.959 ("4 %").
+- **`interfaces/interface-laws.md`, "Each pair its own law"** (round 19 section 3; `models/arm/tissue-interfaces.toml`, counted with `tomllib`): 85 pairs (≥ 0.5 cm² within 4 mm); 6 bonded (4 pairs of heads; 2 at the ulnar border, `drees2025`), 10 zoned at 30 mm (5 `hoshika2019`, 5 `krogh2017` by analogy), 34 sliding with loose tissue's shear everywhere, 35 against bone or membrane; 48 rows cite a registered source and 37 rest on judgement; `hoshika2019` 17 dissected elbows of 16 donors (8 M, 8 F, mean 83 y); `krogh2017` 4.9 mm, 264 adults; `diong2019` 0.1 %, 15 adults; the slider test 0.0408 / 0.0296 / 3e-12 N, limit 0.06 N, 1e-9, 0.87 (`tissue_pair_laws.rs`). If the table changes, these counts move.
+- **`interfaces/tendon-volumes.md`, "Or a line beyond the body":** 114.4 mm (as above).
+- **`muscle/whole-arm-1d.md`, "Pronator teres, worked through"** (`r26b-pronator-fibre-range.md` 1.1–1.2): the six series 4.47 (n 8) / 5.30 (9) / 7.02 (10) / 7.33 (10) / 3.81 (1) / 3.4 cm (1); 234.2 / 39 = 6.00 cm (our arithmetic, matching R26b's script); 6.13 cm without the single donors; ×0.817; 287.1 → 234.4 N and 116.7 → 95.3 N. The pooling threshold is now labelled a judgement. Also fixed in "Fibre lengths in the forearm": "with one exception" → "two", and the palmaris longus sentence that had drifted under ECRL (carpus round 3's insertion at the palmar aponeurosis).
+- **Same chapter, "How far a muscle's fibres can shorten"** (R26b 2.1–2.3; `carpus-round4.md` section 5; `burkholder2001`, read in full): 90 ranges; 0.81 (0.17), 1.17 (0.21); 0.50–1.10, 0.92–1.67; 0.38 / 1.67 of 2.64 µm = 0.37 / 1.63 of 2.7 µm; FCR travel 1.24 (23.8 / 38.9 / 6.6 / 5.0 mm), ±0.62, 0.38; 0.418 with the wrist untilted; PL 0.83 of 6.4 cm, 0.394; FCU 2.84–4.16 µm = 1.05–1.54 (`lieber1997fcu`, 5 patients); centre ≥ 1.02, 1.70 at 1.08; passive wrist 1.7 against 1.2 N·m (`delp1996`); `hauraix2018` 11 men, 19.4 / 18.6 cm, 0.955, about 1.14 (judgement: the excess all fibre); model 1.134 supinated, 1.063 neutral. The fibre-range test (`atlas_forearm`) still fails on FCR 0.381 and PL 0.372.
+- **`arm/nerves.md`** (`neurovascular-volume-2.md` 1.1–1.2; `tests/nerves.rs`): the check table's Mihata row is now **6.30 % (fails)**, with the cohort (7 fresh-frozen, 2 F 5 M, 66.4 ± 1.6 y); "Like for like with Mihata's arms": band 6.7–11.9 %, bed intact 7.03 %, root tied at rest 7.22 % (the lab's number, kept), Table 3's posture 6.39 %. New section "The bed in the tissue arm (28 November 2026)": the first rule's −68.8 to +32.1 mm, biceps short head 3–6 cm, `buenogracia2022` (nine arms), the embedding table (`gray1918` pp. 934–944), 8 median nodes on pronator teres, 69 radial nodes on the lateral head of triceps, offsets −8.7 to +9.2 mm (median −8.66 to +1.93, radial −0.02 to +9.22), slides within 0.003 mm, 8 of 33 nodes.
+- **`arm/vessels.md`, "The veins in the tissue"** (`neurovascular-volume-2.md` 2.1–2.2, 3.1–3.6; `tests/veins.rs`, `biomech/tests/tissue_channel_walls.rs`): wall rms 196 / 323 / 230 mmHg on 8 / 6 / 4 mm; the Lamé tube (24 mm, 7 mm channel, 100 Pa), tied 1.568 / 0.586 / 0.425 / 0.395 / 0.357 and free 1.567 / 0.582 / 0.355 / 0.208 / 0.146 on 3 / 2 / 1.5 / 1 / 0.75 mm, "four tenths"; rooms 1.2–3.1 times the free lumen; in the arm 2.82 mm and +30.9 % (both pass); 3 of 39 brachial stations, 0.81 of the free lumen, 8.1 / 11.0 mmHg upright, 17.3 mmHg supine; about 30 mmHg bound (venous + 2.6 mmHg); biceps long −576 mmHg at 0.30; −t/3; the two-way term: 3 iterations, 1e-16 J, 0.01–0.02 %, 18.51 → 18.41 mmHg, 0.004 %, creep 0.15 / 0.11 %. These come from tissue runs, which `arm_vessels.rs` does not run (its header says the chapter quotes none; update that comment when pinning). **Open for the lead:** the arm's +30.9 % hanging distension and the chapter's tube-law 36.6 % (11.3 → 34.3 mmHg) differ. Round 1's report gives a 27.6 mmHg column at A′, which by the law alone would give about +39 % (our arithmetic). Neither report states why; the chapter quotes both without reconciling them.
+- **`accuracy/stress.md`, "Stress in cut cubes":** "has not been measured" is replaced by the closed-form finding (about four tenths with the outer nodes tied; 0.15 with them free on 0.75 mm), linked to the vessels chapter.
+- **Re-check of the vessels chapter's 2.42 mm, 3.3 % and 9.4 %:** unchanged. The tube law is round 3's (`neurovascular-volume-2.md`, Sources: "the shut lumen and the tube law are round 3's"). The committed constants give 2.4156 mm at 4.55 mmHg, and widths +3.33 % (60 → 140 mmHg) and +9.43 % (30 → 180 mmHg) (our arithmetic). Nothing moved.
+- **Glossary added:** `solving.md` free tendon, musculotendinous junction, tendon line; `muscle.md` operating range; `interfaces.md` pair law, zone (of an interface); `accuracy.md` cubes of a body's own; `arm.md` channel (of a vein), ground (of a nerve's bed), ground offset, Lamé's solution, tied node. Not added: local refinement (not used); Richardson extrapolation (already there).
+- **Not written:** R26b's "Why ulnar deviation is weak in the model" box (not in W4's brief; `garland2018` and `loren1996` are now registered, so it could be); R26a's "Why a PCSA from MRI is not a cadaver PCSA" box; carpus round 4's ECU leverage section.
+
+
+## From R34a (`reports/r34a-traction-recovery.md`): stress at a body's surface
+
+New section "Stress at a body's surface (pending implementation)" in `accuracy/stress.md`. Its numbers:
+
+- 0.15 (free corners, 0.75 mm) and 0.36–0.43 (tied, 1.5 mm down) of the load: the free channel wall's traction error,
+  `reports/neurovascular-volume-2.md` §2.2, test `measure_the_traction_on_a_channels_wall_as_the_cubes_shrink`
+  (`crates/biomech/tests/tissue_channel_walls.rs`, ignored).
+- 0.137 tied / 0.132 free (deviator part) and 0.234 tied / 0.015 free (pressure part) on 0.75 mm bricks, the outside
+  pressed: the same test's printed output (NV run), quoted in R34a §1. To pin them, the test should print and assert
+  the split (R34a plan, step 0).
+- 0.047 (compressible control, tied), 0.035 (one volume law per aggregate) and about 0.39 (tied, as the arm) of the
+  load at h = a/20, and the tie reactions falling to about a tenth: R34a §3, `tools/research/r34a/tied_traction_2d.py`
+  (`out_tied_traction_2d.txt`, `out_control_compressible.txt`). A 2-D demonstration, not a model test.
+- 4 to 8 mm bricks against a 2 to 4 mm channel: `reports/neurovascular-volume-2.md` §2.1.
+- Glossary added (`glossary/accuracy.md`): aggregate, free surface, tie reaction (tied node is W4's, `glossary/arm.md`).
+- `arm/vessels.md`, "Channels" paragraph: W4's sentence on why ties stall the traction is replaced by R34a's refined cause (the pressure; tied cut cubes keep their own volume rule), linking to the new section. No number changed.

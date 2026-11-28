@@ -2,7 +2,7 @@
 
 **The question.** What is the arm of tissue bodies made of, how do its pieces move one skeleton together, and what does it show when it lifts a weight?
 
-The earlier parts built each piece on its own: bones on joints, line muscles, a muscle as a body of bricks, contact, attachments, weight, inertia and damping. An arm is all of them at once, and the pieces have to agree. A body of tissue and the line muscle that stands for it should pull alike; a muscle's size should be the size measured in people; the weight in the hand has to be held by the fingers. This chapter puts the pieces together, says what each is in the model as it stands on 19 November 2026, and reads one experiment through: the arm curling 2 kg.
+The earlier parts built each piece on its own: bones on joints, line muscles, a muscle as a body of bricks, contact, attachments, weight, inertia and damping. An arm is all of them at once, and the pieces have to agree. A body of tissue and the line muscle that stands for it should pull alike; a muscle's size should be the size measured in people; the weight in the hand has to be held by the fingers. This chapter puts the pieces together, says what each is in the model as it stands on 28 November 2026, and reads one experiment through: the arm curling 2 kg.
 
 By the end you will be able to list what the tissue arm contains and what it borrows from the line model, work out a muscle's share of the elbow's set from its strength and compare it with a measurement, and read the 2 kg curl's numbers for what they say about the model.
 
@@ -12,7 +12,7 @@ The **tissue arm** is the arm in which some muscles are bodies of tissue; the **
 
 **The skeleton.** The bones are the rigid bodies of [Stage 3](../muscle/whole-arm-1d.md): the trunk with the shoulder blade and collar bone, the humerus, the ulna, the radius, the hand and the fingers. In the experiments of this chapter only the elbow moves. The shoulder, the turn of the forearm and the wrist are held where the atlas draws them, and the fingers are held closed on the handle of the weight.
 
-**Nine bodies of tissue.** Nine muscles are bodies: the long and short heads of biceps, brachialis, brachioradialis, the humeral head of pronator teres, extensor carpi radialis longus, and the long, lateral and medial heads of triceps. Each is made from its surface in the anatomy atlas, resized to its measured share ([A muscle from its surface](../tissue/bodies-from-surfaces.md); below), on a lattice of 8 mm cubes, with fibres that follow the muscle's shape, tendon where the atlas draws it thin, and its own measured fibre length. Each is held to its bones at its attachments ([Tissue pulling on bone](../tissue/attachment.md)) and kept out of the bones and out of the neighbours it is paired with by contact ([Tissues that touch](../tissue/contact.md)). Their surfaces have 9,578 corners together, and they hold 687 cm³ of muscle.
+**Nine bodies of tissue.** Nine muscles are bodies: the long and short heads of biceps, brachialis, brachioradialis, the humeral head of pronator teres, extensor carpi radialis longus, and the long, lateral and medial heads of triceps. Each is made from its surface in the anatomy atlas, resized to its measured share ([A muscle from its surface](../tissue/bodies-from-surfaces.md); below), on a lattice of 8 mm cubes, with fibres that follow the muscle's shape, tendon where the atlas draws it thin, and its own measured fibre length. Each is held to its bones at its attachments, a tendon at its enthesis ([Tissue pulling on bone](../tissue/attachment.md)), and kept out of the bones and out of every other body by contact ([Tissues that touch](../tissue/contact.md)). Their surfaces have 9,578 corners together, and they hold 694 cm³ of muscle. Round them runs a sleeve of the arm's deep fascia with its two septa, a membrane they slide in ([Sheets that only pull](../interfaces/membranes.md)). How the pieces of the part come together in each body is [Stage 5: a muscle in three dimensions](../tissue/muscle-3d.md).
 
 **The tissue's physics.** By default the tissue has its own weight and inertia ([Tissue that has weight](../tissue/weight.md), [When tissue's own inertia matters](../solving/inertia.md)); its muscle and tendon relax as [Tissue that loses energy](../solving/damping.md) describes; and each time step is one search for balance of the kind in [Steps near a saddle](../solving/saddles.md).
 
@@ -36,7 +36,7 @@ In words: for the same fibres, a muscle twice the volume is twice as strong. The
 
 **The line model** gives the elbow muscles these measured shares, keeping the atlas man's total for the set ([Stage 3](../muscle/whole-arm-1d.md)).
 
-**The tissue arm's bodies** are resized to the same volumes. Each atlas surface is scaled across the line from its origin to its insertion, the belly fully and the thin tendons not at all, until it holds the volume its line muscle's strength stands for: the long head of biceps from 95.5 to 70.9 cm³, the short head from 74.0 to 55.0 cm³, brachialis from 76.7 to 128.1 cm³, brachioradialis from 79.1 to 56.2 cm³ and the humeral head of pronator teres from 12.1 to 24.0 cm³; triceps is left as the atlas drew it. The atlas drew a biceps 2.2 times the volume of its brachialis, where the ten young adults had them equal; resized, they hold 125.8 and 128.1 cm³. The nine bodies hold 687 cm³ in all. The atlas's own sizes are kept as an option. An earlier build of bodies at the measured sizes stalled in the 2 kg curl, at 81.5° in one run and 102.4° in another, with brachialis and pronator teres crowding the front of the elbow; the present one completes it (below), though less closely than the bodies at the atlas's sizes. [Limits](limits.md) keeps the dated account.
+**The tissue arm's bodies** are resized to the same volumes. Each atlas surface is scaled across the line from its origin to its insertion, the belly fully and the thin tendons not at all, until it holds the volume its line muscle's strength stands for: the long head of biceps from 95.5 to 70.9 cm³, the short head from 74.0 to 55.0 cm³, brachialis from 76.7 to 128.1 cm³, brachioradialis from 79.1 to 56.2 cm³ and the humeral head of pronator teres from 12.1 to 24.0 cm³; triceps is left as the atlas drew it. The atlas drew a biceps 2.2 times the volume of its brachialis, where the ten young adults had them equal; resized, they hold 125.8 and 128.1 cm³. The nine bodies hold 694 cm³ in all, extensor carpi radialis longus at its share of the forearm's muscles. The atlas's own sizes are kept as an option. An earlier build of bodies at the measured sizes stalled in the 2 kg curl, at 81.5° in one run and 102.4° in another, with brachialis and pronator teres crowding the front of the elbow; the present one completes it (below). [Limits](limits.md) keeps the dated account.
 
 ## A worked example: biceps's share
 
@@ -69,17 +69,17 @@ The laboratory draws the tissue arm's nine bodies and its three bones in the atl
 
 The arm's standard experiment raises 2 kg, held in its closed fingers, from 20° of elbow bend to 110° in one second along a smooth path, and holds it there. The aim is to follow the path, peak within a degree of 110° and end there at rest.
 
-**What it did.** The curl met its aim, but less closely than before the bodies took their measured sizes: the elbow peaked at 111.1° and ended 1.06° from 110°, still turning back, and strayed at most 1.13° from the wanted path in the lead-in and 1.71° once the move had begun. With the bodies at the atlas's sizes the same curl ended 0.13° from 110° and strayed at most 1.37°. No muscle went more than 0.40 mm into a bone or more than 0.40 mm into a muscle it is paired with; the deepest overlap of any two surfaces was 0.38 mm, pronator teres in the long head of biceps. The fibres did 12.47 J of work; on the skeleton the tissue did 10.01 J and the line muscles 1.25 J, and the skeleton's account of energy closes to 0.0001 J.
+**What it did.** The curl met its aim: the elbow peaked at 110.1° and ended 0.09° from 110°, turning at 0.017 rad/s, and strayed at most 1.26° from the wanted path in the lead-in and 1.13° once the move had begun. No muscle went more than 0.45 mm into a bone or more than 0.40 mm into another; the deepest overlap of any two surfaces was 0.38 mm, brachioradialis in brachialis. The fibres did 12.74 J of work; on the skeleton the tissue did 9.98 J and the line muscles 1.13 J, and the skeleton's account of energy closes to 0.0001 J. The muscles slid in their sleeve, those in front of the humerus by up to 7 cm, and at the end the sleeve pressed on biceps and brachialis with 23 to 44 mmHg on average.
 
 **What it shows.**
 
-- **The bodies pull less than their stand-ins.** At the end the bodies gave the elbow 4.62 N·m and the line muscles 1.43 N·m more, together 6.05 N·m, less than the 7.15 N·m that holds the forearm, the hand and the weight still at 110° with the arm at rest ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)), because the elbow is still moving. The bodies' line stand-ins in the same state would have given 20.40 N·m. A body pulls with less than a quarter of its stand-in's moment here: brachialis, at an activation of 0.63, pulled 292 N where its stand-in would have pulled 465 N, and the long head of biceps 41 N against 60 N. The controller makes up the difference by its correction, so the arm follows its path with more activation than the line model asks for.
-- **The forearm's other muscles matter.** The 22 line muscles carried about a quarter of the elbow's moment at the end, between −0.49 and +1.70 N·m over the move, most of it from the muscles of the epicondyles.
+- **The bodies pull less than their stand-ins.** At the end the bodies gave the elbow 5.65 N·m and the line muscles 1.31 N·m more, together 6.96 N·m, a little less than the 7.15 N·m that holds the forearm, the hand and the weight still at 110° with the arm at rest ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)); the elbow is still turning. The bodies' line stand-ins in the same state would have given 21.93 N·m. A body pulls with about a quarter of its stand-in's moment here: brachialis, at an activation of 0.58, pulled 182 N where its stand-in would have pulled 428 N, and the long head of biceps 24 N against 58 N. The controller makes up the difference by its correction, so the arm follows its path with more activation than the line model asks for.
+- **The forearm's other muscles matter.** The 22 line muscles carried about a fifth of the elbow's moment at the end, between −0.48 and +1.41 N·m over the move, most of it from the muscles of the epicondyles.
 - **The sizes are the measured ones.** Biceps and brachialis are each about 19 % of the set, so the tissue arm shares its bending among the elbow's muscles as a measured arm does. Brachialis, the largest of them, works hardest.
 
 **A recording.** The run writes every body's surface in every frame of the motion to a recording, which the desktop application replays ([Building the book and the simulator](../appendix/build.md)). It can also write the stress inside the tissue beside it: for every body, every frame and every corner of its surface, eleven quantities, among them the active and passive fibre stress, the pressure, the principal stresses, the contact pressures on bone and on neighbours, and the map of the recovery's error of [Reading stress out of a body](../accuracy/stress.md). For the curl it is a file of about 8.6 MB, made again whenever it is wanted. The replay colours each body by the quantity chosen.
 
-## The default model, 19 November 2026
+## The default model, 28 November 2026
 
 What the arm is when nothing is changed:
 
@@ -87,8 +87,10 @@ What the arm is when nothing is changed:
 |---|---|---|
 | Muscle surfaces | the atlas's own | surfaces rebuilt from a labelled volume of the arm |
 | Sizes of the nine bodies | the line muscles' measured shares (young adults) | the atlas's |
-| Attachments | binding by vertex; biceps's long head by its tendon of origin; the lateral head of triceps above the radial groove | binding by area (the curl ends 8.5° short); the medial head below the groove (it overlaps biceps) |
-| The forearm's other muscles | 22 line muscles beside the bodies | — |
+| Attachments | binding by vertex; brachialis's tendon at its enthesis; biceps's long head by its tendon of origin; the lateral head of triceps above the radial groove | binding by area (the curl ends 8.5° short); the medial head below the groove (it overlaps biceps) |
+| Fascia | the arm's sleeve and its two septa, as membranes the bodies slide in | the forearm's fascia with the bicipital aponeurosis |
+| Contact between bodies | every pair of the nine kept apart | only neighbours within a cube |
+| The forearm's other muscles | 22 line muscles beside the bodies | extensor carpi radialis brevis as a body of its own |
 | The hand | fingers held closed on the handle | the weight welded to the hand |
 | The wrist in the controller | balanced by the muscles that cross it | carried by the held joint |
 | Shoulder blade and collar bone | fixed to the trunk | moving with the arm by the measured rhythm ([The moving shoulder girdle](shoulder-girdle.md)) |
@@ -106,9 +108,9 @@ There is no measurement of a living arm curling 2 kg against which the curl's in
 
 ## What this model leaves out
 
-- **Room for the measured sizes.** The bodies have the measured sizes, but nothing between them to slide on, and the curl is followed less closely than with the atlas's. [One muscle, many people](shape-variation.md) shows how muscles vary between people.
+- **The filler between the muscles.** The bodies have the measured sizes and a sleeve to slide in, but nothing fills the space between them. [One muscle, many people](shape-variation.md) shows how muscles vary between people.
 - **Bodies for the other muscles.** The forearm's 22 muscles are lines that press on nothing, and the shoulder's muscles have no bodies.
-- **Everything between the muscles.** Fascia, the filler between muscles, fat, skin, nerves and vessels are absent ([What the model leaves out](limits.md)).
+- **Everything else between the muscles.** The filler, fat and skin are absent, and the nerves and vessels take no part in the motion ([What the model leaves out](limits.md)).
 - **Joints in motion.** Only the elbow moves; it is a hinge here, not the [real elbow](../joints/real-elbow.md) of cartilage and ligaments.
 - **Bone that bends.** The bones are rigid; [How much does a bone bend?](bone-bending.md) works out how much they would bend.
 - **A second person.** Everything is drawn from one man's atlas ([Fitting the arm to a person](scaling.md)).
@@ -118,6 +120,6 @@ There is no measurement of a living arm curling 2 kg against which the curl's in
 - The tissue arm is nine bodies of tissue on the line model's skeleton, held to their bones at their attachments, kept out of bone and their paired neighbours by contact, with weight, inertia and relaxing materials, and 22 line muscles beside them.
 - A muscle's strength is $\sigma V / L_0$, so its share of the elbow set's volume is its share of the set's strength.
 - The line model gives the elbow muscles their measured shares, and the bodies are resized to the same volumes; the atlas had drawn biceps 2.2 times the size of brachialis, 3.8 standard deviations too large.
-- The arm curls 2 kg to 110° within 1.71° of its path, ending 1.06° off, with its bodies pulling less than a quarter of what their line stand-ins would, made up by the controller.
+- The arm curls 2 kg to 110° within 1.26° of its path, ending 0.09° off, with its bodies pulling about a quarter of what their line stand-ins would, made up by the controller.
 
 **Next:** the wrist that the curl holds still is itself two rows of small bones: [The wrist as two rows of bones](carpus.md).

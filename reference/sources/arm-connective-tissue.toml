@@ -1091,14 +1091,14 @@ licence_class = "unknown"
 notes = "Abstract: vector mesh models of the upper limb from the Korean visible human slices embedded in a 3D PDF (Diva3d virtual dissection table, commercial). Structure list not in the abstract. The Ajou download page lists 'PDF surface models: Male, by JF Uhl (48 MB)'. Lead only."
 
 [cappelletti2022]
-citation = "Cappelletti S, Caimi A, Caldiroli A, Baroni I, Votta E, Riboldi SA, Marrocco-Trischitta MM, Redaelli A, Sturla F (2022). Non-invasive estimation of vascular compliance and distensibility in the arm vessels: a novel ultrasound-based protocol. Quant Imaging Med Surg 12(7):3515-3527. Zenodo record 7585136."
-doi = "10.5281/zenodo.7585136"
-url = "https://zenodo.org/records/7585136"
-read = "abstract"
-verified = "2026-11-16"
-licence = "not stated; Zenodo access restricted"
-licence_class = "unknown"
-notes = "Abstract in the Zenodo record: 30 volunteers, ultrasound cross-sectional areas of brachial and radial arteries and basilic and cephalic veins (basilic 21.5 +- 8.9 mm2, radial artery 3.4 +- 1.0 mm2). 2D sizes only, data restricted. Lead for vessel calibre, not shape. R18b (2026-11-18, reports/r18b-vessels.md) read the article itself in full: DOI 10.21037/qims-21-987 (the DOI above is the Zenodo record), licence CC BY-NC-ND 4.0, so only numbers are taken. Cephalic and basilic vein rows: reference/measurements/k_multi_vessels_r18b.csv."
+citation = "Cappelletti S, Caimi A, Caldiroli A, Baroni I, Votta E, Riboldi SA, Marrocco-Trischitta MM, Redaelli A, Sturla F (2022). Non-invasive estimation of vascular compliance and distensibility in the arm vessels: a novel ultrasound-based protocol. Quant Imaging Med Surg 12(7):3515-3527."
+doi = "10.21037/qims-21-987"
+url = "https://doi.org/10.21037/qims-21-987"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full by R18b (2026-11-18, reports/r18b-vessels.md), on the article itself, CC BY-NC-ND 4.0, so only numbers are taken. 30 volunteers, ultrasound cross-sectional areas of the brachial and radial arteries and the basilic and cephalic veins (basilic 21.5 +- 8.9 mm2, radial artery 3.4 +- 1.0 mm2), hanging and supine. Cephalic and basilic vein rows: reference/measurements/k_multi_vessels_r18b.csv. Book pass 2026-11-28: the entry read 'abstract' with the Zenodo record's DOI (10.5281/zenodo.7585136, data access restricted), though R18b had read the article; corrected to the article's DOI and read depth, details checked against Crossref."
 
 [lee2025cts]
 citation = "Lee CY (2025). Benchmark for Carpal Tunnel Syndrome Diagnosis from Ultrasound. Zenodo dataset."

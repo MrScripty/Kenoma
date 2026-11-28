@@ -1,0 +1,53 @@
+full balance / hinge scale (R29a, derived): 0.894
+check 1: the rule gives the triceps' present tss to within 2.88 mm (pose offset; differences are used below)
+
+measured tendon length (l_T = l_MT - l_F cos a) against the model, at 10 deg, shoulder at 0:
+| muscle | model path mm | model tss mm | murray2000 l_T mm | kleinbreteler1996 l_t mm | fibres l/L0 if the model took murray2000's l_T |
+| triceps_long | 248 | 154 | 217 | 213 | 0.31 |
+| triceps_lateral | 158 | 95 | 187 | - | none: path shorter than tendon |
+| triceps_medial | 84 | 24 | - | - | - |
+| biceps_long | 361 | 215 | 229 | - | 1.13 |
+| biceps_short | 333 | 169 | 183 | - | 1.13 |
+| brachialis | 123 | 20 | 116 | - | 0.18 |
+| brachioradialis | 315 | 79 | 169 | - | 0.84 |
+
+triceps, cadaver, elbow extended: kleinbreteler1996 2.135 um; pooled with murray2000 (5 + 1 specimens) 2.131 um; / 2.7 = 0.789 (present 2.1/2.8 = 0.750)
+biceps in vivo 3.53 um at 25 deg; at 10 deg by the model's excursion (l 1.217 -> 1.252) 3.63 um
+living over cadaver sarcomere length near extension (judged transfer): biceps / murray2000 flexors 1.25; biceps / kleinbreteler1996 biceps (3.34 um) 1.09; brachioradialis / murray2000 flexors 1.30
+
+triceps fibre length l/L0 through the range (shoulder at 0 / shoulder flexed 90):
+  A. present: 0.75 at 10 deg (2.1/2.8): triceps_long 10 deg 0.73/1.06, 90 deg 0.95/1.29; triceps_lateral 10 deg 0.72/0.72, 90 deg 1.04/1.04
+  B. cadaver pooled, extended: 0.789 at 10 deg (derived): triceps_long 10 deg 0.77/1.10, 90 deg 0.99/1.33; triceps_lateral 10 deg 0.76/0.76, 90 deg 1.08/1.08
+  C. cadaver, flexed: 0.889 at 90 deg (murray2000, derived): triceps_long 10 deg 0.65/0.98, 90 deg 0.87/1.20; triceps_lateral 10 deg 0.54/0.54, 90 deg 0.86/0.86
+
+biceps in vivo: 3.529 um / 2.7 = 1.307 at 25 deg, shoulder abducted 90; tss long 215.3 -> 199.4 mm, short 169.3 -> 171.3 mm
+triceps tss (mm) by candidate:
+  B. cadaver pooled, extended: 0.789 at 10 deg (derived): triceps_long 153.8 -> 148.4, triceps_lateral 95.4 -> 91.8, triceps_medial 23.7 -> 20.3
+  C. cadaver, flexed: 0.889 at 90 deg (murray2000, derived): triceps_long 153.8 -> 165.2, triceps_lateral 95.4 -> 112.3, triceps_medial 23.7 -> 37.6
+  D1. B x 1.09 (embalmed-to-living, judged): 0.858: triceps_long 153.8 -> 138.9, triceps_lateral 95.4 -> 85.5, triceps_medial 23.7 -> 14.3
+  D2. B x 1.25 (thawed-to-living, judged): 0.984: triceps_long 153.8 -> 121.4, triceps_lateral 95.4 -> 73.9, triceps_medial 23.7 -> 3.4
+
+persad2021 curve (strain at F0 0.50), upper arm forward (wiegner1986's posture); hinge reading x the full-balance scale:
+| slack lengths | rest deg (z vs 73 +/- 10) | stiffness N m/rad | z vs pooled 1.06 +/- 0.34 | 5 / 10 / 15 deg beyond straight, N m (z vs chen1986) |
+| A. present: 0.75 at 10 deg (2.1/2.8) | 60.6 (-1.24) | 0.293 | -2.27 FAIL | 0.47 / 0.61 / 1.36 (-1.6 / -1.3 / -1.1) |
+| B. cadaver pooled, extended: 0.789 at 10 deg (derived) | 54.1 (-1.89) | 0.400 | -1.95 pass | 0.46 / 0.61 / 1.36 (-1.6 / -1.3 / -1.1) |
+| C. cadaver, flexed: 0.889 at 90 deg (murray2000, derived) | 75.5 (+0.25) | 0.125 | -2.77 FAIL | 0.47 / 0.61 / 1.36 (-1.6 / -1.3 / -1.1) |
+| D1. B x 1.09 (embalmed-to-living, judged): 0.858 | 42.0 (-3.10) | 0.623 | -1.29 pass | 0.46 / 0.61 / 1.36 (-1.6 / -1.3 / -1.1) |
+| D2. B x 1.25 (thawed-to-living, judged): 0.984 | 8.5 (-6.45) | 1.392 | +0.99 pass | 0.36 / 0.54 / 1.31 (-1.6 / -1.3 / -1.1) |
+| E. B + biceps in vivo 1.31 at 25 deg | 55.1 (-1.79) | 0.439 | -1.83 pass | 0.56 / 0.73 / 1.51 (-1.5 / -1.3 / -1.1) |
+| F. D1 + biceps in vivo | 43.0 (-3.00) | 0.717 | -1.01 pass | 0.55 / 0.73 / 1.51 (-1.5 / -1.3 / -1.1) |
+
+sensitivity of B (standard error of the pooled mean, judged from the figure: 0.050 in l/L0):
+| slack lengths | rest | stiffness | z | beyond straight |
+| B at 0 deg | 49.3 (-2.37) | 0.487 | -1.69 pass | 0.46 / 0.61 / 1.36 (-1.6 / -1.3 / -1.1) |
+| B at 20 deg | 58.9 (-1.41) | 0.319 | -2.19 FAIL | 0.47 / 0.61 / 1.36 (-1.6 / -1.3 / -1.1) |
+| B - 1 SE: 0.739 at 10 deg | 62.4 (-1.06) | 0.263 | -2.36 FAIL | 0.47 / 0.61 / 1.36 (-1.6 / -1.3 / -1.1) |
+| B + 1 SE: 0.839 at 10 deg | 45.5 (-2.75) | 0.586 | -1.40 pass | 0.46 / 0.61 / 1.36 (-1.6 / -1.3 / -1.1) |
+| B, upper arm to the side (abducted 90) | 59.3 (-1.37) | 0.576 | -1.43 pass | 0.98 / 1.24 / 2.13 (-1.3 / -1.2 / -1.0) |
+
+for reference, the present curve (De Groote, strain 0.6):
+| slack lengths | rest | stiffness | z | beyond straight |
+| A. present | 72.3 (-0.07) | 2.660 | +4.76 FAIL | 2.04 / 2.36 / 3.29 (-0.8 / -1.0 / -0.9) |
+| B. cadaver pooled | 64.7 (-0.83) | 2.646 | +4.72 FAIL | 1.95 / 2.28 / 3.22 (-0.8 / -1.0 / -0.9) |
+
+4 checks passed

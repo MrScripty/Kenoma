@@ -158,7 +158,12 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             muscles: MuscleContact::Near,
         },
         &BodySettings::with_spacing(spacing),
-        &SolveSettings::default(),
+        // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
+        &SolveSettings {
+            force_tolerance: common::solver::force_tolerance()?
+                .unwrap_or(SolveSettings::default().force_tolerance),
+            ..SolveSettings::default()
+        },
         ElbowSettings {
             load: 2.0,
             // Tissue round 15's line muscles; `line-muscles=omit` leaves

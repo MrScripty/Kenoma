@@ -61,11 +61,14 @@ fn held_tendons_reproduces_the_worked_example() -> TestResult {
     let lab = lab_with("held-tendons", &[])?;
     let frame = lab.frame();
     // Re-measured in the cleanup pass of 2026-11-19 (before it: 9.9, 16.2 and 10.6 mm, 0.97 and 1.46; FCR 12.9 and 17.4 mm).
-    assert!(quoted(readout(&frame, "Moment arm, held")?, 10.8, 0.1));
-    assert!(quoted(readout(&frame, "Moment arm, cut free")?, 17.5, 0.1));
+    // Re-pinned in the book pass 2026-11-28 on joint rounds 13 to 16's
+    // shortened and seated ulna and re-seated carpus (before: 10.8, 17.5 and
+    // 10.9 mm, 1.04 and 1.48; FCR held 13.8 mm).
+    assert!(quoted(readout(&frame, "Moment arm, held")?, 10.7, 0.1));
+    assert!(quoted(readout(&frame, "Moment arm, cut free")?, 18.1, 0.1));
     assert!(quoted(
         readout(&frame, "Radius of the curve it is held on")?,
-        10.9,
+        10.8,
         0.1
     ));
     assert!(quoted(
@@ -73,7 +76,7 @@ fn held_tendons_reproduces_the_worked_example() -> TestResult {
             &frame,
             "Held: moment arm ÷ moment arm with the wrist straight"
         )?,
-        1.04,
+        1.03,
         0.01
     ));
     assert!(quoted(
@@ -81,13 +84,19 @@ fn held_tendons_reproduces_the_worked_example() -> TestResult {
             &frame,
             "Cut: moment arm ÷ moment arm with the wrist straight"
         )?,
-        1.48,
+        1.54,
         0.01
     ));
+    // Step 2: with the hand bent back 60° the held moment arm is 10.8 mm,
+    // just under the curve's radius (book pass 2026-11-28; 11.0 mm, just
+    // past it, before).
+    let lab = lab_with("held-tendons", &[("wrist", -60.0)])?;
+    let frame = lab.frame();
+    assert!(quoted(readout(&frame, "Moment arm, held")?, 10.8, 0.1));
     // Step 3: FCR bent 40° toward the palm.
     let lab = lab_with("held-tendons", &[("tendon", 3.0), ("wrist", 40.0)])?;
     let frame = lab.frame();
-    assert!(quoted(readout(&frame, "Moment arm, held")?, 13.8, 0.1));
+    assert!(quoted(readout(&frame, "Moment arm, held")?, 13.7, 0.1));
     assert!(quoted(readout(&frame, "Moment arm, cut free")?, 18.0, 0.1));
     Ok(())
 }
@@ -457,20 +466,25 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     // forearm 771.7 µε (771.6 as tubes; 767 before joint round 14), hand
     // 8.55 mm and the forearm's turn 1.42° (were 8.5 and 1.41); soft
     // forearm 1083 µε (was 1077), stiff 613 µε (was 609); own weight
-    // 11.75 mm (was 11.7).
+    // 11.75 mm (was 11.7). Re-pinned in the book pass 2026-11-28, after
+    // joint rounds 15-16 shortened and seated the ulna and extended its
+    // olecranon: humerus 694 → 693 µε, forearm 772 → 777 µε, hand 8.6 →
+    // 8.9 mm, the forearm's turn 1.42 → 1.50°; soft 1092 / 1083 µε and
+    // 14.6 mm → 1091 / 1090 µε and 15.3 mm; stiff 530 / 613 µε and 5.5 mm →
+    // 529 / 617 µε and 5.7 mm; own weight 11.8 → 12.2 mm.
     assert!(quoted(
         readout(&frame, "Humerus: largest shaft strain")?,
-        694.0,
+        693.0,
         1.0
     ));
     assert!(quoted(
         readout(&frame, "Forearm: largest shaft strain")?,
-        772.0,
+        777.0,
         1.0
     ));
     assert!(quoted(
         readout(&frame, "Hand moved by the bending and twisting")?,
-        8.6,
+        8.9,
         0.1
     ));
     assert!(quoted(
@@ -480,14 +494,14 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     ));
     assert!(quoted(
         readout(&frame, "Forearm: turn of the wrist end on the elbow end")?,
-        1.42,
+        1.50,
         0.01
     ));
     // Bone round 3: the humerus's soft and stiff walls are the CT donors' thinnest
     // and thickest (2.46 and 5.07 mm; Tingart's 3.4 and 5.4 mm before: humerus 930
     // and 526 µε, hand 13.6 and 5.5 mm), and the forearm twists as a joined frame
     // (its turn 1.31° as parallel tubes).
-    for (set, humerus, forearm, hand) in [(1.0, 1092.0, 1083.0, 14.6), (2.0, 530.0, 613.0, 5.5)] {
+    for (set, humerus, forearm, hand) in [(1.0, 1091.0, 1090.0, 15.3), (2.0, 529.0, 617.0, 5.7)] {
         let lab = lab_with("bone-bending", &[("bone", set)])?;
         let frame = lab.frame();
         assert!(quoted(
@@ -510,7 +524,7 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     let frame = lab.frame();
     assert!(quoted(
         readout(&frame, "Hand moved by the bending and twisting")?,
-        11.8,
+        12.2,
         0.1
     ));
     Ok(())
@@ -549,10 +563,15 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The muscles with bodies, fully active: bending moment"
         )?,
-        // Re-measured in the cleanup pass of 2026-11-19 (bodies at the line
-        // muscles' measured sizes, 58.7 N/cm²): 40.5, 11.8, 7.13 and 1.7
-        // before it.
-        46.2,
+        // Re-pinned in the book pass 2026-11-28 (tissue rounds 16-19's
+        // measured sizes and the forearm share rule; joint rounds 13-16's
+        // ulna and carpus): 46.2, 13.3 and 2.0 before it. Re-measured in
+        // the cleanup pass of 2026-11-19 (bodies at the line muscles'
+        // measured sizes, 58.7 N/cm²): 40.5, 11.8, 7.13 and 1.7 before it.
+        // 52.3 before R26a's forearm fibre lengths (merged later the same
+        // day), 12.5 and 2.2 for the lines.
+        // 52.0 before R26b's pronator teres.
+        51.7,
         0.1
     ));
     assert!(quoted(
@@ -560,7 +579,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        13.3,
+        12.5,
         0.1
     ));
     assert!(quoted(
@@ -575,7 +594,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        2.0,
+        2.4,
         0.1
     ));
     Ok(())
