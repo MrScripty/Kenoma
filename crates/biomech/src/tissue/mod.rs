@@ -15,6 +15,7 @@ pub mod coupled;
 pub mod direct;
 pub mod duplication;
 pub mod dynamics;
+pub mod economy;
 pub mod element;
 pub mod embedded_sheet;
 pub mod extension;

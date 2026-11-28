@@ -132,8 +132,11 @@ pub enum SearchOrigin {
     PressureUpdate(u8),
     /// The search after the `n`-th repairing of the held interfaces.
     InterfaceRepair(u8),
-    /// A search of the bound nodes carried in halves after a failure.
-    Halving,
+    /// A search of the bound nodes carried after a failure of the step's
+    /// first search, at the given depth of halving (round P19): 0 is the
+    /// whole move again from the step's start shape, 1 a half of it, 2 a
+    /// quarter, and so on.
+    Halving(u8),
     /// The final search to the tolerance after loose searches
     /// ([`NearBalanceOptions::loose_updates`]).
     Polish,
@@ -145,7 +148,7 @@ impl SearchOrigin {
             Self::SolveStart => 0,
             Self::PressureUpdate(n) => 0x100 | u64::from(n),
             Self::InterfaceRepair(n) => 0x200 | u64::from(n),
-            Self::Halving => 0x300,
+            Self::Halving(n) => 0x300 | u64::from(n),
             Self::Polish => 0x400,
         }
     }
@@ -155,7 +158,7 @@ impl SearchOrigin {
         match code >> 8 {
             1 => Self::PressureUpdate(n),
             2 => Self::InterfaceRepair(n),
-            3 => Self::Halving,
+            3 => Self::Halving(n),
             4 => Self::Polish,
             _ => Self::SolveStart,
         }
@@ -167,7 +170,7 @@ impl SearchOrigin {
             Self::SolveStart => "start".into(),
             Self::PressureUpdate(n) => format!("update{n}"),
             Self::InterfaceRepair(n) => format!("repair{n}"),
-            Self::Halving => "halving".into(),
+            Self::Halving(n) => format!("halving{n}"),
             Self::Polish => "polish".into(),
         }
     }
@@ -175,6 +178,57 @@ impl SearchOrigin {
 
 static ORIGIN: AtomicU64 = AtomicU64::new(0);
 static SEARCH: AtomicU64 = AtomicU64::new(0);
+static BOUND_MOVE: AtomicU64 = AtomicU64::new(0);
+
+/// Says how far, at most, the bound nodes are moved from the start of the
+/// searches begun from now on, in metres (round P19; recorded in
+/// [`SearchRecord::bound_move`]). Setting it changes no result.
+pub fn set_bound_move(distance: f64) {
+    BOUND_MOVE.store(distance.to_bits(), Ordering::Relaxed);
+}
+
+fn bound_move() -> f64 {
+    f64::from_bits(BOUND_MOVE.load(Ordering::Relaxed))
+}
+
+/// How a search ended (round P19).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SearchEnd {
+    /// The force test was met.
+    #[default]
+    Balanced,
+    /// The energy test near the balance stopped it
+    /// ([`NearBalanceOptions::energy_stop`]).
+    EnergyStop,
+    /// The line search found no acceptable step.
+    LineSearch,
+    /// The iteration limit was reached.
+    IterationLimit,
+    /// An evaluation turned a brick inside out (or another error ended
+    /// it) before its first iteration began: the start shape itself.
+    FailedAtStart,
+    /// An evaluation failed within an iteration, after its first.
+    FailedInSearch,
+}
+
+impl SearchEnd {
+    /// A short name for tables.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Balanced => "balanced",
+            Self::EnergyStop => "energy",
+            Self::LineSearch => "linesearch",
+            Self::IterationLimit => "limit",
+            Self::FailedAtStart => "failed-start",
+            Self::FailedInSearch => "failed-search",
+        }
+    }
+
+    /// Whether the search reached a balance.
+    pub fn converged(self) -> bool {
+        matches!(self, Self::Balanced | Self::EnergyStop)
+    }
+}
 
 /// Says where the searches begun from now on begin ([`SearchOrigin`]).
 /// Setting it changes no result.
@@ -288,6 +342,11 @@ pub struct SearchRecord {
     pub converged: bool,
     /// The force tolerance the search was asked for.
     pub tolerance: f64,
+    /// How it ended (round P19).
+    pub end: SearchEnd,
+    /// How far, at most, the bound nodes were moved from where the step
+    /// began, in metres (round P19; [`set_bound_move`]).
+    pub bound_move: f64,
 }
 
 static ITERATIONS: Mutex<Vec<IterationRecord>> = Mutex::new(Vec::new());
@@ -327,6 +386,12 @@ pub(crate) struct SearchObserver {
     /// kept until the search ends.
     done: Vec<(IterationRecord, Vec<Vector3<f64>>)>,
     shape: Vec<Vector3<f64>>,
+    /// Whether [`Self::finish`] was called; a search dropped without it
+    /// ended in an error (round P19).
+    finished: bool,
+    /// The iterations begun.
+    begun: usize,
+    bound_move: f64,
 }
 
 impl SearchObserver {
@@ -361,6 +426,9 @@ impl SearchObserver {
             current: None,
             done: Vec::new(),
             shape: Vec::new(),
+            finished: false,
+            begun: 0,
+            bound_move: bound_move(),
         }
     }
 
@@ -383,6 +451,7 @@ impl SearchObserver {
         if iteration == 0 {
             self.start_residual = largest;
         }
+        self.begun = iteration + 1;
         if let Some(mut record) = self.pending.take() {
             record.change = potential - record.potential;
             record.next_residual = largest;
@@ -468,12 +537,14 @@ impl SearchObserver {
         iterations: usize,
         x: &[Vector3<f64>],
         largest: f64,
-        converged: bool,
+        end: SearchEnd,
         tolerance: f64,
     ) {
         if !self.on {
             return;
         }
+        self.finished = true;
+        let converged = end.converged();
         // A step taken whose end was not begun from (the search stopped
         // without a step or failed in the line search): its change is
         // unknown.
@@ -505,6 +576,49 @@ impl SearchObserver {
                 near: self.near,
                 converged,
                 tolerance,
+                end,
+                bound_move: self.bound_move,
+            });
+        }
+    }
+}
+
+impl Drop for SearchObserver {
+    /// A search that ended in an error (a brick turned inside out in an
+    /// assembly) is recorded too (round P19; P16 lost these): its
+    /// iterations, without the distance to an end it did not reach, and
+    /// the search as failed.
+    fn drop(&mut self) {
+        if !self.on || self.finished {
+            return;
+        }
+        if let Some(record) = self.pending.take() {
+            self.done.push((record, std::mem::take(&mut self.shape)));
+        }
+        let end = if self.begun == 0 {
+            SearchEnd::FailedAtStart
+        } else {
+            SearchEnd::FailedInSearch
+        };
+        if let Ok(mut list) = ITERATIONS.lock() {
+            list.extend(self.done.drain(..).map(|(record, _)| record));
+        }
+        if let Ok(mut list) = SEARCHES.lock() {
+            list.push(SearchRecord {
+                search: self.search,
+                origin: self.origin,
+                start_residual: if self.begun == 0 {
+                    f64::NAN
+                } else {
+                    self.start_residual
+                },
+                end_residual: f64::NAN,
+                iterations: self.begun.saturating_sub(1),
+                near: self.near,
+                converged: false,
+                tolerance: f64::NAN,
+                end,
+                bound_move: self.bound_move,
             });
         }
     }
@@ -528,7 +642,7 @@ mod tests {
             SearchOrigin::SolveStart,
             SearchOrigin::PressureUpdate(3),
             SearchOrigin::InterfaceRepair(1),
-            SearchOrigin::Halving,
+            SearchOrigin::Halving(2),
             SearchOrigin::Polish,
         ] {
             assert_eq!(SearchOrigin::from_code(origin.code()), origin);

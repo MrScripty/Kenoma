@@ -8,6 +8,7 @@ use biomech::tissue::counters::{self, Counts, ProbeKind};
 use biomech::tissue::coupled::{
     ContactInTime, CoupledTissue, EnergyStep, TissuePath, LEDGER_CSV_HEADER,
 };
+use biomech::tissue::economy::CarryRule;
 use biomech::tissue::fallback::{self, Continuation};
 use biomech::tissue::indefinite;
 use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
@@ -89,6 +90,15 @@ use biomech_arm::tissue_surfaces::TissueSurfaces;
 ///   [`balance_cap`]), `volume-tolerance` or `volume-tolerance:floor` (the
 ///   force test per unit of node volume, each node's share of the
 ///   tolerance at least `floor`, [`VOLUME_FLOOR`] unless given).
+/// - round P19 (`biomech::tissue::economy`): `cubic` (the line search
+///   shortens a rejected step to the minimum of the cubic through the start
+///   and the last two trials), `carry=halves` (a step whose first search
+///   fails goes straight to carrying the bound nodes in halves),
+///   `predict-carry` and `predict-start` (the carried searches, or every
+///   step's first search, start from the tangent prediction of the bound
+///   nodes' move, `biomech::tissue::economy::bound_predictor`); with
+///   `near`, the records also say how each search ended and how far its
+///   bound nodes moved.
 /// - tissue round 15: `line-muscles=omit` leaves out the forearm's muscles
 ///   without bodies, which otherwise pull on the bones as line muscles
 ///   beside the bodies (read by [`line_muscles`]; the model's anatomy, so
@@ -165,6 +175,11 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("volume-tolerance", floor)) => {
                 path.newton.near.volume_scaled = Some(floor.parse()?)
             }
+            None if item == "cubic" => path.newton.economy.cubic = true,
+            Some(("carry", "halves")) => path.newton.economy.carry = CarryRule::Halves,
+            Some(("carry", "whole")) => path.newton.economy.carry = CarryRule::WholeThenHalves,
+            None if item == "predict-carry" => path.newton.economy.predict_carry = true,
+            None if item == "predict-start" => path.newton.economy.predict_start = true,
             None if item == "ncg" => path.newton.fallback.newton_cg = true,
             None if item == "trust" => path.newton.fallback.trust = true,
             None if item == "negcurv" => path.newton.fallback.negative_curvature = true,
@@ -840,7 +855,7 @@ pub fn near_balance(label: &str) -> Vec<String> {
             for r in &searches {
                 let _ = writeln!(
                     out,
-                    "S,{label},{},{},{:e},{:e},{},{},{},{:e}",
+                    "S,{label},{},{},{:e},{:e},{},{},{},{:e},{},{:e}",
                     r.search,
                     r.origin.label(),
                     r.start_residual,
@@ -848,7 +863,9 @@ pub fn near_balance(label: &str) -> Vec<String> {
                     r.iterations,
                     r.near,
                     u8::from(r.converged),
-                    r.tolerance
+                    r.tolerance,
+                    r.end.label(),
+                    r.bound_move
                 );
             }
         }
@@ -881,9 +898,21 @@ pub fn near_balance(label: &str) -> Vec<String> {
             .count();
         let near_in: usize = of.iter().map(|s| s.near).sum();
         let all: usize = of.iter().map(|s| s.iterations).sum();
+        // How they ended (round P19).
+        let mut ends: Vec<&str> = of.iter().map(|s| s.end.label()).collect();
+        ends.sort_unstable();
+        let mut ended = String::new();
+        for end in ends
+            .iter()
+            .copied()
+            .collect::<std::collections::BTreeSet<_>>()
+        {
+            let n = ends.iter().filter(|e| **e == end).count();
+            ended.push_str(&format!(" {end} {n};"));
+        }
         lines.push(format!(
             "near ({label}) {origin}: {} searches ({begun_near} begun below 1 N), {all} \
-             iterations, {near_in} below 1 N",
+             iterations, {near_in} below 1 N; ended:{ended}",
             of.len()
         ));
     }
