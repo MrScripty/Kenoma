@@ -16,3 +16,8 @@ no-css = true
 [output.html]
 git-repository-url = "https://github.com/MrScripty/Kenoma"
 site-url = "/Kenoma/"
+
+# The sources appendix is about 12,900 lines of references; indexed, it made the
+# search index 12 MB. Its entries are reached from the chapters' citations.
+[output.html.search.chapter]
+"appendix/sources.md" = { enable = false }

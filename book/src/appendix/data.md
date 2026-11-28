@@ -89,7 +89,7 @@ The others follow the same pattern of a specification, a built file and a report
 | three.js | Draws the laboratories' 3D scenes in the browser | MIT |
 | KaTeX 0.16.4 (stylesheet and fonts) | Displays mathematics | MIT |
 | mdBook | Renders the chapters and supplies the page theme, which bundles further components under their own licences | MPL 2.0 |
-| Rust libraries compiled into the laboratories' WebAssembly: nalgebra, simba and approx; serde and serde_json; wasm-bindgen; num, typenum, generic-array, sha2 and their helpers | The laboratories' mathematics, data reading and browser interface | Apache 2.0 or MIT (most under either, at the user's choice; generic-array and zmij MIT only) |
+| Rust libraries compiled into the laboratories' WebAssembly: nalgebra, simba and approx; serde and serde_json; wasm-bindgen; num, typenum, generic-array, sha2 and their helpers | The laboratories' mathematics, data reading and browser interface | Apache 2.0 or MIT (most under either, at the user's choice; generic-array, libm and zmij MIT only; a few also offer Zlib or the Unlicense). Every crate's own licence and notice files are served with the WebAssembly, in [THIRD-PARTY-NOTICES.txt](../labs/pkg/THIRD-PARTY-NOTICES.txt), written at each build from `Cargo.lock` by `tools/book/wasm_notices.py` |
 
 ## Licences and credit
 
