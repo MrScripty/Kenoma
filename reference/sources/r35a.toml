@@ -1,0 +1,254 @@
+# Research lane R35a (2026-11-28): measured load sharing among the elbow flexors, how models resolve
+# it, and the biceps-brachialis interface (docs/plans/accurate-arm-baseline/reports/r35a-flexor-sharing.md).
+# Format: see reference/sources/README.md. "R35a helper" marks what the lane's one research helper
+# read; the lane re-read the entries whose numbers the report's tests use (naito1998, grinspan2023,
+# vanwijk2011, gastaldi2021).
+
+[naito1998]
+citation = "Naito A, Sun YJ, Yajima M, Fukamachi H, Ushikoshi K (1998). Electromyographic study of the elbow flexors and extensors in a motion of forearm pronation/supination while maintaining elbow flexion in humans. Tohoku Journal of Experimental Medicine 186(4):267-277."
+doi = "10.1620/tjem.186.267"
+url = "https://www.jstage.jst.go.jp/article/tjem/186/4/186_4_267/_pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "J-STAGE free access; no licence stated"
+licence_class = "unknown"
+notes = "Read in full (scanned PDF, pages viewed as images). 9 healthy subjects (6 M, 3 F, 22-34 y). Seated, upper arm on a table, shoulder flexed about 90 deg; elbow held at 30, 60 or 90 deg; bipolar wire electrodes implanted percutaneously in the long and short heads of biceps, brachialis, brachioradialis and lateral triceps; averaged rectified EMG as % of the EMG of a maximal voluntary contraction (%Max). An external extension torque of 0, 1.2, 2.4, 3.6, 4.8, 6.0 or 7.2 N m applied at the distal forearm through pulleys and a wrist belt; the forearm held prone (P1 phase) and supine (S phase) for more than 5 s each during a slow pronation-supination movement. Fig. 4: mean +/- SD %Max per muscle, angle, torque and phase (bars; SDs read off the figure by R35a, about +/- 2 %Max). Fig. 5 caption: per-muscle linear regressions of %Max on torque, e.g. at 90 deg supine BL y = 5.28x + 3.28 (r 0.67), BS y = 2.82x + 3.46 (r 0.52), brachialis y = 4.40x + 3.35 (r 0.74), brachioradialis y = 1.69x - 0.91 (r 0.50); prone BL 0.82x - 1.04, BS 0.58x - 0.82, brachialis 5.00x + 6.63, brachioradialis 2.85x - 2.56. Triceps silent throughout. The source of R35a's like-for-like flexor-share windows (report section 1.2). Downloaded copy in local/research-data/r35a/naito1998/ (not committed)."
+
+[grinspan2023]
+citation = "Grinspan GA, Fernandes de Oliveira L, Brandao MC, Pomi A, Benech N (2023). Load sharing between synergistic muscles characterized by a ligand-binding approach and elastography. Scientific Reports 13:18267."
+doi = "10.1038/s41598-023-45037-y"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10600237/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (PMC). 13 healthy men, 27.9 +/- 6.9 y, 179.9 cm, 84.7 kg. Shoulder and elbow flexed 90 deg, forearm supinated, Biodex; six linear isometric ramps 0-30 % MVC over 15 s. Supersonic shear-wave elastography (Aixplorer) of biceps brachii, brachioradialis and brachialis, one muscle per ramp, two trials. Table 1: longitudinal shear modulus (kPa, mean (SD)) at 0, 5, ..., 30 % MVC, e.g. trial 1 BB 5.78, 6.32, 9.13, 14.38, 26.81, 44.71, 61.07; BR 5.53, 8.91, 26.99, 43.78, 48.39, 47.37, 47.63; BA 8.40, 24.51, 36.22, 40.94, 43.43, 44.11, 42.66. Onset of a significant rise BB 11 +/- 4, BR 4 +/- 2, BA 1 +/- 1 % MVC; plateau from BR 22 +/- 5, BA 14 +/- 5 % MVC; BB still rising at 30 %. ICC 0.89-0.97. States agreement with bouillard2012. Used for R35a's elastography profile test (report section 3.2)."
+
+[bouillard2012]
+citation = "Bouillard K, Nordez A, Hodges PW, Cornu C, Hug F (2012). Evidence of changes in load sharing during isometric elbow flexion with ramped torque. Journal of Biomechanics 45(8):1424-1429."
+doi = "10.1016/j.jbiomech.2012.02.020"
+url = "https://europepmc.org/abstract/MED/22406469"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only (the HAL deposit hal-03409845 is behind a bot check). 10 subjects; ten 30-s linear isometric elbow-flexion ramps 0-40 % MVC; supersonic shear imaging of BB long and short heads, brachialis, brachioradialis and triceps long head, one muscle per trial. Shape repeatability r 0.85-0.94. Biceps heads rise slowly then faster; brachialis rises fast at low torque and plateaus. Posture (elbow angle, forearm rotation) not in the abstract. A lead; grinspan2023 reports the same pattern in full."
+
+[bouillard2011]
+citation = "Bouillard K, Nordez A, Hug F (2011). Estimation of individual muscle force using elastography. PLoS ONE 6(12):e29261."
+doi = "10.1371/journal.pone.0029261"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3244452/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (PLoS ONE)"
+licence_class = "open"
+notes = "Abstract read. 11 subjects; first dorsal interosseous and abductor digiti minimi (hand muscles, single-muscle tasks): shear modulus linear with torque (R2 0.982 +/- 0.013), better than surface EMG (RMS deviation 1.4 +/- 0.7 vs 2.8 +/- 1.4 % MVC). Cited by R35a for the premise that shear modulus tracks a muscle's force."
+
+[barron2022]
+citation = "Barron SM, Ordonez Diaz T, Pozzi F, Vasilopoulos T, Nichols JA (2022). Linear relationship between electromyography and shear wave elastography measurements persists in deep muscles of the upper extremity. Journal of Electromyography and Kinesiology 63:102645."
+doi = "10.1016/j.jelekin.2022.102645"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9115669/"
+read = "full"
+verified = "2026-11-28"
+licence = "PMC author manuscript; article licence not stated"
+licence_class = "unknown"
+notes = "Read in full (PMC author manuscript). 10 healthy adults (5 M, 5 F, 22.5 +/- 2.6 y). Elbow at 90 deg in a Biodex; brachialis trials forearm supinated, brachioradialis trials neutral. Isometric flexion at 15, 30, 45, 60, 75 and 100 % of MVC EMG (EMG feedback, torque not recorded). Fine-wire EMG in brachialis and brachioradialis, surface EMG on brachioradialis; Aixplorer elastography. Squared shear-wave speed linear in EMG for every muscle and electrode (per-participant slopes, Table 1); ICC 0.87-0.97. Supports reading the brachialis's shear modulus as a measure of its activity."
+
+[buchanan1989]
+citation = "Buchanan TS, Rovai GP, Rymer WZ (1989). Strategies for muscle activation during isometric torque generation at the human elbow. Journal of Neurophysiology 62(6):1201-1212."
+doi = "10.1152/jn.1989.62.6.1201"
+url = "https://europepmc.org/abstract/MED/2600619"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only (journals.physiology.org refused automated fetches). 14 subjects; EMG of five elbow muscles during isometric flexion-extension torques combined with supination-pronation torques. Adding supination torque to flexion raises biceps EMG and lowers brachialis and brachioradialis EMG modestly; brachialis and brachioradialis EMG nearly linearly related; biceps often most active when the other two are least. Numbers only in the full text (data-requests.md)."
+
+[jamison1993]
+citation = "Jamison JC, Caldwell GE (1993). Muscle synergies and isometric torque production: influence of supination and pronation level on elbow flexion. Journal of Neurophysiology 70(3):947-960."
+doi = "10.1152/jn.1993.70.3.947"
+url = "https://europepmc.org/abstract/MED/8229181"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 20 subjects; maximal isometric elbow flexion while holding one of seven supination-pronation torques; surface EMG of brachioradialis, triceps, biceps short head and two long-head sites (no brachialis). Supination torque raises biceps and lowers brachioradialis EMG, pronation the reverse; flexion MVC falls by up to 25 %. Not like for like with a submaximal hold (maximal efforts, no brachialis)."
+
+[vanzuylen1988jn]
+citation = "van Zuylen EJ, Gielen CC, Denier van der Gon JJ (1988). Coordination and inhomogeneous activation of human arm muscles during isometric torques. Journal of Neurophysiology 60(5):1523-1548."
+doi = "10.1152/jn.1988.60.5.1523"
+url = "https://europepmc.org/abstract/MED/3199172"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. Motor-unit recordings of the elbow muscles during combined flexion-extension and supination-pronation isometric torques at several elbow angles: muscles are activated inhomogeneously (subpopulations of motor units); muscles with the larger mechanical advantage receive the larger input; relative contributions computed (numbers in the full text only). Not the same paper as vanzuylen1988 (J Biomech)."
+
+[staudenmann2015]
+citation = "Staudenmann D, Taube W (2015). Brachialis muscle activity can be assessed with surface electromyography. Journal of Electromyography and Kinesiology 25(2):199-204."
+doi = "10.1016/j.jelekin.2014.11.003"
+url = "https://europepmc.org/abstract/MED/25468488"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 8 subjects; surface EMG of brachialis, biceps and brachioradialis in pure isometric flexion and flexion with supination. In pure flexion every synergist's EMG correlates with flexion force alike (r 0.96 +/- 0.02); with supination, brachialis follows flexion force and biceps supination torque. No %MVC values in the abstract."
+
+[staudenmann2009]
+citation = "Staudenmann D, Rudroff T, Enoka RM (2009). Pronation-supination torque and associated electromyographic activity varies during a sustained elbow flexor contraction but does not influence the time to task failure. Muscle & Nerve 40(2):231-239."
+doi = "10.1002/mus.21224"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2758423/"
+read = "full"
+verified = "2026-11-28"
+licence = "PMC author manuscript; article licence not stated"
+licence_class = "unknown"
+notes = "Read in full (PMC). 10 men, 28.2 +/- 3.6 y; elbow 90 deg, upper arm vertical, forearm horizontal and neutral in an orthosis; 20 % MVC flexion force against a transducer to failure (8.2 +/- 6.2 min); intramuscular EMG of brachialis and biceps long head, surface EMG of both biceps heads, brachioradialis and lateral triceps. Per-muscle %MVC values not reported (pooled flexor EMG 19.0 +/- 14.0 % at the start); pairwise EMG correlations 0.26 +/- 0.27 to 0.85 +/- 0.08 across subjects, the widest for brachialis pairs: coordination differs between people."
+
+[kleiber2015]
+citation = "Kleiber T, Kunz L, Disselhorst-Klug C (2015). Muscular coordination of biceps brachii and brachioradialis in elbow flexion with respect to hand position. Frontiers in Physiology 6:215."
+doi = "10.3389/fphys.2015.00215"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4526813/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (PMC). 16 adults (12 M, 4 F, 24.8 +/- 9.2 y), standing, unloaded elbow flexion at 20 deg/s in three forearm positions; surface EMG of biceps and brachioradialis normalised to MVC at 90 deg. Brachioradialis differs with hand position (pronation), biceps does not (p = 0.63). Values only in figures; no brachialis; no load. Printed, not pooled."
+
+[chen2025bmc]
+citation = "Chen Y, Huang S, Shen P, Li Y, He Y, Dong G, Huang S, Zou M, Zhang Z, Liu C (2025). Forearm rotation and elbow angle differentially modulate biceps brachii and brachioradialis muscle stiffness and EMG activity during low-load isometric contractions: a cross-sectional study in healthy individuals. BMC Sports Science, Medicine and Rehabilitation 17:174."
+doi = "10.1186/s13102-025-01226-y"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12217897/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (PMC). 36 men, 20.8 +/- 2.5 y; seated, holding a 1 kg dumbbell isometrically at elbow 30-120 deg in pronation, neutral and supination; MyotonPRO stiffness (N/m) and surface EMG RMS in microvolts (not normalised) of biceps and brachioradialis, medians (min, max). At 90 deg supinated: biceps RMS 95.2 (28.7-181.8), brachioradialis 45.5 (20.3-108.6) microvolts. Raw microvolts cannot be compared between muscles; printed, not pooled."
+
+[chen2026fphys]
+citation = "Chen Y, Shen P, Dong G, Zou M, Huang S, Zhang Z, Liu C, Shi Z (2026). Effects of elbow angle and forearm rotation on elbow flexion torque and elbow-flexor surface electromyographic amplitudes. Frontiers in Physiology 17:1741384."
+doi = "10.3389/fphys.2026.1741384"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13777703/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (PMC). 40 students (20 M, 20 F, 20.2 +/- 2.1 y); maximal isometric flexion at 60-105 deg in three forearm positions; torque and surface EMG RMS (microvolts, not normalised) of biceps and brachioradialis. Maximal efforts only, no brachialis; printed, not pooled."
+
+[date2021]
+citation = "Date S, Kurumadani H, Nakashima Y, Ishii Y, Ueda A, Kurauchi K, Sunagawa T (2021). Brachialis muscle activity can be measured with surface electromyography: a comparative study using surface and fine-wire electrodes. Frontiers in Physiology 12:809422."
+doi = "10.3389/fphys.2021.809422"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8733609/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (PMC). 6 men, 36.5 +/- 15.1 y; unloaded elbow flexion in supination, neutral and pronation; fine-wire and surface EMG of brachialis and both biceps heads, normalised to each task's peak (not MVC). Brachialis activity follows the same pattern in all three positions; biceps varies with position. No %MVC values; printed, not pooled."
+
+[funk1987]
+citation = "Funk DA, An KN, Morrey BF, Daube JR (1987). Electromyographic analysis of muscles across the elbow joint. Journal of Orthopaedic Research 5(4):529-538."
+doi = "10.1002/jor.1100050408"
+url = "https://europepmc.org/abstract/MED/3681527"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 5 normal subjects; eight elbow muscles recorded simultaneously under resisted flexion, extension, varus and valgus; activity set by the flexion-extension moment, not by varus-valgus. Numbers in the full text only (data-requests.md)."
+
+[basmajian1957]
+citation = "Basmajian JV, Latif A (1957). Integrated actions and functions of the chief flexors of the elbow: a detailed electromyographic analysis. Journal of Bone and Joint Surgery (American) 39(5):1106-1118."
+doi = "10.2106/00004623-195739050-00011"
+url = "https://europepmc.org/abstract/MED/13475410"
+read = "registry"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Bibliographic record only. As quoted by naito1998 (Discussion): during held flexion brachialis is active and brachioradialis inactive in every forearm position, and biceps active supine and inactive prone; with a 1.2 kg load brachioradialis is moderately active prone or semiprone and slightly active supine."
+
+[buchanan1996]
+citation = "Buchanan TS, Shreeve DA (1996). An evaluation of optimization techniques for the prediction of muscle activation patterns during isometric tasks. Journal of Biomechanical Engineering 118(4):565-574."
+doi = "10.1115/1.2796044"
+url = "https://europepmc.org/abstract/MED/8950661"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract read (lane and helper). Elbow (11 muscles) and wrist (5) models; five cost functions (sum of force squared, stress squared, stress cubed, normalised force squared, fatigue) against EMG as a function of load direction: the choice of cost function had little influence; none reliably estimated activation against load direction or reproduced synergist pairs at the elbow; the discrepancy was insensitive to the anatomical parameters."
+
+[praagman2006]
+citation = "Praagman M, Chadwick EKJ, van der Helm FCT, Veeger HEJ (2006). The relationship between two different mechanical cost functions and muscle oxygen consumption. Journal of Biomechanics 39(4):758-765."
+doi = "10.1016/j.jbiomech.2004.11.034"
+url = "https://europepmc.org/abstract/MED/16439246"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract read. 4 subjects; isometric elbow flexion-extension with pro-supination moments; NIRS oxygen consumption of both biceps heads, brachioradialis and lateral triceps against the Delft Shoulder and Elbow Model with a minimum-stress cost and a new energy-related cost: minimum stress matched triceps but under-predicted the flexors; the energy-related cost corresponded far better."
+
+[praagman2010]
+citation = "Praagman M, Chadwick EKJ, van der Helm FCT, Veeger HEJ (2010). The effect of elbow angle and external moment on load sharing of elbow muscles. Journal of Electromyography and Kinesiology 20(5):912-922."
+doi = "10.1016/j.jelekin.2010.04.003"
+url = "https://europepmc.org/abstract/MED/20452784"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract read. n = 6 EMG (both biceps heads, brachioradialis, brachialis, triceps heads, anconeus) over all combinations of flexion-extension and pro-supination moments at three force levels and elbow 50, 70, 90, 110 deg; n = 4 with NIRS. Elbow angle changes load sharing; comparable patterns across subjects with considerable inter-individual differences. Numbers in the full text only."
+
+[praagman2003]
+citation = "Praagman M, Veeger HEJ, Chadwick EKJ, Colier WNJM, van der Helm FCT (2003). Muscle oxygen consumption, determined by NIRS, in relation to external force and EMG. Journal of Biomechanics 36(7):905-912."
+doi = "10.1016/s0021-9290(03)00081-2"
+url = "https://europepmc.org/abstract/MED/12757798"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract read. 5 subjects; isometric flexion with pro-supination moments up to 70 % maximum; NIRS and surface EMG of biceps short head and brachioradialis: oxygen use linear in EMG and in flexion moment; the authors read load sharing (between these two, no brachialis) as independent of force level."
+
+[vanwijk2011]
+citation = "van Wijk MPR, Vardy AN, Veeger HEJ, van der Helm FCT (2011). The optimisation of the energy-related cost function for the Delft Shoulder & Elbow Model. MSc thesis, Delft University of Technology (examined 3 May 2011)."
+url = "https://repository.tudelft.nl/file/File_0bcaba71-b2bb-469b-9ba5-8c8abe627734"
+read = "full"
+verified = "2026-11-28"
+licence = "TU Delft repository; no licence stated"
+licence_class = "unknown"
+notes = "Read in full (text extracted by the lane). Not peer reviewed. Data of Praagman 2008: seated, elbow at 70, 90, 110 or 130 deg, forearm horizontal and neutral, weights on a hand-held tool giving flexion-extension moments of about 5, 10, 15 N m and pro-supination moments of 1-3 N m, 49 combinations per angle; MVC-normalised EMG of both biceps heads, brachialis, brachioradialis and four extensors (subject count not stated). Fig. 2: R2 of the Delft model's force (energy-related cost, original weights) against EMG: biceps long 0.0009, short 0.045, brachioradialis 0.30, brachialis 0.27; mean over flexors 0.15, 0.19 at the best weights (extensors 0.40 to 0.45)."
+
+[gastaldi2021]
+citation = "Gastaldi L, Panero E, Rosso V, Pastorelli S, Vieira T, Botter A (2021). Upper limbs musculoskeletal OpenSim model: customization and assessment. In: Advances in Italian Mechanism Science (IFIT 2020), Mechanisms and Machine Science 91:162-170. Springer."
+doi = "10.1007/978-3-030-55807-9_19"
+url = "https://iris.polito.it/bitstream/11583/2845875/1/Upper%20Limbs%20Musculoskeletal%20OpenSim%20Model%20Customization%20and%20Assessment_preprint.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "Politecnico di Torino repository (author preprint); licence not stated"
+licence_class = "unknown"
+notes = "Read in full (author preprint; text extracted by the lane). One man, 24 y, 79.5 kg; OpenSim model with ultrasound-customised muscle parameters; computed muscle control; isometric holds at elbow 50, 76 and 108 deg with 0, 2 and 4 kg dumbbells; surface EMG (MVC at 60 deg) of both biceps heads, brachioradialis and two triceps heads (brachialis not recorded). Table 1, model minus EMG activation: biceps long -0.072 to +0.221, short +0.006 to +0.233, brachioradialis +0.041 to +0.117; at 108 deg with 2 kg -0.072, +0.048, +0.076; close at 0 kg, the model over-estimating the flexors as the load grows."
+
+[challis1997]
+citation = "Challis JH (1997). Producing physiologically realistic individual muscle force estimations by imposing constraints when using optimization techniques. Medical Engineering & Physics 19(3):253-261."
+doi = "10.1016/S1350-4533(96)00062-8"
+url = "https://doi.org/10.1016/S1350-4533(96)00062-8"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R35a helper, abstract: elbow flexion; sums of squared and cubed stresses and normalised forces gave unrealistic individual forces without force constraints; with them some muscles reached their bounds at submaximal effort. No numbers in the abstract."
+
+[rasmussen2001]
+citation = "Rasmussen J, Damsgaard M, Voigt M (2001). Muscle recruitment by the min/max criterion - a comparative numerical study. Journal of Biomechanics 34(3):409-415."
+doi = "10.1016/S0021-9290(00)00191-3"
+url = "https://doi.org/10.1016/S0021-9290(00)00191-3"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R35a helper, abstract: the min/max criterion (minimise the largest normalised muscle force) is the limit of the polynomial criteria as the power grows; compared numerically on a planar elbow, without EMG."
+
+[buchanan2004]
+citation = "Buchanan TS, Lloyd DG, Manal K, Besier TF (2004). Neuromusculoskeletal modeling: estimation of muscle forces and joint moments and movements from measurements of neural command. Journal of Applied Biomechanics 20(4):367-395."
+doi = "10.1123/jab.20.4.367"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1357215/"
+read = "full"
+verified = "2026-11-28"
+licence = "PMC author manuscript; article licence not stated"
+licence_class = "unknown"
+notes = "R35a helper, full text (Model Tuning and Validation): an EMG-driven elbow model with seven muscles' EMG (intramuscular or surface), tuned to minimise the moment error against a load cell; validated on joint moment (elbow fit shown in Fig. 9 without an R2); individual muscle shares not validated."
