@@ -207,6 +207,11 @@ struct RadialPlaySpec {
 struct ForearmAxisSpec {
     source: String,
     dorsal_of_ulnar_head_mm: f64,
+    /// How far the axis passes towards the radius (square to the axis and
+    /// to the dorsal direction) of the ulnar head's fitted centre (joint
+    /// round 17; absent, 0).
+    #[serde(default)]
+    radial_of_ulnar_head_mm: f64,
     /// The ulnar head's sphere is fitted to the points of the ulna within
     /// this distance of its distal end, further than `styloid_clear_mm`
     /// from the styloid's tip.
@@ -728,7 +733,20 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         let back = -motion.direction(&triad.anterior);
         (back - atlas_axis * back.dot(&atlas_axis)).normalize()
     };
-    let distal = ulnar_centre + dorsal * (axis_spec.dorsal_of_ulnar_head_mm * MM);
+    // Towards the radius: square to the axis and to the dorsal direction,
+    // on the radial styloid's side of the ulnar head.
+    let radial = {
+        let across = atlas_axis.cross(&dorsal);
+        let towards = motion.point(&landmark("radial_styloid_tip")?) - ulnar_centre;
+        if across.dot(&towards) < 0.0 {
+            -across
+        } else {
+            across
+        }
+    };
+    let distal = ulnar_centre
+        + dorsal * (axis_spec.dorsal_of_ulnar_head_mm * MM)
+        + radial * (axis_spec.radial_of_ulnar_head_mm * MM);
     let axis = (head.centre - distal).normalize();
     // Refit the head about the new axis.
     let head = fit_head(&radius_on_ulna, &head.centre, &axis, &spec.fit)?;
@@ -1243,10 +1261,11 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             seated_spec.notch_note
         ),
         format!(
-            "Forearm axis: through the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm) and {:.1} mm dorsal of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
+            "Forearm axis: through the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm) and {:.2} mm dorsal and {:.2} mm radial of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
             mm(head.radius),
             mm(head.rms),
             axis_spec.dorsal_of_ulnar_head_mm,
+            axis_spec.radial_of_ulnar_head_mm,
             mm(ulnar_radius),
             ulnar_points,
             mm(ulnar_rms),
