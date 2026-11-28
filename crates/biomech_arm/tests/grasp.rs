@@ -384,17 +384,21 @@ fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     // (grasp round 3) it asks 3.7 N per newton, inside the band near its
     // top. FAILING since the line-model forearm share round: with the
     // forearm muscles at their measured shares FDP is 1.49 times its atlas
-    // size and FDS 1.01, and it asks 3.98 N per newton, just above the band.
+    // size and FDS 1.01, and it asks 4.00 N per newton, just above the band.
     // FDP:FDS was 0.98, not the 1.6 measured in vivo (kursa2005): with the
     // joints beyond the knuckles lumped, FDP's reason to work harder, the
     // distal joint it alone flexes, is not in the model (stage H2). Since
     // the forearm share round it is 2.12, because least squared activation
     // loads each muscle as the square of its strength and FDP is now the
     // stronger (600 against 506 N for both parts of FDS); this window pins
-    // the model's own value (0.9 to 1.1 before the round).
+    // the model's own value (0.9 to 1.1 before the round). Re-pinned in
+    // R26a, 2.12 to 2.30 (window 2.0-2.25 before): FDS's and FDP's fibre
+    // lengths became the pooled sarcomere-normalised means (8.45 and
+    // 8.44 cm), FDS losing a tenth of its strength and FDP 7 per cent; the
+    // ask per newton moved 4.00 to 3.94, still above the band.
     let per_newton = (flexors.0 + flexors.1) / weight;
     println!("FDS + FDP per newton of load: {per_newton:.2}");
-    assert!((2.0..=2.25).contains(&ratio), "FDP:FDS {ratio:.2}");
+    assert!((2.2..=2.4).contains(&ratio), "FDP:FDS {ratio:.2}");
     assert!((1.5..=3.9).contains(&per_newton), "{per_newton:.2}");
     Ok(())
 }
@@ -865,9 +869,9 @@ fn the_arm_curls_two_kilograms_held_by_friction() -> TestResult {
     // flexors carry about what the welded hand asks of them for the elbow
     // (33-38 N against 33 N); with the forearm low they carry nearly four
     // times as much. FAILING since the line-model forearm share round: the
-    // welded hand's flexors carry 39.4-44.3 N (32.6-37.6 before it; FDP
-    // 20.1 against 13.5 N), more than the grip law's least, 35.0 N, with
-    // the forearm raised (35.0-133.5 N through the curl).
+    // welded hand's flexors carry 38.6-43.6 N (31.9-37.0 before it; FDP
+    // 19.9 against 13.3 N), more than the grip law's least, 34.5 N, with
+    // the forearm raised (34.5-133.8 N through the curl).
     assert!(
         law.flexors.0 > welded.flexors.0 && law.flexors.1 > 3.0 * welded.flexors.1,
         "the welded hand loads the finger flexors {:.1}-{:.1} N",

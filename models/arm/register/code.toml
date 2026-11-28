@@ -663,3 +663,16 @@ value = "0.0 mmHg (wick), -3.1 mmHg (micropuncture)"
 subjects = "skin (abstract)"
 method = "wick and micropipette"
 used = true
+
+# Nerves round 3: the bed's ground moving with the tissue round the nerve.
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/nerves/ground.rs::TISSUE_REACH"
+value = 2.5
+unit = "mm"
+quantity = "How far beyond a nerve's own radius a tissue body's surface counts as the nerve's bed, for the bed's ground"
+derivation = "chosen"
+how = "The deep veins' wall rule: the 0.5 mm sheath of the volume rules (assumed, R14f 4.1) and 2 mm, about two voxels of the volume."
+why = "No measurement; the atlas bodies' surfaces lie near but not on the nerves, and the same rule as the veins keeps the bundles' readings alike."
+evidence = "constructed only"
+sensitivity = "In the living bed the tissue ground changes the recorded curl's excursions by at most 0.25 mm (tests/nerves.rs, the_bed_moves_with_the_tissue_on_the_recorded_curl)."

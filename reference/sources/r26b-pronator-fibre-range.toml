@@ -1,0 +1,22 @@
+# Round R26b (2026-11-28): pronator teres's fibre length, the forearm's fibre-length ranges and ulnar
+# deviation strength (reports/r26b-pronator-fibre-range.md). Format: see reference/sources/README.md.
+
+[fleeter1985]
+citation = "Fleeter TB, Adams JP, Brenner B, Podolsky RJ (1985). A laser diffraction method for measuring muscle sarcomere length in vivo for application to tendon transfers. The Journal of Hand Surgery 10A(4):542-546."
+doi = "10.1016/s0363-5023(85)80080-0"
+url = "https://doi.org/10.1016/s0363-5023(85)80080-0"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R26b research helper, abstract: forearm muscle sarcomere length is 2.4 um with the hand in the position of function, from 6 fresh cadaver forearms and 2 patients. burkholder2001 Table 2 quotes from it human operating ranges of PL 2.40-2.70 um, FCU 2.40-2.90 and EDC 2.4-2.9 um (second-hand; postures not read). Cited in atlas_forearm.rs's fibre-range comment; no value of it is used in the model."
+
+[hauraix2018]
+citation = "Hauraix H, Goislard de Monsabert B, Herbaut A, Berton E, Vigouroux L (2018). Force-length relationship modeling of wrist and finger flexor muscles. Medicine and Science in Sports and Exercise 50(11):2311-2321."
+doi = "10.1249/MSS.0000000000001690"
+url = "https://hal.science/hal-01960536"
+read = "abstract"
+verified = "2026-11-28"
+licence = "HAL deposit (author's accepted manuscript); licence not stated on the record"
+licence_class = "unknown"
+notes = "R26b research helper, abstract: in vivo ultrasound of the FCR myotendinous junction's displacement at five wrist angles in 11 participants, with a force-length relation fitted for FCR and FDS. The HAL full text was blocked by a bot check. caumes2019 uses its relation and finds FCR's optimum length between the neutral and the flexed wrist while gripping (full text, qualitative: no numbers). Wanted for FCR's operating range (data-requests.md)."

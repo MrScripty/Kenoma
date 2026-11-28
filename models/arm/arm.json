@@ -854,9 +854,9 @@
     },
     {
       "name": "pronator_teres",
-      "peak_force": 287.0812055542,
-      "optimal_fibre_length": 0.049,
-      "tendon_slack_length": 0.0795385025,
+      "peak_force": 234.4496512026,
+      "optimal_fibre_length": 0.06,
+      "tendon_slack_length": 0.0661440147,
       "pennation": 0.1745329252,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -929,8 +929,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, PT"
+          "source": "abrams2005",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um by R26a's rule (applied where a second series of five or more specimens joins Lieber's; R26b, tools/research/r26b/r26b_pronator_teres.py; heads reduced keeping their volume and cross-section): Lieber 1992 Table I and text 36.4 (SEM 1.3) mm at 2.2 um, 4.47 cm (n 8; read in full; murray2000 Table 3 quotes it as 4.6 cm at 2.8 um); murray2000 Table 2 5.5 (SD 1.2) cm at 2.8 um, 5.30 cm (n 9); abrams2005 Table 2 7.02 (SE 0.49) cm (n 10, 2.7 um); liu2014 Table 1 humeral 7.65 and ulnar 5.66 cm, 7.33 cm (n 10, 2.7 um); mirakhorlo2016 3.81 cm (n 1); ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic), in place of holzbaur2005's 4.9 cm, which is one murray2000 specimen (reports/r26b-pronator-fibre-range.md section 1). Both heads take the whole muscle's value. Pennation: holzbaur2005, Table 1, PT"
         },
         {
           "of": "peak_force",
@@ -966,9 +966,9 @@
     },
     {
       "name": "pronator_teres_ulnar",
-      "peak_force": 116.7054398151,
-      "optimal_fibre_length": 0.049,
-      "tendon_slack_length": 0.044328588,
+      "peak_force": 95.3094425157,
+      "optimal_fibre_length": 0.06,
+      "tendon_slack_length": 0.0334957027,
       "pennation": 0.1745329252,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1020,8 +1020,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, PT"
+          "source": "abrams2005",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um by R26a's rule (applied where a second series of five or more specimens joins Lieber's; R26b, tools/research/r26b/r26b_pronator_teres.py; heads reduced keeping their volume and cross-section): Lieber 1992 Table I and text 36.4 (SEM 1.3) mm at 2.2 um, 4.47 cm (n 8; read in full; murray2000 Table 3 quotes it as 4.6 cm at 2.8 um); murray2000 Table 2 5.5 (SD 1.2) cm at 2.8 um, 5.30 cm (n 9); abrams2005 Table 2 7.02 (SE 0.49) cm (n 10, 2.7 um); liu2014 Table 1 humeral 7.65 and ulnar 5.66 cm, 7.33 cm (n 10, 2.7 um); mirakhorlo2016 3.81 cm (n 1); ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic), in place of holzbaur2005's 4.9 cm, which is one murray2000 specimen (reports/r26b-pronator-fibre-range.md section 1). Both heads take the whole muscle's value. Pennation: holzbaur2005, Table 1, PT"
         },
         {
           "of": "peak_force",
@@ -1326,9 +1326,9 @@
     },
     {
       "name": "extensor_carpi_radialis_longus",
-      "peak_force": 238.5044448571,
-      "optimal_fibre_length": 0.081,
-      "tendon_slack_length": 0.2073802144,
+      "peak_force": 216.3366185154,
+      "optimal_fibre_length": 0.0893,
+      "tendon_slack_length": 0.1971712144,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -1407,8 +1407,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, ECRL"
+          "source": "murray2000",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 9.35 cm (n 5, 2.2 um, renormalised by holzbaur2005); murray2000 Table 2 8.87 cm (n 10, 2.8 um); mirakhorlo2016 7.27 cm (n 1, 2.7 um); ruggiero2016 9.00 cm (n 1, 2.7 um); 17 specimens, 8.93 cm (our arithmetic), in place of holzbaur2005's 8.1 cm (one murray2000 specimen). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECRL"
         },
         {
           "of": "peak_force",
@@ -1444,9 +1444,9 @@
     },
     {
       "name": "extensor_carpi_radialis_brevis",
-      "peak_force": 188.6002364404,
-      "optimal_fibre_length": 0.059,
-      "tendon_slack_length": 0.2189452486,
+      "peak_force": 183.9241975204,
+      "optimal_fibre_length": 0.0605,
+      "tendon_slack_length": 0.2170698716,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1504,8 +1504,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, ECRB"
+          "source": "liu2014",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 5.90 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 6.24 cm (n 10, 2.7 um); abrams2005 Table 2 6.17 cm (n 10, 2.7 um); mirakhorlo2016 3.51 cm (n 1, 2.7 um); ruggiero2016 6.30 cm (n 1, 2.7 um); 27 specimens, 6.05 cm (our arithmetic), in place of holzbaur2005's 5.9 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECRB"
         },
         {
           "of": "peak_force",
@@ -1541,9 +1541,9 @@
     },
     {
       "name": "extensor_carpi_ulnaris",
-      "peak_force": 132.2119578525,
-      "optimal_fibre_length": 0.041,
-      "tendon_slack_length": 0.2500599672,
+      "peak_force": 118.6146667824,
+      "optimal_fibre_length": 0.0457,
+      "tendon_slack_length": 0.2453714162,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1607,8 +1607,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "benoit2025",
-          "note": "Pooled fibre length, weighted by number: 4.18 cm in 18 living adults by ultrasound, at rest with the forearm pronated, not normalised (benoit2025; our arithmetic on its per-image table), 4.56 cm in one donor of 87 years (mirakhorlo2016) and 2.3 cm in one of 104 (ruggiero2016), normalised: (4.18 x 18 + 4.56 + 2.3)/20 = 4.10 cm, in place of holzbaur2005's 6.2 cm (after Lieber 1990, not read), 4 SD above the living mean (register finding ecu-fibre-length). Pennation: holzbaur2005, Table 1, ECU"
+          "source": "liu2014",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 6.20 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 3.98 cm (n 10, 2.7 um); mirakhorlo2016 4.56 cm (n 1, 2.7 um); ruggiero2016 2.30 cm (n 1, 2.7 um); 17 specimens, 4.57 cm (our arithmetic), in place of 4.1 cm, pooled with benoit2025's in vivo ultrasound (round M-A, finding ecu-fibre-length). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECU"
         },
         {
           "of": "peak_force",
@@ -1644,9 +1644,9 @@
     },
     {
       "name": "extensor_carpi_ulnaris_ulnar",
-      "peak_force": 81.3985177482,
-      "optimal_fibre_length": 0.041,
-      "tendon_slack_length": 0.0839993249,
+      "peak_force": 73.0271165793,
+      "optimal_fibre_length": 0.0457,
+      "tendon_slack_length": 0.0793107739,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1710,8 +1710,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "benoit2025",
-          "note": "As the humeral head (register finding ecu-fibre-length)"
+          "source": "liu2014",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 6.20 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 3.98 cm (n 10, 2.7 um); mirakhorlo2016 4.56 cm (n 1, 2.7 um); ruggiero2016 2.30 cm (n 1, 2.7 um); 17 specimens, 4.57 cm (our arithmetic), in place of 4.1 cm, pooled with benoit2025's in vivo ultrasound (round M-A, finding ecu-fibre-length). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECU"
         },
         {
           "of": "peak_force",
@@ -1747,9 +1747,9 @@
     },
     {
       "name": "flexor_carpi_radialis",
-      "peak_force": 284.5614489883,
-      "optimal_fibre_length": 0.063,
-      "tendon_slack_length": 0.2113978424,
+      "peak_force": 312.3235415725,
+      "optimal_fibre_length": 0.0574,
+      "tendon_slack_length": 0.2169901678,
       "pennation": 0.0523598776,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1807,8 +1807,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, FCR"
+          "source": "liu2014",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 6.30 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 5.17 cm (n 10, 2.7 um); mirakhorlo2016 7.64 cm (n 1, 2.7 um); ruggiero2016 6.80 cm (n 1, 2.7 um); 17 specimens, 5.74 cm (our arithmetic), in place of holzbaur2005's 6.3 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, FCR"
         },
         {
           "of": "peak_force",
@@ -2117,9 +2117,9 @@
     },
     {
       "name": "flexor_digitorum_superficialis",
-      "peak_force": 374.5650651681,
-      "optimal_fibre_length": 0.0755,
-      "tendon_slack_length": 0.3042767594,
+      "peak_force": 334.6705611857,
+      "optimal_fibre_length": 0.0845,
+      "tendon_slack_length": 0.2953228331,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2185,8 +2185,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, FDSL+FDSR+FDSM+FDSI (mean weighted by peak force)"
+          "source": "lieber1992",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1992 via holzbaur2005 7.55 cm (n 7.33, 2.2 um, renormalised by holzbaur2005); ward2006 Table 1 9.79 cm (n 5, 2.5 um); mirakhorlo2016 7.05 cm (n 1, 2.7 um); ruggiero2016 9.71 cm (n 1, 2.7 um); 14.3 specimens, 8.45 cm (our arithmetic), in place of holzbaur2005's 7.55 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, FDSL-FDSI"
         },
         {
           "of": "peak_force",
@@ -2222,9 +2222,9 @@
     },
     {
       "name": "flexor_digitorum_superficialis_radial",
-      "peak_force": 131.7477440291,
-      "optimal_fibre_length": 0.0755,
-      "tendon_slack_length": 0.2238713094,
+      "peak_force": 117.7154399313,
+      "optimal_fibre_length": 0.0845,
+      "tendon_slack_length": 0.214917383,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2290,8 +2290,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, FDSL+FDSR+FDSM+FDSI (mean weighted by peak force)"
+          "source": "lieber1992",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1992 via holzbaur2005 7.55 cm (n 7.33, 2.2 um, renormalised by holzbaur2005); ward2006 Table 1 9.79 cm (n 5, 2.5 um); mirakhorlo2016 7.05 cm (n 1, 2.7 um); ruggiero2016 9.71 cm (n 1, 2.7 um); 14.3 specimens, 8.45 cm (our arithmetic), in place of holzbaur2005's 7.55 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, FDSL-FDSI"
         },
         {
           "of": "peak_force",
@@ -2327,9 +2327,9 @@
     },
     {
       "name": "flexor_digitorum_profundus",
-      "peak_force": 600.3831289958,
-      "optimal_fibre_length": 0.0786,
-      "tendon_slack_length": 0.2129085732,
+      "peak_force": 559.1245727378,
+      "optimal_fibre_length": 0.0844,
+      "tendon_slack_length": 0.2071518055,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2395,8 +2395,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, FDPL+FDPR+FDPM+FDPI (mean weighted by peak force)"
+          "source": "lieber1992",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1992 via holzbaur2005 7.86 cm (n 7.33, 2.2 um, renormalised by holzbaur2005); ward2006 Table 1 9.87 cm (n 5, 2.5 um); mirakhorlo2016 6.50 cm (n 1, 2.7 um); ruggiero2016 7.44 cm (n 1, 2.7 um); 14.3 specimens, 8.44 cm (our arithmetic), in place of holzbaur2005's 7.86 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, FDPL-FDPI"
         },
         {
           "of": "peak_force",
@@ -2844,9 +2844,9 @@
     },
     {
       "name": "extensor_pollicis_longus",
-      "peak_force": 62.966477888,
-      "optimal_fibre_length": 0.054,
-      "tendon_slack_length": 0.1555145198,
+      "peak_force": 64.6423917482,
+      "optimal_fibre_length": 0.0526,
+      "tendon_slack_length": 0.1569068505,
       "pennation": 0.1047197551,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -2904,8 +2904,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, EPL"
+          "source": "abrams2005",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1992 via holzbaur2005 5.40 cm (n 7.33, 2.2 um, renormalised by holzbaur2005); abrams2005 Table 2 5.44 cm (n 10, 2.7 um); mirakhorlo2016 4.40 cm (n 1, 2.7 um); ruggiero2016 3.20 cm (n 1, 2.7 um); 19.3 specimens, 5.26 cm (our arithmetic), in place of holzbaur2005's 5.4 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, EPL"
         },
         {
           "of": "peak_force",
@@ -6150,19 +6150,19 @@
         "name": "thumb_cmc",
         "parent": "hand",
         "joint_centre": [
-          0.1376502262,
-          0.7904055081,
-          0.2779447995
+          0.1379371378,
+          0.7930436348,
+          0.279634903
         ],
         "joints": [
           {
             "coordinate": "thumb_cmc_flexion",
             "axis": [
-              -0.9247621409,
-              0.2575341519,
-              0.2801627088
+              0.1710166143,
+              0.9805959905,
+              0.0958374717
             ],
-            "reference_angle": -0.1494534517,
+            "reference_angle": 0.1343525562,
             "range": [
               -0.557632696,
               0.557632696
@@ -6172,9 +6172,59 @@
         ],
         "mass": 0.0,
         "centre_of_mass": [
-          0.1376502262,
-          0.7904055081,
-          0.2779447995
+          0.1379371378,
+          0.7930436348,
+          0.279634903
+        ],
+        "inertia": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "meshes": [],
+        "source": "andreassen2026data"
+      },
+      {
+        "name": "thumb_cmc_abducted",
+        "parent": "thumb_cmc",
+        "joint_centre": [
+          0.1457429717,
+          0.7847437418,
+          0.2862579443
+        ],
+        "joints": [
+          {
+            "coordinate": "thumb_cmc_abduction",
+            "axis": [
+              -0.6176995121,
+              0.664453474,
+              0.4206529372
+            ],
+            "reference_angle": -0.1923364413,
+            "range": [
+              -0.5873032933,
+              0.5873032933
+            ],
+            "source": "crisco2015"
+          }
+        ],
+        "mass": 0.0,
+        "centre_of_mass": [
+          0.1457429717,
+          0.7847437418,
+          0.2862579443
         ],
         "inertia": [
           [
@@ -6198,24 +6248,24 @@
       },
       {
         "name": "thumb_metacarpal",
-        "parent": "thumb_cmc",
+        "parent": "thumb_cmc_abducted",
         "joint_centre": [
-          0.1361229366,
-          0.7876619003,
-          0.2859833078
+          0.1398991881,
+          0.7793723575,
+          0.2963666471
         ],
         "joints": [
           {
-            "coordinate": "thumb_cmc_abduction",
+            "coordinate": "thumb_cmc_rotation",
             "axis": [
-              -0.7299307279,
-              -0.6335301265,
-              -0.2565944492
+              -0.425543982,
+              0.6454022626,
+              -0.6343250262
             ],
-            "reference_angle": -0.0312905371,
+            "reference_angle": -0.1735762428,
             "range": [
-              -0.5873032933,
-              0.5873032933
+              -0.5969026042,
+              0.8552113335
             ],
             "source": "crisco2015"
           }
@@ -9168,33 +9218,33 @@
           {
             "body": "hand",
             "at": [
-              0.1425664262,
-              0.8080100237,
-              0.2779896008
+              0.1441164212,
+              0.7936461438,
+              0.2624435261
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.143661109,
-              0.7997232388,
-              0.2892204006
+              0.1523723061,
+              0.7911290007,
+              0.2734664274
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1339235386,
-              0.7908381597,
-              0.2843977403
+              0.145940871,
+              0.7871048262,
+              0.2828190322
             ]
           },
           {
-            "body": "thumb_metacarpal",
+            "body": "thumb_cmc_abducted",
             "at": [
-              0.1369575631,
-              0.7853365834,
-              0.2893502501
+              0.1473822636,
+              0.7838960296,
+              0.2900041565
             ]
           },
           {
@@ -9237,14 +9287,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1376502262,
-                  0.7904055081,
-                  0.2779447995
+                  0.1379371378,
+                  0.7930436348,
+                  0.279634903
                 ],
                 "axis": [
-                  -0.9247621409,
-                  0.2575341519,
-                  0.2801627088
+                  0.1710166143,
+                  0.9805959905,
+                  0.0958374717
                 ],
                 "radius": 0.0143,
                 "sense": "negative",
@@ -9260,14 +9310,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1361229366,
-                  0.7876619003,
-                  0.2859833078
+                  0.1457429717,
+                  0.7847437418,
+                  0.2862579443
                 ],
                 "axis": [
-                  -0.7299307279,
-                  -0.6335301265,
-                  -0.2565944492
+                  -0.6176995121,
+                  0.664453474,
+                  0.4206529372
                 ],
                 "radius": 0.0002,
                 "sense": "negative",
@@ -9385,33 +9435,33 @@
           {
             "body": "hand",
             "at": [
-              0.133490407,
-              0.7893974226,
-              0.2651407154
+              0.124881094,
+              0.7955502696,
+              0.2772851363
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1345850898,
-              0.7811106377,
-              0.2763715153
+              0.133136979,
+              0.7930331265,
+              0.2883080377
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1405767993,
-              0.7866898147,
-              0.2757135388
+              0.136984564,
+              0.779727137,
+              0.281320944
             ]
           },
           {
-            "body": "thumb_metacarpal",
+            "body": "thumb_cmc_abducted",
             "at": [
-              0.1436108239,
-              0.7811882384,
-              0.2806660486
+              0.1384259567,
+              0.7765183403,
+              0.2885060683
             ]
           },
           {
@@ -9454,14 +9504,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1376502262,
-                  0.7904055081,
-                  0.2779447995
+                  0.1379371378,
+                  0.7930436348,
+                  0.279634903
                 ],
                 "axis": [
-                  -0.9247621409,
-                  0.2575341519,
-                  0.2801627088
+                  0.1710166143,
+                  0.9805959905,
+                  0.0958374717
                 ],
                 "radius": 0.00807,
                 "sense": "positive",
@@ -9477,14 +9527,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1361229366,
-                  0.7876619003,
-                  0.2859833078
+                  0.1457429717,
+                  0.7847437418,
+                  0.2862579443
                 ],
                 "axis": [
-                  -0.7299307279,
-                  -0.6335301265,
-                  -0.2565944492
+                  -0.6176995121,
+                  0.664453474,
+                  0.4206529372
                 ],
                 "radius": 0.0095,
                 "sense": "positive",
@@ -9566,33 +9616,33 @@
           {
             "body": "hand",
             "at": [
-              0.1316543473,
-              0.7856321323,
-              0.2625414128
+              0.1209898276,
+              0.7959354703,
+              0.280287563
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1327490301,
-              0.7773453475,
-              0.2737722127
+              0.1292457125,
+              0.7934183272,
+              0.2913104644
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1322175743,
-              0.7919018379,
-              0.2866244586
+              0.1482373599,
+              0.7889965414,
+              0.2832031573
             ]
           },
           {
-            "body": "thumb_metacarpal",
+            "body": "thumb_cmc_abducted",
             "at": [
-              0.1352515989,
-              0.7864002617,
-              0.2915769684
+              0.1496787526,
+              0.7857877448,
+              0.2903882816
             ]
           },
           {
@@ -9619,14 +9669,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1376502262,
-                  0.7904055081,
-                  0.2779447995
+                  0.1379371378,
+                  0.7930436348,
+                  0.279634903
                 ],
                 "axis": [
-                  -0.9247621409,
-                  0.2575341519,
-                  0.2801627088
+                  0.1710166143,
+                  0.9805959905,
+                  0.0958374717
                 ],
                 "radius": 0.013,
                 "sense": "positive",
@@ -9642,14 +9692,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1361229366,
-                  0.7876619003,
-                  0.2859833078
+                  0.1457429717,
+                  0.7847437418,
+                  0.2862579443
                 ],
                 "axis": [
-                  -0.7299307279,
-                  -0.6335301265,
-                  -0.2565944492
+                  -0.6176995121,
+                  0.664453474,
+                  0.4206529372
                 ],
                 "radius": 0.0032,
                 "sense": "negative",
@@ -9708,33 +9758,41 @@
           {
             "body": "hand",
             "at": [
-              0.1338255903,
-              0.7900847981,
-              0.2656152331
+              0.1255914672,
+              0.795479949,
+              0.276737026
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1349202731,
-              0.7817980132,
-              0.276846033
+              0.1338473522,
+              0.7929628059,
+              0.2877599273
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1280663945,
-              0.7944901216,
-              0.2920428065
+              0.153825483,
+              0.793599715,
+              0.2841378619
+            ]
+          },
+          {
+            "body": "thumb_cmc_abducted",
+            "at": [
+              0.1552668757,
+              0.7903909184,
+              0.2913229862
             ]
           },
           {
             "body": "thumb_metacarpal",
             "at": [
-              0.1311004191,
-              0.7889885453,
-              0.2969953163
+              0.1569690516,
+              0.7878093093,
+              0.2938602863
             ]
           }
         ],
@@ -9745,14 +9803,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1376502262,
-                  0.7904055081,
-                  0.2779447995
+                  0.1379371378,
+                  0.7930436348,
+                  0.279634903
                 ],
                 "axis": [
-                  -0.9247621409,
-                  0.2575341519,
-                  0.2801627088
+                  0.1710166143,
+                  0.9805959905,
+                  0.0958374717
                 ],
                 "radius": 0.00717,
                 "sense": "positive",
@@ -9768,14 +9826,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1361229366,
-                  0.7876619003,
-                  0.2859833078
+                  0.1457429717,
+                  0.7847437418,
+                  0.2862579443
                 ],
                 "axis": [
-                  -0.7299307279,
-                  -0.6335301265,
-                  -0.2565944492
+                  -0.6176995121,
+                  0.664453474,
+                  0.4206529372
                 ],
                 "radius": 0.0105,
                 "sense": "negative",
@@ -9800,7 +9858,7 @@
       {
         "muscle": {
           "name": "first_dorsal_interosseous",
-          "peak_force": 88.05,
+          "peak_force": 138.532,
           "optimal_fibre_length": 0.0317,
           "tendon_slack_length": 0.0317,
           "pennation": 0.0,
@@ -9851,13 +9909,13 @@
             {
               "of": "peak_force",
               "kind": "derived",
-              "source": "jacobson1992",
-              "note": "Cadaver PCSA 1.500 cm² times 58.7 N/cm² (saul2015) = 88.1 N (R22c section 5 used 50.8 N/cm², saul2015: 76.2 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: it ends on the proximal phalanx only, as valerocuevas1998 (Table 2) and an1983 have it: no share into the hood."
+              "source": "nishikawa2024",
+              "note": "Cadaver PCSA 2.360 cm² times 58.7 N/cm² (saul2015) = 138.5 N (R22c section 5 used 50.8 N/cm², saul2015: 119.9 N). Hand H2e: the cross-section is measured in living adults, as the forearm muscles' sizes are (holzbaur2007vol's MRI volumes): nishikawa2024 (full, CC BY 4.0; 13 men and 14 women, 22 y; B-mode ultrasound at 7.5 MHz, transverse, midway between origin and insertion, probe square to the second metacarpal, hand open) measured the dominant first dorsal interosseous at 2.80 (0.97) cm2 in men and 1.95 (0.40) in women; the default is the 27's mean, 2.36 cm2 (computed here), at the model's specific tension. Derived: that is the anatomical cross-section at mid-belly taken as the physiological one; for a pennate muscle the physiological is the larger, so it is a lower bound (judgement). No in vivo volume or fibre length of the muscle was found in open text (infantolino2014, n 4, and jenkins2013, MRI, are closed); ro2025 (17 controls, 2.78 cm2) and cleary2022 (1.93 (0.35) cm2) corroborate. The cadaver value it replaces: 1.5 cm2 (jacobson1992; infantolino2010, 17 cadavers of mean age 67, 1.8 cm2). Before hand H2e: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: it ends on the proximal phalanx only, as valerocuevas1998 (Table 2) and an1983 have it: no share into the hood."
             },
             {
               "of": "path",
               "kind": "derived",
-              "source": "jacobson1992",
+              "source": "nishikawa2024",
               "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation 6.77 mm (offset), mcp_flexion 2.00 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
@@ -9867,7 +9925,7 @@
       {
         "muscle": {
           "name": "first_palmar_interosseous",
-          "peak_force": 44.025,
+          "peak_force": 69.266,
           "optimal_fibre_length": 0.025,
           "tendon_slack_length": 0.025,
           "pennation": 0.0,
@@ -9919,7 +9977,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.750 cm² times 58.7 N/cm² (saul2015) = 44.0 N (R22c section 5 used 50.8 N/cm², saul2015: 38.1 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 1.180 cm² times 58.7 N/cm² (saul2015) = 69.3 N (R22c section 5 used 50.8 N/cm², saul2015: 59.9 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.75 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.18 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10054,7 +10112,7 @@
       {
         "muscle": {
           "name": "second_dorsal_interosseous",
-          "peak_force": 78.658,
+          "peak_force": 123.857,
           "optimal_fibre_length": 0.0251,
           "tendon_slack_length": 0.0251,
           "pennation": 0.0,
@@ -10106,7 +10164,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 1.340 cm² times 58.7 N/cm² (saul2015) = 78.7 N (R22c section 5 used 50.8 N/cm², saul2015: 68.1 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 2.110 cm² times 58.7 N/cm² (saul2015) = 123.9 N (R22c section 5 used 50.8 N/cm², saul2015: 107.2 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 1.34 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 2.11 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10241,7 +10299,7 @@
       {
         "muscle": {
           "name": "third_dorsal_interosseous",
-          "peak_force": 55.765,
+          "peak_force": 87.463,
           "optimal_fibre_length": 0.0258,
           "tendon_slack_length": 0.0258,
           "pennation": 0.0,
@@ -10293,7 +10351,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.950 cm² times 58.7 N/cm² (saul2015) = 55.8 N (R22c section 5 used 50.8 N/cm², saul2015: 48.3 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 1.490 cm² times 58.7 N/cm² (saul2015) = 87.5 N (R22c section 5 used 50.8 N/cm², saul2015: 75.7 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.95 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.49 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10428,7 +10486,7 @@
       {
         "muscle": {
           "name": "second_palmar_interosseous",
-          "peak_force": 38.155,
+          "peak_force": 59.874,
           "optimal_fibre_length": 0.026,
           "tendon_slack_length": 0.026,
           "pennation": 0.0,
@@ -10480,7 +10538,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.650 cm² times 58.7 N/cm² (saul2015) = 38.2 N (R22c section 5 used 50.8 N/cm², saul2015: 33.0 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 1.020 cm² times 58.7 N/cm² (saul2015) = 59.9 N (R22c section 5 used 50.8 N/cm², saul2015: 51.8 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.65 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.02 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10615,7 +10673,7 @@
       {
         "muscle": {
           "name": "fourth_dorsal_interosseous",
-          "peak_force": 53.417,
+          "peak_force": 83.941,
           "optimal_fibre_length": 0.0258,
           "tendon_slack_length": 0.0258,
           "pennation": 0.0,
@@ -10667,7 +10725,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.910 cm² times 58.7 N/cm² (saul2015) = 53.4 N (R22c section 5 used 50.8 N/cm², saul2015: 46.2 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 1.430 cm² times 58.7 N/cm² (saul2015) = 83.9 N (R22c section 5 used 50.8 N/cm², saul2015: 72.6 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.91 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.43 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10802,7 +10860,7 @@
       {
         "muscle": {
           "name": "third_palmar_interosseous",
-          "peak_force": 35.807,
+          "peak_force": 56.352,
           "optimal_fibre_length": 0.0236,
           "tendon_slack_length": 0.0236,
           "pennation": 0.0,
@@ -10854,7 +10912,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.610 cm² times 58.7 N/cm² (saul2015) = 35.8 N (R22c section 5 used 50.8 N/cm², saul2015: 31.0 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 0.960 cm² times 58.7 N/cm² (saul2015) = 56.4 N (R22c section 5 used 50.8 N/cm², saul2015: 48.8 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.61 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.96 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10989,7 +11047,7 @@
       {
         "muscle": {
           "name": "lumbrical_1",
-          "peak_force": 6.457,
+          "peak_force": 10.1551,
           "optimal_fibre_length": 0.0554,
           "tendon_slack_length": 0.0554,
           "pennation": 0.0,
@@ -11041,7 +11099,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "wang2014-lumbrical",
-              "note": "Cadaver PCSA 0.110 cm² times 58.7 N/cm² (saul2015) = 6.5 N (R22c section 5 used 50.8 N/cm², saul2015: 5.6 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+              "note": "Cadaver PCSA 0.173 cm² times 58.7 N/cm² (saul2015) = 10.2 N (R22c section 5 used 50.8 N/cm², saul2015: 8.8 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.11 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.173 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
             },
             {
               "of": "path",
@@ -11346,7 +11404,7 @@
       {
         "muscle": {
           "name": "lumbrical_2",
-          "peak_force": 4.696,
+          "peak_force": 7.3962,
           "optimal_fibre_length": 0.0555,
           "tendon_slack_length": 0.0555,
           "pennation": 0.0,
@@ -11398,7 +11456,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "wang2014-lumbrical",
-              "note": "Cadaver PCSA 0.080 cm² times 58.7 N/cm² (saul2015) = 4.7 N (R22c section 5 used 50.8 N/cm², saul2015: 4.1 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+              "note": "Cadaver PCSA 0.126 cm² times 58.7 N/cm² (saul2015) = 7.4 N (R22c section 5 used 50.8 N/cm², saul2015: 6.4 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.08 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.126 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
             },
             {
               "of": "path",
@@ -11703,7 +11761,7 @@
       {
         "muscle": {
           "name": "lumbrical_3",
-          "peak_force": 4.696,
+          "peak_force": 7.3962,
           "optimal_fibre_length": 0.0562,
           "tendon_slack_length": 0.0562,
           "pennation": 0.0,
@@ -11755,7 +11813,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "wang2014-lumbrical",
-              "note": "Cadaver PCSA 0.080 cm² times 58.7 N/cm² (saul2015) = 4.7 N (R22c section 5 used 50.8 N/cm², saul2015: 4.1 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+              "note": "Cadaver PCSA 0.126 cm² times 58.7 N/cm² (saul2015) = 7.4 N (R22c section 5 used 50.8 N/cm², saul2015: 6.4 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.08 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.126 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
             },
             {
               "of": "path",
@@ -12060,7 +12118,7 @@
       {
         "muscle": {
           "name": "lumbrical_4",
-          "peak_force": 3.522,
+          "peak_force": 5.5178,
           "optimal_fibre_length": 0.0501,
           "tendon_slack_length": 0.0501,
           "pennation": 0.0,
@@ -12112,7 +12170,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "wang2014-lumbrical",
-              "note": "Cadaver PCSA 0.060 cm² times 58.7 N/cm² (saul2015) = 3.5 N (R22c section 5 used 50.8 N/cm², saul2015: 3.0 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+              "note": "Cadaver PCSA 0.094 cm² times 58.7 N/cm² (saul2015) = 5.5 N (R22c section 5 used 50.8 N/cm², saul2015: 4.8 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.06 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.094 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
             },
             {
               "of": "path",
@@ -12680,33 +12738,33 @@
             {
               "body": "hand",
               "at": [
-                0.1464216577,
-                0.8422453708,
-                0.2592447829
+                0.1374473813,
+                0.7985560298,
+                0.2241067692
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1502530474,
-                0.8132416237,
-                0.2985525824
+                0.1663429787,
+                0.7897460287,
+                0.2626869239
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1458652886,
-                0.7833924122,
-                0.268810712
+                0.1298654483,
+                0.7738628199,
+                0.280130156
               ]
             },
             {
-              "body": "thumb_metacarpal",
+              "body": "thumb_cmc_abducted",
               "at": [
-                0.1488993132,
-                0.777890836,
-                0.2737632218
+                0.131306841,
+                0.7706540233,
+                0.2873152803
               ]
             },
             {
@@ -12733,14 +12791,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1376502262,
-                    0.7904055081,
-                    0.2779447995
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
                   ],
                   "axis": [
-                    -0.9247621409,
-                    0.2575341519,
-                    0.2801627088
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
                   ],
                   "radius": 0.032,
                   "sense": "negative",
@@ -12755,14 +12813,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1361229366,
-                    0.7876619003,
-                    0.2859833078
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
                   ],
                   "axis": [
-                    -0.7299307279,
-                    -0.6335301265,
-                    -0.2565944492
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
                   ],
                   "radius": 0.0188,
                   "sense": "positive",
@@ -12823,33 +12881,33 @@
             {
               "body": "hand",
               "at": [
-                0.1403136948,
-                0.8221968534,
-                0.2575128074
+                0.1287423266,
+                0.7982035496,
+                0.2432469829
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1433631683,
-                0.7991122384,
-                0.2887986071
+                0.1517408633,
+                0.7911915079,
+                0.2739536366
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1280663945,
-                0.7944901216,
-                0.2920428065
+                0.153825483,
+                0.793599715,
+                0.2841378619
               ]
             },
             {
-              "body": "thumb_metacarpal",
+              "body": "thumb_cmc_abducted",
               "at": [
-                0.1311004191,
-                0.7889885453,
-                0.2969953163
+                0.1552668757,
+                0.7903909184,
+                0.2913229862
               ]
             },
             {
@@ -12876,14 +12934,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1376502262,
-                    0.7904055081,
-                    0.2779447995
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
                   ],
                   "axis": [
-                    -0.9247621409,
-                    0.2575341519,
-                    0.2801627088
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
                   ],
                   "radius": 0.0135,
                   "sense": "negative",
@@ -12898,14 +12956,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1361229366,
-                    0.7876619003,
-                    0.2859833078
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
                   ],
                   "axis": [
-                    -0.7299307279,
-                    -0.6335301265,
-                    -0.2565944492
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
                   ],
                   "radius": 0.0105,
                   "sense": "negative",
@@ -12966,33 +13024,33 @@
             {
               "body": "hand",
               "at": [
-                0.1351857464,
-                0.8267260247,
-                0.2364231026
+                0.1093945704,
+                0.8025472108,
+                0.2333282211
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1397990524,
-                0.7918031455,
-                0.283752902
+                0.1441872285,
+                0.7919392504,
+                0.2797818767
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1246544659,
-                0.796617478,
-                0.2964962432
+                0.1584184609,
+                0.7973831454,
+                0.2849061123
               ]
             },
             {
-              "body": "thumb_metacarpal",
+              "body": "thumb_cmc_abducted",
               "at": [
-                0.1276884905,
-                0.7911159017,
-                0.301448753
+                0.1598598536,
+                0.7941743487,
+                0.2920912365
               ]
             },
             {
@@ -13019,14 +13077,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1376502262,
-                    0.7904055081,
-                    0.2779447995
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
                   ],
                   "axis": [
-                    -0.9247621409,
-                    0.2575341519,
-                    0.2801627088
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
                   ],
                   "radius": 0.00393,
                   "sense": "negative",
@@ -13041,14 +13099,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1361229366,
-                    0.7876619003,
-                    0.2859833078
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
                   ],
                   "axis": [
-                    -0.7299307279,
-                    -0.6335301265,
-                    -0.2565944492
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
                   ],
                   "radius": 0.0165,
                   "sense": "negative",
@@ -13109,33 +13167,41 @@
             {
               "body": "hand",
               "at": [
-                0.1400902392,
-                0.8217386031,
-                0.2571964623
+                0.1282687445,
+                0.79825043,
+                0.2436123898
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1431397127,
-                0.7986539881,
-                0.288482262
+                0.1512672812,
+                0.7912383883,
+                0.2743190435
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1313077267,
-                0.792469133,
-                0.2878120417
+                0.149462154,
+                0.7900054562,
+                0.2834080241
+              ]
+            },
+            {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1509035467,
+                0.7867966595,
+                0.2905931484
               ]
             },
             {
               "body": "thumb_metacarpal",
               "at": [
-                0.1343417512,
-                0.7869675567,
-                0.2927645515
+                0.1526057226,
+                0.7842150504,
+                0.2931304485
               ]
             }
           ],
@@ -13146,14 +13212,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1376502262,
-                    0.7904055081,
-                    0.2779447995
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
                   ],
                   "axis": [
-                    -0.9247621409,
-                    0.2575341519,
-                    0.2801627088
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
                   ],
                   "radius": 0.0129,
                   "sense": "negative",
@@ -13168,14 +13234,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1361229366,
-                    0.7876619003,
-                    0.2859833078
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
                   ],
                   "axis": [
-                    -0.7299307279,
-                    -0.6335301265,
-                    -0.2565944492
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
                   ],
                   "radius": 0.0048,
                   "sense": "negative",
@@ -13577,6 +13643,22 @@
         "note": "Derived from kalshoven2024 as for FE, over 67.3 deg of AA: walls 28.0 deg either side, 0.0107 N m/deg inside and 0.125 N m/deg beyond."
       },
       {
+        "coordinate": "thumb_cmc_rotation",
+        "law": {
+          "two_sided": {
+            "rest": 0.0,
+            "below": 0.6505935764,
+            "above": 0.440719136,
+            "low": -0.4611159884,
+            "high": 0.6806784083,
+            "wall_below": 5.1566201562,
+            "wall_above": 4.0107045659
+          }
+        },
+        "source": "kalshoven2024",
+        "note": "Rest at the neutral, not coupled (hand H2e). crisco2015 (full, 44 adults in vivo, CT) finds the CMC rotating internally about 16 deg over 45 deg of extension to flexion and externally about 18 deg over 42 deg of abduction to adduction, and gives that rotation as the consequence of its helical axes' elevation, 21 (13) deg proximally and 25 (14) deg distally (sin 21 deg x 45 = 16, sin 25 deg x 42 = 18). The model turns about those elevated axes, so the conjunct rotation is in its FE and AA already (the build report prints 0.36 and 0.42 of internal rotation per unit of flexion and abduction at the CMC's zero); hand H2d also made the rest of this coordinate follow them (0.358 and 0.423 per deg), which counted it twice, and is removed. Stiffness and range derived from kalshoven2024 (full, 10 cadavers) as for FE and AA, each side apart since the paper measured them apart: the linear stiffness beyond about 0.3 N m is 0.07 (0.03) N m/deg in internal rotation and 0.09 (0.02) in external, reaching 1 N m at 49.0 deg and 34.2 deg; so the walls lie 0.7 N m short of those, at 39.0 deg internal (49.0 - 0.7/0.07) and 26.42 deg external (34.2 - 0.7/0.09), with 0.3 N m there and linear inside (0.007692 N m/deg internal, 0.011355 external)."
+      },
+      {
         "coordinate": "thumb_mcp_flexion",
         "law": {
           "linear": {
@@ -13674,25 +13756,29 @@
           "finger": "index",
           "mcp_flexion": 0.8013853793,
           "pip_flexion": 1.0786134777,
-          "dip_flexion": 0.6688101694
+          "dip_flexion": 0.6688101694,
+          "share": 0.26318
         },
         {
           "finger": "middle",
           "mcp_flexion": 0.9320756337,
           "pip_flexion": 1.0770077748,
-          "dip_flexion": 0.7290589351
+          "dip_flexion": 0.7290589351,
+          "share": 0.36836
         },
         {
           "finger": "ring",
           "mcp_flexion": 0.8341975693,
           "pip_flexion": 1.1088425804,
-          "dip_flexion": 0.5990668125
+          "dip_flexion": 0.5990668125,
+          "share": 0.23784
         },
         {
           "finger": "little",
           "mcp_flexion": 0.7354119336,
           "pip_flexion": 0.824633165,
-          "dip_flexion": 0.6735574649
+          "dip_flexion": 0.6735574649,
+          "share": 0.13062
         }
       ]
     },
@@ -13704,6 +13790,12 @@
         "note": "Measured (shimawaki2019 Table 2, full, CC BY): MCP, PIP and DIP flexion, mean (SD), gripping cylinders 10, 60 and 120 mm across; the thumb was not measured. Derived (hand H2c): the posture on the grasp's 48 mm handle is the means interpolated linearly in the diameter between the 10 and 60 mm cylinders, 0.76 of the way; a curvature law, angle = a + b / (D/2 + t) with t the 6 mm pad, through the 60 and 120 mm means extrapolates every finger's summed flexion to 1.5-5.4 deg less (report hand-h2c.md section 2). No open table on a 48 mm cylinder or a dynamometer was found: lee2016jung's 40 and 60 mm and caumes2019's 48 mm handle are not open or not reported (hand-h2c.md section 2). The default is the mean; the SDs are kept for personalisation. Subjects: 10 Japanese men without hand injury or disease, 21-25 y, height 173.0 (4.4) cm, hand length 185.8 (8.1) mm; power grip with all five digits and the palm on polypropylene cylinders, forearm banded, wrist held neutral by a jig, grip force not reported; X-ray CT, bone models in 3D Slicer, each flexion angle between the base-to-head vectors of the two bones (zero with them in line, as the model's)."
       },
       {
+        "of": "grip_shares",
+        "kind": "derived",
+        "source": "kong2005grip",
+        "note": "Measured (kong2005grip Table 4, full; closed text, numbers cited): each finger's share of the summed finger force, per cent, on the 45 and 50 mm cylinders, which bracket the grasp's 48 mm handle. Derived (hand H2f): interpolated linearly in the diameter, 0.6 of the way to 50 mm: index 26.3, middle 36.8, ring 23.8, little 13.1 per cent; the default is the measured mean (no SDs given). The grip law's steering presses each finger with its share of the squeeze (biomech_arm::hand::FingerGrip; the lead's decision), in place of hand H2d's equal pressing depths; within a finger the phalanges close by least change from the measured posture (judgement). The same table's phalanges over all fingers, distal / middle / proximal / metacarpal head, 45.95 / 23.42 / 19.28 / 11.35 per cent at 45 mm and 50.22 / 21.08 / 16.51 / 12.20 at 50 mm, are reported against, not imposed: pressing each phalanx in them was tried and the middle finger's distal pad cannot press its share beyond a squeeze of about 45 N by its own joint (its pad line turns past the handle; hand-h2f.md section 2). Reported, not used (abstracts, other conditions): amis1987 30, 30, 22, 18 per cent on 31-116 mm cylinders, 17 subjects; radhakrishnan1993 31, 33, 22, 14 per cent on 50-110 mm tubes, 20 subjects; talsania1998 25, 35, 26, 15 per cent on a dynamometer, 50 subjects. Subjects: 24 healthy adults, 12 men and 12 women (four per sex and hand-size cell), 20-43 y, mean 26.6 (4.24); maximal isometric power grip held 5 s on aluminium cylinders 25-50 mm across; 16 FlexiForce sensors on a glove, one under each phalanx and each metacarpal head, reading force normal to the handle; thumb and palm not measured; no SDs of the shares given."
+      },
+      {
         "of": "handle_pad",
         "kind": "chosen",
         "source": "",
@@ -13713,7 +13805,7 @@
         "of": "joints",
         "kind": "measured",
         "source": "andreassen2026data",
-        "note": "Measured (computed). Joint centres (a sphere over each finger metacarpal's head; the two-sphere axes of the PIP, DIP, thumb MCP and IP condyles), axes with their measured tilts, link lengths and bone volumes of three right hands' static CT (andreassen2026data, CC BY 4.0; participant 1 F 39 y, 2 M 38 y, 3 F 29 y), by R22c's methods (tools/research/r22c/r22c_ct_hand.py) in tools/research/hand2/digit_joints.py; the default is the mean of the three hands, and each hand's values are kept in the table with its metadata. The thumb's CMC axes are crisco2015's mean kinematic axes (44 subjects in vivo; FE 63 deg radial of dorsal, elevated 21 deg proximally, through 3.1 mm proximal and 2.1 mm dorsal of the saddle; AA 4 deg ulnar of volar, elevated 25 deg distally, through 9.2 mm distal and 0.6 mm ulnar) laid in each CT trapezium's frame built from its saddle's principal directions (judgement: the patch's centroid stands for the saddle's inflection point); the saddle's own curvature axes are in the table for comparison (R22c section 1.3: they cannot show the axes' skew)."
+        "note": "Measured (computed). Joint centres (a sphere over each finger metacarpal's head; the two-sphere axes of the PIP, DIP, thumb MCP and IP condyles), axes with their measured tilts, link lengths and bone volumes of three right hands' static CT (andreassen2026data, CC BY 4.0; participant 1 F 39 y, 2 M 38 y, 3 F 29 y), by R22c's methods (tools/research/r22c/r22c_ct_hand.py) in tools/research/hand2/digit_joints.py; the default is the mean of the three hands, and each hand's values are kept in the table with its metadata. The thumb's CMC axes are crisco2015's mean kinematic axes (44 subjects in vivo; FE 63 deg radial of dorsal, elevated 21 deg proximally, through 3.1 mm proximal and 2.1 mm dorsal of the saddle; AA 4 deg ulnar of volar, elevated 25 deg distally, through 9.2 mm distal and 0.6 mm ulnar) laid in each CT trapezium's frame built from its saddle's principal directions (judgement: the patch's centroid stands for the saddle's inflection point); the saddle's own curvature axes are in the table for comparison (R22c section 1.3: they cannot show the axes' skew). Hand H2e: the trapezial frame was turned 90 deg about its proximal axis (its x laid along the saddle's concave direction, which halilaj2013 and the ISB put along z, the ridge about which flexion turns); corrected, crisco2015's FE and AA axes lie 34 and 23-25 deg from the CT saddle's own (65 and 78-84 before), flexion carries the metacarpal's head palmarly and ulnarly and abduction palmarly (build report), and the AA axis is laid where crisco2015 gives it, in the trapezial frame at the CMC's neutral."
       },
       {
         "of": "pose",
@@ -13732,6 +13824,12 @@
         "kind": "measured",
         "source": "bk2024",
         "note": "Ranges: the fingers' MCP, PIP and DIP flexion and extension are the mean active ranges of 390 hands (bk2024, full, Table 3); the MCP's radial and ulnar deviation, 20 deg either way, is chosen (no measured range read); the thumb's CMC ranges are the passive ranges at 1 N m (kalshoven2024, full, 10 cadavers: 63.9 deg FE and 67.3 deg AA) halved about the CMC's zero, which hand H2c puts at the ISB's anatomical neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) deg AA from that alignment); the split of each range between its two directions is in that paper's supplement, which could not be read (derived: halved); the thumb's MCP and IP ranges are barakat2013's (full, 100 adults, 62 F and 38 M, 26 (18-37) y, goniometer, zero with the bones in line): MCP flexion 60.0 (5.5), extension 8.1 (4.4); IP flexion 88 (2.3), extension 12 (9.2) deg. Before hand H2c the CMC was zero at the atlas's posture and the MCP and IP ranges were chosen."
+      },
+      {
+        "of": "thumb_cmc_rotation",
+        "kind": "measured",
+        "source": "kalshoven2024",
+        "note": "Measured (kalshoven2024, full, 10 cadaver thumbs, 5 M and 5 F, 44.9 (14.7) y, 6-DOF robot): the passive range at 1 N m, internal rotation 49.0 (18.8) deg and external 34.2 (8.1) deg from the neutral, measured apart, so not halved. The axis is the metacarpal's long axis (principal axis of least inertia of the atlas bone, through its centroid), the ISB's third axis of the first CMC (wu-isb-upper-limb-2005); positive is internal rotation (pronation), as in opposition: the thumbnail, which faces radially at rest, turned towards the palm's side. Hand H2d: the third freedom, so that the thumb can oppose (hand-h2c.md section 3.3: with two axes the pads stayed 26 mm or more apart)."
       }
     ]
   },

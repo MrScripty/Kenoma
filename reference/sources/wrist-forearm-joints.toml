@@ -422,7 +422,7 @@ read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
 licence_class = "open"
-notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.3 Kinematics. Read depth as the reports record it: R18d: full."
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.3 Kinematics. Read depth as the reports record it: R18d: full. Corrected in joint round 17 (its helper re-read the full text, Table 1): the 15.2 % (IQR 11.6-22.8) range over +/-50 degrees of rotation, in 29 dynamic-CT wrists (59 dominant wrists overall, 58 % women, 31 +/- 10 y), is the travel of the ulnar 'epicentre', where the ulna's long axis meets its distal cortex, as a share of the notch's width (positive: the radius displaced dorsally; static neutral -7.5, 50 degrees of pronation -10.0, 50 of supination +0.2, medians), not a contact centre. The 'modified radioulnar line' runs -11.2 to +11.9 % (range 28.6). Ulnar variance changes 1.1 mm over the rotation."
 
 [oonk2023]
 citation = "Oonk JGM et al. (2023). Forearm rotation axis by 4D CT. J Hand Surg Eur 48:466."
@@ -483,3 +483,42 @@ verified = "2026-11-18"
 licence = "closed"
 licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 2.1 Tension and length through rotation and load. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[olerud1988]
+citation = "Olerud C, Kongsholm J, Thuomas KA (1988). The congruence of the distal radioulnar joint. A magnetic resonance imaging study. Acta Orthop Scand 59(2):183-185."
+url = "https://www.actaorthop.org/actao/article/download/22731/26659/71237"
+read = "full"
+verified = "2026-11-28"
+licence = "publisher (open archive)"
+licence_class = "unknown"
+notes = "Joint round 17 (its helper read the full text, a PDF). 10 living wrists (5 M, 5 F, 25-62 y), 0.5 T axial MRI in pronation, neutral and supination. Table 1: the distance from the ulnar head's circle centre to the sigmoid notch's volar border 13.6 +/- 1.5 (pronation), 13.2 +/- 1.7 (neutral), 12.3 +/- 2.1 mm (supination), to its dorsal border 12.7, 13.9 +/- 1.3, 14.9 +/- 1.4 mm: the head lies dorsal in the notch in pronation, volar in supination, 1.3-2.2 mm apart (computed here); the radius glides and rolls. Compared with the model's head on its notch in reports/joint-round17.md."
+
+[gordon2006jb]
+citation = "Gordon KD, Pardo RD, Johnson JA, King GJW, Miller TA (2006). Kinematics of the distal radioulnar joint during active and passive forearm rotation: implications for an instrumented implant. J Biomech 39(7):1335-1341."
+doi = "10.1016/j.jbiomech.2005.03.002"
+url = "https://doi.org/10.1016/j.jbiomech.2005.03.002"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Joint round 17 (abstract, read by its helper): 7 cadaver forearms with an instrumented ulnar head implant in a rotation simulator; the distal radio-ulnar joint's reaction 2-10 N through unresisted active and passive rotation, larger in supination. A lead: used to derive the spread of the model's distal radio-ulnar bone space through rotation that its contact may hold (tools/research/jr17/druj_axis.py), not as an acceptance target."
+
+[chen2013druj]
+citation = "Chen YR, Tang JB (2013). In vivo gliding and contact characteristics of the sigmoid notch and the ulna in forearm rotation. J Hand Surg Am 38(8):1513-1519."
+doi = "10.1016/j.jhsa.2013.04.023"
+url = "https://doi.org/10.1016/j.jhsa.2013.04.023"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Joint round 17 (abstract, read by its helper): 8 living right wrists, CT at neutral and six rotations, contact taken as the shortest bone-to-bone distance. The contact travels 4.7 mm on the notch in pronation and 2.3 mm in supination (7.4 and 9.2 mm on the ulnar head), mostly volar-dorsal, most of it between 30 degrees of pronation and 60 of supination; 1.6 mm distal in pronation, 0.7 mm proximal in supination. A lead for the contact's travel."
+
+[gammon2018]
+citation = "Gammon B, Lalone E, Nishiwaki M, Willing R, Johnson J, King GJW, Athwal GS (2018). Arthrokinematics of the distal radioulnar joint measured using intercartilage distance in an in vitro model. J Hand Surg Am 43(3):283.e1-283.e9."
+doi = "10.1016/j.jhsa.2017.08.010"
+url = "https://doi.org/10.1016/j.jhsa.2017.08.010"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Joint round 17 (abstract, read by its helper): 8 cadaver forearms in a simulator, contact from the inter-cartilage distance. The contact centroid moves volarly with supination by 10.5 +/- 2.6 mm (active) and 8.5 +/- 2.6 mm (passive), and 5.7 +/- 2.4 mm proximally (active); the contact area peaks at 10 degrees of supination and is larger in supination. A lead for the contact's travel and area."

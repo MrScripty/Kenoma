@@ -193,7 +193,7 @@ read = "full"
 verified = "2026-11-19"
 licence = "not stated"
 licence_class = "unknown"
-notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): full (Table 1), read by the round's research helper and not re-read; a 2015 erratum exists, not checked. Details checked against Crossref on 2026-11-19. A 2015 erratum exists and was not checked."
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): full (Table 1), read by the round's research helper and not re-read; a 2015 erratum exists, not checked. Details checked against Crossref on 2026-11-19. A 2015 erratum exists and was not checked. R26a (2026-11-28): Table 1 re-read through page summaries of the PMC text (all ten compartments; FCU and ECU agree with the earlier reading), in reference/measurements/b_liu2014_table1_forearm_compartment_architecture.csv. The 2015 erratum (doi 10.1111/joa.12310, PMC4450949) records the change from 2.2 to 2.7 um normalisation: Table 1 is at 2.7 um, the abstract's numbers at 2.2. Fixation: formalin perfusion through the brachial artery for 4 weeks (page summary; the line-model round 2 reading says formalin-fixed). R26a pools FCR, FCU, ECRB and ECU at n 10."
 
 [friden2004]
 citation = "Fridén J, Lovering RM, Lieber RL (2004). Fiber length variability within the flexor carpi ulnaris and flexor carpi radialis muscles: implications for surgical tendon transfer. The Journal of Hand Surgery 29(5):909-914."

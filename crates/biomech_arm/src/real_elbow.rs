@@ -530,8 +530,15 @@ pub struct ElbowOptions {
     /// The forearm's axial load paths (joint round 9,
     /// [`crate::forearm_paths`]). `None` takes the definition's default
     /// ([`ElbowOptions::default_forearm`]): for the seated elbow
-    /// [`ForearmPaths::PIVOTED_LAX`] (joint round 14), for the atlas one none.
+    /// [`ForearmPaths::PIVOTED_CONTACT`] (joint round 17: joint round 14's
+    /// lax distal radio-ulnar joint with its cartilage contact), for the
+    /// atlas one none.
     pub forearm: Option<ForearmPaths>,
+    /// The olecranon's contact in its fossa, the bony extension stop (joint
+    /// round 17, [`crate::olecranon_stop`]); built for the seated elbow only,
+    /// whose pose its geometry is written in. On by default (joint round
+    /// 17).
+    pub olecranon_stop: bool,
 }
 
 impl ElbowOptions {
@@ -545,11 +552,14 @@ impl ElbowOptions {
     /// 14: the pivot is lax at the distal radio-ulnar joint's measured
     /// stiffness ([`ForearmPaths::PIVOTED_LAX`]), which keeps T4k and
     /// Biewener, brings Markolf's neutral case into its band and T6h to 10 of
-    /// 12 (`reports/joint-round14.md`). The unseated atlas elbow, for which
+    /// 12 (`reports/joint-round14.md`). Joint round 17: with the joint's
+    /// cartilage contact ([`ForearmPaths::PIVOTED_CONTACT`]), which leaves
+    /// every rig's reading as it was (`reports/joint-round17.md`). The
+    /// unseated atlas elbow, for which
     /// the paths' footprints were not placed, gets none.
     pub fn default_forearm(definition: &ElbowDefinition) -> ForearmPaths {
         if definition.seating.is_some() {
-            ForearmPaths::PIVOTED_LAX
+            ForearmPaths::PIVOTED_CONTACT
         } else {
             ForearmPaths::OFF
         }
@@ -571,6 +581,7 @@ impl Default for ElbowOptions {
             radial_play: None,
             rigid_radius: false,
             forearm: None,
+            olecranon_stop: true,
         }
     }
 }
@@ -694,6 +705,12 @@ pub struct ElbowState {
     pub membrane: Vec<(String, BundleState)>,
     /// The radius's distal restraints by name (joint round 11).
     pub restraints: Vec<(String, BundleState)>,
+    /// The distal radio-ulnar joint's cartilage contact (joint round 17),
+    /// the force on the ulna's seat.
+    pub druj_contact: Option<ContactState>,
+    /// The olecranon's contact in its fossa (joint round 17), the force on
+    /// the ulna's tip.
+    pub olecranon: Option<ContactState>,
 }
 
 impl ElbowState {
@@ -721,6 +738,13 @@ pub struct RealElbow {
     /// The distal radio-ulnar joint's spring, when the pivot is lax
     /// ([`ForearmPaths::druj`], joint round 14).
     pub druj: Option<Arc<crate::druj_laxity::DrujSpring>>,
+    /// The distal radio-ulnar joint's cartilage contact, the ulnar head's
+    /// seat on the sigmoid notch ([`ForearmPaths::druj_contact`], joint
+    /// round 17).
+    pub druj_contact: Option<Arc<ContactPair>>,
+    /// The olecranon's contact in its fossa ([`ElbowOptions::olecranon_stop`],
+    /// joint round 17).
+    pub olecranon: Option<Arc<ContactPair>>,
     /// The radio-ulnar complex's axial spring, when the radius slides along
     /// the forearm ([`ForearmPaths::slide`]).
     pub axial: Option<Arc<AxialSpring>>,
@@ -1664,6 +1688,32 @@ impl RealElbow {
             }
             _ => None,
         };
+        // Joint round 17: the distal radio-ulnar joint's cartilage contact.
+        let druj_contact = if forearm.druj_contact {
+            let pair = Arc::new(crate::druj_contact::DrujContactDefinition::atlas()?.pair(
+                (ulna, ulna_origin),
+                (radius, radius_origin),
+                options.damped,
+            ));
+            elements.push(pair.clone());
+            Some(pair)
+        } else {
+            None
+        };
+        // Joint round 17: the olecranon's contact in its fossa.
+        let olecranon = if options.olecranon_stop && elbow.seating.is_some() {
+            let pair = Arc::new(
+                crate::olecranon_stop::OlecranonContactDefinition::atlas()?.pair(
+                    (ulna, ulna_origin),
+                    (humerus, humerus_origin),
+                    options.damped,
+                ),
+            );
+            elements.push(pair.clone());
+            Some(pair)
+        } else {
+            None
+        };
         let (axial, membrane, restraints) = forearm_elements(&arm, &elbow, &forearm)?;
         if let Some(spring) = &axial {
             elements.push(spring.clone());
@@ -1687,6 +1737,8 @@ impl RealElbow {
             radioulnar,
             annular,
             druj,
+            druj_contact,
+            olecranon,
             axial,
             membrane,
             restraints,
@@ -1805,6 +1857,14 @@ impl RealElbow {
                 .iter()
                 .map(|rod| Ok((rod.name.clone(), rod.state(&state)?)))
                 .collect::<Result<_, ElementError>>()?,
+            druj_contact: match &self.druj_contact {
+                Some(pair) => Some(pair.state(&state)?),
+                None => None,
+            },
+            olecranon: match &self.olecranon {
+                Some(pair) => Some(pair.state(&state)?),
+                None => None,
+            },
         })
     }
 

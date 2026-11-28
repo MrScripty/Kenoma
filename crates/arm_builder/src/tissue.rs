@@ -115,6 +115,7 @@ struct TendonReachSpec {
     from_insertion: FootprintNumber,
 }
 
+mod channel_walls;
 mod size;
 mod triceps;
 pub use triceps::Options;
@@ -2292,6 +2293,7 @@ fn build_from(
         bones: obstacles.clone(),
         ties: Vec::new(),
         interfaces: Vec::new(),
+        channel_walls: Vec::new(),
     };
     let atlas_meshes: Vec<TriangleMesh> = surfaces.iter().map(|s| s.mesh.clone()).collect();
     let separated = if source.is_volume() {
@@ -2705,6 +2707,11 @@ fn build_from(
         });
     }
 
+    // Vessels round 4: the deep veins' channel walls, on the volume's bodies.
+    let channel_walls = match source {
+        Surfaces::Volume(file) => channel_walls::of(file, &muscles)?,
+        Surfaces::Atlas => Vec::new(),
+    };
     let definition = TissueDefinition {
         schema: TISSUE_SCHEMA,
         arm: arm.name.clone(),
@@ -2732,6 +2739,7 @@ fn build_from(
         bones: obstacles,
         ties,
         interfaces: Vec::new(),
+        channel_walls,
     };
     // The definition must pass the reader's checks before it is written.
     definition

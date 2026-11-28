@@ -1,0 +1,11 @@
+# Round R26a (2026-11-28): sarcomere-normalised optimal fibre lengths of the forearm muscles
+# (reports/r26a-forearm-fibre-lengths.md).
+
+[abrams2005]
+citation = "Abrams GD, Ward SR, Fridén J, Lieber RL (2005). Pronator teres is an appropriate donor muscle for restoration of wrist and thumb extension. The Journal of Hand Surgery 30(5):1068-1073."
+doi = "10.1016/j.jhsa.2005.04.016"
+url = "https://web.archive.org/web/2023/https://muscle.ucsd.edu/pubs/pdf/Abrams_JHS_2005.pdf"
+read = "full"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Author-laboratory copy (journal copyright), read through the Internet Archive because the laboratory server did not answer. Fresh-frozen upper extremities of 10 cadavers (6 M, 4 F), 79 +/- 3 y, fixed in 10 % formalin for 48-72 h in full elbow extension and supination (Methods p. 1069); fibre bundles with laser-diffraction sarcomere length, normalised to 2.7 um (p. 1069). Table 2 (p. 1071, mean +/- SE of 10 specimens, 6 for the PT ulnar head): PT, its heads, ECRB and EPL mass, muscle length, fibre length, pennation, PCSA and Lf/Lm, in reference/measurements/b_abrams2005_table2_pt_ecrb_epl_architecture.csv. R26a pools its ECRB (6.17 cm) and EPL (5.44 cm) into the model's fibre lengths; its PT (7.02 cm) is reported, not used (PT belongs to the elbow set)."

@@ -49,7 +49,7 @@ read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2006 Elsevier Ltd; copy hosted by the authors' laboratory)"
 licence_class = "closed"
-notes = "Values read from it are in reference/measurements: b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv (Table 2, p. 746); g_holzbaur2007vol_table1_subjects.csv (Table 1, p. 743); g_holzbaur2007vol_text_scaling_values.csv (Abstract; Methods pp. 743-744; Results p. 745; Discussion pp. 746-748). 10 healthy young adults (5 F, 5 M), in-vivo MRI. PCSA here is volume / (measured muscle length / literature ratio of muscle length to optimal fibre length): no pennation factor, no sarcomere-length normalisation. No regression equation of volume on height or mass is printed (only r2 for the five men). Subject ages for F3 and F4 are 30 and 24 here but 24 and 30 in the companion paper's Table 1. The paper disagrees with itself and with its companion (holzbaur2007mom) in two places, checked on the printed page 743 on 2026-11-14 and again on the PDF on 2026-11-15. The Methods sentence gives the subjects as 24-37 years, 158-188 cm and 50-86 kg, while Table 1 on the same page lists subject M3 at 93.0 kg. Table 1 here gives subject F3 as 30 years old and F4 as 24; Table 1 of the companion paper, on the same ten people, gives F3 as 24 and F4 as 30. The tables in reference/measurements are transcribed as printed, each from its own paper. Nothing in the model or the book uses the ages or the range in the text; body masses are taken from the tables."
+notes = "Values read from it are in reference/measurements: b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv (Table 2, p. 746); g_holzbaur2007vol_table1_subjects.csv (Table 1, p. 743); g_holzbaur2007vol_text_scaling_values.csv (Abstract; Methods pp. 743-744; Results p. 745; Discussion pp. 746-748). 10 healthy young adults (5 F, 5 M), in-vivo MRI. PCSA here is volume / (measured muscle length / literature ratio of muscle length to optimal fibre length): no pennation factor, no sarcomere-length normalisation. No regression equation of volume on height or mass is printed (only r2 for the five men). Subject ages for F3 and F4 are 30 and 24 here but 24 and 30 in the companion paper's Table 1. The paper disagrees with itself and with its companion (holzbaur2007mom) in two places, checked on the printed page 743 on 2026-11-14 and again on the PDF on 2026-11-15. The Methods sentence gives the subjects as 24-37 years, 158-188 cm and 50-86 kg, while Table 1 on the same page lists subject M3 at 93.0 kg. Table 1 here gives subject F3 as 30 years old and F4 as 24; Table 1 of the companion paper, on the same ten people, gives F3 as 24 and F4 as 30. The tables in reference/measurements are transcribed as printed, each from its own paper. Nothing in the model or the book uses the ages or the range in the text; body masses are taken from the tables. R26a (2026-11-28): Methods p. 744 and Discussion p. 746 re-read: the PCSA divides each subject's volume by the MRI muscle length times the cadaver literature's ratio of optimal fibre length to muscle length (An 1981, Lieber 1990 and 1992, Jacobson 1992, Murray 2000, Langenderfer 2004), compartment-averaged ratios for FDS, FDP and EDC; 'we used an estimate of fiber length rather than optimal fiber length' because no sarcomere lengths were measured. Mean volume over mean PCSA gives FDS 12.4 and FDP 10.9 cm, longer than every measured normalised series (R26a): the PCSA is not a like-for-like target for the model's."
 
 [holzbaur2007mom]
 citation = "Holzbaur KRS, Delp SL, Gold GE, Murray WM (2007). Moment-generating capacity of upper limb muscles in healthy adults. Journal of Biomechanics 40(11):2442-2449."
@@ -184,22 +184,22 @@ notes = "Abstract only (Europe PMC); OpenAlex reports no open copy and a web sea
 [lieber1990]
 citation = "Lieber RL, Fazeli BM, Botte MJ (1990). Architecture of selected wrist flexor and extensor muscles. Journal of Hand Surgery 15A(2):244-250."
 doi = "10.1016/0363-5023(90)90103-X"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
-verified = "2026-11-13"
+url = "https://web.archive.org/web/20170829063837id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Lieber_JHS_1990.pdf"
+read = "full"
+verified = "2026-11-28"
 licence = "not stated"
 licence_class = "unknown"
-notes = "A lead that was not read; no data table takes a value from it. Primary cadaver architecture of the wrist flexors and extensors (N=5 per Murray 2000 Table 3). Used by Holzbaur 2005 for ECRB, ECU, FCR, FCU; one ECRL row is quoted second-hand in Murray 2000 Table 3."
+notes = "Until R26b a lead that was not read. Primary cadaver architecture of the wrist flexors and extensors (N=5 per Murray 2000 Table 3). Used by Holzbaur 2005 for ECRB, ECU, FCR, FCU; one ECRL row is quoted second-hand in Murray 2000 Table 3. R26a (2026-11-28): still not read (closed; no open copy found by OpenAlex, Semantic Scholar or the Internet Archive). The abstract gives 25 muscles of five kinds, so 5 per muscle. Lieber's fibre lengths are normalised to 2.2 um: murray2000 Table 3's footnote (p. 950) scales 'Lieber (1990, 1992)' by 2.8/2.2, and holzbaur2005's values are 2.7/2.2 of them (ECU 5.07 +/- 0.25 cm, n 5, in liu2014 Table 2, second-hand, gives 6.22 at 2.7 um against holzbaur2005's 6.2). R26a pools holzbaur2005's renormalised FCR, FCU, ECRB and ECU and murray2000's quoted ECRL (9.7 cm at 2.8 um, n 5) at n 5. R26b (research helper, full text, scanned, through the Internet Archive): fixed with the elbow at 90 deg, wrist and forearm neutral, fingers free and flexed (p. 245); Table I (p. 246) FCR fibre length 51.2 +/- 1.9 mm (SEM, n 5) at 2.2 um; sarcomere lengths per muscle not printed; extensor sarcomeres longer than flexor sarcomeres in that posture (p < 0.01, p. 247)."
 
 [lieber1992]
 citation = "Lieber RL, Jacobson MD, Fazeli BM, Abrams RA, Botte MJ (1992). Architecture of selected muscles of the arm and forearm: anatomy and implications for tendon transfer. Journal of Hand Surgery 17A(5):787-798."
 doi = "10.1016/0363-5023(92)90444-T"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
-verified = "2026-11-13"
+url = "https://web.archive.org/web/20170829015919id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Lieber_JHS_1992.pdf"
+read = "full"
+verified = "2026-11-28"
 licence = "not stated"
 licence_class = "unknown"
-notes = "A lead that was not read; no data table takes a value from it. Primary cadaver architecture of arm and forearm muscles (N=8 per Murray 2000 Table 3; a bibliographic index describes 21 forearm muscles). Used by Holzbaur 2005 for the digit flexors/extensors, PL, PQ; brachioradialis and pronator teres rows are quoted second-hand in Murray 2000 Table 3."
+notes = "Until R26b a lead that was not read. Primary cadaver architecture of arm and forearm muscles (N=8 per Murray 2000 Table 3; a bibliographic index describes 21 forearm muscles). Used by Holzbaur 2005 for the digit flexors/extensors, PL, PQ; brachioradialis and pronator teres rows are quoted second-hand in Murray 2000 Table 3. R26a (2026-11-28): still not read (closed). The abstract (PubMed) gives 'twenty-one different forearm muscles (n = 154 total muscles)' and laser-diffraction sarcomere lengths; no n per muscle; murray2000 Table 3 lists N = 8 for brachioradialis and pronator teres. Normalisation 2.2 um per murray2000 Table 3's footnote; holzbaur2005 renormalised to 2.7 um. R26a pools holzbaur2005's values at n 154/21 = 7.33 (derived) and asks for the table (data request). R26b (research helper, full text, scanned, through the Internet Archive): fixed with the elbow at 90 deg, wrist neutral, forearm supinated, fingers free; normalised to 2.2 um. Table I (p. 791): PT fibre length 36 +/- 1.3 mm (SEM, n 8; 36.4 in the text, p. 793), PL 52 +/- 3.1 mm (n 6): reference/measurements/b_lieber1992_table1_pt_pl_fibre_length.csv."
 
 [jacobson1992]
 citation = "Jacobson MD, Raab R, Fazeli BM, Abrams RA, Botte MJ, Lieber RL (1992). Architectural design of the human intrinsic hand muscles. Journal of Hand Surgery 17A(5):804-809."
@@ -209,7 +209,7 @@ read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
 licence_class = "unknown"
-notes = "A lead that was not read; no data table takes a value from it. Used by Holzbaur 2005 for EPB and APL. Citation per Crossref."
+notes = "A lead that was not read; no data table takes a value from it. Used by Holzbaur 2005 for EPB and APL. Citation per Crossref. R26a (2026-11-28): abstract read (PubMed): 20 muscles, 18 intrinsic and 2 thumb extrinsic (by holzbaur2005's footnote, APL and EPB), 180 muscles in all. Its sarcomere length for normalisation is not confirmed, so APL and EPB were not pooled (data request)."
 
 [garner2003]
 citation = "Garner BA, Pandy MG (2003). Estimation of musculotendon properties in the human upper limb. Annals of Biomedical Engineering 31(2):207-220."
@@ -279,7 +279,7 @@ read = "full"
 verified = "2026-11-13"
 licence = "not stated (journal copyright; author-lab hosted copy)"
 licence_class = "closed"
-notes = "Values read from it are in reference/measurements: d_ward2006_table1_digital_flexor_tendons.csv (Table 1, p. 2817); d_multi_tendon_properties.csv (Abstract p. 2815; Discussion p. 2817 (pooled strain at P0)); e_multi_specific_tension.csv (Methods p. 2816 (assumed 22.5 N/cm2)). Fresh-frozen human FDP/FDS tendons loaded to predicted P0 at 37 C. P0 = PCSA x 22.5 N/cm2, so strain at P0 depends on that assumed specific tension. Introduction restates the Loren and Lieber 1995 wrist-tendon strains (FCU 3.68 +/- 0.31 %, ECRL 1.78 +/- 0.14 %). PCSA for FDS digit 5 is printed as 0.41 +/- 0.77 cm2 (SE larger than mean)."
+notes = "Values read from it are in reference/measurements: d_ward2006_table1_digital_flexor_tendons.csv (Table 1, p. 2817); d_multi_tendon_properties.csv (Abstract p. 2815; Discussion p. 2817 (pooled strain at P0)); e_multi_specific_tension.csv (Methods p. 2816 (assumed 22.5 N/cm2)). Fresh-frozen human FDP/FDS tendons loaded to predicted P0 at 37 C. P0 = PCSA x 22.5 N/cm2, so strain at P0 depends on that assumed specific tension. Introduction restates the Loren and Lieber 1995 wrist-tendon strains (FCU 3.68 +/- 0.31 %, ECRL 1.78 +/- 0.14 %). PCSA for FDS digit 5 is printed as 0.41 +/- 0.77 cm2 (SE larger than mean). R26a (2026-11-28): Methods read in the laboratory PDF through the Internet Archive: 'Five fresh-frozen cadaveric specimens' (p. 2815), no sex or age; muscle and fibre length 'normalized to an optimal sarcomere length of 2.5 um (Lieber et al. 1994)' (p. 2816); fibre length is muscle length times the Lf:Lm ratios of Lieber 1992 (p. 2816), not dissected fibres. R26a rescales its FDS and FDP lengths by 2.7/2.5 and pools them at n 5."
 
 [smart2021]
 citation = "Smart RR, O'Connor B, Jakobi JM (2021) Resting tendon cross-sectional area underestimates biceps brachii tendon stress: importance of measuring during a contraction. Front Physiol 12:654231."
@@ -747,6 +747,8 @@ read = "full"
 verified = "2026-11-17"
 licence = "Creative Commons Attribution 4.0 International (stated in the 'View License' text of each package on the downloads page, and in the OpenArm 2.0 readme.txt)"
 licence_class = "open"
+credit_to = "OpenArm on SimTK: L. A. Hallock, Y. Nozik and colleagues (University of California, Berkeley)"
+credit_for = "The OpenArm 2.0 ultrasound volumes of the biceps under load (CC BY 4.0), whose subjects, cross-section profiles and load changes are recorded in the reference data (reference/measurements/f_openarm2_*.csv)."
 notes = "OpenArm 2.0 downloaded by the owner on 2026-11-17 ('OpenArm 2.0-20261117T082914Z-1-001.zip', named like part 001 of a multi-part Google Drive download: Sub3-Sub11 only; Sub1, which has the full hand-cleaned set, and Sub2 are not in it) and unpacked under the git-ignored local/openarm2/; read only by our own scripts (tools/data/openarm/), nothing from it run. Licence confirmed in its readme.txt: CC BY 4.0, cite Nozik, Hallock et al. 2019 (EMBC). Contents: per subject 20 scans (Sub11: 12) = elbow 0, 30, 60, 90 deg x fully supported (fs) and 0, 10, 30, 50 % MVC at the wrist (p0-p5); each a 0.5 mm isotropic ultrasound volume (MetaImage, zlib) in the motion-capture frame (+z up, the arm hanging, so +z is proximal), with a neural-network segmentation of humerus (7) and biceps brachii (52) (NIfTI; labels stored scaled by 52/255) and, for four scans (Sub3-Sub6 at 30 deg fs), a hand-cleaned one. Brachialis and brachioradialis are listed in seg_labels.txt but not segmented. One volume (sub8_0_p1) is corrupt in the release (its header is 0xFF bytes). demographics.csv: age, sex, handedness, MVC (N), arm lengths and circumferences, no height or mass (f_openarm2_subjects.csv). Derived tables, computed by us: f_openarm2_biceps_scans, _profiles (cross-section, thickness, width every 1 % of segmented length), _load_change and _summary. Findings (data-import-2026-11-17.md): network vs hand segmentation Dice 0.92-0.94 for Sub3-5, 0.75 for Sub6; 92 of 172 predicted scans usable; largest cross-section at a median 46 % (IQR 31-62 %) of segmented length, as hallock2018 (46 %); biceps volume scatters 12-17 % (CV) between scans of one subject, so the change under load (peak cross-section +5 +/- 18 % at 50 % MVC, n 11 pairs; volume +0 +/- 23 %, which should be 0) cannot be told from segmentation scatter. The Nozik 2019 paper was not fetched."
 
 [hodges2003]
@@ -1144,6 +1146,8 @@ read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
 licence_class = "open"
+credit_to = "Hong, Kwak and Kim: the open supplement to their 2021 study (PLoS ONE)"
+credit_for = "The radius and ulna volumes of their 2021 CT study of 132 donors and its per-donor supplementary workbook S1 (CC BY 4.0), recorded in the reference data and used to split the forearm's bone mass between radius and ulna."
 notes = "CT of 132 Korean donors (61 women, mean 62 y; 71 men, mean 60 y, 164.14 cm), both sides, from the Catholic Digital Human Library; solid 3D models (Mimics), volumes and lengths in Matlab. Table 1: men radius 45.99 (SD 6.83) and ulna 53.23 (6.89) cm3; women 31.95 (5.99) and 37.30 (6.49). Radius:ulna 0.86 in both sexes (computed here), share of the two bones 0.46. Whether the solid model includes the medullary cavity is not stated; the text and table means differ slightly (both recorded). No left-right difference. Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3). R24a (2026-11-28): the S1 workbook (journal.pone.0258232.s001, 987,799 bytes, CC BY 4.0) holds each donor's radius and ulna length and volume by side; lengths are along the anatomical axis from the most proximal to the most distal point (olecranon tip to ulnar styloid tip; radial head top to radial styloid tip). Per-donor ulna - radius, mean (SD): right M 16.65 (3.11), left M 16.75 (3.43), right F 17.27 (3.35), left F 16.90 (2.78), n 75 M / 57 F by the IDs' sex letters (the text says 71 / 61); r(radius, ulna) 0.95-0.98 (tools/research/r24a/hong2021_difference.py)."
 
 [kitsoulis2010]

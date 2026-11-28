@@ -1,0 +1,98 @@
+## Inputs (atlas frame)
+variance at no correction +2.00 mm; CT -0.65, -1.17, -1.54 (0.5 mm samples, each radius's own shaft axis)
+radius M1 237.5, ulna M1 255.1, difference 17.6 mm; coronoid against the radial head -0.08 mm (R24b's Doornberg rule, seated frame; this script's plate rule -1.06, the plate 0.83 mm beyond the head's top, tilted 2.9 deg; joint round 13's rule -0.23)
+ulnar styloid beyond the dome: atlas 0.44 mm along the ulna's axis (2.08 along the radius's shaft; CT wrists there 1.02, 1.86, 2.91); per mm of the styloid's change: projection +0.789, ulna M1 +0.883, variance +0.813
+olecranon tip to coronoid tip (ulna's axis, R24b's rule): atlas 23.93 mm (olecranon 22.86 beyond the radial head's top, coronoid +1.07)
+directions (RCS x ulnar, y volar, z distal): ulna line [ 0.012 -0.101  0.995], radius shaft [0.011 0.078 0.997], forearm axis [ 0.081 -0.122  0.989], seat radial [-1.    -0.001  0.012], seat volar [-0.     0.995  0.101]
+every candidate starts from /tmp/jr18_built_fit.json
+
+## shorten the ulna + seat the head + olecranon + axis + carpus: misfit 200.6, unknowns 30, AIC 260.6
+   c +3.71, dr +3.43, dv +1.04, o +3.51, ad +1.10, ar -3.91
+
+## Candidates
+candidate | misfit | unknowns | AIC
+joint round 13 (c 1.70, carpus round 1's seat) | 177.6 | - | -
+joint round 15 first solution (c 3.85, jr15 seat) | 102.7 | - | -
+joint round 15's fit (c 3.86, dr 2.31, dv 0.91), these relations | 271.0 | - | -
+shorten the ulna + seat the head + olecranon + axis + carpus | 200.6 | 30 | 260.6
+
+## Chosen by AIC: shorten the ulna + seat the head + olecranon + axis + carpus
+   c +3.711 mm, L +0.000 mm, p +0.000 mm, dr +3.427 mm, dv +1.041 mm, s +0.000 mm, o +3.514 mm, ad +1.099 mm, ar -3.912 mm
+   Scaphoid   moved [-0.08  1.03 -0.06] mm (RCS) from carpus round 1's seat
+   Lunate     moved [-0.72 -0.25 -0.74] mm (RCS) from carpus round 1's seat
+   Triquetrum moved [-0.52 -1.63 -1.54] mm (RCS) from carpus round 1's seat
+   Pisiform   moved [-0.77 -1.51 -2.32] mm (RCS) from carpus round 1's seat
+   Trapezium  moved [1.88 0.85 1.51] mm (RCS) from carpus round 1's seat
+   Trapezoid  moved [ 0.41 -0.84 -0.76] mm (RCS) from carpus round 1's seat
+   Capitate   moved [ 0.33 -0.22 -0.45] mm (RCS) from carpus round 1's seat
+   Hamate     moved [-0.26  2.61  1.  ] mm (RCS) from carpus round 1's seat
+
+## Residuals, in SDs: relation | measured mean (SD) | none | JR13 | JR15 first | JR15 fit | chosen (value)
+Scaphoid on the radius, x | -370.44 (0.50) | +0.0 | +0.0 | -0.1 | +0.0 | -0.2 (-370.52)
+Scaphoid on the radius, y | 362.66 (0.50) | -2.2 | -2.2 | -0.2 | -0.5 | -0.2 (362.57)
+Scaphoid on the radius, z | -682.33 (1.17) | +0.1 | +0.1 | +0.1 | +0.1 | +0.1 (-682.23)
+Lunate on the radius, x | -356.26 (0.53) | +1.8 | +1.8 | +0.9 | +1.0 | +0.4 (-356.03)
+Lunate on the radius, y | 361.56 (1.14) | +0.1 | +0.1 | -0.1 | -0.1 | -0.2 (361.39)
+Lunate on the radius, z | -688.30 (0.50) | +2.6 | +2.6 | +0.9 | +0.9 | +1.1 (-687.76)
+Triquetrum on the radius, x | -345.84 (1.57) | +0.9 | +0.9 | +0.6 | +0.6 | +0.6 (-344.92)
+Triquetrum on the radius, y | 359.69 (1.52) | +1.3 | +1.3 | +0.2 | +0.5 | +0.3 (360.08)
+Triquetrum on the radius, z | -681.89 (0.75) | +1.9 | +1.9 | -0.1 | +0.2 | -0.2 (-682.02)
+Pisiform on the radius, x | -344.57 (2.26) | +0.6 | +0.6 | +0.2 | +0.2 | +0.3 (-343.95)
+Pisiform on the radius, y | 370.73 (1.54) | +1.5 | +1.5 | +0.6 | +0.9 | +0.5 (371.57)
+Pisiform on the radius, z | -679.38 (3.79) | +0.9 | +0.9 | +0.4 | +0.6 | +0.2 (-678.47)
+Trapezium on the radius, x | -379.31 (0.50) | -3.7 | -3.7 | -0.0 | -0.4 | +0.0 (-379.28)
+Trapezium on the radius, y | 366.63 (1.99) | -0.6 | -0.6 | -0.2 | -0.1 | -0.2 (366.32)
+Trapezium on the radius, z | -670.20 (2.25) | -0.8 | -0.8 | -0.1 | -0.2 | -0.1 (-670.46)
+Trapezoid on the radius, x | -372.70 (1.14) | -0.5 | -0.5 | -0.2 | -0.3 | -0.2 (-372.90)
+Trapezoid on the radius, y | 357.00 (1.48) | +0.9 | +0.9 | +0.3 | +0.4 | +0.3 (357.44)
+Trapezoid on the radius, z | -670.81 (2.04) | +0.1 | +0.1 | -0.3 | -0.3 | -0.3 (-671.45)
+Capitate on the radius, x | -361.20 (0.70) | -0.9 | -0.9 | -0.4 | -0.7 | -0.4 (-361.51)
+Capitate on the radius, y | 357.70 (0.96) | -0.0 | -0.0 | -0.2 | -0.0 | -0.3 (357.46)
+Capitate on the radius, z | -673.57 (0.80) | +1.0 | +1.0 | +0.4 | +0.4 | +0.4 (-673.25)
+Hamate on the radius, x | -350.09 (0.72) | +1.0 | +1.0 | +0.6 | +0.7 | +0.7 (-349.60)
+Hamate on the radius, y | 359.38 (1.79) | -1.2 | -1.2 | +0.3 | +0.0 | +0.2 (359.80)
+Hamate on the radius, z | -671.59 (1.29) | -0.1 | -0.1 | +0.7 | +0.6 | +0.7 (-670.69)
+ulnar head on the radius, x | -345.15 (0.50) | +7.6 | +7.6 | +7.5 | +2.9 | +0.7 (-344.82)
+ulnar head on the radius, y | 357.94 (0.50) | -2.9 | -2.6 | -2.2 | -0.4 | -0.1 (357.88)
+ulnar head on the radius, z | -699.94 (1.36) | +3.2 | +2.0 | +0.4 | +0.5 | +0.6 (-699.08)
+lunate on the ulnar head, x | -11.12 (0.86) | -3.3 | -3.3 | -3.8 | -1.1 | -0.1 (-11.21)
+lunate on the ulnar head, y | 3.62 (1.15) | +1.3 | +1.2 | +0.8 | +0.1 | -0.1 (3.51)
+lunate on the ulnar head, z | 11.64 (1.43) | -2.2 | -1.0 | -0.1 | -0.2 | -0.2 (11.32)
+Scaphoid-Lunate space | 1.28 (0.76) | +1.1 | +1.1 | +0.4 | +0.3 | +0.1 (1.40)
+Scaphoid-Trapezium space | 0.59 (0.17) | -1.0 | -1.0 | -0.0 | -0.1 | -0.0 (0.59)
+Scaphoid-Trapezoid space | 0.40 (0.16) | -0.7 | -0.7 | +0.0 | +0.1 | +0.0 (0.40)
+Scaphoid-Capitate space | 0.46 (0.10) | -1.2 | -1.2 | -0.1 | -0.1 | -0.0 (0.45)
+Scaphoid-Radius space | 0.78 (0.15) | -0.9 | -0.9 | -0.1 | -0.2 | -0.0 (0.78)
+Lunate-Triquetrum space | 0.63 (0.13) | +1.0 | +1.0 | -0.0 | -0.0 | -0.0 (0.63)
+Lunate-Capitate space | 0.63 (0.13) | +0.1 | +0.1 | -0.0 | +0.0 | +0.0 (0.63)
+Lunate-Hamate space | 2.33 (1.58) | -0.8 | -0.8 | -0.1 | -0.2 | -0.1 (2.18)
+Lunate-Radius space | 1.15 (0.39) | +0.9 | +0.9 | -1.4 | -1.4 | -1.3 (0.65)
+Lunate-Ulna space | 3.50 (1.35) | -0.3 | +0.9 | +1.8 | +1.5 | +1.4 (5.36)
+Triquetrum-Pisiform space | 0.75 (0.13) | -0.9 | -0.9 | +0.0 | -0.0 | +0.3 (0.79)
+Triquetrum-Capitate space | 3.98 (2.61) | +0.3 | +0.3 | +0.2 | +0.2 | +0.2 (4.57)
+Triquetrum-Hamate space | 0.41 (0.10) | +0.0 | +0.0 | -0.1 | -0.1 | -0.1 (0.40)
+Pisiform-Hamate space | 4.78 (1.19) | +0.5 | +0.5 | -0.5 | +0.1 | -0.3 (4.44)
+Trapezium-Trapezoid space | 0.16 (0.10) | +0.5 | +0.5 | -0.0 | -0.0 | +0.2 (0.18)
+Trapezoid-Capitate space | 0.26 (0.19) | +1.0 | +1.0 | -0.1 | -0.1 | -0.0 (0.25)
+Capitate-Hamate space | 0.18 (0.11) | -1.3 | -1.3 | -0.2 | -0.2 | -0.2 (0.16)
+axis offset dorsal of the ulnar head's centre (matsuki2010) | 1.90 (0.70) | -2.1 | -2.1 | -2.1 | -2.1 | -0.5 (1.52)
+least DRUJ bone space through the range against the cartilage (miyamura2020 + judged head layer) | 1.28 (0.18) | -8.8 | -5.1 | -1.6 | -15.4 | -13.8 (-1.25)
+ulnar variance | -1.12 (1.50) | +2.1 | +1.0 | -0.4 | -0.3 | -0.2 (-1.46)
+ulnar styloid beyond the head's dome, ulna's axis | 2.55 (1.86) | -1.1 | -1.1 | -1.1 | -1.1 | -1.1 (0.44)
+olecranon tip to coronoid tip, ulna's axis | 27.46 (1.52) | -2.3 | -2.3 | -2.3 | -2.3 | -0.0 (27.45)
+ulna minus radius (M1) | 17.20 (3.17) | +0.1 | -0.4 | -1.1 | -1.1 | +0.1 (17.40)
+radius M1 | 240.20 (13.00) | -0.2 | -0.2 | -0.2 | -0.2 | -0.2 (237.49)
+ulna M1 | 257.50 (13.00) | -0.2 | -0.3 | -0.5 | -0.5 | -0.2 (254.89)
+coronoid against the radial head (doornberg2006's rule) | 0.57 (0.74) | -0.9 | -0.9 | -0.9 | -0.9 | -0.9 (-0.08)
+reported, not weighed: distal radio-ulnar space (CT closest surface) | 0.22 (0.10) | none 1.41 mm
+reported, not weighed: distal radio-ulnar space (CT closest surface) | 0.22 (0.10) | built 0.11 mm
+reported, not weighed: distal radio-ulnar space (CT closest surface) | 0.22 (0.10) | chosen -1.13 mm
+DRUJ seat, built: least bone space -1.55 mm, spread 2.37, translation +0.88, axis offset +0.42 dorsal / +0.69 radial; spaces through the range [0.16, 0.19, -0.62, -0.75, -0.84, -1.01, -1.29, -1.38, -1.53, -1.52, -1.43, -1.12, -0.89, -0.6, 0.44, 0.84, 0.47, -1.02]
+DRUJ seat, chosen: least bone space -1.25 mm, spread 8.03, translation +2.78, axis offset +1.52 dorsal / -3.22 radial; spaces through the range [-1.21, -1.23, -1.18, -1.18, -1.09, -1.08, -0.82, -0.59, 0.51, 1.09, 1.82, 2.68, 3.52, 4.64, 5.75, 6.62, 6.8, 6.59]
+
+## Reported, not weighed (no unknown): relation | measured mean (SD) | chosen (value, SD)
+radial styloid beyond the distal rim | 7.23 (1.60) | 8.08 (+0.53 SD); multis-simtk n 9 (R24b); andreassen2026data 6.73 +/- 1.35
+olecranon tip beyond the radial head's top, ulna's axis | 29.78 (1.65) | 26.37 (-2.06 SD); multis-simtk n 9 (R24b)
+coronoid tip beyond the radial head's top, ulna's axis | -2.32 (0.94) | 1.07 (+3.61 SD); multis-simtk n 9 (R24b; rotation-dependent)
+coronoid tip beyond the head's rim plane (R24b's Doornberg rule) | -2.42 (1.12) | -0.08 (+2.09 SD); multis-simtk n 9 (R24b)
+trochlear notch arc | 189.60 (8.70) | 187.28 (-0.27 SD); multis-simtk n 9 (R24b)

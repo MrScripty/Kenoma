@@ -1,0 +1,69 @@
+# Sources for hand round H2f (reports/hand-h2f.md, 2026-11-28): the fingers' measured shares of a power
+# grip, in vivo sizes of the hand's other intrinsic muscles (the size ratio's check), and the thumb CMC's
+# axial rotation. Read by this round's helper (it did not fork); the numbers used were re-read here in the
+# texts it saved. Format: see reference/sources/README.md.
+
+[kong2005grip]
+citation = "Kong YK, Lowe BD (2005). Optimal cylindrical handle diameter for grip force tasks. International Journal of Industrial Ergonomics 35:495-507."
+doi = "10.1016/j.ergon.2004.11.003"
+url = "https://stacks.cdc.gov/view/cdc/197408"
+read = "full"
+verified = "2026-11-28"
+licence = "Elsevier; CDC Stacks copy; numbers cited, no copies"
+licence_class = "closed"
+notes = "24 healthy adults (12 M, 12 F, four per sex and hand-size cell), 20-43 y, mean 26.6 (4.24); maximal isometric grip held 5 s on aluminium cylinders 25, 30, 35, 40, 45 and 50 mm across; a glove with 16 FlexiForce sensors, one under each phalanx and each metacarpal head, reading force normal to the handle; thumb and palm not measured; no SDs of the shares. Table 4 (re-read here): 45 mm total 299.3 N, index 25.22, middle 38.51, ring 24.12, little 12.15 per cent; 50 mm total 247.7 N, 27.05, 35.72, 23.56, 13.67 per cent; phalanges over all fingers, distal / middle / proximal / metacarpal head: 45 mm 45.95 / 23.42 / 19.28 / 11.35, 50 mm 50.22 / 21.08 / 16.51 / 12.20 per cent. Hand H2f: the grip law's finger and phalanx shares on the 48 mm handle (models/arm/spec.toml [hand.grip_shares])."
+
+[radhakrishnan1993]
+citation = "Radhakrishnan S, Nagaravindra M (1993). Analysis of hand forces in health and disease during maximum isometric grasping of cylinders. Medical & Biological Engineering & Computing 31:372-376."
+doi = "10.1007/BF02446690"
+url = "https://doi.org/10.1007/BF02446690"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "20 healthy subjects and patients (leprosy, hemiplegia); all 12 phalangeal forces in one maximal squeeze on tubes 50, 75, 90 and 110 mm across: index, middle, ring, little 31, 33, 22 and 14 per cent, force concentrated on the distal phalanges (abstract). Hand H2f: reported against the grip shares, not used (abstract; larger cylinders)."
+
+[lee2016apb]
+citation = "Lee H, Jee, Park SH, Ahn, Im J, Sohn (2016). Quantitative muscle ultrasonography in carpal tunnel syndrome. Annals of Rehabilitation Medicine 40(6):1048-1056."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5256332/"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY-NC 4.0 (numbers cited, no copies)"
+licence_class = "non-commercial"
+notes = "Helper's reading (full text): 20 controls (10 M, 10 F, 52.7 (14.9) y), B-mode ultrasound 3-12 MHz with a gel standoff at the largest cross-section near mid-metacarpal: abductor pollicis brevis 1.59 (0.22) cm2, thickness 0.59 (0.15) cm; abductor digiti minimi 1.13 (0.28) cm2, 0.95 (0.20) cm (Table 3; the header's mm2 can only be cm2). Hand H2f: the size ratio's check (hand-h2f.md section 1), not a model input. Authors' initials to be completed from the record."
+
+[yi2021thenar]
+citation = "Yi, Jeong, Cho, Kang, Lee, Lee (2021). Prediction of carpal tunnel syndrome using the thenar muscle cross-sectional area by magnetic resonance imaging. Medicine 100:e27536."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8519254/"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY-NC (numbers cited, no copies)"
+licence_class = "non-commercial"
+notes = "Helper's reading (full text): 18 retrospective MRI patients without carpal tunnel syndrome (7 M, 11 F, 42.7 (11.3) y), 1.5 T fat-saturated T2, the whole thenar group's largest cross-section at the first CMC: 296.98 (49.39) mm2, thickness 8.54 (1.45) mm. Hand H2f: the size ratio's check, not a model input. Authors' initials to be completed from the record."
+
+[williamshatala2016]
+citation = "Williams-Hatala EM, Hatala KG, Hiles S, Rabey KN (2016). Morphology of muscle attachment sites in the modern human hand does not reflect muscle architecture. Scientific Reports 6:28353."
+doi = "10.1038/srep28353"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4917838/"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Helper's reading (full text): 23 embalmed cadavers (12 M, 11 F, 77.9 (12) y); the opponens pollicis's enthesis length, 3-D area and breadth on the first metacarpal, given only in figures and correlations; no position along the bone. Hand H2f: the search for the thenar muscles' measured attachments (none usable)."
+
+[wu2009thumb]
+citation = "Wu JZ, An KN, Cutlip RG, Andrew ME, Dong RG (2009). Modeling of the muscle/tendon excursions and moment arms in the thumb using the commercial software AnyBody. Journal of Biomechanics 42:383-388."
+doi = "10.1016/j.jbiomech.2008.11.008"
+url = "https://stacks.cdc.gov/view/cdc/187061"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Helper's reading (full text): the thumb CMC as a two-freedom universal joint; Table 1 gives normalised 3-D tendon points at the CMC from an1979, adjusted by hand to match smutz1998. No axial rotation. Hand H2f: the helper's cross-products about the first metacarpal's long axis on those points gave FPB -11.8 and opponens +7.1 mm, opposite signs for two pronators; the frame and centre are not defined well enough to use (not a model input)."
+
+[wohlman2013]
+citation = "Wohlman SJ, Murray WM (2013). Bridging the gap between cadaveric and in vivo experiments: a biomechanical model evaluating thumb-tip endpoint forces. Journal of Biomechanics 46:1014-1020."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3627365/"
+read = "registry"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "unknown"
+notes = "Helper's reading (full text, through a summary): a thumb model with two CMC freedoms (flexion-extension, abduction-adduction); the intrinsics' paths fitted to cadaver endpoint forces. No axial moment arms. Hand H2f: checked for measured thumb levers about the CMC's axial rotation (none)."

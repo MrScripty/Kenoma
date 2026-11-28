@@ -997,6 +997,8 @@ read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
 licence_class = "open"
+credit_to = "Kolz, Henninger and colleagues: the open data set of their 2021 shoulder study, on Zenodo"
+credit_for = "The biplane-fluoroscopy shoulder poses and landmarks of 20 people (Zenodo, DOI 10.5281/zenodo.4289456, CC BY 4.0), re-expressed for the resting orientation of the arm model's shoulder blade."
 notes = "Proposed in reports/r14m-joint-geometry.md and reused by R18c (consolidated 2026-11-18). Listed in reports/r18c-shoulder-joints.md (Sources) without a section citing it by id. Read depth as the reports record it: R14m: full (pose and landmark CSVs, README, demographics; STL meshes not read)."
 
 [yoshida2023]

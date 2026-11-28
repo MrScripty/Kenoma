@@ -27,9 +27,12 @@ use std::error::Error;
 
 use biomech::model::Tendon;
 use biomech::task::minimum_jerk;
+use biomech_arm::nerves::ground::reference_surfaces;
 use biomech_arm::nerves::{
-    Bed, BedCondition, BedLine, NerveFile, NerveLaw, NerveSet, NerveState, ATLAS_NERVES_JSON,
+    Bed, BedCondition, BedLine, NerveFile, NerveLaw, NerveSet, NerveState, TissueBinding,
+    ATLAS_NERVES_JSON,
 };
+use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_recording::Recording;
 use biomech_arm::Arm;
 use common::TestResult;
@@ -352,28 +355,37 @@ fn median_forearm_strain_with_wrist_extension() -> TestResult {
 
 // ------------------------------------------------------------------ cadaver comparisons
 
+/// The station of the ulnar line where `mihata2025`'s specimens are taken to
+/// have been cut (judgement): "upper extremities from the scapula to the
+/// fingers" keep the cords, which lie lateral to the first rib behind the
+/// coracoid process, and not the roots and trunks medial to it.
+const MIHATA_CUT: &str = "medial cord";
+
 #[test]
 fn ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion() -> TestResult {
-    // mihata2025 (full; methods re-read for round 2 from PMC12151652): the
-    // segment from the arcade of Struthers to the cubital tunnel's entrance,
-    // 7 fresh-frozen "upper extremities from the scapula to the fingers"
-    // (2 F 5 M, 66 y), the scapula screwed to a plate at 60° of glenohumeral
-    // abduction in the scapular plane, forearm supinated, from extension to
-    // 90°: strain change 9.3 ± 1.0 % (SEM), i.e. SD 2.6 %. Cadaver bed
-    // (R23a 3.4). Round 1's frictionless line gave 2.05 %.
+    // mihata2025 (full; methods re-read for rounds 2 and 3 from
+    // PMC12151652): the segment from the arcade of Struthers to the cubital
+    // tunnel's entrance, 7 fresh-frozen "upper extremities from the scapula
+    // to the fingers" (2 F 5 M, 66.4 ± 1.6 y SEM), the scapula screwed to a
+    // plate at 60° of glenohumeral abduction in the scapular plane and the
+    // humerus by two screws through its midshaft, forearm supinated, elbow
+    // from extension to 90°: strain change 9.3 ± 1.0 % (SEM), i.e. SD 2.6 %.
+    // Cadaver bed (R23a 3.4).
     //
-    // Like for like: the specimens ended at the scapula, so their ulnar
-    // nerves had no spinal root to pull against, and the fixed 60° of
-    // abduction could not tension them. The model's line is tied at its C8
-    // root, and abducting its shoulder lengthens only the spans that cross
-    // the shoulder, tensioning the whole nerve (3.1 N before the elbow
-    // moves, against 0.11 N at rest) in a way the specimen could not be.
-    // The elbow's bed is the same at any shoulder angle (its stations are on
-    // the humerus and ulna). So the motion is run with the shoulder at the
-    // reference pose, where the root adds no tension; the shoulder-60°
-    // value is printed beside it.
+    // Like for like (round 3, replacing round 2's run with the shoulder at
+    // rest and the root tied): the specimen's condition is built. Its ulnar
+    // nerve had no spinal root: the line is cut at the medial cord
+    // (`MIHATA_CUT`, judged; the methods do not say where the plexus was
+    // cut) and starts there free, so the nerve's cut end carries no tension
+    // and retracts against its bed when cut (in the reference pose). The
+    // shoulder is then set to 60° of abduction, as the specimen was mounted,
+    // and the elbow moved from 0° to 90°. Round 2's two runs, with the root
+    // tied, are printed beside it.
     let arm = arm()?;
-    let nerves = NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver);
+    let file = NerveFile::atlas()?;
+    let cut = |at: &str| -> Found<NerveSet> {
+        Ok(NerveSet::on(&arm, &file.cut_at("ulnar", at)?)?.in_condition(BedCondition::Cadaver))
+    };
     let segment = |states: &[NerveState]| {
         segment_strain(
             states,
@@ -382,29 +394,58 @@ fn ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion() -> TestResul
             "cubital tunnel (Osborne's band)",
         )
     };
-    let states = follow(
-        &nerves,
+    let shoulder = ("shoulder_abduction", 60.0);
+    let specimen = [
+        &[][..],
+        &[shoulder, ("elbow_flexion", 0.0)][..],
+        &[shoulder, ("elbow_flexion", 90.0)][..],
+    ];
+    let nerves = cut(MIHATA_CUT)?;
+    let states = follow(&nerves, &arm, &specimen)?;
+    let change = segment(&states[1..])?;
+    let tension = |s: &NerveState| s.line("ulnar").and_then(|l| l.tension).unwrap_or(0.0);
+    // Round 2's runs: root tied, shoulder at rest and at 60°.
+    let tied = NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver);
+    let at_rest = follow(
+        &tied,
         &arm,
         &[&[("elbow_flexion", 0.0)], &[("elbow_flexion", 90.0)]],
     )?;
-    let change = segment(&states)?;
-    let shoulder = ("shoulder_abduction", 60.0);
-    let abducted = follow(
-        &nerves,
+    let tied_60 = follow(&tied, &arm, &specimen[1..])?;
+    // Where the cut lies matters little: cut instead at the upper arm.
+    let upper = follow(
+        &cut("medial to the brachial artery, upper arm")?,
         &arm,
-        &[
-            &[shoulder, ("elbow_flexion", 0.0)],
-            &[shoulder, ("elbow_flexion", 90.0)],
-        ],
+        &specimen,
     )?;
-    let start = |s: &[NerveState]| s[0].line("ulnar").and_then(|l| l.tension).unwrap_or(0.0);
+    // The methods also say the nerve was exposed along the septum from 3 cm
+    // proximal to the arcade of Struthers to the cubital tunnel ("leaving
+    // the epineurium intact"); whether its bed there was opened is not said.
+    // With no bed over that stretch (the opened-bed mechanism), printed.
+    let struthers = nerves
+        .station_arc("ulnar", "arcade of Struthers")
+        .ok_or("no Struthers")?;
+    let tunnel = nerves
+        .station_arc("ulnar", "cubital tunnel (Osborne's band)")
+        .ok_or("no tunnel")?;
+    let exposed = follow(
+        &cut(MIHATA_CUT)?.opened("ulnar", struthers - 0.03, tunnel)?,
+        &arm,
+        &specimen,
+    )?;
     println!(
-        "ulnar strain, Struthers → cubital tunnel, elbow 0° → 90°, cadaver: {change:+.2} % \
-         (mihata2025: +9.3 ± 2.6 SD; R23a 1-D: 7.29); with the model's shoulder abducted 60° \
-         against its root tie {:+.2} % (tension at the start {:.2} N, against {:.2} N at rest)",
-        segment(&abducted)?,
-        start(&abducted),
-        start(&states)
+        "ulnar strain, Struthers → cubital tunnel, elbow 0° → 90°, cadaver, root cut at the \
+         {MIHATA_CUT}, shoulder 60°: {change:+.2} % (mihata2025: +9.3 ± 2.6 SD); tension at the \
+         start {:.3} N. Cut at the upper arm instead: {:+.2} %. With no bed over the exposed \
+         stretch (3 cm above Struthers to the tunnel): {:+.2} %. Round 2, root tied: shoulder at \
+         rest {:+.2} % ({:.3} N at the start), shoulder 60° {:+.2} % ({:.2} N)",
+        tension(&states[1]),
+        segment(&upper[1..])?,
+        segment(&exposed[1..])?,
+        segment(&at_rest)?,
+        tension(&at_rest[0]),
+        segment(&tied_60)?,
+        tension(&tied_60[0]),
     );
     assert!((change - 9.3).abs() <= 2.6, "{change:.2} %");
     Ok(())
@@ -556,7 +597,13 @@ fn reported_comparisons_without_a_spread() -> TestResult {
     );
     // The Wright series marked the nerves in dissected arms, so their beds
     // were opened; each is printed in the cadaver bed and frictionless
-    // (round 1).
+    // (round 1). Round 3 split the cadaver condition: intact specimens
+    // (mihata2025, novak2012) keep the cadaver bed, and a dissected
+    // specimen's opened stretch has no bed (`NerveSet::opened`). How much of
+    // each Wright specimen was opened is not in the abstracts, and the full
+    // texts are not to hand (none in local/ or the registry, 2026-11-28),
+    // so these stay printed references: frictionless is the bound for a
+    // nerve opened along its whole length.
     let free = NerveSet::atlas(&arm)?.with_bed(Bed::FRICTIONLESS);
     println!(
         "median at the wrist, 60° extension → 65° flexion, cadaver: {:.2} mm against the radius, \
@@ -603,7 +650,11 @@ fn reported_comparisons_without_a_spread() -> TestResult {
     // dilley2007 (abstract, living): the ulnar nerve moved 0.7 ± 0.2 mm in
     // the forearm (n 4) with 90° of elbow flexion, "remarkably little": it
     // straightens instead. The model has no waviness, so it slides (R23a
-    // 3.3); printed to keep the disagreement in view.
+    // 3.3); printed to keep the disagreement in view. Round 3: no measured
+    // undulation of the living ulnar nerve (amplitude, wavelength, or the
+    // bed lengthening taken up before it slides) was found; dilley2007's
+    // abstract says it measured the upper-arm folding but gives no numbers,
+    // so the waviness waits for its full text.
     println!(
         "ulnar in the forearm, elbow 0° → 90°, living: {:.2} mm at the FCU heads (dilley2007: \
          0.7 ± 0.2; the living nerve straightens, the model has no waviness)",
@@ -1046,10 +1097,13 @@ fn gravity_moment(arm: &Arm) -> Result<f64, Box<dyn Error>> {
     Ok(((skeleton.potential_energy(&up)? - skeleton.potential_energy(&down)?) / (2.0 * h)).abs())
 }
 
-/// One motion: its name and its poses.
+/// One motion: its name and its poses, and whether it has tissue states
+/// (then the bed's ground moves with the tissue, the default for such a
+/// motion since nerves round 3).
 struct Motion {
     name: &'static str,
     poses: Vec<DVector<f64>>,
+    tissue: bool,
 }
 
 /// The committed motions: the recorded tissue curl (every frame), and the
@@ -1068,7 +1122,7 @@ fn committed_motions(arm: &Arm) -> Result<Vec<Motion>, Box<dyn Error>> {
         .coordinate("elbow_flexion")
         .ok_or("the arm has no elbow")?;
     let mut motions = vec![Motion {
-        name: "tissue curl, recorded (2 kg, 20° → 110°)",
+        name: "tissue curl, recorded (2 kg, 20° → 110°), ground moving with the tissue",
         poses: recording
             .frames
             .iter()
@@ -1078,6 +1132,7 @@ fn committed_motions(arm: &Arm) -> Result<Vec<Motion>, Box<dyn Error>> {
                 q
             })
             .collect(),
+        tissue: true,
     }];
     let along = |set: &[(&'static str, f64, f64)]| -> Found<Vec<DVector<f64>>> {
         (0..=50)
@@ -1094,6 +1149,7 @@ fn committed_motions(arm: &Arm) -> Result<Vec<Motion>, Box<dyn Error>> {
     motions.push(Motion {
         name: "line curl (2 kg, 20° → 110°)",
         poses: along(&[("elbow_flexion", 20.0, 110.0)])?,
+        tissue: false,
     });
     motions.push(Motion {
         name: "wrist 40° extension → 40° flexion (elbow 90°, 2 kg)",
@@ -1101,6 +1157,7 @@ fn committed_motions(arm: &Arm) -> Result<Vec<Motion>, Box<dyn Error>> {
             ("elbow_flexion", 90.0, 90.0),
             ("wrist_flexion", -40.0, 40.0),
         ])?,
+        tissue: false,
     });
     motions.push(Motion {
         name: "wrist 40° flexion → 40° extension (elbow 90°, 2 kg)",
@@ -1108,6 +1165,7 @@ fn committed_motions(arm: &Arm) -> Result<Vec<Motion>, Box<dyn Error>> {
             ("elbow_flexion", 90.0, 90.0),
             ("wrist_flexion", 40.0, -40.0),
         ])?,
+        tissue: false,
     });
     motions.push(Motion {
         name: "wrist 15° radial → 25° ulnar deviation (elbow 90°, 2 kg)",
@@ -1115,6 +1173,7 @@ fn committed_motions(arm: &Arm) -> Result<Vec<Motion>, Box<dyn Error>> {
             ("elbow_flexion", 90.0, 90.0),
             ("wrist_deviation", -15.0, 25.0),
         ])?,
+        tissue: false,
     });
     Ok(motions)
 }
@@ -1148,14 +1207,21 @@ fn the_nerves_on_the_committed_motions() -> TestResult {
         ),
     ];
     let mut largest_share: f64 = 0.0;
+    let recording = Recording::from_bytes(RECORDED_CURL)?;
+    let tissue = TissueDefinition::atlas()?;
     for motion in committed_motions(&arm)? {
         println!("\n{} ({} poses)", motion.name, motion.poses.len());
-        let mut followed = nerves.motion();
-        let states: Vec<NerveState> = motion
-            .poses
-            .iter()
-            .map(|q| followed.move_to(&arm, q))
-            .collect::<Result<_, _>>()?;
+        let states: Vec<NerveState> = if motion.tissue {
+            nerves.follow_recording(&arm, &recording, &tissue)?
+        } else {
+            let mut followed = nerves.motion();
+            motion
+                .poses
+                .iter()
+                .map(|q| followed.move_to(&arm, q))
+                .collect::<Result<_, _>>()?
+        };
+        assert_eq!(states.len(), motion.poses.len());
         let first = &states[0];
         for (i, line) in first.lines.iter().enumerate() {
             let beyond: Vec<f64> = states
@@ -1225,5 +1291,177 @@ fn the_nerves_on_the_committed_motions() -> TestResult {
         100.0 * largest_share
     );
     assert!(largest_share < 0.03, "{:.2} %", 100.0 * largest_share);
+    Ok(())
+}
+
+/// The tunnels and sites whose excursions are compared on the recorded curl.
+const CURL_SITES: [(&str, &str); 8] = [
+    ("ulnar", "arcade of Struthers"),
+    ("ulnar", "cubital tunnel (Osborne's band)"),
+    ("ulnar", "between the heads of flexor carpi ulnaris"),
+    (
+        "median",
+        "medial bicipital groove, with the brachial artery",
+    ),
+    ("median", "between the heads of pronator teres"),
+    ("median", "arch of flexor digitorum superficialis"),
+    ("median", "carpal tunnel, proximal"),
+    ("posterior_interosseous", "arcade of Frohse"),
+];
+
+/// A motion's summary: for each line its largest local strain beyond in
+/// situ (%) and largest moment about any joint (N·m); and each of
+/// `CURL_SITES`' travel from the first frame to the last (mm).
+type CurlSummary = (Vec<(String, f64, f64)>, Vec<f64>);
+
+fn curl_summary(states: &[NerveState]) -> Found<CurlSummary> {
+    let first = states.first().ok_or("no frames")?;
+    let last = states.last().ok_or("no frames")?;
+    let lines = first
+        .lines
+        .iter()
+        .enumerate()
+        .map(|(i, line)| {
+            let peak = states
+                .iter()
+                .map(|s| s.lines[i].peak_strain_beyond_in_situ)
+                .fold(f64::MIN, f64::max);
+            let moment = states
+                .iter()
+                .filter_map(|s| s.lines[i].moments.as_ref())
+                .map(|m| m.amax())
+                .fold(0.0, f64::max);
+            (line.name.clone(), 100.0 * peak, moment)
+        })
+        .collect();
+    let travel = CURL_SITES
+        .iter()
+        .map(|(line, station)| {
+            Ok(1e3 * (excursion(last, line, station)? - excursion(first, line, station)?))
+        })
+        .collect::<Found<_>>()?;
+    Ok((lines, travel))
+}
+
+#[test]
+fn the_bed_moves_with_the_tissue_on_the_recorded_curl() -> TestResult {
+    // Nerves round 3: on a motion with tissue states (the recorded tissue
+    // curl, 2 kg, 20° → 110°), the bed's ground moves with the tissue round
+    // the nerve: each node the bed grips is bound in the atlas pose to the
+    // surface points of the bodies within the nerve's radius plus 2.5 mm
+    // (the deep veins' wall rule), and its ground moves by their mean
+    // displacement along the nerve. Nodes with no body near (the plexus,
+    // the distal forearm, the hand) keep the bones' frames. This is the
+    // default for a recording (`NerveSet::follow_recording`); here it is
+    // compared with the bone-carried bed of rounds 1 and 2. The measured
+    // comparisons (tomazin2026, dilley2003, mihata2025, novak2012, ...) are
+    // set motions with no tissue states, so they stay on the bones' frames.
+    let arm = arm()?;
+    let nerves = NerveSet::atlas(&arm)?;
+    let recording = Recording::from_bytes(RECORDED_CURL)?;
+    let tissue = TissueDefinition::atlas()?;
+    let surfaces = reference_surfaces(&tissue, &recording)?;
+    let binding = TissueBinding::new(&nerves, &arm, &surfaces)?;
+    for (line, gripped, bound) in binding.counts() {
+        println!("{line:24} {bound:4} of {gripped:4} gripped nodes have tissue within reach");
+    }
+    for line in ["median", "ulnar", "radial", "musculocutaneous"] {
+        let (_, _, bound) = binding
+            .counts()
+            .iter()
+            .find(|(name, _, _)| name == line)
+            .ok_or("no line")?;
+        assert!(*bound > 0, "{line}: no node has tissue near");
+    }
+    let largest = recording
+        .frames
+        .iter()
+        .map(|f| Ok(binding.motion(&f.surfaces)?.largest()))
+        .collect::<Found<Vec<f64>>>()?
+        .into_iter()
+        .fold(0.0, f64::max);
+    println!(
+        "largest tissue displacement at a bound node (with the bones' motion): {:.2} mm",
+        1e3 * largest
+    );
+    // How far the tissue moves along each bed against the bone-carried bed.
+    let mut range: Vec<(String, f64, f64)> = Vec::new();
+    let mut motion = nerves.motion();
+    for (q, frame) in NerveSet::recording_poses(&arm, &recording)?
+        .iter()
+        .zip(&recording.frames)
+    {
+        motion.move_with_tissue(&arm, q, &binding.motion(&frame.surfaces)?)?;
+        let now = motion.ground_offsets().ok_or("no ground offsets")?;
+        if range.is_empty() {
+            range = now;
+        } else {
+            for (r, (_, low, high)) in range.iter_mut().zip(now) {
+                r.1 = r.1.min(low);
+                r.2 = r.2.max(high);
+            }
+        }
+    }
+    for (line, low, high) in &range {
+        println!(
+            "{line:24} ground offset over the curl {:+.2} to {:+.2} mm",
+            1e3 * low,
+            1e3 * high
+        );
+    }
+    // In the atlas shape and pose the ground is the bone-carried bed: the
+    // state is the reference state.
+    let rest = nerves.motion().move_with_tissue(
+        &arm,
+        &arm.reference_pose(),
+        &binding.motion(&surfaces)?,
+    )?;
+    assert_eq!(rest, nerves.state(&arm, &arm.reference_pose())?);
+    // A frictionless bed has no ground to drag by: the tissue changes nothing.
+    let free = NerveSet::atlas(&arm)?.with_bed(Bed::FRICTIONLESS);
+    let (a, b) = (
+        curl_summary(&free.follow_recording(&arm, &recording, &tissue)?)?,
+        curl_summary(&free.follow_recording_on_bones(&arm, &recording)?)?,
+    );
+    for (x, y) in a.1.iter().zip(&b.1) {
+        assert!((x - y).abs() < 1e-9, "{x} {y}");
+    }
+    // The living bed (the default), and the cadaver bed as a sensitivity of
+    // the mechanism only (the recording is of a living arm's model).
+    for (name, set) in [
+        ("living", NerveSet::atlas(&arm)?),
+        (
+            "cadaver (sensitivity only)",
+            NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver),
+        ),
+    ] {
+        let with = curl_summary(&set.follow_recording(&arm, &recording, &tissue)?)?;
+        let bones = curl_summary(&set.follow_recording_on_bones(&arm, &recording)?)?;
+        println!("\n{name} bed, recorded curl: tissue ground against bone frames");
+        for ((line, p, m), (_, p0, m0)) in with.0.iter().zip(&bones.0) {
+            println!(
+                "  {line:24} local peak strain beyond in situ {p:+.3} % (bones {p0:+.3}); largest \
+                 moment {m:.4} N·m (bones {m0:.4})"
+            );
+        }
+        for (((line, station), t), t0) in CURL_SITES.iter().zip(&with.1).zip(&bones.1) {
+            println!(
+                "  excursion {line} at {station}: {t:+.3} mm start to end (bones {t0:+.3}; \
+                 change {:+.3})",
+                t - t0
+            );
+        }
+        if name == "living" {
+            let changed = with
+                .1
+                .iter()
+                .zip(&bones.1)
+                .fold(0.0, |a: f64, (x, y)| a.max((x - y).abs()));
+            assert!(
+                changed > 1e-4,
+                "the tissue ground changed nothing: {changed} mm"
+            );
+        }
+    }
     Ok(())
 }

@@ -10,8 +10,11 @@
 //! trapezium about two axes that do not meet (the CMC: flexion in the
 //! trapezium, then abduction in the metacarpal's base, laid on the bones
 //! from `crisco2015`'s mean kinematic axes), carried by a massless link
-//! between them; its proximal phalanx on the MCP (flexion, then abduction)
-//! and its distal phalanx on the IP. That is 4 × 4 + 5 = 21 coordinates.
+//! between them, and, since hand H2d, rotates about its own long axis
+//! (the ISB's third CMC axis; internal rotation, pronation, positive),
+//! carried by a second massless link, so that the thumb can oppose; its
+//! proximal phalanx on the MCP (flexion, then abduction) and its distal
+//! phalanx on the IP. That is 4 × 4 + 6 = 22 coordinates.
 //! Geometry, lengths and axes are the mean of three CT hands
 //! (`andreassen2026data`), scaled to the atlas hand by its third
 //! metacarpal and laid on the atlas metacarpals by the builder
@@ -41,17 +44,24 @@ use std::sync::Arc;
 use nalgebra::{Matrix3, Vector3, Vector6};
 use serde::{Deserialize, Serialize};
 
-use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
+use biomech::joint::{
+    ligament::LigamentBundle, ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState,
+};
+use biomech::ligament::LigamentLaw;
 use biomech::model::Tendon;
 
 use crate::definition::{
     ArmDefinition, BodyDefinition, LandmarkDefinition, MuscleDefinition, PathPartDefinition,
     PointDefinition, Provenance, WrapDefinition,
 };
+use crate::real_elbow::LigamentDefinition;
 use crate::{Arm, ArmError};
 
 pub mod handle;
-pub use handle::{grip_pose, Handle, HandleContacts, PhalanxContact};
+pub use handle::{
+    contact_shares, grip_pose, held_in_hand, FingerGrip, Handle, HandleContacts, HeldInHand,
+    PhalanxContact, CONTACT_REACH,
+};
 
 /// The four fingers, from the radial side.
 pub const FINGERS: [&str; 4] = ["index", "middle", "ring", "little"];
@@ -61,9 +71,11 @@ pub fn phalanx(finger: &str, bone: &str) -> String {
     format!("{finger}_{bone}")
 }
 
-/// The thumb's bodies: the massless link between the CMC's two axes, the
-/// metacarpal and the two phalanges.
+/// The thumb's bodies: the massless links between the CMC's three axes
+/// (flexion, then abduction, then, since hand H2d, the metacarpal's axial
+/// rotation), the metacarpal and the two phalanges.
 pub const THUMB_CMC: &str = "thumb_cmc";
+pub const THUMB_CMC_ABDUCTED: &str = "thumb_cmc_abducted";
 pub const THUMB_METACARPAL: &str = "thumb_metacarpal";
 pub const THUMB_PROXIMAL: &str = "thumb_proximal";
 pub const THUMB_DISTAL: &str = "thumb_distal";
@@ -94,6 +106,11 @@ pub struct HandDefinition {
     /// grasp's handle (hand H2c; derived from a published table).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub grip_posture: Option<GripPosture>,
+    /// The digits' ligaments as bundles between the bones (hand H2d: the
+    /// finger MCP collateral ligaments), added as force elements whenever
+    /// the digits are present.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ligaments: Vec<LigamentDefinition>,
     pub provenance: Vec<Provenance>,
 }
 
@@ -114,6 +131,13 @@ pub struct GripFinger {
     pub mcp_flexion: f64,
     pub pip_flexion: f64,
     pub dip_flexion: f64,
+    /// Its measured share of the four fingers' summed normal force on the
+    /// handle in a maximal power grip (hand H2f; interpolated to the
+    /// handle's diameter by the builder), which the grip law's steering
+    /// presses it with ([`handle::FingerGrip`]). `None`: equal depths at
+    /// every contact, as before hand H2f.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub share: Option<f64>,
 }
 
 /// One long tendon to a digit: a muscle of the arm, or a share of one.
@@ -156,8 +180,24 @@ pub struct HandMuscle {
 pub struct JointMomentDefinition {
     pub coordinate: String,
     pub law: PassiveLaw,
+    /// Other coordinates the law's rest follows (hand H2d: the thumb CMC's
+    /// axial rotation coupled to its flexion and abduction, `crisco2015`):
+    /// the law is of `q − Σ slope · q_other`, so that its energy, and the
+    /// moment it puts on each coupled coordinate (`−slope` times its own),
+    /// stay consistent.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub coupled: Vec<Coupling>,
     pub source: String,
     pub note: String,
+}
+
+/// One coordinate a joint moment's rest follows ([`JointMomentDefinition`]).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Coupling {
+    pub coordinate: String,
+    /// Radians of rest per radian of the coupled coordinate.
+    pub slope: f64,
 }
 
 /// How a joint's passive moment depends on its coordinate. Positive moments
@@ -177,6 +217,21 @@ pub enum PassiveLaw {
         low: f64,
         high: f64,
         wall: f64,
+    },
+    /// As [`PassiveLaw::Linear`], with a stiffness and a wall of its own on
+    /// each side of the rest (hand H2d: the thumb CMC's axial rotation,
+    /// whose internal and external stiffness and range were measured
+    /// apart, `kalshoven2024`): τ = −below (q − rest) under the rest and
+    /// −above (q − rest) over it; beyond `low` a wall of `wall_below` N·m/rad
+    /// more, beyond `high` one of `wall_above`.
+    TwoSided {
+        rest: f64,
+        below: f64,
+        above: f64,
+        low: f64,
+        high: f64,
+        wall_below: f64,
+        wall_above: f64,
     },
 }
 
@@ -200,6 +255,19 @@ impl PassiveLaw {
                 high,
                 wall,
             } => -stiffness * (q - rest) - wall * (q - high).max(0.0) + wall * (low - q).max(0.0),
+            PassiveLaw::TwoSided {
+                rest,
+                below,
+                above,
+                low,
+                high,
+                wall_below,
+                wall_above,
+            } => {
+                let side = if q < *rest { below } else { above };
+                -side * (q - rest) - wall_above * (q - high).max(0.0)
+                    + wall_below * (low - q).max(0.0)
+            }
         }
     }
 
@@ -230,6 +298,20 @@ impl PassiveLaw {
                 0.5 * stiffness * (q - rest).powi(2)
                     + 0.5 * wall * ((q - high).max(0.0).powi(2) + (low - q).max(0.0).powi(2))
             }
+            PassiveLaw::TwoSided {
+                rest,
+                below,
+                above,
+                low,
+                high,
+                wall_below,
+                wall_above,
+            } => {
+                let side = if q < *rest { below } else { above };
+                0.5 * side * (q - rest).powi(2)
+                    + 0.5 * wall_above * (q - high).max(0.0).powi(2)
+                    + 0.5 * wall_below * (low - q).max(0.0).powi(2)
+            }
         }
     }
 }
@@ -244,6 +326,20 @@ pub struct JointMoment {
     link: usize,
     parent: usize,
     law: PassiveLaw,
+    /// The coordinates the rest follows, each free (its index and links) or
+    /// held (its fixed angle), with its slope.
+    coupled: Vec<(Coupled, f64)>,
+}
+
+/// A coupled coordinate of a [`JointMoment`].
+#[derive(Clone, Copy, Debug)]
+enum Coupled {
+    Free {
+        coordinate: usize,
+        link: usize,
+        parent: usize,
+    },
+    Held(f64),
 }
 
 impl JointMoment {
@@ -254,6 +350,56 @@ impl JointMoment {
     pub fn law(&self) -> &PassiveLaw {
         &self.law
     }
+
+    /// The law's argument in pose `q`: the coordinate less the coupled
+    /// coordinates' share.
+    pub fn argument(&self, q: &nalgebra::DVector<f64>) -> f64 {
+        let own = q.get(self.coordinate).copied().unwrap_or(0.0);
+        own - self
+            .coupled
+            .iter()
+            .map(|(coupled, slope)| {
+                slope
+                    * match coupled {
+                        Coupled::Free { coordinate, .. } => {
+                            q.get(*coordinate).copied().unwrap_or(0.0)
+                        }
+                        Coupled::Held(angle) => *angle,
+                    }
+            })
+            .sum::<f64>()
+    }
+}
+
+/// Equal and opposite couples `moment` about the axis of `link`'s joint, on
+/// `link` and on `parent`.
+fn couple_about(
+    name: &str,
+    state: &SkeletonState<'_>,
+    forces: &mut [Vector6<f64>],
+    link: usize,
+    parent: usize,
+    moment: f64,
+) -> Result<(), ElementError> {
+    let axis =
+        state
+            .skeleton
+            .joint_axis(state.kinematics, link)?
+            .ok_or(ElementError::UnknownLink {
+                element: name.to_string(),
+                link,
+            })?;
+    for (on, sign) in [(link, 1.0), (parent, -1.0)] {
+        let local = state.kinematics.rotation(on)?.transpose() * axis * (sign * moment);
+        let total = forces.get_mut(on).ok_or(ElementError::UnknownLink {
+            element: name.to_string(),
+            link: on,
+        })?;
+        let mut couple = Vector6::zeros();
+        couple.fixed_rows_mut::<3>(0).copy_from(&local);
+        *total += couple;
+    }
+    Ok(())
 }
 
 impl ForceElement for JointMoment {
@@ -270,24 +416,15 @@ impl ForceElement for JointMoment {
         state: &SkeletonState<'_>,
         forces: &mut [Vector6<f64>],
     ) -> Result<ElementLoad, ElementError> {
-        let q = state.q.get(self.coordinate).copied().unwrap_or(0.0);
+        let q = self.argument(state.q);
         let moment = self.law.moment(q);
-        let axis = state
-            .skeleton
-            .joint_axis(state.kinematics, self.link)?
-            .ok_or(ElementError::UnknownLink {
-                element: self.name.clone(),
-                link: self.link,
-            })?;
-        for (link, sign) in [(self.link, 1.0), (self.parent, -1.0)] {
-            let local = state.kinematics.rotation(link)?.transpose() * axis * (sign * moment);
-            let total = forces.get_mut(link).ok_or(ElementError::UnknownLink {
-                element: self.name.clone(),
-                link,
-            })?;
-            let mut couple = Vector6::zeros();
-            couple.fixed_rows_mut::<3>(0).copy_from(&local);
-            *total += couple;
+        couple_about(&self.name, state, forces, self.link, self.parent, moment)?;
+        // The energy's slope along a coupled coordinate is −slope times the
+        // law's: the moment there is −slope times the coordinate's own.
+        for (coupled, slope) in &self.coupled {
+            if let Coupled::Free { link, parent, .. } = coupled {
+                couple_about(&self.name, state, forces, *link, *parent, -slope * moment)?;
+            }
         }
         Ok(ElementLoad {
             energy: self.law.energy(q),
@@ -527,7 +664,56 @@ impl ArmDefinition {
     }
 }
 
-/// The joints' passive moments of an arm assembled with the digits.
+/// The link a coordinate turns and that link's parent, in an arm assembled
+/// with the digits; `None` when the coordinate is held.
+fn link_pair(arm: &Arm, name: &str) -> Result<Option<(usize, usize, usize)>, ArmError> {
+    let Some(coordinate) = arm.coordinate(name) else {
+        return Ok(None);
+    };
+    let skeleton = arm.model.skeleton();
+    let body = arm
+        .definition
+        .bodies
+        .iter()
+        .find(|body| body.joints.iter().any(|j| j.coordinate == name))
+        .ok_or_else(|| invalid(format!("no body turns about {name}")))?;
+    let step = body
+        .joints
+        .iter()
+        .position(|j| j.coordinate == name)
+        .unwrap_or(0);
+    let link_of = |link: &str| {
+        skeleton
+            .link_index(link)
+            .ok_or_else(|| invalid(format!("no link {link}")))
+    };
+    let link = if step + 1 == body.joints.len() {
+        link_of(&body.name)?
+    } else {
+        link_of(&format!("{}:{name}", body.name))?
+    };
+    let parent = if step == 0 {
+        let parent = body.parent.clone().unwrap_or_default();
+        arm.body(&parent)
+            .map(|found| found.link)
+            .ok_or_else(|| invalid(format!("no body {parent}")))?
+    } else {
+        link_of(&format!(
+            "{}:{}",
+            body.name,
+            body.joints[step - 1].coordinate
+        ))?
+    };
+    if skeleton.coordinate_of(link) != Some(coordinate) {
+        return Err(invalid(format!(
+            "the link of {name} does not carry its coordinate"
+        )));
+    }
+    Ok(Some((coordinate, link, parent)))
+}
+
+/// The joints' passive moments and the digits' ligaments of an arm
+/// assembled with the digits.
 pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, ArmError> {
     let Some(hand) = arm.definition.hand.as_ref() else {
         return Ok(Vec::new());
@@ -535,55 +721,31 @@ pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, 
     if !has_digits(&arm.definition) {
         return Ok(Vec::new());
     }
-    let skeleton = arm.model.skeleton();
     let mut out: Vec<Arc<dyn ForceElement>> = Vec::new();
     for passive in &hand.passive {
         // A coordinate held (`ArmDefinition::holding`) has no moment.
-        let Some(coordinate) = arm.coordinate(&passive.coordinate) else {
+        let Some((coordinate, link, parent)) = link_pair(arm, &passive.coordinate)? else {
             continue;
         };
-        let body = arm
-            .definition
-            .bodies
-            .iter()
-            .find(|body| {
-                body.joints
-                    .iter()
-                    .any(|j| j.coordinate == passive.coordinate)
-            })
-            .ok_or_else(|| invalid(format!("no body turns about {}", passive.coordinate)))?;
-        let step = body
-            .joints
-            .iter()
-            .position(|j| j.coordinate == passive.coordinate)
-            .unwrap_or(0);
-        let link_of = |name: &str| {
-            skeleton
-                .link_index(name)
-                .ok_or_else(|| invalid(format!("no link {name}")))
-        };
-        let link = if step + 1 == body.joints.len() {
-            link_of(&body.name)?
-        } else {
-            link_of(&format!("{}:{}", body.name, passive.coordinate))?
-        };
-        let parent = if step == 0 {
-            let parent = body.parent.clone().unwrap_or_default();
-            arm.body(&parent)
-                .map(|found| found.link)
-                .ok_or_else(|| invalid(format!("no body {parent}")))?
-        } else {
-            link_of(&format!(
-                "{}:{}",
-                body.name,
-                body.joints[step - 1].coordinate
-            ))?
-        };
-        if skeleton.coordinate_of(link) != Some(coordinate) {
-            return Err(invalid(format!(
-                "the link of {} does not carry its coordinate",
-                passive.coordinate
-            )));
+        let mut coupled = Vec::new();
+        for coupling in &passive.coupled {
+            let found = match link_pair(arm, &coupling.coordinate)? {
+                Some((coordinate, link, parent)) => Coupled::Free {
+                    coordinate,
+                    link,
+                    parent,
+                },
+                // Held at its reference angle.
+                None => Coupled::Held(
+                    hand.bodies
+                        .iter()
+                        .flat_map(|body| &body.joints)
+                        .find(|joint| joint.coordinate == coupling.coordinate)
+                        .map(|joint| joint.reference_angle)
+                        .ok_or_else(|| invalid(format!("no coordinate {}", coupling.coordinate)))?,
+                ),
+            };
+            coupled.push((found, coupling.slope));
         }
         out.push(Arc::new(JointMoment {
             name: format!("{} capsule", passive.coordinate),
@@ -591,6 +753,25 @@ pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, 
             link,
             parent,
             law: passive.law.clone(),
+            coupled,
+        }));
+    }
+    for ligament in &hand.ligaments {
+        let path = crate::path_on(
+            &ligament.name,
+            &ligament.points,
+            &ligament.wraps,
+            &arm.bodies,
+        )?;
+        out.push(Arc::new(LigamentBundle {
+            name: ligament.name.clone(),
+            path,
+            law: LigamentLaw::from_linear_stiffness(
+                ligament.zero_load_length,
+                ligament.stiffness,
+                ligament.toe_strain,
+            ),
+            damping: ligament.damping,
         }));
     }
     Ok(out)
@@ -616,6 +797,15 @@ mod tests {
                 low: -0.2,
                 high: 1.6,
                 wall: 0.3,
+            },
+            PassiveLaw::TwoSided {
+                rest: 0.1,
+                below: 0.66,
+                above: 0.44,
+                low: -0.43, // off the 0.05 grid: the walls are kinks
+                high: 0.67,
+                wall_below: 5.2,
+                wall_above: 4.0,
             },
         ];
         for law in &laws {
