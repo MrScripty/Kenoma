@@ -83,4 +83,4 @@ The laboratory of the [last chapter](higher-order.md); its three triangles are t
 - Bricks shaped to the body are accurate and hard to make automatically; the lattice trades conformity for simplicity, with cut cells.
 - Meshless and particle methods handle large distortion but need special treatment for volume, give poor stress at boundaries and have no validated muscle precedent; reduced models are fast, with an error not bounded in advance.
 
-**Next:** the methods are the means; the shapes they are applied to come next: [A muscle from a few numbers](../shapes/swept-sections.md).
+**Next:** the methods are the means; the numbers they are given come from research, and [Where the numbers come from](evidence.md) shows how.

@@ -101,6 +101,8 @@
 - [Bricks of two sizes](accuracy/refinement.md)
 - [Bricks that can curve](accuracy/higher-order.md)
 - [Other ways to cut a body](accuracy/other-methods.md)
+- [Where the numbers come from](accuracy/evidence.md)
+- [Where the model and the measurements disagree](accuracy/disagreements.md)
 
 # Shapes from numbers
 
