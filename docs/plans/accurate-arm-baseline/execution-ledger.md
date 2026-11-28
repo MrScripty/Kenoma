@@ -2544,6 +2544,51 @@ The lead's rule: keep the volume shares; take fibre lengths from measured, like-
   - ECRB 5.90 → 6.05 cm (tissue round 20);
   - pronator teres (elbow set) is again one Murray specimen against three normalised series about a quarter longer.
 
+## 2026-11-28 — R26b: pronator teres's pooled fibre length, the forearm fibre-range check, ulnar deviation strength
+
+Branch `worktree-agent-af68136653b40cd98`, from c263d35b, merged forward to c353515e. Report: `reports/r26b-pronator-fibre-range.md`. Script: `tools/research/r26b/r26b_pronator_teres.py` (18 of 18). One research helper. Timings at the 45 W CPU limit, machine load 22–31.
+
+- **Pronator teres:**
+  - 4.9 → **6.00 cm**, both heads, by R26a's rule (confirmed by the lead; judged);
+  - pooled from Lieber 1992 (read in full, 4.47 cm, n 8), `murray2000` 5.30 (9), `abrams2005` 7.02 (10), `liu2014` 7.33 (10) and two single donors, 39 specimens;
+  - force ×0.817; tendon slack lengths from the unchanged rules (79.5 → 66.1 and 44.3 → 33.5 mm).
+- **PT's effects:**
+  - Frey-Law flexion at 15° −1.79 → −1.84 SD (passes); Holzbaur's men 0.88 → 0.87 of their flexion;
+  - `atlas_forearm` unchanged apart from PT's ranges;
+  - the tissue body, half active on 5 mm cubes, pulls 1.056 / 0.896 / 0.875 of its line at 11.9° / 50° / 90° (was 1.072 / 0.853 / 0.897); at 90° it still turns the elbow the wrong way (−3.71 against −6.07 N·m);
+  - the curl's 12 steps (`solver_cost.rs`): 19.215524° and 3.910129 N·m → 19.225933° and 3.912290 N·m; iterations 292 / 814 / 258 → 262 / 1,100 / 271.
+- **Fibre-range check (FCR 0.381, PL 0.372):**
+  - its 0.40–1.70 limits are sourced to `burkholder2001`'s measured human extremes (0.38 and 1.67 of 2.64 µm) and kept;
+  - the check now asks that no muscle leave them (stricter than the old pin on ECRL);
+  - cause: the unmeasured middle-of-range rule, with FCR travelling 1.24 of its measured fibre length (elbow 23.8 mm, wrist 38.9 mm);
+  - measured flexors sit longer (FCU intraoperatively, PL by Fleeter, FCR in vivo qualitatively), but nothing places FCR's or PL's range in numbers;
+  - finding `forearm-flexor-fibre-range`; data requests `hauraix2018` and `crisco2011`.
+- **Ulnar deviation (−1.16 SD):**
+  - the posture is like for like (`delp1996` re-read: forearm neutral, wrist straight, fingers free) and ECU's fibres are at optimum;
+  - the cause is ECU's deviation moment arm, 17–18 mm against 23–29 mm in `garland2018`, `loren1996` and `brand1993`;
+  - two path changes were tried and reverted: the held point moved to the MRI distance (+0–1.5 mm), and the hold put on the hand (14.4 mm);
+  - FCU's collapse at large ulnar deviation matches `loren1996`'s curve;
+  - finding `ecu-deviation-moment-arm-low`.
+- **Re-runs:**
+  - hand tests (`hand_h2`, `hand_h2_grip`) identical;
+  - wrist strength and Garland unchanged;
+  - grasp and curl move in the third or fourth figure (curl fibre work 8.555 → 8.593 J).
+- **Re-pinned** (model quotes): `atlas_shoulder`'s two held-kilogram runs.
+- **Sources:**
+  - new: `fleeter1985`, `hauraix2018`;
+  - read in full (helper; archived laboratory PDFs): `lieber1990`, `lieber1992`, `loren1996`, `lieber1998`, `burkholder2001`;
+  - new table `b_lieber1992_table1_pt_pl_fibre_length.csv`, with its subject record.
+- **`tissue-volume.json`** was stale already on the base (ECRL since R26a) and is regenerated.
+- **Checks:**
+  - workspace (release): 1,421 passed, 35 failed, 115 ignored. 33 are the base's (R26a's list); the 2 held-kilogram quotes are re-pinned and pass;
+  - clippy clean; `arm_builder --check` and `--volume --check` ok; `sources.py check` 2,189 ok;
+  - book built; labcheck 112 laboratories, 0 failed; proofs not touched.
+- **Book items:** `book-pass-numbers.md`, "From R26b".
+- **For the lead:**
+  - the whole 2 kg tissue curl with PT's new body;
+  - tissue round 20: PT is not ECRB's neighbour, but every default curl changes slightly;
+  - ECU's lever over the carpus is a path change for the carpus or line-model lane.
+
 ## 2026-11-28 — Hand round H2e (lane H): the thumb CMC's frame, the pinches from measured postures, the FDI's in vivo size, friction at the contacts; H2 still staged
 
 Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/hand-h2e.md`. The lead's decisions:
