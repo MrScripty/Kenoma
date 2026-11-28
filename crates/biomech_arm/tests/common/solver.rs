@@ -93,7 +93,9 @@ use biomech_arm::tissue_surfaces::TissueSurfaces;
 ///   shortens a rejected step to the minimum of the cubic through the start
 ///   and the last two trials), `predict-carry` and `predict-start` (the carried searches, or every
 ///   step's first search, start from the tangent prediction of the bound
-///   nodes' move, `biomech::tissue::economy::bound_predictor`); with
+///   nodes' move, `biomech::tissue::economy::bound_predictor`),
+///   `hold-shift` (with `lm=`, each iteration's shift starts from the raise
+///   that last factorised, not a quarter of it); with
 ///   `near`, the records also say how each search ended and how far its
 ///   bound nodes moved.
 /// - tissue round 15: `line-muscles=omit` leaves out the forearm's muscles
@@ -175,6 +177,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             None if item == "cubic" => path.newton.economy.cubic = true,
             None if item == "predict-carry" => path.newton.economy.predict_carry = true,
             None if item == "predict-start" => path.newton.economy.predict_start = true,
+            None if item == "hold-shift" => path.newton.economy.hold_shift = true,
             None if item == "ncg" => path.newton.fallback.newton_cg = true,
             None if item == "trust" => path.newton.fallback.trust = true,
             None if item == "negcurv" => path.newton.fallback.negative_curvature = true,

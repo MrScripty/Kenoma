@@ -1350,7 +1350,13 @@ pub fn minimise_with(
                     (continuation.metric == ShiftMetric::LumpedMass).then_some(&masses[..]);
                 // Start from a quarter of the raise that last worked in
                 // this search, so that fewer shifts fail before one works.
-                let mut boost = (continuation_boost / SHIFT_GROWTH).max(1.0);
+                // Round P19 ([`EconomyOptions::hold_shift`]): from the raise
+                // itself, which the shrinking force lowers anyway.
+                let mut boost = if path.economy.hold_shift {
+                    continuation_boost.max(1.0)
+                } else {
+                    (continuation_boost / SHIFT_GROWTH).max(1.0)
+                };
                 for _ in 0..fallback::CONTINUATION_TRIES {
                     counters::count(Counter::ShiftedAttempts);
                     shifted.clone_from(&stiffness);

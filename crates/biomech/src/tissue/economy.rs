@@ -30,6 +30,11 @@ pub struct EconomyOptions {
     /// Start each step's first search from the tangent prediction of the
     /// bound nodes' move from the extrapolated shape ([`bound_predictor`]).
     pub predict_start: bool,
+    /// With [`super::fallback::FallbackOptions::continuation`], begin each
+    /// iteration's shifts from the raise that last factorised in the
+    /// search, instead of a quarter of it: half the base's factorisations
+    /// fail on that quarter (7,387 of 15,144 in the curl).
+    pub hold_shift: bool,
 }
 
 /// The first stiffness, in N/m on every free coordinate, added to the exact
