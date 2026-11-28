@@ -746,7 +746,7 @@ read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
 licence_class = "unknown"
-notes = "the only elbow cartilage material-property source found; numbers NOT READ"
+notes = "the only elbow cartilage material-property source found; full text closed (the Cyprus University of Technology record marks it closed access). R40a (2026-11-28): its numbers second-hand through sverrisdottir2019 (read in full): biphasic creep indentation of the capitellum and radial head of fresh cadaveric elbows, average aggregate modulus 0.8 MPa and Poisson's ratio 0.07 (equilibrium, drained), thickness 1.14 +/- 0.29 mm; capitellum and radial head differ significantly. n, ages, permeability and per-site values not found in any open text (data-requests.md section 1.R40a)."
 
 [graichen2000]
 citation = "Graichen H, Springer V, Flaman T, Stammberger T, Glaser C, Englmeier KH, Reiser M, Eckstein F. Validation of high-resolution water-excitation magnetic resonance imaging for quantitative assessment of thin cartilage layers. Osteoarthritis Cartilage 2000;8(2):106-114."

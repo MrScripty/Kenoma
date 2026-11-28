@@ -874,7 +874,7 @@ doi = "10.1038/s41597-026-06939-4"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13111597/fullTextXML"
 read = "full"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND 4.0 (article); dataset on Kaggle 10.34740/kaggle/ds/7895310, Kaggle licence not checked"
+licence = "CC BY-NC-ND 4.0 (article); dataset on Kaggle 10.34740/kaggle/ds/7895310 under CC BY 4.0 (checked by R41a through Kaggle's public API, 2026-11-28; registered as bham2025data)"
 licence_class = "non-commercial"
 notes = "MR subset: 15 participants (46.1 +/- 23.3 y, 7 M/8 F, 12 right-dominant), 3 T axial images shoulder to wrist (3 mm slices); 17 forearm muscles plus radius, ulna and fat manually segmented in 3D Slicer (Table 1). Only the volume table (MuscleVolumeMeasurements.csv) is released: 'The original DICOM files and segmentations are not published due to data privacy requirements.' Scaled OpenSim models (MoBL-ARMS plus ARMS hand) included."
 

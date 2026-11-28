@@ -10,6 +10,8 @@
 
 **Degree of freedom** — one independent way a thing can move. A free rigid body has six.
 
+**Dual-energy X-ray absorptiometry (DXA)** — a scan that passes X-rays of two energies through the body and, from how much of each is absorbed, tells bone, lean tissue and fat apart at each point; summed over a segment it gives the segment's mass and where that mass lies.
+
 **Forward dynamics** — computing the accelerations of a chain's joint coordinates from the torques applied at its joints.
 
 **Forward kinematics** — computing where every bone of a chain is, and which way it faces, from the joint coordinates.
