@@ -1455,7 +1455,7 @@ joint_lead_m = 0.004
 handle_pad_m = 0.006
 handle_pad_note = "Chosen (hand H2b): a phalanx touches a handle 6 mm volar of the line through its joint centres, the flexor tendons, their sheath and the pulp between bone and skin. No measured volar soft-tissue thickness per phalanx was found this round (a search for ultrasound or CT values returned none); the CT gives the bones only. The contacts and the wrapped grip posture move with it."
 held_share = 0.4
-range_note = "Ranges: the fingers' MCP, PIP and DIP flexion and extension are the mean active ranges of 390 hands (bk2024, full, Table 3); the MCP's radial and ulnar deviation, 20 deg either way, is chosen (no measured range read); the thumb's CMC ranges are the passive ranges at 1 N m (kalshoven2024, 63.9 deg FE and 67.3 deg AA) halved about the atlas's posture (chosen centring); the thumb's MCP and IP ranges are chosen (hume1990 and mallon1991: access needed)."
+range_note = "Ranges: the fingers' MCP, PIP and DIP flexion and extension are the mean active ranges of 390 hands (bk2024, full, Table 3); the MCP's radial and ulnar deviation, 20 deg either way, is chosen (no measured range read); the thumb's CMC ranges are the passive ranges at 1 N m (kalshoven2024, full, 10 cadavers: 63.9 deg FE and 67.3 deg AA) halved about the CMC's zero, which hand H2c puts at the ISB's anatomical neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) deg AA from that alignment); the split of each range between its two directions is in that paper's supplement, which could not be read (derived: halved); the thumb's MCP and IP ranges are barakat2013's (full, 100 adults, 62 F and 38 M, 26 (18-37) y, goniometer, zero with the bones in line): MCP flexion 60.0 (5.5), extension 8.1 (4.4); IP flexion 88 (2.3), extension 12 (9.2) deg. Before hand H2c the CMC was zero at the atlas's posture and the MCP and IP ranges were chosen."
 path_note = "Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
 
 [hand.fingers.index]
@@ -1504,11 +1504,37 @@ proximal = "FJ3327"
 distal = "FJ3198"
 trapezium = "FJ3388"
 second_metacarpal = "FJ3352"
-cmc_flexion_deg = [-32.0, 32.0]
-cmc_abduction_deg = [-34.0, 34.0]
-mcp_flexion_deg = [-10.0, 60.0]
+cmc_flexion_deg = [-31.95, 31.95]
+cmc_abduction_deg = [-33.65, 33.65]
+mcp_flexion_deg = [-8.1, 60.0]
 mcp_abduction_deg = [-10.0, 10.0]
-ip_flexion_deg = [-15.0, 80.0]
+ip_flexion_deg = [-12.0, 88.0]
+
+[hand.grip_posture]
+source = "shimawaki2019"
+subjects = "10 Japanese men without hand injury or disease, 21-25 y, height 173.0 (4.4) cm, hand length 185.8 (8.1) mm; power grip with all five digits and the palm on polypropylene cylinders, forearm banded, wrist held neutral by a jig, grip force not reported; X-ray CT, bone models in 3D Slicer, each flexion angle between the base-to-head vectors of the two bones (zero with them in line, as the model's)"
+diameters_mm = [10.0, 60.0, 120.0]
+note = "Measured (shimawaki2019 Table 2, full, CC BY): MCP, PIP and DIP flexion, mean (SD), gripping cylinders 10, 60 and 120 mm across; the thumb was not measured. Derived (hand H2c): the posture on the grasp's 48 mm handle is the means interpolated linearly in the diameter between the 10 and 60 mm cylinders, 0.76 of the way; a curvature law, angle = a + b / (D/2 + t) with t the 6 mm pad, through the 60 and 120 mm means extrapolates every finger's summed flexion to 1.5-5.4 deg less (report hand-h2c.md section 2). No open table on a 48 mm cylinder or a dynamometer was found: lee2016jung's 40 and 60 mm and caumes2019's 48 mm handle are not open or not reported (hand-h2c.md section 2). The default is the mean; the SDs are kept for personalisation."
+
+[hand.grip_posture.fingers.index]
+mcp_deg = [[65.6, 7.9], [39.7, 11.8], [32.2, 5.5]]
+pip_deg = [[105.5, 9.2], [48.0, 7.7], [24.2, 6.5]]
+dip_deg = [[48.2, 22.7], [35.2, 6.8], [18.9, 6.1]]
+
+[hand.grip_posture.fingers.middle]
+mcp_deg = [[75.9, 5.5], [46.3, 15.4], [22.9, 10.3]]
+pip_deg = [[104.8, 9.8], [48.1, 8.1], [25.9, 6.7]]
+dip_deg = [[64.8, 16.4], [34.5, 7.5], [20.0, 12.0]]
+
+[hand.grip_posture.fingers.ring]
+mcp_deg = [[76.6, 14.9], [38.7, 12.5], [15.1, 8.5]]
+pip_deg = [[110.5, 6.1], [48.7, 6.8], [24.7, 9.1]]
+dip_deg = [[57.2, 16.8], [27.1, 7.1], [16.1, 6.4]]
+
+[hand.grip_posture.fingers.little]
+mcp_deg = [[64.1, 12.1], [35.2, 15.9], [12.6, 5.7]]
+pip_deg = [[93.0, 13.3], [32.8, 11.3], [15.2, 5.2]]
+dip_deg = [[65.8, 8.9], [30.0, 9.6], [11.9, 5.3]]
 
 [[hand.tendons]]
 name = "flexor_digitorum_superficialis_index"
@@ -1516,10 +1542,10 @@ from = "flexor_digitorum_superficialis"
 digit = "index"
 ends = "middle"
 weight = 61.2
-arms_mm = { mcp_flexion = 12.4, pip_flexion = 9.07, mcp_deviation = 2.2 }
+arms_mm = { mcp_flexion = 12.4, pip_flexion = 9.07, mcp_deviation = -1.45 }
 curves = { pip_flexion = { arm_mm = [17.9, -21.6, 13.9], range_rad = [0.06, 1.2] } }
 source = "franko2011"
-note = "FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle, lee2015-finger's index MCP abduction moment arm, +2.2 mm (radial). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius."
+note = "FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full; Tables 1 and 2, one fresh cadaver): FDS 0.5 of FDP's adduction moment arm, -1.45 mm (ulnar), in place of lee2015-finger's +2.2 mm, which that paper derives from an1979's attachments in its model (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius."
 
 [[hand.tendons]]
 name = "flexor_digitorum_superficialis_middle"
@@ -1560,10 +1586,10 @@ from = "flexor_digitorum_superficialis_radial"
 digit = "index"
 ends = "middle"
 weight = 61.2
-arms_mm = { mcp_flexion = 12.4, pip_flexion = 9.07, mcp_deviation = 2.2 }
+arms_mm = { mcp_flexion = 12.4, pip_flexion = 9.07, mcp_deviation = -1.45 }
 curves = { pip_flexion = { arm_mm = [17.9, -21.6, 13.9], range_rad = [0.06, 1.2] } }
 source = "franko2011"
-note = "FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle, lee2015-finger's index MCP abduction moment arm, +2.2 mm (radial). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius."
+note = "FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full; Tables 1 and 2, one fresh cadaver): FDS 0.5 of FDP's adduction moment arm, -1.45 mm (ulnar), in place of lee2015-finger's +2.2 mm, which that paper derives from an1979's attachments in its model (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius."
 
 [[hand.tendons]]
 name = "flexor_digitorum_superficialis_radial_middle"
@@ -1604,10 +1630,10 @@ from = "flexor_digitorum_profundus"
 digit = "index"
 ends = "distal"
 weight = 68.3
-arms_mm = { mcp_flexion = 11.5, pip_flexion = 10.71, dip_flexion = 7.71, mcp_deviation = -2.8 }
+arms_mm = { mcp_flexion = 11.5, pip_flexion = 10.71, dip_flexion = 7.71, mcp_deviation = -2.9 }
 curves = { pip_flexion = { arm_mm = [15.3, -18.0, 14.5], range_rad = [0.07, 1.2] }, dip_flexion = { arm_mm = [41.2, -34.2, 13.3], range_rad = [0.05, 0.71] } }
 source = "franko2011"
-note = "FDP slip to the index finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 10.71 and 7.71 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). Sideways at the knuckle, lee2015-finger's index MCP abduction moment arm, -2.8 mm (ulnar). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius."
+note = "FDP slip to the index finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 10.71 and 7.71 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full, Table 1, one fresh cadaver): adduction 2.90 mm, -2.9 mm (ulnar), in place of lee2015-finger's model-derived -2.8 mm (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius."
 
 [[hand.tendons]]
 name = "flexor_digitorum_profundus_middle"
@@ -1648,12 +1674,12 @@ from = "extensor_digitorum"
 digit = "index"
 ends = "distal"
 weight = 18.3
-arms_mm = { mcp_flexion = -7.4, mcp_deviation = 2.5 }
+arms_mm = { mcp_flexion = -7.4, mcp_deviation = 1.19 }
 on_floor = ["pip_flexion", "dip_flexion"]
 band_mm = 1.2
 network = { central = 0.1456, terminal = 0.2416, band_mm = 1.2, source = "lee2008-extensor", note = "Measured shares (lee2008-extensor, full, Table 3; 5 fresh-frozen hands, 3 F and 2 M; the index EDC loaded with 11.8 N): over its nine postures the central slip carried 15.46 N and the terminal slip 25.66 N of the 106.2 N applied, 0.1456 and 0.2416 of the tension (computed here; terminal to both slips 0.624, against the paper's 0.63 (0.09)). The rest went into the sagittal bands, the MCP capsule and the connections to the phalanges, and ends on the proximal phalanx here (judgement). The shares are the mean over the postures: their fall with flexion (72 to 28 per cent reaching the slips) needs the deforming network of stage H3. EI and EDM take the index EDC's shares, and the other fingers the index's (judgement)." }
 source = "lee2015-finger"
-note = "Extensor digitorum slip to the index finger; share from holzbaur2005's per-compartment forces (18.3, 35.3, 34.0, 13.1 N). At the knuckle lee2015-finger's index EDC MCP extension moment arm, -7.4 mm, scaled by martin2012's finger ratio 1.0 (derived); sideways +2.5 mm (lee2015-finger, index abduction). Over the PIP and DIP its pulley lies on the CT's dorsal bony floor of the head (R22c section 1.2, scaled) plus 1.2 mm, the extensor hood's thickness (qian2014, 1.07-1.38 mm): R22c section 4's held nodes of the minimal network. Hand H2b: the slip ends in the hood over the proximal phalanx and feeds the minimal network (its network entry): the central slip over the PIP pulley, the lateral bands past the PIP on its axis and over the DIP pulley."
+note = "Extensor digitorum slip to the index finger; share from holzbaur2005's per-compartment forces (18.3, 35.3, 34.0, 13.1 N). At the knuckle lee2015-finger's index EDC MCP extension moment arm, -7.4 mm, scaled by martin2012's finger ratio 1.0 (derived); sideways +1.19 mm (hand H2c: an1983's measured index EDC abduction moment arm as valerocuevas1998 lists it, full, Table 1, one fresh cadaver, in place of lee2015-finger's model-derived +2.5 mm; measurement over model). Over the PIP and DIP its pulley lies on the CT's dorsal bony floor of the head (R22c section 1.2, scaled) plus 1.2 mm, the extensor hood's thickness (qian2014, 1.07-1.38 mm): R22c section 4's held nodes of the minimal network. Hand H2b: the slip ends in the hood over the proximal phalanx and feeds the minimal network (its network entry): the central slip over the PIP pulley, the lateral bands past the PIP on its axis and over the DIP pulley."
 
 [[hand.tendons]]
 name = "extensor_digitorum_middle"
@@ -1700,12 +1726,12 @@ from = "extensor_indicis"
 digit = "index"
 ends = "distal"
 weight = 1.0
-arms_mm = { mcp_flexion = -7.4 }
+arms_mm = { mcp_flexion = -7.4, mcp_deviation = -0.3 }
 on_floor = ["pip_flexion", "dip_flexion"]
 band_mm = 1.2
 network = { central = 0.1456, terminal = 0.2416, band_mm = 1.2, source = "lee2008-extensor", note = "Measured shares (lee2008-extensor, full, Table 3; 5 fresh-frozen hands, 3 F and 2 M; the index EDC loaded with 11.8 N): over its nine postures the central slip carried 15.46 N and the terminal slip 25.66 N of the 106.2 N applied, 0.1456 and 0.2416 of the tension (computed here; terminal to both slips 0.624, against the paper's 0.63 (0.09)). The rest went into the sagittal bands, the MCP capsule and the connections to the phalanges, and ends on the proximal phalanx here (judgement). The shares are the mean over the postures: their fall with flexion (72 to 28 per cent reaching the slips) needs the deforming network of stage H3. EI and EDM take the index EDC's shares, and the other fingers the index's (judgement)." }
 source = "lee2015-finger"
-note = "Into the index finger's hood with extensor digitorum (judgement), on the same pulleys. Over the PIP and DIP its pulley lies on the CT's dorsal bony floor of the head (R22c section 1.2, scaled) plus 1.2 mm, the extensor hood's thickness (qian2014, 1.07-1.38 mm): R22c section 4's held nodes of the minimal network. Hand H2b: the slip ends in the hood over the proximal phalanx and feeds the minimal network (its network entry): the central slip over the PIP pulley, the lateral bands past the PIP on its axis and over the DIP pulley."
+note = "Into the index finger's hood with extensor digitorum (judgement), on the same pulleys. Sideways at the knuckle (hand H2c): an1983's measured EIP adduction moment arm as valerocuevas1998 lists it (full, Table 1, one fresh cadaver), 0.30 mm, -0.3 mm (ulnar); before, none. Over the PIP and DIP its pulley lies on the CT's dorsal bony floor of the head (R22c section 1.2, scaled) plus 1.2 mm, the extensor hood's thickness (qian2014, 1.07-1.38 mm): R22c section 4's held nodes of the minimal network. Hand H2b: the slip ends in the hood over the proximal phalanx and feeds the minimal network (its network entry): the central slip over the PIP pulley, the lateral bands past the PIP on its axis and over the DIP pulley."
 
 [[hand.tendons]]
 name = "extensor_digiti_minimi"
@@ -2039,7 +2065,7 @@ rest_deg = 0.0
 walls_deg = [-26.2, 26.2]
 wall_nm_per_deg = 0.125
 source = "kalshoven2024"
-note = "Derived from kalshoven2024 (full, 10 cadavers): the thumb CMC's moment is small until about 0.3 N m and then linear at 0.09-0.16 N m/deg, reaching 1 N m over 63.9 deg of FE. Here 0.3 N m at the walls, 26.2 deg either side of the atlas's posture (where 0.125 N m/deg more reaches 1 N m at the half-range, 32 deg), linear inside (0.0115 N m/deg) and 0.125 N m/deg beyond."
+note = "Derived from kalshoven2024 (full, 10 cadavers): the thumb CMC's moment is small until about 0.3 N m and then linear at 0.09-0.16 N m/deg, reaching 1 N m over 63.9 deg of FE. Here 0.3 N m at the walls, 26.2 deg either side of the CMC's zero (the ISB neutral since hand H2c, near kalshoven2024's 0 N m posture; before, the atlas's posture) (where 0.125 N m/deg more reaches 1 N m at the half-range, 32 deg), linear inside (0.0115 N m/deg) and 0.125 N m/deg beyond."
 
 [[hand.passive]]
 joint = "cmc_abduction"

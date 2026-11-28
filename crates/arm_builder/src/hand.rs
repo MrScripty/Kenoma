@@ -30,8 +30,8 @@ use biomech_arm::definition::{
     WrapSense,
 };
 use biomech_arm::hand::{
-    phalanx, HandDefinition, HandMuscle, HandTendon, JointMomentDefinition, PassiveLaw, THUMB_CMC,
-    THUMB_DISTAL, THUMB_METACARPAL, THUMB_PROXIMAL,
+    phalanx, GripFinger, GripPosture, HandDefinition, HandMuscle, HandTendon,
+    JointMomentDefinition, PassiveLaw, THUMB_CMC, THUMB_DISTAL, THUMB_METACARPAL, THUMB_PROXIMAL,
 };
 use nalgebra::{Matrix3, Vector3};
 use serde::Deserialize;
@@ -94,6 +94,10 @@ pub struct HandSpec {
     pub path_note: String,
     pub fingers: BTreeMap<String, FingerSpec>,
     pub thumb: ThumbSpec,
+    /// The fingers' measured posture in a power grip on cylinders (hand
+    /// H2c), from which the grip's posture on the grasp's handle is
+    /// interpolated.
+    pub grip_posture: GripPostureSpec,
     pub tendons: Vec<HandTendonSpec>,
     pub intrinsics: Vec<IntrinsicSpec>,
     pub passive: Vec<PassiveSpec>,
@@ -111,6 +115,70 @@ pub struct FingerSpec {
     pub mcp_deviation_deg: [f64; 2],
     pub pip_flexion_deg: [f64; 2],
     pub dip_flexion_deg: [f64; 2],
+}
+
+/// `[hand.grip_posture]`: measured flexion of each finger's three joints
+/// while gripping cylinders of several diameters, mean and SD per diameter.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GripPostureSpec {
+    pub source: String,
+    /// The subjects and the method (the data policy's metadata).
+    pub subjects: String,
+    /// The cylinders' diameters, rising.
+    pub diameters_mm: Vec<f64>,
+    /// Per finger: `[mean, sd]` degrees at each diameter, for the MCP, PIP
+    /// and DIP.
+    pub fingers: BTreeMap<String, GripFingerSpec>,
+    pub note: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GripFingerSpec {
+    pub mcp_deg: Vec<[f64; 2]>,
+    pub pip_deg: Vec<[f64; 2]>,
+    pub dip_deg: Vec<[f64; 2]>,
+}
+
+/// The measured means interpolated to a handle `diameter_mm` across:
+/// linearly in the diameter between the two measured cylinders that
+/// bracket it (derived).
+fn grip_posture(spec: &GripPostureSpec, diameter_mm: f64) -> Result<Vec<GripFinger>, BuildError> {
+    let d = &spec.diameters_mm;
+    let upper = d
+        .iter()
+        .position(|&x| x >= diameter_mm)
+        .filter(|&k| k > 0)
+        .ok_or_else(|| {
+            hand_error(format!(
+                "the grip posture's cylinders do not bracket the handle's {diameter_mm} mm"
+            ))
+        })?;
+    let (low, high) = (upper - 1, upper);
+    let t = (diameter_mm - d[low]) / (d[high] - d[low]);
+    let at = |values: &[[f64; 2]]| -> Result<f64, BuildError> {
+        if values.len() != d.len() {
+            return Err(hand_error("a grip posture row has the wrong length"));
+        }
+        Ok(round(
+            (values[low][0] + t * (values[high][0] - values[low][0])).to_radians(),
+        ))
+    };
+    let mut out = Vec::new();
+    for finger in ["index", "middle", "ring", "little"] {
+        let found = spec
+            .fingers
+            .get(finger)
+            .ok_or_else(|| hand_error(format!("no grip posture for the {finger} finger")))?;
+        out.push(GripFinger {
+            finger: finger.into(),
+            mcp_flexion: at(&found.mcp_deg)?,
+            pip_flexion: at(&found.pip_deg)?,
+            dip_flexion: at(&found.dip_deg)?,
+        });
+    }
+    Ok(out)
 }
 
 #[derive(Debug, Deserialize)]
@@ -865,8 +933,25 @@ pub fn build(
     let base = first_mc.centroid + e1 * first_mc.low;
     let t = |bone: &str, key: &str| table.vector(&["thumb", bone, key], &frame);
     let place = |v: Vector3<f64>| base + v * (scale * MM);
-    let fe_point = place(t("metacarpal", "cmc_fe_point")?);
-    let fe_axis = t("metacarpal", "cmc_fe_axis")?.normalize();
+    // Hand H2c: what is fixed in the trapezium (the CMC's FE axis and the
+    // trapezium's frame) is laid on the hand, from the CT's second
+    // metacarpal, and what is fixed in the first metacarpal on the atlas's
+    // first metacarpal. Before, both were laid on the first metacarpal, which
+    // the atlas draws farther from the second than the CT hands lie
+    // (reported in the build notes), so the trapezium turned with it.
+    let second_frame = metacarpal_frame(&second, &palmar);
+    let second_base = second.centroid + second.long * second.low;
+    let on_second =
+        |key: &str| table.vector(&["thumb", "metacarpal", "in_second", key], &second_frame);
+    let fe_point = second_base + on_second("fe_point")? * (scale * MM);
+    let fe_axis = on_second("fe_axis")?.normalize();
+    let ct_first = on_second("first_long_axis")?.normalize();
+    notes.push(format!(
+        "Hand (H2c): the atlas draws its first metacarpal {:.1}° from its second (long axes); the CT hands' mean lies {:.1}° from it, and the atlas's first metacarpal is {:.1}° from where the CT's would lie on the atlas's second.",
+        e1.angle(&second.long).to_degrees(),
+        ct_first.angle(&second.long).to_degrees(),
+        e1.angle(&ct_first).to_degrees()
+    ));
     let aa_point = place(t("metacarpal", "cmc_aa_point")?);
     let aa_axis = t("metacarpal", "cmc_aa_axis")?.normalize();
     let mcp = place(t("metacarpal", "base_to_mcp")?);
@@ -891,19 +976,45 @@ pub fn build(
         &tilted.direction(&e1),
         &proximal.long,
     );
+    // Hand H2c: the CMC's zero is the anatomical neutral of the ISB
+    // (wu-isb-upper-limb-2005): the first metacarpal's frame aligned with the
+    // trapezium's (`halilaj2013`'s frame, in which crisco2015's axes are
+    // laid). Two turns can align the metacarpal's long axis with the
+    // trapezium's proximal axis; the turn about it that is left is reported.
+    let trapezium_z = on_second("trapezium_z_axis")?.normalize();
+    let trapezium_y = on_second("trapezium_y_axis")?.normalize();
+    let (fe_to_neutral, aa_to_neutral) = cmc_neutral(&fe_axis, &aa_axis, &(-e1), &trapezium_y)?;
+    let at_neutral =
+        rotation_about(&fe_axis, fe_to_neutral) * rotation_about(&aa_axis, aa_to_neutral);
+    // The metacarpal's own radial direction: its base's concave direction
+    // (the saddle's AA direction), as halilaj2013 builds the frame.
+    let mut radial_mc = t("metacarpal", "saddle_aa_axis")?.normalize();
+    if radial_mc.dot(&trapezium_z) < 0.0 {
+        radial_mc = -radial_mc;
+    }
+    let volar_left = angle_about(&trapezium_y, &(at_neutral * radial_mc), &trapezium_z);
+    notes.push(format!(
+        "Hand (H2c): the thumb's CMC is zero at the ISB's neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's): from the posture the atlas draws, {:.1}° of flexion and {:.1}° of abduction bring the metacarpal's long axis onto the trapezium's (to {:.2}°); the turn about it left between the metacarpal base's radial direction (its saddle's concave direction) and the trapezium's is {:.1}° (two axes cannot take it out). The atlas's posture is therefore at CMC flexion {:.1}° and abduction {:.1}°.",
+        fe_to_neutral.to_degrees(),
+        aa_to_neutral.to_degrees(),
+        (at_neutral * (-e1)).angle(&trapezium_y).to_degrees(),
+        volar_left.to_degrees(),
+        -fe_to_neutral.to_degrees(),
+        -aa_to_neutral.to_degrees()
+    ));
     let mut joints = vec![
         Joint {
             coordinate: "thumb_cmc_flexion".into(),
             centre: fe_point,
             axis: fe_axis,
-            angle: 0.0,
+            angle: -fe_to_neutral,
             range: degrees(thumb.cmc_flexion_deg),
         },
         Joint {
             coordinate: "thumb_cmc_abduction".into(),
             centre: aa_point,
             axis: aa_axis,
-            angle: 0.0,
+            angle: -aa_to_neutral,
             range: degrees(thumb.cmc_abduction_deg),
         },
         Joint {
@@ -1658,6 +1769,34 @@ pub fn build(
         palm.mass,
         hand.mass_note
     ));
+    // The grip's measured posture on the grasp's handle (hand H2c).
+    let handle_diameter_mm = definition
+        .grasp
+        .as_ref()
+        .ok_or_else(|| hand_error("the hand's grip posture needs the grasp's handle"))?
+        .handle
+        .radius
+        * 2.0
+        / MM;
+    let grip = &hand.grip_posture;
+    let grip_fingers = grip_posture(grip, handle_diameter_mm)?;
+    notes.push(format!(
+        "Hand (H2c): the grip posture on the {:.0} mm handle, interpolated from {} ({}): {}.",
+        handle_diameter_mm,
+        grip.source,
+        grip.subjects,
+        grip_fingers
+            .iter()
+            .map(|f| format!(
+                "{} MCP {:.1}°, PIP {:.1}°, DIP {:.1}°",
+                f.finger,
+                f.mcp_flexion.to_degrees(),
+                f.pip_flexion.to_degrees(),
+                f.dip_flexion.to_degrees()
+            ))
+            .collect::<Vec<_>>()
+            .join("; ")
+    ));
     Ok(Some(HandDefinition {
         scale: round(scale),
         bodies,
@@ -1666,7 +1805,17 @@ pub fn build(
         passive,
         landmarks,
         handle_pad: hand.handle_pad_m,
+        grip_posture: Some(GripPosture {
+            diameter: round(handle_diameter_mm * MM),
+            fingers: grip_fingers,
+        }),
         provenance: vec![
+            Provenance {
+                of: "grip_posture".into(),
+                kind: "derived".into(),
+                source: grip.source.clone(),
+                note: format!("{} Subjects: {}.", grip.note, grip.subjects),
+            },
             Provenance {
                 of: "handle_pad".into(),
                 kind: "chosen".into(),
@@ -1699,6 +1848,38 @@ pub fn build(
             },
         ],
     }))
+}
+
+/// The turns about the thumb CMC's flexion axis (fixed in the trapezium)
+/// and abduction axis (carried by the flexion) that bring `long` (the
+/// metacarpal's proximal long axis) onto `target`: Gauss–Newton from no
+/// turn (hand H2c); where they cannot bring it exactly, the nearest (the
+/// build report gives the angle left).
+fn cmc_neutral(
+    fe_axis: &Vector3<f64>,
+    aa_axis: &Vector3<f64>,
+    long: &Vector3<f64>,
+    target: &Vector3<f64>,
+) -> Result<(f64, f64), BuildError> {
+    let turned = |a: f64, b: f64| rotation_about(fe_axis, a) * rotation_about(aa_axis, b) * long;
+    let (mut a, mut b) = (0.0, 0.0);
+    for _ in 0..100 {
+        let miss = turned(a, b) - target;
+        if miss.norm() < 1e-12 {
+            break;
+        }
+        let h = 1e-7;
+        let ja = (turned(a + h, b) - turned(a, b)) / h;
+        let jb = (turned(a, b + h) - turned(a, b)) / h;
+        let jac = nalgebra::Matrix3x2::from_columns(&[ja, jb]);
+        let step = (jac.transpose() * jac)
+            .try_inverse()
+            .ok_or_else(|| hand_error("the thumb's CMC axes cannot reach its neutral"))?
+            * (jac.transpose() * -miss);
+        a += step[0];
+        b += step[1];
+    }
+    Ok((a, b))
 }
 
 /// A finger metacarpal's frame: long axis, palmar made perpendicular to it,
