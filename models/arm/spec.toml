@@ -1985,12 +1985,12 @@ ends = "proximal"
 pcsa_cm2 = 0.904
 optimal_fibre_mm = 37.7
 origin_mm = 35
-arms_mm = { mcp_flexion = 2.0, mcp_deviation = -6.77 }
+arms_mm = { mcp_flexion = 5.70, mcp_deviation = -7.46 }
 sweep = "little_mcp_flexion"
 tendon = "forearm"
 network = { central = 0.3889, terminal = 0.1350, band_mm = 1.2, source = "valerocuevas1998", note = "Half its tension into the hood (judgement: eladoumikdachi2002a finds more than one head, going to different places, in 75 per cent of dorsal interossei, and valerocuevas2007 loads the second and third dorsal interossei into the middle finger's network; the split is unmeasured), divided there as valerocuevas1998's floating net divides an input (0.7779 and 0.2701 of it: nominal band angles 10 and 30 deg, assumed in that paper); the other half ends on the proximal phalanx's base." }
 source = "mirakhorlo2016"
-note = "PCSA and fibre length of one donor (mirakhorlo2016, F 87 y; R22c section 5). Its MCP moment arms are taken as a dorsal interosseus's on the ulnar side (judgement; none read). Opponens digiti minimi ends on the fifth metacarpal, which is rigid with the hand in H2, and is left out."
+note = "PCSA and fibre length of one donor (mirakhorlo2016, F 87 y; R22c section 5). Hand H2g: the MCP moment arms are derived, n 1, from the same donor's measured line (mirakhorlo2016data, Table 7: the printed origin on the MC3 segment to the printed insertion on the fifth proximal phalanx; R28a section 1.2): 5.70 mm of flexion and 7.46 mm of ulnar deviation about the donor's functional little-MCP axes (Table 3), replacing a dorsal interosseus's 2.0 and 6.77 mm (judgement, before hand H2g). Opponens digiti minimi ends on the fifth metacarpal, which is rigid with the hand in H2, and is left out."
 
 [[hand.intrinsics]]
 name = "flexor_digiti_minimi"
@@ -1999,11 +1999,11 @@ ends = "proximal"
 pcsa_cm2 = 0.113
 optimal_fibre_mm = 33.6
 origin_mm = 35
-arms_mm = { mcp_flexion = 7.0, mcp_deviation = -1.0 }
+arms_mm = { mcp_flexion = 7.52, mcp_deviation = -3.61 }
 sweep = "little_mcp_flexion"
 tendon = "forearm"
 source = "mirakhorlo2016"
-note = "PCSA and fibre length of one donor (mirakhorlo2016). MCP moment arms taken as a lumbrical's flexion with a small ulnar offset (judgement; none read)."
+note = "PCSA and fibre length of one donor (mirakhorlo2016). Hand H2g: the MCP moment arms are derived, n 1, from the same donor's measured line (mirakhorlo2016data, Table 7, its printed origin and insertion read swapped, R28a section 1.1; R28a section 1.2): 7.52 mm of flexion and 3.61 mm of ulnar deviation about the donor's functional little-MCP axes, replacing a lumbrical's 7.0 mm with a 1.0 mm ulnar offset (judgement)."
 
 [[hand.intrinsics]]
 name = "adductor_pollicis_oblique"

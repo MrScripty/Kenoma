@@ -12500,17 +12500,17 @@
             {
               "body": "hand",
               "at": [
-                0.132086746,
-                0.7748093459,
-                0.2352805393
+                0.1354854765,
+                0.7760356122,
+                0.2342264985
               ]
             },
             {
               "body": "little_proximal",
               "at": [
-                0.1447253653,
-                0.7365231327,
-                0.2283218043
+                0.1479342449,
+                0.7382441045,
+                0.2273692037
               ]
             }
           ],
@@ -12530,9 +12530,9 @@
                     -0.1394280709,
                     0.9786815633
                   ],
-                  "radius": 0.002,
+                  "radius": 0.0057,
                   "sense": "negative",
-                  "least_turn": -1.0614070381,
+                  "least_turn": -1.5418550756,
                   "held": true
                 }
               }
@@ -12543,13 +12543,13 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "mirakhorlo2016",
-              "note": "Cadaver PCSA 0.904 cm² times 58.7 N/cm² (saul2015) = 53.1 N (R22c section 5 used 50.8 N/cm², saul2015: 45.9 N). PCSA and fibre length of one donor (mirakhorlo2016, F 87 y; R22c section 5). Its MCP moment arms are taken as a dorsal interosseus's on the ulnar side (judgement; none read). Opponens digiti minimi ends on the fifth metacarpal, which is rigid with the hand in H2, and is left out."
+              "note": "Cadaver PCSA 0.904 cm² times 58.7 N/cm² (saul2015) = 53.1 N (R22c section 5 used 50.8 N/cm², saul2015: 45.9 N). PCSA and fibre length of one donor (mirakhorlo2016, F 87 y; R22c section 5). Hand H2g: the MCP moment arms are derived, n 1, from the same donor's measured line (mirakhorlo2016data, Table 7: the printed origin on the MC3 segment to the printed insertion on the fifth proximal phalanx; R28a section 1.2): 5.70 mm of flexion and 7.46 mm of ulnar deviation about the donor's functional little-MCP axes (Table 3), replacing a dorsal interosseus's 2.0 and 6.77 mm (judgement, before hand H2g). Opponens digiti minimi ends on the fifth metacarpal, which is rigid with the hand in H2, and is left out."
             },
             {
               "of": "path",
               "kind": "derived",
               "source": "mirakhorlo2016",
-              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation -6.77 mm (offset), mcp_flexion 2.00 mm, into the hood over the proximal phalanx: 0.3889 of the tension on as the central slip (pip_flexion -5.69 mm), 0.1350 as the lateral bands past the PIP on its axis and the terminal tendon (dip_flexion -3.91 mm); the rest ends on the proximal phalanx. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation -7.46 mm (offset), mcp_flexion 5.70 mm, into the hood over the proximal phalanx: 0.3889 of the tension on as the central slip (pip_flexion -5.69 mm), 0.1350 as the lateral bands past the PIP on its axis and the terminal tendon (dip_flexion -3.91 mm); the rest ends on the proximal phalanx. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ],
           "parts": [
@@ -12559,9 +12559,9 @@
                 {
                   "body": "little_proximal",
                   "at": [
-                    0.1447253653,
-                    0.7365231327,
-                    0.2283218043
+                    0.1479342449,
+                    0.7382441045,
+                    0.2273692037
                   ]
                 },
                 {
@@ -12614,9 +12614,9 @@
                 {
                   "body": "little_proximal",
                   "at": [
-                    0.1447253653,
-                    0.7365231327,
-                    0.2283218043
+                    0.1479342449,
+                    0.7382441045,
+                    0.2273692037
                   ]
                 },
                 {
@@ -12687,17 +12687,17 @@
             {
               "body": "hand",
               "at": [
-                0.1376903867,
-                0.7755319553,
-                0.2404157068
+                0.1377890686,
+                0.776054682,
+                0.2378081182
               ]
             },
             {
               "body": "little_proximal",
               "at": [
-                0.149869129,
-                0.7383276188,
-                0.2336676836
+                0.1500173631,
+                0.738764887,
+                0.2310467442
               ]
             }
           ],
@@ -12717,9 +12717,9 @@
                     -0.1394280709,
                     0.9786815633
                   ],
-                  "radius": 0.007,
+                  "radius": 0.00752,
                   "sense": "negative",
-                  "least_turn": -1.6642605219,
+                  "least_turn": -1.7082786072,
                   "held": true
                 }
               }
@@ -12730,13 +12730,13 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "mirakhorlo2016",
-              "note": "Cadaver PCSA 0.113 cm² times 58.7 N/cm² (saul2015) = 6.6 N (R22c section 5 used 50.8 N/cm², saul2015: 5.7 N). PCSA and fibre length of one donor (mirakhorlo2016). MCP moment arms taken as a lumbrical's flexion with a small ulnar offset (judgement; none read)."
+              "note": "Cadaver PCSA 0.113 cm² times 58.7 N/cm² (saul2015) = 6.6 N (R22c section 5 used 50.8 N/cm², saul2015: 5.7 N). PCSA and fibre length of one donor (mirakhorlo2016). Hand H2g: the MCP moment arms are derived, n 1, from the same donor's measured line (mirakhorlo2016data, Table 7, its printed origin and insertion read swapped, R28a section 1.1; R28a section 1.2): 7.52 mm of flexion and 3.61 mm of ulnar deviation about the donor's functional little-MCP axes, replacing a lumbrical's 7.0 mm with a 1.0 mm ulnar offset (judgement)."
             },
             {
               "of": "path",
               "kind": "derived",
               "source": "mirakhorlo2016",
-              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation -1.00 mm (offset), mcp_flexion 7.00 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation -3.61 mm (offset), mcp_flexion 7.52 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
         },

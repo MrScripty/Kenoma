@@ -16,12 +16,14 @@ use biomech::model::Tendon;
 use biomech::muscle::curves::passive_force_length;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::hand::{phalanx, FINGERS};
-use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use biomech_arm::Arm;
 use common::TestResult;
 use nalgebra::{DMatrix, DVector, Vector3};
 
+/// The committed model, or the variant `KENOMA_VARIANT` names (hand H2g:
+/// `index-intrinsics-mirakhorlo`; `common::variant`).
 fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
-    Ok(serde_json::from_str(ATLAS_ARM_JSON)?)
+    common::variant::arm_definition()
 }
 
 fn hand_arm() -> Result<Arm, Box<dyn Error>> {
@@ -809,7 +811,11 @@ fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestR
 /// knuckle's deviation axis and of the collateral ligaments: the lever is
 /// the proximal phalanx alone. Hand H2e adds tracy2015 as a second,
 /// independent test; since then the first dorsal interosseous's capacity is
-/// its in vivo cross-section's (`nishikawa2024`), fitted to neither.
+/// its in vivo cross-section's (`nishikawa2024`), fitted to neither. Hand
+/// H2g (the lead's like-for-like rule): the target is the pooled sample of
+/// the protocols that hold the hand fixed as the model does, tracy2015 and
+/// `cho2026himdna`; sars2018's unfixed hand-held transducer is printed as a
+/// reference.
 #[test]
 fn the_index_abducts_with_its_measured_strength() -> TestResult {
     let arm = hand_arm()?;
@@ -895,44 +901,59 @@ fn the_index_abducts_with_its_measured_strength() -> TestResult {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    let mut misses = Vec::new();
-    // sars2018: the index straight, the sexes pooled with equal weights.
-    let (men, women) = ((43.0, 11.2), (32.0, 6.6));
-    let mean = (men.0 + women.0) / 2.0;
-    let sd = (((men.1 * men.1 + women.1 * women.1) / 2.0) + ((men.0 - women.0) / 2.0_f64).powi(2))
-        .sqrt();
-    let (force, lever, pattern) = largest(0.0)?;
+    // Hand H2g (the lead's like-for-like rule; hand-h2g.md section 5): the
+    // model holds the hand fixed and balances only the index's own muscles,
+    // the force square to the finger at the PIP. Two protocols match that:
+    // - tracy2015 (Study 1: 27 young adults, 12 M and 15 F, 22.7 y; the
+    //   non-dominant index strapped to an orthosis and load cell at 5° of
+    //   abduction, fingers 3-5 immobilised, the thumb behind a rigid stop,
+    //   the force perpendicular to the index in line with the PIP): 41.0
+    //   (12.7) N;
+    // - cho2026himdna (48 adults, 20-39 y; the palm on a plate, the dorsum
+    //   strapped to it, the PIP between two plates on a uniaxial load cell;
+    //   start angle not stated, taken straight): men (21) 23.4 (6.4), women
+    //   (27) 15.3 (3.8) N.
+    // They are pooled into one target (subject-weighted mean, the pooled
+    // sample's SD), and the model's value is weighted the same way over
+    // the two postures. sars2018 (51 adults, 19-77 y; no fixation, the
+    // subject holding the hand-held transducer, the thumb taped to fingers
+    // 3-5, the elbow at about 135°: right men 43.0 (11.2), women 32.0 (6.6)
+    // N) is kept as a printed reference: its hand is not held, so the
+    // reaction runs through the subject's own grip.
+    let pooled = pooled_groups(&[(27.0, 41.0, 12.7), (21.0, 23.4, 6.4), (27.0, 15.3, 3.8)]);
+    let (straight, lever, pattern) = largest(0.0)?;
+    let (abducted, _, abducted_pattern) = largest(5.0)?;
+    let model = (27.0 * abducted + 48.0 * straight) / 75.0;
+    let (mean, sd) = pooled;
+    let sars = pooled_groups(&[(26.0, 43.0, 11.2), (25.0, 32.0, 6.6)]);
     println!(
-        "index abduction at the PIP, straight: {force:.1} N ({:+.2} SD of the pooled {mean:.1} ({sd:.1}) N; sars2018: men 43.0 (11.2), women 32.0 (6.6) N); {:.3} N·m about the knuckle over its {:.1} mm proximal phalanx (measured {:.2} N·m); {}",
-        (force - mean) / sd,
-        force * lever,
+        "index abduction at the PIP: straight {straight:.1} N, 5° abducted {abducted:.1} N; weighted as the protocols' subjects {model:.1} N ({:+.2} SD of the pooled tracy2015 and cho2026himdna, {mean:.1} ({sd:.1}) N, n 75); {:.3} N·m about the knuckle over its {:.1} mm proximal phalanx when straight; reference only: sars2018 {:.1} ({:.1}) N, n 51 ({:+.2} SD); straight: {}; abducted: {}",
+        (model - mean) / sd,
+        straight * lever,
         lever * 1e3,
-        mean * lever,
-        pattern_of(&pattern)
+        sars.0,
+        sars.1,
+        (straight - sars.0) / sars.1,
+        pattern_of(&pattern),
+        pattern_of(&abducted_pattern)
     );
-    if (force - mean).abs() > sd {
-        misses.push(format!(
-            "sars2018: {force:.1} N against {mean:.1} ({sd:.1}) N"
-        ));
-    }
-    // Hand H2e, a second, independent study: tracy2015 (full, CC BY; 27
-    // young adults, 12 M and 15 F, 22.7 y): the index at 5° of abduction,
-    // the force square to it in line with the PIP, isometric MVC 41.0
-    // (12.7) N (the sexes not given apart).
-    let (force, _, pattern) = largest(5.0)?;
-    let (mean, sd) = (41.0, 12.7);
-    println!(
-        "index abduction at the PIP, 5° abducted: {force:.1} N ({:+.2} SD of tracy2015's 41.0 (12.7) N, 27 young adults); {}",
-        (force - mean) / sd,
-        pattern_of(&pattern)
+    assert!(
+        (model - mean).abs() <= sd,
+        "index abduction: {model:.1} N against the pooled {mean:.1} ({sd:.1}) N"
     );
-    if (force - mean).abs() > sd {
-        misses.push(format!(
-            "tracy2015: {force:.1} N against {mean:.1} ({sd:.1}) N"
-        ));
-    }
-    assert!(misses.is_empty(), "index abduction: {}", misses.join("; "));
     Ok(())
+}
+
+/// The pooled sample of groups `(n, mean, SD)`: the subject-weighted mean
+/// and the SD of all subjects together (within and between groups).
+fn pooled_groups(groups: &[(f64, f64, f64)]) -> (f64, f64) {
+    let n: f64 = groups.iter().map(|g| g.0).sum();
+    let mean = groups.iter().map(|g| g.0 * g.1).sum::<f64>() / n;
+    let squares: f64 = groups
+        .iter()
+        .map(|(k, m, s)| (k - 1.0) * s * s + k * (m - mean).powi(2))
+        .sum();
+    (mean, (squares / (n - 1.0)).sqrt())
 }
 
 /// The finger's relaxed posture (every muscle off, the tendons rigid): the
