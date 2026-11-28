@@ -1,6 +1,6 @@
 # Carpus round 4: extensor carpi ulnaris over the distal ulna and the carpus
 
-Written 2026-11-28 by the carpus/line-model lane on `worktree-agent-a4a15aecedd1337c4`. The branch starts from `feature/accurate-arm-baseline` at 4ccca0cb (R26b merged) and was merged forward to a379fbce (R28a, documents only). Joint round 19 had not landed when this report was written.
+Written 2026-11-28 by the carpus/line-model lane on `worktree-agent-a4a15aecedd1337c4`. The branch starts from `feature/accurate-arm-baseline` at 4ccca0cb (R26b merged). It was merged forward to a379fbce (R28a, documents only) and then to 969ffc55 (joint round 19), which did not re-seat the carpus (its re-seat was not adopted; section 6.3).
 
 The brief had two tasks:
 1. give extensor carpi ulnaris (ECU) its measured path over the distal ulna and the carpus, check it through forearm rotation, and re-run ulnar deviation strength, Garland's moment arms, wrist strength, grip and the hand tests;
@@ -265,6 +265,15 @@ The workspace therefore stands at **34 failures**: the base's 33 and the new mea
   - Python sections of the model ulna.
 
 The committed builder function and spec reproduce the geometry; the probes only explored it.
+
+### 6.3 After merging joint round 19 (969ffc55)
+
+Joint round 19 changed the real elbow and its tests and did not change the arm definition. Its re-seat of the carpus against the bias-corrected CT spaces was not adopted (an owner item), so this round's geometry is unchanged. Re-run after the merge:
+- `arm_builder --check`: passes;
+- `atlas_forearm`, `carpus_round2`, `carpus_round4`: every number quoted here is unchanged. `atlas_forearm` now fails only its four base tests, as the ECU re-pin passes;
+- `sources.py check`: 2,244 ok.
+
+If the carpus is re-seated later, the groove placement needs no change (it is read on the ulna), but the hold over the triquetrum moves with the row, and Garland's, Loren's and the strength comparisons should be re-run.
 
 ## 7. Sources
 

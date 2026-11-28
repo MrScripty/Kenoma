@@ -2728,7 +2728,7 @@ Branch `worktree-agent-afa62e4d5576c2432`, from `feature/accurate-arm-baseline` 
 
 ## 2026-11-28 — Carpus round 4: ECU over the distal ulna and the carpus
 
-Branch `worktree-agent-a4a15aecedd1337c4`, from `4ccca0cb` (R26b), merged forward to `a379fbce` (R28a). Report: `reports/carpus-round4.md`. One helper read the literature (told not to fork; it did not). CPU at 45 W, machine load 16–31.
+Branch `worktree-agent-a4a15aecedd1337c4`, from `4ccca0cb` (R26b), merged forward to `a379fbce` (R28a) and `969ffc55` (joint round 19: no carpus re-seat adopted; the builder check and the forearm suites re-run unchanged). Report: `reports/carpus-round4.md`. One helper read the literature (told not to fork; it did not). CPU at 45 W, machine load 16–31.
 
 - **Built:** spec option `ulnar_groove` (`muscles.rs::in_ulnar_groove`): ECU's held point on the ulna moved round the forearm axis into its groove, 40° radial of the styloid (`nemeth2015`), floor read on the model ulna over the subsheath's span (`shoap2024`), tendon centre 1.9 mm above it (pooled groove depths; mostly abstracts, gaps rank 24). The atlas drew the tendon over the styloid. The hold over the triquetrum and the insertion are unchanged (at `garland2018`'s MRI distance; nothing measured places them otherwise).
 - **Results:** Garland's ECU deviation 18.1 → 20.2 mm (−1.7 → −1.1 SD), flexion −5.3 mm (−1.4 SD); all 12 within 2 SD. Ulnar deviation strength −1.16 → −1.13 SD (still failing); across studies ulnar −0.90 → −0.72. ECU's lever was a smaller part of the shortfall than R26b concluded; FCU remains.
