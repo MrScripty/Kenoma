@@ -1542,6 +1542,21 @@ No chapter number moves: H1 is still the default, and the grasp, grip-strength a
   - **floating axis:** the ISB's middle axis, square to the first and the last;
   - **friction cone:** the directions in which a contact can push without slipping.
 
+## From hand round H2d (`reports/hand-h2d.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"Why a fingertip pushes sideways weakly in the model"** (replaces H2c's reading; a model limit to flag, not a fact to teach):
+  - With the index straight, people abduct it with 43 (men) and 32 N (women) at the PIP (Sars 2018, 51 adults). The model manages 14 N, with its first dorsal interosseous at full strength.
+  - So the sideways weakness is in the interossei's strength. It is not in the knuckle's axis, and not in the collateral ligaments.
+  - The collaterals are lax under small loads: 18–40° of deviation under 0.075 N·m (Dy 2013). Their stiffness beyond that is not openly published.
+- **"The thumb turns about its own axis"** (new):
+  - The first metacarpal pronates as it flexes, about 16° over its flexion range (Crisco 2015, 44 adults). It also has 34° of external and 49° of internal passive rotation at 1 N·m (Kalshoven 2024).
+  - The model's thumb now has that third freedom, and its zero is the ISB neutral in all three angles.
+- **Glossary** (check `glossary/` first):
+  - **conjunct rotation:** a turn about a bone's long axis that comes with a joint's other motions;
+  - **laxity:** how far a joint moves under a small load before its ligaments tighten.
+
 ## From vessels round 4 and nerves round 3 (the neurovascular volume; `reports/neurovascular-volume.md`)
 
 - **No chapter number moves:** no chapter quotes the veins or the nerves yet; the default curl is unchanged.

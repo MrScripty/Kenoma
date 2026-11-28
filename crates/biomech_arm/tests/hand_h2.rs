@@ -81,13 +81,14 @@ fn vec3(v: &[f64; 3]) -> Vector3<f64> {
     Vector3::new(v[0], v[1], v[2])
 }
 
+/// Hand H2d: 22, the thumb's CMC having gained its axial rotation.
 #[test]
-fn the_digits_add_21_coordinates_and_keep_the_hand_segment() -> TestResult {
+fn the_digits_add_22_coordinates_and_keep_the_hand_segment() -> TestResult {
     let base = definition()?;
     let before = Arm::assemble(base.clone(), Tendon::Rigid)?;
     let with = base.clone().with_hand()?;
     let arm = Arm::assemble(with.clone(), Tendon::Rigid)?;
-    assert_eq!(arm.coordinates.len(), before.coordinates.len() + 21);
+    assert_eq!(arm.coordinates.len(), before.coordinates.len() + 22);
     // The hand and the digits together keep the segment's mass and centre.
     let names: Vec<String> = with
         .hand
@@ -209,10 +210,12 @@ fn the_joint_centres_are_the_ct_hands_mean_after_scaling() -> TestResult {
         .iter()
         .find(|b| b.name == "thumb_cmc")
         .ok_or("no cmc")?;
+    // The abduction is carried by the link before the axial rotation
+    // (hand H2d).
     let mc = with
         .bodies
         .iter()
-        .find(|b| b.name == "thumb_metacarpal")
+        .find(|b| b.name == "thumb_cmc_abducted")
         .ok_or("no mc")?;
     let (fe, aa) = (vec3(&cmc.joints[0].axis), vec3(&mc.joints[0].axis));
     let lines = fe
@@ -772,6 +775,111 @@ fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestR
         }
     }
     assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// Hand H2d, like for like with a measured sideways strength: the index
+/// finger's maximal voluntary abduction (`sars2018`, full, CC BY; 51 adults,
+/// 25 women, 19-77 y, no effect of age: right hand men 43.0 (11.2) N, women
+/// 32.0 (6.6) N), measured by a C-shaped wedge over the PIP joint with the
+/// index straight, the thumb taped to the other fingers and the forearm
+/// midway between pronation and supination. The model: the index straight
+/// (MCP, PIP and DIP at 0°, the knuckle undeviated), the wrist at the
+/// reference, the force square to the proximal phalanx at the PIP's centre,
+/// in the sense that deviates the knuckle radially; the finger's muscles
+/// balance the four finger coordinates, each at most its capacity (as
+/// T-F2). Compared with the two sexes' pooled norm (equal weights: the
+/// mixture's mean and SD), within 1 SD. It sets T-F2's lateral (radial)
+/// force against a measured abduction strength, independently of the
+/// knuckle's deviation axis and of the collateral ligaments: the lever is
+/// the proximal phalanx alone.
+#[test]
+fn the_index_abducts_with_its_measured_strength() -> TestResult {
+    let arm = hand_arm()?;
+    let q = posed(
+        &arm,
+        &[
+            ("index_mcp_flexion", 0.0),
+            ("index_mcp_deviation", 0.0),
+            ("index_pip_flexion", 0.0),
+            ("index_dip_flexion", 0.0),
+        ],
+    )?;
+    let muscles = [
+        "flexor_digitorum_profundus_index",
+        "flexor_digitorum_superficialis_index",
+        "flexor_digitorum_superficialis_radial_index",
+        "extensor_digitorum_index",
+        "extensor_indicis",
+        "first_dorsal_interosseous",
+        "first_palmar_interosseous",
+        "lumbrical_1",
+    ];
+    let coordinates = [
+        "index_mcp_flexion",
+        "index_mcp_deviation",
+        "index_pip_flexion",
+        "index_dip_flexion",
+    ];
+    let rows = DMatrix::from_fn(coordinates.len(), muscles.len(), |i, j| {
+        arm_about(&arm, muscles[j], coordinates[i], &q).unwrap_or(f64::NAN)
+    });
+    assert!(rows.iter().all(|v| v.is_finite()));
+    let upper = muscles
+        .iter()
+        .map(|m| common::lp::capacity(&arm, m, &q))
+        .collect::<Result<Vec<_>, _>>()?;
+    // The PIP's centre and the direction it moves as the knuckle deviates
+    // radially, square to the proximal phalanx.
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(&q)?;
+    let middle = arm.body("index_middle").ok_or("no body")?;
+    let proximal = arm.body("index_proximal").ok_or("no body")?;
+    let pip = *kinematics.origin(middle.link)?;
+    let mcp = *kinematics.origin(proximal.link)?;
+    let along = (pip - mcp).normalize();
+    let deviation = arm
+        .coordinate("index_mcp_deviation")
+        .ok_or("no deviation")?;
+    let mut moved = q.clone();
+    moved[deviation] += 1e-6;
+    let moved_pip = *skeleton.kinematics(&moved)?.origin(middle.link)?;
+    let radial = {
+        let v = moved_pip - pip;
+        (v - along * along.dot(&v)).normalize()
+    };
+    // The finger pushes the wedge radially; the wedge pushes back.
+    let external = generalised(&arm, "index_proximal", &pip, &(-radial), &q)?;
+    let goal = DVector::from_iterator(
+        coordinates.len(),
+        coordinates
+            .iter()
+            .map(|c| external[arm.coordinate(c).unwrap_or(0)]),
+    );
+    let (force, pattern) = common::lp::largest(&rows, &(-goal), &upper).ok_or("no solution")?;
+    let (men, women) = ((43.0, 11.2), (32.0, 6.6));
+    let mean = (men.0 + women.0) / 2.0;
+    let sd = (((men.1 * men.1 + women.1 * women.1) / 2.0) + ((men.0 - women.0) / 2.0_f64).powi(2))
+        .sqrt();
+    let lever = (pip - mcp).norm();
+    println!(
+        "index abduction at the PIP: {force:.1} N ({:+.2} SD of the pooled {mean:.1} ({sd:.1}) N; sars2018: men 43.0 (11.2), women 32.0 (6.6) N); {:.3} N·m about the knuckle over its {:.1} mm proximal phalanx (measured {:.2} N·m); {}",
+        (force - mean) / sd,
+        force * lever,
+        lever * 1e3,
+        mean * lever,
+        muscles
+            .iter()
+            .zip(&pattern)
+            .filter(|(_, f)| **f > 0.5)
+            .map(|(m, f)| format!("{m} {f:.0} N"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    assert!(
+        (force - mean).abs() <= sd,
+        "index abduction {force:.1} N against {mean:.1} ({sd:.1}) N"
+    );
     Ok(())
 }
 
