@@ -1927,3 +1927,26 @@ On `worktree-agent-a0697ca625ffd7311` (base `300a4d70`, joint round 14 merged; `
   - `arm_builder --check` and `joint_reseat.py --check` pass.
 - **Book items:** `book-pass-numbers.md`, "From joint round 15".
 - **For the owner:** seat the atlas ulnar head in the sigmoid notch (a lateral ramp; the forearm axis turns about 0.5°); the lunate's trade between its radius and ulna relations; pronator quadratus and FPL; ulna − radius 13.7 mm against 16.5–18.0 in the length series.
+
+## 2026-11-28 — Joint round 15, part 2 (lane J): one weighted fit of every measured forearm and wrist relation
+
+Same branch. The lead's brief: a correction must satisfy the measured relations together, each weighted by its spread. Report: `reports/joint-round15.md` sections 7–9.
+
+- **Built:** `tools/research/jr15/ct_relations.py`, `joint_fit.py` and `write_seating.py`, which writes `carpus_seating_jr15.json`.
+  - The fit has 56 residuals in SDs and uses signed gaps by winding number. It tries the ulna's shortening, the radius lengthened or re-placed, the ulnar head seated, and the carpus, alone and together, and chooses by AIC.
+- **Chosen:**
+  - ulna shortened 3.86 mm (`ULNAR_VARIANCE_CORRECTION`);
+  - its head seated 2.31 mm radially and 0.91 mm volarly (`ULNAR_HEAD_SEAT`, `UlnaLength::seated`; the forearm paths carry it into the seated frame);
+  - the carpus re-seated.
+
+  Misfit 24.6 (part 1: 644; joint round 13: 447). All relations are within 1.5 SD but the ulnar head's radial place (+2.9). Ulna − radius is 13.7 mm (−1.4 SD). 13 of 17 spaces are inside the CT windows, the rest within 1.5 SD.
+- **What moved:**
+  - the forearm axis turned 0.7°; the hand is 4.98 mm from the atlas;
+  - Garland 12 within 2 SD; strength as on the base;
+  - pronator quadratus at 60° and FPL pass again;
+  - elbow: T4k 52.7 %, T4h 71.4 % (FAIL), T6h 8 of 12, Roth released 0.67 (FAIL by 0.01), T5m 1.18 mm (`kim2011` pass, R17 target fail); the same failing functions.
+- **Pronator quadratus:** its radius attachment is 51.8 mm against 51.19 measured (`zeybek2025`). The single path has the deep head's leverage, so two heads are needed.
+- **Checks:**
+  - workspace 28 failing after re-pins: the base's 20 and 8 chapter numbers;
+  - clippy, fmt, the builder's `--check` and `write_seating.py --check`: see the report.
+- **For the owner:** windows as hard limits in the fit?; the lengths' difference (an elbow-end question); re-tune the radial play on the seated DRUJ; a two-head pronator quadratus.

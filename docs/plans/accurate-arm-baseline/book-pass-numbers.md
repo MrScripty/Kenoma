@@ -1299,3 +1299,24 @@ These apply on top of the items "From joint round 14".
   - the six-freedoms chapter (`six_freedoms_lab_reproduces_the_worked_example`): elbow centre to wrist centre is **254.8 mm** (quoted 254.3);
   - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`, on top of bone round 4's numbers): the forearm's largest shaft strain is **780 µε** (780.4; quoted 772), the hand moves 8.62 mm (8.6) and the forearm turns 1.45° (1.42). Re-measure the soft and stiff wall sets with it.
 - **No longer failing:** `grasp_reproduces_the_worked_example` (joint round 13's item) passes on this round's hand.
+
+## From joint round 15, part 2 (one weighted fit of every measured relation; `reports/joint-round15.md` sections 7–9)
+
+These replace the part-1 items above where they differ.
+
+- **The wrist and the ulna.**
+  - The ulna is shortened 3.86 mm **and its head is seated in the radius's notch**: the atlas's distal radio-ulnar joint stood 2.4 mm open, against 0.1–0.3 mm in the scanned wrists.
+  - The carpus is re-seated with them by one fit of every measured relation, each weighed by its spread. Every relation lies within 1.5 SD but one: the ulnar head, still 1.4 mm towards the little-finger side.
+  - The variance is −1.6 mm, against the wrists' −1.1, read the same way.
+  - Teaching point: when measurements of the same anatomy disagree, fit them together, each weighted by how much people vary, rather than satisfying one at the others' expense.
+- **`arm/carpus.md`:** the hand moved **5.0 mm** (4.98) from where the atlas draws it.
+- **The forearm's axis** turns 0.7°, and the reference pronation is −78.4° (was −77.4°), wherever these are quoted.
+- **`joints/real-elbow.md`:**
+  - Smithson's rig 71.4 %, T6h 8 of 12;
+  - Kahmann's 52.7 %;
+  - Markolf's neutral 74.9 %;
+  - Roth's released secant 0.67 N·m/° (just outside 0.38–0.66);
+  - T5m 1.18 mm;
+  - the curl's fibre work 8.637 and 8.723 J, 2018 steps.
+- **Chapter numbers this change moves** (on top of part 1's): weight curl 2.1 N·m short; grip 377 and 284 N; grasp FDS 27.2 N; bone bending humerus 693 µε, forearm 777 µε, hand 8.56 mm; six freedoms 253.9 mm; ligament bundles slack 20.400 mm; joint balance cut at 30° 29.57°, intact at 90° 2.27°.
+- **Glossary:** **AIC** (Akaike's information criterion): a fit's misfit plus twice its number of free unknowns, so that an extra correction is kept only if it lowers the misfit by more than it costs.

@@ -11,7 +11,31 @@ Written on 2026-11-27 by one delegated implementation task (lane J), on branch `
 
 Every elbow run used `RADIAL_PLAY=r17`, the seated default. "Base" means this branch's parent, run in this worktree with the base's `models/arm/`.
 
-## Summary
+## Summary of part 2 (adopted; sections 7-9)
+
+The lead found that the first solution (part 1) fixed the variance by trading two other measured relations: the bones' length difference and the lunate's place on the radius. Part 2 fits every measured relation at once, each weighted by its measured spread:
+
+- the variance, the lengths and their difference, and the radial head against the coronoid;
+- the ulnar head's and every carpal's place on the radius, and the lunate's on the ulnar head;
+- the 17 joint spaces and the distal radio-ulnar space.
+
+It tries the candidate corrections alone and together.
+
+1. **Chosen by AIC:** shorten the ulna **3.86 mm**, **seat its head in the radius's sigmoid notch** (2.31 mm towards the radius, 0.91 mm volarly), and re-seat the carpus.
+   - The misfit is **24.6 over 56 relations**, against 644 for part 1 and 447 for joint round 13.
+   - Every relation is within 1.5 SD except the ulnar head's radial place (+2.9 SD).
+   - The lunate is now 0.71 mm from its CT place on the radius (part 1: 4.32 mm).
+   - Ulna − radius stays 13.7 mm (−1.4 SD): no candidate can fix it at the wrist.
+2. **Built reproducibly:** `ct_relations.py` → `joint_fit.py` → `write_seating.py`, `ULNAR_HEAD_SEAT` and `UlnaLength::seated`. The builder holds the seat and the shortening to the seating file.
+3. **Re-checked:**
+   - Garland's 12 moment arms are within 2 SD.
+   - Strength is as on the base, within 0.3 SD.
+   - Pronator quadratus at 60° and FPL pass again.
+   - The elbow suites fail in the same functions as before, but three verdicts are worse: T6h 8 of 12, Roth's released secant 0.67, and T5m 1.18 mm. T4k is better.
+   - 13 of 17 carpal spaces are inside the three wrists' windows. The four outside are each within 1.5 SD of the wrists' mean.
+4. **Pronator quadratus:** its attachments are as measured. Its single path gives only the deep head's leverage, so it needs two heads (section 8).
+
+## Part 1 summary (the first solution; superseded by part 2)
 
 1. **The ulnar variance is now the measured mean.**
    - The ulna is shortened **3.85 mm** (was 1.70). The variance reads **−0.77 mm** along the radius's shaft (was +1.08), the mean of the three CT wrists (−0.58, −0.86, −0.87).
@@ -303,6 +327,207 @@ Workspace, clippy, the book build and labcheck: section 5.1.
    - FPL's leverage follows the hand's place.
    - The tests are not loosened. Is a pronator quadratus round wanted?
 4. **The bones' proportions.** Ulna − radius is now 13.7 mm, against 16.5–18.0 in the length series. The CT joint relation was preferred over the length series, as the owner's request asked. Recorded as a known disagreement.
+
+## 7. Part 2: one weighted fit of every measured relation (the lead's brief of 2026-11-27; adopted)
+
+The first solution (sections 1–6) fixed the ulnar variance, but it moved two other measured relations away from their measurements:
+- the ulna's length over the radius's;
+- the lunate's place on the radius.
+
+The lead asked for one fit of every measured relation, each weighted by its measured spread, with the candidate corrections tried alone and together.
+
+### 7.1 The fit (computed here; `tools/research/jr15/`)
+
+**Chain.** Each step is reproducible from committed inputs:
+1. `ct_relations.py` (standard library). It carries each CT wrist's relations onto the atlas radius by carpus round 1's registrations, which are committed as `registrations.json`, and writes `ct_relations.json`.
+2. `joint_fit.py --write` (numpy, about 90 minutes on 8 workers). It fits every candidate and writes `out_joint_fit.json` and `out_joint_fit.txt`.
+3. `write_seating.py`. It writes `models/atlas/bodyparts3d/carpus_seating_jr15.json` and re-measures the joint spaces with carpus round 1's closest-surface gap.
+
+**Relations.** There are 56 residuals, each (model − measured mean) / measured SD:
+
+| Relation | Measured mean (SD) | Where the SD comes from |
+|---|---|---|
+| Each carpal's centroid on the radius (8 × 3) | the three wrists' mean | their sample SD, floor 0.5 mm |
+| The ulnar head's centre on the radius (3) | as above | as above |
+| The lunate on the ulnar head (3) | as above | as above |
+| 17 carpal joint spaces; the distal radio-ulnar space | as above | their sample SD, floor 0.10 mm |
+| Ulnar variance (joint round 11's rule, each radius's own shaft, 0.5 mm samples for atlas and CT alike) | −1.12 mm, the three wrists | 1.5 mm, the healthy 3-D distribution (121 wrists; `waris2023uv`, joint round 12). Three wrists cannot give a person's spread. |
+| Ulna − radius, Martin M1 | 17.2 mm, the mean of four populations' means | 2.4 mm. Derived: the radius/ulna ratio's SD is at least 0.010 (`wu2022ru`), times 237.5 mm. No adult SD is reported. |
+| Radius M1; ulna M1 | 240.2; 257.5 mm, from `hong2021`'s proportions of the atlas's stature | 13 mm, the regression's SE |
+| The coronoid tip below the radial head's top | 0.57 mm, n-weighted `doornberg2006` and `vanriet2007` | 0.74 mm. Derived from van Riet's range over 8 arms. |
+
+**Floors and frame** (judgement):
+- The floors stand for the CT's segmentation, smoothing and registration.
+- The fit uses the atlas frame, the line model's, in which the carpus is seated. Like for like, the atlas's variance there is **+2.00 mm** against the wrists' −0.65, −1.17 and −1.54 mm. Joint round 13's +2.69 mm against −0.77 mm read the seated elbow's frame, which slides the radius 0.6 mm proximally, and sampled the CT at 1 mm.
+
+**Unknowns.** Each candidate is a subset of:
+- **c**: the ulna shortened by the builder's ramp;
+- **L**: the radius lengthened distally;
+- **p**: the radius moved distally as a whole;
+- **dr, dv**: the ulnar head moved towards the radius and volarly, square to the ulna's line, by the same ramp (the head seated in the sigmoid notch);
+- the eight carpals' translations.
+
+**Method** (constructed):
+- **Joint spaces.** Each is the signed least distance between 0.4 mm surface samples; a point inside the other bone, by the generalised winding number, counts negative. Its gradient is the soft minimum's (τ 0.03 mm).
+- **Optimiser.** Levenberg–Marquardt with analytic derivatives.
+- **Choice.** By AIC (misfit + 2 × the number of unknowns), so that a correction must pay for itself.
+- **What the first two runs got wrong.**
+  - The first run used an unsigned distance. It let the ulnar head pass 1.7 mm into the radius (dr 3.7 mm).
+  - A log-sum soft minimum read the joint spaces 0.1–0.2 mm low.
+  - Both are fixed in the committed script.
+
+### 7.2 The candidates (computed here)
+
+| Candidate | Misfit (56 relations) | Unknowns | AIC |
+|---|---|---|---|
+| Joint round 13 (c 1.70, carpus round 1's seat) | 447.4 | – | – |
+| This round's first solution (c 3.85, the windows-only seat) | 644.4 | – | – |
+| None (carpus round 1's seat, the atlas ulna) | 299.6 | 0 | 299.6 |
+| Re-place the carpus on the radius | 254.3 | 24 | 302.3 |
+| Shorten the ulna + carpus | 208.4 (c −1.06) | 25 | 258.4 |
+| Lengthen the radius + carpus | 198.2 (L −1.16) | 25 | 248.2 |
+| Re-place the radius distally + carpus | 234.0 (p −0.92) | 25 | 284.0 |
+| Seat the ulnar head + carpus | 78.0 (dr 1.50, dv 0.46) | 26 | 130.0 |
+| **Shorten the ulna + seat the head + carpus** | **24.6** (c 3.86, dr 2.31, dv 0.91) | 27 | **78.6** |
+| Lengthen the radius + seat the head + carpus | 25.7 (L 3.87, dr 2.37, dv 1.28) | 27 | 79.7 |
+| Ulna, radius length, head seat + carpus | 25.9 (c 1.97, L 1.71) | 28 | 81.9 |
+| Everything | 25.6 (c 2.02, L 1.60, p −0.19) | 29 | 83.6 |
+
+- **Reading.**
+  - The distal radio-ulnar space dominates every candidate without the seat: 2.4 mm against 0.22 ± 0.10 mm is +12 to +22 SD.
+  - Without the seat, the fit even lengthens the ulna, because that closes the inclined joint.
+  - With the seat, shortening the ulna and lengthening the radius are nearly interchangeable at the wrist (misfit 24.6 against 25.7). Neither helps the length relations, because both shorten ulna − radius by the same amount.
+  - Moving the radius distally costs the elbow relation more than it gains.
+  - The two runs that free both c and L stop above the c-only optimum (25.9 and 25.6 against 24.6), so they stopped short of their own best. **(judgement)** They do not change the choice.
+- **Chosen:** the ulna shortened **3.86 mm** (the first solution's 3.85 mm, now chosen by the fit), its head seated **2.31 mm** towards the radius and **0.91 mm** volarly (2.48 mm in all), and the carpus re-seated (each bone 0.5–2.4 mm from carpus round 1's seat).
+
+### 7.3 Residuals, in SDs (computed here; the full table is in `out_joint_fit.txt`)
+
+| Relation | Measured mean (SD) | None | Joint round 13 | First solution | **Chosen** (value) |
+|---|---|---|---|---|---|
+| Distal radio-ulnar space | 0.22 (0.10) mm | +12.0 | +17.5 | +21.9 | **−1.2** (0.10) |
+| Ulnar head on the radius, radial–ulnar | | +7.6 | +7.6 | +7.5 | **+2.9** (1.4 mm ulnar) |
+| Ulnar head on the radius, volar; distal | | −2.9; +3.2 | −2.6; +2.0 | −2.2; +0.4 | −0.4; +0.5 |
+| Lunate on the ulnar head (x, y, z) | | −3.3, +1.3, −2.2 | −3.3, +1.2, −1.0 | −0.7, −1.6, −0.7 | −1.1, +0.1, −0.2 |
+| Lunate on the radius (x, y, z) | | +1.8, +0.1, +2.6 | the same | +6.0, −2.6, −0.8 | +1.0, −0.1, +0.9 |
+| Largest other carpal-on-radius residual | | −3.7 (trapezium x) | −3.7 | +3.7 (scaphoid x) | ±0.9 or less |
+| Lunate–ulna space | 3.50 (1.35) mm | −0.3 | +0.9 | +0.9 | **+1.5** (5.51) |
+| Lunate–radius space | 1.15 (0.39) mm | +0.9 | +0.9 | −1.0 | **−1.4** (0.63) |
+| The other 15 joint spaces | | −1.3 to +1.1 | the same | −1.0 to +1.1 | **−0.2 to +0.3** |
+| Ulnar variance | −1.12 (1.5) mm | +2.1 | +1.0 | −0.4 | −0.3 (−1.63) |
+| Ulna − radius (M1) | 17.2 (2.4) mm | +0.2 | −0.5 | −1.4 | **−1.4** (13.7) |
+| Radius M1; ulna M1 | 240.2; 257.5 (13) mm | −0.2; −0.2 | −0.2; −0.3 | −0.2; −0.5 | −0.2; −0.5 |
+| Coronoid below the radial head's top | 0.57 (0.74) mm | −0.8 | −0.8 | −0.8 | −0.8 (−0.03) |
+
+- **Every relation is within 1.5 SD but one.** The ulnar head still sits 1.4 mm ulnar of the CT heads (+2.9 SD): seating it further would close the distal radio-ulnar joint.
+- **The lengths' difference stays 13.7 mm** (−1.4 SD). No candidate can fix it without breaking the wrist or the elbow:
+  - shortening the ulna and lengthening the radius both reduce it;
+  - moving the radius distally keeps it, but drops the radial head below the coronoid.
+
+  The fit weighs it at its measured spread and accepts it. **(judgement)** By the CT, the atlas ulna lies too far distal on the radius for its length. The atlas's olecranon, which sets M1's proximal end, may be the part that is long. No measurement here can say.
+- **The lunate trades no longer** (radius +1.0 / −0.1 / +0.9 SD, ulnar head −1.1 / +0.1 / −0.2 SD). The lead's 4.32 mm is now 0.71 mm from its place on the radius (carpus round 1: 1.60).
+
+**Against the CT windows** (closest-surface gap, `write_seating.py`, `out_write_seating.txt`): **13 of 17** spaces are inside.
+- The fit trades two of them:
+  - lunate–ulna 5.52 mm (window 2.04–4.71);
+  - lunate–radius 0.63 mm (window 0.78–1.55).
+- Two miss by 0.01–0.03 mm, because the surface gap reads 0.05–0.10 mm above the fit's sampled gap:
+  - triquetrum–hamate 0.47 (0.40–0.44);
+  - capitate–hamate 0.30 (0.07–0.29).
+- The distal radio-ulnar space is 0.01 mm (the CT's 0.12–0.28).
+- **(judgement)** The windows are the least and greatest of three wrists. The weighted fit reads them as means and spreads, as the lead asked, so a space at +1.5 SD lies outside a three-wrist window.
+
+### 7.4 Built (reproducible)
+
+- **The ulna.** `ULNAR_VARIANCE_CORRECTION` = 3.86 mm. `ULNAR_HEAD_SEAT` = (0.872, 0.475, 2.277) mm in the builder's world axes, applied by the shortening's ramp (`UlnaLength::seated`).
+- **The seating file.** `carpus_seating_jr15.json` is now written by `write_seating.py`. It records `ulna.shortening_mm` and `ulna.seat_world_m`, and the builder refuses an ulna that differs from either (`HandSeat::ulna_seat`).
+- **The forearm paths.** They carry the seat into the seated elbow's frame by the seating's rotation (`ulnar_head_seat_seated`): the pivot, the ulnar head and the membrane's and restraints' ulnar ends.
+- `joint_reseat.py`, the first solution, now writes `tools/research/jr15/out_first_seat.json` and is kept as a record.
+
+**Geometry** (`build-report.md`, against the base `300a4d70`):
+- the hand is 4.98 mm from the atlas (was 5.25);
+- the wrist centre is (123.1, 800.6, 259.8) mm, 0.4 mm from the base's;
+- the ulnar head has moved to (115.9, 819.0, 241.5) mm;
+- **the forearm's axis turns 0.7°** and the reference pronation goes from −77.37° to −78.36°;
+- elbow to wrist is 253.9 mm (254.3 on the base).
+
+### 7.5 What moved (measured; base `300a4d70` → this round's first solution → **the fit**)
+
+**Wrist** (`atlas_forearm`, `carpus`):
+- **Garland's 12 moment arms:** all within 2 SD in all three. ECU deviation −1.6 → −1.3 → −1.7 SD; FCR deviation +1.5 → +1.7 → +1.5; FCU deviation −0.2 → 0.0 → +0.4.
+- **Strength, across studies** (extension / flexion / ulnar / radial deviation): −1.64 / +0.81 / +0.16 / −1.49 → −1.37 / +0.63 / +0.69 / −1.81 → **−1.65 / +0.70 / +0.01 / −1.42** SD.
+- **Peak strength** (flexion, extension, radial and ulnar deviation): 18.4, 6.5, 7.5 and 8.1 N·m, against 18.5, 6.5, 7.4 and 7.4 on the base.
+- **The two-row coupling:** unchanged. The hand's move quote is 4.98 mm.
+- **Pronator quadratus** (section 8): 5.0 / 5.3 / 4.1 mm at −30° / 0° / 30°. **At 60° it is above 1 mm again**: the anatomy test passes.
+- **FPL against the published models:** 8.3 mm, ratio 0.52. **Passes again.**
+- **Elbow moment arms of two extensors at 90°** (quotes): ECU 4.0 → 3.9 mm, extensor digitorum 6.7 → 6.6 mm.
+- **Failing tests:** the base's four (the three wrist-strength tests and palmaris longus's fibre range).
+
+**Elbow and forearm suites** (`real_elbow` and rounds 3, 4, 5, 8, 9, 14 and seating, with `--include-ignored`; the end-of-flexion strain survey skipped):
+
+| Test (band) | Joint round 14 | First solution | **The fit** |
+|---|---|---|---|
+| T4k, 60° pronation, 1,000 N (39.0–75.4) | 51.4 % | 51.3 % | **52.7 % pass** |
+| Biewener (1.5 / 0.7 / 1.6 ± 0.15) | 1.50 / 0.70 / 1.61 | the same | 1.50 / 0.70 / 1.60 pass |
+| T4h, mean of 12 (44.8–70.8) | 70.83 % (T6h 10 of 12) | 70.9 % (9) | **71.4 % FAIL (T6h 8 of 12)** |
+| Markolf varus / neutral / free | 23.6 / 75.8 / 73.0 % | 23.7 / 75.1 / 74.1 | 23.7 pass / **74.9 pass** / 73.0 FAIL |
+| Solitro intact / AOL cut | 1.79 / 0.99 | the same | 1.80 / 0.99 pass |
+| Roth, slides free: secant (1.25–1.42) | 1.40 | 1.40 | 1.37 pass |
+| Roth, AB released, slides free (0.38–0.66) | 0.64 | 0.64 | **0.67 FAIL** (by 0.01) |
+| T5m head travel, 0 N (`kim2011` 1.17 ± 0.56, deciding; R17 target 1.2–2.0) | 1.24 mm | 1.25 | **1.18 mm**: `kim2011` pass, R17 target FAIL |
+
+- The failing test functions are the same as joint round 14's: round 3's six, round 4's one, round 5's one, round 9's T4h, and seating's two.
+- **Three verdicts got worse:** T6h lost two cases, Roth's released secant misses by 0.01, and T5m falls 0.02 mm under the R17 target, though it still passes `kim2011`, the deciding measurement.
+- **One improved:** T4k moves to 52.7 %.
+- **(judgement)** The seat turns the rotation axis 0.7° and moves the pivot 2.5 mm, so the elbow rigs feel it. Their bands were reached on the atlas's open joint, so a re-tune of the play would follow the anatomy now. It is listed for the owner.
+- The real elbow's curl quotes are re-pinned: fibre work 8.637 and 8.723 J, 881 and 2018 steps. The four flexors' 2 mm list is unchanged.
+
+## 8. Pronator quadratus (the lead's item 4; computed here, `pq_attachments.py`)
+
+| Quantity | Model (atlas) | Measured |
+|---|---|---|
+| Attachment length along the radius | 51.8 mm (15–67 mm from the distal end) | 51.19 mm male median (n 28), 44.56 female (n 16); `zeybek2025`, full |
+| Attachment length along the ulna | 47.9 mm (18–66 mm) | – |
+| Pronation moment arm at 0° (base → the fit) | 5.7 → 5.3 mm | 6.2–8.1 mm (`ettema1998`, three arms, proximal and distal parts); superficial head 9.3, deep head 5.5 mm (`haugstvedt2001`) |
+| At ±30° | 5.4 / 4.4 → 5.0 / 4.1 mm | 4.1–8.1 mm (`ettema1998`) |
+| At 60° pronation | 1.2 mm → above 1 mm (the anatomy test passes) | about 2 mm at ±90° (`haugstvedt2001`, both heads) |
+
+- **The attachments are as measured.** The radius attachment is 51.8 mm against the male median 51.19. They are not the cause.
+- **The path is.**
+  - The model has one line on a 6.2 mm cylinder round the ulna's shaft, which is the deep head's leverage (5.5 mm measured).
+  - The superficial head, the larger part, lies a muscle's thickness further out and measures 9.3 mm.
+- **(judgement)** Two heads, the superficial one wrapped on the muscle's own outer layer, would bring pronator quadratus into the measured range. That is a muscle change, for a pronator quadratus round (section 9).
+
+## 9. For the owner (part 2)
+
+1. **The fit's correction is the default.** It is the smallest weighted misfit by AIC, 24.6 over 56 relations, against 644 for the first solution and 447 for joint round 13. Every relation is within 1.5 SD but the ulnar head's radial place (+2.9).
+2. **Four carpal spaces lie outside the three wrists' windows**, while each is within 1.5 SD of their mean: lunate–ulna, lunate–radius, and two by 0.01–0.03 mm. Should the windows be hard limits inside the fit?
+3. **The lengths' difference (13.7 mm, −1.4 SD)** can only be fixed at the elbow end, for example the olecranon, and no measurement here bears on that.
+4. **The elbow rigs feel the 0.7° turn of the forearm's axis**: T6h 8 of 12, Roth's released secant 0.67, T5m 1.18 mm. Is a re-tune of the radial play on the seated DRUJ wanted?
+5. **Pronator quadratus needs two heads** (section 8).
+
+### 7.6 Workspace and tools (part 2)
+
+**Workspace** (measure profile, on the branch merged with `c12d90ae`, vessels round 2): 1,315 passed and 30 failed. Two were quotes of this change, the whole-arm runs in `atlas_shoulder.rs`, re-pinned and re-run (pass):
+- rigid: stray 0.37°, fibre work 8.92 J, gained 8.06 J;
+- stretching tendons: stray 0.30°, end error 0.02°, fibre work 9.38 J, gained 8.51 J, front deltoid 0.50.
+
+That leaves **28 failing**:
+- **20 fail on the base too** (section 5.1's list: the three wrist-strength tests, palmaris longus's fibre range, supraspinatus, the triceps tissue body, `arm_part`'s nine, beside-the-bodies, held tendons, `interfaces_remesh`, and the two real-elbow chapter tests).
+- **No model check this change makes fail.** Pronator quadratus at 60° and FPL against the published models pass again.
+- **8 are chapter numbers this change moves**, for the book pass:
+  - the too-fast 8.5 kg curl falls 2.1 N·m short (quoted 2.3);
+  - grip: 377 and 284 N (379 and 285);
+  - grasp: FDS 27.19 N (27.1);
+  - bone bending: humerus 693.2 µε (694), forearm 776.6 µε (772), hand 8.56 mm;
+  - six freedoms: elbow to wrist 253.9 mm (254.3);
+  - ligament bundles: a slack length of 20.400 mm (20.402);
+  - joint balance: the cut joint at 30° opens 29.57° (29.47), and the intact joint at 90° under 2 N·m opens 2.273° (2.28).
+
+  The joint-balance lab reads the seated elbow, whose forearm axis the seat turns.
+- **Desktop:** `kenoma_desktop`'s tests, headless included, pass.
+
+**Other checks:** listed in the ledger entry and below, after the runs.
 
 ## Sources
 

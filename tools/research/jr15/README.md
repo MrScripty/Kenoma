@@ -29,4 +29,21 @@ root. `out_*.txt` hold the printed results.
 - The variance at 3.85 mm (-0.77 mm) is read by
   `../jr13/ulna_correction.py <root> 3.85` (numpy).
 - The joint spaces on the built model: `../jr13/joint_spaces_shortened.py 3.85`
-  (numpy), output `out_joint_spaces_built.txt`.
+  (numpy), output `out_joint_spaces_built.txt` (part 1's model).
+
+## Part 2: one weighted fit of every measured relation (adopted)
+
+- `ct_relations.py [--cache registrations.json]` (standard library): each CT
+  wrist's carpal places, ulnar head and joint spaces on the atlas radius
+  (`ct_relations.json`). `registrations.json` holds carpus round 1's
+  registrations, written by `ulna_relation.py --cache`.
+- `joint_fit.py --write` (numpy, `.tools/opensim-env/bin/python3`; about 90
+  minutes on 8 workers): 56 relations in SDs, candidate corrections alone and
+  together, chosen by AIC (`out_joint_fit.txt`, `out_joint_fit.json`).
+- `write_seating.py [--check]`: writes
+  `models/atlas/bodyparts3d/carpus_seating_jr15.json` from the chosen fit and
+  re-measures the spaces with the closest-surface gap
+  (`out_write_seating.txt`). The arm builder reads that file.
+- `pq_attachments.py` (numpy): pronator quadratus's attachments against
+  `zeybek2025` (`out_pq_attachments.txt`).
+- `joint_reseat.py` (part 1, superseded) now writes `out_first_seat.json`.
