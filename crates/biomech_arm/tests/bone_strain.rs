@@ -1167,12 +1167,7 @@ fn the_joined_frame_bends_the_forearm_bones() -> TestResult {
                 // Joint round 16 (the ulna's seat re-fitted, 3.91 mm, 2.34
                 // and 0.81 mm): the ulna's 1.14 µε, and 1.72 µε merged with
                 // the forearm share round, so the window is 2 µε.
-                assert!(
-                    (w.0 - o.0).abs() < 2e-6,
-                    "{bone}: {} against {}",
-                    w.0,
-                    o.0
-                );
+                assert!((w.0 - o.0).abs() < 2e-6, "{bone}: {} against {}", w.0, o.0);
             }
             // So the torsion's shear moves from the ulna to the radius.
             assert!(with_shear[0] < without_shear[0] && with_shear[1] > without_shear[1]);
