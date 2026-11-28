@@ -287,7 +287,39 @@ for the volume and the solver, in order. None is made here.
 
 ## 5. Checks
 
-CHECKS_PLACEHOLDER
+Merged with `feature/accurate-arm-baseline` at `248d9ec8` before the checks. There were no conflicts.
+
+- **`python3 -I tools/meshes/repair_bp3d_vessels.py --check`**: all 20 files match. Run twice, before and after
+  the merge (about 110 s each).
+- **`python3 -I tools/research/vessels3/oue2017_tube_law.py --check`**: the CSV matches.
+- **`cargo test -p biomech --lib vessel`**: 21 of 21 pass. **`-p biomech_arm --lib veins`**: 3 of 3 pass.
+- **`tests/veins.rs`** (ignored measurement): run twice, numbers in section 3.2.
+- **Workspace tests** (release, after the merge): 1,370 passed and **33 failed**. The brief expected about 28.
+  The failures by binary are:
+  - `arm_part` 9 (the chapters' worked examples);
+  - `joints` 6 (the real elbow and joint levers);
+  - `arm_catchup` 5 (wrist strength and fibre lengths);
+  - `atlas_forearm` 4;
+  - `hand_h2` 3;
+  - `nerves` 3 (nerves round 1's three recorded failures);
+  - `arm`, `atlas_shoulder` and `interfaces_remesh` 1 each.
+
+  None of these binaries reads a vessel file or calls `biomech::vessel` or `biomech_arm::veins`. The only test
+  helper this round changed is `tests/common/solver.rs`, which now ignores the `veins` key; no failing test names
+  that key. The five more than expected come from the lanes merged since the brief's count: `248d9ec8` brought in
+  the hand stage H2 and R25a.
+- **`cargo clippy --workspace --all-targets`**: no warnings. One type-complexity warning in `veins.rs` was fixed.
+- **`cargo fmt`**: the new files are formatted. `crates/biomech_arm/src/lib.rs` has a module-order difference
+  from the base (`druj_laxity`), not this lane's.
+- **`arm_builder --check`**: passes.
+- **`python3 tools/book/sources.py check`**: 2,093 sources ok (after the merge).
+- **`./book/build.sh`**: built.
+- **`node tools/labcheck/labcheck.mjs`**: 109 laboratories, 0 failed.
+- **Not run:**
+  - `arm_volume -- --check`: it will differ by design until the volume is rebuilt on the new `centrelines.json`
+    (F0's crate);
+  - `arm_builder --volume --check`: the volume is not touched;
+  - `proofs/check.sh`: no proofs touched.
 
 ## 6. Book sentences
 

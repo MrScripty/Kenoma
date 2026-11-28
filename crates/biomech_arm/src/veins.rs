@@ -303,6 +303,10 @@ pub struct VeinBinding {
     pub readings: Vec<Vec<Reading>>,
 }
 
+/// Each vein's station positions (world frame, m) and outside pressures (Pa),
+/// one list per vein.
+pub type StationReadings = (Vec<Vec<Vector3<f64>>>, Vec<Vec<f64>>);
+
 /// Counts of how the stations read the tissue.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct BindingCounts {
@@ -393,7 +397,7 @@ impl VeinBinding {
         veins: &VeinSet,
         arm: &TissueArm,
         frame: &[BodyStress],
-    ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<Vec<f64>>), VeinError> {
+    ) -> Result<StationReadings, VeinError> {
         if frame.len() != arm.bodies.len() {
             return Err(VeinError::Frame {
                 expected: arm.bodies.len(),
