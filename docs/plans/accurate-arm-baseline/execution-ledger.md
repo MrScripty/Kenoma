@@ -2310,3 +2310,79 @@ Same branch, from `c039c99c`, merged forward to `af85a62f`. Report: `reports/han
   - the finger MCP's deviation axis, or its collaterals' restraint in flexion;
   - a third, axial CMC freedom for opposition;
   - the long flexors' totals, which belong to the forearm-share round.
+
+## 2026-11-28 — Line-model forearm share round (lane T, item 4): the forearm muscles at their measured shares
+
+Branch `worktree-agent-a34569495236531ba`, merged with `feature/accurate-arm-baseline` at 61fa1595. Report: `reports/line-model-forearm-shares.md`. The first three commits (`dbf392fb`, `f3f4132b`, `684139e4`) reached the baseline through tissue round 19 (its item 4). There is one implementation, this one.
+
+- **Built:**
+  - `size_shares::FOREARM_SET`, `Basis` and `forearm()`, with a test that checks every `spec.toml` factor;
+  - 21 `size` entries in `spec.toml` and their register entries; FCU's pooled ones are replaced, and the other 19 are gap rank 22.
+- **The rule:**
+  - the 18 forearm rows of `holzbaur2007vol` take their shares of the measured mean volumes;
+  - the set's total is the atlas elbow set's 669.6 cm³ times the measured ratio 445.3 / 763.0 = 0.5836 (the atlas has 0.5352): 390.8 cm³, ×1.0905;
+  - the base is the atlas elbow total, which equals the elbow set's total at its own shares (asserted).
+  - **Mean volumes, not fractions:** the lead's brief said fractions, which give ×1.1224. R22b, its script, the volume's group and the owner's ≈1.09 all use mean volumes, because the smallest fractions are rounded by 25–50 %. `Basis::Fraction` is kept for the lead to confirm.
+- **Values:**
+  - FCU 32.56 cm³ (×0.7021), not 29.9: that is R22b's unscaled share, and ×1.0905 gives 32.6;
+  - FPL ×2.75, FDP ×1.49, SUP ×1.53, PQ ×1.50, FCR ×1.39, ECRL ×1.30; PL ×0.56, APL ×0.66;
+  - ECRL's tissue body 25.3 → 32.9 cm³; `tissue.json` rebuilt.
+- **FDS against FDP (the lead's H2 item):**
+  - the volumes are now at their measured proportion (FDP/FDS 1.234 against `holzbaur2007vol`'s 1.234, n 10), so H2's FDS 501 > FDP 403 N is reversed: 506 against 600 N;
+  - the remaining force gap is the fibre lengths: the model's FDS PCSA is +1.4 SD of `holzbaur2007vol`'s in-vivo 6.0 (1.9) cm²;
+  - `holzbaur2005`'s 227/294 N is a cadaver-based model table, not living strength.
+- **Hand, on the final merge:**
+  - T-F1 Kursa's press passes (FDP 1.98, FDS 1.57 N per N, ratio 1.26). It does not depend on the totals.
+  - T-F2 palmar fails at 42.8 N against 27.9 (4.1), +3.6 SD. H2c gets 19.2 N with Holzbaur's slips.
+- **Strength:**
+  - radial deviation now passes (−1.8 → −0.8 SD);
+  - flexion is further above `delp1996` (+1.7 → +2.1 SD); ulnar −0.7 → −1.0 SD;
+  - grip 377 → 444 N against 402 (131), +0.32 SD; elbow and Garland unchanged.
+- **New measured failures (not loosened), now on the baseline:**
+  - `grasp.rs` `a_held_weight…`: 4.00 N per newton against R18e's 1.5–3.9. The cause is least squared activation moving the knuckle moment off the interossei onto the stronger FDP, with the band's top a fingertip press. The FDP:FDS window was the model's own (0.98) and is re-pinned to 2.0–2.25.
+  - `the_arm_curls…`: the welded hand's FDP tension, constant through the curl, grows with FDP's size (×1.50), above the grip law's least of 34.5 N. A model property, left for the grasp lane.
+- **Re-pinned model quotes:**
+  - the grasp lab (FDS 18.3, FDP 38.9, interossei 9.6 N; 2.92; 384 N; 4.87);
+  - the grip (444, 337 N);
+  - `tissue_muscles` 694.3 cm³ (tissue round 19 the same);
+  - `atlas_shoulder` and `real_elbow` (joint round 16's re-pins kept at the merge).
+- **Checks:**
+  - workspace (merge with af85a62f) 1,395 passed and 30 failed, none new on top of the baseline, which holds the same model; the affected files were re-run in release on the final merge (report section 6);
+  - `arm_builder --check` passes; `--volume --check` **fails, on the base too** (stale `tissue-volume.json`; for forearm F0);
+  - clippy clean (`arm_builder`, `biomech_arm`, `biomech_labs`, all targets); `sources.py check` ok (2,139); book built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From the line-model forearm share round".
+- **For the owner:**
+  - mean volumes or fractions;
+  - should the lumped grasp keep least-squared sharing (FDP:FDS 2.12 against 1.6), or should the long flexors' force follow `holzbaur2007vol`'s PCSA shares?
+  - FCU's heads (`liu2014`'s split) when it gets bodies.
+
+## 2026-11-28 — Hand round H2d (lane H): the knuckle's sideways restraint, the thumb's third CMC freedom, the grip law on the phalanges; H2 still staged
+
+Same branch, from `2dd045a1`, merged forward (joint round 16). Report: `reports/hand-h2d.md`. The lead's decisions:
+- the MCP collaterals with measured geometry and stiffness, then T-F2 like for like;
+- a third CMC freedom with measured coupling and ranges, and the pinches;
+- the grip law steering H2, so the 8.5 kg curl runs on it;
+- the default only if H2 meets every measured test and runs the curl.
+
+- **Collaterals:** not built as lines. Their stiffness beyond the lax region is in `werner2003`'s closed text (data request).
+  - The open laxity (`dy2013b`: 40 (11)° straight and about 18° at 90° of flexion under 0.075 N·m; `lutsky2014` in vivo 24 → 15°) shows they cannot carry T-F2's missing 1.1 N·m at the measured posture.
+  - `HandDefinition::ligaments` can carry bundles; none is defined.
+- **Like-for-like test added:** index abduction (`sars2018`, 51 adults, CC BY). The model holds 14.1 N against 37.5 (10.7) N pooled, −2.18 SD: 0.65 against 1.72 N·m, the first dorsal interosseous at capacity. **The interossei's strength, not the deviation axis or the collaterals, is the first cause of T-F2's sideways misses.**
+- **Thumb:**
+  - the CMC's axial rotation about the metacarpal's long axis, carried by a new massless link (`thumb_cmc_abducted`); 22 digit coordinates;
+  - zeroed at the full ISB neutral (the 7.9° H2c left);
+  - range −34.2 to +49.0° and a two-sided law (`kalshoven2024`);
+  - the rest coupled to flexion (0.358) and abduction (0.423), from `crisco2015`.
+- **Pinches:** posed from a grid of CMC starts. Still not reached: pads 23.3 / 27.0 / 24.7 mm apart (H2c 29.4 / 31.2 / 41.1). The nearest postures sit at the ranges' ends, where adductor pollicis's path enters a pulley. At `cooney1981`'s measured tip-pinch CMC posture the pad is 42.6 mm off. The CMC coordinates' sense is suspected (judgement).
+- **Grip law on H2:**
+  - `FingerGrip` (equal pressing depths), `held_in_hand`, damped `HandleContacts`, `GripLaw::plan_on`, `grasp::handle_load_on`;
+  - the test `hand_h2_curl.rs` (ignored, long).
+  - H1's 8.5 kg curl: strayed 0.023°, margin ≥ 1.80, squeeze 77–176 N, 1,213 steps, 11 s.
+  - **H2's does not start:** 12 muscles at their ceiling to hold the start (interossei, lumbricals, FDS ring and little). The contacts push along their normals only, and the oblique handle loads the knuckles' deviation.
+- **Default:** H1. No H1 number moves.
+- **Registered:** `sars2018`, `cooney1981`, `crisco2015b`, `dy2013a`, `dy2013b`, `werner2003`, `lutsky2014`, `minami1985`, `carter1990`, `li2003`, `infantolino2010`, `sun2017` (`hand-h2d.toml`).
+- **Checks:** workspace (measure, `--no-fail-fast`, after merging joint round 16): 1,393 passed, 34 failed, 110 ignored (the run counted 35: this round's passive-law unit test failed on a wall placed on its sampling grid; fixed and re-run). This round's failures: T-F2 and the pinches (as before) and the new abduction test; the other 31 read no hand (wrist strength x3, fibre ranges x2, stature, fit-to-person x3, joint levers x4, anatomy-chapter tables x2, beside-the-bodies, held tendons, the laboratory's chapter, real elbow x3, valgus stiffness, opening under a moment, weight curl, grip strength, grasp chapter, bone bending, six freedoms, ligament bundles, the muscle held at both ends, grasp.rs x2); clippy clean (`biomech_arm`, `arm_builder`, all targets, `-D warnings`); `arm_builder --check` ok; `sources.py check` 2,151 ok; `./book/build.sh` built; labcheck 109, 0 failed; proofs not touched
+- **Book items:** `book-pass-numbers.md`, "From hand round H2d".
+- **For the owner:**
+  - the interossei's capacity: cadaver PCSA (and fail `sars2018`), or the in vivo moment;
+  - check the thumb CMC's sense against `crisco2015`'s frame before more thumb work.

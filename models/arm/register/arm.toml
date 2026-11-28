@@ -8523,6 +8523,7 @@ subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of
 method = "MRI muscle volumes"
 cohort = "holzbaur2007vol"
 used = true
+
 # Hand stage H2 (reports/r22c-hand-h2.md; reports/hand-h2-build.md): the individual digits, staged
 # behind ArmDefinition::with_hand. Geometry comes from the CT table (andreassen2026data), not from
 # these keys; these are the research values and constructions laid on it.
