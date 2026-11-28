@@ -1,0 +1,13 @@
+atlas bone against the mean form, surfaces sampled 0.5 mm apart; nearest-point distances (mm): mean | 95th percentile, mean->atlas and atlas->mean
+
+humerus: by the ISB frames: 3.63 | 9.34, 3.71 | 7.72
+  atlas scaled by 1.0527 (surface area 28181 -> 31227 mm2) and aligned by rigid ICP: 2.00 | 5.39, 1.78 | 4.79
+  share of the mean's surface more than 2 mm from the scaled atlas, by fifth of its length from distal: 49 %, 17 %, 39 %, 24 %, 53 %
+
+ulna: by the ISB frames: 4.28 | 11.33, 2.88 | 6.26
+  atlas scaled by 1.1258 (surface area 12018 -> 15231 mm2) and aligned by rigid ICP: 1.45 | 4.28, 1.32 | 4.21
+  share of the mean's surface more than 2 mm from the scaled atlas, by fifth of its length from distal: 28 %, 11 %, 22 %, 5 %, 37 %
+
+radius: by the ISB frames: 2.42 | 7.17, 1.72 | 5.49
+  atlas scaled by 1.0742 (surface area 11966 -> 13808 mm2) and aligned by rigid ICP: 1.35 | 3.62, 1.12 | 2.95
+  share of the mean's surface more than 2 mm from the scaled atlas, by fifth of its length from distal: 41 %, 15 %, 7 %, 2 %, 30 %

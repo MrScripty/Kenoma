@@ -1713,11 +1713,12 @@ impl CoupledTissue {
             else {
                 continue;
             };
-            // Lane T, stage F0: a pair held by its own interface law.
+            // Lane T, stage F0: a pair held by its own interface law. Its
+            // tethers (soft-tissue round ST1) come beside its contact.
+            for (_, interface) in self.zoned.iter().filter(|(p, _)| *p == pair) {
+                body_terms.push((a, b, PairTerm::Shared(interface)));
+            }
             if self.covered.get(pair).copied().unwrap_or(false) {
-                for (_, interface) in self.zoned.iter().filter(|(p, _)| *p == pair) {
-                    body_terms.push((a, b, PairTerm::Shared(interface)));
-                }
                 continue;
             }
             if let Some(interface) = self.shared.get(pair) {

@@ -1784,6 +1784,13 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 
 **Done in the book pass, 2026-11-28** (checked): as the H2 build round; H1 is still the default.
 
+## From soft-tissue round ST1 (the intermuscular filler as the elbow bodies' pair laws; `reports/soft-tissue-st1.md`)
+
+- **`book/src/interfaces/interface-laws.md`**, the bounded shear law: the chapter gives k_t = 10⁶ Pa/m (R13c, from `iatridis2003` and `bernabei2016`). The code now uses R14i's composite **2 × 10⁶ Pa/m** (four estimates: `iatridis2003` 3.1 × 10⁶, `osamura2007` 5.6 × 10⁶, `bernabei2016` 1.6–4.8 × 10⁶, an MR-elastography bound 2 × 10⁶; geometric mean 2.7 × 10⁶, lowered for the two upper bounds). In the sliding-strips worked example, "a slip of 69 ÷ 10⁶ m, 0.07 mm" becomes 69 ÷ (2 × 10⁶) m, **0.035 mm**; the lab's stiffness slider now starts at 2.0 kPa/mm (it reads the constant), so `biomech_labs` `interfaces.rs` `the_strips_reproduce_the_worked_example` fails until the chapter is re-measured (A's end ahead of B's: 0.2282 against the quoted 0.3001). τ = 300 Pa is unchanged (its three routes' centres have a geometric mean of 329 Pa).
+- **Same chapter, after "the arm's muscles are kept apart by contact":** round ST1's answer to P10's failure: a **tether**, the bounded shear alone with the pair's contact as the normal. On the 2 kg curl the biceps' tethered face (9.9 cm²) passed 0.29 N, τ times its area, saturated; the bellies' shortening differed by 22.8 mm against Murray's moment arms' 25.1 mm over 20–110°. Of the 214 cm² the nine bodies share in the atlas, 40 cm² lie within the 2 mm reach.
+- **Same chapter or the tissue chapter: the filler's effect** (R14f 3.3's bound, 12 mN·m): the passive moment moved by −4.7 mN·m at 20° and −10.7 mN·m at 50°; the curl's iterations rose by 8 %.
+- **Bursae (if a section is drafted):** the triceps tendon lies 4–7.5 mm off the olecranon tip at 20–45° in the atlas bodies and comes onto it from about 65°; a measured friction for an arm bursa does not exist (synovium on glass 0.042 ± 0.024, `gangi2024`; tendon in pulley 0.016 ± 0.005, `uchiyama2008`).
+- **Glossary** (check first): **tether** (an interface law that carries shear only), **loose areolar tissue**, **subtendinous bursa**.
 ## From joint round 18 (the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus; `reports/joint-round18.md`)
 
 No chapter quotes a number this round moved, except as below. For the book pass:
@@ -1882,6 +1889,16 @@ ECU's held point on the ulna moved into its groove; several ECU numbers in chapt
 - **Glossary** (check `glossary/` first): **subsheath:** the tendon's own fibrous tunnel under the extensor retinaculum, fixed to the ulna; **fibro-osseous groove:** a groove in bone roofed by fibrous tissue that holds a tendon.
 - **`muscle/whole-arm-1d.md`, the held kilogram's quotes** (`atlas_shoulder.rs`, re-pinned): rigid tendons 0.39° largest stray, 0.06° at the end, fibre work 8.85 J, gained 7.99 J (were 0.41°, 0.05°, 8.88, 8.01), clavicular deltoid 0.51; stretching tendons 9.31 and 8.44 J (were 9.32, 8.45). The slack-length reckoning's run now ends 11.6° off in wrist deviation (was 12.5°, strayed 15.0°).
 
+## From solver round P20 (the default curl's reproducibility; `reports/p20-solver-band.md`)
+
+Measured on the default 2 kg curl at `af85a62f` (F0 merged). Re-measure on the book's base before quoting.
+
+- **Where the curl's accuracy or reproducibility is stated** (`accuracy/convergence.md`, `arm/limits.md`; replaces P19's quote):
+  - Changing one solver constant by 10⁻⁵ or 10⁻⁶ moves the default curl by up to **0.44–0.57°, 1.1 N·m and 33 N** in the overshoot and settling. A ten-times smaller change moves it as far.
+  - At the end of the hold the runs agree to ±0.012° and ±0.07 N·m. The long head of biceps, though, ends at 22–40 N, and brachialis takes the rest: the model does not determine how the two share the load to better than about ±10 N.
+- **Where the solver's stopping rule is described** (`solving/coupling.md`, `tissue/equilibrium.md`): the searches end with a median of 25–52 mN unbalanced (the energy stop). Asking ten and a hundred times tighter costs 1.6 times the iterations over the first steps and changes their angle by 10⁻³°.
+- **Where the fascia's cost is mentioned** (`arm/limits.md`): with the sleeve and septa, 207 of 345 steps' first searches fail at their start, and the searches after them take 80 % of the curl's iterations. Without the fascia it was 65 searches and 53 %.
+
 ## From vessels round 5 and nerves round 4 (`reports/neurovascular-volume-2.md`)
 
 - **No chapter number moves:** no chapter quotes the veins or the nerves' ground yet, and the default curl does not
@@ -1946,3 +1963,11 @@ Book-writing lane W3 (2026-11-28, `reports/book-w3-forearm.md`) wrote `joints/fo
 - Passive pull (`joint-round19.md` section 3): 2.49 / 3.77 / 6.07 N·m (−0.6 / −0.7 / −0.6 SD); rest 72.8°; stiffness 2.66 N·m/rad (+4.3 SD); rigs' misfit 44.31 → 207.33; at straight 1.73 N·m: brachialis 79 N, brachioradialis 43, biceps long head 18, pronator teres 13, triceps long head 13; brachialis 108 N at 15° beyond; mid-range 10–80 N; Chen rises 5×, model 3×. Tests `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do`, `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest` (fails).
 - R29a (`r29a-passive-muscle.md` sections 1–3, 5): `persad2021` f = exp(−9.86 + 19.77 (l − 1)), F0 at 1.50, measured to 1.34; 5e-5 against 1.8e-2 at l = 1; pooled target 1.06 ± 0.34 (n 32), window 0.37–1.75; `wu2018catch` 0.97 ± 0.46; predictions: today's 72.3° / 2.66 (+4.7 SD), Persad 60.6° / 0.29 (−2.2 SD), FCU fascicles 75.8° / 4.35 (+9.6), strain 1.0 83.8° / 1.38 (+0.9); shares long head 41 %, brachioradialis 27 %, lateral 15 %, brachialis 11 %, medial 6 %, biceps 5 % (triceps 62 %), lengths at rest 1.24 / 1.13 / 0.97 / 1.00 / 0.96 / 0.92; triceps 2.1 µm assumed (`murray2000`); biceps 3.53 µm at 25° (`adkins2021pnas`, 7 arms).
 - **Glossary added** (`glossary/joints.md`): analogue, annular ligament, central band, clearance, distal oblique bundle, dorsal oblique accessory cord, forearm axis, hard end feel, hyperextension, moment–angle curve, olecranon fossa, passive stiffness, play of the radial head, prevalence weighting, proximal radio-ulnar joint, radial notch, rest angle, sigmoid notch, strain at F0, subsheath.
+
+## From own-mesh stage 2 (`reports/ownmesh-stage2.md`)
+
+No model number moves (the bones are not swapped). For a later chapter on our own meshes:
+
+- **`appendix/data.md`:** add `models/imaging/multis-invitro/shape/`: the mean forms and modes of the humerus, ulna and radius of the nine MULTIS donors, derived from MULTIS (CC BY 4.0, the credit of `multis-simtk`); changes: segmented, meshed, template-fitted, averaged.
+- **"A mean bone"** (new, short): one template surface fitted to every donor gives each point a partner on every bone; the mean bone is the mean of those points. Size is 94–97 % of how the nine bones differ. A mean blunts features that sit in different places on different bones (the ulnar styloid).
+- **Glossary** (check `glossary/` first): **correspondence**, **Procrustes alignment**, **principal component (mode)**, **leave-one-out**.
