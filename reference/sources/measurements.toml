@@ -204,12 +204,12 @@ notes = "Until R26b a lead that was not read. Primary cadaver architecture of ar
 [jacobson1992]
 citation = "Jacobson MD, Raab R, Fazeli BM, Abrams RA, Botte MJ, Lieber RL (1992). Architectural design of the human intrinsic hand muscles. Journal of Hand Surgery 17A(5):804-809."
 doi = "10.1016/0363-5023(92)90446-V"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
-verified = "2026-11-13"
-licence = "not stated"
+url = "http://web.archive.org/web/20151123053537id_/http://muscle.ucsd.edu:80/More_HTML/papers/pdf/Jacobson_JHS_1992.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (laboratory scan through the Internet Archive; numbers cited only)"
 licence_class = "unknown"
-notes = "A lead that was not read; no data table takes a value from it. Used by Holzbaur 2005 for EPB and APL. Citation per Crossref. R26a (2026-11-28): abstract read (PubMed): 20 muscles, 18 intrinsic and 2 thumb extrinsic (by holzbaur2005's footnote, APL and EPB), 180 muscles in all. Its sarcomere length for normalisation is not confirmed, so APL and EPB were not pooled (data request)."
+notes = "A lead that was not read; no data table takes a value from it. Used by Holzbaur 2005 for EPB and APL. Citation per Crossref. R26a (2026-11-28): abstract read (PubMed): 20 muscles, 18 intrinsic and 2 thumb extrinsic (by holzbaur2005's footnote, APL and EPB), 180 muscles in all. Its sarcomere length for normalisation is not confirmed, so APL and EPB were not pooled (data request). R41a (2026-11-28): read in full (the Lieber laboratory's scan, pp. 804-806; Table I re-read by R41a from the page image). 9 cadaver limbs (age and sex not stated on the pages read), formalin-fixed in situ, Sacks and Roy's method. Table I, mass g / fibre length mm / PCSA cm2 (mean +/- SD, n 9): AbDM 3.32 / 46.2 / 0.89 (0.49); AbPB 2.61 / 41.6 / 0.68 (0.28); AddP 6.78 / 34.0 / 1.94 (0.39), pennation 17.3 deg; DI1 4.67 / 31.7 / 1.50 (0.40); FDM 1.54 / 40.6 / 0.54 (0.36); FPB 2.58 / 41.5 / 0.66 (0.20); ODM 1.94 / 19.5 / 1.10 (0.43); OpP 3.51 / 35.5 / 1.02 (0.35); DI2-4, PI2-4, lumbricals, AbPL and EPB as printed. The text gives AddP's mass as 1.94 g and its PCSA as 1.10 cm2, both in conflict with the table, which R41a takes as correct. valerocuevas2003's FPB, APB and OP PCSAs are this table's; its adductor (4.00 cm2) is not. The ratio of 1.573 (nishikawa2024 / this table's DI1) and R41a's candidate thenar and hypothenar sizes rest on this table (reports/r41a-hand-sizes.md section 1)."
 
 [garner2003]
 citation = "Garner BA, Pandy MG (2003). Estimation of musculotendon properties in the human upper limb. Annals of Biomedical Engineering 31(2):207-220."
@@ -393,12 +393,12 @@ notes = "Values read from it are in reference/measurements: d_multi_tendon_prope
 [loren1995]
 citation = "Loren GJ, Lieber RL (1995) Tendon biomechanical properties enhance human wrist muscle specialization. J Biomech 28(7):791-799."
 doi = "10.1016/0021-9290(94)00137-s"
-url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7657677&rettype=abstract&retmode=text"
-read = "abstract"
-verified = "2026-11-13"
-licence = "not stated"
+url = "https://web.archive.org/web/20170808024942id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Loren_JB_1995.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "Elsevier copyright; copy posted on the authors' laboratory site, read through the Internet Archive"
 licence_class = "unknown"
-notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract); e_multi_specific_tension.csv (Abstract (assumed 22.5 N/cm2)). Full text paywalled; no copy found on the authors' lab site (its PDF index starts in 2002). The paper is reported (abstract) to contain strain at P0 for all five prime wrist movers (ECRB, ECRL, ECU, FCR, FCU) and elongation-to-failure data; only the FCU and ECRL extremes are in the abstract."
+notes = "R38a (2026-11-28): read in full in the laboratory's own PDF (Internet Archive copy of muscle.ucsd.edu/More_HTML/papers/pdf/, which the earlier search had not reached; read by R38a's helper, Table 1's strain row re-read by the lane). Five cadaveric arms intact from mid-humerus, donors' age and sex not reported; a 40 mm segment of external tendon from 10 mm above the insertion, about 30 mm between clamps, video dimension analyser over a 10 mm gauge; 37 C saline; five linear load-unload cycles to P0 over 30 s each, fourth analysed; P0 = PCSA x 22.5 N/cm2 (Close 1972; Powell 1984); FCU of arm 5 excluded (P0 above the 100 N motor), so FCU n = 4. Table 1 (p. 794; mean +/- SE, n 5): strain at P0 ECRB 1.99 +/- 0.20, ECRL 1.78 +/- 0.14, ECU 2.35 +/- 0.30, FCR 2.48 +/- 0.45, FCU 3.68 +/- 0.31 %; stress at P0 4.06, 2.30, 3.36, 3.06, 3.54 MPa; modulus at P0 726, 438, 722, 595, 448 MPa; linear-region tangent modulus 905, 604, 1021, 858, 541 MPa; tendon CSA 14.6, 14.2, 15.7, 17.7, 27.4 mm2; external tendon length 102.7, 182.1, 61.4, 103.8, 47.0 mm; ultimate stress 51.6-74.0 MPa; ultimate strain 11.4-16.6 % (p. 796). The column layout of Table 1 is garbled in the text extraction; the strain row is clean. Used in reports/r38a-muscle-constants.md section 3. Earlier values read from the abstract are in reference/measurements: d_multi_tendon_properties.csv; e_multi_specific_tension.csv (assumed 22.5 N/cm2)."
 
 [ker1981]
 citation = "Ker RF (1981) Dynamic tensile properties of the plantaris tendon of sheep (Ovis aries). J Exp Biol 93:283-302."

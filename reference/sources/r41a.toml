@@ -1,0 +1,142 @@
+# Research lane R41a (2026-11-28): the thenar and hypothenar muscles' living size, the thumb's
+# measured strength by direction, and why the H2 thumb cannot balance a load
+# (docs/plans/accurate-arm-baseline/reports/r41a-hand-sizes.md).
+# Format: see reference/sources/README.md. "R41a helper" marks what the lane's one research helper
+# read and the lane did not re-read. Numbers from non-commercial or all-rights-reserved texts are
+# cited only; nothing of them is copied. Downloads sit in the main checkout's git-ignored
+# local/research-data/r41a/ and r41a-helper/.
+
+[kuxhaus2005]
+citation = "Kuxhaus L, Roach SS, Valero-Cuevas FJ (2005). Quantifying deficits in the 3D force capabilities of a digit caused by selective paralysis: application to the thumb with simulated low ulnar nerve palsy. Journal of Biomechanics 38(4):725-736."
+doi = "10.1016/j.jbiomech.2004.05.010"
+url = "https://valerolab.org/Papers/2004KuxhausJOB.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "author PDF on the lab site; no reuse licence"
+licence_class = "closed"
+notes = "Read by R41a (author PDF, local/research-data/r41a/kuxhaus2005/). 16, 15 and 10 subjects (transverse, sagittal, frontal planes; Table 1, mostly 20-25 y, both sexes), thumb in Key Pinch posture coupled by a thimble to a 6-axis sensor, fingers round a fixed dowel; guided and self-selected maximal force tasks, then an ulnar nerve block at the wrist. Reports only shape properties of each plane's force hull (ratio of principal moments, axis orientation, normalised centroid), no absolute forces. R41a: a lead for a size-free test of the thumb's force set; not a target."
+
+[li2004block]
+citation = "Li ZM, Harkness DA, Goitz RJ (2004). Thumb force deficit after lower median nerve block. Journal of NeuroEngineering and Rehabilitation 1:3."
+doi = "10.1186/1743-0003-1-3"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC544950/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 2.0"
+licence_class = "open"
+notes = "Read by R41a (PMC open text, saved by the H2h helper in local/research-data/h2h-helper/li2004block/). 6 healthy men, 26.9 (5.1) y. Seated, shoulder about 60 deg abducted, forearm strapped mid-prone holding a vertical dowel, elbow braced at 90 deg, wrist at 20 deg extension and 0 deg ulnar deviation, the thumb IP braced in full extension; an aluminium ring on a 6-axis Mini40 at the middle of the proximal phalanx, MCP flexed about 15 deg; 15 circumferential maximal trials of 15 s in the plane square to the thumb (flexion-extension parallel to the palm, abduction-adduction square to it). Before the block the force envelope's area was 20,628 (7,747) N2; after a carpal-tunnel median block (APB, OP, superficial FPB) 10,700 (4,474) N2, 51.9 per cent. Force fell on average 27.9 per cent, by 33.5 (flexion), 41.2 (abduction), 17.3 (adduction) and 21.2 per cent (extension); quadrant mean forces in Fig. 5 only (not read off). R41a: the like-for-like protocol for the thumb-force-at-the-IP report, and a size-free test of the median-innervated thenar muscles' share."
+
+[bham2025data]
+citation = "Diaz MT, Benoit AR, Kearney KM, et al. (2025). BHaM: Biomechanics Hand Modeling Dataset. Kaggle, version 6 (updated 2026-02-08)."
+doi = "10.34740/kaggle/ds/7895310"
+url = "https://www.kaggle.com/datasets/maximilliantdiaz/bham-biomechanics-hand-modeling-dataset"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (Kaggle listing; read through Kaggle's public API by tools/research/r41a/bham_listing.py). The OpenSim models inside keep the MoBL-ARMS and ARMS licences (diaz2026-bham, Data Records)."
+licence_class = "open"
+credit_to = "BHaM: Biomechanics Hand Modeling Dataset (Diaz et al., University of Florida)"
+credit_for = "the data set's licence and contents, checked for a later download (not downloaded)"
+notes = "Listing only; nothing downloaded (the owner's decision). 808 files, 58.8 GB compressed: BiomechanicsDataset.hdf5 97.6 GB (30 adults: 14 young 18-39 y, 7 M 7 F; 2 middle-aged; 14 older, 6 M 8 F), PopulationDataset.hdf5 19.7 GB (726 adults), MuscleVolumeMeasurements.csv 96 kB (15 adults, 17 forearm muscles; no hand muscles), Demographics.csv, hand image measurements, DataHeaderDictionary.xlsx, BiomechanicsCollectionNotes.pdf, 30 scaled OpenSim models. Per the article (diaz2026-bham): isometric lateral pinch, tip pinch, jar grasp and index flexion at 100 and 50 % MVC with thumb-tip force on a 6-axis Mini40, the thumb tracked by 6 markers on the first metacarpal and 3 each on its proximal and distal phalanges (the index by one marker per segment), OpenSim joint angles; fine-wire EMG of FPL, EPL, EPB, APL, FPB, AdP, OP and the first dorsal interosseous (not APB); clinical pinch-gauge lateral and tip pinch. R41a: the one open single-study source of a pinch posture with its own measured force."
+
+[hsu2009thesis]
+citation = "Hsu J (2009). Aging related differences in hand intrinsic and extrinsic muscles for hand dexterity: an MRI investigation. MA thesis, University of Maryland."
+url = "https://api.drum.lib.umd.edu/server/api/core/bitstreams/50c814eb-84ca-4009-b58e-e449de1d5a17/content"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (numbers cited only)"
+licence_class = "unknown"
+notes = "R41a helper read it in full; R41a re-read Table 3 in place. 9 young women (23.9 (1.6) y) and 11 older women (71.4 (1.6) y); 1.5 T, T1 spin echo, 1 mm slices; every muscle-intensity voxel from the distal radius's last slice to the fingertips counted as intrinsic (so palmaris brevis and stray extrinsic bellies are included). Intrinsic volume 57.9 (SE 3.9) and 43.4 (2.7) cm3; mid-metacarpal muscle cross-section 8.4 (0.4) and 7.0 (0.5) cm2. The thesis compares with Chao 1989's cadaver intrinsic volume, 76.2 (35.9) cm3. R41a: the whole-hand in-vivo volume; over jacobson1992's summed intrinsic volume (37.0 cm3) 1.56."
+
+[naarding2021]
+citation = "Naarding KJ, et al. (2021). Preserved thenar muscles in non-ambulant Duchenne muscular dystrophy patients. Journal of Cachexia, Sarcopenia and Muscle 12:694-703."
+doi = "10.1002/jcsm.12711"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8200430/"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0 (numbers cited, no copies)"
+licence_class = "non-commercial"
+notes = "R41a helper (full text; numbers from the abstract). 13 healthy controls, median 15.7 y (IQR 11.1-20.7, range 9.5-25.4), sex not stated (matched to boys with DMD). 3 T four-point Dixon, 4 mm slices; thenar group (APB, FPB, OP) volume median 13.0 cm3 (IQR 7.6-15.8), contractile 11.9 (6.9-14.6); its dorsal border at FPL's tendon and the first metacarpal probably leaves out part of deep FPB. Pinch strength correlated with volume (rho 0.89). R41a: the thenar group's in-vivo volume, 1.58 (contractile 1.45) times jacobson1992's."
+
+[stamenkovic2014]
+citation = "Stamenkovic A, Munro BJ, Peoples GE (2014). Physiological cross-sectional area of the oblique head of the adductor pollicis is greater than its transverse counterpart: implications for functional testing. Muscle & Nerve 49(3):405-412."
+doi = "10.1002/mus.23933"
+url = "https://ndownloader.figshare.com/files/50493828"
+read = "registry"
+verified = "2026-11-28"
+licence = "accepted manuscript, University of Wollongong record: all rights reserved (numbers cited only)"
+licence_class = "closed"
+notes = "R41a helper (full accepted manuscript). 10 embalmed hands (7 M, 3 F, 74.5 (8.4) y). Adductor pollicis transverse head 3.72 (1.86) g, fibre 28.6 mm, PCSA 1.18 (0.56) cm2; oblique 5.09 (2.76) g, 23.9 mm, 2.01 (1.17) cm2; whole 3.19 cm2. Its stated volumes (4.98, 6.02 mL) exceed its wet masses, an internal inconsistency. R41a: a second cadaver series for the adductor."
+
+[richardson2026adm]
+citation = "Richardson LD, et al. (2026). Comparison of maximal strength, muscle morphology, and motor unit recruitment and firing rate patterns of the abductor digiti minimi in normal-fat and over-fat males. Sports Medicine and Health Science 8:163-171."
+doi = "10.1016/j.smhs.2025.02.009"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12931386/"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0 (numbers cited, no copies)"
+licence_class = "non-commercial"
+notes = "R41a helper (full text). 10 normal-fat men (27 (5) y) and 11 over-fat men (23 (3) y); B-mode 12 MHz, transverse at the proximal third of the fifth metacarpal (may include FDM and ODM): ADM 2.48 (0.39) and 1.95 (0.47) cm2; voluntary ADM force 27.1 (7.2) N. R41a: an in-vivo ADM cross-section (anatomical, not like for like with PCSA)."
+
+[neyroud2016]
+citation = "Neyroud D, Cheng AJ, et al. (2016). Muscle fatigue affects the interpolated twitch technique when assessed using electrically-induced contractions in human and rat muscles. Frontiers in Physiology 7:252."
+doi = "10.3389/fphys.2016.00252"
+url = "https://www.frontiersin.org/articles/10.3389/fphys.2016.00252/full"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R41a helper (full text). 24 adults (8 F, 16 M), 28 (6) y; elbow 90 deg, thumb at its optimal angle; adductor pollicis force by ulnar-nerve stimulation at the proximal phalanx, 59.7 (17.8) N (n 14), 62.2 (18.8) (n 8), 52.9 (13.8) (n 6); probably the 100 Hz tetanus (not confirmed); lever not given. R41a: a lead for a stimulated adductor test (needs the lever)."
+
+[newton1992thesis]
+citation = "Newton D (1992). Normalised muscle force and relaxation rates in subnourished and aged human subjects. M.Phil thesis, University College London."
+url = "https://discovery.ucl.ac.uk/10097337/1/out.pdf"
+read = "registry"
+verified = "2026-11-28"
+licence = "ProQuest; all rights reserved (numbers cited only)"
+licence_class = "closed"
+notes = "R41a helper (full, Table 1). 27 young adults (10 M, 17 F, 18-39 y, 26): the first web space's muscle cross-section by a potentiometer profile (checked against CT and MRI in 14), which the author says is adductor pollicis plus the first dorsal interosseous, 423 (144) mm2; voluntary force 152.4 (50.6) N on a bar between the thumb and the index metacarpal, IP extended; 0.37 N/mm2. R41a: not like for like (two muscles, anatomical area)."
+
+[pridgen2016poster]
+citation = "Pridgen E, Kenney D, Roh E, Ladd A (2016). Ultrasound of the thenar muscles (poster P86). American Society for Surgery of the Hand annual meeting."
+url = "https://meeting.handsurgery.org/files/2016/Presentations/P86.pdf"
+read = "registry"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R41a helper (full poster); title to be completed from the poster. 14 controls, 23-78 y, GE Logiq E9 short-axis: cross-sections scaled by metacarpal length (units not given) APB 0.40 (0.10), OP 0.48 (0.09), distal first dorsal interosseous 0.68 (0.07). R41a: ratios only (OP / APB 1.20 in vivo against 1.50 in jacobson1992's PCSA)."
+
+[wu2014pipetting]
+citation = "Wu JZ, et al. (2014). Analysis of the musculoskeletal loading of the thumb during pipetting: a pilot study. Journal of Biomechanics 47:392-399."
+doi = "10.1016/j.jbiomech.2013.11.015"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4782592/"
+read = "registry"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "unknown"
+notes = "R41a helper (Table 1 through a fetch tool). Thumb PCSAs second-hand from Linscheid 1991 and Brand 1981 (not assigned to either): adductor oblique 1.3 and transverse 0.9, APB 1.5, FPB 1.3, OP 2.8 cm2; 35 N/cm2. R41a: shows the cadaver series disagree by about 2x."
+
+[mohseny2015]
+citation = "Mohseny B, et al. (2015). Ultrasonographic quantification of intrinsic hand muscle cross-sectional area; reliability and validity for predicting muscle strength. Archives of Physical Medicine and Rehabilitation 96:845-853."
+doi = "10.1016/j.apmr.2014.11.014"
+url = "https://doi.org/10.1016/j.apmr.2014.11.014"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Search record (R41a helper): ultrasound cross-sections of ADM, the first dorsal interosseous, APB and OP in 31 healthy adults, with strength (r 0.82-0.93). Closed: the best per-muscle in-vivo set found; data request."
+
+[karademir2023]
+citation = "Karademir F, et al. (2023). Morphometry of thenar muscles by water bath ultrasonography in trapeziometacarpal osteoarthritis: intra- and inter-rater reliability. Journal of Hand Surgery (European Volume) 48:115-122."
+doi = "10.1177/17531934221130669"
+url = "https://doi.org/10.1177/17531934221130669"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Search record (R41a helper): OP, APB, FPB, the first dorsal interosseous and adductor pollicis cross-sections (patients with trapeziometacarpal osteoarthritis; whether healthy controls are reported is not known). Closed; data request."
+
+[phillips1998adductor]
+citation = "Phillips SK, et al. (1998). Adductor pollicis force and cross-section in young women. Journal of the American Geriatrics Society 46:999."
+url = "https://pubmed.ncbi.nlm.nih.gov/?term=Phillips+1998+adductor+pollicis+J+Am+Geriatr+Soc"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Search record (R41a helper): adductor pollicis force and cross-section in 43 young women (28.9 y). Closed; data request. Authors and title to be completed from the record."

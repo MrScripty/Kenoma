@@ -3027,6 +3027,41 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
 - **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
 
+## 2026-11-28 — Research lane R36a: the elbow's ligaments and capsule (gaps 1, 3, 4, 8, 11, 13, 14, 19)
+
+Research lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-ad5fb9aed2ea4072d` from `feature/accurate-arm-baseline`. Report: `reports/r36a-elbow-ligaments.md`. One helper (footprints, annular ligament, capsule). No model value, spec, code or test changed.
+
+- **Footprints:** `frangiamore2018` read in full (author's posting): the posterior bundle's ulnar centre 24.7 mm from the sublime tubercle and 15.2 mm from the olecranon tip; the model's chosen insertion lies within 0.76 SD. Its anterior-bundle footprints (ulnar 66.4, humeral 17.0 mm²) pool with camp2018 and ikezu2020 to 94.6 and 24.8 mm², against camp2018's 187.6 and 32.3 used (+1.93, +0.87 SD). `tokunaga2017` (full; 33 elbows) puts the LUCL's origin at the capitellum's centre, supporting the on-axis placement.
+- **Stiffness:** `reynolds2024` read in full: in situ modulus of the native anterior bundle 98.9 ± 57.6 MPa (11 male arms, 46 y), giving 42.7 ± 24.9 N/mm on the model's section (derived); 72.3 N/mm is +1.2 SD. Pooled failure strain 8.18 ± 3.16 % (21 elbows) against the knee toe λ* 1.062: about 2 % of linear strain before failure, and the 7–10 % calibration window ends past mean failure.
+- **Not found open:** lateral ligament tensile tests, in situ strain through flexion, the annular ligament's funnel, elbow capsule tension; closed leads listed. The Jordan 2021 thesis (the only constitutive fit of a native elbow ligament found) and `jordan2019` are open but blocked to this machine.
+- **Registry:** 16 sources in `reference/sources/r36a.toml`; `reynolds2024` and `frangiamore2018` raised to full in place.
+- **Register:** `gaps.toml` notes on ranks 1, 3, 4, 8, 11, 13, 14 and 19 (text only; schema unchanged).
+- **Data requests:** `data-requests.md` section 1.R36a (7 rows) and section 2 (Jordan thesis, `jordan2019`).
+- **Arithmetic:** `tools/research/r36a/r36a_arithmetic.py`, 65 of 65.
+- **Checks:** `sources.py check` and `mdbook build book` run. Not run: full book build (`book/build.sh`), labcheck, workspace tests.
+
+## 2026-11-28 — Research lane R39a: the parameters of ST2 (fat) and ST3 (skin), and the bursae
+
+Report: `reports/r39a-skin-fat-bursae.md`. Branch `worktree-agent-ad7b411662fd71392` from `feature/accurate-arm-baseline` at `d20fc846`. Research only (low-resource mode): no cargo, tests or simulations. One helper (bursae and fat pads).
+
+- **Skin direction (volar forearm), in conflict and posture-dependent:**
+  - `lakhani2021`: 69.7 ± 10.4° from the axis (12 men; the chosen input);
+  - `elouneg2025` (full, 30 people): men 35.6 ± 10.1°, women 21.7 ± 9.4°;
+  - `gahagnon2012` (abstract): the anisotropy reverses between bent and straight elbow.
+  - Question for the lead: 70° or the pooled men's 57°.
+- **Skin anisotropy:** Lakhani's toe ratio is 1.15, its linear ratio 1.85. R25a's k₁ 0.13 MPa (from Khatyr's ratio of 5) over-states the anisotropy 3–4-fold. Proposed (derived): k₁ 30 kPa from the wave ratio 1.93, and k₂ 7.4; μ 40 kPa kept.
+- **Skin hoop law matters for T-A5:** a 6.6 % girth gain gives 2.5–10.9 mmHg of skin pressure, depending on the fibre direction, k₁ and λ₀ (computed).
+- **Independence fixes:**
+  - the olecranon slack is set by a rule (stress-free at full extension), not by T-S11;
+  - T-S13's angle becomes a calibration;
+  - T-F2 becomes an identity once R25b's elbow profile is the geometry.
+- **Fat:** MULTIS stays the default. `storchle2018` (no compression, 10 young men) reads 3.00 and 1.15 mm against MULTIS's 5.46 and 2.59: unexplained, flagged. The `elbow_fat` label (19.7 cm³) must be split: the fossa fat is 2.9–4.1 cm³ (R25b).
+- **Fat pads:** no elbow measurement exists. Hoffa's pad by SWE gives μ 4.0–4.35 kPa (`komatsu2026`, 34). Proposed μ_pad 6.68 kPa (analogue), with an S T1 outer face.
+- **Bursae:** no friction measured on any bursa. The default stays frictionless, with a sensitivity case of μ 0.03 (0.015–0.06; analogue). Healthy wall: one cell layer; gap 0.
+- **Ranked parameter table and ST2/ST3 plan** in sections 4 and 5. `tools/research/r39a/r39a_checks.py`: 58 of 58.
+- **Registry:** 19 sources in `reference/sources/r39a.toml` (including `feng2022oce`, `kvistedal2009`, `kim2016sasd`, proposed by R14 and never registered). Data requests: `data-requests.md` sections 1.R39a, 2 and 3 (listed, not sent).
+- **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck, workspace tests.
+
 ## 2026-11-28 — Book lane B3: the wrist's ulnar side; "When two runs disagree"
 
 Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-af023b53fbd806f84`, from `feature/accurate-arm-baseline` at `d20fc846`. Report: `reports/book-b3-wrist-trust.md`.
@@ -3094,3 +3129,52 @@ Report: `reports/r40a-cartilage-veins.md`. Branch `worktree-agent-a21ecd00667d05
 - **Registry:** 10 new sources in `reference/sources/r40a.toml`; `schenck1994`'s notes updated (`joints.toml`).
 - **Gaps:** notes on ranks 9 and 22. **Data requests:** `data-requests.md` section 1.R40a, two rows in section 4 and two in section 5.
 - **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck and workspace tests.
+
+## 2026-11-28 — R41a: the thenar and hypothenar muscles' living size, the thumb's strength by direction, where the thumb's deficit lies
+
+Research lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a4dcaf6d425c11f42` from `d20fc846`. Report: `reports/r41a-hand-sizes.md`. One helper (in-vivo and cadaver sizes).
+
+- **Sizes:** volume-to-volume, living over `jacobson1992` is 1.56 (all intrinsics, `hsu2009thesis`, 9 young women) and 1.58 (thenar, `naarding2021`, 13 controls); ACSA/PCSA ratios are not like for like. 1.573 is general within Jacobson's series. The model's adductor 4.00 cm² is not Jacobson's (1.94; series unidentified). Proposed (derived): APB 1.03, FPB 0.99, OP 1.63, AdP 4.03 (keep 4.00), ADM 1.40, **FDM 0.78 (now 0.113)** cm².
+- **Sizes cannot close the pinch deficit (exact LP bound):** thenar × 1.573 gives tip ≤ 0.42 kg, palmar ≤ 0.74 kg, key 0.00. A pure-Python replica of H2g's IP-force LP (`tools/research/r41a/r41a_ip_force.py`, within 10 % of H2g's non-zero diagnostics) puts flexion, abduction and adduction outside the LP's cone (0 N with every muscle × 100). Cause: `smutz1998`'s CMC levers (measured about orthogonal axes) applied about `crisco2015`'s axes (67° from the MCP's flexion axis): the load asks 0.90 mm CMC flexion per mm MCP flexion, the thenar muscles give 2.5–6.5, FPL 0.86 but held to 28.6 N by EPL. Orthogonal axes give 95 N flexion with the IP braced. Passive CMC restraint up to ±1 N·m gives at most 14 / 19 / 24 / 13 N.
+- **Strength targets:** `valerocuevas2003` Table 3 (7 adults; key and opposition, 5 directions, point contact) proposed as T-P3; `li2004block` (6 men, CC BY; envelope 20,628 (7,747) N², median block −27.9 %) as T-P4 and T-P5. No open measured CMC/MCP moments by direction.
+- **BHaM:** CC BY 4.0 (Kaggle API); 808 files, 58.8 GB compressed, biomechanics HDF5 97.6 GB; tip and lateral pinch with 6-axis thumb force and thumb angles; owner's download decision.
+- **Ranked plan for H2h:** sizes (incl. FDM, for the curl); levers about the model's own CMC axes (owner question on T-M1's target); H2h decision 1; tests T-P3–T-P5; decision 2 muscle by muscle; thumb hood later.
+- **Registry:** 14 new in `reference/sources/r41a.toml`; `jacobson1992` now read in full (Table I), `valerocuevas2003` and `diaz2026-bham` notes extended.
+- **Data requests:** `data-requests.md` section 1.R41a and the BHaM row of section 3.
+- **Checks:** `sources.py check` and `mdbook build book` run (see report section 7). The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+## 2026-11-28 — Research lane R38a: the muscle model's constructed constants (timing, force–velocity, tendon strain, shear moduli)
+
+Research only, low-resource mode (no cargo, builds, tests or simulations). Branch `worktree-agent-af14cf95f54aee453` from `d20fc846`. Report: `reports/r38a-muscle-constants.md`. One research helper read the tendon and elastography literature; it touched no repository files. Arithmetic: `tools/research/r38a/r38a_constants.py` (`python3 -I`, about 15 s; output in `out_r38a_constants.txt`). No model value or default was changed.
+
+- **Vmax (gap 18):**
+  - No measured human whole-muscle Vmax per L0 at 37 °C was found.
+  - `degens2025`'s 15 °C fibres, carried to 37 °C by three published Q10 routes over the arm's fibre-type areas, give 2.2–8.8 L0/s. The in vivo route (`deruiter2000`) gives 5.1–7.5.
+  - Men's elbow flexion at 180°/s (`freylaw2012`) is matched at 5.4–7.3. The model's 10 puts it 0.6–1.2 SD too high.
+  - Proposed: 6 L0/s (derived). One question for the owner: which temperature route to use.
+  - `srinivasan2007` read in full: its 1.2–1.8 L0/s use 12 °C fibre speeds.
+- **Curvature and lengthening:**
+  - a/F0 0.22 kept. `wilkie1949` is still blocked by PMC; `dekoning1985` is paywalled.
+  - The stimulated eccentric plateau is 1.4 (`dudley1990`). The model's biceps gives 1.14 at 1.57 rad/s with Vmax 10, and 1.22 with Vmax 6.
+- **Activation (gap 16):**
+  - Twitch time to peak: 41–43 ms in the biceps (`kohn2018`), 52–68 ms in the wrist flexors (`behrens2019`).
+  - EMD 8–12 ms; fascicle motion starts after 4–6 ms (`hug2011`).
+  - Proposed: fit τ_act to `kohn2018`'s time to peak, as τ_deact was fitted.
+- **Tendons (gap 21):**
+  - `loren1995` read in full (the laboratory PDF, through the Internet Archive): strain, stress and moduli at P0 for five wrist tendons.
+  - Carried to 58.7 N/cm²: ECRB 2.9, ECRL 2.6, ECU 3.1, FCR 3.3, FCU 5.0 % (derived). The load ratio is 2.61; the spec notes still say 2.26 at 50.8.
+  - The model's values are 0.1–2.5 SD above these.
+  - `ohta2004` supports the biceps' 11 %. No in vivo brachialis, deltoid or cuff strain was found.
+- **Shear moduli (gap 15):**
+  - Muscle: relaxed arm muscles near slack, n-weighted 6.08 kPa over 179 subjects (brachialis 7.69), against the model's 5.23.
+  - Tendon: the 50 kPa matrix is 13–58 times below the ligament analogues (`henninger2015` 0.66 MPa, `weiss2002`, the model's own ligament C1).
+  - Proposed: a sensitivity run first.
+- **Ranked plan** (report, section 6):
+  1. Vmax;
+  2. the tendon load ratio and per-tendon strains;
+  3. a tissue sensitivity run on the shear moduli;
+  4. the τ_act fit;
+  5. reads that need a browser.
+- **Registered:** `r38a.toml` (28 entries); `loren1995` and `srinivasan2007` upgraded to full.
+- **Gaps:** notes added to ranks 15, 16, 18 and 21.
+- **Data requests:** listed, not sent. Sections 1.R38a (5 rows), 2 (3), 4 (3) and 5 (2).
+- **Checks:** `sources.py check` and `mdbook build book` were run. The full book build (`book/build.sh`), labcheck and workspace tests were not run.
