@@ -1956,3 +1956,55 @@ On `worktree-agent-a66bf1d86e2ea6b64` (base `300a4d70`, then `cecb275b` merged).
 - **Checks** (merged `cecb275b`): workspace 1,362 passed, 23 failed, all in files this round does not touch (`atlas_forearm` 4, `atlas_shoulder` 1, `nerves` 3, `biomech_labs` chapter numbers in `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`); clippy clean (biomech, biomech_arm, all targets, `parallel`); WASM check clean; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From solver round P19".
 - **For the owner:** a tolerance for path changes that the default itself meets (the I46 one no longer is); then `predict-carry` as the default.
+
+## 2026-11-27 — Joint round 15 (lane J): the carpus and the ulna re-seated together
+
+On `worktree-agent-a0697ca625ffd7311` (base `300a4d70`, joint round 14 merged; `00f64c0f` merged before the final checks). Report: `reports/joint-round15.md`. No helper agent.
+
+- **Built: the joint re-seat** (`tools/research/jr15/joint_reseat.py` → `models/atlas/bodyparts3d/carpus_seating_jr15.json`; `[carpus] seating`). It finds each carpal's least translation from carpus round 1's seat that keeps the 17 joint spaces in the three CT wrists' windows against the shortened ulna. It uses sequential linearisation and a Hildreth QP, and converges in 13 steps. Joint round 13's relaxation did not converge.
+- **The ulna is shortened 3.85 mm** (`ULNAR_VARIANCE_CORRECTION`, was 1.70).
+  - Variance **−0.77 mm**, the CT mean (was +1.08).
+  - 17 of 17 joint spaces are inside; lunate–ulna 4.68 mm (2.04–4.71).
+  - The lunate's relation to the ulnar head is 1.91 mm from the CT mean (was 3.70). Its place on the radius is 4.32 mm from the CT mean (was 1.60).
+  - The builder refuses an ulna that differs from the seat's recorded shortening.
+- **The forearm paths' ulnar ends move with the bone** (`on_ulna_corrected`): the distal oblique bundle 3.48 mm, the membrane 1.56–2.52 mm.
+- **What moved:**
+  - the hand 4.09 mm from the atlas (was 5.25); the wrist centre 1.7 mm;
+  - Garland's 12 within 2 SD;
+  - strength: extension −1.64 → −1.37 SD, flexion +0.81 → +0.63, ulnar deviation +0.16 → +0.69, radial deviation −1.49 → −1.81;
+  - the two-row coupling unchanged;
+  - elbow suites: the same failing functions. T4h 70.9 % (FAIL), T6h 10 → 9 of 12, Markolf neutral 75.1 % (pass), T4k 51.3 %, Biewener, Roth and Solitro unchanged.
+- **Newly failing model checks (not loosened):**
+  - pronator quadratus at 60° of pronation, 0.9 mm against 1 mm;
+  - FPL against the published models, 0.48 against 0.5.
+- **Found:** the atlas's DRUJ is open, 2.40 mm bone to bone against 0.12–0.28 mm in the CT. The atlas ulnar head sits 3.8 mm ulnar of the CT heads on the registered radius. Not changed.
+- **Records:** the `lamas2023` (osteotomised control, across the joint) and `weber2023` (30° pronation, 5 kg; read full) condition corrections are applied.
+- **Checks:**
+  - workspace 27 failing after two whole-arm quote re-pins: the base's 20 (grasp now passes; bone bending re-measured by bone round 4), the 2 model checks above, and 5 chapter numbers (bone bending among them);
+  - clippy clean; book built; labcheck 109, 0 failed;
+  - `arm_builder --check` and `joint_reseat.py --check` pass.
+- **Book items:** `book-pass-numbers.md`, "From joint round 15".
+- **For the owner:** seat the atlas ulnar head in the sigmoid notch (a lateral ramp; the forearm axis turns about 0.5°); the lunate's trade between its radius and ulna relations; pronator quadratus and FPL; ulna − radius 13.7 mm against 16.5–18.0 in the length series.
+
+## 2026-11-28 — Joint round 15, part 2 (lane J): one weighted fit of every measured forearm and wrist relation
+
+Same branch. The lead's brief: a correction must satisfy the measured relations together, each weighted by its spread. Report: `reports/joint-round15.md` sections 7–9.
+
+- **Built:** `tools/research/jr15/ct_relations.py`, `joint_fit.py` and `write_seating.py`, which writes `carpus_seating_jr15.json`.
+  - The fit has 56 residuals in SDs and uses signed gaps by winding number. It tries the ulna's shortening, the radius lengthened or re-placed, the ulnar head seated, and the carpus, alone and together, and chooses by AIC.
+- **Chosen:**
+  - ulna shortened 3.86 mm (`ULNAR_VARIANCE_CORRECTION`);
+  - its head seated 2.31 mm radially and 0.91 mm volarly (`ULNAR_HEAD_SEAT`, `UlnaLength::seated`; the forearm paths carry it into the seated frame);
+  - the carpus re-seated.
+
+  Misfit 24.6 (part 1: 644; joint round 13: 447). All relations are within 1.5 SD but the ulnar head's radial place (+2.9). Ulna − radius is 13.7 mm (−1.4 SD). 13 of 17 spaces are inside the CT windows, the rest within 1.5 SD.
+- **What moved:**
+  - the forearm axis turned 0.7°; the hand is 4.98 mm from the atlas;
+  - Garland 12 within 2 SD; strength as on the base;
+  - pronator quadratus at 60° and FPL pass again;
+  - elbow: T4k 52.7 %, T4h 71.4 % (FAIL), T6h 8 of 12, Roth released 0.67 (FAIL by 0.01), T5m 1.18 mm (`kim2011` pass, R17 target fail); the same failing functions.
+- **Pronator quadratus:** its radius attachment is 51.8 mm against 51.19 measured (`zeybek2025`). The single path has the deep head's leverage, so two heads are needed.
+- **Checks:**
+  - workspace 28 failing after re-pins: the base's 20 and 8 chapter numbers;
+  - clippy, fmt, the builder's `--check` and `write_seating.py --check`: see the report.
+- **For the owner:** windows as hard limits in the fit?; the lengths' difference (an elbow-end question); re-tune the radial play on the seated DRUJ; a two-head pronator quadratus.

@@ -1054,6 +1054,8 @@ fn forearm_elements(
             damping: 0.0,
         }))
     };
+    // Joint round 15: the rods' ulnar ends where the shortened ulna has them.
+    let towards_elbow = vector(&elbow.joints[5].axis).normalize();
     let mut membrane = Vec::new();
     if paths.membrane {
         let per_rod = MEMBRANE_STIFFNESS / definition.membrane.len().max(1) as f64;
@@ -1061,7 +1063,9 @@ fn forearm_elements(
             membrane.push(rod(
                 &found.name,
                 found.on_radius,
-                found.on_ulna,
+                definition
+                    .on_ulna_corrected(&found.on_ulna, &towards_elbow)
+                    .into(),
                 per_rod,
                 MEMBRANE_TOE,
                 false,
@@ -1076,11 +1080,12 @@ fn forearm_elements(
                 .iter()
                 .find(|r| r.name == restraint.name)
                 .ok_or_else(|| ElbowError::UnknownBody(restraint.name.into()))?;
-            let length = (vector(&found.on_radius) - vector(&found.on_ulna)).norm();
+            let on_ulna = definition.on_ulna_corrected(&found.on_ulna, &towards_elbow);
+            let length = (vector(&found.on_radius) - on_ulna).norm();
             restraints.push(rod(
                 restraint.name,
                 found.on_radius,
-                found.on_ulna,
+                on_ulna.into(),
                 restraint.stiffness,
                 2.0 * restraint.toe_strain * length,
                 true,
@@ -1091,7 +1096,6 @@ fn forearm_elements(
         // point 20 mm towards the hand on the radius. Both ends lie on the
         // axis, so rotation leaves it alone; a radius moving towards the hand
         // stretches it by as much (constructed).
-        let towards_elbow = vector(&elbow.joints[5].axis).normalize();
         let along = {
             // The rotation joint's axis, or the forearm's when the rotation
             // is held.

@@ -1,0 +1,19 @@
+joint space with the ulna shortened 3.85 mm: model (mm) | CT window | inside
+Scaphoid-Lunate: 2.08 | 0.61-2.11 | yes
+Scaphoid-Trapezium: 0.62 | 0.41-0.75 | yes
+Scaphoid-Trapezoid: 0.50 | 0.22-0.53 | yes
+Scaphoid-Capitate: 0.39 | 0.36-0.55 | yes
+Scaphoid-Radius: 0.77 | 0.62-0.91 | yes
+Lunate-Triquetrum: 0.73 | 0.52-0.78 | yes
+Lunate-Capitate: 0.73 | 0.52-0.77 | yes
+Lunate-Hamate: 1.53 | 0.70-3.86 | yes
+Lunate-Radius: 0.81 | 0.78-1.55 | yes
+Lunate-Ulna: 4.68 | 2.04-4.71 | yes
+Triquetrum-Pisiform: 0.63 | 0.60-0.86 | yes
+Triquetrum-Capitate: 4.40 | 2.09-6.96 | yes
+Triquetrum-Hamate: 0.41 | 0.40-0.44 | yes
+Pisiform-Hamate: 5.17 | 3.83-6.12 | yes
+Trapezium-Trapezoid: 0.18 | 0.12-0.20 | yes
+Trapezoid-Capitate: 0.42 | 0.07-0.45 | yes
+Capitate-Hamate: 0.10 | 0.07-0.29 | yes
+17 of 17 joint spaces inside their windows
