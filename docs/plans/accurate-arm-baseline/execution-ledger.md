@@ -3018,6 +3018,6 @@ Report: `reports/r35a-flexor-sharing.md`. Branch `worktree-agent-aaf16941f7372ca
   - T5: transverse-press analogue (`siebert2018`).
 
   Ranked plan in the report, section 5.
-- **Registry:** 26 sources in `reference/sources/r35a.toml`.
+- **Registry:** 25 sources in `reference/sources/r35a.toml` (`yoshitake2018` is ST1's entry).
 - **Data requests:** `data-requests.md` section 1.R35a, section 2 (Bouillard 2012), section 4 (Delft data set), section 5 (new study).
 - **Checks:** `sources.py check` and `mdbook build book` run. Not run: full book build (`book/build.sh`), labcheck, workspace tests.

@@ -44,16 +44,6 @@ licence = "CC BY 4.0 (PLoS ONE)"
 licence_class = "open"
 notes = "Abstract read. 11 subjects; first dorsal interosseous and abductor digiti minimi (hand muscles, single-muscle tasks): shear modulus linear with torque (R2 0.982 +/- 0.013), better than surface EMG (RMS deviation 1.4 +/- 0.7 vs 2.8 +/- 1.4 % MVC). Cited by R35a for the premise that shear modulus tracks a muscle's force."
 
-[yoshitake2018]
-citation = "Yoshitake Y, Uchida D, Hirata K, Mayfield DL, Kanehisa H (2018). Mechanical interaction between neighboring muscles in human upper limb: evidence for epimuscular myofascial force transmission in humans. Journal of Biomechanics 74:150-155."
-doi = "10.1016/j.jbiomech.2018.04.036"
-url = "https://europepmc.org/abstract/MED/29776820"
-read = "abstract"
-verified = "2026-11-28"
-licence = "not stated"
-licence_class = "unknown"
-notes = "Abstract only (R14i read the same; an author copy is listed in data-requests.md section 2). 13 healthy young men; forearm passively supinated, neutral or pronated at elbow 100 or 160 deg; shear-wave elastography of resting biceps and brachialis, proximal and distal. Biceps modulus rises and brachialis modulus falls from supination to pronation, most distally at 160 deg: force passes between the two muscles. No magnitudes in the abstract."
-
 [barron2022]
 citation = "Barron SM, Ordonez Diaz T, Pozzi F, Vasilopoulos T, Nichols JA (2022). Linear relationship between electromyography and shear wave elastography measurements persists in deep muscles of the upper extremity. Journal of Electromyography and Kinesiology 63:102645."
 doi = "10.1016/j.jelekin.2022.102645"

@@ -327,6 +327,6 @@ The helper's table, with read depths. The lane re-read `vanwijk2011` and `gastal
 
 - Read: `writing-common.md`, P20, tissue round 20 (branch), tissue round 18 and its volume report, R14i, the load-sharing chapter, `tissue_elbow.rs`, `control.rs` and `task.rs` (reading only), `tissue-interfaces.toml`, `arm.json`.
 - Downloads: `local/research-data/r35a/` (`naito1998`, `vanwijk2011` and `gastaldi2021` PDFs and extracted text; not committed). The helper left its downloads in `/tmp/r35a_*`, outside `local/`, and used two sub-helpers of its own, against the one-helper rule. Its read depths are recorded per source.
-- Registered 26 sources in `reference/sources/r35a.toml`.
-- `python3 tools/book/sources.py check`: run (2,283 sources ok before this file's final merge). `mdbook build book`: run before hand-back (text renders; lab widgets absent, as expected).
+- Registered 25 sources in `reference/sources/r35a.toml` (`yoshitake2018` was registered meanwhile by lane ST1, `soft-tissue-st1.toml`; mine was dropped at the merge).
+- `python3 tools/book/sources.py check`: run after the final merge, 2,332 sources ok. `mdbook build book`: run before hand-back (text renders; lab widgets absent, as expected).
 - **Not run:** cargo, the workspace tests, the full book build (`./book/build.sh`) and labcheck (low-resource mode; the lead runs them later).
