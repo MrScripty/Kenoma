@@ -247,6 +247,8 @@ simplification carried over from R18b *(judgement)*.
   - joint rounds 13 and 14's chapter numbers.
 
   None reads the vessel files or calls `biomech::vessel`. The `arm_volume` unit tests pass.
+  After the final merge (`8bfdf276`, bone round 4), `bone_bending_reproduces_the_worked_example` passes, so 21
+  are expected. The vessel tests (14) and `arm_catchup` were re-run after it: 3 fail, all on the base's list.
 - `cargo clippy --workspace --all-targets`: no warnings.
 - `arm_builder --check`: passes.
 - **`arm_builder --volume --check`: FAILS.** It reports that `models/arm/tissue-volume-report.md` differs from a

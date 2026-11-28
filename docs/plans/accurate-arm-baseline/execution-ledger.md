@@ -1885,7 +1885,7 @@ On `worktree-agent-ae9d30c722fc8c181` (base `300a4d70`, merged with `8efebc42`).
 - **Hand-back:** `vessels_interim/centrelines.json` changed for 6 entries and gained 3 keys. Same schema and keys; the other 9 entries are byte-identical. `arm_volume -- --check` will differ until tissue round 18 rebuilds the volume.
 - **Checks:**
   - `repair_bp3d_vessels.py --check`: 20 files match, run twice;
-  - workspace 22 failing, the same 22 as joint round 14's;
+  - workspace 22 failing, the same 22 as joint round 14's (before merging `8bfdf276`; bone round 4 fixes bone-bending, so 21 after it; vessel tests and `arm_catchup` re-run after the merge);
   - clippy clean;
   - `arm_builder --check` passes;
   - `arm_builder --volume --check` FAILS (`tissue-volume-report.md` differs from a fresh build; `arm_builder` reads no vessel file, so not this lane's; the tissue lane's file, not rebuilt here);
