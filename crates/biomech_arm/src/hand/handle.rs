@@ -23,14 +23,36 @@
 //! With the contacts explicit, the friction that holds a load is μ times the
 //! fingers' normal forces and the palm's equal reaction, `2 μ Σ n`: the
 //! hand's wrap round the handle (H1's 1.22 factor, `welcome2004`) is no
-//! longer a factor but the sum of the contacts' forces.
+//! longer a factor but the sum of the contacts' forces. Since hand H2d the
+//! contacts are damped as H1's handle is, the hand's measured damping shared
+//! among them as its stiffness is.
+//!
+//! [`FingerGrip`] is the grip law's steering on the phalanges (hand H2d,
+//! R22c section 7 step 7): the finger joints' angles at which every contact
+//! presses equally far into the handle, so that the contacts together push
+//! with the squeeze the law plans, which the controller is given as the
+//! fingers' target in place of H1's one grasp angle. [`held_in_hand`] puts
+//! an object in that handle: carried half at the palm and half shared among
+//! the phalanges that touch it (as H1 carries it half at the palm and half
+//! at the fingers' contact), with the contacts added to the model.
 
-use nalgebra::{DVector, Vector3, Vector6};
+use std::sync::Arc;
+
+use nalgebra::{DMatrix, DVector, Vector3, Vector6};
 
 use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
+use biomech::model::Tendon;
+use biomech::task::Target;
 
 use super::{phalanx, FINGERS};
+use crate::definition::ArmDefinition;
+use crate::grasp::{GripPlan, GripReflex, HandleDefinition};
 use crate::{Arm, ArmError};
+
+/// How near the handle a phalanx's pad must lie, in the measured grip
+/// posture on the fitted handle, to touch it (hand H2c; judgement: half the
+/// pad's 6 mm of soft tissue, which a grip presses together).
+pub const CONTACT_REACH: f64 = 3e-3;
 
 fn invalid(message: impl Into<String>) -> ArmError {
     ArmError::Hand(message.into())
@@ -53,8 +75,9 @@ pub struct Handle {
     /// The volar soft tissue between a phalanx's bone line and the handle.
     pub pad: f64,
     pub friction: f64,
-    /// The whole hand's contact stiffness, N/m.
+    /// The whole hand's contact stiffness, N/m, and damping, N·s/m.
     pub stiffness: f64,
+    pub damping: f64,
 }
 
 /// One phalanx against the handle in a pose (world).
@@ -102,7 +125,24 @@ impl Handle {
             pad: hand.handle_pad,
             friction: handle.friction,
             stiffness: handle.stiffness,
+            damping: handle.damping,
         })
+    }
+
+    /// The handle as the grip law reads it (hand H2d): `base`'s (the
+    /// lumped grasp's) with this handle's centre and squeeze direction, and
+    /// no wrap factor, the contacts being explicit.
+    pub fn definition(&self, base: &HandleDefinition) -> HandleDefinition {
+        HandleDefinition {
+            centre: [self.centre.x, self.centre.y, self.centre.z],
+            normal: [self.normal.x, self.normal.y, self.normal.z],
+            radius: self.radius,
+            friction: self.friction,
+            wrap: 1.0,
+            stiffness: self.stiffness,
+            damping: self.damping,
+            ..base.clone()
+        }
     }
 
     /// A phalanx's pad in pose `q`: its two ends (world).
@@ -315,8 +355,10 @@ pub struct HandleContacts {
     radius: f64,
     /// Each contact's link and point in that link's frame.
     contacts: Vec<(String, usize, Vector3<f64>)>,
-    /// Each contact's stiffness, N/m: the hand's shared among them.
+    /// Each contact's stiffness, N/m, and damping, N·s/m: the hand's shared
+    /// among them.
     stiffness: f64,
+    damping: f64,
     friction: f64,
 }
 
@@ -351,9 +393,34 @@ impl HandleContacts {
             axis: handle.axis,
             radius: handle.radius,
             stiffness: handle.stiffness / contacts.len() as f64,
+            damping: handle.damping / contacts.len() as f64,
             contacts,
             friction: handle.friction,
         })
+    }
+
+    /// Each contact's body, link and point in that link's frame.
+    pub fn points(&self) -> &[(String, usize, Vector3<f64>)] {
+        &self.contacts
+    }
+
+    /// Each contact's depth into the handle in pose `q`, metres (negative
+    /// off it).
+    pub fn depths(&self, arm: &Arm, q: &DVector<f64>) -> Result<Vec<f64>, ArmError> {
+        let skeleton = arm.model.skeleton();
+        let kinematics = skeleton.kinematics(q)?;
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        Ok(self
+            .geometry(&state)
+            .map_err(|error| invalid(error.to_string()))?
+            .iter()
+            .map(|(depth, _, _)| *depth)
+            .collect())
     }
 
     /// The phalanges in contact, in order.
@@ -389,13 +456,55 @@ impl HandleContacts {
             .collect()
     }
 
+    /// How fast each contact presses into the handle in a state, m/s: the
+    /// phalanx's pad point's speed towards the handle's axis against the
+    /// hand's at the same point (zero at rest).
+    fn rates(
+        &self,
+        state: &SkeletonState<'_>,
+        touches: &[Touch],
+    ) -> Result<Vec<f64>, ElementError> {
+        let Some((_, velocities)) = state.motion else {
+            return Ok(vec![0.0; touches.len()]);
+        };
+        let kinematics = state.kinematics;
+        let hand_rotation = kinematics.rotation(self.hand)?.transpose();
+        let hand_origin = *kinematics.origin(self.hand)?;
+        touches
+            .iter()
+            .zip(&self.contacts)
+            .map(|((_, point, normal), (_, link, local))| {
+                let on_hand = hand_rotation * (point - hand_origin);
+                let relative =
+                    velocities.point(*link, local)? - velocities.point(self.hand, &on_hand)?;
+                Ok(-normal.dot(&relative))
+            })
+            .collect()
+    }
+
+    /// A contact's normal force at `depth` pressing in at `rate`: the
+    /// spring and its damper, never pulling.
+    fn force(&self, depth: f64, rate: f64) -> f64 {
+        if depth <= 0.0 {
+            return 0.0;
+        }
+        (self.stiffness * depth + self.damping * rate).max(0.0)
+    }
+
     /// Each contact's normal force in a state, newtons.
     pub fn normal_forces(&self, state: &SkeletonState<'_>) -> Result<Vec<f64>, ElementError> {
-        Ok(self
-            .geometry(state)?
+        let touches = self.geometry(state)?;
+        let rates = self.rates(state, &touches)?;
+        Ok(touches
             .iter()
-            .map(|(depth, _, _)| self.stiffness * depth.max(0.0))
+            .zip(&rates)
+            .map(|((depth, _, _), rate)| self.force(*depth, *rate))
             .collect())
+    }
+
+    /// The whole hand's stiffness, N/m: the contacts' together.
+    pub fn stiffness(&self) -> f64 {
+        self.stiffness * self.contacts.len() as f64
     }
 
     /// How many times over the contacts' normal forces `normals` hold a
@@ -436,14 +545,21 @@ impl ForceElement for HandleContacts {
         forces: &mut [Vector6<f64>],
     ) -> Result<ElementLoad, ElementError> {
         let mut energy = 0.0;
-        for ((depth, point, normal), (_, link, _)) in
-            self.geometry(state)?.iter().zip(&self.contacts)
+        let mut dissipation = 0.0;
+        let touches = self.geometry(state)?;
+        let rates = self.rates(state, &touches)?;
+        for (((depth, point, normal), (_, link, _)), rate) in
+            touches.iter().zip(&self.contacts).zip(&rates)
         {
             if *depth <= 0.0 {
                 continue;
             }
-            let push = normal * (self.stiffness * depth);
+            let force = self.force(*depth, *rate);
             energy += 0.5 * self.stiffness * depth * depth;
+            if force > 0.0 {
+                dissipation += (force - self.stiffness * depth) * rate;
+            }
+            let push = normal * force;
             for (on, along) in [(*link, push), (self.hand, -push)] {
                 let applied = state.kinematics.force_on_link(on, &along, point)?;
                 let total = forces.get_mut(on).ok_or(ElementError::UnknownLink {
@@ -455,7 +571,194 @@ impl ForceElement for HandleContacts {
         }
         Ok(ElementLoad {
             energy,
-            dissipation: 0.0,
+            dissipation,
         })
     }
+}
+
+/// The grip law's steering on the phalanges (hand H2d; see the module's
+/// notes): the flexion of each touching phalanx's own joint (the MCP, PIP or
+/// DIP) at which every contact presses into the handle by the same depth,
+/// all the other coordinates as in the grip posture. With the contacts'
+/// equal stiffness the squeeze, their summed normal force, is then the
+/// hand's stiffness times that depth. The angles are found by Newton's
+/// method at no depth and at 1 mm, and the squeeze is steered linearly
+/// between (the contacts' geometry is nearly linear over the millimetres a
+/// squeeze presses in).
+#[derive(Clone, Debug)]
+pub struct FingerGrip {
+    coordinates: Vec<usize>,
+    /// The angles at which every contact just touches, and their change per
+    /// newton of squeeze.
+    touching: Vec<f64>,
+    per_newton: Vec<f64>,
+}
+
+impl FingerGrip {
+    /// The steering for `contacts` on `arm`, from the grip posture `q`.
+    pub fn new(arm: &Arm, contacts: &HandleContacts, q: &DVector<f64>) -> Result<Self, ArmError> {
+        let mut coordinates = Vec::new();
+        for (body, _, _) in contacts.points() {
+            let coordinate = FINGERS
+                .iter()
+                .flat_map(|finger| chain(finger))
+                .find(|(name, _)| name == body)
+                .map(|(_, coordinate)| coordinate)
+                .ok_or_else(|| invalid(format!("{body} is not a finger phalanx")))?;
+            let index = arm
+                .coordinate(&coordinate)
+                .ok_or_else(|| invalid(format!("{coordinate} is held")))?;
+            if coordinates.contains(&index) {
+                return Err(invalid(format!("two contacts on {body}")));
+            }
+            coordinates.push(index);
+        }
+        let solve = |depth: f64| -> Result<DVector<f64>, ArmError> {
+            let mut pose = q.clone();
+            let n = coordinates.len();
+            for _ in 0..50 {
+                let miss: Vec<f64> = contacts
+                    .depths(arm, &pose)?
+                    .iter()
+                    .map(|d| d - depth)
+                    .collect();
+                if miss.iter().all(|m| m.abs() < 1e-10) {
+                    break;
+                }
+                let h = 1e-7;
+                let mut jac = DMatrix::zeros(n, n);
+                for (k, &c) in coordinates.iter().enumerate() {
+                    let mut moved = pose.clone();
+                    moved[c] += h;
+                    for (i, d) in contacts.depths(arm, &moved)?.iter().enumerate() {
+                        jac[(i, k)] = (d - depth - miss[i]) / h;
+                    }
+                }
+                let step = jac
+                    .lu()
+                    .solve(&(-DVector::from_vec(miss)))
+                    .ok_or_else(|| invalid("the fingers cannot press the handle evenly"))?;
+                for (k, &c) in coordinates.iter().enumerate() {
+                    pose[c] += step[k];
+                }
+            }
+            Ok(pose)
+        };
+        const PRESSED: f64 = 1e-3;
+        let (touch, pressed) = (solve(0.0)?, solve(PRESSED)?);
+        let squeeze = contacts.stiffness() * PRESSED;
+        Ok(Self {
+            touching: coordinates.iter().map(|&c| touch[c]).collect(),
+            per_newton: coordinates
+                .iter()
+                .map(|&c| (pressed[c] - touch[c]) / squeeze)
+                .collect(),
+            coordinates,
+        })
+    }
+
+    /// The steered coordinates, the angles at which the contacts just
+    /// touch and their change per newton of squeeze.
+    pub fn steered(&self) -> impl Iterator<Item = (usize, f64, f64)> + '_ {
+        self.coordinates
+            .iter()
+            .zip(&self.touching)
+            .zip(&self.per_newton)
+            .map(|((&c, &t), &p)| (c, t, p))
+    }
+
+    /// `q` with the fingers closed on the handle to squeeze it with
+    /// `squeeze` newtons.
+    pub fn closed(&self, q: &DVector<f64>, squeeze: f64) -> DVector<f64> {
+        let mut out = q.clone();
+        for (c, touching, per_newton) in self.steered() {
+            out[c] = touching + per_newton * squeeze;
+        }
+        out
+    }
+
+    /// Sets the fingers' coordinates of `target` to the angles, speeds and
+    /// accelerations at which the contacts push with the squeeze `plan`
+    /// wants at `time` ([`GripPlan::wanted_with_rates`]), as
+    /// [`GripPlan::steer`] does for H1's grasp coordinate.
+    pub fn steer(
+        &self,
+        plan: &GripPlan,
+        target: &mut Target,
+        time: f64,
+        reflex: Option<&GripReflex>,
+    ) -> Result<(), ArmError> {
+        let (n, dn, ddn) = plan.wanted_with_rates(time, reflex);
+        for (c, touching, per_newton) in self.steered() {
+            for (vector, value) in [
+                (&mut target.q, touching + per_newton * n),
+                (&mut target.qd, per_newton * dn),
+                (&mut target.qdd, per_newton * ddn),
+            ] {
+                let slot = vector
+                    .get_mut(c)
+                    .ok_or_else(|| invalid("the target has no finger coordinate"))?;
+                *slot = value;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// An object held in the phalanges' handle ([`held_in_hand`]).
+#[derive(Clone)]
+pub struct HeldInHand {
+    /// The arm, with the object's mass and the handle's contacts.
+    pub arm: Arm,
+    /// The handle where it fits the grip posture's pads.
+    pub handle: Handle,
+    pub contacts: HandleContacts,
+    pub grip: FingerGrip,
+    /// The grip posture the contacts were found in (the definition's
+    /// reference pose otherwise).
+    pub posture: DVector<f64>,
+}
+
+/// `definition`, which has the digits ([`ArmDefinition::with_hand`]),
+/// holding an object of `mass` kilograms in the handle (hand H2d; see the
+/// module's notes): the fingers at the measured grip posture ([`grip_pose`])
+/// on the handle fitted to their pads ([`Handle::fitted`]); the phalanges
+/// within [`CONTACT_REACH`] of it touch it; the object carried half at the
+/// palm's contact (the handle's surface on the palm's side) and half shared
+/// equally among those phalanges' contact points; and the contacts, which
+/// the controller counts, added to the model.
+pub fn held_in_hand(
+    definition: ArmDefinition,
+    mass: f64,
+    tendon: Tendon,
+) -> Result<HeldInHand, ArmError> {
+    let bare = Arm::assemble(definition.clone(), tendon)?;
+    let posture = grip_pose(&bare, &bare.reference_pose())?;
+    let (handle, _) = Handle::of(&bare)?.fitted(&bare, &posture)?;
+    let found = HandleContacts::new(&bare, &handle, &posture, CONTACT_REACH)?;
+    // The contact points in the reference pose (world), where the
+    // definition's masses are placed.
+    let reference = bare.model.skeleton().kinematics(&bare.reference_pose())?;
+    let mut loaded = definition;
+    let palm = handle.centre - handle.normal * handle.radius;
+    loaded = loaded.carrying_at("hand", &palm, mass / 2.0)?;
+    let share = mass / 2.0 / found.points().len() as f64;
+    for (body, link, local) in found.points() {
+        let at = reference.point(*link, local)?;
+        loaded = loaded.carrying_at(body, &at, share)?;
+    }
+    let mut arm = Arm::assemble(loaded, tendon)?;
+    let contacts = HandleContacts::new(&arm, &handle, &posture, CONTACT_REACH)?;
+    arm.model = arm
+        .model
+        .clone()
+        .with_elements(vec![Arc::new(contacts.clone()) as Arc<dyn ForceElement>]);
+    let grip = FingerGrip::new(&arm, &contacts, &posture)?;
+    Ok(HeldInHand {
+        arm,
+        handle,
+        contacts,
+        grip,
+        posture,
+    })
 }

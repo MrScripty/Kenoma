@@ -30,8 +30,9 @@ use biomech_arm::definition::{
     WrapSense,
 };
 use biomech_arm::hand::{
-    phalanx, GripFinger, GripPosture, HandDefinition, HandMuscle, HandTendon,
-    JointMomentDefinition, PassiveLaw, THUMB_CMC, THUMB_DISTAL, THUMB_METACARPAL, THUMB_PROXIMAL,
+    phalanx, Coupling, GripFinger, GripPosture, HandDefinition, HandMuscle, HandTendon,
+    JointMomentDefinition, PassiveLaw, THUMB_CMC, THUMB_CMC_ABDUCTED, THUMB_DISTAL,
+    THUMB_METACARPAL, THUMB_PROXIMAL,
 };
 use nalgebra::{Matrix3, Vector3};
 use serde::Deserialize;
@@ -191,6 +192,10 @@ pub struct ThumbSpec {
     pub second_metacarpal: String,
     pub cmc_flexion_deg: [f64; 2],
     pub cmc_abduction_deg: [f64; 2],
+    /// The CMC's axial rotation (hand H2d), internal rotation (pronation)
+    /// positive.
+    pub cmc_rotation_deg: [f64; 2],
+    pub cmc_rotation_note: String,
     pub mcp_flexion_deg: [f64; 2],
     pub mcp_abduction_deg: [f64; 2],
     pub ip_flexion_deg: [f64; 2],
@@ -305,8 +310,27 @@ pub struct PassiveSpec {
     pub walls_deg: Option<[f64; 2]>,
     #[serde(default)]
     pub wall_nm_per_deg: f64,
+    /// A two-sided law (hand H2d): under the rest this stiffness and wall,
+    /// `stiffness_nm_per_deg` and `wall_nm_per_deg` over it.
+    #[serde(default)]
+    pub below_nm_per_deg: Option<f64>,
+    #[serde(default)]
+    pub wall_below_nm_per_deg: Option<f64>,
+    /// The joints of the same digit the rest follows, and how far per
+    /// degree (hand H2d).
+    #[serde(default)]
+    pub coupled: Vec<CouplingSpec>,
     pub source: String,
     pub note: String,
+}
+
+/// One joint a passive law's rest follows.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CouplingSpec {
+    pub joint: String,
+    /// Degrees of rest per degree of that joint.
+    pub slope: f64,
 }
 
 // ---------------------------------------------------------------- geometry
@@ -1002,6 +1026,34 @@ pub fn build(
         -fe_to_neutral.to_degrees(),
         -aa_to_neutral.to_degrees()
     ));
+    // Hand H2d: the CMC's third freedom, the metacarpal's axial rotation
+    // about its own long axis (the ISB's third axis of the first CMC, fixed
+    // in the metacarpal, wu-isb-upper-limb-2005), internal rotation
+    // (pronation, as in opposition: the thumbnail, which faces radially at
+    // rest, turned towards the palm's side) positive. Its zero takes out the
+    // turn the two other axes leave, so that the CMC's zero is the full
+    // neutral.
+    let nail = -e2;
+    let rotation_axis = if e1.cross(&nail).dot(&palmar) >= 0.0 {
+        e1
+    } else {
+        -e1
+    };
+    let rotation_to_neutral = angle_about(
+        &(at_neutral * rotation_axis),
+        &(at_neutral * radial_mc),
+        &trapezium_z,
+    );
+    let full_neutral = at_neutral * rotation_about(&rotation_axis, rotation_to_neutral);
+    notes.push(format!(
+        "Hand (H2d): the thumb's CMC rotates about the metacarpal's long axis, internal rotation (pronation) positive; {:.1}° of it takes out the turn the two axes leave, so that at the CMC's zero the metacarpal's long axis lies on the trapezium's to {:.2}° and its radial direction on the trapezium's to {:.2}°. The atlas's posture is therefore at CMC rotation {:.1}°.",
+        rotation_to_neutral.to_degrees(),
+        (full_neutral * (-e1)).angle(&trapezium_y).to_degrees(),
+        angle_about(&trapezium_y, &(full_neutral * radial_mc), &trapezium_z)
+            .abs()
+            .to_degrees(),
+        -rotation_to_neutral.to_degrees()
+    ));
     let mut joints = vec![
         Joint {
             coordinate: "thumb_cmc_flexion".into(),
@@ -1045,6 +1097,13 @@ pub fn build(
         angle: ip_flexion,
         range: degrees(thumb.ip_flexion_deg),
     });
+    joints.push(Joint {
+        coordinate: "thumb_cmc_rotation".into(),
+        centre: first_mc.centroid,
+        axis: rotation_axis,
+        angle: -rotation_to_neutral,
+        range: degrees(thumb.cmc_rotation_deg),
+    });
     for joint in &joints {
         within(&joint.coordinate, joint.angle, joint.range)?;
     }
@@ -1083,10 +1142,20 @@ pub fn build(
             None,
         ),
         (
-            THUMB_METACARPAL,
+            THUMB_CMC_ABDUCTED,
             THUMB_CMC,
-            Some(("Mc1", &first_mc)),
+            None,
             vec![1],
+            Motion::identity(),
+            Motion::identity(),
+            aa_point,
+            None,
+        ),
+        (
+            THUMB_METACARPAL,
+            THUMB_CMC_ABDUCTED,
+            Some(("Mc1", &first_mc)),
+            vec![5],
             Motion::identity(),
             Motion::identity(),
             com("metacarpal", &base)?,
@@ -1736,7 +1805,23 @@ pub fn build(
                 .find(|j| j.coordinate == coordinate)
                 .map(|j| j.range)
                 .ok_or_else(|| hand_error(format!("no coordinate {coordinate}")))?;
-            let law = if entry.fits.is_empty() {
+            let law = if let (true, Some(below)) = (entry.fits.is_empty(), entry.below_nm_per_deg) {
+                let walls = entry.walls_deg.map(degrees).unwrap_or(range);
+                PassiveLaw::TwoSided {
+                    rest: round(entry.rest_deg.to_radians()),
+                    below: round(below.to_degrees()),
+                    above: round(entry.stiffness_nm_per_deg.to_degrees()),
+                    low: round(walls[0]),
+                    high: round(walls[1]),
+                    wall_below: round(
+                        entry
+                            .wall_below_nm_per_deg
+                            .unwrap_or(entry.wall_nm_per_deg)
+                            .to_degrees(),
+                    ),
+                    wall_above: round(entry.wall_nm_per_deg.to_degrees()),
+                }
+            } else if entry.fits.is_empty() {
                 let walls = entry.walls_deg.map(degrees).unwrap_or(range);
                 PassiveLaw::Linear {
                     stiffness: round(entry.stiffness_nm_per_deg.to_degrees()),
@@ -1751,14 +1836,36 @@ pub fn build(
                     shift_deg: 0.0,
                 }
             };
+            let mut coupled = Vec::new();
+            for coupling in &entry.coupled {
+                let name = if digit == "thumb" {
+                    format!("thumb_{}", coupling.joint)
+                } else {
+                    format!("{digit}_{}", coupling.joint)
+                };
+                if !bodies
+                    .iter()
+                    .flat_map(|b| &b.joints)
+                    .any(|j| j.coordinate == name)
+                {
+                    return Err(hand_error(format!("no coordinate {name} to couple to")));
+                }
+                coupled.push(Coupling {
+                    coordinate: name,
+                    slope: round(coupling.slope),
+                });
+            }
             passive.push(JointMomentDefinition {
                 coordinate,
                 law,
+                coupled,
                 source: entry.source.clone(),
                 note: entry.note.clone(),
             });
         }
     }
+
+    let ligaments = Vec::new();
 
     // Every digit body's mass is its CT bone's share; the hand keeps the
     // rest when the digits are added.
@@ -1809,6 +1916,7 @@ pub fn build(
             diameter: round(handle_diameter_mm * MM),
             fingers: grip_fingers,
         }),
+        ligaments,
         provenance: vec![
             Provenance {
                 of: "grip_posture".into(),
@@ -1845,6 +1953,12 @@ pub fn build(
                 kind: "measured".into(),
                 source: "bk2024".into(),
                 note: hand.range_note.clone(),
+            },
+            Provenance {
+                of: "thumb_cmc_rotation".into(),
+                kind: "measured".into(),
+                source: "kalshoven2024".into(),
+                note: hand.thumb.cmc_rotation_note.clone(),
             },
         ],
     }))

@@ -68,7 +68,7 @@ use std::cell::Cell;
 use biomech::task::{minimum_jerk, Target};
 use nalgebra::DVector;
 
-use super::{handle_load, invalid, HandleDefinition, GRASP};
+use super::{handle_load_on, invalid, HandleDefinition, GRASP};
 use crate::{Arm, ArmError};
 
 /// White 2015's offset as a load, per kilogram held, rises by this much per
@@ -186,16 +186,38 @@ impl GripLaw {
             .grasp
             .as_ref()
             .ok_or_else(|| invalid("the definition has no grasp"))?;
+        self.plan_on(arm, &grasp.handle, mass, pose, times)
+    }
+
+    /// The same for a handle `handle` carried by the hand in place of the
+    /// grasp's (hand H2d: the handle the phalanges hold,
+    /// [`crate::hand::Handle::definition`]): its squeeze direction, friction
+    /// and wrap set the load and the squeeze. [`GripPlan::angle`] and
+    /// [`GripPlan::steer`] still give the lumped grasp's angle (the arm's
+    /// grasp definition); the fingers are steered by
+    /// [`crate::hand::FingerGrip::steer`].
+    pub fn plan_on(
+        &self,
+        arm: &Arm,
+        handle: &HandleDefinition,
+        mass: f64,
+        pose: impl Fn(f64) -> Result<DVector<f64>, ArmError>,
+        times: &[f64],
+    ) -> Result<GripPlan, ArmError> {
+        let grasp = arm
+            .definition
+            .grasp
+            .as_ref()
+            .ok_or_else(|| invalid("the definition has no grasp"))?;
         if times.len() < 2 || times.windows(2).any(|pair| pair[1] <= pair[0]) {
             return Err(invalid("a grip plan needs at least two increasing times"));
         }
-        let handle = &grasp.handle;
         let weight = mass * nalgebra::Vector3::from(arm.definition.gravity).norm();
         let mut across = Vec::with_capacity(times.len());
         let mut along = Vec::with_capacity(times.len());
         let mut squeeze = Vec::with_capacity(times.len());
         for &time in times {
-            let (a, l) = handle_load(arm, mass, &pose, time + self.lead)?;
+            let (a, l) = handle_load_on(arm, handle, mass, &pose, time + self.lead)?;
             across.push(a);
             along.push(l);
             squeeze.push(self.squeeze(handle, mass, weight, a, l));
@@ -208,8 +230,8 @@ impl GripLaw {
             curvature,
             across,
             along,
-            closure: handle.closure,
-            stiffness_lever: handle.stiffness * grasp.squeeze_lever(),
+            closure: grasp.handle.closure,
+            stiffness_lever: grasp.handle.stiffness * grasp.squeeze_lever(),
             capacity: 2.0 * handle.wrap * handle.friction,
         })
     }
@@ -303,6 +325,13 @@ impl GripPlan {
             *slot = value;
         }
         Ok(())
+    }
+
+    /// The squeeze wanted at `time`, its rate and its acceleration, the
+    /// reflex's raise included and capped at the law's ceiling: what a
+    /// controller of several contacts steers by (hand H2d).
+    pub fn wanted_with_rates(&self, time: f64, reflex: Option<&GripReflex>) -> (f64, f64, f64) {
+        self.wanted(time, reflex)
     }
 
     /// Squeeze, its rate and its acceleration at `time`, the reflex's raise
