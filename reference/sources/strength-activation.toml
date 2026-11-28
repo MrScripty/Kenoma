@@ -198,11 +198,12 @@ notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources
 [friden2004]
 citation = "Fridén J, Lovering RM, Lieber RL (2004). Fiber length variability within the flexor carpi ulnaris and flexor carpi radialis muscles: implications for surgical tendon transfer. The Journal of Hand Surgery 29(5):909-914."
 doi = "10.1016/j.jhsa.2004.04.028"
-read = "abstract"
-verified = "2026-11-19"
-licence = "closed"
+url = "http://web.archive.org/web/2015id_/http://muscle.ucsd.edu/More_HTML/papers/2004/pdf/jhs9-04.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (copyright 2004 American Society for Surgery of the Hand; copy posted by the author's laboratory, read through the Internet Archive)"
 licence_class = "closed"
-notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): abstract (a lead: FCU normalised fibre length 63.1 (4.0) mm, n 10). Details checked against Crossref on 2026-11-19."
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): abstract (a lead: FCU normalised fibre length 63.1 (4.0) mm, n 10). Details checked against Crossref on 2026-11-19. R30a (2026-11-28), full text: 10 fresh cadaveric specimens (sex and age not stated); wrist and elbow moment arms by tendon excursion over a 1-2 rad arc, forearm rotation not stated; muscles fixed flattened in 10 % formalin for 72 h in a position corresponding to the supinated forearm and extended elbow; about 9 fibre bundles from each of six regions; sarcomere length by laser diffraction; lengths normalised to 2.7 um. Mean fibre length over regions FCR 62.6 +/- 2.1 mm, FCU 63.1 +/- 4.0 mm (mean +/- SEM, n 10); proximal FCU fibres longer and distal shorter than FCR's; the authors suggest earlier series sampled the distal FCU. Table 1 (mean +/- SEM): muscle length FCR 158.5 +/- 10.0, FCU 236.5 +/- 5.4 mm; mass 20.2 +/- 2.5 and 25.9 +/- 2.4 g; wrist moment arm 12.4 +/- 0.6 and 10.6 +/- 0.6 mm; elbow moment arm 3.0 +/- 0.4 and 0.0 +/- 0.0 mm. Pennation measured but not tabulated. Could not split FCU into two heads. Pooled in reports/r30a-wrist-ulnar.md (tools/research/r30a/r30a_wrist_ulnar.py)."
 
 [smeulders2010]
 citation = "Smeulders MJC, van den Berg S, Oudeman J, Nederveen AJ, Kreulen M, Maas M (2010). Reliability of in vivo determination of forearm muscle volume using 3.0 T magnetic resonance imaging. Journal of Magnetic Resonance Imaging 31(5):1252-1255."

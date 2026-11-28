@@ -297,6 +297,19 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 | Mihata T et al. (2019). J Shoulder Elbow Surg 28:1758 (`mihata2019`) | [10.1016/j.jse.2019.02.009](https://doi.org/10.1016/j.jse.2019.02.009) | Whether the same rig gives an extension → 90° ulnar strain series with the UCL intact and no valgus torque: the only candidate to pool with `mihata2025` | R31a section 2.5 | library |
 | Aoki M et al. (2005). J Bone Joint Surg Am 87:2508 (`aoki2005`) | [10.2106/JBJS.D.02989](https://doi.org/10.2106/JBJS.D.02989) | The strain gauge's type and length and the strains at 90° by throwing phase | R31a section 2.5 | library |
 
+### 1.R30a From R30a (FCU, ECU across rotation, ulnar deviation norms, `r30a-wrist-ulnar.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Moojen TM et al. (2001). J Hand Surg Am 26:901 (`moojen2001`) | [10.1053/jhsu.2001.26199](https://doi.org/10.1053/jhsu.2001.26199) | The pisiform's own translations and rotations against the triquetrum in deviation (11) and flexion–extension (5), in vivo CT: the motion FCU's lever passes through | R30a section 1.2 | library |
+| O'Keefe KD et al. (2013). J Hand Surg Am 38:1913 (`okeefe2013`) | [10.1016/j.jhsa.2013.07.021](https://doi.org/10.1016/j.jhsa.2013.07.021) | FCU tendon travel and force with and without the pisiform (9 wrists): the pisiform's share of FCU's lever | R30a section 1.2 | library |
+| Lieber RL, Fridén J (1997). J Biomech Eng 119:386 (`lieber1997fcu`) | [10.1115/1.2798283](https://doi.org/10.1115/1.2798283) | The wrist angles of "flexed" and "extended", the forearm's rotation and the patients behind FCU's 2.84 and 4.16 µm | R30a section 1.4 | library |
+| Fridén J, Lieber RL (2024). J Hand Surg Eur 49:1047 (`friden2024ext`) | [10.1177/17531934231224737](https://doi.org/10.1177/17531934231224737) | ECU's moment arms in pronation, neutral and supination as tabulated, and the forearm angles if stated | R30a section 2.1 | library |
+| Inoue T et al. (2025). J Hand Surg Am 50:1476 (`inoue2025ecu`) | [10.1016/j.jhsa.2025.09.006](https://doi.org/10.1016/j.jhsa.2025.09.006) | ECU's displacement against the ulna by rotation and wrist angle in mm, with and without the subsheath's distal extension (8 arms) | R30a section 2.2 | library |
+| La Delfa NJ et al. (2015) (`ladelfa2015`); Plewa K et al. (2016) (`plewa2016`) | [10.1016/j.ergon.2014.12.012](https://doi.org/10.1016/j.ergon.2014.12.012); [10.1016/j.apergo.2015.09.005](https://doi.org/10.1016/j.apergo.2015.09.005) | Wrist angle, grip and fixture of the pronated and supinated deviation moments; Plewa's per-posture values | R30a section 4.2 | library |
+
+Also, for section 4: Delp's group, whether the deviation trials' 0° was palm down or palm up and the SD at the neutral wrist (`delp1996`; R30a section 4.1).
+
 ---
 
 ## 2. Open items our tools were blocked from
