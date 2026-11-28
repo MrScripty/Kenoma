@@ -39,6 +39,22 @@
 //! **The solve.** Newton's method on the node excursions; the tangent
 //! matrix is tree-shaped, so it is eliminated from the leaves inwards without
 //! fill (Thomas's algorithm on a tree), in time proportional to the nodes.
+//!
+//! **The bed's ground** (nerves round 3). The shear acts on the nerve's slip
+//! against its bed's ground. By default the ground is the bed point itself,
+//! carried by the bone stations either side; where the tissue round the nerve
+//! moves along the line against those stations, [`Layout::solve`] takes that
+//! motion as a **ground offset** per node (how far, along the bed, the tissue
+//! that lay at the node in the reference pose has moved beyond the bed
+//! point), and the shear acts on the excursion less the offset. The nerve's
+//! length is still set by its bed's stations: the ground only changes what
+//! the bed drags the nerve by. One-way: the tissue is not pushed back.
+//!
+//! **Opened beds and cut ends** (nerves round 3). A specimen dissected along
+//! a stretch of nerve has no bed there: [`Layout::open`] takes the grip off
+//! the nerve between two reference arcs. A specimen's nerve cut where the
+//! specimen was cut starts free ([`Start::Free`]): no tie holds it, so its
+//! tension is nil at its end.
 
 use super::NerveLaw;
 
@@ -239,6 +255,17 @@ pub enum Start {
     Follows { chain: usize, station: usize },
     /// At the last node of an earlier chain, sharing it (a division).
     Shares { chain: usize },
+    /// Free: the nerve ends here untied, as where a specimen was cut.
+    Free,
+}
+
+/// Where a node lies on the lines: its chain, the span between stations and
+/// the fraction of the way along that span.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NodePlace {
+    pub chain: usize,
+    pub span: usize,
+    pub fraction: f64,
 }
 
 /// The nodes and elements of every line, and their elimination order.
@@ -247,8 +274,10 @@ pub struct Layout {
     hold: Vec<Hold>,
     /// Length of nerve each node carries (half of each element at it), m.
     width: Vec<f64>,
-    /// Whether the bed grips the node.
-    gripped: Vec<bool>,
+    /// The share (0 to 1) of the length each node carries that the bed
+    /// grips: 1 along a gripped line, 0 along a line the bed does not grip
+    /// and where the bed is opened ([`Layout::open`]).
+    grip: Vec<f64>,
     elements: Vec<Element>,
     chains: Vec<Chain>,
     phases: Vec<Phase>,
@@ -280,6 +309,7 @@ impl Layout {
         }
         let (first, phase) = match start {
             Start::Tie => (self.node(Hold::Tie, area.is_some()), 0),
+            Start::Free => (self.node(Hold::Free, area.is_some()), 0),
             Start::Follows { chain, station } => {
                 let parent = self.chains.get(chain).ok_or("no such parent chain")?;
                 let k = *parent
@@ -355,8 +385,78 @@ impl Layout {
     fn node(&mut self, hold: Hold, gripped: bool) -> usize {
         self.hold.push(hold);
         self.width.push(0.0);
-        self.gripped.push(gripped);
+        self.grip.push(if gripped { 1.0 } else { 0.0 });
         self.hold.len() - 1
+    }
+
+    /// The number of nodes.
+    pub fn nodes(&self) -> usize {
+        self.hold.len()
+    }
+
+    /// Where each node lies: on the first chain that holds it (a division's
+    /// node on its trunk).
+    pub fn places(&self) -> Vec<Option<NodePlace>> {
+        let mut places = vec![None; self.hold.len()];
+        for (index, chain) in self.chains.iter().enumerate() {
+            for (span, &(_, count)) in chain.spans.iter().enumerate() {
+                let first = chain.stations[span];
+                for j in 0..=count {
+                    let node = chain.nodes[first + j];
+                    if places[node].is_none() {
+                        places[node] = Some(NodePlace {
+                            chain: index,
+                            span,
+                            fraction: j as f64 / count as f64,
+                        });
+                    }
+                }
+            }
+        }
+        places
+    }
+
+    /// Whether node `node` is solved for and gripped by the bed (a node the
+    /// bed's ground can act on).
+    pub fn grips(&self, node: usize) -> bool {
+        self.hold.get(node) == Some(&Hold::Free) && self.grip.get(node).is_some_and(|&g| g > 0.0)
+    }
+
+    /// Takes the bed's grip off chain `chain` between reference arcs `from`
+    /// and `to` (metres from its start): a stretch of nerve dissected out of
+    /// its bed. Each node loses the share of the length it carries (half of
+    /// each element at it) that lies between the two.
+    pub fn open(&mut self, chain: usize, from: f64, to: f64) -> Result<(), String> {
+        let c = self.chains.get(chain).ok_or("no such chain")?;
+        if !(from.is_finite() && to.is_finite() && from < to) {
+            return Err(format!("an opened stretch runs from {from} to {to} m"));
+        }
+        let mut lost = Vec::new();
+        for (k, &(first, count)) in c.spans.iter().enumerate() {
+            let (r0, r1) = (c.reference_arcs[k], c.reference_arcs[k + 1]);
+            let h = (r1 - r0) / count as f64;
+            for j in 0..count {
+                let (a, b) = (r0 + j as f64 * h, r0 + (j + 1) as f64 * h);
+                let element = &self.elements[first + j];
+                // Each half element belongs to the node at its end.
+                for (node, low, high) in [
+                    (element.from, a, 0.5 * (a + b)),
+                    (element.to, 0.5 * (a + b), b),
+                ] {
+                    let overlap = (high.min(to) - low.max(from)).max(0.0);
+                    if overlap > 0.0 {
+                        lost.push((node, overlap));
+                    }
+                }
+            }
+        }
+        for (node, overlap) in lost {
+            let width = self.width[node];
+            if width > 0.0 {
+                self.grip[node] = (self.grip[node] - overlap / width).max(0.0);
+            }
+        }
+        Ok(())
     }
 
     /// Fixes the elimination order once every chain is added.
@@ -447,13 +547,27 @@ impl Layout {
     /// Solves the nerve's balance in its bed with its stations at `arcs`
     /// (one vector per chain), starting from and updating `memory`; `law`
     /// gives each element's tension.
+    /// `ground`, where given, is each node's ground offset (metres along
+    /// the bed, distal positive; see the module's "The bed's ground"); none
+    /// is the bone-carried bed.
     pub fn solve(
         &self,
         law: &NerveLaw,
         bed: &Bed,
         arcs: &[Vec<f64>],
+        ground: Option<&[f64]>,
         memory: &mut Memory,
     ) -> Result<(), String> {
+        if let Some(g) = ground {
+            if g.len() != self.hold.len() {
+                return Err(format!(
+                    "{} ground offsets for {} nodes",
+                    g.len(),
+                    self.hold.len()
+                ));
+            }
+        }
+        let offset = |i: usize| ground.map_or(0.0, |g| g[i]);
         let beds = self.bed_lengths(arcs)?;
         let in_situ = 1.0 + law.in_situ_strain;
         let n = self.hold.len();
@@ -461,7 +575,7 @@ impl Layout {
         let (mut tension, mut stiffness) = (vec![0.0; m], vec![0.0; m]);
         let (mut residual, mut diagonal, mut step) = (vec![0.0; n], vec![0.0; n], vec![0.0; n]);
         let grip = |i: usize| -> Bed {
-            if self.gripped[i] {
+            if self.grip[i] > 0.0 {
                 *bed
             } else {
                 Bed::FRICTIONLESS
@@ -509,9 +623,11 @@ impl Layout {
                     }
                 }
                 for &i in &phase.order {
-                    let (g, tangent) = grip(i).shear(memory.excursion[i] - memory.slip[i]);
-                    residual[i] -= self.width[i] * g;
-                    diagonal[i] += self.width[i] * tangent;
+                    let slip = memory.excursion[i] - offset(i) - memory.slip[i];
+                    let (g, tangent) = grip(i).shear(slip);
+                    let gripped = self.width[i] * self.grip[i];
+                    residual[i] -= gripped * g;
+                    diagonal[i] += gripped * tangent;
                 }
                 // Eliminate leaves first, then substitute back from the roots.
                 for &i in &phase.order {
@@ -553,9 +669,10 @@ impl Layout {
             let b = grip(i);
             if b.resistance > 0.0 {
                 let k = b.resistance / b.slip_to_limit;
-                let slip = memory.excursion[i] - memory.slip[i];
+                let against = memory.excursion[i] - offset(i);
+                let slip = against - memory.slip[i];
                 if (k * slip).abs() > b.resistance {
-                    memory.slip[i] = memory.excursion[i] - b.resistance.copysign(slip) / k;
+                    memory.slip[i] = against - b.resistance.copysign(slip) / k;
                 }
             }
         }
@@ -621,7 +738,7 @@ impl Layout {
             .collect()
     }
 
-    /// Whether the bed grips chain `chain`.
+    /// Whether the bed grips chain `chain` (it has a cross-section).
     pub fn gripped(&self, chain: usize) -> bool {
         self.chains[chain].gripped
     }
@@ -689,7 +806,7 @@ impl BedLine {
                 .map(|(a, b)| a + t * (b - a))
                 .collect();
             self.layout
-                .solve(&self.law, &self.bed, &[at], &mut self.memory)?;
+                .solve(&self.law, &self.bed, &[at], None, &mut self.memory)?;
         }
         self.arcs = arcs.to_vec();
         Ok(())
@@ -801,6 +918,106 @@ mod tests {
         let near = held.excursion_at(0.29).ok_or("outside")?.abs();
         let away = held.excursion_at(0.1).ok_or("outside")?.abs();
         assert!(near > away, "{near} {away}");
+        Ok(())
+    }
+
+    /// Each element's strain and tension, span by span.
+    type Spans = Vec<Vec<(f64, f64)>>;
+
+    /// One tied line of R23a's form in its own layout, with the bed opened
+    /// between `open` (reference arcs, m) where given, moved from `arcs` to
+    /// `to` in 40 steps; its tensions span by span.
+    fn opened_line(
+        bed: Bed,
+        open: Option<(f64, f64)>,
+        arcs: &[f64],
+        to: &[f64],
+    ) -> Result<(Layout, Memory, Spans), String> {
+        let law = law()?;
+        let mut layout = Layout::default();
+        layout.add_chain(arcs, Some(8.3e-6), Start::Tie, true)?;
+        layout.finish()?;
+        if let Some((from, until)) = open {
+            layout.open(0, from, until)?;
+        }
+        let mut memory = layout.at_rest();
+        for s in 1..=40 {
+            let t = f64::from(s) / 40.0;
+            let at: Vec<f64> = arcs.iter().zip(to).map(|(a, b)| a + t * (b - a)).collect();
+            layout.solve(&law, &bed, &[at], None, &mut memory)?;
+        }
+        let elements = layout.elements(&law, 0, to, &memory);
+        Ok((layout, memory, elements))
+    }
+
+    #[test]
+    fn an_opened_bed_does_not_hold_the_nerve() -> Result<(), String> {
+        // Nerves round 3 (a specimen dissected along a stretch of nerve):
+        // with the whole bed opened the line is frictionless, and where only
+        // a stretch is opened the tension is the same all along that stretch
+        // (no bed shear there) while the gripped rest still holds.
+        let arcs = [0.0, 0.3, 0.35, 0.6];
+        let to = [0.0, 0.3, 0.37, 0.62];
+        let held = Bed::new(18.7, 0.005)?;
+        let (_, all_open, _) = opened_line(held, Some((0.0, 0.6)), &arcs, &to)?;
+        let (_, free, _) = opened_line(Bed::FRICTIONLESS, None, &arcs, &to)?;
+        for (a, b) in all_open.excursion.iter().zip(&free.excursion) {
+            assert!((a - b).abs() < 1e-12, "{a} {b}");
+        }
+        let (layout, _, spans) = opened_line(held, Some((0.2, 0.45)), &arcs, &to)?;
+        let tensions: Vec<f64> = spans.iter().flatten().map(|&(_, t)| t).collect();
+        // Elements wholly inside 0.2-0.45 m (1 mm each from the start, the
+        // middle span's 50 elements of 1 mm, then 1 mm).
+        let inside: Vec<f64> = tensions[201..299].to_vec();
+        let (low, high) = inside
+            .iter()
+            .fold((f64::MAX, f64::MIN), |(a, b), &t| (a.min(t), b.max(t)));
+        assert!(high - low < 1e-9 * high.max(1.0), "{low} {high}");
+        // Outside it the bed still changes the tension along the nerve.
+        let outside = &tensions[..150];
+        let spread = outside.iter().fold(0.0, |a: f64, &t| a.max(t))
+            - outside.iter().fold(f64::MAX, |a: f64, &t| a.min(t));
+        assert!(spread > 1e-4, "{spread}");
+        // The nodes inside carry no grip; those at the opening's edges half.
+        assert!(!layout.grips(250));
+        assert!(layout.grips(100));
+        Ok(())
+    }
+
+    #[test]
+    fn a_free_end_carries_no_tension() -> Result<(), String> {
+        // A nerve cut where a specimen was cut starts free: after the cut it
+        // retracts against its bed, its tension rising from nil at the cut
+        // end by at most the bed's limit per metre; with no bed it goes
+        // slack all along.
+        let law = law()?;
+        let arcs = [0.0, 0.3, 0.6];
+        for bed in [Bed::new(18.7, 0.005)?, Bed::FRICTIONLESS] {
+            let mut layout = Layout::default();
+            layout.add_chain(&arcs, Some(5.9e-6), Start::Free, true)?;
+            layout.finish()?;
+            let mut memory = layout.at_rest();
+            layout.solve(&law, &bed, &[arcs.to_vec()], None, &mut memory)?;
+            let spans = layout.elements(&law, 0, &arcs, &memory);
+            let tensions: Vec<f64> = spans.iter().flatten().map(|&(_, t)| t).collect();
+            let first = tensions.first().copied().ok_or("no elements")?;
+            // The first element is 1 mm long: at most f × 1 mm.
+            assert!(first <= bed.resistance * 1e-3 + 1e-9, "{first}");
+            for (k, &t) in tensions.iter().enumerate() {
+                assert!(
+                    t <= bed.resistance * (k as f64 + 1.0) * 1e-3 + 1e-9,
+                    "{k}: {t}"
+                );
+            }
+            if bed.resistance == 0.0 {
+                assert!(tensions.iter().all(|&t| t < 1e-9));
+            } else {
+                // Far from the cut the bed still holds the in situ tension.
+                let in_situ = 5.9e-6 * law.stress(0.08);
+                let far = tensions.last().copied().ok_or("no elements")?;
+                assert!((far - in_situ).abs() < 1e-6, "{far} {in_situ}");
+            }
+        }
         Ok(())
     }
 
