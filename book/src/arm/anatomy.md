@@ -123,8 +123,8 @@ The two muscles that move the shoulder most visibly by their names, biceps and t
 
 | Path | Bends round | Optimal fibre length (cm) | Maximum isometric force (N) |
 |---|---|---|---|
-| pronator teres | front of the elbow; the shaft of the radius | 4.9 | 287 |
-| pronator teres ulnar | the shaft of the radius | 4.9 | 117 |
+| pronator teres | front of the elbow; the shaft of the radius | 6.0 | 234 |
+| pronator teres ulnar | the shaft of the radius | 6.0 | 95 |
 | pronator quadratus | the shaft of the ulna | 2.8 | 206 |
 | supinator | the shaft of the radius | 3.3 | 308 |
 
