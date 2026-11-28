@@ -8548,11 +8548,24 @@ used = true
 key = "spec.toml:hand.thumb*"
 value = 0.0
 unit = "deg"
-quantity = "Ranges of the thumb's CMC, MCP and IP coordinates"
-derivation = "chosen"
-how = "CMC: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of the atlas's posture; MCP and IP chosen (hume1990, mallon1991: access needed)."
-why = "The CMC's measured passive range bounds the joint; the centring and the MCP and IP ranges are judgement until the ranges are read."
-evidence = "constructed only"
+quantity = "Ranges of the thumb's CMC, MCP and IP coordinates, and the CMC's zero"
+derivation = "constructed"
+how = "Hand H2c. CMC zero: the ISB's first-CMC neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's, halilaj2013's frame from the CT; the trapezium's frame laid on the hand from the CT's second metacarpal), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) AA from that alignment). CMC ranges: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of that zero (the per-direction split is in its supplement, not read). MCP and IP: barakat2013's means (MCP -8.1 to 60.0, IP -12 to 88 deg). Before: the CMC zero at the atlas's posture and the MCP and IP ranges chosen."
+why = "A sourced anatomical zero lets measured ranges and postures be set; the CMC's halving stays a derivation until the per-direction split is read."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "barakat2013"
+value = "MCP flexion 60 (5.5), extension 8.1 (4.4); IP flexion 88 (2.3), extension 12 (9.2) deg"
+subjects = "100 adults (62 F, 38 M), 26 (18-37) y, right thumbs"
+method = "goniometer"
+used = true
+
+[[parameter.candidates]]
+source = "jenkins1998"
+value = "active MCP flexion 59, IP 67 deg (abstract)"
+subjects = "119 people, 238 thumbs"
+method = "computerised goniometer"
 
 [[parameter.candidates]]
 source = "kalshoven2024"
@@ -8566,6 +8579,36 @@ source = "crisco2015"
 value = "active FE 45 (15), AA 42 (10) deg"
 subjects = "44 subjects in vivo"
 method = "CT at the extremes of motion"
+
+[[parameter]]
+key = "spec.toml:hand.grip_posture*"
+value = 0.0
+unit = "deg"
+quantity = "The fingers' MCP, PIP and DIP flexion gripping the 48 mm handle (hand H2c)"
+derivation = "constructed"
+how = "shimawaki2019's Table 2 means at the 10 and 60 mm cylinders, interpolated linearly in the diameter to 48 mm (0.76 of the way): index 45.9, 61.8, 38.3; middle 53.4, 61.7, 41.8; ring 47.8, 63.5, 34.3; little 42.1, 47.2, 38.6 deg. A curvature law (angle = a + b / (D/2 + 6 mm)) through the 60 and 120 mm means gives every finger's summed flexion 1.5-5.4 deg less. Before (hand H2b): a judged closing of the fingers until each phalanx touched."
+why = "The only open per-finger table of cylinder-grip angles found; no open table at 48 mm or on a dynamometer."
+evidence = "one source"
+sensitivity = "Placed on the fitted handle the posture leaves every phalanx within 2.4 mm of it (root mean square 1.5 mm); T-G1 325 N against 402.1 (131.4) with friction at the contacts."
+
+[[parameter.candidates]]
+source = "shimawaki2019"
+value = "MCP/PIP/DIP at 10, 60 and 120 mm cylinders, mean (SD), four fingers"
+subjects = "10 Japanese men, 21-25 y, hand length 185.8 (8.1) mm"
+method = "X-ray CT bone models, grip force not reported"
+used = true
+
+[[parameter.candidates]]
+source = "chao1989"
+value = "index power grasp MCP 62, PIP 48, DIP 23 deg (through lee2015jung; cylinder size not given)"
+subjects = "not read"
+method = "not read"
+
+[[parameter.candidates]]
+source = "caumes2019"
+value = "index angles on a 48 mm handle measured but not reported (data request)"
+subjects = "16 adults (8 M, 8 F), 21.7 (2.5) y"
+method = "motion capture, maximal four-finger grip"
 
 [[parameter]]
 key = "spec.toml:hand.tendons*"
@@ -8587,10 +8630,18 @@ used = true
 
 [[parameter.candidates]]
 source = "lee2015-finger"
-value = "index MCP FDS 12.4, FDP 11.5, EDC -7.4 mm"
+value = "index MCP FDS 12.4, FDP 11.5, EDC -7.4 mm; sideways FDS +2.2, FDP -2.8, EDC +2.5 mm (radial +; used for the sideways arms until hand H2c)"
 subjects = "model from an1979's attachments"
 method = "partial velocity"
 used = true
+
+[[parameter.candidates]]
+source = "an1983"
+value = "index MCP sideways (adduction +, through valerocuevas1998 Tables 1-2): FDP 2.90, FDS 0.5 of FDP, EIP 0.30, EDC -1.19 mm; in the model FDP -2.9, FDS -1.45, EI -0.3, ED +1.19 mm (radial +)"
+subjects = "one fresh cadaver (valerocuevas1998's wording)"
+method = "tendon excursion"
+used = true
+note = "Hand H2c: measured values over lee2015-finger's model-derived ones (owner's rule)."
 
 [[parameter.candidates]]
 source = "an1983"

@@ -1462,3 +1462,23 @@ No chapter number moves: H2 is still staged and the default hand is H1; the gras
   - "Capstan in a fist" has its number: 15.6 % at μ 0.03.
 - **Lean candidate:** a branched tendon whose shares are fixed has generalised force Σ sₖ rₖ T and length Σ sₖ Lₖ, so virtual work holds; a riding origin is a branch of share −1.
 - **Glossary** (check `glossary/` first): **cam** (a pulley whose moment arm follows a measured curve of the joint angle); **central slip**, **lateral bands**, **terminal tendon**; **riding origin**.
+
+## From hand round H2c (`reports/hand-h2c.md`)
+
+No chapter number moves: H1 is still the default, and the grasp, grip-strength and weight-curl quotes are H1's. The items below are for the staged hand section and replace H2b's where they differ.
+
+- **"Holding a handle with every phalanx"** (replaces H2b's "wait"):
+  - The fingers are at a measured cylinder grip (Shimawaki 2019, CT, 10 men), interpolated to the 48 mm handle. MCP/PIP/DIP: index 46/62/38°, middle 53/62/42°, ring 48/64/34°, little 42/47/39°.
+  - Placed where it fits them best, the handle lies 23° oblique to the knuckles, and every phalanx is within 2.4 mm of it.
+  - Grip is 325 N with the wrist extended (measured 402 (131) N). It is 28 per cent weaker with the wrist flexed 40°.
+  - Teaching point: the same posture holds 194 N if the contacts can push only along their normals. Friction at each phalanx is what lets the flexors' pull reach the handle.
+- **"The thumb's zero"** (new):
+  - The ISB's neutral is the metacarpal's frame aligned with the trapezium's. It lies 8.5° of flexion from the posture the atlas draws.
+  - In Kalshoven's cadavers the passive CMC moment vanishes within 8° of it.
+- **"Why a fingertip pushes sideways weakly in the model"** (a model limit to flag, not a fact to teach):
+  - A sideways fingertip force has a 76 mm lever about the knuckle's floating deviation axis.
+  - The index's interossei and tendons together can turn the knuckle sideways by 0.65 N m. So the model holds at most 9 N, where people hold 15–23 N.
+- **"Pinch":** wait. The model's thumb cannot reach the index's pad; at best it stays 26 mm away.
+- **Glossary** (check `glossary/` first):
+  - **floating axis:** the ISB's middle axis, square to the first and the last;
+  - **friction cone:** the directions in which a contact can push without slipping.
