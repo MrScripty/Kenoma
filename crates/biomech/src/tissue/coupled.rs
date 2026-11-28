@@ -100,9 +100,12 @@ use crate::multibody::{Kinematics, Multibody, MultibodyError};
 mod in_time;
 mod ledger;
 mod membranes;
+mod pair_laws;
+mod tendon_lines;
 mod viscoelastic;
 pub use in_time::{ContactInTime, LaggedUpdate, LIMITED_SHARES};
 pub use ledger::{EnergyStep, LEDGER_CSV_HEADER};
+pub use pair_laws::{PairZone, ZonePoints};
 
 /// The surface of a body that can touch bones and other bodies.
 pub struct TouchSurface {
@@ -242,6 +245,12 @@ pub enum CoupledError {
         /// Where the node with the most unbalanced force is, in the world.
         at: [f64; 3],
     },
+    #[error("a pair's own interface law must be set before the first balance")]
+    PairLawTooLate,
+    #[error("bodies {a} and {b} are not kept apart, so their pair has no interface to give a law")]
+    NoPair { a: usize, b: usize },
+    #[error(transparent)]
+    TendonLine(#[from] super::tendon_line::TendonLineError),
     #[error(transparent)]
     Solid(#[from] SolidError),
     #[error(transparent)]
@@ -313,6 +322,9 @@ pub struct BodyLoad {
     pub bodies: Vec<BodyReaction>,
     /// One entry per body it is tied into.
     pub ties: Vec<TieReaction>,
+    /// Lane T, stage F0: each tendon that runs on from this body as a line
+    /// ([`CoupledTissue::add_tendon_line`]), in the order added.
+    pub tendons: Vec<super::tendon_line::TendonState>,
     /// The search that found the shape (shared by the bodies solved with it).
     pub solve: NewtonReport,
     /// How many times the motion of the bound nodes was halved.
@@ -544,6 +556,21 @@ pub struct CoupledTissue {
     /// their own ([`Self::add_membrane`], [`super::membrane_body`]) with
     /// the bodies they lie on ([`Self::add_slide`]); none unless given.
     slides: Vec<super::membrane_body::Slide>,
+    /// Lane T, stage F0: tendons that run on from bodies as lines
+    /// ([`Self::add_tendon_line`]), each with the share of each of its
+    /// body's nodes in its end's place; none unless given.
+    tendon_lines: Vec<(super::tendon_line::TendonLine, Vec<(usize, f64)>)>,
+    /// Lane T, stage F0: the pairs given an interface law of their own
+    /// ([`Self::set_pair_law`]), by directed pair, with their zones; none
+    /// unless given.
+    pair_laws: Vec<(usize, Vec<PairZone>)>,
+    /// The interfaces made from [`Self::pair_laws`] at the first balance:
+    /// the directed pair and the interface of each zone.
+    zoned: Vec<(usize, SharedInterface)>,
+    /// Whether each directed pair is held by its own interface law (both
+    /// directions of a pair given one) instead of contact; empty unless a
+    /// law was given.
+    covered: Vec<bool>,
     /// The pose and activations the last balance ended with, kept while
     /// [`TissuePath::contact_in_time`] or [`TissuePath::consistent_start`]
     /// needs them for the next step's start ([`in_time`]).
@@ -691,6 +718,10 @@ struct GroupTerms<'a> {
     /// The interfaces of the group's membranes with the bodies they lie on
     /// ([`CoupledTissue::add_slide`]); empty unless given.
     slides: Vec<&'a SharedInterface>,
+    /// The tendons that run on from the group's bodies as lines
+    /// ([`CoupledTissue::add_tendon_line`]), in the pose of the terms, each
+    /// with its index among the tendon lines; empty unless given.
+    tendons: Vec<(usize, super::tendon_line::TendonTerm)>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -1110,6 +1141,10 @@ impl CoupledTissue {
             ledger_start: None,
             shared: Vec::new(),
             slides: Vec::new(),
+            tendon_lines: Vec::new(),
+            pair_laws: Vec::new(),
+            zoned: Vec::new(),
+            covered: Vec::new(),
             last_balance: None,
             lagged_updates: Vec::new(),
             step_kinetic: 0.0,
@@ -1651,6 +1686,13 @@ impl CoupledTissue {
             else {
                 continue;
             };
+            // Lane T, stage F0: a pair held by its own interface law.
+            if self.covered.get(pair).copied().unwrap_or(false) {
+                for (_, interface) in self.zoned.iter().filter(|(p, _)| *p == pair) {
+                    body_terms.push((a, b, PairTerm::Shared(interface)));
+                }
+                continue;
+            }
             if let Some(interface) = self.shared.get(pair) {
                 if let Some(interface) = interface {
                     body_terms.push((a, b, PairTerm::Shared(interface)));
@@ -1768,6 +1810,7 @@ impl CoupledTissue {
             viscoelastic: self.viscoelastic_term(group),
             sheets,
             slides: self.group_slides(group),
+            tendons: self.group_tendons(group, kinematics)?,
         })
     }
 
@@ -1836,6 +1879,9 @@ impl CoupledTissue {
         }
         for slide in &terms.slides {
             system.add_term(*slide);
+        }
+        for (_, tendon) in &terms.tendons {
+            system.add_term(tendon);
         }
         system
     }
@@ -2010,6 +2056,7 @@ impl CoupledTissue {
     ) -> Result<TissueLoad, CoupledError> {
         self.check_activations(activations)?;
         self.make_interfaces()?;
+        self.make_pair_laws()?;
         let kinematics = skeleton.kinematics(q)?;
         // Fibre state at the start of the step, body by body.
         let histories = match time_step {
@@ -2326,6 +2373,7 @@ impl CoupledTissue {
         }
         let (moved, stale) = self.hold_interfaces(starts)?;
         self.hold_slides(starts)?;
+        self.hold_pair_laws(starts)?;
         if let (Some(trace), true) = (self.trace, self.shared.iter().any(Option::is_some)) {
             trace(&format!(
                 "interfaces at the start: {moved} points paired on another triangle, {stale} with another gap"
@@ -3225,11 +3273,30 @@ impl CoupledTissue {
                         }
                     })
                     .collect();
+                // Lane T, stage F0: a tendon that runs on as a line pulls
+                // the links its path lies on.
+                let mut tendons = Vec::new();
+                for (line, term) in &terms.tendons {
+                    if self.tendon_lines[*line].0.body != body {
+                        continue;
+                    }
+                    let state = term.state(&group.x)?;
+                    let forces = super::tendon_line::TendonTerm::link_forces(
+                        &self.tendon_lines[*line].0,
+                        &state,
+                        kinematics,
+                    )?;
+                    for (total, force) in link_forces.iter_mut().zip(forces) {
+                        *total += force;
+                    }
+                    tendons.push(state);
+                }
                 bodies[body] = Some(BodyLoad {
                     attachments,
                     obstacles,
                     bodies: others,
                     ties,
+                    tendons,
                     solve,
                     halvings,
                 });

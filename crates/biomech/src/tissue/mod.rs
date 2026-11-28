@@ -49,6 +49,7 @@ pub mod sparse;
 pub mod stress;
 pub mod surface_contact;
 pub mod system;
+pub mod tendon_line;
 pub mod tie;
 pub mod viscosity;
 pub mod weiss_maker;
