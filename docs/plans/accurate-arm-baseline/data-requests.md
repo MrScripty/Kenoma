@@ -257,6 +257,16 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 | Jacobson MD et al. (1992). J Hand Surg 17A:804 (`jacobson1992`) | [10.1016/0363-5023(92)90446-V](https://doi.org/10.1016/0363-5023(92)90446-V) | Hypothenar PCSA (FDM, ADM, ODM) beyond mirakhorlo2016's one 87-year-old donor | R28a (the curl) | library |
 | Yu WS et al. (2010). J Neurophysiol (10.1152/jn.00797.2009); Li ZM et al. (2000, 2001); Shinohara M et al. (2003) | [10.1152/jn.00797.2009](https://doi.org/10.1152/jn.00797.2009) | Per-finger, per-joint flexion and extension strength: whether the joints or the muscles limit | R28a | library |
 
+### 1.R29a From R29a (the relaxed muscles' passive properties, `r29a-passive-muscle.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Given JD, Dewald JP, Rymer WZ (1995). J Neurol Neurosurg Psychiatry 59:271 (`given1995`) | [10.1136/jnnp.59.3.271](https://doi.org/10.1136/jnnp.59.3.271) | Relaxed controls' slow passive elbow torque-angle numbers (EMG-checked): a third like-for-like stiffness study. The PMC scan (PMC486028) is behind a browser check; Europe PMC and BMJ returned 403 | R29a section 2 | a normal browser or library |
+| Hayes KC, Hatze H (1977). Eur J Appl Physiol 37:265 (`hayes1977`) | [10.1007/bf00430956](https://doi.org/10.1007/bf00430956) | Passive elbow moment over the whole range, 3 men | R18h, R29a | library |
+| Lieber RL et al. (2005). J Hand Surg Am 30:273 (`lieber2005br`), and Murray 2006's brachioradialis sarcomere lengths (quoted by `adkins2021fphys`) | [10.1016/j.jhsa.2004.10.003](https://doi.org/10.1016/j.jhsa.2004.10.003) | Brachioradialis's operating length in full text, with the forearm and shoulder posture: 27 % of the relaxed elbow's stiffness | R29a section 3 | library |
+| Persad LS et al. (2021). J Exp Biol 224:jeb242722 (`persad2021`): table and figure images | [10.1242/jeb.242722](https://doi.org/10.1242/jeb.242722) | JC2 and JC3 tensions and sarcomere lengths, the exponential's constants and per-subject spread, to fit the passive curve on four points rather than two | R29a section 1.3 | publisher page (images), or the authors |
+| Reichel LM, Morales OA (2013). J Hand Surg Am 38:110 (`reichel2013`) | [10.1016/j.jhsa.2012.09.031](https://doi.org/10.1016/j.jhsa.2012.09.031) | The anterior capsule's three bands, perhaps their thickness, 6 paired fresh-frozen elbows | R29a section 4 | library |
+
 ---
 
 ## 2. Open items our tools were blocked from
@@ -450,6 +460,9 @@ Nothing found in the literature for these. Each line names the report with the p
 | medium | 3-D digital image correlation of the skin over the elbow, 0–135° in 15° steps, in 10 or more young adults of both sexes, with marker slip relative to bone (Obropta's six-subject protocol, published in full) | r25a T-S3; R14h 7.2 |
 | medium | Upper-arm and forearm girth (tape at marked levels, or a 3-D scan) in the same young adults relaxed and holding 0, 1 and 2 kg at 0, 30, 60, 90 and 120°, with skinfolds, sex, age and BMI | r27a section 7: the 2 kg curl's outer shape has no like-for-like measurement |
 | low | Ultrasound of the fat's slip on the deep fascia over the elbow and the forearm during flexion and rotation (mm relative to bone), as `yamada2024` did under skin shear | r27a section 5.3 |
+| high | Sarcomere length of the triceps' long and lateral heads in living adults (microendoscopy, as `adkins2021pnas` did for the biceps) at stated elbow and shoulder angles, both sexes, with subject data. The model's triceps slack lengths rest on an assumed 2.1 µm (`murray2000`), and the triceps carries 62 % of the relaxed elbow's stiffness about rest | r29a section 3 |
+| medium | Shear-wave elastography of biceps, brachialis, brachioradialis and the triceps heads paired with a measured passive elbow torque (EMG-checked, horizontal plane), 0–140° in young adults of both sexes: apportions the joint's passive stiffness to the muscles and gives each muscle's onset angle with a force | r29a sections 1.3 and 6 |
+| medium | An in vivo anterior elbow capsule thickness (ultrasound or MRI) in young adults, and the shrinkage of capsule tissue under formalin and paraffin processing: reconciles `fukai2022` (1.3 mm) and `cohen2007` (0.6 mm) | r29a section 4 |
 
 Literature searches still open (no measurement needed yet): a measured elbow flexion moment arm of ECRB, ECU and ED (I29c, R14k); Lam 1990's citation (R14d); cartilage thickness of the scaphoid, lunate and capitate surfaces (R19a, R18d: no measurement found).
 

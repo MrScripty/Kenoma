@@ -1,0 +1,84 @@
+//! R29a scratch probe (not committed): each muscle's passive tension, path
+//! length and hinge moment about the relaxed elbow's rest, in round 19's
+//! posture, with the loose coordinates at zero.
+
+#![allow(clippy::indexing_slicing)]
+
+use std::error::Error;
+
+use biomech::model::Tendon;
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
+use biomech_arm::forearm_paths::ForearmPaths;
+use biomech_arm::real_elbow::{ElbowDefinition, ElbowOptions, Loads, RealElbow, RelaxedMuscles};
+use biomech_arm::ATLAS_ARM_JSON;
+use nalgebra::DVector;
+
+const HELD: [&str; 3] = ["shoulder_rotation", "wrist_flexion", "wrist_deviation"];
+
+#[test]
+fn r29a_passive_probe() -> Result<(), Box<dyn Error>> {
+    let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    arm.gravity = [0.0; 3];
+    let definition: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
+    let model = RealElbow::assemble(
+        arm.holding(&HELD),
+        definition,
+        Tendon::Rigid,
+        &ElbowOptions {
+            forearm: Some(ForearmPaths::PIVOTED_CONTACT),
+            ligament_groups: Vec::new(),
+            relaxed_muscles: RelaxedMuscles::Passive,
+            ..ElbowOptions::default()
+        },
+    )?;
+    let flexion = model.coordinates.flexion;
+    let index = |name: &str| model.arm.coordinate(name).ok_or("no coordinate");
+    let (rotation, sflex, sabd) = (
+        index("forearm_pronation")?,
+        index("shoulder_flexion")?,
+        index("shoulder_abduction")?,
+    );
+    let skeleton = model.arm.model.skeleton();
+    println!("muscle,angle_deg,peak_force_N,optimal_fibre_m,tendon_slack_m,pennation_rad,path_m,tension_N,hinge_moment_Nm");
+    for (shoulder_flexion, shoulder_abduction, label) in
+        [(90.0, 0.0, "forward"), (0.0, 0.0, "hanging"), (0.0, 90.0, "side")]
+    {
+        let mut angle = -15.0;
+        while angle <= 140.0 {
+            let mut q = DVector::zeros(model.arm.coordinates.len());
+            q[rotation] = f64::to_radians(45.0);
+            q[sflex] = f64::to_radians(shoulder_flexion);
+            q[sabd] = f64::to_radians(shoulder_abduction);
+            q[flexion] = f64::to_radians(angle);
+            let kinematics = skeleton.kinematics(&q)?;
+            let tensions = model.passive_tensions(&q)?;
+            for (i, muscle) in model.arm.model.muscles().iter().enumerate() {
+                let path = muscle.path.state_in(skeleton, &q, &kinematics)?;
+                let mut one = vec![0.0; tensions.len()];
+                one[i] = tensions[i];
+                let applied = model.applied(
+                    &q,
+                    &Loads {
+                        muscle_tensions: one,
+                        ..Default::default()
+                    },
+                )?;
+                let p = &muscle.parameters;
+                println!(
+                    "{label}:{},{angle},{},{},{},{},{},{},{}",
+                    muscle.name,
+                    p.max_isometric_force,
+                    p.optimal_fiber_length,
+                    p.tendon_slack_length,
+                    p.pennation_at_optimal,
+                    path.length,
+                    tensions[i],
+                    applied[flexion]
+                );
+            }
+            angle += 2.5;
+        }
+    }
+    Ok(())
+}
