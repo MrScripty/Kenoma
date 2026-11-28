@@ -809,7 +809,10 @@ fn joint_levers_lays_its_chart_out_for_a_phone() -> TestResult {
         lab.set(name, *start)?;
     }
     lab.set("joint", elbow)?;
-    assert!(labels(&lab.frame()).contains(&"45.5 mm, 14.70 N·m")); // re-measured in the cleanup pass of 2026-11-19
+    // Re-pinned in the book pass 2026-11-28 (the biceps's measured share,
+    // joint rounds 13-16): "45.5 mm, 14.70 N·m" in the cleanup pass of
+    // 2026-11-19.
+    assert!(labels(&lab.frame()).contains(&"45.6 mm, 14.76 N·m"));
     Ok(())
 }
 

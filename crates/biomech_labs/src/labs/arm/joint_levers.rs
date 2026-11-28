@@ -61,10 +61,11 @@ const NARROW_VIEW: Camera = Camera {
 };
 /// The narrow chart's bars start at a zero line down the middle of the
 /// view, `NARROW_PER_MM` metres to the millimetre: the largest moment arm
-/// in the model, some 63 mm, then reaches 0.45 of the width.
+/// in the model, some 77 mm (brachioradialis since carpus round 3 placed
+/// its origin by measurement; 63 mm before), then reaches 0.43 of the width.
 const NARROW_ZERO: f64 = 0.5;
-const NARROW_PER_MM: f64 = 0.0072;
-const NARROW_RULER_TICKS: [f64; 7] = [-60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0];
+const NARROW_PER_MM: f64 = 0.0056;
+const NARROW_RULER_TICKS: [f64; 5] = [-60.0, -30.0, 0.0, 30.0, 60.0];
 /// Labels are as many pixels high in a view of any size, so the narrow
 /// chart's lines are set in pixels down from the top of the view. A margin
 /// of this share of the view's height above the first line and below the
