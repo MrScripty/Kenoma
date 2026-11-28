@@ -3,23 +3,40 @@
 //! the design is vessels round 3's section 4).
 //!
 //! On the labelled volume's bodies (`surfaces=volume`), the six venae
-//! comitantes have channels of their own (`vein_channel`), and the faces of
+//! comitantes have channels of their own (`vein_channel`: each station's
+//! radius and the bundles' 0.5 mm sheath of loose tissue), and the faces of
 //! the bodies round each channel are listed by vein station in the tissue
-//! definition ([`ChannelWallDefinition`], `tissue-volume.json`). A station
-//! with a wall reads the **normal traction on it**, `−n·σ·n` (positive when
-//! the wall presses on the channel), from the body's own stress at the
-//! wall: the Cauchy stress recovered at the lattice's nodes
-//! (`biomech::tissue::stress`, as the stress recordings do), interpolated
-//! to each face's corners and averaged over them, with the face's normal in
-//! the solved shape; the station's value is the mean over its faces,
-//! weighted by their areas now.
+//! definition ([`ChannelWallDefinition`], `tissue-volume.json`).
 //!
-//! **Why the normal traction and not the pressure.** Vessels round 3 read
-//! the recovered mean stress, `−tr σ / 3`, near the veins: −2,300 to +240
-//! mmHg at rest. Where fibres or a tendon pull along a surface with tension
-//! `t`, the mean stress is `t / 3` of tension while the traction on the
-//! surface is nil: a vein beside a pulling tendon is not sucked open. The
-//! traction is what a wall exerts on whatever fills the channel.
+//! **The wall's normal pressure on the vein.** A channel's wall is a free
+//! surface of its body: it carries no load until it closes on what fills
+//! the channel. So a station reads the pressure with which its walls hold
+//! the vein, as a contact does:
+//!
+//! - the channel's **room** now: its built area, `π (r + sheath)²`, plus
+//!   the area its walls have moved out by since the bodies were built
+//!   (minus each face's movement along its built normal, times its built
+//!   area, over the station's length: [`WallReader::area_changes`]); the
+//!   rest of the channel's round, where no body borders it (filler, fat,
+//!   septum, bone), is taken as still (judgement; the share of the round
+//!   the bodies make is printed by the measurement);
+//! - the vein's **free lumen**: its tube law at its venous pressure with
+//!   only the interstitial pressure outside;
+//! - while the room is at least the free lumen the walls do not touch the
+//!   vein (the sheath's loose tissue gives way, R14f row 9: it loses half
+//!   its area at about 1 kPa), and the vein reads the interstitial
+//!   pressure; once the walls close the room below it, they hold the vein
+//!   at the room's area, with the pressure
+//!   `biomech::vessel::channel::holding_pressure` gives (the venous
+//!   pressure less the tube law's transmural pressure at that share).
+//!
+//! **Why not the stress at the wall.** Vessels round 3 read the recovered
+//! mean stress near the veins: −2,300 to +240 mmHg at rest. The normal
+//! traction recovered at the walls themselves, `−n·σ·n` from the lattice's
+//! nodal Cauchy stress, is still −580 to +400 mmHg on single faces at rest
+//! on the 8 mm lattice, where it must be nil (a free surface): the
+//! recovery's error at a surface that cuts its cubes, not a pressure. It is
+//! kept as a diagnostic ([`WallStation::traction`]).
 //!
 //! A station without a wall (where no body of the model borders the vein:
 //! most of the forearm, whose muscles are line muscles) reads the
@@ -28,6 +45,8 @@
 use nalgebra::{Matrix3, Vector3};
 
 use biomech::tissue::stress::{self, Recovery};
+use biomech::vessel::channel::holding_pressure;
+use biomech::vessel::tube_law::VenousTubeLaw;
 
 use super::{Reading, StationReadings, VeinBinding, VeinError, VeinSet};
 use crate::tissue_arm::TissueArm;
@@ -36,10 +55,16 @@ use crate::tissue_definition::ChannelWallDefinition;
 /// What one station's wall gave in one shape.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct WallStation {
-    /// The area-weighted mean normal traction on the wall, Pa (positive
-    /// pressing on the channel).
+    /// The pressure the walls hold the vein with, Pa: the interstitial
+    /// pressure while the channel has room for the free lumen.
     pub pressure: f64,
-    /// The least and greatest of its faces' tractions, Pa.
+    /// The channel's room now and the vein's free lumen, m².
+    pub room: f64,
+    pub free: f64,
+    /// Diagnostic: the area-weighted mean normal traction recovered at the
+    /// wall's faces, Pa (positive pressing on the channel), and the least
+    /// and greatest of the faces'.
+    pub traction: f64,
     pub lowest: f64,
     pub highest: f64,
     /// The wall's area now, m².
@@ -116,6 +141,25 @@ impl VeinBinding {
     }
 }
 
+/// The pressure (Pa) with which a channel's walls hold a vein of reference
+/// area `reference` (m²) at venous pressure `venous` (Pa) when the channel
+/// has `room` (m²): the interstitial pressure while the room is at least the
+/// vein's free lumen (its tube law with the interstitial pressure outside),
+/// else the pressure that holds the vein at the room's share of its
+/// reference area (`holding_pressure`: the venous pressure less the tube
+/// law's transmural pressure there, at most a few mmHg above the venous
+/// pressure however far the walls close).
+pub fn held_pressure(law: &VenousTubeLaw, venous: f64, reference: f64, room: f64) -> f64 {
+    let free = reference * law.area_ratio(venous - super::INTERSTITIAL);
+    if room >= free {
+        return super::INTERSTITIAL;
+    }
+    let share = (room / reference).max(f64::EPSILON);
+    holding_pressure(law, venous, share)
+        .unwrap_or(super::INTERSTITIAL)
+        .max(super::INTERSTITIAL)
+}
+
 /// The corners of face `triangle` of body `body`, as indices of its surface
 /// points.
 fn corners(arm: &TissueArm, body: usize, triangle: usize) -> Option<[usize; 3]> {
@@ -146,14 +190,18 @@ fn mean_centre(
     }
 }
 
-/// Reads the veins' walls from the bodies' stress.
+/// Reads the veins' walls.
 pub struct WallReader {
     /// The stress recovery of each body that has a wall.
     recoveries: Vec<Option<Recovery>>,
+    /// Every body's surface points in the shape the bodies were built in.
+    built: Vec<Vec<Vector3<f64>>>,
 }
 
 impl WallReader {
-    /// The recoveries of the bodies `binding` reads walls on.
+    /// The reader of the walls `binding` holds, made on `arm` in the shape
+    /// its bodies were built in (before the first solve), which is the
+    /// channels' built shape.
     pub fn new(arm: &TissueArm, binding: &VeinBinding) -> Result<Self, VeinError> {
         let mut wanted = vec![false; arm.bodies.len()];
         for reading in binding.readings.iter().flatten() {
@@ -176,15 +224,20 @@ impl WallReader {
                 ))
             })
             .collect::<Result<_, _>>()?;
-        Ok(Self { recoveries })
+        let built = (0..arm.bodies.len())
+            .map(|b| arm.tissue.surface_positions(b))
+            .collect();
+        Ok(Self { recoveries, built })
     }
 
     /// Every station's position and outside pressure in the arm's present
     /// shape, the bodies at `activations` (one per body, as the solve took
-    /// them): a station with a wall reads the wall's normal traction, the
-    /// others as [`VeinBinding::read`] would without stress (the
-    /// interstitial pressure; a station bound inside a body or to its
-    /// surface points is an error here).
+    /// them): a station with a wall reads the pressure its walls hold the
+    /// vein with (the module description), carried by its walls' mean
+    /// movement; the others the interstitial pressure where they are (a
+    /// station bound by vessels round 3's rule, inside a body or to its
+    /// surface points, is an error here). The venous pressure is the
+    /// set's posture's at each station's height now.
     pub fn read(
         &self,
         veins: &VeinSet,
@@ -226,19 +279,35 @@ impl WallReader {
         let surfaces: Vec<Vec<Vector3<f64>>> = (0..arm.bodies.len())
             .map(|b| arm.tissue.surface_positions(b))
             .collect();
+        let changes = Self::area_changes(veins, binding, arm, &self.built)?;
         let mut positions = Vec::with_capacity(veins.veins.len());
         let mut outside = Vec::with_capacity(veins.veins.len());
         let mut walls = Vec::with_capacity(veins.veins.len());
-        for (vein, readings) in veins.veins.iter().zip(&binding.readings) {
+        for ((vein, readings), changes) in veins.veins.iter().zip(&binding.readings).zip(&changes)
+        {
             let mut x = Vec::with_capacity(readings.len());
             let mut out = Vec::with_capacity(readings.len());
             let mut on_wall = Vec::with_capacity(readings.len());
-            for (reference, reading) in vein.positions.iter().zip(readings) {
+            for (((reference, reading), (station, r)), change) in vein
+                .positions
+                .iter()
+                .zip(readings)
+                .zip(vein.channel.stations.iter().zip(&vein.radii))
+                .zip(changes)
+            {
                 match reading {
                     Reading::Walls { faces, start } => {
-                        let wall = self.wall(arm, &surfaces, &nodal, faces)?;
+                        let mut wall = self.wall(arm, &surfaces, &nodal, faces)?;
+                        let at = reference + (mean_centre(arm, &surfaces, faces) - start);
+                        let venous = veins.venous.at_depth(veins.heart_height - at.y);
+                        let reach = r + super::SHEATH;
+                        wall.room = std::f64::consts::PI * reach * reach + change;
+                        wall.free = station.reference_area
+                            * veins.law.area_ratio(venous - super::INTERSTITIAL);
+                        wall.pressure =
+                            held_pressure(&veins.law, venous, station.reference_area, wall.room);
                         out.push(wall.pressure);
-                        x.push(reference + (mean_centre(arm, &surfaces, faces) - start));
+                        x.push(at);
                         on_wall.push(Some(wall));
                     }
                     Reading::Free => {
@@ -375,7 +444,7 @@ impl WallReader {
         Ok(out)
     }
 
-    /// The traction on one station's wall.
+    /// The recovered normal traction on one station's wall (a diagnostic).
     fn wall(
         &self,
         arm: &TissueArm,
@@ -422,10 +491,37 @@ impl WallReader {
             return Ok(WallStation::default());
         }
         Ok(WallStation {
-            pressure: weighted / area,
+            traction: weighted / area,
             lowest,
             highest,
             area,
+            ..WallStation::default()
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use biomech::vessel::hydrostatic::MMHG;
+
+    /// A channel with room for the free lumen holds nothing; one closed
+    /// below it holds the vein, more the further it closes, and never more
+    /// than a few mmHg above the venous pressure.
+    #[test]
+    fn the_walls_hold_a_vein_only_once_they_close_on_it() {
+        let law = VenousTubeLaw::oue2017_brachial();
+        let reference = std::f64::consts::PI * 1.41e-3_f64.powi(2);
+        let venous = 27.6 * MMHG;
+        let free = reference * law.area_ratio(venous);
+        assert_eq!(held_pressure(&law, venous, reference, free), 0.0);
+        assert_eq!(held_pressure(&law, venous, reference, 2.0 * free), 0.0);
+        let mut last = 0.0;
+        for share in [0.95, 0.8, 0.5, 0.1, 0.01] {
+            let p = held_pressure(&law, venous, reference, share * free);
+            assert!(p > last, "{share}: {p}");
+            assert!(p < venous + 5.0 * MMHG, "{share}: {p}");
+            last = p;
+        }
     }
 }
