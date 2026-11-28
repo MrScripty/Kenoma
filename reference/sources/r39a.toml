@@ -1,0 +1,166 @@
+# Sources registered by R39a (reports/r39a-skin-fat-bursae.md, 2026-11-28): the parameters of
+# soft-tissue rounds ST2 (fat) and ST3 (skin), and the bursae.
+#
+# Bibliographic details and DOIs were confirmed against Crossref on 2026-11-28. "full" means the
+# methods and the tables the values come from were read (by this round, or by its one helper where
+# the note says so). Abstracts came from Europe PMC. Values from abstracts are leads, not
+# acceptance targets.
+
+[elouneg2025]
+citation = "Elouneg A, Lejeune A, Rolin G, Lihoreau T, Chatelain B, Bordas S, Jacquet E, Chambert J (2025). Assessment of anisotropic mechanical response of human skin: insights from a clinical trial. Biomechanics and Modeling in Mechanobiology 24:1085-1102."
+doi = "10.1007/s10237-025-01955-6"
+url = "https://publiweb.femto-st.fr/tntnet/entries/21508/documents/author/data"
+read = "full"
+verified = "2026-11-28"
+licence = "author copy on the FEMTO-ST repository (publisher: Springer, all rights reserved); copy kept git-ignored under local/research-data/r39a/"
+licence_class = "closed"
+notes = "Read in full (author copy). SKUM trial: 30 volunteers (7 M, 23 F; 18-50 y; Caucasian but one), volar left forearm, CutiScan CS 100 ring suction (21 pressure levels per series, median 300 mbar) with full-field displacement (MARSAC). Angle phi of the stiffest axis (the deformed circle's minor semi-axis) from the forearm holder's axis toward the hand. Five subjects 30 daily series (Fig. 6 means 21.0, 13.57, 29.42, 22.17, 54.56 deg), 25 subjects 3 series (Table 4). R39a per subject (r39a_checks.py A1): women 21.7 +/- 9.4 deg (23), men 35.6 +/- 10.1 deg (7); sex difference p = 0.021; no age effect; within-subject day-to-day spread 14-20 deg. Table 1 epidermis + dermis (ultrasound): women 1.117 +/- 0.088 mm, men 1.351 +/- 0.070 mm (A4). The independent check of R39a's volar-forearm fibre direction."
+
+[elouneg2022data]
+citation = "Elouneg A, Bertin A, Lucot Q, Tissot V, Jacquet E, Chambert J, Lejeune A (2022). In vivo skin anisotropy dataset from annular suction test. Data in Brief 40:107835."
+doi = "10.1016/j.dib.2022.107835"
+read = "registry"
+verified = "2026-11-28"
+licence = "not read (Crossref names Elsevier's text-and-data-mining licence)"
+licence_class = "unknown"
+notes = "Registry record only. A data set of annular-suction displacement fields on the forearm from the FEMTO-ST group (cited by elouneg2025). Listed in data-requests.md section 3 by R39a: size and licence to be read before any fetch."
+
+[kirby2022]
+citation = "Kirby MA, Tang P, Liou H-C, Kuriakose M, Pitre JJ Jr, Pham TN, Ettinger RE, Wang RK, O'Donnell M, Pelivanov I (2022). Probing elastic anisotropy of human skin in vivo with light using non-contact acoustic micro-tapping OCE and polarization sensitive OCT. Scientific Reports 12:3963."
+doi = "10.1038/s41598-022-07775-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8913799/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in the Europe PMC XML (R39a). Five healthy volunteers (2 M, 3 F, 28-32 y), forearm; surface waves by acoustic micro-tapping OCE fitted with a nearly incompressible transversely isotropic model; PS-OCT gives the fibre axis independently, and the two coincide. Langer's lines 'close to orthogonal' to the forearm's axis in two subjects, about 30 deg inclined in two, about 60 deg in one. Subject 4: symmetry axis 10.6 +/- 0.5 deg from the classic Langer orientation, E_L/E_T 1.98. Moduli per subject only in figures (not read as numbers). R39a: the small-strain anisotropy ratio behind its k1."
+
+[gahagnon2012]
+citation = "Gahagnon S, Mofid Y, Josse G, Ossant F (2012). Skin anisotropy in vivo and initial natural stress effect: a quantitative study using high-frequency static elastography. Journal of Biomechanics 45(16):2860-2865."
+doi = "10.1016/j.jbiomech.2012.08.032"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Volar forearm in vivo: an extensometer stretch parallel and perpendicular to Langer's lines with high-frequency ultrasound elastography of the dermis's through-thickness strain, at two elbow positions. 'The anisotropic behavior was reversed from the bent forearm to the outstretched forearm': the natural tension, set by the posture, decides the measured anisotropy. n not in the abstract. R39a: why the forearm's stiff direction differs between studies, and why ST3's fibre field and pre-stretch must be judged at the tested posture."
+
+[rosicka2021]
+citation = "Rosicka K, Hill M, Wdowski M (2021). Skin anisotropy: finding the optimal incision line for volar forearm in males and females. Journal of the Mechanical Behavior of Biomedical Materials 124:104805."
+doi = "10.1016/j.jmbbm.2021.104805"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Young men and women, volar forearm, hand-held myotonometer in four directions (along and across the forearm, along and across Langer's line). Along Langer's line and across the forearm differ significantly from across Langer's line and along the forearm (p < 0.001) for frequency, dynamic stiffness, relaxation time and creep. n not in the abstract. A lead: the stiffer direction lies across the forearm, as lakhani2021."
+
+[hendriks2003]
+citation = "Hendriks FM, Brokken D, van Eemeren JTWM, Oomens CWJ, Baaijens FPT, Horsten JBAM (2003). A numerical-experimental method to characterize the non-linear mechanical behaviour of human skin. Skin Research and Technology 9(3):274-283."
+doi = "10.1034/j.1600-0846.2003.00019.x"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Suction at varying pressures on the volar forearm of 10 subjects aged 19-24 (sex not in the abstract); ultrasound of the dermis and fat; extended Mooney FE fit: C10 dermis 9.4 +/- 3.6 kPa, C11 82 +/- 60 kPa; a rough C10 for fat 0.02 kPa. R39a: small-strain dermis mu = 2 C10 = 18.8 kPa, the low end of the skin matrix's range (lead)."
+
+[hendriks2004]
+citation = "Hendriks FM, Brokken D, Oomens CWJ, Baaijens FPT (2004). Influence of hydration and experimental length scale on the mechanical response of human skin in vivo, using optical coherence tomography. Skin Research and Technology 10(4):231-241."
+doi = "10.1111/j.1600-0846.2004.00077.x"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Suction with varying apertures on the volar forearm of 13 subjects aged 29-47; ultrasound and OCT; extended Mooney fits for four subjects: C10 29.6 +/- 21.1 kPa, C11 493 +/- 613 kPa (6 mm aperture, mostly dermis); C10 11.5 +/- 8.7 (2 mm) and 10.8 +/- 9.5 kPa (1 mm). R39a: mu = 2 C10 = 59 kPa at 6 mm, the high end of the skin matrix's range (lead)."
+
+[komatsu2026]
+citation = "Komatsu Y (2026). Regional differences in infrapatellar fat pad stiffness with changes in knee flexion angle: a quantitative analysis using shear wave elastography. Cureus 18:e101476."
+doi = "10.7759/cureus.101476"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12900626/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by R39a's helper (abstract confirmed here). 34 healthy young adults (20.2 +/- 0.5 y; sex split not found), Canon Aplio 300, 10 MHz shear-wave elastography of Hoffa's fat pad in four regions at 0, 45, 90 and 135 deg. At 0 deg: subpatellar 2.04 +/- 0.44, central 2.06 +/- 0.53, lateral 2.13 +/- 0.54, medial 2.11 +/- 0.30 m/s; angle x region interaction p < 0.001, no Bonferroni pairwise difference. R39a: mu = rho c^2 = 4.0-4.35 kPa at rest (rho 920-1000), the in vivo analogue for the elbow's fat pads."
+
+[katayama2021]
+citation = "Katayama N, Noda I, Fukumoto Y, Kawanishi K, Kudo S (2021). Effects of isometric contraction of the quadriceps on the hardness and blood flow in the infrapatellar fat pad. Journal of Physical Therapy Science 33:722-727."
+doi = "10.1589/jpts.33.722"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full by R39a's helper. 12 healthy adults (7 M, 5 F; 21.5 +/- 1.4 y), shear-wave elastography (Aplio 300) of Hoffa's fat pad: 7.0 +/- 2.2 kPa at rest, 62.0 +/- 30.1 kPa during a 10 % quadriceps contraction (the scanner's elasticity, read by R39a as a Young's modulus: mu about 2.3 kPa). Analogue for the elbow's pads; the contraction value shows how much a confined pad stiffens when the muscle over it presses."
+
+[chatzistergos2018]
+citation = "Chatzistergos PE, Behforootan S, Allan D, Naemi R, Chockalingam N (2018). Shear wave elastography can assess the in-vivo nonlinear mechanical behavior of heel-pad. Journal of Biomechanics 80:144-150."
+doi = "10.1016/j.jbiomech.2018.09.003"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Abstract (via R39a's helper). Five volunteers: shear-wave elastography underestimated the heel pad's initial shear modulus by 64 % (SD 16) against an FE fit to indentation. R39a: the bound on how far an SWE fat-pad value may sit below a mechanical one (lead)."
+
+[lin2015heel]
+citation = "Lin C-Y, Lin C-C, Chou Y-C, Chen P-Y, Wang C-L (2015). Heel pad stiffness in plantar heel pain by shear wave elastography. Ultrasound in Medicine and Biology 41(11):2890-2898."
+doi = "10.1016/j.ultrasmedbio.2015.07.004"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Abstract (via R39a's helper). 20 normal and 16 painful heels, supersonic shear imaging: normal microchamber 60.9 +/- 11.4, macrochamber 26.3 +/- 6.1, whole pad 31.8 +/- 6.3 kPa. A load-bearing fibro-adipose pad: an upper analogue only, not like for like with the elbow's pads."
+
+[ernstbrunner2024]
+citation = "Ernstbrunner L, Werthel J-D, Gotschi T, Hooke AW, Zhao C (2024). Anterolateral acromioplasty reduces gliding resistance between the supraspinatus tendon and the coracoacromial arch. Arthroscopy, Sports Medicine, and Rehabilitation 6(1):100845."
+doi = "10.1016/j.asmr.2023.100845"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full by R39a's helper (Europe PMC XML). Four fresh-frozen shoulders (4 women, 62.5 y), subacromial bursa and coracoacromial ligament intact, cuff tendons loaded 3.5-10 N, 0-60 deg abduction: peak gliding resistance of supraspinatus 4.1 N in internal and 2.1 N in external rotation; 2.8 N after acromioplasty; 0.9 N after acromionectomy. A whole-interface resistance with the arch's impingement in it, not a friction coefficient (the normal force was not measured). The only measured gliding through a human bursa found by R39a."
+
+[kennedy2022]
+citation = "Kennedy MS, Nicholson HD, Woodley SJ (2022). The morphology of the subacromial and related shoulder bursae. An anatomical and histological study. Journal of Anatomy 240:941-958."
+doi = "10.1111/joa.13603"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Abstract (via R39a's helper). 16 embalmed shoulders of 8 donors (5 F, 3 M; 78.6 +/- 7.9 y), dissection and histology: lining mostly areolar; subintimal vessel area median 3 %. Extent 5.6 +/- 1.6 by 6.0 +/- 1.6 cm (n 14) is from a search snippet of Table 1, not verified (listed in data-requests.md)."
+
+[soker2017]
+citation = "Soker G, Gulek B, Soker E, Kaya O, Inan I, Arslan MS, Esen K, Memis D (2017). Sonographic assessment of subacromial bursa distension during arm abduction: establishing a threshold value in the diagnosis of subacromial impingement syndrome. Journal of Medical Ultrasonics 45:287-294."
+doi = "10.1007/s10396-017-0839-9"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Abstract (via R39a's helper). 54 healthy adults and 45 patients, dynamic ultrasound: healthy subacromial bursa 0.8 +/- 0.3 mm adducted, 0.9 +/- 0.3 mm abducted (ratio 1.2 +/- 0.1). An upper analogue of a healthy bursa's wall-plus-fluid thickness (lead)."
+
+[minkwitz2021]
+citation = "Minkwitz S, Thiele K, Schmock A, Bormann N, Nguyen TH, Moroder P, Scheibel M, Wildemann B (2021). Histological and molecular features of the subacromial bursa of rotator cuff tears compared to non-tendon defects: a pilot study. BMC Musculoskeletal Disorders 22:877."
+doi = "10.1186/s12891-021-04752-1"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by R39a's helper. Surgical biopsies; the comparison group (shoulder instability, n 5: 1 F, 4 M; 28.8 +/- 7.6 y) has a subacromial bursa lined by one cell layer of synoviocytes over organised fibrous tissue. No thickness in micrometres. R39a: a healthy bursa's wall is a membrane, not a body."
+
+# Proposed by R14e and R14h, cited by R25a and R39a, and never registered; details confirmed here.
+
+[feng2022oce]
+citation = "Feng X, Li G-Y, Ramier A, Eltony AM, Yun S-H (2022). In vivo stiffness measurement of epidermis, dermis, and hypodermis using broadband Rayleigh-wave optical coherence elastography. arXiv:2201.12258."
+url = "https://arxiv.org/abs/2201.12258"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (arXiv preprint, as R14h recorded)"
+licence_class = "open"
+notes = "Read in full by R14h (preprint); registered by R39a. Two adults (a man and a woman, early 30s), dorsal forearm, Rayleigh-wave OCE 0.2-10 kHz: epidermis E 4.57 / 3.48 MPa, dermis 52 +/- 7 / 27 +/- 1 kPa, hypodermis 18 +/- 2 / 12 +/- 1 kPa (Table 3). R39a: the low end of the skin matrix's small-strain range."
+
+[kvistedal2009]
+citation = "Kvistedal YA, Nielsen PMF (2009). Estimating material parameters of human skin in vivo. Biomechanics and Modeling in Mechanobiology 8(1):1-8."
+doi = "10.1007/s10237-007-0112-z"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Abstract (R14h); registered by R39a. In vivo forearm skin of 4 subjects under multiaxial loading, a non-linear anisotropic membrane law: 10 parameter sets with large differences between subjects and between left and right arms. The constants are in the closed full text (requested)."
+
+[kim2016sasd]
+citation = "Kim K, Kim HG, Song D, Yoon JY, Chung ME (2016). Ultrasound dimensions of the rotator cuff and other associated structures in Korean healthy adults. Journal of Korean Medical Science 31(9):1472-1478."
+doi = "10.3346/jkms.2016.31.9.1472"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4974191/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in part by R14e (methods, Tables 2-4; entered as abstract under the registry's convention for partial reads); registered by R39a. 100 healthy adults, 21-69 y: subacromial-subdeltoid bursa 0.7 +/- 0.2 mm (coronal; walls and fluid together); probe axial resolution 0.28 mm. An upper analogue of a healthy bursa's thickness; cited facts only."

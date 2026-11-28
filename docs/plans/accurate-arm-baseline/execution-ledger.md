@@ -3027,6 +3027,28 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
 - **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
 
+## 2026-11-28 — Research lane R39a: the parameters of ST2 (fat) and ST3 (skin), and the bursae
+
+Report: `reports/r39a-skin-fat-bursae.md`. Branch `worktree-agent-ad7b411662fd71392` from `feature/accurate-arm-baseline` at `d20fc846`. Research only (low-resource mode): no cargo, tests or simulations. One helper (bursae and fat pads).
+
+- **Skin direction (volar forearm), in conflict and posture-dependent:**
+  - `lakhani2021`: 69.7 ± 10.4° from the axis (12 men; the chosen input);
+  - `elouneg2025` (full, 30 people): men 35.6 ± 10.1°, women 21.7 ± 9.4°;
+  - `gahagnon2012` (abstract): the anisotropy reverses between bent and straight elbow.
+  - Question for the lead: 70° or the pooled men's 57°.
+- **Skin anisotropy:** Lakhani's toe ratio is 1.15, its linear ratio 1.85. R25a's k₁ 0.13 MPa (from Khatyr's ratio of 5) over-states the anisotropy 3–4-fold. Proposed (derived): k₁ 30 kPa from the wave ratio 1.93, and k₂ 7.4; μ 40 kPa kept.
+- **Skin hoop law matters for T-A5:** a 6.6 % girth gain gives 2.5–10.9 mmHg of skin pressure, depending on the fibre direction, k₁ and λ₀ (computed).
+- **Independence fixes:**
+  - the olecranon slack is set by a rule (stress-free at full extension), not by T-S11;
+  - T-S13's angle becomes a calibration;
+  - T-F2 becomes an identity once R25b's elbow profile is the geometry.
+- **Fat:** MULTIS stays the default. `storchle2018` (no compression, 10 young men) reads 3.00 and 1.15 mm against MULTIS's 5.46 and 2.59: unexplained, flagged. The `elbow_fat` label (19.7 cm³) must be split: the fossa fat is 2.9–4.1 cm³ (R25b).
+- **Fat pads:** no elbow measurement exists. Hoffa's pad by SWE gives μ 4.0–4.35 kPa (`komatsu2026`, 34). Proposed μ_pad 6.68 kPa (analogue), with an S T1 outer face.
+- **Bursae:** no friction measured on any bursa. The default stays frictionless, with a sensitivity case of μ 0.03 (0.015–0.06; analogue). Healthy wall: one cell layer; gap 0.
+- **Ranked parameter table and ST2/ST3 plan** in sections 4 and 5. `tools/research/r39a/r39a_checks.py`: 58 of 58.
+- **Registry:** 19 sources in `reference/sources/r39a.toml` (including `feng2022oce`, `kvistedal2009`, `kim2016sasd`, proposed by R14 and never registered). Data requests: `data-requests.md` sections 1.R39a, 2 and 3 (listed, not sent).
+- **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck, workspace tests.
+
 ## 2026-11-28 — Book lane B3: the wrist's ulnar side; "When two runs disagree"
 
 Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-af023b53fbd806f84`, from `feature/accurate-arm-baseline` at `d20fc846`. Report: `reports/book-b3-wrist-trust.md`.
