@@ -13,10 +13,14 @@
 //! of the coronoid's tip (0.8–0.9 mm measured, `doornberg2006`). The ulna's
 //! distal end does: its central dome reaches its most distal point, where in
 //! each CT wrist the styloid stands 1.3–2.9 mm beyond the dome. So the ulna
-//! is shortened (`reports/joint-round13.md` section 1), by 1.70 mm: the most
-//! the carpus's lunate-to-ulna joint space allows (3.88 mm would close the
-//! variance, but opens that space to 6.72 mm against 2.04–4.71 mm in the
-//! same three wrists).
+//! is shortened (`reports/joint-round13.md` section 1), by 3.85 mm, which
+//! reaches the three wrists' mean variance. Joint round 13 took 1.70 mm, the
+//! most the carpus's lunate-to-ulna joint space allowed with the carpus as
+//! carpus round 1 seated it; joint round 15 re-seated the carpus together
+//! with the shortened ulna (`tools/research/jr15/joint_reseat.py`), and all
+//! 17 joint spaces stay inside the same wrists' CT windows
+//! (`reports/joint-round15.md` section 1). The seating file records the
+//! shortening it was solved against, and the builder refuses a different one.
 //!
 //! [`UlnaLength`] moves a point of the ulna at s along its line from the
 //! olecranon tip to the ulnar styloid tip by −c w(s) along that line: w = 0

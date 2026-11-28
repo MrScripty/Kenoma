@@ -4,8 +4,16 @@
 //! Carpus round 1 re-seated the eight atlas carpal bones on the mean
 //! relation of three living wrists' static CT to their radius
 //! (`carpus_seating.json`, `adopted`; every one of the 17 neighbouring
-//! joint spaces inside the CT range). The seated capitate lies 4.3 mm
-//! radial, 2.4 mm volar and 1.8 mm distal of the atlas capitate, and the
+//! joint spaces inside the CT range). Joint round 15 re-seated them again,
+//! together with the ulna shortened to the same wrists' mean ulnar variance
+//! (`carpus_seating_jr15.json`, written by
+//! `tools/research/jr15/joint_reseat.py` in the same schema): the least
+//! movement from carpus round 1's seat that keeps all 17 spaces inside
+//! their windows against that ulna, the lunate–ulna space among them. That
+//! file records the shortening it was solved against, and the builder holds
+//! the ulna to it ([`HandSeat::ulna_shortening`]). The seated capitate then
+//! lies 3.1 mm radial, 1.4 mm volar and 2.2 mm distal of the atlas
+//! capitate (carpus round 1: 4.3, 2.4 and 1.8 mm), and the
 //! capitate is rigid with the metacarpals (`rainbow2012`), so that is where
 //! the hand belongs. With [`HandSeat`] the builder's atlas hands out every
 //! surface where the seated wrist has it:
@@ -69,6 +77,10 @@ pub struct HandSeat {
     along: Vector3<f64>,
     /// Where the share is 0 and where it is 1, along `along` from `origin`.
     band: (f64, f64),
+    /// The ulna's shortening the carpus was seated against (metres), when
+    /// the seating file records one (joint round 15,
+    /// `carpus_seating_jr15.json`, `ulna.shortening_mm`).
+    ulna_shortening: Option<f64>,
 }
 
 fn triple(value: &Value, what: &str) -> Result<Vector3<f64>, BuildError> {
@@ -202,6 +214,15 @@ impl HandSeat {
         if start.partial_cmp(&end) != Some(std::cmp::Ordering::Less) {
             return Err(seat_error("the band over the carpus is empty"));
         }
+        let ulna_shortening = match &seating["ulna"]["shortening_mm"] {
+            Value::Null => None,
+            value => Some(
+                value
+                    .as_f64()
+                    .ok_or_else(|| seat_error("the seating's ulna shortening is not a number"))?
+                    * 1e-3,
+            ),
+        };
         Ok(Some(Self {
             carpals,
             translation,
@@ -210,7 +231,15 @@ impl HandSeat {
             origin,
             along,
             band: (start, end),
+            ulna_shortening,
         }))
+    }
+
+    /// The ulna's shortening the carpus was seated against, metres (joint
+    /// round 15): the carpus and the ulna are solved together, so the
+    /// builder holds the two to the same value.
+    pub fn ulna_shortening(&self) -> Option<f64> {
+        self.ulna_shortening
     }
 
     /// The hand's translation, atlas millimetres.

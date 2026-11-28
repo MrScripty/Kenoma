@@ -266,10 +266,12 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
             assert_eq!(bone.translation, capitate.translation, "{file}");
         }
     }
-    // The hand moved 5.25 mm (carpus round 1, section 2.3).
+    // The hand moved 4.09 mm: carpus round 1's 5.25 mm (section 2.3), then
+    // re-seated with the ulna shortened to the measured variance (joint
+    // round 15, carpus_seating_jr15.json, hand_translation_rcs_mm).
     let moved = Vector3::from(capitate.translation).norm();
     println!("the hand moved {:.2} mm", moved * 1e3);
-    assert!((moved * 1e3 - 5.25).abs() < 0.05);
+    assert!((moved * 1e3 - 4.09).abs() < 0.05);
     for bone in &carpus.seated {
         let r = Matrix3::from_fn(|i, j| bone.rotation[i][j]);
         assert!((r.transpose() * r - Matrix3::identity()).abs().max() < 1e-3);

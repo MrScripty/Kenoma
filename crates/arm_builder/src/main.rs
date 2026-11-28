@@ -187,6 +187,18 @@ fn run() -> Result<(), BuildError> {
         ),
         None => None,
     };
+    // Joint round 15: the carpus is seated against the ulna as shortened;
+    // the two are one solution and must not drift apart.
+    if let Some(seated) = atlas.seat().and_then(|seat| seat.ulna_shortening()) {
+        let built = ulna.as_ref().map_or(0.0, |u| u.shortening());
+        if (seated - built).abs() > 1e-9 {
+            return Err(BuildError::Atlas(format!(
+                "the carpus is seated against the ulna shortened {:.2} mm, but the ulna is shortened {:.2} mm",
+                seated * 1e3,
+                built * 1e3
+            )));
+        }
+    }
     let atlas = atlas.with_ulna(ulna);
     if variants {
         return variants::build(&atlas, &root, &arm_directory);
