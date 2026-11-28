@@ -147,11 +147,22 @@ fn the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight() -> TestResult {
         .collect();
     let skeleton = elbow.arm.model.skeleton();
     let mut meets = None;
+    // Joint round 18: with the anterior capsule in the default elbow, just
+    // taut at straight, the balance at -2.8° stalls at 1.5e-9 J against the
+    // default 1e-9 J (1.5 µN over 1 mm); 1e-8 J (10 µN) is a thousandth of
+    // the 0.01 N this test counts as contact.
+    let settings = biomech::joint::statics::StaticSettings {
+        tolerance: 1e-8,
+        ..Default::default()
+    };
+    let mut q = DVector::zeros(elbow.arm.coordinates.len());
     for tenths in (0..=150).map(|k| -k * 2) {
         let degrees = f64::from(tenths) / 10.0;
-        let mut q = DVector::zeros(elbow.arm.coordinates.len());
         q[flexion] = degrees.to_radians();
-        let found = elbow.settle(&q, &free, &Default::default())?;
+        let found = elbow
+            .settle_observed(&q, &free, &Default::default(), settings, &mut |_| {})
+            .map_err(|e| format!("at {degrees:+.1}°: {e:?}"))?;
+        q.clone_from(&found.q);
         let kinematics = skeleton.kinematics(&found.q)?;
         let s = pair.state(&SkeletonState {
             skeleton,
