@@ -2782,3 +2782,17 @@ Research lane R29a, from `969ffc55` (joint round 19 merged). Report: `reports/r2
   5. no calibrated strain or slack length.
 - **Registered:** `r29a.toml` (10 entries). Data requests: section 1.R29a (5 rows) and section 5 (3 rows), listed, not sent.
 - **Checks:** `r29a_passive.py` 6 of 6; `sources.py check` ok. No model, spec, Rust (beyond the deleted probe), book, lab or proof file was touched. No workspace tests (a research lane).
+
+## 2026-11-28 — R30a (research only): FCU's levers and fibres, ECU across rotation, the ulnar deviation norms
+
+Research lane R30a, from `feature/accurate-arm-baseline` after carpus round 4. Report: `reports/r30a-wrist-ulnar.md`. One research helper (ECU, DRUJ, strength norms; no forks, no repository files). No cargo build or test was run (owner's request to keep the load low).
+
+- **Ulnar deviation norm not like for like.** `delp1996` (Methods re-read from the page images) made its deviation trials at its own 0° forearm, the palm parallel to the ground (most probably pronated; judged), and at three wrist angles only (neutral and each subject's limits); its flexion–extension trials were at "90° of supination". The model's test runs thumb-up over a 5° sweep. Proposed: a stricter like-for-like test (pronated, Delp's three angles, neutral 9.1 N·m beside the peak 9.5, SD 2.2). Registry note on `delp1996`; finding `ecu-deviation-moment-arm-low` updated.
+- **FCU levers (pooled, tendon excursion, forearm neutral):** deviation over the test's sweep 13.15 mm (SD 4.70; model 11.0, −0.46 SD); at the neutral wrist 18.5 mm (model 13.9); flexion 11.56 mm (SD 2.51; model 14.1, +1.0 SD). `loren1996`'s lever peaks in radial deviation and falls through zero at 21.4° ulnar; the model holds 14.0 mm at 20°.
+- **FCU fibres:** `friden2004` read in full (FCU 63.1 ± 4.0 mm SEM, FCR 62.6 ± 2.1, n 10, at 2.7 µm; FCU elbow lever 0). With `loren1996`'s architecture, FCU pools to 54.05 mm over 32 specimens (model 51.0); FCR to 60.15 mm (model 57.4), a derived least length of about 0.409 in the fibre-range check. `lieber2002` (new, full): FCU at full wrist flexion 2.41 ± 0.31 µm (SEM, n 12), 0.89 of optimal.
+- **Pisiform:** `moojen2001` (in vivo CT), `okeefe2013` (lever function), `rayan2005`, `pevny1995`, `yamaguchi1998pt` (ligaments) registered as abstracts; numbers are data requests.
+- **ECU and the DRUJ:** `lee2009ecu` (40 wrists, ultrasound): pronation −1.19, neutral −0.57, supination +1.46 mm from the groove's lip. DRUJ glide 2.2–4.4 mm (`li2026druj`, `wijffels2016`); the line model's forearm axis passes through the ulnar head's centre (no glide), and it has no zone II hold. The glide alone is judged too small, and in the wrong plane, to close the 10.1 mm trend gap.
+- **FCR/PL:** no length across wrist angle with the forearm rotation stated was found; PL unchanged (0.372).
+- **Ranked plan for carpus round 5:** (1) the like-for-like Delp test; (2) ECU across rotation: the DRUJ axis offset and a zone II hold on the TFCC; (3) FCU's deviation lever against wrist angle after joint round 20's pisiform seat; (4) FCU 54.05 and FCR 60.15 mm; (5) an FCU operating-length test against `lieber2002`; (6) PL waits.
+- **Registered:** `r30a.toml` (16 entries). Upgraded: `friden2004` and `ljung1999` to full; notes on `delp1996` and `lieber1992` (n per muscle from Table I). Data requests: section 1.R30a (listed, not sent). `tools/research/r30a/r30a_wrist_ulnar.py`: 44 of 44.
+- **Checks:** `sources.py check` ok. No model, spec, test, book, lab or proof file changed.
