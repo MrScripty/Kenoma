@@ -2386,3 +2386,39 @@ Same branch, from `2dd045a1`, merged forward (joint round 16). Report: `reports/
 - **For the owner:**
   - the interossei's capacity: cadaver PCSA (and fail `sars2018`), or the in vivo moment;
   - check the thumb CMC's sense against `crisco2015`'s frame before more thumb work.
+
+## 2026-11-28 — Joint round 17 (lane J): the distal radio-ulnar joint's contact, the olecranon's stop, the forearm axis re-fitted
+
+Branch `worktree-agent-af5463c44e0b48eff`. The lead's brief of 2026-11-28 (decisions 1–3). Report: `reports/joint-round17.md`; scripts `tools/research/jr17/`.
+
+- **DRUJ contact** (`biomech_arm::druj_contact`, `models/arm/elbow-druj.json`; **default**, `ForearmPaths::PIVOTED_CONTACT`):
+  - the seat is fitted to the model's ulna (7.67 mm; `li2026druj` 8.3);
+  - the notch is the atlas notch at its measured area (75.6 mm²; `yi2026`, `malone2016`);
+  - layers 0.64 + 0.64 mm (`miyamura2020`; the head's layer judged equal);
+  - the elbow's large-strain law;
+  - a 2.22 mm clearance derived from `li2026druj`'s relaxed 1.3 mm gap.
+- **What it showed.** On joint round 16's axis the rigid turn's bone space spread 2.7 mm; without clearance the unloaded joint carried 15–18 N, broke Roth's intact secant and Solitro's slopes, and lost contact in pronation.
+- **The axis re-fitted** (`druj_axis.py`; `elbow-spec.toml` `dorsal_of_ulnar_head_mm` 0.65, new `radial_of_ulnar_head_mm` 0.5; only `elbow-seated.json` moves):
+  - residuals were `matsuki2010`'s offset and translation and the spread, from `gordon2006jb` and `lamas2023` (derived);
+  - misfit 37 → 13;
+  - the head glides 2.49 mm dorsally in its notch (test against `matsuki2010` 3.9 ± 1.5: pass).
+- **Olecranon's stop** (`biomech_arm::olecranon_stop`, `models/arm/elbow-olecranon.json`; **default**, `ElbowOptions::olecranon_stop`):
+  - a sphere on the tip plus 0.78 mm cartilage (`miyamura2019`) against the fossa;
+  - it first carries force at −5.2° (test against `cdc-normal-rom`'s passive hyperextension 3.85 ± 4.85°: pass);
+  - it holds −13° at 0.5 N·m and −20° at 2 N·m; without it, nothing stops extension (no anterior capsule in the default).
+- **Play re-fitted** on the new model (`RadialPlay::jr17`, 25° of supination; joint round 16's grid and scan, `out_rig_grid.txt`).
+- **Rigs** (`rigs.py`), base → adopted:
+  - T4h 69.5 → 69.3 % (pass); T6h 10 of 12; T4k 59.9 → 63.4 %;
+  - Markolf 20.1 / 73.8 / 72.9 → 15.7 / 73.1 / 75.3 (free FAIL as before);
+  - Roth 1.36 / 0.67 → 1.37 / 0.68 (released FAIL as before); Solitro unchanged; Biewener 1.49 / 0.70 / 1.60;
+  - T5m 1.22 / 0.79 → 1.01 / 0.65 mm;
+  - misfit 54.97 → 44.19. No band loosened.
+- **Sources:** `olerud1988` (full), `gordon2006jb`, `chen2013druj`, `gammon2018`, `haque2024` (abstracts) registered. `teule2026`'s 15.2 % corrected: it is the ulnar epicentre's travel, not a contact centre. The register holds the axis's two offsets.
+- **Checks:** workspace (measure, `--no-fail-fast`, after merging `20fe934c`) 1,399 passed, 32 failed, 113 ignored, all the base's (H2d's list less three that now pass); the elbow suites fail in the base's functions; `real_elbow_round17` passes; clippy clean; `arm_builder --check` ok; sources 2,156 ok; book built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 17".
+- **For the owner:**
+  - re-seat the ulnar head against its cartilage in the joint fit (the CT's 0.12–0.28 mm space cannot hold 1.28 mm of cartilage);
+  - matsuki's offset (now −2.1 SD);
+  - the anterior capsule against hyperextension;
+  - pronator quadratus loading the DRUJ with 45–64 % of its pull (`gordon2006` 2–10 %);
+  - the ulnar head's cartilage (Buck 2010's full text).
