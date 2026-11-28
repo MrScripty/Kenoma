@@ -187,6 +187,43 @@ fn epicondylar_height() -> Result<f64, Box<dyn std::error::Error>> {
     Ok(0.5 * (heights[0] + heights[1]))
 }
 
+/// The like-for-like reading of an intramuscular pressure (`vedsted2006`'s
+/// catheter in biceps): the pressure of the bricks wholly inside `name`'s
+/// body (`−tr σ / 3`, the bricks' volume law; the full cubes, away from the
+/// surface the recovery cannot read), mmHg: their tissue-weighted mean, and
+/// the 10th, 50th and 90th percentiles. `None` for a body the arm lacks.
+fn intramuscular_pressure(
+    elbow: &TissueElbow,
+    name: &str,
+) -> Result<Option<[f64; 4]>, Box<dyn std::error::Error>> {
+    let Some(b) = elbow.bodies.bodies.iter().position(|body| body.name == name) else {
+        return Ok(None);
+    };
+    let body = elbow.bodies.tissue.body(b).ok_or("no body")?;
+    let groups = elbow.bodies.activations(&elbow.activations);
+    let sampled = biomech::tissue::stress::sample(
+        &body.solid,
+        elbow.bodies.tissue.positions(b),
+        &groups[b],
+        None,
+    )?;
+    let mut full: Vec<f64> = body
+        .solid
+        .elements()
+        .iter()
+        .zip(&sampled.elements)
+        .filter(|(e, _)| e.fill >= 1.0 - 1e-9)
+        .map(|(_, s)| s.pressure / MMHG)
+        .collect();
+    if full.is_empty() {
+        return Ok(None);
+    }
+    full.sort_by(f64::total_cmp);
+    let at = |q: f64| full[((full.len() - 1) as f64 * q).round() as usize];
+    let mean = full.iter().sum::<f64>() / full.len() as f64;
+    Ok(Some([mean, at(0.1), at(0.5), at(0.9)]))
+}
+
 /// The skeleton's pose with the elbow where it is.
 fn pose(elbow: &TissueElbow) -> Result<biomech::multibody::Kinematics, Box<dyn std::error::Error>> {
     Ok(elbow
@@ -376,6 +413,14 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
         )?;
         let (positions, outside) = &reading.stations;
         let hanging = veins.states(positions, outside)?;
+        for name in ["biceps_long", "biceps_short", "brachialis"] {
+            if let Some([mean, p10, p50, p90]) = intramuscular_pressure(&elbow, name)? {
+                println!(
+                    "  {name}: the pressure inside (full cubes) mean {mean:.1} mmHg, 10th–50th–90th \
+                     percentiles {p10:.1} / {p50:.1} / {p90:.1}"
+                );
+            }
+        }
         println!(
             "\nflexors at {level:.2}, elbow {:.1}°, {:.0} s; upright, the arm hanging:",
             elbow.q.to_degrees(),
@@ -841,6 +886,152 @@ fn measure_the_wall_traction_as_the_walls_cubes_shrink() -> TestResult {
     );
     for row in rows {
         println!("{row}");
+    }
+    Ok(())
+}
+
+/// Neurovascular round 2 (vessels round 5): the deep veins through the
+/// curl's angles, in static states. The room of each channel is measured
+/// in the frame of the vein's carrying bone (`biomech_arm::veins::
+/// carrying_bone`), so a body that moves with the forearm leaves a forearm
+/// vein's channel as it was; vessels round 4's room, measured against the
+/// world, read the forearm bodies' turn as a squeeze. Upright, the arm
+/// hanging (the model's posture), on the volume's bodies: settled at rest at
+/// the starting angle, then at each angle of `VEIN_ANGLES` (degrees,
+/// default 12, 60 and 110) at rest (every body at 0.02) and with the flexors
+/// at `VEIN_CURL_ACTIVATION` (default 0.3), one way and then two way (the
+/// channels as terms of the balance). Printed per state: each vein's
+/// volume, the stations held and the largest pressure, the rooms' range,
+/// and the brachial pair at `shima1992`'s site A′.
+///
+/// ```text
+/// cargo test --profile measure --features biomech/parallel -p biomech_arm \
+///     --test veins -- --ignored --nocapture measure_the_deep_veins_through_the_curls_angles
+/// ```
+#[test]
+#[ignore = "a measurement that takes an hour or more"]
+fn measure_the_deep_veins_through_the_curls_angles() -> TestResult {
+    use biomech_arm::tissue_surfaces::TissueSurfaces;
+    use biomech_arm::veins::{WallReader, WallReading};
+
+    let angles: Vec<f64> = std::env::var("VEIN_ANGLES")
+        .unwrap_or_else(|_| "12,60,110".into())
+        .split(',')
+        .map(|a| a.parse::<f64>().map(f64::to_radians))
+        .collect::<Result<_, _>>()?;
+    let level: f64 = std::env::var("VEIN_CURL_ACTIVATION")
+        .unwrap_or_else(|_| "0.3".into())
+        .parse()?;
+    let tissue = TissueSurfaces::Volume.definition()?;
+    let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let started = Instant::now();
+    let mut elbow = TissueElbow::new(
+        &definition,
+        &tissue,
+        &Contact {
+            bones: true,
+            muscles: MuscleContact::Near,
+        },
+        &BodySettings::with_spacing(0.008),
+        &SolveSettings::default(),
+        ElbowSettings::default(),
+    )?;
+    let veins = VeinSet::atlas()?;
+    let binding = VeinBinding::from_walls(&veins, &elbow.bodies, &tissue.channel_walls)?;
+    let mut reader = WallReader::new(&elbow.bodies, &binding)?;
+    let site = epicondylar_height()? + 0.05;
+    let at_site: Vec<usize> = veins.veins[..2]
+        .iter()
+        .map(|v| {
+            (0..v.positions.len())
+                .min_by(|&a, &b| {
+                    (v.positions[a].y - site)
+                        .abs()
+                        .total_cmp(&(v.positions[b].y - site).abs())
+                })
+                .unwrap_or(0)
+        })
+        .collect();
+    elbow.start()?;
+    settle_at_rest(&mut elbow, &mut reader, &veins, &binding)?;
+    println!("settled at {:.1}°", elbow.q.to_degrees());
+    let report = |label: &str, reading: &WallReading| -> TestResult {
+        let (positions, outside) = &reading.stations;
+        let states = veins.states(positions, outside)?;
+        println!("  {label}:");
+        for (v, ((line, walls), out)) in summary(&veins, &states)
+            .iter()
+            .zip(&reading.walls)
+            .zip(outside)
+            .enumerate()
+        {
+            let rooms: Vec<f64> = walls.iter().flatten().map(|w| w.room / w.free).collect();
+            let held = walls
+                .iter()
+                .zip(out)
+                .filter(|(w, p)| w.is_some() && **p > 0.0)
+                .count();
+            let hi = out.iter().copied().fold(0.0, f64::max) / MMHG;
+            let site = at_site.get(v).and_then(|&s| reading.walls[v][s]).map_or(
+                String::new(),
+                |w| format!("; at site A′ room {:.2} of the free lumen", w.room / w.free),
+            );
+            println!(
+                "    {line}\n      {} wall stations, room {:.2} to {:.2} of the free lumen, {held} \
+                 held, at up to {hi:.1} mmHg{site}",
+                rooms.len(),
+                rooms.iter().copied().fold(f64::INFINITY, f64::min),
+                rooms.iter().copied().fold(f64::NEG_INFINITY, f64::max)
+            );
+        }
+        Ok(())
+    };
+    let rest: Vec<f64> = elbow
+        .bodies
+        .bodies
+        .iter()
+        .map(|_| elbow.activations[0].min(0.02))
+        .collect();
+    let curl: Vec<f64> = elbow
+        .bodies
+        .bodies
+        .iter()
+        .map(|body| {
+            if FLEXORS.contains(&body.name.as_str()) {
+                level
+            } else {
+                elbow.activations[0].min(0.02)
+            }
+        })
+        .collect();
+    for angle in angles {
+        elbow.bodies.tissue.set_channels(Vec::new())?;
+        let before = biomech::tissue::counters::snapshot();
+        elbow.bring(angle, &rest, 0.01)?;
+        println!(
+            "\nelbow {:.1}°, {:.0} s, {}",
+            elbow.q.to_degrees(),
+            started.elapsed().as_secs_f64(),
+            biomech::tissue::counters::snapshot().since(&before)
+        );
+        let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        report("at rest, one way", &reading)?;
+        elbow.bring(angle, &curl, 0.01)?;
+        let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        report(&format!("flexors at {level:.2}, one way"), &reading)?;
+        let (channels, _) = reader.channels(&veins, &reading)?;
+        elbow.bodies.tissue.set_channels(channels)?;
+        let before = biomech::tissue::counters::snapshot();
+        elbow.bring(angle, &curl, 0.01)?;
+        let reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+        report(
+            &format!(
+                "flexors at {level:.2}, two way ({})",
+                biomech::tissue::counters::snapshot().since(&before)
+            ),
+            &reading,
+        )?;
+        elbow.bodies.tissue.set_channels(Vec::new())?;
     }
     Ok(())
 }
