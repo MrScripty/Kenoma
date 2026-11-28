@@ -8599,6 +8599,20 @@ subjects = "7 cadaver specimens"
 method = "tendon excursion"
 note = "Within 0.6-1.0 mm of the CT's bony floor at the DIP (R22c judgement: too close)."
 
+[[parameter.candidates]]
+source = "franko2011"
+value = "Table 2 curves at the PIP and DIP (FDP, FDS) and FPL's at the thumb's MCP and IP, a x^2 + b x + c mm over each fitted range (hand H2b: the pulleys follow them through cams)"
+subjects = "6 cadaver arms (4 F, 80.6 y)"
+method = "derivatives of third-order fits of excursion against angle, other joints pinned straight"
+used = true
+
+[[parameter.candidates]]
+source = "lee2008-extensor"
+value = "extensor network shares: central slip 0.1456, terminal tendon 0.2416 of the long extensor's tension (sums over Table 3's nine postures, 15.46 and 25.66 of 106.2 N)"
+subjects = "5 fresh-frozen hands (3 F, 2 M), index"
+method = "11.8 N on EDC, slip forces solved from fingertip force and moment"
+used = true
+
 [[parameter]]
 key = "spec.toml:hand.intrinsics*"
 value = 0.0
@@ -8646,6 +8660,31 @@ value = "PIP 0.029 N m/rad"
 subjects = "89 adults"
 method = "torque-angle (abstract)"
 used = true
+
+[[parameter.candidates]]
+source = "valerocuevas1998"
+value = "network split of an intrinsic's tendon at its node: 0.7779 to the central slip, 0.2701 to the lateral bands (nominal band angles 10 and 30 deg, assumed in the paper); palmar interossei and lumbricals whole into the hood, the first dorsal interosseous none"
+subjects = "model (an1983's cadaver moment arms)"
+method = "Winslow's rhombus as a floating net"
+used = true
+
+[[parameter.candidates]]
+source = "eladoumikdachi2002a"
+value = "more than one head going to different places in 75 per cent of dorsal interossei (hand H2b: half of the second to fourth dorsal interossei and abductor digiti minimi into the hood, judgement)"
+subjects = "cadaver hands"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:hand.handle_pad_m"
+value = 0.006
+unit = "m"
+quantity = "Volar soft tissue between a phalanx's bone line and a handle it holds (hand H2b)"
+derivation = "chosen"
+how = "6 mm: the flexor tendons, their sheath and the pulp between bone and skin; no per-phalanx measurement was found this round."
+why = "Sets where the phalanges touch the handle, so the wrapped grip posture and the grip test move with it."
+evidence = "constructed only"
+sensitivity = "The grip test's posture and contacts (T-G1, reports/hand-h2b.md section 3)."
 
 [[parameter]]
 key = "spec.toml:hand.tendon_clear_m"

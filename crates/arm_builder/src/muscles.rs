@@ -1677,6 +1677,7 @@ pub fn build(
                             ends: None,
                             held: false,
                             friction: 0.0,
+                            cam: None,
                         },
                     }
                 }
@@ -1831,6 +1832,7 @@ pub fn build(
                             } else {
                                 0.0
                             },
+                            cam: None,
                         },
                     }
                 }
@@ -1923,6 +1925,7 @@ pub fn build(
                             ends: Some([round(reach.0), round(reach.1)]),
                             held: false,
                             friction: 0.0,
+                            cam: None,
                         },
                     }
                 }
@@ -2043,6 +2046,7 @@ pub fn build(
                 .unwrap_or_default(),
         );
         let mut definition = MuscleDefinition {
+            parts: Vec::new(),
             name: muscle.name.clone(),
             peak_force: round(peak_force),
             optimal_fibre_length: fibres.optimal_fibre_length_m,

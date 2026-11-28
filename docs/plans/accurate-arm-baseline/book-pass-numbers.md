@@ -1436,3 +1436,29 @@ No chapter quotes the nerves yet. These items are for the new section that round
 - **Glossary** (check `glossary/` first):
   - **paraneurium (mesoneurium):** the loose tissue round a nerve that lets it glide;
   - **bed resistance:** the force per metre needed to slide a nerve through its bed.
+
+## From hand round H2b (`reports/hand-h2b.md`)
+
+No chapter number moves: H2 is still staged and the default hand is H1; the grasp, grip-strength and weight-curl quotes are H1's and unchanged. For the hand section when H2 is made the default, or now as a staged section, replacing the H2 build round's items where they differ:
+
+- **"Two tendons, three joints"** (replaces the build round's numbers):
+  - With Franko's angle-dependent moment arms, Kursa's press gives FDP 1.98 and FDS 1.57 N per N (measured 2.4 (0.7) and 1.5 (1.0)); FDP:FDS 1.26 against Kursa's 1.6.
+  - Teaching point: FDP is set by the DIP's moment arm in the posture, 6.4 mm at 20° on Franko's curve, against the 7.7 mm mean.
+- **"A finger's moment arms change with its angle":**
+  - Franko's curves dip by 3–4 mm from straight to about 35° and rise beyond.
+  - The model follows them within 2 SD at all 98 sampled angles.
+  - Table 1's single number is the slope of a straight-line fit over the arc, and the model's slope matches it.
+- **"The hood"** (new):
+  - Of the long extensor's tension, 0.15 reaches the central slip and 0.24 the terminal tendon (Lee 2008, averaged over nine postures); the rest goes into the capsule and the sagittal bands.
+  - The interossei and lumbricals reach the PIP and DIP only through the hood, which is why, without it, the fingertip's dorsal force was 1.0 N; with it, 5.0 N (measured 7.5 (1.5) N).
+- **"A muscle that starts on a tendon"** (new): the lumbrical pulls its own origin, the FDP tendon, towards the finger. Net, in this model, it extends the MCP (−4.7 mm), because FDP's 11.5 mm knuckle arm outweighs its own 7.0 mm. Flag this as a model result to check.
+- **"The relaxed hand"** (replaces the build round's numbers): MCP 39 → 73°, PIP 22 → 53°, DIP 13 → 22° from 60° of wrist flexion to 60° of extension (su2005, abstract: 27 → 63, 19 → 70, 12 → 31°).
+- **"Holding a handle with every phalanx"**:
+  - Wait until T-G1 passes. As built, the judged wrap lets mainly the fingertips touch, and the grip is 140 N against 402 N.
+  - Do not quote it as the hand's strength.
+- **Friction in a fist:** shortening, FDP's pull at the fingertip is 15.6 % less than frictionless after 0.17 of μθ of wrap (R22c's 15 %).
+- **Labs:**
+  - "Press with one finger" can use Franko's curves.
+  - "Capstan in a fist" has its number: 15.6 % at μ 0.03.
+- **Lean candidate:** a branched tendon whose shares are fixed has generalised force Σ sₖ rₖ T and length Σ sₖ Lₖ, so virtual work holds; a riding origin is a branch of share −1.
+- **Glossary** (check `glossary/` first): **cam** (a pulley whose moment arm follows a measured curve of the joint angle); **central slip**, **lateral bands**, **terminal tendon**; **riding origin**.
