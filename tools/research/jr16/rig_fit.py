@@ -93,7 +93,8 @@ def environment(p):
     env["RADIAL_PLAY"] = "r17"
     env["RAYON_NUM_THREADS"] = env.get("RAYON_NUM_THREADS", "4")
     env["ELBOW_VARIANT"] = f"offset:{p['offset']:.4f}+lateral-at:{p['lateral_at']:.3f}"
-    env["FOREARM_PATHS"] = f"pivoted-lax+ring-net:{p['ring_a']:.3f},{p['ring_p']:.3f},{p['ring_l']:.3f}"
+    # Joint round 17: the default forearm has the distal radio-ulnar joint's contact.
+    env["FOREARM_PATHS"] = f"pivoted-contact+ring-net:{p['ring_a']:.3f},{p['ring_p']:.3f},{p['ring_l']:.3f}"
     env["FOREARM_VARIANT"] = "9"  # round 9: the FOREARM_PATHS variant only
     return env
 

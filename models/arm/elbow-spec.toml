@@ -348,10 +348,11 @@ centre_note = "Joint round 16 (the lead's decision of 2026-11-27: re-tune, on th
 
 [seated.forearm_axis]
 source = "matsuki2010"
-dorsal_of_ulnar_head_mm = 1.9
+dorsal_of_ulnar_head_mm = 0.65
+radial_of_ulnar_head_mm = 0.5
 head_window_mm = [2.0, 12.0]
 styloid_clear_mm = 6.0
-note = "The forearm's rotation axis runs through the radial head (tay2010, abstract) and through the ulnar head 1.9 mm (SD 0.7) dorsal of its geometric centroid (matsuki2010, abstract; 10 forearms of 5 men; registered in h_joint_axes_and_frames.csv). An abstract-level value, used as R14m recommendation 3 and the joint round's brief ask. The radial head's centre is the centre of the circle fitted to its side wall; the ulnar head's is the centre of a sphere fitted to the ulna's surface points 2 to 12 mm short of its distal end and further than 6 mm from the styloid's tip (chosen windows). Dorsal is taken as posterior in the atlas pose, whose forearm is supinated."
+note = "Joint round 17 (the lead's decision of 2026-11-28: build the distal radio-ulnar joint's contact and re-fit the rotation axis if the contact shows it is off; tools/research/jr17/druj_axis.py, reports/joint-round17.md section 2): the axis's distal point moved 1.25 mm volarly and 0.5 mm towards the radius, to 0.65 mm dorsal and 0.5 mm radial of the head's fitted centre, by one weighted fit of three measured relations: matsuki2010's offset (1.9 +/- 0.7 mm dorsal; now -1.8 SD), the head's dorsal translation in the notch from supination to pronation (matsuki2010, 3.9 +/- 1.5 mm; now 2.5 mm, -0.9 SD, as li2026druj's 2.2 mm and olerud1988's 1.3-2.2 mm), and the spread of the rigid turn's bone space through the range, against which the joint's contact must hold the radius (gordon2006's 2-10 N in unresisted rotation over lamas2023's 17.7 N/mm across the joint, 0.45 mm per SD, derived; 2.7 mm on the old axis, now 1.1 mm). Misfit 37 -> 11. Joint round 4: The forearm's rotation axis runs through the radial head (tay2010, abstract) and through the ulnar head 1.9 mm (SD 0.7) dorsal of its geometric centroid (matsuki2010, abstract; 10 forearms of 5 men; registered in h_joint_axes_and_frames.csv). An abstract-level value, used as R14m recommendation 3 and the joint round's brief ask. The radial head's centre is the centre of the circle fitted to its side wall; the ulnar head's is the centre of a sphere fitted to the ulna's surface points 2 to 12 mm short of its distal end and further than 6 mm from the styloid's tip (chosen windows). Dorsal is taken as posterior in the atlas pose, whose forearm is supinated."
 
 [seated.fan]
 group = "pb_fan"

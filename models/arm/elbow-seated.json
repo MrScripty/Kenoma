@@ -67,9 +67,9 @@
     {
       "coordinate": "elbow_valgus",
       "axis": [
-        -0.9780639899,
-        -0.188627103,
-        -0.0883778689
+        -0.9770480342,
+        -0.194441279,
+        -0.0870041833
       ],
       "reference_angle": 0.0,
       "range": [
@@ -81,9 +81,9 @@
     {
       "coordinate": "elbow_axial",
       "axis": [
-        -0.1794473629,
-        0.9784272295,
-        -0.1023660127
+        -0.1851112745,
+        0.9771029952,
+        -0.1048978211
       ],
       "reference_angle": 0.0,
       "range": [
@@ -1627,9 +1627,9 @@
     ],
     "radius": 0.0114178758,
     "dish_pole": [
-      0.4211683573,
-      -0.8809832164,
-      0.2156056289
+      0.4280102353,
+      -0.8789891975,
+      0.2102028288
     ],
     "dish_half_angle": 0.5782903173,
     "dish_grid": [
@@ -1647,15 +1647,15 @@
     },
     "dish": {
       "centre": [
-        0.0662060906,
-        1.0475600119,
-        0.2272066339
+        0.0661026947,
+        1.0475294241,
+        0.2272659496
       ],
       "radius": 0.0123,
       "axis": [
-        0.4211683573,
-        -0.8809832164,
-        0.2156056289
+        0.4280102353,
+        -0.8789891975,
+        0.2102028288
       ]
     },
     "layers": {
@@ -1948,15 +1948,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0707626746,
-            1.0350323713,
-            0.2403722447
+            0.0707697378,
+            1.0350115164,
+            0.2403745303
           ]
         }
       ],
       "wraps": [],
       "stiffness": 15500.0,
-      "zero_load_length": 0.0146625371,
+      "zero_load_length": 0.0146846592,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -2020,17 +2020,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718564987,
-                1.0341610648,
-                0.2301267166
+                0.0718597126,
+                1.0341182564,
+                0.230130527
               ],
-              "radius": 0.0103405257
+              "radius": 0.0103404817
             }
           }
         }
       ],
       "stiffness": 57000.0,
-      "zero_load_length": 0.0313459311,
+      "zero_load_length": 0.0313439686,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -2994,17 +2994,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718564987,
-                1.0341610648,
-                0.2301267166
+                0.0718597126,
+                1.0341182564,
+                0.230130527
               ],
-              "radius": 0.0103405257
+              "radius": 0.0103404817
             }
           }
         }
       ],
-      "stiffness": 27742.2370554005,
-      "zero_load_length": 0.0442826582,
+      "stiffness": 27742.05621962,
+      "zero_load_length": 0.0442829468,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3051,17 +3051,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718564987,
-                1.0341610648,
-                0.2301267166
+                0.0718597126,
+                1.0341182564,
+                0.230130527
               ],
-              "radius": 0.0103405257
+              "radius": 0.0103404817
             }
           }
         }
       ],
-      "stiffness": 22338.8435587209,
-      "zero_load_length": 0.0549938942,
+      "stiffness": 22338.6159223404,
+      "zero_load_length": 0.0549944546,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3137,15 +3137,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0744900852,
-            1.0297395355,
-            0.2187283398
+            0.0744936807,
+            1.0297304094,
+            0.2187323714
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 2121.9804651892,
-      "zero_load_length": 0.0242603553,
+      "stiffness": 2121.1386657509,
+      "zero_load_length": 0.0242699833,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3179,15 +3179,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0730126893,
-            1.025809377,
-            0.2207740137
+            0.0730070454,
+            1.0258049169,
+            0.2207768029
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 1663.021629421,
-      "zero_load_length": 0.0309557008,
+      "stiffness": 1662.8318710601,
+      "zero_load_length": 0.0309592334,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3389,15 +3389,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0744900852,
-            1.0297395355,
-            0.2187283398
+            0.0744936807,
+            1.0297304094,
+            0.2187323714
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 12646.1462066832,
-      "zero_load_length": 0.0242603553,
+      "stiffness": 12641.129422152,
+      "zero_load_length": 0.0242699833,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3431,15 +3431,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0730126893,
-            1.025809377,
-            0.2207740137
+            0.0730070454,
+            1.0258049169,
+            0.2207768029
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 9910.936983418,
-      "zero_load_length": 0.0309557008,
+      "stiffness": 9909.8061002573,
+      "zero_load_length": 0.0309592334,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3601,9 +3601,9 @@
     "notch_seated_space": 0.0036343261,
     "notch_seated_shift": 0.0004484835,
     "notch_seated_turn": 0.0483007209,
-    "dish_space_mean": 0.0048944915,
-    "dish_space_min": 0.0011393738,
-    "dish_space_max": 0.0084817017,
+    "dish_space_mean": 0.0049203485,
+    "dish_space_min": 0.0011730405,
+    "dish_space_max": 0.0085045254,
     "dish_points": 28
   },
   "provenance": [
@@ -3731,7 +3731,7 @@
       "of": "forearm rotation axis",
       "kind": "derived",
       "source": "matsuki2010",
-      "note": "The forearm's rotation axis runs through the radial head (tay2010, abstract) and through the ulnar head 1.9 mm (SD 0.7) dorsal of its geometric centroid (matsuki2010, abstract; 10 forearms of 5 men; registered in h_joint_axes_and_frames.csv). An abstract-level value, used as R14m recommendation 3 and the joint round's brief ask. The radial head's centre is the centre of the circle fitted to its side wall; the ulnar head's is the centre of a sphere fitted to the ulna's surface points 2 to 12 mm short of its distal end and further than 6 mm from the styloid's tip (chosen windows). Dorsal is taken as posterior in the atlas pose, whose forearm is supinated."
+      "note": "Joint round 17 (the lead's decision of 2026-11-28: build the distal radio-ulnar joint's contact and re-fit the rotation axis if the contact shows it is off; tools/research/jr17/druj_axis.py, reports/joint-round17.md section 2): the axis's distal point moved 1.25 mm volarly and 0.5 mm towards the radius, to 0.65 mm dorsal and 0.5 mm radial of the head's fitted centre, by one weighted fit of three measured relations: matsuki2010's offset (1.9 +/- 0.7 mm dorsal; now -1.8 SD), the head's dorsal translation in the notch from supination to pronation (matsuki2010, 3.9 +/- 1.5 mm; now 2.5 mm, -0.9 SD, as li2026druj's 2.2 mm and olerud1988's 1.3-2.2 mm), and the spread of the rigid turn's bone space through the range, against which the joint's contact must hold the radius (gordon2006's 2-10 N in unresisted rotation over lamas2023's 17.7 N/mm across the joint, 0.45 mm per SD, derived; 2.7 mm on the old axis, now 1.1 mm). Misfit 37 -> 11. Joint round 4: The forearm's rotation axis runs through the radial head (tay2010, abstract) and through the ulnar head 1.9 mm (SD 0.7) dorsal of its geometric centroid (matsuki2010, abstract; 10 forearms of 5 men; registered in h_joint_axes_and_frames.csv). An abstract-level value, used as R14m recommendation 3 and the joint round's brief ask. The radial head's centre is the centre of the circle fitted to its side wall; the ulnar head's is the centre of a sphere fitted to the ulna's surface points 2 to 12 mm short of its distal end and further than 6 mm from the styloid's tip (chosen windows). Dorsal is taken as posterior in the atlas pose, whose forearm is supinated."
     }
   ],
   "seating": {
@@ -3760,30 +3760,30 @@
       ]
     },
     "radius_slide": [
-      -0.0001240725,
-      0.0006764988,
-      -0.0000707774
+      -0.000121476,
+      0.0006412065,
+      -0.0000688373
     ],
     "forearm_point": [
-      0.0718564987,
-      1.0341610648,
-      0.2301267166
+      0.0718597126,
+      1.0341182564,
+      0.230130527
     ],
     "forearm_axis": [
-      -0.1794473629,
-      0.9784272295,
-      -0.1023660127
+      -0.1851112745,
+      0.9771029952,
+      -0.1048978211
     ],
     "radial_neck": [
       [
-        0.0755877821,
-        1.0205483233,
-        0.2317336333
+        0.0755766567,
+        1.0205513923,
+        0.2317293185
       ],
       [
-        -0.3038357208,
-        0.9427481869,
-        -0.1375125846
+        -0.3031462221,
+        0.9430899497,
+        -0.1366883855
       ]
     ]
   },
