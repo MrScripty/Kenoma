@@ -1165,9 +1165,10 @@ fn the_joined_frame_bends_the_forearm_bones() -> TestResult {
                 // frame's bending is under 1e-9 N·m, above).
                 assert!(w.0 != o.0, "{bone}");
                 // Joint round 16 (the ulna's seat re-fitted, 3.91 mm, 2.34
-                // and 0.81 mm): the ulna's 1.14 µε, so the window is 1.2 µε.
+                // and 0.81 mm): the ulna's 1.14 µε, and 1.72 µε merged with
+                // the forearm share round, so the window is 2 µε.
                 assert!(
-                    (w.0 - o.0).abs() < 1.2e-6,
+                    (w.0 - o.0).abs() < 2e-6,
                     "{bone}: {} against {}",
                     w.0,
                     o.0

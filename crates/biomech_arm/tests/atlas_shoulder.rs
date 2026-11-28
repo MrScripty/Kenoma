@@ -1028,12 +1028,14 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // it 0.36°, 8.87 and 8.00 J; its weighted fit (the ulnar head seated
         // in the notch): before it 0.35°, 8.88 and 8.02 J. Joint round 16
         // (the seat re-fitted, the olecranon's beak extended; quotes of the
-        // model, re-pinned): before it 0.37° and 8.92 J.
-        strayed: 0.36,
-        ended: 0.01,
-        work: 8.93,
+        // model, re-pinned): before it 0.37° and 8.92 J. Merged with the
+        // forearm share round and tissue round 19: before it 0.36°, 0.01°,
+        // 8.93 and 8.06 J.
+        strayed: 0.41,
+        ended: 0.02,
+        work: 8.87,
         lost: 0.87,
-        gained: 8.06,
+        gained: 8.00,
         tendons: 0.0,
         activations: [
             ("infraspinatus_superior", 0.45),
@@ -1170,11 +1172,13 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // Joint round 15 (3.85 mm, the carpus and hand re-seated): before it
         // 0.33° and tendons 0.26 J; its weighted fit: before it 0.32°, 0.01°,
         // 9.34 and 8.47 J.
+        // Joint round 16 merged with the forearm share round and tissue round
+        // 19: before it 0.02°, 9.38 and 8.51 J.
         strayed: 0.30,
-        ended: 0.02,
-        work: 9.38,
+        ended: 0.01,
+        work: 9.32,
         lost: 0.87,
-        gained: 8.51,
+        gained: 8.45,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended).
         tendons: 0.23,

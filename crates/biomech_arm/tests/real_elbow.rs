@@ -1250,7 +1250,10 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // Joint round 16 (the olecranon's beak extended 3.56 mm, the ulna's seat
     // re-fitted to 3.91 mm, 2.34 and 0.81 mm): before it 8.637 and 8.723 J,
     // 2018 steps, 1.16 mm, 2.4°, 263 N, 13.4, 8.014 J and 28.0 mJ (quotes of
-    // the model, re-pinned).
+    // the model, re-pinned). Merged with the forearm share round (the
+    // forearm muscles at their measured shares) and tissue round 19: before
+    // it 8.644 and 8.730 J, 881 and 2004 steps, 1.17 mm, 19.6 %, 490, 443,
+    // 61, 264 N, 25.0, 13.5, 8.020 J, 2.5 and 28.3 mJ.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1262,26 +1265,26 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 8.644),
-        ("real elbow: fibre work, J", 8.730),
-        ("hinged arm: time steps", 881.0),
-        ("real elbow: time steps", 2004.0),
-        ("largest slide, mm", 1.17),
+        ("hinged arm: fibre work, J", 8.582),
+        ("real elbow: fibre work, J", 8.676),
+        ("hinged arm: time steps", 889.0),
+        ("real elbow: time steps", 2146.0),
+        ("largest slide, mm", 1.16),
         ("largest tip or twist, °", 2.3),
-        ("deepest overlap, % of the cartilage", 19.6),
-        ("peak joint force, N", 490.0),
+        ("deepest overlap, % of the cartilage", 17.2),
+        ("peak joint force, N", 476.0),
         ("bend at the peak, °", 31.0),
-        ("ulna on humerus at the peak, N", 443.0),
-        ("radius on humerus at the peak, N", 61.0),
-        ("joint force holding at the end, N", 264.0),
-        ("peak over the weight", 25.0),
-        ("holding over the weight", 13.5),
+        ("ulna on humerus at the peak, N", 419.0),
+        ("radius on humerus at the peak, N", 68.0),
+        ("joint force holding at the end, N", 262.0),
+        ("peak over the weight", 24.3),
+        ("holding over the weight", 13.3),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.004),
-        ("left over, J", 8.020),
-        ("energy gained, J", 8.020),
-        ("stored in the ligaments, mJ", 2.5),
-        ("stored in the cartilage, mJ", 28.3),
+        ("left over, J", 7.967),
+        ("energy gained, J", 7.967),
+        ("stored in the ligaments, mJ", 2.6),
+        ("stored in the cartilage, mJ", 26.9),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {
