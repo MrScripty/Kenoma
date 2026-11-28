@@ -1,0 +1,21 @@
+pair | carpus round 1 | this fit | CT window | inside
+Scaphoid-Lunate | 2.09 | 1.60 | 0.61-2.11 | yes
+Scaphoid-Trapezium | 0.41 | 0.58 | 0.41-0.75 | yes
+Scaphoid-Trapezoid | 0.24 | 0.39 | 0.22-0.53 | yes
+Scaphoid-Capitate | 0.38 | 0.44 | 0.36-0.55 | yes
+Scaphoid-Radius | 0.64 | 0.77 | 0.62-0.91 | yes
+Lunate-Triquetrum | 0.77 | 0.62 | 0.52-0.78 | yes
+Lunate-Capitate | 0.73 | 0.62 | 0.52-0.77 | yes
+Lunate-Hamate | 1.08 | 2.26 | 0.70-3.86 | yes
+Lunate-Radius | 1.51 | 0.61 | 0.78-1.55 | NO
+Lunate-Ulna | 3.14 | 5.59 | 2.04-4.71 | NO
+Triquetrum-Pisiform | 0.62 | 0.75 | 0.60-0.86 | yes
+Triquetrum-Capitate | 4.69 | 4.61 | 2.09-6.96 | yes
+Triquetrum-Hamate | 0.40 | 0.44 | 0.40-0.44 | yes
+Pisiform-Hamate | 5.41 | 4.23 | 3.83-6.12 | yes
+Trapezium-Trapezoid | 0.20 | 0.18 | 0.12-0.20 | yes
+Trapezoid-Capitate | 0.44 | 0.23 | 0.07-0.45 | yes
+Capitate-Hamate | 0.08 | 0.23 | 0.07-0.29 | yes
+15 of 17 inside
+distal radio-ulnar space 0.02 mm (CT 0.12-0.28)
+wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a6fdab4a7a35f56b2/models/atlas/bodyparts3d/carpus_seating_jr15.json; seat -2.3031, -0.7785, 0.4571 atlas mm, world [0.0007784877537160489, 0.00045714866369298923, 0.002303098329771844] m; hand 4.77 mm from the atlas

@@ -51,7 +51,7 @@ use crate::definition::{
 use crate::{Arm, ArmError};
 
 pub mod handle;
-pub use handle::{Handle, HandleContacts, PhalanxContact};
+pub use handle::{grip_pose, Handle, HandleContacts, PhalanxContact};
 
 /// The four fingers, from the radial side.
 pub const FINGERS: [&str; 4] = ["index", "middle", "ring", "little"];
@@ -90,7 +90,30 @@ pub struct HandDefinition {
     /// holds, metres ([`handle`], hand H2b; chosen).
     #[serde(default)]
     pub handle_pad: f64,
+    /// The fingers' measured posture gripping a cylinder as wide as the
+    /// grasp's handle (hand H2c; derived from a published table).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grip_posture: Option<GripPosture>,
     pub provenance: Vec<Provenance>,
+}
+
+/// The fingers' flexion in a power grip on a cylinder `diameter` across
+/// (metres), radians from straight; the knuckles undeviated.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GripPosture {
+    pub diameter: f64,
+    pub fingers: Vec<GripFinger>,
+}
+
+/// One finger's joints in [`GripPosture`].
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GripFinger {
+    pub finger: String,
+    pub mcp_flexion: f64,
+    pub pip_flexion: f64,
+    pub dip_flexion: f64,
 }
 
 /// One long tendon to a digit: a muscle of the arm, or a share of one.
