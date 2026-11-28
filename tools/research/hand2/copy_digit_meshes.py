@@ -12,8 +12,8 @@ tools/research/carpus1/andreassen_manifest.py --write records them in manifest.j
     python3 -I tools/research/hand2/copy_digit_meshes.py local/research-data/andreassen2026   # copy
     python3 -I tools/research/carpus1/andreassen_manifest.py --write
 
-With --check the committed copies are compared with the extraction and the recorded sha256 (exit 1 on any
-difference); nothing is written.
+With --check the committed copies are compared with the extraction and the recorded sha256 (with no download,
+with the recorded sha256 alone); it exits 1 on any difference and writes nothing.
 """
 import hashlib
 import os
@@ -54,6 +54,12 @@ def main(argv):
         dst = os.path.join(DEST, rel)
         if not os.path.realpath(dst).startswith(os.path.realpath(DEST) + os.sep):
             raise SystemExit(f"{rel}: refusing a path outside {DEST}")
+        if check and not os.path.exists(src):
+            # no download: the committed copy against the recorded sha256 alone
+            ok = os.path.exists(dst) and sha(dst) == SHA256[rel]
+            bad += not ok
+            print(f"{rel}: {'ok' if ok else 'DIFFERS OR MISSING'} (against r19a_inputs.py)")
+            continue
         h = sha(src)
         if h != SHA256[rel]:
             raise SystemExit(f"{rel}: sha256 {h} of the extraction differs from r19a_inputs.py")

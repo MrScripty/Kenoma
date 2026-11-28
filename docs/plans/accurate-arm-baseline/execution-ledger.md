@@ -2078,6 +2078,8 @@ Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, st
 - **Not the default:** the three failures, and no several-body handle for the grip law. H1, the grip law and the 8.5 kg curl are unchanged.
 - **Reported differences:** specific tension 58.7 (model) against R22c's 50.8 N/cm²; FDS > FDP totals kept for the forearm-share round; no extensor network; no angle-dependent moment arms; no lumbrical path on FDP; no friction in the dynamics.
 - **Registered:** `franko2011`, `martin2012`, `valerocuevas1998`, `shi2020`, `dionysian2005`, `kalshoven2024`, `crisco2015`, `halilaj2013`, `bk2024`, `kursa2006niosh`, `su2005`, `massywestropp2023`.
-- **Checks:** see the report, section 6.
+- **Checks:**
+  - workspace 1,360 passed and 33 failed: the 3 H2 measured tests and 30 not this round's;
+  - clippy clean; `arm_builder --check` passes; sources 2,085 ok; book built; labcheck 109, 0 failed.
 - **For the owner:** the order of angle-dependent moment arms, the network and the handle; the intrinsics' specific tension; the flexor totals; keeping the digit meshes in git.
 

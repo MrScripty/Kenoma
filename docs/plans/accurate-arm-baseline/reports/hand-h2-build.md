@@ -109,6 +109,11 @@ Lane H, 2026-11-28. Base: `feature/accurate-arm-baseline` at `bb53dbe1` (joint r
 | T-F2 | index fingertip maximal force, palmar 27.9 (4.1), distal 24.3 (8.3), medial 22.9 (7.8), lateral 14.7 (4.8), dorsal 7.5 (1.5) N (`valerocuevas1998`, 8) | 12.6, 7.8, 0.7, 1.9, 1.0 N (−3.7, −2.0, −2.9, −2.7, −4.3 SD) | **FAIL** |
 | T-T1 | tenodesis slopes 0.30, 0.42, 0.16 °/° (`su2005`, 50; abstract) | 0.14, 0.56, 0.25 °/°; smooth, curling as the wrist extends (MCP 54.5 → 71.3°, PIP −9.3 → 57.7°, DIP −6.8 → 23.3° from 60° flexion to 60° extension) | **reported** (an abstract cannot be an acceptance target); the qualitative test passes |
 
+**The 12 curve misses** all lie at the ends of the curves' fitted ranges (measured):
+- near straight (3–4°): every PIP flexor but FDP of the middle finger, and the index's FDP at the DIP. For example, the index's FDP at the PIP is 10.71 against 13.31 mm, 2 SD 1.67 mm.
+- deep in flexion (69–76°): the index's and little finger's FDP at the PIP and their FDS. For example, the index's FDP at 69° is 10.71 against 14.93 mm.
+- In between, the constant mean lies within 2 SD of every curve.
+
 **Reading.**
 
 - **T-F1 fails as R22c predicted.**
@@ -164,7 +169,45 @@ Switching now would also drop the measured grip law. It runs on H1's one coordin
 
 ## 6. Checks
 
-(Filled in after the runs; see the end of this report.)
+**Workspace tests:** measure profile, on `71e16b65` before merging the base (the merge brought only documents and research scripts). Result: **1,360 passed, 33 failed, 106 ignored.**
+
+- **3 are this round's H2 tests**, each failing on a measurement (section 2):
+  - `moment_arms_follow_frankos_curves_at_every_sampled_angle`;
+  - `kursas_press_loads_each_flexor_within_its_measured_spread`;
+  - `the_index_fingertips_largest_forces_lie_within_the_measured_spread`.
+
+  They block H2 from becoming the default. None was loosened.
+- **30 are not this round's.** They are the failures joint round 15 lists on the base (the base itself was not re-run here). None reads the hand: `with_hand` is called only by `hand_h2.rs`, and the default arm's definition is unchanged except for the added key.
+  - **Model checks:**
+    - wrist strength ×3;
+    - palmaris longus's fibre range (`fibre_lengths_stay_within_reach_over_the_ranges_of_motion`);
+    - supraspinatus (`shoulder_fibre_lengths_over_the_ranges_of_motion`);
+    - `no_stature_puts_brachioradialis_and_biceps_both_inside_the_measured_range`;
+    - `arm_part`'s nine (`every_path_is_in_the_chapter_tables…`, the fit-to-person and joint-levers tests);
+    - beside-the-bodies, held tendons;
+    - `the_laboratory_reproduces_the_chapter`;
+    - the real elbow's moment arms and agreement;
+    - nerves round 1's three (median strain, ulnar strain and excursion).
+  - **Chapter numbers joint round 15 moved:**
+    - the weight curl (the 8.5 kg too-fast curl's shortfall);
+    - grip strength;
+    - grasp;
+    - bone bending;
+    - six freedoms;
+    - ligament bundles;
+    - joint balance ×2 (`opening_under_a_moment…`, `valgus_stiffness_of_the_joint…`).
+  - That is the base's 28 plus nerves round 1's three, less the anatomy chapter's triceps quote, which passes here.
+- **The grasp and the curl:**
+  - `grasp.rs` 9 of 9 and the whole-arm grasp runs pass.
+  - The weight-curl and grip chapter tests fail on the base's quoted numbers, as joint round 15 lists. This round moves neither.
+
+**Other checks:**
+- `cargo clippy -p biomech_arm -p arm_builder --all-targets -D warnings`: clean. rustfmt applied to the three new files.
+- `arm_builder --check`: passes, after the merge.
+- `python3 tools/book/sources.py check`: 2,085 sources ok; 0 entries without a licence class.
+- `copy_digit_meshes.py --check`: 57 of 57, with and without the local download. `andreassen_manifest.py`: 128 of 128. `digit_joints.py`: matches. `r22c_ct_hand.py` on the committed copy: 1,303 of 1,303.
+- `./book/build.sh`: built (WASM and mdBook). Labcheck: 109 laboratories, 0 failed.
+- Proofs: not touched.
 
 ## 7. For the owner
 
