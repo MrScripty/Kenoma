@@ -2152,3 +2152,41 @@ On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-ba
 - **For the owner:**
   - Should dissected cadaver specimens (the Wright series) be compared with a frictionless bed rather than the cadaver bed?
   - The corrected lines in the volume's filler minimum wait for the forearm lane.
+
+## 2026-11-28 — Hand round H2b (lane H): H2's departures from R22c finished; H2 still staged
+
+Same branch, from `248d9ec8`, merged forward to `69e8ce15`. The lead's brief: angle-dependent moment arms, the minimal extensor network with lumbricals riding on FDP, a several-phalanx handle with the grip law per contact, tendon friction in the dynamics; rerun every measured test, and make H2 the default if it meets them. Report: `reports/hand-h2b.md`.
+
+- **Built:**
+  - `biomech::path::Cam`: a held pulley whose moment arm follows a measured curve, conservative, the moment arm staying −∂L/∂q;
+  - `biomech::path::PathPart`: weighted sub-paths, for the network's branches and a riding origin (share −1, relative to the reference pose);
+  - both reach the bone loads;
+  - `CamDefinition`, `PathPartDefinition`, `curves`, `network` and `rides_on` in `[hand]`;
+  - `biomech_arm::hand::handle` (`Handle`, `wrap`, `settled`, `HandleContacts`).
+- **Values:**
+  - `franko2011` Table 2 at the finger PIP and DIP and FPL's MCP and IP (re-read in full);
+  - extensor shares 0.1456 and 0.2416 (`lee2008-extensor`, mean of nine postures; computed here);
+  - intrinsic node split 0.7779 and 0.2701 (`valerocuevas1998`'s nominal floating net; assumed there);
+  - half of DI2–4 and ADM into the hood (judgement);
+  - handle pad 6 mm (chosen);
+  - the whole hand's 27 N/mm shared among the contacts.
+- **Tests:**
+  - **Replaced like for like:** T-M1 against Table 1 now uses first-order slopes over the arc, as Franko computed it. All 14 pass.
+  - **Pass:** the curves (0 of 98 outside 2 SD); Kursa's press (FDP 1.98, −0.6 SD; FDS 1.57); the network's construction; the contacts' energy; finger friction (fist: −15.6 % shortening; R22c 15 %).
+  - **Fail (measured, not loosened):**
+    - T-F2: palmar 34.1 N (+1.5 SD), distal 18.7 N ok, medial 0.9 N (−2.8), lateral 8.8 N (−1.2), dorsal 5.0 N (−1.6);
+    - T-G1: grip 140 N against 402 (131) N, −2.0 SD;
+    - the 8.5 kg curl's law squeeze, 155 N, against the 116 N the wrapped fingers hold.
+  - **Reported:** T-G2 shares 19/32/24/25 %; T-G3 distal largest; T-G4 −45 % (kozin1999 −49); tenodesis slopes 0.28, 0.27, 0.08 (su2005 0.30, 0.42, 0.16).
+  - **Not reached:** the pinches; the thumb cannot meet the index within its chosen ranges.
+- **Fixed:** FDP's index slip had paratenon (0.1) on its finger pulleys; flexors are now told by their flexion arms.
+- **Not the default:** H1, the grip law and the 8.5 kg curl are unchanged. `arm.json` differs from the base only in `hand`; `grasp.rs` 9 of 9 (grip 377 N).
+- **Specific tension:** 58.7 kept. Adductor pollicis 56.9 (2.5) N/cm² (doi 10.1007/s00421-015-3132-x, ultrasound ACSA, search abstract) is reported, not like for like.
+- **Registered:** `minami1984`, `kataoka2011`, `talsania1998`, `amis1987` (abstracts; PubMed search urls). The register gains `hand.handle_pad_m` and the network's and curves' candidates.
+- **Checks:**
+  - workspace (measure profile, after the merge): 1,376 passed, 30 failed, 106 ignored. 3 are this round's measured misses above; 27 are the base's known failures (H2 build's list less nerves round 1's three), none reading the hand;
+  - clippy clean (`biomech`, `biomech_arm`, `arm_builder`, all targets, `-D warnings`);
+  - `arm_builder --check` ok; `sources.py check` 2,120 ok;
+  - book built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From hand round H2b".
+- **For the owner:** T-F2's lateral and medial directions (`valerocuevas1998`'s own caveat); a measured grip posture against a grip-maximising one; re-zeroing the thumb at an anatomical neutral.
