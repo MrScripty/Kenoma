@@ -2481,6 +2481,18 @@ Same branch, from `feature/accurate-arm-baseline` (merged forward). Report: `rep
   - `decimate_bones.py --check` failed (above);
   - the workspace tests were not run: no code was changed.
 
+## 2026-11-28 — Book lane: three new chapters (nerves, vessels, fitting bones to CT)
+
+Branch `worktree-agent-a5a77fc886478e4bb`, from `f532fc30`, merged forward to `f7b81b71` (joint round 17). Report: `reports/book-new-chapters-2026-11-28.md`. One helper (vessels chapter, branch `worktree-agent-a426276c4fd318adc`, merged).
+
+- **Chapters:** `arm/nerves.md` ("Nerves that slide"), `arm/vessels.md` ("Arteries and veins", helper), `joints/fitting-to-ct.md` ("Fitting bones to CT scans"); SUMMARY lines added; the **Next** lines of `joints/real-elbow.md` and `arm/bone-bending.md` point to them. No other existing chapter was edited.
+- **Labs:** `nerve-bed` (a nerve in frictionless rings, the living or the cadaver bed, through an elbow bend; `NerveSet` only), `vein-tube-law` (helper), `weighted-fit` (one unknown against two relations, SD sliders, AIC). No solver code.
+- **Pinned:** every model number of the three chapters, in `crates/biomech_labs/tests/arm_nerves.rs`, `arm_vessels.rs`, `joints_ct_fit.rs` (the CT chapter's numbers are read from the joint fit's committed outputs and the seating file, checked against the model's constants, and the built bones' M1 measured).
+- **Changed by the merges:** vessels round 4 made the veins' one-way channels the default (the vessels chapter says so; only the push-back is staged); joint round 17's olecranon stop and DRUJ contact rewrote two "leaves out" items of the CT chapter.
+- **Registered:** `waris2023uv` (abstract), `akaike1974` (registry); lab constants in `models/arm/register/labs.toml`.
+- **Checks (merged tree):** workspace tests (measure, `--no-fail-fast`) 1,422 passed, 32 failed, 115 ignored; none in this lane's files: the failures are the base's chapter-number tests waiting for the book pass (`arm`, `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`) and known model disagreements (`atlas_forearm` 4, `atlas_shoulder` 1, `grasp` 2, `hand_h2` 2, `hand_h2_grip` 1, `tissue_muscles` 1). Clippy (`--workspace --all-targets -D warnings`) clean. `sources.py check` ok. Book built; labcheck 112, 0 failed; `arm_builder --check` passes.
+- **Book-pass items:** `book-pass-numbers.md`, "From the book lane's new chapters".
+
 ## 2026-11-28 — R26a: the forearm muscles' optimal fibre lengths from the sarcomere-normalised cadaver series
 
 Branch `worktree-agent-a84642c343e5be5da`, from 0522dfbc, merged forward to f532fc30 (H2d). Report: `reports/r26a-forearm-fibre-lengths.md`. Script: `tools/research/r26a/r26a_fibre_lengths.py` (98 of 98). One research helper.
@@ -2568,6 +2580,33 @@ Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/han
 - **For the owner:**
   - the other interossei: keep cadaver sizes, or scale by the FDI's measured in vivo ratio (derived)?
   - H2's grip steering: measured finger shares, or equal depths?
+
+## 2026-11-28 — Own-mesh lane, stage 1 (R22a): humerus, ulna and radius of nine MULTIS donors
+
+Report: `reports/ownmesh-stage1.md`. Base `b0dba0d4`. Scripts `tools/research/ownmesh1/` (`.tools/seg-env`, `python -I`); one helper (the ISB paper's PDF; read here).
+
+- **Data:** the whole-arm CT of the nine MULTIS in vitro donors (4 F, 5 M, 39–65 y; CC BY 4.0), as fetched by the lead. Every scan holds the whole humerus with its head and the whole hand. R22a's "potted, no head" does not hold.
+- **Segmentation:** R24b's seeded watershed on the whole arm (scikit-image watershed, MERGE 330, STOP 200).
+  - Humerus, ulna and radius are one piece each in all nine.
+  - Shaft cortex rings close in 95–100 % of slices; end cortex cover is 66–99 %.
+  - Labels are local (`local/research-data/ownmesh1/`).
+  - Re-segmenting 004 is byte-identical.
+- **Hand:** not resolved bone by bone. The distal carpal row and CMC joints are bridged above 400 HU, and no merge level both splits them and keeps the epiphyses whole. 5–15 unnamed groups per donor; not meshed.
+- **Meshes:** Gaussian 0.5 mm at the 0.5 level, 1.3 mm isotropic resampling, marching cubes, in the CT world frame.
+  - 27 closed, edge-manifold PLY files, 17.8 MB, committed in `models/imaging/multis-invitro/bones/`.
+  - Volume 98.4–99.7 % of the voxels. 4 have 1–3 handles. A rerun is byte-identical.
+- **Frames:** ISB (`wu-isb-upper-limb-2005`): humerus option 1 with GH by sphere fit; the wrist section's radius and ulna frames, the ulna's X from its own coronoid and olecranon (no neutral posture). Checks pass on all nine and the atlas.
+- **Measurements, n 9:**
+  - humerus H1 324.0 ± 33.6 mm; head radius 24.80 ± 2.37 mm; TEW 65.7 ± 6.9 mm;
+  - ulna M1 266.3 ± 25.7 mm; radius M1 248.9 ± 25.4 mm; ulna − radius 17.40 ± 2.48 mm;
+  - olecranon 29.75 ± 1.72 mm; span 27.40 ± 1.51 mm; coronoid −2.35 ± 0.92 mm; styloid (ulna's axis) 2.54 ± 1.79 mm; variance −0.92 ± 2.90 mm; radial styloid 7.92 ± 1.79 mm;
+  - the atlas lies at −0.4 to −0.6 SD on every length; olecranon −4.0 SD, coronoid +3.7 SD.
+- **Against R24b:** 131 of 144 millimetre readings agree within 0.6 mm. R24b's wrist slabs of 005 and 006 cut the radial styloid. Whole bones move ulna − radius from 18.05 to 17.40 and the radial styloid from 7.23 to 7.92. The joint fit's MULTIS relations otherwise reproduce.
+- **Sensitivity** (STOP 150/250 on 004, 008, 012): at 250 HU every length and elbow relation moves ≤ 0.5 mm; 150 HU leaks; the styloid rules move up to 3.2 mm (004).
+- **Checks:** `manifest.py` 49 of 49; `sources.py check` 2,152 ok (2,189 after merging `c353515e`). No Rust, book, lab or proof file touched, so no workspace tests, clippy, builder, book build or labcheck were run (no cargo builds, per the brief).
+- **Registry:** notes extended on `multis-simtk` and `wu-isb-upper-limb-2005`; no new source.
+- **For the lead:** the joint fit's `REPORTED` radial styloid (7.23 → 7.92 ± 1.79, n 9) and the MULTIS confirmation of `difference` (17.40 ± 2.48); stage 2 as in the report's section 7.
+- **Book items:** `book-pass-numbers.md`, "From own-mesh stage 1" (`data.md` entry for the meshes, the fit chapter's two numbers, glossary).
 
 ## 2026-11-28 — Hand round H2f (lane H): the other intrinsics' in vivo size, the grip in measured finger shares, the thumb's axial levers; H2 still staged
 
