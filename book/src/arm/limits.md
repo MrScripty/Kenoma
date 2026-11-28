@@ -59,6 +59,8 @@ Two comparisons that failed until 19 November 2026 pass. **A twitch of the elbow
 - **The nerves' plexus** ([Nerves that slide](nerves.md)): the lines run straight through the neck and armpit, tied at the roots, so the strain that raising the arm puts on them is checked by no measurement.
 - In the tissue arm's curl the bodies, at their measured sizes, give about a quarter of the moment their line stand-ins would in the same state, and the controller makes up the rest; the curl ends 0.09° from its target ([The whole arm in three dimensions](whole-arm-3d.md)).
 
+  **Not yet re-measured (28 November 2026).** The curl's numbers in this item were measured before pronator teres was given its pooled fibre length of 6.0 cm ([Stage 3](../muscle/whole-arm-1d.md)). That change made the muscle's body and its line stand-in about a fifth weaker, so these numbers await a new run of the curl on the present model. They are kept here as they were measured.
+
 ## Values set to make the model agree (28 November 2026)
 
 A **calibrated value** is set so that the model reproduces a named measurement; that measurement can no longer test the model. These are the arm's:
