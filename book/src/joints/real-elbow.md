@@ -212,4 +212,4 @@ Every shortcoming met in this part is gathered here.
 - Its ligaments are strained close to the published failure strain under small loads and past it at the end of the bend, and a cut ligament opens it far more than was measured: this joint model has no capsule and no bony stop.
 - Curling 2 kg loads the joint with up to 473 N, about twenty-four times the weight in the hand, and the energy account closes with the energy of ligaments and cartilage included.
 
-**Next:** bones, joints, ligaments and cartilage are in place, and every muscle is still a line. The next part gives tissue a volume, beginning with [Measuring a change of shape](../tissue/deformation.md).
+**Next:** [Fitting bones to CT scans](fitting-to-ct.md) shows how the bones this elbow is built on were moved to fit scans of other arms.

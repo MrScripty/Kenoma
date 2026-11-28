@@ -92,4 +92,4 @@ The joint angles themselves are untouched: bending only adds a small extra "join
 - In the model's 2 kg curls the bones reach a quarter to a half of the 2000 µε measured in running, and the hand moves 3 to 7 mm.
 - Rigid bones are enough for joint angles, moment arms and muscle forces; for where the hand is, an error budget of a few millimetres goes with them, and throwing and impacts need elastic bone.
 
-**Next:** [What the model leaves out](limits.md) gathers what this part has found missing.
+**Next:** [Nerves that slide](nerves.md) follows the nerves that cross these joints.
