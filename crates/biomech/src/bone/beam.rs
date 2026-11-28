@@ -8,7 +8,9 @@
 //! section's second moments `S`, `E S g = axis × M`. Where a segment has
 //! several bones side by side they share one curvature (one `g`), so each
 //! carries moment in proportion to its stiffness, each about its own centre
-//! (R18f section 4.3). Torsion `T` twists the section at `T / (G J)` per
+//! (R18f section 4.3). They share a torque by their torsion constants, or,
+//! when they are joined as a frame, as the frame shares it
+//! ([`joined_station_strain`]). Torsion `T` twists the section at `T / (G J)` per
 //! metre and shears the wall: Bredt's `τ = T / (2 A_m t)` for the thin tube,
 //! or `T r / J` for the polar moment. A shear force `V` adds a shear strain
 //! of at most `2 V / (G A_c)` for a thin tube.
@@ -122,6 +124,46 @@ pub fn station_strain(
     load: &SectionLoad,
     settings: &BeamSettings,
 ) -> Result<StationStrain, BoneError> {
+    strain_with(geometry, station, load, None, settings)
+}
+
+/// [`station_strain`] for a segment whose bones are joined as a frame
+/// (`super::frame`, bone round 4): the torque about the axis is not shared
+/// by the bones' torsion constants. Instead each member carries its own
+/// load from the frame, `own[member]` (as a [`SectionLoad`]: what the
+/// proximal part of that bone exerts on the part beyond the cut, the moment
+/// about the member's own section centre): its torsion, and the bending,
+/// axial and shear forces with which the pivots and ties make the two bones
+/// share the torque. Those are added to the member's share of the rest of
+/// `load`, its bending, axial and shear force, shared as in
+/// [`station_strain`]. The segment's own fields (curvature, axial strain,
+/// shear and twist rates) are [`station_strain`]'s: the frame's loads add
+/// up to the torque alone, so they change no shared bending. `own` has one
+/// entry per section of the station; a member with no entry carries no
+/// torque.
+pub fn joined_station_strain(
+    geometry: &SegmentGeometry,
+    station: &Station,
+    load: &SectionLoad,
+    own: &[Option<SectionLoad>],
+    settings: &BeamSettings,
+) -> Result<StationStrain, BoneError> {
+    if own.len() != station.sections.len() {
+        return Err(BoneError::WrongLength {
+            expected: station.sections.len(),
+            found: own.len(),
+        });
+    }
+    strain_with(geometry, station, load, Some(own), settings)
+}
+
+fn strain_with(
+    geometry: &SegmentGeometry,
+    station: &Station,
+    load: &SectionLoad,
+    own: Option<&[Option<SectionLoad>]>,
+    settings: &BeamSettings,
+) -> Result<StationStrain, BoneError> {
     let (e, g) = (settings.material.longitudinal, settings.material.shear);
     let axis = geometry.axis;
     let sections: Vec<_> = station.sections.iter().flatten().collect();
@@ -148,41 +190,71 @@ pub fn station_strain(
     let members = station
         .sections
         .iter()
-        .map(|section| {
-            section.as_ref().map(|s| {
-                let share = s.torsion_constant(settings.torsion) / torsion;
-                let twist = torque * share;
-                let torsion_shear = match settings.torsion {
-                    Torsion::Bredt => twist / (2.0 * s.mid_wall_area() * s.thickness) / g,
-                    Torsion::Polar => twist * s.reach() / (g * s.moment().trace()),
-                };
-                let shear_share = shear_force.norm() * s.cortical_area / area;
-                let shear = torsion_shear.abs() + 2.0 * shear_share / (g * s.cortical_area);
-                let (mut tension, mut compression) = (f64::NEG_INFINITY, f64::INFINITY);
-                let mut at = Vector2::zeros();
-                let mut largest = -1.0;
-                for point in &s.outline {
-                    let strain = axial + gradient.dot(point);
-                    tension = tension.max(strain);
-                    compression = compression.min(strain);
-                    if strain.abs() > largest {
-                        largest = strain.abs();
-                        at = *point;
-                    }
+        .enumerate()
+        .map(|(index, section)| {
+            let Some(s) = section.as_ref() else {
+                return Ok(None);
+            };
+            // The member's own axial strain, strain gradient, torque and
+            // shear force: the shared ones, and with a frame the torque
+            // replaced by the member's own load.
+            let (member_axial, member_gradient, twist, shear_size) = match own {
+                None => (
+                    axial,
+                    gradient,
+                    torque * (s.torsion_constant(settings.torsion) / torsion),
+                    shear_force.norm() * s.cortical_area / area,
+                ),
+                Some(own) => {
+                    let extra = own[index].unwrap_or(SectionLoad {
+                        force: Vector3::zeros(),
+                        moment: Vector3::zeros(),
+                    });
+                    let own_moment = -extra.moment;
+                    let twist = own_moment.dot(&axis);
+                    let m = axis.cross(&(own_moment - axis * twist));
+                    let own_inverse = s.moment().try_inverse().ok_or(BoneError::Singular)?;
+                    let own_gradient =
+                        own_inverse * Vector2::new(m.dot(&geometry.e1), m.dot(&geometry.e2)) / e;
+                    (
+                        axial - extra.force.dot(&axis) / (e * s.cortical_area),
+                        gradient + own_gradient,
+                        twist,
+                        (shear_force * (s.cortical_area / area) + extra.force
+                            - axis * extra.force.dot(&axis))
+                        .norm(),
+                    )
                 }
-                let principal = |strain: f64| {
-                    0.5 * strain.abs() + (0.25 * strain * strain + 0.25 * shear * shear).sqrt()
-                };
-                MemberStrain {
-                    tension,
-                    compression,
-                    shear,
-                    principal: principal(tension).max(principal(compression)),
-                    at,
+            };
+            let torsion_shear = match settings.torsion {
+                Torsion::Bredt => twist / (2.0 * s.mid_wall_area() * s.thickness) / g,
+                Torsion::Polar => twist * s.reach() / (g * s.moment().trace()),
+            };
+            let shear = torsion_shear.abs() + 2.0 * shear_size / (g * s.cortical_area);
+            let (mut tension, mut compression) = (f64::NEG_INFINITY, f64::INFINITY);
+            let mut at = Vector2::zeros();
+            let mut largest = -1.0;
+            for point in &s.outline {
+                let strain = member_axial + member_gradient.dot(point);
+                tension = tension.max(strain);
+                compression = compression.min(strain);
+                if strain.abs() > largest {
+                    largest = strain.abs();
+                    at = *point;
                 }
-            })
+            }
+            let principal = |strain: f64| {
+                0.5 * strain.abs() + (0.25 * strain * strain + 0.25 * shear * shear).sqrt()
+            };
+            Ok(Some(MemberStrain {
+                tension,
+                compression,
+                shear,
+                principal: principal(tension).max(principal(compression)),
+                at,
+            }))
         })
-        .collect();
+        .collect::<Result<Vec<_>, BoneError>>()?;
     Ok(StationStrain {
         axial,
         axial_force,
@@ -286,19 +358,25 @@ pub fn deflection_with_twist(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::super::section::{Member, Wall};
     use super::*;
     use crate::geometry::mesh::TriangleMesh;
 
-    fn tube(r: f64, length: f64, wall: f64) -> Result<SegmentGeometry, BoneError> {
-        let mut vertices = vec![Vector3::new(0.0, 0.0, 0.0), Vector3::new(0.0, 0.0, length)];
+    /// A closed round cylinder of radius `r` along z from 0 to `length`,
+    /// its axis at (`x`, 0), 720 sides.
+    pub(in crate::bone) fn cylinder(
+        r: f64,
+        length: f64,
+        x: f64,
+    ) -> Result<TriangleMesh, BoneError> {
+        let mut vertices = vec![Vector3::new(x, 0.0, 0.0), Vector3::new(x, 0.0, length)];
         let sides = 720_u32;
         for k in 0..sides {
             let angle = std::f64::consts::TAU * f64::from(k) / f64::from(sides);
             let (s, c) = angle.sin_cos();
-            vertices.push(Vector3::new(r * c, r * s, 0.0));
-            vertices.push(Vector3::new(r * c, r * s, length));
+            vertices.push(Vector3::new(x + r * c, r * s, 0.0));
+            vertices.push(Vector3::new(x + r * c, r * s, length));
         }
         let mut triangles = Vec::new();
         for k in 0..sides {
@@ -306,7 +384,11 @@ mod tests {
             let (b1, t1) = (2 + 2 * ((k + 1) % sides), 3 + 2 * ((k + 1) % sides));
             triangles.extend([[0, b1, b0], [1, t0, t1], [b0, b1, t1], [b0, t1, t0]]);
         }
-        let mesh = TriangleMesh::new(vertices, triangles).map_err(|_| BoneError::OpenSurface)?;
+        TriangleMesh::new(vertices, triangles).map_err(|_| BoneError::OpenSurface)
+    }
+
+    fn tube(r: f64, length: f64, wall: f64) -> Result<SegmentGeometry, BoneError> {
+        let mesh = cylinder(r, length, 0.0)?;
         let wall = Wall::uniform(wall, wall);
         // Stations from 0 to 100 %, so the integral covers the whole tube.
         let fractions: Vec<f64> = (0..=200)

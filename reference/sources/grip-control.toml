@@ -532,3 +532,33 @@ verified = "2026-11-19"
 licence = "public (CDC Stacks); no licence stated"
 licence_class = "unknown"
 notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19b-grip-force-control.md. Read depth as the reports record it: R19b: full (read by R19b's research helper (a subagent), not re-read by the lead). Correction: R19b printed the title 'Relationship between hand-handle contact area, grip and push forces'. The CDC Stacks record it cites (198775) has the title above, the same five authors and the date 2001-09-12 (publisher: Centre for Human Sciences, Farnborough); its abstract covers the contact area, grip and push forces on a 40 mm handle (12 men). Not in Crossref (no DOI); the pages 368-375 are R19b's and were not checked. R19b asked for the details to be checked."
+
+[cole1988]
+citation = "Cole KJ, Abbs JH (1988). Grip force adjustments evoked by load force perturbations of a grasped object. Journal of Neurophysiology 60(4):1513-1522."
+doi = "10.1152/jn.1988.60.4.1513"
+url = "https://doi.org/10.1152/jn.1988.60.4.1513"
+read = "abstract"
+verified = "2026-11-27"
+licence = "publisher's copyright (American Physiological Society)"
+licence_class = "closed"
+notes = "Registered by bone round 4 (docs/plans/accurate-arm-baseline/reports/bone-round4.md) from the Sources table of round-bone3-grasp4-labs.md. Read: the abstract (PubMed 3193168), read again whole on 2026-11-27; the paper itself not read. Title, authors, journal, volume, issue and pages checked against Crossref on 2026-11-27. From the abstract: brief load increases on an object held between thumb and finger raise the grip 60-90 ms after the load's onset; the responses do not adapt and typically last 100-200 ms; their size scales with the size or rate of the load increment, not with the grip already held. Used for the slip reflex's 150 ms rise (crates/biomech_arm/src/grasp/grip.rs, REFLEX_RISE: the middle of 100-200 ms, a judgement)."
+
+[johansson1992a]
+citation = "Johansson RS, Riso R, Häger C, Bäckström L (1992). Somatosensory control of precision grip during unpredictable pulling loads. I. Changes in load force amplitude. Experimental Brain Research 89(1):181-191."
+doi = "10.1007/BF00229015"
+url = "https://doi.org/10.1007/BF00229015"
+read = "abstract"
+verified = "2026-11-27"
+licence = "publisher's copyright (Springer)"
+licence_class = "closed"
+notes = "Registered by bone round 4 (reports/bone-round4.md) from the Sources table of round-bone3-grasp4-labs.md. Read: the abstract (PubMed 1601096), which PubMed truncates at 400 words; the paper itself not read. Crossref (checked 2026-11-27) carries the main title only; the part title 'I. Changes in load force amplitude' is PubMed's. Authors, journal, volume, issue and pages match Crossref. From the abstract: pulling loads of 1, 2 and 4 N at 4 N/s, and 0.7 N at 32 N/s on background loads; the grip follows the load after a brief delay with a fast 'catch-up' response that matches the current load demand by its end, then tracks it at a near-constant grip-to-load ratio; the hold grip is linear in the load. Cited in crates/biomech_arm/src/grasp/grip.rs for the reflex's step (the catch-up matches the load)."
+
+[johansson1992b]
+citation = "Johansson RS, Häger C, Riso R (1992). Somatosensory control of precision grip during unpredictable pulling loads. II. Changes in load force rate. Experimental Brain Research 89(1):192-203."
+doi = "10.1007/BF00229016"
+url = "https://doi.org/10.1007/BF00229016"
+read = "abstract"
+verified = "2026-11-27"
+licence = "publisher's copyright (Springer)"
+licence_class = "closed"
+notes = "Registered by bone round 4 (reports/bone-round4.md) from the Sources table of round-bone3-grasp4-labs.md. Read: the abstract (PubMed 1601097), which PubMed truncates at 400 words; the paper itself not read. Crossref (checked 2026-11-27) carries the main title only; the part title 'II. Changes in load force rate' is PubMed's. Authors, journal, volume, issue and pages match Crossref. From the abstract: 2 N plateaus at 2, 4 and 8 N/s and 0.7 N at 32 N/s; latency from the start of loading to the grip response 80 +/- 9, 108 +/- 13, 138 +/- 27 and 174 +/- 39 ms at 32, 8, 4 and 2 N/s; the catch-up's amplitude scales with the load rate, its time course does not. Used for the ramp-latency fit recorded, not built, in grasp round 4 (tools/research/grasp4/ramp_latency.py)."

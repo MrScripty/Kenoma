@@ -1849,6 +1849,26 @@ On `worktree-agent-a8e0e177a7caea80f` (base `31e0a0fe`, joint round 13 merged). 
 - **Book items:** `book-pass-numbers.md`, "From joint round 14".
 - **For the owner:** a joint re-seat of the carpus and ulna against the CT lunate–ulna relation; an intact across-joint DRUJ stiffness and the DRUJ toe region; T4h's rig.
 
+## 2026-11-27 — Bone round 4 (lane B): the joined forearm frame in the bone strains, three grip sources, the bone-bending chapter
+
+On `worktree-agent-ad3dc8ee9441abe5f` (base `300a4d70`, joint round 14 merged). Report: `reports/bone-round4.md`. No helper agent.
+
+- **Built: the frame's loads in each forearm bone's strain** (`frame::ForearmFrame::respond`, `beam::joined_station_strain`, `BoneSegment::strain_as_joined`; the default wherever `ForearmTorsion::Frame` is). Each bone takes its own torsion, bending, stretch and shear from the frame in place of the tubes' torque shares; the shared bending and the hand error are unchanged.
+  - Closed form (`two_tubes_joined_at_both_ends_bend_as_guided_beams`): two tubes joined at both ends, from meshes to strains, against the guided cantilever, within 2e-4.
+  - On the arm (`the_joined_frame_bends_the_forearm_bones`): with the membrane slack the bones' loads add up to the section torque within 6e-10; held at the radial head the radius carries it alone and the frame's bending is under 1e-9 N·m.
+  - Committed recording, central: ulna −856.2 → −856.3 µε, radius −793.9 → −793.6 µε (at most 0.6 µε in any set or curl); torsional shear ulna 459 → 75 µε, radius 491 → 809 µε.
+- **Registered:** `cole1988`, `johansson1992a`, `johansson1992b` (Crossref-checked; read to their PubMed abstracts, the Johansson ones truncated at 400 words); `arm/grasp.md` links `cole1988`.
+- **Chapter:** `arm/bone-bending.md`'s "upper bound" was already gone (cleanup pass); the frame bullet rewritten (ratios re-measured on the model's ulna: 1.5–2.2 central, rigid 0.70) and the lab's quotes re-measured with their test: forearm 772 µε (771.7; 771.6 as tubes), hand 8.6 mm, turn 1.42°, soft 1083, stiff 613 µε, own weight 11.8 mm; the curls' paragraph re-measured (576 / 856 µε, 4.0 mm, 2.7–6.2 mm; line curl 662 / 784 µε).
+- **Checks:**
+  - workspace (measure profile, `--no-fail-fast`): 1,312 passed, 21 failed: joint round 14's 22 less `bone_bending_reproduces_the_worked_example`, now passing. None is in a file this round changed;
+  - clippy (`biomech`, `biomech_arm`, `biomech_labs`, all targets) clean;
+  - `arm_builder --check` passed;
+  - `sources.py check`: 2042 sources ok;
+  - `./book/build.sh` built (only the existing `<id>` warnings in `appendix/sources.md`);
+  - labcheck: 109 laboratories, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From bone round 4" (applied).
+- **For the owner:** where pronation is held (the pronators as line muscles would make the frame bend the bones); the hand following the radius's translation in the frame; the committed recording's header carries the older budget text until the curl is re-recorded.
+
 ## 2026-11-27 — Joint round 15 (lane J): the carpus and the ulna re-seated together
 
 On `worktree-agent-a0697ca625ffd7311` (base `300a4d70`, joint round 14 merged; `00f64c0f` merged before the final checks). Report: `reports/joint-round15.md`. No helper agent.
