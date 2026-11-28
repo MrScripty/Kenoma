@@ -17,19 +17,16 @@ use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
 use nalgebra::DVector;
 
-/// Held at their reference angles; the shoulder's flexion stays a
-/// coordinate so that the posture can set it (it is not freed in a
-/// balance).
-const HELD: [&str; 4] = [
-    "shoulder_abduction",
-    "shoulder_rotation",
-    "wrist_flexion",
-    "wrist_deviation",
-];
+/// Held at their reference angles; the shoulder's flexion and abduction
+/// stay coordinates so that the posture can set them (they are not freed
+/// in a balance).
+const HELD: [&str; 3] = ["shoulder_rotation", "wrist_flexion", "wrist_deviation"];
 
-/// `chen1986` (the data set of `engin1987`; full text): ten men, seated,
-/// the upper arm horizontal, the forearm pronated, relaxed, the elbow
-/// forced beyond full extension. The mean moment (N·m) at `a` degrees
+/// `chen1986` (the data set of `engin1987`; full text, chapter 5): ten men,
+/// seated, the upper arm strapped horizontal in the plane 59° from straight
+/// ahead towards the side (the shoulder's "maximum laxity"), the forearm
+/// pronated "to face the ground", relaxed, the elbow forced beyond the
+/// subject's own full extension. The mean moment (N·m) at `a` degrees
 /// beyond full extension, and its SD from the fitted coefficients'
 /// variances (1.328, 0.0754, 0.00148; covariances not given, so left out:
 /// derived), as in `real_elbow_round18`.
@@ -39,26 +36,48 @@ fn chen1986(a: f64) -> (f64, f64) {
     (mean, sd)
 }
 
-/// The posture the elbow is pushed in: the shoulder's flexion (degrees)
-/// and the forearm's pronation (degrees).
+/// The posture the elbow is pushed in: the shoulder's flexion and
+/// abduction and the forearm's pronation (degrees).
 #[derive(Clone, Copy, Debug)]
 struct Posture {
     shoulder_flexion: f64,
+    shoulder_abduction: f64,
     pronation: f64,
 }
 
-/// `chen1986`'s posture: the upper arm horizontal, taken as the shoulder
-/// flexed 90° (judged: the registry's reading does not say forward or to
-/// the side), the forearm pronated, taken as 45° (judged: "pronated" gives
-/// no angle).
+/// `chen1986`'s and `wiegner1986`'s posture: the upper arm horizontal,
+/// taken as the shoulder flexed 90° (judged: chen1986's plane of elevation
+/// lies 59° from straight ahead, which the model's two shoulder
+/// coordinates do not give directly; `SIDEWAYS` is the other bound), the
+/// forearm pronated, taken as 45° (judged: chen1986 gives no angle;
+/// wiegner1986's hand was "semi-pronated").
 const CHEN: Posture = Posture {
     shoulder_flexion: 90.0,
+    shoulder_abduction: 0.0,
+    pronation: 45.0,
+};
+
+/// The upper arm horizontal to the side (the other bound of chen1986's
+/// plane of elevation).
+const SIDEWAYS: Posture = Posture {
+    shoulder_flexion: 0.0,
+    shoulder_abduction: 90.0,
     pronation: 45.0,
 };
 
 /// Round 18's posture: the arm hanging, the forearm pronated 45°.
 const HANGING: Posture = Posture {
     shoulder_flexion: 0.0,
+    shoulder_abduction: 0.0,
+    pronation: 45.0,
+};
+
+/// The posture of weightlessness (`mount2003nbp`, `kim2019nbp`: NASA-STD-3000's
+/// neutral body posture, the shoulder flexed 36° and abducted about 49°),
+/// the forearm pronated 45° (judged).
+const NEUTRAL_BODY: Posture = Posture {
+    shoulder_flexion: 36.0,
+    shoulder_abduction: 49.0,
     pronation: 45.0,
 };
 
@@ -89,12 +108,17 @@ fn pose(elbow: &RealElbow, posture: Posture) -> Result<DVector<f64>, Box<dyn Err
         .arm
         .coordinate("forearm_pronation")
         .ok_or("no forearm_pronation")?;
-    let shoulder = elbow
+    let flexion = elbow
         .arm
         .coordinate("shoulder_flexion")
         .ok_or("no shoulder_flexion")?;
+    let abduction = elbow
+        .arm
+        .coordinate("shoulder_abduction")
+        .ok_or("no shoulder_abduction")?;
     q[rotation] = posture.pronation.to_radians();
-    q[shoulder] = posture.shoulder_flexion.to_radians();
+    q[flexion] = posture.shoulder_flexion.to_radians();
+    q[abduction] = posture.shoulder_abduction.to_radians();
     Ok(q)
 }
 
@@ -165,6 +189,81 @@ fn the_relaxed_elbow_resists_hyperextension_as_living_arms_do() -> TestResult {
     Ok(())
 }
 
+/// The relaxed elbow's rest angle (degrees of flexion, no moment) and its
+/// stiffness about it (N·m/rad, the least-squares slope of moment against
+/// angle over the balances within 30° of rest, as `wiegner1986` read it),
+/// in `posture`.
+fn rest_and_stiffness(elbow: &RealElbow, posture: Posture) -> Result<(f64, f64), Box<dyn Error>> {
+    let flexion = elbow.coordinates.flexion;
+    let start = pose(elbow, posture)?;
+    let rest = reached(elbow, &start, 0.0)?.ok_or("no rest")?;
+    let mut points = vec![(rest[flexion], 0.0)];
+    for direction in [1.0, -1.0] {
+        let mut from = rest.clone();
+        for step in 1..=8 {
+            let moment = direction * 0.125 * f64::from(step);
+            let Some(q) = reached(elbow, &from, moment)? else {
+                break;
+            };
+            if (q[flexion] - rest[flexion]).abs() > 30f64.to_radians() {
+                break;
+            }
+            points.push((q[flexion], moment));
+            from = q;
+        }
+    }
+    // The extending moment (positive) balances a flexing pull: the slope is
+    // of the restoring moment, -d(extending moment)/d(flexion).
+    let n = points.len() as f64;
+    let (ma, mm) = (
+        points.iter().map(|p| p.0).sum::<f64>() / n,
+        points.iter().map(|p| p.1).sum::<f64>() / n,
+    );
+    let sxy: f64 = points.iter().map(|p| (p.0 - ma) * (p.1 - mm)).sum();
+    let sxx: f64 = points.iter().map(|p| (p.0 - ma).powi(2)).sum();
+    Ok((rest[flexion].to_degrees(), -sxy / sxx))
+}
+
+/// `wiegner1986` (full text, scanned): 19 healthy adults (11 M, 8 F, 20–78
+/// y), seated, the upper arm on a table at shoulder height, the hand
+/// semi-pronated, relaxed (triceps EMG watched): the elbow's neutral angle
+/// 107 ± 10° between upper arm and forearm, so 73 ± 10° of flexion, and
+/// the stiffness about it 0.96 ± 0.40 N·m/rad, linear within ±30°.
+const WIEGNER_REST: (f64, f64) = (73.0, 10.0);
+const WIEGNER_STIFFNESS: (f64, f64) = (0.96, 0.40);
+
+/// Joint round 19: with the relaxed muscles' passive tension, the elbow
+/// with no moment on it rests where relaxed living elbows do, without
+/// gravity (`wiegner1986`'s arm lay on a table; mean ± 2 SD).
+#[test]
+fn the_relaxed_elbow_rests_where_living_elbows_do() -> TestResult {
+    let model = elbow(&[], RelaxedMuscles::Passive, Tendon::Rigid)?;
+    let (rest, stiffness) = rest_and_stiffness(&model, CHEN)?;
+    let (mean, sd) = WIEGNER_REST;
+    println!(
+        "rest {rest:.1}° of flexion (wiegner1986 {mean} ± {sd}); stiffness {stiffness:.2} N·m/rad"
+    );
+    assert!((rest - mean).abs() <= 2.0 * sd, "rest {rest:.1}°");
+    Ok(())
+}
+
+/// Joint round 19: about its rest angle the relaxed elbow is as stiff as
+/// relaxed living elbows (`wiegner1986`, mean ± 2 SD; `howell1993`: 1.20 ±
+/// 0.17 N·m/rad over the first 50° of extension from neutral, 13 adults,
+/// beside it). The muscles' passive curve and their slack lengths set it.
+#[test]
+fn the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest() -> TestResult {
+    let model = elbow(&[], RelaxedMuscles::Passive, Tendon::Rigid)?;
+    let (rest, stiffness) = rest_and_stiffness(&model, CHEN)?;
+    let (mean, sd) = WIEGNER_STIFFNESS;
+    println!("stiffness {stiffness:.2} N·m/rad about {rest:.1}° (wiegner1986 {mean} ± {sd})");
+    assert!(
+        (stiffness - mean).abs() <= 2.0 * sd,
+        "stiffness {stiffness:.2} N·m/rad, living elbows {mean} ± {sd}"
+    );
+    Ok(())
+}
+
 /// The survey for the report: the moment–angle curve with and without the
 /// relaxed muscles' tension, in `chen1986`'s posture and hanging, with
 /// rigid and stretchy tendons, beside `chen1986`; and, at each angle, the
@@ -197,6 +296,12 @@ fn passive_muscles_survey() -> TestResult {
             Tendon::Rigid,
             HANGING,
         ),
+        (
+            "passive, rigid tendons, upper arm to the side",
+            RelaxedMuscles::Passive,
+            Tendon::Rigid,
+            SIDEWAYS,
+        ),
     ] {
         let model = elbow(&[], relaxed, tendon)?;
         let points = curve(&model, posture)?;
@@ -211,6 +316,24 @@ fn passive_muscles_survey() -> TestResult {
                 moment_at(&points, a)
             );
         }
+    }
+    // The rest angle and the stiffness about it, beside wiegner1986 and the
+    // posture of weightlessness (mount2003nbp: 69° of flexion over six crew;
+    // kim2019nbp: 122° between upper arm and forearm, 58° of flexion).
+    for (label, tendon, posture) in [
+        ("upper arm forward", Tendon::Rigid, CHEN),
+        (
+            "upper arm forward, stretchy tendons",
+            Tendon::Stretchy,
+            CHEN,
+        ),
+        ("upper arm to the side", Tendon::Rigid, SIDEWAYS),
+        ("arm hanging", Tendon::Rigid, HANGING),
+        ("neutral body posture", Tendon::Rigid, NEUTRAL_BODY),
+    ] {
+        let (rest, stiffness) =
+            rest_and_stiffness(&elbow(&[], RelaxedMuscles::Passive, tendon)?, posture)?;
+        println!("{label}: rest {rest:.1}° of flexion, stiffness {stiffness:.2} N·m/rad");
     }
     // Which muscles carry the passive moment about the hinge, the loose
     // coordinates at zero (a rigid hinge reading).
