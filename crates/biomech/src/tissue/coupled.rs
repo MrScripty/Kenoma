@@ -100,11 +100,12 @@ use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
 mod in_time;
 mod ledger;
+mod channels;
 mod membranes;
-mod node_loads;
 mod pair_laws;
 mod tendon_lines;
 mod viscoelastic;
+pub use channels::{ChannelForce, ChannelLaw, ChannelReading, WallChannel, WallFace};
 pub use in_time::{ContactInTime, LaggedUpdate, LIMITED_SHARES};
 pub use ledger::{EnergyStep, LEDGER_CSV_HEADER};
 pub use pair_laws::{PairZone, ZonePoints};
@@ -251,6 +252,8 @@ pub enum CoupledError {
     PairLawTooLate,
     #[error("bodies {a} and {b} are not kept apart, so their pair has no interface to give a law")]
     NoPair { a: usize, b: usize },
+    #[error("a channel's wall lies on bodies {bodies:?}, which are not in one group")]
+    ChannelAcrossGroups { bodies: Vec<usize> },
     #[error(transparent)]
     TendonLine(#[from] super::tendon_line::TendonLineError),
     #[error(transparent)]
@@ -582,9 +585,9 @@ pub struct CoupledTissue {
     /// The tissue's kinetic energy at the start of the step being taken,
     /// for [`ContactInTime::LaggedRelaxed`]; zero otherwise.
     step_kinetic: f64,
-    /// Vessels round 4: a dead load on each node of each body, once given
-    /// ([`Self::set_node_loads`]); none unless given.
-    node_loads: Vec<Option<Vec<Vector3<f64>>>>,
+    /// Neurovascular round 2: channels whose contents press on their walls
+    /// ([`Self::set_channels`]); none unless given.
+    channels: Vec<WallChannel>,
 }
 
 /// Ways of reaching the tissue's balance that change its path, not the
@@ -741,9 +744,10 @@ struct GroupTerms<'a> {
     /// ([`CoupledTissue::add_tendon_line`]), in the pose of the terms, each
     /// with its index among the tendon lines; empty unless given.
     tendons: Vec<(usize, super::tendon_line::TendonTerm)>,
-    /// Loads set on the group's bodies' nodes ([`CoupledTissue::set_node_loads`];
-    /// vessels round 4); empty unless given.
-    node_loads: Vec<node_loads::NodeLoads<'a>>,
+    /// The channels whose walls lie on the group's bodies
+    /// ([`CoupledTissue::set_channels`]; neurovascular round 2); empty unless
+    /// given.
+    channels: Vec<channels::ChannelTerm<'a>>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -1170,7 +1174,7 @@ impl CoupledTissue {
             last_balance: None,
             lagged_updates: Vec::new(),
             step_kinetic: 0.0,
-            node_loads: Vec::new(),
+            channels: Vec::new(),
         })
     }
 
@@ -1834,7 +1838,7 @@ impl CoupledTissue {
             sheets,
             slides: self.group_slides(group),
             tendons: self.group_tendons(group, kinematics)?,
-            node_loads: self.group_node_loads(group),
+            channels: self.group_channels(group, kinematics)?,
         })
     }
 
@@ -1907,8 +1911,8 @@ impl CoupledTissue {
         for (_, tendon) in &terms.tendons {
             system.add_term(tendon);
         }
-        for load in &terms.node_loads {
-            system.add_term(load);
+        for channel in &terms.channels {
+            system.add_term(channel);
         }
         system
     }

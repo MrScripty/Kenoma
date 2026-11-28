@@ -1766,3 +1766,28 @@ ECU's held point on the ulna moved into its groove; several ECU numbers in chapt
 - **New, short, for the wrist section ("Why the ulnar extensor's leverage changes as the forearm turns"):** the tendon lies in a groove on the back of the ulnar head beside the styloid, held by its own sheath, and the ulna does not turn with the hand. Measured in cadaver arms, its sideways leverage is larger with the palm down (28 mm) than with it up (21 mm) (Loren 1996); in the model it is the other way round (16.5 against 19.4 mm), a disagreement the model has not yet fixed.
 - **Glossary** (check `glossary/` first): **subsheath:** the tendon's own fibrous tunnel under the extensor retinaculum, fixed to the ulna; **fibro-osseous groove:** a groove in bone roofed by fibrous tissue that holds a tendon.
 - **`muscle/whole-arm-1d.md`, the held kilogram's quotes** (`atlas_shoulder.rs`, re-pinned): rigid tendons 0.39° largest stray, 0.06° at the end, fibre work 8.85 J, gained 7.99 J (were 0.41°, 0.05°, 8.88, 8.01), clavicular deltoid 0.51; stretching tendons 9.31 and 8.44 J (were 9.32, 8.45). The slack-length reckoning's run now ends 11.6° off in wrist deviation (was 12.5°, strayed 15.0°).
+
+## From vessels round 5 and nerves round 4 (`reports/neurovascular-volume-2.md`)
+
+- **No chapter number moves:** no chapter quotes the veins or the nerves' ground yet, and the default curl does not
+  read them.
+- **For R18b's proposed section "Veins and collapse":**
+  - the vein pushes back on the walls that close on it, with at most its venous pressure and a few mmHg; in the model
+    that push hardly moves the walls (it opens a squeezed brachial vein by a few hundredths of a per cent);
+  - a contracting biceps does not squeeze the brachial veins much, because they lie beside the muscles, in the groove
+    along the medial septum, not inside them; the pressure measured inside biceps (30–42 mmHg, `vedsted2006`) is
+    not what presses on them;
+  - **a lesson in reading a model** (update of round 1's): the stress a model computes at a surface it does not
+    resolve need not get better with finer cubes. Against an exact solution for a tube, the recovered pressure on a
+    free channel wall converges only when the surface's own nodes are free to move; with them tied to the cubes
+    inside, as the arm's are for robustness, it stays at about 40 % of the load however fine the cubes. So the model
+    reads a vein's pressure from the contact itself, not from the wall's stress.
+- **For the nerve section ("A cable that slides"):**
+  - a nerve slides in the tissue that wraps it: the septa and the neurovascular sheath in the upper arm, the two heads
+    of pronator teres for the median nerve, the spiral groove under triceps for the radial nerve; not on the belly of
+    a muscle beside it (the median nerve slides independently of biceps, `buenogracia2022`);
+  - Mihata's dissected specimens had the septal part of the ulnar nerve exposed; modelled so, the cubital segment
+    strains 6.3 % for 0–90° of flexion, below the measured 9.3 ± 2.6 % (the model's cadaver bed is calibrated on
+    embalmed arms).
+- **Glossary** (check first): **tied node** (a lattice corner outside the body that follows the cubes inside it
+  instead of moving freely).
