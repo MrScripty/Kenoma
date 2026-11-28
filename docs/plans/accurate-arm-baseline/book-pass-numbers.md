@@ -1287,5 +1287,6 @@ These apply on top of the items "From joint round 14".
   - the weight-curl chapter (`weight_curl_gives_the_numbers_its_chapter_quotes`): the too-fast 8.5 kg curl falls **2.2 N·m** short (quoted 2.3);
   - the grip chapter (`grip_strength_against_measurement_and_the_flexed_wrist`): strongest **377 N**, at 40° of wrist flexion **287 N** (quoted 379 and 285);
   - the anatomy chapter (`the_tendons_and_forces_the_anatomy_chapter_singles_out`): the medial head of triceps' tendon is **25.1 mm** (25.05; quoted 25.0);
-  - the six-freedoms chapter (`six_freedoms_lab_reproduces_the_worked_example`): elbow centre to wrist centre is **254.8 mm** (quoted 254.3).
+  - the six-freedoms chapter (`six_freedoms_lab_reproduces_the_worked_example`): elbow centre to wrist centre is **254.8 mm** (quoted 254.3);
+  - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`, on top of bone round 4's numbers): the forearm's largest shaft strain is **780 µε** (780.4; quoted 772), the hand moves 8.62 mm (8.6) and the forearm turns 1.45° (1.42). Re-measure the soft and stiff wall sets with it.
 - **No longer failing:** `grasp_reproduces_the_worked_example` (joint round 13's item) passes on this round's hand.

@@ -1892,7 +1892,7 @@ On `worktree-agent-a0697ca625ffd7311` (base `300a4d70`, joint round 14 merged; `
 - **Found:** the atlas's DRUJ is open, 2.40 mm bone to bone against 0.12–0.28 mm in the CT. The atlas ulnar head sits 3.8 mm ulnar of the CT heads on the registered radius. Not changed.
 - **Records:** the `lamas2023` (osteotomised control, across the joint) and `weber2023` (30° pronation, 5 kg; read full) condition corrections are applied.
 - **Checks:**
-  - workspace 27 failing after two whole-arm quote re-pins: the base's 21 (grasp now passes), the 2 model checks above, and 4 chapter numbers;
+  - workspace 27 failing after two whole-arm quote re-pins: the base's 20 (grasp now passes; bone bending re-measured by bone round 4), the 2 model checks above, and 5 chapter numbers (bone bending among them);
   - clippy clean; book built; labcheck 109, 0 failed;
   - `arm_builder --check` and `joint_reseat.py --check` pass.
 - **Book items:** `book-pass-numbers.md`, "From joint round 15".
