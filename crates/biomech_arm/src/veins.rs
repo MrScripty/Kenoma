@@ -78,7 +78,7 @@ use crate::tissue_arm::TissueArm;
 use crate::tissue_stress::{BodyStress, RECORDED};
 
 mod walls;
-pub use walls::{WallReader, WallReading, WallStation};
+pub use walls::{carrying_bone, held_pressure, held_vein, WallReader, WallReading, WallStation};
 
 /// The repaired vessels' centrelines and stations.
 pub const VESSEL_CENTRELINES_JSON: &str =
