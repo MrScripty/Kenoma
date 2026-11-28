@@ -40,6 +40,8 @@
 
 **Carpal bones** — the eight small bones of the wrist.
 
+**Channel (of a vein)** — the space the tissue arm keeps for a deep vein: its lumen and a sheath of loose tissue round it. The faces of the bodies that border it are its walls.
+
 **Clavicle** — the collar bone: the long bone across the top of the chest from the breastbone to the shoulder.
 
 **Collapse** — of a vein: the inward buckling and flattening of its wall when the pressure outside it exceeds the pressure inside.
@@ -122,6 +124,10 @@
 
 **Grip law** — in the model, the rule that sets the hand's squeeze from the planned load: the margin times the load across the squeeze over twice the wrap factor times the friction coefficient, plus half the load along the squeeze.
 
+**Ground (of a nerve's bed)** — what a nerve's bed grips the nerve against: the bones, or the tissue the nerve is embedded in.
+
+**Ground offset** — how far a nerve's ground at one point has moved along the nerve, measured from where the bones alone would carry it.
+
 **Guyon's canal** — the passage beside the pisiform through which the ulnar nerve passes the wrist.
 
 **Head of the humerus** — the nearly hemispherical top of the humerus, which turns against the glenoid cavity.
@@ -139,6 +145,8 @@
 **Joint capsule** — the sleeve of fibrous tissue round a joint; at the shoulder it is thickened into the glenohumeral ligaments and pulls only near the ends of the range.
 
 **Judged value** — a number in a model chosen where no measurement says, with the reason given.
+
+**Lamé's solution** — the exact stresses in a thick round tube pressed inside or out; on a surface nothing presses, the push is nil.
 
 **Lateral epicondyle** — the projection on the outer side of the lower end of the humerus, where most of the muscles that straighten the wrist and fingers start.
 
@@ -269,6 +277,8 @@
 **Teres major** — a thick muscle from the lower corner of the scapula to the humerus below the lesser tubercle, which draws a raised arm down and back.
 
 **Teres minor** — a muscle from the outer border of the scapula to the lowest part of the greater tubercle, which turns the arm outward.
+
+**Tied node** — a corner of a cube that the body's surface cuts and that belongs to no whole cube; in the arm it follows the whole cubes beside it instead of moving freely.
 
 **Tissue arm** — the arm in which some muscles are bodies of tissue, on the line model's skeleton, with the other muscles as lines beside them.
 
