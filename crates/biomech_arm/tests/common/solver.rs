@@ -302,8 +302,15 @@ pub fn staged_forearm(definition: TissueDefinition) -> Result<TissueDefinition, 
     if wanted.is_empty() || wanted == "none" {
         return Ok(definition);
     }
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../models/arm/tissue-forearm.json");
+    // `TISSUE_FOREARM_JSON` names another staged file (round 20: an earlier
+    // build of it, for a like-for-like measurement).
+    let path = std::env::var("TISSUE_FOREARM_JSON").map_or_else(
+        |_| {
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../models/arm/tissue-forearm.json")
+        },
+        std::path::PathBuf::from,
+    );
     let text =
         std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
     let staged = biomech_arm::tissue_definition::StagedBodies::from_json(&text)?;
@@ -313,7 +320,59 @@ pub fn staged_forearm(definition: TissueDefinition) -> Result<TissueDefinition, 
         wanted.split(',').map(str::trim).collect()
     };
     println!("staged forearm bodies: {}", names.join(", "));
-    Ok(definition.with_staged(&staged, &names)?)
+    let mut definition = definition.with_staged(&staged, &names)?;
+    // Lane T, round 20 (a diagnosis, not a model): `TISSUE_ORIGIN_PATCH=
+    // x,y,z,r` (millimetres, the atlas pose) keeps of each staged body's
+    // origin only the vertices within `r` of the point, to see how the
+    // origin's extent sets the body's elbow moment.
+    let patch: Vec<f64> = std::env::var("TISSUE_ORIGIN_PATCH")
+        .ok()
+        .map(|text| {
+            text.split(',')
+                .filter_map(|a| a.trim().parse().ok())
+                .collect()
+        })
+        .unwrap_or_default();
+    // Lane T, round 20 (diagnoses of the staged body's cost):
+    // `TISSUE_FOREARM_CUBES=arm` builds the staged bodies on the arm's
+    // cubes, not their own; `TISSUE_FOREARM_LAWS=none` leaves their pairs
+    // in contact, without the table's interface laws.
+    if std::env::var("TISSUE_FOREARM_CUBES").as_deref() == Ok("arm") {
+        for muscle in definition
+            .muscles
+            .iter_mut()
+            .filter(|m| names.contains(&m.name.as_str()))
+        {
+            muscle.cube_edge = None;
+        }
+        println!("staged bodies on the arm's cubes");
+    }
+    if std::env::var("TISSUE_FOREARM_LAWS").as_deref() == Ok("none") {
+        definition.interfaces.clear();
+        println!("staged pairs in contact, without their interface laws");
+    }
+    if let [x, y, z, r] = patch[..] {
+        let centre = nalgebra::Vector3::new(x, y, z) * 1e-3;
+        for muscle in definition
+            .muscles
+            .iter_mut()
+            .filter(|m| names.contains(&m.name.as_str()))
+        {
+            let vertices = &muscle.surface.vertices;
+            let before = muscle.origin.vertices.len();
+            muscle.origin.vertices.retain(|&v| {
+                vertices.get(v as usize).is_some_and(|p| {
+                    (nalgebra::Vector3::new(p[0], p[1], p[2]) - centre).norm() <= r * 1e-3
+                })
+            });
+            println!(
+                "{}: origin kept within {r} mm of ({x}, {y}, {z}) mm: {} of {before} vertices",
+                muscle.name,
+                muscle.origin.vertices.len()
+            );
+        }
+    }
+    Ok(definition)
 }
 
 /// The floor of each node's share of the force tolerance under

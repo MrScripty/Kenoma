@@ -580,6 +580,7 @@ fn muscle_definition(
         fascia: None,
         tendon_line: None,
         cube_edge: None,
+        origin_tendon: None,
     })
 }
 
@@ -746,7 +747,7 @@ fn ulna_axis(atlas: &Atlas) -> Result<Vector3<f64>, BuildError> {
 /// frame whose proximal–distal axis runs through the centres of rings
 /// digitised on the shaft; this line through the bone's ends is taken for
 /// it.
-fn humerus_axis(atlas: &Atlas) -> Result<Vector3<f64>, BuildError> {
+pub(crate) fn humerus_axis(atlas: &Atlas) -> Result<Vector3<f64>, BuildError> {
     let middle =
         0.5 * (atlas.landmark("lateral_epicondyle")? + atlas.landmark("medial_epicondyle")?);
     (atlas.landmark("humeral_head_centre")? - middle)
@@ -1008,7 +1009,9 @@ pub(crate) fn as_written(mesh: &TriangleMesh, owner: &str) -> Result<TriangleMes
 }
 
 /// The largest connected part of a surface, as a mesh of its own.
-pub(crate) fn main_part(surface: &Surface) -> Result<TriangleMesh, biomech::geometry::mesh::MeshError> {
+pub(crate) fn main_part(
+    surface: &Surface,
+) -> Result<TriangleMesh, biomech::geometry::mesh::MeshError> {
     let mesh = &surface.mesh;
     let mut renumbered = vec![u32::MAX; mesh.vertices().len()];
     let mut vertices = Vec::new();

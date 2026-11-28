@@ -1061,6 +1061,97 @@ fn measure_a_body_whose_tendon_runs_on_as_a_line() -> TestResult {
     Ok(())
 }
 
+/// Lane T, round 20: ECRB's staged body turns the elbow as three cadaver
+/// arms did. `ettema1998` (Table 2; three embalmed arms, sex and age not
+/// given; each muscle replaced by a string from origin to insertion, the
+/// moment arm the slope of its length against the elbow angle, flexion
+/// positive) measured ECRB's elbow moment arm at the printed angles 70, 95
+/// and 120 degrees. Methods 2.1 defines the angle as the included angle,
+/// full extension about 180 degrees, so they are 110, 85 and 60 degrees of
+/// flexion (judgement: Methods 2.2 calls the range "70-120 deg elbow
+/// flexion"; read that way the three arms still flex, from 0.7 to 19.7 mm,
+/// and the ranges at 60 and 110 degrees trade places). The body alone, half
+/// active, its moment over its tendon's tension, must lie within the three
+/// arms' range at each angle: 0.7 to 13.9 mm at 60, 1.3 to 17.0 mm at 85,
+/// 3.4 to 19.7 mm at 110 degrees. Run with
+/// `cargo measure -p biomech_arm --test tissue_muscles -- --ignored --nocapture ettema`.
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do() -> TestResult {
+    let name = "extensor_carpi_radialis_brevis";
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../models/arm/tissue-forearm.json");
+    let staged =
+        biomech_arm::tissue_definition::StagedBodies::from_json(&std::fs::read_to_string(&path)?)?;
+    let tissue = TissueDefinition::atlas()?.with_staged(&staged, &[name])?;
+    let table = common::measurements("a_ettema1998_table2_elbow_forearm_moment_arms.csv")?;
+    let angles = [60.0, 85.0, 110.0];
+    let mut ranges = Vec::new();
+    for flexion in angles {
+        let printed = 180.0 - flexion;
+        let values: Vec<f64> = table
+            .iter()
+            .filter(|row| {
+                row.get("abbreviation").map(String::as_str) == Some("ECRB")
+                    && row.get("motion").map(String::as_str) == Some("elbow flexion-extension")
+                    && row
+                        .get("joint_angle_orig")
+                        .and_then(|a| a.parse::<f64>().ok())
+                        == Some(printed)
+            })
+            .map(|row| common::number(row, "moment_arm_m"))
+            .collect::<Result<_, _>>()?;
+        assert_eq!(
+            values.len(),
+            3,
+            "three arms at {printed} degrees: {values:?}"
+        );
+        ranges.push(
+            values
+                .iter()
+                .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), v| {
+                    (low.min(*v), high.max(*v))
+                }),
+        );
+    }
+    let mut found = Vec::new();
+    measure(
+        &tissue,
+        name,
+        0.008,
+        &angles,
+        &[RESTING, 0.5],
+        |_, _, case, load| {
+            if case.activation > 0.4 {
+                let tension = load.bodies[0].tendons.first().map_or(0.0, |t| t.tension);
+                found.push((case.angle, load.joint_forces[0], tension));
+            }
+        },
+    )?;
+    let mut failures = Vec::new();
+    for ((angle, moment, tension), (low, high)) in found.iter().zip(&ranges) {
+        let lever = moment / tension.max(1e-9);
+        println!(
+            "ECRB at {angle:.0} degrees, half active: {moment:+.3} N·m at {tension:.1} N, lever \
+             {:+.1} mm; the three arms {:.1} to {:.1} mm",
+            lever * 1e3,
+            low * 1e3,
+            high * 1e3
+        );
+        if !(*low..=*high).contains(&lever) {
+            failures.push(format!(
+                "{angle:.0} degrees: {:+.1} mm outside {:.1} to {:.1} mm",
+                lever * 1e3,
+                low * 1e3,
+                high * 1e3
+            ));
+        }
+    }
+    assert_eq!(found.len(), angles.len(), "a case was not measured");
+    assert!(failures.is_empty(), "{}", failures.join("; "));
+    Ok(())
+}
+
 /// The measurement behind acceptance claim A7; see the top of the file for
 /// how to run it. Each muscle is measured alone at two lattice spacings, in
 /// the atlas pose and at 50° and 90° of elbow flexion, at three activations.
@@ -2750,7 +2841,15 @@ fn turning_report(
         nodes.iter().map(|&n| x[n]).sum::<Vector3<f64>>() / nodes.len().max(1) as f64
     };
     let square = |v: Vector3<f64>| v - u * v.dot(&u);
-    let e_s = square(centroid(&insertion) - on_axis)
+    // Lane T, round 20: a body whose tendon runs on as a line has no bound
+    // insertion; the forearm's direction is then toward the line's first
+    // point (where the tendon line meets the line muscle's path).
+    let tendon = load.bodies[0].tendons.first().copied();
+    let toward = match (insertion.is_empty(), tendon) {
+        (true, Some(t)) => t.end - t.direction * t.span,
+        _ => centroid(&insertion),
+    };
+    let e_s = square(toward - on_axis)
         .try_normalize(1e-12)
         .ok_or("insertion on the axis")?;
     let e_n = u.cross(&e_s);
@@ -2805,6 +2904,116 @@ fn turning_report(
         insertion.len(),
     )?;
     let mut forearm_moment = m_ins;
+    // The tendon line: its pull on the forearm at its first point, toward
+    // the body's cut end, and the moment of that pull about the axis (the
+    // path beyond pulls only the forearm and the hand, which turn together
+    // in these measurements, so its own forces add no moment).
+    if let Some(t) = tendon {
+        let anchor = t.end - t.direction * t.span;
+        let pull = t.direction * t.tension;
+        let m_t = moment(&anchor, &pull);
+        forearm_moment += m_t;
+        let (sa, na, wa) = frame(&anchor);
+        let (se, ne, we) = frame(&t.end);
+        writeln!(
+            text,
+            "TURN {tag} | tendon line {:.1} N, {:.1} mm long ({:.1} mm from its end to its first \
+             point) | first point ({sa:.1}, {na:.1}, {wa:.1}) mm, end ({se:.1}, {ne:.1}, {we:.1}) \
+             mm | direction (s, n, w) ({:+.3}, {:+.3}, {:+.3}) | moment on the forearm {m_t:+.3} \
+             N·m, lever {:+.1} mm |",
+            t.tension,
+            1e3 * t.length,
+            1e3 * t.span,
+            t.direction.dot(&e_s),
+            t.direction.dot(&e_n),
+            t.direction.dot(&u),
+            1e3 * m_t / t.tension.max(1e-12),
+        )?;
+    }
+    // Lane T, round 20: `TISSUE_NODE` (the body's own numbering) describes
+    // a node: where it lies, the cubes it is a corner of, its share in a
+    // tendon line's end.
+    if let Ok(Ok(node)) = std::env::var("TISSUE_NODE").map(|text| text.parse::<usize>()) {
+        if let (Some(p), Some(touch)) = (x.get(node), body.touch.as_ref()) {
+            let (sn, nn, wn) = frame(p);
+            let cubes: Vec<String> = touch
+                .lattice
+                .cells()
+                .iter()
+                .enumerate()
+                .filter(|(_, cell)| cell.nodes.contains(&node))
+                .map(|(index, cell)| format!("{:.2} {:?}", cell.fill, info.regions[index]))
+                .collect();
+            let shares: Vec<String> = bodies
+                .tissue
+                .tendon_lines()
+                .filter(|line| line.body == 0)
+                .filter_map(|line| line.node_shares(&touch.lattice).ok())
+                .map(|shares| {
+                    shares
+                        .iter()
+                        .find(|(n, _)| *n == node)
+                        .map_or("none".into(), |(_, share)| format!("{share:.4}"))
+                })
+                .collect();
+            writeln!(
+                text,
+                "TURN {tag} | node {node} at ({sn:.1}, {nn:.1}, {wn:.1}) mm, station {}, corner of \
+                 {} cubes (fill, region: {}), share in the tendon lines' ends {}, residual \
+                 material force {:.4} N |",
+                info.station_of_node[node],
+                cubes.len(),
+                cubes.join("; "),
+                shares.join(", "),
+                forces.solid[node].norm(),
+            )?;
+        }
+    }
+    // Lane T, round 20: a tendon of origin pulls the humerus at its place,
+    // toward the body (its moment on the humerus; the forearm takes minus
+    // it, less the contact with the humerus, by the body's balance).
+    if let Some(t) = load.bodies[0].tendons.get(1) {
+        let place = t.end - t.direction * t.span;
+        let m_o = moment(&place, &(t.direction * t.tension));
+        let (sp, np, wp) = frame(&place);
+        let (se, ne, we) = frame(&t.end);
+        writeln!(
+            text,
+            "TURN {tag} | tendon of origin {:.1} N, {:.1} mm from its place to its end | place \
+             ({sp:.1}, {np:.1}, {wp:.1}) mm, end ({se:.1}, {ne:.1}, {we:.1}) mm | direction (s, n, \
+             w) ({:+.3}, {:+.3}, {:+.3}) | moment on the humerus {m_o:+.3} N·m, lever {:+.1} mm |",
+            t.tension,
+            1e3 * t.span,
+            t.direction.dot(&e_s),
+            t.direction.dot(&e_n),
+            t.direction.dot(&u),
+            1e3 * m_o / t.tension.max(1e-12),
+        )?;
+    }
+    // The origin: what the bound nodes pull the humerus with, and the
+    // moment of that pull about the axis (by the body's balance the forearm
+    // takes minus the moment of everything the body does to the humerus).
+    if !origin.is_empty() {
+        let (mut f_org, mut m_org) = (Vector3::zeros(), 0.0);
+        for &n in &origin {
+            let on_bone = applied[n] - solid[n];
+            f_org += on_bone;
+            m_org += moment(&x[n], &on_bone);
+        }
+        let (so, no, wo) = frame(&centroid(&origin));
+        writeln!(
+            text,
+            "TURN {tag} | origin binding on the humerus {:.1} N, (s, n, w) components ({:+.2}, \
+             {:+.2}, {:+.2}), moment {m_org:+.3} N·m, lever {:+.1} mm; its {} bound nodes' centre \
+             at ({so:.1}, {no:.1}, {wo:.1}) mm |",
+            f_org.norm(),
+            f_org.dot(&e_s) / f_org.norm().max(1e-12),
+            f_org.dot(&e_n) / f_org.norm().max(1e-12),
+            f_org.dot(&u) / f_org.norm().max(1e-12),
+            1e3 * m_org / f_org.norm().max(1e-12),
+            origin.len(),
+        )?;
+    }
     for (bone, list) in forces.obstacles.iter().enumerate() {
         let (mut total, mut m, mut weighted, mut weight, mut count) =
             (Vector3::zeros(), 0.0, Vector3::zeros(), 0.0, 0);
@@ -3030,7 +3239,10 @@ fn turning_report(
         )?;
     }
     // The bound origin, up the humerus.
-    if let Some(e_h) = square(centroid(&origin) - on_axis).try_normalize(1e-12) {
+    if let (false, Some(e_h)) = (
+        origin.is_empty(),
+        square(centroid(&origin) - on_axis).try_normalize(1e-12),
+    ) {
         let heights: Vec<f64> = origin
             .iter()
             .map(|&n| 1e3 * (x[n] - on_axis).dot(&e_h))
