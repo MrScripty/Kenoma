@@ -118,4 +118,4 @@ There is no measurement to compare here: the laboratory compares three numerical
 - The barrier $-(d-\hat d)^2\ln(d/\hat d)$ is infinite at touching, switches on with no jump in force or stiffness, always pushes and is convex. A search whose steps stop short of the time of impact never crosses a surface.
 - The barrier holds touching surfaces between 0 and $\hat d$ apart, gives no guarantee for lagged friction, and needs a reformulation to converge under refinement. It belongs to contacts that open and close.
 
-**Next:** the interfaces so far are surfaces. Fascia is a sheet, thinner than a lattice cell, that only pulls; the next chapter of this part gives it a law of its own.
+**Next:** the interfaces so far are surfaces. Fascia is a sheet, thinner than a lattice cell, that only pulls; [Sheets that only pull](membranes.md) gives it a law of its own.
