@@ -1,0 +1,10 @@
+pair,layer,mean_diff,sd_diff,n
+CT-US,skin,0.211,0.38,216
+CT-US,fat,1.054,3.411,216
+CT-US,muscle,3.209,5.895,216
+MR-US,skin,0.367,0.551,215
+MR-US,fat,1.617,3.566,215
+MR-US,muscle,3.158,6.256,215
+CT-MR,skin,-0.155,0.543,215
+CT-MR,fat,-0.562,1.447,215
+CT-MR,muscle,0.065,2.472,215

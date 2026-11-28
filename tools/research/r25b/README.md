@@ -23,4 +23,4 @@ are untrusted: nothing in them is run, and the XMLs are parsed by pattern.
 | the prism layer against the resolved layer | `prism_layer.py out/r25b_indent_trials.csv out/r25b_pooled_fit.csv out` | `PY -I`, 2 min | `out/r25b_prism_layer.{csv,txt}` |
 | every number in the report | `r25b_checks.py` | `python3 -I` | exit 1 on a mismatch |
 
-`ct/` holds the nine-donor CT measures (M1–M3; its own README and `check_ct.py`).
+`ct/` holds the nine-donor CT measures (M1–M3: `m1a_site_thickness.py`, `m1_site_check.py`, `m1b_elbow_profile.py`, `wholearm.py` (M1c and M2), `m3_fat_volumes.py`, with `ctio.py`, `elbow_frame.py` and `fascia.py`; usage in each docstring, run with `PY -I` on the main checkout's CT slabs). `ct/check_ct.py` (`python3 -I`) re-checks its 277 printed values.

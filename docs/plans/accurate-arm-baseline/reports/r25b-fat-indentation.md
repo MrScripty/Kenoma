@@ -38,7 +38,11 @@ R25b was asked to fetch and process the trials, derive the prism layer's constan
    - one prism through the fat matches the resolved layer within 3.4 % at 0.25 mm in-plane spacing under the probe, and within 10.4 % at 1 mm;
    - at the solver-like spacing of the probe's half-width (4–7.5 mm) its fat compliance is 10–21 % too low, and it would need μ × 0.65–0.86 to match. **T-F3 therefore needs the layer refined to 1 mm or finer under the probe** (F0's local refinement), not a softer μ;
    - neo-Hookean, not linear: at the trials' median peak fat strains (0.11–0.18) the neo-Hookean secant is 1.21–1.38 times the linear one, so a neo-Hookean layer fitted over the same force range would need about 4.8–5.5 kPa. T-F3 should do that final fit in the solver's own law.
-8. **M1–M3 on nine donors**: see section 5 (TO FILL from the helper).
+8. **M1–M3 on the nine cadaver arms** (4 F / 5 M, 39–65 y, BMI 19–25). These were done on the CT slabs already on disk, because R24b's whole-arm volumes had not arrived:
+   - fat by site (the archive's manual reads): upper arm 11.0 mm on CT and 9.1 mm on ultrasound; forearm 4.3 and 4.1 mm;
+   - the elbow profile: the fat thins to 0.38 mm over the olecranon (0.0–1.5 mm by donor) but not over the medial epicondyle (5.4 mm). The lateral side cannot be measured (sensor incisions);
+   - the filler over the shaft: 0.048 of the subfascial section (0.015–0.086 by method), against the volume's 0.062;
+   - the three fat pads: 3.23 ± 0.65 cm³ against the volume's 3.42 cm³. The cubital fossa fat is 2.9–4.1 cm³ (judged envelope). The volume's 19.7 cm³ `elbow_fat` label has no like-for-like measure.
 9. **Rounding errors fixed**: R14e's 18 N is 17.45 N; R14h's 78 and 1,560 MPa are 76 and 1,532 MPa. **No model value used either.**
 
 ## 1. Data and use terms
@@ -190,7 +194,154 @@ The fat's in-plane role in the curl is unaffected: at 6.68 kPa its membrane stif
 
 ## 5. Fat on the nine MULTIS cadaver arms (M1–M3)
 
-TO FILL.
+**Data.** The whole-arm CT and MRI that round R24b is downloading (`multis-ct-full/`, `multis-mri-full/`) were **absent** at the start and at the end of this round, so the round did not wait for them. The measures use what was already on disk:
+- each donor's elbow CT slab (200 contiguous 0.6 mm slices: donors 005–007 from earlier rounds, 004 and 008–012 from R24b);
+- every 8th slice (4.8 mm) of each whole-arm CT (bone round 2);
+- the archive's manual thickness reads fetched here (section 1).
+
+The round's helper did this work. The scripts and outputs are in `tools/research/r25b/ct/`, and `ct/check_ct.py` re-checks 277 reported values (all agree). The check images (`/tmp/r25b-ct/`) are not committed.
+
+**Donors** (`schimmoeller2020`; age, sex and BMI from each configuration file):
+
+| Donor | Age (y) | Sex | BMI |
+|---|---|---|---|
+| 004 | 56 | F | 23.8 |
+| 005 | 65 | M | 24.0 |
+| 006 | 55 | M | 24.4 |
+| 007 | 55 | F | 24.9 |
+| 008 | 62 | F | 20.9 |
+| 009 | 44 | M | 19.2 |
+| 010 | 44 | F | 21.4 |
+| 011 | 46 | M | 25.0 |
+| 012 | 39 | M | 23.1 |
+
+All are fresh-frozen right arms, straight in the neutral fixture and lying on the back, so the posterior soft tissue is flattened.
+
+**Windows and landmarks** (judged unless stated):
+- **CT windows:** fat −190 to −30 HU, muscle 0 to 100 HU, bone above 200 HU (closed with a 2.5 mm disk and filled, so marrow counts as bone).
+- **Deep fascia:** taken as the edge of the muscle compartment's envelope. Tissue above −30 HU is opened by 2 mm, kept if over 2 cm², closed by 4 mm and filled, and the outer 1.3 mm of skin is removed.
+  - This replaces R25a's "first fat run" rule, which stopped at the first septum. Donor 007's fat is heavily septated, so R25a's 6.4 mm for 007 was an under-read (the archive's CT read is 13.2 mm).
+- **Elbow level:** the slice where the humerus is widest (the epicondylar width, 53–73 mm).
+- **Position along the humerus:** a fraction from 0 (head centre) to 1 (epicondylar level); the length is 230–324 mm.
+
+### 5.1 M1: subcutaneous fat by site (measured: the MULTIS analysts' manual reads)
+
+| Modality (24 sites × 9 donors) | Upper arm fat, mean ± SD over donors (mm) | Forearm fat (mm) | Skin (mm) |
+|---|---|---|---|
+| Ultrasound (probe on the skin) | 9.14 ± 3.13 | 4.05 ± 1.40 | 1.09 |
+| CT | 11.00 ± 3.74 | 4.30 ± 1.44 | 1.30 |
+| MR | 11.57 ± 3.61 | 4.81 ± 1.69 | 1.46 |
+
+- **Paired differences** (n 215–216): fat CT − US +1.05 mm (SD 3.41), MR − US +1.62 (3.57), CT − MR −0.56 (1.45). The ultrasound reads lowest against CT at the posterior upper arm (distal posterior +5.1 mm), as a probe compressing the fat would (judged).
+- **Donors' means on CT** (upper arm / forearm, mm):
+
+  | Donor | Upper arm | Forearm |
+  |---|---|---|
+  | 004 | 16.6 | 6.1 |
+  | 005 | 13.0 | 5.6 |
+  | 006 | 8.7 | 5.1 |
+  | 007 | 13.2 | 4.1 |
+  | 008 | 10.4 | 3.1 |
+  | 009 | 5.0 | 1.6 |
+  | 010 | 15.1 | 5.3 |
+  | 011 | 8.7 | 3.3 |
+  | 012 | 8.2 | 4.5 |
+
+  Per site and modality: `ct/out/m1_site_thickness.csv`, `m1_site_summary.csv`.
+- **The automatic CT method against the manual CT reads** at the archive's probe positions: −0.46 ± 2.17 mm, r 0.93, n 176. Another 40 sites, mostly posterior where the arm lay flattened, were excluded because the probe point was over 5 mm from the CT outline.
+
+### 5.2 M1: the elbow fat profile (T-F2; measured with the automatic method)
+
+Rays every 5°, levels every 3 mm over ±39 mm of the epicondylar level. The lateral 120° sector is left out: every donor's lateral elbow carries sensor incisions, flaps or a sensor post, so **the lateral epicondyle cannot be measured**. Fat thinner than about 1 mm reads 0.
+
+| Donor | Mean over ±39 mm | At the elbow level | Thinnest level (mm from it) | Over the olecranon | Medial epicondyle | Cubital fossa (anterior) |
+|---|---|---|---|---|---|---|
+| 004 | 8.3 | 6.7 | 6.3 (−6) | 0.8 | 9.0 | 6.0 |
+| 005 | 6.4 | 5.3 | 4.3 (−39) | 0.1 | 6.8 | 5.0 |
+| 006 | 4.0 | 2.4 | 2.0 (−12) | 0.1 | 2.9 | 2.6 |
+| 007 | 6.4 | 7.1 | 3.1 (−12) | 0.0 | 5.3 | 8.7 |
+| 008 | 5.8 | 5.0 | 3.4 (−21) | 0.1 | 8.1 | 6.2 |
+| 009 | 2.0 | 1.0 | 0.2 (−12) | 0.1 | 2.3 | 0.5 |
+| 010 | 9.6 | 7.5 | 5.8 (−6) | 1.5 | 9.1 | 9.5 |
+| 011 | 3.7 | 3.4 | 1.4 (−12) | 0.7 | 2.4 | 3.1 |
+| 012 | 3.0 | 1.8 | 1.5 (−3) | 0.0 | 2.3 | 2.3 |
+
+(All values in mm.)
+
+- **Cohort means:** over the olecranon 0.38 mm, over the medial epicondyle 5.4 mm, at the cubital fossa 4.9 mm. The thinnest level is on average 0.25 of the donor's upper-arm mean.
+- **For T-F2 (the shape target):**
+  - the fat thins to nothing over the olecranon in every donor (0.0–1.5 mm), but not over the medial epicondyle (2.3–9.1 mm);
+  - the volume's interpolated elbow fat should be replaced by this profile, scaled by each donor's upper-arm mean as R25a's T-F2 says.
+- **Caveats:**
+  - the anterior value can include the cubital fossa's own fat, because the deep fascia that roofs the fossa is not visible on CT;
+  - opening by 1.5 mm instead of 2 mm moves the profile by −0.29 mm on average (at most 0.52);
+  - R25a's rule reads 0.74 mm thinner.
+
+  Per level and direction: `ct/out/m1_elbow_profile.csv`.
+- **Whole arm** (every 4.8 mm):
+  - the upper-arm mean (fractions 0.25–0.85) agrees with the manual CT reads (ratio 1.00 on average, 0.67–1.26 by donor);
+  - the forearm 40–150 mm below the elbow reads 0.3–5.8 mm.
+
+### 5.3 M2: the filler by level (T-I1; derived from CT windows)
+
+M2 measures the share of the subfascial section that is neither muscle nor bone, in three versions:
+- **best estimate** (judged): fat + gas + half the −30 to 0 HU pixels + the 100–200 HU pixels more than 1 mm from bone;
+- **strict:** every non-muscle, non-bone pixel;
+- **loose:** fat and gas only.
+
+Means over the nine donors:
+
+| Level (humerus fraction) | Best estimate | Strict | Loose |
+|---|---|---|---|
+| 0.25 | 0.072 | 0.103 | 0.043 |
+| 0.36 | 0.055 | 0.086 | 0.030 |
+| 0.50 | 0.052 | 0.083 | 0.026 |
+| 0.63 | 0.046 | 0.075 | 0.020 |
+| 0.75 | 0.042 | 0.070 | 0.015 |
+| 0.82 | 0.046 | 0.075 | 0.015 |
+| 0.90 | 0.057 | 0.090 | 0.019 |
+| 0.95 | 0.127 | 0.163 | 0.072 |
+| 1.00 | 0.058 | 0.099 | 0.032 |
+
+- **Over the shaft (0.36–0.82): 0.048 against the volume's 0.062** (R14f's range is 0.043–0.081).
+- **Per donor** over the shaft: 0.024–0.091 (004 .049, 005 .052, 006 .036, 007 .091, 008 .044, 009 .035, 010 .061, 011 .024, 012 .044).
+- The SD of the best estimate is about 0.02. At 0.95 it is 0.039: that is the supracondylar level, where the fossa fat begins.
+- **Uncertainty:**
+  - partial volume dominates: strict and loose differ 3–5 times;
+  - vessels and nerves fall in the muscle window;
+  - one sensor plug was missed (009 at 0.90);
+  - the slices are axial, and the humerus is tilted 7–17° to them.
+- **Reading (judged):** the volume's 6.2 % lies inside the measured spread but above the nine donors' best estimate.
+- **Recommended:** keep 6.2 % (R14f's sourced value) until a better-resolved count exists. Record 0.048 (0.015–0.086 by method) as the cadaver CT measure for T-I1, not as a new default.
+
+### 5.4 M3: the fat pads and the cubital fossa fat (T-F6; semi-automatic, judged on check images)
+
+How the regions were contoured:
+- **Fat pads:** the fat connected to seeds in the fossae (seeds within 3 mm of bone, between the pillars), within 10 mm of bone (the fossa-to-capsule depth, `yamamoto2026`), from 10 mm above to 45 mm below the elbow level.
+- **Cubital fossa fat:** the subfascial fat in front of the epicondylar line at fractions 0.92–1.12, outside the pads.
+
+| Donor | Pads, total (anterior / posterior), cm³ | Cubital fossa, 4 mm / 12 mm envelope, cm³ | Posterior subcutaneous fat, same levels, cm³ |
+|---|---|---|---|
+| 004 | 2.58 (1.49 / 1.09) | 1.4 / 2.0 | 34.1 |
+| 005 | 3.20 (2.04 / 1.16) | 2.1 / 3.2 | 25.0 |
+| 006 | 2.32 (1.50 / 0.82) | 2.7 / 4.0 | 8.5 |
+| 007 | 2.66 (1.28 / 1.37) | 1.4 / 2.4 | 8.0 |
+| 008 | 4.37 (2.52 / 1.84) | 3.0 / 3.9 | 30.8 |
+| 009 | 3.48 (2.28 / 1.20) | 2.9 / 3.9 | 7.8 |
+| 010 | 3.52 (2.08 / 1.44) | 2.9 / 4.4 | 23.6 |
+| 011 | 3.16 (1.84 / 1.31) | 5.1 / 6.5 | 11.1 |
+| 012 | 3.79 (2.72 / 1.07) | 4.8 / 6.1 | 11.5 |
+
+- **Pads: 3.23 ± 0.65 cm³** (measured, semi-automatic) **against the volume's 3.42 cm³** (derived): the volume's pads are within 6 % of the nine donors' mean.
+  - With a 7 or 13 mm reach the mean is 3.19 or 3.25 cm³.
+  - The sagittal check images show the pads sitting in the fossae.
+  - The split of the anterior pad into coronoid and radial parts is judged (`ct/out/m3_fat_volumes.csv`).
+- **Cubital fossa fat: 2.9 ± 1.3 cm³** (4 mm envelope, a lower bound) **to 4.1 ± 1.5 cm³** (12 mm envelope), judged: the fascia that roofs the fossa is not visible on CT.
+- **The volume's `elbow_fat` (19.7 cm³) has no like-for-like check:**
+  - the label also holds the fat round the olecranon outside the fascia;
+  - the donors' fossa fat plus their posterior subcutaneous fat at the same levels is 9.4–35.5 cm³, but the label's posterior part is not defined by the fascia line, so this sum does not test the 19.7 cm³;
+  - the fossa fat alone, 2.9–4.1 cm³, is the measure for ST2's fossa body. It is about a fifth of the label (judged), so the design's "about 540 bricks at 4 mm" for the fossa body (R25a 3.3) should be re-estimated from it at build.
+- **Why it worked this time:** R25a's automatic try on MRI gave 0.0–0.5 cm³ per pad and was dropped. On CT the cortex separates the pads from the marrow, and seeded contours work.
 
 ## 6. The two rounding errors (task 4)
 

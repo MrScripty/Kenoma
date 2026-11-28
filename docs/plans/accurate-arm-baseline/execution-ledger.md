@@ -2057,3 +2057,31 @@ Branch `worktree-agent-acea7636c807a723a`. Research and design only; no model, s
   The whole-arm MULTIS row is marked approved (R24b).
 - **For the owner:** fat as a prism layer or a foundation; which subjects set the arm's fat stiffness.
 - **Checks:** `r25a_checks.py` 57/57; `sources.py check` ok. No Rust was changed, so the workspace tests, clippy and the builder checks were not rerun (see the report's hand-back).
+
+## 2026-11-28 — R25b (research lane): the arm's fat stiffness from MULTIS indentation; fat on nine donors; two rounding fixes
+
+Branch `worktree-agent-a41a0f3a6bd869159`. Research only; no Rust, solver or volume code changed. Report: `reports/r25b-fat-indentation.md`; scripts `tools/research/r25b/` (one helper did the CT measures in `ct/`).
+
+- **Fetched** (CC BY 4.0, use terms read again, no images, no raw force streams):
+  - MULTIS in vivo indentation trials of 100 subjects, 50.05 MB;
+  - the in vitro per-donor files of nine donors, 27.16 MB.
+
+  Manifests with sha256 are in `tools/research/r25b/`; the data sit in the main checkout's `local/research-data/multis-invivo-indent-r25b/` and `multis-invitro-r25b/`.
+- **Processing reproduces the published values:** `neumann2023` Table 1 within 1 % (LL_A fat 5 %); `neumann2019stiff`'s two means within +6.2 and +2.9 %.
+- **Fat modulus (derived):** a plane-strain layer model per trial and a pooled least-squares fit on the fat's and muscle's compliance give μ_fat **6.68 kPa** on all 95 subjects with data.
+  - Range over the judged conditions: 4.3–8.4 kPa (skin modulus, bond; 7.7 with the finite probe).
+  - Per site: 3.3–7.9 kPa.
+  - Recorded, not the default: women 6.16, men 9.25; age and BMI bands; activity; young lean men 10.0 kPa.
+  - Cadavers: 4.95 kPa.
+  - Abdominal ex vivo over the same 1 s ramp: 0.59 kPa.
+- **Prism layer (derived):** one element through the fat suffices (within 3.4 %), but only with an in-plane spacing of 1 mm or finer under the probe. At the probe's half-width the fat compliance is 10–21 % low. T-F3 should refit μ in the solver's neo-Hookean law (about 4.8–5.5 kPa expected).
+- **M1–M3 on the nine cadaver arms** (on-disk CT slabs; R24b's whole-arm volumes had not arrived):
+  - site fat: upper arm 11.0 mm on CT, 9.1 mm on ultrasound;
+  - elbow profile: 0.38 mm over the olecranon, 5.4 mm over the medial epicondyle; the lateral side cannot be measured;
+  - shaft filler: 0.048 against the volume's 0.062 (kept);
+  - pads: 3.23 ± 0.65 cm³ against 3.42 cm³;
+  - cubital fossa fat: 2.9–4.1 cm³ (the 19.7 cm³ label has no like-for-like measure).
+- **Corrections:** R14e 18 N → 17.45 N; R14h 78 / 1,560 → 76 / 1,532 MPa (reports, R14 scripts, reproducibility notes); no model value, chapter or registry entry used them.
+- **Registry:** `schimmoeller2019probe` new (abstract); notes of `neumann2019stiff`, `neumann2023` and `multis-simtk` extended.
+- **Data requests:** the two MULTIS rows marked fetched; two new studies (the arm fat's in vivo relaxation; the arm skin's modulus across the limb).
+- **Checks:** `r25b_checks.py` 164/164, `ct/check_ct.py` 277/277, `layer_indent_fe.py` self-checks, `r14e_arithmetic.py` 28/28, `r14h_arithmetic.py` 29/30 (its one mismatch is older, unrelated: R14h's −0.49 strain), `r25a_checks.py` all agree, `sources.py check` ok.

@@ -204,6 +204,14 @@ for b in blocks:
 g = [float(x) for x in re.findall(r"bulk ([\d.]+) \(", open(os.path.join(D, "out", "r25b_grid_check.txt")).read())]
 check("grid interpolation, largest error (%)", max(g) * 100, 0.68, 0.005)
 
+# --- 10. section 5 comparisons with the model volume (values from ct/out; ct/check_ct.py checks the rest)
+M3 = list(csv.DictReader(open(os.path.join(D, "ct", "out", "m3_fat_volumes.csv"))))
+pads = st.mean(float(r["pads_total_cm3"]) for r in M3)
+check("nine donors' pads, mean (cm3)", pads, 3.23, 0.005)
+check("the volume's 3.42 cm3 against the donors' mean (%)", (3.42 / pads - 1) * 100, 6, 0.5)
+check("cubital fossa fat over the label, 4 mm envelope", st.mean(float(r["cubital_fossa_cm3"]) for r in M3) / 19.7, 0.15, 0.005)
+check("cubital fossa fat over the label, 12 mm envelope", st.mean(float(r["cubital_fossa_wide_cm3"]) for r in M3) / 19.7, 0.21, 0.005)
+
 print()
 if FAILS:
     print(f"{len(FAILS)} mismatches:", "; ".join(FAILS))
