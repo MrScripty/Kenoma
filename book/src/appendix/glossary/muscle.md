@@ -132,7 +132,7 @@
 
 **Ligament** — a band of fibrous tissue that joins bone to bone across a joint. It pulls only when stretched.
 
-**Like for like** — said of a comparison in which the model's value and the measurement are the same quantity, taken the same way under the same conditions.
+**Like for like** — said of a comparison in which the model's value and the measurement are the same quantity, taken the same way under the same conditions: the model set up, loaded and read out as the measured people or specimens were. An unlike comparison is replaced by a like-for-like one, not loosened.
 
 **Linear region** — the nearly straight part of a tendon's stress–strain curve, beyond the toe region.
 

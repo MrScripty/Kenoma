@@ -278,6 +278,38 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 | Persad LS et al. (2021). J Exp Biol 224:jeb242722 (`persad2021`): table and figure images | [10.1242/jeb.242722](https://doi.org/10.1242/jeb.242722) | JC2 and JC3 tensions and sarcomere lengths, the exponential's constants and per-subject spread, to fit the passive curve on four points rather than two | R29a section 1.3 | publisher page (images), or the authors |
 | Reichel LM, Morales OA (2013). J Hand Surg Am 38:110 (`reichel2013`) | [10.1016/j.jhsa.2012.09.031](https://doi.org/10.1016/j.jhsa.2012.09.031) | The anterior capsule's three bands, perhaps their thickness, 6 paired fresh-frozen elbows | R29a section 4 | library |
 
+### 1.R29b From R29b (the elbow muscles' tendon slack lengths, `r29b-slack-lengths.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Nelson CM, Dewald JPA, Murray WM (2016). J Biomech 49:1948 (`nelson2016`): Fig. 3 per-pose means | [10.1016/j.jbiomech.2016.03.040](https://doi.org/10.1016/j.jbiomech.2016.03.040) | Passive in vivo lateral-triceps and biceps fascicle lengths at 25, 55 and 80° (11 adults, shoulder abducted 85°): with a sarcomere-normalised optimal length of the same region, the lateral head's living operating length. PMC served the figure behind a browser check | R29b sections 2.2 and 6 | a normal browser, or the authors |
+| Murray WM, Buchanan TS, Delp SL (2000). J Biomech 33:943 (`murray2000`): per-specimen data | [10.1016/S0021-9290(00)00051-8](https://doi.org/10.1016/S0021-9290(00)00051-8) | Each specimen's sarcomere length per muscle and the elbow angle of the five "extended" specimens: the triceps' 2.13 µm per head, and at a measured angle rather than the assumed 10° (which moves the predicted stiffness by ±0.1 N·m/rad) | R29b sections 3.1 and 4.1 | the authors |
+| Akima H, Maeda H, Koike T, Ishida K, Ando R (2020). J Electromyogr Kinesiol 54:102452 (`akima2020`) | [10.1016/j.jelekin.2020.102452](https://doi.org/10.1016/j.jelekin.2020.102452) | Triceps fascicle lengths at rest at 60, 90 and 120° (paywalled) | R29b section 6 | library |
+
+### 1.R31a From R31a (the radial nerve's drag, Mihata's protocol, `r31a-nerve-drag.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Chen WA, Luo TD, Wigton MD, Li Z (2018). J Hand Surg Am 43:288.e1 (`chen2018radial`) | [10.1016/j.jhsa.2017.09.023](https://doi.org/10.1016/j.jhsa.2017.09.023) | Radial nerve excursion values by elbow angle, with the lateral septum intact and released, 8 paired fresh-frozen limbs (the publisher returned 403) | R31a section 1.2 | library |
+| Wright TW et al. (2005). J Hand Surg Am 30:990 (`wright2005`) | [10.1016/j.jhsa.2005.06.008](https://doi.org/10.1016/j.jhsa.2005.06.008) | The direction and spread of the 8.8 mm radial excursion for 10–90°, the strain gauge, and how much of the bed was opened | R31a section 1.4 | library |
+| Carlan D et al. (2007). J Hand Surg Am 32:1177 (`carlan2007`) | [10.1016/j.jhsa.2006.07.001](https://doi.org/10.1016/j.jhsa.2006.07.001) | The radial nerve's mobility in the groove and at the lateral septum (also listed in 1.3 for the triceps heads) | R31a section 1.3 | library |
+| Qawasmi F et al. (2023). Surg Radiol Anat 45:581 (`qawasmi2023rn`) | [10.1007/s00276-023-03134-7](https://doi.org/10.1007/s00276-023-03134-7) | Thickness and extent of the medial-head layer under the radial nerve in 44 % of 18 specimens | R31a section 1.3 | library |
+| Mihata T et al. (2019). J Shoulder Elbow Surg 28:1758 (`mihata2019`) | [10.1016/j.jse.2019.02.009](https://doi.org/10.1016/j.jse.2019.02.009) | Whether the same rig gives an extension → 90° ulnar strain series with the UCL intact and no valgus torque: the only candidate to pool with `mihata2025` | R31a section 2.5 | library |
+| Aoki M et al. (2005). J Bone Joint Surg Am 87:2508 (`aoki2005`) | [10.2106/JBJS.D.02989](https://doi.org/10.2106/JBJS.D.02989) | The strain gauge's type and length and the strains at 90° by throwing phase | R31a section 2.5 | library |
+
+### 1.R30a From R30a (FCU, ECU across rotation, ulnar deviation norms, `r30a-wrist-ulnar.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Moojen TM et al. (2001). J Hand Surg Am 26:901 (`moojen2001`) | [10.1053/jhsu.2001.26199](https://doi.org/10.1053/jhsu.2001.26199) | The pisiform's own translations and rotations against the triquetrum in deviation (11) and flexion–extension (5), in vivo CT: the motion FCU's lever passes through | R30a section 1.2 | library |
+| O'Keefe KD et al. (2013). J Hand Surg Am 38:1913 (`okeefe2013`) | [10.1016/j.jhsa.2013.07.021](https://doi.org/10.1016/j.jhsa.2013.07.021) | FCU tendon travel and force with and without the pisiform (9 wrists): the pisiform's share of FCU's lever | R30a section 1.2 | library |
+| Lieber RL, Fridén J (1997). J Biomech Eng 119:386 (`lieber1997fcu`) | [10.1115/1.2798283](https://doi.org/10.1115/1.2798283) | The wrist angles of "flexed" and "extended", the forearm's rotation and the patients behind FCU's 2.84 and 4.16 µm | R30a section 1.4 | library |
+| Fridén J, Lieber RL (2024). J Hand Surg Eur 49:1047 (`friden2024ext`) | [10.1177/17531934231224737](https://doi.org/10.1177/17531934231224737) | ECU's moment arms in pronation, neutral and supination as tabulated, and the forearm angles if stated | R30a section 2.1 | library |
+| Inoue T et al. (2025). J Hand Surg Am 50:1476 (`inoue2025ecu`) | [10.1016/j.jhsa.2025.09.006](https://doi.org/10.1016/j.jhsa.2025.09.006) | ECU's displacement against the ulna by rotation and wrist angle in mm, with and without the subsheath's distal extension (8 arms) | R30a section 2.2 | library |
+| La Delfa NJ et al. (2015) (`ladelfa2015`); Plewa K et al. (2016) (`plewa2016`) | [10.1016/j.ergon.2014.12.012](https://doi.org/10.1016/j.ergon.2014.12.012); [10.1016/j.apergo.2015.09.005](https://doi.org/10.1016/j.apergo.2015.09.005) | Wrist angle, grip and fixture of the pronated and supinated deviation moments; Plewa's per-posture values | R30a section 4.2 | library |
+
+Also, for section 4: Delp's group, whether the deviation trials' 0° was palm down or palm up and the SD at the neutral wrist (`delp1996`; R30a section 4.1).
+
 ---
 
 ## 2. Open items our tools were blocked from
@@ -411,7 +443,7 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 | low | Elsevier permissions (Ettema et al. 1998) | Only if the owner prefers to keep raw rows over derived ranges | R14n section 6 | 14n |
 | low | Lake lab, Washington University (Castile 2022, Smith 2019) | Which joints the capsule tests covered; regional values | Elbow capsule properties (I19) | 14l |
 | high | The Solitro laboratory, LSU Health Shreveport (Smidt K et al. 2020, ORS abstract) | The valgus rig's axial control mode, pivot height and fixture compliance | R18h models Solitro's rig as a closed chain; the target cannot be matched without them | 18h |
-| medium | Corresponding author, Mihata et al. 2025 (Clin Shoulder Elb) | Per-specimen ulnar nerve gliding and elongation data | Subject-level validation data for the sliding nerve lines | 18a |
+| medium | Corresponding author, Mihata et al. 2025 (Clin Shoulder Elb) | Per-specimen ulnar nerve gliding and elongation data; and (R31a) the elbow's extension angle, the supination and wrist-extension angles of Table 3, and each bead's distance from the arcade of Struthers and the tunnel at 45° | Subject-level validation data for the sliding nerve lines; the like-for-like posture and gauge of the asserted `mihata2025` test | 18a, r31a section 2 |
 | medium | Auckland Bioengineering Institute (SPARC Physiome exposure b03, https://models.cellml.org/e/b03) | The licence of `nerve_centerlines.exf` | A second open set of nerve centrelines, beside the Apache-2.0 AnatomicMaps points | 18a |
 | medium | ARMS hand model group (W. M. Murray lab; https://simtk.org/projects/arms_hand_model) | The text of the Custom Use Agreement; whether numbers and paths may be reused in an Apache-licensed project | The only open hand model with the extensor network. Until then it is a local-only check source (owner, 2026-11-18; section 3) | 18e |
 | medium | DBCLS (BodyParts3D) | Whether the atlas donor was imaged supine | Would explain the atlas girdle pose against measured resting angles (R18c section 1.2) | 18c |
@@ -473,9 +505,13 @@ Nothing found in the literature for these. Each line names the report with the p
 | medium | 3-D digital image correlation of the skin over the elbow, 0–135° in 15° steps, in 10 or more young adults of both sexes, with marker slip relative to bone (Obropta's six-subject protocol, published in full) | r25a T-S3; R14h 7.2 |
 | medium | Upper-arm and forearm girth (tape at marked levels, or a 3-D scan) in the same young adults relaxed and holding 0, 1 and 2 kg at 0, 30, 60, 90 and 120°, with skinfolds, sex, age and BMI | r27a section 7: the 2 kg curl's outer shape has no like-for-like measurement |
 | low | Ultrasound of the fat's slip on the deep fascia over the elbow and the forearm during flexion and rotation (mm relative to bone), as `yamada2024` did under skin shear | r27a section 5.3 |
-| high | Sarcomere length of the triceps' long and lateral heads in living adults (microendoscopy, as `adkins2021pnas` did for the biceps) at stated elbow and shoulder angles, both sexes, with subject data. The model's triceps slack lengths rest on an assumed 2.1 µm (`murray2000`), and the triceps carries 62 % of the relaxed elbow's stiffness about rest | r29a section 3 |
+| high | Sarcomere length of the triceps' long and lateral heads in living adults (microendoscopy, as `adkins2021pnas` did for the biceps) at stated elbow and shoulder angles, both sexes, with subject data. The model's triceps slack lengths rest on an assumed 2.1 µm (`murray2000`), and the triceps carries 62 % of the relaxed elbow's stiffness about rest. R29b: the 2.1 µm is a cadaver measurement (2.13, `murray2000` Fig. 2B; 2.135, `kleinbreteler1996`); the living value decides between 0.40 N·m/rad (cadaver) and 0.62–1.39 (living-flexor ratios applied) | r29a section 3; r29b sections 3 and 6 |
+| high | Sarcomere length of brachialis, in vivo or intraoperatively, at a stated elbow angle: the elbow flexors' operating length is still a strength calibration, and under `persad2021`'s curve the flexors' passive tension sets the relaxed elbow's rest angle | r29b sections 3.4 and 4.2 |
 | medium | Shear-wave elastography of biceps, brachialis, brachioradialis and the triceps heads paired with a measured passive elbow torque (EMG-checked, horizontal plane), 0–140° in young adults of both sexes: apportions the joint's passive stiffness to the muscles and gives each muscle's onset angle with a force | r29a sections 1.3 and 6 |
 | medium | An in vivo anterior elbow capsule thickness (ultrasound or MRI) in young adults, and the shrinkage of capsule tissue under formalin and paraffin processing: reconciles `fukai2022` (1.3 mm) and `cohen2007` (0.6 mm) | r29a section 4 |
+| high | Longitudinal ultrasound speckle tracking, in living adults of both sexes, of the radial nerve and of the deep lateral and medial heads of triceps against the humerus at the spiral groove, through passive elbow flexion 0–120° (and the radial nerve at the lateral septum): no measurement of either exists | r31a section 1 |
+| medium | Fresh-frozen cadaver marker study of the radial nerve in the brachium with the bed intact: beads under the epineurium from the spiral groove to the lateral septum, radiographic or CT tracking against the humerus through 0–120°, before and after a triceps split and a septal release | r31a section 1 |
+| medium | Fresh-frozen ulnar nerve waviness at the elbow: path length over chord length of the Struthers-to-tunnel segment by elbow angle (MRI or CT with markers), to separate slack taken up from stretch in `mihata2025`'s −4.6 → +4.7 % | r31a section 2.4 |
 
 Literature searches still open (no measurement needed yet): a measured elbow flexion moment arm of ECRB, ECU and ED (I29c, R14k); Lam 1990's citation (R14d); cartilage thickness of the scaphoid, lunate and capitate surfaces (R19a, R18d: no measurement found).
 

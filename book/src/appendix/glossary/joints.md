@@ -174,4 +174,4 @@
 
 **Ulnar variance** — how far the end of the ulna's head lies short of (negative) or beyond (positive) the end of the radius beside it, along the radius's shaft.
 
-**Weighted misfit** — the sum of the squared residuals of a set of relations.
+**Weighted misfit** — the sum of the squared residuals (SD scores) of a set of relations; making it least is weighted least squares.

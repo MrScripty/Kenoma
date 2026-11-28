@@ -1,0 +1,24 @@
+# Research lane R29b (2026-11-28): measured tendon, aponeurosis, fibre and sarcomere lengths
+# of the elbow muscles, and the tendon slack lengths they give the line model
+# (docs/plans/accurate-arm-baseline/reports/r29b-slack-lengths.md). Format: see
+# reference/sources/README.md.
+
+[thom2017]
+citation = "Thom J.M., Diong J., Stubbs P.W., Herbert R.D. (2017). Passive elongation of muscle fascicles in human muscles with short and long tendons. Physiological Reports 5:e13528."
+doi = "10.14814/phy2.13528"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5727281/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R29b helper (full text; the brachialis sentences re-read by the lane). 15 adults (7 M, 8 F, 32 +/- 9 y); brachialis imaged by ultrasound while the relaxed elbow was turned at 5 deg/s on a dynamometer (shoulder posture not stated). Brachialis fascicles take 0.65 (IQR 0.49-0.90) of the muscle-tendon unit's passive lengthening (Table 1), and show no slack over the elbow's range; the authors withdraw herbert1995's claim that brachialis is slack over most of its range. Cadaver fascicle-to-tendon slack-length ratio of brachialis 1.34 (5 fixed cadavers). Used in R29b: the line model's rigid tendon gives all of the lengthening to the fibres."
+
+[murray2005isb]
+citation = "Murray W.M., Hentz V.R., Friden J., Lieber R.L. (2005). Significance of surgical attachment length for hand function following brachioradialis tendon transfer. ISB XXth Congress - ASB 29th Annual Meeting, Cleveland, Ohio, abstract 754."
+url = "https://media.isbweb.org/images/conf/2005/abstracts/0754.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (conference abstract posted by the society)"
+licence_class = "closed"
+notes = "R29b helper (the two-page abstract read in full). In situ brachioradialis sarcomere length measured intraoperatively in tetraplegic patients before transfer, 3.78 +/- 0.27 um (3.39-4.15), 11 limbs, the elbow near full extension (about 0-20 deg; 10 deg in the figure) with the forearm and wrist neutral; 3.59 +/- 0.27 after the transfer. The first-hand form of the murray2006 value that spec.toml's [operating.brachioradialis] takes second-hand (3.7, SD 0.3, 12 limbs, via adkins2021fphys). Not changed in R29b: the pooled 3.78 um stands."
+

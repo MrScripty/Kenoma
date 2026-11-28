@@ -639,10 +639,10 @@ venue = "Journal of Biomechanics 32(2):199-202"
 doi = "10.1016/S0021-9290(98)00152-3"
 url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=10052927&rettype=abstract&retmode=text"
 access = "partial"
-read = "abstract"
+read = "full"
 verified = "2026-11-13"
 licence_class = "unknown"
-notes = "Abstract: seven patients; ECRB sarcomere length changes with ulnar deviation (p < 0.05) but not with pronation (p > 0.7), no interaction (p > 0.9). No lengths in the abstract."
+notes = "Abstract: seven patients; ECRB sarcomere length changes with ulnar deviation (p < 0.05) but not with pronation (p > 0.7), no interaction (p > 0.9). No lengths in the abstract. R30a (2026-11-28): full text read (Lieber laboratory copy through the Internet Archive, http://web.archive.org/web/2015id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Ljung_JB_1999.pdf): 7 patients, elbow 20 deg flexed, intraoperative ECRB laser diffraction; passive ECRB sarcomere length 3.85 +/- 0.07 um with the forearm neutral and 3.83 +/- 0.07 um supinated (n 10 other subjects); forearm rotation does not change ECRB sarcomere length (p > 0.7). Also reports cadaver FCU (two specimens, nine regions): sarcomere length did not vary between regions (p > 0.4)."
 
 [friden1998]
 authors = "Friden J., Lieber R. L."

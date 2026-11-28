@@ -1,0 +1,117 @@
+# Research lane R34a (2026-11-28): traction recovered at a body's embedded surface when the
+# lattice's outer nodes are tied (docs/plans/accurate-arm-baseline/reports/r34a-traction-recovery.md).
+# Numerical-methods sources only; no number in the model is taken from them. Format: see
+# reference/sources/README.md. Already registered and used here: badia2018-aggregated-unfitted,
+# zienkiewicz-zhu-1992a, zienkiewicz-zhu-1992b, sani1981, burman2015-cutfem, parvizian2007,
+# schillinger2015, simo1985.
+
+[badia2018-mixed-aggregated]
+citation = "Badia S, Martín AF, Verdugo F (2018). Mixed aggregated finite element methods for the unfitted discretization of the Stokes problem. SIAM Journal on Scientific Computing 40(6):B1541-B1576."
+doi = "10.1137/18M1185624"
+url = "https://arxiv.org/abs/1805.01727"
+read = "abstract"
+verified = "2026-11-28"
+licence = "arXiv preprint (arXiv:1805.01727); the journal version is not open"
+licence_class = "unknown"
+notes = "Abstract read, and sections 4.2.2, 6.1, 7.1-7.2 and the conclusions read in part in the ar5iv rendering of the preprint (not the whole text). Journal details from the Crossref record of the DOI. Taken: the aggregated method of badia2018-aggregated-unfitted carried to a mixed (velocity-pressure) problem, whose 'well-posedness ... relies on a discrete inf-sup condition' (abstract); the discontinuous pressure space is defined per aggregate, v restricted to an aggregate A being a polynomial on A (their equation 8), not per cut cell; stabilisation (interior residual or pressure-jump terms) on 'improper' aggregates and facets; hexahedral meshes and discontinuous pressures only. Used in R34a as the published precedent for one volume law (one pressure) per aggregate: the fix whose 2-D analogue converges (tools/research/r34a/tied_traction_2d.py). Their experiments compare global pressure errors only, not the pressure at the boundary (section 7.2), so the boundary-traction claim is R34a's own demonstration, not theirs."
+
+[badia2022-ghost-aggregation]
+citation = "Badia S, Neiva E, Verdugo F (2022). Linking ghost penalty and aggregated unfitted methods. Computer Methods in Applied Mechanics and Engineering 388:114232."
+doi = "10.1016/j.cma.2021.114232"
+url = "https://arxiv.org/abs/2106.13728"
+read = "abstract"
+verified = "2026-11-28"
+licence = "arXiv preprint (arXiv:2106.13728); the journal version is not open"
+licence_class = "unknown"
+notes = "Abstract, and sections 4.3, 5.1 and 7.3 read in part (ar5iv rendering). Journal details from Crossref. Taken: ghost-penalty methods taken to an infinite penalty lock; new 'weak aggregation' penalties (W-Ag-L2, W-Ag-grad) penalise the distance between the solution and its aggregation-based extension, are locking-free and tend to the strong aggregated method as the penalty grows; in their tests the weak versions match the strong method's error rather than beating it (section 7.3.1), with a condition number about ten times larger for elasticity. Used in R34a as the alternative to strong ties (a spring energy per tied node in this code), ranked below the aggregated volume law."
+
+[burman2010-ghost]
+citation = "Burman E (2010). Ghost penalty. Comptes Rendus Mathématique 348(21-22):1217-1220."
+doi = "10.1016/j.crma.2010.10.006"
+url = "https://comptes-rendus.academie-sciences.fr/mathematique/articles/10.1016/j.crma.2010.10.006/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Abstract and record (Crossref, Numdam). A penalty on the jumps of gradients across the faces of cut elements that makes fictitious-domain methods robust to where the boundary cuts the mesh. Cited in R34a as the origin of ghost-penalty stabilisation, the CutFEM alternative to tying the outer nodes."
+
+[burman-hansbo-2012]
+citation = "Burman E, Hansbo P (2012). Fictitious domain finite element methods using cut elements: II. A stabilized Nitsche method. Applied Numerical Mathematics 62(4):328-341."
+doi = "10.1016/j.apnum.2011.01.008"
+url = "https://doi.org/10.1016/j.apnum.2011.01.008"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Bibliographic record checked against Crossref; not read. Cited in R34a as the stabilised Nitsche fictitious-domain method on cut elements, the weak imposition of boundary values that badia2018-aggregated-unfitted pairs with aggregation and that this code does not use (its bound nodes are strong)."
+
+[haslinger-renard-2009]
+citation = "Haslinger J, Renard Y (2009). A new fictitious domain approach inspired by the extended finite element method. SIAM Journal on Numerical Analysis 47(2):1474-1499."
+doi = "10.1137/070704435"
+url = "https://doi.org/10.1137/070704435"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Bibliographic record checked against Crossref; the HAL deposit (hal-00220482) refused automated access and was not read. Reported (search abstracts) as a fictitious-domain method with a Lagrange multiplier on the boundary, made optimal by an added stabilisation. Cited in R34a for the multiplier route: where a boundary condition is imposed by a multiplier, the multiplier is the traction there. In this code the veins' channel term and the contact already play that part for the normal traction."
+
+[hughes2000-conservative]
+citation = "Hughes TJR, Engel G, Mazzei L, Larson MG (2000). The continuous Galerkin method is locally conservative. Journal of Computational Physics 163(2):467-488."
+doi = "10.1006/jcph.2000.6577"
+url = "https://doi.org/10.1006/jcph.2000.6577"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Bibliographic record checked against Crossref; not read. Reported by citing work as showing that the continuous Galerkin method conserves locally when the boundary flux is computed consistently, from the discrete equations' residual rather than from the gradient of the solution. Cited in R34a for 'consistent nodal reactions': a constraint's force is the residual left on the nodes it holds, which is how the tied nodes' hidden reactions are computed."
+
+[carey1985-boundary-flux]
+citation = "Carey GF, Chow SS, Seager MK (1985). Approximate boundary-flux calculations. Computer Methods in Applied Mechanics and Engineering 50(2):107-120."
+doi = "10.1016/0045-7825(85)90085-4"
+url = "https://doi.org/10.1016/0045-7825(85)90085-4"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Bibliographic record checked against Crossref; not read. Reported by later analyses (Chow, Pehlivanov, Carey, Lazarov, Numerische Mathematik 63, 1992) as a boundary-flux post-processing from the weak form whose fluxes are superconvergent. Cited in R34a as the origin of the residual (consistent) boundary-flux readout, which is accurate where a boundary is held and the flux is unknown."
+
+[melbo-kvamsdal-2003]
+citation = "Melbø H, Kvamsdal T (2003). Goal oriented error estimators for Stokes equations based on variationally consistent postprocessing. Computer Methods in Applied Mechanics and Engineering 192(5-6):613-633."
+doi = "10.1016/S0045-7825(02)00575-3"
+url = "https://doi.org/10.1016/S0045-7825(02)00575-3"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Abstract read (through the search record); journal details from Crossref. Forces on a boundary recovered by 'variationally consistent postprocessing ... using the weak form of the equations', with goal-oriented error indicators from an auxiliary problem. Cited in R34a for the consistent reading of forces on held boundaries."
+
+[rodenas2007-sprc]
+citation = "Ródenas JJ, Tur M, Fuenmayor FJ, Vercher A (2007). Improvement of the superconvergent patch recovery technique by the use of constraint equations: the SPR-C technique. International Journal for Numerical Methods in Engineering 70(6):705-727."
+doi = "10.1002/nme.1903"
+url = "https://riunet.upv.es/handle/10251/104748"
+read = "abstract"
+verified = "2026-11-28"
+licence = "In Copyright (RIUNET record, closed access)"
+licence_class = "closed"
+notes = "Abstract (RIUNET record); Crossref gives the issue date as 2006, the volume is 2007's. Patch recovery whose fitted stress polynomials are constrained, through Lagrange multipliers, to satisfy internal equilibrium and compatibility in each patch, and boundary equilibrium (the known traction) at boundary vertex nodes and, in some cases, along the boundary. Cited in R34a for imposing a surface's known normal traction in the recovery."
+
+[wiberg1994-spre]
+citation = "Wiberg NE, Abdulwahab F, Ziukas S (1994). Enhanced superconvergent patch recovery incorporating equilibrium and boundary conditions. International Journal for Numerical Methods in Engineering 37(20):3417-3440."
+doi = "10.1002/nme.1620372003"
+url = "https://doi.org/10.1002/nme.1620372003"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Bibliographic record checked against Crossref; not read. Cited in R34a, by its title, as the first patch recovery to take a boundary's known traction into the fit."
+
+[boroomand-zienkiewicz-1997-rep]
+citation = "Boroomand B, Zienkiewicz OC (1997). Recovery by equilibrium in patches (REP). International Journal for Numerical Methods in Engineering 40(1):137-164."
+url = "https://link.springer.com/article/10.1007/s00466-013-0847-6"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Bibliographic details from the reference lists of later papers (for example Gonzalez-Estrada et al., Computational Mechanics 2014, doi 10.1007/s00466-013-0847-6); the DOI was not confirmed (the Crossref lookup was rate-limited). Reported: a recovery that projects Gauss-point stresses to the nodes by asking each patch to satisfy discrete equilibrium (a penalty form, where SPR-C uses multipliers); close to SPR for many elements. Cited in R34a as the equilibrium-based relative of patch recovery."
+
+[nadal2013-cgfem]
+citation = "Nadal E, Ródenas JJ, Albelda J, Tur M, Tarancón JE, Fuenmayor FJ (2013). Efficient finite element methodology based on Cartesian grids: application to structural shape optimization. Abstract and Applied Analysis 2013:953786."
+doi = "10.1155/2013/953786"
+url = "https://www.maths.tcd.ie/EMIS/journals/HOA/AAA/Volume2013/953786.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY (the article's copyright notice: 'an open access article distributed under the Creative Commons Attribution License')"
+licence_class = "open"
+notes = "Read in full in the open PDF (EMIS mirror). Plane linear elasticity on a Cartesian grid that does not follow the boundary (cg-FEM), the cut elements integrated over their exact part. Section 4 (the recovery): 'some authors have reported that the main drawback of this technique is the low accuracy along the boundaries'; their remedy is the SPR-CD recovery, a displacement field fitted on each vertex patch with internal equilibrium and the Dirichlet and Neumann conditions imposed by Lagrange multipliers (their equation 11), blended into a continuous field by Blacker and Belytschko's conjoint polynomials; the recovered field 'is very accurate both along the boundary and in the interior' and satisfies the boundary equilibrium almost exactly. Their first test is Lamé's thick cylinder under internal pressure (a = 5, b = 20). Cited in R34a as the closest published setting to Kenoma's (a regular lattice, an embedded boundary, recovery that imposes the boundary's traction); no number is taken from it."
