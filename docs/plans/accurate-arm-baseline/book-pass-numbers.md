@@ -1414,3 +1414,35 @@ No chapter quotes the nerves yet. These items are for the new section that round
 - **Glossary** (check `glossary/` first):
   - **paraneurium (mesoneurium):** the loose tissue round a nerve that lets it glide;
   - **bed resistance:** the force per metre needed to slide a nerve through its bed.
+
+## From the line-model forearm share round (the forearm muscles at their measured shares; `reports/line-model-forearm-shares.md`)
+
+These apply on top of the items "From joint round 15, part 2".
+
+Already changed in the chapters this round:
+- `arm/anatomy.md`: the 21 forearm path forces, and FCU's volume (32.6 cm³ by share, with the pooled 34.6 kept as context);
+- `muscle/whole-arm-1d.md`: the account of the forearm step;
+- `arm/grasp.md`: the worked example, strength, curl and FDP/FDS paragraph.
+
+- **The rule, to teach in `muscle/whole-arm-1d.md`** (check the paragraph added after the shoulder step):
+  - the forearm set's 18 rows take their measured shares of a total raised to the measured proportion of the elbow set: 0.5836 measured against the atlas's 0.5352, 390.8 cm³, ×1.0905;
+  - shares are from mean volumes, because the smallest fractions are rounded by a quarter to a half of their value;
+  - teaching point: a share rule needs a total, and the total can itself be measured.
+- **Wrist strength** (`muscle/whole-arm-1d.md` table "Strength at the wrist", `arm/limits.md` item 1, `muscle/retinacula.md` "Strength"; all were already stale before this round):
+  - Delp's peaks: bending back **6.3** N·m, toward the thumb **9.4**, toward the little finger **7.3**, toward the palm **20.1** (at 30° of extension).
+  - Flexion at 40° of flexion is **16.5** N·m against 12.2 (3.7), +1.16 SD.
+  - Against every study of men: extension −1.83, flexion +1.27, ulnar −0.68, radial −0.44 SD.
+  - Holzbaur's five men: 0.86 of their flexion, 0.45 of their extension.
+  - Radial deviation now agrees within 1 SD; flexion is further above.
+- **`joints/real-elbow.md`, the curl** (already stale: it quotes carpus round 3's 516 N):
+  - fibre work 8.575 and 8.669 J; 889 and 2121 steps; slides within 1.16 mm, tip and twist 2.4°; overlap 17.3 %;
+  - peak 476 N at 31° (ulna 419, radius 67 N), 24.3 times the weight; 261 N holding, 13.3 times;
+  - 7.960 J gained; 2.6 mJ in the ligaments, 26.5 in the cartilage.
+- **The whole-arm task** (`atlas_shoulder`, wherever its stray is quoted): 0.42° (rigid tendons) and 0.30° (stretching); 8.87 and 9.32 J of fibre work.
+- **The grip** (this replaces joint round 15's item "strongest 377 N, 287 N", which this round re-measured into `arm/grasp.md`): strongest **444 N** at 80° of extension, +0.32 SD; 336 N at 40° of flexion, 24 % weaker.
+- **FDP and FDS** (`arm/grasp.md`, and the hand chapter when H2 is written up):
+  - the model's volumes are at their measured proportion (FDP/FDS 1.234, `holzbaur2007vol`, n 10), and their forces at 1.19 (fibre lengths 7.9 and 7.5 cm);
+  - least squared activation then gives FDP 2.12 times FDS in the lumped grasp;
+  - Kursa's press with the digits (H2) is statically determinate, so it does not change.
+- **Glossary** (check `glossary/muscle.md` first): **share rule**, a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or measured.
+- **Chapter numbers left for the chapters:** none beyond the above. The labs' grasp and grip quotes pass on this round.
