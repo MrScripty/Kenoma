@@ -2310,3 +2310,34 @@ Same branch, from `c039c99c`, merged forward to `af85a62f`. Report: `reports/han
   - the finger MCP's deviation axis, or its collaterals' restraint in flexion;
   - a third, axial CMC freedom for opposition;
   - the long flexors' totals, which belong to the forearm-share round.
+
+## 2026-11-28 — Hand round H2d (lane H): the knuckle's sideways restraint, the thumb's third CMC freedom, the grip law on the phalanges; H2 still staged
+
+Same branch, from `2dd045a1`, merged forward (joint round 16). Report: `reports/hand-h2d.md`. The lead's decisions:
+- the MCP collaterals with measured geometry and stiffness, then T-F2 like for like;
+- a third CMC freedom with measured coupling and ranges, and the pinches;
+- the grip law steering H2, so the 8.5 kg curl runs on it;
+- the default only if H2 meets every measured test and runs the curl.
+
+- **Collaterals:** not built as lines. Their stiffness beyond the lax region is in `werner2003`'s closed text (data request).
+  - The open laxity (`dy2013b`: 40 (11)° straight and about 18° at 90° of flexion under 0.075 N·m; `lutsky2014` in vivo 24 → 15°) shows they cannot carry T-F2's missing 1.1 N·m at the measured posture.
+  - `HandDefinition::ligaments` can carry bundles; none is defined.
+- **Like-for-like test added:** index abduction (`sars2018`, 51 adults, CC BY). The model holds 14.1 N against 37.5 (10.7) N pooled, −2.18 SD: 0.65 against 1.72 N·m, the first dorsal interosseous at capacity. **The interossei's strength, not the deviation axis or the collaterals, is the first cause of T-F2's sideways misses.**
+- **Thumb:**
+  - the CMC's axial rotation about the metacarpal's long axis, carried by a new massless link (`thumb_cmc_abducted`); 22 digit coordinates;
+  - zeroed at the full ISB neutral (the 7.9° H2c left);
+  - range −34.2 to +49.0° and a two-sided law (`kalshoven2024`);
+  - the rest coupled to flexion (0.358) and abduction (0.423), from `crisco2015`.
+- **Pinches:** posed from a grid of CMC starts. Still not reached: pads 23.3 / 27.0 / 24.7 mm apart (H2c 29.4 / 31.2 / 41.1). The nearest postures sit at the ranges' ends, where adductor pollicis's path enters a pulley. At `cooney1981`'s measured tip-pinch CMC posture the pad is 42.6 mm off. The CMC coordinates' sense is suspected (judgement).
+- **Grip law on H2:**
+  - `FingerGrip` (equal pressing depths), `held_in_hand`, damped `HandleContacts`, `GripLaw::plan_on`, `grasp::handle_load_on`;
+  - the test `hand_h2_curl.rs` (ignored, long).
+  - H1's 8.5 kg curl: strayed 0.023°, margin ≥ 1.80, squeeze 77–176 N, 1,213 steps, 11 s.
+  - **H2's does not start:** 12 muscles at their ceiling to hold the start (interossei, lumbricals, FDS ring and little). The contacts push along their normals only, and the oblique handle loads the knuckles' deviation.
+- **Default:** H1. No H1 number moves.
+- **Registered:** `sars2018`, `cooney1981`, `crisco2015b`, `dy2013a`, `dy2013b`, `werner2003`, `lutsky2014`, `minami1985`, `carter1990`, `li2003`, `infantolino2010`, `sun2017` (`hand-h2d.toml`).
+- **Checks:** workspace (measure, `--no-fail-fast`, after merging joint round 16): 1,393 passed, 34 failed, 110 ignored (the run counted 35: this round's passive-law unit test failed on a wall placed on its sampling grid; fixed and re-run). This round's failures: T-F2 and the pinches (as before) and the new abduction test; the other 31 read no hand (wrist strength x3, fibre ranges x2, stature, fit-to-person x3, joint levers x4, anatomy-chapter tables x2, beside-the-bodies, held tendons, the laboratory's chapter, real elbow x3, valgus stiffness, opening under a moment, weight curl, grip strength, grasp chapter, bone bending, six freedoms, ligament bundles, the muscle held at both ends, grasp.rs x2); clippy clean (`biomech_arm`, `arm_builder`, all targets, `-D warnings`); `arm_builder --check` ok; `sources.py check` 2,151 ok; `./book/build.sh` built; labcheck 109, 0 failed; proofs not touched
+- **Book items:** `book-pass-numbers.md`, "From hand round H2d".
+- **For the owner:**
+  - the interossei's capacity: cadaver PCSA (and fail `sars2018`), or the in vivo moment;
+  - check the thumb CMC's sense against `crisco2015`'s frame before more thumb work.

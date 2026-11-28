@@ -204,7 +204,9 @@ One helper read the literature. It was told not to fork, and it did not. Its num
 
 ## 6. Checks
 
-- **Workspace tests** (measure profile, `--no-fail-fast`, after merging the working branch): see the ledger entry for the counts and each failure's cause.
+- **Workspace tests** (measure profile, `--no-fail-fast`, after merging the working branch with joint round 16): **1,393 passed, 34 failed, 110 ignored.**
+  - The run counted 35: this round's passive-law unit test failed because a wall lay on its sampling grid (a kink under central differences). It was fixed and re-run.
+  - The 31 failures that are not this round's read no hand: wrist strength ×3, fibre ranges ×2, stature, fit-to-person ×3, joint levers ×4, the anatomy chapter's tables ×2, beside-the-bodies, held tendons, the laboratory's chapter, the real elbow ×3, valgus stiffness, opening under a moment, the weight curl, grip strength, the grasp chapter, bone bending, six freedoms, ligament bundles, a muscle held at both ends, and `grasp.rs` ×2 (H2c's list, plus the merged lanes').
 - **This round's failures, each a measured miss, none loosened:**
   - `the_index_fingertips_largest_forces_lie_within_the_measured_spread` (T-F2): as before;
   - `pinch_between_the_thumb_and_the_index_against_the_norms`: as before (pads nearer);
@@ -212,7 +214,7 @@ One helper read the literature. It was told not to fork, and it did not. Its num
 - **The curl test** is ignored by default (long) and fails when run: H2's start.
 - **Other checks:**
   - `cargo clippy -p biomech_arm -p arm_builder --all-targets -D warnings`: clean;
-  - `arm_builder --check`, `sources.py check`, `./book/build.sh`, labcheck: see the ledger entry;
+  - `arm_builder --check` ok; `sources.py check` 2,151 sources ok; `./book/build.sh` built; labcheck 109 laboratories, 0 failed;
   - proofs: not touched.
 
 ## Sources

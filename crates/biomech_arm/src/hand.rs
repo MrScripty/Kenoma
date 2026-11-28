@@ -795,8 +795,8 @@ mod tests {
                 rest: 0.1,
                 below: 0.66,
                 above: 0.44,
-                low: -0.45,
-                high: 0.68,
+                low: -0.43, // off the 0.05 grid: the walls are kinks
+                high: 0.67,
                 wall_below: 5.2,
                 wall_above: 4.0,
             },
