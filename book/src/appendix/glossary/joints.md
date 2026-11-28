@@ -22,6 +22,8 @@
 
 **Distal** — farther from the trunk along a limb.
 
+**Distal radio-ulnar joint (DRUJ)** — the joint at the wrist where a notch of the radius turns round the head of the ulna; the forearm's axis of turning passes through it.
+
 **Elastic foundation** — the picture of a cartilage layer as a bed of separate springs standing side by side on the bone, each squeezed by the local overlap.
 
 **Extension** — straightening of the elbow.
@@ -46,6 +48,8 @@
 
 **Least squares** — choosing the line or shape for which the squares of the misfits of the measured points add up to the least.
 
+**Lever rule** — the share of a load that two supports take, set by where the load's line falls between them.
+
 **Linear fit** — a fit in which the unknown numbers appear in each point's equation only multiplied by known numbers, so that the best values are found in one step.
 
 **Mates** — two joint surfaces of the same shape, one set off from the other by a small gap. The model's notch of the ulna and dish of the radius are built as mates of the fitted surfaces of the humerus.
@@ -55,6 +59,8 @@
 **Newton's method** — finding where a quantity is zero by repeated steps, each the size the tangent at the present point says would reach zero. For a joint: move by the out-of-balance force divided by the stiffness.
 
 **Normal** — the direction square to a surface at a point.
+
+**Oblique cord** — a small band from the ulna near the coronoid down to the radius below its tuberosity, running the other way from the interosseous membrane's central band.
 
 **Out-of-balance force** — the sum of everything that acts along one freedom of a joint at a trial pose: a force for a slide, a torque for a turn. It is zero in balance.
 
@@ -69,6 +75,8 @@
 **Posterior** — towards the back of the body.
 
 **Pressure** — the force on each unit of area of a surface, pushing square to it, in pascals.
+
+**Pressure film** — a thin sensor laid between joint surfaces that records pressure above a threshold; the force it reports is the sum of pressure times area where it registered.
 
 **Profile** — the radius of a surface of revolution at each position along its axis.
 
@@ -85,6 +93,8 @@
 **Sublime tubercle** — the small bump on the medial side of the ulna, just below the trochlear notch, where the anterior bundle of the medial collateral ligament ends.
 
 **Surface of revolution** — a shape made by turning a curve about a straight line.
+
+**TFCC (triangular fibrocartilage complex)** — the disc and ligaments over the head of the ulna, which pass part of the wrist's load to the ulna and hold the distal radio-ulnar joint.
 
 **Trochlea** — the joint surface on the medial side of the lower end of the humerus, shaped like a spool; the trochlear notch of the ulna fits round it.
 

@@ -128,6 +128,22 @@ Not every quantity converges as fast as a tip deflection. Two kinds are slow:
 
 The simulator's arm shows both. Its tissue, solved at the elbow's atlas angle on cubes of 8 mm and of 6 mm, gives each flexor's mean active fibre stress within 1–9 % on the two sizes, but the stress at the 95th percentile of each muscle moves by up to 23 %, and the largest contact pressure of the brachialis on bone falls from 8.5 to 3.2 MPa. The averages are close to their limit and the peaks are not.
 
+## Thinner than a cube
+
+A third kind of answer does not settle until the bricks are small enough to start with: a body thinner than its bricks. Many muscles of the forearm are a few millimetres thick, and the arm's cubes are 8 mm. A strip of muscle tissue 3 mm square and 96 mm long, clamped at one end and held from turning at the other, has a bending stiffness that beam theory gives exactly, $1.43 \times 10^{-3}$ N/m. The simulator gives:
+
+| Cube | Cubes across the strip | Stiffness ÷ beam theory |
+|---|---|---|
+| 8 mm | 0.38 | 2.52 |
+| 4 mm | 0.75 | 1.22 |
+| 3 mm | 1.00 | 0.72 |
+| 2 mm | 1.50 | 1.75 |
+| 1.5 mm | 2.00 | 1.048 |
+| 1 mm | 3.00 | 1.034 |
+| 0.5 mm | 6.00 | 1.021 |
+
+Below two cubes across the error jumps about, from −28 % to +152 %, because how much of the strip each cube holds changes with where the cubes happen to fall. From two cubes across it falls steadily, and the last three answers give an order of 1.2 and an extrapolated stiffness of 1.011 times beam theory. A body has to be at least two cubes thick before refinement behaves as the earlier sections of this chapter say. So a thin muscle needs cubes of its own, finer than the arm's.
+
 ## What this model leaves out
 
 - **Nonlinear, nearly incompressible, contact-coupled problems.** The order of a method is proved only for smooth, linear problems. Whether the tissue of the arm, with large deformations, fibres, near-incompressibility and contact, converges at the same rates has to be measured. The simulator's arm has been solved on two cube sizes, not on the three a rate needs.
