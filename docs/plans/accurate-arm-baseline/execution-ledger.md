@@ -2691,3 +2691,17 @@ Same branch, from `c263d35b` (R26a merged). Report: `reports/hand-h2f.md`. The l
 - **Registered:** `kong2005grip`, `radhakrishnan1993`, `lee2016apb`, `yi2021thenar`, `williamshatala2016`, `wu2009thumb`, `wohlman2013` (`hand-h2f.toml`).
 - **Checks:** workspace (measure, `--no-fail-fast`, on `c263d35b`): 1,408 passed, 33 failed, 115 ignored; this round's three are the hand's measured misses (T-F2, the abduction test, the pinches), the other 30 are the base's (report section 5.1); the H2 curl (ignored) fails at t = 0; clippy clean; `arm_builder --check` ok; `sources.py check` 2,194 ok; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; proofs not touched.
 - **Book items:** `book-pass-numbers.md`, "From hand round H2f".
+
+## 2026-11-28 — R28a (research only): the hand's missing measurements
+
+Same branch, from `c7a0d396` (after H2f). Report: `reports/r28a-hand-gaps.md`. Brief: instead of a seventh build round, find the measurements behind H2's failures (T-F2 palmar, medial and dorsal; index abduction; the pinches; the 8.5 kg curl). One helper read the literature (told not to fork; it did not).
+
+- **Main find:** `mirakhorlo2016`'s figshare supplement (`mirakhorlo2016data`, CC BY 4.0; one F 87 y arm) prints measured 3-D origins, insertions, landmarks and joint axes for every hand muscle; the registry had it as "not read". Copied by `tools/research/r28a/mirakhorlo_tables.py`. On it (derived, n 1): every thenar head and FPL pronates about the first metacarpal's long axis (OP +5.6, APB +6.6, FPB +11.1/+8.0, AdP +3.4/+5.5, FPL +3.0 mm); the model's chosen origins give the opposite sign for OP, APB, FPB and FPL. 14 of 14 FE/AA signs agree with `smutz1998`. The measured origins lie 25–44 mm ulnar of the metacarpal base, not along the digit.
+- **Index:** the FDI's abduction lever is 9.78 mm here (an1983's 6.77 is at MCP 45°), which would give about 31 N (derived); `infantolino2010`'s 2.1 mm is geometrically implausible. **The norms conflict:** `cho2026himdna` (48 adults) 18.8 (6.5) N against `sars2018`/`tracy2015` about 41 N at the same contact: owner question.
+- **Curl:** ADM's little-MCP flexion lever 5.70 mm (judged 2.0) adds up to 0.196 N·m against a 0.097 N·m shortfall; FDM is one eighth of ADM. Passive moments ruled out (`qin2010passive`).
+- **Extensor network:** measured sharing changes with posture and input ratio (`valerocuevas2007`, `park2020pipextension`); EDC co-active in every direction (`lee2020fingeremg`).
+- **Not in open text:** any axial-rotation lever or torque capacity of the thumb CMC; per-joint finger strength (closed papers listed).
+- **Data sets:** `havelkova2020data` (CC BY, about 5 MB; no bones), `usc-handmri` (CC BY; size unpublished, download through a form: owner's decision), BHaM (Kaggle licence unread).
+- **Ranked plan** for the next hand round: measured thenar paths; the thumb IP/FPL diagnosis; ADM's levers; the index intrinsics' levers as a variant; a load-dependent extensor network.
+- **Registered:** `hand-r28a.toml` (20 entries, including `bindermarkey2017` and `dogadov2025`, proposed in R22c and not registered until now); `mirakhorlo2016`'s note extended. Data requests added (sections 1, 3, 4).
+- **Checks:** `r28a_checks.py` 70 of 70; `sources.py check` 2,216 ok. No Rust, book, lab or proof file touched; no cargo run.

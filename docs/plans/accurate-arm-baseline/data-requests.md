@@ -244,6 +244,18 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 | Eastman J et al. (2022). Gait Posture | [10.1016/j.gaitpost.2022.02.010](https://doi.org/10.1016/j.gaitpost.2022.02.010) | Torque–angle data at the passive end of range, uninvolved arms | 18h |
 | A same-subject study of upper-arm and forearm girth (or 3-D surface) relaxed against contracted or loaded at several elbow angles. **Partly found by R27a (2026-11-28):** girth against angle in OpenArm 2.0 (T-A5), the flexors' section at 30 % MVC (`akagi2011`, T-A6), girth strain at MVC (`wang2016sms`, T-A7), girths along the arm in a 1 kg curl (`klepser2020`, T-A8); still missing: the same people relaxed and loaded (2 kg) at several angles, and the forearm | — | A like-for-like target for the arm's outer shape change in a curl (R25a T-A3/T-A4; R27a section 1) | r25a, r27a |
 
+### 1.R28a From R28a (the hand's missing measurements, `r28a-hand-gaps.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Cooney WP, Linscheid RL, An KN (1984). J Hand Surg Am 9:777 (`cooney1984opposition`) | [10.1016/s0363-5023(84)80048-9](https://doi.org/10.1016/s0363-5023(84)80048-9) | Thenar and transfer lines of action about the thumb's axes, perhaps including rotation | R28a | library |
+| Pearlman JL, Roach SS, Valero-Cuevas FJ (2004). J Orthop Res 22:306 (`pearlman2004`); Towles JD, Hentz VR, Murray WM (2008). Clin Biomech 23:387 (`towles2008`) | [10.1016/j.orthres.2003.08.001](https://doi.org/10.1016/j.orthres.2003.08.001); [10.1016/j.clinbiomech.2007.11.008](https://doi.org/10.1016/j.clinbiomech.2007.11.008) | Each thumb muscle's measured thumb-tip force vector: a test of the thumb's levers without an axial moment arm | R28a | library |
+| Bourbonnais D, Duval P (1991). Med Biol Eng Comput 29:413 (`bourbonnais1991`) | [10.1007/bf02441663](https://doi.org/10.1007/bf02441663) | Maximal voluntary torques at the thumb CMC, 12 women | R28a | library |
+| Li ZM, Goitz RJ (2003). Technol Health Care 11:233 (`li2003thumbmotor`) | [10.3233/thc-2003-11403](https://doi.org/10.3233/thc-2003-11403) | The thumb's force envelope at the IP (posture, sexes, ages) to make it a target | R28a | library |
+| Infantolino BW, Challis JH (2014). Ann Biomed Eng 42:1331 (`infantolino2014`) | — | In vivo FDI force and lever (4 subjects) against infantolino2010's 2.1 mm | R28a | library |
+| Jacobson MD et al. (1992). J Hand Surg 17A:804 (`jacobson1992`) | [10.1016/0363-5023(92)90446-V](https://doi.org/10.1016/0363-5023(92)90446-V) | Hypothenar PCSA (FDM, ADM, ODM) beyond mirakhorlo2016's one 87-year-old donor | R28a (the curl) | library |
+| Yu WS et al. (2010). J Neurophysiol (10.1152/jn.00797.2009); Li ZM et al. (2000, 2001); Shinohara M et al. (2003) | [10.1152/jn.00797.2009](https://doi.org/10.1152/jn.00797.2009) | Per-finger, per-joint flexion and extension strength: whether the joints or the muscles limit | R28a | library |
+
 ---
 
 ## 2. Open items our tools were blocked from
@@ -345,6 +357,9 @@ All open. Free space on the repo disk on 2026-11-17: **41 GB**. Everything below
 | fetched 2026-11-28 (R25b) | MULTIS in vitro per-donor configuration, ultrasound/CT/MR manual thickness at the probe (24 arm sites), indentation trials and probe positions of the nine donors (`InVitroTissueThickness`, `LayerEffectOnStiffness` as the archive's folders) | http://archive.simtk.org/multisgamma/ (`multis-simtk`) | CC BY 4.0 (read again) | 27.16 MB, 1,513 files (`tools/research/r25b/manifest_invitro.tsv`, sha256) | Each donor's sex, age and BMI; the cadaver μ_fat (4.95 kPa) and the nine-donor site thickness (R25b section 5) | r25a, r25b |
 | medium | OpenArm 1.0 (`openarm_simtk`, `hallock2021thesis` ch. 7): supine, shoulder abducted 90°, elbow 0–90°, fully supported, gravity-compensated and wrist weights of 227, 727 and 954 g; three subjects, one annotated | https://simtk.org/frs/?group_id=1617 | CC BY 4.0 (as OpenArm 2.0; to confirm on the package) | **not stated: size before fetching**; over 200 MB is the owner's | The nearest data to a held-weight curl: the anterior surface and biceps under a wrist weight (R27a section 6) | r27a **Lead, 2026-11-28:** SimTK's link (file 5587) redirects to a Google Drive folder (https://drive.google.com/drive/folders/1J2xhAyw2fGOy4t8A9-_pg25F4pd9q6df); the size is not visible without a browser, so it needs the owner's download |
 | low | Dynamic FAUST (`dfaust2017`), whole-body 4-D scans of 10 people | https://dfaust.is.tue.mpg.de/ | Perceiving Systems licence 1.0, research only, registration: local only if ever fetched | not read | Arm surfaces in free motion; elbow angle and load not controlled. Not recommended (R27a section 6) | r27a |
+| medium (owner's decision) | USC hand MRI (`usc-handmri`): 4 living adults x 12 poses, 3 T PD CUBE, 0.5 mm isotropic | https://viterbi-web.usc.edu/~jbarbic/hand-mri-dataset/ (each file through a form) | CC BY 4.0 | not published; likely over 200 MB in all (judgement) | Thenar origins and insertions in vivo (n 4); the first metacarpal's axial turn over 12 poses | R28a |
+| medium | BHaM (`diaz2026-bham`): 30-adult fine-wire thumb EMG, 6-axis thumb-tip force and OpenSim angles in lateral and tip pinch; 726-adult pinch norms | Kaggle 10.34740/kaggle/ds/7895310 (login) | article CC BY-NC-ND; data licence not stated | not read | Pinch EMG and posture targets | R28a |
+| fetched 2026-11-28 | `mirakhorlo2016data` Suppl2.docx (154 kB) and `havelkova2020data` (Zenodo 4485931, about 5 MB) | figshare 4434791; zenodo.org/records/4485931 | CC BY 4.0 | small | Measured hand muscle points and axes (n 1); attachment surfaces (no bones) | R28a |
 
 ---
 
@@ -392,6 +407,10 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 | low | Ou CA (1979), LSU PhD thesis (LSU Digital Commons; refused automated fetch) | Which CMC axes its six forearms' excursions were taken about, and the moment arms | A second measured thumb CMC moment-arm set | H2f |
 | low | Kong YK, Lowe BD (2005), Int J Ind Ergon 35:495 (`kong2005grip`; the authors, NIOSH) | The SDs of each finger's and phalanx's share, per handle, and the metacarpal heads' and palm's shares | The grip steering's shares carry no spread; personalisation needs it | H2f |
 | medium | Hunter group, Marquette University (Arney et al. 2025; `arney2025`) | The young men's own elbow-flexion MVIC (the data behind Fig. 3); the CC BY figure could be digitised instead | Replaces the derived 75.3 N·m of the curl-capacity comparison | 19d |
+| medium | Mirakhorlo M, Veeger DirkJan (TU Delft / VU), authors of `mirakhorlo2016data` | The specimen's digitised joint angles (thumb and fingers); confirmation that FPB deep's second origin is a misprint and that FDM's origin and insertion are swapped | The levers of R28a section 1.2 depend on the posture | R28a |
+| medium | Havelková L et al. (University of West Bohemia, Plzeň), `havelkova2020data` | The bone surfaces and segment frames of the MRI cadaver; the frame and unit of the 12 intrinsic-muscle files | Without bones the thumb's levers cannot be computed from that set | R28a |
+| medium | Nichols lab (University of Florida), BHaM | The Kaggle data's licence and file list | Pinch EMG and kinematics, 30 adults | R28a |
+| low | Barbič group (USC) | Data size of `usc-handmri`; whether Zheng 2022's segmented muscles, tendons and ligaments can be released | In vivo thenar geometry | R28a |
 
 Authors who are also listed in section 1 as a route to a paper copy (Hughes group for Langenderfer, Gordon group for Ocran, Kanehisa lab for Yoshitake, Herbert group for Hodges, Flynn and Taberner at Auckland, the Weiss lab for Bonifasi-Lista) are not repeated here.
 
