@@ -2021,8 +2021,12 @@ pub struct BodyInfo {
 /// Iterations allowed to each solve that removes the starting overlap. With
 /// the fibres held still and nearly relaxed the tangent stiffness is
 /// indefinite for most of such a search, which then advances slowly; a
-/// hundred or two iterations are common, once, before a run begins.
-pub const SETTLING_ITERATIONS: usize = 400;
+/// hundred or two iterations are common, once, before a run begins. Tissue
+/// round 20: a body held only by its tendons (ECRB with its tendon of
+/// origin) first slides to its place in the coupled arm, which took 1,261
+/// iterations; 2,000 leaves room, and a search that balances sooner is
+/// unchanged (the default's first balance takes 197).
+pub const SETTLING_ITERATIONS: usize = 2000;
 
 /// How the assembled bodies are solved and how hard contact pushes back.
 #[derive(Clone, Copy, Debug, PartialEq)]

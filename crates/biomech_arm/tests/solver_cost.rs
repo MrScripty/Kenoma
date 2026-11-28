@@ -158,7 +158,15 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             muscles: MuscleContact::Near,
         },
         &BodySettings::with_spacing(spacing),
-        &SolveSettings::default(),
+        // `SOLVER_ITERATIONS` allows each search more iterations (round 20:
+        // the first balance with ECRB held by its tendon of origin).
+        &SolveSettings {
+            max_iterations: std::env::var("SOLVER_ITERATIONS")
+                .ok()
+                .and_then(|text| text.parse().ok())
+                .unwrap_or(SolveSettings::default().max_iterations),
+            ..SolveSettings::default()
+        },
         ElbowSettings {
             load: 2.0,
             // Tissue round 15's line muscles; `line-muscles=omit` leaves
