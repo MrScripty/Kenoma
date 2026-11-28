@@ -18,6 +18,8 @@
 
 **Converge** — said of a method whose answers approach one value as its bricks, or steps, are made smaller.
 
+**Cubes of a body's own** — a lattice finer than the arm's for one thin body; possible because bodies meet only at their surfaces, so no ties between lattices are needed.
+
 **Default (of a value)** — the value the model uses unless an option changes it; in this model, the mean of the measured distribution.
 
 **Deviator** — the part of a stress left when its pressure is taken out, $\sigma + p\,I$.
