@@ -184,8 +184,9 @@ fn the_seated_definition_carries_the_default_play_and_the_notch_outline() -> Tes
         .radial_play
         .ok_or("the seated elbow has its play")?;
     // Joint round 16: the default is R17's play with its head's centre
-    // re-fitted (`RadialPlay::jr16`).
-    let r17 = RadialPlay::jr16();
+    // re-fitted (`RadialPlay::jr16`); joint round 17 re-fitted its pose
+    // (`RadialPlay::jr17`).
+    let r17 = RadialPlay::jr17();
     let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1.0);
     assert!(near(play.stiffness[0], r17.stiffness[0]) && near(play.stiffness[1], r17.stiffness[1]));
     let (head, want) = (play.head.ok_or("oval")?, r17.head.ok_or("oval")?);

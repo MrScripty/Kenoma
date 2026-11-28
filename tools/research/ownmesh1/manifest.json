@@ -2,7 +2,7 @@
  "note": "written by manifest.py; local paths relative to the main checkout's local/research-data/, committed paths relative to the repository root",
  "dataset": "MULTIS in vitro, doi 10.18735/JHE9-JH38",
  "licence": "CC BY 4.0",
- "credit": "MULTIS in vitro (Reference Models for Multi-Layer Tissue Structures), Cleveland Clinic Foundation, A. Erdemir and colleagues, simtk.org/projects/multis (`multis-simtk`, `schimmoeller2020`); CC BY 4.0. Derived bone labels and meshes: Kenoma own-mesh stage 1 (tools/research/ownmesh1/), changes: segmented, meshed, smoothed and resampled.",
+ "credit": "MULTIS in vitro (Reference Models for Multi-Layer Tissue Structures), Cleveland Clinic Foundation, A. Erdemir and colleagues, simtk.org/projects/multis (`multis-simtk`, `schimmoeller2020`); CC BY 4.0. Derived bone labels and meshes: Kenoma own-mesh stage 1 (tools/research/ownmesh1/), changes: segmented, meshed, smoothed and resampled. MULTIS was conducted by the Cleveland Clinic Foundation under award W81XWH-15-1-0232 of the U.S. Army Medical Research and Materiel Command; its views, opinions and findings are its authors' and not an official Department of Defense or Army position.",
  "inputs": [
   {
    "path": "multis-ct-full/004/CMULTIS004-1_WA_CT.nii",

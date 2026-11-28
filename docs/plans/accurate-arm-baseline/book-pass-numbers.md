@@ -1557,6 +1557,24 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - **conjunct rotation:** a turn about a bone's long axis that comes with a joint's other motions;
   - **laxity:** how far a joint moves under a small load before its ligaments tighten.
 
+## From joint round 17 (the distal radio-ulnar joint's contact, the olecranon's stop, the forearm axis re-fitted; `reports/joint-round17.md`)
+
+- **`joints/real-elbow.md`** (and wherever joint round 16's elbow numbers are quoted):
+  - Smithson's rig **69.3 %** (69.5), T6h 10 of 12 (now failing at 0° of flexion in 45° of pronation and of supination);
+  - Kahmann's **63.4 %** (59.9);
+  - Markolf's varus / neutral / free cases **15.7 / 73.1 / 75.3 %** (20.1 / 73.8 / 72.9);
+  - T5m **1.01 mm** at 0 N and **0.65 mm** at 10 N (1.22 / 0.79);
+  - Roth's released secant 0.68 N·m/° (0.67; still just outside 0.38–0.66); Biewener 1.49 / 0.70 / 1.60 mm.
+- **The radial head's play:** its centre lies straight lateral of the axis at **25° of supination** (was 15°), re-fitted on the new axis; the offset stays 1.12 mm.
+- **The distal radio-ulnar joint** (for the forearm-rotation section; replaces joint round 16's item where they differ):
+  - the joint now has its cartilage: the ulnar head's seat (radius 7.7 mm; measured 8.3) against the sigmoid notch (75 mm², as measured), 0.64 mm of cartilage on each side, the elbow's cartilage law;
+  - the forearm's rotation axis now passes **0.65 mm dorsal and 0.5 mm radial** of the ulnar head's centre (was 1.9 mm dorsal), fitted so that the radius stays on the head through the arc; the head glides **2.5 mm** dorsally in its notch from supination to pronation (measured 2.2–3.9 mm);
+  - teaching point: a joint space read from CT can be thinner than the cartilage in it (0.12–0.28 mm against 1.28 mm); the model seats the joint at the living relaxed gap, 1.3 mm, so the cartilage just touches at rest;
+  - lab candidate: "Turn the forearm" with the contact: the bone space, the head's place on the notch and the contact force against rotation (`real_elbow_round17 druj_contact_through_rotation`).
+- **The olecranon's stop:** the tip meets its fossa at **5.2° beyond straight** (healthy elbows extend passively 3.85 ± 4.85° beyond straight).
+  - Teaching point: bone stops the joint only together with soft tissue. With relaxed muscles and no anterior capsule the stop lets the elbow open to 13° under 0.5 N·m, because the ulna pivots on the tip and the joint opens in front.
+- **Glossary** (check `glossary/` first): **clearance** (of a joint): the gap left between two cartilage surfaces at rest; **bony end feel**: the hard stop an examiner feels when bone meets bone at the end of a joint's range.
+
 ## From vessels round 4 and nerves round 3 (the neurovascular volume; `reports/neurovascular-volume.md`)
 
 - **No chapter number moves:** no chapter quotes the veins or the nerves yet; the default curl is unchanged.
@@ -1570,3 +1588,86 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - on a recorded tissue run the nerve's bed moves with the muscles round it; in the living bed this changes excursions by under 0.3 mm;
   - cut at the cords, as in Mihata's scapula-to-fingers specimens, the ulnar nerve's cubital segment strains 7.0 % for 0–90° of flexion at 60° abduction (measured 9.3 ± 2.6 %, `mihata2025`): the like-for-like specimen, not the root-tied arm.
 - **Glossary** (check first): **channel** (the space kept for a vein: its lumen and a sheath of loose tissue); **free lumen** (a vein's lumen with nothing pressing on it).
+
+## From research round R27a (targets for the skin, the fat and the arm's outer shape; `reports/r27a-skin-shape-targets.md`)
+
+No model number changed and no chapter quotes these values yet. If a chapter on skin, fat or the arm's shape is drafted, take from R27a:
+
+- **"The arm changes shape as it bends"** (new):
+  - The mid upper arm's girth grows by about 1.9 cm (6.6 %) from a straight to a right-angled elbow, in every one of ten young adults (OpenArm 2.0 data). The elbow's own girth grows by 2.8 cm.
+  - Lying down at 30 % of a maximal effort, the elbow flexors stand about 1.0–1.4 cm taller over the humerus and become 0.6–1.4 cm narrower (Akagi 2011, MRI, 11 men).
+- **"Skin stretches by half at the back of the elbow"**: Obropta's six subjects at 90° reach principal Green strains of +0.36 to +0.60 and −0.34 to −0.49 on the lateral elbow (MIT thesis 2015).
+- **"Skin is stiffer in one direction"** (a caution for R14h's section): on the volar forearm, suction finds the stiff direction about 70° from the limb's axis, on Kraissl's lines, with a ratio of 1.85 (Lakhani 2021). An extensometer study's abstract (Khatyr 2004) finds it along the axis. Different tests load the skin differently; the book should say so.
+- **"The fat slides on the fascia, not within itself"**: under a 7.5 mm skin shear, tissue 2 mm deep follows the skin almost fully, and tissue 4–5 mm deep moves only 10–30 % as far (Yamada 2024, 5 men).
+- **Glossary** (check `glossary/` first):
+  - **girth:** a limb's circumference measured square to its axis;
+  - **Kraissl lines:** surgical lines of skin tension that follow the wrinkles.
+
+## From the book lane's new chapters (`reports/book-new-chapters-2026-11-28.md`)
+
+- **Covered, no longer pending:** the chapter items of nerves rounds 1–2 (R18a's "A cable that slides", "Who carries the load?", "Toe regions and thresholds"; the lab "Pin, wrap or slide" as `nerve-bed`), of vessels rounds 2–4 (`arm/vessels.md`, lab `vein-tube-law`), and of joint rounds 15–16 with R24a/R24b (`joints/fitting-to-ct.md`, lab `weighted-fit`). Their numbers are pinned in `crates/biomech_labs/tests/arm_nerves.rs`, `arm_vessels.rs` and `joints_ct_fit.rs`: a change to the nerves, the vessel manifest, the tube law, the joint fit's outputs or the seating file fails there first.
+- **`arm/limits.md`** (the dated chapter of open work) should gain the nerves' and vessels' open items: no waviness, no tunnel pressure, the plexus's bed, the Wright series' conflict, the two lines without a cross-section; the veins' push-back staged; and the fit's open items (the styloid's shape, the radial head against the coronoid, young adults' olecranon data).
+- **Joint round 17** (merged during the lane) is mentioned in `fitting-to-ct.md` only where it changed a "leaves out" item (the olecranon's stop at 4.65° from `jr17/out_olecranon_contact.txt`, the DRUJ contact and axis re-fit). The DRUJ contact itself (its geometry, the 2.49 mm dorsal glide against `matsuki2010`) has no chapter yet.
+- **Glossary:** added 21 nerve terms and the helper's 27 vessel terms to `glossary/arm.md`, and 12 fitting terms to `glossary/joints.md`. "Weighted misfit" is distinct from the joints glossary's existing "Misfit" (a point's distance from a fitted shape).
+- **Lead's notes from the vessels helper:** the brief's atlas 5.35 mm is the manifest's verdict text only (the model's numbers are 5.04 at the measured site, median 5.29); `cappelletti2022`'s registry read level (abstract) disagrees with its notes (full); `vessels-round3.md`'s 2.43 mm, 3.0 % and 8.9 % do not reproduce from the code (2.42 mm, 3.3 %, 9.4 %).
+
+## From R26a, the forearm fibre lengths (`reports/r26a-forearm-fibre-lengths.md`)
+
+Nine line muscles change optimal fibre length, so their peak forces change. Each number below is re-measured in the report. The first two items are already done in this round's chapters, checked by `arm_part.rs` and `arm_catchup.rs`; the book pass need only read them.
+
+- **`arm/anatomy.md`, the path tables' peak forces (done):**
+  - FCR 284.6 → 312.3 N;
+  - FDS 374.6 + 131.7 → 334.7 + 117.7 N;
+  - FDP 600.4 → 559.1 N;
+  - ECRL 238.5 → 216.3 N;
+  - ECRB 188.6 → 183.9 N;
+  - ECU 132.2 + 81.4 → 118.6 + 73.0 N;
+  - EPL 63.0 → 64.6 N.
+
+  The fibre lengths, where quoted: FCR 5.74, FDS 8.45, FDP 8.44, ECRL 8.93, ECRB 6.05, ECU 4.57 and EPL 5.26 cm.
+- **`arm/grasp.md` (done):**
+  - grip 444 → 412 N; at 40° of flexion 337 → 328 N, 20 % weaker (27 % measured);
+  - the FDP:FDS paragraph: 2.1 → 2.3 times, 559 against 452 N;
+  - the held 2 kg's ask 4.0 → 3.9 N per newton;
+  - the worked example: FDS 17.1, FDP 39.3 and the interossei 11.2 N; strongest squeeze 363 N; 4.8 N per newton at the margin;
+  - the curl's flexor forces: 34–132 N, welded 35–39 N.
+- **The tendon-reckoning run**, wherever the chapter on whole-arm control says that reckoning the tendons at slack length sends the wrist off its range: it now reaches its end 12.5° off in deviation (`atlas_shoulder.rs`).
+- **`muscle/whole-arm-1d.md`, "Muscle strength":** a sentence after the forearm step:
+  - The fibre lengths come from every cadaver series whose fibres were measured with their sarcomere length and scaled to the same 2.7 µm. Seven muscles changed where a second series of five or more specimens agrees.
+  - Living-arm ultrasound lengths are not used for this, because a resting fibre in a living arm is not at its optimal length.
+- **"Why a PCSA from MRI is not a cadaver PCSA"** (a box wherever `holzbaur2007vol`'s PCSA is quoted):
+  - That paper divides an MRI volume by an MRI muscle length times a cadaver ratio, so it estimates fibre length rather than measuring optimal fibre length.
+  - Its FDS PCSA implies fibres of 12.4 cm, longer than any measured.
+- **Glossary** (check `glossary/` first):
+  - **sarcomere-length normalisation:** scaling a measured fibre to the length it would have at a standard sarcomere length (2.7 µm here), so that fibres fixed at different stretches can be compared.
+
+## From hand round H2e (`reports/hand-h2e.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"How the thumb's base moves"** (replaces H2d's "The thumb turns about its own axis"):
+  - The thumb's base joint (the CMC) has a saddle on the trapezium. Flexion turns about an axis along the saddle's ridge and carries the thumb across the palm. Abduction lifts it away from the palm.
+  - Both axes tilt out of the saddle's plane, so the thumb pronates as it flexes and as it abducts: about 16° over 45° and 18° over 42° (Crisco 2015, 44 adults).
+  - The model had its trapezium's frame turned a quarter turn, which swapped the two motions. It is now corrected.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - The first dorsal interosseous is now sized from living adults: 2.8 cm² in young men and 2.0 in young women by ultrasound (Nishikawa 2024). The cadaver value was 1.5 cm².
+  - The index abducts with 22 N at the PIP, against 32–43 N measured (Sars 2018, Tracy 2015).
+- **Glossary** (check `glossary/` first):
+  - **anatomical cross-section:** a muscle's area cut square to its length;
+  - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.
+
+## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
+
+- **`appendix/data.md`:** add the committed bone meshes, `models/imaging/multis-invitro/bones/`: 27 PLY files, the humerus, ulna and radius of the nine MULTIS in vitro donors. They are derived from MULTIS (Cleveland Clinic Foundation), CC BY 4.0, with the credit and funding line of `multis-simtk`. The changes made: segmented, smoothed and resampled.
+- **`joints/fitting-to-ct.md`:** the radial styloid beyond the rim is 7.92 ± 1.79 mm on whole bones (n 9), against R24b's 7.23. Ulna − radius is 17.40 ± 2.48 mm, against 18.05. R24b's wrist slabs of donors 005 and 006 cut the styloid off. Quote the new numbers where the chapter quotes R24b's, once the lead takes them into the joint fit.
+- **A section on the pipeline**, for a later chapter on our own meshes. It could cover:
+  - the seeded watershed (why a threshold fails on osteopenic ends);
+  - volume-keeping smoothing;
+  - edge length as the decimation rule;
+  - the ISB frames;
+  - why the hand's distal carpal row is not resolved at 0.6 mm slices.
+- **Glossary** (check `glossary/` first):
+  - **watershed:** a segmentation that floods an image from seed points in order of intensity; regions meet along the darkest surfaces between them;
+  - **marching cubes:** a method that turns a voxel field into a triangle surface at a chosen level;
+  - **Euler characteristic:** vertices − edges + faces; 2 for a closed surface with no handles;
+  - **GH (glenohumeral rotation centre):** the humeral head's centre, here a fitted sphere's.

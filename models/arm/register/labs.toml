@@ -1509,3 +1509,108 @@ value = "BIC 5.6 (0.5), BRA 5.7 (0.7), BRD 2.5 (0.5), PT 1.5 (0.2), TRI 14.5 (0.
 subjects = "10 healthy young adults (5 F, 5 M), 28.6 (4.5) y"
 method = "in vivo MRI"
 used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/joints/weighted_fit.rs::SPAN"
+value = "27.46 +/- 1.52"
+unit = "mm"
+quantity = "The span from the olecranon's tip to the coronoid's tip along the ulna's axis, mean and SD: the weighted-fit lab's first relation"
+derivation = "direct"
+how = "R24b's measurement of nine MULTIS donors by its rule (reports/r24b-multis-elbow-wrist.md section 3): the relation `olecranon_span` of tools/research/jr15/joint_fit.py, against which the arm model's olecranon extension is fitted (joint round 16)."
+why = "Repeats the joint fit's relation, so that the lab's worked example is the fit's own arithmetic."
+evidence = "one source"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "27.46 +/- 1.52 mm (n 9)"
+subjects = "9 donated right arms (4 F, 5 M, 39-65 y), fresh-frozen, elbow straight"
+method = "CT, segmented and measured by R24b's rule"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/joints/weighted_fit.rs::DIFFERENCE"
+value = "17.2 +/- 3.17"
+unit = "mm"
+quantity = "The ulna's Martin M1 less the radius's, mean and per-person SD: the weighted-fit lab's second relation"
+derivation = "direct"
+how = "The joint fit's relation `difference` (tools/research/jr15/joint_fit.py): the mean of four populations' means, with hong2021's per-donor SD (R24a), which MULTIS's 18.05 +/- 3.17 (R24b) confirms."
+why = "Repeats the joint fit's relation, so that the lab's worked example is the fit's own arithmetic."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "hong2021"
+value = "per donor: right M 16.65 (3.11), left M 16.75 (3.43), right F 17.27 (3.35), left F 16.90 (2.78) mm"
+subjects = "132 Korean donors, about 60 y"
+method = "CT, 3-D models, lengths along each bone's anatomical axis"
+used = true
+[[parameter.candidates]]
+source = "duangto2020"
+value = "difference of means 17.2-17.7 mm"
+subjects = "228 dry skeletons, 26-91 y, Thai"
+method = "osteometric board, maximum lengths"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/arm/vein_tube_law.rs::OUE2017_POOLED"
+value = "13 points, 10-58 mmHg every 4 mmHg: 5.665 to 8.488 mm2"
+unit = "mmHg, mm2"
+quantity = "The brachial vein's cross-section against cuff pressure, both resting groups pooled by subjects, which the vein-tube-law lab plots beside the tube law"
+derivation = "pooled"
+how = "The pooled rows of reference/measurements/k_oue2017_brachial_vein_pressure_area.csv (oue2017 Figs. 2A and 3A read off by tools/research/vessels3/oue2017_tube_law.py, weighted by the groups' 8 and 13 subjects); the same rows biomech::vessel::tube_law is fitted to."
+why = "The measured curve the lab's law is fitted to (a calibration, not a check)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "oue2017"
+cohort = "oue2017"
+value = "CON 5.69-10.32 mm2 (8 M, 21.4 y, semi-recumbent); Rest 5.65-7.36 mm2 (3 M 10 F, 21.5 y, supine), at cuff 10-58 mmHg"
+subjects = "21 young adults in two resting groups"
+method = "in vivo B-mode ultrasound 5-6 cm above the elbow during cuff deflation at 1 mmHg/s"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/arm/vein_tube_law.rs::MEASURED_FROM"
+value = 10
+unit = "mmHg"
+quantity = "Lowest cuff pressure of the measured brachial-vein curve, below which the lab's notice says the law runs past the data"
+derivation = "direct"
+how = "The lowest pressure of oue2017's Figs. 2A and 3A."
+why = "Marks the end of the measured range in the lab."
+evidence = "one source"
+[[parameter.candidates]]
+source = "oue2017"
+cohort = "oue2017"
+value = "curves from 10 to 58 mmHg"
+subjects = "21 young adults in two resting groups"
+method = "in vivo B-mode ultrasound during cuff deflation"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/arm/vein_tube_law.rs::MEASURED_TO"
+value = 58
+unit = "mmHg"
+quantity = "Highest cuff pressure of the measured brachial-vein curve, above which the lab's notice says the law runs past the data"
+derivation = "direct"
+how = "The highest pressure of oue2017's Figs. 2A and 3A."
+why = "Marks the end of the measured range in the lab."
+evidence = "one source"
+[[parameter.candidates]]
+source = "oue2017"
+cohort = "oue2017"
+value = "curves from 10 to 58 mmHg"
+subjects = "21 young adults in two resting groups"
+method = "in vivo B-mode ultrasound during cuff deflation"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/arm/vein_tube_law.rs::SHIMA1992_LUMEN"
+value = 2.7
+unit = "mm"
+quantity = "The brachial vena comitans' lumen 5 cm above the epicondylar line, which the vein-tube-law lab plots at the resting supine venous pressure as the law's independent check"
+derivation = "direct"
+how = "shima1992 Table 4, site A', right and left 2.7 mm (circumference / pi); the same value the tube law's validation test uses."
+why = "A lumen measured independently of the fit."
+evidence = "one source"
+[[parameter.candidates]]
+source = "shima1992"
+value = "2.7 +/- 0.8 mm right, 2.7 +/- 0.7 mm left"
+subjects = "59 sides of 31 embalmed bodies (from 52 cadavers, 43 M 9 F, 19-95 y, mean 62.3 y)"
+method = "cadaver: inner circumference of a 2-3 mm ring under a stereo microscope, over pi"
+used = true

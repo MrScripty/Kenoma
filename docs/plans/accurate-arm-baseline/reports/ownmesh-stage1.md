@@ -296,7 +296,7 @@ ShapeWorks, 3D Slicer and the GPU tools are not installed, by the owner's choice
 
 - `run.sh` rebuilt everything from the CT; the measures were re-run after a frame-check fix, then `tables.py --write` and `manifest.py --write`.
 - `python3 -I tools/research/ownmesh1/manifest.py <research-data>`: 49 of 49 match (9 CT, 9 labels, 27 meshes, 4 tables).
-- `python3 tools/book/sources.py check`: 2,152 sources ok.
+- `python3 tools/book/sources.py check`: 2,152 sources ok; 2,189 after merging `feature/accurate-arm-baseline` at `c353515e`.
 - No Rust, book, lab or proof file was touched, so the workspace tests, clippy, `arm_builder --check`, the book build, labcheck and the proofs were not run (the brief: no cargo builds; disk).
 
 ## Sources

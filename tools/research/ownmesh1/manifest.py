@@ -39,7 +39,10 @@ def build(D):
            "credit": "MULTIS in vitro (Reference Models for Multi-Layer Tissue Structures), Cleveland Clinic "
                      "Foundation, A. Erdemir and colleagues, simtk.org/projects/multis (`multis-simtk`, "
                      "`schimmoeller2020`); CC BY 4.0. Derived bone labels and meshes: Kenoma own-mesh stage 1 "
-                     "(tools/research/ownmesh1/), changes: segmented, meshed, smoothed and resampled.",
+                     "(tools/research/ownmesh1/), changes: segmented, meshed, smoothed and resampled. MULTIS was "
+                     "conducted by the Cleveland Clinic Foundation under award W81XWH-15-1-0232 of the U.S. Army "
+                     "Medical Research and Materiel Command; its views, opinions and findings are its authors' and not "
+                     "an official Department of Defense or Army position.",
            "inputs": [{"path": f["path"], "sha256": f["sha256"], "bytes": f["bytes"]} for f in ct],
            "labels": [], "meshes": [], "tables": []}
     for d in DONORS:
