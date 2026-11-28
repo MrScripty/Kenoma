@@ -242,10 +242,15 @@ Also excluded by the helper: perturbation stiffness (Alibiglou 2008, Lacquaniti 
 ## 9. Checks
 
 - `python3 -I tools/research/r29a/r29a_passive.py`: 6 of 6.
-- `python3 tools/book/sources.py check`: 2,248 sources ok (before the final merge; re-run after it, section 10).
+- `python3 tools/book/sources.py check`: 2,248 sources ok (2,254 after the merge, section 10).
 - One cargo build: the scratch probe, measure profile, `-j 4`, `nice -n 10`, `CARGO_INCREMENTAL=0`, at the 45 W limit. The target directory reached 629 MB. The probe file was deleted after its one run.
 - No workspace tests were run (a research lane). No model, spec, book, lab or proof file was touched.
 
 ## 10. After merging the latest `feature/accurate-arm-baseline`
 
-See the commit that merges it. `sources.py check` was re-run there.
+Merged `b9cf45c2` (carpus round 4, hand H2g). The conflicts in `data-requests.md` and `execution-ledger.md` were resolved by keeping both sides.
+
+- `sources.py check`: 2,254 sources ok. `r29a_passive.py`: 6 of 6.
+- **What the merge moved under the probe.** Carpus round 4 holds ECU in its ulnar groove at the wrist, which re-derives ECU's tendon slack length. Hand H2g changed only intrinsic hand muscles, which do not cross the elbow.
+  - ECU's share of the stiffness about rest was −4 % (−0.13 of 2.97 N·m/rad on the hinge), so the probe's numbers may move by a few hundredths.
+  - The probe was not re-run, to keep to one build. The implementation round's full-balance run supersedes these estimates in any case.

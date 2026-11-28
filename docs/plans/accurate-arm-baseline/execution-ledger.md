@@ -2706,6 +2706,20 @@ Same branch, from `c7a0d396` (after H2f). Report: `reports/r28a-hand-gaps.md`. B
 - **Registered:** `hand-r28a.toml` (20 entries, including `bindermarkey2017` and `dogadov2025`, proposed in R22c and not registered until now); `mirakhorlo2016`'s note extended. Data requests added (sections 1, 3, 4).
 - **Checks:** `r28a_checks.py` 70 of 70; `sources.py check` 2,216 ok. No Rust, book, lab or proof file touched; no cargo run.
 
+## 2026-11-28 — Hand round H2g: R28a's ranked plan
+
+Same branch, from `a379fbce` (R28a merged). Report: `reports/hand-h2g.md`. The lead's brief: R28a's plan in order (thenar paths and FPL from `mirakhorlo2016data`; the thumb IP/FPL and CMC-flexion diagnosis; the hypothenar levers and the curl; the index intrinsics as a variant; a load-dependent extensor network if it can be rebuilt); the abduction norms by the like-for-like rule; the default only if every hand test passes and the curl runs.
+
+- **Thenar (derived, n 1):** origins and the lines across the CMC's axial rotation from the donor's attachments, mapped by `tools/research/h2g/h2g_thenar_map.py` (`MeasuredLineSpec`); FPB and the adductor in two heads. Every thenar head and FPL pronates: OP +5.95, APB +7.03, FPB +11.84/+8.51, AdP +3.64/+5.88, FPL +3.21 mm at the CMC zero (new test; T-M1 passes with `smutz1998`'s signs).
+- **Pinch contact:** H2f's contact pushed the thumb pulp's nail side (the tip pinch's push flexed the IP, FPL 0 N); now pulp balls on the line of their centres, the contact on the thumb pulp's volar half. Tip 0.27, palmar 0.47, key 0.00 kg (fail). FPL is not the limit (22-27 of 126-162 N); the thumb base is: force at the IP 0.6/16.8/4.2/1.4 N against `li2003thumbmotor`'s 104.8/26.0/59.9/48.4 (new report), CMC flexion binding first.
+- **Hypothenar:** ADM 5.70/−7.46, FDM 7.52/−3.61 mm (derived). The H2 curl still stops at t = 0 (same 9 at the ceiling; little MCP shortfall 0.097 → 0.079 N·m).
+- **Variant `index-intrinsics-mirakhorlo`** (variants can now replace hand moment arms): abduction 21.1/22.9 N (lower: the extensors bind), T-F2 lateral fails; not adopted.
+- **Network:** not built; the fixed shares give central:terminal 2.59 → 0.60 on `valerocuevas2007`'s sweep against about 2.05 → 2.25 (`h2g_network_sweep.py`).
+- **Abduction norms:** `tracy2015` and `cho2026himdna` (hand fixed, as the model) pooled, 26.8 (14.1) N, n 75; `sars2018` (no fixation) printed. Model 22.3 N, −0.32 SD: passes.
+- **Default:** H1. No H1 number moves.
+- **Data requests:** the pinch gauge of `massywestropp2023`; the hand in `cho2026himdna`.
+- **Checks:** report section 9.
+
 ## 2026-11-28 — Joint round 19: CT joint spaces corrected for their bias, the relaxed muscles' passive tension, pronator quadratus's heads
 
 Branch `worktree-agent-afa62e4d5576c2432`, from `feature/accurate-arm-baseline` at `a9cbfb6f`; `a379fbce` merged before the checks. Report: `reports/joint-round19.md`. One research helper (no forks, no files).
@@ -2725,6 +2739,20 @@ Branch `worktree-agent-afa62e4d5576c2432`, from `feature/accurate-arm-baseline` 
 - **Pronator quadratus (decision 4).** No per-head attachments are open (`hinds2015pq`, `choung2016pq`: whole muscle). One head stays; the data request is updated.
 - **Checks:** see the report, section 7.
 - **Book items:** `book-pass-numbers.md`, "From joint round 19". Roadmap: joint round 19 note.
+
+## 2026-11-28 — Carpus round 4: ECU over the distal ulna and the carpus
+
+Branch `worktree-agent-a4a15aecedd1337c4`, from `4ccca0cb` (R26b), merged forward to `a379fbce` (R28a) and `969ffc55` (joint round 19: no carpus re-seat adopted; the builder check and the forearm suites re-run unchanged). Report: `reports/carpus-round4.md`. One helper read the literature (told not to fork; it did not). CPU at 45 W, machine load 16–31.
+
+- **Built:** spec option `ulnar_groove` (`muscles.rs::in_ulnar_groove`): ECU's held point on the ulna moved round the forearm axis into its groove, 40° radial of the styloid (`nemeth2015`), floor read on the model ulna over the subsheath's span (`shoap2024`), tendon centre 1.9 mm above it (pooled groove depths; mostly abstracts, gaps rank 24). The atlas drew the tendon over the styloid. The hold over the triquetrum and the insertion are unchanged (at `garland2018`'s MRI distance; nothing measured places them otherwise).
+- **Results:** Garland's ECU deviation 18.1 → 20.2 mm (−1.7 → −1.1 SD), flexion −5.3 mm (−1.4 SD); all 12 within 2 SD. Ulnar deviation strength −1.16 → −1.13 SD (still failing); across studies ulnar −0.90 → −0.72. ECU's lever was a smaller part of the shortfall than R26b concluded; FCU remains.
+- **New failing test** `carpus_round4.rs`: ECU's lever falls 2.9 mm from supination to pronation; `loren1996` rises 7.2 mm (`horii1993` too). Cause: the ulna-fixed point swings palmar against the carpus in pronation; the line model has no radial glide on the ulnar head.
+- **Measured spread:** `nichols2015` (8 arms, neutral, figure read) about 17.5–19.5 mm; the series span 17.5–29.3 mm. Finding `ecu-deviation-moment-arm-low` updated.
+- **FCR/PL:** `hauraix2018` read in full: FCR optimum 0.955 of resting belly length at the neutral wrist, elbow 60° flexed, forearm rotation not stated; about 1.14 of optimal fibre length (judged conversion) against the model's 1.134 supinated / 1.063 neutral. Not applied; finding `forearm-flexor-fibre-range` updated; the check still fails (0.381, 0.372).
+- **Re-pinned quotes** (`atlas_shoulder.rs`): held kilogram rigid 0.39°, 0.06°, 8.85, 7.99 J; stretching 9.31, 8.44 J; slack-length window −11.6°. ECU's elbow lever at 90° 4.2 mm (`atlas_forearm.rs`).
+- **Registered:** `nemeth2015`, `iorio2014`, `toprak2018`, `omokawa2021`, `boutin2013`, `tang1998` (`carpus-round4.toml`); `hauraix2018` upgraded to full. Data requests section 1.C4.
+- **Checks:** workspace (release, `--no-fail-fast`): 1,423 passed, 37 failed, 116 ignored — the base's 33, three model quotes (re-pinned, pass on re-run) and the new measured test; clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,233 ok; `./book/build.sh` built; labcheck 112, 0 failed. Proofs not touched.
+- **Book items:** `book-pass-numbers.md`, "From carpus round 4".
 
 ## 2026-11-28 — R29a (research only): the relaxed muscles' measured passive properties
 

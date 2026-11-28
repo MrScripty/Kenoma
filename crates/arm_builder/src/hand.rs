@@ -296,8 +296,52 @@ pub struct HandTendonSpec {
     /// proximal phalanx and its tension divides there (hand H2b).
     #[serde(default)]
     pub network: Option<NetworkSpec>,
+    /// Its measured line across the thumb CMC's axial rotation (hand H2g).
+    #[serde(default)]
+    pub measured: Option<MeasuredLineSpec>,
     pub source: String,
     pub note: String,
+}
+
+/// A thumb muscle's measured line (hand H2g; `mirakhorlo2016data`, mapped by
+/// `tools/research/h2g/h2g_thenar_map.py`): points in frames fixed to the
+/// bones, divided by the bone's length.
+///
+/// - `origin`: the origin, fixed to the hand, in the third metacarpal's
+///   frame (base; long axis distal; towards the second metacarpal's base,
+///   square to it; their cross product): the path's first point.
+/// - `proximal`, `distal`: two points of the measured line in the first
+///   metacarpal's frame (base; long axis distal; the thumb MCP's flexion
+///   axis square to it; their cross product). `distal` is fixed to the
+///   metacarpal; `proximal` is laid, at the CMC's zero, on the link before
+///   the axial rotation, so that the line across that rotation is the
+///   measured one. The CMC's flexion and abduction stay on their pulleys
+///   (smutz1998's moment arms); a muscle that ends on the metacarpal ends
+///   at `distal`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasuredLineSpec {
+    #[serde(default)]
+    pub origin: Option<[f64; 3]>,
+    pub proximal: [f64; 3],
+    pub distal: [f64; 3],
+    /// The measured line's lever about the first metacarpal's long axis,
+    /// internal rotation positive, in the measured bone (mm): reported.
+    pub rotation_mm: f64,
+    pub source: String,
+    pub note: String,
+}
+
+/// A measured line laid on the model (hand H2g): world points in the
+/// reference pose.
+struct Line {
+    origin: Option<Vector3<f64>>,
+    /// On the link before the CMC's axial rotation.
+    proximal: Vector3<f64>,
+    /// On the first metacarpal.
+    distal: Vector3<f64>,
+    /// The donor's lever about the axial rotation, mm (reported).
+    rotation_mm: f64,
 }
 
 /// A moment arm against joint angle: `a θ² + b θ + c` mm, θ in radians over
@@ -336,8 +380,10 @@ pub struct IntrinsicSpec {
     pub ends: String,
     pub pcsa_cm2: f64,
     pub optimal_fibre_mm: f64,
-    /// Where it arises: this far before its first joint along the bone, mm.
-    pub origin_mm: f64,
+    /// Where it arises: this far before its first joint along the bone, mm
+    /// (chosen), unless its origin is `measured`.
+    #[serde(default)]
+    pub origin_mm: Option<f64>,
     pub arms_mm: BTreeMap<String, f64>,
     /// The coordinate over whose range its operating length is set.
     pub sweep: String,
@@ -349,6 +395,9 @@ pub struct IntrinsicSpec {
     /// with it (hand H2b).
     #[serde(default)]
     pub rides_on: Option<String>,
+    /// Its measured attachments and line (hand H2g).
+    #[serde(default)]
+    pub measured: Option<MeasuredLineSpec>,
     pub source: String,
     pub note: String,
 }
@@ -1333,6 +1382,46 @@ pub fn build(
         body: THUMB_DISTAL.into(),
         at: list(&at_distal.point(&tip)),
     });
+    // Hand H2g: the measured lines (`MeasuredLineSpec`), laid by the bones'
+    // frames as `h2g_thenar_map.py` reads them on mirakhorlo2016's: the
+    // first metacarpal's from its base along its long axis, with the thumb
+    // MCP's flexion axis square to it, and its length its extent along that
+    // axis; the hand's from the third metacarpal's base the same way, with
+    // the second metacarpal's base for the radial direction.
+    let extent = |found: &Bone| {
+        found
+            .mesh
+            .vertices()
+            .iter()
+            .map(|v| (v - found.centroid).dot(&found.long))
+            .fold(f64::NEG_INFINITY, f64::max)
+            - found.low
+    };
+    let mc1_length = extent(&first_mc);
+    let mc1_x = across(&mcp_axis, &e1);
+    let mc1_frame = Matrix3::from_columns(&[mc1_x, e1, mc1_x.cross(&e1)]);
+    let third_length = extent(&third);
+    let mc3_x = across(&(second_base - base_third), &third.long);
+    let mc3_frame = Matrix3::from_columns(&[mc3_x, third.long, mc3_x.cross(&third.long)]);
+    let to_mc1 = |u: &[f64; 3]| base + mc1_frame * Vector3::from(*u) * mc1_length;
+    // At the CMC's zero the link before the rotation and the metacarpal are
+    // as the frame sees them; in the reference pose the metacarpal is turned
+    // by the rotation's reference angle from there, so a point fixed to that
+    // link lies turned back by it.
+    let rotation_reference = Motion::about(&first_mc.centroid, &rotation_axis, rotation_to_neutral);
+    let line_of = |measured: &MeasuredLineSpec| Line {
+        origin: measured
+            .origin
+            .map(|u| base_third + mc3_frame * Vector3::from(u) * third_length),
+        proximal: rotation_reference.point(&to_mc1(&measured.proximal)),
+        distal: to_mc1(&measured.distal),
+        rotation_mm: measured.rotation_mm,
+    };
+    notes.push(format!(
+        "Hand (H2g): the measured thumb lines (mirakhorlo2016data) are laid on the atlas first metacarpal ({:.1} mm along its long axis; the donor's 44.5 mm) and third ({:.1} mm; the donor's 54.0 mm).",
+        mc1_length / MM,
+        third_length / MM
+    ));
     digits.insert(
         "thumb".into(),
         Digit {
@@ -1519,7 +1608,8 @@ pub fn build(
                lead_first: Option<f64>,
                sheath: f64,
                curves: &BTreeMap<String, CurveSpec>,
-               source: &str|
+               source: &str,
+               line: Option<&Line>|
      -> Result<Laid, BuildError> {
         let mut points = Vec::new();
         let mut wraps = Vec::new();
@@ -1562,6 +1652,22 @@ pub fn build(
             points.push(before);
             wraps.push(wrap);
             points.push(after);
+            // Hand H2g: past the CMC's pulleys, the measured line across
+            // the axial rotation (`MeasuredLineSpec`).
+            if let (Some(found), "cmc_abduction") = (line, kind.as_str()) {
+                points.push(PointDefinition {
+                    body: THUMB_CMC_ABDUCTED.into(),
+                    at: list(&found.proximal),
+                });
+                points.push(PointDefinition {
+                    body: THUMB_METACARPAL.into(),
+                    at: list(&found.distal),
+                });
+                used.push(format!(
+                    "the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis {:+.2} mm, internal rotation positive)",
+                    found.rotation_mm
+                ));
+            }
         }
         // Hand H2e: a thumb muscle that ends on the metacarpal (abductor
         // pollicis longus, opponens) ends on it a joint's lead further along
@@ -1569,7 +1675,7 @@ pub fn build(
         // link before the axial rotation (judgement: the lead the other
         // joints' points keep; the attachments' measured places are not in
         // the model), so that it crosses the rotation and turns the bone.
-        if digit == "thumb" && ends == "metacarpal" {
+        if digit == "thumb" && ends == "metacarpal" && line.is_none() {
             let along = digits
                 .get("thumb")
                 .ok_or_else(|| hand_error("no thumb"))?
@@ -1623,6 +1729,7 @@ pub fn build(
             friction.paratenon,
             &no_curves,
             &network.source,
+            None,
         )?;
         let mut central = vec![node.clone()];
         central.extend(slip);
@@ -1644,6 +1751,7 @@ pub fn build(
             friction.paratenon,
             &no_curves,
             &network.source,
+            None,
         )?;
         let mut terminal = vec![
             node.clone(),
@@ -1745,6 +1853,7 @@ pub fn build(
             sheath,
             &tendon.curves,
             &tendon.source,
+            tendon.measured.as_ref().map(&line_of).as_ref(),
         )?;
         let parts = match &tendon.network {
             Some(network) => {
@@ -1783,13 +1892,18 @@ pub fn build(
                 kind: "derived".into(),
                 source: tendon.source.clone(),
                 note: format!(
-                    "{:.3} of {}'s peak force (weight {} of {}). Held on a pulley at each joint it crosses, of radius its moment arm: {}. {} {}",
+                    "{:.3} of {}'s peak force (weight {} of {}). Held on a pulley at each joint it crosses, of radius its moment arm: {}. {}{} {}",
                     share,
                     tendon.from,
                     tendon.weight,
                     weights[&tendon.from],
                     used.join(", "),
                     tendon.note,
+                    tendon
+                        .measured
+                        .as_ref()
+                        .map(|m| format!(" Measured line ({}): {}", m.source, m.note))
+                        .unwrap_or_default(),
                     hand.path_note
                 ),
             }],
@@ -1812,18 +1926,53 @@ pub fn build(
             .tendons
             .get(&intrinsic.tendon)
             .ok_or_else(|| hand_error(format!("no tendon entry {}", intrinsic.tendon)))?;
-        let (mut points, wraps, mut used) = lay(
+        let line = intrinsic.measured.as_ref().map(&line_of);
+        let origin = line.as_ref().and_then(|found| found.origin);
+        let origin_mm = match (intrinsic.origin_mm, origin) {
+            (Some(mm), None) => mm,
+            (None, Some(_)) => hand.knuckle_lead_m[0] / MM,
+            _ => {
+                return Err(hand_error(format!(
+                    "{} needs one origin: origin_mm or a measured origin",
+                    intrinsic.name
+                )))
+            }
+        };
+        let (mut points, mut wraps, mut used) = lay(
             &intrinsic.digit,
             &intrinsic.ends,
             "",
             &intrinsic.arms_mm,
             &[],
             0.0,
-            Some(intrinsic.origin_mm * MM),
+            Some(origin_mm * MM),
             0.0,
             &no_curves,
             &intrinsic.source,
+            line.as_ref(),
         )?;
+        // Hand H2g: a measured origin is the path's first point, on the
+        // hand; the first pulley's point before it lies a knuckle's lead
+        // before the joint, as a long tendon's.
+        if let Some(at) = origin {
+            if intrinsic.rides_on.is_some() || intrinsic.network.is_some() {
+                return Err(hand_error(format!(
+                    "{}: a measured origin is laid only for a muscle without a network or a carrier",
+                    intrinsic.name
+                )));
+            }
+            points.insert(
+                0,
+                PointDefinition {
+                    body: "hand".into(),
+                    at: list(&at),
+                },
+            );
+            for wrap in &mut wraps {
+                wrap.after_point += 1;
+            }
+            used.insert(0, "from its measured origin (mirakhorlo2016data)".into());
+        }
         let mut parts = match &intrinsic.network {
             Some(network) => {
                 let node = points
@@ -1860,7 +2009,7 @@ pub fn build(
                 .ok_or_else(|| hand_error("a digit has no joints"))?;
             let t = digit.along;
             let from_knuckle = |p: &Vector3<f64>| (knuckle - p).dot(&t);
-            let share = ((from_knuckle(&a) - intrinsic.origin_mm * MM)
+            let share = ((from_knuckle(&a) - origin_mm * MM)
                 / (from_knuckle(&a) - from_knuckle(&b)))
             .clamp(0.0, 1.0);
             let origin = a + (b - a) * share;
@@ -1915,12 +2064,21 @@ pub fn build(
                         of: "path".into(),
                         kind: "derived".into(),
                         source: intrinsic.source.clone(),
-                        note: format!(
-                            "From {:.0} mm before its first joint, held on a pulley at each joint it crosses: {}. {}",
-                            intrinsic.origin_mm,
-                            used.join(", "),
-                            hand.path_note
-                        ),
+                        note: match &intrinsic.measured {
+                            Some(measured) => format!(
+                                "Held on a pulley at each joint it crosses: {}. Measured line ({}): {} {}",
+                                used.join(", "),
+                                measured.source,
+                                measured.note,
+                                hand.path_note
+                            ),
+                            None => format!(
+                                "From {:.0} mm before its first joint, held on a pulley at each joint it crosses: {}. {}",
+                                origin_mm,
+                                used.join(", "),
+                                hand.path_note
+                            ),
+                        },
                     },
                 ],
             },
