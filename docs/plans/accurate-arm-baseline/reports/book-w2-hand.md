@@ -50,7 +50,7 @@ A chapter-number test for both chapters is proposed in the book-pass section (fo
 
 ## Checks
 
-- `python3 tools/book/sources.py check`: 2,257 sources ok (before and after the final merge).
+- `python3 tools/book/sources.py check`: 2,257 sources ok before the final merge with `feature/accurate-arm-baseline` (`9f78c0f4`, book lane W3 and own-mesh stage 2; append-only conflicts in the ledger and book-pass file, both sides kept), 2,265 after.
 - `python3 tools/book/sources.py render`: ok; the credits page carries the Mirakhorlo attribution.
 - `mdbook build book` (the workspace's `.tools/cargo/bin`): built; the two chapters render with their mathematics, and every relative link in them resolves. Lab widgets are absent, as expected without the compiled labs (neither chapter embeds a lab).
 - **The full book build (`./book/build.sh`) and labcheck were not run**, nor any cargo build or test; the lead runs them later. No chapter-number test reads the edited lines of `grasp.md` or `limits.md` (searched in `crates/biomech_labs/tests/`).
