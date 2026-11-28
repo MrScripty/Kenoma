@@ -1656,6 +1656,24 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - **anatomical cross-section:** a muscle's area cut square to its length;
   - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.
 
+## From joint round 18 (the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus; `reports/joint-round18.md`)
+
+No chapter quotes a number this round moved, except as below. For the book pass:
+
+- **`joints/fitting-to-ct.md`, "What this model leaves out", the distal radio-ulnar item.** Add what round 18 found:
+  - CT bone surfaces read joint spaces 0.4–0.9 mm short of the cartilage between them. On nine MULTIS cadaver elbows the humeroulnar joint reads 1.50 ± 0.23 mm at half-maximum edges, against about 2.3 mm of measured cartilage. The reading moves 0.8 mm between 200 and 400 HU.
+  - So the three wrists' 0.12–0.28 mm radio-ulnar space is a closest point on biased surfaces. It is no longer what the seat is fitted to.
+  - Fitted instead against the joint's 1.28 mm of cartilage, the atlas bones cannot be seated without turning the forearm's axis volar of the head (matsuki2010 −4 SD). The contact's clearance (2.23 mm) now stands for that shape mismatch.
+  - li2026druj's 1.3 mm is a coronal point distance (0–4.5 mm), not the space the cartilage fills.
+- **The same chapter, "Straightening the elbow".** The geometry is unchanged (bone meets bone 4.65° beyond straight). With the anterior capsule now in the default elbow, the contact first carries force at 3.6° beyond straight in the model's force scan (`real_elbow_round17`; 5.2° before).
+- **A possible lab or chapter paragraph, "Why the elbow hyperextends too easily".**
+  - Ten relaxed men need 3.7, 7.1 and 12.2 N·m to push the elbow 5, 10 and 15° beyond straight (Chen 1986).
+  - The model's bones, capsule and ligaments give 0, 0.13 and 0.77 N·m.
+  - What is missing is the stretched flexors' passive pull, which the elbow's balance does not yet carry.
+- **Glossary** (check `glossary/` first):
+  - **partial-volume effect:** a CT voxel that straddles two tissues reads an intensity between them, so a thin gap between bones reads brighter, and narrower, than it is;
+  - **half-maximum edge:** where the intensity is halfway between a bone's peak and the gap's minimum, the usual estimate of a blurred surface.
+
 ## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
 
 - **`appendix/data.md`:** add the committed bone meshes, `models/imaging/multis-invitro/bones/`: 27 PLY files, the humerus, ulna and radius of the nine MULTIS in vitro donors. They are derived from MULTIS (Cleveland Clinic Foundation), CC BY 4.0, with the credit and funding line of `multis-simtk`. The changes made: segmented, smoothed and resampled.

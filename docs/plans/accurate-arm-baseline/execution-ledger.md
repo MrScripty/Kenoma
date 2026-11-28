@@ -2581,6 +2581,27 @@ Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/han
   - the other interossei: keep cadaver sizes, or scale by the FDI's measured in vivo ratio (derived)?
   - H2's grip steering: measured finger shares, or equal depths?
 
+## 2026-11-28 — Joint round 18: the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus in two heads
+
+Branch `worktree-agent-a37ae466978c481c6`, from `feature/accurate-arm-baseline` at `fe4a5081`; `c353515e` merged before the checks. Report: `reports/joint-round18.md`. One research helper (no forks, no files).
+
+- **DRUJ seat (decision 1).**
+  - The like-for-like question is settled: none of the three numbers is the bone space where the cartilage meets.
+    - The CT wrists' 0.12–0.28 mm is a closest-surface space (prone, pronated, unloaded; raw and smoothed meshes agree within 0.05 mm).
+    - li2026druj's 1.3 mm is a coronal point distance (0–4.5 mm).
+    - CT surfaces read joint spaces 0.4–0.9 mm under their cartilage (MULTIS humeroulnar at half-maximum 1.50 ± 0.23 against about 2.3 mm; 0.8 mm between 200 and 400 HU; `jr18/ct_gaps.py`, `multis_gaps.py`).
+  - `joint_fit.py --druj-seat` (`jr18/druj_seat.py`) weighs the least bone space through the range against 1.28 ± 0.18 mm of cartilage, with `matsuki2010`'s offset, the axis's distal point free.
+  - No variant seats the atlas bones: the best (AIC 136.2) leaves 0.67 mm (−3.3 SD) and turns the axis volar (−4.1 SD). Not adopted.
+  - The contact's clearance is re-derived like for like (the layers meet at their closest): 2.23 mm.
+- **Anterior capsule (decision 2).** In the default elbow (`anterior_default`, `seating.rs`); the posterior lines stay in `capsule`.
+  - `chen1986`: 3.7 / 7.1 / 12.2 N·m at 5 / 10 / 15° beyond straight. The model gives 0 / 0.13 / 0.77; the upper-bound test passes; the shortfall is passive muscle tension (not in the balance).
+  - The stop now meets at −3.6°.
+- **Pronator quadratus (decision 3).** Two heads built (`johnson1976pq` volumes, the superficial head over the deep head's 4 mm). The superficial head read 6.5 mm at neutral against 9.3 and supinated in full pronation, so it is not adopted (`jr18/pq_two_heads_attempt.diff`). The DRUJ share is still 45–64 % against `gordon2006`'s 2–10 % (survey; full text needed).
+- **Head cartilage (decision 4).** Buck 2010 is closed and listed in data-requests; the layer stays judged.
+- **Rigs.** Every verdict as on the base; misfit 44.19 → 44.31.
+- **Checks:** workspace (measure) 1,425 passed, 34 failed: 2 this round's (the curl's quotes, the seated count), re-pinned and passing; 32 the base's. Clippy clean, `arm_builder --check` passes, sources 2,198 ok, book built, labcheck 112 of 112 (report section 8).
+- **Book items:** `book-pass-numbers.md`, "From joint round 18". Roadmap: joint round 18 note.
+
 ## 2026-11-28 — Own-mesh lane, stage 1 (R22a): humerus, ulna and radius of nine MULTIS donors
 
 Report: `reports/ownmesh-stage1.md`. Base `b0dba0d4`. Scripts `tools/research/ownmesh1/` (`.tools/seg-env`, `python -I`); one helper (the ISB paper's PDF; read here).
