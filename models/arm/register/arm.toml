@@ -8200,6 +8200,128 @@ subjects = "10 fresh-frozen cadaver wrists"
 method = "MRI anatomical moment arm; tendon excursion over the passive range"
 used = true
 
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris].via[0].ulnar_groove.degrees_from_styloid"
+value = 40.0
+unit = "deg"
+quantity = "Angle round the forearm's axis, from the ulnar styloid's tip towards the radius over the back of the ulnar head, at which the tendon of extensor carpi ulnaris is held where its subsheath ends"
+derivation = "pooled"
+how = "nemeth2015 (full text, 6 fresh-frozen right forearms): with the styloid at 12 o'clock the ECU groove lies at 1 o'clock in 4 and at 2 o'clock in 2; weighted by number (4 x 30 + 2 x 60)/6 = 40 deg (our arithmetic). The direction, radial of the styloid on the back of the head, is gray1918's. The held point keeps its level along the axis (where the subsheath ends, shoap2024) and is moved round the axis into the groove (crates/arm_builder/src/muscles.rs, in_ulnar_groove; carpus round 4)."
+why = "The atlas draws the tendon over the styloid itself (5.5 deg from it for the humeral head, 9.7 for the ulnar head), 13.1 and 9.1 mm from the axis; ECU's deviation moment arm was below the measured series and fell as the forearm pronated (reports/carpus-round4.md)."
+evidence = "one source"
+sensitivity = "ECU's deviation moment arm over garland2018's sweep at the neutral forearm 18.1 -> 20.2 mm (-1.7 -> -1.1 SD), its flexion moment arm -4.2 -> -5.3 mm (-1.4 SD); ulnar deviation strength at 20 deg -1.16 -> -1.13 SD (crates/biomech_arm/tests/carpus_round4.rs; atlas_forearm.rs). Turning the point 30 deg less or 20 deg more moves the neutral deviation moment arm by under 0.5 mm (carpus round 4 probe)."
+
+[[parameter.candidates]]
+source = "nemeth2015"
+value = "1 o'clock in 4 and 2 o'clock in 2 of 6 right wrists, the styloid at 12 o'clock"
+subjects = "6 fresh-frozen forearms"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris].via[0].ulnar_groove.span_from_tip_mm"
+value = [0.5, 10.7]
+unit = "mm"
+quantity = "Levels proximal to the ulnar styloid's tip over which the groove's floor is read on the model ulna: the span of ECU's subsheath"
+derivation = "direct"
+how = "shoap2024 (12 fresh-frozen wrists): the subsheath ends 0.5 (SD 0.8) mm proximal to the styloid's tip and reaches 10.2 (2.7) mm proximally, so 0.5 to 10.7 mm."
+why = "The floor is the model ulna's surface in the groove's direction, averaged over the levels where the tendon lies in it."
+evidence = "one source"
+sensitivity = "The floor read is 5.55 mm from the forearm's axis (five of eleven levels meet the bone along the ray)."
+
+[[parameter.candidates]]
+source = "shoap2024"
+value = "0.5 (0.8) mm proximal to the tip to 10.2 (2.7) mm proximally"
+subjects = "12 fresh-frozen limbs, 7 M and 5 F, 71 y"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris].via[0].ulnar_groove.centre_above_floor_mm"
+value = 1.9
+unit = "mm"
+quantity = "Distance of the tendon's centre beyond the floor of the ECU groove"
+derivation = "pooled"
+how = "About half the tendon's depth lies out of the groove (toprak2018, abstract), so its centre lies about one groove depth beyond the floor. The groove's depth, weighted by number: 1.34 mm (shoap2024, 12, MicroScribe), 1.4 (iorio2014, 60, MRI, abstract), 1.6 (petchprapa2016, 38, MRI, abstract) and 2.2 (kohyama2017, 200, CT, abstract): (12 x 1.34 + 60 x 1.4 + 38 x 1.6 + 200 x 2.2)/310 = 1.94 mm, 1.9 (our arithmetic). Three of the four depths and the half-out rule are from abstracts (an input from abstracts; gaps.toml)."
+why = "The coarse atlas ulna shows the groove, but the tendon's centre lies above its floor."
+evidence = "several sources"
+sensitivity = "1 mm more or less moves the held point 1 mm from the axis; reach 8 to 10 mm moved ECU's neutral deviation moment arm by 0.1-0.4 mm (carpus round 4 probe)."
+
+[[parameter.candidates]]
+source = "kohyama2017"
+value = "groove depth 2.2 mm (CT, the slice where the ulnar head is largest)"
+subjects = "200 patients"
+method = "CT"
+used = true
+
+[[parameter.candidates]]
+source = "iorio2014"
+value = "groove depth 1.4 (SEM 0.1) mm"
+subjects = "60 patients, 23 F, 40 y"
+method = "axial MRI"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].via[0].ulnar_groove.degrees_from_styloid"
+value = 40.0
+unit = "deg"
+quantity = "Angle round the forearm's axis, from the ulnar styloid's tip towards the radius over the back of the ulnar head, at which the tendon of extensor carpi ulnaris is held where its subsheath ends"
+derivation = "pooled"
+how = "nemeth2015 (full text, 6 fresh-frozen right forearms): with the styloid at 12 o'clock the ECU groove lies at 1 o'clock in 4 and at 2 o'clock in 2; weighted by number (4 x 30 + 2 x 60)/6 = 40 deg (our arithmetic). The direction, radial of the styloid on the back of the head, is gray1918's. The held point keeps its level along the axis (where the subsheath ends, shoap2024) and is moved round the axis into the groove (crates/arm_builder/src/muscles.rs, in_ulnar_groove; carpus round 4)."
+why = "The atlas draws the tendon over the styloid itself (5.5 deg from it for the humeral head, 9.7 for the ulnar head), 13.1 and 9.1 mm from the axis; ECU's deviation moment arm was below the measured series and fell as the forearm pronated (reports/carpus-round4.md)."
+evidence = "one source"
+sensitivity = "ECU's deviation moment arm over garland2018's sweep at the neutral forearm 18.1 -> 20.2 mm (-1.7 -> -1.1 SD), its flexion moment arm -4.2 -> -5.3 mm (-1.4 SD); ulnar deviation strength at 20 deg -1.16 -> -1.13 SD (crates/biomech_arm/tests/carpus_round4.rs; atlas_forearm.rs). Turning the point 30 deg less or 20 deg more moves the neutral deviation moment arm by under 0.5 mm (carpus round 4 probe)."
+
+[[parameter.candidates]]
+source = "nemeth2015"
+value = "1 o'clock in 4 and 2 o'clock in 2 of 6 right wrists, the styloid at 12 o'clock"
+subjects = "6 fresh-frozen forearms"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].via[0].ulnar_groove.span_from_tip_mm"
+value = [0.5, 10.7]
+unit = "mm"
+quantity = "Levels proximal to the ulnar styloid's tip over which the groove's floor is read on the model ulna: the span of ECU's subsheath"
+derivation = "direct"
+how = "shoap2024 (12 fresh-frozen wrists): the subsheath ends 0.5 (SD 0.8) mm proximal to the styloid's tip and reaches 10.2 (2.7) mm proximally, so 0.5 to 10.7 mm."
+why = "The floor is the model ulna's surface in the groove's direction, averaged over the levels where the tendon lies in it."
+evidence = "one source"
+sensitivity = "The floor read is 5.55 mm from the forearm's axis (five of eleven levels meet the bone along the ray)."
+
+[[parameter.candidates]]
+source = "shoap2024"
+value = "0.5 (0.8) mm proximal to the tip to 10.2 (2.7) mm proximally"
+subjects = "12 fresh-frozen limbs, 7 M and 5 F, 71 y"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].via[0].ulnar_groove.centre_above_floor_mm"
+value = 1.9
+unit = "mm"
+quantity = "Distance of the tendon's centre beyond the floor of the ECU groove"
+derivation = "pooled"
+how = "About half the tendon's depth lies out of the groove (toprak2018, abstract), so its centre lies about one groove depth beyond the floor. The groove's depth, weighted by number: 1.34 mm (shoap2024, 12, MicroScribe), 1.4 (iorio2014, 60, MRI, abstract), 1.6 (petchprapa2016, 38, MRI, abstract) and 2.2 (kohyama2017, 200, CT, abstract): (12 x 1.34 + 60 x 1.4 + 38 x 1.6 + 200 x 2.2)/310 = 1.94 mm, 1.9 (our arithmetic). Three of the four depths and the half-out rule are from abstracts (an input from abstracts; gaps.toml)."
+why = "The coarse atlas ulna shows the groove, but the tendon's centre lies above its floor."
+evidence = "several sources"
+sensitivity = "1 mm more or less moves the held point 1 mm from the axis; reach 8 to 10 mm moved ECU's neutral deviation moment arm by 0.1-0.4 mm (carpus round 4 probe)."
+
+[[parameter.candidates]]
+source = "kohyama2017"
+value = "groove depth 2.2 mm (CT, the slice where the ulnar head is largest)"
+subjects = "200 patients"
+method = "CT"
+used = true
+
+[[parameter.candidates]]
+source = "iorio2014"
+value = "groove depth 1.4 (SEM 0.1) mm"
+subjects = "60 patients, 23 F, 40 y"
+method = "axial MRI"
+used = true
+
 [[finding]]
 id = "palmaris-longus-operating-range-unvalidated"
 parameters = ["spec.toml:muscles[palmaris_longus].fibres.optimal_fibre_length_m", "spec.toml:operating.middle.middle_of_range"]
@@ -8254,7 +8376,7 @@ parameters = ["spec.toml:muscles[extensor_carpi_ulnaris].fibres.optimal_fibre_le
 kind = "conflict"
 text = "R26b (reports/r26b-pronator-fibre-range.md section 3). Ulnar deviation strength is 7.0 N m at 20 deg against delp1996's 9.5 (2.2), -1.16 SD; at the neutral wrist 5.25 against 9.1. The test's posture is like for like (delp1996 re-read: deviation with the forearm neutral, the wrist at 0 deg of flexion, the fingers unconstrained, elbow 90 deg, shoulder abducted 90 deg). ECU's fibre length (4.57 cm, pooled) is at optimum at the neutral wrist (0.98). ECU's deviation moment arm is below every measurement: 17.0 mm at the neutral wrist and 18.1 averaged over the range, against 23.7 (3.3) by tendon excursion and 23.0 (3.1) by MRI in ten wrists (garland2018), 28 mm at the neutral forearm and a 29.3 mm peak in five arms (loren1996, read in full), 25 mm (brand1993 via gonzalez1997); ECU's 3.15 N m at the neutral wrist would be about 4.4 at 23.7 mm (our arithmetic). The held point over the triquetrum already lies 21.4 and 22.9 mm ulnar of the deviation axis (moving it to garland2018's MRI 23.0 mm added 0 to 1.5 mm of lever) and holding the tendon on the hand there gave 14.4 mm (worse): the lever is set by the path's geometry over the carpus in series, not by that point. FCU's moment arm falls from 14 mm at 20 deg to -5 at 28 deg of ulnar deviation; loren1996's neutral-forearm fit (23.0 - 0.24x - 4.0e-6 x^5 mm) falls through zero near 23 deg too, so that collapse is measured, though the model's FCU is lower than Loren's at the neutral wrist (13.9 against 23.0 mm) and within garland2018's 11.7 (4.2)."
 [finding.proposal]
-status = "open 2026-11-28: not changed in R26b; wrist_strength_compared_with_measurements fails at ulnar deviation (-1.16 SD)"
+status = "open 2026-11-28: carpus round 4 placed the held point on the ulna in the measured groove (nemeth2015, shoap2024): the deviation moment arm over garland2018's sweep is 20.2 mm (-1.1 SD; was 18.1) and 22.7 mm at 20 deg (was 20.5), but ulnar deviation strength moves only -1.16 -> -1.13 SD and still fails. The measured series are not one value: nichols2015 (8 arms, forearm neutral, read off its figures) gives about 17.5-19.5 mm, so the model lies inside the measured spread (17.5-29.3 mm). It now fails like for like on the change with forearm rotation: it falls 2.9 mm from supination to pronation where loren1996 rises 7.2 mm and horii1993 (abstract) rises too (carpus_round4.rs, failing). No measured position of the tendon over the triquetrum or of its footprint on the fifth metacarpal was found to place the carpal part (reports/carpus-round4.md)."
 value = "Carry ECU round the ulnar side of the carpus on a surface that gives its measured excursion moment arm (garland2018 23.7 mm; loren1996 28 mm at the neutral forearm), checked against loren1996's curves against deviation and forearm rotation."
 basis = "Four measurement sets agree that ECU's deviation lever is 23-29 mm; the model's is 17-18 mm. The two direct changes tried do not reach it."
 population = "garland2018 10 cadaver wrists; loren1996 5 fresh cadaver arms; delp1996 10 men 23-33 y."

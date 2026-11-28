@@ -1,0 +1,52 @@
+# Carpus round 4 (2026-11-28): the path of extensor carpi ulnaris over the distal ulna and the
+# carpus (reports/carpus-round4.md). Format: see reference/sources/README.md.
+
+[nemeth2015]
+citation = "Nemeth N, Bindra R, Hazel A (2015). Anatomic considerations for plating of the distal ulna. Journal of Wrist Surgery 4(3):188-193."
+doi = "10.1055/s-0035-1556864"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4530182/"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (PubMed Central free full text)"
+licence_class = "unknown"
+notes = "Carpus round 4 research helper, full text through an automated page summary (Results, Table 1). Six fresh-frozen forearms. With the ulnar styloid set at 12 o'clock on the ulnar head, the groove of extensor carpi ulnaris lay at 1 o'clock in 4 and at 2 o'clock in 2 (right wrists); no distances in mm; forearm rotation not stated. 40 degrees by number (our arithmetic) places the held point of ECU on the ulna (models/arm/spec.toml, ulnar_groove)."
+
+[iorio2014]
+citation = "Iorio M, Bayomy A, Huang J (2014). Morphology of the extensor carpi ulnaris groove and tendon. Journal of Hand Surgery (American) 39(12):2412-2416."
+doi = "10.1016/j.jhsa.2014.09.009"
+url = "https://doi.org/10.1016/j.jhsa.2014.09.009"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Carpus round 4 research helper, abstract only. Axial MRI of 60 patients (23 F, 40 y, 17-71): groove depth 1.4 (SEM 0.1) mm, radius of curvature 7.0 (0.4) mm, carrying angle 143 (2) degrees; tendon width 0.70 (0.02) of the groove's width in neutral rotation. Its depth enters the pooled 1.9 mm of the ECU held point (an abstract-sourced input; gaps.toml)."
+
+[toprak2018]
+citation = "Toprak U, Turkoglu S (2018). Anthropometric and clinical analysis of the distal ulna and extensor carpi ulnaris tendon using MRI. Surgical and Radiologic Anatomy 40(9):989-994."
+doi = "10.1007/s00276-018-2028-y"
+url = "https://doi.org/10.1007/s00276-018-2028-y"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Carpus round 4 research helper, abstract only. MRI of 100 asymptomatic wrists (62 F): groove width cut-off by sex 8.58 mm, tendon width 63 per cent of the groove's, about 51 per cent of the tendon's depth out of the groove; means not in the abstract. Used for the rule that the tendon's centre lies about one groove depth beyond the floor (an abstract-sourced input; gaps.toml)."
+
+[omokawa2021]
+citation = "Omokawa S, Gumpangseth T, Komutrattananont P, Inchai C, Mahakkanukrauh P (2021). Anatomical study of stabilizing structures of the extensor carpi ulnaris tendon around the wrist. Journal of Hand Surgery (American) 46(10):930.e1-930.e9."
+doi = "10.1016/j.jhsa.2021.02.008"
+url = "https://doi.org/10.1016/j.jhsa.2021.02.008"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Carpus round 4 research helper, abstract only. 50 fresh wrists and 13 histological specimens: distal to the subsheath (zone III) the extensor retinaculum and its septa attach to the triquetrum on both sides of the tendon, the ulnar septum in 84 per cent; the distal extension of the subsheath varies with pronation. No positions in mm. Supports holding ECU on the proximal row (carpus round 3's hold over the triquetrum)."
+
+[boutin2013]
+citation = "Boutin RD, Buonocore MH, Immerman I, Ashwell Z, Sonico GJ, Szabo RM, Chaudhari AJ (2013). Real-time magnetic resonance imaging (MRI) during active wrist motion: initial observations. PLoS One 8(12):e84004."
+doi = "10.1371/journal.pone.0084004"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3877133/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Carpus round 4 research helper, full text (XML). Ten volunteers (7 M, 3 F, 36 y), active forearm rotation in real-time MRI: ECU subluxed or out of its groove in 3 wrists pronated, 9 neutral and 11 supinated (of 15). Counts only, no mm. A lead for ECU's place in its groove by forearm rotation."
