@@ -14,7 +14,13 @@
 //!
 //! The result is the twist at the wrist per unit torque about the segment's
 //! axis applied to the radius's distal end (the hand rides on the radius),
-//! to compare with the parallel tubes' [`parallel_tubes_twist`].
+//! to compare with the parallel tubes' [`parallel_tubes_twist`]; and, for
+//! moments about the axis at the nodes, every node's turn and what each
+//! bone carries at each node ([`ForearmFrame::respond`]): its torsion, and
+//! the bending moments and the forces across and along it by which the
+//! pivots make the two bones share a torque (bone round 4). Those are the
+//! elements' end forces, which for beam elements loaded only at their
+//! nodes are exact.
 //!
 //! Simplifications, stated: each element is straight along the segment's
 //! axis between its stations (the bone's centre line drifts by a few
@@ -25,7 +31,7 @@
 
 use nalgebra::{DMatrix, DVector, Vector3};
 
-use super::beam::BeamSettings;
+use super::beam::{BeamSettings, SectionLoad};
 use super::section::{BoneSection, SegmentGeometry};
 use super::BoneError;
 
@@ -82,6 +88,7 @@ pub enum Joining {
 pub const MEMBRANE: [(f64, f64); 2] = [(0.36, 0.56), (0.47, 0.71)];
 
 /// One node: a station of one bone.
+#[derive(Clone)]
 struct Node {
     position: Vector3<f64>,
     fraction: f64,
@@ -282,8 +289,64 @@ pub struct ForearmFrame {
     lu: nalgebra::linalg::LU<f64, nalgebra::Dyn, nalgebra::Dyn>,
     /// For each member (0 ulna, 1 radius), the station index of each node.
     stations: [Vec<usize>; 2],
+    /// Each member's nodes, for the elements' end forces.
+    members: [Vec<Node>; 2],
+    /// The segment's `e1`, `e2` and axis: the frame's x, y and z.
+    basis: [Vector3<f64>; 3],
     first: [usize; 2],
     total: usize,
+}
+
+/// How the frame answers a set of moments about the axis
+/// ([`ForearmFrame::respond`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct FrameResponse {
+    /// The rotation about the segment's axis of every node, rad, as
+    /// [`ForearmFrame::turns`].
+    pub turns: [Vec<f64>; 2],
+    /// What each bone carries at each of its nodes, in the segment's frame:
+    /// the force and moment the proximal part of that bone exerts on the
+    /// part beyond (the convention of [`SectionLoad`]), the moment about
+    /// the node (the bone's section centre at that station). At a node the
+    /// cut lies just beyond it, so that the loads put on the node itself are
+    /// on the proximal side, as the section loads count a station's own
+    /// loads (`super::loads`); at the bone's last node the cut lies just
+    /// before it. The ties and springs between the bones (the DRUJ, the
+    /// membrane, the pronation hold) are not part of either bone: where one
+    /// crosses a cut, the two bones' loads there do not add up to the
+    /// torque, the spring carrying the rest.
+    pub loads: [Vec<SectionLoad>; 2],
+}
+
+/// The internal loads of a row of nodes from the frame's solution
+/// ([`FrameResponse::loads`]), in the frame's own (x, y, z).
+fn member_loads(
+    nodes: &[Node],
+    first: usize,
+    solution: &DVector<f64>,
+) -> Vec<(Vector3<f64>, Vector3<f64>)> {
+    let ends = |index: usize| -> DVector<f64> {
+        let k = element(&nodes[index], &nodes[index + 1]);
+        let u = solution.rows(first + 6 * index, 12).into_owned();
+        k * u
+    };
+    let last = nodes.len() - 1;
+    (0..nodes.len())
+        .map(|node| {
+            // K u at an element's ends is what the nodes exert on it: at
+            // its proximal end, the bone before the cut on the bone beyond;
+            // at its distal end, the reverse of that.
+            let (forces, sign, at) = if node < last {
+                (ends(node), 1.0, 0)
+            } else {
+                (ends(node - 1), -1.0, 6)
+            };
+            (
+                Vector3::new(forces[at], forces[at + 1], forces[at + 2]) * sign,
+                Vector3::new(forces[at + 3], forces[at + 4], forces[at + 5]) * sign,
+            )
+        })
+        .collect()
 }
 
 impl std::fmt::Debug for ForearmFrame {
@@ -300,6 +363,8 @@ impl Clone for ForearmFrame {
         Self {
             lu: self.lu.clone(),
             stations: self.stations.clone(),
+            members: self.members.clone(),
+            basis: self.basis,
             first: self.first,
             total: self.total,
         }
@@ -330,9 +395,12 @@ impl ForearmFrame {
         let first = [0, 6 * members[0].len()];
         let total = 6 * (members[0].len() + members[1].len());
         let k = assemble(&members, first, total, joining);
+        let [ulna, radius]: [Vec<Node>; 2] = members.try_into().map_err(|_| BoneError::TooFew)?;
         Ok(Self {
             lu: k.lu(),
             stations,
+            members: [ulna, radius],
+            basis: [geometry.e1, geometry.e2, geometry.axis],
             first,
             total,
         })
@@ -347,6 +415,13 @@ impl ForearmFrame {
     /// moments about the axis applied at the nodes: `moments[member][node]`,
     /// N·m, in the order of [`Self::stations`]. Returns the same shape.
     pub fn turns(&self, moments: &[Vec<f64>; 2]) -> Result<[Vec<f64>; 2], BoneError> {
+        Ok(self.respond(moments)?.turns)
+    }
+
+    /// The frame's answer to moments about the axis at the nodes, as
+    /// [`Self::turns`] takes them: every node's turn, and what each bone
+    /// carries at each node (bone round 4).
+    pub fn respond(&self, moments: &[Vec<f64>; 2]) -> Result<FrameResponse, BoneError> {
         let mut load = DVector::zeros(self.total);
         for member in 0..2 {
             if moments[member].len() != self.stations[member].len() {
@@ -365,7 +440,21 @@ impl ForearmFrame {
                 .map(|node| solution[self.first[member] + 6 * node + 5])
                 .collect()
         };
-        Ok([turn(0), turn(1)])
+        let [e1, e2, axis] = self.basis;
+        let to_segment = |v: &Vector3<f64>| e1 * v.x + e2 * v.y + axis * v.z;
+        let carried = |member: usize| -> Vec<SectionLoad> {
+            member_loads(&self.members[member], self.first[member], &solution)
+                .iter()
+                .map(|(force, moment)| SectionLoad {
+                    force: to_segment(force),
+                    moment: to_segment(moment),
+                })
+                .collect()
+        };
+        Ok(FrameResponse {
+            turns: [turn(0), turn(1)],
+            loads: [carried(0), carried(1)],
+        })
     }
 }
 
@@ -619,6 +708,123 @@ mod tests {
         let want = 1.0 / (2.0 * gj / l + 24.0 * ei * a * a / l.powi(3));
         let found = u[per + last + 5];
         assert!((found / want - 1.0).abs() < 1e-3, "{found} against {want}");
+        Ok(())
+    }
+
+    #[test]
+    fn two_tubes_joined_at_both_ends_bend_as_guided_beams() -> Result<(), BoneError> {
+        // Two equal round tubes 2a apart (member 0 at x = −a, member 1 at
+        // x = +a), clamped at their first station and joined rigidly at
+        // their last: the segment's own path, from meshes to strains. A
+        // torque T about the axis on member 1's last node turns the joined
+        // ends by φ = T / (2 GJ/L + 24 EI a²/L³). Each tube then twists by
+        // φ, carrying GJ φ / L, and its end moves a φ sideways with its
+        // slope held: a guided cantilever, whose shear is 12 EI a φ / L³
+        // and whose bending moment runs straight from 6 EI a φ / L² at the
+        // root to minus that at the end, through zero half-way. At the root
+        // the largest bending strain is that moment times the reach over
+        // EI, 6 a φ r / L². As parallel tubes the same torque bends neither.
+        use super::super::beam::tests::cylinder;
+        use super::super::beam::{joined_station_strain, station_strain};
+        use super::super::material::CorticalBone;
+        use super::super::section::{station_fractions, Member, Torsion, Wall};
+        let (r, wall, length, a, torque) = (0.006, 0.002, 0.25, 0.012, 2.0);
+        let member = |x: f64| -> Result<Member, BoneError> {
+            Ok(Member {
+                mesh: cylinder(r, length, x)?,
+                wall: Wall::uniform(wall, wall),
+            })
+        };
+        let geometry = SegmentGeometry::new(
+            &[member(-a)?, member(a)?],
+            &Vector3::z(),
+            &station_fractions(40),
+        )?;
+        let settings = BeamSettings {
+            material: CorticalBone::central(),
+            torsion: Torsion::Polar,
+        };
+        let frame = ForearmFrame::new(&geometry, &settings, &Joining::RigidEnds)?;
+        let count = geometry.stations.len();
+        assert_eq!(frame.stations(0).len(), count);
+        assert_eq!(frame.stations(1).len(), count);
+        let mut moments = [vec![0.0; count], vec![0.0; count]];
+        moments[1][count - 1] = torque;
+        let response = frame.respond(&moments)?;
+
+        let section = geometry.stations[0].sections[0]
+            .clone()
+            .ok_or(BoneError::Singular)?;
+        let ei = settings.material.longitudinal * section.moment()[(1, 1)];
+        let gj = settings.material.shear * section.torsion_constant(settings.torsion);
+        let span = geometry.stations[count - 1].position - geometry.stations[0].position;
+        let phi = torque / (2.0 * gj / span + 24.0 * ei * a * a / span.powi(3));
+        let (twist, shear, root) = (
+            gj * phi / span,
+            12.0 * ei * a * phi / span.powi(3),
+            6.0 * ei * a * phi / span.powi(2),
+        );
+        let close = |found: f64, want: f64| (found - want).abs() <= 2e-4 * want.abs();
+        assert!(close(response.turns[1][count - 1], phi));
+        let middle = count / 2;
+        for (member, side) in [(0, -1.0), (1, 1.0)] {
+            for (node, load) in response.loads[member].iter().enumerate() {
+                // What the bone before the cut exerts on the bone beyond:
+                // the torque's share against the turn, the shear against the
+                // end's sideways move (+y for the tube at +a).
+                assert!(
+                    close(load.moment.z, -twist),
+                    "{member} {node}: {}",
+                    load.moment.z
+                );
+                assert!(close(load.force.y, -side * shear), "{member} {node}");
+                assert!(load.force.x.abs() < 1e-6 * shear && load.force.z.abs() < 1e-6 * shear);
+                assert!(load.moment.y.abs() < 1e-6 * root);
+            }
+            let bending = |node: usize| response.loads[member][node].moment.x;
+            assert!(close(bending(0).abs(), root), "{}", bending(0));
+            assert!(close(bending(count - 1), -bending(0)));
+            assert!(bending(middle).abs() < 1e-6 * root);
+        }
+
+        // The strains at the root: the section's load is the torque alone.
+        let station = &geometry.stations[0];
+        let load = SectionLoad {
+            force: Vector3::zeros(),
+            moment: -Vector3::z() * torque,
+        };
+        let own: Vec<Option<SectionLoad>> = response.loads.iter().map(|l| Some(l[0])).collect();
+        let joined = joined_station_strain(&geometry, station, &load, &own, &settings)?;
+        let tubes = station_strain(&geometry, station, &load, &settings)?;
+        let reach = section
+            .outline
+            .iter()
+            .map(|p| p.y.abs())
+            .fold(0.0, f64::max);
+        let strain = 6.0 * a * phi * reach / span.powi(2);
+        let g = settings.material.shear;
+        let torsion_shear = |t: f64| t * section.reach() / (g * section.moment().trace());
+        let force_shear = 2.0 * shear / (g * section.cortical_area);
+        for (joined, tubes) in joined.members.iter().zip(&tubes.members) {
+            let (joined, tubes) = (
+                joined.ok_or(BoneError::Singular)?,
+                tubes.ok_or(BoneError::Singular)?,
+            );
+            assert!(
+                close(joined.tension, strain),
+                "{} against {strain}",
+                joined.tension
+            );
+            assert!(close(joined.compression, -strain));
+            assert!(tubes.tension.abs() < 1e-12 && tubes.compression.abs() < 1e-12);
+            // Each tube's shear: the frame's GJ φ / L in torsion and the
+            // shear force's 2 V / (G A_c), against the tubes' half of T.
+            assert!(close(joined.shear, torsion_shear(twist) + force_shear));
+            assert!(close(tubes.shear, torsion_shear(0.5 * torque)));
+        }
+        // The shared bending and twist rate are the tubes'.
+        assert_eq!(joined.curvature, tubes.curvature);
+        assert_eq!(joined.twist_rate, tubes.twist_rate);
         Ok(())
     }
 }
