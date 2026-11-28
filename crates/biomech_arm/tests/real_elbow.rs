@@ -1247,10 +1247,10 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // ulnar head seated in the notch, 3.86 mm): before it 8.603 and 8.691 J,
     // 884 and 1970 steps, 1.17 mm, 2.3°, 19.9 %, 493, 446 and 62 N, 264 N,
     // 25.1, 13.5, 7.981 J, 2.4 and 28.6 mJ.
-    // Joint round 16 (the olecranon's tip extended 3.56 mm, the triceps and
-    // anconeus carried with it, the ulna's seat re-fitted to 3.91 mm, 2.34
-    // and 0.81 mm): before it 8.637 and 8.723 J, 881 and 2018 steps,
-    // 1.16 mm, 2.4° and 28.0 mJ (quotes of the model, re-pinned).
+    // Joint round 16 (the olecranon's beak extended 3.56 mm, the ulna's seat
+    // re-fitted to 3.91 mm, 2.34 and 0.81 mm): before it 8.637 and 8.723 J,
+    // 2018 steps, 1.16 mm, 2.4°, 263 N, 13.4, 8.014 J and 28.0 mJ (quotes of
+    // the model, re-pinned).
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1262,9 +1262,9 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 8.638),
-        ("real elbow: fibre work, J", 8.724),
-        ("hinged arm: time steps", 886.0),
+        ("hinged arm: fibre work, J", 8.644),
+        ("real elbow: fibre work, J", 8.730),
+        ("hinged arm: time steps", 881.0),
         ("real elbow: time steps", 2004.0),
         ("largest slide, mm", 1.17),
         ("largest tip or twist, °", 2.3),
@@ -1273,15 +1273,15 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("bend at the peak, °", 31.0),
         ("ulna on humerus at the peak, N", 443.0),
         ("radius on humerus at the peak, N", 61.0),
-        ("joint force holding at the end, N", 263.0),
+        ("joint force holding at the end, N", 264.0),
         ("peak over the weight", 25.0),
-        ("holding over the weight", 13.4),
+        ("holding over the weight", 13.5),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.004),
-        ("left over, J", 8.014),
-        ("energy gained, J", 8.014),
+        ("left over, J", 8.020),
+        ("energy gained, J", 8.020),
         ("stored in the ligaments, mJ", 2.5),
-        ("stored in the cartilage, mJ", 28.1),
+        ("stored in the cartilage, mJ", 28.3),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {

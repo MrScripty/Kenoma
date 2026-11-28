@@ -170,27 +170,27 @@
           "source": "cdc-normal-rom"
         }
       ],
-      "mass": 0.7256257139,
+      "mass": 0.7256252778,
       "centre_of_mass": [
-        0.0874701874,
-        0.9618781999,
-        0.2299097532
+        0.0874697765,
+        0.9618786203,
+        0.2299095631
       ],
       "inertia": [
         [
-          0.0023994717,
-          0.000363367,
-          -0.0000259121
+          0.0023994259,
+          0.0003633532,
+          -0.000025911
         ],
         [
-          0.000363367,
-          0.0008280932,
-          0.000205209
+          0.0003633532,
+          0.000828081,
+          0.000205199
         ],
         [
-          -0.0000259121,
-          0.000205209,
-          0.0021613515
+          -0.000025911,
+          0.000205199,
+          0.0021613133
         ]
       ],
       "meshes": [
@@ -222,27 +222,27 @@
           "source": "cdc-normal-rom"
         }
       ],
-      "mass": 0.3273742861,
+      "mass": 0.3273747222,
       "centre_of_mass": [
-        0.1030806423,
-        0.8920729304,
-        0.2467672534
+        0.1030815323,
+        0.8920720916,
+        0.2467676522
       ],
       "inertia": [
         [
-          0.0014137904,
-          0.0002458,
-          -0.000017868
+          0.0014137913,
+          0.0002457886,
+          -0.000017862
         ],
         [
-          0.0002458,
-          0.000342038,
-          0.0001489893
+          0.0002457886,
+          0.0003420365,
+          0.0001489851
         ],
         [
-          -0.000017868,
-          0.0001489893,
-          0.0013437796
+          -0.000017862,
+          0.0001489851,
+          0.0013437682
         ]
       ],
       "meshes": [
@@ -1229,24 +1229,24 @@
       "name": "anconeus",
       "peak_force": 99.5895487977,
       "optimal_fibre_length": 0.044,
-      "tendon_slack_length": 0.0308614165,
+      "tendon_slack_length": 0.0305260956,
       "pennation": 0.2268928028,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0509152506,
-            1.056037575,
-            0.2239593371
+            0.0510873087,
+            1.0554001428,
+            0.2241215324
           ]
         },
         {
           "body": "ulna",
           "at": [
-            0.0544153608,
-            0.9989273519,
-            0.2148288509
+            0.0544743802,
+            0.9986232522,
+            0.2148259153
           ]
         }
       ],
@@ -1268,7 +1268,7 @@
               ],
               "radius": 0.0108049493,
               "sense": "positive",
-              "least_turn": -0.3774814469
+              "least_turn": -0.4004210834
             }
           }
         }
@@ -4711,7 +4711,7 @@
       "name": "triceps_long",
       "peak_force": 583.6941074269,
       "optimal_fibre_length": 0.134,
-      "tendon_slack_length": 0.1535464992,
+      "tendon_slack_length": 0.1538188494,
       "pennation": 0.2094395102,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -4726,9 +4726,9 @@
         {
           "body": "ulna",
           "at": [
-            0.0481133575,
-            1.0421320123,
-            0.2075831
+            0.0481874344,
+            1.0419045794,
+            0.2077960155
           ]
         }
       ],
@@ -4762,9 +4762,9 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0218545802,
+              "radius": 0.0217747521,
               "sense": "positive",
-              "least_turn": -0.5482439346
+              "least_turn": -0.5360726633
             }
           }
         }
@@ -4806,7 +4806,7 @@
       "name": "triceps_lateral",
       "peak_force": 847.1880736983,
       "optimal_fibre_length": 0.09,
-      "tendon_slack_length": 0.0948839868,
+      "tendon_slack_length": 0.09536461,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -4821,9 +4821,9 @@
         {
           "body": "ulna",
           "at": [
-            0.04802219,
-            1.0421752002,
-            0.2132248124
+            0.0481214531,
+            1.0416910949,
+            0.213269051
           ]
         }
       ],
@@ -4843,9 +4843,9 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0213281079,
+              "radius": 0.0212889075,
               "sense": "positive",
-              "least_turn": -0.4708254022
+              "least_turn": -0.4483089808
             }
           }
         }
@@ -4887,24 +4887,24 @@
       "name": "triceps_medial",
       "peak_force": 442.988409209,
       "optimal_fibre_length": 0.085,
-      "tendon_slack_length": 0.0251045991,
+      "tendon_slack_length": 0.0236728001,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0588503978,
-            1.127981551,
-            0.1986368792
+            0.0588456265,
+            1.1272811026,
+            0.1987633373
           ]
         },
         {
           "body": "ulna",
           "at": [
-            0.052135533,
-            1.040569919,
-            0.207198685
+            0.0516153009,
+            1.0413608465,
+            0.2075604258
           ]
         }
       ],
@@ -4924,9 +4924,9 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0181614935,
+              "radius": 0.0185265601,
               "sense": "positive",
-              "least_turn": -0.5209701492
+              "least_turn": -0.5617398278
             }
           }
         }
@@ -13845,8 +13845,8 @@
       },
       {
         "muscle": "triceps_long",
-        "tendon_slack_length": 0.15748967,
-        "note": "The fixed-girdle value 153.5 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.9 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
+        "tendon_slack_length": 0.1577635162,
+        "note": "The fixed-girdle value 153.8 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.9 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
       }
     ],
     "wraps": [

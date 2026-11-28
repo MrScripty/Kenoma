@@ -186,16 +186,18 @@ fn run() -> Result<(), BuildError> {
                 atlas.landmark("trochlea_centre")?,
                 atlas.landmark("capitellum_centre")?,
             )
-            // The muscles that arise from the ulna, and since joint round
-            // 16 those that insert on it (the triceps and anconeus on the
-            // olecranon), follow it where they lie on it.
+            // The muscles that arise from the ulna follow it where they lie
+            // on it. Those that insert on the olecranon (the triceps,
+            // anconeus) keep their surfaces as drawn (joint round 16):
+            // carried, the beak's extension deformed the triceps' surface
+            // near its insertion and its enclosed volume, from which the
+            // tissue body and the line muscle both take their strength,
+            // parted by 0.06 %.
             .carrying(
                 &atlas.mesh(ulna_length::ULNA)?,
                 spec.muscles
                     .iter()
-                    .filter(|muscle| {
-                        muscle.origin.bone == "ulna" || muscle.insertion.bone == "ulna"
-                    })
+                    .filter(|muscle| muscle.origin.bone == "ulna")
                     .filter_map(|muscle| muscle.mesh.clone()),
                 spec.contact_reach_mm * 1e-3,
             ),

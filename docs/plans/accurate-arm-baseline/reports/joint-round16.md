@@ -56,7 +56,7 @@ No helper agent was used.
    - **Built.** The arm builder extends the olecranon's beak only (`ulna_length.rs`). The notch, the seating and the forearm axis stay as fitted (0.03°).
    - **Re-checked.**
      - The beak now meets the humerus at about 4° of hyperextension (5° before), clear of the model's −0.8° extension limit.
-     - The triceps heads' moment arms stay inside Murray's range (21.8 / 21.3 / 18.1 mm against 18–28).
+     - The triceps heads' moment arms stay inside Murray's range (21.8 / 21.2 / 18.5 mm against 18–28).
      - The model has no olecranon–fossa contact: extension is stopped by the joint's range.
      - The rigs are as in item 2. The curl's quotes are re-pinned.
 
@@ -181,7 +181,7 @@ The olecranon's projection improves from −4.2 to −2.0 SD. The rest is the ra
   - Each turned the seating 0.75° and moved the forearm axis. The rigs changed with it: Roth 0.74, T4h 75 % at the old play, and four rigs without balance.
   - With the beak-only rule the seated forearm axis moves 0.03° and the rigs read as before (section 4).
 - **The 8 mm reach** also keeps the medial collateral ligament's posterior bundle, inserting about 18 mm from the tip, where it was. With a 12 mm reach its strain under varus reached 101 % of failure (`ligament_strains_follow_the_published_pattern_and_stay_below_failure`). With 8 mm it reads 97 %, as before.
-- **The muscles that insert on the ulna** (the triceps heads and anconeus) now follow the bone where they lie on it, as those arising from it did.
+- **The muscles that insert on the olecranon** (the triceps heads, anconeus) keep their surfaces as drawn. Carried with the bone, the beak deformed the triceps' surface near its insertion, and its enclosed volume parted from the drawn one by 0.06 % (`the_tissue_definition_belongs_to_the_arm`, which holds the tissue body and the line muscle to one volume). Their line insertions are found on the extended bone.
 - **The `olecranon_tip` landmark** stays where the atlas draws it, because it defines the ulna's line and the elbow's frames. The capsule's posterior attachment, "7.4 mm from the tip", is therefore placed from the drawn tip.
 - **The ligament solids' pull tolerance** (`ligament_solids.rs`) is now 5e-7 N. The anterior bundle's Newton solve stalled at 1.44e-7 N after 200 or 600 iterations, a rounding floor against forces of order 1 N.
 - **The builder holds the ulna to the fit.** It refuses an ulna whose extension differs from the seating file's, as it does for the shortening and the seat. `write_seating.py` stops if the fit reshapes the styloid, for which the builder has no rule.
@@ -192,12 +192,11 @@ The olecranon's projection improves from −4.2 to −2.0 SD. The rest is the ra
   - **As drawn**, bone meets bone at about −5.1°. **Extended**, at about −4.3°; at the model's extension limit (−0.8°) the space is about 0.9 mm.
   - **No measured contact angle was found to compare.** **(judgement)** A bony stop a few degrees beyond 0° fits normal elbows reaching 0° to slight hyperextension.
   - The model has no olecranon–fossa contact element: extension stops at `elbow_flexion`'s range.
-- **The triceps' leverage** (`elbow_moment_arms_compared_with_murray_2002`, against `murray2002`'s ten arms). The long, lateral and medial heads peak at 21.8, 21.3 and 18.1 mm, all within the measured 18–28 mm (pass). Their path wraps a cylinder at the elbow, so the beak changes them by under 0.4 mm.
+- **The triceps' leverage** (`elbow_moment_arms_compared_with_murray_2002`, against `murray2002`'s ten arms). The long, lateral and medial heads peak at 21.8, 21.2 and 18.5 mm, all within the measured 18–28 mm (pass). Their path wraps a cylinder at the elbow, so the beak changes them by under 0.4 mm.
 - **The curl** (`real_elbow`), quotes re-pinned:
-  - fibre work 8.637 → 8.638 and 8.723 → 8.724 J;
-  - 881 → 886 and 2018 → 2004 steps;
-  - largest slide 1.16 → 1.17 mm, tip or twist 2.4 → 2.3°;
-  - cartilage 28.0 → 28.1 mJ.
+  - fibre work 8.637 → 8.644 and 8.723 → 8.730 J; 2018 → 2004 steps on the real elbow (881 on the hinged arm);
+  - largest slide 1.16 → 1.17 mm, tip or twist 2.4 → 2.3°; holding 263 → 264 N (13.4 → 13.5 times the weight);
+  - energy gained 8.014 → 8.020 J; cartilage 28.0 → 28.3 mJ.
 - **The moment arms against the hinged arm** keep their known list of differences; none is new.
 
 ## 4. The weighted fit of the rigs (decision 1; computed here, `rig_fit.py`)

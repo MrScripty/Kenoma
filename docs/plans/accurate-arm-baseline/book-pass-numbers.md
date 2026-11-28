@@ -1435,7 +1435,7 @@ No chapter quotes the nerves yet. These items are for the new section that round
   - Markolf's neutral case **73.8 %** (74.9), varus 20.1 % (23.7);
   - T5m **1.22 mm** (1.18) at 0 N, 0.79 mm at 10 N;
   - Roth's released secant still 0.67 N·m/° (just outside 0.38–0.66), Biewener 1.50 / 0.70 / 1.60 mm;
-  - the curl: fibre work 8.638 and 8.724 J, 886 and 2004 steps.
+  - the curl: fibre work 8.644 and 8.730 J, 881 and 2004 steps, holding 264 N;
 - **The radial head's play:** its centre now sits **1.12 mm** off the forearm's axis (was 1.0), straight lateral of it at **15° of supination** (was neutral). Both were fitted to every measured rig at once.
   - Teaching point: a fit can be flat. Here the old values lie within one unit of misfit, so the rigs fix the pose only to about ± 18°. Say so rather than quote the best value alone.
 - **The olecranon** now stands **3.56 mm** further beyond the coronoid (27.5 mm, as in nine CT donors), fitted with the wrist's correction: ulna − radius becomes **17.25 mm**, the populations' mean.
