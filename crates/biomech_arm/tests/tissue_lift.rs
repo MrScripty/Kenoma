@@ -1794,7 +1794,7 @@ fn measure_where_the_recorded_bodies_overlap() -> TestResult {
     };
     // Tissue round 18: the deepest overlap of every ordered pair over the
     // recorded frames (the pose as built left out), whether kept apart or not.
-    let mut worst = vec![vec![(0.0_f64, f64::NAN); count]; count];
+    let mut worst = vec![(0.0_f64, f64::NAN); count * count];
     for frame in std::iter::once(&atlas).chain(&recording.frames) {
         let mut found = Vec::new();
         for b in 0..count {
@@ -1811,8 +1811,8 @@ fn measure_where_the_recorded_bodies_overlap() -> TestResult {
                         station = place;
                     }
                 }
-                if frame.time.is_finite() && deepest > worst[a][b].0 {
-                    worst[a][b] = (deepest, frame.time);
+                if frame.time.is_finite() && deepest > worst[a * count + b].0 {
+                    worst[a * count + b] = (deepest, frame.time);
                 }
                 if deepest > 1e-3 {
                     found.push((deepest, a, b, station, inside));
@@ -1893,12 +1893,12 @@ fn measure_where_the_recorded_bodies_overlap() -> TestResult {
     );
     for a in 0..count {
         for b in a + 1..count {
-            let (depth, time) = if worst[a][b].0 >= worst[b][a].0 {
-                worst[a][b]
+            let (depth, time) = if worst[a * count + b].0 >= worst[b * count + a].0 {
+                worst[a * count + b]
             } else {
-                worst[b][a]
+                worst[b * count + a]
             };
-            let which = if worst[a][b].0 >= worst[b][a].0 {
+            let which = if worst[a * count + b].0 >= worst[b * count + a].0 {
                 format!("{} in {}", names[a], names[b])
             } else {
                 format!("{} in {}", names[b], names[a])
