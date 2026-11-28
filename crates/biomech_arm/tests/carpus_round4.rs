@@ -25,7 +25,7 @@ fn the_held_point_on_the_ulna_lies_in_the_groove_beside_the_styloid() -> TestRes
     // 1 o'clock in 4 and at 2 o'clock in 2 of 6 wrists (nemeth2015): 40°
     // by number, towards the radius over the back of the head. Measured
     // about the forearm's axis, as the builder places it.
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let definition = &arm.definition;
     let radius = definition
         .bodies
@@ -105,7 +105,7 @@ fn ecu_deviation_moment_arm_as_the_forearm_turns_compared_with_loren_1996() -> T
     // rise. The held point on the ulna is fixed to the ulna, and as the
     // forearm pronates it swings towards the palm against the carpus, so
     // that the path's span to the triquetrum leans across the wrist.
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let sd = 4.0;
     println!("forearm (degrees of pronation): model (mm) | loren1996 (mm) | difference in SDs");
     let mut found = Vec::new();

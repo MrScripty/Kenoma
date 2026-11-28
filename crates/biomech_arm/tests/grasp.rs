@@ -13,13 +13,13 @@ use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::{HandleContact, GRASP};
 use biomech_arm::strength::Protocol;
-use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use biomech_arm::Arm;
 use common::hand::every_10_ms;
 use common::{moment_arm, pose, strength_as, TestResult};
 use nalgebra::DVector;
 
 fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
-    Ok(serde_json::from_str(ATLAS_ARM_JSON)?)
+    Ok(common::variant::arm_definition()?)
 }
 
 /// The arm with the grasp added.
@@ -101,7 +101,7 @@ fn the_grasp_at_the_drawn_angle_changes_nothing_else() -> TestResult {
     // With the fingers as the atlas draws them, every muscle that was there
     // before pulls as before: the same tendon force at the same moment arm
     // about every joint the arm had.
-    let before = Arm::atlas(Tendon::Rigid)?;
+    let before = common::variant::arm(Tendon::Rigid)?;
     let after = grasping_arm()?;
     let drawn = after.coordinates[after.coordinate(GRASP).ok_or("no grasp")?].reference;
     for (elbow, wrist, deviation) in [(90.0, 0.0, 0.0), (30.0, -45.0, 10.0), (120.0, 50.0, -15.0)] {

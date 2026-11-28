@@ -26,12 +26,12 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::hand::{
     contact_shares, grip_pose, phalanx, FingerGrip, Handle, HandleContacts, PhalanxContact, FINGERS,
 };
-use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use biomech_arm::Arm;
 use common::TestResult;
 use nalgebra::{DMatrix, DVector, Vector3};
 
 fn hand_arm() -> Result<Arm, Box<dyn Error>> {
-    let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
     Ok(Arm::assemble(definition.with_hand()?, Tendon::Rigid)?)
 }
 
