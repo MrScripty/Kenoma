@@ -16,12 +16,14 @@ use biomech::model::Tendon;
 use biomech::muscle::curves::passive_force_length;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::hand::{phalanx, FINGERS};
-use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use biomech_arm::Arm;
 use common::TestResult;
 use nalgebra::{DMatrix, DVector, Vector3};
 
+/// The committed model, or the variant `KENOMA_VARIANT` names (hand H2g:
+/// `index-intrinsics-mirakhorlo`; `common::variant`).
 fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
-    Ok(serde_json::from_str(ATLAS_ARM_JSON)?)
+    common::variant::arm_definition()
 }
 
 fn hand_arm() -> Result<Arm, Box<dyn Error>> {
@@ -81,13 +83,14 @@ fn vec3(v: &[f64; 3]) -> Vector3<f64> {
     Vector3::new(v[0], v[1], v[2])
 }
 
+/// Hand H2d: 22, the thumb's CMC having gained its axial rotation.
 #[test]
-fn the_digits_add_21_coordinates_and_keep_the_hand_segment() -> TestResult {
+fn the_digits_add_22_coordinates_and_keep_the_hand_segment() -> TestResult {
     let base = definition()?;
     let before = Arm::assemble(base.clone(), Tendon::Rigid)?;
     let with = base.clone().with_hand()?;
     let arm = Arm::assemble(with.clone(), Tendon::Rigid)?;
-    assert_eq!(arm.coordinates.len(), before.coordinates.len() + 21);
+    assert_eq!(arm.coordinates.len(), before.coordinates.len() + 22);
     // The hand and the digits together keep the segment's mass and centre.
     let names: Vec<String> = with
         .hand
@@ -209,10 +212,12 @@ fn the_joint_centres_are_the_ct_hands_mean_after_scaling() -> TestResult {
         .iter()
         .find(|b| b.name == "thumb_cmc")
         .ok_or("no cmc")?;
+    // The abduction is carried by the link before the axial rotation
+    // (hand H2d).
     let mc = with
         .bodies
         .iter()
-        .find(|b| b.name == "thumb_metacarpal")
+        .find(|b| b.name == "thumb_cmc_abducted")
         .ok_or("no mc")?;
     let (fe, aa) = (vec3(&cmc.joints[0].axis), vec3(&mc.joints[0].axis));
     let lines = fe
@@ -431,17 +436,32 @@ fn moment_arms_by_excursion_lie_within_the_measured_spread() -> TestResult {
         ("extensor_pollicis_longus", -8.07, 2.58, -9.5, 7.13),
         ("extensor_pollicis_brevis", -13.0, 2.47, 3.2, 6.69),
         ("abductor_pollicis_longus", -7.17, 3.44, 10.5, 3.26),
-        ("adductor_pollicis", 32.0, 10.56, -18.8, 15.42),
+        // Hand H2g: each head of the adductor and of FPB against the whole
+        // muscle's (smutz1998 did not part them).
+        ("adductor_pollicis_oblique", 32.0, 10.56, -18.8, 15.42),
+        ("adductor_pollicis_transverse", 32.0, 10.56, -18.8, 15.42),
         ("opponens_pollicis", 12.9, 3.87, 4.8, 4.99),
         ("abductor_pollicis_brevis", 3.93, 3.10, 16.5, 6.93),
-        ("flexor_pollicis_brevis", 13.5, 7.56, 10.5, 6.83),
+        ("flexor_pollicis_brevis_superficial", 13.5, 7.56, 10.5, 6.83),
+        ("flexor_pollicis_brevis_deep", 13.5, 7.56, 10.5, 6.83),
     ] {
         let q = arm.reference_pose();
         let fe = excursion(&arm, muscle, "thumb_cmc_flexion", &q)? * 1e3;
         let aa = excursion(&arm, muscle, "thumb_cmc_abduction", &q)? * 1e3;
-        println!("{muscle} at the CMC: flexion {fe:.2} mm (smutz1998 {flexion} ± {flexion_sd}), abduction {aa:.2} mm ({abduction} ± {abduction_sd})");
+        // The lever about the CMC's axial rotation (internal rotation
+        // positive), in the atlas posture; since hand H2g the thenar heads'
+        // and FPL's are tested against mirakhorlo2016data at the CMC's zero
+        // (`the_thenar_muscles_and_fpl_pronate_the_first_metacarpal_as_measured`).
+        let rotation = excursion(&arm, muscle, "thumb_cmc_rotation", &q)? * 1e3;
+        println!("{muscle} at the CMC: flexion {fe:.2} mm (smutz1998 {flexion} ± {flexion_sd}), abduction {aa:.2} mm ({abduction} ± {abduction_sd}); axial rotation {rotation:+.2} mm");
         assert!((fe - flexion).abs() <= 2.0 * flexion_sd);
         assert!((aa - abduction).abs() <= 2.0 * abduction_sd);
+        // Hand H2g: and with smutz1998's signs (R28a's 14 of 14 for the
+        // measured lines).
+        assert!(
+            fe * flexion > 0.0 && aa * abduction > 0.0,
+            "{muscle}'s signs"
+        );
     }
     Ok(())
 }
@@ -686,10 +706,18 @@ fn the_extensor_network_and_the_riding_lumbrical_share_out_their_tendons() -> Te
 /// capacity in the posture (the most any pattern of them can hold, as
 /// Valero-Cuevas computed). Directions in the distal phalanx's frame:
 /// distal along it, palmar perpendicular in the flexion plane, medial
-/// towards the middle finger (judgement on the paper's frame).
+/// towards the middle finger (judgement on the paper's frame; the paper
+/// fixes its frame to the distal phalanx, and its lateral force is the key
+/// pinch's, the radial). Like for like (hand H2c): the subjects' wrists
+/// were in full extension and neutral deviation (valerocuevas1998,
+/// Methods), so the model's is at the end of its measured extension range
+/// (`moromizato2016`, 79°) and undeviated; before, the arm's reference
+/// pose (the wrist straight).
 #[test]
 fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestResult {
     let arm = hand_arm()?;
+    let wrist = arm.coordinate("wrist_flexion").ok_or("no wrist")?;
+    let extended = arm.coordinates[wrist].range[0].to_degrees();
     let q = posed(
         &arm,
         &[
@@ -697,6 +725,8 @@ fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestR
             ("index_mcp_deviation", 0.0),
             ("index_pip_flexion", 45.0),
             ("index_dip_flexion", 10.0),
+            ("wrist_flexion", extended),
+            ("wrist_deviation", 0.0),
         ],
     )?;
     let muscles = [
@@ -763,6 +793,167 @@ fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestR
     }
     assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
+}
+
+/// Hand H2d, like for like with a measured sideways strength: the index
+/// finger's maximal voluntary abduction (`sars2018`, full, CC BY; 51 adults,
+/// 25 women, 19-77 y, no effect of age: right hand men 43.0 (11.2) N, women
+/// 32.0 (6.6) N), measured by a C-shaped wedge over the PIP joint with the
+/// index straight, the thumb taped to the other fingers and the forearm
+/// midway between pronation and supination. The model: the index straight
+/// (MCP, PIP and DIP at 0°, the knuckle undeviated), the wrist at the
+/// reference, the force square to the proximal phalanx at the PIP's centre,
+/// in the sense that deviates the knuckle radially; the finger's muscles
+/// balance the four finger coordinates, each at most its capacity (as
+/// T-F2). Compared with the two sexes' pooled norm (equal weights: the
+/// mixture's mean and SD), within 1 SD. It sets T-F2's lateral (radial)
+/// force against a measured abduction strength, independently of the
+/// knuckle's deviation axis and of the collateral ligaments: the lever is
+/// the proximal phalanx alone. Hand H2e adds tracy2015 as a second,
+/// independent test; since then the first dorsal interosseous's capacity is
+/// its in vivo cross-section's (`nishikawa2024`), fitted to neither. Hand
+/// H2g (the lead's like-for-like rule): the target is the pooled sample of
+/// the protocols that hold the hand fixed as the model does, tracy2015 and
+/// `cho2026himdna`; sars2018's unfixed hand-held transducer is printed as a
+/// reference.
+#[test]
+fn the_index_abducts_with_its_measured_strength() -> TestResult {
+    let arm = hand_arm()?;
+    let muscles = [
+        "flexor_digitorum_profundus_index",
+        "flexor_digitorum_superficialis_index",
+        "flexor_digitorum_superficialis_radial_index",
+        "extensor_digitorum_index",
+        "extensor_indicis",
+        "first_dorsal_interosseous",
+        "first_palmar_interosseous",
+        "lumbrical_1",
+    ];
+    let coordinates = [
+        "index_mcp_flexion",
+        "index_mcp_deviation",
+        "index_pip_flexion",
+        "index_dip_flexion",
+    ];
+    // The largest radial force at the PIP's centre, square to the proximal
+    // phalanx, with the knuckle deviated `deviation` degrees radially.
+    let largest = |deviation: f64| -> Result<(f64, f64, Vec<f64>), Box<dyn Error>> {
+        let q = posed(
+            &arm,
+            &[
+                ("index_mcp_flexion", 0.0),
+                ("index_mcp_deviation", deviation),
+                ("index_pip_flexion", 0.0),
+                ("index_dip_flexion", 0.0),
+            ],
+        )?;
+        let rows = DMatrix::from_fn(coordinates.len(), muscles.len(), |i, j| {
+            arm_about(&arm, muscles[j], coordinates[i], &q).unwrap_or(f64::NAN)
+        });
+        if !rows.iter().all(|v| v.is_finite()) {
+            return Err("a moment arm failed".into());
+        }
+        let upper = muscles
+            .iter()
+            .map(|m| common::lp::capacity(&arm, m, &q))
+            .collect::<Result<Vec<_>, _>>()?;
+        // The PIP's centre and the direction it moves as the knuckle
+        // deviates radially, square to the proximal phalanx.
+        let skeleton = arm.model.skeleton();
+        let kinematics = skeleton.kinematics(&q)?;
+        let middle = arm.body("index_middle").ok_or("no body")?;
+        let proximal = arm.body("index_proximal").ok_or("no body")?;
+        let pip = *kinematics.origin(middle.link)?;
+        let mcp = *kinematics.origin(proximal.link)?;
+        let along = (pip - mcp).normalize();
+        let index = arm
+            .coordinate("index_mcp_deviation")
+            .ok_or("no deviation")?;
+        let mut moved = q.clone();
+        moved[index] += 1e-6;
+        let moved_pip = *skeleton.kinematics(&moved)?.origin(middle.link)?;
+        let radial = {
+            let v = moved_pip - pip;
+            (v - along * along.dot(&v)).normalize()
+        };
+        // Radial is away from the middle finger's knuckle.
+        let middle_mcp = *kinematics.origin(arm.body("middle_proximal").ok_or("no body")?.link)?;
+        if radial.dot(&(mcp - middle_mcp)) <= 0.0 {
+            return Err("the knuckle's positive deviation is not radial".into());
+        }
+        // The finger pushes the wedge radially; the wedge pushes back.
+        let external = generalised(&arm, "index_proximal", &pip, &(-radial), &q)?;
+        let goal = DVector::from_iterator(
+            coordinates.len(),
+            coordinates
+                .iter()
+                .map(|c| external[arm.coordinate(c).unwrap_or(0)]),
+        );
+        let (force, pattern) = common::lp::largest(&rows, &(-goal), &upper).ok_or("no solution")?;
+        Ok((force, (pip - mcp).norm(), pattern))
+    };
+    let pattern_of = |pattern: &[f64]| {
+        muscles
+            .iter()
+            .zip(pattern)
+            .filter(|(_, f)| **f > 0.5)
+            .map(|(m, f)| format!("{m} {f:.0} N"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    // Hand H2g (the lead's like-for-like rule; hand-h2g.md section 5): the
+    // model holds the hand fixed and balances only the index's own muscles,
+    // the force square to the finger at the PIP. Two protocols match that:
+    // - tracy2015 (Study 1: 27 young adults, 12 M and 15 F, 22.7 y; the
+    //   non-dominant index strapped to an orthosis and load cell at 5° of
+    //   abduction, fingers 3-5 immobilised, the thumb behind a rigid stop,
+    //   the force perpendicular to the index in line with the PIP): 41.0
+    //   (12.7) N;
+    // - cho2026himdna (48 adults, 20-39 y; the palm on a plate, the dorsum
+    //   strapped to it, the PIP between two plates on a uniaxial load cell;
+    //   start angle not stated, taken straight): men (21) 23.4 (6.4), women
+    //   (27) 15.3 (3.8) N.
+    // They are pooled into one target (subject-weighted mean, the pooled
+    // sample's SD), and the model's value is weighted the same way over
+    // the two postures. sars2018 (51 adults, 19-77 y; no fixation, the
+    // subject holding the hand-held transducer, the thumb taped to fingers
+    // 3-5, the elbow at about 135°: right men 43.0 (11.2), women 32.0 (6.6)
+    // N) is kept as a printed reference: its hand is not held, so the
+    // reaction runs through the subject's own grip.
+    let pooled = pooled_groups(&[(27.0, 41.0, 12.7), (21.0, 23.4, 6.4), (27.0, 15.3, 3.8)]);
+    let (straight, lever, pattern) = largest(0.0)?;
+    let (abducted, _, abducted_pattern) = largest(5.0)?;
+    let model = (27.0 * abducted + 48.0 * straight) / 75.0;
+    let (mean, sd) = pooled;
+    let sars = pooled_groups(&[(26.0, 43.0, 11.2), (25.0, 32.0, 6.6)]);
+    println!(
+        "index abduction at the PIP: straight {straight:.1} N, 5° abducted {abducted:.1} N; weighted as the protocols' subjects {model:.1} N ({:+.2} SD of the pooled tracy2015 and cho2026himdna, {mean:.1} ({sd:.1}) N, n 75); {:.3} N·m about the knuckle over its {:.1} mm proximal phalanx when straight; reference only: sars2018 {:.1} ({:.1}) N, n 51 ({:+.2} SD); straight: {}; abducted: {}",
+        (model - mean) / sd,
+        straight * lever,
+        lever * 1e3,
+        sars.0,
+        sars.1,
+        (straight - sars.0) / sars.1,
+        pattern_of(&pattern),
+        pattern_of(&abducted_pattern)
+    );
+    assert!(
+        (model - mean).abs() <= sd,
+        "index abduction: {model:.1} N against the pooled {mean:.1} ({sd:.1}) N"
+    );
+    Ok(())
+}
+
+/// The pooled sample of groups `(n, mean, SD)`: the subject-weighted mean
+/// and the SD of all subjects together (within and between groups).
+fn pooled_groups(groups: &[(f64, f64, f64)]) -> (f64, f64) {
+    let n: f64 = groups.iter().map(|g| g.0).sum();
+    let mean = groups.iter().map(|g| g.0 * g.1).sum::<f64>() / n;
+    let squares: f64 = groups
+        .iter()
+        .map(|(k, m, s)| (k - 1.0) * s * s + k * (m - mean).powi(2))
+        .sum();
+    (mean, (squares / (n - 1.0)).sqrt())
 }
 
 /// The finger's relaxed posture (every muscle off, the tendons rigid): the
@@ -925,5 +1116,112 @@ fn sheath_friction_at_the_finger_pulleys_follows_the_capstan() -> TestResult {
     // The capstan: the two directions multiply the frictionless arm by
     // inverse factors.
     assert!(((shortening / plain) * (lengthening / plain) - 1.0).abs() < 1e-9);
+    Ok(())
+}
+
+/// Hand H2e, the thumb CMC's senses checked against crisco2015 (full, 44
+/// adults in vivo, CT): its helical axes are elevated from the trapezial
+/// articular plane, the FE axis 21 (13)° proximally and the AA axis 25 (14)°
+/// distally, so that the metacarpal turns internally (pronates) with flexion
+/// and with abduction, about 16° over 45° of FE and 18° over 42° of AA
+/// (sin 21° = 0.358, sin 25° = 0.423 per unit). With the axes laid in the
+/// trapezial frame the right way round (halilaj2013's and the ISB's:
+/// flexion about the axis along the trapezium's ridge), the model's FE and
+/// AA carry that rotation themselves at the CMC's zero, each within the
+/// rotation its axis's elevation gives one SD either side.
+#[test]
+fn the_thumb_cmc_turns_internally_with_flexion_and_abduction_as_measured() -> TestResult {
+    let arm = hand_arm()?;
+    let zero = posed(
+        &arm,
+        &[
+            ("thumb_cmc_flexion", 0.0),
+            ("thumb_cmc_abduction", 0.0),
+            ("thumb_cmc_rotation", 0.0),
+        ],
+    )?;
+    let skeleton = arm.model.skeleton();
+    let metacarpal = arm.body("thumb_metacarpal").ok_or("no metacarpal")?.link;
+    let at_zero = skeleton.kinematics(&zero)?;
+    // The axial rotation's axis, internal rotation positive.
+    let internal = skeleton
+        .joint_axis(&at_zero, metacarpal)?
+        .ok_or("the metacarpal has no joint")?;
+    let mut misses = Vec::new();
+    for (coordinate, elevation, sd) in [
+        ("thumb_cmc_flexion", 21.0_f64, 13.0_f64),
+        ("thumb_cmc_abduction", 25.0, 14.0),
+    ] {
+        let c = arm.coordinate(coordinate).ok_or("no coordinate")?;
+        let h = 1e-4;
+        let mut moved = zero.clone();
+        moved[c] += h;
+        let turned = skeleton.kinematics(&moved)?.rotation(metacarpal)?
+            * at_zero.rotation(metacarpal)?.transpose();
+        let turn = nalgebra::Rotation3::from_matrix_unchecked(turned).scaled_axis() / h;
+        let per_unit = turn.dot(&internal);
+        let (low, high) = (
+            (elevation - sd).to_radians().sin(),
+            (elevation + sd).to_radians().sin(),
+        );
+        println!(
+            "{coordinate}: {per_unit:.3} of internal rotation per unit at the CMC's zero (crisco2015: sin {elevation}° = {:.3}; {low:.3}-{high:.3} for the elevation's SD)",
+            elevation.to_radians().sin()
+        );
+        if !(low..=high).contains(&per_unit) {
+            misses.push(format!("{coordinate} carries {per_unit:.3}"));
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// Hand H2g (R28a section 1.2; the lead's decision): every thenar head and
+/// FPL turns the first metacarpal internally (pronates it) about its long
+/// axis, with the lever its measured line gives. `mirakhorlo2016data` (one
+/// fresh-frozen right arm, F 87 y, Optotrak; derived, n 1): the line from
+/// the centroid of the printed origins to that of the printed insertions
+/// (FPL: its two via points either side of the CMC), about the first
+/// metacarpal's base-to-head axis, internal rotation positive. The model
+/// lays the same line across its axial rotation at the CMC's zero
+/// (`MeasuredLineSpec` in the builder), on bones of its own length. Each
+/// lever lies within the spread over the donor's printed origin–insertion
+/// pairs (R28a), and at least within 1 mm (judgement: one donor, attachment
+/// footprints several millimetres across, `havelkova2020data`) of the
+/// centroid line's value.
+#[test]
+fn the_thenar_muscles_and_fpl_pronate_the_first_metacarpal_as_measured() -> TestResult {
+    let arm = hand_arm()?;
+    let zero = posed(
+        &arm,
+        &[
+            ("thumb_cmc_flexion", 0.0),
+            ("thumb_cmc_abduction", 0.0),
+            ("thumb_cmc_rotation", 0.0),
+        ],
+    )?;
+    let atlas_posture = arm.reference_pose();
+    let mut misses = Vec::new();
+    // (muscle, the centroid line's lever, the pairs' spread), mm.
+    for (muscle, measured, low, high) in [
+        ("opponens_pollicis", 5.58, 4.2_f64, 6.5_f64),
+        ("abductor_pollicis_brevis", 6.59, 4.7, 8.6),
+        ("flexor_pollicis_brevis_superficial", 11.10, 11.10, 11.10),
+        ("flexor_pollicis_brevis_deep", 7.98, 7.98, 7.98),
+        ("adductor_pollicis_oblique", 3.41, 2.7, 4.1),
+        ("adductor_pollicis_transverse", 5.52, 4.1, 6.8),
+        ("flexor_pollicis_longus", 3.01, 3.01, 3.01),
+    ] {
+        let model = excursion(&arm, muscle, "thumb_cmc_rotation", &zero)? * 1e3;
+        let atlas = excursion(&arm, muscle, "thumb_cmc_rotation", &atlas_posture)? * 1e3;
+        let (low, high) = (low.min(measured - 1.0), high.max(measured + 1.0));
+        println!(
+            "{muscle}: axial lever {model:+.2} mm at the CMC's zero, {atlas:+.2} mm in the atlas posture (mirakhorlo2016data {measured:+.2}; tested {low:+.2} to {high:+.2})"
+        );
+        if !(low..=high).contains(&model) {
+            misses.push(format!("{muscle} {model:+.2} mm"));
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }

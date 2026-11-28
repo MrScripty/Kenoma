@@ -278,35 +278,39 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     // 33.8 N, 1.14 N·m, 42.1, 41.1 and 22.5 N, 4.24; strongest 293 N).
     // The sharing and the strength re-measured again in the line-model
     // forearm share round, when the forearm muscles took their measured
-    // shares (FDS 27.1, FDP 26.4 and the interossei 14.5 N, 2.73, strongest
-    // 327 N before it).
+    // shares (FDS 27.2, FDP 26.5 and the interossei 14.5 N, 2.74, strongest
+    // 326 N before it, on joint round 15's model; quoted 27.1, 26.4, 2.73, 327).
+    // R26a (the forearm's fibre lengths pooled over the sarcomere-normalised
+    // cadaver series): FDS 18.3, FDP 38.9, the interossei 9.6 N, 2.92 and
+    // strongest 384 N before it.
     assert!(quoted(readout(&frame, "Squeeze")?, 21.8, 0.1));
     assert!(quoted(
         readout(&frame, "Closing moment at the knuckles")?,
         0.74,
         0.01
     ));
-    assert!(quoted(readout(&frame, "FDS (both parts)")?, 18.3, 0.1));
-    assert!(quoted(readout(&frame, "FDP")?, 38.7, 0.1));
-    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 9.6, 0.1));
+    assert!(quoted(readout(&frame, "FDS (both parts)")?, 17.1, 0.1));
+    assert!(quoted(readout(&frame, "FDP")?, 39.3, 0.1));
+    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 11.2, 0.1));
     assert!(quoted(
         readout(&frame, "FDS + FDP per newton held")?,
-        2.91,
+        2.88,
         0.01
     ));
     assert!(quoted(
         readout(&frame, "Strongest squeeze in this posture")?,
-        385.0, // 401 N at full activation, without round 4's ceiling of 0.96
+        363.0, // 400 N at full activation before R26a, without round 4's ceiling of 0.96
         1.0
     ));
     // Step 4: R19b's margin, 1.67, at the arm's friction; step 5: the
     // sliding fingertip's 0.29, used until grasp round 3.
     let lab = lab_with("grasp", &[("safety", 1.67)])?;
     assert!(quoted(readout(&lab.frame(), "Squeeze")?, 36.4, 0.1));
-    // 4.55 before the forearm share round (quoted as 4.56).
+    // 4.55 before the forearm share round, on the model before joint round 15 (quoted 4.56);
+    // 4.87 before R26a.
     assert!(quoted(
         readout(&lab.frame(), "FDS + FDP per newton held")?,
-        4.85,
+        4.80,
         0.01
     ));
     let lab = lab_with("grasp", &[("friction", 0.29)])?;
@@ -338,9 +342,12 @@ fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
     // before it, at 50.8 N/cm²). Since round 4 the lab's curve is at the
     // voluntary ceiling, 0.96 (arney2025): 394 and 296 N fully active.
     // Re-measured in the line-model forearm share round, when the forearm
-    // muscles took their measured shares (379 and 285 N before it).
-    assert!(quoted(strongest, 446.0, 1.0));
-    assert!(quoted(flexed, 337.0, 1.0));
+    // muscles took their measured shares (377 and 284 N before it, on joint
+    // round 15's model; quoted 379 and 285). R26a (the forearm's fibre
+    // lengths pooled over the sarcomere-normalised cadaver series): 444 and
+    // 337 N before it.
+    assert!(quoted(strongest, 412.0, 1.0));
+    assert!(quoted(flexed, 328.0, 1.0));
     let weaker = 1.0 - flexed / strongest;
     assert!((0.2..0.3).contains(&weaker), "{weaker}");
     // The flexors' load is linear in the weight.

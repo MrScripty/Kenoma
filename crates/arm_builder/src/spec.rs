@@ -526,6 +526,28 @@ pub struct ViaSpec {
     /// that axis to the measured distance.
     #[serde(default)]
     pub palmar_of_wrist_axis: Option<MeasuredOffset>,
+    /// Carpus round 4: the tendon lies in a groove on the ulnar head at a
+    /// measured angle from the styloid; the held point keeps its level and
+    /// is moved round the forearm's axis into the groove.
+    #[serde(default)]
+    pub ulnar_groove: Option<UlnarGrooveSpec>,
+    pub note: String,
+}
+
+/// Where a tendon lies in its groove on the head of the ulna (carpus round
+/// 4): the direction from the forearm's axis to the styloid's tip, turned
+/// towards the radius over the back of the head by `degrees_from_styloid`;
+/// the groove's floor is the ulna's surface in that direction, averaged over
+/// the levels `span_from_tip_mm` proximal to the styloid's tip; the
+/// tendon's centre lies `centre_above_floor_mm` beyond the floor.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UlnarGrooveSpec {
+    pub degrees_from_styloid: f64,
+    pub span_from_tip_mm: [f64; 2],
+    pub centre_above_floor_mm: f64,
+    /// Registry ids.
+    pub source: String,
     pub note: String,
 }
 

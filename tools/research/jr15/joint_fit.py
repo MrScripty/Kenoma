@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Joint round 15, part 2: one fit of every measured relation of the distal forearm and wrist.
 
-    python3 -I tools/research/jr15/joint_fit.py [--write]     (numpy; .tools/opensim-env/bin/python3)
+    python3 -I tools/research/jr15/joint_fit.py [--floor MM [--floor-offset MM]] [--start FILE [--both-starts]]
+                                                [--only I,J] [--druj-seat] [--write]
+                                                              (numpy; .tools/opensim-env/bin/python3)
+
+Joint round 16 (reports/joint-round16.md) added the non-penetration floor on the radio-ulnar space (`--floor`), the
+ulnar styloid's shape change `s` and its relation, the measured SD of ulna - radius, Doornberg's rule for the radial
+head against the coronoid, and three reported elbow-end relations (R24a); the adopted run is
+`--floor 0.38 --start tools/research/jr16/in_jr15_fit.json --write`.
 
 The lead's brief (2026-11-27): a correction must satisfy the measured relations together, each weighted by its
 measured spread, not trade one for another. This script fits, by weighted least squares, the candidate corrections
@@ -34,6 +41,20 @@ Model, in the atlas frame (atlas millimetres; the line model's frame, in which t
     ramp is 1 over the ulna's distal 25 mm, where every wrist relation lies);
   - the variance is joint round 11's rule along the radius's own distal-shaft axis (`forearm_lengths.dome_and_rim`),
     read on 0.5 mm samples for the atlas and the three CT wrists alike.
+Joint round 18 (reports/joint-round18.md; the lead's decision 1 of 2026-11-28), `--druj-seat`: the distal radio-ulnar
+joint's seat against its cartilage, in this fit (`../jr18/druj_seat.py`). The CT wrists' closest-surface radio-ulnar
+space (0.22 mm) is not weighed: CT surfaces read the bone space below the cartilage the joints carry (the bias test,
+`../jr18/ct_gaps.py`, `../jr18/multis_gaps.py`), so it is replaced by the least bone space through the range against
+the cartilage (1.28 +/- 0.18 mm), with `matsuki2010`'s offset and translation and the spread through the range as
+relations, and two more unknowns, `ad` and `ar`, the forearm axis's distal point moved dorsally and radially (their
+derivatives, and those of c, dr and dv in these relations, are finite differences). The CT space is printed beside.
+Joint round 19 (reports/joint-round19.md; the lead's decision 2 of 2026-11-28), `--ct-bias FILE`: every CT joint-space
+relation (the 17 carpal spaces and the distal radio-ulnar space) corrected for the CT surfaces' measured bias, like for
+like: FILE (`../jr19/out_ct_bias.json`, written by `../jr19/ct_bias.py`) gives each pair's shift (added to the CT
+mean) and the shift's uncertainty (added to the CT SD in quadrature); derived. `--hold-built` holds every candidate's
+unknowns that are not free at the built model's values (`out_joint_fit.json`), so that `--only 1` re-seats the carpus
+alone against the built ulna (the lead's decision 1: the DRUJ seat waits for bones reshaped from CT). `--out FILE`
+writes the `--write` output there instead of `out_joint_fit.json`.
 Optimiser: Levenberg-Marquardt with analytic derivatives. `--write` writes `out_joint_fit.json` (the candidates and
 the chosen one's unknowns); the printout is `out_joint_fit.txt`.
 """
@@ -63,7 +84,34 @@ SPACING = 0.4
 FLOOR_GAP = 0.10
 DEEPEST = 1.5
 FLOOR_POS = 0.5
-SCALARS = ["c", "L", "p", "dr", "dv"]
+SCALARS = ["c", "L", "p", "dr", "dv", "s", "o", "ad", "ar"]
+DRUJ_FD = ("c", "dr", "dv", "ad", "ar")
+DRUJ_STEP = 0.05
+# Joint round 16 (R24a, then R24b; the lead's items of 2026-11-28): `s` is a local shape change of the ulnar styloid,
+# its points moved distally along the ulna's own principal axis (the frame of its M1) by s x w, w = clamp((rho -
+# STYLOID_INNER) / (STYLOID_OUTER - STYLOID_INNER)) x clamp(1 - (tip - level) / STYLOID_LENGTH), rho the distance
+# from the head's centroid line (constructed: the central dome, within 3 mm of that line, does not move). It enters
+# the styloid's projection, the ulna's M1 and, through the dome rule, the variance. `o` moves the olecranon's tip
+# region proximally along the ulna's axis (R24b section 6 item 3): it enters the ulna's M1, the difference and the
+# olecranon-to-coronoid span, and nothing at the wrist.
+STYLOID_INNER, STYLOID_OUTER, STYLOID_LENGTH = 3.0, 4.0, 8.0
+# Joint round 16 (`--floor MM`): a non-penetration floor on the distal radio-ulnar space, the cartilage between the
+# bones (reports/joint-round16.md section 2). Below the floor a hinge residual (floor - space) / FLOOR_SD is added,
+# for the line model's radius and for the radius slid by the seated elbow's `radius_slide`, whichever is nearer;
+# above it the residual is 0. `--floor-offset MM` raises the floor that the fit's sampled gap must meet, so that the
+# closest-surface gap (`write_seating.py`) meets the floor itself. The hinge is stiffened in stages (FLOOR_STAGES),
+# each fit starting from the last, so that the optimiser is not stalled at the floor's edge (constructed: the first
+# run with the stiff hinge alone stopped in local minima, a superset of unknowns fitting worse than its subset).
+# `--start FILE` starts every candidate's free unknowns from a fit file's values (out_joint_fit.json's schema);
+# `--both-starts` fits each candidate from that file and from zero and keeps the lower misfit (the floor's hinge
+# leaves local minima: in this round's first runs a superset of unknowns fitted worse than its subset).
+FLOOR_SD = 0.03
+FLOOR_STAGES = (0.1, FLOOR_SD)
+ITERS = 120
+
+
+def floor_arg(name):
+    return float(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else None
 
 # Relations measured in populations (mean, SD, source, how).
 RELATIONS = {
@@ -74,7 +122,20 @@ RELATIONS = {
     # Ulna minus radius, Martin M1: the four populations' means (joint-round13.md 1.1: Edo Japanese 18.0, Korean
     # 16.6, Thai 17.6 and 16.5); a person's SD is not reported for adults. Derived: the radius/ulna ratio's SD is at
     # least 0.010 within an age group (wu2022ru, children, AP radiographs), times the radius's 237.5 mm.
-    "difference": (17.2, 2.4, "suzuki1967edo, hong2021, duangto2020, gocha2013 (means); SD derived from wu2022ru"),
+    # Joint round 16 (R24a): the SD is hong2021's per-donor SD of ulna - radius (132 Korean donors, CT, S1 workbook;
+    # the mean of its four side-and-sex groups, 3.11-3.43), replacing joint round 15's derived 2.4 mm.
+    # Joint round 18: MULTIS's own ulna - radius on whole bones is 17.40 +/- 2.48 mm (n 9, own-mesh stage 1; R24b's
+    # slabs read 18.05); the SD stays hong2021's (n 132 against 9).
+    "difference": (17.2, 3.17, "suzuki1967edo, hong2021, duangto2020, gocha2013 (means); SD hong2021 per donor"),
+    # The ulnar styloid's tip beyond the head's central dome (within 3 mm of the head's centroid line), along each
+    # radius's own distal-shaft axis on 0.5 mm samples (joint round 13's rule); the three CT wrists' mean and SD
+    # (R24a: 1.30, 2.00, 2.94), recomputed from the CT in `targets`. Derived (n 3).
+    # R24b supersedes R24a's 2.08 +/- 0.82 (read along the radius's shaft against an atlas read along the forearm
+    # axis: unlike frames): along the ulna's own axis, MULTIS n 9 reads 2.55 +/- 1.86, the atlas 0.44.
+    "styloid": (2.55, 1.86, "multis-simtk n 9 (4 F 5 M, 39-65 y), joint round 13's rule along the ulna's own axis "
+                "(R24b section 4)"),
+    # R24b section 6 item 3: the olecranon tip to the coronoid tip along the ulna's axis, MULTIS n 9.
+    "olecranon_span": (27.46, 1.52, "multis-simtk n 9, R24b's rule (`../r24b/elbow_wrist_ct.py`)"),
     # The lengths for a 172.8 cm man (hong2021's proportions 0.139 and 0.149 of stature); the regression SE about
     # 13 mm (joint-round13.md 1.1).
     "radius_m1": (240.2, 13.0, "hong2021 proportion x the atlas's stature; SE 13 mm"),
@@ -83,6 +144,20 @@ RELATIONS = {
     # abstract) and vanriet2007 -0.02 mm (range -1.24 to +0.97, n 8, abstract), n-weighted; SD derived from van Riet's
     # range over 8 arms (range / 3).
     "head_coronoid": (0.57, 0.74, "doornberg2006, vanriet2007 (n-weighted mean; SD from van Riet's range)"),
+}
+
+# Reported beside the fit, not weighed and with no unknown (R24a section 4, the lead's item 3): mean, SD, source.
+REPORTED = {
+    # Joint round 18 (the lead, 2026-11-28): own-mesh stage 1's whole bones of the nine donors
+    # (reports/ownmesh-stage1.md); R24b's wrist slabs had cut off the radial styloid of donors 005 and 006 (7.23 +/-
+    # 1.60 before).
+    "radial styloid beyond the distal rim": (7.92, 1.79, "multis-simtk n 9, whole bones (own-mesh stage 1; R24b's "
+                                             "slabs 7.23 +/- 1.60); andreassen2026data 6.73 +/- 1.35"),
+    "olecranon tip beyond the radial head's top, ulna's axis": (29.78, 1.65, "multis-simtk n 9 (R24b)"),
+    "coronoid tip beyond the radial head's top, ulna's axis": (-2.32, 0.94, "multis-simtk n 9 (R24b; rotation-"
+                                                                         "dependent)"),
+    "coronoid tip beyond the head's rim plane (R24b's Doornberg rule)": (-2.42, 1.12, "multis-simtk n 9 (R24b)"),
+    "trochlear notch arc": (189.6, 8.7, "multis-simtk n 9 (R24b)"),
 }
 
 
@@ -214,6 +289,11 @@ class Model:
             seat = json.load(fh)["seating"]
         rot = np.array(seat["ulna"]["rotation"])
         self.a_x = unit(W.T @ (rot.T @ -np.array(seat["forearm_axis"])))
+        # the seated elbow's further slide of the radius on the ulna, atlas mm (for the floor)
+        self.slide = W.T @ (rot.T @ np.array(seat["radius_slide"])) * 1e3
+        self.floor = floor_arg("--floor")
+        self.floor_offset = floor_arg("--floor-offset") or 0.0
+        self.floor_sd = FLOOR_SD
         self.radius_dense = densify(np.array(mesh["Radius"][0], float), np.array(mesh["Radius"][1]), 0.5)
         self.ulna_dense = densify(np.array(mesh["Ulna"][0], float), np.array(mesh["Ulna"][1]), 0.5)
         self.a_s = FL.shaft_axis(self.radius_dense, self.distal)
@@ -234,8 +314,44 @@ class Model:
         tip, rim, *_ = FL.dome_and_rim(self.radius_dense, self.ulna_dense, self.a_s)
         self.V0 = tip - rim
         self.lengths0 = (FL.max_length(self.radius_dense)[0], FL.max_length(self.ulna_dense)[0])
-        self.H0 = self.head_coronoid()
+        self.H0_jr13 = self.head_coronoid_jr13()
+        self.H0_plate = self.head_coronoid()
+        # the styloid's shape change (joint round 16): its effect, per mm, on the relations it enters; the projection
+        # is read along the ulna's own principal axis (R24b)
+        _, a_ulna = FL.principal(self.ulna_dense)
+        self.a_ulna = a_ulna if a_ulna @ self.distal > 0 else -a_ulna
+        moved = self.styloid_moved(self.ulna_dense, 1.0)
+        self.S0 = -FL.central_dome(self.ulna_dense, self.a_ulna)
+        self.S0_shaft = -FL.central_dome(self.ulna_dense, self.a_s)
+        self.k_styloid = -FL.central_dome(moved, self.a_ulna) - self.S0
+        self.k_m1 = FL.max_length(moved)[0] - self.lengths0[1]
+        tip1, rim1, *_ = FL.dome_and_rim(self.radius_dense, moved, self.a_s)
+        self.k_variance = (tip1 - rim1) - self.V0
+        # the reported relations, on the atlas (no unknown moves them but p, for the olecranon)
+        _, rim, styloid, *_ = FL.dome_and_rim(self.radius_dense, self.ulna_dense, self.a_s)
+        self.radial_styloid = styloid - rim
+        # the atlas's elbow end by R24b's rules (seated frame; `../r24b/out_elbow_wrist_ct.json`)
+        with open(os.path.join(HERE, "..", "r24b", "out_elbow_wrist_ct.json")) as fh:
+            atlas_end = next(r for r in json.load(fh)["arms"] if "atlas" in r["name"])
+        self.notch_arc = atlas_end["notch_arc_deg"]
+        # the relation to doornberg2006 is read by R24b's rule (the coronoid tip along the normal of the plane fitted
+        # to the head's rim), the rule its MULTIS values use; this script's plate rule is printed beside it
+        self.H0 = atlas_end["coronoid_beyond_head_plane_doornberg"]
+        self.olecranon0 = atlas_end["olecranon_beyond_head_top_on_ulna_axis"]
+        self.coronoid_top0 = atlas_end["coronoid_beyond_head_top_on_ulna_axis"]
+        self.span0 = self.olecranon0 + self.coronoid_top0
+        self.coronoid_plane0 = atlas_end["coronoid_beyond_head_plane_doornberg"]
         self.regions = {}
+        self.druj = None
+        if "--druj-seat" in sys.argv:
+            sys.path.insert(0, os.path.join(HERE, "..", "jr18"))
+            import druj_seat
+            with open(os.path.join(HERE, "out_joint_fit.json")) as fh:
+                built = json.load(fh)["scalars_mm"]
+            # the built model's correction (the fit the arm builder has applied); its axis is ad = ar = 0
+            self.built = {k: built.get(k, 0.0) for k in SCALARS}
+            self.druj_mod = druj_seat
+            self.druj = druj_seat.DrujSeat(self.u(self.built))
         self.targets()
 
     def region(self, key, A, B, rel):
@@ -247,9 +363,79 @@ class Model:
             self.regions[key] = found
         return found[1], found[2]
 
+    def styloid_moved(self, P, amount):
+        """P (ulna points) with the styloid's shape change of `amount` mm (see STYLOID_INNER), along the ulna's axis."""
+        a = self.a_ulna
+        level = P @ a
+        tip = level.max()
+        centre = P[level > tip - 15.0].mean(0)
+        off = P - centre
+        off = off - np.outer(off @ a, a)
+        rho = np.linalg.norm(off, axis=1)
+        w = (np.clip((rho - STYLOID_INNER) / (STYLOID_OUTER - STYLOID_INNER), 0.0, 1.0)
+             * np.clip(1.0 - (tip - level) / STYLOID_LENGTH, 0.0, 1.0))
+        return P + amount * w[:, None] * a
+
     def head_coronoid(self):
+        """The coronoid against the radial head by `doornberg2006`'s definition (joint round 16, R24a section 4.6):
+        the tip of the coronoid's central ridge against the plane of the radial head's articular rim, along the
+        forearm axis (+ = coronoid distal), atlas frame, the joint-centre frame of joint round 15 (constructed rule):
+        - the rim: the crest of the head's proximal edge, the most proximal point in each 15 deg sector about the
+          head's centroid line among the points within 4 mm of the head's most proximal level and at least 0.8 of
+          its largest radius off that line; the plane resting on them (a plate laid on the head: the crests'
+          least-squares orientation, moved proximally until every crest lies on or distal of it); its level where
+          the head's centroid line meets it (the least-squares plane's own level is kept as `rim_mean_level`, a
+          sensitivity);
+        - the central ridge: among the ulna points in front of the head (as joint round 13's rule), those within
+          2 mm (across the notch, square to the forearm axis and the front) of the middle of the coronoid's
+          proximal 3 mm; its tip is their most proximal level."""
+        d = self.a_x
+        su, sr = self.ulna_dense @ d, self.radius_dense @ d
+        olecranon, head_top = su.min(), sr.min()
+        head = self.radius_dense[sr < head_top + 10.0]
+        hc = head.mean(0)
+        top = self.radius_dense[sr < head_top + 4.0]
+        off = top - hc
+        off = off - np.outer(off @ d, d)
+        rho = np.linalg.norm(off, axis=1)
+        e1 = unit(np.cross(d, [1.0, 0.0, 0.0] if abs(d[0]) < 0.9 else [0.0, 1.0, 0.0]))
+        e2 = np.cross(d, e1)
+        sector = np.floor((np.degrees(np.arctan2(off @ e2, off @ e1)) + 180.0) / 15.0).astype(int)
+        outer = rho > 0.8 * rho.max()
+        crests = []
+        for k in range(24):
+            sel = outer & (sector == k)
+            if sel.any():
+                crests.append(top[sel][np.argmin(top[sel] @ d)])
+        rim = np.array(crests)
+        c = rim.mean(0)
+        n = np.linalg.svd(rim - c, full_matrices=False)[2][2]
+        n = n if n @ d > 0 else -n
+        # the head's centroid line hc + t d meets the plane n.(x - c) = 0
+        t = float(n @ (c - hc)) / float(n @ d)
+        mean_level = float((hc + t * d) @ d)
+        # the plate: the same orientation through the most proximal crest
+        c0 = rim[np.argmin(rim @ n)]
+        t = float(n @ (c0 - hc)) / float(n @ d)
+        rim_level = float((hc + t * d) @ d)
+        ant = W.T @ np.array([1.0, 0.0, 0.0])
+        ant = unit(ant - d * (ant @ d))
+        across = np.cross(d, ant)
+        centre = self.radius_dense[sr < head_top + 20.0].mean(0)
+        front = self.ulna_dense[((self.ulna_dense - centre) @ ant > 0) & (su < head_top + 40.0)
+                                & (su > olecranon + 10.0)]
+        lev = front @ d
+        band = front[lev < lev.min() + 3.0]
+        middle = float(np.median(band @ across))
+        ridge = front[np.abs(front @ across - middle) < 2.0]
+        self.rim_tilt_deg = float(np.degrees(np.arccos(min(1.0, abs(n @ d)))))
+        self.rim_below_top = rim_level - head_top
+        self.rim_mean_below_top = mean_level - head_top
+        return float((ridge @ d).min() - rim_level)
+
+    def head_coronoid_jr13(self):
         """The coronoid tip relative to the radial head's top along the forearm axis (+ = coronoid distal), atlas
-        frame (joint round 13's rule, `forearm_lengths.py`, without the seated elbow's slide)."""
+        frame (joint round 13's rule, `forearm_lengths.py`, without the seated elbow's slide); joint rounds 13-15."""
         d = self.a_x
         su, sr = self.ulna_dense @ d, self.radius_dense @ d
         olecranon, head_top = su.min(), sr.min()
@@ -276,11 +462,25 @@ class Model:
         for k, axis in enumerate("xyz"):
             self.rel.append((f"lunate on the ulnar head, {axis}", "lunate_head", lh[:, k].mean(),
                              max(lh[:, k].std(ddof=1), FLOOR_POS)))
+        bias = None
+        if "--ct-bias" in sys.argv:
+            with open(sys.argv[sys.argv.index("--ct-bias") + 1]) as fh:
+                bias = json.load(fh)["pairs"]
+        self.bias = bias
         for a, b in self.windows + [("Radius", "Ulna")]:
             vals = np.array([parts[p]["spaces"][f"{a}-{b}"] for p in "123"])
             name = "distal radio-ulnar space" if a == "Radius" else f"{a}-{b} space"
-            self.rel.append((name, ("gap", a, b), vals.mean(), max(vals.std(ddof=1), FLOOR_GAP)))
-        ct_v = []
+            mean, sd = vals.mean(), max(vals.std(ddof=1), FLOOR_GAP)
+            if bias is not None:
+                # joint round 19: the CT surfaces' bias, like for like (module docstring)
+                shift = bias[f"{a}-{b}"]
+                mean, sd = mean + shift["shift_mm"], math.hypot(sd, shift["sd_mm"])
+            self.rel.append((name, ("gap", a, b), mean, sd))
+        if self.druj is not None:
+            # joint round 18: the CT's closest-surface radio-ulnar space is reported, not weighed (module docstring)
+            self.ct_druj = next(r for r in self.rel if r[0] == "distal radio-ulnar space")
+            self.rel = [r for r in self.rel if r[0] != "distal radio-ulnar space"] + self.druj_mod.DrujSeat.relations()
+        ct_v, ct_s = [], []
         for p in (1, 2, 3):
             rv, rt = R19.load_stl(R19.COMMITTED, str(p), "Radius")
             uv, ut = R19.load_stl(R19.COMMITTED, str(p), "Ulna")
@@ -289,11 +489,17 @@ class Model:
             a = FL.shaft_axis(r, np.array([0.0, 0.0, 1.0]))
             tip, rim, *_ = FL.dome_and_rim(r, u, a)
             ct_v.append(tip - rim)
+            ct_s.append(-FL.central_dome(u, a))
         self.ct_variance = ct_v
+        self.ct_styloid = ct_s
         sd, _ = RELATIONS["variance_sd"]
         self.rel.append(("ulnar variance", "variance", float(np.mean(ct_v)), sd))
+        mean, sd, _ = RELATIONS["styloid"]
+        self.rel.append(("ulnar styloid beyond the head's dome, ulna's axis", "styloid", mean, sd))
+        mean, sd, _ = RELATIONS["olecranon_span"]
+        self.rel.append(("olecranon tip to coronoid tip, ulna's axis", "olecranon_span", mean, sd))
         for key, name in (("difference", "ulna minus radius (M1)"), ("radius_m1", "radius M1"),
-                          ("ulna_m1", "ulna M1"), ("head_coronoid", "coronoid below the radial head's top")):
+                          ("ulna_m1", "ulna M1"), ("head_coronoid", "coronoid against the radial head (doornberg2006's rule)")):
             mean, sd, _ = RELATIONS[key]
             self.rel.append((name, key, mean, sd))
 
@@ -302,7 +508,8 @@ class Model:
                 + s["dv"] * self.v_hat)
 
     def du(self):
-        return {"c": -self.a_u, "L": -self.a_s, "p": -self.a_x, "dr": self.r_hat, "dv": self.v_hat}
+        return {"c": -self.a_u, "L": -self.a_s, "p": -self.a_x, "dr": self.r_hat, "dv": self.v_hat,
+                "s": np.zeros(3), "o": np.zeros(3), "ad": np.zeros(3), "ar": np.zeros(3)}
 
     def evaluate(self, s, t):
         """Residuals (z) and Jacobian against [scalars..., carpal translations...] (carpal t: dict bone -> 3)."""
@@ -316,9 +523,24 @@ class Model:
         pos = {b: self.pts[b] + t[b] for b in CARPALS}
         pos["Radius"] = self.pts["Radius"]
         pos["Ulna"] = self.pts["Ulna"] + u
+        druj = None
+        if self.druj is not None:
+            # the seat relations and their finite-difference derivatives (c, dr, dv move the head and the axis with
+            # it; ad, ar the axis's distal point)
+            def seat(x):
+                return self.druj.evaluate(self.u(x), x["ad"], x["ar"])
+            druj = {"e": seat(s), "d": {}}
+            for key in DRUJ_FD:
+                x = dict(s)
+                x[key] += DRUJ_STEP
+                druj["d"][key] = seat(x)
         for name, kind, mean, sd in self.rel:
             row = np.zeros(n_x)
-            if kind == "pos":
+            if isinstance(kind, str) and kind.startswith("druj_"):
+                v = self.druj_mod.DrujSeat.value(kind, druj["e"])
+                for key in DRUJ_FD:
+                    row[col[key]] = (self.druj_mod.DrujSeat.value(kind, druj["d"][key]) - v) / DRUJ_STEP
+            elif kind == "pos":
                 b, k = name.split(" on the radius, ")[0], "xyz".index(name[-1])
                 v = (rcsT @ (self.cent[b] + t[b]))[k]
                 row[ccol[b]:ccol[b] + 3] = rcsT[k]
@@ -360,24 +582,58 @@ class Model:
                         for key, vec in du.items():
                             row[col[key]] = -(g @ vec)
             elif kind == "variance":
-                v = self.V0 + u @ self.a_s
+                v = self.V0 + u @ self.a_s + self.k_variance * s["s"]
                 for key, vec in du.items():
                     row[col[key]] = vec @ self.a_s
+                row[col["s"]] = self.k_variance
+            elif kind == "styloid":
+                v = self.S0 + self.k_styloid * s["s"]
+                row[col["s"]] = self.k_styloid
             elif kind == "difference":
-                v = self.lengths0[1] - self.lengths0[0] - s["c"] - s["L"]
+                v = self.lengths0[1] - self.lengths0[0] - s["c"] - s["L"] + self.k_m1 * s["s"] + s["o"]
                 row[col["c"]] = row[col["L"]] = -1.0
+                row[col["s"]] = self.k_m1
+                row[col["o"]] = 1.0
             elif kind == "radius_m1":
                 v = self.lengths0[0] + s["L"]
                 row[col["L"]] = 1.0
             elif kind == "ulna_m1":
-                v = self.lengths0[1] - s["c"]
+                v = self.lengths0[1] - s["c"] + self.k_m1 * s["s"] + s["o"]
                 row[col["c"]] = -1.0
+                row[col["s"]] = self.k_m1
+                row[col["o"]] = 1.0
+            elif kind == "olecranon_span":
+                v = self.span0 + s["o"]
+                row[col["o"]] = 1.0
             elif kind == "head_coronoid":
                 v = self.H0 - s["p"]
                 row[col["p"]] = -1.0
             val.append(v)
             z.append((v - mean) / sd)
             J.append(row / sd)
+        if self.floor is not None:
+            # the non-penetration floor (joint round 16): the nearer of the line model's and the seated elbow's
+            # radio-ulnar space
+            least = None
+            for key, shift in ((("Radius", "Ulna"), np.zeros(3)), (("Radius", "Ulna", "slid"), self.slide)):
+                radius_end = self.radius_end + shift
+                ia, ib = self.region(key, radius_end, self.ulna_end + u, u - shift)
+                v, g = softgap(radius_end[ia], (self.ulna_end + u)[ib],
+                               (self.meshes["Radius"][0] + shift, self.meshes["Radius"][1]),
+                               (self.meshes["Ulna"][0] + u, self.meshes["Ulna"][1]))
+                if least is None or v < least[0]:
+                    least = (v, g)
+            v, g = least
+            row = np.zeros(n_x)
+            target = self.floor + self.floor_offset
+            if v < target:
+                for key, vec in du.items():
+                    row[col[key]] = -(g @ vec) / self.floor_sd
+                z.append((target - v) / self.floor_sd)
+            else:
+                z.append(0.0)
+            val.append(v)
+            J.append(row)
         return np.array(z), np.array(J), np.array(val)
 
     def fit(self, free_scalars, free_carpus, start=None, iters=60):
@@ -428,16 +684,54 @@ CANDIDATES = [
     ("lengthen the radius + seat the head + carpus", ["L", "dr", "dv"], True),
     ("ulna, radius length, head seat + carpus", ["c", "L", "dr", "dv"], True),
     ("everything", ["c", "L", "p", "dr", "dv"], True),
+    # joint round 16 (R24a, R24b): the styloid's shape change and the olecranon with the joint round 15 choice
+    ("shorten the ulna + seat the head + styloid + carpus", ["c", "dr", "dv", "s"], True),
+    ("everything + styloid", ["c", "L", "p", "dr", "dv", "s"], True),
+    ("shorten the ulna + seat the head + olecranon + carpus", ["c", "dr", "dv", "o"], True),
+    ("shorten the ulna + seat the head + styloid + olecranon + carpus", ["c", "dr", "dv", "s", "o"], True),
+    # joint round 18 (`--druj-seat`): the forearm axis's distal point free, against matsuki2010 and the seat
+    ("shorten the ulna + seat the head + olecranon + axis + carpus", ["c", "dr", "dv", "o", "ad", "ar"], True),
 ]
 
 
 MODEL = None
 
 
+START = None
+
+
 def fit_candidate(job):
-    """One candidate's fit (run in a worker that shares the parent's model)."""
+    """One candidate's fit (run in a worker that shares the parent's model): from START's values of its free
+    unknowns (zero without `--start`), through the floor's stages when there is a floor."""
     i, (_, scal, carp) = job
-    return i, MODEL.fit(scal, carp)
+    start = None
+    if "--hold-built" in sys.argv:
+        # joint round 19: the unknowns that are not free stay at the built model's values
+        with open(os.path.join(HERE, "out_joint_fit.json")) as fh:
+            built = json.load(fh)
+        held = {k: built["scalars_mm"].get(k, 0.0) for k in SCALARS if k not in ("ad", "ar")}
+        source = START or built
+        held.update({k: (0.0 if k in ("ad", "ar") else source["scalars_mm"].get(k, 0.0)) for k in scal})
+        start = {"s": held, "t": source["carpus_translation_atlas_mm"] if carp else {}}
+    elif START is not None:
+        # ad, ar are moves of the axis from the built model's (which already holds any earlier fit's), so they
+        # start from 0
+        start = {"s": {k: (0.0 if k in ("ad", "ar") else START["scalars_mm"].get(k, 0.0)) for k in scal},
+                 "t": START["carpus_translation_atlas_mm"] if carp else {}}
+    starts = [start, None] if start is not None and "--both-starts" in sys.argv else [start]
+    best = None
+    for first in starts:
+        if MODEL.floor is None:
+            found = MODEL.fit(scal, carp, first, iters=ITERS)
+        else:
+            for sd in FLOOR_STAGES:
+                MODEL.floor_sd = sd
+                found = MODEL.fit(scal, carp, first, iters=ITERS)
+                s, t, _ = found
+                first = {"s": {k: s[k] for k in scal}, "t": {b: t[b].tolist() for b in CARPALS} if carp else {}}
+        if best is None or found[2] < best[2]:
+            best = found
+    return i, best
 
 
 def main():
@@ -446,16 +740,33 @@ def main():
     print(f"variance at no correction {m.V0:+.2f} mm; CT {', '.join(f'{v:+.2f}' for v in m.ct_variance)} "
           f"(0.5 mm samples, each radius's own shaft axis)")
     print(f"radius M1 {m.lengths0[0]:.1f}, ulna M1 {m.lengths0[1]:.1f}, difference {m.lengths0[1] - m.lengths0[0]:.1f} mm; "
-          f"coronoid below the radial head's top {m.H0:+.2f} mm")
+          f"coronoid against the radial head {m.H0:+.2f} mm (R24b's Doornberg rule, seated frame; this script's plate "
+          f"rule {m.H0_plate:+.2f}, the plate {m.rim_below_top:.2f} mm beyond the head's top, tilted "
+          f"{m.rim_tilt_deg:.1f} deg; joint round 13's rule {m.H0_jr13:+.2f})")
+    print(f"ulnar styloid beyond the dome: atlas {m.S0:.2f} mm along the ulna's axis ({m.S0_shaft:.2f} along the "
+          f"radius's shaft; CT wrists there {', '.join(f'{v:.2f}' for v in m.ct_styloid)}); per mm of the styloid's "
+          f"change: projection {m.k_styloid:+.3f}, ulna M1 {m.k_m1:+.3f}, variance {m.k_variance:+.3f}")
+    print(f"olecranon tip to coronoid tip (ulna's axis, R24b's rule): atlas {m.span0:.2f} mm (olecranon "
+          f"{m.olecranon0:.2f} beyond the radial head's top, coronoid {m.coronoid_top0:+.2f})")
+    if m.floor is not None:
+        print(f"non-penetration floor on the radio-ulnar space: {m.floor:.2f} mm (+ {m.floor_offset:.2f} for the "
+              f"sampled gap), the line model's radius and the seated elbow's (slid {np.round(m.slide, 3)} mm)")
     print(f"directions (RCS x ulnar, y volar, z distal): ulna line {np.round(m.RR.T @ m.a_u, 3)}, radius shaft "
           f"{np.round(m.RR.T @ m.a_s, 3)}, forearm axis {np.round(m.RR.T @ m.a_x, 3)}, seat radial "
           f"{np.round(m.RR.T @ m.r_hat, 3)}, seat volar {np.round(m.RR.T @ m.v_hat, 3)}")
-    global MODEL
+    global MODEL, START
     MODEL = m
+    if "--start" in sys.argv:
+        with open(sys.argv[sys.argv.index("--start") + 1]) as fh:
+            START = json.load(fh)
+        print(f"every candidate starts from {sys.argv[sys.argv.index('--start') + 1]}")
     import multiprocessing
     results = [None] * len(CANDIDATES)
+    # `--only I,J` fits those candidates only (by their index in CANDIDATES), for a quick re-run
+    only = [int(i) for i in sys.argv[sys.argv.index("--only") + 1].split(",")] if "--only" in sys.argv else None
+    jobs = [job for job in enumerate(CANDIDATES) if only is None or job[0] in only]
     with multiprocessing.get_context("fork").Pool(min(8, len(CANDIDATES))) as pool:
-        for i, (s, t, cost) in pool.imap_unordered(fit_candidate, list(enumerate(CANDIDATES))):
+        for i, (s, t, cost) in pool.imap_unordered(fit_candidate, jobs):
             name, scal, carp = CANDIDATES[i]
             k = len(scal) + (24 if carp else 0)
             results[i] = (name, scal, carp, s, t, cost, k)
@@ -473,6 +784,17 @@ def main():
     s13 = {k: 0.0 for k in SCALARS}
     s13["c"] = 1.70
     z13, _, v13 = m.evaluate(s13, {b: np.zeros(3) for b in CARPALS})
+    # joint round 15's adopted fit (its out_joint_fit.json, kept as tools/research/jr16/in_jr15_fit.json)
+    with open(os.path.join(HERE, "..", "jr16", "in_jr15_fit.json")) as fh:
+        f15 = json.load(fh)
+    sf = {k: f15["scalars_mm"].get(k, 0.0) for k in SCALARS}
+    zf, _, vf = m.evaluate(sf, {b: np.array(v) for b, v in f15["carpus_translation_atlas_mm"].items()})
+    # the built model (out_joint_fit.json: the fit the arm builder applies)
+    with open(os.path.join(HERE, "out_joint_fit.json")) as fh:
+        fb = json.load(fh)
+    sbuilt = {k: fb["scalars_mm"].get(k, 0.0) for k in SCALARS}
+    zbuilt, _, vbuilt = m.evaluate(sbuilt, {b: np.array(v) for b, v in fb["carpus_translation_atlas_mm"].items()})
+    results = [r for r in results if r is not None]
     best = min(results, key=lambda r: r[5] + 2 * r[6])
     zb, _, vb = m.evaluate(best[3], best[4])
     z0, _, v0 = m.evaluate({k: 0.0 for k in SCALARS}, {b: np.zeros(3) for b in CARPALS})
@@ -480,26 +802,56 @@ def main():
     print("candidate | misfit | unknowns | AIC")
     print(f"joint round 13 (c 1.70, carpus round 1's seat) | {float(z13 @ z13):.1f} | - | -")
     print(f"joint round 15 first solution (c 3.85, jr15 seat) | {float(z15 @ z15):.1f} | - | -")
+    print(f"joint round 15's fit (c 3.86, dr 2.31, dv 0.91), these relations | {float(zf @ zf):.1f} | - | -")
+    print(f"the built model (out_joint_fit.json), these relations | {float(zbuilt @ zbuilt):.1f} | - | -")
     for name, scal, carp, s, t, cost, k in results:
         print(f"{name} | {cost:.1f} | {k} | {cost + 2 * k:.1f}")
     print(f"\n## Chosen by AIC: {best[0]}")
     print("   " + ", ".join(f"{key} {best[3][key]:+.3f} mm" for key in SCALARS))
     for b in CARPALS:
         print(f"   {b:10s} moved {np.round(m.RR.T @ best[4][b], 2)} mm (RCS) from carpus round 1's seat")
-    print("\n## Residuals, in SDs: relation | measured mean (SD) | none | JR13 | JR15 first | chosen (value)")
+    print("\n## Residuals, in SDs: relation | measured mean (SD) | none | JR13 | JR15 first | JR15 fit | built "
+          "(value) | chosen (value)")
     for i, (name, _, mean, sd) in enumerate(m.rel):
-        print(f"{name} | {mean:.2f} ({sd:.2f}) | {z0[i]:+.1f} | {z13[i]:+.1f} | {z15[i]:+.1f} | {zb[i]:+.1f} "
-              f"({vb[i]:.2f})")
+        print(f"{name} | {mean:.2f} ({sd:.2f}) | {z0[i]:+.1f} | {z13[i]:+.1f} | {z15[i]:+.1f} | {zf[i]:+.1f} | "
+              f"{zbuilt[i]:+.1f} ({vbuilt[i]:.2f}) | {zb[i]:+.1f} ({vb[i]:.2f})")
+    if m.druj is not None:
+        name, kind, mean, sd = m.ct_druj
+        _, a, b = kind
+        for label, x in (("none", {k: 0.0 for k in SCALARS}), ("built", m.built), ("chosen", best[3])):
+            u = m.u(x)
+            ia, ib = m.region(("Radius", "Ulna"), m.radius_end, m.ulna_end + u, u)
+            v, _ = softgap(m.radius_end[ia], (m.ulna_end + u)[ib], m.meshes["Radius"],
+                           (m.meshes["Ulna"][0] + u, m.meshes["Ulna"][1]))
+            print(f"reported, not weighed: {name} (CT closest surface) | {mean:.2f} ({sd:.2f}) | {label} {v:.2f} mm")
+        for label, x in (("built", m.built), ("chosen", best[3])):
+            e = m.druj.evaluate(m.u(x), x["ad"] if label == "chosen" else 0.0, x["ar"] if label == "chosen" else 0.0)
+            print(f"DRUJ seat, {label}: least bone space {e['least']:+.2f} mm, spread {e['spread']:.2f}, translation "
+                  f"{e['translation']:+.2f}, axis offset {e['offset_dorsal']:+.2f} dorsal / {e['offset_radial']:+.2f} "
+                  f"radial; spaces through the range {np.round(e['spaces'], 2).tolist()}")
+    if m.floor is not None:
+        print(f"non-penetration floor (nearer radio-ulnar space, sampled) | >= {m.floor + m.floor_offset:.2f} | "
+              f"{v0[-1]:.2f} | {v13[-1]:.2f} | {v15[-1]:.2f} | {vf[-1]:.2f} | {vb[-1]:.2f} (residual {zb[-1]:+.2f})")
+    print("\n## Reported, not weighed (no unknown): relation | measured mean (SD) | chosen (value, SD)")
+    olecranon = m.olecranon0 + best[3]["o"] + best[3]["p"] * float(m.a_x @ m.a_ulna)
+    for name, value in (("radial styloid beyond the distal rim", m.radial_styloid),
+                        ("olecranon tip beyond the radial head's top, ulna's axis", olecranon),
+                        ("coronoid tip beyond the radial head's top, ulna's axis", m.coronoid_top0 - best[3]["p"]),
+                        ("coronoid tip beyond the head's rim plane (R24b's Doornberg rule)", m.H0 - best[3]["p"]),
+                        ("trochlear notch arc", m.notch_arc)):
+        mean, sd, src = REPORTED[name]
+        print(f"{name} | {mean:.2f} ({sd:.2f}) | {value:.2f} ({(value - mean) / sd:+.2f} SD); {src}")
     if "--write" in sys.argv:
-        out = {"generated_by": "tools/research/jr15/joint_fit.py",
-               "report": "docs/plans/accurate-arm-baseline/reports/joint-round15.md",
+        out = {"generated_by": "tools/research/jr15/joint_fit.py " + " ".join(sys.argv[1:]),
+               "report": "docs/plans/accurate-arm-baseline/reports/joint-round16.md (joint-round15.md sections 7-9)",
                "chosen": best[0], "scalars_mm": {k: round(best[3][k], 3) for k in SCALARS},
                "carpus_translation_atlas_mm": {b: [round(x, 4) for x in best[4][b]] for b in CARPALS},
                "candidates": [{"name": r[0], "misfit": round(r[5], 2), "unknowns": r[6],
                                "scalars_mm": {k: round(r[3][k], 3) for k in r[1]}} for r in results]}
-        with open(os.path.join(HERE, "out_joint_fit.json"), "w") as fh:
+        target = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(HERE, "out_joint_fit.json")
+        with open(target, "w") as fh:
             fh.write(json.dumps(out, indent=1) + "\n")
-        print("wrote out_joint_fit.json")
+        print(f"wrote {target}")
 
 
 if __name__ == "__main__":

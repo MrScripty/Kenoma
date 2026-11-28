@@ -47,6 +47,8 @@ def main():
     s = fit["scalars_mm"]
     if s["L"] or s["p"]:
         raise SystemExit("the chosen fit moves the radius; the builder corrects the ulna only")
+    if s.get("s", 0.0):
+        raise SystemExit("the chosen fit reshapes the styloid; the builder has no rule for it (joint-round16.md)")
     seat = L.add(L.scale(radial, s["dr"]), L.scale(volar, s["dv"]))
     seat_world = [sum(W[i][k] * seat[k] for k in range(3)) * 1e-3 for i in range(3)]
     start, end = JR.RAMP_START * length, length - JR.HEAD_MM
@@ -100,7 +102,8 @@ def main():
                     "builder's ramp). `adopted` has carpus_seating.json's schema, so the arm builder reads either "
                     "file; it holds its ulna to `ulna`."),
         "ulna": {"shortening_mm": s["c"], "seat_atlas_mm": [round(x, 6) for x in seat],
-                 "seat_world_m": [round(x, 9) for x in seat_world], "druj_space_mm": round(druj, 2)},
+                 "seat_world_m": [round(x, 9) for x in seat_world], "druj_space_mm": round(druj, 2),
+                 "olecranon_mm": s.get("o", 0.0)},
         "rcs_axes_in_atlas": ax,
         "line_model": seating["line_model"],
         "adopted": dict(adopted, bones=bones, gaps_mm=gaps,

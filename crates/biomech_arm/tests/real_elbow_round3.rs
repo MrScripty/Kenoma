@@ -29,6 +29,7 @@ use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::radial_play::RadialPlay;
 use biomech_arm::real_elbow::{
     BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
+    RelaxedMuscles,
 };
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -73,14 +74,24 @@ fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
     Ok(definition)
 }
 
-/// The variants of the radial head's play to run: none, R16's ring, then
-/// joint round 4's (R17's), the seated default (`RADIAL_PLAY=none` for none
-/// only, `RADIAL_PLAY=r17` for the default only).
+/// The variants of the radial head's play to run: none, R16's ring, joint
+/// round 4's (R17's), joint round 16's, then joint round 17's, the seated
+/// default (`RADIAL_PLAY=none` for none only, `RADIAL_PLAY=r17` for R17's
+/// only, `RADIAL_PLAY=jr16` for joint round 16's only, `RADIAL_PLAY=default`
+/// or `jr17` for the default only).
 fn plays() -> Vec<Option<RadialPlay>> {
     match std::env::var("RADIAL_PLAY").as_deref() {
         Ok("none") => vec![None],
         Ok("r17") => vec![Some(RadialPlay::r17())],
-        _ => vec![None, Some(RadialPlay::r16()), Some(RadialPlay::r17())],
+        Ok("jr16") => vec![Some(RadialPlay::jr16())],
+        Ok("default" | "jr17") => vec![Some(RadialPlay::jr17())],
+        _ => vec![
+            None,
+            Some(RadialPlay::r16()),
+            Some(RadialPlay::r17()),
+            Some(RadialPlay::jr16()),
+            Some(RadialPlay::jr17()),
+        ],
     }
 }
 
@@ -88,7 +99,9 @@ fn play_name(play: &Option<RadialPlay>) -> &'static str {
     match play {
         None => "rigid",
         Some(p) if *p == RadialPlay::r16() => "play",
-        Some(_) => "play-r17",
+        Some(p) if *p == RadialPlay::r17() => "play-r17",
+        Some(p) if *p == RadialPlay::jr16() => "play-jr16",
+        Some(_) => "play-jr17",
     }
 }
 
@@ -106,6 +119,9 @@ fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
         rigid_radius: setup.play.is_none(),
         // Joint round 9's forearm paths, `FOREARM_PATHS` (off unset).
         forearm: common::forearm_variant::paths(),
+        // Joint round 19: the rigs' specimens were stripped of muscle, so the
+        // relaxed muscles carry nothing (`RELAXED_MUSCLES` asks otherwise).
+        relaxed_muscles: common::relaxed::muscles(RelaxedMuscles::Slack),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(

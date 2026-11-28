@@ -1,0 +1,88 @@
+{
+ "generated_by": "tools/research/jr15/joint_fit.py --floor 0.38 --start tools/research/jr16/in_jr15_fit.json --both-starts --only 6,7,10 --write",
+ "report": "docs/plans/accurate-arm-baseline/reports/joint-round16.md (joint-round15.md sections 7-9)",
+ "chosen": "lengthen the radius + seat the head + carpus",
+ "scalars_mm": {
+  "c": 0.0,
+  "L": 4.243,
+  "p": 0.0,
+  "dr": 1.947,
+  "dv": 2.054,
+  "s": 0.0
+ },
+ "carpus_translation_atlas_mm": {
+  "Scaphoid": [
+   0.0243,
+   -0.9532,
+   0.3949
+  ],
+  "Lunate": [
+   -0.2789,
+   0.5431,
+   0.7744
+  ],
+  "Triquetrum": [
+   -0.2587,
+   2.1333,
+   0.8491
+  ],
+  "Pisiform": [
+   -0.4256,
+   2.6623,
+   2.5101
+  ],
+  "Trapezium": [
+   1.7034,
+   -1.216,
+   -1.4117
+  ],
+  "Trapezoid": [
+   0.503,
+   1.0868,
+   0.4278
+  ],
+  "Capitate": [
+   0.4127,
+   0.2666,
+   0.3747
+  ],
+  "Hamate": [
+   -0.2412,
+   -2.6096,
+   -0.1592
+  ]
+ },
+ "candidates": [
+  {
+   "name": "shorten the ulna + seat the head + carpus",
+   "misfit": 40.63,
+   "unknowns": 27,
+   "scalars_mm": {
+    "c": 4.634,
+    "dr": 2.224,
+    "dv": 0.44
+   }
+  },
+  {
+   "name": "lengthen the radius + seat the head + carpus",
+   "misfit": 37.71,
+   "unknowns": 27,
+   "scalars_mm": {
+    "L": 4.243,
+    "dr": 1.947,
+    "dv": 2.054
+   }
+  },
+  {
+   "name": "shorten the ulna + seat the head + styloid + carpus",
+   "misfit": 36.89,
+   "unknowns": 28,
+   "scalars_mm": {
+    "c": 4.624,
+    "dr": 2.143,
+    "dv": 0.885,
+    "s": 0.582
+   }
+  }
+ ]
+}

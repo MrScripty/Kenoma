@@ -9,18 +9,19 @@
  "units": "mm; atlas axes (x toward the subject's left, y toward the back, z up)",
  "meaning": "The carpus and the ulna corrected together by one weighted fit of every measured forearm and wrist relation (joint round 15, tools/research/jr15/joint_fit.py): every carpal's adopted pose of carpus_seating.json translated by the fit, against the ulna shortened by `ulna.shortening_mm` and its head moved by `ulna.seat_atlas_mm` into the radius's sigmoid notch (both by the arm builder's ramp). `adopted` has carpus_seating.json's schema, so the arm builder reads either file; it holds its ulna to `ulna`.",
  "ulna": {
-  "shortening_mm": 3.86,
+  "shortening_mm": 3.911,
   "seat_atlas_mm": [
-   -2.277246,
-   -0.87226,
-   0.475324
+   -2.303098,
+   -0.778488,
+   0.457149
   ],
   "seat_world_m": [
-   0.00087226,
-   0.000475324,
-   0.002277246
+   0.000778488,
+   0.000457149,
+   0.002303098
   ],
-  "druj_space_mm": 0.01
+  "druj_space_mm": 0.02,
+  "olecranon_mm": 3.563
  },
  "rcs_axes_in_atlas": {
   "ulnar": [
@@ -97,9 +98,9 @@
      ]
     ],
     "translation": [
-     156.372228391,
-     -87.216487898,
-     63.322833711
+     156.322428391,
+     -87.339487898,
+     63.369033711
     ],
     "centroid_moved_rcs_mm": [
      -6.39,
@@ -138,9 +139,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     0.022,
-     0.874,
-     -0.07
+     -0.032,
+     1.004,
+     -0.068
     ]
    },
    "Lunate": {
@@ -163,9 +164,9 @@
      ]
     ],
     "translation": [
-     -8.265393009,
-     -2.165536623,
-     3.000129075
+     -8.326093009,
+     -2.117636623,
+     2.991329075
     ],
     "centroid_moved_rcs_mm": [
      -8.14,
@@ -204,8 +205,8 @@
      "re_posed": false
     },
     "moved_from_carpus_round1_rcs_mm": [
-     -0.425,
-     -0.195,
+     -0.484,
+     -0.245,
      -0.821
     ]
    },
@@ -229,9 +230,9 @@
      ]
     ],
     "translation": [
-     -6.142154131,
-     0.031852364,
-     3.866945269
+     -6.080654131,
+     0.450552364,
+     3.951745269
     ],
     "centroid_moved_rcs_mm": [
      -6.12,
@@ -270,9 +271,9 @@
      "re_posed": false
     },
     "moved_from_carpus_round1_rcs_mm": [
-     -0.474,
-     -1.289,
-     -1.234
+     -0.428,
+     -1.657,
+     -1.455
     ]
    },
    "Pisiform": {
@@ -295,9 +296,9 @@
      ]
     ],
     "translation": [
-     -306.835991057,
-     -85.764127323,
-     -37.597805399
+     -306.750091057,
+     -85.205627323,
+     -37.100305399
     ],
     "centroid_moved_rcs_mm": [
      -6.05,
@@ -336,9 +337,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     -1.048,
-     -1.027,
-     -0.908
+     -1.033,
+     -1.396,
+     -1.564
     ]
    },
    "Trapezium": {
@@ -361,9 +362,9 @@
      ]
     ],
     "translation": [
-     -69.251775092,
-     288.546587364,
-     85.118315287
+     -69.092175092,
+     288.503987364,
+     84.877115287
     ],
     "centroid_moved_rcs_mm": [
      -7.0,
@@ -402,9 +403,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     1.665,
-     0.871,
-     1.222
+     1.855,
+     0.841,
+     1.442
     ]
    },
    "Trapezoid": {
@@ -427,9 +428,9 @@
      ]
     ],
     "translation": [
-     -12.029019944,
-     272.009071626,
-     95.812722794
+     -11.876519944,
+     272.166071626,
+     95.828122794
     ],
     "centroid_moved_rcs_mm": [
      -5.7,
@@ -468,9 +469,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     0.268,
-     -0.633,
-     -0.637
+     0.416,
+     -0.772,
+     -0.721
     ]
    },
    "Capitate": {
@@ -493,9 +494,9 @@
      ]
     ],
     "translation": [
-     -4.181353333,
-     -2.709747783,
-     -0.004643229
+     -4.025453333,
+     -2.558747783,
+     -0.006143229
     ],
     "centroid_moved_rcs_mm": [
      -4.3,
@@ -534,9 +535,9 @@
      "re_posed": false
     },
     "moved_from_carpus_round1_rcs_mm": [
-     0.176,
-     0.011,
-     -0.416
+     0.33,
+     -0.128,
+     -0.482
     ]
    },
    "Hamate": {
@@ -559,9 +560,9 @@
      ]
     ],
     "translation": [
-     -36.053844395,
-     145.675854117,
-     28.42075971
+     -36.081344395,
+     145.165054117,
+     28.45115971
     ],
     "centroid_moved_rcs_mm": [
      -4.03,
@@ -600,9 +601,9 @@
      "re_posed": true
     },
     "moved_from_carpus_round1_rcs_mm": [
-     -0.252,
-     2.213,
-     0.914
+     -0.279,
+     2.706,
+     1.051
     ]
    }
   },
@@ -624,7 +625,7 @@
   "gaps_mm": {
    "Scaphoid-Lunate": {
     "atlas": -0.05,
-    "reseated": 1.59,
+    "reseated": 1.6,
     "window": [
      0.61,
      2.11
@@ -633,7 +634,7 @@
    },
    "Scaphoid-Trapezium": {
     "atlas": 0.12,
-    "reseated": 0.57,
+    "reseated": 0.58,
     "window": [
      0.41,
      0.75
@@ -642,7 +643,7 @@
    },
    "Scaphoid-Trapezoid": {
     "atlas": 1.68,
-    "reseated": 0.37,
+    "reseated": 0.39,
     "window": [
      0.22,
      0.53
@@ -660,7 +661,7 @@
    },
    "Scaphoid-Radius": {
     "atlas": 0.52,
-    "reseated": 0.75,
+    "reseated": 0.77,
     "window": [
      0.62,
      0.91
@@ -687,7 +688,7 @@
    },
    "Lunate-Hamate": {
     "atlas": 0.67,
-    "reseated": 2.05,
+    "reseated": 2.26,
     "window": [
      0.7,
      3.86
@@ -696,7 +697,7 @@
    },
    "Lunate-Radius": {
     "atlas": 4.81,
-    "reseated": 0.63,
+    "reseated": 0.61,
     "window": [
      0.78,
      1.55
@@ -705,7 +706,7 @@
    },
    "Lunate-Ulna": {
     "atlas": 1.47,
-    "reseated": 5.52,
+    "reseated": 5.59,
     "window": [
      2.04,
      4.71
@@ -714,7 +715,7 @@
    },
    "Triquetrum-Pisiform": {
     "atlas": -0.02,
-    "reseated": 0.77,
+    "reseated": 0.75,
     "window": [
      0.6,
      0.86
@@ -723,7 +724,7 @@
    },
    "Triquetrum-Capitate": {
     "atlas": 6.05,
-    "reseated": 4.62,
+    "reseated": 4.61,
     "window": [
      2.09,
      6.96
@@ -732,16 +733,16 @@
    },
    "Triquetrum-Hamate": {
     "atlas": -0.02,
-    "reseated": 0.47,
+    "reseated": 0.44,
     "window": [
      0.4,
      0.44
     ],
-    "inside": false
+    "inside": true
    },
    "Pisiform-Hamate": {
     "atlas": 3.44,
-    "reseated": 4.84,
+    "reseated": 4.23,
     "window": [
      3.83,
      6.12
@@ -750,7 +751,7 @@
    },
    "Trapezium-Trapezoid": {
     "atlas": 0.04,
-    "reseated": 0.19,
+    "reseated": 0.18,
     "window": [
      0.12,
      0.2
@@ -768,12 +769,12 @@
    },
    "Capitate-Hamate": {
     "atlas": 0.16,
-    "reseated": 0.3,
+    "reseated": 0.23,
     "window": [
      0.07,
      0.29
     ],
-    "inside": false
+    "inside": true
    }
   },
   "deepest_overlap_mm": 0.0,
@@ -787,9 +788,9 @@
    "Trapezium-Mc2": 4.65
   },
   "hand_translation_rcs_mm": [
-   -4.12,
-   2.43,
-   1.4
+   -3.97,
+   2.29,
+   1.33
   ],
   "carpometacarpal_gaps_hand_moved_mm": {
    "Trapezium-Mc1": -2.06,

@@ -31,7 +31,8 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::forearm_paths::{wrist_loads, ForearmPaths, WRIST_ULNAR_FRACTION};
 use biomech_arm::real_elbow::{
-    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow, PIVOT_BODY,
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
+    RelaxedMuscles, PIVOT_BODY,
 };
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -119,8 +120,13 @@ fn variants() -> Vec<Variant> {
             wrist: None,
         },
         Variant {
-            name: "pivoted, the distal joint lax (round 14, default)",
+            name: "pivoted, the distal joint lax (round 14)",
             paths: ForearmPaths::PIVOTED_LAX,
+            wrist: None,
+        },
+        Variant {
+            name: "pivoted, lax, with the distal joint's contact (round 17, default)",
+            paths: ForearmPaths::PIVOTED_CONTACT,
             wrist: None,
         },
     ];
@@ -153,6 +159,9 @@ fn model(definition: ElbowDefinition, paths: ForearmPaths) -> Result<RealElbow, 
     arm.gravity = [0.0; 3];
     let options = ElbowOptions {
         forearm: Some(paths),
+        // Joint round 19: the rigs' specimens were stripped of muscle, so the
+        // relaxed muscles carry nothing (`RELAXED_MUSCLES` asks otherwise).
+        relaxed_muscles: common::relaxed::muscles(RelaxedMuscles::Slack),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
@@ -345,8 +354,9 @@ fn with_every_path_off_the_elbow_is_unchanged_and_each_path_adds_its_part() -> T
     // annular capture, and the ring net of them. Joint round 13: its play
     // pivots on the distal radio-ulnar joint, two tilts in place of the two
     // slides (the same count of coordinates).
-    // Joint round 14: the pivot is lax, two slides more on the ulna.
-    assert_eq!(plain.forearm, ForearmPaths::PIVOTED_LAX);
+    // Joint round 14: the pivot is lax, two slides more on the ulna. Joint
+    // round 17: with the distal radio-ulnar joint's contact (no coordinate).
+    assert_eq!(plain.forearm, ForearmPaths::PIVOTED_CONTACT);
     assert_eq!(off.arm.coordinates.len() + 3, plain.arm.coordinates.len());
     assert!(plain.arm.body(PIVOT_BODY).is_some() && off.arm.body(PIVOT_BODY).is_none());
     let tilts = plain.coordinates.radius_slides.ok_or("no play")?;
@@ -613,7 +623,8 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                             || variant.paths == ForearmPaths::MEASURED
                             || variant.paths == ForearmPaths::RESTRAINED
                             || variant.paths == ForearmPaths::PIVOTED
-                            || variant.paths == ForearmPaths::PIVOTED_LAX)
+                            || variant.paths == ForearmPaths::PIVOTED_LAX
+                            || variant.paths == ForearmPaths::PIVOTED_CONTACT)
                             && variant.wrist.is_none();
                         if judged && judged_variant {
                             passed &= ok;
@@ -806,7 +817,7 @@ fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
                         let ok6 = within(r.ulnar_area, [44.0, 110.0]);
                         t6 += usize::from(ok6);
                         println!(
-                            "T4h {} {flexion:3.0}° rot {rotation:+4.0}°: radial share by film {:.1} %, axial {:.1} %; film areas radiocapitellar {:.0} mm², ulnotrochlear {:.0} mm² (T6 44-110) {}; membrane {:.1} % of the load (19), TFCC {:.1} % (6-18)",
+                            "T4h {} {flexion:3.0}° rot {rotation:+4.0}°: radial share by film {:.1} %, axial {:.1} %; film areas radiocapitellar {:.1} mm², ulnotrochlear {:.1} mm² (T6 44-110) {}; membrane {:.1} % of the load (19), TFCC {:.1} % (6-18)",
                             variant.name,
                             r.film,
                             r.axial,
@@ -848,8 +859,8 @@ fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
             mark(t2)
         );
         // Joint round 14: the model's default is the pivoted forearm, its
-        // distal joint lax.
-        if variant.paths == ForearmPaths::PIVOTED_LAX && variant.wrist.is_none() {
+        // distal joint lax; joint round 17: with its contact.
+        if variant.paths == ForearmPaths::PIVOTED_CONTACT && variant.wrist.is_none() {
             default_passed &= ok && t2 && t6 == cases;
         }
     }

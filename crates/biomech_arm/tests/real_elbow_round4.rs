@@ -28,7 +28,7 @@ use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::radial_play::RadialPlay;
 use biomech_arm::real_elbow::ATLAS_ELBOW_JSON;
 use biomech_arm::real_elbow::{
-    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, Loads, RealElbow,
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, Loads, RealElbow, RelaxedMuscles,
 };
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -58,7 +58,7 @@ enum Radius {
 impl Radius {
     fn name(&self) -> String {
         match self {
-            Radius::Default => "default (play-r17)".into(),
+            Radius::Default => "default (the definition's play)".into(),
             Radius::Rigid => "rigid".into(),
             Radius::Play(play) if *play == RadialPlay::r16() => "play-r16".into(),
             Radius::Play(_) => "play".into(),
@@ -88,7 +88,10 @@ impl Setup {
 }
 
 fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
-    Ok(serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?)
+    let mut definition: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
+    // `ELBOW_VARIANT` (joint round 16: the play's head, for the weighted fit).
+    common::elbow_variant::apply(&mut definition);
+    Ok(definition)
 }
 
 fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
@@ -106,6 +109,9 @@ fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
         rigid_radius: setup.radius == Radius::Rigid,
         // `FOREARM_PATHS` (joint round 10).
         forearm: common::forearm_variant::paths(),
+        // Joint round 19: the rigs' specimens were stripped of muscle, so the
+        // relaxed muscles carry nothing (`RELAXED_MUSCLES` asks otherwise).
+        relaxed_muscles: common::relaxed::muscles(RelaxedMuscles::Slack),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
@@ -175,12 +181,15 @@ fn mark(pass: bool) -> &'static str {
 // The definition.
 
 #[test]
-fn the_seated_definition_carries_r17s_play_and_the_notch_outline() -> TestResult {
+fn the_seated_definition_carries_the_default_play_and_the_notch_outline() -> TestResult {
     let definition = seated()?;
     let play = definition
         .radial_play
         .ok_or("the seated elbow has its play")?;
-    let r17 = RadialPlay::r17();
+    // Joint round 16: the default is R17's play with its head's centre
+    // re-fitted (`RadialPlay::jr16`); joint round 17 re-fitted its pose
+    // (`RadialPlay::jr17`).
+    let r17 = RadialPlay::jr17();
     let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1.0);
     assert!(near(play.stiffness[0], r17.stiffness[0]) && near(play.stiffness[1], r17.stiffness[1]));
     let (head, want) = (play.head.ok_or("oval")?, r17.head.ok_or("oval")?);
@@ -297,7 +306,10 @@ fn t5_head_travel_with_the_muscles_acting() -> TestResult {
                 let kim = (0.61..=1.73).contains(&travel);
                 let deciding = each <= 10.0;
                 println!(
-                    "T5m {} {each:3.0} N: travel supination to pronation {travel:.2} mm; {}; baeyens2006 1.96 ± 0.24 {}; R17 target 1.2-2.0 {}",
+                    // Joint round 16: R17's 1.2-2.0 mm runs from kim2011's
+                    // static mean to baeyens2006's active one, so it is not a
+                    // measured band; it is printed beside, not judged.
+                    "T5m {} {each:3.0} N: travel supination to pronation {travel:.2} mm; {}; baeyens2006 1.96 ± 0.24 {}; R17's span of the two means 1.2-2.0 (static to active, not judged) {}",
                     radius.name(),
                     if deciding {
                         format!("kim2011 1.17 ± 0.56 (deciding) {}", mark(kim))

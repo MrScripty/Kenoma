@@ -1871,22 +1871,21 @@ note = "Second-hand from murray2000 Table 3."
 
 [[parameter]]
 key = "spec.toml:muscles[pronator_teres].fibres.optimal_fibre_length_m"
-value = 0.049
+value = 0.0600
 unit = "m"
 quantity = "Optimal fibre length of pronator teres"
-derivation = "direct"
-how = "holzbaur2005 Table 1, PT, as printed (architecture from Murray et al. 2000, renormalised by holzbaur2005 to 2.7 um)."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
+derivation = "pooled"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um, heads reduced keeping their volume and cross-section: Lieber 1992 (Table I and text, 36.4 mm at 2.2 um, read in full) 4.47 cm (n 8), murray2000 5.30 cm (n 9), abrams2005 7.02 cm (n 10), liu2014 7.33 cm (n 10), mirakhorlo2016 3.81 cm (n 1), ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic; tools/research/r26b/r26b_pronator_teres.py). Without the two single donors 6.13 cm; by head, from the two series that dissected heads, humeral 7.42 and ulnar 5.09 cm (sensitivities, not used)."
+why = "R26a's rule, confirmed by the lead for R26b (judged): optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens, applied where a second multi-specimen series (n 5 or more) joins Lieber's; holzbaur2005's 4.9 cm is one of murray2000's specimens, not the series mean."
 evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
 [[parameter.candidates]]
 source = "holzbaur2005"
-value = "PT: 4.9 cm (Table 1; architecture from Murray et al. 2000)"
+value = "PT: 4.9 cm (Table 1; architecture from Murray et al. 2000); replaced in R26b by the pooled 6.00 cm"
 subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
 method = "model parameters as published"
 cohort = "holzbaur2005"
-used = true
 
 [[parameter.candidates]]
 source = "saul2015"
@@ -1902,6 +1901,7 @@ value = "5.5 (SD 1.2) cm at 2.8 um (n 9; Table 2)"
 subjects = "10 unembalmed upper extremities of 9 cadavers (5 male, 5 female specimens; Table 1)"
 method = "cadaver muscle architecture"
 cohort = "murray2000"
+used = true
 
 [[parameter.candidates]]
 source = "amis1979"
@@ -1929,7 +1929,8 @@ source = "lieber1992"
 value = "4.6 cm (n 8), as quoted in murray2000 Table 3"
 subjects = "Lieber and Shoemaker (1992) [sic; reference list gives Lieber et al. 1992 J Hand Surg]: cadaver specimens, n 8 (not read)"
 method = "cadaver muscle architecture"
-note = "Second-hand from murray2000 Table 3; lengths not normalised to a common sarcomere length unless noted."
+note = "Read in full (R26b helper): Table I 36 (SEM 1.3) mm, text 36.4 mm, n 8, normalised to 2.2 um, fixed with the elbow at 90 deg and the forearm supinated (b_lieber1992_table1_pt_pl_fibre_length.csv); 4.47 cm at 2.7 um (our arithmetic). murray2000 Table 3 quotes it as 4.6 cm at 2.8 um."
+used = true
 
 [[parameter.candidates]]
 source = "holzbaur2007vol"
@@ -1937,6 +1938,20 @@ value = "whole-muscle length of pronator teres 16.1 (SD 2.3) cm by MRI (an upper
 subjects = "10 healthy young adults (5 men, 5 women), MRI"
 method = "in vivo imaging"
 cohort = "holzbaur2007vol"
+
+[[parameter.candidates]]
+source = "abrams2005"
+value = "PT 7.02 (SE 0.49) cm, whole muscle; humeral head 7.19, ulnar head 4.14 cm (6 of 10 had one) (Table 2, mean +/- SE; b_abrams2005_table2_pt_ecrb_epl_architecture.csv)"
+subjects = "10 fresh-frozen then formalin-fixed upper extremities (6 M, 4 F), 79 +/- 3 y"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um)"
+used = true
+
+[[parameter.candidates]]
+source = "liu2014"
+value = "PT humeral head 7.65 (SD 0.38), ulnar head 5.66 (SD 0.43) cm at 2.7 um, reduced keeping volume and cross-section: 7.33 cm (Table 1, mean +/- SD)"
+subjects = "10 formalin-perfused limbs of adult cadavers (study donors 6 M, 4 F, 26-49 y)"
+method = "cadaver muscle architecture (fibre bundles; sarcomere length by histology; normalised to 2.7 um)"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[pronator_teres].fibres.pennation_deg"
@@ -1987,22 +2002,21 @@ note = "Second-hand from murray2000 Table 3."
 
 [[parameter]]
 key = "spec.toml:muscles[pronator_teres_ulnar].fibres.optimal_fibre_length_m"
-value = 0.049
+value = 0.0600
 unit = "m"
 quantity = "Optimal fibre length of pronator teres ulnar"
-derivation = "analogue"
-how = "The value of pronator_teres (holzbaur2005 PT) given to this head: the published table has one muscle where the atlas draws two heads."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
-evidence = "analogue only"
+derivation = "pooled"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um, heads reduced keeping their volume and cross-section: Lieber 1992 (Table I and text, 36.4 mm at 2.2 um, read in full) 4.47 cm (n 8), murray2000 5.30 cm (n 9), abrams2005 7.02 cm (n 10), liu2014 7.33 cm (n 10), mirakhorlo2016 3.81 cm (n 1), ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic; tools/research/r26b/r26b_pronator_teres.py). Without the two single donors 6.13 cm; by head, from the two series that dissected heads, humeral 7.42 and ulnar 5.09 cm (sensitivities, not used). The atlas draws two heads; this head takes the whole muscle's value, as R26a gave ECU's two heads one."
+why = "R26a's rule, confirmed by the lead for R26b (judged): optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens, applied where a second multi-specimen series (n 5 or more) joins Lieber's; holzbaur2005's 4.9 cm is one of murray2000's specimens, not the series mean."
+evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
 [[parameter.candidates]]
 source = "holzbaur2005"
-value = "PT: 4.9 cm (Table 1; architecture from Murray et al. 2000)"
+value = "PT: 4.9 cm (Table 1; architecture from Murray et al. 2000); replaced in R26b by the pooled 6.00 cm"
 subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
 method = "model parameters as published"
 cohort = "holzbaur2005"
-used = true
 
 [[parameter.candidates]]
 source = "saul2015"
@@ -2018,6 +2032,7 @@ value = "5.5 (SD 1.2) cm at 2.8 um (n 9; Table 2)"
 subjects = "10 unembalmed upper extremities of 9 cadavers (5 male, 5 female specimens; Table 1)"
 method = "cadaver muscle architecture"
 cohort = "murray2000"
+used = true
 
 [[parameter.candidates]]
 source = "amis1979"
@@ -2045,7 +2060,8 @@ source = "lieber1992"
 value = "4.6 cm (n 8), as quoted in murray2000 Table 3"
 subjects = "Lieber and Shoemaker (1992) [sic; reference list gives Lieber et al. 1992 J Hand Surg]: cadaver specimens, n 8 (not read)"
 method = "cadaver muscle architecture"
-note = "Second-hand from murray2000 Table 3; lengths not normalised to a common sarcomere length unless noted."
+note = "Read in full (R26b helper): Table I 36 (SEM 1.3) mm, text 36.4 mm, n 8, normalised to 2.2 um, fixed with the elbow at 90 deg and the forearm supinated (b_lieber1992_table1_pt_pl_fibre_length.csv); 4.47 cm at 2.7 um (our arithmetic). murray2000 Table 3 quotes it as 4.6 cm at 2.8 um."
+used = true
 
 [[parameter.candidates]]
 source = "holzbaur2007vol"
@@ -2061,6 +2077,7 @@ subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
 note = "for the whole muscle; this head copies its sister head's value"
+used = true
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"
@@ -2069,6 +2086,21 @@ subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed 
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
 note = "for the whole muscle; this head copies its sister head's value"
+used = true
+
+[[parameter.candidates]]
+source = "abrams2005"
+value = "PT 7.02 (SE 0.49) cm, whole muscle; humeral head 7.19, ulnar head 4.14 cm (6 of 10 had one) (Table 2, mean +/- SE; b_abrams2005_table2_pt_ecrb_epl_architecture.csv)"
+subjects = "10 fresh-frozen then formalin-fixed upper extremities (6 M, 4 F), 79 +/- 3 y"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um)"
+used = true
+
+[[parameter.candidates]]
+source = "liu2014"
+value = "PT humeral head 7.65 (SD 0.38), ulnar head 5.66 (SD 0.43) cm at 2.7 um, reduced keeping volume and cross-section: 7.33 cm (Table 1, mean +/- SD)"
+subjects = "10 formalin-perfused limbs of adult cadavers (study donors 6 M, 4 F, 26-49 y)"
+method = "cadaver muscle architecture (fibre bundles; sarcomere length by histology; normalised to 2.7 um)"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[pronator_teres_ulnar].fibres.pennation_deg"
@@ -2393,12 +2425,12 @@ cohort = "holzbaur2005"
 
 [[parameter]]
 key = "spec.toml:muscles[extensor_carpi_radialis_longus].fibres.optimal_fibre_length_m"
-value = 0.081
+value = 0.0893
 unit = "m"
 quantity = "Optimal fibre length of extensor carpi radialis longus"
-derivation = "direct"
-how = "holzbaur2005 Table 1, ECRL, as printed (architecture from Murray et al. 2000, renormalised by holzbaur2005 to 2.7 um)."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
+derivation = "pooled"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1990 (holzbaur2005's renormalised value) 9.35 cm (n 5), murray2000 8.87 cm (n 10), mirakhorlo2016 7.27 cm (n 1), ruggiero2016 9.00 cm (n 1); 8.93 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 8.1 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
 evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
@@ -2408,7 +2440,7 @@ value = "ECRL: 8.1 cm (Table 1; architecture from Murray et al. 2000)"
 subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
 method = "model parameters as published"
 cohort = "holzbaur2005"
-used = true
+note = "One specimen of murray2000 (the one whose bones holzbaur2005 digitised; holzbaur2005 p. 831), not the series mean; replaced by the pooled mean in R26a."
 
 [[parameter.candidates]]
 source = "saul2015"
@@ -2424,6 +2456,7 @@ value = "9.2 (SD 1.8) cm at 2.8 um (n 10; Table 2)"
 subjects = "10 unembalmed upper extremities of 9 cadavers (5 male, 5 female specimens; Table 1)"
 method = "cadaver muscle architecture"
 cohort = "murray2000"
+used = true
 
 [[parameter.candidates]]
 source = "amis1979"
@@ -2451,6 +2484,7 @@ source = "lieber1990"
 value = "9.7 cm (n 5), as quoted in murray2000 Table 3"
 subjects = "Lieber et al. (1990): cadaver specimens, n 5 (not read)"
 method = "cadaver muscle architecture"
+used = true
 note = "Second-hand from murray2000 Table 3; lengths not normalised to a common sarcomere length unless noted."
 
 [[parameter.candidates]]
@@ -2459,6 +2493,22 @@ value = "whole-muscle length of extensor carpi radialis longus 22.2 (SD 1.8) cm 
 subjects = "10 healthy young adults (5 men, 5 women), MRI"
 method = "in vivo imaging"
 cohort = "holzbaur2007vol"
+
+[[parameter.candidates]]
+source = "mirakhorlo2016"
+value = "ECRL 72.7 mm (Table 2)"
+subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
+cohort = "mirakhorlo2016"
+used = true
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "ECRL 9.0 (SD 1.9) cm (Table 2; SD across the fascicles sampled)"
+subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
+method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
+cohort = "ruggiero2016"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[extensor_carpi_radialis_longus].fibres.pennation_deg"
@@ -2502,13 +2552,13 @@ note = "Second-hand from murray2000 Table 3."
 
 [[parameter]]
 key = "spec.toml:muscles[extensor_carpi_radialis_brevis].fibres.optimal_fibre_length_m"
-value = 0.059
+value = 0.0605
 unit = "m"
 quantity = "Optimal fibre length of extensor carpi radialis brevis"
-derivation = "direct"
-how = "holzbaur2005 Table 1, ECRB, as printed (architecture from Lieber et al. 1990, renormalised by holzbaur2005 to 2.7 um)."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
-evidence = "one source"
+derivation = "pooled"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1990 (holzbaur2005's renormalised value) 5.90 cm (n 5), liu2014 6.24 cm (n 10), abrams2005 6.17 cm (n 10), mirakhorlo2016 3.51 cm (n 1), ruggiero2016 6.30 cm (n 1); 6.05 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 5.9 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
+evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
 [[parameter.candidates]]
@@ -2547,6 +2597,7 @@ value = "ECRB 6.3 (SD 0.5) cm (Table 2; SD across the fascicles sampled)"
 subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
+used = true
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"
@@ -2554,6 +2605,21 @@ value = "ECRB 35.1 mm (Table 2)"
 subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
+used = true
+
+[[parameter.candidates]]
+source = "liu2014"
+value = "ECRB compartments at 2.7 um (b_liu2014_table1_forearm_compartment_architecture.csv), reduced keeping volume and cross-section: 6.24 cm (Table 1, mean +/- SD)"
+subjects = "10 formalin-perfused limbs of adult cadavers (study donors 6 M, 4 F, 26-49 y)"
+method = "cadaver muscle architecture (fibre bundles; sarcomere length by histology; normalised to 2.7 um)"
+used = true
+
+[[parameter.candidates]]
+source = "abrams2005"
+value = "ECRB 6.17 cm (Table 2, mean +/- SE; b_abrams2005_table2_pt_ecrb_epl_architecture.csv)"
+subjects = "10 fresh-frozen then formalin-fixed upper extremities (6 M, 4 F), 79 +/- 3 y"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um)"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[extensor_carpi_radialis_brevis].fibres.pennation_deg"
@@ -2590,12 +2656,12 @@ cohort = "mirakhorlo2016"
 
 [[parameter]]
 key = "spec.toml:muscles[extensor_carpi_ulnaris].fibres.optimal_fibre_length_m"
-value = 0.041
+value = 0.0457
 unit = "m"
 quantity = "Optimal fibre length of extensor carpi ulnaris"
 derivation = "pooled"
-how = "Pooled, n-weighted: benoit2025 4.18 cm (n 18 living; our arithmetic on its per-image table), mirakhorlo2016 4.56 (n 1), ruggiero2016 2.3 (n 1): (4.18*18 + 4.56 + 2.3)/20 = 4.10 cm (our arithmetic); before, holzbaur2005's 6.2 cm (after Lieber 1990, not read), 4 SD above the living mean (finding ecu-fibre-length). Modelling round M-A, 2026-11-16."
-why = "All three measured series, weighted by number; the living series carries nine tenths of the weight."
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1990 (holzbaur2005's renormalised value) 6.20 cm (n 5), liu2014 3.98 cm (n 10), mirakhorlo2016 4.56 cm (n 1), ruggiero2016 2.30 cm (n 1); 4.57 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 4.1 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
 evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
@@ -2605,6 +2671,7 @@ value = "ECU: 6.2 cm (Table 1; architecture from Lieber et al. 1990)"
 subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
 method = "model parameters as published"
 cohort = "holzbaur2005"
+used = true
 
 [[parameter.candidates]]
 source = "lieber1990"
@@ -2651,6 +2718,12 @@ subjects = "18 healthy living adults (10 M, 8 F; 22.7 +/- 2.0 y), dominant arm"
 method = "in vivo imaging (extended field-of-view ultrasound at rest; not normalised to sarcomere length)"
 cohort = "benoit2025"
 note = "fascicle length at rest, not an optimal (sarcomere-normalised) length"
+
+[[parameter.candidates]]
+source = "liu2014"
+value = "ECU compartments at 2.7 um (b_liu2014_table1_forearm_compartment_architecture.csv), reduced keeping volume and cross-section: 3.98 cm (Table 1, mean +/- SD)"
+subjects = "10 formalin-perfused limbs of adult cadavers (study donors 6 M, 4 F, 26-49 y)"
+method = "cadaver muscle architecture (fibre bundles; sarcomere length by histology; normalised to 2.7 um)"
 used = true
 
 [[parameter]]
@@ -2688,12 +2761,12 @@ cohort = "mirakhorlo2016"
 
 [[parameter]]
 key = "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].fibres.optimal_fibre_length_m"
-value = 0.041
+value = 0.0457
 unit = "m"
 quantity = "Optimal fibre length of extensor carpi ulnaris ulnar"
 derivation = "pooled"
-how = "Pooled, n-weighted: benoit2025 4.18 cm (n 18 living; our arithmetic on its per-image table), mirakhorlo2016 4.56 (n 1), ruggiero2016 2.3 (n 1): (4.18*18 + 4.56 + 2.3)/20 = 4.10 cm (our arithmetic); before, holzbaur2005's 6.2 cm (after Lieber 1990, not read), 4 SD above the living mean (finding ecu-fibre-length). The ulnar head takes the humeral head's value. Modelling round M-A, 2026-11-16."
-why = "All three measured series, weighted by number; the living series carries nine tenths of the weight."
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1990 (holzbaur2005's renormalised value) 6.20 cm (n 5), liu2014 3.98 cm (n 10), mirakhorlo2016 4.56 cm (n 1), ruggiero2016 2.30 cm (n 1); 4.57 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 4.1 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
 evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
@@ -2703,6 +2776,7 @@ value = "ECU: 6.2 cm (Table 1; architecture from Lieber et al. 1990)"
 subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
 method = "model parameters as published"
 cohort = "holzbaur2005"
+used = true
 
 [[parameter.candidates]]
 source = "lieber1990"
@@ -2732,8 +2806,8 @@ value = "ECU 2.3 (SD 0.3) cm (Table 2; SD across the fascicles sampled)"
 subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
-note = "for the whole muscle; this head copies its sister head's value"
 used = true
+note = "for the whole muscle; this head copies its sister head's value"
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"
@@ -2741,8 +2815,8 @@ value = "ECU 45.6 mm (Table 2)"
 subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
-note = "for the whole muscle; this head copies its sister head's value"
 used = true
+note = "for the whole muscle; this head copies its sister head's value"
 
 [[parameter.candidates]]
 source = "benoit2025"
@@ -2751,6 +2825,12 @@ subjects = "18 healthy living adults (10 M, 8 F; 22.7 +/- 2.0 y), dominant arm"
 method = "in vivo imaging (extended field-of-view ultrasound at rest; not normalised to sarcomere length)"
 cohort = "benoit2025"
 note = "fascicle length at rest, not an optimal (sarcomere-normalised) length; for the whole muscle; this head copies its sister head's value"
+
+[[parameter.candidates]]
+source = "liu2014"
+value = "ECU compartments at 2.7 um (b_liu2014_table1_forearm_compartment_architecture.csv), reduced keeping volume and cross-section: 3.98 cm (Table 1, mean +/- SD)"
+subjects = "10 formalin-perfused limbs of adult cadavers (study donors 6 M, 4 F, 26-49 y)"
+method = "cadaver muscle architecture (fibre bundles; sarcomere length by histology; normalised to 2.7 um)"
 used = true
 
 [[parameter]]
@@ -2790,13 +2870,13 @@ note = "for the whole muscle; this head copies its sister head's value"
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_carpi_radialis].fibres.optimal_fibre_length_m"
-value = 0.063
+value = 0.0574
 unit = "m"
 quantity = "Optimal fibre length of flexor carpi radialis"
-derivation = "direct"
-how = "holzbaur2005 Table 1, FCR, as printed (architecture from Lieber et al. 1990, renormalised by holzbaur2005 to 2.7 um)."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
-evidence = "one source"
+derivation = "pooled"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1990 (holzbaur2005's renormalised value) 6.30 cm (n 5), liu2014 5.17 cm (n 10), mirakhorlo2016 7.64 cm (n 1), ruggiero2016 6.80 cm (n 1); 5.74 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 6.3 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
+evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
 [[parameter.candidates]]
@@ -2835,6 +2915,7 @@ value = "FCR 6.8 (SD 1.2) cm (Table 2; SD across the fascicles sampled)"
 subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
+used = true
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"
@@ -2842,6 +2923,14 @@ value = "FCR 76.4 mm (Table 2)"
 subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
+used = true
+
+[[parameter.candidates]]
+source = "liu2014"
+value = "FCR compartments at 2.7 um (b_liu2014_table1_forearm_compartment_architecture.csv), reduced keeping volume and cross-section: 5.17 cm (Table 1, mean +/- SD)"
+subjects = "10 formalin-perfused limbs of adult cadavers (study donors 6 M, 4 F, 26-49 y)"
+method = "cadaver muscle architecture (fibre bundles; sarcomere length by histology; normalised to 2.7 um)"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_carpi_radialis].fibres.pennation_deg"
@@ -3132,13 +3221,13 @@ cohort = "mirakhorlo2016"
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_digitorum_superficialis].fibres.optimal_fibre_length_m"
-value = 0.0755
+value = 0.0845
 unit = "m"
 quantity = "Optimal fibre length of flexor digitorum superficialis"
 derivation = "pooled"
-how = "Mean of holzbaur2005's FDSL+FDSR+FDSM+FDSI weighted by their peak forces (spec locator)."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
-evidence = "one source"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1992 (holzbaur2005's renormalised value) 7.55 cm (n 7.33), ward2006 9.79 cm (n 5), mirakhorlo2016 7.05 cm (n 1), ruggiero2016 9.71 cm (n 1); 8.45 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 7.55 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
+evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
 [[parameter.candidates]]
@@ -3201,6 +3290,7 @@ value = "FDS slips to digits 2-5: 6.9, 12.5, 7.7, 9.0 cm (Table 2; SD across the
 subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
+used = true
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"
@@ -3208,6 +3298,7 @@ value = "FDS II 52.1 + 34.9 mm (two bellies in series, summed by the authors for
 subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
+used = true
 
 [[parameter.candidates]]
 source = "campisi2023"
@@ -3216,6 +3307,13 @@ value = "mean fibre bundle length by belly, 3-D digitised: proximal belly 30.5 (
 subjects = "10 formalin-embalmed forearms in anatomical position"
 method = "cadaver muscle architecture"
 note = "R10b. Not normalised to sarcomere length; the bellies differ more than twofold, so one optimal fibre length for the muscle is a mean over very different parts."
+
+[[parameter.candidates]]
+source = "ward2006"
+value = "FDS digits 2-5 at 2.5 um (Table 1, mean +/- SE), rescaled to 2.7 um and reduced keeping volume and cross-section: 9.79 cm"
+subjects = "5 fresh-frozen cadaveric arms (sex and age not given)"
+method = "cadaver muscle architecture (muscle length normalised by laser-diffraction sarcomere length to 2.5 um; fibre length from Lieber 1992's Lf:Lm ratios)"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_digitorum_superficialis].fibres.pennation_deg"
@@ -3276,13 +3374,13 @@ cohort = "mirakhorlo2016"
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_digitorum_superficialis_radial].fibres.optimal_fibre_length_m"
-value = 0.0755
+value = 0.0845
 unit = "m"
 quantity = "Optimal fibre length of flexor digitorum superficialis radial"
-derivation = "analogue"
-how = "The value of flexor_digitorum_superficialis (holzbaur2005 FDSL) given to this head: the published table has one muscle where the atlas draws two heads."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
-evidence = "analogue only"
+derivation = "pooled"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1992 (holzbaur2005's renormalised value) 7.55 cm (n 7.33), ward2006 9.79 cm (n 5), mirakhorlo2016 7.05 cm (n 1), ruggiero2016 9.71 cm (n 1); 8.45 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 7.55 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
+evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
 [[parameter.candidates]]
@@ -3345,6 +3443,7 @@ value = "FDS slips to digits 2-5: 6.9, 12.5, 7.7, 9.0 cm (Table 2; SD across the
 subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
+used = true
 note = "for the whole muscle; this head copies its sister head's value"
 
 [[parameter.candidates]]
@@ -3353,7 +3452,15 @@ value = "FDS II 52.1 + 34.9 mm (two bellies in series), FDS III 65.0 mm (Table 2
 subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
+used = true
 note = "for the whole muscle; this head copies its sister head's value"
+
+[[parameter.candidates]]
+source = "ward2006"
+value = "FDS digits 2-5 at 2.5 um (Table 1, mean +/- SE), rescaled to 2.7 um and reduced keeping volume and cross-section: 9.79 cm"
+subjects = "5 fresh-frozen cadaveric arms (sex and age not given)"
+method = "cadaver muscle architecture (muscle length normalised by laser-diffraction sarcomere length to 2.5 um; fibre length from Lieber 1992's Lf:Lm ratios)"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_digitorum_superficialis_radial].fibres.pennation_deg"
@@ -3416,13 +3523,13 @@ note = "for the whole muscle; this head copies its sister head's value"
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_digitorum_profundus].fibres.optimal_fibre_length_m"
-value = 0.0786
+value = 0.0844
 unit = "m"
 quantity = "Optimal fibre length of flexor digitorum profundus"
 derivation = "pooled"
-how = "Mean of holzbaur2005's FDPL+FDPR+FDPM+FDPI weighted by their peak forces (spec locator)."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
-evidence = "one source"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1992 (holzbaur2005's renormalised value) 7.86 cm (n 7.33), ward2006 9.87 cm (n 5), mirakhorlo2016 6.50 cm (n 1), ruggiero2016 7.44 cm (n 1); 8.44 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 7.86 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
+evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
 [[parameter.candidates]]
@@ -3485,6 +3592,7 @@ value = "FDP slips to digits 2-5: 6.8, 8.2, 7.8, 6.7 cm (Table 2; SD across the 
 subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
+used = true
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"
@@ -3492,6 +3600,14 @@ value = "FDP II 90.9, III 59.4, IV(+V) 54.7 mm (Table 2)"
 subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
+used = true
+
+[[parameter.candidates]]
+source = "ward2006"
+value = "FDP digits 2-5 at 2.5 um (Table 1, mean +/- SE), rescaled to 2.7 um and reduced keeping volume and cross-section: 9.87 cm"
+subjects = "5 fresh-frozen cadaveric arms (sex and age not given)"
+method = "cadaver muscle architecture (muscle length normalised by laser-diffraction sarcomere length to 2.5 um; fibre length from Lieber 1992's Lf:Lm ratios)"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_digitorum_profundus].fibres.pennation_deg"
@@ -3960,13 +4076,13 @@ cohort = "mirakhorlo2016"
 
 [[parameter]]
 key = "spec.toml:muscles[extensor_pollicis_longus].fibres.optimal_fibre_length_m"
-value = 0.054
+value = 0.0526
 unit = "m"
 quantity = "Optimal fibre length of extensor pollicis longus"
-derivation = "direct"
-how = "holzbaur2005 Table 1, EPL, as printed (architecture from Lieber et al. 1992, renormalised by holzbaur2005 to 2.7 um)."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
-evidence = "one source"
+derivation = "pooled"
+how = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um and compartments reduced keeping their volume and cross-section: Lieber 1992 (holzbaur2005's renormalised value) 5.40 cm (n 7.33), abrams2005 5.44 cm (n 10), mirakhorlo2016 4.40 cm (n 1), ruggiero2016 3.20 cm (n 1); 5.26 cm (our arithmetic; tools/research/r26a/r26a_fibre_lengths.py). Lieber 1992's n per muscle is not read: 154 muscles of 21 kinds (abstract) gives 7.33. Before, 5.4 cm. Round R26a, 2026-11-28."
+why = "The lead's rule for R26a: optimal fibre lengths from measured, like-for-like data (cadaver, normalised by a measured sarcomere length), the mean of the measured distribution weighted by specimens; in vivo ultrasound and unnormalised cadaver lengths stay candidates but are not pooled."
+evidence = "several sources"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
 [[parameter.candidates]]
@@ -4005,6 +4121,7 @@ value = "EPL 3.2 (SD 1.6) cm (Table 2; SD across the fascicles sampled)"
 subjects = "1 embalmed female cadaver, 104 y, 1.69 m, 73.4 kg, right side"
 method = "cadaver muscle architecture (fibre sarcomere length by light microscopy, normalised to 2.7 um)"
 cohort = "ruggiero2016"
+used = true
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"
@@ -4012,6 +4129,7 @@ value = "EPL 44.0 mm (Table 2)"
 subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
+used = true
 
 [[parameter.candidates]]
 source = "benoit2025"
@@ -4020,6 +4138,13 @@ subjects = "18 healthy living adults (10 M, 8 F; 22.7 +/- 2.0 y), dominant arm"
 method = "in vivo imaging (extended field-of-view ultrasound at rest; not normalised to sarcomere length)"
 cohort = "benoit2025"
 note = "fascicle length at rest, not an optimal (sarcomere-normalised) length"
+
+[[parameter.candidates]]
+source = "abrams2005"
+value = "EPL 5.44 cm (Table 2, mean +/- SE; b_abrams2005_table2_pt_ecrb_epl_architecture.csv)"
+subjects = "10 fresh-frozen then formalin-fixed upper extremities (6 M, 4 F), 79 +/- 3 y"
+method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um)"
+used = true
 
 [[parameter]]
 key = "spec.toml:muscles[extensor_pollicis_longus].fibres.pennation_deg"
@@ -6781,7 +6906,7 @@ parameters = ["spec.toml:muscles[extensor_carpi_ulnaris].fibres.optimal_fibre_le
 kind = "evidence argues for another value"
 text = "Extensor carpi ulnaris 6.2 cm (holzbaur2005 after lieber1990, not read; the ulnar head copies it) is longer than all three new measurements: benoit2025 4.18 cm in 18 living adults (SD 0.46 between participants, range of participant means 3.30-4.81; our arithmetic on the printed per-image table, the paper prints no ECU summary), mirakhorlo2016 4.56 cm (one 87-year-old, normalised) and ruggiero2016 2.3 cm (one 104-year-old). The model is 4 SD above the living mean; benoit2025's lengths are at rest with the forearm pronated and not normalised. A 4.2-4.6 cm ECU would be 35-48 % stronger (our arithmetic)."
 [finding.proposal]
-status = "applied, 2026-11-16: both heads 6.2 to 4.1 cm"
+status = "applied, 2026-11-16: both heads 6.2 to 4.1 cm; superseded 2026-11-28 by forearm-fibre-length-series (R26a): 4.57 cm, pooled over the sarcomere-normalised cadaver series only, benoit2025 being in vivo and not normalised"
 value = "Extensor carpi ulnaris (both heads) 4.1 cm."
 basis = "Pooled, n-weighted: benoit2025 4.18 cm (n 18 living; our arithmetic on its per-image table), mirakhorlo2016 4.56 (n 1), ruggiero2016 2.3 (n 1): (4.18*18 + 4.56 + 2.3)/20 = 4.10 cm (our arithmetic)."
 population = "Mostly 18 living young adults (10 M, 8 F, 22.7 y), forearm pronated at rest, not normalised; two very old female donors."
@@ -8075,6 +8200,128 @@ subjects = "10 fresh-frozen cadaver wrists"
 method = "MRI anatomical moment arm; tendon excursion over the passive range"
 used = true
 
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris].via[0].ulnar_groove.degrees_from_styloid"
+value = 40.0
+unit = "deg"
+quantity = "Angle round the forearm's axis, from the ulnar styloid's tip towards the radius over the back of the ulnar head, at which the tendon of extensor carpi ulnaris is held where its subsheath ends"
+derivation = "pooled"
+how = "nemeth2015 (full text, 6 fresh-frozen right forearms): with the styloid at 12 o'clock the ECU groove lies at 1 o'clock in 4 and at 2 o'clock in 2; weighted by number (4 x 30 + 2 x 60)/6 = 40 deg (our arithmetic). The direction, radial of the styloid on the back of the head, is gray1918's. The held point keeps its level along the axis (where the subsheath ends, shoap2024) and is moved round the axis into the groove (crates/arm_builder/src/muscles.rs, in_ulnar_groove; carpus round 4)."
+why = "The atlas draws the tendon over the styloid itself (5.5 deg from it for the humeral head, 9.7 for the ulnar head), 13.1 and 9.1 mm from the axis; ECU's deviation moment arm was below the measured series and fell as the forearm pronated (reports/carpus-round4.md)."
+evidence = "one source"
+sensitivity = "ECU's deviation moment arm over garland2018's sweep at the neutral forearm 18.1 -> 20.2 mm (-1.7 -> -1.1 SD), its flexion moment arm -4.2 -> -5.3 mm (-1.4 SD); ulnar deviation strength at 20 deg -1.16 -> -1.13 SD (crates/biomech_arm/tests/carpus_round4.rs; atlas_forearm.rs). Turning the point 30 deg less or 20 deg more moves the neutral deviation moment arm by under 0.5 mm (carpus round 4 probe)."
+
+[[parameter.candidates]]
+source = "nemeth2015"
+value = "1 o'clock in 4 and 2 o'clock in 2 of 6 right wrists, the styloid at 12 o'clock"
+subjects = "6 fresh-frozen forearms"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris].via[0].ulnar_groove.span_from_tip_mm"
+value = [0.5, 10.7]
+unit = "mm"
+quantity = "Levels proximal to the ulnar styloid's tip over which the groove's floor is read on the model ulna: the span of ECU's subsheath"
+derivation = "direct"
+how = "shoap2024 (12 fresh-frozen wrists): the subsheath ends 0.5 (SD 0.8) mm proximal to the styloid's tip and reaches 10.2 (2.7) mm proximally, so 0.5 to 10.7 mm."
+why = "The floor is the model ulna's surface in the groove's direction, averaged over the levels where the tendon lies in it."
+evidence = "one source"
+sensitivity = "The floor read is 5.55 mm from the forearm's axis (five of eleven levels meet the bone along the ray)."
+
+[[parameter.candidates]]
+source = "shoap2024"
+value = "0.5 (0.8) mm proximal to the tip to 10.2 (2.7) mm proximally"
+subjects = "12 fresh-frozen limbs, 7 M and 5 F, 71 y"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris].via[0].ulnar_groove.centre_above_floor_mm"
+value = 1.9
+unit = "mm"
+quantity = "Distance of the tendon's centre beyond the floor of the ECU groove"
+derivation = "pooled"
+how = "About half the tendon's depth lies out of the groove (toprak2018, abstract), so its centre lies about one groove depth beyond the floor. The groove's depth, weighted by number: 1.34 mm (shoap2024, 12, MicroScribe), 1.4 (iorio2014, 60, MRI, abstract), 1.6 (petchprapa2016, 38, MRI, abstract) and 2.2 (kohyama2017, 200, CT, abstract): (12 x 1.34 + 60 x 1.4 + 38 x 1.6 + 200 x 2.2)/310 = 1.94 mm, 1.9 (our arithmetic). Three of the four depths and the half-out rule are from abstracts (an input from abstracts; gaps.toml)."
+why = "The coarse atlas ulna shows the groove, but the tendon's centre lies above its floor."
+evidence = "several sources"
+sensitivity = "1 mm more or less moves the held point 1 mm from the axis; reach 8 to 10 mm moved ECU's neutral deviation moment arm by 0.1-0.4 mm (carpus round 4 probe)."
+
+[[parameter.candidates]]
+source = "kohyama2017"
+value = "groove depth 2.2 mm (CT, the slice where the ulnar head is largest)"
+subjects = "200 patients"
+method = "CT"
+used = true
+
+[[parameter.candidates]]
+source = "iorio2014"
+value = "groove depth 1.4 (SEM 0.1) mm"
+subjects = "60 patients, 23 F, 40 y"
+method = "axial MRI"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].via[0].ulnar_groove.degrees_from_styloid"
+value = 40.0
+unit = "deg"
+quantity = "Angle round the forearm's axis, from the ulnar styloid's tip towards the radius over the back of the ulnar head, at which the tendon of extensor carpi ulnaris is held where its subsheath ends"
+derivation = "pooled"
+how = "nemeth2015 (full text, 6 fresh-frozen right forearms): with the styloid at 12 o'clock the ECU groove lies at 1 o'clock in 4 and at 2 o'clock in 2; weighted by number (4 x 30 + 2 x 60)/6 = 40 deg (our arithmetic). The direction, radial of the styloid on the back of the head, is gray1918's. The held point keeps its level along the axis (where the subsheath ends, shoap2024) and is moved round the axis into the groove (crates/arm_builder/src/muscles.rs, in_ulnar_groove; carpus round 4)."
+why = "The atlas draws the tendon over the styloid itself (5.5 deg from it for the humeral head, 9.7 for the ulnar head), 13.1 and 9.1 mm from the axis; ECU's deviation moment arm was below the measured series and fell as the forearm pronated (reports/carpus-round4.md)."
+evidence = "one source"
+sensitivity = "ECU's deviation moment arm over garland2018's sweep at the neutral forearm 18.1 -> 20.2 mm (-1.7 -> -1.1 SD), its flexion moment arm -4.2 -> -5.3 mm (-1.4 SD); ulnar deviation strength at 20 deg -1.16 -> -1.13 SD (crates/biomech_arm/tests/carpus_round4.rs; atlas_forearm.rs). Turning the point 30 deg less or 20 deg more moves the neutral deviation moment arm by under 0.5 mm (carpus round 4 probe)."
+
+[[parameter.candidates]]
+source = "nemeth2015"
+value = "1 o'clock in 4 and 2 o'clock in 2 of 6 right wrists, the styloid at 12 o'clock"
+subjects = "6 fresh-frozen forearms"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].via[0].ulnar_groove.span_from_tip_mm"
+value = [0.5, 10.7]
+unit = "mm"
+quantity = "Levels proximal to the ulnar styloid's tip over which the groove's floor is read on the model ulna: the span of ECU's subsheath"
+derivation = "direct"
+how = "shoap2024 (12 fresh-frozen wrists): the subsheath ends 0.5 (SD 0.8) mm proximal to the styloid's tip and reaches 10.2 (2.7) mm proximally, so 0.5 to 10.7 mm."
+why = "The floor is the model ulna's surface in the groove's direction, averaged over the levels where the tendon lies in it."
+evidence = "one source"
+sensitivity = "The floor read is 5.55 mm from the forearm's axis (five of eleven levels meet the bone along the ray)."
+
+[[parameter.candidates]]
+source = "shoap2024"
+value = "0.5 (0.8) mm proximal to the tip to 10.2 (2.7) mm proximally"
+subjects = "12 fresh-frozen limbs, 7 M and 5 F, 71 y"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].via[0].ulnar_groove.centre_above_floor_mm"
+value = 1.9
+unit = "mm"
+quantity = "Distance of the tendon's centre beyond the floor of the ECU groove"
+derivation = "pooled"
+how = "About half the tendon's depth lies out of the groove (toprak2018, abstract), so its centre lies about one groove depth beyond the floor. The groove's depth, weighted by number: 1.34 mm (shoap2024, 12, MicroScribe), 1.4 (iorio2014, 60, MRI, abstract), 1.6 (petchprapa2016, 38, MRI, abstract) and 2.2 (kohyama2017, 200, CT, abstract): (12 x 1.34 + 60 x 1.4 + 38 x 1.6 + 200 x 2.2)/310 = 1.94 mm, 1.9 (our arithmetic). Three of the four depths and the half-out rule are from abstracts (an input from abstracts; gaps.toml)."
+why = "The coarse atlas ulna shows the groove, but the tendon's centre lies above its floor."
+evidence = "several sources"
+sensitivity = "1 mm more or less moves the held point 1 mm from the axis; reach 8 to 10 mm moved ECU's neutral deviation moment arm by 0.1-0.4 mm (carpus round 4 probe)."
+
+[[parameter.candidates]]
+source = "kohyama2017"
+value = "groove depth 2.2 mm (CT, the slice where the ulnar head is largest)"
+subjects = "200 patients"
+method = "CT"
+used = true
+
+[[parameter.candidates]]
+source = "iorio2014"
+value = "groove depth 1.4 (SEM 0.1) mm"
+subjects = "60 patients, 23 F, 40 y"
+method = "axial MRI"
+used = true
+
 [[finding]]
 id = "palmaris-longus-operating-range-unvalidated"
 parameters = ["spec.toml:muscles[palmaris_longus].fibres.optimal_fibre_length_m", "spec.toml:operating.middle.middle_of_range"]
@@ -8086,6 +8333,54 @@ value = "Keep 6.4 cm until lieber1992's raw fibre lengths and fixation posture a
 basis = "One elderly specimen does not outweigh the composite table; the test is not loosened."
 population = "lieber1992 cadavers (number not read); mirakhorlo2016 one 87-year-old woman"
 changes = "Taking 89.2 mm would lower PL's peak force by 0.72 and bring its fibre range inside 0.40-1.70."
+
+[[finding]]
+id = "forearm-fibre-length-series"
+parameters = ["spec.toml:muscles[flexor_carpi_radialis].fibres.optimal_fibre_length_m", "spec.toml:muscles[flexor_carpi_ulnaris].fibres.optimal_fibre_length_m", "spec.toml:muscles[flexor_carpi_ulnaris_ulnar].fibres.optimal_fibre_length_m", "spec.toml:muscles[flexor_digitorum_superficialis].fibres.optimal_fibre_length_m", "spec.toml:muscles[flexor_digitorum_superficialis_radial].fibres.optimal_fibre_length_m", "spec.toml:muscles[flexor_digitorum_profundus].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_radialis_longus].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_radialis_brevis].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_ulnaris].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_pollicis_longus].fibres.optimal_fibre_length_m", "spec.toml:muscles[palmaris_longus].fibres.optimal_fibre_length_m", "spec.toml:muscles[pronator_quadratus].fibres.optimal_fibre_length_m", "spec.toml:muscles[flexor_pollicis_longus].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_digitorum].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_digiti_minimi].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_indicis].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_pollicis_brevis].fibres.optimal_fibre_length_m", "spec.toml:muscles[abductor_pollicis_longus].fibres.optimal_fibre_length_m"]
+kind = "evidence argues for another value"
+text = "R26a (2026-11-28; reports/r26a-forearm-fibre-lengths.md; tools/research/r26a/r26a_fibre_lengths.py). The forearm's optimal fibre lengths were holzbaur2005's renormalised Lieber means, one murray2000 specimen for ECRL, and in vivo ultrasound for ECU, APL and EPB. Pooled over every registered cadaver series normalised by a measured sarcomere length (each rescaled to 2.7 um; compartments reduced keeping volume and cross-section; weighted by specimens): FCR 5.74 (model 6.3), FDS 8.45 (7.55), FDP 8.44 (7.86), ECRL 8.93 (8.1), ECRB 6.05 (5.9), ECU 4.57 (4.1), EPL 5.26 (5.4) cm, where a second multi-specimen series (liu2014 n 10, abrams2005 n 10, murray2000 n 10, ward2006 n 5) joins Lieber's; FCU 5.13 (5.1), the same at the table's 1 mm; PL 6.70 (6.4), PQ 2.77 (2.8), FPL 5.46 (5.5), ED 6.19 (6.77), EDM 6.14 (6.8), EI 5.62 (5.9) cm where only the two single elderly donors (mirakhorlo2016, ruggiero2016) join it. holzbaur2007vol's in vivo PCSAs imply FDS 12.4 and FDP 10.9 cm, but they divide by an MRI muscle length times a cadaver ratio, not by a measured fibre length (its Methods p. 744 and Discussion p. 746), so the model's FDS PCSA being 1.4 SD above theirs is an unlike comparison; at the pooled length it is 0.9 SD above."
+[finding.proposal]
+status = "applied, 2026-11-28: (R26a) FCR, FDS, FDP, ECRL, ECRB, ECU and EPL set to the pooled means; FCU (5.13 against 5.1), PL, PQ, FPL, ED, EDM and EI kept; APL, EPB, anconeus and supinator kept (no confirmed sarcomere-normalised multi-specimen series)"
+value = "FCR 5.74, FDS 8.45, FDP 8.44, ECRL 8.93, ECRB 6.05, ECU 4.57, EPL 5.26 cm."
+basis = "Pooled, weighted by specimens (lead's rule for R26a): measured, like-for-like (cadaver, sarcomere-normalised) fibre lengths, the mean of the measured distribution. A value moves only where an independent multi-specimen series joins Lieber's (judgement, as carpus round 3 kept PL against one elderly donor); the full pool also makes EI too short for the grasp's full range (its tendon force exceeds five times its peak in the tenodesis test, our run)."
+population = "Lieber 1990 (5 per muscle) and 1992 (7.33 per muscle on average, n not read), via holzbaur2005; liu2014 10 formalin-perfused limbs (donors 26-49 y); abrams2005 10 (6 M, 4 F, 79 y); murray2000 10 arms; ward2006 5 fresh-frozen arms; mirakhorlo2016 one woman of 87 y; ruggiero2016 one woman of 104 y."
+changes = "Peak force varies inversely: FDS -11 %, FDP -7 %, ECRL -9 %, ECU -10 %, FCR +10 %. wrist_strength_compared_with_measurements, the index fingertip forces of hand_h2.rs (T-F2 palmar), the grasp tests, fibre_lengths_stay_within_reach_over_the_ranges_of_motion (FCR now; PL and ECRL pass) and ECRL's tissue body (tissue.json)."
+
+[[finding]]
+id = "pronator-teres-fibre-length-series"
+parameters = ["spec.toml:muscles[pronator_teres].fibres.optimal_fibre_length_m", "spec.toml:muscles[pronator_teres_ulnar].fibres.optimal_fibre_length_m"]
+kind = "evidence argues for another value"
+text = "R26b (2026-11-28; reports/r26b-pronator-fibre-range.md section 1; tools/research/r26b/r26b_pronator_teres.py). Pronator teres took holzbaur2005's 4.9 cm, one of murray2000's specimens. Pooled over every registered sarcomere-normalised cadaver series at 2.7 um, weighted by specimens: Lieber 1992 4.47 cm (n 8; read in full, 36.4 mm at 2.2 um), murray2000 5.30 (n 9), abrams2005 7.02 (n 10), liu2014 7.33 (n 10, heads reduced keeping volume and cross-section), mirakhorlo2016 3.81 and ruggiero2016 3.4 (n 1 each): 6.00 cm, +22.5 per cent. Without the two single donors 6.13 cm; by head from the two series that dissected heads, humeral 7.42 and ulnar 5.09 cm."
+[finding.proposal]
+status = "applied, 2026-11-28: (R26b) both heads 6.00 cm; tendon slack lengths re-derived by the unchanged operating rules (elbow_flexors for the humeral head, middle for the ulnar)"
+value = "6.00 cm for both heads."
+basis = "R26a's rule, confirmed by the lead for R26b (judged): a value moves where a second multi-specimen series (n 5 or more) joins Lieber's; here three do."
+population = "Lieber 1992 8 cadaver arms (donors not taken); murray2000 10 arms of 9 cadavers; abrams2005 10 (6 M, 4 F, 79 y); liu2014 10 formalin-perfused limbs (donors 26-49 y); mirakhorlo2016 one woman of 87 y; ruggiero2016 one woman of 104 y."
+changes = "Peak force x0.817 (287.1 to 234.4 N and 116.7 to 95.3 N); tendon slack 79.5 to 66.1 mm (humeral head); fibre range 0.50-1.42 to 0.63-1.38. Elbow flexion at 15 deg (freylaw2012) -1.79 to -1.84 SD; Holzbaur's five men 0.88 to 0.87 of their flexion. The tissue body pulls, half active on 5 mm cubes, 1.056, 0.896 and 0.875 of its line muscle at 11.9, 50 and 90 deg (were 1.072, 0.853 and 0.897); the curl's 12 steps end at 19.225933 deg and 3.912290 N m (were 19.215524 deg, 3.910129 N m)."
+
+[[finding]]
+id = "forearm-flexor-fibre-range"
+parameters = ["spec.toml:muscles[flexor_carpi_radialis].fibres.optimal_fibre_length_m", "spec.toml:muscles[palmaris_longus].fibres.optimal_fibre_length_m", "spec.toml:operating.middle.middle_of_range"]
+kind = "conflict"
+text = "R26b (reports/r26b-pronator-fibre-range.md section 2). FCR's fibres reach 0.381 of optimal length with the elbow fully flexed and the wrist fully flexed and radially deviated, PL's 0.372 (fibre_lengths_stay_within_reach_over_the_ranges_of_motion, limits 0.40-1.70, failing). The limits lie at the measured extremes: burkholder2001 (read in full) gathers 90 operating ranges, the least length 0.81 (SD 0.17) and the greatest 1.17 (0.21) of optimal, the human extremes 0.38 and 1.67 of its 2.64 um (0.37 and 1.63 of 2.7 um); they are kept. Cause: the middle-of-range rule (1.00, lower-limb evidence, ward2009) centres each range on optimal length, and FCR's path travels 1.24 of its measured pooled 5.74 cm between the extremes (23.8 mm over the elbow's range, 38.9 mm over wrist flexion, its moment arm 13.4 mm against garland2018's 12.2, SD 2.1; 6.6 and 5.0 mm over deviation and rotation). Measured forearm flexors sit longer than the rule places them (FCU 2.84-4.16 um intraoperatively, lieber1997fcu; PL 2.4-2.7 um, fleeter1985 via burkholder2001; FCR strongest between the neutral and the flexed wrist in 16 living adults, caumes2019), which would raise the least length; but no measurement gives FCR's or PL's operating range in numbers (burkholder2001's FCR row 0.45-0.91 is loren1996's model, and lieber1998 measured no FCR in vivo), and a longer placement would put the greatest length over 1.70 and raise the passive wrist moment at full extension, the reason FCU's own measurement is not used (spec note). The check's grid also takes the wrist's full flexion and full radial deviation together, a corner the measured envelope is narrowest in (crisco2011, abstract: the envelope is oblique, stiffest in radial flexion); with the wrist straight in deviation FCR reaches 0.418 (passes) and PL 0.394 (fails). crisco2011's full envelope is not read."
+[finding.proposal]
+status = "open 2026-11-28: check kept (now: no muscle may leave the range); FCR and PL fail it. Carpus round 4 read hauraix2018 in full: FCR's in vivo optimal belly length is 0.955 (0.019) of its resting length with the wrist neutral and the elbow at 60 deg of flexion (11 men), about 1.14 of optimal fibre length if the excess is all fibre (judged); the model gives 1.134 supinated and 1.063 neutral there. The forearm's rotation is not stated, so it is not applied (reports/carpus-round4.md section 5)."
+value = "Place FCR and PL from a measured operating range when one is read (hauraix2018's FCR force-length relation from in vivo myotendinous-junction travel; crisco2011's envelope for the check's wrist grid)."
+basis = "No measurement places either muscle's range; the check's limits are the measured extremes and are not loosened."
+population = "burkholder2001's 90 data sets; lieber1997fcu 5 patients with radial nerve palsy; caumes2019 16 adults (8 M, 8 F, 21.7 y)."
+changes = "fibre_lengths_stay_within_reach_over_the_ranges_of_motion."
+
+[[finding]]
+id = "ecu-deviation-moment-arm-low"
+parameters = ["spec.toml:muscles[extensor_carpi_ulnaris].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].fibres.optimal_fibre_length_m"]
+kind = "conflict"
+text = "R26b (reports/r26b-pronator-fibre-range.md section 3). Ulnar deviation strength is 7.0 N m at 20 deg against delp1996's 9.5 (2.2), -1.16 SD; at the neutral wrist 5.25 against 9.1. The test's posture is like for like (delp1996 re-read: deviation with the forearm neutral, the wrist at 0 deg of flexion, the fingers unconstrained, elbow 90 deg, shoulder abducted 90 deg). ECU's fibre length (4.57 cm, pooled) is at optimum at the neutral wrist (0.98). ECU's deviation moment arm is below every measurement: 17.0 mm at the neutral wrist and 18.1 averaged over the range, against 23.7 (3.3) by tendon excursion and 23.0 (3.1) by MRI in ten wrists (garland2018), 28 mm at the neutral forearm and a 29.3 mm peak in five arms (loren1996, read in full), 25 mm (brand1993 via gonzalez1997); ECU's 3.15 N m at the neutral wrist would be about 4.4 at 23.7 mm (our arithmetic). The held point over the triquetrum already lies 21.4 and 22.9 mm ulnar of the deviation axis (moving it to garland2018's MRI 23.0 mm added 0 to 1.5 mm of lever) and holding the tendon on the hand there gave 14.4 mm (worse): the lever is set by the path's geometry over the carpus in series, not by that point. FCU's moment arm falls from 14 mm at 20 deg to -5 at 28 deg of ulnar deviation; loren1996's neutral-forearm fit (23.0 - 0.24x - 4.0e-6 x^5 mm) falls through zero near 23 deg too, so that collapse is measured, though the model's FCU is lower than Loren's at the neutral wrist (13.9 against 23.0 mm) and within garland2018's 11.7 (4.2)."
+[finding.proposal]
+status = "open 2026-11-28: carpus round 4 placed the held point on the ulna in the measured groove (nemeth2015, shoap2024): the deviation moment arm over garland2018's sweep is 20.2 mm (-1.1 SD; was 18.1) and 22.7 mm at 20 deg (was 20.5), but ulnar deviation strength moves only -1.16 -> -1.13 SD and still fails. The measured series are not one value: nichols2015 (8 arms, forearm neutral, read off its figures) gives about 17.5-19.5 mm, so the model lies inside the measured spread (17.5-29.3 mm). It now fails like for like on the change with forearm rotation: it falls 2.9 mm from supination to pronation where loren1996 rises 7.2 mm and horii1993 (abstract) rises too (carpus_round4.rs, failing). No measured position of the tendon over the triquetrum or of its footprint on the fifth metacarpal was found to place the carpal part (reports/carpus-round4.md)."
+value = "Carry ECU round the ulnar side of the carpus on a surface that gives its measured excursion moment arm (garland2018 23.7 mm; loren1996 28 mm at the neutral forearm), checked against loren1996's curves against deviation and forearm rotation."
+basis = "Four measurement sets agree that ECU's deviation lever is 23-29 mm; the model's is 17-18 mm. The two direct changes tried do not reach it."
+population = "garland2018 10 cadaver wrists; loren1996 5 fresh cadaver arms; delp1996 10 men 23-33 y."
+changes = "wrist_strength_compared_with_measurements (ulnar), wrist_moment_arms_compared_with_measurements (ECU deviation, -1.7 SD), the grasp and hand tests through ECU."
 
 # ---------------------------------------------------------------------------
 # Line-model forearm share round (2026-11-27): the 18 forearm rows of
@@ -8523,6 +8818,7 @@ subjects = "10 young adults (5 F, 5 M), 28.6 +/- 4.5 y, 1.715 m, 69.2 kg; MRI of
 method = "MRI muscle volumes"
 cohort = "holzbaur2007vol"
 used = true
+
 # Hand stage H2 (reports/r22c-hand-h2.md; reports/hand-h2-build.md): the individual digits, staged
 # behind ArmDefinition::with_hand. Geometry comes from the CT table (andreassen2026data), not from
 # these keys; these are the research values and constructions laid on it.
@@ -8548,11 +8844,24 @@ used = true
 key = "spec.toml:hand.thumb*"
 value = 0.0
 unit = "deg"
-quantity = "Ranges of the thumb's CMC, MCP and IP coordinates"
-derivation = "chosen"
-how = "CMC: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of the atlas's posture; MCP and IP chosen (hume1990, mallon1991: access needed)."
-why = "The CMC's measured passive range bounds the joint; the centring and the MCP and IP ranges are judgement until the ranges are read."
-evidence = "constructed only"
+quantity = "Ranges of the thumb's CMC, MCP and IP coordinates, and the CMC's zero"
+derivation = "constructed"
+how = "Hand H2c. CMC zero: the ISB's first-CMC neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's, halilaj2013's frame from the CT; the trapezium's frame laid on the hand from the CT's second metacarpal), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) AA from that alignment). CMC ranges: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of that zero (the per-direction split is in its supplement, not read). MCP and IP: barakat2013's means (MCP -8.1 to 60.0, IP -12 to 88 deg). Before: the CMC zero at the atlas's posture and the MCP and IP ranges chosen."
+why = "A sourced anatomical zero lets measured ranges and postures be set; the CMC's halving stays a derivation until the per-direction split is read."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "barakat2013"
+value = "MCP flexion 60 (5.5), extension 8.1 (4.4); IP flexion 88 (2.3), extension 12 (9.2) deg"
+subjects = "100 adults (62 F, 38 M), 26 (18-37) y, right thumbs"
+method = "goniometer"
+used = true
+
+[[parameter.candidates]]
+source = "jenkins1998"
+value = "active MCP flexion 59, IP 67 deg (abstract)"
+subjects = "119 people, 238 thumbs"
+method = "computerised goniometer"
 
 [[parameter.candidates]]
 source = "kalshoven2024"
@@ -8566,6 +8875,72 @@ source = "crisco2015"
 value = "active FE 45 (15), AA 42 (10) deg"
 subjects = "44 subjects in vivo"
 method = "CT at the extremes of motion"
+
+[[parameter]]
+key = "spec.toml:hand.grip_posture*"
+value = 0.0
+unit = "deg"
+quantity = "The fingers' MCP, PIP and DIP flexion gripping the 48 mm handle (hand H2c)"
+derivation = "constructed"
+how = "shimawaki2019's Table 2 means at the 10 and 60 mm cylinders, interpolated linearly in the diameter to 48 mm (0.76 of the way): index 45.9, 61.8, 38.3; middle 53.4, 61.7, 41.8; ring 47.8, 63.5, 34.3; little 42.1, 47.2, 38.6 deg. A curvature law (angle = a + b / (D/2 + 6 mm)) through the 60 and 120 mm means gives every finger's summed flexion 1.5-5.4 deg less. Before (hand H2b): a judged closing of the fingers until each phalanx touched."
+why = "The only open per-finger table of cylinder-grip angles found; no open table at 48 mm or on a dynamometer."
+evidence = "one source"
+sensitivity = "Placed on the fitted handle the posture leaves every phalanx within 2.4 mm of it (root mean square 1.5 mm); T-G1 325 N against 402.1 (131.4) with friction at the contacts."
+
+[[parameter.candidates]]
+source = "shimawaki2019"
+value = "MCP/PIP/DIP at 10, 60 and 120 mm cylinders, mean (SD), four fingers"
+subjects = "10 Japanese men, 21-25 y, hand length 185.8 (8.1) mm"
+method = "X-ray CT bone models, grip force not reported"
+used = true
+
+[[parameter.candidates]]
+source = "chao1989"
+value = "index power grasp MCP 62, PIP 48, DIP 23 deg (through lee2015jung; cylinder size not given)"
+subjects = "not read"
+method = "not read"
+
+[[parameter.candidates]]
+source = "caumes2019"
+value = "index angles on a 48 mm handle measured but not reported (data request)"
+subjects = "16 adults (8 M, 8 F), 21.7 (2.5) y"
+method = "motion capture, maximal four-finger grip"
+
+[[parameter]]
+key = "spec.toml:hand.grip_shares*"
+value = 0.0
+unit = "per cent"
+quantity = "Each finger's share of the fingers' summed normal force in a maximal power grip on the 48 mm handle, and the phalanges' shares within a finger (hand H2f): what the grip law's steering presses each contact with"
+derivation = "constructed"
+how = "kong2005grip's Table 4 at the 45 and 50 mm cylinders, interpolated linearly in the diameter to 48 mm (0.6 of the way): index 26.3, middle 36.8, ring 23.8, little 13.1 per cent; the phalanges' shares over all fingers (proximal 17.6, middle 22.0, distal 48.5; metacarpal heads 11.9, left to the palm's contact), renormalised over the three phalanges (0.200, 0.250, 0.551) and taken for every finger (judgement: the paper pools them). Before (hand H2d): equal pressing depths at every contact."
+why = "The only full-text per-finger and per-phalanx table on cylinders bracketing 48 mm; the default is its mean (no SDs given)."
+evidence = "one source"
+sensitivity = "Equal depths gave the little finger 25 per cent of the squeeze against a measured 13 (hand H2e section 3.3); the dynamic 8.5 kg curl on H2 is run with these shares (hand-h2f.md section 2)."
+
+[[parameter.candidates]]
+source = "kong2005grip"
+value = "45 mm: 25.22, 38.51, 24.12, 12.15 per cent; 50 mm: 27.05, 35.72, 23.56, 13.67 per cent"
+subjects = "24 adults (12 M, 12 F), 20-43 y, mean 26.6 (4.24)"
+method = "16 FlexiForce sensors on a glove, force normal to the handle, maximal grip held 5 s"
+used = true
+
+[[parameter.candidates]]
+source = "amis1987"
+value = "30, 30, 22, 18 per cent on 31-116 mm cylinders (abstract)"
+subjects = "17 subjects"
+method = "a dynamometer measuring normal and shear force under each phalanx"
+
+[[parameter.candidates]]
+source = "radhakrishnan1993"
+value = "31, 33, 22, 14 per cent on 50-110 mm tubes (abstract)"
+subjects = "20 healthy subjects"
+method = "all 12 phalangeal forces in one maximal squeeze"
+
+[[parameter.candidates]]
+source = "talsania1998"
+value = "25, 35, 26, 15 per cent on a digital dynamometer (abstract)"
+subjects = "50 subjects"
+method = "a computerised digital dynamometer, three handle sizes"
 
 [[parameter]]
 key = "spec.toml:hand.tendons*"
@@ -8587,10 +8962,18 @@ used = true
 
 [[parameter.candidates]]
 source = "lee2015-finger"
-value = "index MCP FDS 12.4, FDP 11.5, EDC -7.4 mm"
+value = "index MCP FDS 12.4, FDP 11.5, EDC -7.4 mm; sideways FDS +2.2, FDP -2.8, EDC +2.5 mm (radial +; used for the sideways arms until hand H2c)"
 subjects = "model from an1979's attachments"
 method = "partial velocity"
 used = true
+
+[[parameter.candidates]]
+source = "an1983"
+value = "index MCP sideways (adduction +, through valerocuevas1998 Tables 1-2): FDP 2.90, FDS 0.5 of FDP, EIP 0.30, EDC -1.19 mm; in the model FDP -2.9, FDS -1.45, EI -0.3, ED +1.19 mm (radial +)"
+subjects = "one fresh cadaver (valerocuevas1998's wording)"
+method = "tendon excursion"
+used = true
+note = "Hand H2c: measured values over lee2015-finger's model-derived ones (owner's rule)."
 
 [[parameter.candidates]]
 source = "an1983"
@@ -8619,7 +9002,7 @@ value = 0.0
 unit = "mixed"
 quantity = "Intrinsic muscles' PCSA, fibre lengths, origins and MCP/CMC moment arms"
 derivation = "pooled"
-how = "PCSA and fibre lengths from jacobson1992 (through wang2014-lumbrical), valerocuevas2003 and mirakhorlo2016 (R22c section 5); finger MCP moment arms an1983's index values through valerocuevas1998, taken by side for the other fingers; thumb moment arms smutz1998; origins chosen (path length only)."
+how = "PCSA and fibre lengths from jacobson1992 (through wang2014-lumbrical), valerocuevas2003 and mirakhorlo2016 (R22c section 5); finger MCP moment arms an1983's index values through valerocuevas1998, taken by side for the other fingers; thumb moment arms smutz1998; origins chosen (path length only). Hand H2e: the first dorsal interosseous at nishikawa2024's in vivo cross-section, 2.36 cm2. Hand H2f (derived, the lead's decision): the other interossei and the lumbricals at jacobson1992's cadaver values times that muscle's in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (PI 1.18, 1.02, 0.96; DI 2.11, 1.49, 1.43; lumbricals 0.173, 0.126, 0.126, 0.094 cm2); checked against the forearm set's in vivo-to-cadaver volume ratio, 1.93 summed, 1.29-3.45 by muscle (holzbaur2007vol over holzbaur2005, n 16), and the thenar group's, about 1.5 (yi2021thenar over mirakhorlo2016). Hand H2g (derived, n 1): the thenar muscles' origins and their lines across the CMC's axial rotation from mirakhorlo2016data's measured attachments (`measured`, mapped by tools/research/h2g/h2g_thenar_map.py), replacing the chosen origin_mm; FPB and the adductor as two heads each, valerocuevas2003's PCSA shared as mirakhorlo2016's heads (FPB 0.37 / 0.29, adductor 2.83 / 1.17 cm2) with the donor's head fibre lengths (49.6 / 23.0, 30.7 / 40.8 mm)."
 why = "The cadaver PCSA, not the atlas volumes (0.22-0.38 of cadaver mass). Peak force uses the model's specific tension (spec specific_tension), not R22c's 50.8 N/cm2."
 evidence = "several sources"
 
@@ -8628,6 +9011,13 @@ source = "jacobson1992"
 value = "dorsal interossei 1.50, 1.34, 0.95, 0.91; palmar 0.75, 0.65, 0.61; lumbricals 0.11, 0.08, 0.08, 0.06 cm2"
 subjects = "cadaver hands"
 method = "dissection"
+used = true
+
+[[parameter.candidates]]
+source = "mirakhorlo2016data"
+value = "thenar origins, insertions and lines; levers about the first metacarpal's long axis OP +5.58, APB +6.59, FPB superficial +11.10, deep +7.98, adductor oblique +3.41, transverse +5.52, FPL +3.01 mm (internal rotation positive; R28a)"
+subjects = "1 fresh-frozen right arm, F 87 y"
+method = "Optotrak digitising of attachments, landmarks and functional joint axes"
 used = true
 
 [[parameter.candidates]]

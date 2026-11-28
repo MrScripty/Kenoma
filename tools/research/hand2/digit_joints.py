@@ -142,13 +142,20 @@ def thumb_row(p):
     # inflection point of the saddle, which the patch's centroid stands for).
     origin = st["c"]
     # Crisco 2015's trapezial frame (full, Methods; from the articular surface's principal directions of
-    # curvature, Halilaj 2013): +x volar, +y proximal, +z radial, the X-Z plane the articular plane. Here: y
-    # against the trapezium patch's outward normal, x its concave (dorso-volar) direction turned volar, z = x y.
+    # curvature, Halilaj 2013): +x volar, +y proximal, +z radial, the X-Z plane the articular plane. Halilaj
+    # 2013 (full): Z = the trapezium's ulnar-radial curvature direction, about which flexion-extension turns,
+    # Y = Z x k (distal to proximal), X = Y x Z (dorsal to volar); the ISB (wu-isb-upper-limb-2005, after
+    # Cooney 1981): X perpendicular to the trapezium's central ridge, Z nearly parallel to it. The ridge runs
+    # along the saddle's concave direction (db: a pass between two crests), and the FE axis lies along it
+    # through the convex arc's centre, inside the trapezium, as crisco2015 places it. Here: y against the
+    # trapezium patch's outward normal, z along the concave direction, x = y z turned volar (towards the
+    # participant's +y, the tubercle's side), z = x y. Hand H2e: before, x was laid along the concave
+    # direction, which turned the frame 90 deg about y and put crisco2015's FE axis where its AA axis lies.
     yc = H.unit(H.scale(st["n"], -1.0))
-    xc = H.unit(C.perp(db, yc))
+    zc = H.unit(C.perp(db, yc))
+    xc = H.cross(yc, zc)
     if H.dot(xc, C.Y) < 0:
-        xc = H.scale(xc, -1.0)
-    zc = H.cross(xc, yc)
+        xc, zc = H.scale(xc, -1.0), H.scale(zc, -1.0)
 
     def to_world(v):
         return H.add(H.add(H.scale(xc, v[0]), H.scale(yc, v[1])), H.scale(zc, v[2]))
@@ -156,17 +163,22 @@ def thumb_row(p):
     k_fe_dir, k_fe_pt = to_world(CRISCO["fe_dir"]), H.add(origin, to_world(CRISCO["fe_point"]))
     k_aa_dir, k_aa_pt = to_world(CRISCO["aa_dir"]), H.add(origin, to_world(CRISCO["aa_point"]))
     tip = mcp["centre"]
-    away = H.scale(H.unit(H.sub(th["mc2"]["c"], mc1["c"])), -1.0)
 
     def oriented(d, pt, want):
         # + turns the metacarpal's head along `want`
         return d if H.dot(H.cross(d, H.sub(tip, pt)), want) >= 0 else H.scale(d, -1.0)
 
-    # FE: + is flexion, the head moving volar; AA: + is abduction, the head moving away from the index's
-    # metacarpal. The saddle's axes are oriented the same way, for comparison.
-    k_fe_dir, k_aa_dir = oriented(k_fe_dir, k_fe_pt, C.Y), oriented(k_aa_dir, k_aa_pt, away)
-    fe_dir, aa_dir = oriented(fe_dir, fe_pt, C.Y), oriented(aa_dir, aa_pt, away)
+    # FE: + is flexion, the head moving towards the trapezium's +x (volar; the ISB's flexion, positive about
+    # +Z); AA: + is abduction, the head moving towards the trapezium's +z (palmar abduction: the trapezium's
+    # radial side faces the hand's palmar side, and the thumb leaves the palm). Hand H2e: before, they were
+    # oriented by the participant's +y and the way away from the index's metacarpal. The saddle's axes are
+    # oriented the same way, for comparison.
+    k_fe_dir, k_aa_dir = oriented(k_fe_dir, k_fe_pt, xc), oriented(k_aa_dir, k_aa_pt, zc)
+    fe_dir, aa_dir = oriented(fe_dir, fe_pt, xc), oriented(aa_dir, aa_pt, zc)
     w = H.unit(H.cross(k_fe_dir, k_aa_dir))
+    mc2 = th["mc2"]
+    F2 = frame(mc2["L"], C.Y)
+    base2 = H.add(mc2["c"], H.scale(mc2["L"], mc2["hmin"]))
     return {
         "metacarpal": {
             "base_to_mcp": local(Fmc, H.sub(mcp["centre"], base)),
@@ -183,6 +195,29 @@ def thumb_row(p):
             "cmc_aa_point": local(Fmc, H.sub(k_aa_pt, base)),
             "cmc_axes_angle_deg": H.angle_deg(k_fe_dir, k_aa_dir),
             "cmc_axes_distance": abs(H.dot(H.sub(k_aa_pt, k_fe_pt), w)),
+            # hand H2c: the trapezial frame itself (+x volar, +y proximal, +z radial), in which the thumb's
+            # anatomical zero is set: the ISB's (wu-isb-upper-limb-2005) first-CMC neutral, the metacarpal's frame aligned
+            # with the trapezium's
+            "trapezium_x_axis": local(Fmc, xc),
+            "trapezium_y_axis": local(Fmc, yc),
+            "trapezium_z_axis": local(Fmc, zc),
+            # hand H2c: what is fixed in the trapezium (its frame and the CMC's FE axis), also in the second
+            # metacarpal's frame (a finger metacarpal's: e1 its long axis, e2 the participant's +y made
+            # perpendicular; origin its base), so that the builder can lay them on the hand rather than on the
+            # first metacarpal, whose posture in the atlas differs from the CT's
+            "in_second": {
+                "fe_axis": local(F2, k_fe_dir),
+                "fe_point": local(F2, H.sub(k_fe_pt, base2)),
+                # hand H2e: crisco2015's AA axis as that paper gives it, a line in the trapezial frame, so
+                # where it lies with the metacarpal at the CMC's neutral (the metacarpal's frame aligned with
+                # the trapezium's); the builder lays it there rather than through this scan's first metacarpal
+                "aa_axis_at_neutral": local(F2, k_aa_dir),
+                "aa_point_at_neutral": local(F2, H.sub(k_aa_pt, base2)),
+                "trapezium_x_axis": local(F2, xc),
+                "trapezium_y_axis": local(F2, yc),
+                "trapezium_z_axis": local(F2, zc),
+                "first_long_axis": local(F2, mc1["L"]),
+            },
             "saddle_origin": local(Fmc, H.sub(origin, base)),
             "saddle_fe_axis": local(Fmc, fe_dir),
             "saddle_fe_point": local(Fmc, H.sub(fe_pt, base)),
