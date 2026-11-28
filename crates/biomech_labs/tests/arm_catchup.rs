@@ -433,7 +433,13 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     // Re-measured in the cleanup pass of 2026-11-19 (the humerus's wall
     // 3.86 mm from MULTIS CT, the forearm's measured walls): before it 662
     // and 789 µε, 8.4 mm, 0.82° and 1.37°; soft 921, 1272 µε and 14.3 mm,
-    // stiff 521, 604 µε and 5.4 mm; the arm's own weight 11.5 mm.
+    // stiff 521, 604 µε and 5.4 mm; the arm's own weight 11.5 mm. Bone
+    // round 4: the lab bends the model's ulna since joint round 14, and
+    // the forearm's strains take the joined frame's share of the torque:
+    // forearm 771.7 µε (771.6 as tubes; 767 before joint round 14), hand
+    // 8.55 mm and the forearm's turn 1.42° (were 8.5 and 1.41); soft
+    // forearm 1083 µε (was 1077), stiff 613 µε (was 609); own weight
+    // 11.75 mm (was 11.7).
     assert!(quoted(
         readout(&frame, "Humerus: largest shaft strain")?,
         694.0,
@@ -441,12 +447,12 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     ));
     assert!(quoted(
         readout(&frame, "Forearm: largest shaft strain")?,
-        767.0,
+        772.0,
         1.0
     ));
     assert!(quoted(
         readout(&frame, "Hand moved by the bending and twisting")?,
-        8.5,
+        8.6,
         0.1
     ));
     assert!(quoted(
@@ -456,14 +462,14 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     ));
     assert!(quoted(
         readout(&frame, "Forearm: turn of the wrist end on the elbow end")?,
-        1.41,
+        1.42,
         0.01
     ));
     // Bone round 3: the humerus's soft and stiff walls are the CT donors' thinnest
     // and thickest (2.46 and 5.07 mm; Tingart's 3.4 and 5.4 mm before: humerus 930
     // and 526 µε, hand 13.6 and 5.5 mm), and the forearm twists as a joined frame
     // (its turn 1.31° as parallel tubes).
-    for (set, humerus, forearm, hand) in [(1.0, 1092.0, 1077.0, 14.6), (2.0, 530.0, 609.0, 5.5)] {
+    for (set, humerus, forearm, hand) in [(1.0, 1092.0, 1083.0, 14.6), (2.0, 530.0, 613.0, 5.5)] {
         let lab = lab_with("bone-bending", &[("bone", set)])?;
         let frame = lab.frame();
         assert!(quoted(
@@ -486,7 +492,7 @@ fn bone_bending_reproduces_the_worked_example() -> TestResult {
     let frame = lab.frame();
     assert!(quoted(
         readout(&frame, "Hand moved by the bending and twisting")?,
-        11.7,
+        11.8,
         0.1
     ));
     Ok(())
