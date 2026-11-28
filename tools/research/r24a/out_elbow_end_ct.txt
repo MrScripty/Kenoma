@@ -1,0 +1,22 @@
+arm | meta | radius M1 extent / chord | ulna M1 extent / chord | ulna - radius (extent; chord)
+MULTIS 005 | M, 65 y, 162.6 cm (distal ends not usable) | 225.4 / 225.8 | 250.6 / 250.7 | 25.2; 24.9
+MULTIS 006 | M, 55 y, 177.8 cm (distal ends not usable) | 225.1 / 225.4 | 251.7 / 251.8 | 26.7; 26.4
+MULTIS 007 | F, 55 y, 157.5 cm (distal ends not usable) | 221.9 / 222.7 | 235.1 / 235.4 | 13.2; 12.7
+atlas (seated) | M, 22 y, 172.8 cm (nagaoka2002) | 237.5 / 238.4 | 255.1 / 255.3 | 17.6; 16.8
+
+levels along the forearm axis from the radial head's top (mm, + distal)
+arm | olecranon_tip | coronoid_tip | ulnar_dome | radius_rim | radial_styloid_tip | ulnar_styloid_tip
+MULTIS 005 | -25.97 | -0.20 | +223.42 | +222.09 | +224.36 | +223.42
+MULTIS 006 | -29.77 | -1.72 | +220.61 | +218.45 | +222.04 | +220.61
+MULTIS 007 | -25.45 | +0.22 | +209.46 | +209.35 | +219.63 | +209.46
+atlas (seated) | -21.18 | +1.15 | +233.06 | +228.70 | +234.16 | +233.06
+
+the elbow end
+arm | olecranon_to_coronoid_mm | notch_tip_to_tip_mm | notch_arc_deg | notch_floor_radius | coronoid_level_jr13_rule | coronoid_beyond_head_top_on_ulna_axis | olecranon_beyond_head_top_on_ulna_axis | olecranon_tip_from_flexion_axis | coronoid_tip_from_flexion_axis | olecranon_tip_angle_deg | coronoid_tip_angle_deg | radial_head_top_from_flexion_axis | flexion_axis_level | flexion_axis_to_forearm_axis_deg | flexion_axis_rms_mm | trochlear_groove_radius | rotation_proxy_deg | anterior_vs_image_deg
+MULTIS 005 | 29.71 | 27.73 | 171.71 | 9.48 | -0.77 | -1.28 | 28.54 | 14.27 | 14.76 | -146.66 | 21.56 | 16.44 | -13.70 | 88.97 | 1.42 | 9.33 | 19.64 | 8.77
+MULTIS 006 | 33.68 | 28.54 | 174.54 | 11.15 | -2.35 | -2.75 | 32.29 | 18.00 | 15.20 | -140.48 | 22.14 | 16.53 | -15.57 | 89.26 | 1.22 | 10.52 | 51.79 | 34.86
+MULTIS 007 | 28.49 | 21.83 | 189.78 | 7.58 | -2.17 | 0.22 | 26.41 | 14.12 | 13.42 | -148.83 | 18.58 | 11.97 | -11.19 | 81.77 | 1.37 | 7.78 | 64.51 | 46.76
+atlas (seated) | 30.18 | 25.56 | 187.28 | 9.62 | 0.69 | 1.07 | 22.86 | 16.63 | 13.42 | -136.26 | 40.98 | 16.64 | -12.38 | 79.84 | 0.75 | 8.31 | 18.06 | 9.15
+MULTIS 005: wrist slab z [240, 344], distal ends at z {'radius': 259, 'ulna': 262}, components [85525, 47666], counts {'radius': 38780, 'ulna': 57542, 'humerus_articular': 9542}
+MULTIS 006: wrist slab z [275, 384], distal ends at z {'radius': 292, 'ulna': 291}, components [59380, 36199], counts {'radius': 32752, 'ulna': 46733, 'humerus_articular': 4973}
+MULTIS 007: wrist slab z [265, 369], distal ends at z {'radius': 287, 'ulna': 294}, components [104616, 39550], counts {'radius': 42620, 'ulna': 48805, 'humerus_articular': 7479}

@@ -1,0 +1,15 @@
+side | sex | n | radius mean (SD) | ulna mean (SD) | ulna - radius mean (SD) [min, max] | r(radius, ulna)
+right | F | 57 | 210.74 (10.79) | 228.02 (10.82) | 17.27 (3.35) [11.8, 24.2] | 0.952
+right | M | 75 | 229.39 (11.06) | 246.04 (11.36) | 16.65 (3.11) [9.5, 24.0] | 0.962
+right | all | 132 | 221.34 (14.31) | 238.26 (14.26) | 16.92 (3.22) [9.5, 24.2] | 0.975
+left | F | 57 | 209.28 (11.10) | 226.17 (11.15) | 16.90 (2.78) [11.0, 23.3] | 0.969
+left | M | 75 | 227.80 (11.40) | 244.55 (10.72) | 16.75 (3.43) [9.5, 31.8] | 0.954
+left | all | 132 | 219.80 (14.52) | 236.61 (14.20) | 16.81 (3.15) [9.5, 31.8] | 0.976
+mean of sides | all | 132 | nan (nan) | nan (nan) | 16.87 (2.80) [11.3, 23.9] | nan
+check ('right', 'F'): computed (57, 17.27, 3.35, 0.952) printed (57, 17.27, 3.35, 0.952) ok
+check ('right', 'M'): computed (75, 16.65, 3.11, 0.962) printed (75, 16.65, 3.11, 0.962) ok
+check ('right', 'all'): computed (132, 16.92, 3.22, 0.975) printed (132, 16.92, 3.22, 0.975) ok
+check ('left', 'F'): computed (57, 16.9, 2.78, 0.969) printed (57, 16.9, 2.78, 0.969) ok
+check ('left', 'M'): computed (75, 16.75, 3.43, 0.954) printed (75, 16.75, 3.43, 0.954) ok
+check ('left', 'all'): computed (132, 16.81, 3.15, 0.976) printed (132, 16.81, 3.15, 0.976) ok
+check ('mean of sides', 'all'): computed (132, 16.87, 2.8, None) printed (132, 16.87, 2.8, None) ok
