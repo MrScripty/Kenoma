@@ -727,7 +727,9 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
     // (0.878, 0.947): that is the 8 mm lattice's discretisation error, and
     // the 0.8497 the test gave on 8 mm cubes was that error, not the body's.
     // The limits are unchanged; only the resolution is the converged one.
-    let tissue = TissueDefinition::atlas()?;
+    // The committed tissue, or the variant's (`KENOMA_VARIANT`, tissue
+    // round 20's diagnosis of the merge with joint round 16).
+    let tissue = common::variant::tissue()?;
     let (bodies, cases) = measure(
         &tissue,
         "triceps_long",

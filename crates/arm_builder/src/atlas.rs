@@ -132,6 +132,13 @@ impl Atlas {
         })
     }
 
+    /// Where the ulna as built (shortened, its olecranon's tip extended,
+    /// joint rounds 13 and 16) puts the point `x` of the ulna as drawn;
+    /// `x` itself when the ulna is as drawn.
+    pub fn on_built_ulna(&self, x: &Vector3<f64>) -> Vector3<f64> {
+        self.ulna.as_ref().map_or(*x, |ulna| ulna.place(x))
+    }
+
     /// A bony landmark in the world frame, in metres.
     pub fn landmark(&self, name: &str) -> Result<Vector3<f64>, BuildError> {
         let found = self
