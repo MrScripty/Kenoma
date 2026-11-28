@@ -1447,7 +1447,10 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
                 "flexor_digitorum_superficialis_radial",
             ],
         ),
-        ("FCU", &["flexor_carpi_ulnaris", "flexor_carpi_ulnaris_ulnar"]),
+        (
+            "FCU",
+            &["flexor_carpi_ulnaris", "flexor_carpi_ulnaris_ulnar"],
+        ),
         ("FDP", &["flexor_digitorum_profundus"]),
         ("FPL", &["flexor_pollicis_longus"]),
         ("ECRL", &["extensor_carpi_radialis_longus"]),
