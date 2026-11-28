@@ -3027,6 +3027,45 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
 - **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
 
+## 2026-11-28 — Research lane R37a: muscle architecture beyond Holzbaur's second-hand table
+
+Report: `reports/r37a-architecture.md`. Branch `worktree-agent-afa6dc57d85733de2` from `feature/accurate-arm-baseline`. Research only (low-resource mode): no cargo, tests or simulations. One helper (shoulder series, forearm volumes).
+
+- **Read in full:**
+  - Lieber 1992 Table I, every listed muscle (n 5–9, SEM; 2.2 µm).
+  - Jacobson 1992, from the archived laboratory copy: APL 58.1 and EPB 55.0 mm (n 9, SD); 2.2 µm derived.
+  - Friden 2001: the posterior deltoid and the triceps heads (n 7, 2.5 µm).
+  - Langenderfer 2004 and Kleinbreteler 1999 are still closed.
+- **New series:**
+  - `viladieguez2026`: 12 shoulders, 50 y; the deltoid parts, teres major and pectoralis parts. Its cuff rows equal `mathewson2014`'s, so they are one series.
+  - `langenderfer2006` normalises fresh lengths by sarcomeres of fixed, excised tissue. Judged not like for like; a sensitivity only.
+- **R26a's rule now moves these** (proposals; nothing changed):
+  - posterior deltoid 13.7 → 11.91 cm;
+  - the cuff, normalised series only: supraspinatus 5.12, infraspinatus 7.00, teres minor 6.59, subscapularis 6.09 cm;
+  - triceps lateral 9.0 → 7.92 cm and long 13.4 → 10.58 cm.
+
+  All the model's values are within 1 SD of the pools. Forces would change ×1.02 to ×1.27.
+- **Not qualifying:**
+  - PL, PQ, FPL, ED, EDM and EI (each within 0.45 SD);
+  - supinator and anconeus (no normalised series);
+  - the front and middle deltoid, teres major, the pectoralis parts, coracobrachialis and the medial triceps.
+- **Conflict for the owner:** APL and EPB use living, unnormalised 3.8 and 3.7 cm. The normalised cadaver pool is 6.60 and 6.14 cm (forces ×0.58 and ×0.60).
+- **Operating lengths:**
+  - The cuff pooled with `viladieguez2026`: 1.172, 1.180, 1.067, 0.905 (were 1.196, 1.178, 1.037, 0.933).
+  - The extensor digitorum in life: 3.26 µm with the fingers flexed, 3.11 µm extended (`llewellyn2008`).
+- **Volumes:** `riem2026` (102 adults, 53 F, 49 M; CC BY-NC-ND, so the verbatim table is local only).
+  - The forearm set's total agrees: 436 mL against 445 cm³.
+  - The shares differ: PQ ×0.73, supinator ×0.84, FDS ×0.88, FCR+PL ×1.19, deep extensors ×1.20, ECU ×1.15.
+  - Women's and men's shares differ by at most 0.6 points.
+- **Registered:**
+  - `reference/sources/r37a.toml` (8 entries);
+  - `jacobson1992` and `friden2001deltoid` upgraded to full; notes on `lieber1992` and `mathewson2014`;
+  - one derived table, `b_r37a_series_at_2p7um.csv` (`tools/research/r37a/derive_series.py`), and `subjects/r37a-architecture.toml`; the verbatim transcriptions and Riem's table are in `local/` only (owner's rule of 2026-11-28);
+  - gap notes on ranks 5, 6 and 23;
+  - data requests in section 1.R37a (listed, not sent);
+  - `tools/research/r37a/r37a_architecture.py`: 21 of 21.
+- **Checks:** `sources.py check` and `mdbook build book` run. Not run: full book build (`book/build.sh`), labcheck, workspace tests.
+
 ## 2026-11-28 — Research lane R36a: the elbow's ligaments and capsule (gaps 1, 3, 4, 8, 11, 13, 14, 19)
 
 Research lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-ad5fb9aed2ea4072d` from `feature/accurate-arm-baseline`. Report: `reports/r36a-elbow-ligaments.md`. One helper (footprints, annular ligament, capsule). No model value, spec, code or test changed.
