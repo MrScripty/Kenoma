@@ -99,6 +99,10 @@ pub struct HandSpec {
     /// H2c), from which the grip's posture on the grasp's handle is
     /// interpolated.
     pub grip_posture: GripPostureSpec,
+    /// The fingers' measured shares of a maximal power grip's force on
+    /// cylinders (hand H2f), from which the grip law's steering on the
+    /// handle is interpolated.
+    pub grip_shares: GripSharesSpec,
     pub tendons: Vec<HandTendonSpec>,
     pub intrinsics: Vec<IntrinsicSpec>,
     pub passive: Vec<PassiveSpec>,
@@ -142,22 +146,80 @@ pub struct GripFingerSpec {
     pub dip_deg: Vec<[f64; 2]>,
 }
 
-/// The measured means interpolated to a handle `diameter_mm` across:
-/// linearly in the diameter between the two measured cylinders that
-/// bracket it (derived).
-fn grip_posture(spec: &GripPostureSpec, diameter_mm: f64) -> Result<Vec<GripFinger>, BuildError> {
-    let d = &spec.diameters_mm;
+/// `[hand.grip_shares]`: each finger's measured share of the four fingers'
+/// summed normal force in a maximal power grip on cylinders of several
+/// diameters (hand H2f).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GripSharesSpec {
+    pub source: String,
+    /// The subjects and the method (the data policy's metadata).
+    pub subjects: String,
+    /// The cylinders' diameters, rising.
+    pub diameters_mm: Vec<f64>,
+    /// Per finger: its share at each diameter, per cent.
+    pub fingers: BTreeMap<String, Vec<f64>>,
+    pub note: String,
+}
+
+/// Where `diameter_mm` lies between the two of `d` (rising) that bracket
+/// it: the lower one's index and the fraction of the way to the next.
+fn bracket(d: &[f64], diameter_mm: f64, what: &str) -> Result<(usize, f64), BuildError> {
     let upper = d
         .iter()
         .position(|&x| x >= diameter_mm)
         .filter(|&k| k > 0)
         .ok_or_else(|| {
             hand_error(format!(
-                "the grip posture's cylinders do not bracket the handle's {diameter_mm} mm"
+                "the {what}'s cylinders do not bracket the handle's {diameter_mm} mm"
             ))
         })?;
-    let (low, high) = (upper - 1, upper);
-    let t = (diameter_mm - d[low]) / (d[high] - d[low]);
+    Ok((
+        upper - 1,
+        (diameter_mm - d[upper - 1]) / (d[upper] - d[upper - 1]),
+    ))
+}
+
+/// The measured shares interpolated to a handle `diameter_mm` across,
+/// linearly in the diameter between the two measured cylinders that
+/// bracket it, and normalised to sum to 1 (derived), written into
+/// `fingers`.
+fn grip_shares(
+    spec: &GripSharesSpec,
+    diameter_mm: f64,
+    fingers: &mut [GripFinger],
+) -> Result<(), BuildError> {
+    let d = &spec.diameters_mm;
+    let (low, t) = bracket(d, diameter_mm, "grip shares")?;
+    if spec.fingers.values().any(|v| v.len() != d.len()) {
+        return Err(hand_error("a grip share row has the wrong length"));
+    }
+    let at = |values: &[f64]| values[low] + t * (values[low + 1] - values[low]);
+    let mut shares = Vec::new();
+    for finger in fingers.iter() {
+        let found = spec
+            .fingers
+            .get(&finger.finger)
+            .ok_or_else(|| hand_error(format!("no grip share for the {} finger", finger.finger)))?;
+        shares.push(at(found));
+    }
+    let total: f64 = shares.iter().sum();
+    if total <= 0.0 {
+        return Err(hand_error("the grip shares sum to nothing"));
+    }
+    for (finger, share) in fingers.iter_mut().zip(shares) {
+        finger.share = Some(round(share / total));
+    }
+    Ok(())
+}
+
+/// The measured means interpolated to a handle `diameter_mm` across:
+/// linearly in the diameter between the two measured cylinders that
+/// bracket it (derived).
+fn grip_posture(spec: &GripPostureSpec, diameter_mm: f64) -> Result<Vec<GripFinger>, BuildError> {
+    let d = &spec.diameters_mm;
+    let (low, t) = bracket(d, diameter_mm, "grip posture")?;
+    let high = low + 1;
     let at = |values: &[[f64; 2]]| -> Result<f64, BuildError> {
         if values.len() != d.len() {
             return Err(hand_error("a grip posture row has the wrong length"));
@@ -177,6 +239,7 @@ fn grip_posture(spec: &GripPostureSpec, diameter_mm: f64) -> Result<Vec<GripFing
             mcp_flexion: at(&found.mcp_deg)?,
             pip_flexion: at(&found.pip_deg)?,
             dip_flexion: at(&found.dip_deg)?,
+            share: None,
         });
     }
     Ok(out)
@@ -233,8 +296,52 @@ pub struct HandTendonSpec {
     /// proximal phalanx and its tension divides there (hand H2b).
     #[serde(default)]
     pub network: Option<NetworkSpec>,
+    /// Its measured line across the thumb CMC's axial rotation (hand H2g).
+    #[serde(default)]
+    pub measured: Option<MeasuredLineSpec>,
     pub source: String,
     pub note: String,
+}
+
+/// A thumb muscle's measured line (hand H2g; `mirakhorlo2016data`, mapped by
+/// `tools/research/h2g/h2g_thenar_map.py`): points in frames fixed to the
+/// bones, divided by the bone's length.
+///
+/// - `origin`: the origin, fixed to the hand, in the third metacarpal's
+///   frame (base; long axis distal; towards the second metacarpal's base,
+///   square to it; their cross product): the path's first point.
+/// - `proximal`, `distal`: two points of the measured line in the first
+///   metacarpal's frame (base; long axis distal; the thumb MCP's flexion
+///   axis square to it; their cross product). `distal` is fixed to the
+///   metacarpal; `proximal` is laid, at the CMC's zero, on the link before
+///   the axial rotation, so that the line across that rotation is the
+///   measured one. The CMC's flexion and abduction stay on their pulleys
+///   (smutz1998's moment arms); a muscle that ends on the metacarpal ends
+///   at `distal`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasuredLineSpec {
+    #[serde(default)]
+    pub origin: Option<[f64; 3]>,
+    pub proximal: [f64; 3],
+    pub distal: [f64; 3],
+    /// The measured line's lever about the first metacarpal's long axis,
+    /// internal rotation positive, in the measured bone (mm): reported.
+    pub rotation_mm: f64,
+    pub source: String,
+    pub note: String,
+}
+
+/// A measured line laid on the model (hand H2g): world points in the
+/// reference pose.
+struct Line {
+    origin: Option<Vector3<f64>>,
+    /// On the link before the CMC's axial rotation.
+    proximal: Vector3<f64>,
+    /// On the first metacarpal.
+    distal: Vector3<f64>,
+    /// The donor's lever about the axial rotation, mm (reported).
+    rotation_mm: f64,
 }
 
 /// A moment arm against joint angle: `a θ² + b θ + c` mm, θ in radians over
@@ -273,8 +380,10 @@ pub struct IntrinsicSpec {
     pub ends: String,
     pub pcsa_cm2: f64,
     pub optimal_fibre_mm: f64,
-    /// Where it arises: this far before its first joint along the bone, mm.
-    pub origin_mm: f64,
+    /// Where it arises: this far before its first joint along the bone, mm
+    /// (chosen), unless its origin is `measured`.
+    #[serde(default)]
+    pub origin_mm: Option<f64>,
     pub arms_mm: BTreeMap<String, f64>,
     /// The coordinate over whose range its operating length is set.
     pub sweep: String,
@@ -286,6 +395,9 @@ pub struct IntrinsicSpec {
     /// with it (hand H2b).
     #[serde(default)]
     pub rides_on: Option<String>,
+    /// Its measured attachments and line (hand H2g).
+    #[serde(default)]
+    pub measured: Option<MeasuredLineSpec>,
     pub source: String,
     pub note: String,
 }
@@ -1270,6 +1382,46 @@ pub fn build(
         body: THUMB_DISTAL.into(),
         at: list(&at_distal.point(&tip)),
     });
+    // Hand H2g: the measured lines (`MeasuredLineSpec`), laid by the bones'
+    // frames as `h2g_thenar_map.py` reads them on mirakhorlo2016's: the
+    // first metacarpal's from its base along its long axis, with the thumb
+    // MCP's flexion axis square to it, and its length its extent along that
+    // axis; the hand's from the third metacarpal's base the same way, with
+    // the second metacarpal's base for the radial direction.
+    let extent = |found: &Bone| {
+        found
+            .mesh
+            .vertices()
+            .iter()
+            .map(|v| (v - found.centroid).dot(&found.long))
+            .fold(f64::NEG_INFINITY, f64::max)
+            - found.low
+    };
+    let mc1_length = extent(&first_mc);
+    let mc1_x = across(&mcp_axis, &e1);
+    let mc1_frame = Matrix3::from_columns(&[mc1_x, e1, mc1_x.cross(&e1)]);
+    let third_length = extent(&third);
+    let mc3_x = across(&(second_base - base_third), &third.long);
+    let mc3_frame = Matrix3::from_columns(&[mc3_x, third.long, mc3_x.cross(&third.long)]);
+    let to_mc1 = |u: &[f64; 3]| base + mc1_frame * Vector3::from(*u) * mc1_length;
+    // At the CMC's zero the link before the rotation and the metacarpal are
+    // as the frame sees them; in the reference pose the metacarpal is turned
+    // by the rotation's reference angle from there, so a point fixed to that
+    // link lies turned back by it.
+    let rotation_reference = Motion::about(&first_mc.centroid, &rotation_axis, rotation_to_neutral);
+    let line_of = |measured: &MeasuredLineSpec| Line {
+        origin: measured
+            .origin
+            .map(|u| base_third + mc3_frame * Vector3::from(u) * third_length),
+        proximal: rotation_reference.point(&to_mc1(&measured.proximal)),
+        distal: to_mc1(&measured.distal),
+        rotation_mm: measured.rotation_mm,
+    };
+    notes.push(format!(
+        "Hand (H2g): the measured thumb lines (mirakhorlo2016data) are laid on the atlas first metacarpal ({:.1} mm along its long axis; the donor's 44.5 mm) and third ({:.1} mm; the donor's 54.0 mm).",
+        mc1_length / MM,
+        third_length / MM
+    ));
     digits.insert(
         "thumb".into(),
         Digit {
@@ -1456,7 +1608,8 @@ pub fn build(
                lead_first: Option<f64>,
                sheath: f64,
                curves: &BTreeMap<String, CurveSpec>,
-               source: &str|
+               source: &str,
+               line: Option<&Line>|
      -> Result<Laid, BuildError> {
         let mut points = Vec::new();
         let mut wraps = Vec::new();
@@ -1499,6 +1652,22 @@ pub fn build(
             points.push(before);
             wraps.push(wrap);
             points.push(after);
+            // Hand H2g: past the CMC's pulleys, the measured line across
+            // the axial rotation (`MeasuredLineSpec`).
+            if let (Some(found), "cmc_abduction") = (line, kind.as_str()) {
+                points.push(PointDefinition {
+                    body: THUMB_CMC_ABDUCTED.into(),
+                    at: list(&found.proximal),
+                });
+                points.push(PointDefinition {
+                    body: THUMB_METACARPAL.into(),
+                    at: list(&found.distal),
+                });
+                used.push(format!(
+                    "the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis {:+.2} mm, internal rotation positive)",
+                    found.rotation_mm
+                ));
+            }
         }
         // Hand H2e: a thumb muscle that ends on the metacarpal (abductor
         // pollicis longus, opponens) ends on it a joint's lead further along
@@ -1506,7 +1675,7 @@ pub fn build(
         // link before the axial rotation (judgement: the lead the other
         // joints' points keep; the attachments' measured places are not in
         // the model), so that it crosses the rotation and turns the bone.
-        if digit == "thumb" && ends == "metacarpal" {
+        if digit == "thumb" && ends == "metacarpal" && line.is_none() {
             let along = digits
                 .get("thumb")
                 .ok_or_else(|| hand_error("no thumb"))?
@@ -1560,6 +1729,7 @@ pub fn build(
             friction.paratenon,
             &no_curves,
             &network.source,
+            None,
         )?;
         let mut central = vec![node.clone()];
         central.extend(slip);
@@ -1581,6 +1751,7 @@ pub fn build(
             friction.paratenon,
             &no_curves,
             &network.source,
+            None,
         )?;
         let mut terminal = vec![
             node.clone(),
@@ -1682,6 +1853,7 @@ pub fn build(
             sheath,
             &tendon.curves,
             &tendon.source,
+            tendon.measured.as_ref().map(&line_of).as_ref(),
         )?;
         let parts = match &tendon.network {
             Some(network) => {
@@ -1720,13 +1892,18 @@ pub fn build(
                 kind: "derived".into(),
                 source: tendon.source.clone(),
                 note: format!(
-                    "{:.3} of {}'s peak force (weight {} of {}). Held on a pulley at each joint it crosses, of radius its moment arm: {}. {} {}",
+                    "{:.3} of {}'s peak force (weight {} of {}). Held on a pulley at each joint it crosses, of radius its moment arm: {}. {}{} {}",
                     share,
                     tendon.from,
                     tendon.weight,
                     weights[&tendon.from],
                     used.join(", "),
                     tendon.note,
+                    tendon
+                        .measured
+                        .as_ref()
+                        .map(|m| format!(" Measured line ({}): {}", m.source, m.note))
+                        .unwrap_or_default(),
                     hand.path_note
                 ),
             }],
@@ -1749,18 +1926,53 @@ pub fn build(
             .tendons
             .get(&intrinsic.tendon)
             .ok_or_else(|| hand_error(format!("no tendon entry {}", intrinsic.tendon)))?;
-        let (mut points, wraps, mut used) = lay(
+        let line = intrinsic.measured.as_ref().map(&line_of);
+        let origin = line.as_ref().and_then(|found| found.origin);
+        let origin_mm = match (intrinsic.origin_mm, origin) {
+            (Some(mm), None) => mm,
+            (None, Some(_)) => hand.knuckle_lead_m[0] / MM,
+            _ => {
+                return Err(hand_error(format!(
+                    "{} needs one origin: origin_mm or a measured origin",
+                    intrinsic.name
+                )))
+            }
+        };
+        let (mut points, mut wraps, mut used) = lay(
             &intrinsic.digit,
             &intrinsic.ends,
             "",
             &intrinsic.arms_mm,
             &[],
             0.0,
-            Some(intrinsic.origin_mm * MM),
+            Some(origin_mm * MM),
             0.0,
             &no_curves,
             &intrinsic.source,
+            line.as_ref(),
         )?;
+        // Hand H2g: a measured origin is the path's first point, on the
+        // hand; the first pulley's point before it lies a knuckle's lead
+        // before the joint, as a long tendon's.
+        if let Some(at) = origin {
+            if intrinsic.rides_on.is_some() || intrinsic.network.is_some() {
+                return Err(hand_error(format!(
+                    "{}: a measured origin is laid only for a muscle without a network or a carrier",
+                    intrinsic.name
+                )));
+            }
+            points.insert(
+                0,
+                PointDefinition {
+                    body: "hand".into(),
+                    at: list(&at),
+                },
+            );
+            for wrap in &mut wraps {
+                wrap.after_point += 1;
+            }
+            used.insert(0, "from its measured origin (mirakhorlo2016data)".into());
+        }
         let mut parts = match &intrinsic.network {
             Some(network) => {
                 let node = points
@@ -1797,7 +2009,7 @@ pub fn build(
                 .ok_or_else(|| hand_error("a digit has no joints"))?;
             let t = digit.along;
             let from_knuckle = |p: &Vector3<f64>| (knuckle - p).dot(&t);
-            let share = ((from_knuckle(&a) - intrinsic.origin_mm * MM)
+            let share = ((from_knuckle(&a) - origin_mm * MM)
                 / (from_knuckle(&a) - from_knuckle(&b)))
             .clamp(0.0, 1.0);
             let origin = a + (b - a) * share;
@@ -1852,12 +2064,21 @@ pub fn build(
                         of: "path".into(),
                         kind: "derived".into(),
                         source: intrinsic.source.clone(),
-                        note: format!(
-                            "From {:.0} mm before its first joint, held on a pulley at each joint it crosses: {}. {}",
-                            intrinsic.origin_mm,
-                            used.join(", "),
-                            hand.path_note
-                        ),
+                        note: match &intrinsic.measured {
+                            Some(measured) => format!(
+                                "Held on a pulley at each joint it crosses: {}. Measured line ({}): {} {}",
+                                used.join(", "),
+                                measured.source,
+                                measured.note,
+                                hand.path_note
+                            ),
+                            None => format!(
+                                "From {:.0} mm before its first joint, held on a pulley at each joint it crosses: {}. {}",
+                                origin_mm,
+                                used.join(", "),
+                                hand.path_note
+                            ),
+                        },
                     },
                 ],
             },
@@ -1960,7 +2181,9 @@ pub fn build(
         * 2.0
         / MM;
     let grip = &hand.grip_posture;
-    let grip_fingers = grip_posture(grip, handle_diameter_mm)?;
+    let mut grip_fingers = grip_posture(grip, handle_diameter_mm)?;
+    let shares = &hand.grip_shares;
+    grip_shares(shares, handle_diameter_mm, &mut grip_fingers)?;
     notes.push(format!(
         "Hand (H2c): the grip posture on the {:.0} mm handle, interpolated from {} ({}): {}.",
         handle_diameter_mm,
@@ -1974,6 +2197,21 @@ pub fn build(
                 f.mcp_flexion.to_degrees(),
                 f.pip_flexion.to_degrees(),
                 f.dip_flexion.to_degrees()
+            ))
+            .collect::<Vec<_>>()
+            .join("; ")
+    ));
+    notes.push(format!(
+        "Hand (H2f): the fingers' shares of the grip on the {:.0} mm handle, interpolated from {} ({}): {}.",
+        handle_diameter_mm,
+        shares.source,
+        shares.subjects,
+        grip_fingers
+            .iter()
+            .map(|f| format!(
+                "{} {:.1} per cent",
+                f.finger,
+                f.share.unwrap_or(f64::NAN) * 100.0
             ))
             .collect::<Vec<_>>()
             .join("; ")
@@ -1997,6 +2235,12 @@ pub fn build(
                 kind: "derived".into(),
                 source: grip.source.clone(),
                 note: format!("{} Subjects: {}.", grip.note, grip.subjects),
+            },
+            Provenance {
+                of: "grip_shares".into(),
+                kind: "derived".into(),
+                source: shares.source.clone(),
+                note: format!("{} Subjects: {}.", shares.note, shares.subjects),
             },
             Provenance {
                 of: "handle_pad".into(),

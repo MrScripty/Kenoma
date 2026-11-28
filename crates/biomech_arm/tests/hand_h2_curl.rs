@@ -162,9 +162,28 @@ fn curl(hand: Hand) -> Result<Run, Box<dyn Error>> {
     let rest = DVector::zeros(coordinates);
     let guess = model.pack(&start_q, &rest, &vec![0.02; count], &[])?;
     let still = steer(Target::hold(start_q.clone()), 0.0);
-    let holding = model
-        .track_ahead(&guess, &still, &still, tracking)?
-        .wanted_activations;
+    let command = model.track_ahead(&guess, &still, &still, tracking)?;
+    // Hand H2f: which joints the muscles fall short at to hold the start
+    // (the part of the joint forces asked for beyond their strength).
+    let short: Vec<String> = arm
+        .coordinates
+        .iter()
+        .zip(
+            command
+                .shortfall
+                .iter()
+                .zip(command.wanted_joint_forces.iter()),
+        )
+        .filter(|(_, (s, _))| s.abs() > 1e-3)
+        .map(|(c, (s, w))| format!("{} {s:+.3} of {w:+.3} N m", c.name))
+        .collect();
+    if !short.is_empty() {
+        println!(
+            "{hand:?}: short of the start's joint forces at {}",
+            short.join(", ")
+        );
+    }
+    let holding = command.wanted_activations;
     println!(
         "{hand:?}: {} coordinates, {count} muscles; the start's activations {:.3}-{:.3}",
         coordinates,

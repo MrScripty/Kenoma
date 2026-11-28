@@ -854,9 +854,9 @@
     },
     {
       "name": "pronator_teres",
-      "peak_force": 287.0812055542,
-      "optimal_fibre_length": 0.049,
-      "tendon_slack_length": 0.0795385025,
+      "peak_force": 234.4496512026,
+      "optimal_fibre_length": 0.06,
+      "tendon_slack_length": 0.0661440147,
       "pennation": 0.1745329252,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -929,8 +929,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, PT"
+          "source": "abrams2005",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um by R26a's rule (applied where a second series of five or more specimens joins Lieber's; R26b, tools/research/r26b/r26b_pronator_teres.py; heads reduced keeping their volume and cross-section): Lieber 1992 Table I and text 36.4 (SEM 1.3) mm at 2.2 um, 4.47 cm (n 8; read in full; murray2000 Table 3 quotes it as 4.6 cm at 2.8 um); murray2000 Table 2 5.5 (SD 1.2) cm at 2.8 um, 5.30 cm (n 9); abrams2005 Table 2 7.02 (SE 0.49) cm (n 10, 2.7 um); liu2014 Table 1 humeral 7.65 and ulnar 5.66 cm, 7.33 cm (n 10, 2.7 um); mirakhorlo2016 3.81 cm (n 1); ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic), in place of holzbaur2005's 4.9 cm, which is one murray2000 specimen (reports/r26b-pronator-fibre-range.md section 1). Both heads take the whole muscle's value. Pennation: holzbaur2005, Table 1, PT"
         },
         {
           "of": "peak_force",
@@ -966,9 +966,9 @@
     },
     {
       "name": "pronator_teres_ulnar",
-      "peak_force": 116.7054398151,
-      "optimal_fibre_length": 0.049,
-      "tendon_slack_length": 0.044328588,
+      "peak_force": 95.3094425157,
+      "optimal_fibre_length": 0.06,
+      "tendon_slack_length": 0.0334957027,
       "pennation": 0.1745329252,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1020,8 +1020,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, PT"
+          "source": "abrams2005",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um by R26a's rule (applied where a second series of five or more specimens joins Lieber's; R26b, tools/research/r26b/r26b_pronator_teres.py; heads reduced keeping their volume and cross-section): Lieber 1992 Table I and text 36.4 (SEM 1.3) mm at 2.2 um, 4.47 cm (n 8; read in full; murray2000 Table 3 quotes it as 4.6 cm at 2.8 um); murray2000 Table 2 5.5 (SD 1.2) cm at 2.8 um, 5.30 cm (n 9); abrams2005 Table 2 7.02 (SE 0.49) cm (n 10, 2.7 um); liu2014 Table 1 humeral 7.65 and ulnar 5.66 cm, 7.33 cm (n 10, 2.7 um); mirakhorlo2016 3.81 cm (n 1); ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic), in place of holzbaur2005's 4.9 cm, which is one murray2000 specimen (reports/r26b-pronator-fibre-range.md section 1). Both heads take the whole muscle's value. Pennation: holzbaur2005, Table 1, PT"
         },
         {
           "of": "peak_force",
@@ -1543,7 +1543,7 @@
       "name": "extensor_carpi_ulnaris",
       "peak_force": 118.6146667824,
       "optimal_fibre_length": 0.0457,
-      "tendon_slack_length": 0.2453714162,
+      "tendon_slack_length": 0.2428272498,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1558,9 +1558,9 @@
         {
           "body": "ulna",
           "at": [
-            0.1069434125,
-            0.8075758356,
-            0.2350487527
+            0.1104051524,
+            0.8086888876,
+            0.2423202184
           ]
         },
         {
@@ -1626,7 +1626,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 268.8 to 313.1 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 265.5 to 311.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -1646,7 +1646,7 @@
       "name": "extensor_carpi_ulnaris_ulnar",
       "peak_force": 73.0271165793,
       "optimal_fibre_length": 0.0457,
-      "tendon_slack_length": 0.0793107739,
+      "tendon_slack_length": 0.079317292,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1661,9 +1661,9 @@
         {
           "body": "ulna",
           "at": [
-            0.1098512957,
-            0.8086885401,
-            0.2377621489
+            0.1103333614,
+            0.8090282787,
+            0.242302445
           ]
         },
         {
@@ -1729,7 +1729,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 110.4 to 139.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 110.0 to 139.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -9248,6 +9248,22 @@
             ]
           },
           {
+            "body": "thumb_cmc_abducted",
+            "at": [
+              0.1149376497,
+              0.7851623042,
+              0.2614837297
+            ]
+          },
+          {
+            "body": "thumb_metacarpal",
+            "at": [
+              0.1455178983,
+              0.7543805673,
+              0.2876625111
+            ]
+          },
+          {
             "body": "thumb_metacarpal",
             "at": [
               0.1510709374,
@@ -9328,7 +9344,7 @@
             }
           },
           {
-            "after_point": 5,
+            "after_point": 7,
             "body": "thumb_metacarpal",
             "surface": {
               "cylinder": {
@@ -9369,7 +9385,7 @@
             }
           },
           {
-            "after_point": 7,
+            "after_point": 9,
             "body": "thumb_proximal",
             "surface": {
               "cylinder": {
@@ -9415,7 +9431,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "1.000 of flexor_pollicis_longus's peak force (weight 1 of 1). Held on a pulley at each joint it crosses, of radius its moment arm: cmc_flexion 14.30 mm, cmc_abduction 0.20 mm, mcp_abduction 0.10 mm (offset), mcp_flexion 16.63 mm, with a cam to 83.1 θ² -60.2 θ +25.2 mm over 0.02-0.59 rad, ip_flexion 11.74 mm, with a cam to 39.4 θ² -33.7 θ +17.9 mm over 0.03-0.64 rad. At the CMC smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive): flexion 14.3, abduction 0.2 mm; at the MCP and IP, franko2011's FPL means (Table 1): 16.63 and 11.74 mm (R22c section 3.3); MCP abduction 0.1 mm (smutz1998). Hand H2b: at the MCP and IP the pulley follows franko2011's FPL curves (Table 2) through a cam, held at the end values beyond the fitted range (judgement). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "1.000 of flexor_pollicis_longus's peak force (weight 1 of 1). Held on a pulley at each joint it crosses, of radius its moment arm: cmc_flexion 14.30 mm, cmc_abduction 0.20 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +3.01 mm, internal rotation positive), mcp_abduction 0.10 mm (offset), mcp_flexion 16.63 mm, with a cam to 83.1 θ² -60.2 θ +25.2 mm over 0.02-0.59 rad, ip_flexion 11.74 mm, with a cam to 39.4 θ² -33.7 θ +17.9 mm over 0.03-0.64 rad. At the CMC smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive): flexion 14.3, abduction 0.2 mm; at the MCP and IP, franko2011's FPL means (Table 1): 16.63 and 11.74 mm (R22c section 3.3); MCP abduction 0.1 mm (smutz1998). Hand H2b: at the MCP and IP the pulley follows franko2011's FPL curves (Table 2) through a cam, held at the end values beyond the fitted range (judgement). Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Table 7: one fresh-frozen right arm, F 87 y, Optotrak): the tendon's two printed via points either side of the CMC (on the carpus, MC3 segment, and on the first metacarpal), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +3.01 mm (internal rotation positive; R28a section 1.2). Before, the line from the abduction pulley to the MCP's gave -7.0 mm (hand H2f). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -9925,7 +9941,7 @@
       {
         "muscle": {
           "name": "first_palmar_interosseous",
-          "peak_force": 44.025,
+          "peak_force": 69.266,
           "optimal_fibre_length": 0.025,
           "tendon_slack_length": 0.025,
           "pennation": 0.0,
@@ -9977,7 +9993,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.750 cm² times 58.7 N/cm² (saul2015) = 44.0 N (R22c section 5 used 50.8 N/cm², saul2015: 38.1 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 1.180 cm² times 58.7 N/cm² (saul2015) = 69.3 N (R22c section 5 used 50.8 N/cm², saul2015: 59.9 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.75 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.18 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10112,7 +10128,7 @@
       {
         "muscle": {
           "name": "second_dorsal_interosseous",
-          "peak_force": 78.658,
+          "peak_force": 123.857,
           "optimal_fibre_length": 0.0251,
           "tendon_slack_length": 0.0251,
           "pennation": 0.0,
@@ -10164,7 +10180,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 1.340 cm² times 58.7 N/cm² (saul2015) = 78.7 N (R22c section 5 used 50.8 N/cm², saul2015: 68.1 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 2.110 cm² times 58.7 N/cm² (saul2015) = 123.9 N (R22c section 5 used 50.8 N/cm², saul2015: 107.2 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 1.34 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 2.11 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10299,7 +10315,7 @@
       {
         "muscle": {
           "name": "third_dorsal_interosseous",
-          "peak_force": 55.765,
+          "peak_force": 87.463,
           "optimal_fibre_length": 0.0258,
           "tendon_slack_length": 0.0258,
           "pennation": 0.0,
@@ -10351,7 +10367,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.950 cm² times 58.7 N/cm² (saul2015) = 55.8 N (R22c section 5 used 50.8 N/cm², saul2015: 48.3 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 1.490 cm² times 58.7 N/cm² (saul2015) = 87.5 N (R22c section 5 used 50.8 N/cm², saul2015: 75.7 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.95 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.49 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10486,7 +10502,7 @@
       {
         "muscle": {
           "name": "second_palmar_interosseous",
-          "peak_force": 38.155,
+          "peak_force": 59.874,
           "optimal_fibre_length": 0.026,
           "tendon_slack_length": 0.026,
           "pennation": 0.0,
@@ -10538,7 +10554,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.650 cm² times 58.7 N/cm² (saul2015) = 38.2 N (R22c section 5 used 50.8 N/cm², saul2015: 33.0 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 1.020 cm² times 58.7 N/cm² (saul2015) = 59.9 N (R22c section 5 used 50.8 N/cm², saul2015: 51.8 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.65 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.02 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10673,7 +10689,7 @@
       {
         "muscle": {
           "name": "fourth_dorsal_interosseous",
-          "peak_force": 53.417,
+          "peak_force": 83.941,
           "optimal_fibre_length": 0.0258,
           "tendon_slack_length": 0.0258,
           "pennation": 0.0,
@@ -10725,7 +10741,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.910 cm² times 58.7 N/cm² (saul2015) = 53.4 N (R22c section 5 used 50.8 N/cm², saul2015: 46.2 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 1.430 cm² times 58.7 N/cm² (saul2015) = 83.9 N (R22c section 5 used 50.8 N/cm², saul2015: 72.6 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.91 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.43 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -10860,7 +10876,7 @@
       {
         "muscle": {
           "name": "third_palmar_interosseous",
-          "peak_force": 35.807,
+          "peak_force": 56.352,
           "optimal_fibre_length": 0.0236,
           "tendon_slack_length": 0.0236,
           "pennation": 0.0,
@@ -10912,7 +10928,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "jacobson1992",
-              "note": "Cadaver PCSA 0.610 cm² times 58.7 N/cm² (saul2015) = 35.8 N (R22c section 5 used 50.8 N/cm², saul2015: 31.0 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+              "note": "Cadaver PCSA 0.960 cm² times 58.7 N/cm² (saul2015) = 56.4 N (R22c section 5 used 50.8 N/cm², saul2015: 48.8 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.61 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.96 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
             },
             {
               "of": "path",
@@ -11047,7 +11063,7 @@
       {
         "muscle": {
           "name": "lumbrical_1",
-          "peak_force": 6.457,
+          "peak_force": 10.1551,
           "optimal_fibre_length": 0.0554,
           "tendon_slack_length": 0.0554,
           "pennation": 0.0,
@@ -11099,7 +11115,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "wang2014-lumbrical",
-              "note": "Cadaver PCSA 0.110 cm² times 58.7 N/cm² (saul2015) = 6.5 N (R22c section 5 used 50.8 N/cm², saul2015: 5.6 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+              "note": "Cadaver PCSA 0.173 cm² times 58.7 N/cm² (saul2015) = 10.2 N (R22c section 5 used 50.8 N/cm², saul2015: 8.8 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.11 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.173 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
             },
             {
               "of": "path",
@@ -11404,7 +11420,7 @@
       {
         "muscle": {
           "name": "lumbrical_2",
-          "peak_force": 4.696,
+          "peak_force": 7.3962,
           "optimal_fibre_length": 0.0555,
           "tendon_slack_length": 0.0555,
           "pennation": 0.0,
@@ -11456,7 +11472,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "wang2014-lumbrical",
-              "note": "Cadaver PCSA 0.080 cm² times 58.7 N/cm² (saul2015) = 4.7 N (R22c section 5 used 50.8 N/cm², saul2015: 4.1 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+              "note": "Cadaver PCSA 0.126 cm² times 58.7 N/cm² (saul2015) = 7.4 N (R22c section 5 used 50.8 N/cm², saul2015: 6.4 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.08 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.126 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
             },
             {
               "of": "path",
@@ -11761,7 +11777,7 @@
       {
         "muscle": {
           "name": "lumbrical_3",
-          "peak_force": 4.696,
+          "peak_force": 7.3962,
           "optimal_fibre_length": 0.0562,
           "tendon_slack_length": 0.0562,
           "pennation": 0.0,
@@ -11813,7 +11829,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "wang2014-lumbrical",
-              "note": "Cadaver PCSA 0.080 cm² times 58.7 N/cm² (saul2015) = 4.7 N (R22c section 5 used 50.8 N/cm², saul2015: 4.1 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+              "note": "Cadaver PCSA 0.126 cm² times 58.7 N/cm² (saul2015) = 7.4 N (R22c section 5 used 50.8 N/cm², saul2015: 6.4 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.08 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.126 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
             },
             {
               "of": "path",
@@ -12118,7 +12134,7 @@
       {
         "muscle": {
           "name": "lumbrical_4",
-          "peak_force": 3.522,
+          "peak_force": 5.5178,
           "optimal_fibre_length": 0.0501,
           "tendon_slack_length": 0.0501,
           "pennation": 0.0,
@@ -12170,7 +12186,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "wang2014-lumbrical",
-              "note": "Cadaver PCSA 0.060 cm² times 58.7 N/cm² (saul2015) = 3.5 N (R22c section 5 used 50.8 N/cm², saul2015: 3.0 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+              "note": "Cadaver PCSA 0.094 cm² times 58.7 N/cm² (saul2015) = 5.5 N (R22c section 5 used 50.8 N/cm², saul2015: 4.8 N). Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.06 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.094 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
             },
             {
               "of": "path",
@@ -12484,17 +12500,17 @@
             {
               "body": "hand",
               "at": [
-                0.132086746,
-                0.7748093459,
-                0.2352805393
+                0.1354854765,
+                0.7760356122,
+                0.2342264985
               ]
             },
             {
               "body": "little_proximal",
               "at": [
-                0.1447253653,
-                0.7365231327,
-                0.2283218043
+                0.1479342449,
+                0.7382441045,
+                0.2273692037
               ]
             }
           ],
@@ -12514,9 +12530,9 @@
                     -0.1394280709,
                     0.9786815633
                   ],
-                  "radius": 0.002,
+                  "radius": 0.0057,
                   "sense": "negative",
-                  "least_turn": -1.0614070381,
+                  "least_turn": -1.5418550756,
                   "held": true
                 }
               }
@@ -12527,13 +12543,13 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "mirakhorlo2016",
-              "note": "Cadaver PCSA 0.904 cm² times 58.7 N/cm² (saul2015) = 53.1 N (R22c section 5 used 50.8 N/cm², saul2015: 45.9 N). PCSA and fibre length of one donor (mirakhorlo2016, F 87 y; R22c section 5). Its MCP moment arms are taken as a dorsal interosseus's on the ulnar side (judgement; none read). Opponens digiti minimi ends on the fifth metacarpal, which is rigid with the hand in H2, and is left out."
+              "note": "Cadaver PCSA 0.904 cm² times 58.7 N/cm² (saul2015) = 53.1 N (R22c section 5 used 50.8 N/cm², saul2015: 45.9 N). PCSA and fibre length of one donor (mirakhorlo2016, F 87 y; R22c section 5). Hand H2g: the MCP moment arms are derived, n 1, from the same donor's measured line (mirakhorlo2016data, Table 7: the printed origin on the MC3 segment to the printed insertion on the fifth proximal phalanx; R28a section 1.2): 5.70 mm of flexion and 7.46 mm of ulnar deviation about the donor's functional little-MCP axes (Table 3), replacing a dorsal interosseus's 2.0 and 6.77 mm (judgement, before hand H2g). Opponens digiti minimi ends on the fifth metacarpal, which is rigid with the hand in H2, and is left out."
             },
             {
               "of": "path",
               "kind": "derived",
               "source": "mirakhorlo2016",
-              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation -6.77 mm (offset), mcp_flexion 2.00 mm, into the hood over the proximal phalanx: 0.3889 of the tension on as the central slip (pip_flexion -5.69 mm), 0.1350 as the lateral bands past the PIP on its axis and the terminal tendon (dip_flexion -3.91 mm); the rest ends on the proximal phalanx. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation -7.46 mm (offset), mcp_flexion 5.70 mm, into the hood over the proximal phalanx: 0.3889 of the tension on as the central slip (pip_flexion -5.69 mm), 0.1350 as the lateral bands past the PIP on its axis and the terminal tendon (dip_flexion -3.91 mm); the rest ends on the proximal phalanx. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ],
           "parts": [
@@ -12543,9 +12559,9 @@
                 {
                   "body": "little_proximal",
                   "at": [
-                    0.1447253653,
-                    0.7365231327,
-                    0.2283218043
+                    0.1479342449,
+                    0.7382441045,
+                    0.2273692037
                   ]
                 },
                 {
@@ -12598,9 +12614,9 @@
                 {
                   "body": "little_proximal",
                   "at": [
-                    0.1447253653,
-                    0.7365231327,
-                    0.2283218043
+                    0.1479342449,
+                    0.7382441045,
+                    0.2273692037
                   ]
                 },
                 {
@@ -12671,17 +12687,17 @@
             {
               "body": "hand",
               "at": [
-                0.1376903867,
-                0.7755319553,
-                0.2404157068
+                0.1377890686,
+                0.776054682,
+                0.2378081182
               ]
             },
             {
               "body": "little_proximal",
               "at": [
-                0.149869129,
-                0.7383276188,
-                0.2336676836
+                0.1500173631,
+                0.738764887,
+                0.2310467442
               ]
             }
           ],
@@ -12701,9 +12717,9 @@
                     -0.1394280709,
                     0.9786815633
                   ],
-                  "radius": 0.007,
+                  "radius": 0.00752,
                   "sense": "negative",
-                  "least_turn": -1.6642605219,
+                  "least_turn": -1.7082786072,
                   "held": true
                 }
               }
@@ -12714,13 +12730,13 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "mirakhorlo2016",
-              "note": "Cadaver PCSA 0.113 cm² times 58.7 N/cm² (saul2015) = 6.6 N (R22c section 5 used 50.8 N/cm², saul2015: 5.7 N). PCSA and fibre length of one donor (mirakhorlo2016). MCP moment arms taken as a lumbrical's flexion with a small ulnar offset (judgement; none read)."
+              "note": "Cadaver PCSA 0.113 cm² times 58.7 N/cm² (saul2015) = 6.6 N (R22c section 5 used 50.8 N/cm², saul2015: 5.7 N). PCSA and fibre length of one donor (mirakhorlo2016). Hand H2g: the MCP moment arms are derived, n 1, from the same donor's measured line (mirakhorlo2016data, Table 7, its printed origin and insertion read swapped, R28a section 1.1; R28a section 1.2): 7.52 mm of flexion and 3.61 mm of ulnar deviation about the donor's functional little-MCP axes, replacing a lumbrical's 7.0 mm with a 1.0 mm ulnar offset (judgement)."
             },
             {
               "of": "path",
               "kind": "derived",
               "source": "mirakhorlo2016",
-              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation -1.00 mm (offset), mcp_flexion 7.00 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation -3.61 mm (offset), mcp_flexion 7.52 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
         },
@@ -12728,19 +12744,27 @@
       },
       {
         "muscle": {
-          "name": "adductor_pollicis",
-          "peak_force": 234.8,
-          "optimal_fibre_length": 0.0358,
-          "tendon_slack_length": 0.0358,
+          "name": "adductor_pollicis_oblique",
+          "peak_force": 166.121,
+          "optimal_fibre_length": 0.0307,
+          "tendon_slack_length": 0.0307,
           "pennation": 0.0,
           "tendon_strain_at_peak_force": 0.04,
           "points": [
             {
               "body": "hand",
               "at": [
-                0.1374473813,
-                0.7985560298,
-                0.2241067692
+                0.142928169,
+                0.7844682666,
+                0.2501595191
+              ]
+            },
+            {
+              "body": "hand",
+              "at": [
+                0.1580870937,
+                0.7922631719,
+                0.2516640226
               ]
             },
             {
@@ -12768,6 +12792,22 @@
               ]
             },
             {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1066775491,
+                0.7700669395,
+                0.2684586074
+              ]
+            },
+            {
+              "body": "thumb_metacarpal",
+              "at": [
+                0.1446329325,
+                0.7491534961,
+                0.2996929052
+              ]
+            },
+            {
               "body": "thumb_metacarpal",
               "at": [
                 0.1440402906,
@@ -12786,7 +12826,7 @@
           ],
           "wraps": [
             {
-              "after_point": 0,
+              "after_point": 1,
               "body": "hand",
               "surface": {
                 "cylinder": {
@@ -12802,13 +12842,13 @@
                   ],
                   "radius": 0.032,
                   "sense": "negative",
-                  "least_turn": -2.0829214932,
+                  "least_turn": -2.7267344199,
                   "held": true
                 }
               }
             },
             {
-              "after_point": 2,
+              "after_point": 3,
               "body": "thumb_cmc",
               "surface": {
                 "cylinder": {
@@ -12830,7 +12870,7 @@
               }
             },
             {
-              "after_point": 4,
+              "after_point": 7,
               "body": "thumb_metacarpal",
               "surface": {
                 "cylinder": {
@@ -12857,13 +12897,13 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 4.000 cm² times 58.7 N/cm² (saul2015) = 234.8 N (R22c section 5 used 50.8 N/cm², saul2015: 203.2 N). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). From the carpus (or the third metacarpal) over the CMC's two pulleys and the MCP's to the proximal phalanx; fibre length the mean of 30.7 and 40.8 mm; its slip to the extensor hood is left out."
+              "note": "Cadaver PCSA 2.830 cm² times 58.7 N/cm² (saul2015) = 166.1 N (R22c section 5 used 50.8 N/cm², saul2015: 143.8 N). Hand H2g: the oblique head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole adductor, 4.00 (0.80) cm2, shared as mirakhorlo2016's one donor's heads (oblique 129.3 mm2, transverse 53.3 mm2, Table 2: 0.708), 2.83 cm2; fibre length the donor's oblique head, 30.7 mm (measured, n 1; hand H2f used the mean of both heads, 35.8 mm). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's. Its slip to the extensor hood is left out."
             },
             {
               "of": "path",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "From 45 mm before its first joint, held on a pulley at each joint it crosses: cmc_flexion 32.00 mm, cmc_abduction -18.80 mm, mcp_abduction -5.00 mm (offset), mcp_flexion 4.90 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 32.00 mm, cmc_abduction -18.80 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +3.41 mm, internal rotation positive), mcp_abduction -5.00 mm (offset), mcp_flexion 4.90 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 45 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +3.41 mm (internal rotation positive; R28a section 1.2, pairs +2.7 to +4.1). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
         },
@@ -12871,19 +12911,194 @@
       },
       {
         "muscle": {
-          "name": "flexor_pollicis_brevis",
-          "peak_force": 38.742,
-          "optimal_fibre_length": 0.0363,
-          "tendon_slack_length": 0.0363,
+          "name": "adductor_pollicis_transverse",
+          "peak_force": 68.679,
+          "optimal_fibre_length": 0.0408,
+          "tendon_slack_length": 0.0408,
           "pennation": 0.0,
           "tendon_strain_at_peak_force": 0.04,
           "points": [
             {
               "body": "hand",
               "at": [
-                0.1287423266,
-                0.7982035496,
-                0.2432469829
+                0.1435704503,
+                0.760738865,
+                0.2517694785
+              ]
+            },
+            {
+              "body": "hand",
+              "at": [
+                0.1580870937,
+                0.7922631719,
+                0.2516640226
+              ]
+            },
+            {
+              "body": "thumb_cmc",
+              "at": [
+                0.1663429787,
+                0.7897460287,
+                0.2626869239
+              ]
+            },
+            {
+              "body": "thumb_cmc",
+              "at": [
+                0.1298654483,
+                0.7738628199,
+                0.280130156
+              ]
+            },
+            {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.131306841,
+                0.7706540233,
+                0.2873152803
+              ]
+            },
+            {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1066869364,
+                0.7515230166,
+                0.276120253
+              ]
+            },
+            {
+              "body": "thumb_metacarpal",
+              "at": [
+                0.1431255619,
+                0.7473236273,
+                0.2988423176
+              ]
+            },
+            {
+              "body": "thumb_metacarpal",
+              "at": [
+                0.1440402906,
+                0.7646632516,
+                0.3002429755
+              ]
+            },
+            {
+              "body": "thumb_proximal",
+              "at": [
+                0.1456150651,
+                0.7600349817,
+                0.303295095
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 1,
+              "body": "hand",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
+                  ],
+                  "axis": [
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
+                  ],
+                  "radius": 0.032,
+                  "sense": "negative",
+                  "least_turn": -2.7267344199,
+                  "held": true
+                }
+              }
+            },
+            {
+              "after_point": 3,
+              "body": "thumb_cmc",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
+                  ],
+                  "axis": [
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
+                  ],
+                  "radius": 0.0188,
+                  "sense": "positive",
+                  "least_turn": -2.7429180436,
+                  "held": true
+                }
+              }
+            },
+            {
+              "after_point": 7,
+              "body": "thumb_metacarpal",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.1487499311,
+                    0.7672061162,
+                    0.307110517
+                  ],
+                  "axis": [
+                    0.9393409014,
+                    0.3403843809,
+                    -0.0421561869
+                  ],
+                  "radius": 0.0049,
+                  "sense": "negative",
+                  "least_turn": -2.4029364992,
+                  "held": true
+                }
+              }
+            }
+          ],
+          "provenance": [
+            {
+              "of": "peak_force",
+              "kind": "derived",
+              "source": "valerocuevas2003",
+              "note": "Cadaver PCSA 1.170 cm² times 58.7 N/cm² (saul2015) = 68.7 N (R22c section 5 used 50.8 N/cm², saul2015: 59.4 N). Hand H2g: the transverse head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole adductor, 4.00 (0.80) cm2, shared as mirakhorlo2016's one donor's heads (transverse 53.3 of 182.6 mm2, Table 2: 0.292), 1.17 cm2; fibre length the donor's transverse head, 40.8 mm (measured, n 1). Its pennation, 24 deg in the donor, is left out as for every intrinsic muscle (judgement). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's."
+            },
+            {
+              "of": "path",
+              "kind": "derived",
+              "source": "valerocuevas2003",
+              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 32.00 mm, cmc_abduction -18.80 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +5.52 mm, internal rotation positive), mcp_abduction -5.00 mm (offset), mcp_flexion 4.90 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the printed origins (on the MC3 segment, along the third metacarpal) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 45 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +5.52 mm (internal rotation positive; R28a section 1.2, pairs +4.1 to +6.8). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            }
+          ]
+        },
+        "sweep": "thumb_cmc_abduction"
+      },
+      {
+        "muscle": {
+          "name": "flexor_pollicis_brevis_superficial",
+          "peak_force": 21.719,
+          "optimal_fibre_length": 0.0496,
+          "tendon_slack_length": 0.0496,
+          "pennation": 0.0,
+          "tendon_strain_at_peak_force": 0.04,
+          "points": [
+            {
+              "body": "hand",
+              "at": [
+                0.1526196927,
+                0.7773271731,
+                0.2480302126
+              ]
+            },
+            {
+              "body": "hand",
+              "at": [
+                0.1434849783,
+                0.7937086511,
+                0.2629307353
               ]
             },
             {
@@ -12911,6 +13126,22 @@
               ]
             },
             {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1118676635,
+                0.761948222,
+                0.2647907222
+              ]
+            },
+            {
+              "body": "thumb_metacarpal",
+              "at": [
+                0.1603695546,
+                0.7567972816,
+                0.2969130867
+              ]
+            },
+            {
               "body": "thumb_metacarpal",
               "at": [
                 0.1569856466,
@@ -12929,7 +13160,7 @@
           ],
           "wraps": [
             {
-              "after_point": 0,
+              "after_point": 1,
               "body": "hand",
               "surface": {
                 "cylinder": {
@@ -12945,13 +13176,13 @@
                   ],
                   "radius": 0.0135,
                   "sense": "negative",
-                  "least_turn": -1.6943894996,
+                  "least_turn": -2.2686758274,
                   "held": true
                 }
               }
             },
             {
-              "after_point": 2,
+              "after_point": 3,
               "body": "thumb_cmc",
               "surface": {
                 "cylinder": {
@@ -12973,7 +13204,7 @@
               }
             },
             {
-              "after_point": 4,
+              "after_point": 7,
               "body": "thumb_metacarpal",
               "surface": {
                 "cylinder": {
@@ -13000,13 +13231,180 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 0.660 cm² times 58.7 N/cm² (saul2015) = 38.7 N (R22c section 5 used 50.8 N/cm², saul2015: 33.5 N). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). From the carpus (or the third metacarpal) over the CMC's two pulleys and the MCP's to the proximal phalanx; fibre length the mean of 49.6 and 23.0 mm."
+              "note": "Cadaver PCSA 0.370 cm² times 58.7 N/cm² (saul2015) = 21.7 N (R22c section 5 used 50.8 N/cm², saul2015: 18.8 N). Hand H2g: the superficial head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole muscle, 0.66 (0.20) cm2, shared as mirakhorlo2016's one donor's heads (superficial 21.0 of 37.5 mm2, Table 2: 0.56), 0.37 cm2; fibre length the donor's superficial head, 49.6 mm (measured, n 1; hand H2f used the mean of both heads, 36.3 mm). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's."
             },
             {
               "of": "path",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: cmc_flexion 13.50 mm, cmc_abduction 10.50 mm, mcp_abduction 8.70 mm (offset), mcp_flexion 5.30 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 13.50 mm, cmc_abduction 10.50 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +11.10 mm, internal rotation positive), mcp_abduction 8.70 mm (offset), mcp_flexion 5.30 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +11.10 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point printed). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            }
+          ]
+        },
+        "sweep": "thumb_cmc_flexion"
+      },
+      {
+        "muscle": {
+          "name": "flexor_pollicis_brevis_deep",
+          "peak_force": 17.023,
+          "optimal_fibre_length": 0.023,
+          "tendon_slack_length": 0.023,
+          "pennation": 0.0,
+          "tendon_strain_at_peak_force": 0.04,
+          "points": [
+            {
+              "body": "hand",
+              "at": [
+                0.1444742841,
+                0.7886352451,
+                0.2510432403
+              ]
+            },
+            {
+              "body": "hand",
+              "at": [
+                0.1434849783,
+                0.7937086511,
+                0.2629307353
+              ]
+            },
+            {
+              "body": "thumb_cmc",
+              "at": [
+                0.1517408633,
+                0.7911915079,
+                0.2739536366
+              ]
+            },
+            {
+              "body": "thumb_cmc",
+              "at": [
+                0.153825483,
+                0.793599715,
+                0.2841378619
+              ]
+            },
+            {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1552668757,
+                0.7903909184,
+                0.2913229862
+              ]
+            },
+            {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1083896289,
+                0.7732140423,
+                0.2671296593
+              ]
+            },
+            {
+              "body": "thumb_metacarpal",
+              "at": [
+                0.1549994112,
+                0.7523315514,
+                0.2959719916
+              ]
+            },
+            {
+              "body": "thumb_metacarpal",
+              "at": [
+                0.1569856466,
+                0.7690780659,
+                0.2993614012
+              ]
+            },
+            {
+              "body": "thumb_proximal",
+              "at": [
+                0.1587632247,
+                0.7638513942,
+                0.3026540845
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 1,
+              "body": "hand",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
+                  ],
+                  "axis": [
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
+                  ],
+                  "radius": 0.0135,
+                  "sense": "negative",
+                  "least_turn": -2.2686758274,
+                  "held": true
+                }
+              }
+            },
+            {
+              "after_point": 3,
+              "body": "thumb_cmc",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
+                  ],
+                  "axis": [
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
+                  ],
+                  "radius": 0.0105,
+                  "sense": "negative",
+                  "least_turn": -2.472118979,
+                  "held": true
+                }
+              }
+            },
+            {
+              "after_point": 7,
+              "body": "thumb_metacarpal",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.1487499311,
+                    0.7672061162,
+                    0.307110517
+                  ],
+                  "axis": [
+                    0.9393409014,
+                    0.3403843809,
+                    -0.0421561869
+                  ],
+                  "radius": 0.0053,
+                  "sense": "negative",
+                  "least_turn": -2.4631026572,
+                  "held": true
+                }
+              }
+            }
+          ],
+          "provenance": [
+            {
+              "of": "peak_force",
+              "kind": "derived",
+              "source": "valerocuevas2003",
+              "note": "Cadaver PCSA 0.290 cm² times 58.7 N/cm² (saul2015) = 17.0 N (R22c section 5 used 50.8 N/cm², saul2015: 14.7 N). Hand H2g: the deep head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole muscle, 0.66 (0.20) cm2, shared as mirakhorlo2016's one donor's heads (deep 16.5 of 37.5 mm2, Table 2: 0.44), 0.29 cm2; fibre length the donor's deep head, 23.0 mm (measured, n 1). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads; the donor's straight line gives this head -0.1 mm of abduction, R28a); the MCP's are valerocuevas2003's."
+            },
+            {
+              "of": "path",
+              "kind": "derived",
+              "source": "valerocuevas2003",
+              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 13.50 mm, cmc_abduction 10.50 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +7.98 mm, internal rotation positive), mcp_abduction 8.70 mm (offset), mcp_flexion 5.30 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment; the second origin as printed lies 150 mm from every other thumb point, a misprint left out, R28a section 1.1) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +7.98 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
         },
@@ -13024,9 +13422,17 @@
             {
               "body": "hand",
               "at": [
-                0.1093945704,
-                0.8025472108,
-                0.2333282211
+                0.1527881026,
+                0.7914386249,
+                0.2480009938
+              ]
+            },
+            {
+              "body": "hand",
+              "at": [
+                0.1359313435,
+                0.7944563935,
+                0.2687589753
               ]
             },
             {
@@ -13054,6 +13460,22 @@
               ]
             },
             {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1127022733,
+                0.773052116,
+                0.2605994796
+              ]
+            },
+            {
+              "body": "thumb_metacarpal",
+              "at": [
+                0.1604620993,
+                0.7628348214,
+                0.3029939757
+              ]
+            },
+            {
               "body": "thumb_metacarpal",
               "at": [
                 0.1583616301,
@@ -13072,7 +13494,7 @@
           ],
           "wraps": [
             {
-              "after_point": 0,
+              "after_point": 1,
               "body": "hand",
               "surface": {
                 "cylinder": {
@@ -13088,13 +13510,13 @@
                   ],
                   "radius": 0.00393,
                   "sense": "negative",
-                  "least_turn": -0.9785648725,
+                  "least_turn": -1.3471993686,
                   "held": true
                 }
               }
             },
             {
-              "after_point": 2,
+              "after_point": 3,
               "body": "thumb_cmc",
               "surface": {
                 "cylinder": {
@@ -13116,7 +13538,7 @@
               }
             },
             {
-              "after_point": 4,
+              "after_point": 7,
               "body": "thumb_metacarpal",
               "surface": {
                 "cylinder": {
@@ -13143,13 +13565,13 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 0.680 cm² times 58.7 N/cm² (saul2015) = 39.9 N (R22c section 5 used 50.8 N/cm², saul2015: 34.5 N). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). From the carpus (or the third metacarpal) over the CMC's two pulleys and the MCP's to the proximal phalanx."
+              "note": "Cadaver PCSA 0.680 cm² times 58.7 N/cm² (saul2015) = 39.9 N (R22c section 5 used 50.8 N/cm², saul2015: 34.5 N). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). Over the CMC's two pulleys and the MCP's to the proximal phalanx; since hand H2g from its measured origin and along its measured line across the CMC's axial rotation (`measured`)."
             },
             {
               "of": "path",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "From 55 mm before its first joint, held on a pulley at each joint it crosses: cmc_flexion 3.93 mm, cmc_abduction 16.50 mm, mcp_abduction 11.10 mm (offset), mcp_flexion 0.70 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 3.93 mm, cmc_abduction 16.50 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +6.59 mm, internal rotation positive), mcp_abduction 11.10 mm (offset), mcp_flexion 0.70 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the three printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 55 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +6.59 mm (internal rotation positive; R28a section 1.2, pairs +4.7 to +8.6). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
         },
@@ -13167,9 +13589,17 @@
             {
               "body": "hand",
               "at": [
-                0.1282687445,
-                0.79825043,
-                0.2436123898
+                0.1527522237,
+                0.8000512556,
+                0.2497186306
+              ]
+            },
+            {
+              "body": "hand",
+              "at": [
+                0.1430113962,
+                0.7937555315,
+                0.2632961422
               ]
             },
             {
@@ -13197,17 +13627,25 @@
               ]
             },
             {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1139754342,
+                0.7802209643,
+                0.2592268627
+              ]
+            },
+            {
               "body": "thumb_metacarpal",
               "at": [
-                0.1526057226,
-                0.7842150504,
-                0.2931304485
+                0.1467153188,
+                0.7770940241,
+                0.2892930174
               ]
             }
           ],
           "wraps": [
             {
-              "after_point": 0,
+              "after_point": 1,
               "body": "hand",
               "surface": {
                 "cylinder": {
@@ -13223,13 +13661,13 @@
                   ],
                   "radius": 0.0129,
                   "sense": "negative",
-                  "least_turn": -1.6686382337,
+                  "least_turn": -2.2377497556,
                   "held": true
                 }
               }
             },
             {
-              "after_point": 2,
+              "after_point": 3,
               "body": "thumb_cmc",
               "surface": {
                 "cylinder": {
@@ -13256,13 +13694,13 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 1.020 cm² times 58.7 N/cm² (saul2015) = 59.9 N (R22c section 5 used 50.8 N/cm², saul2015: 51.8 N). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). From the carpus (or the third metacarpal) over the CMC's two pulleys to the first metacarpal."
+              "note": "Cadaver PCSA 1.020 cm² times 58.7 N/cm² (saul2015) = 59.9 N (R22c section 5 used 50.8 N/cm², saul2015: 51.8 N). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). Over the CMC's two pulleys to the first metacarpal; since hand H2g from its measured origin to its measured insertion (`measured`)."
             },
             {
               "of": "path",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: cmc_flexion 12.90 mm, cmc_abduction 4.80 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 12.90 mm, cmc_abduction 4.80 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +5.58 mm, internal rotation positive). Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the two printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and of the two printed insertions (on the first metacarpal, their centroid at half its length), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit, and its end a joint's lead past the abduction pulley. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +5.58 mm (internal rotation positive; R28a section 1.2, pairs +4.2 to +6.5). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
         },
@@ -13756,25 +14194,29 @@
           "finger": "index",
           "mcp_flexion": 0.8013853793,
           "pip_flexion": 1.0786134777,
-          "dip_flexion": 0.6688101694
+          "dip_flexion": 0.6688101694,
+          "share": 0.26318
         },
         {
           "finger": "middle",
           "mcp_flexion": 0.9320756337,
           "pip_flexion": 1.0770077748,
-          "dip_flexion": 0.7290589351
+          "dip_flexion": 0.7290589351,
+          "share": 0.36836
         },
         {
           "finger": "ring",
           "mcp_flexion": 0.8341975693,
           "pip_flexion": 1.1088425804,
-          "dip_flexion": 0.5990668125
+          "dip_flexion": 0.5990668125,
+          "share": 0.23784
         },
         {
           "finger": "little",
           "mcp_flexion": 0.7354119336,
           "pip_flexion": 0.824633165,
-          "dip_flexion": 0.6735574649
+          "dip_flexion": 0.6735574649,
+          "share": 0.13062
         }
       ]
     },
@@ -13784,6 +14226,12 @@
         "kind": "derived",
         "source": "shimawaki2019",
         "note": "Measured (shimawaki2019 Table 2, full, CC BY): MCP, PIP and DIP flexion, mean (SD), gripping cylinders 10, 60 and 120 mm across; the thumb was not measured. Derived (hand H2c): the posture on the grasp's 48 mm handle is the means interpolated linearly in the diameter between the 10 and 60 mm cylinders, 0.76 of the way; a curvature law, angle = a + b / (D/2 + t) with t the 6 mm pad, through the 60 and 120 mm means extrapolates every finger's summed flexion to 1.5-5.4 deg less (report hand-h2c.md section 2). No open table on a 48 mm cylinder or a dynamometer was found: lee2016jung's 40 and 60 mm and caumes2019's 48 mm handle are not open or not reported (hand-h2c.md section 2). The default is the mean; the SDs are kept for personalisation. Subjects: 10 Japanese men without hand injury or disease, 21-25 y, height 173.0 (4.4) cm, hand length 185.8 (8.1) mm; power grip with all five digits and the palm on polypropylene cylinders, forearm banded, wrist held neutral by a jig, grip force not reported; X-ray CT, bone models in 3D Slicer, each flexion angle between the base-to-head vectors of the two bones (zero with them in line, as the model's)."
+      },
+      {
+        "of": "grip_shares",
+        "kind": "derived",
+        "source": "kong2005grip",
+        "note": "Measured (kong2005grip Table 4, full; closed text, numbers cited): each finger's share of the summed finger force, per cent, on the 45 and 50 mm cylinders, which bracket the grasp's 48 mm handle. Derived (hand H2f): interpolated linearly in the diameter, 0.6 of the way to 50 mm: index 26.3, middle 36.8, ring 23.8, little 13.1 per cent; the default is the measured mean (no SDs given). The grip law's steering presses each finger with its share of the squeeze (biomech_arm::hand::FingerGrip; the lead's decision), in place of hand H2d's equal pressing depths; within a finger the phalanges close by least change from the measured posture (judgement). The same table's phalanges over all fingers, distal / middle / proximal / metacarpal head, 45.95 / 23.42 / 19.28 / 11.35 per cent at 45 mm and 50.22 / 21.08 / 16.51 / 12.20 at 50 mm, are reported against, not imposed: pressing each phalanx in them was tried and the middle finger's distal pad cannot press its share beyond a squeeze of about 45 N by its own joint (its pad line turns past the handle; hand-h2f.md section 2). Reported, not used (abstracts, other conditions): amis1987 30, 30, 22, 18 per cent on 31-116 mm cylinders, 17 subjects; radhakrishnan1993 31, 33, 22, 14 per cent on 50-110 mm tubes, 20 subjects; talsania1998 25, 35, 26, 15 per cent on a dynamometer, 50 subjects. Subjects: 24 healthy adults, 12 men and 12 women (four per sex and hand-size cell), 20-43 y, mean 26.6 (4.24); maximal isometric power grip held 5 s on aluminium cylinders 25-50 mm across; 16 FlexiForce sensors on a glove, one under each phalanx and each metacarpal head, reading force normal to the handle; thumb and palm not measured; no SDs of the shares given."
       },
       {
         "of": "handle_pad",

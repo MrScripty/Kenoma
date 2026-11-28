@@ -4219,3 +4219,25 @@ preparation = "Fresh-frozen specimens fixed in 10 % formalin for 48-72 h with th
 method_class = ["cadaver muscle architecture"]
 method_detail = "Mass, muscle length, fibre-bundle length from regions across each muscle, pennation; sarcomere length by laser diffraction; fibre length normalised to 2.7 um; PCSA from mass, pennation, density and fibre length."
 basis = "Methods p. 1069 and Table 2 p. 1071 read 2026-11-28 (R26a) in the laboratory PDF through the Internet Archive."
+
+[lieber1992]
+source = "lieber1992"
+tables = ["b_lieber1992_table1_pt_pl_fibre_length"]
+provenance = "primary"
+read = "full"
+n_subjects = "not read"
+n_specimens = "8 for pronator teres, 6 for palmaris longus (Table I)"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not read"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not read"
+side = "not read"
+dominance = "not reported"
+condition = "not read"
+preparation = "Fixed with the elbow at 90 deg, the wrist neutral, the forearm supinated and the fingers free."
+method_class = ["cadaver muscle architecture"]
+method_detail = "Fibre bundles microdissected; sarcomere length by laser diffraction; fibre length normalised to 2.2 um."
+basis = "Table I (p. 791) and text (p. 793) of the scanned laboratory PDF through the Internet Archive, read 2026-11-28 by the R26b research helper; donor sex and age not taken."

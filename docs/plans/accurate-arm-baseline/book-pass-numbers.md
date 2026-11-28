@@ -1603,6 +1603,14 @@ No model number changed and no chapter quotes these values yet. If a chapter on 
   - **girth:** a limb's circumference measured square to its axis;
   - **Kraissl lines:** surgical lines of skin tension that follow the wrinkles.
 
+## From the book lane's new chapters (`reports/book-new-chapters-2026-11-28.md`)
+
+- **Covered, no longer pending:** the chapter items of nerves rounds 1–2 (R18a's "A cable that slides", "Who carries the load?", "Toe regions and thresholds"; the lab "Pin, wrap or slide" as `nerve-bed`), of vessels rounds 2–4 (`arm/vessels.md`, lab `vein-tube-law`), and of joint rounds 15–16 with R24a/R24b (`joints/fitting-to-ct.md`, lab `weighted-fit`). Their numbers are pinned in `crates/biomech_labs/tests/arm_nerves.rs`, `arm_vessels.rs` and `joints_ct_fit.rs`: a change to the nerves, the vessel manifest, the tube law, the joint fit's outputs or the seating file fails there first.
+- **`arm/limits.md`** (the dated chapter of open work) should gain the nerves' and vessels' open items: no waviness, no tunnel pressure, the plexus's bed, the Wright series' conflict, the two lines without a cross-section; the veins' push-back staged; and the fit's open items (the styloid's shape, the radial head against the coronoid, young adults' olecranon data).
+- **Joint round 17** (merged during the lane) is mentioned in `fitting-to-ct.md` only where it changed a "leaves out" item (the olecranon's stop at 4.65° from `jr17/out_olecranon_contact.txt`, the DRUJ contact and axis re-fit). The DRUJ contact itself (its geometry, the 2.49 mm dorsal glide against `matsuki2010`) has no chapter yet.
+- **Glossary:** added 21 nerve terms and the helper's 27 vessel terms to `glossary/arm.md`, and 12 fitting terms to `glossary/joints.md`. "Weighted misfit" is distinct from the joints glossary's existing "Misfit" (a point's distance from a fitted shape).
+- **Lead's notes from the vessels helper:** the brief's atlas 5.35 mm is the manifest's verdict text only (the model's numbers are 5.04 at the measured site, median 5.29); `cappelletti2022`'s registry read level (abstract) disagrees with its notes (full); `vessels-round3.md`'s 2.43 mm, 3.0 % and 8.9 % do not reproduce from the code (2.42 mm, 3.3 %, 9.4 %).
+
 ## From R26a, the forearm fibre lengths (`reports/r26a-forearm-fibre-lengths.md`)
 
 Nine line muscles change optimal fibre length, so their peak forces change. Each number below is re-measured in the report. The first two items are already done in this round's chapters, checked by `arm_part.rs` and `arm_catchup.rs`; the book pass need only read them.
@@ -1633,6 +1641,27 @@ Nine line muscles change optimal fibre length, so their peak forces change. Each
 - **Glossary** (check `glossary/` first):
   - **sarcomere-length normalisation:** scaling a measured fibre to the length it would have at a standard sarcomere length (2.7 µm here), so that fibres fixed at different stretches can be compared.
 
+## From R26b, pronator teres and the forearm's ranges (`reports/r26b-pronator-fibre-range.md`)
+
+Pronator teres's optimal fibre length changes, so its peak force changes. Each number below is re-measured in the report.
+
+- **`arm/anatomy.md`, the path tables:**
+  - pronator teres 287.1 → 234.4 N (humeral head) and 116.7 → 95.3 N (ulnar head);
+  - fibre length 4.9 → 6.0 cm, both heads.
+
+  `arm_part.rs` and `arm_catchup.rs` may quote these, so re-run them after the change.
+- **Wherever the elbow set's fibre lengths are described:** pronator teres now comes from every sarcomere-normalised cadaver series (39 specimens), not from one specimen.
+- **The elbow strength chapter (Frey-Law), if it quotes the model:** flexion at 15° is 31.6 N·m (−1.84 SD), and Holzbaur's men 0.87 of their flexion.
+- **"How far a muscle's fibres can shorten"** (a box beside the fibre-length ranges):
+  - Measured muscles work over 0.81 to 1.17 of their optimal length on average, and never below about 0.38 or above 1.67 in the human data gathered by Burkholder & Lieber (2001).
+  - Two of the model's wrist flexors go further when the elbow and wrist are both fully flexed. No one has yet measured where those two muscles work.
+- **"Why ulnar deviation is weak in the model":**
+  - The tendon of extensor carpi ulnaris turns the hand towards the little finger with a lever of 17–18 mm in the model.
+  - Four sets of measurements put that lever at 23–29 mm.
+  - The study the model is compared with tested the wrist straight, the forearm thumb-up and the fingers free, as the model is tested.
+- **Glossary** (check `glossary/` first):
+  - **operating range:** the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
+
 ## From hand round H2e (`reports/hand-h2e.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -1655,3 +1684,92 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 - **Same chapter or the tissue chapter: the filler's effect** (R14f 3.3's bound, 12 mN·m): the passive moment moved by −4.7 mN·m at 20° and −10.7 mN·m at 50°; the curl's iterations rose by 8 %.
 - **Bursae (if a section is drafted):** the triceps tendon lies 4–7.5 mm off the olecranon tip at 20–45° in the atlas bodies and comes onto it from about 65°; a measured friction for an arm bursa does not exist (synovium on glass 0.042 ± 0.024, `gangi2024`; tendon in pulley 0.016 ± 0.005, `uchiyama2008`).
 - **Glossary** (check first): **tether** (an interface law that carries shear only), **loose areolar tissue**, **subtendinous bursa**.
+## From joint round 18 (the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus; `reports/joint-round18.md`)
+
+No chapter quotes a number this round moved, except as below. For the book pass:
+
+- **`joints/fitting-to-ct.md`, "What this model leaves out", the distal radio-ulnar item.** Add what round 18 found:
+  - CT bone surfaces read joint spaces 0.4–0.9 mm short of the cartilage between them. On nine MULTIS cadaver elbows the humeroulnar joint reads 1.50 ± 0.23 mm at half-maximum edges, against about 2.3 mm of measured cartilage. The reading moves 0.8 mm between 200 and 400 HU.
+  - So the three wrists' 0.12–0.28 mm radio-ulnar space is a closest point on biased surfaces. It is no longer what the seat is fitted to.
+  - Fitted instead against the joint's 1.28 mm of cartilage, the atlas bones cannot be seated without turning the forearm's axis volar of the head (matsuki2010 −4 SD). The contact's clearance (2.23 mm) now stands for that shape mismatch.
+  - li2026druj's 1.3 mm is a coronal point distance (0–4.5 mm), not the space the cartilage fills.
+- **The same chapter, "Straightening the elbow".** The geometry is unchanged (bone meets bone 4.65° beyond straight). With the anterior capsule now in the default elbow, the contact first carries force at 3.6° beyond straight in the model's force scan (`real_elbow_round17`; 5.2° before).
+- **A possible lab or chapter paragraph, "Why the elbow hyperextends too easily".**
+  - Ten relaxed men need 3.7, 7.1 and 12.2 N·m to push the elbow 5, 10 and 15° beyond straight (Chen 1986).
+  - The model's bones, capsule and ligaments give 0, 0.13 and 0.77 N·m.
+  - What is missing is the stretched flexors' passive pull, which the elbow's balance does not yet carry.
+- **Glossary** (check `glossary/` first):
+  - **partial-volume effect:** a CT voxel that straddles two tissues reads an intensity between them, so a thin gap between bones reads brighter, and narrower, than it is;
+  - **half-maximum edge:** where the intensity is halfway between a bone's peak and the gap's minimum, the usual estimate of a blurred surface.
+
+## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
+
+- **`appendix/data.md`:** add the committed bone meshes, `models/imaging/multis-invitro/bones/`: 27 PLY files, the humerus, ulna and radius of the nine MULTIS in vitro donors. They are derived from MULTIS (Cleveland Clinic Foundation), CC BY 4.0, with the credit and funding line of `multis-simtk`. The changes made: segmented, smoothed and resampled.
+- **`joints/fitting-to-ct.md`:** the radial styloid beyond the rim is 7.92 ± 1.79 mm on whole bones (n 9), against R24b's 7.23. Ulna − radius is 17.40 ± 2.48 mm, against 18.05. R24b's wrist slabs of donors 005 and 006 cut the styloid off. Quote the new numbers where the chapter quotes R24b's, once the lead takes them into the joint fit.
+- **A section on the pipeline**, for a later chapter on our own meshes. It could cover:
+  - the seeded watershed (why a threshold fails on osteopenic ends);
+  - volume-keeping smoothing;
+  - edge length as the decimation rule;
+  - the ISB frames;
+  - why the hand's distal carpal row is not resolved at 0.6 mm slices.
+- **Glossary** (check `glossary/` first):
+  - **watershed:** a segmentation that floods an image from seed points in order of intensity; regions meet along the darkest surfaces between them;
+  - **marching cubes:** a method that turns a voxel field into a triangle surface at a chosen level;
+  - **Euler characteristic:** vertices − edges + faces; 2 for a closed surface with no handles;
+  - **GH (glenohumeral rotation centre):** the humeral head's centre, here a fitted sphere's.
+
+## From hand round H2f (`reports/hand-h2f.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"How a hand shares a grip"** (new):
+  - In a full power grip on a handle about 5 cm across, the middle finger pushes most (about 37 %), then the index (26 %), the ring (24 %) and the little finger (13 %) (Kong & Lowe 2005, 24 adults).
+  - About half the fingers' force is under the fingertips' segments.
+  - The model's staged hand now presses each finger in these shares; before, it pressed every finger segment equally far, which gave the little finger a quarter of the grip.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - The small hand muscles between the bones (interossei) and the lumbricals are now sized from living adults through the first dorsal interosseous's measured ratio, about 1.6 times their cadaver size. Forearm muscles are about 1.9 times larger in living young adults than in the elderly cadavers measured.
+  - Pushing the index fingertip towards the middle finger is still weak: now the long extensors, not the interossei, run out first.
+- **"What the thumb still lacks"** (new, short):
+  - The thumb's base turns about its own long axis as it opposes. No open study has measured how far each thumb muscle's line passes from that axis, so the model's thumb cannot yet pinch.
+- **Glossary** (check `glossary/` first):
+  - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
+
+## From hand round H2g (`reports/hand-h2g.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"What the thumb still lacks"** (replace H2f's text):
+  - The short thumb muscles now run where one dissected hand shows them (one woman of 87, Mirakhorlo 2016), and every one of them turns the thumb's metacarpal towards the fingers, as anatomy books say. Before, four of them turned it the other way.
+  - The staged thumb still cannot pinch: pushed at its middle joint it holds 1 to 17 N, where people hold 26 to 105 N. Its base, not the long flexor, is what gives way.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - Studies of index-finger sideways strength disagree by about two times. The two that hold the hand still, as the model does, average 27 N (75 people); the model gives 22 N, within their spread. A third study, where people hold the meter themselves, measures about 38 N.
+- **Glossary** (check `glossary/` first):
+  - **pinch gauge:** a small meter squeezed between the thumb and a finger; its flat jaws push back square to their faces.
+
+## From joint round 19 (CT joint spaces corrected for their bias, passive muscle tension in the elbow's balance; `reports/joint-round19.md`)
+
+No chapter quotes a number this round moved: the defaults are unchanged. For the book pass:
+
+- **`joints/fitting-to-ct.md`, the CT spaces.** Add what round 19 found:
+  - Corrected for the CT surfaces' bias, measured on the same surfaces against the cartilage on both sides (Moore 2011's micro-CT carpal layers), every narrow carpal joint should be about 1 mm wider than the CT reads. That is 1.4–1.7 mm against 0.2–0.8 mm.
+  - The atlas carpus can open that far only by moving its bones up to 4.5 mm. That is still the owner's decision.
+  - The atlas carpals are 0.88 of the CT carpals' volume, about what CT edges 0.3 mm outside the bone would read.
+- **A possible lab or chapter paragraph, "Why the elbow hyperextends too easily" (round 18's item), now answered.**
+  - With the relaxed muscles' passive pull in the balance, the model needs 2.5, 3.8 and 6.1 N·m to push the elbow 5, 10 and 15° beyond straight. Ten relaxed men need 3.7, 7.1 and 12.2 (Chen 1986).
+  - Weightless and relaxed, the model's elbow rests at 73° of flexion, as living elbows do (Wiegner & Watts: 73 ± 10°).
+  - But about that rest it is 2.8 times as stiff as theirs, because every muscle on the 0.6-strain passive curve pulls 10–80 N in mid-range.
+  - The option is `RelaxedMuscles::Passive`; it is not yet the default.
+- **Glossary** (check `glossary/` first):
+  - **neutral body posture:** the posture a relaxed body takes without gravity (NASA: the elbow about 122° between upper arm and forearm);
+  - **passive stiffness:** the change of a relaxed joint's resisting moment per radian of rotation.
+
+## From carpus round 4 (`reports/carpus-round4.md`)
+
+ECU's held point on the ulna moved into its groove; several ECU numbers in chapters were already stale before this round (carpus round 3 held it over the triquetrum).
+
+- **`muscle/whole-arm-1d.md`, "Leverage at the wrist" and exercise 8:** all twelve of Garland's moment arms are within 2 SD (since carpus round 3). ECU now extends the wrist with 5.3 mm at the neutral forearm (measured 4.0, SD 0.9) and tilts it towards the little finger with 20.2 mm (measured 23.7, SD 3.3), averaged over the sweep. The text's 2.1 mm flexing, 25.2 mm and the sign change with the forearm turned describe the model before carpus round 3; re-read the lab's values.
+- **`muscle/retinacula.md`, "Tendons that stay free":** ECU is no longer free: it is held on the ulna in its groove where its subsheath ends (Shoap 2024; the groove's place from Nemeth 2015) and over the triquetrum by the retinaculum (Omokawa 2021). The 12.2 / 24.2 mm comparison is out of date.
+- **`arm/anatomy.md`, exercises 3 and 7:** ECU's elbow moment arm at 90° is now 4.2 mm (was 3.9); re-read the lab's ECU values at 20° of the elbow and at the wrist (2.390 / −5.253 mm are older than carpus round 3).
+- **New, short, for the wrist section ("Why the ulnar extensor's leverage changes as the forearm turns"):** the tendon lies in a groove on the back of the ulnar head beside the styloid, held by its own sheath, and the ulna does not turn with the hand. Measured in cadaver arms, its sideways leverage is larger with the palm down (28 mm) than with it up (21 mm) (Loren 1996); in the model it is the other way round (16.5 against 19.4 mm), a disagreement the model has not yet fixed.
+- **Glossary** (check `glossary/` first): **subsheath:** the tendon's own fibrous tunnel under the extensor retinaculum, fixed to the ulna; **fibro-osseous groove:** a groove in bone roofed by fibrous tissue that holds a tendon.
+- **`muscle/whole-arm-1d.md`, the held kilogram's quotes** (`atlas_shoulder.rs`, re-pinned): rigid tendons 0.39° largest stray, 0.06° at the end, fibre work 8.85 J, gained 7.99 J (were 0.41°, 0.05°, 8.88, 8.01), clavicular deltoid 0.51; stretching tendons 9.31 and 8.44 J (were 9.32, 8.45). The slack-length reckoning's run now ends 11.6° off in wrist deviation (was 12.5°, strayed 15.0°).

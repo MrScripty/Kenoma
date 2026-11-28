@@ -12,6 +12,7 @@ mod newton_balance;
 mod real_elbow;
 mod six_freedoms;
 mod surface_fit;
+mod weighted_fit;
 
 use crate::{Lab, LabError};
 
@@ -30,6 +31,8 @@ pub(crate) const NAMES: &[&str] = &[
     "joint-balance",
     // Stage 4: the real elbow.
     "real-elbow",
+    // Fitting bones to CT scans.
+    "weighted-fit",
 ];
 
 fn boxed<L: Lab + 'static>(lab: Result<L, LabError>) -> Option<Result<Box<dyn Lab>, LabError>> {
@@ -46,6 +49,7 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "newton-balance" => boxed(newton_balance::NewtonBalanceLab::new()),
         "joint-balance" => boxed(joint_balance::JointBalanceLab::new()),
         "real-elbow" => boxed(real_elbow::RealElbowLab::new()),
+        "weighted-fit" => boxed(Ok(weighted_fit::WeightedFitLab::new())),
         _ => None,
     }
 }

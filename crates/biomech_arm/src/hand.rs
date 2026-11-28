@@ -59,8 +59,8 @@ use crate::{Arm, ArmError};
 
 pub mod handle;
 pub use handle::{
-    grip_pose, held_in_hand, FingerGrip, Handle, HandleContacts, HeldInHand, PhalanxContact,
-    CONTACT_REACH,
+    contact_shares, grip_pose, held_in_hand, FingerGrip, Handle, HandleContacts, HeldInHand,
+    PhalanxContact, CONTACT_REACH,
 };
 
 /// The four fingers, from the radial side.
@@ -131,6 +131,13 @@ pub struct GripFinger {
     pub mcp_flexion: f64,
     pub pip_flexion: f64,
     pub dip_flexion: f64,
+    /// Its measured share of the four fingers' summed normal force on the
+    /// handle in a maximal power grip (hand H2f; interpolated to the
+    /// handle's diameter by the builder), which the grip law's steering
+    /// presses it with ([`handle::FingerGrip`]). `None`: equal depths at
+    /// every contact, as before hand H2f.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub share: Option<f64>,
 }
 
 /// One long tendon to a digit: a muscle of the arm, or a share of one.

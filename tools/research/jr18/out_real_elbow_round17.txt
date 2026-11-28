@@ -1,0 +1,107 @@
+    Finished `measure` profile [optimized + debuginfo] target(s) in 0.14s
+     Running tests/real_elbow_round17.rs (target/measure/deps/real_elbow_round17-d53142d40783cb97)
+
+running 5 tests
+muscle | rotation (deg) | tension (N) | DRUJ contact force (N) | share (%)
+rotation (deg) | DRUJ slides dorsal, across (mm) | contact force (N), area (mm2), peak (MPa) | centre from the notch's middle along the dorsal slide (mm)
+held flexion (deg) | stop force (N) | moment about the trochlea's axis (N·m) | area (mm2)
+ -85.0 | +0.048 -0.032 | 0.00 0.0 0.00 | -
+biceps | -45 | 20 | 0.00 | 0.0
+ +2.0 | 0.00 | +0.000 | 0.0
+ -80.0 | +0.045 -0.028 | 0.00 0.0 0.00 | -
+biceps | -45 | 40 | 0.00 | 0.0
+ -75.0 | +0.043 -0.025 | 0.00 0.0 0.00 | -
+ +0.0 | 0.00 | +0.000 | 0.0
+the head on the notch: +1.15 mm in supination, +3.67 in pronation; dorsal travel 2.52 mm (matsuki2010 3.9 ± 1.5)
+test the_ulnar_head_glides_dorsally_in_its_notch_as_the_forearm_pronates ... ok
+ -70.0 | +0.039 -0.022 | 0.00 0.0 0.00 | -
+biceps | -45 | 80 | 0.00 | 0.0
+ -0.8 | 0.00 | +0.000 | 0.0
+ -65.0 | +0.035 -0.019 | 0.00 0.0 0.00 | -
+biceps | +0 | 20 | 0.00 | 0.0
+ -60.0 | +0.031 -0.016 | 0.00 0.0 0.00 | -
+ -1.5 | 0.00 | +0.000 | 0.0
+ -55.0 | +0.027 -0.012 | 0.00 0.0 0.00 | -
+biceps | +0 | 40 | 0.00 | 0.0
+ -50.0 | +0.023 -0.010 | 0.00 0.0 0.00 | -
+ -45.0 | +0.019 -0.007 | 0.00 0.0 0.00 | -
+biceps | +0 | 80 | 0.00 | 0.0
+ -40.0 | +0.015 -0.005 | 0.00 0.0 0.00 | -
+ -35.0 | +0.010 -0.003 | 0.00 0.0 0.00 | -
+biceps | +45 | 20 | 0.00 | 0.0
+ -30.0 | +0.006 -0.002 | 0.00 0.0 0.00 | -
+ -25.0 | +0.002 -0.001 | 0.00 0.0 0.00 | -
+biceps | +45 | 40 | 0.00 | 0.0
+ -2.0 | 0.00 | +0.000 | 0.1
+biceps | +45 | 80 | 0.00 | 0.0
+pronator teres | -45 | 20 | 0.00 | 0.0
+pronator teres | -45 | 40 | 0.28 | 0.7
+ -20.0 | +0.000 -0.000 | 0.00 0.0 0.00 | -
+pronator teres | -45 | 80 | 1.69 | 2.1
+ -15.0 | -0.002 -0.000 | 0.01 0.2 0.05 | -0.51
+ -10.0 | -0.002 -0.000 | 0.01 0.7 0.03 | -0.33
+pronator teres | +0 | 20 | 0.58 | 2.9
+  -5.0 | +0.001 -0.000 | 0.00 0.0 0.00 | -
+  +0.0 | +0.001 -0.000 | 0.00 0.0 0.00 | -
+pronator teres | +0 | 40 | 0.81 | 2.0
+  +5.0 | +0.009 -0.004 | 0.00 0.0 0.00 | -
+pronator teres | +0 | 80 | 0.85 | 1.1
+ +10.0 | +0.019 -0.008 | 0.00 0.0 0.00 | -
+pronator teres | +45 | 20 | 0.00 | 0.0
+ +15.0 | +0.020 -0.010 | 0.00 0.0 0.00 | -
+pronator teres | +45 | 40 | 0.00 | 0.0
+ +20.0 | +0.014 -0.010 | 0.00 0.0 0.00 | -
+ +25.0 | +0.003 -0.008 | 0.00 0.0 0.00 | -
+ -3.0 | 0.00 | +0.000 | 0.1
+ +30.0 | -0.012 -0.005 | 0.00 0.0 0.00 | -
+pronator teres | +45 | 80 | 0.00 | 0.0
+ +35.0 | -0.030 +0.000 | 0.00 0.0 0.00 | -
+ -4.0 | 0.06 | +0.001 | 0.3
+supinator | -45 | 20 | 1.52 | 7.6
+ +40.0 | -0.048 +0.005 | 0.00 0.0 0.00 | -
+ +45.0 | -0.067 +0.008 | 0.00 0.0 0.00 | -
+ -5.0 | 0.39 | +0.005 | 1.4
+supinator | -45 | 40 | 4.67 | 11.7
+ +50.0 | -0.084 +0.011 | 0.00 0.0 0.00 | -
+ -6.0 | 1.06 | +0.015 | 2.1
+extending moment (N·m) | flexion reached with the stop / without (deg)
+ +55.0 | -0.072 +0.006 | 0.00 0.0 0.00 | -
+supinator | -45 | 80 | 10.97 | 13.7
+ +60.0 | -0.055 -0.003 | 0.00 0.0 0.00 | -
+ +65.0 | -0.040 -0.010 | 0.00 0.0 0.00 | -
+supinator | +0 | 20 | 2.76 | 13.8
+ +70.0 | -0.030 -0.015 | 0.00 0.0 0.00 | -
+ +75.0 | -0.025 -0.018 | 0.00 0.0 0.00 | -
+ +76.9 | -0.025 -0.019 | 0.00 0.0 0.00 | -
+test druj_contact_through_rotation ... ok
+supinator | +0 | 40 | 5.73 | 14.3
+supinator | +0 | 80 | 11.21 | 14.0
+supinator | +45 | 20 | 0.00 | 0.0
+supinator | +45 | 40 | 0.00 | 0.0
+supinator | +45 | 80 | 1.86 | 2.3
+pronator quadratus | -45 | 20 | 8.97 | 44.9
+pronator quadratus | -45 | 40 | 20.30 | 50.7
+pronator quadratus | -45 | 80 | 43.91 | 54.9
+pronator quadratus | +0 | 20 | 12.46 | 62.3
+pronator quadratus | +0 | 40 | 25.52 | 63.8
+pronator quadratus | +0 | 80 | 51.51 | 64.4
+pronator quadratus | +45 | 20 | 3.71 | 18.6
+pronator quadratus | +45 | 40 | 14.26 | 35.6
+pronator quadratus | +45 | 80 | 35.93 | 44.9
+test druj_contact_under_one_rotator ... ok
+0.5 | -12.47 / no balance
+Error: Statics(NotConverged { iterations: 400, imbalance: 1.9902547986189232e-9 })
+test the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight ... FAILED
+1.0 | -15.72 / no balance
+2.0 | -19.41 / no balance
+5.0 | no balance / no balance
+test olecranon_stop_in_hyperextension ... ok
+
+failures:
+
+failures:
+    the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.89s
+
+error: test failed, to rerun pass `-p biomech_arm --test real_elbow_round17`

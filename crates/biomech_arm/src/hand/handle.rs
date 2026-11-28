@@ -31,13 +31,15 @@
 //! times its normal force.
 //!
 //! [`FingerGrip`] is the grip law's steering on the phalanges (hand H2d,
-//! R22c section 7 step 7): the finger joints' angles at which every contact
-//! presses equally far into the handle, so that the contacts together push
-//! with the squeeze the law plans, which the controller is given as the
-//! fingers' target in place of H1's one grasp angle. [`held_in_hand`] puts
-//! an object in that handle: carried half at the palm and half shared among
-//! the phalanges that touch it (as H1 carries it half at the palm and half
-//! at the fingers' contact), with the contacts added to the model.
+//! R22c section 7 step 7): the finger joints' angles at which the contacts
+//! together push with the squeeze the law plans, each finger with its
+//! measured share of it (hand H2f, `kong2005grip`; every contact equally
+//! far before), which the controller is given as the fingers' target in
+//! place of H1's one grasp angle. [`held_in_hand`] puts an object in that
+//! handle: carried half at the palm and half shared among the phalanges
+//! that touch it (as H1 carries it half at the palm and half at the
+//! fingers' contact; since hand H2f in the fingers' shares), with the
+//! contacts added to the model.
 
 use std::sync::Arc;
 
@@ -677,23 +679,132 @@ impl ForceElement for HandleContacts {
     }
 }
 
+/// Each contact's finger, among [`FINGERS`].
+fn finger_of(body: &str) -> Result<&'static str, ArmError> {
+    FINGERS
+        .iter()
+        .copied()
+        .find(|finger| chain(finger).iter().any(|(name, _)| name == body))
+        .ok_or_else(|| invalid(format!("{body} is not a finger phalanx")))
+}
+
+/// Each finger's measured share of a power grip (hand H2f; the hand
+/// definition's grip posture, `share`, from `kong2005grip`), renormalised
+/// over the fingers that touch the handle: `(finger, share)` in the order
+/// of [`FINGERS`]. `None` when the definition has no shares.
+fn finger_shares(
+    arm: &Arm,
+    contacts: &HandleContacts,
+) -> Result<Option<Vec<(&'static str, f64)>>, ArmError> {
+    let Some(fingers) = arm
+        .definition
+        .hand
+        .as_ref()
+        .and_then(|hand| hand.grip_posture.as_ref())
+        .map(|posture| posture.fingers.as_slice())
+    else {
+        return Ok(None);
+    };
+    if fingers.is_empty() || fingers.iter().any(|f| f.share.is_none()) {
+        return Ok(None);
+    }
+    let touching: Vec<&str> = contacts
+        .points()
+        .iter()
+        .map(|(body, _, _)| finger_of(body))
+        .collect::<Result<_, _>>()?;
+    let mut out = Vec::new();
+    for finger in FINGERS {
+        if touching.contains(&finger) {
+            let share = fingers
+                .iter()
+                .find(|f| f.finger == finger)
+                .and_then(|f| f.share)
+                .ok_or_else(|| invalid(format!("no grip share for the {finger} finger")))?;
+            out.push((finger, share));
+        }
+    }
+    let total: f64 = out.iter().map(|(_, s)| s).sum();
+    if total <= 0.0 {
+        return Err(invalid("the grip shares sum to nothing"));
+    }
+    Ok(Some(out.into_iter().map(|(f, s)| (f, s / total)).collect()))
+}
+
+/// Each contact's share of the fingers' squeeze (hand H2f), summing to 1:
+/// its finger's measured share ([`finger_shares`]) split equally among the
+/// finger's phalanges that touch (judgement: the measured phalanx shares are
+/// pooled over the fingers, see [`FingerGrip`]); equal shares when the
+/// definition has none. [`held_in_hand`] shares the object's finger half so.
+pub fn contact_shares(arm: &Arm, contacts: &HandleContacts) -> Result<Vec<f64>, ArmError> {
+    let count = contacts.points().len();
+    let Some(shares) = finger_shares(arm, contacts)? else {
+        return Ok(vec![1.0 / count as f64; count]);
+    };
+    let fingers: Vec<&str> = contacts
+        .points()
+        .iter()
+        .map(|(body, _, _)| finger_of(body))
+        .collect::<Result<_, _>>()?;
+    fingers
+        .iter()
+        .map(|finger| {
+            let share = shares
+                .iter()
+                .find(|(f, _)| f == finger)
+                .map(|(_, s)| *s)
+                .ok_or_else(|| invalid(format!("no grip share for the {finger} finger")))?;
+            let on = fingers.iter().filter(|f| *f == finger).count() as f64;
+            Ok(share / on)
+        })
+        .collect()
+}
+
 /// The grip law's steering on the phalanges (hand H2d; see the module's
 /// notes): the flexion of each touching phalanx's own joint (the MCP, PIP or
-/// DIP) at which every contact presses into the handle by the same depth,
-/// all the other coordinates as in the grip posture. With the contacts'
-/// equal stiffness the squeeze, their summed normal force, is then the
-/// hand's stiffness times that depth. The angles are found by Newton's
-/// method at no depth and at 1 mm, and the squeeze is steered linearly
-/// between (the contacts' geometry is nearly linear over the millimetres a
-/// squeeze presses in).
+/// DIP), all the other coordinates as in the grip posture, at which the
+/// contacts together push with the squeeze the law plans.
+///
+/// Since hand H2f each finger pushes with its measured share of the squeeze
+/// (`kong2005grip`, [`finger_shares`]; the lead's decision), where hand H2d
+/// pressed every contact equally far, which gave the little finger a quarter
+/// of the squeeze against a measured eighth. Within a finger the phalanges
+/// close by least change from the pose before (judgement), so the finger's
+/// force falls on its phalanges as its geometry gives. Pressing each phalanx
+/// in the same table's phalanx shares (pooled over the fingers) was tried:
+/// the middle finger's distal pad cannot press its share beyond a squeeze of
+/// about 45 N by its own joint, its pad line turning past the handle. With
+/// no shares in the definition, every contact presses equally far.
+///
+/// From the pose in which every contact just touches, the angles are found
+/// by Newton's method on a table of squeezes ([`SQUEEZE_STEP`] apart up to
+/// [`SQUEEZE_TABLE`]), each from the last, and steered between by cubic
+/// Hermite interpolation, so that the angles, their rates and their
+/// accelerations are continuous. Hand H2d's straight line through no depth
+/// and 1 mm missed the 8.5 kg curl's 155 N by a fifth.
 #[derive(Clone, Debug)]
 pub struct FingerGrip {
     coordinates: Vec<usize>,
-    /// The angles at which every contact just touches, and their change per
-    /// newton of squeeze.
-    touching: Vec<f64>,
-    per_newton: Vec<f64>,
+    /// Each contact's finger's share of the squeeze over its touching
+    /// phalanges ([`contact_shares`]).
+    shares: Vec<f64>,
+    /// The steered angles at squeezes `SQUEEZE_STEP` apart from none, and
+    /// their slopes (radians per newton) there.
+    angles: Vec<Vec<f64>>,
+    slopes: Vec<Vec<f64>>,
 }
+
+/// The spacing of [`FingerGrip`]'s table of squeezes, newtons.
+pub const SQUEEZE_STEP: f64 = 10.0;
+/// The largest squeeze in [`FingerGrip`]'s table, newtons (beyond it the
+/// last interval's cubic is extended): the curl's planned squeeze reaches
+/// about 160 N, and the fingers can hold about 300 N.
+pub const SQUEEZE_TABLE: f64 = 300.0;
+
+/// How closely [`FingerGrip`]'s table meets its targets: a contact's depth,
+/// metres, and a finger's force, newtons.
+const DEPTH_TOLERANCE: f64 = 1e-9;
+const FORCE_TOLERANCE: f64 = 1e-4;
 
 impl FingerGrip {
     /// The steering for `contacts` on `arm`, from the grip posture `q`.
@@ -714,66 +825,173 @@ impl FingerGrip {
             }
             coordinates.push(index);
         }
-        let solve = |depth: f64| -> Result<DVector<f64>, ArmError> {
-            let mut pose = q.clone();
-            let n = coordinates.len();
-            for _ in 0..50 {
-                let miss: Vec<f64> = contacts
-                    .depths(arm, &pose)?
+        let shares = contact_shares(arm, contacts)?;
+        let fingers: Vec<&str> = contacts
+            .points()
+            .iter()
+            .map(|(body, _, _)| finger_of(body))
+            .collect::<Result<_, _>>()?;
+        let n = coordinates.len();
+        let each = contacts.stiffness_each();
+        // The residuals at `pose` for a squeeze: each contact's depth less
+        // its share's, with no finger shares; each finger's force less its
+        // share's otherwise (`None`: the contacts just touching).
+        let groups = finger_shares(arm, contacts)?;
+        let residual = |pose: &DVector<f64>, squeeze: Option<f64>| -> Result<Vec<f64>, ArmError> {
+            let depths = contacts.depths(arm, pose)?;
+            Ok(match (&groups, squeeze) {
+                (Some(groups), Some(squeeze)) => groups
                     .iter()
-                    .map(|d| d - depth)
-                    .collect();
-                if miss.iter().all(|m| m.abs() < 1e-10) {
-                    break;
+                    .map(|(finger, share)| {
+                        let pushed: f64 = depths
+                            .iter()
+                            .zip(&fingers)
+                            .filter(|(_, f)| *f == finger)
+                            .map(|(d, _)| each * d.max(0.0))
+                            .sum();
+                        pushed - share * squeeze
+                    })
+                    .collect(),
+                (_, squeeze) => {
+                    let squeeze = squeeze.unwrap_or(0.0);
+                    depths
+                        .iter()
+                        .zip(&shares)
+                        .map(|(d, s)| d - s * squeeze / each)
+                        .collect()
+                }
+            })
+        };
+        // Newton's method, least change where the residuals are fewer than
+        // the coordinates (the minimum-norm step).
+        let solve = |from: &DVector<f64>, squeeze: Option<f64>| -> Result<DVector<f64>, ArmError> {
+            let tolerance = match (&groups, squeeze) {
+                (Some(_), Some(_)) => FORCE_TOLERANCE,
+                _ => DEPTH_TOLERANCE,
+            };
+            let mut pose = from.clone();
+            let mut worst = f64::INFINITY;
+            for _ in 0..50 {
+                let miss = residual(&pose, squeeze)?;
+                worst = miss.iter().fold(0.0, |w: f64, m| w.max(m.abs()));
+                if worst < tolerance {
+                    return Ok(pose);
                 }
                 let h = 1e-7;
-                let mut jac = DMatrix::zeros(n, n);
+                let mut jac = DMatrix::zeros(miss.len(), n);
                 for (k, &c) in coordinates.iter().enumerate() {
                     let mut moved = pose.clone();
                     moved[c] += h;
-                    for (i, d) in contacts.depths(arm, &moved)?.iter().enumerate() {
-                        jac[(i, k)] = (d - depth - miss[i]) / h;
+                    for (i, r) in residual(&moved, squeeze)?.iter().enumerate() {
+                        jac[(i, k)] = (r - miss[i]) / h;
                     }
                 }
-                let step = jac
-                    .lu()
-                    .solve(&(-DVector::from_vec(miss)))
-                    .ok_or_else(|| invalid("the fingers cannot press the handle evenly"))?;
+                let wanted = -DVector::from_vec(miss);
+                let step = if jac.nrows() == n {
+                    jac.lu().solve(&wanted)
+                } else {
+                    (&jac * jac.transpose())
+                        .lu()
+                        .solve(&wanted)
+                        .map(|y| jac.transpose() * y)
+                }
+                .ok_or_else(|| invalid("the fingers cannot press the handle as shared"))?;
                 for (k, &c) in coordinates.iter().enumerate() {
                     pose[c] += step[k];
                 }
             }
-            Ok(pose)
+            Err(invalid(format!(
+                "the fingers' pressing did not converge ({worst:.3e} off)"
+            )))
         };
-        const PRESSED: f64 = 1e-3;
-        let (touch, pressed) = (solve(0.0)?, solve(PRESSED)?);
-        let squeeze = contacts.stiffness() * PRESSED;
+        let nodes = (SQUEEZE_TABLE / SQUEEZE_STEP).round() as usize;
+        let mut angles = Vec::with_capacity(nodes + 1);
+        let mut pose = solve(q, None)?;
+        angles.push(coordinates.iter().map(|&c| pose[c]).collect::<Vec<f64>>());
+        for k in 1..=nodes {
+            let squeeze = k as f64 * SQUEEZE_STEP;
+            pose = solve(&pose, Some(squeeze))
+                .map_err(|error| invalid(format!("at a squeeze of {squeeze:.0} N: {error}")))?;
+            angles.push(coordinates.iter().map(|&c| pose[c]).collect::<Vec<f64>>());
+        }
+        // Slopes by central differences (one-sided at the ends).
+        let slopes = (0..=nodes)
+            .map(|k| {
+                let (a, b) = (k.saturating_sub(1), (k + 1).min(nodes));
+                (0..n)
+                    .map(|i| (angles[b][i] - angles[a][i]) / ((b - a) as f64 * SQUEEZE_STEP))
+                    .collect()
+            })
+            .collect();
         Ok(Self {
-            touching: coordinates.iter().map(|&c| touch[c]).collect(),
-            per_newton: coordinates
-                .iter()
-                .map(|&c| (pressed[c] - touch[c]) / squeeze)
-                .collect(),
             coordinates,
+            shares,
+            angles,
+            slopes,
         })
     }
 
-    /// The steered coordinates, the angles at which the contacts just
-    /// touch and their change per newton of squeeze.
-    pub fn steered(&self) -> impl Iterator<Item = (usize, f64, f64)> + '_ {
-        self.coordinates
-            .iter()
-            .zip(&self.touching)
-            .zip(&self.per_newton)
-            .map(|((&c, &t), &p)| (c, t, p))
+    /// Each contact's share of the squeeze ([`contact_shares`]), in the
+    /// contacts' order.
+    pub fn shares(&self) -> &[f64] {
+        &self.shares
+    }
+
+    /// The steered coordinates, in the contacts' order.
+    pub fn coordinates(&self) -> &[usize] {
+        &self.coordinates
+    }
+
+    /// The steered angles at a squeeze of `squeeze` newtons, with their
+    /// first and second derivatives by the squeeze (cubic Hermite on the
+    /// table; at no squeeze or less, the angles at none, unchanging).
+    pub fn angles_at(&self, squeeze: f64) -> Vec<(f64, f64, f64)> {
+        let last = self.angles.len() - 1;
+        let s = squeeze.max(0.0) / SQUEEZE_STEP;
+        let j = (s.floor() as usize).min(last - 1);
+        let u = s - j as f64;
+        let h = SQUEEZE_STEP;
+        let basis = [
+            2.0 * u.powi(3) - 3.0 * u * u + 1.0,
+            u.powi(3) - 2.0 * u * u + u,
+            -2.0 * u.powi(3) + 3.0 * u * u,
+            u.powi(3) - u * u,
+        ];
+        let first = [
+            6.0 * u * u - 6.0 * u,
+            3.0 * u * u - 4.0 * u + 1.0,
+            -6.0 * u * u + 6.0 * u,
+            3.0 * u * u - 2.0 * u,
+        ];
+        let second = [
+            12.0 * u - 6.0,
+            6.0 * u - 4.0,
+            -12.0 * u + 6.0,
+            6.0 * u - 2.0,
+        ];
+        (0..self.coordinates.len())
+            .map(|i| {
+                if squeeze <= 0.0 {
+                    return (self.angles[0][i], 0.0, 0.0);
+                }
+                let values = [
+                    self.angles[j][i],
+                    h * self.slopes[j][i],
+                    self.angles[j + 1][i],
+                    h * self.slopes[j + 1][i],
+                ];
+                let dot = |w: &[f64; 4]| -> f64 { w.iter().zip(&values).map(|(a, b)| a * b).sum() };
+                (dot(&basis), dot(&first) / h, dot(&second) / (h * h))
+            })
+            .collect()
     }
 
     /// `q` with the fingers closed on the handle to squeeze it with
     /// `squeeze` newtons.
     pub fn closed(&self, q: &DVector<f64>, squeeze: f64) -> DVector<f64> {
         let mut out = q.clone();
-        for (c, touching, per_newton) in self.steered() {
-            out[c] = touching + per_newton * squeeze;
+        for (&c, (angle, _, _)) in self.coordinates.iter().zip(self.angles_at(squeeze)) {
+            out[c] = angle;
         }
         out
     }
@@ -790,11 +1008,11 @@ impl FingerGrip {
         reflex: Option<&GripReflex>,
     ) -> Result<(), ArmError> {
         let (n, dn, ddn) = plan.wanted_with_rates(time, reflex);
-        for (c, touching, per_newton) in self.steered() {
+        for (&c, (angle, slope, curve)) in self.coordinates.iter().zip(self.angles_at(n)) {
             for (vector, value) in [
-                (&mut target.q, touching + per_newton * n),
-                (&mut target.qd, per_newton * dn),
-                (&mut target.qdd, per_newton * ddn),
+                (&mut target.q, angle),
+                (&mut target.qd, slope * dn),
+                (&mut target.qdd, curve * dn * dn + slope * ddn),
             ] {
                 let slot = vector
                     .get_mut(c)
@@ -829,10 +1047,9 @@ impl HeldInHand {
     /// settled on the handle as the grip formed), in the arm's model too.
     pub fn with_friction_at(mut self, settled: &DVector<f64>) -> Result<Self, ArmError> {
         self.contacts = self.contacts.with_friction(&self.arm, settled)?;
-        self.arm.model = self
-            .bare
-            .clone()
-            .with_elements(vec![Arc::new(self.contacts.clone()) as Arc<dyn ForceElement>]);
+        self.arm.model = self.bare.clone().with_elements(vec![
+            Arc::new(self.contacts.clone()) as Arc<dyn ForceElement>
+        ]);
         Ok(self)
     }
 }
@@ -843,8 +1060,10 @@ impl HeldInHand {
 /// on the handle fitted to their pads ([`Handle::fitted`]); the phalanges
 /// within [`CONTACT_REACH`] of it touch it; the object carried half at the
 /// palm's contact (the handle's surface on the palm's side) and half shared
-/// equally among those phalanges' contact points; and the contacts, which
-/// the controller counts, added to the model.
+/// among those phalanges' contact points as the squeeze is (hand H2f,
+/// [`contact_shares`]; judgement: the object bears where the fingers press
+/// it; equally before); and the contacts, which the controller counts,
+/// added to the model.
 pub fn held_in_hand(
     definition: ArmDefinition,
     mass: f64,
@@ -860,10 +1079,10 @@ pub fn held_in_hand(
     let mut loaded = definition;
     let palm = handle.centre - handle.normal * handle.radius;
     loaded = loaded.carrying_at("hand", &palm, mass / 2.0)?;
-    let share = mass / 2.0 / found.points().len() as f64;
-    for (body, link, local) in found.points() {
+    let shares = contact_shares(&bare, &found)?;
+    for ((body, link, local), share) in found.points().iter().zip(&shares) {
         let at = reference.point(*link, local)?;
-        loaded = loaded.carrying_at(body, &at, share)?;
+        loaded = loaded.carrying_at(body, &at, mass / 2.0 * share)?;
     }
     let mut arm = Arm::assemble(loaded, tendon)?;
     let contacts = HandleContacts::new(&arm, &handle, &posture, CONTACT_REACH)?;

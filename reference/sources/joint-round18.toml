@@ -1,0 +1,75 @@
+# Sources registered by joint round 18 (docs/plans/accurate-arm-baseline/reports/joint-round18.md), 2026-11-28.
+# Format: see reference/sources/README.md. Read by the round's research helper unless a note says otherwise.
+
+[chen1986]
+citation = "Chen S.M. (1986). Passive resistive properties of the human elbow joint beyond full extension and their modelling. PhD thesis, The Ohio State University (OhioLINK ETD)."
+url = "https://etd.ohiolink.edu/"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "The data set behind engin1987. Ten normal men, seated, upper arm horizontal, forearm pronated and fully extended, then forced quasi-statically beyond full extension until discomfort, told to stay limp; moment about the fitted elbow centre against a, the degrees beyond full extension. Sample-mean fit f(a) = 1.01047 + 0.51007 a - 0.00187 a^2 + 0.00116 a^3 N m; coefficient variances 1.328, 0.0754, 0.00148 and about 0 (read as between-subject variances, judgement); per-subject coefficients also given. f: 1.0 N m at 0, 3.7 at 5, 7.1 at 10, 12.2 at 15 deg (our arithmetic). Joint round 18: the upper bound on the elbow's own passive resistance in hyperextension (real_elbow_round18)."
+
+[engin1987]
+citation = "Engin A.E., Chen S.M. (1987). On the biomechanics of human elbow joint: passive resistive properties beyond full extension. Journal of Biomechanical Engineering 109(4):318-323."
+doi = "10.1115/1.3138618"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "The published account of chen1986's experiment (ten men; passive moment beyond full extension). Its numbers were read from the thesis (chen1986)."
+
+[johnson1976pq]
+citation = "Johnson R.K., Shrewsbury M.M. (1976). The pronator quadratus in motions and in stabilization of the radius and ulna at the distal radioulnar joint. Journal of Hand Surgery (American) 1(3):205-209."
+doi = "10.1016/S0363-5023(76)80039-0"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "15 forearms. Two heads measured apart: superficial 5.1 cm long, 4.5 cm wide, 0.2 cm thick, cross-section 0.95 cm2, contractile volume 2.6 cm3, transverse; deep 4.0 x 3.2 x 0.4 cm, 1.64 cm2, 2.5 cm3, oblique from the proximal ulna to the distal radius; an occasional third layer. Joint round 18: the two heads' volume shares (0.51, 0.49) and the deep head's thickness, over which the superficial head winds (model inputs from an abstract; on the gap list)."
+
+[stuart1996]
+citation = "Stuart P.R. (1996). Pronator quadratus revisited. Journal of Hand Surgery (British) 21(6):714-722."
+doi = "10.1016/S0266-7681(96)80175-0"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Two consistent heads: the superficial head the prime mover, the deep head a stabiliser of the distal radio-ulnar joint. Full text closed; no numbers read."
+
+[trentadue2024]
+citation = "Trentadue T.P. et al. (2024). Journal of Orthopaedic Research (the Mayo healthy-control 3-D and 4-D CT wrist cohort, NCT03193996)."
+url = "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12042604/"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Methods of the cohort from which andreassen2026data's three wrists come (inferred by the helper, not confirmed by the data record): Siemens NAEOTOM Alpha photon-counting CT, 0.2 mm isotropic voxels; prone, both arms overhead, forearm in relative pronation, palms down, unloaded; semi-automatic segmentation in Analyze Pro, marching cubes, three Laplacian smoothing iterations. HU threshold not stated. Joint round 18: why the CT wrists' distal radio-ulnar space is a closest-surface space under a relaxed pronated posture."
+
+[prevrhal1999]
+citation = "Prevrhal S., Engelke K., Kalender W.A. (1999). Accuracy limits for the determination of cortical width and density: the influence of object size and CT imaging parameters. Physics in Medicine and Biology 44(3):751-764."
+doi = "10.1088/0031-9155/44/3/017"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "CT thickness errors stay under 10 % only for widths above about 0.9 mm (standard kernel) or 0.7 mm (sharp kernel), about the point-spread function's width. Joint round 18: why a sub-millimetre joint space is not read reliably by a CT surface."
+
+[turmezei2018]
+citation = "Turmezei T.D. et al. (2018). A new quantitative 3D approach to imaging of structural joint disease. Scientific Reports 8:9280."
+doi = "10.1038/s41598-018-27486-y"
+licence = "CC BY 4.0"
+licence_class = "open"
+read = "full"
+verified = "2026-11-28"
+notes = "20 cadaver hips, clinical CT (0.31 x 0.31 x 1.5 mm) against HR-pQCT: joint space width bias +0.13 mm, precision 0.32 mm, after deconvolution (not a plain threshold). Joint round 18: the size of CT joint-space errors."
+
+[pollock2013]
+citation = "Pollock J. et al. (2013). Articular cartilage thickness of the distal radius. Journal of Hand Surgery (American) 38(8):1477-1481."
+url = "https://pubmed.ncbi.nlm.nih.gov/?term=Pollock+2013+distal+radius+cartilage+thickness+J+Hand+Surg+Am+38+1477"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "19 cadaver wrists, direct slice measurement: scaphoid fossa 0.7, ridge 0.8, lunate fossa 0.6 mm (mean 0.6, maximum 1.1). Joint round 18: the radiocarpal bias test, beside miyamura2020."
+
+[buck2010druj]
+citation = "Buck F.M. et al. (2010). Distal radioulnar joint: MR imaging and MR arthrography of the articular cartilage and of the triangular fibrocartilage complex, with anatomic correlation. AJR American Journal of Roentgenology 194(1):W202-W207."
+doi = "10.2214/AJR.09.3148"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "10 cadavers, 56-97 y; MRI and MR arthrography in neutral, full pronation and full supination, with gross anatomy and histology. No cartilage thickness in the abstract; full text closed (publisher 403). The only located measurement of the ulnar head's seat cartilage: listed in data-requests (joint round 18), not sent. Until it is read the head's layer is judged equal to the sigmoid notch's (miyamura2020)."

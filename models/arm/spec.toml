@@ -437,7 +437,7 @@ mesh = "FJ1474"
 origin = { bone = "humerus", from_axis = { joint = "elbow", distance_mm = 16.1, source = "murray2002", beyond_bone = "the medial intermuscular septum, from which the humeral head arises in 70.6 per cent of 68 limbs over a width of 28.4 (SD 11.4) mm (vymazalova2015) and in 72 per cent of 50 (olewnik2018)", note = "Carpus round 3 (research over the atlas, issue I9). The atlas surface lies on the humerus from 8 to 26 mm from the elbow axis (the medial epicondyle and the ridge above it, gray1918: the humeral head arises immediately above the medial epicondyle); the area-weighted centre of that contact is 10.7 mm from the axis. By murray2002 peak = 0.957 Ds + 0.162 cm with pronator teres peaking at 1.7 (SD 0.3) cm in ten arms (murray2000; men 1.9 (0.1), women 1.5 (0.2), murray2002), Ds = (1.7 - 0.162)/0.957 = 1.61 cm (derived, all ten arms: the composite). The origin is the part of the atlas contact furthest from the axis whose centre lies 16.1 mm from it." } }
 insertion = { bone = "radius", region = "end" }
 wraps = [{ surface = "elbow_front" }, { surface = "shaft", bone = "radius", about = "insertion", passes = "anterior" }]
-fibres = { optimal_fibre_length_m = 0.049, pennation_deg = 10.0, source = "holzbaur2005", locator = "Table 1, PT" }
+fibres = { optimal_fibre_length_m = 0.0600, pennation_deg = 10.0, source = "abrams2005", locator = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um by R26a's rule (applied where a second series of five or more specimens joins Lieber's; R26b, tools/research/r26b/r26b_pronator_teres.py; heads reduced keeping their volume and cross-section): Lieber 1992 Table I and text 36.4 (SEM 1.3) mm at 2.2 um, 4.47 cm (n 8; read in full; murray2000 Table 3 quotes it as 4.6 cm at 2.8 um); murray2000 Table 2 5.5 (SD 1.2) cm at 2.8 um, 5.30 cm (n 9); abrams2005 Table 2 7.02 (SE 0.49) cm (n 10, 2.7 um); liu2014 Table 1 humeral 7.65 and ulnar 5.66 cm, 7.33 cm (n 10, 2.7 um); mirakhorlo2016 3.81 cm (n 1); ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic), in place of holzbaur2005's 4.9 cm, which is one murray2000 specimen (reports/r26b-pronator-fibre-range.md section 1). Both heads take the whole muscle's value. Pennation: holzbaur2005, Table 1, PT" }
 operating = "elbow_flexors"
 tendon = "forearm"
 published = { volume = "PT", peak_force = ["PT"] }
@@ -450,7 +450,7 @@ mesh = "FJ1516"
 origin = { bone = "ulna" }
 insertion = { bone = "radius", region = "end" }
 wraps = [{ surface = "shaft", bone = "radius", about = "insertion", passes = "anterior" }]
-fibres = { optimal_fibre_length_m = 0.049, pennation_deg = 10.0, source = "holzbaur2005", locator = "Table 1, PT" }
+fibres = { optimal_fibre_length_m = 0.0600, pennation_deg = 10.0, source = "abrams2005", locator = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um by R26a's rule (applied where a second series of five or more specimens joins Lieber's; R26b, tools/research/r26b/r26b_pronator_teres.py; heads reduced keeping their volume and cross-section): Lieber 1992 Table I and text 36.4 (SEM 1.3) mm at 2.2 um, 4.47 cm (n 8; read in full; murray2000 Table 3 quotes it as 4.6 cm at 2.8 um); murray2000 Table 2 5.5 (SD 1.2) cm at 2.8 um, 5.30 cm (n 9); abrams2005 Table 2 7.02 (SE 0.49) cm (n 10, 2.7 um); liu2014 Table 1 humeral 7.65 and ulnar 5.66 cm, 7.33 cm (n 10, 2.7 um); mirakhorlo2016 3.81 cm (n 1); ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic), in place of holzbaur2005's 4.9 cm, which is one murray2000 specimen (reports/r26b-pronator-fibre-range.md section 1). Both heads take the whole muscle's value. Pennation: holzbaur2005, Table 1, PT" }
 operating = "middle"
 tendon = "forearm"
 published = { volume = "PT", peak_force = ["PT"] }
@@ -529,7 +529,7 @@ name = "extensor_carpi_ulnaris"
 mesh = "FJ1472"
 origin = { bone = "humerus" }
 insertion = { bone = "fifth_metacarpal", region = "end" }
-via = [{ bone = "ulna", level = "ulnar_styloid", note = "sixth compartment: the subsheath of extensor carpi ulnaris, a fibro-osseous tunnel over the ulnar groove fixed to the ulna, which ends 0.5 (SD 0.8) mm proximal to the tip of the ulnar styloid and reaches 10.2 (2.7) mm proximally (shoap2024, 12 fresh-frozen wrists); the tendon is held where it leaves it (carpus round 3; until then at the head of the ulna)" }, { bone = "triquetrum", level = "wrist_centre", note = "over the triquetrum, where the extensor retinaculum, which is not attached to the ulna but wraps its ulnar side to the triquetrum and pisiform (R18d section 7), holds the tendon to the carpus as the forearm turns (carpus round 3)" }]
+via = [{ bone = "ulna", level = "ulnar_styloid", ulnar_groove = { degrees_from_styloid = 40.0, span_from_tip_mm = [0.5, 10.7], centre_above_floor_mm = 1.9, source = "nemeth2015, shoap2024, iorio2014, petchprapa2016, kohyama2017, toprak2018", note = "Carpus round 4. The groove of extensor carpi ulnaris lies on the back of the ulnar head beside the styloid, towards the radius (gray1918); with the styloid at 12 o clock it lies at 1 o clock in 4 and at 2 o clock in 2 of 6 right wrists (nemeth2015, full text), 40 degrees by number (our arithmetic). The atlas draws the tendon over the styloid itself. The floor is the model ulna surface in that direction over the subsheath span, 0.5 to 10.7 mm proximal to the tip (shoap2024). The tendon centre lies one groove depth beyond the floor, since about half the tendon lies out of the groove (toprak2018, abstract): the groove depth 1.34 mm (shoap2024, 12 wrists, MicroScribe), 1.4 (iorio2014, 60, MRI, abstract), 1.6 (petchprapa2016, 38, MRI, abstract) and 2.2 (kohyama2017, 200, CT, abstract), 1.9 mm by number (derived)." }, note = "sixth compartment: the subsheath of extensor carpi ulnaris, a fibro-osseous tunnel over the ulnar groove fixed to the ulna, which ends 0.5 (SD 0.8) mm proximal to the tip of the ulnar styloid and reaches 10.2 (2.7) mm proximally (shoap2024, 12 fresh-frozen wrists); the tendon is held where it leaves it (carpus round 3; until then at the head of the ulna)" }, { bone = "triquetrum", level = "wrist_centre", note = "over the triquetrum, where the extensor retinaculum, which is not attached to the ulna but wraps its ulnar side to the triquetrum and pisiform (R18d section 7), holds the tendon to the carpus as the forearm turns (carpus round 3)" }]
 wraps = [{ surface = "wrist_side" }]
 size = { volume_factor = 0.8980, source = "holzbaur2007vol", locator = "Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)." }
 fibres = { optimal_fibre_length_m = 0.0457, pennation_deg = 4.0, source = "liu2014", locator = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 6.20 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 3.98 cm (n 10, 2.7 um); mirakhorlo2016 4.56 cm (n 1, 2.7 um); ruggiero2016 2.30 cm (n 1, 2.7 um); 17 specimens, 4.57 cm (our arithmetic), in place of 4.1 cm, pooled with benoit2025's in vivo ultrasound (round M-A, finding ecu-fibre-length). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECU" }
@@ -543,7 +543,7 @@ name = "extensor_carpi_ulnaris_ulnar"
 mesh = "FJ1517"
 origin = { bone = "ulna" }
 insertion = { bone = "fifth_metacarpal", region = "end" }
-via = [{ bone = "ulna", level = "ulnar_styloid", note = "sixth compartment: the subsheath of extensor carpi ulnaris, a fibro-osseous tunnel over the ulnar groove fixed to the ulna, which ends 0.5 (SD 0.8) mm proximal to the tip of the ulnar styloid and reaches 10.2 (2.7) mm proximally (shoap2024, 12 fresh-frozen wrists); the tendon is held where it leaves it (carpus round 3; until then at the head of the ulna)" }, { bone = "triquetrum", level = "wrist_centre", note = "over the triquetrum, where the extensor retinaculum, which is not attached to the ulna but wraps its ulnar side to the triquetrum and pisiform (R18d section 7), holds the tendon to the carpus as the forearm turns (carpus round 3)" }]
+via = [{ bone = "ulna", level = "ulnar_styloid", ulnar_groove = { degrees_from_styloid = 40.0, span_from_tip_mm = [0.5, 10.7], centre_above_floor_mm = 1.9, source = "nemeth2015, shoap2024, iorio2014, petchprapa2016, kohyama2017, toprak2018", note = "Carpus round 4. The groove of extensor carpi ulnaris lies on the back of the ulnar head beside the styloid, towards the radius (gray1918); with the styloid at 12 o clock it lies at 1 o clock in 4 and at 2 o clock in 2 of 6 right wrists (nemeth2015, full text), 40 degrees by number (our arithmetic). The atlas draws the tendon over the styloid itself. The floor is the model ulna surface in that direction over the subsheath span, 0.5 to 10.7 mm proximal to the tip (shoap2024). The tendon centre lies one groove depth beyond the floor, since about half the tendon lies out of the groove (toprak2018, abstract): the groove depth 1.34 mm (shoap2024, 12 wrists, MicroScribe), 1.4 (iorio2014, 60, MRI, abstract), 1.6 (petchprapa2016, 38, MRI, abstract) and 2.2 (kohyama2017, 200, CT, abstract), 1.9 mm by number (derived)." }, note = "sixth compartment: the subsheath of extensor carpi ulnaris, a fibro-osseous tunnel over the ulnar groove fixed to the ulna, which ends 0.5 (SD 0.8) mm proximal to the tip of the ulnar styloid and reaches 10.2 (2.7) mm proximally (shoap2024, 12 fresh-frozen wrists); the tendon is held where it leaves it (carpus round 3; until then at the head of the ulna)" }, { bone = "triquetrum", level = "wrist_centre", note = "over the triquetrum, where the extensor retinaculum, which is not attached to the ulna but wraps its ulnar side to the triquetrum and pisiform (R18d section 7), holds the tendon to the carpus as the forearm turns (carpus round 3)" }]
 wraps = [{ surface = "wrist_side" }]
 size = { volume_factor = 0.8980, source = "holzbaur2007vol", locator = "Extensor carpi ulnaris, both heads (the ECU row): atlas 16.61 cm3; share 0.0382 (17.0 of the set's 445.3 cm3); target 14.92 cm3; factor 0.8980. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)." }
 fibres = { optimal_fibre_length_m = 0.0457, pennation_deg = 4.0, source = "liu2014", locator = "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 6.20 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 3.98 cm (n 10, 2.7 um); mirakhorlo2016 4.56 cm (n 1, 2.7 um); ruggiero2016 2.30 cm (n 1, 2.7 um); 17 specimens, 4.57 cm (our arithmetic), in place of 4.1 cm, pooled with benoit2025's in vivo ultrasound (round M-A, finding ecu-fibre-length). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECU" }
@@ -1557,6 +1557,18 @@ mcp_deg = [[64.1, 12.1], [35.2, 15.9], [12.6, 5.7]]
 pip_deg = [[93.0, 13.3], [32.8, 11.3], [15.2, 5.2]]
 dip_deg = [[65.8, 8.9], [30.0, 9.6], [11.9, 5.3]]
 
+[hand.grip_shares]
+source = "kong2005grip"
+subjects = "24 healthy adults, 12 men and 12 women (four per sex and hand-size cell), 20-43 y, mean 26.6 (4.24); maximal isometric power grip held 5 s on aluminium cylinders 25-50 mm across; 16 FlexiForce sensors on a glove, one under each phalanx and each metacarpal head, reading force normal to the handle; thumb and palm not measured; no SDs of the shares given"
+diameters_mm = [45.0, 50.0]
+note = "Measured (kong2005grip Table 4, full; closed text, numbers cited): each finger's share of the summed finger force, per cent, on the 45 and 50 mm cylinders, which bracket the grasp's 48 mm handle. Derived (hand H2f): interpolated linearly in the diameter, 0.6 of the way to 50 mm: index 26.3, middle 36.8, ring 23.8, little 13.1 per cent; the default is the measured mean (no SDs given). The grip law's steering presses each finger with its share of the squeeze (biomech_arm::hand::FingerGrip; the lead's decision), in place of hand H2d's equal pressing depths; within a finger the phalanges close by least change from the measured posture (judgement). The same table's phalanges over all fingers, distal / middle / proximal / metacarpal head, 45.95 / 23.42 / 19.28 / 11.35 per cent at 45 mm and 50.22 / 21.08 / 16.51 / 12.20 at 50 mm, are reported against, not imposed: pressing each phalanx in them was tried and the middle finger's distal pad cannot press its share beyond a squeeze of about 45 N by its own joint (its pad line turns past the handle; hand-h2f.md section 2). Reported, not used (abstracts, other conditions): amis1987 30, 30, 22, 18 per cent on 31-116 mm cylinders, 17 subjects; radhakrishnan1993 31, 33, 22, 14 per cent on 50-110 mm tubes, 20 subjects; talsania1998 25, 35, 26, 15 per cent on a dynamometer, 50 subjects."
+
+[hand.grip_shares.fingers]
+index = [25.22, 27.05]
+middle = [38.51, 35.72]
+ring = [24.12, 23.56]
+little = [12.15, 13.67]
+
 [[hand.tendons]]
 name = "flexor_digitorum_superficialis_index"
 from = "flexor_digitorum_superficialis"
@@ -1775,6 +1787,7 @@ ends = "distal"
 weight = 1.0
 arms_mm = { cmc_flexion = 14.3, cmc_abduction = 0.2, mcp_flexion = 16.63, mcp_abduction = 0.1, ip_flexion = 11.74 }
 curves = { mcp_flexion = { arm_mm = [83.1, -60.2, 25.2], range_rad = [0.02, 0.59] }, ip_flexion = { arm_mm = [39.4, -33.7, 17.9], range_rad = [0.03, 0.64] } }
+measured = { proximal = [-0.2366, -0.2664, 0.4297], distal = [-0.1035, 0.7761, 0.489], rotation_mm = 3.01, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Table 7: one fresh-frozen right arm, F 87 y, Optotrak): the tendon's two printed via points either side of the CMC (on the carpus, MC3 segment, and on the first metacarpal), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +3.01 mm (internal rotation positive; R28a section 1.2). Before, the line from the abduction pulley to the MCP's gave -7.0 mm (hand H2f)." }
 source = "franko2011"
 note = "At the CMC smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive): flexion 14.3, abduction 0.2 mm; at the MCP and IP, franko2011's FPL means (Table 1): 16.63 and 11.74 mm (R22c section 3.3); MCP abduction 0.1 mm (smutz1998). Hand H2b: at the MCP and IP the pulley follows franko2011's FPL curves (Table 2) through a cam, held at the end values beyond the fitted range (judgement)."
 
@@ -1825,7 +1838,7 @@ note = "Hand H2e: the cross-section is measured in living adults, as the forearm
 name = "first_palmar_interosseous"
 digit = "index"
 ends = "proximal"
-pcsa_cm2 = 0.75
+pcsa_cm2 = 1.18
 optimal_fibre_mm = 25.0
 origin_mm = 35
 arms_mm = { mcp_flexion = 4.0, mcp_deviation = -4.08 }
@@ -1833,13 +1846,13 @@ sweep = "index_mcp_flexion"
 tendon = "forearm"
 network = { central = 0.7779, terminal = 0.2701, band_mm = 1.2, source = "valerocuevas1998", note = "Into the hood whole, as valerocuevas1998 models the palmar interosseous and the lumbrical (Table 2). Its node splits it as that paper's floating net: a diagonal band to the central slip at 10 deg and a lateral band to the terminal tendon at 30 deg to the input, so by the node's balance 0.7779 and 0.2701 of the tension (sin 30/sin 40 and sin 10/sin 40; computed here). The angles are the paper's nominal values, assumed for want of a measurement (its adjusted values were fitted to its forces and are not used)." }
 source = "jacobson1992"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.75 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.18 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
 
 [[hand.intrinsics]]
 name = "second_dorsal_interosseous"
 digit = "middle"
 ends = "proximal"
-pcsa_cm2 = 1.34
+pcsa_cm2 = 2.11
 optimal_fibre_mm = 25.1
 origin_mm = 35
 arms_mm = { mcp_flexion = 2.0, mcp_deviation = 6.77 }
@@ -1847,13 +1860,13 @@ sweep = "middle_mcp_flexion"
 tendon = "forearm"
 network = { central = 0.3889, terminal = 0.1350, band_mm = 1.2, source = "valerocuevas1998", note = "Half its tension into the hood (judgement: eladoumikdachi2002a finds more than one head, going to different places, in 75 per cent of dorsal interossei, and valerocuevas2007 loads the second and third dorsal interossei into the middle finger's network; the split is unmeasured), divided there as valerocuevas1998's floating net divides an input (0.7779 and 0.2701 of it: nominal band angles 10 and 30 deg, assumed in that paper); the other half ends on the proximal phalanx's base." }
 source = "jacobson1992"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 1.34 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 2.11 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
 
 [[hand.intrinsics]]
 name = "third_dorsal_interosseous"
 digit = "middle"
 ends = "proximal"
-pcsa_cm2 = 0.95
+pcsa_cm2 = 1.49
 optimal_fibre_mm = 25.8
 origin_mm = 35
 arms_mm = { mcp_flexion = 2.0, mcp_deviation = -6.77 }
@@ -1861,13 +1874,13 @@ sweep = "middle_mcp_flexion"
 tendon = "forearm"
 network = { central = 0.3889, terminal = 0.1350, band_mm = 1.2, source = "valerocuevas1998", note = "Half its tension into the hood (judgement: eladoumikdachi2002a finds more than one head, going to different places, in 75 per cent of dorsal interossei, and valerocuevas2007 loads the second and third dorsal interossei into the middle finger's network; the split is unmeasured), divided there as valerocuevas1998's floating net divides an input (0.7779 and 0.2701 of it: nominal band angles 10 and 30 deg, assumed in that paper); the other half ends on the proximal phalanx's base." }
 source = "jacobson1992"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.95 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.49 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
 
 [[hand.intrinsics]]
 name = "second_palmar_interosseous"
 digit = "ring"
 ends = "proximal"
-pcsa_cm2 = 0.65
+pcsa_cm2 = 1.02
 optimal_fibre_mm = 26.0
 origin_mm = 35
 arms_mm = { mcp_flexion = 4.0, mcp_deviation = 4.08 }
@@ -1875,13 +1888,13 @@ sweep = "ring_mcp_flexion"
 tendon = "forearm"
 network = { central = 0.7779, terminal = 0.2701, band_mm = 1.2, source = "valerocuevas1998", note = "Into the hood whole, as valerocuevas1998 models the palmar interosseous and the lumbrical (Table 2). Its node splits it as that paper's floating net: a diagonal band to the central slip at 10 deg and a lateral band to the terminal tendon at 30 deg to the input, so by the node's balance 0.7779 and 0.2701 of the tension (sin 30/sin 40 and sin 10/sin 40; computed here). The angles are the paper's nominal values, assumed for want of a measurement (its adjusted values were fitted to its forces and are not used)." }
 source = "jacobson1992"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.65 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.02 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
 
 [[hand.intrinsics]]
 name = "fourth_dorsal_interosseous"
 digit = "ring"
 ends = "proximal"
-pcsa_cm2 = 0.91
+pcsa_cm2 = 1.43
 optimal_fibre_mm = 25.8
 origin_mm = 35
 arms_mm = { mcp_flexion = 2.0, mcp_deviation = -6.77 }
@@ -1889,13 +1902,13 @@ sweep = "ring_mcp_flexion"
 tendon = "forearm"
 network = { central = 0.3889, terminal = 0.1350, band_mm = 1.2, source = "valerocuevas1998", note = "Half its tension into the hood (judgement: eladoumikdachi2002a finds more than one head, going to different places, in 75 per cent of dorsal interossei, and valerocuevas2007 loads the second and third dorsal interossei into the middle finger's network; the split is unmeasured), divided there as valerocuevas1998's floating net divides an input (0.7779 and 0.2701 of it: nominal band angles 10 and 30 deg, assumed in that paper); the other half ends on the proximal phalanx's base." }
 source = "jacobson1992"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.91 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 1.43 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
 
 [[hand.intrinsics]]
 name = "third_palmar_interosseous"
 digit = "little"
 ends = "proximal"
-pcsa_cm2 = 0.61
+pcsa_cm2 = 0.96
 optimal_fibre_mm = 23.6
 origin_mm = 35
 arms_mm = { mcp_flexion = 4.0, mcp_deviation = 4.08 }
@@ -1903,13 +1916,13 @@ sweep = "little_mcp_flexion"
 tendon = "forearm"
 network = { central = 0.7779, terminal = 0.2701, band_mm = 1.2, source = "valerocuevas1998", note = "Into the hood whole, as valerocuevas1998 models the palmar interosseous and the lumbrical (Table 2). Its node splits it as that paper's floating net: a diagonal band to the central slip at 10 deg and a lateral band to the terminal tendon at 30 deg to the input, so by the node's balance 0.7779 and 0.2701 of the tension (sin 30/sin 40 and sin 10/sin 40; computed here). The angles are the paper's nominal values, assumed for want of a measurement (its adjusted values were fitted to its forces and are not used)." }
 source = "jacobson1992"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.61 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.96 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 4.0, sideways 4.08 mm towards its side (adduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry."
 
 [[hand.intrinsics]]
 name = "lumbrical_1"
 digit = "index"
 ends = "proximal"
-pcsa_cm2 = 0.11
+pcsa_cm2 = 0.173
 optimal_fibre_mm = 55.4
 origin_mm = 65
 arms_mm = { mcp_flexion = 7.0, mcp_deviation = 3.84 }
@@ -1918,13 +1931,13 @@ tendon = "forearm"
 network = { central = 0.7779, terminal = 0.2701, band_mm = 1.2, source = "valerocuevas1998", note = "Into the hood whole, as valerocuevas1998 models the palmar interosseous and the lumbrical (Table 2). Its node splits it as that paper's floating net: a diagonal band to the central slip at 10 deg and a lateral band to the terminal tendon at 30 deg to the input, so by the node's balance 0.7779 and 0.2701 of the tension (sin 30/sin 40 and sin 10/sin 40; computed here). The angles are the paper's nominal values, assumed for want of a measurement (its adjusted values were fitted to its forces and are not used)." }
 rides_on = "flexor_digitorum_profundus_index"
 source = "wang2014-lumbrical"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.11 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.173 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
 
 [[hand.intrinsics]]
 name = "lumbrical_2"
 digit = "middle"
 ends = "proximal"
-pcsa_cm2 = 0.08
+pcsa_cm2 = 0.126
 optimal_fibre_mm = 55.5
 origin_mm = 65
 arms_mm = { mcp_flexion = 7.0, mcp_deviation = 3.84 }
@@ -1933,13 +1946,13 @@ tendon = "forearm"
 network = { central = 0.7779, terminal = 0.2701, band_mm = 1.2, source = "valerocuevas1998", note = "Into the hood whole, as valerocuevas1998 models the palmar interosseous and the lumbrical (Table 2). Its node splits it as that paper's floating net: a diagonal band to the central slip at 10 deg and a lateral band to the terminal tendon at 30 deg to the input, so by the node's balance 0.7779 and 0.2701 of the tension (sin 30/sin 40 and sin 10/sin 40; computed here). The angles are the paper's nominal values, assumed for want of a measurement (its adjusted values were fitted to its forces and are not used)." }
 rides_on = "flexor_digitorum_profundus_middle"
 source = "wang2014-lumbrical"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.08 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.126 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
 
 [[hand.intrinsics]]
 name = "lumbrical_3"
 digit = "ring"
 ends = "proximal"
-pcsa_cm2 = 0.08
+pcsa_cm2 = 0.126
 optimal_fibre_mm = 56.2
 origin_mm = 65
 arms_mm = { mcp_flexion = 7.0, mcp_deviation = 3.84 }
@@ -1948,13 +1961,13 @@ tendon = "forearm"
 network = { central = 0.7779, terminal = 0.2701, band_mm = 1.2, source = "valerocuevas1998", note = "Into the hood whole, as valerocuevas1998 models the palmar interosseous and the lumbrical (Table 2). Its node splits it as that paper's floating net: a diagonal band to the central slip at 10 deg and a lateral band to the terminal tendon at 30 deg to the input, so by the node's balance 0.7779 and 0.2701 of the tension (sin 30/sin 40 and sin 10/sin 40; computed here). The angles are the paper's nominal values, assumed for want of a measurement (its adjusted values were fitted to its forces and are not used)." }
 rides_on = "flexor_digitorum_profundus_ring"
 source = "wang2014-lumbrical"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.08 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.126 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
 
 [[hand.intrinsics]]
 name = "lumbrical_4"
 digit = "little"
 ends = "proximal"
-pcsa_cm2 = 0.06
+pcsa_cm2 = 0.094
 optimal_fibre_mm = 50.1
 origin_mm = 65
 arms_mm = { mcp_flexion = 7.0, mcp_deviation = 3.84 }
@@ -1963,7 +1976,7 @@ tendon = "forearm"
 network = { central = 0.7779, terminal = 0.2701, band_mm = 1.2, source = "valerocuevas1998", note = "Into the hood whole, as valerocuevas1998 models the palmar interosseous and the lumbrical (Table 2). Its node splits it as that paper's floating net: a diagonal band to the central slip at 10 deg and a lateral band to the terminal tendon at 30 deg to the input, so by the node's balance 0.7779 and 0.2701 of the tension (sin 30/sin 40 and sin 10/sin 40; computed here). The angles are the paper's nominal values, assumed for want of a measurement (its adjusted values were fitted to its forces and are not used)." }
 rides_on = "flexor_digitorum_profundus_little"
 source = "wang2014-lumbrical"
-note = "Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
+note = "Hand H2f: derived (the lead's decision, owner's rules): the cadaver cross-section, 0.06 cm2 (jacobson1992), scaled by the first dorsal interosseous's measured in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (nishikawa2024's ultrasound mean over jacobson1992's cadaver PCSA, the same cadaver series), to 0.094 cm2. No in vivo size of this muscle was found in open text (hand H2e; hand-h2f.md section 1). The ratio's generality was checked first: the forearm set's in vivo MRI volumes (holzbaur2007vol, 10 young adults) over the cadaver series' volumes behind holzbaur2005 Table 1 are 1.93 summed and 1.29-3.45 by muscle (n 16; tools/research/h2f/h2f_size_ratios.py), so 1.57 lies within the measured spread and is the intrinsic group's own. Like the first dorsal interosseous's, it rests on an anatomical cross-section taken as the physiological one (a lower bound, judgement). Fibre length and moment arms unchanged. Before hand H2f: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 65 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 7.0, radial 3.84 mm; taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: its share into the hood is its network entry. Hand H2b: its origin lies on the FDP slip's line in the palm and rides on it (wang2014-lumbrical): the slip's path from the origin on is counted once negatively, so that the lumbrical pulls the FDP tendon distally and its length follows the tendon (rides_on); for the two-headed third and fourth lumbricals the slip of the finger it inserts on is taken (judgement)."
 
 [[hand.intrinsics]]
 name = "abductor_digiti_minimi"
@@ -1972,12 +1985,12 @@ ends = "proximal"
 pcsa_cm2 = 0.904
 optimal_fibre_mm = 37.7
 origin_mm = 35
-arms_mm = { mcp_flexion = 2.0, mcp_deviation = -6.77 }
+arms_mm = { mcp_flexion = 5.70, mcp_deviation = -7.46 }
 sweep = "little_mcp_flexion"
 tendon = "forearm"
 network = { central = 0.3889, terminal = 0.1350, band_mm = 1.2, source = "valerocuevas1998", note = "Half its tension into the hood (judgement: eladoumikdachi2002a finds more than one head, going to different places, in 75 per cent of dorsal interossei, and valerocuevas2007 loads the second and third dorsal interossei into the middle finger's network; the split is unmeasured), divided there as valerocuevas1998's floating net divides an input (0.7779 and 0.2701 of it: nominal band angles 10 and 30 deg, assumed in that paper); the other half ends on the proximal phalanx's base." }
 source = "mirakhorlo2016"
-note = "PCSA and fibre length of one donor (mirakhorlo2016, F 87 y; R22c section 5). Its MCP moment arms are taken as a dorsal interosseus's on the ulnar side (judgement; none read). Opponens digiti minimi ends on the fifth metacarpal, which is rigid with the hand in H2, and is left out."
+note = "PCSA and fibre length of one donor (mirakhorlo2016, F 87 y; R22c section 5). Hand H2g: the MCP moment arms are derived, n 1, from the same donor's measured line (mirakhorlo2016data, Table 7: the printed origin on the MC3 segment to the printed insertion on the fifth proximal phalanx; R28a section 1.2): 5.70 mm of flexion and 7.46 mm of ulnar deviation about the donor's functional little-MCP axes (Table 3), replacing a dorsal interosseus's 2.0 and 6.77 mm (judgement, before hand H2g). Opponens digiti minimi ends on the fifth metacarpal, which is rigid with the hand in H2, and is left out."
 
 [[hand.intrinsics]]
 name = "flexor_digiti_minimi"
@@ -1986,37 +1999,63 @@ ends = "proximal"
 pcsa_cm2 = 0.113
 optimal_fibre_mm = 33.6
 origin_mm = 35
-arms_mm = { mcp_flexion = 7.0, mcp_deviation = -1.0 }
+arms_mm = { mcp_flexion = 7.52, mcp_deviation = -3.61 }
 sweep = "little_mcp_flexion"
 tendon = "forearm"
 source = "mirakhorlo2016"
-note = "PCSA and fibre length of one donor (mirakhorlo2016). MCP moment arms taken as a lumbrical's flexion with a small ulnar offset (judgement; none read)."
+note = "PCSA and fibre length of one donor (mirakhorlo2016). Hand H2g: the MCP moment arms are derived, n 1, from the same donor's measured line (mirakhorlo2016data, Table 7, its printed origin and insertion read swapped, R28a section 1.1; R28a section 1.2): 7.52 mm of flexion and 3.61 mm of ulnar deviation about the donor's functional little-MCP axes, replacing a lumbrical's 7.0 mm with a 1.0 mm ulnar offset (judgement)."
 
 [[hand.intrinsics]]
-name = "adductor_pollicis"
+name = "adductor_pollicis_oblique"
 digit = "thumb"
 ends = "proximal"
-pcsa_cm2 = 4.0
-optimal_fibre_mm = 35.8
-origin_mm = 45
+pcsa_cm2 = 2.83
+optimal_fibre_mm = 30.7
 arms_mm = { cmc_flexion = 32.0, cmc_abduction = -18.8, mcp_flexion = 4.9, mcp_abduction = -5.0 }
 sweep = "thumb_cmc_abduction"
 tendon = "forearm"
+measured = { origin = [0.0089, 0.1042, 0.3914], proximal = [-0.5388, -0.042, 0.5361], distal = [-0.2047, 1.0, 0.3612], rotation_mm = 3.41, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 45 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +3.41 mm (internal rotation positive; R28a section 1.2, pairs +2.7 to +4.1)." }
 source = "valerocuevas2003"
-note = "PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). From the carpus (or the third metacarpal) over the CMC's two pulleys and the MCP's to the proximal phalanx; fibre length the mean of 30.7 and 40.8 mm; its slip to the extensor hood is left out."
+note = "Hand H2g: the oblique head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole adductor, 4.00 (0.80) cm2, shared as mirakhorlo2016's one donor's heads (oblique 129.3 mm2, transverse 53.3 mm2, Table 2: 0.708), 2.83 cm2; fibre length the donor's oblique head, 30.7 mm (measured, n 1; hand H2f used the mean of both heads, 35.8 mm). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's. Its slip to the extensor hood is left out."
 
 [[hand.intrinsics]]
-name = "flexor_pollicis_brevis"
+name = "adductor_pollicis_transverse"
 digit = "thumb"
 ends = "proximal"
-pcsa_cm2 = 0.66
-optimal_fibre_mm = 36.3
-origin_mm = 35
+pcsa_cm2 = 1.17
+optimal_fibre_mm = 40.8
+arms_mm = { cmc_flexion = 32.0, cmc_abduction = -18.8, mcp_flexion = 4.9, mcp_abduction = -5.0 }
+sweep = "thumb_cmc_abduction"
+tendon = "forearm"
+measured = { origin = [-0.0566, 0.437, 0.3123], proximal = [-0.7114, 0.3126, 0.6882], distal = [-0.2474, 1.0, 0.3927], rotation_mm = 5.52, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the printed origins (on the MC3 segment, along the third metacarpal) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 45 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +5.52 mm (internal rotation positive; R28a section 1.2, pairs +4.1 to +6.8)." }
+source = "valerocuevas2003"
+note = "Hand H2g: the transverse head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole adductor, 4.00 (0.80) cm2, shared as mirakhorlo2016's one donor's heads (transverse 53.3 of 182.6 mm2, Table 2: 0.292), 1.17 cm2; fibre length the donor's transverse head, 40.8 mm (measured, n 1). Its pennation, 24 deg in the donor, is left out as for every intrinsic muscle (judgement). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's."
+
+[[hand.intrinsics]]
+name = "flexor_pollicis_brevis_superficial"
+digit = "thumb"
+ends = "proximal"
+pcsa_cm2 = 0.37
+optimal_fibre_mm = 49.6
 arms_mm = { cmc_flexion = 13.5, cmc_abduction = 10.5, mcp_flexion = 5.3, mcp_abduction = 8.7 }
 sweep = "thumb_cmc_flexion"
 tendon = "forearm"
+measured = { origin = [0.0209, 0.2439, 0.5026], proximal = [-0.4756, 0.0659, 0.7137], distal = [0.1684, 1.0, 0.369], rotation_mm = 11.1, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +11.10 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point printed)." }
 source = "valerocuevas2003"
-note = "PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). From the carpus (or the third metacarpal) over the CMC's two pulleys and the MCP's to the proximal phalanx; fibre length the mean of 49.6 and 23.0 mm."
+note = "Hand H2g: the superficial head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole muscle, 0.66 (0.20) cm2, shared as mirakhorlo2016's one donor's heads (superficial 21.0 of 37.5 mm2, Table 2: 0.56), 0.37 cm2; fibre length the donor's superficial head, 49.6 mm (measured, n 1; hand H2f used the mean of both heads, 36.3 mm). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's."
+
+[[hand.intrinsics]]
+name = "flexor_pollicis_brevis_deep"
+digit = "thumb"
+ends = "proximal"
+pcsa_cm2 = 0.29
+optimal_fibre_mm = 23.0
+arms_mm = { cmc_flexion = 13.5, cmc_abduction = 10.5, mcp_flexion = 5.3, mcp_abduction = 8.7 }
+sweep = "thumb_cmc_flexion"
+tendon = "forearm"
+measured = { origin = [0.0461, 0.0554, 0.4166], proximal = [-0.4767, -0.0872, 0.512], distal = [0.0293, 1.0, 0.4209], rotation_mm = 7.98, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment; the second origin as printed lies 150 mm from every other thumb point, a misprint left out, R28a section 1.1) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +7.98 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point)." }
+source = "valerocuevas2003"
+note = "Hand H2g: the deep head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole muscle, 0.66 (0.20) cm2, shared as mirakhorlo2016's one donor's heads (deep 16.5 of 37.5 mm2, Table 2: 0.44), 0.29 cm2; fibre length the donor's deep head, 23.0 mm (measured, n 1). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads; the donor's straight line gives this head -0.1 mm of abduction, R28a); the MCP's are valerocuevas2003's."
 
 [[hand.intrinsics]]
 name = "abductor_pollicis_brevis"
@@ -2024,12 +2063,12 @@ digit = "thumb"
 ends = "proximal"
 pcsa_cm2 = 0.68
 optimal_fibre_mm = 49.7
-origin_mm = 55
 arms_mm = { cmc_flexion = 3.93, cmc_abduction = 16.5, mcp_flexion = 0.7, mcp_abduction = 11.1 }
 sweep = "thumb_cmc_abduction"
 tendon = "forearm"
+measured = { origin = [0.0751, 0.0501, 0.5493], proximal = [-0.3585, -0.1336, 0.6172], distal = [0.2086, 1.0, 0.193], rotation_mm = 6.59, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the three printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 55 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +6.59 mm (internal rotation positive; R28a section 1.2, pairs +4.7 to +8.6)." }
 source = "valerocuevas2003"
-note = "PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). From the carpus (or the third metacarpal) over the CMC's two pulleys and the MCP's to the proximal phalanx."
+note = "PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). Over the CMC's two pulleys and the MCP's to the proximal phalanx; since hand H2g from its measured origin and along its measured line across the CMC's axial rotation (`measured`)."
 
 [[hand.intrinsics]]
 name = "opponens_pollicis"
@@ -2037,12 +2076,12 @@ digit = "thumb"
 ends = "metacarpal"
 pcsa_cm2 = 1.02
 optimal_fibre_mm = 29.9
-origin_mm = 35
 arms_mm = { cmc_flexion = 12.9, cmc_abduction = 4.8 }
 sweep = "thumb_cmc_flexion"
 tendon = "forearm"
+measured = { origin = [0.1288, -0.0659, 0.563], proximal = [-0.2765, -0.238, 0.5351], distal = [0.1267, 0.4998, 0.1705], rotation_mm = 5.58, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the two printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and of the two printed insertions (on the first metacarpal, their centroid at half its length), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit, and its end a joint's lead past the abduction pulley. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +5.58 mm (internal rotation positive; R28a section 1.2, pairs +4.2 to +6.5)." }
 source = "valerocuevas2003"
-note = "PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). From the carpus (or the third metacarpal) over the CMC's two pulleys to the first metacarpal."
+note = "PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). Over the CMC's two pulleys to the first metacarpal; since hand H2g from its measured origin to its measured insertion (`measured`)."
 
 [[hand.passive]]
 joint = "mcp_flexion"
