@@ -119,6 +119,7 @@
 - [One muscle, many people](arm/shape-variation.md)
 - [How much does a bone bend?](arm/bone-bending.md)
 - [Nerves that slide](arm/nerves.md)
+- [Arteries and veins](arm/vessels.md)
 - [What the model leaves out](arm/limits.md)
 
 # Appendices
