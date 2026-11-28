@@ -2157,3 +2157,34 @@ Book lane W5 (2026-11-28, `reports/book-w5-editorial.md`). **No number was re-me
 **Checked, nothing to apply**
 - Solver round P20: no chapter quotes P19's or P20's reproducibility or stopping figures, so nothing was replaced. Adding them waits for a run on the present model; the report asks for a re-measure on the book's base.
 - Soft-tissue round ST1, vessels round 5 with nerves round 4, and hand round H2g: their chapters are W4's and W2's.
+
+## From B3 (the wrist's ulnar side; when two runs disagree; `reports/book-b3-wrist-trust.md`)
+
+Book lane B3 (2026-11-28). **No number was re-measured or recomputed.** Each is copied from the merged report named, so that a later pass can pin it with a chapter-number test.
+
+**`arm/carpus.md`, new section "The little-finger side of the wrist"**
+- ECU groove: one o'clock in 4 wrists, two o'clock in 2 (`nemeth2015`); 40° derived as (4 × 30 + 2 × 60)/6; subsheath 0.5–10.7 mm above the styloid's tip (`shoap2024`). Source: `carpus-round4.md` §1.2, §2.2.
+- ECU deviation lever at the neutral forearm: model 20.2 mm; `garland2018` 23.7 (3.3), 10 arms, 8 F 2 M, 49.7 y, −1.1 SD; `nichols2015` about 17.5–19.5 mm, 8 arms, 4 M 4 F, 62.3 y; `loren1996` 28 mm neutral, peak 29.3; pooled about 22.8 mm (judgement); range 17.5–29.3 mm. Source: `carpus-round4.md` summary, §1.1. Extension lever 5.3 mm against 4.0 (0.9): §3.
+- Rotation trend: model −2.9 mm, `loren1996` +7.2 mm; gap 10.1 mm (derived). Source: `carpus-round4.md` §3; `r30a-wrist-ulnar.md` §2.4. Test `carpus_round4::ecu_deviation_moment_arm_as_the_forearm_turns_compared_with_loren_1996` (fails).
+- Geometry: held point 7.5 mm from the axis; the hand turns about 162° round it; Loren 28 / 28.2 / 21 mm. Source: `r30a-wrist-ulnar.md` §2.4.
+- `lee2009ecu`: 40 wrists, 20 volunteers, 13 F 7 M, 22.3 y; −1.19 (1.67), −0.57 (1.72), +1.46 (2.03) mm; 2.65 mm (derived). Source: `r30a-wrist-ulnar.md` §2.2 and summary.
+- DRUJ glide 2.2–4.4 mm (`li2026druj`, `matsuki2010`, `wijffels2016` 0.25 widths, about 4.4 mm derived); `inoue2025ecu` 8 arms. Source: `r30a-wrist-ulnar.md` §2.3.
+- FCU pooled levers (derived): sweep mean 13.15 mm (total SD 4.70), model 11.0, −0.46 SD; neutral wrist 18.5 mm (Loren 23.0 n 5, Brand 16.5 n 11), model 13.9 (R26b); flexion 11.56 mm (2.51) from 11.3 / 10.6 / 14.0, model 14.1, +1.0 SD. Source: `r30a-wrist-ulnar.md` §1.1.
+- FCU curve: Loren peak 27.5 mm at 9° radial; zero at 21.4° ulnar (derived); Loren 5.4 mm at 20° ulnar; model 13.9 / 14.0 / −5 mm at 0 / 20 / 28°. Source: `r30a-wrist-ulnar.md` §1.1. `okeefe2013` 9 wrists: §1.2.
+- Strength: model 7.0 N·m at 20° ulnar, −1.13 SD against `delp1996` 9.5 (2.2), 10 men; the ECU groove moved it by 0.05 N·m. Source: `carpus-round4.md` §4; test `atlas_forearm::wrist_strength_compared_with_measurements` (fails).
+- Delp's protocol (R30a's re-read; palm down judged): 9.1 N·m at the neutral wrist, 2.8 N·m at full ulnar deviation (35°), mean limits 29° radial and 35° ulnar; model thumb-up at the neutral wrist 5.25 N·m (R26b), −1.75 SD (derived); pronation range end +76.9°, 13° short of 90°; ECU 16.5 mm pronated against Loren's 28.2. Source: `r30a-wrist-ulnar.md` §4.1, §4.3.
+- CT bias (closest-surface gap, 18 pairs including the DRUJ): built model 14 of 18 inside the raw windows, 3 of 18 inside the corrected; carpus re-seated alone 10 of 18; moves up to 4.5 mm (pisiform), 3.2 (trapezium), 2.6 (hamate). Source: `joint-round19.md` §1.3 and summary. Joint round 20's windows (unmerged) are described without numbers.
+
+**`solving/two-runs.md`, new page.** Every number is a report value, measured at `af85a62f` or earlier. Re-measure on the book's base before pinning.
+- Search stops: median 52 mN unbalanced over the first 12 steps (no fascia); 10× tighter 1.7 mN; 261 → 415 iterations; about 1 × 10⁻³° from the converged path at step 12. Source: `p20-solver-band.md` summary, §2.
+- Perturbation table: `n1` 0.283° / 1.111 N·m / 33.4 N / 0.027; `n2` 0.197° / 0.242 / 13.1 / 0.015; `n3` 0.443° / 0.446 / 16.7 / 0.054; old default up to 0.567° (`d2`). Source: `p20-solver-band.md` summary.
+- Setup differs by 3–4 mN·m at t = 0; 0.01–0.07 N·m until about 0.35 s. Source: summary, §4.
+- Long head 34–38 N (new runs), 22 / 40 / 27 N (old); brachialis 166–186 N; split from 0.85 s. Source: summary, §4.
+- Stale recording: up to 0.88°, 0.60 N·m, 52.6 N. Source: summary.
+- Envelope: under 0.03° and 0.08 N·m before 0.45 s; up to 0.07° and 0.2 N·m in the move; up to 0.44° (1.35 s), 0.45 N·m, 23.5 N and 0.054 in 1.0–1.7 s; spike of 1.1 N·m / 38 N at 0.85 s; end 0.11°, 0.08 N·m, 20.9 N. Source: summary, §3.
+- Band: floor 0.13°, 1.1 % of the peak moment, 4.6 N, 0.012 activation; end window 0.024° and 0.139 N·m; means agree to ±0.012° and ±0.07 N·m; leave-one-out 125 / 68 / 39 / 23 at margins 0 / 1 / 3 / 6; 6–8 runs needed (judgement). Source: summary, §5.
+- `predict-carry` (`pc1`): iterations 7,206 against 11,137 (10,267–12,439), 0.65; assemblies 8,010 / 11,893, 0.67; trials 12,773 / 23,717, 0.54; factorisations 15,134 / 24,007, 0.63; largest difference 0.198°, 0.174 N·m, 12.1 N; end +0.008°, +0.050 N·m; 26 frame-quantities outside at margin 1 (the long head in 14 frames, 1.05–1.2 s, by up to 4.8 N; 11 activations; the angle at 0.90 s by 0.046°); leave-one-out 31–70 against 4–48. Source: summary. P19's 0.65 over two pairs: `p19-solver-cost.md` summary.
+- Wall time 3,510 s against 4,781 s at the same setting, 0.73; default iterations ±10 %. Source: `p20-solver-band.md` summary.
+- About ±10 N for one run's muscle pulls (judgement). Source: §6.
+
+**Jargon defined at first use (no numbers):** `skeleton/scaling.md` dual-energy X-ray absorptiometry; `solving/fast-methods.md` quasi-Newton; `solving/multigrid.md` algebraic and geometric multigrid; `arm/nerves.md` tether. Glossary: 11 terms in `glossary/solving.md`, 1 in `skeleton.md`, 2 in `arm.md`.

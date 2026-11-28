@@ -3033,3 +3033,29 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Sources:** no missing ids; `shoap2024` raised to full (carpus rounds 3 and 4); partial reads registered as "abstract" with their sections in the notes, left as the convention; `featherstone-2008` listed. Credits cover every CC BY data set used; the MULTIS line names the shape models.
 - **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
 - **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-28 — Book lane B3: the wrist's ulnar side; "When two runs disagree"
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-af023b53fbd806f84`, from `feature/accurate-arm-baseline` at `d20fc846`. Report: `reports/book-b3-wrist-trust.md`.
+
+- **`arm/carpus.md`:** new section "The little-finger side of the wrist", from carpus round 4, R30a and joint round 19.
+  - ECU's groove and its levers against `garland2018`, `nichols2015` and `loren1996`.
+  - The failing rotation trend (10.1 mm gap), with `lee2009ecu`'s tendon positions; R30a's round-5 changes are marked planned.
+  - FCU's pooled levers and the shape gap in its curve.
+  - Why the ulnar-deviation test is not like for like with `delp1996` (palm down judged; three wrist angles; each subject's greatest of the three), and R30a's stricter replacement, marked planned.
+  - Joint round 19's corrected CT counts. Joint round 20's windows are described as planned, without numbers, because that round is unmerged.
+  - "Leaves out" and the summary are extended.
+- **`solving/two-runs.md` (new; in `SUMMARY.md` after `trust.md`):**
+  - the curl's saturated spread under 10⁻⁵ and 10⁻⁶ shift changes;
+  - the reproducibility band (envelope, leave-one-out margin, end-of-hold window), built but uncalibrated;
+  - `predict-carry` (0.65 of the iterations), not adopted until the band can judge it;
+  - why cost is compared by counts.
+
+  Every number on the page is marked as a P19/P20 report value.
+- **Editorial leftovers:**
+  - `featherstone-2008` is left at "registry": only the chapter titles are verifiable (Crossref), and there is no lawful copy. It is listed.
+  - Quasi-Newton, DXA, algebraic and geometric multigrid, and tether are defined at first use.
+  - 14 glossary terms are added.
+- **Numbers:** `book-pass-numbers.md`, "From B3". Nothing was re-measured.
+- **Proposed labs (report §4):** `ecu-half-circle`, `fcu-lever-curve`, `delp-three-angles`, `curl-band`, `saturated-spread`.
+- **Checks:** `sources.py check` and `render` ok; `mdbook build book` built. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
