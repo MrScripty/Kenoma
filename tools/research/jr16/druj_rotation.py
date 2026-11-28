@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Joint round 16, item 2: does the seated distal radio-ulnar joint impede the forearm's rotation?
 
-    python3 -I tools/research/jr16/druj_rotation.py [--ulna fit|short|atlas] [--path FILE]
+    python3 -I tools/research/jr16/druj_rotation.py [--ulna fit|short|atlas] [--seat C,DR,DV] [--path FILE]
 
 Joint round 15's fit seats the atlas ulna's head in the radius's sigmoid notch: in the reference pose the two bones
 stand 0.01 mm apart (`out_write_seating.txt`), against 0.12-0.28 mm in the three CT wrists. This script turns the
@@ -60,6 +60,8 @@ def corrected_ulna(V, fit, seating_ax, which="fit"):
     if L.dot(volar, seating_ax["volar"]) < 0:
         volar = L.scale(volar, -1.0)
     s = dict(fit["scalars_mm"])
+    if "--seat" in sys.argv:  # c,dr,dv (mm) in place of the fit's, for a sensitivity
+        s["c"], s["dr"], s["dv"] = (float(x) for x in sys.argv[sys.argv.index("--seat") + 1].split(","))
     if which in ("short", "atlas"):
         s["dr"] = s["dv"] = 0.0
     if which == "atlas":

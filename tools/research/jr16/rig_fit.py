@@ -25,6 +25,11 @@ Parameters (section 3 of reports/joint-round16.md):
   lateral_at              the rotation in which that centre lies straight lateral of the axis, deg (constructed 0 in
                           R17: no source gives it), bounded -90 to 90.
 The oval head's long axis (`deschrijver2019`, 33.46 +/- 13.91 deg, 27 adults) is a measured mean and stays.
+The defaults below are the adopted values (`RadialPlay::jr16`: offset 1.12, lateral_at -15; joint round 4's were
+1.00 and 0). The adopted run: `grid` (offset x lateral_at) and a fine `once` scan of lateral_at at offset 1.12, the
+ring held at its own rig's values (`fit --free offset,lateral_at` stalls on the film's discrete readings); outputs
+`out_rig_grid.txt` and `out_rig_scan.txt` (`out_rig_fit5.txt`: the five-parameter `fit` on the same model). `grid`
+takes `--start P=V,...` for the values it does not vary.
 
 Residuals, each (model - measured mean) / measured SD, the like-for-like readings of the rigs (sources in RESIDUALS).
 """
@@ -45,8 +50,8 @@ PARAMS = {
     "ring_a": (25.6, 5.0, 60.0, 2.0),
     "ring_p": (24.0, 5.0, 60.0, 2.0),
     "ring_l": (55.6, 20.0, 120.0, 4.0),
-    "offset": (1.00, 0.60, 1.12, 0.06),
-    "lateral_at": (0.0, -90.0, 90.0, 10.0),
+    "offset": (1.12, 0.60, 1.12, 0.06),
+    "lateral_at": (-15.0, -90.0, 90.0, 10.0),
 }
 
 # reading: (measured mean, SD, source and how)
@@ -142,7 +147,7 @@ def readings(p):
         m = re.search(rf"radial head, 40 N {key}: moves {NUM} mm", text3)
         r[f"Biewener {key}"] = float(m.group(1)) if m else float("nan")
     for load in (0, 10):
-        m = re.search(rf"T5m default \(play-r17\) +{load} N: travel supination to pronation {NUM} mm", text4)
+        m = re.search(rf"T5m default \(the definition's play\) +{load} N: travel supination to pronation {NUM} mm", text4)
         r[f"T5m {load} N"] = float(m.group(1)) if m else float("nan")
     return r
 

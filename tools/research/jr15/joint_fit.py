@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Joint round 15, part 2: one fit of every measured relation of the distal forearm and wrist.
 
-    python3 -I tools/research/jr15/joint_fit.py [--floor MM [--floor-offset MM]] [--only I,J] [--write]
+    python3 -I tools/research/jr15/joint_fit.py [--floor MM [--floor-offset MM]] [--start FILE [--both-starts]]
+                                                [--only I,J] [--write]
                                                               (numpy; .tools/opensim-env/bin/python3)
 
 Joint round 16 (reports/joint-round16.md) added the non-penetration floor on the radio-ulnar space (`--floor`), the
 ulnar styloid's shape change `s` and its relation, the measured SD of ulna - radius, Doornberg's rule for the radial
 head against the coronoid, and three reported elbow-end relations (R24a); the adopted run is
-`--floor 0.38 --write`.
+`--floor 0.38 --start tools/research/jr16/in_jr15_fit.json --write`.
 
 The lead's brief (2026-11-27): a correction must satisfy the measured relations together, each weighted by its
 measured spread, not trade one for another. This script fits, by weighted least squares, the candidate corrections
@@ -80,8 +81,15 @@ STYLOID_INNER, STYLOID_OUTER, STYLOID_LENGTH = 3.0, 4.0, 8.0
 # bones (reports/joint-round16.md section 2). Below the floor a hinge residual (floor - space) / FLOOR_SD is added,
 # for the line model's radius and for the radius slid by the seated elbow's `radius_slide`, whichever is nearer;
 # above it the residual is 0. `--floor-offset MM` raises the floor that the fit's sampled gap must meet, so that the
-# closest-surface gap (`write_seating.py`) meets the floor itself.
-FLOOR_SD = 0.01
+# closest-surface gap (`write_seating.py`) meets the floor itself. The hinge is stiffened in stages (FLOOR_STAGES),
+# each fit starting from the last, so that the optimiser is not stalled at the floor's edge (constructed: the first
+# run with the stiff hinge alone stopped in local minima, a superset of unknowns fitting worse than its subset).
+# `--start FILE` starts every candidate's free unknowns from a fit file's values (out_joint_fit.json's schema);
+# `--both-starts` fits each candidate from that file and from zero and keeps the lower misfit (the floor's hinge
+# leaves local minima: in this round's first runs a superset of unknowns fitted worse than its subset).
+FLOOR_SD = 0.03
+FLOOR_STAGES = (0.1, FLOOR_SD)
+ITERS = 120
 
 
 def floor_arg(name):
@@ -254,6 +262,7 @@ class Model:
         self.slide = W.T @ (rot.T @ np.array(seat["radius_slide"])) * 1e3
         self.floor = floor_arg("--floor")
         self.floor_offset = floor_arg("--floor-offset") or 0.0
+        self.floor_sd = FLOOR_SD
         self.radius_dense = densify(np.array(mesh["Radius"][0], float), np.array(mesh["Radius"][1]), 0.5)
         self.ulna_dense = densify(np.array(mesh["Ulna"][0], float), np.array(mesh["Ulna"][1]), 0.5)
         self.a_s = FL.shaft_axis(self.radius_dense, self.distal)
@@ -535,8 +544,8 @@ class Model:
             target = self.floor + self.floor_offset
             if v < target:
                 for key, vec in du.items():
-                    row[col[key]] = -(g @ vec) / FLOOR_SD
-                z.append((target - v) / FLOOR_SD)
+                    row[col[key]] = -(g @ vec) / self.floor_sd
+                z.append((target - v) / self.floor_sd)
             else:
                 z.append(0.0)
             val.append(v)
@@ -600,10 +609,31 @@ CANDIDATES = [
 MODEL = None
 
 
+START = None
+
+
 def fit_candidate(job):
-    """One candidate's fit (run in a worker that shares the parent's model)."""
+    """One candidate's fit (run in a worker that shares the parent's model): from START's values of its free
+    unknowns (zero without `--start`), through the floor's stages when there is a floor."""
     i, (_, scal, carp) = job
-    return i, MODEL.fit(scal, carp)
+    start = None
+    if START is not None:
+        start = {"s": {k: START["scalars_mm"].get(k, 0.0) for k in scal},
+                 "t": START["carpus_translation_atlas_mm"] if carp else {}}
+    starts = [start, None] if start is not None and "--both-starts" in sys.argv else [start]
+    best = None
+    for first in starts:
+        if MODEL.floor is None:
+            found = MODEL.fit(scal, carp, first, iters=ITERS)
+        else:
+            for sd in FLOOR_STAGES:
+                MODEL.floor_sd = sd
+                found = MODEL.fit(scal, carp, first, iters=ITERS)
+                s, t, _ = found
+                first = {"s": {k: s[k] for k in scal}, "t": {b: t[b].tolist() for b in CARPALS} if carp else {}}
+        if best is None or found[2] < best[2]:
+            best = found
+    return i, best
 
 
 def main():
@@ -624,8 +654,12 @@ def main():
     print(f"directions (RCS x ulnar, y volar, z distal): ulna line {np.round(m.RR.T @ m.a_u, 3)}, radius shaft "
           f"{np.round(m.RR.T @ m.a_s, 3)}, forearm axis {np.round(m.RR.T @ m.a_x, 3)}, seat radial "
           f"{np.round(m.RR.T @ m.r_hat, 3)}, seat volar {np.round(m.RR.T @ m.v_hat, 3)}")
-    global MODEL
+    global MODEL, START
     MODEL = m
+    if "--start" in sys.argv:
+        with open(sys.argv[sys.argv.index("--start") + 1]) as fh:
+            START = json.load(fh)
+        print(f"every candidate starts from {sys.argv[sys.argv.index('--start') + 1]}")
     import multiprocessing
     results = [None] * len(CANDIDATES)
     # `--only I,J` fits those candidates only (by their index in CANDIDATES), for a quick re-run

@@ -1370,7 +1370,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
                 .join(" / "),
         ),
         format!(
-            "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}° (derived from `baeyens2006` and `matsuki2010`, R17; the direction constructed from `tay2010`).",
+            "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}° (joint round 16: fitted on the seated distal radio-ulnar joint by one weighted fit of the measured elbow and forearm rigs, within the range `baeyens2006` and `kim2011` give over `matsuki2010`'s arc; R17 had derived 1.0 mm and constructed 0°).",
             play_spec.force_n / play_spec.displacement_mm[0],
             play_spec.force_n / play_spec.displacement_mm[1],
             play_spec.force_n,

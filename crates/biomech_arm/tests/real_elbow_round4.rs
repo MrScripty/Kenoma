@@ -58,7 +58,7 @@ enum Radius {
 impl Radius {
     fn name(&self) -> String {
         match self {
-            Radius::Default => "default (play-r17)".into(),
+            Radius::Default => "default (the definition's play)".into(),
             Radius::Rigid => "rigid".into(),
             Radius::Play(play) if *play == RadialPlay::r16() => "play-r16".into(),
             Radius::Play(_) => "play".into(),
@@ -178,12 +178,14 @@ fn mark(pass: bool) -> &'static str {
 // The definition.
 
 #[test]
-fn the_seated_definition_carries_r17s_play_and_the_notch_outline() -> TestResult {
+fn the_seated_definition_carries_the_default_play_and_the_notch_outline() -> TestResult {
     let definition = seated()?;
     let play = definition
         .radial_play
         .ok_or("the seated elbow has its play")?;
-    let r17 = RadialPlay::r17();
+    // Joint round 16: the default is R17's play with its head's centre
+    // re-fitted (`RadialPlay::jr16`).
+    let r17 = RadialPlay::jr16();
     let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1.0);
     assert!(near(play.stiffness[0], r17.stiffness[0]) && near(play.stiffness[1], r17.stiffness[1]));
     let (head, want) = (play.head.ok_or("oval")?, r17.head.ok_or("oval")?);
