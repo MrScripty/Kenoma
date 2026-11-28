@@ -184,22 +184,22 @@ notes = "Abstract only (Europe PMC); OpenAlex reports no open copy and a web sea
 [lieber1990]
 citation = "Lieber RL, Fazeli BM, Botte MJ (1990). Architecture of selected wrist flexor and extensor muscles. Journal of Hand Surgery 15A(2):244-250."
 doi = "10.1016/0363-5023(90)90103-X"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
-verified = "2026-11-13"
+url = "https://web.archive.org/web/20170829063837id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Lieber_JHS_1990.pdf"
+read = "full"
+verified = "2026-11-28"
 licence = "not stated"
 licence_class = "unknown"
-notes = "A lead that was not read; no data table takes a value from it. Primary cadaver architecture of the wrist flexors and extensors (N=5 per Murray 2000 Table 3). Used by Holzbaur 2005 for ECRB, ECU, FCR, FCU; one ECRL row is quoted second-hand in Murray 2000 Table 3. R26a (2026-11-28): still not read (closed; no open copy found by OpenAlex, Semantic Scholar or the Internet Archive). The abstract gives 25 muscles of five kinds, so 5 per muscle. Lieber's fibre lengths are normalised to 2.2 um: murray2000 Table 3's footnote (p. 950) scales 'Lieber (1990, 1992)' by 2.8/2.2, and holzbaur2005's values are 2.7/2.2 of them (ECU 5.07 +/- 0.25 cm, n 5, in liu2014 Table 2, second-hand, gives 6.22 at 2.7 um against holzbaur2005's 6.2). R26a pools holzbaur2005's renormalised FCR, FCU, ECRB and ECU and murray2000's quoted ECRL (9.7 cm at 2.8 um, n 5) at n 5."
+notes = "Until R26b a lead that was not read. Primary cadaver architecture of the wrist flexors and extensors (N=5 per Murray 2000 Table 3). Used by Holzbaur 2005 for ECRB, ECU, FCR, FCU; one ECRL row is quoted second-hand in Murray 2000 Table 3. R26a (2026-11-28): still not read (closed; no open copy found by OpenAlex, Semantic Scholar or the Internet Archive). The abstract gives 25 muscles of five kinds, so 5 per muscle. Lieber's fibre lengths are normalised to 2.2 um: murray2000 Table 3's footnote (p. 950) scales 'Lieber (1990, 1992)' by 2.8/2.2, and holzbaur2005's values are 2.7/2.2 of them (ECU 5.07 +/- 0.25 cm, n 5, in liu2014 Table 2, second-hand, gives 6.22 at 2.7 um against holzbaur2005's 6.2). R26a pools holzbaur2005's renormalised FCR, FCU, ECRB and ECU and murray2000's quoted ECRL (9.7 cm at 2.8 um, n 5) at n 5. R26b (research helper, full text, scanned, through the Internet Archive): fixed with the elbow at 90 deg, wrist and forearm neutral, fingers free and flexed (p. 245); Table I (p. 246) FCR fibre length 51.2 +/- 1.9 mm (SEM, n 5) at 2.2 um; sarcomere lengths per muscle not printed; extensor sarcomeres longer than flexor sarcomeres in that posture (p < 0.01, p. 247)."
 
 [lieber1992]
 citation = "Lieber RL, Jacobson MD, Fazeli BM, Abrams RA, Botte MJ (1992). Architecture of selected muscles of the arm and forearm: anatomy and implications for tendon transfer. Journal of Hand Surgery 17A(5):787-798."
 doi = "10.1016/0363-5023(92)90444-T"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
-verified = "2026-11-13"
+url = "https://web.archive.org/web/20170829015919id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Lieber_JHS_1992.pdf"
+read = "full"
+verified = "2026-11-28"
 licence = "not stated"
 licence_class = "unknown"
-notes = "A lead that was not read; no data table takes a value from it. Primary cadaver architecture of arm and forearm muscles (N=8 per Murray 2000 Table 3; a bibliographic index describes 21 forearm muscles). Used by Holzbaur 2005 for the digit flexors/extensors, PL, PQ; brachioradialis and pronator teres rows are quoted second-hand in Murray 2000 Table 3. R26a (2026-11-28): still not read (closed). The abstract (PubMed) gives 'twenty-one different forearm muscles (n = 154 total muscles)' and laser-diffraction sarcomere lengths; no n per muscle; murray2000 Table 3 lists N = 8 for brachioradialis and pronator teres. Normalisation 2.2 um per murray2000 Table 3's footnote; holzbaur2005 renormalised to 2.7 um. R26a pools holzbaur2005's values at n 154/21 = 7.33 (derived) and asks for the table (data request)."
+notes = "Until R26b a lead that was not read. Primary cadaver architecture of arm and forearm muscles (N=8 per Murray 2000 Table 3; a bibliographic index describes 21 forearm muscles). Used by Holzbaur 2005 for the digit flexors/extensors, PL, PQ; brachioradialis and pronator teres rows are quoted second-hand in Murray 2000 Table 3. R26a (2026-11-28): still not read (closed). The abstract (PubMed) gives 'twenty-one different forearm muscles (n = 154 total muscles)' and laser-diffraction sarcomere lengths; no n per muscle; murray2000 Table 3 lists N = 8 for brachioradialis and pronator teres. Normalisation 2.2 um per murray2000 Table 3's footnote; holzbaur2005 renormalised to 2.7 um. R26a pools holzbaur2005's values at n 154/21 = 7.33 (derived) and asks for the table (data request). R26b (research helper, full text, scanned, through the Internet Archive): fixed with the elbow at 90 deg, wrist neutral, forearm supinated, fingers free; normalised to 2.2 um. Table I (p. 791): PT fibre length 36 +/- 1.3 mm (SEM, n 8; 36.4 in the text, p. 793), PL 52 +/- 3.1 mm (n 6): reference/measurements/b_lieber1992_table1_pt_pl_fibre_length.csv."
 
 [jacobson1992]
 citation = "Jacobson MD, Raab R, Fazeli BM, Abrams RA, Botte MJ, Lieber RL (1992). Architectural design of the human intrinsic hand muscles. Journal of Hand Surgery 17A(5):804-809."

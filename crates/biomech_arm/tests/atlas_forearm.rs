@@ -1363,8 +1363,12 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
     // cadaver series where a second multi-specimen series joins Lieber's
     // (finding forearm-fibre-length-series; tools/research/r26a); FDS and
     // FDP keep the published compartments' force-weighted pennation.
-    let derived: [(&str, &str, Option<f64>, Option<f64>); 24] = [
+    // R26b: pronator teres by the same rule (tools/research/r26b), both
+    // heads the whole muscle's 6.00 cm in place of one murray2000 specimen.
+    let derived: [(&str, &str, Option<f64>, Option<f64>); 26] = [
         ("brachialis", "BRA", None, Some(9.0)),
+        ("pronator_teres", "PT", Some(0.0600), None),
+        ("pronator_teres_ulnar", "PT", Some(0.0600), None),
         ("extensor_carpi_ulnaris", "ECU", Some(0.0457), None),
         ("extensor_carpi_ulnaris_ulnar", "ECU", Some(0.0457), None),
         ("flexor_carpi_radialis", "FCR", Some(0.0574), None),

@@ -854,9 +854,9 @@
     },
     {
       "name": "pronator_teres",
-      "peak_force": 287.0812055542,
-      "optimal_fibre_length": 0.049,
-      "tendon_slack_length": 0.0795385025,
+      "peak_force": 234.4496512026,
+      "optimal_fibre_length": 0.06,
+      "tendon_slack_length": 0.0661440147,
       "pennation": 0.1745329252,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -929,8 +929,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, PT"
+          "source": "abrams2005",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um by R26a's rule (applied where a second series of five or more specimens joins Lieber's; R26b, tools/research/r26b/r26b_pronator_teres.py; heads reduced keeping their volume and cross-section): Lieber 1992 Table I and text 36.4 (SEM 1.3) mm at 2.2 um, 4.47 cm (n 8; read in full; murray2000 Table 3 quotes it as 4.6 cm at 2.8 um); murray2000 Table 2 5.5 (SD 1.2) cm at 2.8 um, 5.30 cm (n 9); abrams2005 Table 2 7.02 (SE 0.49) cm (n 10, 2.7 um); liu2014 Table 1 humeral 7.65 and ulnar 5.66 cm, 7.33 cm (n 10, 2.7 um); mirakhorlo2016 3.81 cm (n 1); ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic), in place of holzbaur2005's 4.9 cm, which is one murray2000 specimen (reports/r26b-pronator-fibre-range.md section 1). Both heads take the whole muscle's value. Pennation: holzbaur2005, Table 1, PT"
         },
         {
           "of": "peak_force",
@@ -966,9 +966,9 @@
     },
     {
       "name": "pronator_teres_ulnar",
-      "peak_force": 116.7054398151,
-      "optimal_fibre_length": 0.049,
-      "tendon_slack_length": 0.044328588,
+      "peak_force": 95.3094425157,
+      "optimal_fibre_length": 0.06,
+      "tendon_slack_length": 0.0334957027,
       "pennation": 0.1745329252,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1020,8 +1020,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, PT"
+          "source": "abrams2005",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um by R26a's rule (applied where a second series of five or more specimens joins Lieber's; R26b, tools/research/r26b/r26b_pronator_teres.py; heads reduced keeping their volume and cross-section): Lieber 1992 Table I and text 36.4 (SEM 1.3) mm at 2.2 um, 4.47 cm (n 8; read in full; murray2000 Table 3 quotes it as 4.6 cm at 2.8 um); murray2000 Table 2 5.5 (SD 1.2) cm at 2.8 um, 5.30 cm (n 9); abrams2005 Table 2 7.02 (SE 0.49) cm (n 10, 2.7 um); liu2014 Table 1 humeral 7.65 and ulnar 5.66 cm, 7.33 cm (n 10, 2.7 um); mirakhorlo2016 3.81 cm (n 1); ruggiero2016 3.4 cm (n 1); 39 specimens, 6.00 cm (our arithmetic), in place of holzbaur2005's 4.9 cm, which is one murray2000 specimen (reports/r26b-pronator-fibre-range.md section 1). Both heads take the whole muscle's value. Pennation: holzbaur2005, Table 1, PT"
         },
         {
           "of": "peak_force",
