@@ -51,7 +51,8 @@ PARAMS = {
     "ring_p": (24.0, 5.0, 60.0, 2.0),
     "ring_l": (55.6, 20.0, 120.0, 4.0),
     "offset": (1.12, 0.60, 1.12, 0.06),
-    "lateral_at": (-15.0, -90.0, 90.0, 10.0),
+    # joint round 17's adopted pose (`RadialPlay::jr17`; joint round 16's was -15)
+    "lateral_at": (-25.0, -90.0, 90.0, 10.0),
 }
 
 # reading: (measured mean, SD, source and how)
@@ -109,6 +110,9 @@ def run(test, filters, env):
 
 
 NUM = r"([-+]?[0-9]*\.?[0-9]+)"
+# The round-9 variant's label: `FOREARM_PATHS`, or the default's name when the asked paths are the default's (joint
+# round 17: `pivoted-contact` is the default).
+LABEL = r"(?:FOREARM_PATHS|pivoted, lax, with the distal joint's contact \(round 17, default\))"
 
 
 def readings(p):
@@ -119,18 +123,18 @@ def readings(p):
                                       "radial_head_under_40_n_against_biewener"], env)
     text4 = run("real_elbow_round4", ["t5_head_travel_with_the_muscles_acting"], env)
     r = {}
-    m = re.search(r"T4h FOREARM_PATHS: mean radial share by film " + NUM, text9)
+    m = re.search(r"T4h " + LABEL + r": mean radial share by film " + NUM, text9)
     r["T4h mean"] = float(m.group(1)) if m else float("nan")
     for f in (0, 30, 60, 90):
         for rot in (-45, 0, 45):
-            m = re.search(rf"T4h FOREARM_PATHS +{f}° rot +{re.escape(f'{rot:+d}')}°: .*ulnotrochlear {NUM} mm²", text9)
+            m = re.search(rf"T4h {LABEL} +{f}° rot +{re.escape(f'{rot:+d}')}°: .*ulnotrochlear {NUM} mm²", text9)
             r[f"T6h {f} {rot:+d}"] = float(m.group(1)) if m else float("nan")
-    m = re.search(r"T4h FOREARM_PATHS: mean .*T2h (pass|FAIL)", text9)
+    m = re.search(r"T4h " + LABEL + r": mean .*T2h (pass|FAIL)", text9)
     r["T2h"] = m.group(1) if m else "?"
-    m = re.search(r"T4k FOREARM_PATHS pron \+60° +1000 N: radial share by film " + NUM, text9)
+    m = re.search(r"T4k " + LABEL + r" pron \+60° +1000 N: radial share by film " + NUM, text9)
     r["T4k"] = float(m.group(1)) if m else float("nan")
     for key, label in (("varus", "varus, 2 mm gap"), ("neutral", "held at rest"), ("free", r"free \(valgus\)")):
-        m = re.search(rf"Markolf FOREARM_PATHS {label}: proximal-radius share by axial component {NUM}", text9)
+        m = re.search(rf"Markolf {LABEL} {label}: proximal-radius share by axial component {NUM}", text9)
         r[f"Markolf {key}"] = float(m.group(1)) if m else float("nan")
     for state, key in (("intact", "intact"), ("AB released", "released")):
         m = re.search(rf"Roth \[none\] {state}, slides free: torque at 5° {NUM} N·m \([^)]*\); secant {NUM} N·m/° "

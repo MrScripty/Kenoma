@@ -176,7 +176,7 @@ fn the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight() -> TestResult {
 /// free: the lax joint's two slides (mm), the contact's force (N), area
 /// (mm²) and peak pressure (MPa), and where its centre lies on the notch
 /// (mm along the notch's dorsal direction from its middle, + dorsal), for
-/// the report's comparison with `gordon2006` (2-10 N in unresisted
+/// the report's comparison with `gordon2006jb` (2-10 N in unresisted
 /// rotation), `olerud1988` and `li2026druj` (the head's place in the notch).
 #[test]
 #[ignore = "a survey for the report (about a minute)"]
@@ -251,7 +251,7 @@ fn druj_contact_through_rotation() -> TestResult {
 }
 
 /// The DRUJ's contact force as a share of one rotator's tension, like for
-/// like with `gordon2006jor` (abstract; 7 cadaver forearms, an instrumented
+/// like with `gordon2006` (abstract; 7 cadaver forearms, an instrumented
 /// ulnar head, each muscle loaded alone at 10-80 N: biceps 8-33 %,
 /// pronator teres 6-19 %, supinator 4-9 %, pronator quadratus 2-10 %,
 /// roughly linear): the forearm held at each rotation, the elbow at 90°,

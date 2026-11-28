@@ -17,7 +17,7 @@ for each candidate, on the notch (the contact's patch, bone surface) against the
 Residuals (each in measured SDs, constructed):
 1. `matsuki2010` (abstract; 10 forearms of 5 men, 3-D CT): the axis 1.9 +/- 0.7 mm dorsal of the head's centroid.
 2. The head's dorsal translation in the notch from supination to pronation: `matsuki2010` 3.9 +/- 1.5 mm.
-3. The contact's spread through rotation: unresisted rotation loads the joint 2-10 N (`gordon2006`, abstract, 7
+3. The contact's spread through rotation: unresisted rotation loads the joint 2-10 N (`gordon2006jb`, abstract, 7
    cadavers, instrumented ulnar head); at the joint's measured stiffness across (`lamas2023` 17.7 N/mm) that is a
    spread of the bone space of (10 - 2) / 17.7 = 0.45 mm (derived), taken as one SD of a target 0.
 Printed beside them: `li2026druj` (38 living wrists, 4-D CT: the head's centre on the notch -0.6 mm in supination,
