@@ -806,7 +806,7 @@ fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
                         let ok6 = within(r.ulnar_area, [44.0, 110.0]);
                         t6 += usize::from(ok6);
                         println!(
-                            "T4h {} {flexion:3.0}° rot {rotation:+4.0}°: radial share by film {:.1} %, axial {:.1} %; film areas radiocapitellar {:.0} mm², ulnotrochlear {:.0} mm² (T6 44-110) {}; membrane {:.1} % of the load (19), TFCC {:.1} % (6-18)",
+                            "T4h {} {flexion:3.0}° rot {rotation:+4.0}°: radial share by film {:.1} %, axial {:.1} %; film areas radiocapitellar {:.1} mm², ulnotrochlear {:.1} mm² (T6 44-110) {}; membrane {:.1} % of the load (19), TFCC {:.1} % (6-18)",
                             variant.name,
                             r.film,
                             r.axial,

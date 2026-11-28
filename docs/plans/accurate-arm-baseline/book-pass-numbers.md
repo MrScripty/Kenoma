@@ -1437,6 +1437,65 @@ No chapter quotes the nerves yet. These items are for the new section that round
   - **paraneurium (mesoneurium):** the loose tissue round a nerve that lets it glide;
   - **bed resistance:** the force per metre needed to slide a nerve through its bed.
 
+## From the line-model forearm share round (the forearm muscles at their measured shares; `reports/line-model-forearm-shares.md`)
+
+These apply on top of the items "From joint round 15, part 2".
+
+Already changed in the chapters this round:
+- `arm/anatomy.md`: the 21 forearm path forces, and FCU's volume (32.6 cm³ by share, with the pooled 34.6 kept as context);
+- `muscle/whole-arm-1d.md`: the account of the forearm step;
+- `arm/grasp.md`: the worked example, strength, curl and FDP/FDS paragraph.
+
+- **The rule, to teach in `muscle/whole-arm-1d.md`** (check the paragraph added after the shoulder step):
+  - the forearm set's 18 rows take their measured shares of a total raised to the measured proportion of the elbow set: 0.5836 measured against the atlas's 0.5352, 390.8 cm³, ×1.0905;
+  - shares are from mean volumes, because the smallest fractions are rounded by a quarter to a half of their value;
+  - teaching point: a share rule needs a total, and the total can itself be measured.
+- **Wrist strength** (`muscle/whole-arm-1d.md` table "Strength at the wrist", `arm/limits.md` item 1, `muscle/retinacula.md` "Strength"; all were already stale before this round):
+  - Delp's peaks: bending back **6.3** N·m, toward the thumb **9.4**, toward the little finger **7.3**, toward the palm **20.1** (at 30° of extension).
+  - Flexion at 40° of flexion is **16.5** N·m against 12.2 (3.7), +1.16 SD.
+  - Against every study of men: extension −1.83, flexion +1.27, ulnar −0.68, radial −0.44 SD.
+  - Holzbaur's five men: 0.86 of their flexion, 0.45 of their extension.
+  - Radial deviation now agrees within 1 SD; flexion is further above.
+- **`joints/real-elbow.md`, the curl** (already stale: it quotes carpus round 3's 516 N):
+  - fibre work 8.575 and 8.669 J; 889 and 2121 steps; slides within 1.16 mm, tip and twist 2.4°; overlap 17.3 %;
+  - peak 476 N at 31° (ulna 419, radius 67 N), 24.3 times the weight; 261 N holding, 13.3 times;
+  - 7.960 J gained; 2.6 mJ in the ligaments, 26.5 in the cartilage.
+- **The whole-arm task** (`atlas_shoulder`, wherever its stray is quoted): 0.42° (rigid tendons) and 0.30° (stretching); 8.87 and 9.32 J of fibre work.
+- **The grip** (this replaces joint round 15's item "strongest 377 N, 287 N", which this round re-measured into `arm/grasp.md`): strongest **444 N** at 80° of extension, +0.32 SD; 337 N at 40° of flexion, 24 % weaker.
+- **FDP and FDS** (`arm/grasp.md`, and the hand chapter when H2 is written up):
+  - the model's volumes are at their measured proportion (FDP/FDS 1.234, `holzbaur2007vol`, n 10), and their forces at 1.19 (fibre lengths 7.9 and 7.5 cm);
+  - least squared activation then gives FDP 2.12 times FDS in the lumped grasp;
+  - Kursa's press with the digits (H2) is statically determinate, so it does not change.
+- **Glossary** (check `glossary/muscle.md` first): **share rule**, a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or measured.
+- **Chapter numbers left for the chapters:** none beyond the above. The labs' grasp and grip quotes pass on this round.
+
+## From joint round 16 (the forearm's fitted parameters on the seated DRUJ, and the olecranon extended; `reports/joint-round16.md`)
+
+- **`joints/real-elbow.md`** (and wherever joint round 15's elbow numbers are quoted):
+  - Smithson's rig **69.5 %** (was 71.4 %, now inside 44.8–70.8), T6h **10 of 12** (was 8);
+  - Kahmann's **59.9 %** (52.7);
+  - Markolf's neutral case **73.8 %** (74.9), varus 20.1 % (23.7);
+  - T5m **1.22 mm** (1.18) at 0 N, 0.79 mm at 10 N;
+  - Roth's released secant still 0.67 N·m/° (just outside 0.38–0.66), Biewener 1.50 / 0.70 / 1.60 mm;
+  - the curl: fibre work 8.644 and 8.730 J, 881 and 2004 steps, holding 264 N;
+- **The radial head's play:** its centre now sits **1.12 mm** off the forearm's axis (was 1.0), straight lateral of it at **15° of supination** (was neutral). Both were fitted to every measured rig at once.
+  - Teaching point: a fit can be flat. Here the old values lie within one unit of misfit, so the rigs fix the pose only to about ± 18°. Say so rather than quote the best value alone.
+- **The olecranon** now stands **3.56 mm** further beyond the coronoid (27.5 mm, as in nine CT donors), fitted with the wrist's correction: ulna − radius becomes **17.25 mm**, the populations' mean.
+  - The ulna is shortened **3.91 mm** (was 3.86) and its head seated 2.34 mm radially and 0.81 mm volarly (was 2.31 and 0.91); the hand sits 4.77 mm from the atlas (was 4.98).
+  - Only the beak moves; the joint's notch is as before. Its tip now meets the humerus about 4° beyond straight.
+  - Teaching point: a projection depends on the axis it is read along (the atlas styloid: 2.08, 0.44 and 0.00 mm along three axes 8–13° apart). R24a's styloid change rested on such an unlike pair and was withdrawn.
+- **The distal radio-ulnar joint through rotation** (for the forearm-rotation section or a lab):
+  - turned rigidly about the model's fixed axis, the radius passes up to 1.9 mm into the ulnar head near neutral, and it did so on the atlas's open joint too;
+  - in living forearms the radius also slides on the head as it turns; the model has the slides, not the contact that drives them;
+  - lab candidate: "Turn the forearm", the DRUJ space plotted against rotation for the atlas, shortened and seated ulna (`tools/research/jr16/out_druj_rotation*.txt`).
+- **Chapter numbers this change moves:**
+  - the anatomy chapter's medial triceps tendon: **23.7 mm** (quoted 25.0; its insertion now lies on the extended beak);
+  - the whole arm moving a held kilogram: fibre work 8.93 J, front deltoid 0.39, stray 0.36°; with stretching tendons, tendons 0.23 J;
+  - the hand moved 4.77 mm from the atlas (4.98);
+  - six freedoms: elbow to wrist 253.8 mm;
+  - joint balance: the cut joint at 30° opens 29.55° (29.57).
+- **Glossary** (check `glossary/` first): **non-penetration floor**: the least bone-to-bone space a joint can show, set by the cartilage between the bones.
+
 ## From hand round H2b (`reports/hand-h2b.md`)
 
 No chapter number moves: H2 is still staged and the default hand is H1; the grasp, grip-strength and weight-curl quotes are H1's and unchanged. For the hand section when H2 is made the default, or now as a staged section, replacing the H2 build round's items where they differ:
@@ -1462,6 +1521,26 @@ No chapter number moves: H2 is still staged and the default hand is H1; the gras
   - "Capstan in a fist" has its number: 15.6 % at μ 0.03.
 - **Lean candidate:** a branched tendon whose shares are fixed has generalised force Σ sₖ rₖ T and length Σ sₖ Lₖ, so virtual work holds; a riding origin is a branch of share −1.
 - **Glossary** (check `glossary/` first): **cam** (a pulley whose moment arm follows a measured curve of the joint angle); **central slip**, **lateral bands**, **terminal tendon**; **riding origin**.
+
+## From hand round H2c (`reports/hand-h2c.md`)
+
+No chapter number moves: H1 is still the default, and the grasp, grip-strength and weight-curl quotes are H1's. The items below are for the staged hand section and replace H2b's where they differ.
+
+- **"Holding a handle with every phalanx"** (replaces H2b's "wait"):
+  - The fingers are at a measured cylinder grip (Shimawaki 2019, CT, 10 men), interpolated to the 48 mm handle. MCP/PIP/DIP: index 46/62/38°, middle 53/62/42°, ring 48/64/34°, little 42/47/39°.
+  - Placed where it fits them best, the handle lies 23° oblique to the knuckles, and every phalanx is within 2.4 mm of it.
+  - Grip is 325 N with the wrist extended (measured 402 (131) N). It is 28 per cent weaker with the wrist flexed 40°.
+  - Teaching point: the same posture holds 194 N if the contacts can push only along their normals. Friction at each phalanx is what lets the flexors' pull reach the handle.
+- **"The thumb's zero"** (new):
+  - The ISB's neutral is the metacarpal's frame aligned with the trapezium's. It lies 8.5° of flexion from the posture the atlas draws.
+  - In Kalshoven's cadavers the passive CMC moment vanishes within 8° of it.
+- **"Why a fingertip pushes sideways weakly in the model"** (a model limit to flag, not a fact to teach):
+  - A sideways fingertip force has a 76 mm lever about the knuckle's floating deviation axis.
+  - The index's interossei and tendons together can turn the knuckle sideways by 0.65 N m. So the model holds at most 9 N, where people hold 15–23 N.
+- **"Pinch":** wait. The model's thumb cannot reach the index's pad; at best it stays 26 mm away.
+- **Glossary** (check `glossary/` first):
+  - **floating axis:** the ISB's middle axis, square to the first and the last;
+  - **friction cone:** the directions in which a contact can push without slipping.
 
 ## From vessels round 4 and nerves round 3 (the neurovascular volume; `reports/neurovascular-volume.md`)
 
