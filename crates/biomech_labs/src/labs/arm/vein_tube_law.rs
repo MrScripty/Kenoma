@@ -19,8 +19,10 @@ const HIGHEST: f64 = 60.0;
 /// The measured range of the distension branch, mmHg (`oue2017`).
 const MEASURED_FROM: f64 = 10.0;
 const MEASURED_TO: f64 = 58.0;
-/// Spacing of the plotted samples, mmHg.
+/// Spacing of the plotted samples, mmHg: finer below zero, where the
+/// collapsing vein's area falls steeply.
 const PLOT_STEP: f64 = 0.25;
+const COLLAPSE_STEP: f64 = 0.02;
 /// Seconds Play takes to sweep the pressure up, down and back.
 const SWEEP_PERIOD: f64 = 16.0;
 /// Square millimetres per square metre.
@@ -125,18 +127,18 @@ impl VeinTubeLawLab {
         vec![
             line(&outline(zero_radius, zero_radius), Role::Guide),
             label(
-                &Vector3::new(0.0, zero_radius + 0.0012, 0.0),
+                &Vector3::new(0.0, zero_radius.max(b) + 0.0012, 0.0),
                 format!("at zero pressure: {} mm²", shown(zero)),
             ),
             line(&outline(a, b), Role::Accent),
             label(&Vector3::new(0.0, -zero_radius.max(b) - 0.0012, 0.0), shape),
             Item::Ruler {
-                from: [-0.0025, -0.0045, 0.0],
-                to: [0.0025, -0.0045, 0.0],
-                ticks: 10,
-                major: 2,
+                from: [-0.003, -0.0045, 0.0],
+                to: [0.003, -0.0045, 0.0],
+                ticks: 12,
+                major: 4,
                 value_from: 0.0,
-                value_to: 5.0,
+                value_to: 6.0,
                 unit: "mm".into(),
             },
         ]
@@ -232,7 +234,7 @@ impl Lab for VeinTubeLawLab {
             ],
             camera: Camera {
                 target: [0.0, -0.0005, 0.0],
-                extent: [0.018, 0.012],
+                extent: [0.014, 0.011],
                 azimuth: 0.0,
                 elevation: 0.0,
             },
@@ -260,12 +262,12 @@ impl Lab for VeinTubeLawLab {
         let p = self.pressure();
         let area = self.area(p);
         let resting = self.area(REFERENCE_VENOUS_PRESSURE_MMHG);
-        let count = ((HIGHEST - LOWEST) / PLOT_STEP).round() as u32;
-        let curve = (0..=count)
-            .map(|k| {
-                let x = LOWEST + PLOT_STEP * f64::from(k);
-                [x, self.area(x)]
-            })
+        let below = (-LOWEST / COLLAPSE_STEP).round() as u32;
+        let above = (HIGHEST / PLOT_STEP).round() as u32;
+        let curve = (0..below)
+            .map(|k| LOWEST + COLLAPSE_STEP * f64::from(k))
+            .chain((0..=above).map(|k| PLOT_STEP * f64::from(k)))
+            .map(|x| [x, self.area(x)])
             .collect();
         let cadaver = std::f64::consts::PI * (0.5 * SHIMA1992_LUMEN).powi(2);
         let notice = if p < 0.0 {
