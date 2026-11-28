@@ -10,17 +10,31 @@
 
 **Anconeus** — a small triangular muscle behind the elbow, from the back of the lateral epicondyle to the side of the olecranon, which helps triceps straighten the elbow.
 
+**Artery** — a blood vessel that carries blood away from the heart, at high pressure.
+
+**Axial prestretch** — the length of a vessel in the body divided by its length once cut free, written $\lambda$.
+
 **Biceps** — the muscle on the front of the upper arm, with a short head from the coracoid process and a long head from above the glenoid cavity, ending on the radial tuberosity; it bends the elbow and turns the palm up.
 
 **Body-mass ratio** — a person's body mass divided by the atlas man's, written $\mu$; scaling the arm to the person multiplies every mass, muscle volumes included, by it.
+
+**Brachial artery** — the main artery of the upper arm, which divides just below the elbow into the radial and ulnar arteries.
 
 **Brachialis** — the muscle under biceps, from the lower half of the front of the humerus to the coronoid process of the ulna, which bends the elbow.
 
 **Brachioradialis** — the muscle on the thumb side of the forearm, from the ridge above the lateral epicondyle to the styloid process of the radius, which bends the elbow.
 
+**Buckling** — the sideways bowing of a slender rod that is pushed along its length, once the push passes a critical load.
+
+**Cadaver** — a body given to science after death.
+
+**Calibre** — a vessel's width; in the model, the diameter of the circle with the area of its cross-section.
+
 **Carpal bones** — the eight small bones of the wrist.
 
 **Clavicle** — the collar bone: the long bone across the top of the chest from the breastbone to the shoulder.
+
+**Collapse** — of a vein: the inward buckling and flattening of its wall when the pressure outside it exceeds the pressure inside.
 
 **Coracobrachialis** — a small muscle from the coracoid process to the middle of the inner side of the humerus, which draws the arm forward and inward.
 
@@ -36,7 +50,15 @@
 
 **Deltoid tuberosity** — the raised patch in the middle of the outer side of the humerus where the deltoid ends.
 
+**Derived value** — a number in a model worked out from measured values by a stated calculation.
+
 **Distal carpal row** — the four carpal bones next to the palm: the trapezium, trapezoid, capitate and hamate, which move almost as one with the metacarpals.
+
+**Distensibility** — the share of its area a vessel gains for each unit of pressure, per kilopascal.
+
+**Distension** — of a vein: its widening when the pressure inside it exceeds the pressure outside.
+
+**Effective axial force** — the force along a pressurised tube that keeps it taut: the wall's pull less the pressure times the lumen's area, $N = N_\text{wall} - pA$.
 
 **Elbow set** — biceps, brachialis, brachioradialis, pronator teres and triceps, each with all its heads: the muscles whose shares of volume are compared with measurement.
 
@@ -86,6 +108,8 @@
 
 **Head of the humerus** — the nearly hemispherical top of the humerus, which turns against the glenoid cavity.
 
+**Hoop stress** — the tension per unit area of wall that runs round a pressurised tube.
+
 **Infraspinatus** — the muscle filling the hollow below the spine of the scapula, ending on the greater tubercle; it turns the arm outward.
 
 **Intercalated segment** — a body that sits between two others and is moved only by them, with no muscle of its own; the proximal carpal row is one.
@@ -94,6 +118,8 @@
 
 **Joint capsule** — the sleeve of fibrous tissue round a joint; at the shoulder it is thickened into the glenohumeral ligaments and pulls only near the ends of the range.
 
+**Judged value** — a number in a model chosen where no measurement says, with the reason given.
+
 **Lateral epicondyle** — the projection on the outer side of the lower end of the humerus, where most of the muscles that straighten the wrist and fingers start.
 
 **Latissimus dorsi** — the broad flat muscle of the lower back, ending at the bottom of the intertubercular groove; it draws the arm down and back and turns it inward.
@@ -101,6 +127,8 @@
 **Lesser tubercle** — the smaller knob in front of the head of the humerus, where subscapularis ends.
 
 **Line model** — the arm in which every muscle is a line along its path, built in Stage 3.
+
+**Lumen** — the channel inside a vessel, where the blood runs.
 
 **Mean shape** — the average, number by number, of the same muscle described in the same way in many people.
 
@@ -112,11 +140,15 @@
 
 **Midcarpal joint** — the joint between the proximal and distal carpal rows.
 
+**Millimetre of mercury** — mmHg: the pressure under a column of mercury one millimetre tall, 133.3 Pa; the unit of blood pressure.
+
 **Neutral axis** — the line across a bent beam's section along which the strain is zero; the section is stretched on one side of it and squeezed on the other.
 
 **Normal force** — the force pressing two surfaces together, at right angles to them.
 
 **Olecranon** — the large curved projection at the back of the top of the ulna, which makes the point of the elbow.
+
+**Outer diameter** — an artery's width including its wall on each side.
 
 **Palmaris longus** — a slender muscle from the medial epicondyle to the tough sheet of the palm, which bends the wrist.
 
@@ -139,6 +171,8 @@
 **Protraction** — the scapula turning forward round the chest about a vertical axis; the clavicle's outer end swinging forward.
 
 **Proximal carpal row** — the four carpal bones next to the forearm: the scaphoid, lunate, triquetrum and pisiform.
+
+**Radial artery** — the artery on the thumb side of the forearm, one of the two into which the brachial artery divides.
 
 **Radial deviation** — tilting the hand towards the thumb.
 
@@ -170,13 +204,19 @@
 
 **Squeeze** — in the grasp, the normal force with which the palm and the fingers press the handle from either side.
 
+**Staged** — of a part of the model: built and kept, but switched off by default until it can be checked against measurement.
+
 **Statistical shape model** — a mean shape and its shape modes.
 
 **Stature ratio** — a person's stature divided by the atlas man's, written $\lambda$; scaling the arm to the person multiplies every length fixed to the bones by it, but not the optimal fibre lengths, which do not follow body size.
 
 **Styloid process of the radius** — the strong cone at the lower end of the radius on the thumb side.
 
+**Subject-weighted mean** — a mean of several studies' means in which each counts once for every person, or side, it measured.
+
 **Subscapularis** — the muscle filling the front face of the scapula, ending on the lesser tubercle; it turns the arm inward.
+
+**Superficial veins** — the veins under the skin, apart from the deep veins that run beside the arteries.
 
 **Supinator** — a broad muscle curled round the upper third of the radius, which helps biceps turn the palm up.
 
@@ -190,13 +230,24 @@
 
 **Tissue arm** — the arm in which some muscles are bodies of tissue, on the line model's skeleton, with the other muscles as lines beside them.
 
+**Transmural pressure** — the pressure inside a vessel less the pressure outside it, written $p_t$.
+
 **Triceps** — the muscle on the back of the upper arm, with a long head from below the glenoid cavity and lateral and medial heads from the humerus, ending on the olecranon; it straightens the elbow.
+
+**Tube law** — a vessel's lumen area as a function of its transmural pressure.
+
+**Ulnar artery** — the artery on the little-finger side of the forearm, one of the two into which the brachial artery divides.
 
 **Ulnar deviation** — tilting the hand towards the little finger.
 
+**Ultrasound** — imaging from the echoes of sound too high to hear.
+
 **Upward rotation** — the scapula turning so that its socket faces up, as it does when the arm is raised.
 
-**Volume fraction** — one muscle's share of the volume of all the arm's muscles in the same person.
+**Vein** — a blood vessel that carries blood back to the heart, at low pressure.
 
+**Vena comitans** — one of the two thin deep veins that run beside a deep artery, one on each side, in one sheath; plural venae comitantes.
+
+**Volume fraction** — one muscle's share of the volume of all the arm's muscles in the same person.
 
 **Wrap factor** — how much more a whole hand wrapped round a cylinder can hold by friction than two opposed contacts with the same squeeze; 1.22 for a 48 mm handle.

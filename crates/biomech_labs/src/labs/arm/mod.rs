@@ -16,6 +16,7 @@ mod shoulder_girdle;
 mod strength;
 mod support;
 mod two_row_wrist;
+mod vein_tube_law;
 mod weight_curl;
 mod whole_arm;
 
@@ -34,6 +35,7 @@ pub(crate) const NAMES: &[&str] = &[
     "shoulder-girdle",
     "bone-bending",
     "beside-the-bodies",
+    "vein-tube-law",
 ];
 
 /// The bone surfaces the arm labs draw, each with the name of the body that
@@ -62,6 +64,7 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "shoulder-girdle" => boxed(shoulder_girdle::ShoulderGirdleLab::new()),
         "bone-bending" => boxed(bone_bending::BoneBendingLab::new()),
         "beside-the-bodies" => boxed(beside_the_bodies::BesideTheBodiesLab::new()),
+        "vein-tube-law" => boxed(Ok(vein_tube_law::VeinTubeLawLab::new())),
         _ => None,
     }
 }
