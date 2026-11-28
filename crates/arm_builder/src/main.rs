@@ -40,6 +40,7 @@ mod skeleton;
 mod spec;
 mod surface;
 mod tissue;
+mod tissue_forearm;
 mod tissue_overlap;
 mod ulna_length;
 mod variants;
@@ -282,6 +283,14 @@ fn run() -> Result<(), BuildError> {
     // after tissue round 16's curls on them were met). Variant
     // `sizes-atlas` keeps the atlas sizes.
     tissue::build(
+        &atlas,
+        &arm_directory,
+        &definition,
+        &spec::sizes(&spec),
+        check,
+    )?;
+    // Lane T, stage F0: the staged forearm bodies beside tissue.json.
+    tissue_forearm::build(
         &atlas,
         &arm_directory,
         &definition,

@@ -578,6 +578,8 @@ fn muscle_definition(
             .as_ref()
             .map(ConstantSpec::constant),
         fascia: None,
+        tendon_line: None,
+        cube_edge: None,
     })
 }
 
@@ -983,11 +985,11 @@ struct EndSpec {
 
 /// Rounds a coordinate to a tenth of a micrometre, far below the atlas's
 /// own accuracy, so that the file is stable against rounding noise.
-fn rounded(value: f64) -> f64 {
+pub(crate) fn rounded(value: f64) -> f64 {
     (value * 1e7).round() / 1e7
 }
 
-fn surface_definition(mesh: &TriangleMesh) -> SurfaceDefinition {
+pub(crate) fn surface_definition(mesh: &TriangleMesh) -> SurfaceDefinition {
     SurfaceDefinition {
         vertices: mesh
             .vertices()
@@ -999,14 +1001,14 @@ fn surface_definition(mesh: &TriangleMesh) -> SurfaceDefinition {
 }
 
 /// A mesh with its coordinates rounded as they are written.
-fn as_written(mesh: &TriangleMesh, owner: &str) -> Result<TriangleMesh, BuildError> {
+pub(crate) fn as_written(mesh: &TriangleMesh, owner: &str) -> Result<TriangleMesh, BuildError> {
     surface_definition(mesh)
         .mesh()
         .map_err(|error| BuildError::Atlas(format!("surface of `{owner}`: {error}")))
 }
 
 /// The largest connected part of a surface, as a mesh of its own.
-fn main_part(surface: &Surface) -> Result<TriangleMesh, biomech::geometry::mesh::MeshError> {
+pub(crate) fn main_part(surface: &Surface) -> Result<TriangleMesh, biomech::geometry::mesh::MeshError> {
     let mesh = &surface.mesh;
     let mut renumbered = vec![u32::MAX; mesh.vertices().len()];
     let mut vertices = Vec::new();
@@ -1044,7 +1046,7 @@ struct Target<'a> {
 /// Writes `value` as JSON with one entry per line, except that lists of
 /// numbers, and lists of such lists, stay on one line: the file is then
 /// readable where it describes things and compact where it holds surfaces.
-fn write_json(value: &serde_json::Value, indent: usize, out: &mut String) {
+pub(crate) fn write_json(value: &serde_json::Value, indent: usize, out: &mut String) {
     use serde_json::Value;
     let pad = |out: &mut String, level: usize| out.push_str(&"  ".repeat(level));
     let flat = |value: &Value| match value {
@@ -1789,7 +1791,7 @@ fn build_from(
         // insertion's far end above is found from the whole origin.)
         let joined = match &to.on {
             AttachedTo::Muscle { muscle } => insertion_centres.get(muscle).copied(),
-            AttachedTo::Bone { .. } => None,
+            AttachedTo::Bone { .. } | AttachedTo::TendonLine { .. } => None,
         };
         let (insertion, rule) = within_footprint(
             muscle,
@@ -2281,6 +2283,7 @@ fn build_from(
             .collect::<Result<_, _>>()?,
         bones: obstacles.clone(),
         ties: Vec::new(),
+        interfaces: Vec::new(),
     };
     let atlas_meshes: Vec<TriangleMesh> = surfaces.iter().map(|s| s.mesh.clone()).collect();
     let separated = if source.is_volume() {
@@ -2720,6 +2723,7 @@ fn build_from(
         muscles,
         bones: obstacles,
         ties,
+        interfaces: Vec::new(),
     };
     // The definition must pass the reader's checks before it is written.
     definition
