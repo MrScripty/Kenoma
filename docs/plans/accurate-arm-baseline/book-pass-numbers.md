@@ -1906,3 +1906,19 @@ ECU's held point on the ulna moved into its groove; several ECU numbers in chapt
     embalmed arms).
 - **Glossary** (check first): **tied node** (a lattice corner outside the body that follows the cubes inside it
   instead of moving freely).
+
+## From R34a (`reports/r34a-traction-recovery.md`): stress at a body's surface
+
+New section "Stress at a body's surface (pending implementation)" in `accuracy/stress.md`. Its numbers:
+
+- 0.15 (free corners, 0.75 mm) and 0.36–0.43 (tied, 1.5 mm down) of the load: the free channel wall's traction error,
+  `reports/neurovascular-volume-2.md` §2.2, test `measure_the_traction_on_a_channels_wall_as_the_cubes_shrink`
+  (`crates/biomech/tests/tissue_channel_walls.rs`, ignored).
+- 0.137 tied / 0.132 free (deviator part) and 0.234 tied / 0.015 free (pressure part) on 0.75 mm bricks, the outside
+  pressed: the same test's printed output (NV run), quoted in R34a §1. To pin them, the test should print and assert
+  the split (R34a plan, step 0).
+- 0.047 (compressible control, tied), 0.035 (one volume law per aggregate) and about 0.39 (tied, as the arm) of the
+  load at h = a/20, and the tie reactions falling to about a tenth: R34a §3, `tools/research/r34a/tied_traction_2d.py`
+  (`out_tied_traction_2d.txt`, `out_control_compressible.txt`). A 2-D demonstration, not a model test.
+- 4 to 8 mm bricks against a 2 to 4 mm channel: `reports/neurovascular-volume-2.md` §2.1.
+- Glossary added: aggregate, free surface, tie reaction, tied node.
