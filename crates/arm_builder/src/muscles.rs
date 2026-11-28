@@ -155,6 +155,98 @@ fn at_level(
     })
 }
 
+/// Carpus round 4: the held point `at` moved round the forearm's axis into
+/// the groove on the ulnar head that `groove` describes, keeping its level
+/// along the axis. `axis` is a point on the forearm's axis and its unit
+/// direction; `styloids` the ulnar and radial styloids' tips. Returns the
+/// point and a note of how it was placed.
+fn in_ulnar_groove(
+    at: &Vector3<f64>,
+    groove: &crate::spec::UlnarGrooveSpec,
+    ulna: &Bone,
+    axis: (&Vector3<f64>, &Vector3<f64>),
+    styloids: (&Vector3<f64>, &Vector3<f64>),
+) -> Result<(Vector3<f64>, String), String> {
+    let (point, direction) = axis;
+    let (ulnar, radial) = styloids;
+    let height = |p: &Vector3<f64>| (p - point).dot(direction);
+    let off_axis = |p: &Vector3<f64>| across(&(p - point), direction);
+    let styloid = off_axis(ulnar).normalize();
+    let towards_radius = across(&(radial - ulnar), direction).normalize();
+    // Turned towards the radius: of the two senses, the one that brings the
+    // direction nearer the radial styloid's.
+    let turned = |sense: f64| {
+        nalgebra::Rotation3::from_axis_angle(
+            &nalgebra::Unit::new_normalize(*direction),
+            sense * groove.degrees_from_styloid.to_radians(),
+        ) * styloid
+    };
+    let way = if turned(1.0).dot(&towards_radius) >= turned(-1.0).dot(&towards_radius) {
+        turned(1.0)
+    } else {
+        turned(-1.0)
+    };
+    // The floor: the outermost crossing of the ulna's surface along the ray
+    // from the axis, at each level of the span that the ray meets the bone.
+    let towards_elbow = if height(ulnar) > 0.0 { -1.0 } else { 1.0 };
+    let [near, far] = groove.span_from_tip_mm;
+    let mut floors = Vec::new();
+    let levels = 11;
+    for step in 0..levels {
+        let back = near + (far - near) * step as f64 / (levels - 1) as f64;
+        let origin = point + direction * (height(ulnar) + towards_elbow * back * 1e-3);
+        let outside = |r: f64| ulna.signed_distance(&(origin + way * r)) > 0.0;
+        let mut r = 0.025;
+        let mut last_inside = None;
+        while r > 0.0 {
+            if !outside(r) {
+                last_inside = Some(r);
+                break;
+            }
+            r -= 0.0001;
+        }
+        let Some(mut low) = last_inside else { continue };
+        let mut high = low + 0.0001;
+        for _ in 0..40 {
+            let middle = 0.5 * (low + high);
+            if outside(middle) {
+                high = middle;
+            } else {
+                low = middle;
+            }
+        }
+        floors.push(0.5 * (low + high));
+    }
+    if floors.is_empty() {
+        return Err("the ray into the ulnar groove meets no part of the ulna".into());
+    }
+    let floor = floors.iter().sum::<f64>() / floors.len() as f64;
+    let reach = floor + groove.centre_above_floor_mm * 1e-3;
+    let moved = point + direction * height(at) + way * reach;
+    let before = off_axis(at);
+    Ok((
+        moved,
+        format!(
+            "in the groove on the ulnar head ({}): turned {:.1} degrees round the forearm's axis \
+             from where the atlas draws it, which lies {:.1} degrees from the styloid's tip and \
+             {:.1} mm from the axis, to {:.1} degrees from the tip towards the radius, at {:.1} \
+             mm from the axis (the ulna's surface there {:.2} mm from the axis, averaged over {} \
+             levels {near:.1} to {far:.1} mm proximal to the tip, plus {:.1} mm to the tendon's \
+             centre): {}",
+            groove.source,
+            before.normalize().angle(&way).to_degrees(),
+            before.normalize().angle(&styloid).to_degrees(),
+            before.norm() * 1e3,
+            groove.degrees_from_styloid,
+            reach * 1e3,
+            floor * 1e3,
+            floors.len(),
+            groove.centre_above_floor_mm,
+            groove.note
+        ),
+    ))
+}
+
 fn length_of(line: &[Vector3<f64>]) -> f64 {
     line.windows(2).map(|pair| (pair[1] - pair[0]).norm()).sum()
 }
@@ -1210,14 +1302,15 @@ pub fn build(
     };
     let rig = Rig::new(skeleton)?;
     let head_radius = atlas.fitted_radius("humeral_head")?;
+    let (radial_styloid_tip, ulnar_styloid_tip) = (
+        atlas.landmark("radial_styloid_tip")?,
+        atlas.landmark("ulnar_styloid_tip")?,
+    );
     let levels = levels(
         frames,
         &bones,
         head_radius,
-        (
-            atlas.landmark("radial_styloid_tip")?,
-            atlas.landmark("ulnar_styloid_tip")?,
-        ),
+        (radial_styloid_tip, ulnar_styloid_tip),
     )?;
 
     let mut report = Vec::new();
@@ -1462,6 +1555,24 @@ pub fn build(
                         offset.note
                     ));
                     at + palmar * (offset.mm * 1e-3 - drawn)
+                }
+            };
+            let at = match &via.ulnar_groove {
+                None => at,
+                Some(groove) => {
+                    let ulna = bones
+                        .get(&via.bone)
+                        .ok_or_else(|| spec_error(muscle, "no ulna to find its groove on"))?;
+                    let (moved, note) = in_ulnar_groove(
+                        &at,
+                        groove,
+                        ulna,
+                        (&frames.ulnar_head, &frames.forearm_axis),
+                        (&ulnar_styloid_tip, &radial_styloid_tip),
+                    )
+                    .map_err(|message| spec_error(muscle, message))?;
+                    notes.push(note);
+                    moved
                 }
             };
             found.holds.push(PointDefinition {

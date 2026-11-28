@@ -1,0 +1,10 @@
+bone | atlas volume (mm^3), area (mm^2) | CT volumes scaled to the atlas radius | atlas / CT mean | excess a CT surface 0.30 mm outward would read
+Scaphoid | 1646, 825 | 1955, 1825, 1818 | 0.882 | +0.153
+Lunate | 1243, 669 | 1248, 1189, 1320 | 0.992 | +0.164
+Triquetrum | 969, 537 | 1038, 1032, 1277 | 0.869 | +0.169
+Pisiform | 458, 310 | 578, 603, 536 | 0.800 | +0.207
+Trapezium | 1523, 785 | 1636, 1735, 1574 | 0.924 | +0.157
+Trapezoid | 786, 489 | 1062, 1075, 1115 | 0.725 | +0.190
+Capitate | 2381, 1011 | 2692, 2622, 2504 | 0.914 | +0.129
+Hamate | 1862, 912 | 2097, 1685, 2222 | 0.930 | +0.149
+mean atlas / CT volume over the eight bones 0.880

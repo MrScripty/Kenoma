@@ -203,7 +203,7 @@ Nothing was swapped. The atlas humerus, ulna and radius (`FJ3368`, `FJ3391`, `FJ
 
 - `cargo test --profile measure -p bone_shape`: 14 passed, 0 failed (before the last clippy edits; those changed only how four comparisons are written).
 - `cargo clippy --profile measure -p bone_shape --all-targets`: clean; `cargo fmt -p bone_shape -- --check`: clean.
-- `python3 tools/book/sources.py check`: see the ledger entry (run after the merge).
+- `python3 tools/book/sources.py check` after merging `feature/accurate-arm-baseline`: 2,263 sources ok.
 - **Not run** (the coordinator stopped the round to free the machine): the workspace tests, `arm_builder --check`, `./book/build.sh`, labcheck, and a completed `bone_shape --check`. No solver, builder, book, lab or proof file was changed.
 
 ## 8. What remains, and how to resume

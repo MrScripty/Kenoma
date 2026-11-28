@@ -1035,9 +1035,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // forearm share round and tissue round 19: before it 0.36°, 0.01°,
         // 8.93 and 8.06 J. R26a (the forearm's fibre lengths pooled over the
         // sarcomere-normalised cadaver series; quotes of the model,
-        // re-pinned): before it 0.41°, 0.02°, 8.87 and 8.00 J.
-        strayed: 0.42,
-        ended: 0.05,
+        // re-pinned): before it 0.41°, 0.02°, 8.87 and 8.00 J. R26b
+        // (pronator teres pooled to 6.00 cm; quotes of the model,
+        // re-pinned): before it 0.42°, 8.85 and 7.99 J. Carpus round 4
+        // (ECU held in its groove on the ulnar head; quotes of the model,
+        // re-pinned): before it 0.41°, 0.05°, 8.88 and 8.01 J.
+        strayed: 0.39,
+        ended: 0.06,
         work: 8.85,
         lost: 0.87,
         gained: 7.99,
@@ -1047,8 +1051,8 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
             // 16.
             ("deltoid_acromial", 0.39),
-            // 0.49 before joint round 15.
-            ("deltoid_clavicular", 0.50),
+            // 0.49 before joint round 15; 0.50 before R26b.
+            ("deltoid_clavicular", 0.51),
         ],
     };
     let welded = Quoted {
@@ -1180,12 +1184,15 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // Joint round 16 merged with the forearm share round and tissue round
         // 19: before it 0.02°, 9.38 and 8.51 J. R26a (the forearm's fibre
         // lengths pooled; quotes of the model, re-pinned): before it 0.01° and
-        // 9.32 J.
-        strayed: 0.30,
-        ended: 0.03,
+        // 9.32 J. R26b (pronator teres pooled to 6.00 cm; quotes of the
+        // model, re-pinned): before it 0.30°, 0.03° and 9.31 J. Carpus round
+        // 4 (ECU held in its groove on the ulnar head; quotes of the model,
+        // re-pinned): before it 9.32 and 8.45 J.
+        strayed: 0.29,
+        ended: 0.02,
         work: 9.31,
         lost: 0.87,
-        gained: 8.45,
+        gained: 8.44,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended).
         tendons: 0.23,
@@ -1291,6 +1298,9 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // the thumb (strayed 15.0° at most), inside the wrist's range, as
     // before modelling round M-A it reached its end 8.2° off in flexion.
     // Until R26a it stopped at 1.78 s with wrist deviation more than 29° off.
+    // Carpus round 4 (ECU held in its groove on the ulnar head; re-pinned):
+    // it now ends 11.6° off, which is also the most it strays; until then it
+    // ended 12.5° off and strayed 15.0°.
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1300,8 +1310,8 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     println!("wrist deviation ended {ended:.2}° from the target, strayed {strayed:.2}°");
     // The reckoning's error is still plain: with the tendons reckoned as
     // stretched the same run settles within 0.11° (the test above).
-    assert!((-13.0..=-12.0).contains(&ended), "ended {ended:.2}°");
-    assert!((14.5..=15.5).contains(&strayed), "strayed {strayed:.2}°");
+    assert!((-12.1..=-11.1).contains(&ended), "ended {ended:.2}°");
+    assert!((11.1..=12.1).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 

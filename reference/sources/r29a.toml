@@ -1,0 +1,102 @@
+# Research lane R29a (2026-11-28): the relaxed muscles' measured passive properties, passive
+# elbow moment-angle curves, tendon slack lengths and the anterior capsule's thickness
+# (docs/plans/accurate-arm-baseline/reports/r29a-passive-muscle.md). Format: see
+# reference/sources/README.md.
+
+[wu2018catch]
+citation = "Wu Y.N., Park H.S., Chen J.J., Ren Y., Roth E.J., Zhang L.Q. (2018). Position as well as velocity dependence of spasticity - four-dimensional characterizations of catch angle. Frontiers in Neurology 9:863."
+doi = "10.3389/fneur.2018.00863"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6212511/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R29a helper (full text, Europe PMC XML; key sentences re-read by the lane). 9 healthy controls (9 M, 51.4 +/- 24.9 y) and 12 stroke survivors. Seated, shoulder abducted 75 deg, upper arm and forearm in braces; the forearm lever turns about a vertical axis in the Fig. 1 photograph (horizontal plane, helper's reading); forearm rotation not stated. Moved by hand at 30 deg/s with audiovisual feedback to a 3 N m limit; biceps and triceps surface EMG recorded, trials with voluntary EMG discarded. Neutral (most comfortable) angle 75.0 +/- 6.5 deg of flexion in controls. Stiffness K, the slope of the ascending torque-angle curve at 70 deg of flexion: 0.017 +/- 0.008 N m/deg in controls (Results; Fig. 6C), 0.97 +/- 0.46 N m/rad (our arithmetic); the caption says mean +/- SE, the text gives +/- without a label. Printed beside the pooled stiffness target in R29a (not pooled: tangent at one angle, shoulder abducted 75 deg, spread type unclear)."
+
+[vandervelden2022]
+citation = "van der Velden L.L., Onneweer B., Haarman C.J.W., et al., Selles R.W. (2022). Development of a single device to quantify motor impairments of the elbow: proof of concept. Journal of NeuroEngineering and Rehabilitation 19:77."
+doi = "10.1186/s12984-022-01050-2"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9306071/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R29a helper (full text, Additional file 1, Figs. 3-4). 20 controls, non-dominant arm (the abstract gives 65 +/- 14 y and 6 M, the Results 57 +/- 9 y and 8 M). Shoulder abducted 80 deg and horizontally adducted 30 deg, arm weight carried by a spring, forearm in the horizontal plane, wrist cast at about 10 deg dorsiflexion; robot at 6 deg/s over the whole passive range; no EMG. 'Elasticity', one linear fit over the whole range: control median about 0.011 N m/deg (about 0.63 N m/rad), 10th-90th percentile about 0.13-1.12 N m/rad (read off Fig. 4 by the helper). A printed reference in R29a, not pooled (whole range, no EMG, figure values)."
+
+[endo2013park]
+citation = "Endo T., Hamasaki T., Okuno R., Yokoe M., Fujimura H., Akazawa K., Sakoda S. (2013). Parkinsonian rigidity shows variable properties depending on the elbow joint angle. Parkinson's Disease 2013:258374."
+doi = "10.1155/2013/258374"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3568857/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 3.0"
+licence_class = "open"
+notes = "R29a helper (full text and figures). 20 healthy elderly controls (15 M, 5 F, 71.2 +/- 7.2 y), elbow moved by hand at about 50 deg/s, force sensors at the wrist, EMG checked by eye; plane, gravity and shoulder and forearm posture not stated. Healthy torque-angle curves break at about 60 deg of flexion; group stiffness only as body-weight-normalised scatter (Fig. 3). Not like for like (speed, unknown plane, elderly)."
+
+[mackay1986]
+citation = "MacKay W.A., Crammond D.J., Kwan H.C., Murphy J.T. (1986). Measurements of human forearm viscoelasticity. Journal of Biomechanics 19(3):231-238."
+doi = "10.1016/0021-9290(86)90155-7"
+url = "https://europepmc.org/abstract/MED/3700435"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "R29a helper: abstract; numbers second-hand through filius2025. Relaxed elbow, torque-motor steps, pulses and frequency response: stiffness rises as the displacement falls; steps within +/-0.1 rad gave 4-5 N m/rad, four times that of larger displacements (about 1-1.25 N m/rad). Not like for like (small-amplitude perturbation stiffness)."
+
+[filius2025]
+citation = "Filius S.J., Papa N., Harlaar J., et al. (2025). Review of upper extremity passive joint impedance identification in people with Duchenne muscular dystrophy. Journal of NeuroEngineering and Rehabilitation 22:13."
+doi = "10.1186/s12984-024-01537-0"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11763138/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R29a helper: a review of passive joint impedance methods; quoted here only for mackay1986's healthy-elbow numbers (second-hand)."
+
+[bindermarkey2021]
+citation = "Binder-Markey B.I., Sychowski D., Lieber R.L. (2021). Systematic review of skeletal muscle passive mechanics experimental methodology. Journal of Biomechanics 129:110839."
+doi = "10.1016/j.jbiomech.2021.110839"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=8671228"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (author manuscript in PMC)"
+licence_class = "unknown"
+notes = "R29a (full text, author manuscript, tables as text). 80 papers, 173 data sets, 16 species, 54 muscles; 28 human data sets. Recommends stress normalised to PCSA at the whole-muscle scale, strain to sarcomere length, and an exponential fit (the best fit at the whole-muscle scale, r2 0.981). Table 5, ratio of the exponential's b stiffness between scales, human: bundle:fiber 0.92, muscle:bundle 2.27, muscle:fascicle 7.17, muscle:fiber 2.10 (passive mechanics increase non-linearly with scale). The only human whole-muscle entry is the gracilis (persad2021). Human upper-limb rows: FCU bundles (debruin2014), adductor pollicis and pronator teres bundles (lieber2003). R29a: why fibre and fascicle curves are not like for like with the line model's whole-muscle element."
+
+[hoang2007]
+citation = "Hoang P.D., Herbert R.D., Todd G., Gorman R.B., Gandevia S.C. (2007). Passive mechanical properties of human gastrocnemius muscle tendon units, muscle fascicles and tendons in vivo. Journal of Experimental Biology 210(23):4159-4168."
+doi = "10.1242/jeb.002204"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=18025015&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "R29a, abstract: 6 subjects; in vivo gastrocnemius passive length-tension from ankle stiffness at several knee angles plus ultrasound. Slack lengths: fascicles 3.3 +/- 0.5 cm, tendon 39.5 +/- 1.6 cm, MTU 42.3 +/- 1.5 cm; the MTU is slack over its shortest 2.3 +/- 1.2 cm; above slack 52.4 +/- 11.7 % of the lengthening is tendon; fascicle strain 86.4 +/- 26.8 % over the physiological range. A lead: lower limb, no PCSA-normalised stress in the abstract."
+
+[herbert2011gm]
+citation = "Herbert R.D., Clarke J., Kwah L.K., Diong J., Martin J., Clarke E.C., Bilston L.E., Gandevia S.C. (2011). In vivo passive mechanical behaviour of muscle fascicles and tendons in human gastrocnemius muscle-tendon units. Journal of Physiology 589(21):5257-5267."
+doi = "10.1113/jphysiol.2011.212175"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21825027&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not stated (PMC3225678)"
+licence_class = "unknown"
+notes = "R29a, abstract: ultrasound of gastrocnemius fascicles during passive ankle motion; fascicles are slack at short MTU lengths and are 'recruited' at different MTU lengths, so passive onset is spread over a range; even above slack the fascicles take under about 30 % of the MTU's lengthening. A lead on why a whole muscle's passive curve differs from its fibres'."
+
+[smeulders2004]
+citation = "Smeulders M.J., Kreulen M., Hage J.J., Huijing P.A., van der Horst C.M. (2004). Intraoperative measurement of force-length relationship of human forearm muscle. Clinical Orthopaedics and Related Research 418:237-241."
+doi = "10.1097/00003086-200401000-00041"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15043124&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "R29a, abstract: the method of the Amsterdam group's intraoperative active and passive FCU length-force measurements during transposition surgery (error 2.8 %). Their patients have cerebral palsy (kreulen2003, smeulders2005): passive FCU force at full wrist extension 0.7-18 % of the maximal active force (search summary of the companion paper). Not like for like (spastic muscle; force in N against wrist angle, not stress against sarcomere length)."
+
+[lombard2021]
+citation = "Lombard C., Teixeira P., Germain E., Dodin G., Louis M., Blum A., Gillet R. (2021). Elbow stiffness imaging: a practical diagnostic and pretherapeutic approach. Journal of Clinical Medicine 10(22):5348."
+doi = "10.3390/jcm10225348"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8622234/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R29a (full text via WebFetch, model-mediated): no numeric thickness of the normal elbow capsule on MRI, ultrasound or CT; capsular thickening described qualitatively; CT-arthrography capacity of a retracted capsule about 6 +/- 3 mL (no reference). Searched for an in vivo anterior capsule thickness; none found."

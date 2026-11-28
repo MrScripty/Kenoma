@@ -31,7 +31,8 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::forearm_paths::{wrist_loads, ForearmPaths, WRIST_ULNAR_FRACTION};
 use biomech_arm::real_elbow::{
-    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow, PIVOT_BODY,
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
+    RelaxedMuscles, PIVOT_BODY,
 };
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -158,6 +159,9 @@ fn model(definition: ElbowDefinition, paths: ForearmPaths) -> Result<RealElbow, 
     arm.gravity = [0.0; 3];
     let options = ElbowOptions {
         forearm: Some(paths),
+        // Joint round 19: the rigs' specimens were stripped of muscle, so the
+        // relaxed muscles carry nothing (`RELAXED_MUSCLES` asks otherwise).
+        relaxed_muscles: common::relaxed::muscles(RelaxedMuscles::Slack),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
