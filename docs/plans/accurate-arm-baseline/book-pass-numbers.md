@@ -1726,3 +1726,20 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - The thumb's base turns about its own long axis as it opposes. No open study has measured how far each thumb muscle's line passes from that axis, so the model's thumb cannot yet pinch.
 - **Glossary** (check `glossary/` first):
   - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
+
+## From joint round 19 (CT joint spaces corrected for their bias, passive muscle tension in the elbow's balance; `reports/joint-round19.md`)
+
+No chapter quotes a number this round moved: the defaults are unchanged. For the book pass:
+
+- **`joints/fitting-to-ct.md`, the CT spaces.** Add what round 19 found:
+  - Corrected for the CT surfaces' bias, measured on the same surfaces against the cartilage on both sides (Moore 2011's micro-CT carpal layers), every narrow carpal joint should be about 1 mm wider than the CT reads. That is 1.4–1.7 mm against 0.2–0.8 mm.
+  - The atlas carpus can open that far only by moving its bones up to 4.5 mm. That is still the owner's decision.
+  - The atlas carpals are 0.88 of the CT carpals' volume, about what CT edges 0.3 mm outside the bone would read.
+- **A possible lab or chapter paragraph, "Why the elbow hyperextends too easily" (round 18's item), now answered.**
+  - With the relaxed muscles' passive pull in the balance, the model needs 2.5, 3.8 and 6.1 N·m to push the elbow 5, 10 and 15° beyond straight. Ten relaxed men need 3.7, 7.1 and 12.2 (Chen 1986).
+  - Weightless and relaxed, the model's elbow rests at 73° of flexion, as living elbows do (Wiegner & Watts: 73 ± 10°).
+  - But about that rest it is 2.8 times as stiff as theirs, because every muscle on the 0.6-strain passive curve pulls 10–80 N in mid-range.
+  - The option is `RelaxedMuscles::Passive`; it is not yet the default.
+- **Glossary** (check `glossary/` first):
+  - **neutral body posture:** the posture a relaxed body takes without gravity (NASA: the elbow about 122° between upper arm and forearm);
+  - **passive stiffness:** the change of a relaxed joint's resisting moment per radian of rotation.
