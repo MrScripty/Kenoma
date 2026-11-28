@@ -1,0 +1,23 @@
+# Sources registered for the chapters "Nerves that slide", "Arteries and veins" and "Fitting bones to CT
+# scans" (book lane, 2026-11-28). Format: see reference/sources/README.md. Details checked against
+# Crossref and PubMed on 2026-11-28.
+
+[waris2023uv]
+citation = "Waris E, Höglund T, Sippo R, Aspinen S (2023). Association of ulnar variance with three-dimensional carpal alignment and demographics in asymptomatic volunteers. Acta Radiologica 64(12):3009-3014."
+doi = "10.1177/02841851231204875"
+url = "https://pubmed.ncbi.nlm.nih.gov/37774688/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed as `waris2023uv` by joint round 12 (reports/joint-round12.md) and used by joint rounds 15-16 as the spread of the ulnar variance relation in tools/research/jr15/joint_fit.py; registered here. Abstract (PubMed 37774688): one wrist of each of 121 asymptomatic volunteers (69 men, 52 women; 38 +/- 10.4 y), neutral position, cone-beam CT, automated software (Bonelogic). Ulnar variance -1.6 +/- 1.5 mm (range -5.3 to 2.4); men -1.9, women -1.1 mm (P 0.007); 85 % negative. No association with carpal alignment, side or dominance."
+
+[akaike1974]
+citation = "Akaike H (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19(6):716-723."
+doi = "10.1109/TAC.1974.1100705"
+url = "https://doi.org/10.1109/TAC.1974.1100705"
+read = "registry"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "The information criterion (AIC) by which joint rounds 15 and 16 choose among candidate corrections (tools/research/jr15/joint_fit.py: misfit + 2 x the number of unknowns). Only the bibliographic record was read (Crossref); the abstract is withheld by the publisher in the indexes tried."

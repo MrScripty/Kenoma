@@ -643,10 +643,13 @@ struct Stopped {
 
 impl std::fmt::Display for Stopped {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Since R26a no test reads `strayed` itself; the message carries it.
+        let largest = self.strayed.iter().fold(0.0_f64, |m, s| m.max(s.abs()));
         write!(
             f,
-            "the run stopped at {:.3} s, its step too small",
-            self.time
+            "the run stopped at {:.3} s, its step too small, a joint having strayed {:.1}°",
+            self.time,
+            largest.to_degrees()
         )
     }
 }
@@ -1030,20 +1033,24 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // (the seat re-fitted, the olecranon's beak extended; quotes of the
         // model, re-pinned): before it 0.37° and 8.92 J. Merged with the
         // forearm share round and tissue round 19: before it 0.36°, 0.01°,
-        // 8.93 and 8.06 J.
+        // 8.93 and 8.06 J. R26a (the forearm's fibre lengths pooled over the
+        // sarcomere-normalised cadaver series; quotes of the model,
+        // re-pinned): before it 0.41°, 0.02°, 8.87 and 8.00 J. R26b
+        // (pronator teres pooled to 6.00 cm; quotes of the model,
+        // re-pinned): before it 0.42°, 8.85 and 7.99 J.
         strayed: 0.41,
-        ended: 0.02,
-        work: 8.87,
+        ended: 0.05,
+        work: 8.88,
         lost: 0.87,
-        gained: 8.00,
+        gained: 8.01,
         tendons: 0.0,
         activations: [
             ("infraspinatus_superior", 0.45),
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
             // 16.
             ("deltoid_acromial", 0.39),
-            // 0.49 before joint round 15.
-            ("deltoid_clavicular", 0.50),
+            // 0.49 before joint round 15; 0.50 before R26b.
+            ("deltoid_clavicular", 0.51),
         ],
     };
     let welded = Quoted {
@@ -1173,9 +1180,12 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // 0.33° and tendons 0.26 J; its weighted fit: before it 0.32°, 0.01°,
         // 9.34 and 8.47 J.
         // Joint round 16 merged with the forearm share round and tissue round
-        // 19: before it 0.02°, 9.38 and 8.51 J.
-        strayed: 0.30,
-        ended: 0.01,
+        // 19: before it 0.02°, 9.38 and 8.51 J. R26a (the forearm's fibre
+        // lengths pooled; quotes of the model, re-pinned): before it 0.01° and
+        // 9.32 J. R26b (pronator teres pooled to 6.00 cm; quotes of the
+        // model, re-pinned): before it 0.30°, 0.03° and 9.31 J.
+        strayed: 0.29,
+        ended: 0.02,
         work: 9.32,
         lost: 0.87,
         gained: 8.45,
@@ -1276,26 +1286,25 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // the integrator's minimum. With the tendons reckoned as stretched the
     // same run settles within 0.11° (see the test above). The joints have no
     // stops at the ends of their ranges in this model.
-    let stopped = match whole_arm(Tendon::Stretchy, false) {
-        Ok(run) => {
-            return Err(format!(
-                "the run reached its end, wrist deviation {:.2}° from the target",
-                run.ended[6].to_degrees()
-            )
-            .into())
-        }
-        Err(error) => error.downcast::<Stopped>()?,
+    //
+    // R26a (a regression window of the model, not a measurement; re-pinned):
+    // with extensor carpi ulnaris's fibres at the pooled sarcomere-normalised
+    // 4.57 cm (4.1 before), the over-reckoning no longer runs away. The run
+    // reaches its end with the wrist deviated 12.5° from its target towards
+    // the thumb (strayed 15.0° at most), inside the wrist's range, as
+    // before modelling round M-A it reached its end 8.2° off in flexion.
+    // Until R26a it stopped at 1.78 s with wrist deviation more than 29° off.
+    let run = match whole_arm(Tendon::Stretchy, false) {
+        Ok(run) => run,
+        Err(error) => return Err(format!("the run stopped: {error}").into()),
     };
-    println!("{stopped}");
-    // Before the end of the 1.5 s move.
-    // Re-pinned in carpus round 3 (a regression window, not a measurement):
-    // with abductor pollicis longus held in front of the wrist's flexion
-    // axis the run stops at 1.78 s, after the 1.5 s move, not before it.
-    assert!(stopped.time > 1.0 && stopped.time < 2.0, "{stopped}");
-    // Target 5° towards the little finger; the range towards the thumb ends
-    // at 24°.
-    let deviation = stopped.strayed[6].to_degrees();
-    assert!(deviation > 29.0, "wrist deviation strayed {deviation:.1}°");
+    let ended = run.ended[6].to_degrees();
+    let strayed = run.strayed[6].to_degrees().abs();
+    println!("wrist deviation ended {ended:.2}° from the target, strayed {strayed:.2}°");
+    // The reckoning's error is still plain: with the tendons reckoned as
+    // stretched the same run settles within 0.11° (the test above).
+    assert!((-13.0..=-12.0).contains(&ended), "ended {ended:.2}°");
+    assert!((14.5..=15.5).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 

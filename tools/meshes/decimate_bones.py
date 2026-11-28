@@ -7,7 +7,8 @@
 Three sets of surfaces are written, all from BodyParts3D 4.0 files kept in
 models/atlas/bodyparts3d/original/release4.0_isa_obj99:
 
-- assets/bones/: the humerus, radius and ulna of the skeleton laboratories;
+- assets/bones/: the humerus and radius of the skeleton laboratories (the ulna
+  is the arm builder's, `models/arm/bones/ulna.obj`, since joint round 14);
 - assets/arm/: every other surface that models/arm/arm.json lists under
   `bodies[].meshes`, one file per atlas element, named by its file id, with a
   manifest (manifest.csv) of what was done to each. The list is read from the
@@ -45,7 +46,11 @@ OUTPUT = ASSETS / "bones"
 ARM_OUTPUT = ASSETS / "arm"
 ARM_MODEL = ROOT / "models" / "arm" / "arm.json"
 MUSCLE_OUTPUT = ASSETS / "muscles"
-BONES = (("humerus", "FJ3368"), ("radius", "FJ3349"), ("ulna", "FJ3391"))
+# The ulna is not decimated here: since joint round 14 the laboratories draw the
+# model's own ulna (`models/arm/bones/ulna.obj`, written by the arm builder).
+BONES = (("humerus", "FJ3368"), ("radius", "FJ3349"))
+# Surfaces the laboratories take from the arm builder instead of the atlas.
+BUILDER_DRAWN = {"FJ3391"}
 LIMIT = 3000
 TARGET = 2000
 # The muscles the laboratory of "What a muscle is" can cut: the long head of
@@ -464,7 +469,7 @@ def arm_surfaces():
     """(file id, model body) of every surface the arm model draws that is not
     already one of the three skeleton-laboratory bones, in the model's order."""
     model = json.loads(ARM_MODEL.read_text(encoding="utf-8"))
-    shared = {file_id for _, file_id in BONES}
+    shared = {file_id for _, file_id in BONES} | BUILDER_DRAWN
     found = []
     for body in model["bodies"]:
         for file_id in body.get("meshes", []):
