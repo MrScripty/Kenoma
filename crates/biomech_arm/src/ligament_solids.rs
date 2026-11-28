@@ -759,7 +759,11 @@ pub fn pull_stiffness(
         moved[tie.node] = true;
     }
     let options = NewtonOptions {
-        force_tolerance: 1e-7,
+        // Joint round 16: on the ulna with its olecranon extended the anterior
+        // bundle's Newton solve stalls at 1.4e-7 N (the same after 200 or 600
+        // iterations), a rounding floor; 5e-7 N is still a millionth of the
+        // pull's forces.
+        force_tolerance: 5e-7,
         max_iterations: 200,
         linear_tolerance: 1e-10,
         max_linear_iterations: 20_000,

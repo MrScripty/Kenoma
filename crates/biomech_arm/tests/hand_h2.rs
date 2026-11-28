@@ -686,10 +686,18 @@ fn the_extensor_network_and_the_riding_lumbrical_share_out_their_tendons() -> Te
 /// capacity in the posture (the most any pattern of them can hold, as
 /// Valero-Cuevas computed). Directions in the distal phalanx's frame:
 /// distal along it, palmar perpendicular in the flexion plane, medial
-/// towards the middle finger (judgement on the paper's frame).
+/// towards the middle finger (judgement on the paper's frame; the paper
+/// fixes its frame to the distal phalanx, and its lateral force is the key
+/// pinch's, the radial). Like for like (hand H2c): the subjects' wrists
+/// were in full extension and neutral deviation (valerocuevas1998,
+/// Methods), so the model's is at the end of its measured extension range
+/// (`moromizato2016`, 79°) and undeviated; before, the arm's reference
+/// pose (the wrist straight).
 #[test]
 fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestResult {
     let arm = hand_arm()?;
+    let wrist = arm.coordinate("wrist_flexion").ok_or("no wrist")?;
+    let extended = arm.coordinates[wrist].range[0].to_degrees();
     let q = posed(
         &arm,
         &[
@@ -697,6 +705,8 @@ fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestR
             ("index_mcp_deviation", 0.0),
             ("index_pip_flexion", 45.0),
             ("index_dip_flexion", 10.0),
+            ("wrist_flexion", extended),
+            ("wrist_deviation", 0.0),
         ],
     )?;
     let muscles = [

@@ -88,3 +88,52 @@ fn the_lax_pivot_slides_on_the_ulna_at_the_measured_stiffness() -> TestResult {
     }
     Ok(())
 }
+
+/// Joint round 16 (`reports/joint-round16.md` section 2): the radius's path
+/// on the ulna at the distal radio-ulnar joint through the forearm's whole
+/// range, unloaded, the elbow extended and every loose coordinate free: the
+/// lax joint's two slides (dorsal and across, mm) at each rotation, with
+/// their directions in the reference pose, for
+/// `tools/research/jr16/druj_rotation.py --path`. The model has no contact
+/// between the ulnar head and the sigmoid notch, so nothing here limits the
+/// rotation; the printout shows how far the radius moves off a pure turn.
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round16.md"]
+fn druj_path_through_rotation() -> TestResult {
+    let elbow = model(ForearmPaths::PIVOTED_LAX)?;
+    let c = elbow.coordinates;
+    let spring = elbow.druj.as_ref().ok_or("no DRUJ spring")?;
+    let rotation = elbow
+        .arm
+        .coordinate("forearm_pronation")
+        .ok_or("no forearm_pronation")?;
+    let skeleton = elbow.arm.model.skeleton();
+    let (d, l) = (spring.dorsal_in_ulna, spring.lateral_in_ulna);
+    println!(
+        "directions {:.6} {:.6} {:.6} {:.6} {:.6} {:.6}",
+        d.x, d.y, d.z, l.x, l.y, l.z
+    );
+    let mut angles: Vec<f64> = (-17..=15).map(|k| 5.0 * f64::from(k)).collect();
+    angles.push(76.9);
+    for degrees in angles {
+        let mut q = DVector::zeros(elbow.arm.coordinates.len());
+        q[rotation] = degrees.to_radians();
+        let Ok(found) = elbow.settle(&q, &c.free(), &Default::default()) else {
+            println!("# {degrees:+.1}: no balance");
+            continue;
+        };
+        let kinematics = skeleton.kinematics(&found.q)?;
+        let state = spring.state(&SkeletonState {
+            skeleton,
+            q: &found.q,
+            kinematics: &kinematics,
+            motion: None,
+        })?;
+        println!(
+            "{degrees:+.1} {:+.4} {:+.4}",
+            1e3 * state.dorsal,
+            1e3 * state.lateral
+        );
+    }
+    Ok(())
+}

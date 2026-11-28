@@ -1,0 +1,90 @@
+# Sources for hand round H2c (reports/hand-h2c.md, 2026-11-28): the measured grip posture, the thumb's
+# anatomical zero and ranges, the measured pinch postures and the like-for-like check of T-F2. Read by this
+# round's helper and checked against the text where a number is used. Format: see reference/sources/README.md.
+
+[shimawaki2019]
+citation = "Shimawaki S, Murai T, Nakabayashi M, Sugimoto H (2019). Measurement of flexion angle of the finger joint during cylinder gripping using a three-dimensional bone model built by X-ray computed tomography. Applied Bionics and Biomechanics 2019:2839648."
+doi = "10.1155/2019/2839648"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6339738/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY (Creative Commons Attribution License)"
+licence_class = "open"
+notes = "10 Japanese men, 21-25 y, hand length 185.8 (8.1) mm; CT bone models gripping polypropylene cylinders 10, 60 and 120 mm across with all five digits and the palm, forearm banded, wrist neutral in a jig, grip force not reported. Table 2: MCP, PIP and DIP flexion of the four fingers, mean (SD), the angle between adjacent bones' base-to-head vectors. Hand H2c's grip posture on the 48 mm handle is interpolated from it (models/arm/spec.toml [hand.grip_posture])."
+
+[caumes2019]
+citation = "Caumes M, Goislard de Monsabert B, Hauraix H, Berton E, Vigouroux L (2019). Complex couplings between joints, muscles and performance: the role of the wrist in grasping. Scientific Reports 9:19357."
+doi = "10.1038/s41598-019-55443-w"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6920170/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Lead (hand H2c): 16 adults (8 M, 8 F) gripping 28, 38 and 48 mm handles with four fingers; the index's joint angles were measured but are not reported (available from the authors on request; a data request for the like-for-like 48 mm posture)."
+
+[lee2016jung]
+citation = "Lee KS, Jung MC (2016). Three-dimensional finger joint angles by hand posture and object properties. Ergonomics 59(7):890-900."
+doi = "10.1080/00140139.2015.1108458"
+url = "https://doi.org/10.1080/00140139.2015.1108458"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Lead (hand H2c): 10 adults, motion capture, cylinders of 2, 4, 6 and 8 cm, joint angles rising linearly as the object shrinks; the 4 and 6 cm values would bracket the 48 mm handle (access needed)."
+
+[lee2015jung]
+citation = "Lee KS, Jung MC (2015). Ergonomic evaluation of biomechanical hand function. Safety and Health at Work 6:9-17."
+doi = "10.1016/j.shaw.2014.09.002"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4372184/"
+read = "full"
+verified = "2026-11-28"
+licence = "open access; the page names both CC BY and CC BY-NC (taken as non-commercial, the stricter)"
+licence_class = "non-commercial"
+notes = "A review; its table reprints chao1989's index-finger postures (MCP/PIP/DIP, degrees, no SD): power grasp 62/48/23, tip pinch 48/50/25, key pinch 20/35/20, pulp pinch 48/50/0. Only those numbers are used (hand H2c's pinch postures), cited to chao1989 through this review."
+
+[chao1989]
+citation = "Chao EYS, An KN, Cooney WP, Linscheid RL (1989). Biomechanics of the Hand: A Basic Research Study. World Scientific, Singapore."
+doi = "10.1142/0665"
+url = "https://doi.org/10.1142/0665"
+read = "not read"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "The book; its index postures in pinch and grasp are read second-hand through lee2015jung (hand H2c). Its methods and n were not read."
+
+[barakat2013]
+citation = "Barakat MJ, Field J, Taylor J (2013). The range of movement of the thumb. Hand 8(2):179-182."
+doi = "10.1007/s11552-013-9492-y"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3653006/"
+read = "full"
+verified = "2026-11-28"
+licence = "PMC copy, no reuse licence"
+licence_class = "unknown"
+notes = "100 adults (62 F, 38 M), 26 (18-37) y, right thumbs, goniometer: MCP flexion 60 (5.5), extension 8.1 (4.4); IP flexion 88 (2.3), extension 12 (9.2) degrees; palmar and radial abduction of the CMC. Hand H2c's thumb MCP and IP ranges."
+
+[jenkins1998]
+citation = "Jenkins M, Bamberger HB, Black L, Nowinski R (1998). Thumb joint flexion: what is normal? Journal of Hand Surgery (British) 23(6):796-797."
+doi = "10.1016/S0266-7681(98)80100-4"
+url = "https://doi.org/10.1016/S0266-7681(98)80100-4"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Lead (hand H2c): 119 people (238 thumbs), computerised goniometer: active MCP flexion 59 and IP 67 degrees; agrees with barakat2013's MCP."
+
+[halilaj2014]
+citation = "Halilaj E, Moore DC, Patel TK, Laidlaw DH, Ladd AL, Weiss APC, Crisco JJ (2014). Thumb carpometacarpal joint congruence during functional tasks and thumb range-of-motion activities. Clinical Orthopaedics and Related Research 472:1114-1122."
+doi = "10.1007/s11999-013-3063-y"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3940759/"
+read = "full"
+verified = "2026-11-28"
+licence = "PMC copy, no reuse licence"
+licence_class = "unknown"
+notes = "46 adults, CT: the neutral thumb at about 0 degrees FE and AA in halilaj2013's trapezial frame; key pinch, jar grasp and jar twist at 80 per cent effort, reported only as changes from unloaded to loaded. Hand H2c: supports the trapezial-frame zero; no absolute task angles."
+
+[nataraj2015]
+citation = "Nataraj R, Audu ML, Li ZM (2015). Digit mechanics in relation to endpoint compliance during precision pinch. Journal of Biomechanics 48:672-680."
+doi = "10.1016/j.jbiomech.2014.12.040"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4330130/"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "unknown"
+notes = "13 men, 31.2 (6.3) y, motion capture: pad-to-pad pinch, mean joint angles from neutral (Table 1's p0): thumb MCP flexion -6.3 (11), MCP abduction -0.4 (8), IP -3.4 (14); index MCP 38 (8), PIP 25 (9), DIP 15 (8) degrees. Hand H2c's palmar pinch thumb posture (the neutral is defined in a 2013 paper of the same group, not read)."
