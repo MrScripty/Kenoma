@@ -306,7 +306,7 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     // 4.55 before the forearm share round, on the model before joint round 15 (quoted 4.56).
     assert!(quoted(
         readout(&lab.frame(), "FDS + FDP per newton held")?,
-        4.88,
+        4.87,
         0.01
     ));
     let lab = lab_with("grasp", &[("friction", 0.29)])?;
@@ -341,7 +341,7 @@ fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
     // muscles took their measured shares (377 and 284 N before it, on joint
     // round 15's model; quoted 379 and 285).
     assert!(quoted(strongest, 444.0, 1.0));
-    assert!(quoted(flexed, 336.0, 1.0));
+    assert!(quoted(flexed, 337.0, 1.0));
     let weaker = 1.0 - flexed / strongest;
     assert!((0.2..0.3).contains(&weaker), "{weaker}");
     // The flexors' load is linear in the weight.

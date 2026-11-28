@@ -1461,7 +1461,7 @@ Already changed in the chapters this round:
   - peak 476 N at 31° (ulna 419, radius 67 N), 24.3 times the weight; 261 N holding, 13.3 times;
   - 7.960 J gained; 2.6 mJ in the ligaments, 26.5 in the cartilage.
 - **The whole-arm task** (`atlas_shoulder`, wherever its stray is quoted): 0.42° (rigid tendons) and 0.30° (stretching); 8.87 and 9.32 J of fibre work.
-- **The grip** (this replaces joint round 15's item "strongest 377 N, 287 N", which this round re-measured into `arm/grasp.md`): strongest **444 N** at 80° of extension, +0.32 SD; 336 N at 40° of flexion, 24 % weaker.
+- **The grip** (this replaces joint round 15's item "strongest 377 N, 287 N", which this round re-measured into `arm/grasp.md`): strongest **444 N** at 80° of extension, +0.32 SD; 337 N at 40° of flexion, 24 % weaker.
 - **FDP and FDS** (`arm/grasp.md`, and the hand chapter when H2 is written up):
   - the model's volumes are at their measured proportion (FDP/FDS 1.234, `holzbaur2007vol`, n 10), and their forces at 1.19 (fibre lengths 7.9 and 7.5 cm);
   - least squared activation then gives FDP 2.12 times FDS in the lumped grasp;

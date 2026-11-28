@@ -1,6 +1,8 @@
 # Line-model forearm share round: the forearm muscles at their measured shares (lane T, item 4)
 
-Written 2026-11-28 on `worktree-agent-a34569495236531ba`, merged with `feature/accurate-arm-baseline` at bb53dbe1 (joint round 15 part 2, P19, nerves round 1, R23a). It implements the owner's decision on R22b section 5.2 (`r22b-forearm-muscles-3d.md`). It follows the elbow set's rule (tissue round 14, P22 section 3.5) and the shoulder set's (`shoulder-round3.md` section 3). The tissue solver is not touched. No helper agents were used.
+Written 2026-11-28 on `worktree-agent-a34569495236531ba`, merged with `feature/accurate-arm-baseline` at af85a62f. That merge brings joint round 15 parts 1 and 2, P19, nerves rounds 1–2, H2, H2b and tissue round 19.
+
+There is one implementation of the rule. This round's first three commits (`dbf392fb`, `f3f4132b`, `684139e4`) were merged into the baseline through tissue round 19, which reports them as its item 4 (`tissue-round19-forearm-f0.md` section 4). This report is their full account, with the follow-ups the lead asked for: the grasp failures' causes, FDS against FDP, and Kursa's press. Section 4 is measured on the merge before tissue round 19 (69e8ce15); section 6 is on the final merge. It implements the owner's decision on R22b section 5.2 (`r22b-forearm-muscles-3d.md`). It follows the elbow set's rule (tissue round 14, P22 section 3.5) and the shoulder set's (`shoulder-round3.md` section 3). The tissue solver is not touched. No helper agents were used.
 
 ## Summary
 
@@ -97,13 +99,13 @@ Unchanged, as expected for a change of volume only.
 
 ### 4.3 Grip and the grasp
 
-- **Grip** (`grip_strength_…`, measured 402.1 (131.4) N, `mcfarland2023` after `odriscoll1992`): strongest 377 → **444 N** at 80° of extension (−0.19 → +0.32 SD). At 40° of flexion 284 → 336 N, 24 % weaker (27 % measured). Passes. Quotes re-pinned (379/285 quoted before).
+- **Grip** (`grip_strength_…`, measured 402.1 (131.4) N, `mcfarland2023` after `odriscoll1992`): strongest 377 → **444 N** at 80° of extension (−0.19 → +0.32 SD). At 40° of flexion 284 → 336 N (337 N on the final merge), 24 % weaker (27 % measured). Passes. Quotes re-pinned (379/285 quoted before).
 - **The grasp lab, worked example** (2 kg, μ 0.45, least squeeze 21.8 N):
   - FDS 27.2 → 18.3 N, FDP 26.5 → 38.9 N, interossei 14.5 → 9.6 N;
   - 2.74 → 2.92 N of FDS + FDP per newton held;
   - strongest squeeze with the wrist straight 326 → 384 N.
 
-  At the margin of 1.67 it is 4.88 N per newton. Quotes re-pinned.
+  At the margin of 1.67 it is 4.88 N per newton (4.87 on the final merge). Quotes re-pinned.
 - **The arm's grasp tests** (`grasp.rs`):
   - for 2 kg held still, FDS 37.2 → 25.1 N and FDP 36.3 → 53.3 N; FDP:FDS 0.98 → 2.12 (1.6 measured in vivo, `kursa2005`); 3.75 → 4.00 N per newton held;
   - the 2 kg curl: FDS + FDP 34.5–127.6 → 34.5–133.8 N; welded 31.9–37.0 → 38.6–43.6 N.
@@ -114,6 +116,20 @@ Unchanged, as expected for a change of volume only.
    - The model's own FDP:FDS window was 0.9–1.1. It is re-pinned to 2.0–2.25 with a comment, and checked first.
    - The cause is least squared activation, which loads each muscle as the square of its strength. FDP is now the stronger, 600 N against 506 N for both parts of FDS.
 2. **`grasp.rs::the_arm_curls_two_kilograms_held_by_friction`.** The welded hand's flexors (38.6 N) now carry more than the grip law's least with the forearm raised (34.5 N). The test expects the law to carry more. This is a property of the model, not a measurement. It is left failing with a comment for the grasp lane to judge.
+
+**The causes, like-for-like first.**
+
+- **The band in item 1.** R18e section 7.3 derives it.
+  - Its upper edge, 3.9, is `kursa2005`'s fingertip press (FDP 2.4 + FDS 1.5 N per newton, 15 patients, load at the distal phalanx). That is the condition that needs the most tendon force per newton.
+  - Its lower edge, 1.5, is an assumption: a hook grip with the load near the joints.
+  - A handle held across the palm and fingers should need no more than a fingertip press. So the comparison is not unlike in a way that excuses the model: a handle needing 4.00 is a real excess. It is not loosened.
+- **What moved it.** The squeeze (29.8 N) and the knuckle moment (1.01 N·m) are set by the grip law and do not change. Only the sharing does.
+  - Least squared activation loads each closer in proportion to its strength squared times its lever.
+  - FDP is now 1.49 times its atlas size, and FDS 1.01. So the moment moves off the lumped interossei (19.8 → 13.2 N) onto the long flexors (73.5 → 78.4 N).
+  - If the interossei took nothing, the long flexors would carry M / (W r̄) ≈ 1.01 / (19.6 × 0.012) ≈ 4.3 N per newton. The band's edge is therefore within the sharing's reach whatever the volumes.
+  - So the failure is the lumped grasp's sharing rule meeting the measured FDP. It is not a wrong volume: FDS and FDP are at their measured proportion (section 4.6).
+  - H2's digits, where each tendon is set by its own joint's equilibrium, are the like-for-like model for Kursa's press. There FDP is too *low* (1.64 against 2.4).
+- **The welded hand in item 2.** In the welded run FDP's force is constant through the curl: 13.3 N before and 19.9 N after, ×1.50, which is FDP's factor of 1.49. So it is a fixed fraction of FDP's strength (inferred from the constancy and the ratio; not traced in the code). The welded fingers do not move, so that tension changes only with FDP's size. The law's least, 34.5 N, is set by the squeeze and does not change (34.5 before). The assertion therefore compares a strength-proportional tension with a load-set one. Neither is a measurement.
 
 Re-pinned model quotes, each with its earlier value in a comment:
 - `atlas_shoulder` held-kilogram runs: stray 0.37 → 0.42° and 0.30°; 8.92 → 8.87 J and 9.38 → 9.32 J. The wrist's deviation strays most.
@@ -144,10 +160,25 @@ H2 found the long flexors' totals FDS 501 > FDP 403 N, against `holzbaur2005`'s 
 
 - **The share rule puts the two volumes exactly at their measured proportion**, so this round fixes the inversion H2 found: FDP now exceeds FDS.
 - The remaining gap between the force ratio (1.19) and the published 1.30–1.40 comes from the fibre lengths. The model keeps the published table's lengths, FDS 7.5 cm and FDP 7.9 cm, so FDP's longer fibres give it less PCSA per cm³. Changing fibre lengths is outside the share rule.
-- **Kursa's press (T-F1, `hand_h2.rs`) does not change**: FDP 1.64 N per N (−1.1 SD of 2.4 (0.7)), FDS 2.13 (+0.6 SD of 1.5 (1.0)), FDP:FDS 0.77. It fails before and after on FDP. The press is statically determinate: each tendon's force is set by the equilibrium of the joint it alone crosses (FDP by the DIP, FDS by the PIP), so the totals do not enter. H2's report already says FDP follows 1/r_DIP.
+- **The absolute totals.**
+  - The model's 506 and 600 N are 2.2 and 2.0 times `holzbaur2005`'s table. That table is a published model's force set from cadaver PCSAs, not a measurement of living strength.
+  - The share rule's measured basis is living young adults' volumes. The model's volumes are 0.88 of their means (FDS 65.1 against 74.2 cm³, FDP 80.4 against 91.6), because the set keeps the atlas man's elbow-set size.
+  - The force then follows the model's fibre lengths (`holzbaur2005` Table 1, weighted: 7.5 and 7.9 cm) and its fitted specific tension, 58.7 N/cm².
+  - **One measured disagreement in force, not volume:** `holzbaur2007vol` also prints in-vivo PCSAs. The model's FDS PCSA, 8.68 cm², is +1.4 SD above their 6.0 (1.9). FDP's, 10.18 cm², is +0.6 SD above 8.4 (3.2). Their PCSA ratio FDP/FDS is 1.40, against the model's 1.17.
+  - Their PCSAs divide the same volumes by longer fibres: 74.2 / 6.0 implies 12.4 cm for FDS, and 91.6 / 8.4 implies 10.9 cm for FDP (our arithmetic; their scaling of fibre length to each subject's muscle length is in their Methods, not re-read here).
+  - So the long flexors' extra strength comes from fibre length, which the share rule does not set. Taking `holzbaur2007vol`'s PCSA fractions as the share basis instead of volume would cut FDS most. That is a choice of rule for the owner, and it would differ from the elbow and shoulder sets.
+- **Kursa's press (T-F1, `hand_h2.rs`), on the merge before H2c, did not change**: FDP 1.64 N per N (−1.1 SD of 2.4 (0.7)), FDS 2.13 (+0.6 SD of 1.5 (1.0)), FDP:FDS 0.77. It fails before and after on FDP. The press is statically determinate: each tendon's force is set by the equilibrium of the joint it alone crosses (FDP by the DIP, FDS by the PIP), so the totals do not enter. H2's report already says FDP follows 1/r_DIP.
 - **H2's other tests.** H2's other two failures (Franko's curves; the index fingertip's largest forces) fail before and after.
   - The fingertip forces change in the last digit: palmar 12.6 N (27.9 (4.1) measured), medial 0.7 → 0.8 N, lateral 1.9 → 1.6 N, dorsal 1.0 → 0.9 N.
   - The resting curl as the wrist extends (passing) moves 0.7–3.8°: the DIP slope is 0.25 → 0.28 per degree (`su2005` 0.16).
+- **On the final merge (H2c, these totals: FDS 506.3, FDP 600.4 N):**
+  - **T-F1 Kursa's press passes:** FDP 1.98 N per N (−0.6 SD of 2.4 (0.7)), FDS 1.57 (+0.1 SD of 1.5 (1.0)), FDP:FDS 1.26 (`kursa2005`'s ratio of means 1.60). H2c's measured moment arms moved it. It is still independent of the totals.
+  - **T-F2, `valerocuevas1998`'s index fingertip forces, fails:**
+    - palmar 42.8 N against 27.9 (4.1), +3.6 SD, with the slips FDP index 114 N and FDS index 97 + 35 N;
+    - medial 2.2 N against 22.9 (7.8); lateral 7.9 against 14.7 (4.8); dorsal 4.1 against 7.5 (1.5).
+  - Palmar is the one result the long flexors' totals set. H2c computed 19.2 N with the slips at `holzbaur2005`'s compartment forces.
+  - The measured value lies between the two. That is consistent with the PCSA excess above (FDS +1.4 SD of `holzbaur2007vol`'s in-vivo PCSA).
+  - `hand_h2_grip.rs`: `pinch_between_the_thumb_and_the_index_against_the_norms` fails (H2c's, on the base too); the grip on the phalanges passes.
 
 ## 5. Files
 
@@ -164,13 +195,27 @@ H2 found the long flexors' totals FDS 501 > FDP 403 N, against `holzbaur2005`'s 
 
 ## 6. Tests and checks
 
-WORKSPACE
+**The model on this branch is identical to the baseline's** (`git diff feature/accurate-arm-baseline` touches no model, spec or source file). The baseline already carries the rule through tissue round 19. This branch adds only test re-pins, the grasp chapter's numbers and these documents.
+
+**Workspace**, `cargo test --workspace` (debug), on the merge with af85a62f: **1,395 passed, 30 failed.**
+- None of the 30 is new on top of the baseline: the baseline holds the same model. They are:
+  - `atlas_forearm` 4: wrist strength ×3, fibre range;
+  - `atlas_shoulder` 1: supraspinatus fibre range;
+  - `grasp` 2 (section 4.4);
+  - `hand_h2` 1 (T-F2);
+  - `hand_h2_grip` 2 on that merge;
+  - `biomech_labs` chapter numbers: `arm_catchup` 3 (`beside_the_bodies`, `bone_bending`, `held_tendons`), `arm_part` 9, `arm` 1 (`weight_curl`), `joints` 6, `interfaces_remesh` 1.
+- On the final merge (61fa1595: joint round 16, H2c), the affected files were re-run in release:
+  - `hand_h2` 8 of 9 (T-F2 fails), `hand_h2_grip` 3 of 4 (the pinch fails);
+  - `grasp` 7 of 9; `atlas_forearm` 8 of 12; `arm_catchup` 10 of 13 after re-pinning the grip (337 N) and margin (4.87) quotes;
+  - `carpus_round2`, `strength_refit`, `atlas_lift`, `atlas_arm` and `size_shares` all pass.
+- The whole workspace was not re-run after that last merge: one debug run takes about three hours on the shared machine, and the branch's difference from the baseline is test quotes only.
 
 - `size_shares` tests (elbow, shoulder, forearm): pass.
 - `arm_builder --check`: passes.
 - `arm_builder --volume --check`: **fails, on the base too**. `tissue-volume.json` differs from a fresh build with the baseline's own `spec.toml` and `arm.json` as well, so it was stale after joint round 15. It does not depend on this round's factors (`build_volume` passes empty sizes). It is left to the volume's owner (forearm F0): `crates/arm_volume` is not touched.
 - `cargo clippy -p arm_builder -p biomech_arm -p biomech_labs --all-targets`: clean. rustfmt is applied to the changed files.
-- `python3 tools/book/sources.py check`: passes (2116 sources).
+- `python3 tools/book/sources.py check`: passes (2139 sources, final merge).
 - `./book/build.sh`: builds.
 - `node tools/labcheck/labcheck.mjs`: 109 laboratories, 0 failed.
 - Not run: the 2 kg tissue curl. ECRL's body grew, so it is the lead's to re-run.
@@ -182,6 +227,7 @@ WORKSPACE
 3. **The welded hand against the grip law** (the second `grasp.rs` failure): a property of the model, for the grasp lane.
 4. **Wrist flexion** is further above `delp1996` (+2.1 SD). The flexors' operating range, not their size, was already the known cause (`atlas_forearm` comments; R19c). The share rule makes the excess larger.
 5. **FCU's heads** keep the atlas split. `liu2014`'s 34 : 66 is for when FCU gets bodies (R22b section 5.2).
+6. **The long flexors' force against `holzbaur2007vol`'s in-vivo PCSA** (section 4.6): FDS is +1.4 SD, through the model's shorter fibres. Should the forearm set share PCSA (force) rather than volume? It would likely lower T-F2's palmar force, 42.8 N against 27.9 (4.1) (judged, not run).
 
 ## Sources
 

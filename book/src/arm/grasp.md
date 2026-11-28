@@ -52,7 +52,7 @@ The laboratory holds the forearm level with the elbow at a right angle and the f
 
 1. **Check the worked example.** The lab opens with 2 kg at $\mu = 0.45$ and the least squeeze: 21.8 N, 0.74 N·m at the knuckles, FDS 18.3 N, FDP 38.9 N, the interossei 9.6 N, a friction margin of exactly 1.
 2. **Strength.** The fingers can squeeze at most 384 N with the wrist straight, every muscle that closes them at the voluntary ceiling of 0.96, as a person drives a maximal effort ([Stage 3](../muscle/whole-arm-1d.md)). The weight uses 6 % of that.
-3. **Predict, then check: the wrist.** Bend the wrist 40° toward the palm and predict whether the grip will weaken. It falls to 336 N: the long flexors, already short, are too short to pull hard. At their strongest, with the wrist bent back 80°, the end of the lab's range, the fingers squeeze 444 N.
+3. **Predict, then check: the wrist.** Bend the wrist 40° toward the palm and predict whether the grip will weaken. It falls to 337 N: the long flexors, already short, are too short to pull hard. At their strongest, with the wrist bent back 80°, the end of the lab's range, the fingers squeeze 444 N.
 4. **A margin.** People do not hold a weight at the edge of slipping. Set the squeeze to 1.67 times the least. The squeeze becomes 36.4 N and the flexors' pull rises in proportion, to 4.9 N for every newton held. The arm model's own law, with the wrap factor, asks 29.8 N for the same margin.
 5. **The old friction.** Set the squeeze back to the least and the friction to 0.29, the sliding fingertip's value the model used before: the least squeeze rises to 33.8 N.
 
