@@ -6,6 +6,7 @@
 pub mod elbow_variant;
 pub mod forearm_variant;
 pub mod hand;
+pub mod lp;
 pub mod solver;
 pub mod variant;
 

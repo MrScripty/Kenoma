@@ -499,6 +499,7 @@ fn line_path(arm: &Arm, file: &LineFile, upto: usize) -> Result<MusclePath, Nerv
                 ends: None,
                 held: true,
                 friction: 0.0,
+                cam: None,
             },
         });
     }

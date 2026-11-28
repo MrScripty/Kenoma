@@ -13,7 +13,7 @@ use std::error::Error;
 
 use biomech::joint::{element_forces, SkeletonState};
 use biomech::model::Tendon;
-use biomech::muscle::curves::{active_force_length, passive_force_length};
+use biomech::muscle::curves::passive_force_length;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::hand::{phalanx, FINGERS};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -290,33 +290,114 @@ const FRANKO_CURVES: [PerFinger<([f64; 3], [f64; 2])>; 3] = [
     ),
 ];
 
-/// T-M1 (R22c): every flexor's moment arm by excursion at the PIP and DIP
-/// within 2 SD of franko2011's Table 1 mean at every sampled angle; at the
-/// MCP within An's measured SD of lee2015-finger's index values (2.5 mm,
-/// quoted by lee2015-finger); FPL at the thumb's MCP and IP against
-/// franko2011, and the thumb's muscles at the CMC against smutz1998.
+/// A coordinate, its curve and fitted range, and Table 1 (mean, SEM).
+type Curve = (&'static str, [f64; 3], [f64; 2], f64, f64);
+
+/// FPL's curves at the thumb's MCP and IP (franko2011 Table 2) and its
+/// Table 1 means (mean, SEM).
+const FPL_CURVES: [Curve; 2] = [
+    (
+        "thumb_mcp_flexion",
+        [83.1, -60.2, 25.2],
+        [0.02, 0.59],
+        16.63,
+        2.05,
+    ),
+    (
+        "thumb_ip_flexion",
+        [39.4, -33.7, 17.9],
+        [0.03, 0.64],
+        11.74,
+        0.63,
+    ),
+];
+
+/// The pose franko2011 measured in: the digit's other joints straight
+/// ("securing the PIP and DIP joints (IP joint for the thumb) in
+/// extension"), the rest of the arm at its reference.
+fn straight_digit(arm: &Arm, digit: &str) -> Result<DVector<f64>, Box<dyn Error>> {
+    let names: Vec<String> = if digit == "thumb" {
+        ["mcp_flexion", "mcp_abduction", "ip_flexion"]
+            .iter()
+            .map(|c| format!("thumb_{c}"))
+            .collect()
+    } else {
+        ["mcp_flexion", "mcp_deviation", "pip_flexion", "dip_flexion"]
+            .iter()
+            .map(|c| format!("{digit}_{c}"))
+            .collect()
+    };
+    let pairs: Vec<(&str, f64)> = names.iter().map(|n| (n.as_str(), 0.0)).collect();
+    posed(arm, &pairs)
+}
+
+/// franko2011's Table 1 value for a tendon over a joint: "the first-order
+/// slopes" of excursion against angle over the arc tested, here the arc of
+/// its Table 2 fit; the model's the same, by least squares over 25 angles,
+/// the digit's other joints straight. Also checks that the excursion is the
+/// path's own moment arm at each angle.
+fn first_order_slope(
+    arm: &Arm,
+    tendon: &str,
+    coordinate: &str,
+    digit: &str,
+    [low, high]: [f64; 2],
+) -> Result<f64, Box<dyn Error>> {
+    let index = arm
+        .coordinate(coordinate)
+        .ok_or_else(|| format!("no coordinate {coordinate}"))?;
+    let mut q = straight_digit(arm, digit)?;
+    let (mut sx, mut sy, mut sxx, mut sxy, n) = (0.0, 0.0, 0.0, 0.0, 25.0);
+    for step in 0..25 {
+        let x = low + (high - low) * f64::from(step) / 24.0;
+        q[index] = x;
+        let excursion_here = excursion(arm, tendon, coordinate, &q)?;
+        let path = arm_about(arm, tendon, coordinate, &q)?;
+        // At the fitted range's ends the cam's slope turns (its value held
+        // beyond them), which a central difference straddling it smears.
+        let inside = step != 0 && step != 24;
+        assert!(
+            !inside || (excursion_here - path).abs() < 5e-5,
+            "{tendon} at {coordinate} {:.1}°: excursion {excursion_here} against the path's {path}",
+            x.to_degrees()
+        );
+        let y = -common::path_length(arm, tendon, &q)?;
+        sx += x;
+        sy += y;
+        sxx += x * x;
+        sxy += x * y;
+    }
+    Ok((n * sxy - sx * sy) / (n * sxx - sx * sx))
+}
+
+/// T-M1 (R22c), like for like with franko2011 Table 1: every finger flexor's
+/// first-order slope of excursion at the PIP and DIP (and FPL's at the
+/// thumb's MCP and IP) within 2 SD of Table 1's mean, over the arc of the
+/// Table 2 fit, the digit's other joints straight (franko2011's method; its
+/// Table 1 is not the moment arm at every angle: hand H2b replaced that
+/// unlike comparison); at the MCP within An's measured SD of lee2015-finger's
+/// index values (2.5 mm, quoted by lee2015-finger); and the thumb's muscles at
+/// the CMC against smutz1998.
 #[test]
 fn moment_arms_by_excursion_lie_within_the_measured_spread() -> TestResult {
     let arm = hand_arm()?;
     let sd = 6.0_f64.sqrt();
-    for (muscle, joint, values) in FRANKO {
-        for (finger, (mean, sem)) in FINGERS.iter().zip(values) {
+    for ((muscle, joint, values), (_, _, curves)) in FRANKO.iter().zip(FRANKO_CURVES) {
+        for ((finger, (mean, sem)), (_, range)) in FINGERS.iter().zip(values).zip(curves) {
             let coordinate = format!("{finger}_{joint}");
             let tendon = format!("{muscle}_{finger}");
-            for degrees in [0.0, 20.0, 40.0, 60.0, 80.0] {
-                let q = posed(&arm, &[(coordinate.as_str(), degrees)])?;
-                let model = excursion(&arm, &tendon, &coordinate, &q)? * 1e3;
-                let path = arm_about(&arm, &tendon, &coordinate, &q)? * 1e3;
-                assert!(
-                    (model - path).abs() < 0.05,
-                    "{tendon} at {coordinate}: {model} against {path}"
-                );
-                assert!(
-                    (model - mean).abs() <= 2.0 * sem * sd,
-                    "{tendon} at {coordinate} {degrees}°: {model:.2} mm against {mean} (SD {:.2})",
-                    sem * sd
-                );
-            }
+            let model = first_order_slope(&arm, &tendon, &coordinate, finger, range)? * 1e3;
+            println!(
+                "{tendon} at {coordinate}: first-order slope {model:.2} mm over {:.0}-{:.0}° (franko2011 Table 1 {mean}, SD {:.2})",
+                range[0].to_degrees(),
+                range[1].to_degrees(),
+                sem * sd
+            );
+            assert!(
+                (model - mean).abs() <= 2.0 * sem * sd,
+                "{tendon} at {coordinate}: {model:.2} mm against {mean} (SD {:.2})",
+                sem * sd
+            );
         }
     }
     // The knuckle: lee2015-finger's index values, An's SD 2.5 mm.
@@ -336,14 +417,11 @@ fn moment_arms_by_excursion_lie_within_the_measured_spread() -> TestResult {
     }
     // The thumb: FPL against franko2011 (16.63 ± 2.05, 11.74 ± 0.63 SEM),
     // and every thumb muscle's CMC flexion against smutz1998 (mean, SD).
-    for (coordinate, mean, sem) in [
-        ("thumb_mcp_flexion", 16.63, 2.05),
-        ("thumb_ip_flexion", 11.74, 0.63),
-    ] {
-        let q = arm.reference_pose();
-        let model = excursion(&arm, "flexor_pollicis_longus", coordinate, &q)? * 1e3;
+    for (coordinate, _, range, mean, sem) in FPL_CURVES {
+        let model =
+            first_order_slope(&arm, "flexor_pollicis_longus", coordinate, "thumb", range)? * 1e3;
         println!(
-            "FPL at {coordinate}: {model:.2} mm (franko2011 {mean}, SD {:.2})",
+            "FPL at {coordinate}: first-order slope {model:.2} mm (franko2011 Table 1 {mean}, SD {:.2})",
             sem * sd
         );
         assert!((model - mean).abs() <= 2.0 * sem * sd);
@@ -369,40 +447,70 @@ fn moment_arms_by_excursion_lie_within_the_measured_spread() -> TestResult {
 }
 
 /// T-M1 against the angle-dependent curves (franko2011 Table 2): within 2
-/// SD (Table 1's) of each curve at every sampled angle of its fitted range.
-/// The held pulleys have a constant radius, so this measures what H2 still
-/// misses where the curves dip and rise (reports/hand-h2-build.md).
+/// SD (Table 1's) of each curve at every sampled angle of its fitted range,
+/// the digit's other joints straight; the finger flexors at the PIP and DIP
+/// and FPL at the thumb's MCP and IP (98 samples). The pulleys follow the
+/// curves through cams (hand H2b).
 #[test]
 fn moment_arms_follow_frankos_curves_at_every_sampled_angle() -> TestResult {
     let arm = hand_arm()?;
     let sd = 6.0_f64.sqrt();
     let mut misses = Vec::new();
-    for ((muscle, joint, curves), (_, _, table1)) in FRANKO_CURVES.iter().zip(FRANKO) {
-        for ((finger, ([a, b, c], [low, high])), (_, sem)) in FINGERS.iter().zip(curves).zip(table1)
-        {
-            let coordinate = format!("{finger}_{joint}");
-            let tendon = format!("{muscle}_{finger}");
-            for step in 0..=6 {
-                let x = low + (high - low) * f64::from(step) / 6.0;
-                let q = posed(&arm, &[(coordinate.as_str(), x.to_degrees())])?;
-                let model = excursion(&arm, &tendon, &coordinate, &q)? * 1e3;
-                let measured = a * x * x + b * x + c;
-                if (model - measured).abs() > 2.0 * sem * sd {
-                    misses.push(format!(
-                        "{tendon} at {coordinate} {:.0}°: {model:.2} mm against {measured:.2} (2 SD {:.2})",
-                        x.to_degrees(),
-                        2.0 * sem * sd
-                    ));
-                }
+    let mut samples = 0;
+    let mut check = |tendon: &str,
+                     coordinate: &str,
+                     digit: &str,
+                     [a, b, c]: [f64; 3],
+                     [low, high]: [f64; 2],
+                     sem: f64|
+     -> Result<(), Box<dyn Error>> {
+        let index = arm.coordinate(coordinate).ok_or("no coordinate")?;
+        let mut q = straight_digit(&arm, digit)?;
+        for step in 0..=6 {
+            let x = low + (high - low) * f64::from(step) / 6.0;
+            q[index] = x;
+            let model = excursion(&arm, tendon, coordinate, &q)? * 1e3;
+            let measured = a * x * x + b * x + c;
+            samples += 1;
+            if (model - measured).abs() > 2.0 * sem * sd {
+                misses.push(format!(
+                    "{tendon} at {coordinate} {:.0}°: {model:.2} mm against {measured:.2} (2 SD {:.2})",
+                    x.to_degrees(),
+                    2.0 * sem * sd
+                ));
             }
         }
+        Ok(())
+    };
+    for ((muscle, joint, curves), (_, _, table1)) in FRANKO_CURVES.iter().zip(FRANKO) {
+        for ((finger, (coefficients, range)), (_, sem)) in FINGERS.iter().zip(curves).zip(table1) {
+            check(
+                &format!("{muscle}_{finger}"),
+                &format!("{finger}_{joint}"),
+                finger,
+                *coefficients,
+                *range,
+                sem,
+            )?;
+        }
+    }
+    for (coordinate, coefficients, range, _, sem) in FPL_CURVES {
+        check(
+            "flexor_pollicis_longus",
+            coordinate,
+            "thumb",
+            coefficients,
+            range,
+            sem,
+        )?;
     }
     for miss in &misses {
         println!("{miss}");
     }
+    println!("{} of {samples} samples outside 2 SD", misses.len());
     assert!(
         misses.is_empty(),
-        "{} of 84 samples outside 2 SD",
+        "{} of {samples} samples outside 2 SD",
         misses.len()
     );
     Ok(())
@@ -501,113 +609,73 @@ fn kursas_press_loads_each_flexor_within_its_measured_spread() -> TestResult {
     Ok(())
 }
 
-/// The largest `t` with `rows · f = t · goal`, `0 ≤ f ≤ upper`: a small
-/// dense simplex (big-M, Bland's rule). Returns `t` and `f`.
-fn largest(rows: &DMatrix<f64>, goal: &DVector<f64>, upper: &[f64]) -> Option<(f64, Vec<f64>)> {
-    let (m, n) = (rows.nrows(), rows.ncols());
-    // Variables: f (n), t, slacks of f ≤ upper (n), artificials (m).
-    let vars = 2 * n + 1 + m;
-    let constraints = m + n;
-    let mut tab = DMatrix::<f64>::zeros(constraints + 1, vars + 1);
-    for i in 0..m {
-        // rows f − t goal = 0, made non-negative on the right (it is 0).
-        for j in 0..n {
-            tab[(i, j)] = rows[(i, j)];
-        }
-        tab[(i, n)] = -goal[i];
-        tab[(i, 2 * n + 1 + i)] = 1.0;
+/// The radius of a part's held pulley over a coordinate's joint, signed as
+/// the moment arm it gives (extensors negative).
+fn part_pulley(arm: &Arm, muscle: &str, part: usize, wrap: usize) -> Result<f64, Box<dyn Error>> {
+    let found = arm
+        .definition
+        .muscles
+        .iter()
+        .find(|m| m.name == muscle)
+        .ok_or("no muscle")?;
+    let surface = &found
+        .parts
+        .get(part)
+        .ok_or("no part")?
+        .wraps
+        .get(wrap)
+        .ok_or("no wrap")?
+        .surface;
+    match surface {
+        biomech_arm::definition::Surface::Cylinder { radius, .. } => Ok(-radius),
+        _ => Err("not a cylinder".into()),
     }
-    for j in 0..n {
-        tab[(m + j, j)] = 1.0;
-        tab[(m + j, n + 1 + j)] = 1.0;
-        tab[(m + j, vars)] = upper[j];
-    }
-    let mut basis: Vec<usize> = (0..m)
-        .map(|i| 2 * n + 1 + i)
-        .chain((0..n).map(|j| n + 1 + j))
-        .collect();
-    // Objective row (maximise t − M Σ artificials), as reduced costs.
-    let big = 1e6;
-    let mut cost = DVector::<f64>::zeros(vars);
-    cost[n] = 1.0;
-    for i in 0..m {
-        cost[2 * n + 1 + i] = -big;
-    }
-    for _ in 0..2000 {
-        // Reduced costs c_j − c_B B⁻¹ A_j.
-        let mut entering = None;
-        for j in 0..vars {
-            if basis.contains(&j) {
-                continue;
-            }
-            let reduced = cost[j]
-                - (0..constraints)
-                    .map(|i| cost[basis[i]] * tab[(i, j)])
-                    .sum::<f64>();
-            if reduced > 1e-9 {
-                entering = Some(j);
-                break;
-            }
-        }
-        let Some(j) = entering else {
-            let mut f = vec![0.0; n];
-            let mut t = 0.0;
-            for (i, &b) in basis.iter().enumerate() {
-                if b < n {
-                    f[b] = tab[(i, vars)];
-                } else if b == n {
-                    t = tab[(i, vars)];
-                }
-            }
-            return Some((t, f));
-        };
-        let mut leaving = None;
-        let mut best = f64::INFINITY;
-        for i in 0..constraints {
-            if tab[(i, j)] > 1e-12 {
-                let ratio = tab[(i, vars)] / tab[(i, j)];
-                if ratio < best - 1e-12
-                    || (ratio <= best + 1e-12
-                        && leaving.is_some_and(|l: usize| basis[i] < basis[l]))
-                {
-                    best = ratio;
-                    leaving = Some(i);
-                }
-            }
-        }
-        let i = leaving?;
-        let pivot = tab[(i, j)];
-        for c in 0..=vars {
-            tab[(i, c)] /= pivot;
-        }
-        for r in 0..constraints {
-            if r != i {
-                let factor = tab[(r, j)];
-                if factor != 0.0 {
-                    for c in 0..=vars {
-                        tab[(r, c)] -= factor * tab[(i, c)];
-                    }
-                }
-            }
-        }
-        basis[i] = j;
-    }
-    None
 }
 
-/// The force a muscle can exert at full activation in pose `q`, with a
-/// rigid tendon: its active and passive fibre force along the tendon.
-fn capacity(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box<dyn Error>> {
-    let index = arm.muscle(muscle).ok_or("no muscle")?;
-    let p = &arm.model.muscles()[index].parameters;
-    let length = common::path_length(arm, muscle, q)?;
-    let height = p.optimal_fiber_length * p.pennation_at_optimal.sin();
-    let along = (length - p.tendon_slack_length).max(1e-6);
-    let fibre = (along * along + height * height).sqrt();
-    let norm = fibre / p.optimal_fiber_length;
-    let active = active_force_length(norm).0;
-    let passive = passive_force_length(norm, p.passive_strain_at_one_norm_force).0;
-    Ok(p.max_isometric_force * (active + passive) * along / fibre)
+/// Hand H2b's minimal extensor network and the lumbrical's origin riding on
+/// FDP, by construction: in the reference pose the index's extensor slip
+/// extends the PIP by its central share of the central slip's pulley and the
+/// DIP by its terminal share of the terminal tendon's (lee2008-extensor's
+/// shares); the lumbrical reaches the DIP by its terminal share less FDP's
+/// own moment arm there, its pull on the FDP tendon (wang2014-lumbrical).
+#[test]
+fn the_extensor_network_and_the_riding_lumbrical_share_out_their_tendons() -> TestResult {
+    let arm = hand_arm()?;
+    let q = arm.reference_pose();
+    let r = |m: &str, c: &str| arm_about(&arm, m, c, &q);
+    let slip = part_pulley(&arm, "extensor_digitorum_index", 0, 0)?;
+    let terminal = part_pulley(&arm, "extensor_digitorum_index", 1, 0)?;
+    let (central_share, terminal_share) = (0.1456, 0.2416);
+    let pip = r("extensor_digitorum_index", "index_pip_flexion")?;
+    let dip = r("extensor_digitorum_index", "index_dip_flexion")?;
+    println!(
+        "extensor_digitorum_index: PIP {:.3} mm (central {central_share} of {:.2}), DIP {:.3} mm (terminal {terminal_share} of {:.2})",
+        pip * 1e3,
+        slip * 1e3,
+        dip * 1e3,
+        terminal * 1e3
+    );
+    assert!((pip - central_share * slip).abs() < 2e-5);
+    assert!((dip - terminal_share * terminal).abs() < 2e-5);
+    let lumbrical = r("lumbrical_1", "index_dip_flexion")?;
+    let fdp = r("flexor_digitorum_profundus_index", "index_dip_flexion")?;
+    let band = part_pulley(&arm, "lumbrical_1", 1, 0)?;
+    println!(
+        "lumbrical_1 at the DIP: {:.3} mm (0.2701 of {:.2} less FDP's {:.2}); at the PIP {:.3} mm, at the MCP {:.3} mm",
+        lumbrical * 1e3,
+        band * 1e3,
+        fdp * 1e3,
+        r("lumbrical_1", "index_pip_flexion")? * 1e3,
+        r("lumbrical_1", "index_mcp_flexion")? * 1e3
+    );
+    assert!((lumbrical - (0.2701 * band - fdp)).abs() < 2e-5);
+    // The riding part adds nothing to the length in the reference pose.
+    let first_dorsal = r("first_dorsal_interosseous", "index_pip_flexion")?;
+    assert!(
+        first_dorsal.abs() < 1e-9,
+        "the first dorsal interosseous reaches the PIP"
+    );
+    Ok(())
 }
 
 /// T-F2 (R22c): the index fingertip's maximal force in five directions at
@@ -653,7 +721,7 @@ fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestR
     assert!(rows.iter().all(|v| v.is_finite()));
     let upper = muscles
         .iter()
-        .map(|m| capacity(&arm, m, &q))
+        .map(|m| common::lp::capacity(&arm, m, &q))
         .collect::<Result<Vec<_>, _>>()?;
     let [contact, along, axis] = tip_frame(&arm, "index_distal", "index_tip", 1.0, &q)?;
     let palmar = axis.cross(&along).normalize();
@@ -677,7 +745,7 @@ fn the_index_fingertips_largest_forces_lie_within_the_measured_spread() -> TestR
                 .map(|c| external[arm.coordinate(c).unwrap_or(0)]),
         );
         // rows · f + t · goal = 0.
-        let (force, pattern) = largest(&rows, &(-goal), &upper).ok_or("no solution")?;
+        let (force, pattern) = common::lp::largest(&rows, &(-goal), &upper).ok_or("no solution")?;
         println!(
             "index fingertip {name}: {force:.1} N ({:+.1} SD of {mean} ({sd})); {}",
             (force - mean) / sd,
@@ -809,5 +877,53 @@ fn the_relaxed_fingers_curl_as_the_wrist_extends() -> TestResult {
         last.1 + last.2 + last.3 > first.1 + first.2 + first.3,
         "the fingers do not curl as the wrist extends"
     );
+    Ok(())
+}
+
+/// Hand H2b, step 4: sheath friction at the finger pulleys in the
+/// dynamics. The hand's held pulleys carry R18g's coefficients (synovial
+/// sheath or pulley 0.03, `moriya2010`, `amadio2013`; paratenon 0.1), which
+/// the model's evaluation in motion uses when tendon friction is on
+/// (`TendonFriction::in_motion`, `Model::with_sheath_friction`). In a full
+/// fist (MCP 85°, PIP 95°, DIP 80°), FDP's moment arm at the DIP shortening
+/// is the frictionless one times `exp(−μ θ)` and lengthening times
+/// `exp(+μ θ)`, θ the turn of its path from the forearm to the distal
+/// phalanx, so their ratio is `exp(2 μ θ)`; R22c section 3.2 computed 15 per
+/// cent over the finger's own 270° at μ 0.03 (`exp(μ θ) − 1`). Printed:
+/// the wrist's and the finger's shares of the turn.
+#[test]
+fn sheath_friction_at_the_finger_pulleys_follows_the_capstan() -> TestResult {
+    use biomech_arm::tendon_friction::TendonFriction;
+    let arm = hand_arm()?;
+    let q = posed(
+        &arm,
+        &[
+            ("index_mcp_flexion", 85.0),
+            ("index_mcp_deviation", 0.0),
+            ("index_pip_flexion", 95.0),
+            ("index_dip_flexion", 80.0),
+        ],
+    )?;
+    let muscle = "flexor_digitorum_profundus_index";
+    let dip = arm.coordinate("index_dip_flexion").ok_or("no DIP")?;
+    let plain = arm_about(&arm, muscle, "index_dip_flexion", &q)?;
+    let friction = TendonFriction::on();
+    let shortening = friction.moment_arms(&arm, muscle, &q, 1.0)?[dip];
+    let lengthening = friction.moment_arms(&arm, muscle, &q, -1.0)?[dip];
+    let coefficients = friction.coefficients(&arm, muscle)?;
+    println!(
+        "FDP at the DIP in a fist: frictionless {:.2} mm, shortening {:.2} mm ({:+.1} per cent), lengthening {:.2} mm ({:+.1} per cent); Σ μ θ {:.3} over its surfaces' coefficients {:?} (R22c: 15 per cent over the finger's own 270° at 0.03)",
+        plain * 1e3,
+        shortening * 1e3,
+        100.0 * (shortening / plain - 1.0),
+        lengthening * 1e3,
+        100.0 * (lengthening / plain - 1.0),
+        (lengthening / shortening).ln() / 2.0,
+        coefficients
+    );
+    assert!(shortening < plain && plain < lengthening);
+    // The capstan: the two directions multiply the frictionless arm by
+    // inverse factors.
+    assert!(((shortening / plain) * (lengthening / plain) - 1.0).abs() < 1e-9);
     Ok(())
 }

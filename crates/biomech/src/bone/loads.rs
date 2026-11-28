@@ -126,6 +126,30 @@ pub fn path_point_forces(
         }
         straight(&at, link, &to, b)?;
     }
+    // A cam's pull on the point after its spool, and its opposite on the
+    // spool's link there (hand H2b).
+    for cam in path.cams() {
+        let pull = path.cam_pull(cam, kinematics)?;
+        loads.push(PointLoad {
+            link: pull.child,
+            point: pull.point,
+            force: pull.force,
+        });
+        loads.push(PointLoad {
+            link: pull.parent,
+            point: pull.point,
+            force: -pull.force,
+        });
+    }
+    // The parts in their shares.
+    for part in path.parts() {
+        for load in path_point_forces(&part.path, kinematics)? {
+            loads.push(PointLoad {
+                force: load.force * part.share,
+                ..load
+            });
+        }
+    }
     Ok(loads)
 }
 
