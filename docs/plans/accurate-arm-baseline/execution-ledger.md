@@ -1587,7 +1587,7 @@ On `worktree-agent-a5386f10a579f383d` (base `feature/accurate-arm-baseline` at t
   - `kenoma_desktop`: all pass (142);
   - clippy (`biomech`, `biomech_arm`, `biomech_labs`, all targets): clean;
   - `./book/build.sh` built; labcheck: 109 laboratories, 0 failed.
-  - The full workspace run was not repeated. The disk filled (0 bytes free on OrangeCream) during the checks, and the build output was deleted to free it.
+  - The full workspace run was not repeated. The disk filled (0 bytes free on the repository disk) during the checks, and the build output was deleted to free it.
 - **For the owner:**
   - the frame's bending in the strains;
   - the hold by the pronators once pronation is free;

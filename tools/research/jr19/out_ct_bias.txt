@@ -33,4 +33,4 @@ Trapezoid-Capitate | 0.256 | +0.976 | 0.298 | 1.232 | 2: articular, one side unm
 Capitate-Hamate | 0.181 | +0.976 | 0.298 | 1.157 | 2: articular, one side unmeasured: the intercarpal joints' mean bias
 Radius-Ulna | 0.215 | +1.065 | 0.142 | 1.280 | 1: its own bias (cartilage measured on both sides)
 
-wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-afa62e4d5576c2432/tools/research/jr19/out_ct_bias.json
+wrote <worktree>/tools/research/jr19/out_ct_bias.json

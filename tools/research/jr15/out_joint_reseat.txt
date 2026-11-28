@@ -42,4 +42,4 @@ distal radio-ulnar space: model 2.40 mm; CT 0.28, 0.12, 0.25 (mean 0.22)
    Hamate     moved (+0.94, +0.12, +0.32) mm (RCS) from the adopted pose; from the CT target (+1.69, -2.07, +0.21) (2.68; adopted 2.32)
 deepest overlap among the ten bones 0.00 mm
 carpometacarpal spaces, metacarpals moved with the capitate: {'Trapezium-Mc1': -1.56, 'Trapezoid-Mc2': 4.3, 'Capitate-Mc3': 0.04, 'Hamate-Mc4': -0.02, 'Hamate-Mc5': -0.53, 'Capitate-Mc2': 0.87, 'Trapezium-Mc2': 3.41}
-wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a0697ca625ffd7311/models/atlas/bodyparts3d/carpus_seating_jr15.json
+wrote <worktree>/models/atlas/bodyparts3d/carpus_seating_jr15.json
