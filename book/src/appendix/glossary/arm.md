@@ -54,11 +54,15 @@
 
 **Central slip** — the part of a finger's extensor mechanism that ends on the middle phalanx and straightens the PIP.
 
+**Centroid size** — the size of a shape as one number: the square root of the sum of the squared distances of all its points from their centre.
+
 **Channel (of a vein)** — the space the tissue arm keeps for a deep vein: its lumen and a sheath of loose tissue round it. The faces of the bodies that border it are its walls.
 
 **Clavicle** — the collar bone: the long bone across the top of the chest from the breastbone to the shoulder.
 
 **Collapse** — of a vein: the inward buckling and flattening of its wall when the pressure outside it exceeds the pressure inside.
+
+**Compactness (of a shape model)** — the share of the differences between the shapes that the first few modes hold.
 
 **Condyles** — the two rounded knobs at the head of a bone; at a finger joint, spheres fitted to them give the joint's axis.
 
@@ -70,9 +74,15 @@
 
 **Coronoid process** — the triangular projection on the front of the top of the ulna.
 
+**Correlation coefficient** — written $r$: how closely two measured quantities follow a straight line together, from 0 (not at all) to 1 or −1 (exactly); its sign says whether one rises or falls as the other rises.
+
+**Correspondence** — the pairing of points on different shapes that mark the same anatomical place; averaging shapes point by point needs it.
+
 **Cortical bone** — the dense outer layer of a bone, which makes the wall of a long bone's shaft and carries most of its load.
 
 **Coupling coefficient** — how many degrees a bone turns for each degree another body turns, such as the proximal carpal row for the hand.
+
+**Covariance** — how much two quantities vary together: the products of their differences from their means, added and divided by one fewer than the number of cases; positive when they tend to rise together.
 
 **Cubital tunnel** — the passage behind the medial epicondyle through which the ulnar nerve passes the elbow.
 
@@ -99,6 +109,8 @@
 **Elevation** — of the clavicle, its outer end rising; of the arm, its angle from the trunk's vertical, worked out from the arm's flexion and abduction.
 
 **Error budget** — how far a result would move if a simplification were removed; for rigid bones, how far the hand would be from where they put it if the bones bent and twisted.
+
+**Euler characteristic** — written $\chi$: the corners less the edges plus the faces of a closed mesh; 2 for a surface with no handles, and 2 less for each handle.
 
 **Excursion (of a nerve)** — how far a nerve moves along its bed at one place during a motion; its slide.
 
@@ -136,6 +148,10 @@
 
 **Floating axis** — the middle of a joint's three axes in the ISB's definition, square to the first and the last, and so carried along by the joint's first turn; the finger knuckle's sideways axis is one.
 
+**Folded triangle** — a triangle of a fitted surface that the fit has turned over, its outward direction more than 90° from the template's.
+
+**Form (of a bone)** — a bone's shape with its size kept: what is left once only its position and orientation are set aside. Compare **shape (size removed)**.
+
 **Four-dimensional CT** — computed tomography taken many times a second while a joint moves, so that each bone's position is known at each moment.
 
 **Free lumen** — a vein's lumen by its tube law with nothing pressing on it from outside.
@@ -145,6 +161,10 @@
 **Friction cone** — the set of directions in which a contact can push without slipping: within the angle from its surface's normal whose tangent is the friction coefficient.
 
 **Friction margin** — the sideways force two opposed contacts could hold, $2\mu N$, divided by the load they carry; at 1 the load is about to slip.
+
+**Generalised Procrustes analysis** — lining up many shapes by aligning each to their average, averaging again, and repeating until the average stops changing.
+
+**Genus** — the number of handles of a closed surface: 0 for a ball, 1 for a doughnut.
 
 **Glenohumeral joint** — the ball and socket between the head of the humerus and the glenoid cavity of the shoulder blade. A strength test of the shoulder measures the moment about it.
 
@@ -163,6 +183,8 @@
 **Ground offset** — how far a nerve's ground at one point has moved along the nerve, measured from where the bones alone would carry it.
 
 **Guyon's canal** — the passage beside the pisiform through which the ulnar nerve passes the wrist.
+
+**Handle (of a surface)** — a tunnel right through a closed surface, like the hole of a doughnut.
 
 **Head of the humerus** — the nearly hemispherical top of the humerus, which turns against the glenoid cavity.
 
@@ -190,11 +212,15 @@
 
 **Lamé's solution** — the exact stresses in a thick round tube pressed inside or out; on a surface nothing presses, the push is nil.
 
+**Landmark** — a named point that can be found on every specimen of a bone, such as the tip of a styloid process or of an epicondyle.
+
 **Lateral bands** — the two sides of a finger's extensor mechanism, which run past the PIP and join to form the terminal tendon.
 
 **Lateral epicondyle** — the projection on the outer side of the lower end of the humerus, where most of the muscles that straighten the wrist and fingers start.
 
 **Latissimus dorsi** — the broad flat muscle of the lower back, ending at the bottom of the intertubercular groove; it draws the arm down and back and turns it inward.
+
+**Leave-one-out error** — how far a model built without one subject misses that subject, averaged over every choice of the subject left out; it measures how well the model generalises to people it has not seen.
 
 **Lesser tubercle** — the smaller knob in front of the head of the humerus, where subscapularis ends.
 
@@ -210,11 +236,17 @@
 
 **Lumped grasp** — the simplest grip: fingers that bend together at the knuckles and nowhere else, as the model's grasp does.
 
-**Mean shape** — the average, number by number, of the same muscle described in the same way in many people.
+**Marching cubes** — a way to draw a triangle surface through a grid of numbers at a chosen level, working through the grid one small cube of eight points at a time.
+
+**Mean shape** — the average, point by point or number by number, of the same muscle or bone described in the same way in many people, once the shapes have been lined up.
 
 **Medial epicondyle** — the projection on the inner side of the lower end of the humerus, where most of the muscles that bend the wrist and fingers start.
 
 **Median nerve** — the nerve that runs down the front of the upper arm, in front of the elbow and through the middle of the forearm and the carpal tunnel to the thumb, index and middle fingers.
+
+**Medoid** — the member of a group that lies nearest all the others; unlike the mean, it is one of the real members.
+
+**Mesh (of a surface)** — a surface made of triangles joined at their edges and corners.
 
 **Metacarpals** — the five bones of the palm, numbered from the thumb (first) to the little finger (fifth).
 
@@ -225,6 +257,8 @@
 **Midcarpal joint** — the joint between the proximal and distal carpal rows.
 
 **Millimetre of mercury** — mmHg: the pressure under a column of mercury one millimetre tall, 133.3 Pa; the unit of blood pressure.
+
+**Mode score** — how much of one shape mode a subject's shape carries, in standard deviations of that mode.
 
 **Musculocutaneous nerve** — the nerve to the muscles on the front of the upper arm.
 
@@ -241,6 +275,8 @@
 **Opponens pollicis** — one of the thenar muscles: from the wrist's bones and the band across the front of the wrist to the shaft of the first metacarpal; it draws and turns the thumb across the palm.
 
 **Opposition** — bringing the thumb's pad onto a finger's pad: flexion, abduction and pronation at the thumb's base together.
+
+**Osteopenic** — of bone, thinner and less dense than in young adults, as is common past middle age.
 
 **Outer diameter** — an artery's width including its wall on each side.
 
@@ -265,6 +301,8 @@
 **Posterior tilt** — the top of the scapula tipping back against the thorax; negative when it tips forward.
 
 **Principal component analysis** — a way of finding, among many lists of numbers that differ, the few directions in which they differ most, in order of how much of the difference each accounts for.
+
+**Procrustes alignment** — the move and turn (and, if wanted, the scaling) that lays one shape on another with the least sum of squared distances between partner points.
 
 **Pronator quadratus** — a small square muscle across the front of the lower ends of the ulna and radius, which turns the palm down.
 
@@ -306,11 +344,17 @@
 
 **Scapula** — the shoulder blade: the flat triangular bone on the back of the chest that carries the socket of the shoulder.
 
+**Seed (in segmentation)** — a group of voxels certain to belong to one part, from which a segmentation grows that part.
+
+**Segmentation** — labelling which voxels of a scan belong to which part of the body.
+
 **Serratus anterior** — a muscle in three parts from the ribs round the side of the chest to the inner border of the scapula; its lower part turns the scapula up and so helps raise the arm, and it wraps the ribs' gliding surface.
 
 **Sesamoid** — a bone that lies inside a tendon, such as the pisiform in the tendon of flexor carpi ulnaris or the kneecap in the tendon of the thigh's front muscle.
 
-**Shape mode** — one of the patterns of difference between people's muscles that principal component analysis finds; a person's muscle is the mean shape plus a weighted sum of a few of them.
+**Shape (size removed)** — a shape with its size set aside as well as its position and orientation, leaving only its proportions. Compare **form**.
+
+**Shape mode** — one of the patterns of difference between people's muscles or bones that principal component analysis finds; a person's shape is the mean shape plus a weighted sum of a few of them.
 
 **Share of the variation explained** — written $r^2$: how much of the spread of one measured quantity a fitted line through another accounts for, from 0 (none) to 1 (all).
 
@@ -319,6 +363,8 @@
 **Slip margin** — the friction margin of the weaker of the hand's two contacts, the one that slips first; at 1 the held object is about to slip.
 
 **Slip reflex** — the quick rise of the grip, some 70 ms after a held object starts to slip; in the model, a rise of the planned squeeze by the ratio of the load felt to the load planned.
+
+**Specificity (of a shape model)** — how near shapes drawn at random from the model lie to the nearest real subject; a specific model makes shapes that look like real ones.
 
 **Spinal root** — one of the bundles by which a nerve leaves the spinal cord, numbered by the level of the spine it leaves at (C5 to C8 and T1 for the arm).
 
@@ -348,6 +394,10 @@
 
 **Supraspinatus** — the muscle filling the hollow above the spine of the scapula, ending on the top of the greater tubercle; it helps the deltoid raise the arm sideways.
 
+**Surface distance** — the distance from each point of one surface to the nearest point of another, often taken both ways and averaged.
+
+**Template (of a shape model)** — one surface of a part, bent onto every subject's surface so that every subject's shape has the same points in the same order.
+
 **Tendon slip** — one finger's share of a muscle that sends tendons to several fingers.
 
 **Tenodesis** — the fingers closing as the wrist bends back and opening as it bends forward with the muscles at rest, because the long finger tendons are stretched or slackened.
@@ -363,6 +413,8 @@
 **Thenar muscles** — in this book, the four short muscles that act on the thumb from the palm: opponens pollicis, abductor pollicis brevis, flexor pollicis brevis and adductor pollicis.
 
 **Thorax** — the chest. The ISB measures the angles of the girdle bones against a frame fixed in it.
+
+**Threshold (in a scan)** — a level of brightness above which every voxel is counted as part of a tissue.
 
 **Tied node (of a cut cube)** — a corner of a cube that the body's surface cuts and that belongs to no whole cube; in the arm it follows the whole cubes beside it instead of moving freely.
 
@@ -392,10 +444,14 @@
 
 **Upward rotation** — the scapula turning so that its socket faces up, as it does when the arm is raised.
 
+**Variance (in statistics)** — the square of a standard deviation.
+
 **Vein** — a blood vessel that carries blood back to the heart, at low pressure.
 
 **Vena comitans** — one of the two thin deep veins that run beside a deep artery, one on each side, in one sheath; plural venae comitantes.
 
 **Volume fraction** — one muscle's share of the volume of all the arm's muscles in the same person.
+
+**Watershed** — a segmentation that floods an image from seeds in order of brightness, so that neighbouring regions meet along the darkest surfaces between them.
 
 **Wrap factor** — how much more a whole hand wrapped round a cylinder can hold by friction than two opposed contacts with the same squeeze; 1.22 for a 48 mm handle.
