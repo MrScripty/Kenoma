@@ -270,7 +270,6 @@ I36's cause was binding: the atlas draws brachioradialis on the humerus right do
 
 Asked for by the owner (I39). `reports/r8-elbow-ligaments-3d.md`, `reference/sources/elbow-ligaments-3d.toml` (139 sources: 48 read in full, 84 abstract only) and five tables in `reference/measurements/` (`i_elbow_ligament_geometry.csv`, `_material.csv`, `i_elbow_cartilage.csv`, `i_elbow_fe_ligament_models.csv`, `i_elbow_ligament_validation.csv`). Geometry is mostly measured; stiffness is not, and is to be calibrated per structure to the whole-bundle stiffnesses the line bundles already use, under the Weiss–Maker law with knee MCL constants. The R3 note calling the cartilage pair K 0.31 / G 0.37 MPa an error is withdrawn: it follows from Schenck's E 0.8 MPa, ν 0.07. Validation targets: roth2021, huffman2023, solitro2021, bauer2026, kwak2021, jo2021.
 
-
 ## 2026-11-15 — owner-supplied full texts; Z-Anatomy inspected
 
 The owner supplied nine papers that R8 could read only as abstracts (Hoshika 2019, Ciccotti 2014, Erickson 2019, Fukai 2022, Noriego 2023, Pan 2019, Kork 2024, Wang 2023, Martin 1958). All are now read in full; the registry, the `i_elbow_*` tables and the R8 report are updated (merge `e2cdcdc`). The R8 statement that no elbow FE model segments ligaments from images or uses a hyperelastic law is reversed (Kork 2024; Pan 2019, Wang 2023). Wang 2023's capsule constant is a knee-MCL carry-over, so shoulder-capsule material stays the recommendation. Martin 1958 finds no quadrate ligament, so it is optional. Kahmann 2023 was read in full from its KU Leuven author manuscript (`4ca2adf`). Z-Anatomy was opened (`bca7d4a`): its elbow ligaments are hand-modelled, 0.5 mm display sheets of 4–30 vertices with no source, and are not a geometric reference.
@@ -453,7 +452,6 @@ On branch `worktree-agent-a2c45f0003d0d644a`; report `reports/p9-tissue-damping.
 
 **Owner decisions:** in the report (not on by default yet; rerun the damped fast curls; η 25 or 21 Pa·s; Lean).
 
-
 ## 2026-11-17 — P10: shared-surface interfaces between tissues, as toggles; not recommended on the atlas surfaces
 
 On `worktree-agent-aa64a52dce54616a6` (`066b0585`, merge of `a876d5d5` in `c3ed6a9f`, then the report); report `reports/p10-shared-interfaces.md`. New `biomech::tissue::interface`: bonded, tied-normal frictionless and tied-normal with R13c's saturating shear (1e6 Pa/m, 300 Pa) as energy terms, the closest point searched inside the energy or held and renewed between solves, tractions per point (pressure, shear, slip, gap) for P6; `CoupledTissue` replaces mesh-contact pairs by interfaces when `TissuePath::interfaces` is set (`TISSUE_PATH` `interfaces=shared|shared-free|shared-bonded`, `interface-reach`, `interface-inside`, `interface-repair`). Off: the curl setup and 12 steps match `bb61354e` byte for byte (28 dumps). Two blocks: bonded against one block 0.8 µm (mark 2 % + 2τ/k), 12 mm of frictionless slide with sideways force ≤ 0.25 % and the interface pulling on lift, the shear law within 1.8 %; but 144–204 Newton iterations against 138 for today's contact. Sleeve and core (one surface from the start): Laplace within 1.4 %, no gap, bracket 9.68 > 9.25 > 5.87 mm, and 43 iterations against 140 (4 analyses against 119). The arm (all 20 muscle pairs on the atlas surfaces): inside the energy the first balance stalls at 0.075 N; held, the 12 steps take 584 iterations against 296 (291 begun below 1 N against 132) and the turning 1,391 against 322; renewed within solves the pairing never settles (1,590). The whole 2 kg curl: 17,260 iterations (2.9×), stray 2.41°, nine pairs left without interface points so 4.68 mm overlap, up to 1.9 MPa across interfaces whose points keep their atlas gaps after 40–50 mm of slip, 9.1 J changed in place by renewals. Trapezoidal energy on the blocks does not hold (0.91 and 6.4 of the starting energy against 0.06 for today's contact). Pass marks of R13c step 3 fail; the method needs R13c 6.4's gap-free surfaces. Checks: workspace 937 passed, the known 7 failed; clippy with and without `parallel`, fmt, book with WASM, 74 labs pass.
@@ -487,7 +485,6 @@ On `worktree-agent-a04f7ff3943d655af`, from `feature/accurate-arm-baseline` at `
 - **Checks:** `sources.py check` ok (1348 sources); `./book/build.sh` ok; labcheck 76 laboratories, 0 failed; `proofs/check.sh` 65 theorems ok (unchanged); clippy `-D warnings` clean on `biomech` and `biomech_labs`; `cargo test -p biomech_labs`: all pass except the two known chapter-table tests in `arm_part.rs`.
 - **Build directory:** a private `CARGO_TARGET_DIR` (`.claude/target-b2b`) was used, because the shared `.claude/shared-target-book` served a stale `biomech_labs` built from another worktree (cargo's path-independent hashes let worktrees overwrite each other's artefacts).
 - **Sentences elsewhere:** `book-pass-numbers.md`, "From book round B2b".
-
 
 ## 2026-11-17 — Reproducibility of the R13 and R14 "computed here" results
 
@@ -556,7 +553,6 @@ On `worktree-agent-a9b0ef4cd3cf0d965` (from `feature/accurate-arm-baseline` at `
 - **Register:** six lab constants in `models/arm/register/labs.toml`.
 - **Build note:** the shared `CARGO_TARGET_DIR` gave stale `biomech` artefacts from another worktree (same metadata hash); a private target dir was used.
 - **Checks:** sources check passes; `check.sh` passes; `cargo test -p biomech_labs` passes except two `arm_part.rs` tests (chapter tables against the model; untouched by this task); clippy clean on `biomech`, `biomech_labs`; book builds; labcheck passes.
-
 
 ## 2026-11-17 — B4: book part "How good is the answer?" (C16–C20)
 
@@ -730,7 +726,6 @@ On `worktree-agent-a2a2f8bc9d46b1bcb` (from `190c19fe`, merged with `feature/acc
 - **Bit-exact off:** with no `TISSUE_PATH` 126 / 322 / 296 iterations, 19.372093°, 3.905026 N·m (P13's); `arm_builder --check` and `--volume --check` pass.
 - **New:** `crates/biomech_arm/tests/volume_moment.rs` (body-by-body elbow moment, binding and tension along each body; a regression test for the fix).
 - **Checks:** workspace 1,137 passed, 4 failed (the known: wrist strength, the atlas 2 kg curl, supraspinatus, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
-
 
 ## 2026-11-18 — Joint round 4: R17 on the seated elbow
 
@@ -2111,7 +2106,6 @@ Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, st
   - clippy clean; `arm_builder --check` passes; sources 2,085 ok; book built; labcheck 109, 0 failed.
 - **For the owner:** the order of angle-dependent moment arms, the network and the handle; the intrinsics' specific tension; the flexor totals; keeping the digit meshes in git.
 
-
 ## 2026-11-28 — Vessels round 3 (lane V3): the brachial veins' calibre; veins as compressible channels
 
 On `worktree-agent-aee709d12f69677f8` (base `66e76ca0`, fast-forwarded to `30e637fb`, merged with `248d9ec8`). Report: `reports/vessels-round3.md`. One helper agent searched the venous tube-law and arm-vein literature.
@@ -2961,7 +2955,6 @@ Lane W4 (book writing, low-resource mode: no cargo, no tests). From `feature/acc
 - **Re-check:** the vessels chapter's 2.42 mm, 3.3 % and 9.4 % unchanged (tube law is round 3's). Found, not resolved: the arm's +30.9 % hanging distension against the chapter's tube-law 36.6 %.
 - **Checks:** `sources.py check` ok; `mdbook build book` built (labs absent, as expected). **Not run:** `./book/build.sh`, labcheck, `arm_nerves.rs` / `arm_vessels.rs` and every other test.
 
-
 ## 2026-11-28 — Research lane R34a: traction recovered at a cut surface with tied outer nodes
 
 Report: `reports/r34a-traction-recovery.md`. Base `87eb86c8`. A research lane: no cargo, builds or tests. One numpy script (about 1 s per lattice, 45 W).
@@ -3055,3 +3048,71 @@ Report: `reports/r39a-skin-fat-bursae.md`. Branch `worktree-agent-ad7b411662fd71
 - **Ranked parameter table and ST2/ST3 plan** in sections 4 and 5. `tools/research/r39a/r39a_checks.py`: 58 of 58.
 - **Registry:** 19 sources in `reference/sources/r39a.toml` (including `feng2022oce`, `kvistedal2009`, `kim2016sasd`, proposed by R14 and never registered). Data requests: `data-requests.md` sections 1.R39a, 2 and 3 (listed, not sent).
 - **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck, workspace tests.
+
+## 2026-11-28 — Book lane B3: the wrist's ulnar side; "When two runs disagree"
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-af023b53fbd806f84`, from `feature/accurate-arm-baseline` at `d20fc846`. Report: `reports/book-b3-wrist-trust.md`.
+
+- **`arm/carpus.md`:** new section "The little-finger side of the wrist", from carpus round 4, R30a and joint round 19.
+  - ECU's groove and its levers against `garland2018`, `nichols2015` and `loren1996`.
+  - The failing rotation trend (10.1 mm gap), with `lee2009ecu`'s tendon positions; R30a's round-5 changes are marked planned.
+  - FCU's pooled levers and the shape gap in its curve.
+  - Why the ulnar-deviation test is not like for like with `delp1996` (palm down judged; three wrist angles; each subject's greatest of the three), and R30a's stricter replacement, marked planned.
+  - Joint round 19's corrected CT counts. Joint round 20's windows are described as planned, without numbers, because that round is unmerged.
+  - "Leaves out" and the summary are extended.
+- **`solving/two-runs.md` (new; in `SUMMARY.md` after `trust.md`):**
+  - the curl's saturated spread under 10⁻⁵ and 10⁻⁶ shift changes;
+  - the reproducibility band (envelope, leave-one-out margin, end-of-hold window), built but uncalibrated;
+  - `predict-carry` (0.65 of the iterations), not adopted until the band can judge it;
+  - why cost is compared by counts.
+
+  Every number on the page is marked as a P19/P20 report value.
+- **Editorial leftovers:**
+  - `featherstone-2008` is left at "registry": only the chapter titles are verifiable (Crossref), and there is no lawful copy. It is listed.
+  - Quasi-Newton, DXA, algebraic and geometric multigrid, and tether are defined at first use.
+  - 14 glossary terms are added.
+- **Numbers:** `book-pass-numbers.md`, "From B3". Nothing was re-measured.
+- **Proposed labs (report §4):** `ecu-half-circle`, `fcu-lever-curve`, `delp-three-angles`, `curl-band`, `saturated-spread`.
+- **Checks:** `sources.py check` and `render` ok; `mdbook build book` built. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-28 — Book lane B2: the one-dimensional muscle chapters (R29a, R29b, R35a, P20, tissue round 20)
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a00c0e612fc062557` from `d20fc846`. Report: `reports/book-b2-muscle.md`. No helper used.
+
+- **New sections, each "Research update: …"** with what the model does now, what research says, and what is planned:
+  - `muscle/force-length.md`: the passive curve (R29a);
+  - `muscle/tendon.md`: the tendon slack lengths (R29b);
+  - `muscle/load-sharing.md`: measured flexor sharing (R35a, P20), with EMG normalised to MVC explained;
+  - `muscle/moment-arms.md`: ECRB's origin (tissue round 20, unmerged, described as not in the model).
+- **Correction** (R29b section 7): the triceps' 2.1 µm is measured in cadavers. It was fixed in `joints/passive-elbow.md`, `accuracy/disagreements.md` and `muscle/whole-arm-1d.md`.
+- **Glossary:** 11 terms in `glossary/muscle.md`.
+- **Numbers:** `book-pass-numbers.md`, "From B2". Nothing was re-measured.
+- **Checks:** `sources.py check` 2,332 ok; `mdbook build book` built. Not run: the full book build (`./book/build.sh`), labcheck, the workspace tests.
+
+## 2026-11-28 — Book lane B1: "Bones from CT scans: one bone, many people"
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a422b692c6fb8a4a0`, fast-forwarded from `main` to `feature/accurate-arm-baseline`. Report: `reports/book-b1-bone-shapes.md`. No helper.
+
+- **New chapter** `book/src/arm/bone-shapes.md`, after `arm/shape-variation.md`, from own-mesh stages 1 and 2 (with R24b).
+  - Why the atlas bones are to be replaced; MULTIS (9 donors, 4 F, 5 M, 39–65 y; CC BY 4.0, Cleveland Clinic Foundation), with a credit box.
+  - Seeded-watershed segmentation, meshing and the handle problem.
+  - The genus-0 template fit: two passes, surface distance, folds.
+  - Generalised Procrustes (form and shape) and PCA, with two worked examples on invented numbers.
+  - The leave-one-out mode rule; the mean bone against the donors and the atlas (4.4–4.7 % shorter); the styloid and notch arc blunted.
+  - Stage 3 as planned, not done; sex weighting and size named only as pending.
+- **Also:** `SUMMARY.md`; `shape-variation.md`'s Next line; `limits.md` (four imaging comparisons); 28 glossary terms in `arm.md`, with mean shape and shape mode widened to bones; Hounsfield unit in `joints.md`; `book-pass-numbers.md` "From B1".
+- **Proposed labs** (report section 4, not built): a shape-mode slider, a Procrustes-average toy, a two-number PCA, the modes-kept rule, and Euler handles.
+- **No number re-measured.** Every number is from a merged report, except the worked examples' arithmetic.
+- **Checks:** `sources.py check` and `render` ok; `mdbook build book` built, every link in the new chapter resolves. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-28 — Research lane R40a: elbow cartilage at stated loading times; the vein tube law
+
+Report: `reports/r40a-cartilage-veins.md`. Branch `worktree-agent-a21ecd00667d05a47` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `d20fc846`. Research only (low-resource mode): no cargo, tests or simulations; a few lines of Python arithmetic. One research helper (cartilage literature).
+
+- **Cartilage (gaps rank 9):** the only elbow tissue test, `schenck1994`, is closed. Its numbers are found second-hand in `sverrisdottir2019` (read in full): biphasic creep indentation of the capitellum and radial head, equilibrium H_A 0.8 MPa, ν 0.07, thickness 1.14 ± 0.29 mm. No trochlea or ulna test, no elbow permeability and no short-time elbow modulus are open.
+- **Like for like:** the model's tests are quasi-static over seconds. A 1 mm layer drains in about 18–24 min (*derived*: first-mode time with an analogue permeability from `cutcliffe2020`), so the short-time regime applies: the 6 MPa joint fit (`kahmann2023`) and knee moduli of 4.4–27 MPa. `schenck1994`'s value is the elbow's equilibrium value for long holds; `ateshian2007` is the basis for the t = 0⁺ equivalence. No default change is proposed.
+- **Tube law (gaps rank 22):** no open measured human arm-vein law through collapse. `bassez2001`, `drzewiecki1997`, `shapiro1977`, `shoemaker1999` and `halliwill1999` are closed to our tools, and `oue2017` gives figures only. New open evidence: `ryder1944` (arm veins freely collapsible; a shut vein's pressure is the tissue pressure, about 2 mmHg in the forearm; full column when dependent), `mcintire1935` (hand-vein pressure at heart level unchanged on tilt: conflicts with `shoemaker1999`), `tomoeda2020` and `holmlund2017` (analogues).
+- **The 30.9 % against 36.6 %:** the cause is the column only. The reference lumens cancel and the walls never cap the lumen. The 36.6 % is the law at `cappelletti2022`'s 23 mmHg to the elbow of 30 cm arms. The 30.9 % is the arm model at site A′, 0.212 m below the atlas humeral head's centre (16.4 mmHg; recomputed +31.0 %). Like for like with Cappelletti's probe "above the elbow" is 33–37 % (*derived*). All pass inside 27.2–41.8 %.
+- **Registry:** 10 new sources in `reference/sources/r40a.toml`; `schenck1994`'s notes updated (`joints.toml`).
+- **Gaps:** notes on ranks 9 and 22. **Data requests:** `data-requests.md` section 1.R40a, two rows in section 4 and two in section 5.
+- **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck and workspace tests.
