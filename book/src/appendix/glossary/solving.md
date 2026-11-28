@@ -8,6 +8,8 @@
 
 **Amplitude kept per period** — the ratio of one peak of a damped vibration to the peak one period later; $e^{-\delta}$ for logarithmic decrement $\delta$.
 
+**Assembly** — building the stiffness matrix and the forces of every brick for one shape; one of the units in which the solver's work is counted.
+
 **Backward Euler** — the stepping rule that advances the state using the rates at the end of the step; each step means solving an equation for the new state.
 
 **Block preconditioner** — a preconditioner for a system with two kinds of unknowns, such as moves and pressures, that treats each kind with its own rough solve.
@@ -44,6 +46,8 @@
 
 **Energy ledger** — the account, step by step, of the work put into the tissue against its gains in kinetic and stored energy and its losses to viscosity and to the stepping rule, with the residual left over.
 
+**Envelope (of runs)** — at each recorded instant, the range from the smallest to the largest value that a set of runs gives for one quantity.
+
 **Error (of a guess)** — the guess at the solution of a set of equations less the true solution. An iterative method sees only the residual, but the error decides how fast it finishes.
 
 **Factorisation** — an elimination carried out once and kept, so that the same matrix can be solved with again for little further work.
@@ -52,9 +56,13 @@
 
 **Forcing term** — in inexact Newton, the fraction of the unbalanced force that each step's linear equations are allowed to leave unsolved.
 
+**Frame-quantity** — one recorded quantity, such as the elbow's angle or one muscle's pull, at one recorded instant of a run.
+
 **Free tendon** — the part of a tendon beyond the muscle's belly, from the last fibres to the bone.
 
 **Gauss–Seidel** — an iteration that visits the corners in turn and moves each to where the forces on it balance, with its neighbours held where they are at that moment.
+
+**Geometric multigrid** — a multigrid that builds its coarse levels from coarser bricks, as an algebraic multigrid does not.
 
 **Green strain** — $\tfrac12(F^\mathsf{T}F - I)$ for deformation gradient $F$: a measure of stretch in every direction that is zero in the reference shape and unchanged by a rigid rotation.
 
@@ -66,9 +74,15 @@
 
 **Kelvin–Voigt law** — a viscous stress acting side by side with the elastic one, like a spring and a dashpot in parallel; in the simulator $\sigma_v = 2\eta\operatorname{dev}(d)$ on the shape-changing part of the deformation.
 
+**Leave-one-out** — checking a rule built from a set of runs, or of measurements, against each member in turn, with that member left out of the set it is checked against.
+
 **Levels (of a multigrid)** — the same equations written out at several resolutions, from the body's own bricks down to a few large pieces.
 
+**Levenberg–Marquardt shift** — a shift added to a Newton step's matrix in proportion to how far the search is from balance, so that it fades as the search closes in.
+
 **Line muscle** — a muscle with no body of tissue that pulls on the skeleton along its path, as in the line model, beside the muscles that have bodies.
+
+**Line-search trial** — one length of step tried by a line search; a unit in which the solver's work is counted.
 
 **Linear convergence** — convergence in which each step of an iteration leaves a fixed fraction of the error; the steps needed grow without limit as that fraction approaches 1.
 
@@ -94,6 +108,8 @@
 
 **Newmark family** — the family of stepping rules for bodies with mass that goes back to Newmark in 1959; the trapezoidal rule and the Bossak rule belong to it.
 
+**Perturbation (of a run)** — a change to a run so small that it should make no physical difference, used to measure how much the run's result depends on chance in its path.
+
 **Position-based dynamics (PBD)** — the method behind many real-time simulations, which relaxes its constraints one at a time, as Gauss–Seidel does; its constraints grow stiffer as the iteration count rises or the time step falls.
 
 **Positive definite** — said of a symmetric matrix for which every possible move costs energy; the matrix of a body at a stable balance.
@@ -106,11 +122,15 @@
 
 **Prony series** — a law of a material built from a spring that holds when loaded slowly and a set of Maxwell elements in parallel with it, each with its own relaxation time.
 
+**Quasi-Newton method** — a method that takes steps like Newton's but solves each with a cheaper stand-in for the stiffness matrix, often improved from step to step by how the forces changed.
+
 **Rate of convergence (of a cycle)** — the fraction of the residual one cycle of an iteration leaves.
 
 **Rayleigh damping** — damping in proportion to a body's mass and stiffness matrices; its mass part brakes rigid motion, so the simulator does not use it.
 
 **Repaired stiffness** — the stiffness matrix built from bricks whose downward curvatures have each been set to zero; it is always positive semi-definite, so a step made with it points downhill.
+
+**Reproducibility band** — the range, frame by frame, within which runs of the default fall when nothing physical has changed, widened by a margin; a change is judged against it.
 
 **Residual (of linear equations)** — what is left of the right-hand side of a set of linear equations after a guess has been put into them. It is zero at the solution and points downhill on the bowl.
 
@@ -119,6 +139,8 @@
 **Saddle** — a point of an energy that is lowest along some directions and highest along others; at a saddle the forces can balance without the balance being stable.
 
 **Saddle-point system** — a set of symmetric linear equations whose energy rises in some directions and falls in others, like a saddle; its matrix is not positive definite.
+
+**Saturated (spread)** — said of a spread between runs that stays the same size however small the change that causes it.
 
 **Separator** — a set of nodes, such as a plane of a lattice, whose removal splits a mesh into parts that share no brick.
 

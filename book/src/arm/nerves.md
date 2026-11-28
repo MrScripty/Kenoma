@@ -145,7 +145,7 @@ The septa count as the bones, and this is derived from how the model is built, n
 ## What this model leaves out
 
 - **The wavy course** that lets a living nerve take up much of a change of path without sliding.
-- **Branches as tethers.** A nerve's branches to muscles may hold it at their origins; their stiffness has not been measured, so the bed is the same everywhere.
+- **Branches as tethers.** A **tether** is anything that ties a sliding nerve to one place. A nerve's branches to muscles may hold it at their origins; their stiffness has not been measured, so the bed is the same everywhere.
 - **The plexus's own bed.** The lines run straight through the neck and armpit, tied at the roots, so raising the arm stretches them in a way nothing measured checks.
 - **Pressure in the tunnels.** The tunnels have no walls, so the pressure on a nerve, which also harms it, is not computed.
 - **Push back on the arm.** The nerves are one-way coupled; at 0.18 % of the forearm's weight moment that is justified.
