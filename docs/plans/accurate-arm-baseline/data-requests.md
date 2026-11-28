@@ -257,6 +257,17 @@ These are closed (paywalled). The route is a library or interlibrary loan unless
 | Jacobson MD et al. (1992). J Hand Surg 17A:804 (`jacobson1992`) | [10.1016/0363-5023(92)90446-V](https://doi.org/10.1016/0363-5023(92)90446-V) | Hypothenar PCSA (FDM, ADM, ODM) beyond mirakhorlo2016's one 87-year-old donor | R28a (the curl) | library |
 | Yu WS et al. (2010). J Neurophysiol (10.1152/jn.00797.2009); Li ZM et al. (2000, 2001); Shinohara M et al. (2003) | [10.1152/jn.00797.2009](https://doi.org/10.1152/jn.00797.2009) | Per-finger, per-joint flexion and extension strength: whether the joints or the muscles limit | R28a | library |
 
+### 1.C4 From carpus round 4 (ECU over the distal ulna, `carpus-round4.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Horii E, An KN, Linscheid RL (1993). J Hand Surg Am 18:83 (`horii1993`) | [10.1016/0363-5023(93)90250-7](https://doi.org/10.1016/0363-5023(93)90250-7) | ECU's moment arms in deviation and flexion in supination, neutral and pronation (7 wrists), to test the model's falling trend with pronation | carpus round 4 | library |
+| Iorio M et al. (2014) (`iorio2014`); Kohyama S et al. (2017) (`kohyama2017`); Toprak U, Turkoglu S (2018) (`toprak2018`) | [10.1016/j.jhsa.2014.09.009](https://doi.org/10.1016/j.jhsa.2014.09.009); [10.1142/S0218810417500307](https://doi.org/10.1142/S0218810417500307); [10.1007/s00276-018-2028-y](https://doi.org/10.1007/s00276-018-2028-y) | The ECU groove's depth, the tendon's thickness and its place in the groove by rotation, in mm (the held point's 1.9 mm rests on their abstracts) | carpus round 4 | library |
+| Omokawa S et al. (2021). J Hand Surg Am 46:930.e1 (`omokawa2021`) | [10.1016/j.jhsa.2021.02.008](https://doi.org/10.1016/j.jhsa.2021.02.008) | Where the retinaculum's septa hold ECU on the triquetrum (zone III), in mm | carpus round 4 | library |
+| Tang JB, Ryu J, Kish V (1998). J Hand Surg Am 23:986 (`tang1998`) | [10.1016/S0363-5023(98)80004-X](https://doi.org/10.1016/S0363-5023(98)80004-X) | ECU's excursion with the TFCC intact and released, and the forearm's rotation | carpus round 4 | library |
+| Nichols JA et al. (2015), supplementary appendix (`nichols2015`) | [10.1016/j.clinbiomech.2015.03.015](https://doi.org/10.1016/j.clinbiomech.2015.03.015) | The full ECU, FCU, FCR, ECRL and ECRB moment-arm curves of 8 arms (the server returned a bot check) | carpus round 4 | another network or the authors |
+| Hauraix H et al. (2018) (`hauraix2018`) | [10.1249/MSS.0000000000001690](https://doi.org/10.1249/MSS.0000000000001690) | The forearm's rotation in its FCR protocol, which decides whether its operating length moves FCR's slack length (report section 5) | carpus round 4 | the authors |
+
 ---
 
 ## 2. Open items our tools were blocked from

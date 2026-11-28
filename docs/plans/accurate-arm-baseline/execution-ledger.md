@@ -2739,3 +2739,17 @@ Branch `worktree-agent-afa62e4d5576c2432`, from `feature/accurate-arm-baseline` 
 - **Pronator quadratus (decision 4).** No per-head attachments are open (`hinds2015pq`, `choung2016pq`: whole muscle). One head stays; the data request is updated.
 - **Checks:** see the report, section 7.
 - **Book items:** `book-pass-numbers.md`, "From joint round 19". Roadmap: joint round 19 note.
+
+## 2026-11-28 — Carpus round 4: ECU over the distal ulna and the carpus
+
+Branch `worktree-agent-a4a15aecedd1337c4`, from `4ccca0cb` (R26b), merged forward to `a379fbce` (R28a) and `969ffc55` (joint round 19: no carpus re-seat adopted; the builder check and the forearm suites re-run unchanged). Report: `reports/carpus-round4.md`. One helper read the literature (told not to fork; it did not). CPU at 45 W, machine load 16–31.
+
+- **Built:** spec option `ulnar_groove` (`muscles.rs::in_ulnar_groove`): ECU's held point on the ulna moved round the forearm axis into its groove, 40° radial of the styloid (`nemeth2015`), floor read on the model ulna over the subsheath's span (`shoap2024`), tendon centre 1.9 mm above it (pooled groove depths; mostly abstracts, gaps rank 24). The atlas drew the tendon over the styloid. The hold over the triquetrum and the insertion are unchanged (at `garland2018`'s MRI distance; nothing measured places them otherwise).
+- **Results:** Garland's ECU deviation 18.1 → 20.2 mm (−1.7 → −1.1 SD), flexion −5.3 mm (−1.4 SD); all 12 within 2 SD. Ulnar deviation strength −1.16 → −1.13 SD (still failing); across studies ulnar −0.90 → −0.72. ECU's lever was a smaller part of the shortfall than R26b concluded; FCU remains.
+- **New failing test** `carpus_round4.rs`: ECU's lever falls 2.9 mm from supination to pronation; `loren1996` rises 7.2 mm (`horii1993` too). Cause: the ulna-fixed point swings palmar against the carpus in pronation; the line model has no radial glide on the ulnar head.
+- **Measured spread:** `nichols2015` (8 arms, neutral, figure read) about 17.5–19.5 mm; the series span 17.5–29.3 mm. Finding `ecu-deviation-moment-arm-low` updated.
+- **FCR/PL:** `hauraix2018` read in full: FCR optimum 0.955 of resting belly length at the neutral wrist, elbow 60° flexed, forearm rotation not stated; about 1.14 of optimal fibre length (judged conversion) against the model's 1.134 supinated / 1.063 neutral. Not applied; finding `forearm-flexor-fibre-range` updated; the check still fails (0.381, 0.372).
+- **Re-pinned quotes** (`atlas_shoulder.rs`): held kilogram rigid 0.39°, 0.06°, 8.85, 7.99 J; stretching 9.31, 8.44 J; slack-length window −11.6°. ECU's elbow lever at 90° 4.2 mm (`atlas_forearm.rs`).
+- **Registered:** `nemeth2015`, `iorio2014`, `toprak2018`, `omokawa2021`, `boutin2013`, `tang1998` (`carpus-round4.toml`); `hauraix2018` upgraded to full. Data requests section 1.C4.
+- **Checks:** workspace (release, `--no-fail-fast`): 1,423 passed, 37 failed, 116 ignored — the base's 33, three model quotes (re-pinned, pass on re-run) and the new measured test; clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,233 ok; `./book/build.sh` built; labcheck 112, 0 failed. Proofs not touched.
+- **Book items:** `book-pass-numbers.md`, "From carpus round 4".
