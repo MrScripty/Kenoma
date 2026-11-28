@@ -68,3 +68,62 @@ Lane H, round H2h, 2026-11-28. Base: `feature/accurate-arm-baseline` at `b9cf45c
 ## Checks
 
 None were run: no workspace tests, clippy, `arm_builder --check`, `sources.py check`, book build or labcheck. The coordinator told me to skip them. The `lp.rs` change has **not been compiled**. This worktree's `target/` was deleted at hand-back.
+
+## Addendum: the helper's findings (arrived after hand-back; not re-checked by me)
+
+The helper's report reached me after I had handed back. Its key points are recorded here so that they are not lost. Its downloads are in the main checkout's `local/research-data/h2h-helper/`.
+
+**Decision 1: the CMC's passive restraint (`kalshoven2024`, full, except its supplement).**
+- **Registry correction:** the volume is **168**, not 166. The title is "The passive biomechanics of the thumb carpometacarpal joint: an in vitro study".
+- **Specimens:** 10 fresh-frozen right forearms, 5 M and 5 F, 44.9 (14.7) y.
+- **How it was loaded:** to a resultant of 1 N·m only, at 1°/s, so nothing above 1 N·m was measured.
+  - The stiffness is the linear slope between 0.5 and 1 N·m; no toe region is reported.
+  - The 24 multidirectional tests ran with the axial rotation locked at 0°.
+- **Measured values:**
+  - stiffness 0.09–0.16 N·m/° over the directions;
+  - flexion and extension together 63.9°, abduction and adduction 67.3°;
+  - internal rotation 49.0 (18.8)° and external 34.2 (8.1)°, at 0.07 (0.03) and 0.09 (0.02) N·m/°.
+- **Still unread:** the split of each range between its two directions is in the supplement (`NIHMS1993288-supplement-1.docx`), which is behind a browser check. It needs a manual download.
+- **New in vivo source:** `valerio2024` (J Biomech 166:112042, CC BY; 8 adults, 4 M and 4 F, 20–43 y). It reports passive deflections of the first metacarpal at about 5–11 N:
+  - flexion 0.10 rad, abduction 0.20, adduction 0.12 and extension 0.24 rad;
+  - no moments are given; about a 5 cm lever is the helper's assumption.
+- **Thumb MCP:**
+  - McKeon 2013 (62 cadavers, mean 79 y): 20 (8.1)° of valgus under 8.8 N;
+  - Cervantes 2018 (abstract): 4.7 N·mm/°.
+- **No other measured CMC moment–angle data were found.**
+
+**Decision 2: the in-vivo strength targets.**
+- **`li2003thumbmotor`:** the full text is not reachable legitimately (closed; IOS Press and SAGE refuse automated access). **It stays a data request.**
+- **The same lab's open protocol:** Li, Harkness and Goitz 2004 (J NeuroEng Rehabil 1:3, CC BY; 6 men):
+  - the force is applied mid-proximal-phalanx, with the IP extended and the MCP at about 15°;
+  - the wrist is extended 20° and the elbow flexed 90°.
+- **The best like-for-like test found:** `valerocuevas2003`'s Table 3, measured thumb-tip forces in 7 adults (5 F, 2 M) at its own measured postures.
+  - Postures: key pinch CMC 30 / 0, MCP 17 / 0, IP 23°; opposition CMC 24 / 19, MCP 24 / 6, IP 51°.
+  - Opposition forces: dorsal 11.5 (2.7), palmar 47.8 (27.2), distal 56.0 (34.1), medial 20.7 (6.9) and lateral 36.6 (21.5) N.
+  - Key-pinch forces: 11.0, 51.9, 65.0, 21.3 and 19.5 N.
+- **CMC torques per direction:** the only values found are model-derived (Wang 2016, from Triandafilou 2011): CMC FE 5.59 N·m in controls. They are not measured.
+
+**Decision 3: a single-study posture.**
+- **`halilaj2014`:** key pinch only, the thumb CMC only, changes from unloaded to loaded only, and no data deposit. **Not usable for the tip pinch.**
+- **Best single study of both digits:** `nataraj2015` (13 men). It is a pad-to-pad pinch across a gap, with Euler angles from its own neutral:
+  - CMC 52 (7) / 15 (8) / 102 (13)°;
+  - index MCP 38, deviation −20, PIP 25 and DIP 15°.
+- **Nataraj and Li 2013** (6 subjects): a closed tip pinch.
+- **BHaM:** its Kaggle data are CC BY 4.0. They include a tip pinch with both digits in 30 adults, so means could be computed from the data. That is the open single-study route.
+- **USC MRI:** no tip pinch among its poses.
+
+**Decision 4: the extensor network (`valerocuevas2007`, Fig. 3 digitised; one specimen shown).**
+- **Setup:** EE + DI2 + DI3 = 40 N, with DI2 = DI3, in the middle finger at MCP 45, PIP 45 and DIP 10°. The fingertip is fixed, and the slips were measured with buckle transducers. Only the ratio is published.
+- **The central-to-terminal ratio over the sweep:**
+
+| Interossei : extensor | 12:1 | 9:1 | 6:1 | 2:1 | 1:1 | about 0.3:1 |
+|---|---|---|---|---|---|---|
+| Ratio | 1.86–2.02 | 1.75–1.99 | 1.72–1.82 (the minimum) | 1.79–2.05 | 1.90–2.00 | 2.09–2.29 |
+
+- **`lee2008-extensor`'s Table 3**, per posture, is in the helper's report. Its terminal-to-central ratio of about 1.7 is **estimated by inverse statics, not measured**. That is the method difference behind the conflict noted above.
+- **`park2020pipextension`** gives PIP-angle slopes only, not slip tensions.
+
+**New sources to register** in `reference/sources/hand-h2h.toml` when the round resumes:
+- `valerio2024`, Li 2004, Nataraj and Li 2013, McKeon 2013, Wang 2016;
+- BHaM's data licence (CC BY 4.0);
+- Shrivastava 2003 (abstract).
