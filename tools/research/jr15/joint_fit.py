@@ -117,6 +117,8 @@ RELATIONS = {
     # least 0.010 within an age group (wu2022ru, children, AP radiographs), times the radius's 237.5 mm.
     # Joint round 16 (R24a): the SD is hong2021's per-donor SD of ulna - radius (132 Korean donors, CT, S1 workbook;
     # the mean of its four side-and-sex groups, 3.11-3.43), replacing joint round 15's derived 2.4 mm.
+    # Joint round 18: MULTIS's own ulna - radius on whole bones is 17.40 +/- 2.48 mm (n 9, own-mesh stage 1; R24b's
+    # slabs read 18.05); the SD stays hong2021's (n 132 against 9).
     "difference": (17.2, 3.17, "suzuki1967edo, hong2021, duangto2020, gocha2013 (means); SD hong2021 per donor"),
     # The ulnar styloid's tip beyond the head's central dome (within 3 mm of the head's centroid line), along each
     # radius's own distal-shaft axis on 0.5 mm samples (joint round 13's rule); the three CT wrists' mean and SD
@@ -139,7 +141,11 @@ RELATIONS = {
 
 # Reported beside the fit, not weighed and with no unknown (R24a section 4, the lead's item 3): mean, SD, source.
 REPORTED = {
-    "radial styloid beyond the distal rim": (7.23, 1.60, "multis-simtk n 9 (R24b); andreassen2026data 6.73 +/- 1.35"),
+    # Joint round 18 (the lead, 2026-11-28): own-mesh stage 1's whole bones of the nine donors
+    # (reports/ownmesh-stage1.md); R24b's wrist slabs had cut off the radial styloid of donors 005 and 006 (7.23 +/-
+    # 1.60 before).
+    "radial styloid beyond the distal rim": (7.92, 1.79, "multis-simtk n 9, whole bones (own-mesh stage 1; R24b's "
+                                             "slabs 7.23 +/- 1.60); andreassen2026data 6.73 +/- 1.35"),
     "olecranon tip beyond the radial head's top, ulna's axis": (29.78, 1.65, "multis-simtk n 9 (R24b)"),
     "coronoid tip beyond the radial head's top, ulna's axis": (-2.32, 0.94, "multis-simtk n 9 (R24b; rotation-"
                                                                          "dependent)"),
