@@ -1,0 +1,163 @@
+# R30a (2026-11-28, research only): flexor carpi ulnaris's levers and fibres, extensor carpi ulnaris
+# across forearm rotation, the distal radio-ulnar joint, FCR and PL fibre range, and the ulnar
+# deviation strength norms (reports/r30a-wrist-ulnar.md). Format: see reference/sources/README.md.
+
+[lieber2002]
+citation = "Lieber RL, Fridén J (2002). Spasticity causes a fundamental rearrangement of muscle-joint interaction. Muscle & Nerve 25(2):265-270."
+doi = "10.1002/mus.10036"
+url = "http://web.archive.org/web/2015id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Lieber_MN_2002.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (copyright 2002 John Wiley & Sons; copy posted by the author's laboratory, read through the Internet Archive)"
+licence_class = "closed"
+notes = "R30a, full text (pp. 265-267). Intraoperative laser diffraction of flexor carpi ulnaris (FCU) sarcomere length, elbow about 20 deg flexed, a fibre bundle 5 cm proximal to the wrist crease. Normally innervated FCU of 12 patients with radial nerve palsy, wrist fully flexed: 2.41 +/- 0.31 um (text says data are mean +/- SE; Fig. 1 mean +/- SEM); 6 spastic patients (13-34 y, 3 M 3 F; cerebral palsy or head injury) 3.48 +/- 0.44 um. In 3 spastic patients the slope against wrist angle was 0.017 +/- 0.005 um/deg, against the model of loren1996 (15 nm/deg). Forearm rotation not stated; the radial-palsy patients' ages and sexes not stated (part of the set published in lieber1997fcu). The radial-palsy value is the like-for-like FCU operating length at full wrist flexion (0.89 of 2.7 um); FCU has no elbow moment arm (friden2004) and its moment arms hardly change with forearm rotation (loren1996)."
+
+[moojen2001]
+citation = "Moojen TM, Snel JG, Ritt MJ, Venema HW, den Heeten GJ, Bos KE (2001). Pisiform kinematics in vivo. Journal of Hand Surgery (American) 26:901-907."
+doi = "10.1053/jhsu.2001.26199"
+url = "https://europepmc.org/article/MED/11561244"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a, abstract. Spiral CT of healthy volunteers' wrists in ulnar-radial deviation (n 11) and flexion-extension (n 5), 3-D matching (error < 0.5 mm, 0.4 deg). In radial deviation the pisiform flexes while the triquetrum extends; in ulnar deviation the triquetrum deviates ulnarly and extends more; in extension the pisiform translates over the distal triquetrum, pressed on it; in flexion it moves away from the triquetrum, translating proximally. The only in vivo measurement of the pisiform's own motion found; the model has it ride rigidly on the triquetrum. Numbers in the closed full text (data request)."
+
+[okeefe2013]
+citation = "O'Keefe KD, Werner FW, Boyette M, Palmer AK, Garcia-Elias M, Harley BJ (2013). Effect of pisiform excision or pisotriquetral arthrodesis as a treatment for pisotriquetral arthritis: a biomechanical study. Journal of Hand Surgery (American) 38(10):1913-1918."
+doi = "10.1016/j.jhsa.2013.07.021"
+url = "https://europepmc.org/article/MED/24021737"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a, abstract. Nine cadaver wrists moved through four dart-throw motions on a simulator; FCU force and tendon travel intact, after pisotriquetral arthrodesis and after pisiform excision. Excision raised the FCU force needed in the larger motions and in the smaller motion against greater antagonist load, and let the FCU tendon retract in every motion: the authors attribute both to the pisiform's 'moment arm function'. Arthrodesis did not raise peak FCU force. Lead: the pisiform lengthens FCU's lever. Citation checked against Europe PMC."
+
+[pevny1995]
+citation = "Pevny T, Rayan GM, Egle D (1995). Ligamentous and tendinous support of the pisiform, anatomic and biomechanical study. Journal of Hand Surgery (American) 20:299-304."
+doi = "10.1016/s0363-5023(05)80030-9"
+url = "https://europepmc.org/article/MED/7775774"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a, abstract. 25 formalin wrists dissected, 4 fresh-frozen sectioned, 12 fresh wrists tested. The extensor retinaculum inserts on the pisiform, FCU, fifth metacarpal, pisometacarpal ligament and abductor digiti minimi; the soft tissue round the pisotriquetral joint is strongest proximally and distally, weakest medially; cutting the transverse carpal ligament increased the pisiform's lateral motion without loss of stiffness. No ligament stiffness in the abstract."
+
+[rayan2005]
+citation = "Rayan GM, Jameson BH, Chung KW (2005). The pisotriquetral joint: anatomic, biomechanical, and radiographic analysis. Journal of Hand Surgery (American) 30:596-602."
+doi = "10.1016/j.jhsa.2004.12.015"
+url = "https://europepmc.org/article/MED/15925173"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a, abstract. 12 cadaver arms. Ligaments on the pisiform: pisometacarpal (PM), pisohamate (PH; shorter, wider and thicker than PM), radial and ulnar pisotriquetral, transverse carpal (insubstantial). Sequential sectioning: PM resists proximal, PH ulnar and the ulnar pisotriquetral ligament radial forces; they are the primary stabilisers. The pisohamate distance changed with wrist flexion and radial deviation after sectioning. No lengths or stiffnesses in the abstract."
+
+[yamaguchi1998pt]
+citation = "Yamaguchi S, Viegas SF, Patterson RM (1998). Anatomic study of the pisotriquetral joint: ligament anatomy and cartilagenous change. Journal of Hand Surgery (American) 23:600-606."
+doi = "10.1016/s0363-5023(98)80044-0"
+url = "https://europepmc.org/article/MED/9708372"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a, abstract. 80 embalmed wrists (55 M, 25 F, 36-93 y, mean 72.5). Ligament types: A, pisohamate and pisometacarpal both on the palmar distal pisiform (52.5 %); B, pisohamate on its radial side and pisometacarpal palmar (41.3 %); C, B with a slip from the pisometacarpal ligament to the hook of the hamate (6.2 %). Where FCU's continuation leaves the pisiform, for the model's distal pole."
+
+[beckers1998]
+citation = "Beckers A, Koebke J (1998). Mechanical strain at the pisotriquetral joint. Clinical Anatomy 11:320-326."
+doi = "10.1002/(sici)1098-2353(1998)11:5<320::aid-ca5>3.0.co;2-t"
+url = "https://europepmc.org/article/MED/9725576"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a, abstract. 112 pisotriquetral joints (surface and densitometry) and mechanical tests: the pisiform holds the triquetrum against subluxation and acts as a fulcrum (hypomochlion) transmitting forearm forces to the hand. Qualitative."
+
+[arner1984]
+citation = "Arner M, Hagberg L (1984). Wrist flexion strength after excision of the pisiform bone. Scandinavian Journal of Plastic and Reconstructive Surgery 18:241-245."
+doi = "10.3109/02844318409052845"
+url = "https://europepmc.org/article/MED/6494824"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a, abstract. Patients after pisiform excision, isometric and isokinetic wrist flexion (Cybex II) against the other side: a slight reduction, 'not of clinical significance'. No numbers in the abstract."
+
+[lee2009ecu]
+citation = "Lee KS, Ablove RH, Singh S, De Smet AA, Haaland B, Fine JP (2009). Ultrasound imaging of normal displacement of the extensor carpi ulnaris tendon within the ulnar groove in 12 forearm-wrist positions. American Journal of Roentgenology 193:651-655."
+doi = "10.2214/ajr.08.1725"
+url = "https://europepmc.org/article/PMC/PMC5103861"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (author manuscript in PubMed Central)"
+licence_class = "unknown"
+notes = "R30a research helper, full text (author manuscript). 20 volunteers (13 F, 7 M), 40 wrists, 22.3 y (20-25); 12-5 MHz ultrasound; seated, elbow flexed on a table (angle not stated); neutral = thumb up, pronation and supination at the subject's maximum (not measured). Distance from the apex of the groove's ulnar border to the tendon's volar edge, positive beyond the apex. Means over four wrist positions: pronation -1.19 (SD 1.67) mm, neutral -0.57 (1.72), supination +1.46 (2.03); supination with ulnar deviation 1.95 (1.78), with flexion 1.98 (1.98). Fully in the groove in pronation in every wrist position; at most 50 % of the groove's width and 5 mm out. Effects additive; dominant side +0.55 mm. The only in vivo millimetre measurement of ECU's place by forearm rotation found."
+
+[pratt2004]
+citation = "Pratt RK, Hoy GA, Bass C (2004). Extensor carpi ulnaris subluxation or dislocation? Ultrasound measurement of tendon excursion and normal values. Hand Surgery 9(2):137-143."
+doi = "10.1142/s0218810404002212"
+url = "https://europepmc.org/article/MED/15810097"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a research helper, abstract. 20 asymptomatic wrists, forearm neutral: the tendon's volar edge passes up to 40 % of the groove's width beyond its volar lip in flexion, its dorsal edge up to 33 % beyond the dorsal lip in extension."
+
+[campbell2013ecu]
+citation = "Campbell D, Campbell R, O'Connor P, Hawkes R (2013). Sports-related extensor carpi ulnaris pathology: a review of functional anatomy, sports injury and management. British Journal of Sports Medicine 47:1105-1111."
+doi = "10.1136/bjsports-2013-092835"
+url = "https://europepmc.org/article/PMC/PMC3812850"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC (as stated in the article)"
+licence_class = "non-commercial"
+notes = "R30a research helper, full text. A review. 'In forearm supination, the tendon exits the sixth compartment at an angle of approximately 30 degrees' is drawn in a diagram without a cited measurement; ECU lies dorsal to the flexion axis in supination and palmar-ulnar in pronation (citing Horii 1993). Not a source of numbers; it misquotes lee2009ecu's 50 % of groove width as tendon width."
+
+[inoue2025ecu]
+citation = "Inoue T, Iida A, Omokawa S, Kawamura K, Mahakkanukrauh P, Tanaka Y (2025). Ultrasonographic evaluation of extensor carpi ulnaris tendon subluxation at the ulnar groove. Journal of Hand Surgery (American) 50(12):1476-1482."
+doi = "10.1016/j.jhsa.2025.09.006"
+url = "https://doi.org/10.1016/j.jhsa.2025.09.006"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a research helper, abstract. 8 cadaver arms, ultrasound probe fixed to the ulna, three forearm rotations by four wrist positions: ECU moves ulnarly with supination, flexion and ulnar deviation; subluxation correlates with groove depth; cutting the subsheath's distal extension increased subluxation in pronation. No numbers in the abstract (data request)."
+
+[friden2024ext]
+citation = "Fridén J, Lieber RL (2024). Wrist extensor pathomechanics: implications for tendon and nerve transfer. Journal of Hand Surgery (European) 49:1047-1050."
+doi = "10.1177/17531934231224737"
+url = "https://europepmc.org/article/MED/38190974"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a research helper, abstract and reference list (Europe PMC). The review said to tabulate ECU's moment arms in pronation, neutral and supination; its only moment-arm reference is loren1996, so those values are probably Loren's (inference; the table was not seen). The publisher refused the page."
+
+[wijffels2016]
+citation = "Wijffels M, Stomp W, Krijnen P, Reijnierse M, Schipper I (2016). Computed tomography for the detection of distal radioulnar joint instability: normal variation and reliability of four CT scoring systems in 46 patients. Skeletal Radiology 45:1487-1493."
+doi = "10.1007/s00256-016-2455-y"
+url = "https://europepmc.org/article/PMC/PMC5037146"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (as stated in the article)"
+licence_class = "open"
+notes = "R30a research helper, full text, Table 5. 46 uninjured contralateral wrists (8 M, 38 F, 56.5 (SD 17) y), static CT at maximum pronation and maximum supination, prone with the arms overhead and elbows straight. Ratios of the sigmoid notch's width, mean (SD), pronation / supination: radioulnar line 0.14 (0.15) / -0.15 (0.12); subluxation ratio 0.05 (0.15) / -0.17 (0.11); epicentre -0.15 (0.10) / 0.04 (0.08) (sign opposite to the others); radioulnar ratio, the ulnar head's centre from the notch's volar edge, 0.58 (0.09) / 0.33 (0.12). The head sits dorsal in the notch in pronation and volar in supination: 0.25 notch widths, about 4.4 mm at yi2026's 17.47 mm (derived)."
+
+[shakoor2019]
+citation = "Shakoor D, Hafezi-Nejad N, Haj-Mirzaian A, Shores JT, Lifchez SD, Morelli JN, Thakur U, Demehri S (2019). Kinematic analysis of the distal radioulnar joint in asymptomatic wrists using 4-dimensional computed tomography: motion pattern and interreader reliability. Journal of Computer Assisted Tomography 43(3):392-398."
+doi = "10.1097/rct.0000000000000839"
+url = "https://europepmc.org/article/MED/30762658"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a research helper, abstract. 10 asymptomatic wrists, 4-D CT through rotation: modified radioulnar line pronation 0.09 (IQR 0-0.15), supination -0.10 (-0.18 to 0) of the notch's width; epicentre not different (0.03 against 0.06)."
+
+[tay2007druj]
+citation = "Tay SC, Berger RA, Tomita K, Tan ET, Amrami KK, An KN (2007). In vivo three-dimensional displacement of the distal radioulnar joint during resisted forearm rotation. Journal of Hand Surgery (American) 32(4):450-458."
+doi = "10.1016/j.jhsa.2007.01.007"
+url = "https://europepmc.org/article/MED/17398354"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "R30a research helper, abstract (citation checked against Europe PMC). 10 adults (5 F, 5 M, 31.8 +/- 7.8 y), forearm neutral under maximal isometric effort: the fovea moved 0.51 +/- 1.79 mm dorsally with pronation effort and 0.13 +/- 2.07 mm volarly with supination effort. Loaded translation at one posture, not the glide across rotation."

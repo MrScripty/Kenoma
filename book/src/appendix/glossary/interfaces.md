@@ -74,6 +74,8 @@
 
 **Node-to-segment contact** — reading contact at the corners of one surface, each against the edge of the other surface that lies under it.
 
+**Pair law** — the interface law given to one pair of neighbouring bodies, chosen from what is known of that interface: bonded, sliding with or without shear, touching, or contact.
+
 **Plane stress** — a state in which the stress across a sheet's thickness is zero and only the stresses in its plane remain.
 
 **Reach** — the distance d̂ beyond which the barrier does nothing; touching surfaces are held between zero and d̂ apart.
@@ -127,3 +129,5 @@
 **Unilateral contact** — an interface that resists overlap and lets the surfaces part.
 
 **Valence** — the number of edges that meet at a corner of a surface of triangles; six in a mesh of equilateral triangles.
+
+**Zone (of an interface)** — a part of one body's surface over which a pair law holds; a pair may be bonded in one zone, near a shared origin, and slide in another.

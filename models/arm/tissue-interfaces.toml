@@ -10,6 +10,9 @@
 #   sliding_loose  S T1: a tied normal with loose tissue's saturating shear
 #                  (R14i; biomech::tissue::interface::Tangential::loose_tissue)
 #   touching       frictionless contact that may lift off
+#   loose_tether   soft-tissue round ST1: kept apart by contact, as now, and
+#                  tethered by loose tissue's saturating shear (R14i's S T1
+#                  without its tied normal; InterfaceLaw::Tethered)
 #
 # bonded_near_origin_mm: the first body's surface within that distance of
 # its own origin is bonded, the law holds beyond (the superficial flexors
@@ -18,10 +21,19 @@
 # the interosseous membrane are listed for completeness: their attachments
 # and the contact with bones carry them.
 #
-# The elbow's nine bodies keep their behaviour: all 36 of their pairs are
-# kept apart by contact (tissue round 18), and none is listed here. The
-# builder writes the laws of the pairs of a staged body with another built
-# body into tissue-forearm.json.
+# The builder writes the laws of the pairs of a staged body with another
+# built body into tissue-forearm.json.
+#
+# Soft-tissue round ST1 (report R25a section 3.1; reports/soft-tissue-st1.md):
+# the elbow's nine bodies, at the end of the file. The intermuscular filler
+# along the shafts is the loose tissue between the bodies that anatomy says
+# slide (R13c section 7, rows 2-4 and 7), each pair a loose_tether; the pairs
+# across an intermuscular septum and the fleshy origins stay as they are
+# (bound, kept apart by contact); the bursae are listed against their bones.
+# Their areas are R22b's rule run on the nine atlas files
+# (tools/research/st1/st1_checks.py --pairs). The builder writes the rows of
+# two committed bodies into tissue.json's `filler`, used when
+# BodySettings::filler is on.
 
 [[names]]
 label = "PT ulnar"
@@ -122,6 +134,26 @@ muscle = "extensor_carpi_radialis_longus"
 [[names]]
 label = "brachialis (body)"
 muscle = "brachialis"
+
+[[names]]
+label = "biceps long (body)"
+muscle = "biceps_long"
+
+[[names]]
+label = "biceps short (body)"
+muscle = "biceps_short"
+
+[[names]]
+label = "triceps long (body)"
+muscle = "triceps_long"
+
+[[names]]
+label = "triceps lateral (body)"
+muscle = "triceps_lateral"
+
+[[names]]
+label = "triceps medial (body)"
+muscle = "triceps_medial"
 
 [[pairs]]
 first = "FDP"
@@ -812,3 +844,141 @@ area_cm2 = 0.5
 law = "bonded"
 source = "drees2025"
 note = "R14g, R22b section 4.2. FCU and ECU against the ulnar border through their shared aponeurosis, to which the fascia is anchored."
+
+# ---------------------------------------------------------------------------
+# Soft-tissue round ST1: the elbow's nine bodies (R25a section 3.1, R14e
+# section 6). The law of the filler (R14i section 5.1, derived; re-derived in
+# tools/research/st1/st1_checks.py): k_t 2e6 Pa/m (5e5-1e7), tau_max 300 Pa
+# (30-1000), saturating past 0.15 mm of slip. Its normal is the contact that
+# keeps the pair apart, not R25a's tied normal (judgement, ST1 report section
+# 2: round P10's tied normal held each point's atlas gap after it had slid
+# elsewhere, 1.9 MPa). A tether of the first body's surface points within
+# the definition's contact reach (2 mm) of the second at the first balance.
+
+[[pairs]]
+first = "biceps short (body)"
+second = "biceps long (body)"
+area_cm2 = 47.2
+law = "loose_tether"
+source = "gray1918"
+note = "R13c section 7 rows 1-2: the two heads of biceps are separate bellies in loose tissue over the shaft (S T1) and fuse distally (bonded), where the short head's insertion into the long head (tissue.json) already ties them; the tether adds the loose tissue's bounded shear over the rest."
+
+[[pairs]]
+first = "biceps long (body)"
+second = "brachialis (body)"
+area_cm2 = 38.5
+law = "loose_tether"
+source = "yoshitake2018"
+note = "R13c row 3, R14i, R25a 3.1: biceps slides over brachialis in loose areolar tissue (the musculocutaneous nerve's plane). No measurement of the slip exists (R14i section 1); yoshitake2018 (abstract) shows force passing between the two at rest (brachialis softer as biceps is stretched by pronation)."
+
+[[pairs]]
+first = "biceps short (body)"
+second = "brachialis (body)"
+area_cm2 = 18.3
+law = "loose_tether"
+source = "yoshitake2018"
+note = "As biceps long head over brachialis (R13c row 3, R25a 3.1)."
+
+[[pairs]]
+first = "BR (body)"
+second = "brachialis (body)"
+area_cm2 = 7.3
+law = "loose_tether"
+source = "gray1918"
+note = "R13c row 4, R25a 3.1: brachioradialis beside brachialis near the elbow, about 58 mm of slip demanded (R13c, computed); their origins on the humerus and the lateral septum stay bound."
+
+[[pairs]]
+first = "BR (body)"
+second = "ECRL (body)"
+area_cm2 = 13.8
+law = "loose_tether"
+source = "gray1918"
+note = "R13c row 4 (ECRL beside brachialis and brachioradialis), R10b: the mobile wad's two bellies arise one below the other on the lateral supracondylar ridge (gray1918) and slide on each other below; both origins stay bound (judgement)."
+
+[[pairs]]
+first = "PT (body)"
+second = "brachialis (body)"
+area_cm2 = 2.2
+law = "loose_tether"
+source = "gray1918"
+note = "R25a 3.1: pronator teres crosses the front of brachialis near its insertion, in the cubital fossa's floor (S T1)."
+
+[[pairs]]
+first = "PT (body)"
+second = "BR (body)"
+area_cm2 = 12.5
+law = "loose_tether"
+source = "gray1918"
+note = "The two borders of the cubital fossa meet at its apex (gray1918); loose tissue between them, as the filler elsewhere (judgement; R13c row 21's large-slip case)."
+
+[[pairs]]
+first = "PT (body)"
+second = "biceps long (body)"
+area_cm2 = 0.9
+law = "loose_tether"
+source = "gray1918"
+note = "The biceps tendon beside pronator teres in the cubital fossa: loose tissue (judgement; R13c row 21). The bicipitoradial bursa lies further down, between the tendon and the radius (below)."
+
+[[pairs]]
+first = "triceps lateral (body)"
+second = "triceps long (body)"
+area_cm2 = 41.2
+law = "loose_tether"
+source = "gray1918"
+note = "R13c row 7, R25a 3.1: the triceps heads among themselves slide little and are joined distally by the common tendon (S T1, bracket bonded); the committed bodies insert separately on the ulna, so the tether holds all their shared face (judgement)."
+
+[[pairs]]
+first = "triceps medial (body)"
+second = "triceps long (body)"
+area_cm2 = 22.5
+law = "loose_tether"
+source = "gray1918"
+note = "As the lateral and long heads (R13c row 7)."
+
+[[pairs]]
+first = "triceps medial (body)"
+second = "triceps lateral (body)"
+area_cm2 = 7.5
+law = "loose_tether"
+source = "gray1918"
+note = "As the lateral and long heads (R13c row 7)."
+
+[[pairs]]
+first = "brachialis (body)"
+second = "triceps medial (body)"
+area_cm2 = 4.9
+law = "contact"
+source = "gray1918"
+note = "Across the medial intermuscular septum, from which both arise (R13c rows 12-13, R25a 3.1: the septa and fleshy origins stay bonded; tissue round 18's septa): kept apart by contact, no filler between."
+
+[[pairs]]
+first = "BR (body)"
+second = "triceps lateral (body)"
+area_cm2 = 3.4
+law = "contact"
+source = "gray1918"
+note = "Across the lateral intermuscular septum (as brachialis and the medial head)."
+
+[[pairs]]
+first = "brachialis (body)"
+second = "triceps lateral (body)"
+area_cm2 = 2.7
+law = "contact"
+source = "gray1918"
+note = "Across the lateral intermuscular septum (as brachialis and the medial head)."
+
+[[pairs]]
+first = "triceps medial (body)"
+second = "ulna"
+area_cm2 = 4.5
+law = "contact"
+source = "gray1918"
+note = "The subtendinous olecranon bursa (R14e section 6, R25a 3.8): the tendon's deep face over the olecranon tip, S T0 (a tied normal without friction; healthy gap under 0.2 mm, derived; friction 0.03 (0.01-0.1) judged from synovium on glass 0.042 +/- 0.024, gangi2024, and tendon in pulley 0.016 +/- 0.005, uchiyama2008). The bodies meet bone by frictionless unilateral contact, which is S T0 for as long as the walls stay together: T-B1 checks the gap through the curl (ST1 report section 4)."
+
+[[pairs]]
+first = "biceps long (body)"
+second = "radius"
+area_cm2 = 0.9
+law = "contact"
+source = "rausch2020press"
+note = "The bicipitoradial bursa (R14e section 6, R25a 3.8): unilateral frictionless contact of the biceps tendon on the radius, as now; its targets (matsuki2020's clearance, rausch2020press's 23.3 kPa) need forearm rotation in the tissue runs."

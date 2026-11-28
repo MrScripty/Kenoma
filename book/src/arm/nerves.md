@@ -95,14 +95,20 @@ Each comparison is made like for like: the paper's motion is set, the quantity i
 | Median nerve's slide in the distal forearm, elbow 90° to straight | 20 living adults, ultrasound ([Tomažin et al. 2026](../appendix/sources.md#tomazin2026)) | 3.8 ± 1.2 mm | 3.81 mm (living bed) |
 | Median nerve's slide in the upper arm, the same motion | living, ultrasound ([Dilley et al. 2003, abstract](../appendix/sources.md#dilley2003)) | up to 10.4 mm | 5.17 mm (living bed) |
 | Median nerve's strain in the forearm for 40° of wrist extension | living, ultrasound ([Dilley et al. 2003, abstract](../appendix/sources.md#dilley2003)) | 1.1 %, SEM 0.2 % | 1.03 % (living bed) |
-| Ulnar nerve's strain from the arcade of Struthers to the cubital tunnel, elbow straight to 90° | 7 fresh-frozen arms ([Mihata et al. 2025](../appendix/sources.md#mihata2025)) | 9.3 ± 2.6 % | 7.22 % (cadaver bed) |
+| Ulnar nerve's strain from the arcade of Struthers to the cubital tunnel, elbow straight to 90°, shoulder raised 60° | 7 fresh-frozen arms, 2 women and 5 men, 66.4 ± 1.6 years ([Mihata et al. 2025](../appendix/sources.md#mihata2025)) | 9.3 ± 2.6 % | 6.30 % (cadaver bed, cut at the plexus, the bared stretch opened): **fails** |
 | Ulnar nerve's slide 3 cm and 14 cm above the medial epicondyle, straight to full bend | 11 fresh arms ([Novak et al. 2012, abstract](../appendix/sources.md#novak2012)) | 7 ± 3 and 2 ± 2 mm | 7.12 and 1.16 mm (cadaver bed) |
 
-Every value is inside its measured spread. The living bed changes the median nerve's slide in the forearm little: in frictionless rings it is 3.99 mm. The ± values are standard deviations, except for the forearm strain, where the abstract gives only the **standard error of the mean** (SEM): how far the mean of a group is likely to be from the mean of everyone, the standard deviation divided by the square root of the number of subjects. It is narrower than the standard deviation, so holding the model to it is stricter.
+Every value but one is inside its measured spread. The one that is not is the ulnar nerve in Mihata's dissected arms, explained below. The living bed changes the median nerve's slide in the forearm little: in frictionless rings it is 3.99 mm. The ± values are standard deviations, except for the forearm strain, where the abstract gives only the **standard error of the mean** (SEM): how far the mean of a group is likely to be from the mean of everyone, the standard deviation divided by the square root of the number of subjects. It is narrower than the standard deviation, so holding the model to it is stricter.
 
 **Why one comparison was replaced.** The model's first nerves were set beside the median nerve's strain of "1.0 to 1.1 % per joint" in living arms. The model's whole median nerve stretches 2.21 % as the elbow straightens from 90°, twice that. But the published figures are not strains over the elbow: they are the strains in the forearm added by bending the wrist back 40°, and by raising the arm sideways 80°; for the elbow the paper gives only a slide ([Dilley et al. 2003, abstract](../appendix/sources.md#dilley2003)). The group measures strain as the difference between the nerve's slides at two places in the forearm divided by their distance apart ([Julius et al. 2004](../appendix/sources.md#julius2004)). Measured the same way, between the arch of flexor digitorum superficialis and the origin of the palmar branch, 140.1 mm apart, for 40° of wrist extension, the model gives 1.03 %, inside the band; in frictionless rings it gives 0.96 %. The old comparison set a strain over the elbow beside a strain in the forearm for another joint's motion: unlike things. Its replacement measures the same quantity in the same way.
 
-**The arm's position matters.** The donated arms of the ulnar comparison ended at the shoulder blade, which was screwed to a plate with the arm raised 60° ([Mihata et al. 2025](../appendix/sources.md#mihata2025)): their nerves had no spinal root to pull against. The model's line is tied at its root, so raising its arm stretches the whole nerve before the elbow moves. The comparison is therefore made with the model's shoulder at rest, where the root adds no tension, and the elbow's part of the bed is the same at any shoulder angle.
+**Like for like with Mihata's arms.** The donated arms of the ulnar comparison ended at the shoulder blade, which was screwed to a plate with the arm raised 60° ([Mihata et al. 2025](../appendix/sources.md#mihata2025)): their nerves had no spinal root to pull against. The model's line is tied at its root, so raising its arm stretches the whole nerve before the elbow moves. To match the specimens, the model cuts the ulnar line where it leaves the plexus, lets the free end draw back in the cadaver bed, raises the shoulder 60° and then bends the elbow. The paper does not say where the plexus was cut, so that place is a judgement.
+
+The paper's methods say one thing more. The nerve was reached through the septum 3 cm above the arcade of Struthers and laid bare along the septum down to the cubital tunnel, where beads were sewn under its sheath 1 cm apart to measure its strain. A nerve laid bare has no bed there. So the model opens its bed over that stretch too: no grip between the arcade and the tunnel.
+
+Measured that way, the piece stretches 6.30 % over the bend. That is below the measured 9.3 ± 2.6 %, outside the band of one standard deviation the comparison uses (6.7 to 11.9 %), and the comparison fails. It is kept failing; the band is not widened. With the bed left intact the piece stretches 7.03 % and would pass, and with the line tied at its root and the shoulder at rest, as the laboratory does, 7.22 %; but neither is how the arms were tested. Turning the forearm palm up and bending the wrist back, as the paper's table notes, gives 6.39 %, no closer (the angles are judged; the paper gives none).
+
+Why the opened bed stretches less is a judgement: with no grip along the bared stretch, the nerve takes up slack along it, so less of the bend falls on the piece over the elbow. The fix is more likely in the bed than in the comparison. The cadaver bed was derived from embalmed arms ([Kleinrensink et al. 1995](../appendix/sources.md#kleinrensink1995)), and Mihata's were fresh-frozen; a bed measured in fresh arms, with the septum intact and opened, would decide it.
 
 **Where the radial nerve divides.** Three series of donated arms, read in full, measured where the radial nerve divides: 6.7 mm below the elbow's axis in 29 fresh arms ([Qawasmi et al. 2025](../appendix/sources.md#qawasmi2025pin)), 20.9 mm above the medial epicondyle in 20 embalmed arms ([Theeuwes et al. 2017](../appendix/sources.md#theeuwes2017)) and 12 mm above the line between the epicondyles in 30 embalmed arms ([Caetano et al. 2020](../appendix/sources.md#caetano2020rb)). The model places the division at their **subject-weighted mean**: each series' mean, measured along the model's forearm, counted once for each arm in the series. That is 13.2 mm above the elbow's axis, so the two branches, not the trunk, cross the elbow. Weighting each series by its spread instead was rejected, because one series' printed spread cannot be true: its standard deviation, its 95 % interval and its range contradict each other.
 
@@ -112,6 +118,30 @@ Every value is inside its measured spread. The living bed changes the median ner
 
 **How far is too far?** The strain beyond the in situ length at which a nerve's function suffers has been measured in animals ([Kwan et al. 1992](../appendix/sources.md#kwan1992)): about 6 % slows the signals within an hour, reversibly; about 12 % nearly blocks them; about 15 % stops the blood flow; about 25 % tears the nerve's sheath. Blood flow is about halved near 8 % ([Clark et al. 1992, abstract](../appendix/sources.md#clark1992)). In the same wrist motion no line passes any of these: the largest strain beyond in situ anywhere is 2.9 %, in the ulnar nerve.
 
+## The bed in the tissue arm (28 November 2026)
+
+**What a bed grips against.** A bed holds a nerve against something: its **ground**. In every comparison above the motion is set on the bones alone, so the rings and the bed are carried by the bones. In the [tissue arm](whole-arm-3d.md) the muscles round a nerve change shape, and some of them slide centimetres along the humerus. Where a point of the nerve's bed is carried by tissue, the ground there moves with the tissue. How far it has moved along the nerve, measured from where the bones alone would carry it, is that point's **ground offset**.
+
+**Not the muscle beside it.** A first rule bound each gripped point of a nerve to any muscle body within the nerve's radius plus 2.5 mm. On the recorded 2 kg curl the ground then moved by −68.8 to +32.1 mm. Most of that came from points bound to the short head of biceps, which slides 3 to 6 cm up the humerus as it shortens. But a nerve does not slide on the belly of a muscle beside it. In nine fresh-frozen arms, with the arm raised, tilting the neck to the other side moved and stretched the median nerve at the elbow while biceps, beside it, did not change ([Bueno-Gracia et al. 2022, abstract](../appendix/sources.md#buenogracia2022)).
+
+**The tissue that wraps it.** So the ground is now the tissue each stretch of a nerve is embedded in, read stretch by stretch from the anatomy ([Gray 1918, pp. 934–944](../appendix/sources.md#gray1918)):
+
+| Nerve | Stretch | Embedded in | Ground in the model |
+|---|---|---|---|
+| Median | the bicipital groove to above the elbow | the medial septum | the bones (below) |
+| Median | above the elbow to pronator teres | under the bicipital aponeurosis | the bones (the aponeurosis is off by default) |
+| Median | between the two heads of pronator teres | pronator teres | **the body of pronator teres** |
+| Ulnar | the upper arm to the cubital tunnel | the medial septum, past the arcade of Struthers, on the medial head of triceps but not within it | the bones |
+| Radial | the spiral groove | between the lateral and medial heads of triceps | **the bodies of triceps** |
+| Radial | through the lateral septum to where it divides | the lateral septum | the bones |
+| All | the plexus and armpit; the forearm beyond these | no structure the model has as a body (supinator, flexor carpi ulnaris and coracobrachialis are lines), or a gap between two bellies | the bones |
+
+The septa count as the bones, and this is derived from how the model is built, not measured. Each septum is bound to the humerus along its edge, and the sleeve of fascia slides on the bodies without friction, so the bodies cannot drag them along the arm.
+
+**What changed.** Only two nerves are now bound to bodies at all: 8 points of the median nerve to pronator teres, and 69 of the radial nerve to the lateral head of triceps; none reaches the medial head. On the same recorded curl the ground moves by −8.7 to +9.2 mm: the median nerve's by −8.66 to +1.93 mm, the radial nerve's by −0.02 to +9.22 mm, and every other nerve's not at all. In the living bed the slides then differ from those on the bones alone by at most 0.003 mm, and no peak strain changes. The comparisons with measurement are all motions set on bones, so none of them moves.
+
+**Still open.** The radial nerve lies in its groove against the humerus, and the lateral head of triceps now drags its ground up to 9.2 mm; the groove's floor, the bone, may be the better ground. And the model's body of pronator teres is its humeral head alone: only 8 of the 33 points of the median nerve's stretch between the two heads come within reach of it, so where that body lies against the nerve's course wants checking.
+
 ## What this model leaves out
 
 - **The wavy course** that lets a living nerve take up much of a change of path without sliding.
@@ -120,6 +150,8 @@ Every value is inside its measured spread. The living bed changes the median ner
 - **Pressure in the tunnels.** The tunnels have no walls, so the pressure on a nerve, which also harms it, is not computed.
 - **Push back on the arm.** The nerves are one-way coupled; at 0.18 % of the forearm's weight moment that is justified.
 - **Two lines without a cross-section**, the anterior interosseous and axillary nerves, which slide without a bed.
+- **A fresh cadaver bed.** The cadaver bed is derived from embalmed arms, and the comparison with fresh-frozen arms whose nerve was laid bare fails (6.30 % against 9.3 ± 2.6 %).
+- **The fascia's own motion.** The septa and sleeve that hold most of a nerve's bed are taken as carried by the bones, because a recorded run keeps only the bodies' surfaces.
 
 What the model still lacks, and which checks fail, is kept in [What the model leaves out](limits.md).
 
@@ -128,7 +160,8 @@ What the model still lacks, and which checks fail, is kept in [What the model le
 - Over a joint a nerve's path lengthens by its distance from the axis times the angle: 15.3 mm for the ulnar nerve over a 90° bend.
 - A nerve that slid freely would share that over its whole length, about 2 %; one tied either side of the joint would take it all there, about 19 %. A bed that grips puts a real nerve between.
 - The model's eight lines run from the spinal roots to the fingers through rings at measured places, with a toe law derived from animal nerves and a bed with a living grip (0.05 N/m, fitted to living arms) and a cadaver grip (18.7 N/m, measured in embalmed arms).
-- Compared like for like, every measured slide and strain is inside its spread; the comparison of a strain over the elbow with a forearm strain for wrist motion was replaced by the same quantity measured the same way.
+- Compared like for like, every measured slide and strain but one is inside its spread; the comparison of a strain over the elbow with a forearm strain for wrist motion was replaced by the same quantity measured the same way. The one that fails is the ulnar nerve in fresh dissected arms with its septal stretch laid bare: 6.30 % against 9.3 ± 2.6 %.
+- In the tissue arm a nerve's bed is carried by the tissue it is embedded in, not by a muscle beside it: pronator teres for the median nerve, triceps for the radial, the bones elsewhere. Its ground then moves by at most 9.2 mm on the recorded curl, and the slides by at most 0.003 mm.
 - The nerves pull with at most 0.18 % of the forearm's weight moment, so they follow the arm and push nothing back.
 
 **Next:** [Arteries and veins](vessels.md) follows the tubes that run beside the nerves.
