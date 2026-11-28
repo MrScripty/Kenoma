@@ -48,6 +48,13 @@ space (0.22 mm) is not weighed: CT surfaces read the bone space below the cartil
 the cartilage (1.28 +/- 0.18 mm), with `matsuki2010`'s offset and translation and the spread through the range as
 relations, and two more unknowns, `ad` and `ar`, the forearm axis's distal point moved dorsally and radially (their
 derivatives, and those of c, dr and dv in these relations, are finite differences). The CT space is printed beside.
+Joint round 19 (reports/joint-round19.md; the lead's decision 2 of 2026-11-28), `--ct-bias FILE`: every CT joint-space
+relation (the 17 carpal spaces and the distal radio-ulnar space) corrected for the CT surfaces' measured bias, like for
+like: FILE (`../jr19/out_ct_bias.json`, written by `../jr19/ct_bias.py`) gives each pair's shift (added to the CT
+mean) and the shift's uncertainty (added to the CT SD in quadrature); derived. `--hold-built` holds every candidate's
+unknowns that are not free at the built model's values (`out_joint_fit.json`), so that `--only 1` re-seats the carpus
+alone against the built ulna (the lead's decision 1: the DRUJ seat waits for bones reshaped from CT). `--out FILE`
+writes the `--write` output there instead of `out_joint_fit.json`.
 Optimiser: Levenberg-Marquardt with analytic derivatives. `--write` writes `out_joint_fit.json` (the candidates and
 the chosen one's unknowns); the printout is `out_joint_fit.txt`.
 """
@@ -455,10 +462,20 @@ class Model:
         for k, axis in enumerate("xyz"):
             self.rel.append((f"lunate on the ulnar head, {axis}", "lunate_head", lh[:, k].mean(),
                              max(lh[:, k].std(ddof=1), FLOOR_POS)))
+        bias = None
+        if "--ct-bias" in sys.argv:
+            with open(sys.argv[sys.argv.index("--ct-bias") + 1]) as fh:
+                bias = json.load(fh)["pairs"]
+        self.bias = bias
         for a, b in self.windows + [("Radius", "Ulna")]:
             vals = np.array([parts[p]["spaces"][f"{a}-{b}"] for p in "123"])
             name = "distal radio-ulnar space" if a == "Radius" else f"{a}-{b} space"
-            self.rel.append((name, ("gap", a, b), vals.mean(), max(vals.std(ddof=1), FLOOR_GAP)))
+            mean, sd = vals.mean(), max(vals.std(ddof=1), FLOOR_GAP)
+            if bias is not None:
+                # joint round 19: the CT surfaces' bias, like for like (module docstring)
+                shift = bias[f"{a}-{b}"]
+                mean, sd = mean + shift["shift_mm"], math.hypot(sd, shift["sd_mm"])
+            self.rel.append((name, ("gap", a, b), mean, sd))
         if self.druj is not None:
             # joint round 18: the CT's closest-surface radio-ulnar space is reported, not weighed (module docstring)
             self.ct_druj = next(r for r in self.rel if r[0] == "distal radio-ulnar space")
@@ -688,7 +705,15 @@ def fit_candidate(job):
     unknowns (zero without `--start`), through the floor's stages when there is a floor."""
     i, (_, scal, carp) = job
     start = None
-    if START is not None:
+    if "--hold-built" in sys.argv:
+        # joint round 19: the unknowns that are not free stay at the built model's values
+        with open(os.path.join(HERE, "out_joint_fit.json")) as fh:
+            built = json.load(fh)
+        held = {k: built["scalars_mm"].get(k, 0.0) for k in SCALARS if k not in ("ad", "ar")}
+        source = START or built
+        held.update({k: (0.0 if k in ("ad", "ar") else source["scalars_mm"].get(k, 0.0)) for k in scal})
+        start = {"s": held, "t": source["carpus_translation_atlas_mm"] if carp else {}}
+    elif START is not None:
         # ad, ar are moves of the axis from the built model's (which already holds any earlier fit's), so they
         # start from 0
         start = {"s": {k: (0.0 if k in ("ad", "ar") else START["scalars_mm"].get(k, 0.0)) for k in scal},
@@ -764,6 +789,11 @@ def main():
         f15 = json.load(fh)
     sf = {k: f15["scalars_mm"].get(k, 0.0) for k in SCALARS}
     zf, _, vf = m.evaluate(sf, {b: np.array(v) for b, v in f15["carpus_translation_atlas_mm"].items()})
+    # the built model (out_joint_fit.json: the fit the arm builder applies)
+    with open(os.path.join(HERE, "out_joint_fit.json")) as fh:
+        fb = json.load(fh)
+    sbuilt = {k: fb["scalars_mm"].get(k, 0.0) for k in SCALARS}
+    zbuilt, _, vbuilt = m.evaluate(sbuilt, {b: np.array(v) for b, v in fb["carpus_translation_atlas_mm"].items()})
     results = [r for r in results if r is not None]
     best = min(results, key=lambda r: r[5] + 2 * r[6])
     zb, _, vb = m.evaluate(best[3], best[4])
@@ -773,17 +803,18 @@ def main():
     print(f"joint round 13 (c 1.70, carpus round 1's seat) | {float(z13 @ z13):.1f} | - | -")
     print(f"joint round 15 first solution (c 3.85, jr15 seat) | {float(z15 @ z15):.1f} | - | -")
     print(f"joint round 15's fit (c 3.86, dr 2.31, dv 0.91), these relations | {float(zf @ zf):.1f} | - | -")
+    print(f"the built model (out_joint_fit.json), these relations | {float(zbuilt @ zbuilt):.1f} | - | -")
     for name, scal, carp, s, t, cost, k in results:
         print(f"{name} | {cost:.1f} | {k} | {cost + 2 * k:.1f}")
     print(f"\n## Chosen by AIC: {best[0]}")
     print("   " + ", ".join(f"{key} {best[3][key]:+.3f} mm" for key in SCALARS))
     for b in CARPALS:
         print(f"   {b:10s} moved {np.round(m.RR.T @ best[4][b], 2)} mm (RCS) from carpus round 1's seat")
-    print("\n## Residuals, in SDs: relation | measured mean (SD) | none | JR13 | JR15 first | JR15 fit | chosen "
-          "(value)")
+    print("\n## Residuals, in SDs: relation | measured mean (SD) | none | JR13 | JR15 first | JR15 fit | built "
+          "(value) | chosen (value)")
     for i, (name, _, mean, sd) in enumerate(m.rel):
         print(f"{name} | {mean:.2f} ({sd:.2f}) | {z0[i]:+.1f} | {z13[i]:+.1f} | {z15[i]:+.1f} | {zf[i]:+.1f} | "
-              f"{zb[i]:+.1f} ({vb[i]:.2f})")
+              f"{zbuilt[i]:+.1f} ({vbuilt[i]:.2f}) | {zb[i]:+.1f} ({vb[i]:.2f})")
     if m.druj is not None:
         name, kind, mean, sd = m.ct_druj
         _, a, b = kind
@@ -817,9 +848,10 @@ def main():
                "carpus_translation_atlas_mm": {b: [round(x, 4) for x in best[4][b]] for b in CARPALS},
                "candidates": [{"name": r[0], "misfit": round(r[5], 2), "unknowns": r[6],
                                "scalars_mm": {k: round(r[3][k], 3) for k in r[1]}} for r in results]}
-        with open(os.path.join(HERE, "out_joint_fit.json"), "w") as fh:
+        target = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(HERE, "out_joint_fit.json")
+        with open(target, "w") as fh:
             fh.write(json.dumps(out, indent=1) + "\n")
-        print("wrote out_joint_fit.json")
+        print(f"wrote {target}")
 
 
 if __name__ == "__main__":
