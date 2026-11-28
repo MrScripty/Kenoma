@@ -2782,3 +2782,24 @@ Research lane R29a, from `969ffc55` (joint round 19 merged). Report: `reports/r2
   5. no calibrated strain or slack length.
 - **Registered:** `r29a.toml` (10 entries). Data requests: section 1.R29a (5 rows) and section 5 (3 rows), listed, not sent.
 - **Checks:** `r29a_passive.py` 6 of 6; `sources.py check` ok. No model, spec, Rust (beyond the deleted probe), book, lab or proof file was touched. No workspace tests (a research lane).
+
+## 2026-11-28 — R29b (research only): the elbow muscles' tendon slack lengths from measurements
+
+Research lane R29b, from `f5534605` (R29a merged). Report: `reports/r29b-slack-lengths.md`. One research helper searched the in vivo and intraoperative literature (no repository files). Python only, by the owner's instruction of 2026-11-28: no cargo, no Rust binary, so no timings.
+
+- **The model's definition.** tss = path(pose) − √((n L0)² − (L0 sin α)²) (`arm_builder/src/muscles.rs`): Zajac's l_T = l_MT − l_F cos α, which `murray2000` (eq. 4) and `kleinbreteler1996` measured. But the model's paths run between attachment centres, so measured tendon lengths do not transfer (the lateral triceps's 187 mm tendon is longer than its 158 mm path). Only n at a known pose (sarcomere length / 2.7 µm) is like for like.
+- **Correction.** The triceps' 2.1 µm is measured, not assumed: `murray2000` Fig. 2B, 2.13 µm in 5 frozen-thawed arms fixed in extension; `kleinbreteler1996` Table C2, 2.135 µm in the long head of one embalmed man. Murray assumed only the angle (10°).
+- **Derived values.**
+  - Triceps 0.789 at 10° (pooled 2.131 µm / 2.7; derived, cadaver).
+  - Biceps 1.307 at 25° with the shoulder abducted 85° (in vivo, `adkins2021pnas` + `sanchez2015`, n 8; measured).
+  - Brachioradialis 1.42 (first-hand `murray2005isb`, 3.78 ± 0.27 µm, 11 limbs).
+  - Brachialis: no measurement; stays calibrated.
+- **Predictions** (`r29b_slack.py`, 4 of 4; `persad2021` curve; hinge × 0.894).
+  - Present: 0.29 N·m/rad (−2.27 SD), FAIL.
+  - Triceps 0.789: rest 54.1° (−1.89), 0.40 (−1.95), `chen1986` −1.6 / −1.3 / −1.1: pass by 0.05 SD.
+  - With the biceps measured as well: 55.1°, 0.44 (−1.83).
+  - **Not robust:** ±10° on the judged angle or ±1 SE fails one check. Applying living-to-cadaver flexor ratios (1.09–1.25) gives 0.62–1.39 N·m/rad, but the rest falls to 42° or below (FAIL).
+  - Fascicles take 0.65–0.75 of passive MTU lengthening (`thom2017`, `nelson2016`); the rigid-tendon line gives the fibres all of it.
+- **For the implementation round:** triceps 0.789 at 10° (kind measured, cadaver); a biceps entry 1.307 at 25°/85°; brachioradialis 1.42. Then the full-balance run and checks in report section 4.3, reported as found, with no value moved to meet the stiffness.
+- **Registered:** `r29b.toml` (`thom2017`, `murray2005isb`). Data requests: section 1.R29b (3 rows); section 5, one new row (brachialis sarcomere length) and the triceps row updated. Listed, not sent.
+- **Checks:** `r29b_slack.py` 4 of 4; `sources.py check` ok. No model, spec, Rust, book, lab or proof file was touched; no workspace tests (a research lane).
