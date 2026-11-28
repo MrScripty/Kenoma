@@ -42,6 +42,7 @@ pub mod tissue_recording;
 pub mod tissue_stress;
 pub mod tissue_surfaces;
 pub mod tissue_viscoelastic;
+pub mod veins;
 
 pub use girdle::Girdle;
 use girdle::{carry_on_girdle, girdle_link, girdle_skeleton};
