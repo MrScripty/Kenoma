@@ -1,0 +1,72 @@
+# Sources for hand round H2e (reports/hand-h2e.md, 2026-11-28): the in vivo size of the first dorsal
+# interosseous, a second index-abduction strength test, and the leads that did not hold. Read by this round's
+# helper (it did not fork); the numbers used were checked against the full texts. Format: see
+# reference/sources/README.md.
+
+[nishikawa2024]
+citation = "Nishikawa Y, Watanabe K, Holobar A, Kitamura R, Maeda N, Hyngstrom AS (2024). Sex differences in laterality of motor unit firing behavior of the first dorsal interosseous muscle in strength-matched healthy young males and females. European Journal of Applied Physiology 124:1979-1990."
+doi = "10.1007/s00421-024-05420-7"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11199256/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "27 young adults (13 M, 14 F, 22 y), strength-matched; B-mode ultrasound, 7.5 MHz, 2 cm depth, transverse at the midpoint between the first dorsal interosseous's origin and insertion, probe square to the second metacarpal, hand open. Table 1, cross-section dominant / non-dominant: men 2.80 (0.97) / 2.34 (0.44) cm2, women 1.95 (0.40) / 1.79 (0.59) cm2; abduction MVC men 47.7 (26.1) / 44.8 (23.9) N, women 43.3 (22.9) / 39.6 (21.1) N (force point on the proximal phalanx's outside, not given exactly). Hand H2e: the first dorsal interosseous's size (the 27's mean, 2.36 cm2, models/arm/spec.toml)."
+
+[tracy2015]
+citation = "Tracy BL, Hitchcock LN, Welsh SM, Paxton RJ, Feldman-Kothe CE (2015). Visuomotor correction is a robust contributor to force variability during index finger abduction by older adults. Frontiers in Aging Neuroscience 7:229."
+doi = "10.3389/fnagi.2015.00229"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4678381/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY"
+licence_class = "open"
+notes = "Study 1: 27 young adults (12 M, 15 F, 22.7 (3.3) y) and 14 older (71.9 y). The index in a neutral position (5 deg abduction) strapped to an orthosis and load cell, the thumb behind a stop; abduction force perpendicular to the index in line with the PIP. Isometric MVC: young 41.0 (12.7) N, older 34.3 (11.8) N. Hand H2e: the second, independent index-abduction test (hand_h2.rs)."
+
+[ro2025]
+citation = "Ro HJ et al. (2025). Muscle ultrasound of the hand intrinsics (first dorsal interosseous cross-section and thickness, patients against sex-matched controls). Muscle & Nerve 71(4):564-573."
+doi = "10.1002/mus.28358"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11887526/"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY-NC 4.0 (numbers cited, no copies)"
+licence_class = "non-commercial"
+notes = "Helper's reading (full text): 17 sex-matched healthy controls, dominant limb, 3-13 MHz transverse at the largest cross-section square to the second metacarpal: first dorsal interosseous 2.78 cm2, thickness 1.02 cm (means; no SD in the text). Hand H2e: corroboration of nishikawa2024 (not used in the default). Authors and title to be completed from the record."
+
+[cleary2022]
+citation = "Cleary CJ, Nabavizadeh O, Young KL, Herda AA (2022). Skeletal muscle analysis of panoramic ultrasound is reliable across multiple raters. PLoS One 17:e0267641."
+doi = "10.1371/journal.pone.0267641"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9060372/"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Helper's reading (full text): healthy adults 18-35 y (number not stated, 12 images), panoramic 12 MHz scan at the origin-insertion midpoint: first dorsal interosseous thickness 0.88 (0.09) cm, cross-section 1.93 (0.35) cm2 (rater 1). Hand H2e: corroboration (not used in the default)."
+
+[mcgee2020]
+citation = "McGee C, Krajicek M, et al. (2020). Normative values for intrinsic hand strength with the Rotterdam Intrinsic Hand Myometer. Journal of Hand Therapy 33(3):402-410.e2."
+doi = "10.1016/j.jht.2019.03.005"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6801023/"
+read = "registry"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "unknown"
+notes = "Helper's reading (full text): 607 adults (257 M, 350 F), 21-103 y, RIHM break test; index abduction, dominant hand, men 21-29 y 74.3 (18.4) N, women 21-29 y 46.4 (13.5) N. A break test (the force at which the finger gives way), not an isometric MVC, and the load point is not given in the text: not like for like with the model's isometric maximum; reported only. Authors to be completed from the record."
+
+[infantolino2014]
+citation = "Infantolino BW, Challis JH (2014). Estimating the force-length properties of the first dorsal interosseous in vivo. Annals of Biomedical Engineering 42:1331-1339."
+doi = "10.1007/s10439-014-1002-z"
+url = "https://pubmed.ncbi.nlm.nih.gov/24728864/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "4 subjects, ultrasound and a finger dynamometer: maximum isometric force 86-102 N, optimum lengths 41-53 mm (abstract). The in vivo volume and fibre geometry are in the closed text: data request (hand H2e)."
+
+[jenkins2013]
+citation = "Jenkins TM, et al. (2013). Longitudinal multi-modal muscle-based biomarker assessment in motor neuron disease. Amyotrophic Lateral Sclerosis and Frontotemporal Degeneration 14:414-423."
+doi = "10.3109/21678421.2013.795597"
+url = "https://doi.org/10.3109/21678421.2013.795597"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "MRI volumes of the thenar muscles and the first dorsal interosseous in patients and 11 controls; the controls' volumes are in the closed text: data request (hand H2e)."

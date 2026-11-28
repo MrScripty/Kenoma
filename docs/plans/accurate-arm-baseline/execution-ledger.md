@@ -2455,3 +2455,128 @@ Same branch, from `feature/accurate-arm-baseline` (merged forward). Report: `rep
 - **Checks:** `tools/research/r27a/r27a_checks.py` 64 values agree; `sources.py check` ok. No code, book or proofs touched, so no cargo, book build, labcheck or proofs were run.
 - **Book items:** `book-pass-numbers.md`, "From research round R27a". Roadmap step 5 (ST3) note.
 - **For the owner:** whether to size and fetch OpenArm 1.0 (wrist-weight curl data).
+
+## 2026-11-28 — Publish-readiness audit (audit lane): licences, restricted material, privacy, the Pages build, the merge path
+
+- **Report:** `reports/publish-readiness-2026-11-28.md`. Audit only; nothing pushed or published.
+- **Blockers:**
+  - `book.yml` cannot publish as written: its Pages upload follows the test steps. `decimate_bones.py --check` fails on the ulna that joint round 14 removed, and the workspace's 30 to 34 measurement tests fail by design. Proposed: publish from a job that needs only the book and labcheck.
+  - Three workflows deploy to the one Pages site; publishing this book replaces the education book (owner decision).
+  - The never-pushed history holds the staging trees removed on 2026-11-18, including the DBCLS terms-of-use PDF (owner decision: accept or rewrite before the first push). No share-alike, non-commercial, release-2.0 or release-3.0 file is in the branch's history.
+- **Clean:**
+  - no `local/` or OpenStax material; no Wikipedia citation; no secrets;
+  - the locally built wasm carries home paths, which a CI build would not;
+  - 0 broken internal links in 95 pages; built book 44 MB.
+- **Attribution fixed:**
+  - credit fields for `openarm_simtk`, `hong2021`, `kolz2021data`, `vanbeesel2025`, `veeger2024-4tu` and `shimawaki2019`;
+  - MULTIS's Cleveland Clinic copyright line and funding acknowledgement;
+  - `data.md` brought up to date (open data sets, vessels and laboratory surfaces, prefixes `i_` to `l_`, Rust crates);
+  - `<id>` placeholders in the MULTIS notes no longer break the sources page.
+- **Merge:** 1,176 commits ahead of `origin/main` (`66e76ca0`), 0 behind, so a fast-forward; 1,960 files; 164 MB packed.
+- **Checks:**
+  - `./book/build.sh` built (warnings: mdbook-katex built for mdBook 0.5.3; search index 12.5 MB);
+  - labcheck 109, 0 failed;
+  - `sources.py check` 2,151 ok, also with the local `extra-citations`;
+  - `arm_builder --check` passed (12 min 40 s debug, `-j 4`, 45 W);
+  - `decimate_bones.py --check` failed (above);
+  - the workspace tests were not run: no code was changed.
+
+## 2026-11-28 — Book lane: three new chapters (nerves, vessels, fitting bones to CT)
+
+Branch `worktree-agent-a5a77fc886478e4bb`, from `f532fc30`, merged forward to `f7b81b71` (joint round 17). Report: `reports/book-new-chapters-2026-11-28.md`. One helper (vessels chapter, branch `worktree-agent-a426276c4fd318adc`, merged).
+
+- **Chapters:** `arm/nerves.md` ("Nerves that slide"), `arm/vessels.md` ("Arteries and veins", helper), `joints/fitting-to-ct.md` ("Fitting bones to CT scans"); SUMMARY lines added; the **Next** lines of `joints/real-elbow.md` and `arm/bone-bending.md` point to them. No other existing chapter was edited.
+- **Labs:** `nerve-bed` (a nerve in frictionless rings, the living or the cadaver bed, through an elbow bend; `NerveSet` only), `vein-tube-law` (helper), `weighted-fit` (one unknown against two relations, SD sliders, AIC). No solver code.
+- **Pinned:** every model number of the three chapters, in `crates/biomech_labs/tests/arm_nerves.rs`, `arm_vessels.rs`, `joints_ct_fit.rs` (the CT chapter's numbers are read from the joint fit's committed outputs and the seating file, checked against the model's constants, and the built bones' M1 measured).
+- **Changed by the merges:** vessels round 4 made the veins' one-way channels the default (the vessels chapter says so; only the push-back is staged); joint round 17's olecranon stop and DRUJ contact rewrote two "leaves out" items of the CT chapter.
+- **Registered:** `waris2023uv` (abstract), `akaike1974` (registry); lab constants in `models/arm/register/labs.toml`.
+- **Checks (merged tree):** workspace tests (measure, `--no-fail-fast`) 1,422 passed, 32 failed, 115 ignored; none in this lane's files: the failures are the base's chapter-number tests waiting for the book pass (`arm`, `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`) and known model disagreements (`atlas_forearm` 4, `atlas_shoulder` 1, `grasp` 2, `hand_h2` 2, `hand_h2_grip` 1, `tissue_muscles` 1). Clippy (`--workspace --all-targets -D warnings`) clean. `sources.py check` ok. Book built; labcheck 112, 0 failed; `arm_builder --check` passes.
+- **Book-pass items:** `book-pass-numbers.md`, "From the book lane's new chapters".
+
+## 2026-11-28 — R26a: the forearm muscles' optimal fibre lengths from the sarcomere-normalised cadaver series
+
+Branch `worktree-agent-a84642c343e5be5da`, from 0522dfbc, merged forward to f532fc30 (H2d). Report: `reports/r26a-forearm-fibre-lengths.md`. Script: `tools/research/r26a/r26a_fibre_lengths.py` (98 of 98). One research helper.
+
+The lead's rule: keep the volume shares; take fibre lengths from measured, like-for-like (sarcomere-normalised) data, the mean of the measured distribution.
+
+- **`holzbaur2007vol`'s PCSA is not a target.** It divides by an MRI muscle length times a cadaver ratio, an estimate of fibre length, not an optimal fibre length (Methods p. 744, Discussion p. 746). Its implied FDS 12.4 and FDP 10.9 cm are longer than every measured series.
+- **Pooled** over Lieber 1990 and 1992 (via `holzbaur2005`'s renormalisation; tables still closed), `murray2000`, `liu2014`, `abrams2005` (new), `ward2006` and the two single donors, each rescaled to 2.7 µm and weighted by specimens.
+- **Applied** where a second multi-specimen series joins Lieber's (cm):
+
+  | Muscle | Before | After |
+  |---|---|---|
+  | FCR | 6.3 | 5.74 |
+  | FDS | 7.55 | 8.45 |
+  | FDP | 7.86 | 8.44 |
+  | ECRL | 8.1 (one Murray specimen) | 8.93 |
+  | ECRB | 5.9 | 6.05 |
+  | ECU | 4.1 (in vivo pool) | 4.57 |
+  | EPL | 5.4 | 5.26 |
+
+- **Kept:**
+  - FCU (5.13, the same at 1 mm);
+  - PL, PQ, FPL, ED, EDM and EI (only the two elderly single donors join Lieber's; the full pool also overstretches EI in the grasp);
+  - APL, EPB, anconeus and supinator (no normalised multi-specimen series).
+- **Tendon slack lengths:** re-derived by the builder from the unchanged operating rules, as for the elbow set (2–10 mm).
+- **ECRL's tissue body** follows (216.3 N). The 2 kg tissue curl is the lead's to re-run.
+- **Moved:**
+  - T-F2 palmar 42.8 → 38.8 N (+3.6 → +2.7 SD); T-F1 unchanged;
+  - wrist flexion +2.1 → +1.9 SD, and flexion at 40° now passes; ulnar deviation −1.0 → −1.2 SD;
+  - grip 444 → 412 N; the grasp's 4.00 → 3.94 N per newton, still failing;
+  - the fibre range fails on FCR and PL (ECRL passes);
+  - Garland's moment arms, `strength_refit` and the line-model curl are unchanged.
+- **Re-pinned** (model quotes, comments kept):
+  - `atlas_forearm`'s derived list and `grasp.rs`'s FDP:FDS window (2.30);
+  - `atlas_shoulder`'s two held-kilogram runs;
+  - the slack-length reckoning run, which now reaches its end 12.5° off instead of running away;
+  - `arm_catchup`'s grasp and grip quotes, with `arm/grasp.md` and the anatomy chapter's nine rows.
+- **Registry and register:**
+  - new: `abrams2005`; the Liu 2014 and Abrams 2005 tables and their subject records;
+  - notes on `lieber1990`, `lieber1992`, `jacobson1992`, `ward2006`, `liu2014` and `holzbaur2007vol`;
+  - the finding `forearm-fibre-length-series`; `ecu-fibre-length` superseded; `gaps.toml` updated;
+  - data requests: the Lieber 1990 and 1992 and Jacobson 1992 tables.
+- **Checks:**
+  - workspace (release, `--no-fail-fast`): 1,389 passed, 38 failed, 110 ignored before the re-pins. 33 are the base's; 5 were this round's model quotes, re-pinned, and their binaries re-run;
+  - clippy clean; `arm_builder --check` ok; `sources.py check` ok; book built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From R26a".
+- **For the lead:**
+  - confirm the applying rule;
+  - ECRB 5.90 → 6.05 cm (tissue round 20);
+  - pronator teres (elbow set) is again one Murray specimen against three normalised series about a quarter longer.
+
+## 2026-11-28 — Hand round H2e (lane H): the thumb CMC's frame, the pinches from measured postures, the FDI's in vivo size, friction at the contacts; H2 still staged
+
+Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/hand-h2e.md`. The lead's decisions:
+- check the thumb CMC's frame and senses against `crisco2015` and the ISB first, then the pinches from measured postures;
+- size the interossei in vivo, keeping `sars2018` as a test and adding an independent one;
+- friction at the dynamic contacts, the handle's angle, and why H2's curl cannot start;
+- the default only if H2 meets every measured test and runs the curl.
+
+- **Thumb CMC: a real error, fixed.**
+  - `digit_joints.py` laid the trapezial x along the saddle's concave direction, which `halilaj2013` and the ISB put along z (the ridge flexion turns about). The frame was turned 90° about its proximal axis, so `crisco2015`'s FE axis lay where its AA axis belongs.
+  - Corrected, Crisco's axes lie 34° and 23–25° from the CT saddle's own (65° and 78–84° before). Flexion moves the head palmarly and ulnarly, and abduction palmarly.
+  - The AA axis is laid in the trapezial frame at the neutral. The axes are 54.1° and 10.6 mm apart (Crisco 56 (19)°, 9.2 (2.5) mm).
+  - H2d's coupled rest of the axial rotation counted the conjunct rotation twice, and is removed. The axes carry 0.363 and 0.425 internal per unit; a new test passes.
+- **Pinches:**
+  - The CMC starts at `cooney1981`'s postures, and the thumb and index meet by least change. The pads meet in all three pinches.
+  - The abduction pulley's far point rides on the abducted link; the axial rotation had swung it into the pulley.
+  - The forces are about 0 against 5.8, 7.5 and 8.45 kg. The binding coordinate is the CMC's axial rotation, with no measured lever (data request).
+- **Interossei:**
+  - The first dorsal interosseous takes `nishikawa2024`'s in vivo cross-section (27 young adults, ultrasound): 2.36 cm², 139 N (was 1.5 cm², 90 N). This is a lower bound for the physiological one.
+  - No open in vivo size exists for the other interossei or the lumbricals; they are unchanged.
+  - Abduction: `sars2018` 21.5 N (−1.49 SD, was −2.18), and the new `tracy2015` test 23.3 N (−1.39 SD). Both fail. T-F2 lateral passes (11.5 N, −0.7 SD).
+- **Curl:**
+  - `HandleContacts::with_friction` gives Coulomb friction, μ 0.45, with a tangential spring as stiff as the normal one (judgement); `HeldInHand::with_friction_at`. A new test passes.
+  - `shimawaki2019` gives no handle angle (data request).
+  - The start cannot be held: the equal-depth steering gives the little finger 25 % of the squeeze, and it can hold 0.33 of its load statically. The curl stops at t = 0 with 10 muscles at their ceiling (12 in H2d).
+- **Default:** H1. No H1 number moves.
+- **Registered:** `nishikawa2024`, `tracy2015`, `ro2025`, `cleary2022`, `mcgee2020`, `infantolino2014`, `jenkins2013` (`hand-h2e.toml`).
+- **Checks:**
+  - workspace (measure, `--no-fail-fast`, merged to `f532fc30`): 1,397 passed, 32 failed, 110 ignored;
+  - this round's three failures are the hand's measured misses (T-F2, the abduction test, the pinches), the same names as H2d's; the other 29 read no hand change (list in the report, section 6);
+  - the H2 curl (ignored) fails at t = 0;
+  - clippy clean; `arm_builder --check` ok; `sources.py check` 2,158 ok; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; proofs not touched.
+- **Book items:** `book-pass-numbers.md`, "From hand round H2e".
+- **For the owner:**
+  - the other interossei: keep cadaver sizes, or scale by the FDI's measured in vivo ratio (derived)?
+  - H2's grip steering: measured finger shares, or equal depths?
