@@ -2798,6 +2798,36 @@ Research lane R29a, from `969ffc55` (joint round 19 merged). Report: `reports/r2
 - **Registered:** `r29a.toml` (10 entries). Data requests: section 1.R29a (5 rows) and section 5 (3 rows), listed, not sent.
 - **Checks:** `r29a_passive.py` 6 of 6; `sources.py check` ok. No model, spec, Rust (beyond the deleted probe), book, lab or proof file was touched. No workspace tests (a research lane).
 
+## 2026-11-28 — P20 (lane S): the default curl's reproducibility band (stopped early at the wind-down)
+
+On `worktree-agent-a9142827beaa8cf4e`. Base `338f814d`; `af85a62f` (F0) merged mid-round; the latest base merged at the end. Report: `reports/p20-solver-band.md`. Records are in the main checkout's `local/p20-records/` (not committed). No helper agents. The power limit was 30 W until about 09:25 MST on 2026-11-28, then 45 W, so cost is judged by counts.
+
+- **Built:**
+  - `TISSUE_PATH` item `force-tolerance=F`, measurement side only; the default is unchanged, bit for bit.
+  - `tools/research/p20/curl_band.py`: the band of default runs, the leave-one-out margin, the end tolerance and the check.
+- **The default's own spread** under a 10⁻⁵ or 10⁻⁶ change of the shift (whole 2 kg curl):
+  - old default (`338f814d`, fascia): up to 0.567°, 0.69 N·m, 20 N;
+  - new default (`af85a62f`): up to 0.443°, 1.11 N·m, 33 N;
+  - a 10⁻⁶ change moves it as far as 10⁻⁵: the spread is saturated.
+  - The envelope is under 0.03° before 0.45 s and largest in the settling (0.44° at 1.35 s).
+  - The end of the hold is reproducible in angle and moment (±0.012°, ±0.07 N·m) but not in the long head of biceps' share (22–40 N against brachialis).
+- **Diagnosis:**
+  - The paths differ from the setup (3–4 mN·m), and the first searches' failures differ from solve 3; the difference grows through the move and the settling.
+  - Tightened stops on the setup and 12 steps: final residual 52 → 1.7 → 0.076 mN; cost 261 → 415 → 426 iterations; step 12 within 1 × 10⁻³° of the tightest.
+  - The tightened pair of whole curls was not run.
+- **Criterion:** (a) the frame envelope with I46's floors; (b) the claim and the contact checks; (c) an end tolerance of 0.024° and 0.139 N·m. The margin is **not calibrated**: leave-one-out fails up to margin 6 with four runs.
+- **`predict-carry`** (one run, on the new default):
+  - 7,206 iterations against a mean of 11,137 (0.65); assemblies 0.67, line-search trials 0.54, factorisations 0.63.
+  - MET. Largest difference from `n0`: 0.198°, 0.174 N·m, 12.1 N. End state within (c).
+  - Outside the band at margin 1 (26 frame-quantities, mostly the long head's pull).
+  - **Not switched.**
+- **Cost:** the rise over P19 came with the fascia (tissue round 18). 207 of 345 first searches fail at their start (65 without it), and the carried searches take 80 % of the iterations. The new default takes 10,267–12,439 iterations; F0's 12,763 lies within the default's own ±10 %.
+- **Found:** the merged base does not reproduce `models/arm/recordings/elbow-curl.kenrun` (0.88°, 52.6 N apart): Hand H2b was merged into F0's branch after F0 recorded. Re-record.
+- **Not run (wind-down):**
+  - runs: `n4` (stopped at 0.79 s), `pc2`, `t100a` and `t100b`, `predict-start`;
+  - checks: workspace tests, clippy, `arm_builder --check`, book build, labcheck.
+- **Book items:** `book-pass-numbers.md`, "From solver round P20".
+
 ## 2026-11-28 — Neurovascular lane, round 2: vessels round 5 (the veins' walls) and nerves round 4
 
 Report: `reports/neurovascular-volume-2.md`. Base `37d56cb8` (round 1 merged), merged with the working branch at `a379fbce` before the checks. Helper (nerves): branch `worktree-agent-af63f8559fb1fa981`, merged. Timings at 45 W.
