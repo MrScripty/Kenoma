@@ -1,0 +1,149 @@
+# Research lane R36a (2026-11-28): the elbow's ligaments and capsule, open sources since the data
+# rounds (docs/plans/accurate-arm-baseline/reports/r36a-elbow-ligaments.md). Format: see
+# reference/sources/README.md. "R36a helper" marks what the lane's one research helper read; the
+# lane re-read the tables its numbers come from for frangiamore2018 and tokunaga2017.
+# Upgraded in place, not repeated here: reynolds2024 (elbow-ligaments-3d.toml, abstract -> full)
+# and frangiamore2018 (joints.toml, abstract -> full).
+
+[jordan2021thesis]
+citation = "Jordan DB (2021). Valgus fatigue and damage accretion of the anterior bundle of the ulnar collateral ligament: a finite element evaluation. PhD dissertation, University of Pittsburgh, Mechanical Engineering and Materials Science."
+url = "https://d-scholarship.pitt.edu/40311/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "In Copyright (rightsstatements.org InC 1.0); the repository marks the PDF public"
+licence_class = "closed"
+notes = "Abstract only: the repository's record page was read; its PDF (file 40311_DavidBJordan_PhD_etd_PITT_Spring2021_Final.pdf) sits behind a browser check that refused this machine (HTTP 403 and a challenge page; not worked around). 22 cadaveric elbows (11 pairs): 11 tested in vertical elongation for the anterior bundle's elastic properties and then to failure, 11 in valgus fatigue. Abstract: tensile failure load 595.25 +/- 201.93 N; failure stretch 1.077 +/- 0.019; middle-band stretch rise in fatigue 0.89 +/- 1.46 %; cycles to failure 3211 +/- 4721 at 90 % and 25063 +/- 30488 at 80 % of the estimated one-cycle failure moment; a transversely isotropic hyperelastic law fitted for a 3-D finite-element elbow (coefficients not in the abstract). Donor ages and sex not in the abstract (the same laboratory's reynolds2024 used male donors of 46 +/- 11 y). The thesis would hold the per-specimen stress-strain curves, the reference length, the cross-sections and the fitted coefficients: the only constitutive fit of a native elbow ligament located (R36a gap 8). Overlaps jordan2022 (same abstract numbers)."
+
+[kwak2023]
+citation = "Kwak D, Nakla AP, Chung MS, McGarry MH, Adamson GJ, Lee TQ (2023). 2022 Bernard Morrey Award: the elbow ulnar collateral ligament complex demonstrates region specific stretching and recovery characteristics with valgus loading. Journal of Shoulder and Elbow Surgery 32(6):1285-1294."
+doi = "10.1016/j.jse.2023.01.017"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2023.01.017%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Unpaywall 2026-11-28: no open copy)"
+licence_class = "closed"
+notes = "Abstract only. 10 cadaveric elbows (7 M, 3 F; 61.7 +/- 2.7 y). Valgus angle and strain of the anterior and posterior bands of the anterior bundle and of the posterior bundle at 1, 2.5, 5, 7.5 and 10 N m valgus at 70 deg, intact, stretched (cycled 10-20 N m until +8 deg) and after 2 h rest. Stretching raised valgus by 3.2 +/- 0.2 deg and band strains at 10 N m by 2.8 +/- 0.9 % (anterior band) and 3.1 +/- 0.9 % (posterior band); distal anterior band strained more than proximal from 5 N m. Intact strains themselves are not in the abstract: the full text holds in situ band strain under graded valgus at 70 deg, a like-for-like target for the bodies (gap 3)."
+
+[wigton2020]
+citation = "Wigton MD, Schimoler PJ, Kharlamov A, Miller MC, Frank DA, DeMeo PJ (2020). The moving valgus stress test produces more ulnar collateral ligament change in length during extension than during flexion: a biomechanical study. Journal of Shoulder and Elbow Surgery 29(6):1230-1235."
+doi = "10.1016/j.jse.2019.12.025"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2019.12.025%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Unpaywall 2026-11-28)"
+licence_class = "closed"
+notes = "Abstract only. 7 fresh-frozen elbows; multi-camera optical length of the anterior bundle's bands during simulated flexion and extension under a wrist valgus force, against static stress. Greatest change near 90 deg; anterior and posterior bands differ; no numbers in the abstract. A lead for band length through flexion (gap 3)."
+
+[hatta2020]
+citation = "Hatta T, Shinagawa K, Kawakami J, Yamamoto N, Kitada M, Itoi E (2020). Downsizing effect of a modular radial head prosthesis on the lateral collateral ligament of the elbow: a cadaveric study. Clinical Biomechanics 80:105140."
+doi = "10.1016/j.clinbiomech.2020.105140"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.clinbiomech.2020.105140%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Unpaywall 2026-11-28)"
+licence_class = "closed"
+notes = "Abstract only. 8 cadaveric specimens; DVRT on the central radial collateral ligament, strain at 0, 30, 60 and 90 deg of flexion and at 45 deg pronation and supination, intact and with six prosthesis combinations. Intact strains not in the abstract. The only intact RCL in situ strain series through flexion located (gap 3; compare kim2002's +7.7 % length change 0-90 deg)."
+
+[lall2019]
+citation = "Lall AC, Beason DP, Dugas JR, Cain EL (2019). The effect of humeral and ulnar bone tunnel placement on achieving ulnar collateral ligament graft isometry: a cadaveric study. Arthroscopy 35(7):2029-2034."
+doi = "10.1016/j.arthro.2018.12.012"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.arthro.2018.12.012%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Unpaywall 2026-11-28)"
+licence_class = "closed"
+notes = "Abstract only. 10 cadaveric elbows; suture between 3 humeral and 3 ulnar tunnel positions within the UCL footprints, isometry-gauge displacement at 0, 30, 60, 90 and 120 deg. Posterior humeral positions least isometric; ulnar position did not matter. Length change of a chord across the anterior bundle's footprints; no values in the abstract. Low value (a suture, not the ligament)."
+
+[diefenbach2021]
+citation = "Diefenbach BJ, Kulas AS, Curran CJ, Rider PM (2021). Material properties of the medial elbow during passive valgus and self-initiated varus torques. Journal of Applied Biomechanics 37(1):52-58."
+doi = "10.1123/jab.2020-0095"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1123/jab.2020-0095%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Unpaywall 2026-11-28)"
+licence_class = "closed"
+notes = "Abstract only. 20 healthy adults; B-mode ulnohumeral gap and UCL length, shear-wave stiffness of the UCL and wrist flexors, neutral, passive valgus and active varus. No numbers in the abstract. In vivo UCL length change under valgus; shear-wave values are not tissue moduli (reynolds2024)."
+
+[tokunaga2017]
+citation = "Tokunaga K, Sato K, Tajima G, Yan J, Mimata Y, Tajima K, Kikuchi Y, Doita M (2017). Reinvestigation of the morphological characteristics of the lateral ulnar collateral ligament in humans. Okajimas Folia Anatomica Japonica 93(4):147-152."
+doi = "10.2535/ofaj.93.147"
+url = "https://iwatemed.repo.nii.ac.jp/record/8889/files/MK01717.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "Iwate Medical University institutional repository copy; no licence stated"
+licence_class = "unknown"
+notes = "Read in full (R36a helper; the lane re-read the Results). 35 upper limbs of formalin-fixed cadavers (18 M, 17 F; 60-97 y), preserved 6 months in 50 % alcohol; LUCL present in 33. The ligament outlined with 0.3 mm stainless wire, CT at 0.5 mm with the elbow at 45 deg and neutral rotation, Mimics 3-D. Mean +/- SD (range): humeral attachment centre 0.37 +/- 2.33 mm (-4.22 to 3.4) posterior and 0.75 +/- 2.21 mm (-3.65 to 5.29) distal of the capitellum's centre on a true lateral view; humeral attachment width 2.61 +/- 1.02 mm (0.78-4.61); ulnar insertion from the lesser sigmoid notch to the supinator crest, width 9.0 +/- 2.8 mm (4.2-15.1), its proximal end 7.0 +/- 3.0 mm (1.6-13.4) distal to the radial head's articular border; course over the radial head 99.5 +/- 10.3 to 126.1 +/- 12.4 deg. A second full-text 3-D study of the lateral footprints beside bernholt2020 (gap 4); supports the on-axis lateral origin (graham2026, abstract). PDF kept in local/research-data/r36a/helper-r36a-lig/ (not committed)."
+
+[kim2021ahm]
+citation = "Kim JP, Park JK, Yoo JY, Shin WJ, Kim JS, Kim YI (2021). Topographic and histologic analysis of the collateral ligament complex around the elbow. Archives of Hand and Microsurgery 26(3):152-160."
+doi = "10.12790/ahm.21.0113"
+url = "https://handmicro.org/journal/view.php?doi=10.12790%2Fahm.21.0113"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in full from the journal's HTML (R36a helper; numbers only). 11 elbows of 6 donors (2 M, 4 F as printed), 76 y (67-86); preservation not stated (histology samples formalin-fixed). Footprints painted with contrast, micro-CT at 35 um, areas in Rapidform; mean +/- SD (Table 1): MCL humeral (whole MCL) 133.2 +/- 25.8 mm2; anterior bundle ulnar 109.9 +/- 24.8; posterior bundle ulnar 89.2 +/- 19.6 (circularity 2.1); LCL humeral 128.3 +/- 23.2; LUCL ulnar 89.7 +/- 19.6 mm2 (circularity 7.2). PB area correlates with medial epicondyle width (r -0.754) and height (r -0.681). Areas are of the whole painted attachment, about five times the digitiser outlines (camp2018, frangiamore2018): not like for like with the model's footprints; an upper bracket. No centre positions."
+
+[gurbuz2007]
+citation = "Gurbuz H, et al. (2007). [A morphometric study of the annular ligament; title, co-authors and pages as seen in a search-engine summary, not verified.] Balkan Medical Journal 24(2):137-140."
+url = "https://balkanmedicaljournal.org/"
+read = "not read"
+verified = "2026-11-28"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Seen only as a search-engine summary (R36a helper; the journal page would not load): 20 elbows of 10 cadavers; annular ligament length 55.6 +/- 9.43 mm (41-70) right, 55.4 (45-70) left; width 12.6 +/- 5.3 mm (8-26) right, 11.5 (5-22) left. 'Width' is probably the proximodistal height, which the model takes as 9.5 mm (barnes2018, abstract); unverified. Not a source until read."
+
+[delgrande2015]
+citation = "Del Grande F, Aro M, Farahani SJ, Wilckens J, Cosgarea A, Carrino JA (2015). Three-Tesla MR imaging of the elbow in non-symptomatic professional baseball pitchers. Skeletal Radiology 44(1):115-123."
+doi = "10.1007/s00256-014-2018-z"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (the RERO open copy no longer resolves)"
+licence_class = "closed"
+notes = "Abstract only (R36a helper). 21 asymptomatic professional pitchers, mean 23 y, 3 T MRI; annular ligament median thickness 0.7 mm. Living, young: beside husarik2010's 1.0 mm (60 volunteers) for the ring's 1.0 mm."
+
+[kim2016jse]
+citation = "Kim HM, Roush EP, Kiser C (2016). Intraoperative fluoroscopic assessment of proper prosthetic radial head height. Journal of Shoulder and Elbow Surgery 25(11):1874-1881."
+doi = "10.1016/j.jse.2016.04.014"
+read = "not read"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Record checked in Crossref only (a paper on prosthetic radial head height). Known only as quoted by baxi2025 (full, CC BY; R36a helper): mean radial head cartilage thickness 1.3 +/- 0.4 mm, site, method and donors not given. A lead for the radio-ulnar cartilage in younger specimens (gap 13)."
+
+[kaltsas1983]
+citation = "Kaltsas DS (1983). Comparative study of the properties of the shoulder joint capsule with those of other joint capsules. Clinical Orthopaedics and Related Research 173:20-26."
+url = "https://pubmed.ncbi.nlm.nih.gov/6825333/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only (R36a helper; re-read by the lane in Europe PMC); PMID 6825333, no DOI. Shoulder, elbow and hip capsules compared by electron microscopy, electrophoresis and a mechanical test: under force the shoulder capsule stretched more than the elbow's, and more force was needed to break the shoulder capsule than the elbow's; no numbers in the abstract. The only human elbow-capsule tensile test located besides the blocked stanescu2004 thesis (gap 14)."
+
+[mcguigan2003]
+citation = "McGuigan FX, Bookout CB (2003). Intra-articular fluid volume and restricted motion in the elbow. Journal of Shoulder and Elbow Surgery 12(5):462-465."
+doi = "10.1016/s1058-2746(03)00056-9"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only (R36a helper). 11 fresh-frozen elbows: the flexion arc fell by 2.1 deg per mL of injected fluid, linearly up to 25 mL. An indirect measure of the capsule's slack against angle (gap 14)."
+
+[vandenbroek2017]
+citation = "Van Den Broek M, Van Riet R (2017). Intra-articular capacity of the elbow joint. Clinical Anatomy 30(6):795-798."
+doi = "10.1002/ca.22915"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only (R36a helper). 30 living patients at arthroscopy, 43.8 y: joint capacity 35.8 mL at 557.5 mmHg, maximum 40.5 mL; against odriscoll1990's 23 +/- 4 mL in cadavers and gallay1993's 14 +/- 2 mL in living elbows. Capsule volume, not slack against angle."
+
+[wang2025jham]
+citation = "Wang F, Jian D, Li M, Chen Y, Feng X, Zhang J, Fan Y (2026). Biomechanical study of protonation [sic] movement during the healing phase after elbow joint capsule and ligament trauma in rabbits. Journal of Hand and Microsurgery 18(1):100356."
+doi = "10.1016/j.jham.2025.100356"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12637055/"
+read = "full"
+verified = "2026-11-28"
+licence = "all rights reserved (PMC copy)"
+licence_class = "closed"
+notes = "Read in full (R36a helper; numbers only). 30 male rabbits, control n 6; bone-capsule-bone tensile test at 0.5 mm/s: control capsule thickness 0.35 +/- 0.07 mm, 'shear elasticity' 3.09 +/- 0.09 MPa (Table 1; spread type not defined); contracture at 8 weeks 2.36 mm and 4.13 MPa. Animal: an analogue only, of the same order as the shoulder analogue the model uses (moore2010, 2.97 MPa)."

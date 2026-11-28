@@ -767,12 +767,12 @@ notes = "8 cadaveric elbows; AMCL treated as three bands, vertical distraction a
 [reynolds2024]
 citation = "Reynolds AW, Jordan D, Schimoler PJ, DeMeo PJ, Casagranda B, Peterson WM, Miller MC (2024). Shear wave elastography ultrasound does not quantify mechanical properties of the ulnar collateral ligament of the elbow. J Ultrasound 27(3):441-447."
 doi = "10.1007/s40477-022-00768-y"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:36790657%20AND%20SRC:MED&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-14"
-licence = "closed (PMC record PMC11333415 holds abstract only)"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11333415/"
+read = "full"
+verified = "2026-11-28"
+licence = "copyright SIUMB / Springer Nature (exclusive rights; no open licence on the PMC page); numbers only"
 licence_class = "closed"
-notes = "11 fresh-frozen cadaver arms: SWE at 4 points along the UCL anterior band at several loads and 30/60/90 deg, then optical-marker mechanical stiffness. SWE stiffness was three orders of magnitude below mechanical and uncorrelated (R2 0.004, 0.001, 0.15). Use: SWE numbers for the UCL are not tissue moduli."
+notes = "11 fresh-frozen cadaver arms: SWE at 4 points along the UCL anterior band at several loads and 30/60/90 deg, then optical-marker mechanical stiffness. SWE stiffness was three orders of magnitude below mechanical and uncorrelated (R2 0.004, 0.001, 0.15). Use: SWE numbers for the UCL are not tissue moduli. R36a (2026-11-28): the full text is now served by PMC and was read (Methods, Results, Table 1). 12 fresh-frozen limbs of male donors, 46 +/- 11 y, in left-right pairs, one excluded (flexion contracture); muscle-tendon units removed, the anterior bundle marked in three columns of optical markers; MTS Bionix distraction under displacement control in 0.5 mm steps to 100 N after three preconditioning cycles, at 0, 30, 60, 90 and 120 deg; 'stiffness' = stress over strain (strain the mean of the three columns, section the mean at two levels; width and thickness measured but not printed). Table 1 gives the per-specimen mechanical values in Pa at 30, 60 and 90 deg: means 107.7 +/- 74.9, 96.0 +/- 48.6 and 93.0 +/- 55.5 MPa, per-specimen mean 98.9 +/- 57.6 MPa (SD; R36a arithmetic, tools/research/r36a/r36a_arithmetic.py). The first table of in situ tissue moduli of the native anterior bundle under low load; no failure test (stopped at 100 N). The abstract's R2 values differ from Table 1's (0.00885, 0.0258, 0.158)."
 
 [yoshikawa2022]
 citation = "Yoshikawa T, Inui A, Mifune Y, Nishimoto H, Yamaura K, Mukohara S, Shinohara I, Hoshino Y, Matsuishita T, Kuroda R (2022). Assessment of the Ulnar Collateral Ligament of the Elbow Using Ultrasonic Shear Wave Elastography in Professional Baseball Players. Orthop J Sports Med 10(12):23259671221138134."
