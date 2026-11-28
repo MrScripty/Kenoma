@@ -22,7 +22,8 @@
 #      commit's tree differs from its original only by the listed paths;
 #   3. no listed path occurs in any commit after the base;
 #   4. no blob that was ever stored at a listed path after the base is reachable
-#      from the rewritten branch, under any name;
+#      from the rewritten branch, under any name, unless the base itself already
+#      publishes the same bytes (listed as a note);
 #   5. the final tree equals the original apart from deletions of listed paths.
 # The original tip is kept as refs/kenoma-rewrite-original/heads/NAME; to undo:
 #   git update-ref refs/heads/NAME refs/kenoma-rewrite-original/heads/NAME
@@ -103,13 +104,22 @@ git log -m --name-only --format= "$new" "^$base" | sort -u > "$work/paths-new"
 left=$(comm -12 "$work/paths-new" "$work/paths")
 [[ -z "$left" ]] || fail "listed paths still in the history: $(head -5 <<< "$left")"
 
-# 4. No removed blob reachable under any name.
+# 4. No removed blob reachable under any name, except blobs the base itself
+# already publishes (the same bytes under another name on main: reported, not
+# failed, since a rewrite after the base cannot change them).
 git rev-list --objects "$new" | cut -d ' ' -f 1 | sort -u > "$work/reachable"
-kept=$(comm -12 "$work/reachable" "$work/blobs")
+git rev-list --objects "$base" | cut -d ' ' -f 1 | sort -u > "$work/published"
+kept=$(comm -12 "$work/reachable" "$work/blobs" | comm -23 - "$work/published")
+public=$(comm -12 "$work/blobs" "$work/published")
+if [[ -n "$public" ]]; then
+    echo "rewrite.sh: note: $(wc -l <<< "$public") removed blob(s) are already published by the base under other names:"
+    git rev-list --objects "$base" | grep -F -f <(printf '%s\n' "$public") | sed 's/^/    /' || true
+fi
 if [[ -n "$kept" ]]; then
     git rev-list --objects "$new" | grep -F -f <(printf '%s\n' "$kept") >&2 || true
     fail "$(wc -l <<< "$kept") removed blob(s) still reachable (names above)"
 fi
+echo "rewrite.sh: checks 3-4: no listed path after the base; none of the $(wc -l < "$work/blobs") removed blob versions is reachable except those the base publishes"
 
 # 5. The final tree.
 git diff --no-renames --name-status "$old" "$new" > "$work/final"
