@@ -1359,10 +1359,21 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
     // table's (models/arm/register/arm.toml): muscle, the published row it
     // replaces, fibre length (m) and pennation (degrees), each `None` where
     // the published value is kept.
-    let derived: [(&str, &str, Option<f64>, Option<f64>); 17] = [
+    // R26a: the forearm's fibre lengths pooled over the sarcomere-normalised
+    // cadaver series where a second multi-specimen series joins Lieber's
+    // (finding forearm-fibre-length-series; tools/research/r26a); FDS and
+    // FDP keep the published compartments' force-weighted pennation.
+    let derived: [(&str, &str, Option<f64>, Option<f64>); 24] = [
         ("brachialis", "BRA", None, Some(9.0)),
-        ("extensor_carpi_ulnaris", "ECU", Some(0.041), None),
-        ("extensor_carpi_ulnaris_ulnar", "ECU", Some(0.041), None),
+        ("extensor_carpi_ulnaris", "ECU", Some(0.0457), None),
+        ("extensor_carpi_ulnaris_ulnar", "ECU", Some(0.0457), None),
+        ("flexor_carpi_radialis", "FCR", Some(0.0574), None),
+        ("flexor_digitorum_superficialis", "FDSM", Some(0.0845), Some(5.8)),
+        ("flexor_digitorum_superficialis_radial", "FDSM", Some(0.0845), Some(5.8)),
+        ("flexor_digitorum_profundus", "FDPL", Some(0.0844), Some(7.0)),
+        ("extensor_carpi_radialis_longus", "ECRL", Some(0.0893), None),
+        ("extensor_carpi_radialis_brevis", "ECRB", Some(0.0605), None),
+        ("extensor_pollicis_longus", "EPL", Some(0.0526), None),
         ("extensor_pollicis_brevis", "EPB", Some(0.037), None),
         ("abductor_pollicis_longus", "APL", Some(0.038), None),
         ("supraspinatus", "SUPRA", Some(0.055), Some(17.0)),

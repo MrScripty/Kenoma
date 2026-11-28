@@ -1326,9 +1326,9 @@
     },
     {
       "name": "extensor_carpi_radialis_longus",
-      "peak_force": 238.5044448571,
-      "optimal_fibre_length": 0.081,
-      "tendon_slack_length": 0.2073802144,
+      "peak_force": 216.3366185154,
+      "optimal_fibre_length": 0.0893,
+      "tendon_slack_length": 0.1971712144,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -1407,8 +1407,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, ECRL"
+          "source": "murray2000",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 9.35 cm (n 5, 2.2 um, renormalised by holzbaur2005); murray2000 Table 2 8.87 cm (n 10, 2.8 um); mirakhorlo2016 7.27 cm (n 1, 2.7 um); ruggiero2016 9.00 cm (n 1, 2.7 um); 17 specimens, 8.93 cm (our arithmetic), in place of holzbaur2005's 8.1 cm (one murray2000 specimen). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECRL"
         },
         {
           "of": "peak_force",
@@ -1444,9 +1444,9 @@
     },
     {
       "name": "extensor_carpi_radialis_brevis",
-      "peak_force": 188.6002364404,
-      "optimal_fibre_length": 0.059,
-      "tendon_slack_length": 0.2189452486,
+      "peak_force": 183.9241975204,
+      "optimal_fibre_length": 0.0605,
+      "tendon_slack_length": 0.2170698716,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1504,8 +1504,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, ECRB"
+          "source": "liu2014",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 5.90 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 6.24 cm (n 10, 2.7 um); abrams2005 Table 2 6.17 cm (n 10, 2.7 um); mirakhorlo2016 3.51 cm (n 1, 2.7 um); ruggiero2016 6.30 cm (n 1, 2.7 um); 27 specimens, 6.05 cm (our arithmetic), in place of holzbaur2005's 5.9 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECRB"
         },
         {
           "of": "peak_force",
@@ -1541,9 +1541,9 @@
     },
     {
       "name": "extensor_carpi_ulnaris",
-      "peak_force": 132.2119578525,
-      "optimal_fibre_length": 0.041,
-      "tendon_slack_length": 0.2500599672,
+      "peak_force": 118.6146667824,
+      "optimal_fibre_length": 0.0457,
+      "tendon_slack_length": 0.2453714162,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1607,8 +1607,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "benoit2025",
-          "note": "Pooled fibre length, weighted by number: 4.18 cm in 18 living adults by ultrasound, at rest with the forearm pronated, not normalised (benoit2025; our arithmetic on its per-image table), 4.56 cm in one donor of 87 years (mirakhorlo2016) and 2.3 cm in one of 104 (ruggiero2016), normalised: (4.18 x 18 + 4.56 + 2.3)/20 = 4.10 cm, in place of holzbaur2005's 6.2 cm (after Lieber 1990, not read), 4 SD above the living mean (register finding ecu-fibre-length). Pennation: holzbaur2005, Table 1, ECU"
+          "source": "liu2014",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 6.20 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 3.98 cm (n 10, 2.7 um); mirakhorlo2016 4.56 cm (n 1, 2.7 um); ruggiero2016 2.30 cm (n 1, 2.7 um); 17 specimens, 4.57 cm (our arithmetic), in place of 4.1 cm, pooled with benoit2025's in vivo ultrasound (round M-A, finding ecu-fibre-length). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECU"
         },
         {
           "of": "peak_force",
@@ -1644,9 +1644,9 @@
     },
     {
       "name": "extensor_carpi_ulnaris_ulnar",
-      "peak_force": 81.3985177482,
-      "optimal_fibre_length": 0.041,
-      "tendon_slack_length": 0.0839993249,
+      "peak_force": 73.0271165793,
+      "optimal_fibre_length": 0.0457,
+      "tendon_slack_length": 0.0793107739,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1710,8 +1710,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "benoit2025",
-          "note": "As the humeral head (register finding ecu-fibre-length)"
+          "source": "liu2014",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 6.20 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 3.98 cm (n 10, 2.7 um); mirakhorlo2016 4.56 cm (n 1, 2.7 um); ruggiero2016 2.30 cm (n 1, 2.7 um); 17 specimens, 4.57 cm (our arithmetic), in place of 4.1 cm, pooled with benoit2025's in vivo ultrasound (round M-A, finding ecu-fibre-length). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, ECU"
         },
         {
           "of": "peak_force",
@@ -1747,9 +1747,9 @@
     },
     {
       "name": "flexor_carpi_radialis",
-      "peak_force": 284.5614489883,
-      "optimal_fibre_length": 0.063,
-      "tendon_slack_length": 0.2113978424,
+      "peak_force": 312.3235415725,
+      "optimal_fibre_length": 0.0574,
+      "tendon_slack_length": 0.2169901678,
       "pennation": 0.0523598776,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -1807,8 +1807,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, FCR"
+          "source": "liu2014",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1990 via holzbaur2005 6.30 cm (n 5, 2.2 um, renormalised by holzbaur2005); liu2014 Table 1 5.17 cm (n 10, 2.7 um); mirakhorlo2016 7.64 cm (n 1, 2.7 um); ruggiero2016 6.80 cm (n 1, 2.7 um); 17 specimens, 5.74 cm (our arithmetic), in place of holzbaur2005's 6.3 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, FCR"
         },
         {
           "of": "peak_force",
@@ -2117,9 +2117,9 @@
     },
     {
       "name": "flexor_digitorum_superficialis",
-      "peak_force": 374.5650651681,
-      "optimal_fibre_length": 0.0755,
-      "tendon_slack_length": 0.3042767594,
+      "peak_force": 334.6705611857,
+      "optimal_fibre_length": 0.0845,
+      "tendon_slack_length": 0.2953228331,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2185,8 +2185,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, FDSL+FDSR+FDSM+FDSI (mean weighted by peak force)"
+          "source": "lieber1992",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1992 via holzbaur2005 7.55 cm (n 7.33, 2.2 um, renormalised by holzbaur2005); ward2006 Table 1 9.79 cm (n 5, 2.5 um); mirakhorlo2016 7.05 cm (n 1, 2.7 um); ruggiero2016 9.71 cm (n 1, 2.7 um); 14.3 specimens, 8.45 cm (our arithmetic), in place of holzbaur2005's 7.55 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, FDSL-FDSI"
         },
         {
           "of": "peak_force",
@@ -2222,9 +2222,9 @@
     },
     {
       "name": "flexor_digitorum_superficialis_radial",
-      "peak_force": 131.7477440291,
-      "optimal_fibre_length": 0.0755,
-      "tendon_slack_length": 0.2238713094,
+      "peak_force": 117.7154399313,
+      "optimal_fibre_length": 0.0845,
+      "tendon_slack_length": 0.214917383,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2290,8 +2290,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, FDSL+FDSR+FDSM+FDSI (mean weighted by peak force)"
+          "source": "lieber1992",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1992 via holzbaur2005 7.55 cm (n 7.33, 2.2 um, renormalised by holzbaur2005); ward2006 Table 1 9.79 cm (n 5, 2.5 um); mirakhorlo2016 7.05 cm (n 1, 2.7 um); ruggiero2016 9.71 cm (n 1, 2.7 um); 14.3 specimens, 8.45 cm (our arithmetic), in place of holzbaur2005's 7.55 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, FDSL-FDSI"
         },
         {
           "of": "peak_force",
@@ -2327,9 +2327,9 @@
     },
     {
       "name": "flexor_digitorum_profundus",
-      "peak_force": 600.3831289958,
-      "optimal_fibre_length": 0.0786,
-      "tendon_slack_length": 0.2129085732,
+      "peak_force": 559.1245727378,
+      "optimal_fibre_length": 0.0844,
+      "tendon_slack_length": 0.2071518055,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2395,8 +2395,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, FDPL+FDPR+FDPM+FDPI (mean weighted by peak force)"
+          "source": "lieber1992",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1992 via holzbaur2005 7.86 cm (n 7.33, 2.2 um, renormalised by holzbaur2005); ward2006 Table 1 9.87 cm (n 5, 2.5 um); mirakhorlo2016 6.50 cm (n 1, 2.7 um); ruggiero2016 7.44 cm (n 1, 2.7 um); 14.3 specimens, 8.44 cm (our arithmetic), in place of holzbaur2005's 7.86 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, FDPL-FDPI"
         },
         {
           "of": "peak_force",
@@ -2844,9 +2844,9 @@
     },
     {
       "name": "extensor_pollicis_longus",
-      "peak_force": 62.966477888,
-      "optimal_fibre_length": 0.054,
-      "tendon_slack_length": 0.1555145198,
+      "peak_force": 64.6423917482,
+      "optimal_fibre_length": 0.0526,
+      "tendon_slack_length": 0.1569068505,
       "pennation": 0.1047197551,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -2904,8 +2904,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, EPL"
+          "source": "abrams2005",
+          "note": "Pooled, weighted by specimens, over every registered cadaver series normalised by a measured sarcomere length, each rescaled to 2.7 um (R26a, tools/research/r26a/r26a_fibre_lengths.py; compartments reduced keeping their volume and cross-section): Lieber 1992 via holzbaur2005 5.40 cm (n 7.33, 2.2 um, renormalised by holzbaur2005); abrams2005 Table 2 5.44 cm (n 10, 2.7 um); mirakhorlo2016 4.40 cm (n 1, 2.7 um); ruggiero2016 3.20 cm (n 1, 2.7 um); 19.3 specimens, 5.26 cm (our arithmetic), in place of holzbaur2005's 5.4 cm (after Lieber, renormalised to 2.7 um). In vivo ultrasound fascicle lengths and unnormalised cadaver lengths are not like for like and are left out (reports/r26a-forearm-fibre-lengths.md). Pennation: holzbaur2005, Table 1, EPL"
         },
         {
           "of": "peak_force",
