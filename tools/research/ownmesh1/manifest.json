@@ -1,0 +1,304 @@
+{
+ "note": "written by manifest.py; local paths relative to the main checkout's local/research-data/, committed paths relative to the repository root",
+ "dataset": "MULTIS in vitro, doi 10.18735/JHE9-JH38",
+ "licence": "CC BY 4.0",
+ "credit": "MULTIS in vitro (Reference Models for Multi-Layer Tissue Structures), Cleveland Clinic Foundation, A. Erdemir and colleagues, simtk.org/projects/multis (`multis-simtk`, `schimmoeller2020`); CC BY 4.0. Derived bone labels and meshes: Kenoma own-mesh stage 1 (tools/research/ownmesh1/), changes: segmented, meshed, smoothed and resampled.",
+ "inputs": [
+  {
+   "path": "multis-ct-full/004/CMULTIS004-1_WA_CT.nii",
+   "sha256": "eeec26b4c4c40641e97db12ef25b58cd7cdd2317c18c3919f410b6b8e18ddec5",
+   "bytes": 603455840
+  },
+  {
+   "path": "multis-ct-full/005/CMULTIS005-1_WA_CT.nii",
+   "sha256": "1f26d96092007daf861c824a28772c6a2aef94717d47e0159788945d15725320",
+   "bytes": 624951648
+  },
+  {
+   "path": "multis-ct-full/006/CMULTIS006-1_WA_CT.nii",
+   "sha256": "aa3b9d338e68f396376a989a9013dcf824319bf6d319382ff268589dc1b0d98f",
+   "bytes": 648020320
+  },
+  {
+   "path": "multis-ct-full/007/CMULTIS007-1_WA_CT.nii",
+   "sha256": "8745eea5e78279c6e5ad8b982e30d53ea0fd53f59a66beb10153975d5f06d456",
+   "bytes": 623378784
+  },
+  {
+   "path": "multis-ct-full/008/CMULTIS008-1_WA_CT.nii",
+   "sha256": "b6cb8604b986a4df8a691a4f59472b56c2f438441447eab1b918ece17881548c",
+   "bytes": 694681952
+  },
+  {
+   "path": "multis-ct-full/009/CMULTIS009-1_WA_CT.nii",
+   "sha256": "552a74fba77c9a1ee40e2fe7ce80e118575fb91e03b87fd7f23b05641ab198a2",
+   "bytes": 700449120
+  },
+  {
+   "path": "multis-ct-full/010/CMULTIS010-1_WA_CT.nii",
+   "sha256": "2d2b944007f44944085de0d70a7a92365b049a20e0369d981d8b794cc3e912dd",
+   "bytes": 632815968
+  },
+  {
+   "path": "multis-ct-full/011/CMULTIS011-1_WA_CT.nii",
+   "sha256": "60f7c3fdad777da8c1b7b3d17f02c25703ac93251f56b50147789ce07451c247",
+   "bytes": 713556320
+  },
+  {
+   "path": "multis-ct-full/012/CMULTIS012-1_WA_CT.nii",
+   "sha256": "bc34224c623241b58ffc676d4d679856dd2996036b5b69cb8859ef01f0969659",
+   "bytes": 762839392
+  }
+ ],
+ "labels": [
+  {
+   "path": "ownmesh1/d004/labels.nii.gz",
+   "sha256": "19a63b6513af0050c1b2a8beec6d73ccfb452f4591a980f7502f3de8721deaf4",
+   "bytes": 2051434,
+   "voxels_sha256": "b0c7f3acd88b9e4a87628d3988cb06520d871d57f88b6e93747d137a1fe4c421",
+   "committed": false
+  },
+  {
+   "path": "ownmesh1/d005/labels.nii.gz",
+   "sha256": "dc67a37983aff3b493ae0428661916e30421cff5ab640818db92ef265df67b1e",
+   "bytes": 2106016,
+   "voxels_sha256": "933fd6a1d0dc44d45278465b25eb8ebc2b72346fb97b11d92d25e0b07c504009",
+   "committed": false
+  },
+  {
+   "path": "ownmesh1/d006/labels.nii.gz",
+   "sha256": "a42da22682a7425ab5abd68fea4c848871d2db4ca88b6b2b7a745f5985ee9e48",
+   "bytes": 1985352,
+   "voxels_sha256": "fadb547d7470c84ac3d1cf811e0e1c62ff19f0588b18c8221373896cfad41240",
+   "committed": false
+  },
+  {
+   "path": "ownmesh1/d007/labels.nii.gz",
+   "sha256": "903b6db44c6eaba2a5dfd42c042d493e9f5c8eebafdbc1e853f8d211a8f6dc64",
+   "bytes": 1951469,
+   "voxels_sha256": "a9ccddd2876ab58c3e28cd2d43abde5386b55afc2b3306e83908003dbf087ee5",
+   "committed": false
+  },
+  {
+   "path": "ownmesh1/d008/labels.nii.gz",
+   "sha256": "3830680fa6a8d019c0585a6d3b1bcd820bbda51f7851d04808da4b77eb947260",
+   "bytes": 2316118,
+   "voxels_sha256": "3d16ac6d62d57493d705b788faa3170893d7f7a9fe30458935b06cb91d6007aa",
+   "committed": false
+  },
+  {
+   "path": "ownmesh1/d009/labels.nii.gz",
+   "sha256": "33d6a6e4d2ee64aa8776da9b2bd18756947295d776ddef470e97e3db408a91a6",
+   "bytes": 2567031,
+   "voxels_sha256": "b0cd4ea3f4e6783381817c32a1e503f35a51476018ee94afe4c5dcfcf6193906",
+   "committed": false
+  },
+  {
+   "path": "ownmesh1/d010/labels.nii.gz",
+   "sha256": "1b6d071b761a12d2b4d4bb54eb265acc059d68c5495454aac0b715ea5d446a06",
+   "bytes": 1892353,
+   "voxels_sha256": "8dc54acfb10fdae73d6e7c9ec58a06d201b4b4e97d4632655523b830ea8a1731",
+   "committed": false
+  },
+  {
+   "path": "ownmesh1/d011/labels.nii.gz",
+   "sha256": "08c6eed076fe7e29a0caf0fecad868f1bb42fdb0d7262cd99c4c09401705252c",
+   "bytes": 2091814,
+   "voxels_sha256": "f52b29bf65b1af855faab3d451fc2c9c3c0d02f680ad1cd0366709e41fed342c",
+   "committed": false
+  },
+  {
+   "path": "ownmesh1/d012/labels.nii.gz",
+   "sha256": "bc1756971a8ae4d813fe864fdfaaa53277e0e828c574a079cada61ebe4b5dadb",
+   "bytes": 2245422,
+   "voxels_sha256": "4d00b852c2fc771e2e70a28ae58a9f1cf40cdbd478b489d98c483dd1581568f8",
+   "committed": false
+  }
+ ],
+ "meshes": [
+  {
+   "path": "models/imaging/multis-invitro/bones/d004_humerus.ply",
+   "sha256": "a5cf13e97bee98b8b80335fa1574624f5308d82e21fa15f50c1be1df3f98fb28",
+   "bytes": 884418,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d004_ulna.ply",
+   "sha256": "0083142343daf1b8a0f0970a93c2501ab1dc1033b7726f090f9f785b4980e5e3",
+   "bytes": 412531,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d004_radius.ply",
+   "sha256": "0df6b59a80f3fc695d3d1373ab2de16d19502485ac43ae74c0a523df2f294838",
+   "bytes": 387681,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d005_humerus.ply",
+   "sha256": "9b4e7865ecffe81588306dad256a59fd46184b48c35e732ff0622db348a96783",
+   "bytes": 983560,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d005_ulna.ply",
+   "sha256": "d8c5bde8d97317b496c5f0af5ff350c75c3c686f041df76dce486a465a86e7be",
+   "bytes": 460981,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d005_radius.ply",
+   "sha256": "f18d40cc4adc5ee8c266e2c3420a39201a2cbc3523bb6480f0aae64ca778300f",
+   "bytes": 399081,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d006_humerus.ply",
+   "sha256": "48b02e340577e7c3494de23bbf95f078c5aded4364d15a7fd5e0ea3d78cf184c",
+   "bytes": 1093076,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d006_ulna.ply",
+   "sha256": "2a0cbe2ac6f984f919d476cb062a7a31114085c7e2b9c1457a03b210258e82cd",
+   "bytes": 509127,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d006_radius.ply",
+   "sha256": "fc699781e3f51fc6911595dc74d630173998102f2569b2789fd55304a2afb35a",
+   "bytes": 462465,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d007_humerus.ply",
+   "sha256": "75642bdab544d71731287d5be5a8deb454f22d756b08f633fa42cd22580f1d88",
+   "bytes": 747176,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d007_ulna.ply",
+   "sha256": "a893d4d2a3c72f8ecfd006ac7b22819677750974cae39034bdad4d51742564fc",
+   "bytes": 363510,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d007_radius.ply",
+   "sha256": "d55ab69db8f1f95f21aa4bf9cc14ff5c7cbb074d71108d8add44a9e7a8e6a6ec",
+   "bytes": 333416,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d008_humerus.ply",
+   "sha256": "72464c6cb1c06457cbb2aceea07fce4498b2632222859bb829fdbaa375d7a5dc",
+   "bytes": 1028894,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d008_ulna.ply",
+   "sha256": "b3ff034059e3def09e6586dd985a9023b8028f62396d7eafdeda59574caaf931",
+   "bytes": 508215,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d008_radius.ply",
+   "sha256": "f1e0298f903419284a12d897a4a308d148b2b1014beffcfe9622c01eaba8fa3d",
+   "bytes": 444567,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d009_humerus.ply",
+   "sha256": "a709ad1b9ccce2e5ec84f5256d8a89c0dc6c40c803f3342dcaddc004a896c6ed",
+   "bytes": 1270664,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d009_ulna.ply",
+   "sha256": "141206ab4e7144c7906bcd92f7962076b64cf5078ff26ea0cdbbce64a9d3de5f",
+   "bytes": 640873,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d009_radius.ply",
+   "sha256": "8edfe563d1b0f1d51119159f520d7f879346ecd3592f562523cb972331650159",
+   "bytes": 558681,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d010_humerus.ply",
+   "sha256": "09f2be142881f059abcc05118760dcd87d3db42a05462d409fd8b444e74975f3",
+   "bytes": 800922,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d010_ulna.ply",
+   "sha256": "4050c1851c47272326d680989b2226266c774acbaea87167af63c53355c796b6",
+   "bytes": 397863,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d010_radius.ply",
+   "sha256": "c7a388f00246aaa70eb42bdfc47cc4493ef07539886b2a6084afea3a57bac22f",
+   "bytes": 343984,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d011_humerus.ply",
+   "sha256": "b354b599ff24b11a1323657afb757897592917788413839d570e0d476c680db9",
+   "bytes": 1147226,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d011_ulna.ply",
+   "sha256": "0e3570cfb4d93aeaddd254bf08cfae7fdffd483c3684df0bbf476a2593990aab",
+   "bytes": 537855,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d011_radius.ply",
+   "sha256": "3c141bbe4c1d1345fa7397eb1d536539a2d74d1f6c2692716dc3f9f6b692caca",
+   "bytes": 505861,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d012_humerus.ply",
+   "sha256": "459af67c834caca3e0cc73443bed614d05d3f2f14b3bc1fb3acba02ee622cdf9",
+   "bytes": 1362610,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d012_ulna.ply",
+   "sha256": "c447621219a2925f1efcf170342c1305fd88d6aabbb10379a232fbb7c41b8587",
+   "bytes": 661203,
+   "committed": true
+  },
+  {
+   "path": "models/imaging/multis-invitro/bones/d012_radius.ply",
+   "sha256": "2604d3f5ec29d218770a5974dfec382b5c4f26337910c6b368152e0c0c931347",
+   "bytes": 595769,
+   "committed": true
+  }
+ ],
+ "tables": [
+  {
+   "path": "tools/research/ownmesh1/ownmesh1_donors.csv",
+   "sha256": "168311382d12614e581130ca3bd3e823f30b0a17eb0b2cfa5fa8912c71dd7f0e",
+   "committed": true
+  },
+  {
+   "path": "tools/research/ownmesh1/ownmesh1_summary.csv",
+   "sha256": "0bca28c4410265849bf7bdd46ea6b9bd9f36e90b559e39390415e0e740beaec4",
+   "committed": true
+  },
+  {
+   "path": "tools/research/ownmesh1/ownmesh1_quality.csv",
+   "sha256": "f819bc0d9c4e6699ce0a96187f3010ef6c3dd3857aa64426b38d385f8cc983d5",
+   "committed": true
+  },
+  {
+   "path": "tools/research/ownmesh1/out_tables.txt",
+   "sha256": "2858f8d20945cf4d55e5e2789c9618c875fa3f8ba861d3d2ffa08166922f8fa4",
+   "committed": true
+  }
+ ]
+}

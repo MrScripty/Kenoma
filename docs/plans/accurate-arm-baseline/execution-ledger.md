@@ -2398,3 +2398,29 @@ Report: `reports/neurovascular-volume.md`. Base `af85a62f`. Helper (nerve line m
 - **Nerves (helper):** the bed's ground moves with the tissue on the recorded curl (excursions within 0.25 mm of bone frames); `mihata2025` cut at the cords, shoulder 60°: 7.03 % against 9.3 ± 2.6, pass, replacing round 2's assertion; `NerveSet::opened` for dissected specimens (Wright full texts awaited); plexus bed and living waviness not built (no measured values). New source `buenogracia2022`.
 - **Checks** (merged `0522dfbc`): workspace (measure, `--no-fail-fast`) 1,404 passed, 31 failed, none this lane's (`arm_part` 9, `joints` 6, `atlas_forearm` 4, `arm_catchup` 3, `grasp` 2; `atlas_shoulder`, `hand_h2`, `hand_h2_grip`, `tissue_muscles` (joint round 16's), `arm`, `interfaces_remesh` 1 each); clippy clean; `arm_builder --check`, `--volume --check` and `arm_volume --check` pass; `sources.py check` 2,131 ok; book built; labcheck 109, 0 failed. 2 kg curl (pre-merge `eea1d9ca`): MET, peak 110.1°, stray 1.11°, 0.40 mm into bone and between pairs, unaccounted −0.0000 J, 5,109 s; unchanged by this lane by construction (no walls on the atlas bodies, no node loads set). Volume regenerated on the base: `3338bc66` (with this lane), `886c60b3` on branch `nv-regen-only` (the base's rules and code only, for the lead).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 4 and nerves round 3". Roadmap rows and step 10.
+
+## 2026-11-28 — Own-mesh lane, stage 1 (R22a): humerus, ulna and radius of nine MULTIS donors
+
+Report: `reports/ownmesh-stage1.md`. Base `b0dba0d4`. Scripts `tools/research/ownmesh1/` (`.tools/seg-env`, `python -I`); one helper (the ISB paper's PDF; read here).
+
+- **Data:** the whole-arm CT of the nine MULTIS in vitro donors (4 F, 5 M, 39–65 y; CC BY 4.0), as fetched by the lead. Every scan holds the whole humerus with its head and the whole hand. R22a's "potted, no head" does not hold.
+- **Segmentation:** R24b's seeded watershed on the whole arm (scikit-image watershed, MERGE 330, STOP 200).
+  - Humerus, ulna and radius are one piece each in all nine.
+  - Shaft cortex rings close in 95–100 % of slices; end cortex cover is 66–99 %.
+  - Labels are local (`local/research-data/ownmesh1/`).
+  - Re-segmenting 004 is byte-identical.
+- **Hand:** not resolved bone by bone. The distal carpal row and CMC joints are bridged above 400 HU, and no merge level both splits them and keeps the epiphyses whole. 5–15 unnamed groups per donor; not meshed.
+- **Meshes:** Gaussian 0.5 mm at the 0.5 level, 1.3 mm isotropic resampling, marching cubes, in the CT world frame.
+  - 27 closed, edge-manifold PLY files, 17.8 MB, committed in `models/imaging/multis-invitro/bones/`.
+  - Volume 98.4–99.7 % of the voxels. 4 have 1–3 handles. A rerun is byte-identical.
+- **Frames:** ISB (`wu-isb-upper-limb-2005`): humerus option 1 with GH by sphere fit; the wrist section's radius and ulna frames, the ulna's X from its own coronoid and olecranon (no neutral posture). Checks pass on all nine and the atlas.
+- **Measurements, n 9:**
+  - humerus H1 324.0 ± 33.6 mm; head radius 24.80 ± 2.37 mm; TEW 65.7 ± 6.9 mm;
+  - ulna M1 266.3 ± 25.7 mm; radius M1 248.9 ± 25.4 mm; ulna − radius 17.40 ± 2.48 mm;
+  - olecranon 29.75 ± 1.72 mm; span 27.40 ± 1.51 mm; coronoid −2.35 ± 0.92 mm; styloid (ulna's axis) 2.54 ± 1.79 mm; variance −0.92 ± 2.90 mm; radial styloid 7.92 ± 1.79 mm;
+  - the atlas lies at −0.4 to −0.6 SD on every length; olecranon −4.0 SD, coronoid +3.7 SD.
+- **Against R24b:** 131 of 144 millimetre readings agree within 0.6 mm. R24b's wrist slabs of 005 and 006 cut the radial styloid. Whole bones move ulna − radius from 18.05 to 17.40 and the radial styloid from 7.23 to 7.92. The joint fit's MULTIS relations otherwise reproduce.
+- **Sensitivity** (STOP 150/250 on 004, 008, 012): at 250 HU every length and elbow relation moves ≤ 0.5 mm; 150 HU leaks; the styloid rules move up to 3.2 mm (004).
+- **Checks:** `manifest.py` 49 of 49; `sources.py check` 2,152 ok. No Rust, book, lab or proof file touched, so no workspace tests, clippy, builder, book build or labcheck were run (no cargo builds, per the brief).
+- **Registry:** notes extended on `multis-simtk` and `wu-isb-upper-limb-2005`; no new source.
+- **For the lead:** the joint fit's `REPORTED` radial styloid (7.23 → 7.92 ± 1.79, n 9) and the MULTIS confirmation of `difference` (17.40 ± 2.48); stage 2 as in the report's section 7.
