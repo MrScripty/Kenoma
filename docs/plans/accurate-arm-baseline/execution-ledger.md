@@ -3027,6 +3027,19 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
 - **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
 
+## 2026-11-28 — Research lane R36a: the elbow's ligaments and capsule (gaps 1, 3, 4, 8, 11, 13, 14, 19)
+
+Research lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-ad5fb9aed2ea4072d` from `feature/accurate-arm-baseline`. Report: `reports/r36a-elbow-ligaments.md`. One helper (footprints, annular ligament, capsule). No model value, spec, code or test changed.
+
+- **Footprints:** `frangiamore2018` read in full (author's posting): the posterior bundle's ulnar centre 24.7 mm from the sublime tubercle and 15.2 mm from the olecranon tip; the model's chosen insertion lies within 0.76 SD. Its anterior-bundle footprints (ulnar 66.4, humeral 17.0 mm²) pool with camp2018 and ikezu2020 to 94.6 and 24.8 mm², against camp2018's 187.6 and 32.3 used (+1.93, +0.87 SD). `tokunaga2017` (full; 33 elbows) puts the LUCL's origin at the capitellum's centre, supporting the on-axis placement.
+- **Stiffness:** `reynolds2024` read in full: in situ modulus of the native anterior bundle 98.9 ± 57.6 MPa (11 male arms, 46 y), giving 42.7 ± 24.9 N/mm on the model's section (derived); 72.3 N/mm is +1.2 SD. Pooled failure strain 8.18 ± 3.16 % (21 elbows) against the knee toe λ* 1.062: about 2 % of linear strain before failure, and the 7–10 % calibration window ends past mean failure.
+- **Not found open:** lateral ligament tensile tests, in situ strain through flexion, the annular ligament's funnel, elbow capsule tension; closed leads listed. The Jordan 2021 thesis (the only constitutive fit of a native elbow ligament found) and `jordan2019` are open but blocked to this machine.
+- **Registry:** 16 sources in `reference/sources/r36a.toml`; `reynolds2024` and `frangiamore2018` raised to full in place.
+- **Register:** `gaps.toml` notes on ranks 1, 3, 4, 8, 11, 13, 14 and 19 (text only; schema unchanged).
+- **Data requests:** `data-requests.md` section 1.R36a (7 rows) and section 2 (Jordan thesis, `jordan2019`).
+- **Arithmetic:** `tools/research/r36a/r36a_arithmetic.py`, 65 of 65.
+- **Checks:** `sources.py check` and `mdbook build book` run. Not run: full book build (`book/build.sh`), labcheck, workspace tests.
+
 ## 2026-11-28 — Research lane R39a: the parameters of ST2 (fat) and ST3 (skin), and the bursae
 
 Report: `reports/r39a-skin-fat-bursae.md`. Branch `worktree-agent-ad7b411662fd71392` from `feature/accurate-arm-baseline` at `d20fc846`. Research only (low-resource mode): no cargo, tests or simulations. One helper (bursae and fat pads).
