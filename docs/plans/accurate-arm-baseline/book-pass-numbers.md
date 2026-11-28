@@ -1602,3 +1602,33 @@ No model number changed and no chapter quotes these values yet. If a chapter on 
 - **Glossary** (check `glossary/` first):
   - **girth:** a limb's circumference measured square to its axis;
   - **Kraissl lines:** surgical lines of skin tension that follow the wrinkles.
+
+## From R26a, the forearm fibre lengths (`reports/r26a-forearm-fibre-lengths.md`)
+
+Nine line muscles change optimal fibre length, so their peak forces change. Each number below is re-measured in the report. The first two items are already done in this round's chapters, checked by `arm_part.rs` and `arm_catchup.rs`; the book pass need only read them.
+
+- **`arm/anatomy.md`, the path tables' peak forces (done):**
+  - FCR 284.6 → 312.3 N;
+  - FDS 374.6 + 131.7 → 334.7 + 117.7 N;
+  - FDP 600.4 → 559.1 N;
+  - ECRL 238.5 → 216.3 N;
+  - ECRB 188.6 → 183.9 N;
+  - ECU 132.2 + 81.4 → 118.6 + 73.0 N;
+  - EPL 63.0 → 64.6 N.
+
+  The fibre lengths, where quoted: FCR 5.74, FDS 8.45, FDP 8.44, ECRL 8.93, ECRB 6.05, ECU 4.57 and EPL 5.26 cm.
+- **`arm/grasp.md` (done):**
+  - grip 444 → 412 N; at 40° of flexion 337 → 328 N, 20 % weaker (27 % measured);
+  - the FDP:FDS paragraph: 2.1 → 2.3 times, 559 against 452 N;
+  - the held 2 kg's ask 4.0 → 3.9 N per newton;
+  - the worked example: FDS 17.1, FDP 39.3 and the interossei 11.2 N; strongest squeeze 363 N; 4.8 N per newton at the margin;
+  - the curl's flexor forces: 34–132 N, welded 35–39 N.
+- **The tendon-reckoning run**, wherever the chapter on whole-arm control says that reckoning the tendons at slack length sends the wrist off its range: it now reaches its end 12.5° off in deviation (`atlas_shoulder.rs`).
+- **`muscle/whole-arm-1d.md`, "Muscle strength":** a sentence after the forearm step:
+  - The fibre lengths come from every cadaver series whose fibres were measured with their sarcomere length and scaled to the same 2.7 µm. Seven muscles changed where a second series of five or more specimens agrees.
+  - Living-arm ultrasound lengths are not used for this, because a resting fibre in a living arm is not at its optimal length.
+- **"Why a PCSA from MRI is not a cadaver PCSA"** (a box wherever `holzbaur2007vol`'s PCSA is quoted):
+  - That paper divides an MRI volume by an MRI muscle length times a cadaver ratio, so it estimates fibre length rather than measuring optimal fibre length.
+  - Its FDS PCSA implies fibres of 12.4 cm, longer than any measured.
+- **Glossary** (check `glossary/` first):
+  - **sarcomere-length normalisation:** scaling a measured fibre to the length it would have at a standard sarcomere length (2.7 µm here), so that fibres fixed at different stretches can be compared.

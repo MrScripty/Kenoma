@@ -4175,3 +4175,47 @@ body_mass_kg = "not reported"
 method_class = ["cadaver dissection measurement"]
 method_detail = "microdissection after high-pressure formaldehyde perfusion; laser diffraction sarcomere length (values not in abstract)"
 basis = "Abstract (Europe PMC, PMID 11172382); record proposed in R14a section 6"
+
+[liu2014]
+source = "liu2014"
+tables = ["b_liu2014_table1_forearm_compartment_architecture"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = "10 upper limbs for architecture (10 more of 5 other donors for nerve staining)"
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 39.4, sd = 7.3, min = 26, max = 49 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 3, female = 2, unit = "donors" }
+side = "both"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Formalin perfused through the brachial artery for 4 weeks; muscles dissected and stored in phosphate-buffered saline."
+method_class = ["cadaver muscle architecture"]
+method_detail = "Muscle weight, muscle length, fibre-bundle length and surface pennation by compartment (FCR, FCU, ECRB, ECU, PT); sarcomere length by histology and image analysis (20 sarcomeres in each of 10 fibres); muscle and fibre length normalised to 2.7 um (Table 1, after the 2015 erratum); PCSA from mass, density, fibre length and pennation."
+basis = "Read 2026-11-28 (R26a) through page summaries of the PMC full text; the age range and mean are for all ten donors of the study (6 M, 4 F), the sex split for the five architecture donors as the summary gave it."
+
+[abrams2005]
+source = "abrams2005"
+tables = ["b_abrams2005_table2_pt_ecrb_epl_architecture"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 upper extremities (6 for the ulnar head of pronator teres)"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 79, sd = 3, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 4, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Fresh-frozen specimens fixed in 10 % formalin for 48-72 h with the elbow fully extended and the forearm supinated; rinsed in phosphate-buffered saline."
+method_class = ["cadaver muscle architecture"]
+method_detail = "Mass, muscle length, fibre-bundle length from regions across each muscle, pennation; sarcomere length by laser diffraction; fibre length normalised to 2.7 um; PCSA from mass, pennation, density and fibre length."
+basis = "Methods p. 1069 and Table 2 p. 1071 read 2026-11-28 (R26a) in the laboratory PDF through the Internet Archive."
