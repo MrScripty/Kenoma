@@ -2626,6 +2626,18 @@ Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/han
   - the other interossei: keep cadaver sizes, or scale by the FDI's measured in vivo ratio (derived)?
   - H2's grip steering: measured finger shares, or equal depths?
 
+## 2026-11-28 — Soft-tissue round ST1: the intermuscular filler as the elbow bodies' pair laws, the bursae
+
+Report: `reports/soft-tissue-st1.md`. Branch `worktree-agent-a14cfeef70a85cf79`, base `af85a62f`; merged `feature/accurate-arm-baseline` at `c263d35b` and again before hand-back. Wound down early at the lead's request.
+
+- **Constants re-derived** (`tools/research/st1/st1_checks.py`, 25/25): k_t 2 × 10⁶ Pa/m (geometric mean 2.7 × 10⁶ of R14i's four estimates, lowered for the two upper bounds), τ_max 300 Pa (three routes' centres 329 Pa). `LOOSE_TISSUE_SHEAR_STIFFNESS` 1e6 (R13c) → 2e6 (R14i). `yoshitake2018` registered (abstract; full text refused to tools; volume and pages corrected in `data-requests.md` to 74:150–155).
+- **Built:** `InterfaceLaw::Tethered` (R14i's saturating shear, no normal; the pair keeps its contact both ways), `PairLaw::LooseTether`, `TissueDefinition::filler`, `BodySettings::filler`, the builder's `filler_laws`; `coupled.rs` three lines (zoned interfaces beside a pair's contact; P20's file, said in the report). `tissue-interfaces.toml`: 11 tethered pairs of the nine bodies, 3 septum pairs as contact, the subtendinous and bicipitoradial bursae as contact. Test: the tether against the tied normal on F0's blocks, 0.4 % apart.
+- **Curls (2 kg):** pre-merge at 30 W, filler on / off: **MET / MET**, 0.15° / 0.06° off, stray 1.19° / 1.11°, contact 0.40 / 0.48 / 0.37 against 0.40 mm ×3; counts ×1.04–1.12 (iterations 11,063 / 10,267). Merged base at 45 W, filler on: **MET**, 0.07° off, stray 0.96°, re-recorded; filler off stopped at 0.74 s (2,785 against 3,123 iterations to there). The merged base costs more for reasons other than the filler (13,719 iterations, +57.7 J contact updates).
+- **Targets:** T-I2 −4.7 / −10.7 mN·m at 20° / 50° (R14f's 12 mN·m bound); T-I1 volume 0.052 against 0.048 (atlas bodies 0.13); T-I3 over biceps 30.7–33.8 mmHg (merged short head 22.7); biceps on brachialis 17.2 mm mean slip, bellies' difference 22.8 mm, 0.29 N; T-B1 fails at 20–45° (tendon 4–7.5 mm off the olecranon tip).
+- **Default:** the filler on.
+- **Checks:** workspace (measure, after the first merge) 1,409 passed, 34 failed, 1 this round's (`biomech_labs` `the_strips_reproduce_the_worked_example`: the lab reads the new k_t; a chapter number). After the last merge: not run. Clippy, `arm_builder --check`, `--volume --check`, `sources.py check` (2,188), `book/build.sh`, labcheck (109, 0 failed) pass.
+- **Remaining:** the merged filler-off curl to the end; the sweep's 80° and 110°; T-B1 on the merged recording; the filler on the volume surfaces; ST2.
+- **Book items:** `book-pass-numbers.md`, "From soft-tissue round ST1". Roadmap step 3 and the status table.
 ## 2026-11-28 — Joint round 18: the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus in two heads
 
 Branch `worktree-agent-a37ae466978c481c6`, from `feature/accurate-arm-baseline` at `fe4a5081`; `c353515e` merged before the checks. Report: `reports/joint-round18.md`. One research helper (no forks, no files).

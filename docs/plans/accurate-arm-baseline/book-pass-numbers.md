@@ -1784,6 +1784,13 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 
 **Done in the book pass, 2026-11-28** (checked): as the H2 build round; H1 is still the default.
 
+## From soft-tissue round ST1 (the intermuscular filler as the elbow bodies' pair laws; `reports/soft-tissue-st1.md`)
+
+- **`book/src/interfaces/interface-laws.md`**, the bounded shear law: the chapter gives k_t = 10⁶ Pa/m (R13c, from `iatridis2003` and `bernabei2016`). The code now uses R14i's composite **2 × 10⁶ Pa/m** (four estimates: `iatridis2003` 3.1 × 10⁶, `osamura2007` 5.6 × 10⁶, `bernabei2016` 1.6–4.8 × 10⁶, an MR-elastography bound 2 × 10⁶; geometric mean 2.7 × 10⁶, lowered for the two upper bounds). In the sliding-strips worked example, "a slip of 69 ÷ 10⁶ m, 0.07 mm" becomes 69 ÷ (2 × 10⁶) m, **0.035 mm**; the lab's stiffness slider now starts at 2.0 kPa/mm (it reads the constant), so `biomech_labs` `interfaces.rs` `the_strips_reproduce_the_worked_example` fails until the chapter is re-measured (A's end ahead of B's: 0.2282 against the quoted 0.3001). τ = 300 Pa is unchanged (its three routes' centres have a geometric mean of 329 Pa).
+- **Same chapter, after "the arm's muscles are kept apart by contact":** round ST1's answer to P10's failure: a **tether**, the bounded shear alone with the pair's contact as the normal. On the 2 kg curl the biceps' tethered face (9.9 cm²) passed 0.29 N, τ times its area, saturated; the bellies' shortening differed by 22.8 mm against Murray's moment arms' 25.1 mm over 20–110°. Of the 214 cm² the nine bodies share in the atlas, 40 cm² lie within the 2 mm reach.
+- **Same chapter or the tissue chapter: the filler's effect** (R14f 3.3's bound, 12 mN·m): the passive moment moved by −4.7 mN·m at 20° and −10.7 mN·m at 50°; the curl's iterations rose by 8 %.
+- **Bursae (if a section is drafted):** the triceps tendon lies 4–7.5 mm off the olecranon tip at 20–45° in the atlas bodies and comes onto it from about 65°; a measured friction for an arm bursa does not exist (synovium on glass 0.042 ± 0.024, `gangi2024`; tendon in pulley 0.016 ± 0.005, `uchiyama2008`).
+- **Glossary** (check first): **tether** (an interface law that carries shear only), **loose areolar tissue**, **subtendinous bursa**.
 ## From joint round 18 (the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus; `reports/joint-round18.md`)
 
 No chapter quotes a number this round moved, except as below. For the book pass:
