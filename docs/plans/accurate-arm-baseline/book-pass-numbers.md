@@ -1906,3 +1906,45 @@ ECU's held point on the ulna moved into its groove; several ECU numbers in chapt
     embalmed arms).
 - **Glossary** (check first): **tied node** (a lattice corner outside the body that follows the cubes inside it
   instead of moving freely).
+
+## From W2 (hand chapters) (`reports/book-w2-hand.md`)
+
+Two new chapters describe the staged hand H2: `arm/fingers.md` and `arm/thumb.md`. No number was re-measured (writing lane; no cargo). Every quote below is copied from a merged report; a later pass should pin them with a chapter-number test (for example a new `crates/biomech_labs/tests/arm_hand.rs` reading the `hand_h2*.rs` prints). H1 is still the default; no H1 number moved. Test files: `crates/biomech_arm/tests/hand_h2.rs` (`h2`), `hand_h2_grip.rs` (`grip`), `hand_h2_curl.rs` (`curl`).
+
+**`arm/fingers.md`**
+- CT hands 2 F, 1 M, 29–39 y; centre scatter under 0.8 mm (SD 0.24–0.79): `r22c-hand-h2.md` summary item 1. Scale ×1.0685; index links 45.8 / 24.8 / 20.6 mm: `hand-h2-build.md` §1.2; `h2::the_joint_centres_are_the_ct_hands_mean_after_scaling`.
+- Ranges table (`bk2024`, 390 hands, 116 M / 79 F, 32 (11) y; SDs 6–17°): `r22c-hand-h2.md` §1.4; MCP deviation ±20° chosen: `hand-h2c.md` §1.4. MCP passive `shi2020`, PIP 0.029 N·m/rad: `hand-h2-build.md` §1.2.
+- Franko's curves dip 3–4 mm to about 35°; 6 arms, 4 F, 80.6 y; 98 samples within 2 SD: `hand-h2b.md` §1.1, §1.3; `h2::moment_arms_follow_frankos_curves_at_every_sampled_angle`. MCP 12.4 / 11.5 / −7.4 mm and finger ratios 1 / 0.996 / 0.920 / 0.839: `hand-h2-build.md` §1.2.
+- FDS/FDP shares 0.1666 / 0.2057; volumes 65.1 / 80.4 cm³ against 74.2 (27.4) / 91.6 (39.3); ratio 1.234: `line-model-forearm-shares.md` §4.6. Forces 334.7 + 117.7 N and 559.1 N, fibres 8.45 / 8.44 cm: this file's R26a section.
+- FDI (`nishikawa2024`) 2.80 (0.97) / 1.95 (0.40) cm², mean 2.36, 139 N; cadaver 1.50 cm², 90 N: `hand-h2e.md` §2.2, `hand-h2d.md` §1.3. Ratio 1.573; forearm ratios 1.29–3.45, mean 1.96 (0.57), summed 1.93, 16 muscles; thenar 1.50; 0.7 SD below the mean: `hand-h2f.md` §1.1.
+- Worked example: PI1 0.75 → 1.18 cm², about 69 N; lumbrical 1 0.11 → 0.173 cm²: `hand-h2f.md` §1.2–1.3.
+- Hood shares 0.1456 / 0.2416 / 0.613 and 0.7779 / 0.2701 / −0.048; ED index PIP 0.948 mm (6.51 mm pulley), DIP 1.093 mm (4.52 mm); lumbrical 1 own 7.0 mm, FDP 11.5 mm, net −4.7 mm: `hand-h2b.md` §2.1; `h2::the_extensor_network_and_the_riding_lumbrical_share_out_their_tendons`. "About seven times" is arithmetic (7.4 / 1.093, 7.4 / 0.948). Dorsal 1.0 N without the hood: `hand-h2-build.md` §2.
+- `valerocuevas2007` 2.05 → 1.85 → 2.25; model 2.59 → 0.60; terminal share 0.63 (0.09) against about 0.31: `hand-h2g.md` §6, `hand-h2c.md` §1.4.
+- Grip posture table (Shimawaki, 10 men, 21–25 y, hand length 185.8 (8.1) mm); handle 23.3°, gaps within 2.4 mm: `hand-h2c.md` §2.1–2.2; `grip::the_measured_grip_posture_wraps_the_handle_with_every_phalanx`.
+- Kong shares 26.3 / 36.8 / 23.8 / 13.1 % (24 adults, 12 M / 12 F, 20–43 y), met within 0.5 points: `hand-h2f.md` §2.1–2.2; `grip::the_steering_presses_each_finger_in_its_measured_share`. Distal 33 % against about 55 %: `hand-h2f.md` §2.2.
+- Kursa: FDP 1.98, FDS 1.57 per N (−0.6, +0.1 SD), ratio 1.26 against 1.6; constant arms 1.64; DIP 6.4 against 7.7 mm: `hand-h2b.md` §1.3, `hand-h2-build.md` §2; `h2::kursas_press_loads_each_flexor_within_its_measured_spread`.
+- T-F2 38.8 / 31.1 / 2.2 / 11.5 / 4.1 N (+2.7, +0.8, −2.7, −0.7, −2.3 SD); wrist 79°; ED 35 N, EI 30 N in medial: `hand-h2f.md` §0, §1.3; `h2::the_index_fingertips_largest_forces_lie_within_the_measured_spread` (fails). Slips 1.4–2.2 × Holzbaur's, 19.2 N when scaled: `hand-h2c.md` §1.4.
+- Abduction: Tracy 27, 41.0 (12.7); Cho 48, 23.4 (6.4) and 15.3 (3.8); Sars 51, 43.0 (11.2) and 32.0 (6.6); pooled 26.8 (14.1), n 75; model 22.3 N, −0.32 SD; against Sars 37.6 (10.7), −1.50 SD; 14.1 N before the FDI's living size: `hand-h2g.md` §5, `hand-h2d.md` §1.3; `h2::the_index_abducts_with_its_measured_strength`.
+- Grip 344 N at 80° of extension (−0.44 SD), straight 301 N, 40° of flexion 265 N, 23 % (27 % measured); shares 27 / 44 / 24 / 5 %: `hand-h2f.md` §0; `grip::grip_on_the_phalanges_compared_with_measurements`. 325 / 194 N with and without friction: `hand-h2c.md` §2.3.
+- Curl stops at t = 0, nine muscles at their ceiling: `hand-h2g.md` §3, `hand-h2f.md` §2.3; `curl` (ignored). Fist friction 15.6 %: `hand-h2b.md` §4. Collateral laxity 18–40°: `hand-h2d.md` §1.1.
+
+**`arm/thumb.md`**
+- Trapezium radii 6.2 (2.9) / 17.5 (3.7) mm; saddle axes 86°: `r22c-hand-h2.md` summary item 2.
+- Crisco 44 people, 56 (19)°, 9.2 (2.5) mm; model 54.1°, 10.6 mm: `hand-h2e.md` §1.4; `h2::the_joint_centres_are_the_ct_hands_mean_after_scaling`.
+- ISB zero; Kalshoven's neutral 7.9 (12.9)° / 0.2 (0.8)°: `hand-h2c.md` §3.1. Atlas posture 7.7°, −11.0°, −9.9°: `hand-h2e.md` §1.3.
+- Frame error: +29.8 / −14.6 and +22.3 mm per rad; 34° and 23–25° (were 65° and 78–84°): `hand-h2e.md` summary, §1.2, §1.4.
+- Conjunct rotation 16° over 45°, 18° over 42°; sin 21° = 0.358, sin 25° = 0.423; model 0.363 / 0.425: `hand-h2d.md` §2.1, `hand-h2e.md` §1.4; `h2::the_thumb_cmc_turns_internally_with_flexion_and_abduction_as_measured`. Worked example 0.358 × 45 = 16.1° is arithmetic.
+- Rotation range −34.2 / +49.0°; 49.0 (18.8), 34.2 (8.1); 0.07 (0.03), 0.09 (0.02) N·m/° between 0.5 and 1 N·m; 10 cadavers, 5 M / 5 F, 44.9 (14.7) y: `hand-h2d.md` §2.1, `hand-h2f.md` §3.4. Ranges ±31.95, ±33.65 (63.9 and 67.3 halved), MCP −8.1 to 60.0, IP −12 to 88 (`barakat2013`, 100 adults, 62 F / 38 M, 26 y): `hand-h2c.md` §3.2.
+- Thenar PCSAs (cadaver, `valerocuevas2003`): AdP 2.83 + 1.17 = 4.00, FPB 0.37 + 0.29 = 0.66: `hand-h2g.md` §1.1; APB 0.68 and OP 1.02 cm²: `models/arm/spec.toml` `[[hand.intrinsics]]` (also in the status note `hand-h2h.md`, not yet merged). `smutz1998` 7 hands: `hand-h2f.md` §3.1.
+- Mirakhorlo: one arm, F 87 y; origins 25–44 mm ulnar; 14 of 14 signs; scale 47.5 / 44.5: `r28a-hand-gaps.md` §1.2, `hand-h2g.md` §1.1. Lever table (model, donor, before): `hand-h2g.md` §1.2; `h2::the_thenar_muscles_and_fpl_pronate_the_first_metacarpal_as_measured`. Worked example 11.10 × 47.5 / 44.5 = 11.85 (arithmetic), model 11.84.
+- FPL 160 N: `arm/anatomy.md` path table (R26a). Franko 16.63 (5.02), 11.74 (1.54); model 16.03, 11.82: `hand-h2b.md` §1.3.
+- Pinch norms (520 adults, 18–25 y): tip men 6.8 (2.1), women 4.8 (1.7); key 9.8 (2.2), 7.1 (1.6): `hand-h2b.md` §3.4; pooled 5.80 (2.16), 7.50 (2.29), 8.45 (2.35): `hand-h2c.md` §3.3. Cooney 19 adults, tip 28.0 (13), −18.2 (10), 18.7 (9): `hand-h2e.md` §1.5.
+- Pinches 0.27 / 0.47 / 0.00 kg (2.6 / 4.6 / 0.0 N; −2.57 / −3.07 / −3.60 SD); the pinch's pronation 21.0 / 0.8 / 8.7 mm per N; EPL at its ceiling; FPL 22–27 N of 126–162 N, 0.75–1.01 of L₀, IP levers 12.5–16.9 mm; old contact +19.1 mm per N; 1.12 kg with the levers alone; contact 117°, CMC abduction +17.5°, rotation −6.5°: `hand-h2g.md` §1.3, §2.1–2.3; `grip::pinch_between_the_thumb_and_the_index_against_the_norms` (fails). Rotation held 17.1 N (1.7 kg): `hand-h2f.md` §3.5.
+- Li and Goitz (abstract, 8 adults) 104.8 (14.2), 26.0, 59.9, 48.4 N; model 0.6, 16.8, 4.2, 1.4 N; one coordinate held 22.0, 25.7, 31.0, 16.5 N: `hand-h2g.md` §2.3; `grip::the_thumbs_force_at_its_ip_compared_with_li2003` (reported).
+- Next steps: Cooney's SDs 13°, 10°, 9°; the deflection plan: `hand-h2g.md` §8. Straight lines differ from Smutz by up to ×7: `r28a-hand-gaps.md` §1.2.
+
+**Other chapters touched:** `arm/grasp.md` (Next line; two "leaves out" items link the new chapters); `arm/limits.md` (the Hand row links them, says staged, and quotes FDP:FDS 2.3 to 1, R26a's lumped-grasp number already in `grasp.md`). `SUMMARY.md`: both chapters after `grasp.md`.
+
+**Glossary** (`glossary/arm.md`, 34 terms): abductor pollicis brevis, adductor pollicis, axial rotation (of the thumb), cam (pulley), carpometacarpal joint, central slip, condyles, conjunct rotation, DIP, extensor mechanism, first dorsal interosseous, flexor pollicis brevis, floating axis, friction cone, held pulley, interossei, ISB, IP, lateral bands, linear programme, lumbricals, MCP, opponens pollicis, opposition, pinch gauge, pinch (tip, palmar, key), PIP, pulleys (of a finger), riding origin, saddle joint, tendon slip, terminal tendon, thenar muscles, trapezium.
+
+**Registry:** `mirakhorlo2016data` gains a `credit` line (the CC BY 4.0 attribution, with the changes stated) and a fuller `credit_for`, so the credits page attributes it as CC BY requires.

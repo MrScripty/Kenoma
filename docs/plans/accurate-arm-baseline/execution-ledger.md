@@ -2812,3 +2812,14 @@ Report: `reports/neurovascular-volume-2.md`. Base `37d56cb8` (round 1 merged), m
 - **Default:** `veins=channels` (one way, the bone-frame room); `veins=two-way` staged.
 - **Checks:** workspace tests NOT RUN (wind-down); generator checks, book build and labcheck not run (no generator, book or lab input changed). Clippy clean (biomech, biomech_arm); `sources.py check` 2,227 ok; `biomech_arm` lib 71/71; `nerves` 13/14 (the `mihata2025` assertion fails).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 5 and nerves round 4". Roadmap rows and step 10.
+
+## 2026-11-28 — Book lane W2: the staged hand's chapters (the fingers, the thumb)
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a1f692ea14b3bf162` from `87eb86c8`. Report: `reports/book-w2-hand.md`. No helper.
+
+- **Written:** `book/src/arm/fingers.md` ("The fingers: joints, tendons and the extensor sheet") and `book/src/arm/thumb.md` ("The thumb"), after `grasp.md` in `SUMMARY.md`. Both say H2 is staged and H1 the default, and list the failing tests (T-F2 in three directions, the three pinches, the curl's start).
+- **Touched:** `arm/grasp.md` (Next line, two "leaves out" links), `arm/limits.md` (Hand row: links, staged, FDP:FDS 2.3 to 1).
+- **Glossary:** 34 hand terms in `glossary/arm.md`.
+- **Registry:** `mirakhorlo2016data` gains its CC BY 4.0 `credit` line and a fuller `credit_for` (credits page checked after `render`).
+- **Book items:** `book-pass-numbers.md`, "From W2 (hand chapters)": every number with its report, section and test. Proposed labs (thumb-lever explorer, press with one finger, five-direction fingertip force, hood sharing, pinch gauge, grip shares) in the report only.
+- **Checks:** `sources.py check` ok; `mdbook build book` built. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.

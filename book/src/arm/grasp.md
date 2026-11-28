@@ -83,8 +83,8 @@ where $L_\perp$ is the load across the squeeze, $L_\parallel$ the load along it 
 
 ## What this model leaves out
 
-- **The joints of the fingers.** The four fingers bend only at the knuckles, together. FDP's share and the pulleys along each finger need the finger joints.
-- **The thumb.** It is part of the hand's body; its long flexor does not help the grip.
+- **The joints of the fingers.** The four fingers bend only at the knuckles, together. FDP's share and the pulleys along each finger need the finger joints. A hand with them is built and staged ([The fingers](fingers.md)).
+- **The thumb.** It is part of the hand's body; its long flexor does not help the grip. The staged hand's thumb has its own joints and cannot yet pinch ([The thumb](thumb.md)).
 - **The fingers' own passive stiffness**, which makes tenodesis gradual.
 - **A grip under control of a nervous system.** The grip law is a rule fitted to what people do, not a model of how they learn the load; the reflex's size is chosen, and its 150 ms rise is the middle of the 100 to 200 ms that the triggered grip responses of a pinch grip last ([Cole & Abbs 1988, abstract](../appendix/sources.md#cole1988)).
 - **Soft pads, as pads.** The handle meets the fingers through a spring of 27 N/mm, the palm and fingers in series as measured on a cylinder handle ([Dong et al. 2013](../appendix/sources.md#dong2013)). Those values were measured vibrating; the stiffness held still is probably lower. Holding 2 kg still, the fingers close 2.0° past the handle's surface.
@@ -97,4 +97,4 @@ where $L_\perp$ is the load across the squeeze, $L_\parallel$ the load along it 
 - The model squeezes by a grip law, $N = S L_\perp/(2w\mu) + |L_\parallel|/2$ with a margin of 1.67, as people keep a margin of 1.25 to 2 and follow the load; holding 2 kg asks FDS and FDP for 3.9 N per newton held, and in a curl 34 to 132 N.
 - The model's grip strength, 412 N, lies within one standard deviation of men's 402 N, and falls by a fifth with the wrist bent forward (a quarter measured).
 
-**Next:** [The moving shoulder girdle](shoulder-girdle.md) sets the shoulder blade and collar bone moving.
+**Next:** [The fingers: joints, tendons and the extensor sheet](fingers.md) gives every finger its three joints, in a staged hand that is not yet the default.
