@@ -183,14 +183,14 @@ R29b predicted the relaxed elbow under the gracilis curve of [How a fibre makes 
 | Triceps 0.789 | 54.1° (−1.89 SD) | 0.40 N·m/rad (−1.95 SD) |
 | Triceps 0.789 and biceps 1.307 | 55.1° (−1.79 SD) | 0.44 N·m/rad (−1.83 SD) |
 
-Both new rows pass every check, but only by 0.05 to 0.17 SD, which is smaller than the method's own error. Each of the following moves one check outside 2 SD:
-- reading "extended" as 0° or as 20°;
-- one standard error of the cadaver mean;
+Both new rows pass every check, but only by 0.05 to 0.17 SD, which is smaller than the method's own error. Each of the first two changes below moves one check outside 2 SD, and the third is an error of its own:
+- reading "extended" as 0° (the rest fails) or as 20° (the stiffness fails);
+- one standard error of the cadaver mean, either way;
 - the hinge factor, which was worked out for today's curve and not for the gracilis curve.
 
 The rest angle and the stiffness pull against each other. A longer triceps adds stiffness but draws the rest towards straight, because under the gracilis curve the flexors carry almost nothing. If the living triceps were 9 to 25 % longer than the cadaver one (**judged**, from the flexors' ratios), the stiffness would reach 0.62 to 1.39 N·m per radian, but the rest would fall to 42° or below (−3.1 SD). So no single triceps length meets both targets.
 
-A second, structural reason also argues against reading a narrow pass or fail as decisive. In living arms, ultrasound shows the fascicles of the lateral triceps taking about 0.75 of the muscle's passive lengthening, and those of brachialis 0.65 ([Nelson et al. 2016](../appendix/sources.md#nelson2016); [Thom et al. 2017](../appendix/sources.md#thom2017)). A line model with a rigid tendon gives all of it to the fibres.
+A second, structural reason also argues against reading a narrow pass or fail as decisive. In living arms, ultrasound shows the fascicles of the lateral triceps changing length by 15.3 mm between 80° and 25°, in 11 adults ([Nelson et al. 2016](../appendix/sources.md#nelson2016)). The model's path changes by 20.4 mm over the same angles, so the fascicles take about 0.75 of it (**derived**). The fascicles of brachialis take 0.65 of its lengthening, in 15 adults ([Thom et al. 2017](../appendix/sources.md#thom2017)). A line model with a rigid tendon gives all of the lengthening to the fibres.
 
 **Planned** (R29b, section 4.3; not built): set the triceps to 0.789 and give the biceps its own measured entry at 1.307; adopt the brachioradialis's 1.42; rebuild; then run the relaxed elbow's full balance, the strength comparisons and the curls, and report pass or fail as found. None of the three values may be moved to meet the stiffness. The living triceps' sarcomere length, and any measurement of brachialis, are on the data request list.
 
