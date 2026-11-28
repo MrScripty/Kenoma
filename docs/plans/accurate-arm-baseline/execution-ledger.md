@@ -2898,3 +2898,15 @@ Lane W4 (book writing, low-resource mode: no cargo, no tests). From `feature/acc
 - **Tissue curl:** dated note in `line-and-tissue.md` that its numbers await re-measurement after R26b; five more chapters quoting it listed for the lead.
 - **Re-check:** the vessels chapter's 2.42 mm, 3.3 % and 9.4 % unchanged (tube law is round 3's). Found, not resolved: the arm's +30.9 % hanging distension against the chapter's tube-law 36.6 %.
 - **Checks:** `sources.py check` ok; `mdbook build book` built (labs absent, as expected). **Not run:** `./book/build.sh`, labcheck, `arm_nerves.rs` / `arm_vessels.rs` and every other test.
+
+## 2026-11-28 — Book lane W5: editorial pass over the whole book
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a19f6dc2da9aa0e34` from `9f78c0f4`, merged forward with W2 and W4. Report: `reports/book-w5-editorial.md`. One helper (glossary only).
+
+- **Known fixes:** `joints/real-elbow.md` Kahmann 63.4 → 63.2 % (joint round 18); "no capsule and no bony end stop" now said of the atlas elbow, with the seated elbow's stop and anterior capsule and a link to `passive-elbow.md`; posterior bundle 10.1 → 10.0 % to match the chapter's re-measured value.
+- **Stale numbers:** carpus round 4's ECU levers (5.3 / 20.2 mm) and held-kilogram re-pins applied in `whole-arm-1d.md`, `retinacula.md`, `anatomy.md`; dated "awaiting re-measurement" notes on the pre-R26b 2 kg curl in six chapters (the coordinator's five and `bone-bending.md`), Kahmann's film area, ECU's lab readings and the slack-length run's angles. `fitting-to-ct.md` gains rounds 18–19's CT-bias bullet; `data.md` the MULTIS shape models. All in `book-pass-numbers.md`, "From W5". Nothing re-measured or recomputed.
+- **Links and structure:** 0 broken internal links or anchors; every chapter in `SUMMARY.md`; every Next line matches; two Next lines gained links. W1's chapters still to be placed.
+- **Glossary:** 79 terms added, about 25 duplicates merged, homonyms qualified; first-use explanations in six chapters.
+- **Sources:** no missing ids; `shoap2024` raised to full (carpus rounds 3 and 4); partial reads registered as "abstract" with their sections in the notes, left as the convention; `featherstone-2008` listed. Credits cover every CC BY data set used; the MULTIS line names the shape models.
+- **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
+- **Checks:** `sources.py check` 2,265 ok; `mdbook build book` built. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
