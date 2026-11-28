@@ -56,19 +56,19 @@ The remedy is to mark the boundary of each patch. Its edges are **feature edges*
 
 ## A worked example
 
-Rebuild the long head of the biceps with a target edge of 4 mm. Its surface has an area of 169.0 cm², or 16,905 mm².
+Rebuild the long head of the biceps with a target edge of 4 mm. Its surface has an area of 168.6 cm², or 16,860 mm².
 
 | Quantity | Calculation | Result |
 |---|---|---|
 | Area of one equilateral triangle of side 4 mm | $\tfrac{\sqrt3}{4} \times 4^2$ | 6.93 mm² |
-| Triangles needed | $16{,}905 \div 6.93$ | about 2,440 |
+| Triangles needed | $16{,}860 \div 6.93$ | about 2,430 |
 | An edge is split above | $\tfrac43 \times 4$ | 5.33 mm |
 | An edge is collapsed below | $\tfrac45 \times 4$ | 3.2 mm |
-| Depth a ball of radius 40 mm can sink between points 48.3 mm apart | $40 - \sqrt{40^2 - 24.15^2}$ | 8.1 mm |
-| The same between points 6.4 mm apart | $40 - \sqrt{40^2 - 3.19^2}$ | 0.13 mm |
+| Depth a ball of radius 40 mm can sink between points 48.2 mm apart | $40 - \sqrt{40^2 - 24.1^2}$ | 8.1 mm |
+| The same between points 9.0 mm apart | $40 - \sqrt{40^2 - 4.52^2}$ | 0.26 mm |
 | Sag of a 4 mm chord across the widest part of the belly, radius 13.6 mm | $4^2 \div (8 \times 13.6)$ | 0.15 mm |
 
-The 13.6 mm is the radius of a circle of the same area as the belly's largest cross-section, 578 mm² (measured on the surface, square to the line from origin to insertion). After five iterations the laboratory's surface has 2,344 triangles, within 4 % of the count, its longest edge is 6.4 mm, so a ball of the size of the last chapter's can no longer hide between two of its points, and the whole surface would have to move out by 0.148 mm to give back the volume it lost: almost exactly the sag of a 4 mm chord across the belly.
+The 13.6 mm is the radius of a circle of the same area as the belly's largest cross-section, 578 mm² (measured on the surface, square to the line from origin to insertion). After five iterations the laboratory's surface has 2,320 triangles, within 5 % of the count, its longest edge is 9.0 mm, on the loop round an attachment, so a ball of the size of the last chapter's can sink no more than a quarter of a millimetre between two of its points, and the whole surface would have to move out by 0.148 mm to give back the volume it lost: almost exactly the sag of a 4 mm chord across the belly.
 
 ## Try it: even triangles on the long head of the biceps
 
@@ -76,11 +76,11 @@ The surface is drawn along its length, the shoulder end at the left. Triangles w
 
 <kenoma-lab name="remesh"></kenoma-lab>
 
-1. **Check the worked example.** With a target of 4 mm, five iterations and the attachments kept, the surface has 2,344 triangles and 1,172 corners. The median edge is 4.05 mm and the longest 6.38 mm. The median smallest angle is 51.7°, and only 1.7 % of the triangles have a smallest angle under 20°, where the atlas had 80.2 %. No part of either surface is more than 2.99 mm from the other. The volume has fallen by 3.3 %, and an offset of the whole surface by 0.148 mm would restore it.
-2. **One iteration at a time.** Set the iterations to 1. The first iteration splits far more than it collapses: 5,240 triangles, with a median edge of 3.07 mm and 24.0 % still under 20°. By the fifth the count has fallen to 2,344, and ten iterations change little more: 2,258 triangles and 1.68 % under 20°. The plot on the right shows the share of thin triangles falling iteration by iteration.
-3. **Predict, then check: let the attachments go.** Set the iterations back to 5 and choose "free to move". With the loops kept, the origin's patch lost 2.8 % of its area, the insertion's 11.5 % and the long patch on the humerus 4.5 %, all because their insides were rebuilt. What happens when the loops are free? The triangles get better, only 0.45 % under 20°, because the loops' short edges are no longer protected. But the insertion, a patch of 16.6 mm², no longer has a single triangle over it, the origin's patch loses 59 % and the patch on the humerus 17 %.
-4. **Coarser triangles.** Keep the attachments, and set the target to 8 mm. The surface has only 638 triangles, but it has lost 11.8 % of its volume and lies up to 7.0 mm from the atlas: the tendons at the two ends, a few millimetres across, cannot be drawn with triangles of 8 mm and are flattened.
-5. **Finer triangles.** Set the target to 3 mm. There are 4,176 triangles, the volume falls by only 1.9 % and the greatest distance is 1.69 mm, a little over half the 2.99 mm at 4 mm. The thin tendons at the two ends still ask for finer triangles than that, more than a laboratory can rebuild while you wait.
+1. **Check the worked example.** With a target of 4 mm, five iterations and the attachments kept, the surface has 2,320 triangles and 1,160 corners. The median edge is 4.07 mm and the longest 9.04 mm. The median smallest angle is 51.8°, and only 1.6 % of the triangles have a smallest angle under 20°, where the atlas had 80.3 %. No part of either surface is more than 2.70 mm from the other. The volume has fallen by 3.3 %, and an offset of the whole surface by 0.148 mm would restore it.
+2. **One iteration at a time.** Set the iterations to 1. The first iteration splits far more than it collapses: 5,210 triangles, with a median edge of 3.09 mm and 25.0 % still under 20°. By the fifth the count has fallen to 2,320, and ten iterations change little more: 2,242 triangles and 1.78 % under 20°. The plot on the right shows the share of thin triangles falling iteration by iteration.
+3. **Predict, then check: let the attachments go.** Set the iterations back to 5 and choose "free to move". With the loops kept, the origin's patch lost 2.8 % of its area, the insertion's 11.3 % and the long patch on the humerus 4.6 %, all because their insides were rebuilt. What happens when the loops are free? The triangles get better, only 0.32 % under 20°, because the loops' short edges are no longer protected. But the insertion, a patch of 16.6 mm², no longer has a single triangle over it, the origin's patch loses 59 % and the patch on the humerus 14 %.
+4. **Coarser triangles.** Keep the attachments, and set the target to 8 mm. The surface has only 650 triangles, but it has lost 11.1 % of its volume and lies up to 5.4 mm from the atlas: the tendons at the two ends, a few millimetres across, cannot be drawn with triangles of 8 mm and are flattened.
+5. **Finer triangles.** Set the target to 3 mm. There are 4,152 triangles, the volume falls by only 1.9 % and the greatest distance is 2.40 mm, a little less than the 2.70 mm at 4 mm. The thin tendons at the two ends still ask for finer triangles than that, more than a laboratory can rebuild while you wait.
 
 ## Check against measurement
 
@@ -100,6 +100,6 @@ There is nothing measured to compare a remeshed surface with but the atlas surfa
 - A surface of area $A$ needs about $A / (\tfrac{\sqrt3}{4} L^2)$ equilateral triangles of side $L$.
 - Isotropic remeshing repeats five passes: split edges longer than $\tfrac43 L$, collapse edges shorter than $\tfrac45 L$, flip edges towards valence six, smooth along the surface, and project back onto the original surface. Projecting keeps the shape to within the sag of the new triangles.
 - Attachments are kept by marking their boundaries as feature loops whose corners never move.
-- At 4 mm the long head of the biceps becomes 2,344 triangles, 1.7 % of them thin, within 2.99 mm of the atlas, with 3.3 % less volume.
+- At 4 mm the long head of the biceps becomes 2,320 triangles, 1.6 % of them thin, within 2.70 mm of the atlas, with 3.3 % less volume.
 
 **Next:** even triangles still meet a neighbour only at their points. [Surfaces that touch everywhere](surface-contact.md) tests the surface between them.

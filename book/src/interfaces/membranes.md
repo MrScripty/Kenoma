@@ -86,6 +86,12 @@ The ring is a sleeve of fascia in cross-section, pressed from inside. Its fibres
 5. **Release the pressure.** Set the pressure to 0. The sides carry no tension, a side can swing sideways for nothing, and again there is no shape. A sleeve that is not stretched is held in shape only by what it wraps.
 6. **Watch it fill.** Press **Play**: the pressure rises from zero and the ring grows. The plot shows the stretch round the sleeve against pressure for each fibre direction, with the children's resting pressures marked.
 
+## The arm's sleeve
+
+The tissue arm wraps its muscle bodies in a sleeve of this kind ([Stage 5: a muscle in three dimensions](../tissue/muscle-3d.md)). It is a body of its own: a membrane with nodes and triangles and no bricks (776 nodes over 587 cm² with its septa), round the upper arm from a third of the way down to just above the elbow, 0.60 mm thick in front and 0.80 mm behind, as ultrasound measured the arm's fascia ([Pirri et al. 2021](../appendix/sources.md#pirri2021)). Its law is the fabric's, with fibres of fascia lata, and its two septa are strips of the same sheet bound to the humerus. Each ring of the sleeve is built a little stretched round the limb, by 0.13 to 0.54 %, so that by the ring's law it holds a resting pressure of 8 mmHg, a value composed from measurements in which no adult arm's own fascia was tested.
+
+The muscles slide in the sleeve without friction, and the sleeve may lift off them where they fall away from it (the touching law of [Stuck, sliding, or free to part](interface-laws.md)). Where it was first held to them on both sides, it pulled them outward wherever it had been laid inward of its own outline. After the first balance it presses on the bodies with a mean of 0.2 to 6.8 mmHg, less than the 8 mmHg it was built for: the bodies give way under it, and in the grooves between them it lifts off. At the end of the arm's 2 kg curl, with the flexors working, it presses on biceps and brachialis with 23 to 44 mmHg on average, the order measured inside biceps holding a tenth to a fifth of its greatest effort, 30 to 42 mmHg ([Vedsted et al. 2006, abstract](../appendix/sources.md#vedsted2006)), though the two are not the same quantity; and the muscles in front of the humerus have slid up to 7 cm inside it.
+
 ## Check against measurement
 
 No adult resting pressure, no prestrain and no tensile test of the arm's fascia or septa has been read for this book. The sleeve's numbers here rest on fascia of the thigh, on ultrasound thickness of the forearm's fascia and on pressures measured in children. What can be checked is the law itself: the ring of the laboratory meets the polygon form of Laplace's law to rounding, and its sheet thins exactly as $1/(\lambda_1\lambda_2)$.
@@ -96,7 +102,7 @@ No adult resting pressure, no prestrain and no tensile test of the arm's fascia 
 - **The shape of the fibres' curve, and coupling between them.** The fibres here are straight from the start, and the two families do not affect each other. Fitting a fabric to tests in which it is pulled two ways at once is in [Fabrics: two families of fibres](fabrics.md).
 - **The body inside.** The pressure here is given. In the arm it comes from muscles that swell as they shorten and press on the sleeve and on each other.
 - **How the sleeve meets the muscles.** Muscles slide on the deep face of the fascia, and some forearm muscles arise from it. The laws for stuck and sliding surfaces are in [Stuck, sliding, or free to part](interface-laws.md).
-- **The arm's sheets in the simulator.** The tissue arm has no membrane: its fascia, septa and aponeuroses are not built as sheets. The joint capsule of the elbow is the one sheet it has, built from bricks: [Fabrics: two families of fibres](fabrics.md).
+- **The arm's other sheets.** The forearm's fascia and the bicipital aponeurosis are built as an option and are not the default; the aponeuroses inside the muscles are not built as sheets, and the joint capsule of the elbow is built from bricks: [Fabrics: two families of fibres](fabrics.md).
 
 ## Summary
 

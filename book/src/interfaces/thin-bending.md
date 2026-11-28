@@ -92,7 +92,7 @@ The fascia is 0.7 mm thick and the arm's cells are 8 mm, a brick 11 times as lon
 - **The sheet's own law.** The laboratory's sheet is rubber, to make the bricks' fault plain. The fascia's fibres make it far stiffer along them than across, and stiffer in tension than in bending: [Fabrics: two families of fibres](fabrics.md).
 - **Large bends.** The deflections here are small. A fold of fascia a few millimetres long is a large bend, and needs the hinge's full angle, not its small-angle form.
 - **Contact between the sheet and the muscle.** A sheet is useful only when it presses on what it wraps: [Surfaces that touch everywhere](surface-contact.md).
-- **A shell or membrane in the simulator's arm as built.** The arm's one sheet, the elbow capsule, is made of bricks two through the thickness. Embedded membranes, sheets whose corners are points inside the cubes of a muscle, exist for the brachialis aponeurosis and the brachial fascia, as the options measured above; neither is part of the arm as built.
+- **A shell in the simulator's arm as built.** The arm's fascia is a membrane, with no bending at all ([Sheets that only pull](membranes.md)); its elbow capsule is made of bricks two through the thickness. Embedded membranes, sheets whose corners are points inside the cubes of a muscle, exist for the brachialis aponeurosis as an option.
 
 ## Summary
 

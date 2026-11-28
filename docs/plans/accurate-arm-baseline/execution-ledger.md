@@ -2740,6 +2740,21 @@ Branch `worktree-agent-afa62e4d5576c2432`, from `feature/accurate-arm-baseline` 
 - **Checks:** see the report, section 7.
 - **Book items:** `book-pass-numbers.md`, "From joint round 19". Roadmap: joint round 19 note.
 
+## 2026-11-28 — Book pass: the chapters brought up to the merged model
+
+Lane: the book pass (lead with one helper for the line-model muscle chapters). From `f532fc30`, merged forward five times as the other lanes landed (final merge `32d4e8f1`, joint round 19). Report: `reports/book-pass-2026-11-28.md`.
+
+- **Rule:** every quoted number re-measured on the model (lab readouts, the arm tests' prints, the committed recording); chapter-number tests re-pinned with the old values in comments; no measurement comparison loosened.
+- **Chapters re-measured:** `joints/real-elbow.md` (whole), `balance.md`, `what-a-joint-is.md`, `ligaments-3d.md`; `arm/carpus.md`, `grasp.md`, `bone-bending.md`, `limits.md` (re-dated), `whole-arm-3d.md`; `interfaces/remeshing.md`; `solving/line-and-tissue.md`, `inertia.md`, `trust.md`, `coupling.md`; `tissue/attachment.md`, `equilibrium.md`; helper: `arm/anatomy.md`, `scaling.md`, `shoulder-girdle.md`, `muscle/whole-arm-1d.md`, `activation.md`, `retinacula.md`, `moment-arms.md`.
+- **Method text carried:** the lever rule and the seated elbow's like-for-like rigs (forearm load paths, the ring counted once, a flat fit, the DRUJ's cartilage and the CT space, the olecranon's stop, hyperextension with and without passive muscle); the ulna and carpus seated together; the enthesis binding; the fascia sleeve and the touching law; P19's halved moves and tangent start; thin bodies; the forearm share rule, measured shares, footprints, the head-and-neck wrap, the glenohumeral comparison (helper).
+- **Written:** `tissue/muscle-3d.md` (Stage 5; its "Try it" is the desktop replay, no browser lab). `accuracy/convergence.md` gains "Thinner than a cube"; `interfaces/membranes.md` "The arm's sleeve".
+- **The 2 kg tissue curl:** re-run on the merge with `c263d35b` (8,674 s at 45 W, load 15–37): MET, 110.1°, 0.09° off, stray 1.13°; tissue 5.65 against its stand-ins' 21.93 N·m; R26b came after and was not re-run.
+- **Registered:** `aronis2025`, `macdonell2005`, `saul2015strength` (`reference/sources/book-pass-2026-11-28.toml`). Corrected: `cappelletti2022` (article DOI, read in full by R18b). Report corrected: `vessels-round3.md` (2.42 mm, 3.3 %, 9.4 %, dated note).
+- **Lab code:** `joint-levers`'s phone chart rescaled for BR's 77 mm peak.
+- **Book-pass items:** a dated Done note for every section of `book-pass-numbers.md`; not done, with reasons: P19's counts, tissue round 19's tendon line and pair laws, the staged hand, the optional R26b boxes, Stage 5's lab, the curl after R26b.
+- **Roadmap:** chapter column for bone, girdle and carpus, Stage 5, the hand, retinacula, the forearm joints and fascia.
+- **Checks:** workspace (measure, final merge, stopped at the last desktop test for the wind-down) 1,420 passed, 12 failed (all comparisons with measurement or with the line model; no chapter-number test), 117 ignored; clippy clean (`biomech_labs`, `biomech_arm`); `arm_builder --check` ok; `sources.py check` 2,241 ok; book built and labcheck 112/0 before the last two merges, not re-run after; proofs not touched. Details in the report, section 5.
+
 ## 2026-11-28 — Carpus round 4: ECU over the distal ulna and the carpus
 
 Branch `worktree-agent-a4a15aecedd1337c4`, from `4ccca0cb` (R26b), merged forward to `a379fbce` (R28a) and `969ffc55` (joint round 19: no carpus re-seat adopted; the builder check and the forearm suites re-run unchanged). Report: `reports/carpus-round4.md`. One helper read the literature (told not to fork; it did not). CPU at 45 W, machine load 16–31.
