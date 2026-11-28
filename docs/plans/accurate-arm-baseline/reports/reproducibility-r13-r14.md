@@ -105,8 +105,9 @@ R14k sliver share 0.25 (0.245, so the range is 24–57 %); R14l 12.2° (12.1), 0
   over 20–100 s and G∞ = 0.45 kPa.
 - **R14d** T4's relaxation (4.5, 9.1, 10.2 %) reproduces with times counted from the ramp's start;
   "7 times too lossy" assumes a 5 ms rise is about 100 Hz.
-- **R14h**'s fibre tangents (78, 1,560 MPa) reproduce to 1–2 % as dσ/dλ of the Cauchy fibre stress;
-  the report does not define the tangent.
+- **R14h**'s fibre tangents (printed 78, 1,560 MPa) reproduce to 1–2 % as dσ/dλ of the Cauchy fibre stress;
+  the report did not define the tangent. R25b corrected them to 76 and 1,532 MPa (dσ/dλ with the
+  default k₁ 0.13 MPa, found by R25a), and R14e's squeeze-film 18 N to 17.45 N.
 - **R14i**'s geometric mean 2.7 × 10⁶ Pa/m uses the low ends of both ranges; the ranges' centres
   give 3.3 × 10⁶.
 - **R14j**'s bulk-mode ζ (0.009, 0.09) reproduces as (4/3)ηω/(2(κ + 4μ/3)).

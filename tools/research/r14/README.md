@@ -299,8 +299,9 @@ byte; the live `TestingNotes.txt` had the same hash on 2026-11-17):
 Mismatches: Green strain −0.49 is a stretch of 0.14, so the anterior skin's range is 0.14–0.57
 (the CSV row says so; the text says 0.45–0.57). The wrinkle wavelength's printed formula has the
 moduli inverted: the printed 9–50 mm come from λ = 2πh(E_s/3E_f)^⅓. The 22 → 70 y thinning is
-0.15 mm with the unrounded coefficient (printed 0.14). The fibre tangents 78 and 1,560 MPa are
-reproduced to 1–2 % as dσ/dλ of the Cauchy fibre stress; the report does not define the tangent.
+0.15 mm with the unrounded coefficient (printed 0.14). The fibre tangents (printed 78 and 1,560 MPa) are
+reproduced to 1–2 % as dσ/dλ of the Cauchy fibre stress; R25b corrected them in R14h to 76 and
+1,532 MPa (the default k₁ 0.13 MPa), and R14e's squeeze-film 18 N to 17.45 N (`r14e_arithmetic.py`).
 
 ## R14j: integrator and contact numerics (`reports/r14j-integrator-contact-numerics.md`)
 
