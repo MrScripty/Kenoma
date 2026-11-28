@@ -484,6 +484,47 @@ pub fn write(
         );
     }
 
+    // Tissue round 18: the vessels displacing the muscles.
+    if !volume.log.displaced.is_empty() || !volume.log.displace_kept_tendon.is_empty() {
+        let total: usize = volume.log.displaced.values().sum();
+        let kept: usize = volume.log.displace_kept_tendon.values().sum();
+        let _ = writeln!(
+            r,
+            "\n## Tissue round 18: the bundles displace the muscles the atlas draws over them\n\nThe bundles named by an around-bundles rule's `displace` take the muscle voxels within their tube (radius and sheath), where the bundle's centreline runs inside the deep fascia, in the rule's levels: {:.2} cm³ in all, besides the {:.2} cm³ they keep of the space no body claims. Tendon voxels left as tendon: {:.2} cm³. The members of the share groups grow their volume back elsewhere (above). By bundle and muscle (cm³):\n\n| bundle | muscle | displaced | tendon left |\n|---|---|---|---|",
+            total as f64 * voxel_cm3,
+            volume.log.bundle_empty_voxels as f64 * voxel_cm3,
+            kept as f64 * voxel_cm3,
+        );
+        let mut keys: Vec<&(String, u8)> = volume
+            .log
+            .displaced
+            .keys()
+            .chain(volume.log.displace_kept_tendon.keys())
+            .collect();
+        keys.sort();
+        keys.dedup();
+        for key in keys {
+            let moved = volume.log.displaced.get(key).copied().unwrap_or(0);
+            let left = volume
+                .log
+                .displace_kept_tendon
+                .get(key)
+                .copied()
+                .unwrap_or(0);
+            if (moved + left) as f64 * voxel_cm3 < 0.005 {
+                continue;
+            }
+            let _ = writeln!(
+                r,
+                "| {} | {} | {:.2} | {:.2} |",
+                key.0,
+                name_of(key.1),
+                moved as f64 * voxel_cm3,
+                left as f64 * voxel_cm3
+            );
+        }
+    }
+
     // Composite.
     if !volume.log.composite.is_empty() {
         r.push_str("\n## Composite build\n\n| muscles | atlas largest section (cm²) | target (cm²) | linear scale across |\n|---|---|---|---|\n");
@@ -500,10 +541,10 @@ pub fn write(
     // Growth.
     let _ = writeln!(
         r,
-        "\n## The space between the muscles\n\nThe envelope of the deep fascia holds {:.1} cm³. In the levels of the grow-to-budget rule, section by section: the space inside the envelope, the space no body claims (the atlas's gap), the filler left, its share of the inside, and how far the muscles grew into the gap (the geodesic distance from the nearest muscle up to which the gap became muscle, smoothed over ±5 mm along the arm; 0 where the gap was already within the budget). Every 10th layer, and the R14f levels:\n",
+        "\n## The space between the muscles\n\nThe envelope of the deep fascia holds {:.1} cm³. In the levels of the grow-to-budget rule, section by section: the space inside the envelope, the space no body claims (the atlas's gap), the filler left, its share of the inside, and how far the muscles grew into the gap (the geodesic distance from the nearest muscle up to which the gap became muscle, smoothed over ±5 mm along the arm; 0 where the gap was already within the budget), the neurovascular bundles' filler, which counts toward the budget, and the share of both. Every 10th layer, and the R14f levels:\n",
         volume.log.envelope_voxels as f64 * voxel_cm3
     );
-    r.push_str("| z (mm) | level | inside (cm²) | gap (cm²) | filler left (cm²) | share | grown up to (mm) |\n|---|---|---|---|---|---|---|\n");
+    r.push_str("| z (mm) | level | inside (cm²) | gap (cm²) | filler left (cm²) | share | grown up to (mm) | bundles (cm²) | filler + bundles share |\n|---|---|---|---|---|---|---|---|---|\n");
     let step = (10.0 / grid.h).round().max(1.0) as usize;
     for (i, g) in volume.log.growth.iter().enumerate() {
         let near_level = R14F_LEVELS.iter().any(|&z| (z - g.z).abs() < 0.5 * grid.h);
@@ -512,7 +553,7 @@ pub fn write(
         }
         let _ = writeln!(
             r,
-            "| {:.1} | {:.2} | {:.1} | {:.2} | {:.2} | {:.1} % | {} |",
+            "| {:.1} | {:.2} | {:.1} | {:.2} | {:.2} | {:.1} % | {} | {:.2} | {:.1} % |",
             g.z,
             volume.levels.level(g.z),
             g.inside * 1e-2,
@@ -523,7 +564,9 @@ pub fn write(
                 format!("{:.1}", g.reach)
             } else {
                 "all".into()
-            }
+            },
+            g.bundles * 1e-2,
+            100.0 * (g.filler + g.bundles) / g.inside.max(1e-9),
         );
     }
 

@@ -19,6 +19,11 @@
 //!   (R18a's AnatomicMaps annotations, ordered by height,
 //!   `tools/meshes/nerve_paths_from_annotations.py`), each a round nerve of
 //!   its measured cross-sectional area in the upper arm or the forearm.
+//!
+//! Tissue round 18: with a rule's `displace`, the chosen bundles (the
+//! vessels, whose geometry R18b checked against measurement) also take the
+//! muscle voxels the atlas draws over them ([`displacing`], [`which`]), so
+//! that a vessel's measured channel wins over the atlas's muscle surface.
 
 use std::path::Path;
 
@@ -39,6 +44,11 @@ pub struct Bundle {
     pub name: String,
     pub points: Vec<[f64; 3]>,
     pub radii: Vec<f64>,
+    /// A vessel (from the repaired centrelines) rather than a nerve.
+    pub vessel: bool,
+    /// Whether it may displace muscle under its rule's `displace` (tissue
+    /// round 18; `displaces` in the rules, true unless set false).
+    pub displaces: bool,
 }
 
 fn number(value: &serde_json::Value, what: &str) -> Result<f64, VolumeError> {
@@ -124,6 +134,8 @@ pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle
                     name: bundle.name.clone(),
                     points,
                     radii,
+                    vessel: true,
+                    displaces: bundle.displaces.unwrap_or(true),
                 });
             }
             (None, Some(key)) => {
@@ -160,6 +172,8 @@ pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle
                     name: bundle.name.clone(),
                     points,
                     radii,
+                    vessel: false,
+                    displaces: bundle.displaces.unwrap_or(true),
                 });
             }
             _ => {
@@ -181,9 +195,96 @@ fn distance(a: &[f64; 3], b: &[f64; 3]) -> f64 {
 /// `sheath` (mm) of its polyline (the radius taken linearly between the
 /// points of a segment).
 pub fn mask(grid: &Grid, bundles: &[Bundle], sheath: f64) -> Vec<bool> {
-    let mut inside = vec![false; grid.len()];
+    which(grid, bundles, sheath)
+        .into_iter()
+        .map(|b| b != 0)
+        .collect()
+}
+
+/// The parts of `bundle` whose centreline points satisfy `keep`, each a run
+/// of consecutive points (tissue round 18: the stretches of a vessel that
+/// run inside the deep fascia, so that a vein drawn in the subcutaneous fat
+/// never displaces the muscle under it).
+pub fn runs(bundle: &Bundle, keep: impl Fn(&[f64; 3]) -> bool) -> Vec<Bundle> {
+    let mut out = Vec::new();
+    let mut current: Option<Bundle> = None;
+    for (p, r) in bundle.points.iter().zip(&bundle.radii) {
+        if keep(p) {
+            let run = current.get_or_insert_with(|| Bundle {
+                name: bundle.name.clone(),
+                points: Vec::new(),
+                radii: Vec::new(),
+                vessel: bundle.vessel,
+                displaces: bundle.displaces,
+            });
+            run.points.push(*p);
+            run.radii.push(*r);
+        } else if let Some(run) = current.take() {
+            out.push(run);
+        }
+    }
+    out.extend(current);
+    out
+}
+
+/// The bundles of `all` that displace muscle under `choice`.
+pub fn displacing(all: &[Bundle], choice: crate::rules::Displacing) -> Vec<&Bundle> {
+    use crate::rules::Displacing;
+    all.iter()
+        .filter(|b| b.displaces)
+        .filter(|b| match choice {
+            Displacing::None => false,
+            Displacing::Vessels => b.vessel,
+            Displacing::All => true,
+        })
+        .collect()
+}
+
+/// What [`displace`] did: each voxel it moved, with the number of the
+/// bundle (counted from 1, as [`which`] gives it) and the label it took the
+/// voxel from; and per (bundle number, label) the tendon voxels it left.
+#[derive(Debug, Default, PartialEq)]
+pub struct Displaced {
+    pub moved: Vec<(usize, u8, u8)>,
+    pub kept_tendon: std::collections::BTreeMap<(u8, u8), usize>,
+}
+
+/// Tissue round 18: gives label `to` every voxel inside a bundle's tube
+/// (`which`, from [`which`]) whose current label `open` accepts (a muscle,
+/// in the rule's levels), except, with `keep_tendons`, the voxels the
+/// tendon rule made tendon (`thin`).
+pub fn displace(
+    labels: &mut [u8],
+    thin: &mut [bool],
+    which: &[u8],
+    open: impl Fn(usize, u8) -> bool,
+    keep_tendons: bool,
+    to: u8,
+) -> Displaced {
+    let mut out = Displaced::default();
+    for (at, &number) in which.iter().enumerate() {
+        if number == 0 || !open(at, labels[at]) {
+            continue;
+        }
+        if keep_tendons && thin[at] {
+            *out.kept_tendon.entry((number, labels[at])).or_default() += 1;
+            continue;
+        }
+        out.moved.push((at, number, labels[at]));
+        labels[at] = to;
+        thin[at] = false;
+    }
+    out
+}
+
+/// As [`mask`], with each voxel given the number of the first bundle of
+/// `bundles` (counted from 1) whose tube holds it, 0 for none (at most 255
+/// bundles).
+pub fn which(grid: &Grid, bundles: &[Bundle], sheath: f64) -> Vec<u8> {
+    let mut inside = vec![0u8; grid.len()];
     let h = grid.h;
-    for bundle in bundles {
+    for (number, bundle) in bundles.iter().enumerate() {
+        let number = u8::try_from(number + 1).unwrap_or(u8::MAX);
         for (i, pair) in bundle.points.windows(2).enumerate() {
             let [a, b] = [pair[0], pair[1]];
             let (ra, rb) = (bundle.radii[i] + sheath, bundle.radii[i + 1] + sheath);
@@ -215,8 +316,9 @@ pub fn mask(grid: &Grid, bundles: &[Bundle], sheath: f64) -> Vec<bool> {
                             0.0
                         };
                         let near = [a[0] + t * d[0], a[1] + t * d[1], a[2] + t * d[2]];
-                        if distance(&p, &near) <= ra + t * (rb - ra) {
-                            inside[grid.index(i, j, k)] = true;
+                        let at = grid.index(i, j, k);
+                        if inside[at] == 0 && distance(&p, &near) <= ra + t * (rb - ra) {
+                            inside[at] = number;
                         }
                     }
                 }
@@ -241,6 +343,8 @@ mod tests {
             name: "straight".into(),
             points: vec![[10.5, 10.5, 2.0], [10.5, 10.5, 17.0]],
             radii: vec![2.0, 2.0],
+            vessel: true,
+            displaces: true,
         };
         let kept = mask(&grid, &[bundle], 0.5);
         // At mid-height: the voxel centres within 2.5 mm of the axis.
@@ -257,5 +361,71 @@ mod tests {
         assert!(count > 12 && count < 30, "{count} voxels across");
         // Nothing beyond the ends' reach.
         assert!(!kept[grid.index(10, 10, 20)]);
+    }
+
+    #[test]
+    fn a_vessel_displaces_muscle_but_not_tendon_bone_or_its_stretch_outside() {
+        // Labels: 1 a muscle filling x < 10, 2 a bone filling x >= 14, 0
+        // the gap between; a vessel along y at x = 11.5, radius 3, from
+        // z = 2 to 17, whose last stretch (z > 12) runs outside.
+        let grid = Grid {
+            origin: [0.0, 0.0, 0.0],
+            h: 1.0,
+            n: [21, 21, 21],
+        };
+        let mut labels: Vec<u8> = (0..grid.len())
+            .map(|at| match grid.ijk(at)[0] {
+                0..=9 => 1,
+                10..=13 => 0,
+                _ => 2,
+            })
+            .collect();
+        // One tendon voxel of the muscle inside the tube.
+        let tendon = grid.index(9, 10, 5);
+        let mut thin = vec![false; grid.len()];
+        thin[tendon] = true;
+        let vessel = Bundle {
+            name: "artery".into(),
+            points: (2..=17).map(|z| [11.5, 10.5, f64::from(z)]).collect(),
+            radii: vec![3.0; 16],
+            vessel: true,
+            displaces: true,
+        };
+        let nerve = Bundle {
+            vessel: false,
+            name: "nerve".into(),
+            ..vessel.clone()
+        };
+        let all = [vessel, nerve];
+        let chosen: Vec<Bundle> = displacing(&all, crate::rules::Displacing::Vessels)
+            .into_iter()
+            .flat_map(|b| runs(b, |p| p[2] <= 12.0))
+            .collect();
+        assert_eq!(chosen.len(), 1);
+        assert_eq!(chosen[0].name, "artery");
+        let which = which(&grid, &chosen, 0.0);
+        let before = labels.clone();
+        let done = displace(&mut labels, &mut thin, &which, |_, l| l == 1, true, 9);
+        assert_eq!(done.kept_tendon.get(&(1, 1)), Some(&1));
+        assert_eq!(labels[tendon], 1);
+        for at in 0..grid.len() {
+            let p = grid.centre(grid.ijk(at));
+            // Within 3 mm of the stretch inside, z 2 to 12 (round ends).
+            let near = [11.5, 10.5, p[2].clamp(2.0, 12.0)];
+            let in_tube = distance(&p, &near) <= 3.0;
+            let expected = if before[at] == 1 && in_tube && at != tendon {
+                9
+            } else {
+                before[at]
+            };
+            assert_eq!(labels[at], expected, "at {:?}", grid.ijk(at));
+        }
+        assert!(!done.moved.is_empty());
+        assert!(done
+            .moved
+            .iter()
+            .all(|&(_, number, from)| number == 1 && from == 1));
+        // Off: nothing is chosen.
+        assert!(displacing(&all, crate::rules::Displacing::None).is_empty());
     }
 }

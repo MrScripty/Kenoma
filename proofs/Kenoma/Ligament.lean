@@ -258,6 +258,59 @@ theorem energy_antiderivative {l0 toe : ℝ} (k : ℝ) (hl0 : 0 < l0) (ht : 0 < 
       exact div_nonpos_of_nonpos_of_nonneg (by linarith) hl0.le
     simp [energy, strainEnergy, this]
 
+/-- **The forearm's tension-only rods pull, never push, at their measured
+stiffness, and their energy accounts for their force.** The membrane's two
+rods and the radius's distal restraints are built as
+`LigamentLaw::from_linear_stiffness(l₀, k, 0.5 e / l₀)`: a stiffness `k` in
+newtons per metre (the parameter `k l₀`) and a toe that ends at the
+elongation `e` (1 mm for the membrane's band; `2 ε l₀` for a restraint whose
+toe parameter is `ε`). Then, for `l₀ > 0`, `k ≥ 0` and `e > 0`: (i) the rod's
+force is never negative; (ii) it is zero at and below its zero-load length,
+so the rod never pushes the bones apart; (iii) beyond the toe it is the
+straight line `k (l − l₀ − e/2)` with slope exactly `k`, the measured
+stiffness; (iv) along any motion that changes its length at the rate `v`,
+its stored energy changes at the rate `force × v`, so the generalised force
+the rod puts on the joints is minus the gradient of the energy it reports.
+Rust items: `ligament::LigamentLaw::from_linear_stiffness`,
+`ligament::LigamentLaw::state`, the rods of `real_elbow` built from
+`forearm_paths::MEMBRANE_STIFFNESS`, `MEMBRANE_TOE` and `RESTRAINTS`.
+Chapter: "Ligaments: passive ties". -/
+theorem linear_stiffness_rod {l0 kN toe : ℝ} (hl0 : 0 < l0) (hk : 0 ≤ kN) (ht : 0 < toe) :
+    (∀ L, 0 ≤ force l0 (kN * l0) (0.5 * toe / l0) L) ∧
+      (∀ L, L ≤ l0 → force l0 (kN * l0) (0.5 * toe / l0) L = 0) ∧
+      (∀ L, l0 + toe < L →
+        force l0 (kN * l0) (0.5 * toe / l0) L = kN * (L - l0 - toe / 2) ∧
+          stiffness l0 (kN * l0) (0.5 * toe / l0) L = kN) ∧
+      (∀ (len : ℝ → ℝ) (v θ : ℝ), HasDerivAt len v θ →
+        HasDerivAt (fun τ => energy l0 (kN * l0) (0.5 * toe / l0) (len τ))
+          (force l0 (kN * l0) (0.5 * toe / l0) (len θ) * v) θ) := by
+  have hk' : 0 ≤ kN * l0 := mul_nonneg hk hl0.le
+  have ht' : 0 < 0.5 * toe / l0 := by positivity
+  refine ⟨(force_nonneg_and_monotone hl0 hk' ht').1, ?_, ?_, ?_⟩
+  · intro L hL
+    have : strain l0 L ≤ 0 := by
+      unfold strain
+      exact div_nonpos_of_nonpos_of_nonneg (by linarith) hl0.le
+    simp [force, strainForce, this]
+  · intro L hL
+    have hpos : ¬ strain l0 L ≤ 0 := by
+      unfold strain
+      exact not_le.mpr (div_pos (by linarith) hl0)
+    have hlin : ¬ strain l0 L ≤ 2 * (0.5 * toe / l0) := by
+      unfold strain
+      rw [not_le, show 2 * (0.5 * toe / l0) = toe / l0 by ring]
+      exact div_lt_div_of_pos_right (by linarith) hl0
+    constructor
+    · simp only [force, strainForce, hpos, hlin, if_false]
+      unfold strain
+      field_simp
+      ring
+    · simp only [stiffness, strainSlope, hpos, hlin, if_false]
+      field_simp
+  · intro len v θ hlen
+    have h := ((energy_antiderivative (kN * l0) hl0 ht').1 (len θ)).comp θ hlen
+    simpa using h
+
 end
 
 end Kenoma.Ligament

@@ -1380,6 +1380,16 @@ licence = "CC BY-NC-SA 3.0"
 licence_class = "non-commercial"
 notes = "Read in full except image tables (Table 1 sex counts). 200 healthy Chinese volunteers 18-75 y, 10 MHz. Taken: radial-nerve CSA 4 cm above the lateral epicondyle and mid-humerus, by sex; correlations with height and weight."
 
+[bae2021]
+citation = "Bae DW, An JY (2021). Cross-sectional area reference values for high-resolution ultrasonography of the upper extremity nerves in healthy Asian adults. Medicine (Baltimore) 100(18):e25812."
+doi = "10.1097/md.0000000000025812"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8104199/fullTextXML"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY-NC 4.0 (printed on the article: Creative Commons Attribution-Non Commercial License 4.0; Europe PMC agrees; read 2026-11-19)"
+licence_class = "non-commercial"
+notes = "Read in full by tissue round 18 (methods, results, Tables 1 and 3, discussion, limitations); R14f had read the methods and Table 3. 107 healthy Korean adults (mean 46.2 y, 24-75; 56 women), screened by nerve conduction studies; one neurologist, Siemens ACUSON S2000, 6-18 MHz linear probe, dominant side only. Taken: musculocutaneous nerve CSA at the axilla (distal to it, supine, shoulder abducted 90 deg), Table 3: under 40 y (n 40) 3.78 (1.25), 40-59 y 3.9 (1.43), 60 y and over 3.74 (1.13) mm2, no age effect (P .96); men (n 51) 4.18 (1.35), women (n 56) 3.48 (1.13), P .004. The volume rules use it for the nerve's channel (models/arm/volume/volume-rules.toml). Limits stated by the authors: one side, one examiner and one machine, no reliability study, all Korean."
+
 [theeuwes2017]
 citation = "Theeuwes HP, van der Ende B, Potters JW, Kerver AJ, Bessems JHJM, Kleinrensink GJ (2017). The course of the radial nerve in the distal humerus: a novel, anatomy based, radiographic assessment. PLoS ONE 12(10):e0186890."
 doi = "10.1371/journal.pone.0186890"

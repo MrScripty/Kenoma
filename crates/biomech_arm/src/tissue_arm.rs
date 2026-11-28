@@ -302,6 +302,14 @@ pub struct BodySettings {
     /// With [`Self::bind_reach`], whether it applies to every insertion on
     /// bone, marked or not (a measurement's choice; off by default).
     pub bind_reach_everywhere: bool,
+    /// Tissue round 18: the deep fascia, the septa and the bicipital
+    /// aponeurosis as membranes on nodes of their own
+    /// ([`crate::tissue_fascia`]), built only when every body of the
+    /// definition is. [`crate::tissue_fascia::DEFAULT_PARTS`] in
+    /// [`Self::with_spacing`]: the brachial sleeve and the septa (tissue
+    /// round 18's 2 kg curls with them met: 0.08° and 0.06° off at the end);
+    /// none builds the bodies as before.
+    pub fascia: crate::tissue_fascia::FasciaParts,
 }
 
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
@@ -331,6 +339,7 @@ impl BodySettings {
             bind_by_area: None,
             bind_reach: Some(ENTHESIS_REACH),
             bind_reach_everywhere: false,
+            fascia: crate::tissue_fascia::DEFAULT_PARTS,
         }
     }
 }
@@ -1667,6 +1676,8 @@ pub struct TissueArm {
     /// Pairs of bodies kept out of each other.
     pub pairs: Vec<(usize, usize)>,
     pub settings: BodySettings,
+    /// The fascia's membranes, when [`BodySettings::fascia`] builds any.
+    pub fascia: crate::tissue_fascia::FasciaFacts,
 }
 
 /// What is kept of a body once it is part of a [`TissueArm`].
@@ -1991,6 +2002,23 @@ impl TissueArm {
                 }
             }
         }
+        // Tissue round 18: the fascia's sleeve presses the arm's bodies
+        // together, so pairs that lie more than a cube apart in the atlas
+        // pose can meet (the short head of biceps went 4.5-5.3 mm into the
+        // triceps's medial head, 10.4 mm apart as built). With the fascia,
+        // every pair of the whole arm's bodies is kept apart.
+        if settings.fascia.any()
+            && chosen.len() == tissue.muscles.len()
+            && contact.muscles == MuscleContact::Near
+        {
+            for a in 0..built.len() {
+                for b in a + 1..built.len() {
+                    if !pairs.contains(&(a, b)) {
+                        pairs.push((a, b));
+                    }
+                }
+            }
+        }
 
         let mut obstacles = Vec::new();
         let mut obstacle_names = Vec::new();
@@ -2155,6 +2183,10 @@ impl TissueArm {
         }
         let penalty =
             ContactSettings::for_pressure(solve.contact_pressure, settings.spacing).stiffness;
+        let bones = &tissue.bones;
+        // The fascia wraps the whole arm: it is built only when every body
+        // of the definition is (a measurement of some bodies alone has none).
+        let whole_arm = chosen.len() == tissue.muscles.len();
         let mut tissue = CoupledTissue::new(
             bodies,
             obstacles,
@@ -2191,12 +2223,38 @@ impl TissueArm {
                 tissue.add_sheet(index, sheet)?;
             }
         }
+        let fascia = if settings.fascia.any() && whole_arm {
+            let carriers = infos
+                .iter()
+                .enumerate()
+                .filter_map(|(index, info)| {
+                    TriangleMesh::new(tissue.surface_positions(index), info.triangles.clone())
+                        .ok()
+                        .map(|mesh| crate::tissue_fascia::Carrier {
+                            index,
+                            name: info.name.as_str(),
+                            mesh,
+                        })
+                })
+                .collect::<Vec<_>>();
+            crate::tissue_fascia::add_fascia(
+                &mut tissue,
+                arm,
+                bones,
+                &carriers,
+                settings.fascia,
+                settings.spacing,
+            )?
+        } else {
+            crate::tissue_fascia::FasciaFacts::default()
+        };
         Ok(Self {
             tissue,
             bodies: infos,
             obstacles: obstacle_names,
             pairs,
             settings: *settings,
+            fascia,
         })
     }
 
@@ -2294,7 +2352,13 @@ impl TissueArm {
 
     /// One activation per body, in the tissue's form.
     pub fn activations(&self, per_body: &[f64]) -> Vec<Vec<f64>> {
-        per_body.iter().map(|&value| vec![value]).collect()
+        // The fascia's membranes (tissue round 18) come after the bodies
+        // and have no bricks: an empty list each.
+        per_body
+            .iter()
+            .map(|&value| vec![value])
+            .chain((per_body.len()..self.tissue.body_count()).map(|_| Vec::new()))
+            .collect()
     }
 
     /// Thickness of body `index`'s belly now along `direction`, as an

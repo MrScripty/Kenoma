@@ -54,6 +54,19 @@ impl Grid {
         (first.min(last), last)
     }
 
+    /// The voxel that holds point `p`, if it lies in the box.
+    pub fn voxel_of(&self, p: &[f64; 3]) -> Option<usize> {
+        let mut ijk = [0usize; 3];
+        for axis in 0..3 {
+            let t = ((p[axis] - self.origin[axis]) / self.h).floor();
+            if !(t >= 0.0 && (t as usize) < self.n[axis]) {
+                return None;
+            }
+            ijk[axis] = t as usize;
+        }
+        Some(self.index(ijk[0], ijk[1], ijk[2]))
+    }
+
     /// The z index of the voxel layer whose centres lie nearest `z`.
     pub fn layer(&self, z: f64) -> Option<usize> {
         let k = ((z - self.origin[2]) / self.h - 0.5).round();

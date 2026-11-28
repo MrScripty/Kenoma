@@ -261,7 +261,30 @@ pub fn padded(grid: &Grid, labels: &[u8]) -> (Grid, Vec<u8>) {
 /// stronger of the two between. Returns the voxels changed and the problems
 /// left after `passes` (0 when it ended).
 pub fn make_manifold(grid: &Grid, labels: &mut [u8], rank: &[u8], passes: usize) -> (usize, usize) {
+    let alone: Vec<u8> = (0..=u8::MAX).collect();
+    make_manifold_grouped(grid, labels, rank, &alone, passes)
+}
+
+/// [`make_manifold`], and also every group of labels that is drawn as one
+/// body (`group[l]` names the group of label `l`; tissue round 18: a common
+/// tendon and the muscle that carries it, `arm-surfaces.json`'s `joined`):
+/// where two voxels of a group touch only along an edge, with the two voxels
+/// between outside the group, the same repair is made, so that the group's
+/// joined surface is closed as well as each of its labels'.
+pub fn make_manifold_grouped(
+    grid: &Grid,
+    labels: &mut [u8],
+    rank: &[u8],
+    group: &[u8],
+    passes: usize,
+) -> (usize, usize) {
     let strength = |l: u8| (rank[l as usize], l);
+    let of = |l: u8| group.get(l as usize).copied().unwrap_or(l);
+    // Whether `a` and `b` (diagonal) touch only along their edge, with `x`
+    // and `y` between: for one label, or for one group.
+    let pinched = |a: u8, x: u8, y: u8, b: u8| {
+        (a == b && x != a && y != a) || (of(a) == of(b) && of(x) != of(a) && of(y) != of(a))
+    };
     let mut changed = 0;
     for _ in 0..passes {
         let mut found = 0;
@@ -281,10 +304,9 @@ pub fn make_manifold(grid: &Grid, labels: &mut [u8], rank: &[u8], passes: usize)
                         let v11 = at([e[0][0] + e[1][0], e[0][1] + e[1][1], e[0][2] + e[1][2]]);
                         let (l00, l10, l01, l11) =
                             (labels[v00], labels[v10], labels[v01], labels[v11]);
-                        let diagonal = |a: u8, x: u8, y: u8, b: u8| a == b && x != a && y != a;
-                        let (keep, between, own) = if diagonal(l00, l10, l01, l11) {
+                        let (keep, between, own) = if pinched(l00, l10, l01, l11) {
                             (l00, [v10, v01], v00)
-                        } else if diagonal(l10, l00, l11, l01) {
+                        } else if pinched(l10, l00, l11, l01) {
                             (l10, [v00, v11], v10)
                         } else {
                             continue;
@@ -330,9 +352,7 @@ pub fn make_manifold(grid: &Grid, labels: &mut [u8], rank: &[u8], passes: usize)
                         at(e[1]),
                         at([e[0][0] + e[1][0], e[0][1] + e[1][1], e[0][2] + e[1][2]]),
                     );
-                    if (l00 == l11 && l10 != l00 && l01 != l00)
-                        || (l10 == l01 && l00 != l10 && l11 != l10)
-                    {
+                    if pinched(l00, l10, l01, l11) || pinched(l10, l00, l11, l01) {
                         left += 1;
                     }
                 }
@@ -751,6 +771,55 @@ mod tests {
         assert!(changed > 0 && left == 0);
         let surfaces = extract(&grid, &labels, 0, 0.45);
         for label in 1..=2u8 {
+            let (_, t, _) = surfaces.body(label);
+            if !t.is_empty() {
+                assert!(closed_and_oriented(&t), "label {label}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_tendon_and_its_muscle_drawn_as_one_body_are_closed_together() {
+        // A muscle (1) and its common tendon (2), drawn as one body, touch
+        // only along an edge, with two other muscles (3, 4) in the voxels
+        // between: each label alone is closed, their union is not until the
+        // grouped repair joins them.
+        let grid = Grid {
+            origin: [0.0; 3],
+            h: 1.0,
+            n: [5, 5, 4],
+        };
+        let mut labels = vec![0u8; grid.len()];
+        for k in 1..3 {
+            labels[grid.index(1, 1, k)] = 1;
+            labels[grid.index(2, 2, k)] = 2;
+            labels[grid.index(2, 1, k)] = 3;
+            labels[grid.index(1, 2, k)] = 4;
+        }
+        let rank = [7u8, 3, 3, 3, 3];
+        let union = |labels: &[u8]| -> Vec<[u32; 3]> {
+            let surfaces = extract(&grid, labels, 0, 0.45);
+            let inside = |l: u8| l == 1 || l == 2;
+            let mut triangles = Vec::new();
+            for (&(a, b), list) in &surfaces.interfaces {
+                match (inside(a), inside(b)) {
+                    (true, false) => triangles.extend(list.iter().copied()),
+                    (false, true) => triangles.extend(list.iter().map(|t| [t[0], t[2], t[1]])),
+                    _ => {}
+                }
+            }
+            triangles
+        };
+        let mut alone = labels.clone();
+        make_manifold(&grid, &mut alone, &rank, 10);
+        assert!(!closed_and_oriented(&union(&alone)));
+        let mut group: Vec<u8> = (0..=u8::MAX).collect();
+        group[2] = 1;
+        let (changed, left) = make_manifold_grouped(&grid, &mut labels, &rank, &group, 10);
+        assert!(changed > 0 && left == 0);
+        assert!(closed_and_oriented(&union(&labels)));
+        let surfaces = extract(&grid, &labels, 0, 0.45);
+        for label in 1..=4u8 {
             let (_, t, _) = surfaces.body(label);
             if !t.is_empty() {
                 assert!(closed_and_oriented(&t), "label {label}");
