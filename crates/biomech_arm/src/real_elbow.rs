@@ -32,8 +32,9 @@ use biomech::joint::statics::{
 };
 use biomech::joint::{ElementError, ForceElement, SkeletonState};
 use biomech::ligament::LigamentLaw;
-use biomech::model::Tendon;
+use biomech::model::{Muscle, Tendon};
 use biomech::multibody::MultibodyError;
+use biomech::muscle::unit::MuscleError;
 use nalgebra::{DVector, Matrix3, Vector3, Vector6};
 use serde::{Deserialize, Serialize};
 
@@ -434,6 +435,8 @@ pub enum ElbowError {
         "the radial head's seat height and the distal restraints need the radius's axial slide"
     )]
     SeatNeedsSlide,
+    #[error("the relaxed muscle `{muscle}` has no passive tension: {source}")]
+    Passive { muscle: String, source: MuscleError },
 }
 
 /// What holds the elbow's bones together besides cartilage contact.
@@ -539,6 +542,27 @@ pub struct ElbowOptions {
     /// whose pose its geometry is written in. On by default (joint round
     /// 17).
     pub olecranon_stop: bool,
+    /// What the muscles carry in a balance when [`Loads::muscle_tensions`]
+    /// is empty (joint round 19, [`RelaxedMuscles`]).
+    pub relaxed_muscles: RelaxedMuscles,
+}
+
+/// What relaxed muscles carry in [`RealElbow::settle`] and
+/// [`RealElbow::applied`] when no tensions are given (joint round 19,
+/// `reports/joint-round19.md`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RelaxedMuscles {
+    /// Each muscle's passive fibre tension at its path's length, from the
+    /// line model's own fibre lengths, tendon slack lengths and passive
+    /// force–length curve, with the arm's tendon model (a rigid tendon at
+    /// slack length, or a stretchy one balanced against the fibres). What a
+    /// living relaxed arm carries.
+    Passive,
+    /// Nothing: the muscles carry no tension, as in a specimen whose muscles
+    /// were dissected away (the cadaver rigs) and as every balance was found
+    /// before joint round 19.
+    #[default]
+    Slack,
 }
 
 impl ElbowOptions {
@@ -582,6 +606,7 @@ impl Default for ElbowOptions {
             rigid_radius: false,
             forearm: None,
             olecranon_stop: true,
+            relaxed_muscles: RelaxedMuscles::default(),
         }
     }
 }
@@ -680,7 +705,9 @@ pub struct BodyForce {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Loads {
     /// Tension of every muscle, in newtons, in the order of the model's
-    /// muscles; empty for relaxed muscles that carry nothing.
+    /// muscles, each the whole tension of its tendon (active and passive);
+    /// empty for relaxed muscles, which then carry what
+    /// [`RealElbow::relaxed_muscles`] says.
     pub muscle_tensions: Vec<f64>,
     /// Joint forces applied directly to coordinates (index, N·m or N).
     pub coordinate_forces: Vec<(usize, f64)>,
@@ -763,6 +790,9 @@ pub struct RealElbow {
     /// pairs `humeroulnar` and `humeroradial` are then not elements of the
     /// arm (they are kept for their geometry).
     pub cartilage_layers: Option<Arc<SolidLigaments>>,
+    /// What the muscles carry when a balance is given no tensions
+    /// ([`ElbowOptions::relaxed_muscles`]).
+    pub relaxed_muscles: RelaxedMuscles,
 }
 
 fn vector(v: &[f64; 3]) -> Vector3<f64> {
@@ -1746,6 +1776,7 @@ impl RealElbow {
             ligaments,
             solid_ligaments: solids,
             cartilage_layers: layers,
+            relaxed_muscles: options.relaxed_muscles,
         })
     }
 
@@ -1874,14 +1905,15 @@ impl RealElbow {
         let skeleton = model.skeleton();
         let mut forces = DVector::zeros(skeleton.coordinate_count());
         let kinematics = skeleton.kinematics(q)?;
-        if !loads.muscle_tensions.is_empty() {
-            if loads.muscle_tensions.len() != model.muscles().len() {
-                return Err(ElbowError::WrongLength {
-                    expected: model.muscles().len(),
-                    found: loads.muscle_tensions.len(),
-                });
-            }
-            for (muscle, tension) in model.muscles().iter().zip(&loads.muscle_tensions) {
+        let given = !loads.muscle_tensions.is_empty();
+        if given && loads.muscle_tensions.len() != model.muscles().len() {
+            return Err(ElbowError::WrongLength {
+                expected: model.muscles().len(),
+                found: loads.muscle_tensions.len(),
+            });
+        }
+        if given || self.relaxed_muscles == RelaxedMuscles::Passive {
+            for (index, muscle) in model.muscles().iter().enumerate() {
                 let path = muscle
                     .path
                     .state_in(skeleton, q, &kinematics)
@@ -1889,7 +1921,11 @@ impl RealElbow {
                         muscle: muscle.name.clone(),
                         source,
                     })?;
-                forces += path.moment_arms * *tension;
+                let tension = match loads.muscle_tensions.get(index) {
+                    Some(tension) => *tension,
+                    None => passive_tension(muscle, model.tendon(), path.length)?,
+                };
+                forces += path.moment_arms * tension;
             }
         }
         for &(coordinate, force) in &loads.coordinate_forces {
@@ -1919,6 +1955,30 @@ impl RealElbow {
             forces += skeleton.generalized_force(q, &on_links)?;
         }
         Ok(forces)
+    }
+
+    /// Each muscle's tension when relaxed in pose `q`, in newtons, in the
+    /// order of the model's muscles: its passive fibre tension along the
+    /// tendon (joint round 19, [`RelaxedMuscles::Passive`]), whatever
+    /// [`RealElbow::relaxed_muscles`] says.
+    pub fn passive_tensions(&self, q: &DVector<f64>) -> Result<Vec<f64>, ElbowError> {
+        let model = &self.arm.model;
+        let skeleton = model.skeleton();
+        let kinematics = skeleton.kinematics(q)?;
+        model
+            .muscles()
+            .iter()
+            .map(|muscle| {
+                let path = muscle
+                    .path
+                    .state_in(skeleton, q, &kinematics)
+                    .map_err(|source| ArmError::Path {
+                        muscle: muscle.name.clone(),
+                        source,
+                    })?;
+                passive_tension(muscle, model.tendon(), path.length)
+            })
+            .collect()
     }
 
     /// The pose in which gravity, ligaments, joint contact and `loads`
@@ -1978,6 +2038,26 @@ impl RealElbow {
             to_humerus * kinematics.rotation(ulna)?,
             to_humerus * (kinematics.origin(ulna)? - kinematics.origin(humerus)?),
         ))
+    }
+}
+
+/// A relaxed muscle's tension along its tendon at muscle–tendon length
+/// `length` (no activation, at rest): with a rigid tendon the fibres take up
+/// the whole length beyond the tendon's slack length; with a stretchy one
+/// the tendon stretches until it carries what the fibres do. A path too
+/// short for its tendon is slack and carries nothing.
+fn passive_tension(muscle: &Muscle, tendon: Tendon, length: f64) -> Result<f64, ElbowError> {
+    let found = match tendon {
+        Tendon::Rigid => muscle.parameters.rigid_tendon(length, 0.0, 0.0),
+        Tendon::Stretchy => muscle.parameters.equilibrium(length, 0.0, 0.0),
+    };
+    match found {
+        Ok(state) => Ok(state.tendon_force),
+        Err(MuscleError::TooShort { .. }) => Ok(0.0),
+        Err(source) => Err(ElbowError::Passive {
+            muscle: muscle.name.clone(),
+            source,
+        }),
     }
 }
 
