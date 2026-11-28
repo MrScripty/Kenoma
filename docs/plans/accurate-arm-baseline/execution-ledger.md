@@ -2029,3 +2029,31 @@ Branch `worktree-agent-a1d8e5d5a14a63a5a`. Research and design only; no model co
 - **Registry:** new file `reference/sources/forearm-lengths.toml` (10 sources); `hong2021`'s note extended.
 - **Data requests:** four papers, two datasets (MULTIS donors 004 and 008–012, about 1 GB, owner; NMDID) and one study.
 - **Checks:** `check_elbow_end.py` 72/72, `hong2021_difference.py` 7/7, `sources.py check` ok.
+
+## 2026-11-28 — R25a (research lane): design of the filler, fat, skin and bursae in the 3-D tissue solver
+
+Branch `worktree-agent-acea7636c807a723a`. Research and design only; no model, solver or volume code changed. Report: `reports/r25a-soft-tissue-design.md`; scripts `tools/research/r25a/`.
+
+- **Design:**
+  - The shaft's filler is per-pair S T1 interfaces (F0), not a body.
+  - The cubital fossa fat and the three fat pads are solids at 4 and 2–3 mm (F0 refinement).
+  - The skin is a GOH, tension-field, pre-stretched membrane (F0 sheet body plus a new fibre law) on a new one-layer prism fat body that slides on the fascia.
+  - The bursae are interface laws (S T0; the bicipitoradial bursa as today's contact).
+  - The neurovascular channels wait for vessels round 3.
+- **Measured:** subcutaneous fat every 15 mm on MULTIS MRI 005–007:
+  - upper arm 12.9, 7.7 and 6.4 mm;
+  - forearm 4.8, 2.5 and 4.2 mm;
+  - thinning to zero over the elbow's bony points, where MULTIS in vivo has no site.
+
+  A fat-pad volume measure was tried and dropped (marrow as bright as fat, gas at the joint, 3 mm slices).
+- **Costs on the 2 kg curl (15–25 min):** ST1 ×1.0–1.5; ST2 ×1.3–2.3; ST3 ×2.9–4.0. Fat as a lattice solid is not viable (12,800 bricks at 4 mm).
+- **Registry:** `reference/sources/soft-tissue-design.toml` holds 11 sources: one new and ten ids that R14e/f/h cited unregistered, all confirmed on Crossref. `pettenuzzo2025` is CC BY, not closed.
+- **Data requests:**
+  - one paper (`neumann2019stiff`) and one to find (a same-subject girth study);
+  - one item blocked to tools (`pettenuzzo2025`);
+  - two MULTIS datasets (the in vivo indentation trials; the in vitro per-donor configuration, thickness and indentation);
+  - two studies.
+
+  The whole-arm MULTIS row is marked approved (R24b).
+- **For the owner:** fat as a prism layer or a foundation; which subjects set the arm's fat stiffness.
+- **Checks:** `r25a_checks.py` 57/57; `sources.py check` ok. No Rust was changed, so the workspace tests, clippy and the builder checks were not rerun (see the report's hand-back).
