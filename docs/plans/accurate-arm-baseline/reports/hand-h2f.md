@@ -346,6 +346,12 @@ The lever is each muscle's excursion per radian about `thumb_cmc_rotation`, inte
 - Proofs: not touched.
 - The build used the measure profile only (target 9.2 GB).
 
+**After merging the working branch at `900cfe3b`** (the book lane's three chapters and their labs, the vessels chapter and own-mesh stage 1; no model change):
+- the ledger and book-pass conflicts were append-only, and both sides were kept;
+- `hand_h2` and `hand_h2_grip` were re-run: 9 + 5 passed, 2 + 1 failed, the same tests with the same numbers;
+- `arm_builder --check` ok; `sources.py check` 2,196 ok; `./book/build.sh` built;
+- labcheck and the whole workspace were not re-run after the merge. The merged labs are the book lane's, checked there.
+
 ## 6. For the owner and the data list
 
 **Data requests** (added to `data-requests.md`):
