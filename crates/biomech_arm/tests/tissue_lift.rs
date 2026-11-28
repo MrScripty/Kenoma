@@ -1792,6 +1792,9 @@ fn measure_where_the_recorded_bodies_overlap() -> TestResult {
             .map(|index| bodies.tissue.surface_positions(index))
             .collect(),
     };
+    // Tissue round 18: the deepest overlap of every ordered pair over the
+    // recorded frames (the pose as built left out), whether kept apart or not.
+    let mut worst = vec![vec![(0.0_f64, f64::NAN); count]; count];
     for frame in std::iter::once(&atlas).chain(&recording.frames) {
         let mut found = Vec::new();
         for b in 0..count {
@@ -1807,6 +1810,9 @@ fn measure_where_the_recorded_bodies_overlap() -> TestResult {
                         deepest = depth;
                         station = place;
                     }
+                }
+                if frame.time.is_finite() && deepest > worst[a][b].0 {
+                    worst[a][b] = (deepest, frame.time);
                 }
                 if deepest > 1e-3 {
                     found.push((deepest, a, b, station, inside));
@@ -1880,6 +1886,34 @@ fn measure_where_the_recorded_bodies_overlap() -> TestResult {
             text.join("; "),
             apart * 1e3
         );
+    }
+    let kept = |a: usize, b: usize| bodies.pairs.contains(&(a.min(b), a.max(b)));
+    println!(
+        "\n| pair (either way) | kept apart | deepest overlap over the frames | at |\n|---|---|---|---|"
+    );
+    for a in 0..count {
+        for b in a + 1..count {
+            let (depth, time) = if worst[a][b].0 >= worst[b][a].0 {
+                worst[a][b]
+            } else {
+                worst[b][a]
+            };
+            let which = if worst[a][b].0 >= worst[b][a].0 {
+                format!("{} in {}", names[a], names[b])
+            } else {
+                format!("{} in {}", names[b], names[a])
+            };
+            println!(
+                "| {which} | {} | {:.2} mm | {} |",
+                if kept(a, b) { "yes" } else { "no" },
+                depth * 1e3,
+                if time.is_finite() {
+                    format!("{time:.2} s")
+                } else {
+                    "—".into()
+                }
+            );
+        }
     }
     Ok(())
 }
