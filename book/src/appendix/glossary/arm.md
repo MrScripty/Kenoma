@@ -1,3 +1,5 @@
+**Abductor pollicis brevis** — one of the thenar muscles: from the front of the wrist to the base of the thumb's first phalanx; it lifts the thumb forward, away from the palm.
+
 **Abductor pollicis longus** — a muscle from the backs of the ulna and the radius to the base of the first metacarpal, which carries the thumb out from the palm.
 
 **Acromial angle** — the back corner of the acromion; the ISB frame of the scapula draws its lateral axis from the root of the scapula's spine to it.
@@ -8,6 +10,8 @@
 
 **Adduction** — movement that brings a limb back towards the body; the opposite of abduction.
 
+**Adductor pollicis** — one of the thenar muscles, with an oblique and a transverse head, from the palm to the base of the thumb's first phalanx; it draws the thumb back towards the palm.
+
 **Anconeus** — a small triangular muscle behind the elbow, from the back of the lateral epicondyle to the side of the olecranon, which helps triceps straighten the elbow.
 
 **Anterior interosseous nerve** — a branch of the median nerve that runs deep in the front of the forearm, on the membrane between the radius and the ulna.
@@ -15,6 +19,8 @@
 **Artery** — a blood vessel that carries blood away from the heart, at high pressure.
 
 **Axial prestretch** — the length of a vessel in the body divided by its length once cut free, written $\lambda$.
+
+**Axial rotation (of the thumb)** — the first metacarpal's turn about its own long axis. Turning it so that the thumb's pad faces the fingers is pronation, or internal rotation, and the model counts it positive.
 
 **Axillary nerve** — the nerve that winds round the neck of the humerus to deltoid.
 
@@ -38,13 +44,23 @@
 
 **Calibre** — a vessel's width; in the model, the diameter of the circle with the area of its cross-section.
 
+**Cam (pulley)** — a held pulley whose moment arm is not its fixed radius but follows a measured curve of the joint's angle.
+
 **Carpal bones** — the eight small bones of the wrist.
+
+**Carpometacarpal joint (CMC)** — the joint between a metacarpal and the wrist's distal row; the thumb's is a saddle joint on the trapezium.
+
+**Central slip** — the part of a finger's extensor mechanism that ends on the middle phalanx and straightens the PIP.
 
 **Channel (of a vein)** — the space the tissue arm keeps for a deep vein: its lumen and a sheath of loose tissue round it. The faces of the bodies that border it are its walls.
 
 **Clavicle** — the collar bone: the long bone across the top of the chest from the breastbone to the shoulder.
 
 **Collapse** — of a vein: the inward buckling and flattening of its wall when the pressure outside it exceeds the pressure inside.
+
+**Condyles** — the two rounded knobs at the head of a bone; at a finger joint, spheres fitted to them give the joint's axis.
+
+**Conjunct rotation** — a turn about a bone's own long axis that comes with a joint's other motions, because their axes are tilted; the thumb pronates as it flexes.
 
 **Coracobrachialis** — a small muscle from the coracoid process to the middle of the inner side of the humerus, which draws the arm forward and inward.
 
@@ -65,6 +81,8 @@
 **Derived value** — a number in a model worked out from measured values by a stated calculation.
 
 **Distal carpal row** — the four carpal bones next to the palm: the trapezium, trapezoid, capitate and hamate, which move almost as one with the metacarpals.
+
+**Distal interphalangeal joint (DIP)** — a finger's last joint, between its middle and end phalanges; it only bends and straightens.
 
 **Distensibility** — the share of its area a vessel gains for each unit of pressure, per kilopascal.
 
@@ -90,9 +108,13 @@
 
 **Extensor indicis** — a muscle from the back of the ulna to the index finger, which straightens it.
 
+**Extensor mechanism** — the sheet of tendon on the back of a finger, also called the hood. The long extensor, the interossei and the lumbricals feed it; it ends in the central slip and the terminal tendon.
+
 **Extensor pollicis brevis** — a muscle from the back of the radius to the first bone of the thumb, which straightens it.
 
 **Extensor pollicis longus** — a muscle from the back of the ulna to the last bone of the thumb, which straightens it.
+
+**First dorsal interosseous** — the interosseous between the first two metacarpals; it spreads the index away from the middle finger.
 
 **Flexor carpi radialis** — a muscle from the medial epicondyle to the base of the second metacarpal, which bends the wrist towards the palm and tilts it towards the thumb.
 
@@ -102,13 +124,19 @@
 
 **Flexor digitorum superficialis** — a muscle from the medial epicondyle, the ulna and the radius to the middle bone of each finger, which bends the fingers.
 
+**Flexor pollicis brevis** — one of the thenar muscles, with a superficial and a deep head, ending on the base of the thumb's first phalanx; it bends the thumb at its base and its knuckle.
+
 **Flexor pollicis longus** — a muscle from the front of the radius to the last bone of the thumb, which bends the thumb.
+
+**Floating axis** — the middle of a joint's three axes in the ISB's definition, square to the first and the last, and so carried along by the joint's first turn; the finger knuckle's sideways axis is one.
 
 **Four-dimensional CT** — computed tomography taken many times a second while a joint moves, so that each bone's position is known at each moment.
 
 **Free lumen** — a vein's lumen by its tube law with nothing pressing on it from outside.
 
 **Friction coefficient** — the ratio of the largest sideways force a contact can hold before it slides to the force pressing its surfaces together; no unit.
+
+**Friction cone** — the set of directions in which a contact can push without slipping: within the angle from its surface's normal whose tangent is the friction coefficient.
 
 **Friction margin** — the sideways force two opposed contacts could hold, $2\mu N$, divided by the load they carry; at 1 the load is about to slip.
 
@@ -132,6 +160,8 @@
 
 **Head of the humerus** — the nearly hemispherical top of the humerus, which turns against the glenoid cavity.
 
+**Held pulley** — in the model, a cylinder on a joint's axis that a tendon cannot leave, so that the tendon moves by the cylinder's radius per radian and its moment arm is that radius.
+
 **Hoop stress** — the tension per unit area of wall that runs round a pressurised tube.
 
 **In situ strain** — the strain a nerve already carries in the body in a neutral pose, measured from the length it shrinks to when cut.
@@ -139,6 +169,12 @@
 **Infraspinatus** — the muscle filling the hollow below the spine of the scapula, ending on the greater tubercle; it turns the arm outward.
 
 **Intercalated segment** — a body that sits between two others and is moved only by them, with no muscle of its own; the proximal carpal row is one.
+
+**International Society of Biomechanics (ISB)** — the society whose published recommendations define the frames, axes and zero postures of the body's joints.
+
+**Interossei** — the seven small muscles between the metacarpals. The four dorsal ones spread the fingers, the three palmar ones bring them together; both bend the knuckles and, through the extensor mechanism, straighten the end joints.
+
+**Interphalangeal joint (IP)** — a joint between two phalanges; the thumb has one, each finger two (the PIP and the DIP).
 
 **Intertubercular groove** — the deep groove between the two tubercles of the humerus, in which the tendon of the long head of biceps runs.
 
@@ -148,6 +184,8 @@
 
 **Lamé's solution** — the exact stresses in a thick round tube pressed inside or out; on a surface nothing presses, the push is nil.
 
+**Lateral bands** — the two sides of a finger's extensor mechanism, which run past the PIP and join to form the terminal tendon.
+
 **Lateral epicondyle** — the projection on the outer side of the lower end of the humerus, where most of the muscles that straighten the wrist and fingers start.
 
 **Latissimus dorsi** — the broad flat muscle of the lower back, ending at the bottom of the intertubercular groove; it draws the arm down and back and turns it inward.
@@ -155,6 +193,10 @@
 **Lesser tubercle** — the smaller knob in front of the head of the humerus, where subscapularis ends.
 
 **Line model** — the arm in which every muscle is a line along its path, built in Stage 3.
+
+**Linear programme** — a problem of finding the largest value of a sum of unknowns, each held between limits, that satisfies a set of linear equations; here, the largest force that muscles, each between zero and its full strength, can hold with every joint in balance.
+
+**Lumbricals** — four small muscles of the palm that start on the tendons of flexor digitorum profundus and end in the extensor mechanism.
 
 **Lumen** — the channel inside a vessel, where the blood runs.
 
@@ -165,6 +207,8 @@
 **Median nerve** — the nerve that runs down the front of the upper arm, in front of the elbow and through the middle of the forearm and the carpal tunnel to the thumb, index and middle fingers.
 
 **Metacarpals** — the five bones of the palm, numbered from the thumb (first) to the little finger (fifth).
+
+**Metacarpophalangeal joint (MCP)** — the knuckle: the joint between a metacarpal and the first phalanx of its digit. A finger's bends and also turns sideways.
 
 **Microstrain** — one millionth of strain: a lengthening of one part in a million; written µε.
 
@@ -184,6 +228,10 @@
 
 **One-way coupled** — of a part of a model: following the rest of the model without acting back on it.
 
+**Opponens pollicis** — one of the thenar muscles: from the wrist's bones and the band across the front of the wrist to the shaft of the first metacarpal; it draws and turns the thumb across the palm.
+
+**Opposition** — bringing the thumb's pad onto a finger's pad: flexion, abduction and pronation at the thumb's base together.
+
 **Outer diameter** — an artery's width including its wall on each side.
 
 **Palmaris longus** — a slender muscle from the medial epicondyle to the tough sheet of the palm, which bends the wrist.
@@ -191,6 +239,10 @@
 **Pectoralis major** — the fan-shaped muscle of the front of the chest, ending below the greater tubercle; it brings the arm forward and across the chest and turns it inward.
 
 **Phalanges** — the bones of the fingers and thumb: three in each finger and two in the thumb.
+
+**Pinch (tip, palmar, key)** — the three usual pinches: in a tip pinch the thumb's tip meets the index's tip; in a palmar pinch their pads meet; in a key pinch the thumb's pad presses the side of the index's middle phalanx.
+
+**Pinch gauge** — a small meter squeezed between the thumb and a finger. It reads in kilograms of force, and its flat jaws push back square to their faces.
 
 **Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that rides on the proximal row.
 
@@ -210,6 +262,10 @@
 
 **Proximal carpal row** — the four carpal bones next to the forearm: the scaphoid, lunate, triquetrum and pisiform.
 
+**Proximal interphalangeal joint (PIP)** — a finger's middle joint, between its first and middle phalanges; it only bends and straightens.
+
+**Pulleys (of a finger)** — the bands that hold the flexor tendons' sheath to the phalanges, so that the tendons keep close to the bones as the finger bends.
+
 **Radial artery** — the artery on the thumb side of the forearm, one of the two into which the brachial artery divides.
 
 **Radial deviation** — tilting the hand towards the thumb.
@@ -224,9 +280,13 @@
 
 **Retraction** — the clavicle's outer end swinging back, or the scapula turning back round the chest; the opposite of protraction.
 
+**Riding origin** — a muscle's origin on another muscle's tendon, which moves with that tendon; a lumbrical's origin rides on flexor digitorum profundus's tendon, and its pull slackens it.
+
 **Ring (of a nerve line)** — a point carried by a bone through which a model nerve passes and along which it can slide.
 
 **Rotator cuff** — supraspinatus, infraspinatus, teres minor and subscapularis together, the four short muscles that wrap the head of the humerus.
+
+**Saddle joint** — a joint whose two surfaces each curve one way along one direction and the other way across it, fitting together turned a quarter turn to each other, like a rider on a saddle.
 
 **Scapula** — the shoulder blade: the flat triangular bone on the back of the chest that carries the socket of the shoulder.
 
@@ -272,17 +332,25 @@
 
 **Supraspinatus** — the muscle filling the hollow above the spine of the scapula, ending on the top of the greater tubercle; it helps the deltoid raise the arm sideways.
 
+**Tendon slip** — one finger's share of a muscle that sends tendons to several fingers.
+
 **Tenodesis** — the fingers closing as the wrist bends back and opening as it bends forward with the muscles at rest, because the long finger tendons are stretched or slackened.
 
 **Teres major** — a thick muscle from the lower corner of the scapula to the humerus below the lesser tubercle, which draws a raised arm down and back.
 
 **Teres minor** — a muscle from the outer border of the scapula to the lowest part of the greater tubercle, which turns the arm outward.
 
+**Terminal tendon** — the end of a finger's extensor mechanism, on the last phalanx; it straightens the DIP.
+
+**Thenar muscles** — in this book, the four short muscles that act on the thumb from the palm: opponens pollicis, abductor pollicis brevis, flexor pollicis brevis and adductor pollicis.
+
 **Tied node** — a corner of a cube that the body's surface cuts and that belongs to no whole cube; in the arm it follows the whole cubes beside it instead of moving freely.
 
 **Tissue arm** — the arm in which some muscles are bodies of tissue, on the line model's skeleton, with the other muscles as lines beside them.
 
 **Transmural pressure** — the pressure inside a vessel less the pressure outside it, written $p_t$.
+
+**Trapezium** — the bone of the wrist's distal row on which the thumb's metacarpal sits.
 
 **Triceps** — the muscle on the back of the upper arm, with a long head from below the glenoid cavity and lateral and medial heads from the humerus, ending on the olecranon; it straightens the elbow.
 

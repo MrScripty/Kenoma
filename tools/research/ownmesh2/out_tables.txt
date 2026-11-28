@@ -1,0 +1,205 @@
+Own-mesh stage 2: shape models of the humerus, ulna and radius, MULTIS in vitro n 9 (4 F, 5 M, 39-65 y)
+
+## humerus: template d005, 15029 vertices, 30054 triangles, Euler 2; edges p5/median/p95 1.26/1.53/1.81 mm; remeshed triangle centres to the donor's surface mean 0.028, max 0.455 mm
+  template choice, mean surface gap to the others after a landmark similarity (mm): 004 2.52, 005 2.04, 006 2.36, 008 2.71, 011 2.12, 012 3.79
+  fit | donor Euler | start scale | both ways mean / p95 / max | fitted->donor mean / p95 | donor->fitted mean / p95 / max | folds (first pass) | volume ratio | landmark errors (mm)
+  second pass: the first pass's size-kept mean, 5 Taubin iterations, placed by the donors' mean landmarks; the mean's folds against it 0, its Euler characteristic 2
+  004 | 2 | 0.863 | 0.028 / 0.082 / 0.63 | 0.019 / 0.049 | 0.034 / 0.093 / 0.63 | 32 (15; both ways mean 0.031) | 0.9999 | EL 0.03, EM 0.04
+  005 | 2 | 0.968 | 0.027 / 0.082 / 0.55 | 0.018 / 0.047 | 0.033 / 0.095 / 0.55 | 0 (0; both ways mean 0.021) | 0.9999 | EL 0.04, EM 0.04
+  006 | 2 | 0.970 | 0.033 / 0.094 / 1.62 | 0.021 / 0.053 | 0.039 / 0.106 / 1.29 | 19 (28; both ways mean 0.037) | 0.9997 | EL 0.03, EM 0.01
+  007 | 0 | 0.885 | 0.026 / 0.074 / 0.75 | 0.018 / 0.047 | 0.031 / 0.086 / 0.75 | 7 (15; both ways mean 0.029) | 1.0003 | EL 0.02, EM 0.04
+  008 | 2 | 1.072 | 0.033 / 0.091 / 2.06 | 0.021 / 0.054 | 0.039 / 0.104 / 2.06 | 33 (39; both ways mean 0.037) | 0.9998 | EL 0.01, EM 0.04
+  009 | 0 | 1.099 | 0.038 / 0.108 / 2.93 | 0.022 / 0.057 | 0.046 / 0.125 / 2.93 | 41 (60; both ways mean 0.043) | 0.9999 | EL 0.01, EM 0.04
+  010 | -2 | 0.913 | 0.030 / 0.083 / 1.99 | 0.021 / 0.051 | 0.036 / 0.096 / 1.81 | 45 (37; both ways mean 0.033) | 0.9992 | EL 0.01, EM 0.02
+  011 | 2 | 1.048 | 0.034 / 0.096 / 0.50 | 0.021 / 0.054 | 0.040 / 0.108 / 0.47 | 9 (11; both ways mean 0.038) | 0.9998 | EL 0.02, EM 0.01
+  012 | 2 | 1.182 | 0.038 / 0.110 / 0.76 | 0.023 / 0.057 | 0.045 / 0.122 / 0.76 | 18 (28; both ways mean 0.042) | 0.9997 | EL 0.04, EM 0.02
+  form (size kept): Procrustes 5 iterations; total variance 2.15549e+06; kept modes 2
+    mode | share | cumulative | RMS displacement at 1 SD (mm)
+    1 | 0.962 | 0.962 | 11.74
+    2 | 0.019 | 0.980 | 1.633
+    3 | 0.008 | 0.988 | 1.039
+    4 | 0.007 | 0.995 | 0.9915
+    5 | 0.002 | 0.996 | 0.487
+    6 | 0.002 | 0.998 | 0.4753
+    7 | 0.001 | 0.999 | 0.4199
+    8 | 0.001 | 1.000 | 0.3593
+    leave-one-out, modes | mean distance mm (SD over donors) | specificity mm
+    0 | 10.403 (5.462) | 3.794
+    1 | 2.530 (0.813) | 3.458
+    2 | 2.175 (0.743) | 3.591
+    3 | 2.162 (0.750) | 3.699
+    4 | 1.697 (0.583) | 3.867
+    5 | 1.696 (0.581) | 3.898
+    6 | 1.685 (0.582) | 3.896
+    7 | 1.674 (0.573) | 3.802
+    scores (SD units) on modes 1-3: 004 F 56 y 157 cm: +1.28 -1.19 +0.26; 005 M 65 y 163 cm: +0.30 -0.35 -0.09; 006 M 55 y 178 cm: +0.28 -0.97 +0.82; 007 F 55 y 158 cm: +1.11 +0.24 -1.31; 008 F 62 y 180 cm: -0.66 +0.51 -0.83; 009 M 44 y 188 cm: -0.94 +0.66 +1.75; 010 F 44 y 145 cm: +0.79 +2.07 +0.18; 011 M 46 y 178 cm: -0.48 -0.54 +0.45; 012 M 39 y 198 cm: -1.67 -0.42 -1.25
+  shape (size removed): Procrustes 3 iterations; total variance 0.000533; kept modes 3
+    mode | share | cumulative | RMS displacement at 1 SD (unit size)
+    1 | 0.511 | 0.511 | 0.000135
+    2 | 0.178 | 0.689 | 7.9e-05
+    3 | 0.144 | 0.833 | 7.2e-05
+    4 | 0.056 | 0.889 | 4.5e-05
+    5 | 0.042 | 0.930 | 3.9e-05
+    6 | 0.028 | 0.958 | 3.1e-05
+    7 | 0.024 | 0.982 | 2.9e-05
+    8 | 0.018 | 1.000 | 2.5e-05
+    leave-one-out, modes | mean distance mm (SD over donors) | specificity mm
+    0 | 2.297 (0.706) | 1.354
+    1 | 1.893 (0.565) | 1.500
+    2 | 1.791 (0.591) | 1.619
+    3 | 1.573 (0.543) | 1.675
+    4 | 1.541 (0.542) | 1.717
+    5 | 1.493 (0.555) | 1.777
+    6 | 1.485 (0.545) | 1.834
+    7 | 1.478 (0.532) | 1.837
+    scores (SD units) on modes 1-3: 004 F 56 y 157 cm: -1.62 +0.65 +0.02; 005 M 65 y 163 cm: -0.38 +0.08 +0.22; 006 M 55 y 178 cm: -0.96 +0.68 +0.55; 007 F 55 y 158 cm: -0.01 -0.94 -1.10; 008 F 62 y 180 cm: +0.60 -1.00 -1.39; 009 M 44 y 188 cm: +0.68 +1.10 +0.08; 010 F 44 y 145 cm: +1.82 +1.10 +0.36; 011 M 46 y 178 cm: -0.37 +0.01 -0.71; 012 M 39 y 198 cm: +0.24 -1.68 +1.97
+
+## radius: template d007, 5173 vertices, 10342 triangles, Euler 2; edges p5/median/p95 1.26/1.53/1.80 mm; remeshed triangle centres to the donor's surface mean 0.035, max 0.423 mm
+  template choice, mean surface gap to the others after a landmark similarity (mm): 004 1.76, 005 1.87, 006 2.10, 007 1.61, 008 2.18, 009 1.71, 011 1.72, 012 2.57
+  fit | donor Euler | start scale | both ways mean / p95 / max | fitted->donor mean / p95 | donor->fitted mean / p95 / max | folds (first pass) | volume ratio | landmark errors (mm)
+  second pass: the first pass's size-kept mean, 5 Taubin iterations, placed by the donors' mean landmarks; the mean's folds against it 0, its Euler characteristic 2
+  004 | 2 | 0.877 | 0.042 / 0.122 / 0.95 | 0.027 / 0.072 | 0.049 / 0.143 / 0.95 | 0 (0; both ways mean 0.045) | 0.9991 | RS 0.04, radius_distal_centre 0.04, radius_head_top_centre 0.00, sigmoid_notch_base 0.05
+  005 | 2 | 0.976 | 0.040 / 0.115 / 0.70 | 0.027 / 0.069 | 0.046 / 0.132 / 0.70 | 0 (1; both ways mean 0.043) | 0.9993 | RS 0.04, radius_distal_centre 0.02, radius_head_top_centre 0.01, sigmoid_notch_base 0.02
+  006 | 2 | 0.960 | 0.043 / 0.124 / 1.10 | 0.028 / 0.069 | 0.050 / 0.139 / 1.10 | 0 (0; both ways mean 0.046) | 0.9987 | RS 0.01, radius_distal_centre 0.02, radius_head_top_centre 0.00, sigmoid_notch_base 0.04
+  007 | 2 | 0.894 | 0.031 / 0.089 / 0.50 | 0.023 / 0.062 | 0.035 / 0.101 / 0.50 | 0 (0; both ways mean 0.025) | 0.9996 | RS 0.03, radius_distal_centre 0.05, radius_head_top_centre 0.00, sigmoid_notch_base 0.01
+  008 | 2 | 1.083 | 0.042 / 0.123 / 1.01 | 0.028 / 0.073 | 0.048 / 0.137 / 1.01 | 0 (5; both ways mean 0.046) | 0.9992 | RS 0.05, radius_distal_centre 0.02, radius_head_top_centre 0.01, sigmoid_notch_base 0.01
+  009 | 2 | 1.097 | 0.051 / 0.149 / 2.22 | 0.031 / 0.080 | 0.058 / 0.168 / 2.22 | 0 (0; both ways mean 0.055) | 0.9985 | RS 0.01, radius_distal_centre 0.02, radius_head_top_centre 0.01, sigmoid_notch_base 0.01
+  010 | -4 | 0.879 | 0.040 / 0.110 / 1.49 | 0.027 / 0.070 | 0.047 / 0.128 / 1.49 | 23 (34; both ways mean 0.042) | 1.0003 | RS 0.01, radius_distal_centre 0.04, radius_head_top_centre 0.00, sigmoid_notch_base 0.03
+  011 | 2 | 1.091 | 0.044 / 0.125 / 0.79 | 0.029 / 0.074 | 0.050 / 0.137 / 0.79 | 0 (0; both ways mean 0.048) | 0.9986 | RS 0.04, radius_distal_centre 0.02, radius_head_top_centre 0.01, sigmoid_notch_base 0.03
+  012 | 2 | 1.144 | 0.048 / 0.136 / 0.56 | 0.031 / 0.077 | 0.054 / 0.147 / 0.56 | 0 (0; both ways mean 0.052) | 0.9982 | RS 0.01, radius_distal_centre 0.03, radius_head_top_centre 0.00, sigmoid_notch_base 0.02
+  form (size kept): Procrustes 5 iterations; total variance 365692; kept modes 2
+    mode | share | cumulative | RMS displacement at 1 SD (mm)
+    1 | 0.971 | 0.971 | 8.285
+    2 | 0.012 | 0.983 | 0.9072
+    3 | 0.006 | 0.989 | 0.675
+    4 | 0.004 | 0.994 | 0.559
+    5 | 0.002 | 0.996 | 0.396
+    6 | 0.002 | 0.997 | 0.3477
+    7 | 0.001 | 0.999 | 0.3107
+    8 | 0.001 | 1.000 | 0.2857
+    leave-one-out, modes | mean distance mm (SD over donors) | specificity mm
+    0 | 7.483 (2.889) | 2.285
+    1 | 1.523 (0.306) | 2.744
+    2 | 1.382 (0.245) | 2.727
+    3 | 1.315 (0.245) | 2.742
+    4 | 1.192 (0.194) | 2.861
+    5 | 1.175 (0.183) | 2.894
+    6 | 1.168 (0.180) | 2.838
+    7 | 1.160 (0.174) | 2.878
+    scores (SD units) on modes 1-3: 004 F 56 y 157 cm: -1.21 -1.32 -0.63; 005 M 65 y 163 cm: -0.23 +0.27 +0.82; 006 M 55 y 178 cm: -0.42 -0.71 +1.77; 007 F 55 y 158 cm: -0.97 +1.16 -0.36; 008 F 62 y 180 cm: +0.79 +1.69 -0.09; 009 M 44 y 188 cm: +0.91 -0.55 +0.81; 010 F 44 y 145 cm: -1.11 +0.29 -0.96; 011 M 46 y 178 cm: +0.87 +0.20 +0.08; 012 M 39 y 198 cm: +1.38 -1.02 -1.44
+  shape (size removed): Procrustes 3 iterations; total variance 0.000454; kept modes 0
+    mode | share | cumulative | RMS displacement at 1 SD (unit size)
+    1 | 0.354 | 0.354 | 0.000176
+    2 | 0.296 | 0.650 | 0.000161
+    3 | 0.136 | 0.786 | 0.000109
+    4 | 0.070 | 0.856 | 7.8e-05
+    5 | 0.047 | 0.903 | 6.4e-05
+    6 | 0.039 | 0.943 | 5.9e-05
+    7 | 0.033 | 0.976 | 5.4e-05
+    8 | 0.024 | 1.000 | 4.6e-05
+    leave-one-out, modes | mean distance mm (SD over donors) | specificity mm
+    0 | 1.526 (0.483) | 0.958
+    1 | 1.478 (0.485) | 1.092
+    2 | 1.305 (0.476) | 1.088
+    3 | 1.123 (0.231) | 1.139
+    4 | 1.108 (0.232) | 1.194
+    5 | 1.096 (0.233) | 1.217
+    6 | 1.086 (0.221) | 1.245
+    7 | 1.083 (0.222) | 1.275
+    scores (SD units) on modes 1-3: 004 F 56 y 157 cm: +1.24 -1.13 +0.47; 005 M 65 y 163 cm: +0.68 +0.63 +0.84; 006 M 55 y 178 cm: +1.19 -0.28 -2.02; 007 F 55 y 158 cm: +0.06 +1.45 -0.41; 008 F 62 y 180 cm: -1.42 +0.98 -0.73; 009 M 44 y 188 cm: -0.10 -0.56 -0.07; 010 F 44 y 145 cm: +0.34 +0.53 +1.45; 011 M 46 y 178 cm: -0.53 -0.02 +0.45; 012 M 39 y 198 cm: -1.47 -1.60 +0.02
+
+## ulna: template d010, 5999 vertices, 11994 triangles, Euler 2; edges p5/median/p95 1.26/1.53/1.80 mm; remeshed triangle centres to the donor's surface mean 0.036, max 0.395 mm
+  template choice, mean surface gap to the others after a landmark similarity (mm): 004 3.11, 005 3.83, 006 2.84, 007 2.54, 008 2.74, 009 3.06, 010 2.23, 011 3.03, 012 3.60
+  fit | donor Euler | start scale | both ways mean / p95 / max | fitted->donor mean / p95 | donor->fitted mean / p95 / max | folds (first pass) | volume ratio | landmark errors (mm)
+  second pass: the first pass's size-kept mean, 5 Taubin iterations, placed by the donors' mean landmarks; the mean's folds against it 0, its Euler characteristic 2
+  004 | 2 | 0.891 | 0.040 / 0.113 / 1.38 | 0.029 / 0.072 | 0.045 / 0.128 / 0.64 | 8 (14; both ways mean 0.044) | 0.9994 | US 0.02, coronoid_tip 0.02, olecranon_tip 0.17, ulnar_dome_centre 0.19
+  005 | 2 | 0.974 | 0.045 / 0.127 / 1.24 | 0.030 / 0.076 | 0.052 / 0.146 / 1.24 | 16 (39; both ways mean 0.049) | 0.9990 | US 0.02, coronoid_tip 0.03, olecranon_tip 0.05, ulnar_dome_centre 0.08
+  006 | 2 | 0.972 | 0.043 / 0.121 / 1.33 | 0.030 / 0.073 | 0.049 / 0.132 / 0.64 | 5 (11; both ways mean 0.047) | 0.9987 | US 0.06, coronoid_tip 0.05, olecranon_tip 0.02, ulnar_dome_centre 0.08
+  007 | 2 | 0.897 | 0.032 / 0.089 / 1.41 | 0.027 / 0.067 | 0.036 / 0.098 / 0.32 | 14 (23; both ways mean 0.037) | 0.9996 | US 0.05, coronoid_tip 0.02, olecranon_tip 0.02, ulnar_dome_centre 0.01
+  008 | 2 | 1.094 | 0.040 / 0.109 / 1.74 | 0.030 / 0.069 | 0.044 / 0.120 / 0.69 | 1 (7; both ways mean 0.044) | 0.9987 | US 0.08, coronoid_tip 0.04, olecranon_tip 0.02, ulnar_dome_centre 0.02
+  009 | 2 | 1.079 | 0.065 / 0.196 / 2.06 | 0.043 / 0.098 | 0.073 / 0.225 / 1.72 | 92 (112; both ways mean 0.073) | 0.9956 | US 0.13, coronoid_tip 0.03, olecranon_tip 0.02, ulnar_dome_centre 0.03
+  010 | 2 | 0.888 | 0.032 / 0.094 / 0.53 | 0.023 / 0.062 | 0.038 / 0.106 / 0.53 | 0 (0; both ways mean 0.026) | 0.9996 | US 0.03, coronoid_tip 0.02, olecranon_tip 0.02, ulnar_dome_centre 0.02
+  011 | 2 | 1.087 | 0.043 / 0.120 / 1.44 | 0.031 / 0.074 | 0.049 / 0.130 / 0.86 | 10 (17; both ways mean 0.048) | 0.9988 | US 0.07, coronoid_tip 0.03, olecranon_tip 0.04, ulnar_dome_centre 0.03
+  012 | 2 | 1.130 | 0.050 / 0.141 / 1.55 | 0.033 / 0.080 | 0.056 / 0.153 / 0.99 | 2 (9; both ways mean 0.055) | 0.9984 | US 0.03, coronoid_tip 0.02, olecranon_tip 0.02, ulnar_dome_centre 0.02
+  form (size kept): Procrustes 6 iterations; total variance 395676; kept modes 2
+    mode | share | cumulative | RMS displacement at 1 SD (mm)
+    1 | 0.939 | 0.939 | 7.872
+    2 | 0.025 | 0.965 | 1.293
+    3 | 0.012 | 0.977 | 0.8907
+    4 | 0.008 | 0.985 | 0.7427
+    5 | 0.006 | 0.991 | 0.6254
+    6 | 0.004 | 0.995 | 0.5167
+    7 | 0.003 | 0.998 | 0.4591
+    8 | 0.002 | 1.000 | 0.3299
+    leave-one-out, modes | mean distance mm (SD over donors) | specificity mm
+    0 | 7.230 (2.664) | 2.928
+    1 | 2.094 (0.495) | 3.111
+    2 | 1.719 (0.326) | 3.138
+    3 | 1.682 (0.362) | 3.179
+    4 | 1.633 (0.357) | 3.319
+    5 | 1.596 (0.356) | 3.341
+    6 | 1.573 (0.357) | 3.295
+    7 | 1.548 (0.362) | 3.355
+    scores (SD units) on modes 1-3: 004 F 56 y 157 cm: +1.21 -1.33 +0.07; 005 M 65 y 163 cm: +0.22 +0.39 -2.52; 006 M 55 y 178 cm: +0.32 +0.36 +0.81; 007 F 55 y 158 cm: +1.02 +0.22 +0.29; 008 F 62 y 180 cm: -0.92 +1.28 +0.71; 009 M 44 y 188 cm: -0.83 -0.70 +0.25; 010 F 44 y 145 cm: +1.16 +0.45 +0.55; 011 M 46 y 178 cm: -0.88 +0.96 -0.20; 012 M 39 y 198 cm: -1.30 -1.62 +0.03
+  shape (size removed): Procrustes 4 iterations; total variance 0.00068; kept modes 1
+    mode | share | cumulative | RMS displacement at 1 SD (unit size)
+    1 | 0.364 | 0.364 | 0.000203
+    2 | 0.190 | 0.554 | 0.000147
+    3 | 0.151 | 0.705 | 0.000131
+    4 | 0.122 | 0.827 | 0.000118
+    5 | 0.061 | 0.888 | 8.3e-05
+    6 | 0.048 | 0.936 | 7.4e-05
+    7 | 0.035 | 0.971 | 6.3e-05
+    8 | 0.029 | 1.000 | 5.7e-05
+    leave-one-out, modes | mean distance mm (SD over donors) | specificity mm
+    0 | 1.929 (0.399) | 1.629
+    1 | 1.670 (0.338) | 1.438
+    2 | 1.649 (0.357) | 1.520
+    3 | 1.575 (0.360) | 1.534
+    4 | 1.458 (0.374) | 1.576
+    5 | 1.435 (0.377) | 1.601
+    6 | 1.427 (0.377) | 1.663
+    7 | 1.425 (0.378) | 1.672
+    scores (SD units) on modes 1-3: 004 F 56 y 157 cm: -1.33 +0.48 +1.49; 005 M 65 y 163 cm: +0.43 -2.42 +0.86; 006 M 55 y 178 cm: +0.45 +0.90 +1.02; 007 F 55 y 158 cm: +0.47 +0.24 -1.18; 008 F 62 y 180 cm: +1.02 +0.49 -0.39; 009 M 44 y 188 cm: -0.82 -0.05 -0.89; 010 F 44 y 145 cm: +0.79 +0.82 +0.66; 011 M 46 y 178 cm: +0.68 -0.34 -0.76; 012 M 39 y 198 cm: -1.68 -0.12 -0.81
+
+## Measurement check: stage 1's rules on surfaces sampled 0.5 mm apart
+voxels: stage 1's readings (n 9); fits: the fitted templates (n 9); surfaces: stage 1's meshes, measured as the fits (the donors with a surfaces case); STOP 250: stage 1's partial-volume band (largest change over 004, 008, 012); mean shape - fits in SD of the fits
+quantity | voxels mean +/- SD | fits mean +/- SD | fits - voxels, largest |.| (donor) | fit - surface by donor | surface - voxels by donor | STOP 250 | mean shape | mean shape - fits (SD) | atlas
+Humerus maximum length H1 (largest chord, proximal to distal tenth) | 324.0 +/- 33.6 | 281.4 +/-  (n 1) | 0.05 (004) | 004 -0.05 | 004 -0.00 | 0.29 | 323.9 |  | 309.8
+Humerus extent along its principal axis | 323.5 +/- 33.5 | 280.9 +/-  (n 1) | 0.06 (004) | 004 -0.05 | 004 -0.00 | 0.23 | 323.5 |  | 309.4
+Humeral head sphere radius (GH fit) | 24.80 +/- 2.37 | 22.69 +/-  (n 1) | 0.05 (004) | 004 -0.44 | 004 +0.39 | 0.31 | 25.07 |  | 23.27
+Transepicondylar width (R22a rule) | 65.7 +/- 6.9 | 63.4 +/-  (n 1) | 0.62 (004) | 004 +0.01 | 004 -0.64 | 0.28 | 64.9 |  | 63.2
+Trochlear groove least radius (R24a rule) | 9.88 +/- 1.03 | 9.53 +/-  (n 1) | 0.26 (004) | 004 -0.02 | 004 +0.28 | 0.19 | 10.12 |  | 8.27
+Capitellum sphere radius (R24b rule) | 11.50 +/- 1.30 | 11.57 +/-  (n 1) | 0.18 (004) | 004 +0.07 | 004 +0.11 | 0.51 | 12.13 |  | 10.09
+Ulna M1 (extent along its principal axis) | 266.3 +/- 25.7 | 237.0 +/-  (n 1) | 0.11 (004) | 004 +0.15 | 004 -0.04 | 0.16 | 266.2 |  | 255.1
+Ulna maximum chord | 266.5 +/- 25.7 | 237.1 +/-  (n 1) | 0.14 (004) | 004 +0.17 | 004 -0.03 | 0.17 | 266.3 |  | 255.3
+Radius M1 (extent along its principal axis) | 248.9 +/- 25.4 | 219.1 +/-  (n 1) | 0.43 (004) | 004 -0.11 | 004 -0.32 | 0.50 | 248.6 |  | 237.5
+Radius maximum chord | 249.5 +/- 25.5 | 219.8 +/-  (n 1) | 0.45 (004) | 004 -0.01 | 004 -0.44 | 0.41 | 249.3 |  | 238.4
+Ulna M1 - radius M1 | 17.40 +/- 2.48 | 17.84 +/-  (n 1) | 0.54 (004) | 004 +0.26 | 004 +0.28 | 0.34 | 17.64 |  | 17.60
+Ulnar styloid beyond the dome, ulna's axis (jr13 rule) | 2.54 +/- 1.79 | 0.31 +/-  (n 1) | 0.05 (004) | 004 -0.19 | 004 +0.24 | 3.17 | 0.66 |  | 0.44
+Ulnar styloid beyond the dome, ulna's axis (neck rule) | 1.90 +/- 1.60 | 0.31 +/-  (n 1) | 0.05 (004) | 004 -0.16 | 004 +0.22 | 1.35 | 0.00 |  | 0.59
+Ulnar styloid beyond the dome, radius's distal-shaft axis (jr13 rule) (posture) | 2.74 +/- 1.81 | 0.57 +/-  (n 1) | 0.08 (004) | 004 +0.01 | 004 +0.08 | 4.57 | 0.57 |  | 2.08
+Ulnar variance (jr13 rule) (posture) | -0.92 +/- 2.90 | 2.79 +/-  (n 1) | 1.04 (004) | 004 -0.18 | 004 -0.86 | 1.25 | -0.84 |  | 2.76
+Radial styloid beyond the distal rim (jr13 rule) (posture) | 7.92 +/- 1.79 | 8.31 +/-  (n 1) | 2.78 (004) | 004 +0.57 | 004 +2.21 | 2.62 | 6.16 |  | 7.71
+Olecranon tip beyond the radial head's top, ulna's axis (posture) | 29.75 +/- 1.72 | 29.89 +/-  (n 1) | 0.45 (004) | 004 +0.31 | 004 +0.14 | 0.27 | 30.09 |  | 22.86
+Coronoid tip beyond the radial head's top, ulna's axis (+ distal) (posture) | -2.35 +/- 0.92 | -2.42 +/-  (n 1) | 0.36 (004) | 004 -0.03 | 004 -0.33 | 0.28 | -2.25 |  | 1.07
+Coronoid tip beyond the radial head's rim plane (Doornberg rule) (posture) | -2.30 +/- 1.19 | -1.92 +/-  (n 1) | 0.00 (004) | 004 -0.14 | 004 +0.14 | 0.40 | -1.89 |  | -0.08
+Olecranon tip to coronoid tip, ulna's axis | 27.40 +/- 1.51 | 27.47 +/-  (n 1) | 0.09 (004) | 004 +0.28 | 004 -0.19 | 0.11 | 27.85 |  | 23.93
+Trochlear notch arc (deg) | 190.2 +/- 7.8 | 179.5 +/-  (n 1) | 5.89 (004) | 004 +0.53 | 004 -6.42 | 1.10 | 180.0 |  | 187.7
+Flexion axis to forearm axis (deg) (posture) | 86.8 +/- 2.7 | 85.1 +/-  (n 1) | 0.13 (004) | 004 +0.52 | 004 -0.40 | 0.77 | 89.0 |  | 80.0
+Forearm rotation proxy (deg) (posture) | 63 +/- 33 | 23 +/-  (n 1) | 0.96 (004) | 004 +0.40 | 004 -1.36 | 0.87 | 59 |  | 18
+
+## The joint fit's relations (`../jr15/joint_fit.py`) on the mean shape
+  difference: target 17.2 +/- 3.17 | mean shape 17.64 (+0.14 SD) | atlas 17.60 (+0.13 SD)
+  styloid: target 2.55 +/- 1.86 | mean shape 0.66 (-1.02 SD) | atlas 0.44 (-1.14 SD)
+  olecranon_span: target 27.46 +/- 1.52 | mean shape 27.85 (+0.26 SD) | atlas 23.93 (-2.32 SD)
+  radius_m1: target 240.2 +/- 13.0 | mean shape 248.60 (+0.65 SD) | atlas 237.49 (-0.21 SD)
+  ulna_m1: target 257.5 +/- 13.0 | mean shape 266.25 (+0.67 SD) | atlas 255.08 (-0.19 SD)
+  head_coronoid: target 0.57 +/- 0.74 | mean shape -2.25 (-3.80 SD) | atlas 1.07 (+0.68 SD)
+  radial styloid beyond the distal rim: target 7.23 +/- 1.6 | mean shape 6.16 (-0.67 SD) | atlas 7.71 (+0.30 SD)
+  olecranon tip beyond the radial head's top, ulna's axis: target 29.78 +/- 1.65 | mean shape 30.09 (+0.19 SD) | atlas 22.86 (-4.19 SD)
+  coronoid tip beyond the radial head's top, ulna's axis: target -2.32 +/- 0.94 | mean shape -2.25 (+0.08 SD) | atlas 1.07 (+3.61 SD)
+  coronoid tip beyond the head's rim plane (R24b's Doornberg rule): target -2.42 +/- 1.12 | mean shape -1.89 (+0.47 SD) | atlas -0.08 (+2.09 SD)
+  trochlear notch arc: target 189.6 +/- 8.7 | mean shape 180.04 (-1.10 SD) | atlas 187.69 (-0.22 SD)
+
+mean shape frame checks: humerus_X_away_from_olecranon True, humerus_Z_towards_radial_head True, ulna_X_with_humerus_X True, ulna_Z_towards_radial_head True

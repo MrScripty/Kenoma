@@ -1,0 +1,22 @@
+[package]
+name = "bone_shape"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Statistical shape models of the long bones: a genus-0 template fitted to each subject's bone by non-rigid registration, generalised Procrustes analysis, principal components and their leave-one-out checks."
+publish = false
+
+[dependencies]
+# Triangle meshes, the closest-point hierarchy and isotropic remeshing.
+biomech = { path = "../biomech" }
+nalgebra.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+# Sparse Cholesky factorisation of the registration's normal equations: the
+# release and features `biomech`'s tissue solver already uses, so the
+# dependency graph gains no crate.
+faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg"] }
+
+[lints]
+workspace = true
