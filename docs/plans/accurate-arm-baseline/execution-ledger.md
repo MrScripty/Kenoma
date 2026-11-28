@@ -1944,3 +1944,45 @@ On `worktree-agent-adc4d0b2653021cec` (base `300a4d70`; `feature/accurate-arm-ba
   - book built; labcheck: 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From nerves round 1".
 - **For the owner:** a bed with shear (measure, or bracket a judged value); the corrected lines in the volume's filler minimum; the pooled radial division level.
+
+## 2026-11-27 — Nerves round 2 (lane N): a bed that holds each nerve
+
+On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-baseline` had not moved by the checks). Report: `reports/nerves-round2.md`. One helper agent registered R23a's sources.
+
+- **Built:**
+  - `biomech_arm::nerves::bed` (new):
+    - a distributed elastic-plastic bed along every line with a cross-section: limit *f* per metre of nerve, 5 mm of slip to the limit (judged), the slip remembered;
+    - `NerveMotion` follows a motion in steps of at most 1°;
+    - a Newton solve with a fill-free tree elimination: the radial division is one shared node, and the anterior interosseous nerve follows the median;
+    - `BedLine` is R23a's 1-D model on the same solver.
+  - `nerves.rs`: the bed conditions; the largest local strain against the thresholds; tension and moments span by span; a profile per line.
+  - `nerve-spec.toml` and `nerves.json`, rebuilt by the generator (`--check` ok): `[bed]`, the radial pool with `caetano2020rb`, the musculocutaneous area.
+  - `tunnel-pressures.toml`: R23a's tables, data only; the generator checks their form.
+  - `r23a_nerve_bed.py`: its sha256 of `nerves.json` updated (60 of 60 still match).
+- **Values:**
+  - living bed 0.05 N/m (derived; the default);
+  - cadaver bed 18.7 N/m (from `kleinrensink1995`; cadaver comparisons only);
+  - radial division 13.22 mm above the flexion axis (three series, n 79);
+  - musculocutaneous 3.81 mm² (`bae2021`, sex-weighted, n 107), so it reports its tension (0.070 N in situ).
+- **R23a reproduced:** 24 values within 0.004. Quarter-degree steps change the results by under 0.001.
+- **Validation:** all 9 of round 1's tests pass. Those that changed:
+  - **Replaced target:** `dilley2003`'s forearm strain for 40° of wrist extension, computed as `julius2004` computes it: 1.03 % against 1.1 ± 0.2 (SEM). The old median elbow target compared unlike conditions.
+  - `mihata2025`, in the cadaver bed: 7.22 % against 9.3 ± 2.6. It is run with the shoulder at rest, because the specimens ended at the scapula and had no root to tension. Methods re-read; at 60° against the model's C8 tie the segment strains 5.87 %, printed.
+  - `novak2012`, in the cadaver bed: 7.13 and 1.16 mm against 7 ± 3 and 2 ± 2.
+  - Others still passing: `tomazin2026` 3.82 mm; upper arm 5.17 mm; round 1 reproduced with *f* = 0.
+- **Printed references:**
+  - `wright1996` at the elbow: −1.87 mm against 12.3. This is a conflict: the bed shortens in flexion and the held line goes slack.
+  - The Wright series' wrist and radial excursions match only the frictionless line. Their nerves were dissected and marked.
+  - `nagashima2021`: 6.50 mm against 10.5. `nagashima2022`: 5.23 % against 13.2, with the shoulder pre-tensioning the line.
+- **Committed motions** (living): no threshold passed (largest local strain: ulnar +2.94 %); largest moment 0.20 % of the gravity moment.
+- **Checks:**
+  - nerve tests: 13 of 13 integration and 5 of 5 unit tests pass;
+  - workspace: 20 failing, all in files this round does not touch, the base's known disagreements and chapter numbers: `atlas_forearm` 4, `atlas_shoulder` 1, `biomech_labs` `arm_catchup` 3, `arm_part` 9, `interfaces_remesh` 1, `joints` 2;
+  - clippy clean (workspace, all targets); rustfmt clean on the changed files;
+  - `arm_builder --check` ok; `nerves_from_annotations.py --check` ok; R23a scripts 60 of 60 and 41 of 41;
+  - `sources.py check` ok (2,082 sources);
+  - book built; labcheck: 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From nerves round 2".
+- **For the owner:**
+  - Should dissected cadaver specimens (the Wright series) be compared with a frictionless bed rather than the cadaver bed?
+  - The corrected lines in the volume's filler minimum wait for the forearm lane.
