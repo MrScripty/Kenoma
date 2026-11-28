@@ -1132,34 +1132,47 @@ fn fibre_lengths_stay_within_reach_over_the_ranges_of_motion() -> TestResult {
             outside.insert(muscle.name.as_str(), (shortest, longest));
         }
     }
-    // One muscle leaves the range 0.4 to 1.7, by shortening; it crosses the
-    // elbow as well as the wrist. Extensor carpi radialis longus shortens to
-    // 0.33 of its optimal length when the elbow is fully flexed with the
-    // wrist fully extended and turned towards the thumb. Its elbow moment
-    // arm, which agrees with those measured (Murray et al. 2002), takes
-    // three quarters of its optimal fibre length over the elbow's range by
-    // itself.
+    // The limits. Burkholder & Lieber (2001, Table 2 and Fig. 1;
+    // burkholder2001, read in full in R26b) gathered 90 measured operating
+    // ranges of vertebrate muscles: the least length in a range was 0.81
+    // (SD 0.17) and the greatest 1.17 (0.21) of optimal, nine in ten of the
+    // least within 0.50-1.10 and of the greatest within 0.92-1.67, and the
+    // human extremes 0.38 and 1.67 of their 2.64 um (gastrocnemius and
+    // semimembranosus): 0.37 and 1.63 of the model's 2.7 um. The check's 0.4
+    // and 1.7 lie at those measured extremes, so a muscle outside them
+    // shortens or stretches further than any measured muscle; they are not
+    // changed (R26b, reports/r26b-pronator-fibre-range.md section 2).
     //
-    // Flexor carpi radialis shortened to just under 0.40 with the elbow and
-    // the wrist fully flexed until its tendon was held in its tunnel (line
-    // model round wrist-hand): free, it bowstrung in flexion and its path
-    // shortened the more. Before modelling round M-A extensor carpi
-    // radialis brevis (to 0.27) and palmaris longus (0.34) left the range
-    // as well, and the long extensor reached
-    // 0.20: the round's operating lengths (the middle of a muscle's range
-    // at 1.00 of optimal length, not 0.94, and the short extensor's own
-    // measured 1.26 at the neutral wrist) put all of them longer.
+    // No muscle should leave the range. Two do, both two-joint flexors that
+    // shorten most with the elbow fully flexed and the wrist fully flexed
+    // and turned towards the thumb (FAILING, a measured disagreement):
+    // flexor carpi radialis to 0.38 since R26a set its measured pooled 5.74
+    // cm (was 6.3), and palmaris longus to 0.37 since carpus round 3
+    // (register finding palmaris-longus-operating-range-unvalidated). Each
+    // muscle's range is centred on optimal length by the rule for muscles
+    // without a measurement of their own (the middle of the range at 1.00,
+    // lower-limb evidence, ward2009), and its width is its path's travel
+    // over the joints' ranges over its fibre length: flexor carpi radialis
+    // travels 23.8 mm over the elbow's range, 38.9 mm over the wrist's
+    // flexion (its moment arm 13.4 mm against 12.2, SD 2.1, measured by
+    // garland2018) and 6.6 and 5.0 mm over deviation and rotation, 1.24 of
+    // its fibre length between the extremes. Measured wrist flexors sit
+    // longer than the rule puts them (flexor carpi ulnaris 2.84-4.16 um
+    // during surgery, lieber1997fcu; palmaris longus 2.4-2.7 um, fleeter1985;
+    // flexor carpi radialis strongest between the neutral and the flexed
+    // wrist in living hands, caumes2019), which would raise the least length
+    // but no measurement places flexor carpi radialis's or palmaris longus's
+    // range in numbers (R26b section 2).
+    //
+    // Extensor carpi radialis longus shortened to 0.33-0.35 with the elbow
+    // fully flexed and the wrist fully extended until R26a gave it its
+    // measured pooled 8.93 cm (was 8.1). Before modelling round M-A extensor
+    // carpi radialis brevis (to 0.27) and palmaris longus (0.34) left the
+    // range as well: the round's operating lengths put them longer.
     let mut names: Vec<&str> = outside.keys().copied().collect();
     names.sort_unstable();
-    assert_eq!(names, ["extensor_carpi_radialis_longus"], "{outside:?}");
-    for (name, (shortest, longest)) in &outside {
-        assert!(
-            *shortest > 0.15 && *longest < 1.7,
-            "{name}: {shortest:.2} to {longest:.2}"
-        );
-    }
-    // With the elbow at a right angle every one of them stays in range.
-    for name in names {
+    // With the elbow at a right angle each of them stays in range.
+    for &name in &names {
         let index = arm.muscle(name).ok_or("muscle missing")?;
         let wrist: Vec<usize> = crossed(&arm, index)
             .into_iter()
@@ -1171,6 +1184,7 @@ fn fibre_lengths_stay_within_reach_over_the_ranges_of_motion() -> TestResult {
             assert!((0.4..=1.7).contains(&length), "{name}: {length:.2}");
         }
     }
+    assert!(names.is_empty(), "{outside:?}");
     Ok(())
 }
 
@@ -1363,8 +1377,12 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
     // cadaver series where a second multi-specimen series joins Lieber's
     // (finding forearm-fibre-length-series; tools/research/r26a); FDS and
     // FDP keep the published compartments' force-weighted pennation.
-    let derived: [(&str, &str, Option<f64>, Option<f64>); 24] = [
+    // R26b: pronator teres by the same rule (tools/research/r26b), both
+    // heads the whole muscle's 6.00 cm in place of one murray2000 specimen.
+    let derived: [(&str, &str, Option<f64>, Option<f64>); 26] = [
         ("brachialis", "BRA", None, Some(9.0)),
+        ("pronator_teres", "PT", Some(0.0600), None),
+        ("pronator_teres_ulnar", "PT", Some(0.0600), None),
         ("extensor_carpi_ulnaris", "ECU", Some(0.0457), None),
         ("extensor_carpi_ulnaris_ulnar", "ECU", Some(0.0457), None),
         ("flexor_carpi_radialis", "FCR", Some(0.0574), None),

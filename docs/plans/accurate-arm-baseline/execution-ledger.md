@@ -2544,6 +2544,51 @@ The lead's rule: keep the volume shares; take fibre lengths from measured, like-
   - ECRB 5.90 → 6.05 cm (tissue round 20);
   - pronator teres (elbow set) is again one Murray specimen against three normalised series about a quarter longer.
 
+## 2026-11-28 — R26b: pronator teres's pooled fibre length, the forearm fibre-range check, ulnar deviation strength
+
+Branch `worktree-agent-af68136653b40cd98`, from c263d35b, merged forward to c353515e and a9cbfb6f (joint round 18, H2f; every quoted number re-checked unchanged). Report: `reports/r26b-pronator-fibre-range.md`. Script: `tools/research/r26b/r26b_pronator_teres.py` (18 of 18). One research helper. Timings at the 45 W CPU limit, machine load 22–31.
+
+- **Pronator teres:**
+  - 4.9 → **6.00 cm**, both heads, by R26a's rule (confirmed by the lead; judged);
+  - pooled from Lieber 1992 (read in full, 4.47 cm, n 8), `murray2000` 5.30 (9), `abrams2005` 7.02 (10), `liu2014` 7.33 (10) and two single donors, 39 specimens;
+  - force ×0.817; tendon slack lengths from the unchanged rules (79.5 → 66.1 and 44.3 → 33.5 mm).
+- **PT's effects:**
+  - Frey-Law flexion at 15° −1.79 → −1.84 SD (passes); Holzbaur's men 0.88 → 0.87 of their flexion;
+  - `atlas_forearm` unchanged apart from PT's ranges;
+  - the tissue body, half active on 5 mm cubes, pulls 1.056 / 0.896 / 0.875 of its line at 11.9° / 50° / 90° (was 1.072 / 0.853 / 0.897); at 90° it still turns the elbow the wrong way (−3.71 against −6.07 N·m);
+  - the curl's 12 steps (`solver_cost.rs`): 19.215524° and 3.910129 N·m → 19.225933° and 3.912290 N·m; iterations 292 / 814 / 258 → 262 / 1,100 / 271.
+- **Fibre-range check (FCR 0.381, PL 0.372):**
+  - its 0.40–1.70 limits are sourced to `burkholder2001`'s measured human extremes (0.38 and 1.67 of 2.64 µm) and kept;
+  - the check now asks that no muscle leave them (stricter than the old pin on ECRL);
+  - cause: the unmeasured middle-of-range rule, with FCR travelling 1.24 of its measured fibre length (elbow 23.8 mm, wrist 38.9 mm);
+  - measured flexors sit longer (FCU intraoperatively, PL by Fleeter, FCR in vivo qualitatively), but nothing places FCR's or PL's range in numbers;
+  - finding `forearm-flexor-fibre-range`; data requests `hauraix2018` and `crisco2011`.
+- **Ulnar deviation (−1.16 SD):**
+  - the posture is like for like (`delp1996` re-read: forearm neutral, wrist straight, fingers free) and ECU's fibres are at optimum;
+  - the cause is ECU's deviation moment arm, 17–18 mm against 23–29 mm in `garland2018`, `loren1996` and `brand1993`;
+  - two path changes were tried and reverted: the held point moved to the MRI distance (+0–1.5 mm), and the hold put on the hand (14.4 mm);
+  - FCU's collapse at large ulnar deviation matches `loren1996`'s curve;
+  - finding `ecu-deviation-moment-arm-low`.
+- **Re-runs:**
+  - hand tests (`hand_h2`, `hand_h2_grip`) identical;
+  - wrist strength and Garland unchanged;
+  - grasp and curl move in the third or fourth figure (curl fibre work 8.555 → 8.593 J).
+- **Re-pinned** (model quotes): `atlas_shoulder`'s two held-kilogram runs.
+- **Sources:**
+  - new: `fleeter1985`, `hauraix2018`;
+  - read in full (helper; archived laboratory PDFs): `lieber1990`, `lieber1992`, `loren1996`, `lieber1998`, `burkholder2001`;
+  - new table `b_lieber1992_table1_pt_pl_fibre_length.csv`, with its subject record.
+- **`tissue-volume.json`** was stale already on the base (ECRL since R26a) and is regenerated.
+- **Checks:**
+  - workspace (release): 1,421 passed, 35 failed, 115 ignored. 33 are the base's (R26a's list); the 2 held-kilogram quotes are re-pinned and pass;
+  - clippy clean; `arm_builder --check` and `--volume --check` ok; `sources.py check` 2,189 ok;
+  - book built; labcheck 112 laboratories, 0 failed; proofs not touched.
+- **Book items:** `book-pass-numbers.md`, "From R26b".
+- **For the lead:**
+  - the whole 2 kg tissue curl with PT's new body;
+  - tissue round 20: PT is not ECRB's neighbour, but every default curl changes slightly;
+  - ECU's lever over the carpus is a path change for the carpus or line-model lane.
+
 ## 2026-11-28 — Hand round H2e (lane H): the thumb CMC's frame, the pinches from measured postures, the FDI's in vivo size, friction at the contacts; H2 still staged
 
 Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/hand-h2e.md`. The lead's decisions:
@@ -2580,3 +2625,83 @@ Same branch, from `20fe934c`, merged forward to `f532fc30`. Report: `reports/han
 - **For the owner:**
   - the other interossei: keep cadaver sizes, or scale by the FDI's measured in vivo ratio (derived)?
   - H2's grip steering: measured finger shares, or equal depths?
+
+## 2026-11-28 — Joint round 18: the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus in two heads
+
+Branch `worktree-agent-a37ae466978c481c6`, from `feature/accurate-arm-baseline` at `fe4a5081`; `c353515e` merged before the checks. Report: `reports/joint-round18.md`. One research helper (no forks, no files).
+
+- **DRUJ seat (decision 1).**
+  - The like-for-like question is settled: none of the three numbers is the bone space where the cartilage meets.
+    - The CT wrists' 0.12–0.28 mm is a closest-surface space (prone, pronated, unloaded; raw and smoothed meshes agree within 0.05 mm).
+    - li2026druj's 1.3 mm is a coronal point distance (0–4.5 mm).
+    - CT surfaces read joint spaces 0.4–0.9 mm under their cartilage (MULTIS humeroulnar at half-maximum 1.50 ± 0.23 against about 2.3 mm; 0.8 mm between 200 and 400 HU; `jr18/ct_gaps.py`, `multis_gaps.py`).
+  - `joint_fit.py --druj-seat` (`jr18/druj_seat.py`) weighs the least bone space through the range against 1.28 ± 0.18 mm of cartilage, with `matsuki2010`'s offset, the axis's distal point free.
+  - No variant seats the atlas bones: the best (AIC 136.2) leaves 0.67 mm (−3.3 SD) and turns the axis volar (−4.1 SD). Not adopted.
+  - The contact's clearance is re-derived like for like (the layers meet at their closest): 2.23 mm.
+- **Anterior capsule (decision 2).** In the default elbow (`anterior_default`, `seating.rs`); the posterior lines stay in `capsule`.
+  - `chen1986`: 3.7 / 7.1 / 12.2 N·m at 5 / 10 / 15° beyond straight. The model gives 0 / 0.13 / 0.77; the upper-bound test passes; the shortfall is passive muscle tension (not in the balance).
+  - The stop now meets at −3.6°.
+- **Pronator quadratus (decision 3).** Two heads built (`johnson1976pq` volumes, the superficial head over the deep head's 4 mm). The superficial head read 6.5 mm at neutral against 9.3 and supinated in full pronation, so it is not adopted (`jr18/pq_two_heads_attempt.diff`). The DRUJ share is still 45–64 % against `gordon2006`'s 2–10 % (survey; full text needed).
+- **Head cartilage (decision 4).** Buck 2010 is closed and listed in data-requests; the layer stays judged.
+- **Rigs.** Every verdict as on the base; misfit 44.19 → 44.31.
+- **Checks:** workspace (measure) 1,425 passed, 34 failed: 2 this round's (the curl's quotes, the seated count), re-pinned and passing; 32 the base's. Clippy clean, `arm_builder --check` passes, sources 2,198 ok, book built, labcheck 112 of 112 (report section 8).
+- **Book items:** `book-pass-numbers.md`, "From joint round 18". Roadmap: joint round 18 note.
+
+## 2026-11-28 — Own-mesh lane, stage 1 (R22a): humerus, ulna and radius of nine MULTIS donors
+
+Report: `reports/ownmesh-stage1.md`. Base `b0dba0d4`. Scripts `tools/research/ownmesh1/` (`.tools/seg-env`, `python -I`); one helper (the ISB paper's PDF; read here).
+
+- **Data:** the whole-arm CT of the nine MULTIS in vitro donors (4 F, 5 M, 39–65 y; CC BY 4.0), as fetched by the lead. Every scan holds the whole humerus with its head and the whole hand. R22a's "potted, no head" does not hold.
+- **Segmentation:** R24b's seeded watershed on the whole arm (scikit-image watershed, MERGE 330, STOP 200).
+  - Humerus, ulna and radius are one piece each in all nine.
+  - Shaft cortex rings close in 95–100 % of slices; end cortex cover is 66–99 %.
+  - Labels are local (`local/research-data/ownmesh1/`).
+  - Re-segmenting 004 is byte-identical.
+- **Hand:** not resolved bone by bone. The distal carpal row and CMC joints are bridged above 400 HU, and no merge level both splits them and keeps the epiphyses whole. 5–15 unnamed groups per donor; not meshed.
+- **Meshes:** Gaussian 0.5 mm at the 0.5 level, 1.3 mm isotropic resampling, marching cubes, in the CT world frame.
+  - 27 closed, edge-manifold PLY files, 17.8 MB, committed in `models/imaging/multis-invitro/bones/`.
+  - Volume 98.4–99.7 % of the voxels. 4 have 1–3 handles. A rerun is byte-identical.
+- **Frames:** ISB (`wu-isb-upper-limb-2005`): humerus option 1 with GH by sphere fit; the wrist section's radius and ulna frames, the ulna's X from its own coronoid and olecranon (no neutral posture). Checks pass on all nine and the atlas.
+- **Measurements, n 9:**
+  - humerus H1 324.0 ± 33.6 mm; head radius 24.80 ± 2.37 mm; TEW 65.7 ± 6.9 mm;
+  - ulna M1 266.3 ± 25.7 mm; radius M1 248.9 ± 25.4 mm; ulna − radius 17.40 ± 2.48 mm;
+  - olecranon 29.75 ± 1.72 mm; span 27.40 ± 1.51 mm; coronoid −2.35 ± 0.92 mm; styloid (ulna's axis) 2.54 ± 1.79 mm; variance −0.92 ± 2.90 mm; radial styloid 7.92 ± 1.79 mm;
+  - the atlas lies at −0.4 to −0.6 SD on every length; olecranon −4.0 SD, coronoid +3.7 SD.
+- **Against R24b:** 131 of 144 millimetre readings agree within 0.6 mm. R24b's wrist slabs of 005 and 006 cut the radial styloid. Whole bones move ulna − radius from 18.05 to 17.40 and the radial styloid from 7.23 to 7.92. The joint fit's MULTIS relations otherwise reproduce.
+- **Sensitivity** (STOP 150/250 on 004, 008, 012): at 250 HU every length and elbow relation moves ≤ 0.5 mm; 150 HU leaks; the styloid rules move up to 3.2 mm (004).
+- **Checks:** `manifest.py` 49 of 49; `sources.py check` 2,152 ok (2,189 after merging `c353515e`). No Rust, book, lab or proof file touched, so no workspace tests, clippy, builder, book build or labcheck were run (no cargo builds, per the brief).
+- **Registry:** notes extended on `multis-simtk` and `wu-isb-upper-limb-2005`; no new source.
+- **For the lead:** the joint fit's `REPORTED` radial styloid (7.23 → 7.92 ± 1.79, n 9) and the MULTIS confirmation of `difference` (17.40 ± 2.48); stage 2 as in the report's section 7.
+- **Book items:** `book-pass-numbers.md`, "From own-mesh stage 1" (`data.md` entry for the meshes, the fit chapter's two numbers, glossary).
+
+## 2026-11-28 — Hand round H2f (lane H): the other intrinsics' in vivo size, the grip in measured finger shares, the thumb's axial levers; H2 still staged
+
+Same branch, from `c263d35b` (R26a merged). Report: `reports/hand-h2f.md`. The lead's decisions:
+- scale the other interossei and the lumbricals by the FDI's in vivo-to-cadaver ratio, after checking it against other muscles;
+- steer the grip by measured finger shares, then run the 8.5 kg curl on H2;
+- the thenar muscles' levers about the CMC's axial rotation from geometry, against measured ones; the CMC's passive restraint; the pinches;
+- the default only if every measured hand test passes and the curl runs.
+
+- **R26a re-run first:** T-F2 palmar 42.7 → 38.8 N (+2.7 SD); grip 377 → 344 N (−0.44 SD, passes), straight 301 N, 23 % weaker at 40° of flexion; the rest unchanged.
+- **Intrinsics (derived):** ×1.573 (2.36 / 1.50); the forearm set's in vivo MRI-to-cadaver volume ratio is 1.93 summed, 1.29–3.45 by muscle (n 16, `tools/research/h2f/h2f_size_ratios.py`), the thenar group's about 1.5. T-F2 distal 31.1 N (+0.8 SD, passes); medial 2.2 N unchanged (the index's extensors bind, not PI1); abduction 21.6 and 23.5 N, both still fail.
+- **Grip shares:** `[hand.grip_shares]` from `kong2005grip` (24 adults, 45 and 50 mm cylinders), 26.3/36.8/23.8/13.1 % at 48 mm; `FingerGrip` presses each finger in its share (least change within a finger), solved exactly every 10 N to 300 N and interpolated by cubic Hermite (H2d's straight line gave 123.6 N for 155). New test passes. Per-phalanx shares were tried and cannot be met (the middle distal pad saturates near 45 N); reported, not imposed.
+- **Curl on H2:** still stops at t = 0, 9 muscles at their ceiling (FDS ring and little, DI1, DI2, lumbricals 1, 2, 4, flexor digiti minimi); the test now prints the controller's shortfall (largest at the little DIP and the middle PIP).
+- **Thumb:** no measured lever about the CMC's axial rotation in open text (`smutz1998` FE and AA only; `wu2009thumb` inconsistent; `an1979` and Cooney & Chao 1977 closed: data request). The geometry's levers (now printed beside T-M1): OP −7.2, APB −5.9, FPB −7.2, AdP +0.8 mm at the CMC zero. Passive restraint as `kalshoven2024`. Pinches 0 kg; with the rotation held at most 17.1 N tip, so the rotation is not the only gap.
+- **Default:** H1. No H1 number moves.
+- **Registered:** `kong2005grip`, `radhakrishnan1993`, `lee2016apb`, `yi2021thenar`, `williamshatala2016`, `wu2009thumb`, `wohlman2013` (`hand-h2f.toml`).
+- **Checks:** workspace (measure, `--no-fail-fast`, on `c263d35b`): 1,408 passed, 33 failed, 115 ignored; this round's three are the hand's measured misses (T-F2, the abduction test, the pinches), the other 30 are the base's (report section 5.1); the H2 curl (ignored) fails at t = 0; clippy clean; `arm_builder --check` ok; `sources.py check` 2,194 ok; `./book/build.sh` built; labcheck 109 laboratories, 0 failed; proofs not touched.
+- **Book items:** `book-pass-numbers.md`, "From hand round H2f".
+
+## 2026-11-28 — R28a (research only): the hand's missing measurements
+
+Same branch, from `c7a0d396` (after H2f). Report: `reports/r28a-hand-gaps.md`. Brief: instead of a seventh build round, find the measurements behind H2's failures (T-F2 palmar, medial and dorsal; index abduction; the pinches; the 8.5 kg curl). One helper read the literature (told not to fork; it did not).
+
+- **Main find:** `mirakhorlo2016`'s figshare supplement (`mirakhorlo2016data`, CC BY 4.0; one F 87 y arm) prints measured 3-D origins, insertions, landmarks and joint axes for every hand muscle; the registry had it as "not read". Copied by `tools/research/r28a/mirakhorlo_tables.py`. On it (derived, n 1): every thenar head and FPL pronates about the first metacarpal's long axis (OP +5.6, APB +6.6, FPB +11.1/+8.0, AdP +3.4/+5.5, FPL +3.0 mm); the model's chosen origins give the opposite sign for OP, APB, FPB and FPL. 14 of 14 FE/AA signs agree with `smutz1998`. The measured origins lie 25–44 mm ulnar of the metacarpal base, not along the digit.
+- **Index:** the FDI's abduction lever is 9.78 mm here (an1983's 6.77 is at MCP 45°), which would give about 31 N (derived); `infantolino2010`'s 2.1 mm is geometrically implausible. **The norms conflict:** `cho2026himdna` (48 adults) 18.8 (6.5) N against `sars2018`/`tracy2015` about 41 N at the same contact: owner question.
+- **Curl:** ADM's little-MCP flexion lever 5.70 mm (judged 2.0) adds up to 0.196 N·m against a 0.097 N·m shortfall; FDM is one eighth of ADM. Passive moments ruled out (`qin2010passive`).
+- **Extensor network:** measured sharing changes with posture and input ratio (`valerocuevas2007`, `park2020pipextension`); EDC co-active in every direction (`lee2020fingeremg`).
+- **Not in open text:** any axial-rotation lever or torque capacity of the thumb CMC; per-joint finger strength (closed papers listed).
+- **Data sets:** `havelkova2020data` (CC BY, about 5 MB; no bones), `usc-handmri` (CC BY; size unpublished, download through a form: owner's decision), BHaM (Kaggle licence unread).
+- **Ranked plan** for the next hand round: measured thenar paths; the thumb IP/FPL diagnosis; ADM's levers; the index intrinsics' levers as a variant; a load-dependent extensor network.
+- **Registered:** `hand-r28a.toml` (20 entries, including `bindermarkey2017` and `dogadov2025`, proposed in R22c and not registered until now); `mirakhorlo2016`'s note extended. Data requests added (sections 1, 3, 4).
+- **Checks:** `r28a_checks.py` 70 of 70; `sources.py check` 2,216 ok. No Rust, book, lab or proof file touched; no cargo run.

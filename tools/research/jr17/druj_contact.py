@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Joint round 17, decision 1: the distal radio-ulnar joint's cartilage contact, from the model's bones (numpy).
 
-    .tools/opensim-env/bin/python3 -I tools/research/jr17/druj_contact.py [--write] [--head-layer MM]
+    .tools/opensim-env/bin/python3 -I tools/research/jr17/druj_contact.py [--write] [--head-layer MM] [--relaxed-gap]
 
 Writes `models/arm/elbow-druj.json` with `--write` (read by `crates/biomech_arm/src/druj_contact.rs`):
 
@@ -20,9 +20,14 @@ Writes `models/arm/elbow-druj.json` with `--write` (read by `crates/biomech_arm/
    law (large strain, `bei2004`), and the elbow's contact damping. The head's surface is its bone fit moved out by its
    layer; each notch point its bone sample moved out along the bone's normal by the notch's layer. The foundation's
    thickness is the two layers' sum.
-4. **The clearance** (derived): the seat's contact surface is set back by the clearance that makes the bone space at
-   neutral rotation (rigid turn) `li2026druj`'s relaxed gap, 1.3 mm. The CT wrists' 0.12-0.28 mm closest-surface
-   space (`andreassen2026data`, joint round 15's seat) cannot hold the joint's 1.28 mm of cartilage; see the report.
+4. **The clearance** (derived; joint round 18, reports/joint-round18.md section 1): the seat's contact surface is
+   set back so that, unloaded and turned rigidly through the range, the two cartilage surfaces just meet where they
+   come closest (the least bone space through the range equals the two layers). The joint fit with the seat against
+   its cartilage (`../jr15/joint_fit.py --druj-seat`) could not seat the atlas bones there without moving the forearm
+   axis volar of the head (matsuki2010 -4 SD) and the head off the CT heads' place (+3.6 SD), so the clearance stands
+   for that shape mismatch. Joint round 17 set the bone space at neutral to `li2026druj`'s relaxed gap (1.3 mm),
+   a distance read on coronal images from the head's most radial point to the notch (0-4.5 mm), not the space where
+   the cartilage meets; `--relaxed-gap` keeps that rule for comparison.
 """
 import json
 import os
@@ -42,7 +47,7 @@ NOTCH_LENGTH_MM = (17.47, 1.67)  # yi2026: dorsovolar length
 NOTCH_LAYER_MM = 0.64          # miyamura2020: sigmoid notch cartilage 0.64 +/- 0.13 mm
 HEAD_LAYER_MM = 0.64           # the ulnar head's seat: not found measured; taken as the notch's (judgement)
 # The relaxed living joint's bone gap at the distal notch, 1.3 mm (li2026druj, abstract: 38 wrists, static 4-D CT,
-# coronal; 2.0 mm with a clenched fist). The contact's clearance sets the model's bone space at neutral rotation to it.
+# coronal; 2.0 mm with a clenched fist): joint round 17's clearance rule, kept as `--relaxed-gap` (not like for like).
 RELAXED_GAP_MM = 1.3
 OUT = os.path.join(G.ROOT, "models", "arm", "elbow-druj.json")
 
@@ -168,10 +173,12 @@ def main():
         print(f"  {angle:+7.2f} | {g:+.2f}")
     total = NOTCH_LAYER_MM + head_layer
     space0 = min(rows, key=lambda r: abs(r[0]))[1]
-    clearance = RELAXED_GAP_MM - space0
-    print(f"clearance: the bone space at neutral rotation {space0:+.2f} mm set to li2026druj's relaxed gap "
-          f"{RELAXED_GAP_MM} mm: {clearance:.2f} mm (the cartilage surfaces then stand "
-          f"{RELAXED_GAP_MM - total:+.2f} mm apart at neutral)")
+    least = min(g for _, g in rows)
+    clearance = RELAXED_GAP_MM - space0 if "--relaxed-gap" in sys.argv else total - least
+    rule = "li2026druj relaxed gap at neutral" if "--relaxed-gap" in sys.argv else "the layers meet at the closest"
+    print(f"clearance {clearance:.2f} mm ({rule}); the "
+          f"cartilage surfaces at their closest through the range stand {least + clearance - total:+.2f} mm apart "
+          f"(bone space {least:+.2f} less the layers {total:.2f}), at neutral {space0 + clearance - total:+.2f}")
     if "--write" in sys.argv:
         points = Pn + d.RN[notch] * (NOTCH_LAYER_MM * 1e-3)
         out = {

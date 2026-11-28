@@ -206,14 +206,21 @@ fn the_seated_elbow_moves_the_forearm_and_keeps_its_groups_optional() -> TestRes
     let axis = Vector3::from(seating.forearm_axis);
     assert!(slide.dot(&axis) > 0.0 && slide.cross(&axis).norm() < 1e-9);
     // The groups are off by default, and the fan replaces the single
-    // posterior bundle when asked for.
+    // posterior bundle when asked for. Joint round 18: the anterior
+    // capsule's three lines are in the default seated elbow, and its lead
+    // replaces them.
     let count = |groups: &[&str]| -> Result<usize, Box<dyn Error>> {
         Ok(model(Which::Seated, groups, &[])?.ligaments.len())
     };
-    assert_eq!(count(&[])?, atlas.ligaments.len());
+    let anterior_capsule = 3;
+    assert_eq!(count(&[])?, atlas.ligaments.len() + anterior_capsule);
     for group in ["pb_fan", "pb_wrap", "pb_wrap_late"] {
-        assert_eq!(count(&[group])?, atlas.ligaments.len() - 1 + 5);
+        assert_eq!(
+            count(&[group])?,
+            atlas.ligaments.len() + anterior_capsule - 1 + 5
+        );
     }
+    assert_eq!(count(&["capsule_lead"])?, atlas.ligaments.len() + 6);
     let unknown = model(Which::Seated, &["no_such_group"], &[]).err();
     assert!(matches!(
         unknown

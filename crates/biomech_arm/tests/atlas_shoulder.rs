@@ -1035,20 +1035,22 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // forearm share round and tissue round 19: before it 0.36°, 0.01°,
         // 8.93 and 8.06 J. R26a (the forearm's fibre lengths pooled over the
         // sarcomere-normalised cadaver series; quotes of the model,
-        // re-pinned): before it 0.41°, 0.02°, 8.87 and 8.00 J.
-        strayed: 0.42,
+        // re-pinned): before it 0.41°, 0.02°, 8.87 and 8.00 J. R26b
+        // (pronator teres pooled to 6.00 cm; quotes of the model,
+        // re-pinned): before it 0.42°, 8.85 and 7.99 J.
+        strayed: 0.41,
         ended: 0.05,
-        work: 8.85,
+        work: 8.88,
         lost: 0.87,
-        gained: 7.99,
+        gained: 8.01,
         tendons: 0.0,
         activations: [
             ("infraspinatus_superior", 0.45),
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
             // 16.
             ("deltoid_acromial", 0.39),
-            // 0.49 before joint round 15.
-            ("deltoid_clavicular", 0.50),
+            // 0.49 before joint round 15; 0.50 before R26b.
+            ("deltoid_clavicular", 0.51),
         ],
     };
     let welded = Quoted {
@@ -1180,10 +1182,11 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // Joint round 16 merged with the forearm share round and tissue round
         // 19: before it 0.02°, 9.38 and 8.51 J. R26a (the forearm's fibre
         // lengths pooled; quotes of the model, re-pinned): before it 0.01° and
-        // 9.32 J.
-        strayed: 0.30,
-        ended: 0.03,
-        work: 9.31,
+        // 9.32 J. R26b (pronator teres pooled to 6.00 cm; quotes of the
+        // model, re-pinned): before it 0.30°, 0.03° and 9.31 J.
+        strayed: 0.29,
+        ended: 0.02,
+        work: 9.32,
         lost: 0.87,
         gained: 8.45,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's

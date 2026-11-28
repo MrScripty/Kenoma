@@ -1253,10 +1253,11 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // the model, re-pinned). Merged with the forearm share round (the
     // forearm muscles at their measured shares) and tissue round 19: before
     // it 8.644 and 8.730 J, 881 and 2004 steps, 1.17 mm, 19.6 %, 490, 443,
-    // 61, 264 N, 25.0, 13.5, 8.020 J, 2.5 and 28.3 mJ. Merged with joint
-    // round 17 and R26a (the forearm's fibre lengths; re-pinned in the book
-    // pass 2026-11-28): before it 8.582 and 8.676 J, 889 and 2146 steps,
-    // 1.16 mm, 17.2 %, 476, 419, 68 N, 24.3, 7.967 J and 26.9 mJ.
+    // 61, 264 N, 25.0, 13.5, 8.020 J, 2.5 and 28.3 mJ.
+    // Re-pinned in joint round 18 (the model's own values), after R26a's
+    // fibre lengths (the hinged arm too) and the anterior capsule in the
+    // default elbow: before, 8.582 and 8.676 J, 889 and 2146 steps, 1.16 mm,
+    // 17.2 %, 476, 419, 68 N, 24.3, 7.967 J, 2.6 and 26.9 mJ.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",

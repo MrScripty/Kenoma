@@ -1744,6 +1744,27 @@ Nine line muscles change optimal fibre length, so their peak forces change. Each
 
 **Done in the book pass, 2026-11-28** (helper's part, re-measured on the merged base), after the final merge: `whole-arm-1d.md` gains R26a's sentence (every cadaver series with sarcomere length, scaled to 2.7 µm; living ultrasound lengths not used) and the bold term **sarcomere-length normalisation** (`glossary/muscle.md`); "nine exceptions" to the fibre table became fifteen. What moved with R26a: FDS rows 8.5 cm; joint-levers positive side 83.71 N·m; FCR's shortest 0.38, ECRL and ECRB 0.44 and 0.56; fit-to-person 68.69 / 77.03 / 76.89 N·m, 0.983, M4 78.06, F5 2.58, M2 1.311 → 1.075, means 1.112 / 0.983, the elbow-bending, wrist-to-palm and wrist-back columns and the women's; the refit 1.035 (SE 0.110), Holzbaur 1.132; the Frey-Law band 1.04–1.30; the elbow-strength lab 83.22 N·m (+1.82 SD), 65.08, 79.07; Frey-Law bending 66.2 / 64.7 / 51.0, straightening 32.4 at 15°; Delp: back 6.2 at 10° of extension, thumb 9.4, little finger 7.0 (−1.16 SD), palm 19.4 (+1.9 SD), 15.7 at 40° of flexion (+0.95 SD); across studies −1.87 / +1.14 / −0.90 / −0.51 SD; Holzbaur's wrist 0.83 / 0.45; the weight curl 8.57 / −2.67 / 7.86 J …, 8.5 kg 33.16 J; the held kilogram 0.42°, 8.85 / 7.99 J, stretching 9.31 J; the twitch 12.5 N·m, 0.200 of 62.6, 65.7 ms. The "Why a PCSA from MRI is not a cadaver PCSA" box: **not done** (a new box; for the chapter writer). `limits.md` takes the wrist and fibre values (lead). **Also:** the moving-girdle run's passive release (re-measured when the run finished: 3.69 → 3.70 J; fibre work 8.67 J, gained 7.80 J).
 
+## From R26b, pronator teres and the forearm's ranges (`reports/r26b-pronator-fibre-range.md`)
+
+Pronator teres's optimal fibre length changes, so its peak force changes. Each number below is re-measured in the report.
+
+- **`arm/anatomy.md`, the path tables:**
+  - pronator teres 287.1 → 234.4 N (humeral head) and 116.7 → 95.3 N (ulnar head);
+  - fibre length 4.9 → 6.0 cm, both heads.
+
+  `arm_part.rs` and `arm_catchup.rs` may quote these, so re-run them after the change.
+- **Wherever the elbow set's fibre lengths are described:** pronator teres now comes from every sarcomere-normalised cadaver series (39 specimens), not from one specimen.
+- **The elbow strength chapter (Frey-Law), if it quotes the model:** flexion at 15° is 31.6 N·m (−1.84 SD), and Holzbaur's men 0.87 of their flexion.
+- **"How far a muscle's fibres can shorten"** (a box beside the fibre-length ranges):
+  - Measured muscles work over 0.81 to 1.17 of their optimal length on average, and never below about 0.38 or above 1.67 in the human data gathered by Burkholder & Lieber (2001).
+  - Two of the model's wrist flexors go further when the elbow and wrist are both fully flexed. No one has yet measured where those two muscles work.
+- **"Why ulnar deviation is weak in the model":**
+  - The tendon of extensor carpi ulnaris turns the hand towards the little finger with a lever of 17–18 mm in the model.
+  - Four sets of measurements put that lever at 23–29 mm.
+  - The study the model is compared with tested the wrist straight, the forearm thumb-up and the fingers free, as the model is tested.
+- **Glossary** (check `glossary/` first):
+  - **operating range:** the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
+
 ## From hand round H2e (`reports/hand-h2e.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -1760,3 +1781,53 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - **physiological cross-section:** its area cut square to its fibres. For a pennate muscle this is the larger, and it sets the strength.
 
 **Done in the book pass, 2026-11-28** (checked): as the H2 build round; H1 is still the default.
+
+## From joint round 18 (the DRUJ seat against its cartilage, the anterior capsule, pronator quadratus; `reports/joint-round18.md`)
+
+No chapter quotes a number this round moved, except as below. For the book pass:
+
+- **`joints/fitting-to-ct.md`, "What this model leaves out", the distal radio-ulnar item.** Add what round 18 found:
+  - CT bone surfaces read joint spaces 0.4–0.9 mm short of the cartilage between them. On nine MULTIS cadaver elbows the humeroulnar joint reads 1.50 ± 0.23 mm at half-maximum edges, against about 2.3 mm of measured cartilage. The reading moves 0.8 mm between 200 and 400 HU.
+  - So the three wrists' 0.12–0.28 mm radio-ulnar space is a closest point on biased surfaces. It is no longer what the seat is fitted to.
+  - Fitted instead against the joint's 1.28 mm of cartilage, the atlas bones cannot be seated without turning the forearm's axis volar of the head (matsuki2010 −4 SD). The contact's clearance (2.23 mm) now stands for that shape mismatch.
+  - li2026druj's 1.3 mm is a coronal point distance (0–4.5 mm), not the space the cartilage fills.
+- **The same chapter, "Straightening the elbow".** The geometry is unchanged (bone meets bone 4.65° beyond straight). With the anterior capsule now in the default elbow, the contact first carries force at 3.6° beyond straight in the model's force scan (`real_elbow_round17`; 5.2° before).
+- **A possible lab or chapter paragraph, "Why the elbow hyperextends too easily".**
+  - Ten relaxed men need 3.7, 7.1 and 12.2 N·m to push the elbow 5, 10 and 15° beyond straight (Chen 1986).
+  - The model's bones, capsule and ligaments give 0, 0.13 and 0.77 N·m.
+  - What is missing is the stretched flexors' passive pull, which the elbow's balance does not yet carry.
+- **Glossary** (check `glossary/` first):
+  - **partial-volume effect:** a CT voxel that straddles two tissues reads an intensity between them, so a thin gap between bones reads brighter, and narrower, than it is;
+  - **half-maximum edge:** where the intensity is halfway between a bone's peak and the gap's minimum, the usual estimate of a blurred surface.
+
+## From own-mesh stage 1 (`reports/ownmesh-stage1.md`)
+
+- **`appendix/data.md`:** add the committed bone meshes, `models/imaging/multis-invitro/bones/`: 27 PLY files, the humerus, ulna and radius of the nine MULTIS in vitro donors. They are derived from MULTIS (Cleveland Clinic Foundation), CC BY 4.0, with the credit and funding line of `multis-simtk`. The changes made: segmented, smoothed and resampled.
+- **`joints/fitting-to-ct.md`:** the radial styloid beyond the rim is 7.92 ± 1.79 mm on whole bones (n 9), against R24b's 7.23. Ulna − radius is 17.40 ± 2.48 mm, against 18.05. R24b's wrist slabs of donors 005 and 006 cut the styloid off. Quote the new numbers where the chapter quotes R24b's, once the lead takes them into the joint fit.
+- **A section on the pipeline**, for a later chapter on our own meshes. It could cover:
+  - the seeded watershed (why a threshold fails on osteopenic ends);
+  - volume-keeping smoothing;
+  - edge length as the decimation rule;
+  - the ISB frames;
+  - why the hand's distal carpal row is not resolved at 0.6 mm slices.
+- **Glossary** (check `glossary/` first):
+  - **watershed:** a segmentation that floods an image from seed points in order of intensity; regions meet along the darkest surfaces between them;
+  - **marching cubes:** a method that turns a voxel field into a triangle surface at a chosen level;
+  - **Euler characteristic:** vertices − edges + faces; 2 for a closed surface with no handles;
+  - **GH (glenohumeral rotation centre):** the humeral head's centre, here a fitted sphere's.
+
+## From hand round H2f (`reports/hand-h2f.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"How a hand shares a grip"** (new):
+  - In a full power grip on a handle about 5 cm across, the middle finger pushes most (about 37 %), then the index (26 %), the ring (24 %) and the little finger (13 %) (Kong & Lowe 2005, 24 adults).
+  - About half the fingers' force is under the fingertips' segments.
+  - The model's staged hand now presses each finger in these shares; before, it pressed every finger segment equally far, which gave the little finger a quarter of the grip.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - The small hand muscles between the bones (interossei) and the lumbricals are now sized from living adults through the first dorsal interosseous's measured ratio, about 1.6 times their cadaver size. Forearm muscles are about 1.9 times larger in living young adults than in the elderly cadavers measured.
+  - Pushing the index fingertip towards the middle finger is still weak: now the long extensors, not the interossei, run out first.
+- **"What the thumb still lacks"** (new, short):
+  - The thumb's base turns about its own long axis as it opposes. No open study has measured how far each thumb muscle's line passes from that axis, so the model's thumb cannot yet pinch.
+- **Glossary** (check `glossary/` first):
+  - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
