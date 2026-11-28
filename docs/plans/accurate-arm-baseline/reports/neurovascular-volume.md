@@ -335,7 +335,35 @@ about 20, the recording written to `/tmp`.
 
 ### 4.2 Checks
 
-CHECKS
+All on the merge with `0522dfbc`, unless stated.
+
+- **Workspace tests** (measure profile, `--no-fail-fast`): **1,404 passed, 31 failed.**
+  - **None of the failures is this lane's.** The failing binaries are:
+    - `arm_part` 9, `joints` 6, `atlas_forearm` 4, `arm_catchup` 3, `grasp` 2;
+    - `atlas_shoulder`, `hand_h2`, `hand_h2_grip`, `tissue_muscles`, `arm`, `interfaces_remesh` 1 each.
+  - These are the base's chapter numbers and its known disagreements:
+    - the wrist strength tests;
+    - the forearm share round's two grasp checks;
+    - H2's index-fingertip and pinch tests;
+    - joint round 16's new `tissue_muscles` failure (the long triceps' body pulls 1.008 of its line muscle,
+      against 0.85–1).
+  - None of them reads a vein, a channel wall or the volume. The `tissue_muscles` failure is on the atlas
+    surfaces, whose `tissue.json` this lane does not change.
+  - **This lane's binaries pass:** `nerves` (14), `veins` (the measurements are ignored; run separately,
+    section 2), the `biomech_arm` and `biomech` library tests (including `the_walls_hold_a_vein_only_once_they_close_on_it`,
+    `a_course_runs_through_its_stations_and_round_its_cylinders`, `a_node_load_is_a_dead_load`), `arm_volume`
+    and `arm_builder` (including `a_triangle_is_the_same_wound_either_way`).
+  - The base's count was about 35 by the brief, 30 on the forearm-share round's merge.
+- **Clippy** (`biomech`, `biomech_arm`, `arm_volume`, `arm_builder`, all targets): clean, after two negated-comparison
+  warnings in `walls.rs` were fixed.
+- **rustfmt:** rustfmt ran on the changed crates. Its edits to two files this lane does not own were reverted.
+- **Generators:** `arm_builder --check`, `arm_builder --volume --check` and `arm_volume --check` pass.
+- **`python3 tools/book/sources.py check`:** 2,131 sources ok.
+- **`./book/build.sh`:** built (WASM and mdBook).
+- **labcheck:** 109 laboratories, 0 failed.
+- **Not run:** `proofs/check.sh`, because no proof was touched.
+- **The base-only regeneration** for the lead: branch `nv-regen-only`, commit `886c60b3`, on `0522dfbc`, with the
+  base's rules and code. Its `--volume --check` passes.
 
 ## 5. For the lead and the owner
 

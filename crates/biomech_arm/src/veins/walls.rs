@@ -510,7 +510,7 @@ impl WallReader {
             let p = c.map(|i| surfaces[body][i]);
             let cross = (p[1] - p[0]).cross(&(p[2] - p[0]));
             let a = 0.5 * cross.norm();
-            if !(a > 0.0) {
+            if a.is_nan() || a <= 0.0 {
                 continue;
             }
             let n = cross / cross.norm();
@@ -528,7 +528,7 @@ impl WallReader {
             lowest = lowest.min(traction);
             highest = highest.max(traction);
         }
-        if !(area > 0.0) {
+        if area.is_nan() || area <= 0.0 {
             return Ok(WallStation::default());
         }
         Ok(WallStation {
