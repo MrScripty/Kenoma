@@ -1,0 +1,236 @@
+{
+ "generated_by": "tools/research/jr15/ct_relations.py",
+ "sources": [
+  "andreassen2026data"
+ ],
+ "units": "mm, atlas axes",
+ "rcs_axes_in_atlas": {
+  "ulnar": [
+   0.9913,
+   -0.008,
+   -0.131
+  ],
+  "volar": [
+   0.0341,
+   -0.9481,
+   0.3162
+  ],
+  "distal": [
+   -0.1267,
+   -0.3179,
+   -0.9396
+  ]
+ },
+ "participants": {
+  "1": {
+   "carpals": {
+    "Scaphoid": [
+     -268.807266,
+     -124.703714,
+     803.233005
+    ],
+    "Lunate": [
+     -253.849262,
+     -122.138228,
+     808.387135
+    ],
+    "Triquetrum": [
+     -244.768577,
+     -123.069083,
+     799.471364
+    ],
+    "Pisiform": [
+     -243.952528,
+     -134.620916,
+     799.214892
+    ],
+    "Trapezium": [
+     -278.873755,
+     -132.046253,
+     792.803735
+    ],
+    "Trapezoid": [
+     -271.262572,
+     -123.386552,
+     790.087652
+    ],
+    "Capitate": [
+     -259.926576,
+     -123.152312,
+     792.62054
+    ],
+    "Hamate": [
+     -248.998103,
+     -126.547063,
+     789.673326
+    ]
+   },
+   "ulnar_head": [
+    -241.071095,
+    -114.081872,
+    816.703401
+   ],
+   "spaces": {
+    "Scaphoid-Lunate": 1.132,
+    "Scaphoid-Trapezium": 0.748,
+    "Scaphoid-Trapezoid": 0.4354,
+    "Scaphoid-Capitate": 0.5512,
+    "Scaphoid-Radius": 0.9117,
+    "Lunate-Triquetrum": 0.7804,
+    "Lunate-Capitate": 0.7704,
+    "Lunate-Hamate": 3.8624,
+    "Lunate-Radius": 1.5517,
+    "Lunate-Ulna": 4.707,
+    "Triquetrum-Pisiform": 0.7948,
+    "Triquetrum-Capitate": 2.8943,
+    "Triquetrum-Hamate": 0.4361,
+    "Pisiform-Hamate": 4.3849,
+    "Trapezium-Trapezoid": 0.1989,
+    "Trapezoid-Capitate": 0.2513,
+    "Capitate-Hamate": 0.2921,
+    "Radius-Ulna": 0.2756
+   },
+   "registration_scale": 1.041421
+  },
+  "2": {
+   "carpals": {
+    "Scaphoid": [
+     -267.804618,
+     -123.301389,
+     805.026021
+    ],
+    "Lunate": [
+     -253.931896,
+     -120.962524,
+     807.731586
+    ],
+    "Triquetrum": [
+     -245.403776,
+     -119.843279,
+     799.616003
+    ],
+    "Pisiform": [
+     -244.872836,
+     -131.800223,
+     798.288436
+    ],
+    "Trapezium": [
+     -278.978519,
+     -129.351688,
+     795.903628
+    ],
+    "Trapezoid": [
+     -272.978474,
+     -119.950211,
+     793.50316
+    ],
+    "Capitate": [
+     -260.471324,
+     -120.891022,
+     793.546414
+    ],
+    "Hamate": [
+     -249.893651,
+     -122.33359,
+     791.094285
+    ]
+   },
+   "ulnar_head": [
+    -241.187832,
+    -114.121563,
+    814.413071
+   ],
+   "spaces": {
+    "Scaphoid-Lunate": 0.6117,
+    "Scaphoid-Trapezium": 0.4067,
+    "Scaphoid-Trapezoid": 0.2241,
+    "Scaphoid-Capitate": 0.4608,
+    "Scaphoid-Radius": 0.8232,
+    "Lunate-Triquetrum": 0.5967,
+    "Lunate-Capitate": 0.525,
+    "Lunate-Hamate": 2.4224,
+    "Lunate-Radius": 0.7813,
+    "Lunate-Ulna": 2.0413,
+    "Triquetrum-Pisiform": 0.6004,
+    "Triquetrum-Capitate": 2.0854,
+    "Triquetrum-Hamate": 0.4117,
+    "Pisiform-Hamate": 3.8275,
+    "Trapezium-Trapezoid": 0.1231,
+    "Trapezoid-Capitate": 0.4453,
+    "Capitate-Hamate": 0.0691,
+    "Radius-Ulna": 0.1207
+   },
+   "registration_scale": 0.963041
+  },
+  "3": {
+   "carpals": {
+    "Scaphoid": [
+     -268.591955,
+     -123.769948,
+     804.670586
+    ],
+    "Lunate": [
+     -253.097599,
+     -120.176383,
+     807.032206
+    ],
+    "Triquetrum": [
+     -242.336452,
+     -121.42084,
+     800.122209
+    ],
+    "Pisiform": [
+     -239.737017,
+     -131.729054,
+     804.614699
+    ],
+    "Trapezium": [
+     -277.932619,
+     -133.025584,
+     797.276255
+    ],
+    "Trapezoid": [
+     -272.638834,
+     -123.267989,
+     792.377683
+    ],
+    "Capitate": [
+     -261.172112,
+     -122.192118,
+     793.75628
+    ],
+    "Hamate": [
+     -250.200134,
+     -124.288638,
+     790.77844
+    ]
+   },
+   "ulnar_head": [
+    -241.505857,
+    -113.945865,
+    817.044067
+   ],
+   "spaces": {
+    "Scaphoid-Lunate": 2.1066,
+    "Scaphoid-Trapezium": 0.6288,
+    "Scaphoid-Trapezoid": 0.5269,
+    "Scaphoid-Capitate": 0.3579,
+    "Scaphoid-Radius": 0.6152,
+    "Lunate-Triquetrum": 0.5185,
+    "Lunate-Capitate": 0.5887,
+    "Lunate-Hamate": 0.702,
+    "Lunate-Radius": 1.1152,
+    "Lunate-Ulna": 3.759,
+    "Triquetrum-Pisiform": 0.8578,
+    "Triquetrum-Capitate": 6.9587,
+    "Triquetrum-Hamate": 0.3951,
+    "Pisiform-Hamate": 6.1169,
+    "Trapezium-Trapezoid": 0.1472,
+    "Trapezoid-Capitate": 0.0725,
+    "Capitate-Hamate": 0.1828,
+    "Radius-Ulna": 0.2488
+   },
+   "registration_scale": 0.966482
+  }
+ }
+}

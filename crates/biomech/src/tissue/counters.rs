@@ -46,9 +46,14 @@ pub(crate) enum Counter {
     Analyses,
     Factorisations,
     FactorisationNanos,
+    /// Round P19: the time spent in the searches' assemblies of the exact
+    /// stiffness (with the forces) and in their line-search trials, in
+    /// nanoseconds.
+    AssemblyNanos,
+    TrialNanos,
 }
 
-const COUNTERS: usize = 16;
+const COUNTERS: usize = 18;
 
 static COUNTS: [AtomicU64; COUNTERS] = [const { AtomicU64::new(0) }; COUNTERS];
 
@@ -60,6 +65,23 @@ pub(crate) fn add(counter: Counter, amount: u64) {
 /// Adds one to `counter`.
 pub(crate) fn count(counter: Counter) {
     add(counter, 1);
+}
+
+/// Runs `work` and adds the time it took, in nanoseconds, to `counter`
+/// (round P19). The browser build has no clock and only runs `work`.
+pub(crate) fn timed<T>(counter: Counter, work: impl FnOnce() -> T) -> T {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let started = std::time::Instant::now();
+        let value = work();
+        add(counter, started.elapsed().as_nanos() as u64);
+        value
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = counter;
+        work()
+    }
 }
 
 /// The counts at one moment. Subtract two snapshots ([`Counts::since`]) for
@@ -82,6 +104,8 @@ pub struct Counts {
     pub analyses: u64,
     pub factorisations: u64,
     pub factorisation_nanos: u64,
+    pub assembly_nanos: u64,
+    pub trial_nanos: u64,
 }
 
 /// The counts now.
@@ -104,6 +128,8 @@ pub fn snapshot() -> Counts {
         analyses: read(Counter::Analyses),
         factorisations: read(Counter::Factorisations),
         factorisation_nanos: read(Counter::FactorisationNanos),
+        assembly_nanos: read(Counter::AssemblyNanos),
+        trial_nanos: read(Counter::TrialNanos),
     }
 }
 
@@ -127,6 +153,8 @@ impl Counts {
             analyses: self.analyses - earlier.analyses,
             factorisations: self.factorisations - earlier.factorisations,
             factorisation_nanos: self.factorisation_nanos - earlier.factorisation_nanos,
+            assembly_nanos: self.assembly_nanos - earlier.assembly_nanos,
+            trial_nanos: self.trial_nanos - earlier.trial_nanos,
         }
     }
 }
@@ -138,7 +166,7 @@ impl std::fmt::Display for Counts {
             "searches {}, iterations {}, exact tried {} (failed {}), positive steps {}, shifted \
              tried {} (failed {}, steps {}), reused steps {}, assemblies {}, positive {}, \
              force-only evaluations {}, line-search trials {}, analyses {}, factorisations {} in \
-             {:.2} s",
+             {:.2} s; assemblies {:.2} s, line-search trials {:.2} s",
             self.searches,
             self.iterations,
             self.exact_attempts,
@@ -155,6 +183,8 @@ impl std::fmt::Display for Counts {
             self.analyses,
             self.factorisations,
             self.factorisation_nanos as f64 * 1e-9,
+            self.assembly_nanos as f64 * 1e-9,
+            self.trial_nanos as f64 * 1e-9,
         )
     }
 }

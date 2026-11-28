@@ -468,11 +468,11 @@ notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Ci
 citation = "Weber et al. (2023). Muscle activation and DRUJ translation by ultrasound. J Hand Surg Eur 48:762."
 doi = "10.1177/17531934231168299"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10466956/"
-read = "abstract"
-verified = "2026-11-18"
+read = "full"
+verified = "2026-11-19"
 licence = "CC BY-NC"
 licence_class = "non-commercial"
-notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics. R18d read the abstract; joint round 14's helper read the full text (PMC10466956; reports/joint-round14.md section 3.1). Condition corrected in joint round 15: 40 healthy adults (19 M, 21 F, 34 +/- 8 y), in vivo ultrasound, the forearm in 30 degrees of pronation with 5 kg on the hand, not in neutral; dorsal-palmar translation 4.1 +/- 1.08 mm relaxed and 1.2 +/- 0.5 mm with FCU and ECU active."
 
 [rougereau2022]
 citation = "Rougereau G et al. (2022). Shear-wave elastography of the interosseous membrane. J Hand Surg Eur 47:1134."

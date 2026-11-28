@@ -939,7 +939,7 @@ read = "full"
 verified = "2026-11-27"
 licence = "publisher (J-STAGE free access)"
 licence_class = "closed"
-notes = "Cadavers (52 bodies; text measurements from 31 bodies, 59 sides), inner circumference of excised segments. Radial vena comitans 1.6 +/- 0.5 mm; radial artery 2.3 +/- 0.5 mm; brachial vein after the venae comitantes join 2.5 +/- 0.8 mm; two radial and two ulnar veins forming two brachial veins in 70.0 %. Japanese text read by machine extraction; Table 4 (an image) not read. Used, with decastrosantos2019, for the second brachial vena comitans' diameter."
+notes = "Cadavers (52 bodies; text measurements from 31 bodies, 59 sides), inner circumference of excised segments. Radial vena comitans 1.6 +/- 0.5 mm; radial artery 2.3 +/- 0.5 mm; brachial vein after the venae comitantes join 2.5 +/- 0.8 mm; two radial and two ulnar veins forming two brachial veins in 70.0 %. Japanese text read by machine extraction. Vessels round 3 read Table 4 from the page image and Table 1: 43 M 9 F, 19-95 y (mean 62.3), embalmed (10 % formalin by the femoral artery, then 70 % alcohol); inner circumference of 2-3 mm rings under a stereo microscope, diameter = circumference / pi; venae comitantes R / L: 2.7 +/- 0.8 / 2.7 +/- 0.7 mm 5 cm above the epicondylar line (A', the brachial vein), 2.6 +/- 0.9 / 2.5 +/- 0.9 on it (C'), 2.5 +/- 0.9 / 2.5 +/- 0.8 1 cm above the radial-ulnar division (H; the value vessels round 2 quoted), 1.8 / 1.6 +/- 0.5 1 cm below it (I). Used, with decastrosantos2019, for both brachial venae comitantes' diameter (2.82 mm, subject-weighted, at A')."
 
 [decastrosantos2019]
 citation = "de Castro-Santos G, Salles AG, dos Anjos GS, Procópio RJ, Navarro TP (2019). Transposição da veia braquial como acesso para hemodiálise: uma alternativa ao uso de prótese sintética (brachial vein transposition for haemodialysis access). J Vasc Bras 18:e20190077."
@@ -949,7 +949,7 @@ read = "full"
 verified = "2026-11-27"
 licence = "CC BY"
 licence_class = "open"
-notes = "Living haemodialysis patients, preoperative duplex: brachial vein 3.5 +/- 0.77 mm (n 10), Table 2. Patients, not healthy adults. Used, with shima1992, for the second brachial vena comitans' diameter."
+notes = "Living haemodialysis patients, preoperative colour duplex mapping: brachial vein 3.5 +/- 0.77 mm (n 10: 6 M 4 F, 8-74 y, mean 37.5), Table 2 (row labelled 'recipient vein'). Posture, tourniquet and level not reported; patients chosen for brachial vein transposition. Used, with shima1992, for both brachial venae comitantes' diameter (vessels round 3)."
 
 [santos2011]
 citation = "Santos CAS, Figueiredo LFP, Gusmão LCB, Araújo A (2011). Anatomic study of the common brachial vein as a collateral drainage channel of the upper limb. J Vasc Bras 10(1):40-43."
@@ -1009,3 +1009,87 @@ verified = "2026-11-27"
 licence = "CC BY 4.0"
 licence_class = "open"
 notes = "9 cadavers (18 arms), formalin: deep brachial artery 2.7 +/- 0.71 mm at its origin and 1.9 +/- 0.49 mm where it crosses the acromion-medial epicondyle line, 13.2 +/- 2.9 cm from the acromion (Results 3.1). Cross-check of the corrected deep brachial."
+
+# Vessels round 3 (reports/vessels-round3.md, 2026-11-28): the brachial venae comitantes' calibre and the veins'
+# tube law. Read depth as that report records it (the tube-law search was done by one helper agent through the
+# Europe PMC full-text service).
+
+[oue2017]
+citation = "Oue A, Sato K, Yoneya M, Sadamoto T (2017). Decreased compliance in the deep and superficial conduit veins of the upper arm during prolonged cycling exercise. Physiol Rep 5(8):e13253."
+doi = "10.14814/phy2.13253"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5408284/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Brachial (deep) and basilic vein cross-sectional area by B-mode 5-6 cm above the elbow during an upper-arm cuff deflation from 60 to 10 mmHg at 1 mmHg/s (cuff pressure taken as venous pressure, after halliwill1999). Resting groups: protocol 2 CON, 8 men 21.4 +/- 1.1 y, semi-recumbent (Fig. 2A); protocol 3 Rest, 13 adults (3 M 10 F) 21.5 +/- 0.5 y, supine (Fig. 3A); means +/- SE in figures only. Read off the figures by tools/research/vessels3/oue2017_tube_law.py into reference/measurements/k_oue2017_brachial_vein_pressure_area.csv; pooled by subjects, it is the distension branch of biomech::vessel::tube_law (input)."
+
+[halliwill1999]
+citation = "Halliwill JR, Minson CT, Joyner MJ (1999). Measurement of limb venous compliance in humans: technical considerations and physiological findings. J Appl Physiol 87:1555-1563."
+doi = "10.1152/jappl.1999.87.4.1555"
+url = "https://doi.org/10.1152/jappl.1999.87.4.1555"
+read = "abstract"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+notes = "Antecubital intravenous pressure = -0.3 +/- 0.7 + 0.95 +/- 0.02 x cuff pressure (r 0.99): the basis on which oue2017's cuff pressure stands for the venous pressure. Forearm volume against cuff pressure fitted with a quadratic (coefficients not in the abstract; a data request)."
+
+[thalhammer2007]
+citation = "Thalhammer C, Aschwanden M, Odermatt A, et al. (2007). Noninvasive central venous pressure measurement by controlled compression sonography at the forearm. J Am Coll Cardiol 50:1584-1589."
+doi = "10.1016/j.jacc.2007.07.022"
+url = "https://doi.org/10.1016/j.jacc.2007.07.022"
+read = "abstract"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+notes = "The probe pressure that fully compresses a forearm vein tracks the invasive forearm venous pressure (r 0.95, healthy subjects) and the central venous pressure in 50 ICU patients (bias -0.1 +/- 3.5 cmH2O, forearm below the heart; -0.7 +/- 3.4 at heart level). Abstract-only input: the collapse stiffness K_p of biomech::vessel::tube_law (lumen at 10 % of its zero-pressure area 3.5 cmH2O below zero transmural pressure, derived); on the gap list."
+
+[lotti2024]
+citation = "Lotti L, Carbonari C, Calvani G, Paris E (2024). A novel tube law analysis under anisotropic external load. Sci Rep 14:30529."
+doi = "10.1038/s41598-024-82476-7"
+url = "https://doi.org/10.1038/s41598-024-82476-7"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "States Shapiro's tube law P_tm/K = alpha^b1 - alpha^-b2 with alpha = A/A0, K = E/(12(1 - nu^2)) (2s/D0)^3 and b2 = 3/2 (p. 2, Eq. 1). Cited for the form of the collapse branch of biomech::vessel::tube_law (a rubber-tube study; no vein parameters)."
+
+[toro2022]
+citation = "Toro EF, Celant M, Zhang Q, Contarino C, Agarwal N, Linninger A, et al. (2022). Cerebrospinal fluid dynamics coupled to the global circulation in holistic setting: mathematical models, numerical methods and applications. Int J Numer Method Biomed Eng 38:e3532."
+doi = "10.1002/cnm.3532"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9285081/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Global circulation model whose veins take Shapiro's tube law with exponents m = 10, n = -3/2 and a stiffness set from an assumed venous wave speed (150-400 cm/s): the convention the venous collapse exponent -3/2 of biomech::vessel::tube_law follows. Conventions, not measurements."
+
+[kolegard2009]
+citation = "Kolegard R, Mekjavic IB, Eiken O (2009). Increased distensibility in dependent veins following prolonged bedrest. Eur J Appl Physiol 106:547-554."
+doi = "10.1007/s00421-009-1044-3"
+url = "https://doi.org/10.1007/s00421-009-1044-3"
+read = "abstract"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+notes = "Seated, the arm in a pressure chamber: brachial vein diameter rose 14 +/- 5 % from 60 to about 140 mmHg distending pressure before bedrest (19 +/- 5 % after). A lead: the tube law's high-pressure tail gives 3 % (reports/vessels-round3.md section 2.3)."
+
+[bassez2001]
+citation = "Bassez S, Flaud P, Chauveau M (2001). Modeling of the deformation of flexible tubes using a single law: application to veins of the lower limb in man. J Biomech Eng 123:58-65."
+doi = "10.1115/1.1336143"
+url = "https://doi.org/10.1115/1.1336143"
+read = "abstract"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+notes = "A single six-parameter tube law through positive and negative transmural pressure, fitted to silicone tubes and to living human leg veins: the only measured human tube law through collapse found. Full text not obtained (data request, reports/vessels-round3.md)."
+
+[drzewiecki1997]
+citation = "Drzewiecki G, Field S, Moubarak I, Li JK (1997). Vessel growth and collapsible pressure-area relationship. Am J Physiol 273:H2030-H2043."
+doi = "10.1152/ajpheart.1997.273.4.H2030"
+url = "https://doi.org/10.1152/ajpheart.1997.273.4.H2030"
+read = "abstract"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+notes = "A pressure-area law covering distension and collapse, fitted to excised canine jugular veins (mean error 2 mmHg). Parameters not in the abstract (data request)."

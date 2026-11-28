@@ -1,0 +1,308 @@
+# Sources for what holds a nerve in its bed, from research round R23a
+# (reports/r23a-nerve-tethering.md), registered from its Sources table ("Proposed new ids") on
+# 2026-11-27. Format: see reference/sources/README.md. Each entry was checked against its
+# Crossref record on 2026-11-27 (authors, title, journal, year, volume, issue, pages); where
+# Crossref differs from the report, Crossref's record is used and the note says what changed.
+# Read depth is as the report records it: 'full' is entered as full; 'abstract' and
+# 'abstract + secondary' as abstract; 'secondary' (a value quoted in another paper) and search
+# snippets as not read. Ids R23a reused from earlier rounds are in the files of those rounds.
+
+[smit2004]
+citation = "Smit X, van Neck JW, Afoke A, Hovius SER (2004). Reduction of neural adhesions by biodegradable autocrosslinked hyaluronic acid gel after injury of peripheral nerves: an experimental study. J Neurosurg 101(4):648–652."
+doi = "10.3171/jns.2004.101.4.0648"
+url = "https://repub.eur.nl/pub/8033"
+read = "full"
+verified = "2026-11-27"
+licence = "thesis copy in the Erasmus University repository, licence not stated (numbers only); the journal article is not open"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R23a (2026-11-27). The full text read was the Erasmus University Rotterdam repository copy of Smit X (2006), Struggle at the site of nerve injury, PhD thesis, chapter 6 (this paper with added data); the journal version itself was not read. Cited in reports/r23a-nerve-tethering.md, sections: Summary; 1.1 Forces and resistances. Subjects: rat sciatic nerve, female Wistar, about 200 g; the uninjured contralateral nerves of the 14 crush-group rats. Method: a 10 mm segment left attached, the nerve freed above and below, clamped and pulled along its course over a pulley at 29 mm/min; peak force. R23a takes 38.83 ± 1.69 g (SEM) native and 122.56 ± 15.47 g after neurolysis (6 weeks), from which it computes a bed resistance of 38.1 N/m (SD 6.2) native and 120 N/m after neurolysis. Crossref checked 2026-11-27: the title's subtitle 'an experimental study' added from Crossref."
+
+[miyatake2026]
+citation = "Miyatake K, Tsujiku S, Choe H, Kusaba Y, Naka T, Nakamura R, Arakawa H, Fujimori S, Inaba Y (2026). Ultrasound-guided hydrorelease/hydrodissection reduces gliding resistance in a rat sciatic nerve adhesion model: a preclinical experimental study. J Orthop Surg Res 21(1):329."
+doi = "10.1186/s13018-026-06816-1"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13270854/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY-NC-ND 4.0 (numbers only)"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 1.1 Forces and resistances. Subjects: rat sciatic nerve, n 7 contralateral controls; sex and weight not given. Method: the nerve pulled perpendicular to its bed with a force gauge (a peel; attached length not given, so no resistance per unit length follows). R23a takes 0.91 ± 0.11 N in controls and 3.10 ± 0.18 N at 6 weeks of adhesion. Crossref checked 2026-11-27: full author list, the title's subtitle and issue 1 (article 329) added from Crossref."
+
+[foran2018]
+citation = "Foran IM, Hussey V, Patel RA, Sung J, Shah SB (2018). Native paraneurial tissue and paraneurial adhesions alter nerve strain distribution in rat sciatic nerves. J Hand Surg Eur 43(3):316–323."
+doi = "10.1177/1753193417734433"
+url = "https://escholarship.org/uc/item/3h11n3gm"
+read = "full"
+verified = "2026-11-27"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R23a (2026-11-27). Full author manuscript read on eScholarship; published online 2017-10-12. Cited in reports/r23a-nerve-tethering.md, sections: Summary; 1.2 The paraneurium (mesoneurium); 2.3 What produces the concentration. Subjects: 12 male Lewis rats, 10 weeks old; sciatic nerve with 5 ink marks about 4 mm apart, imaged from knee 90° with the ankle plantarflexed to knee 0° with the ankle dorsiflexed. R23a takes the native regional strains (distal-femoral 23.91 %, SEM 5.4, against mid-femoral 12.41 %, SEM 4.07), the loss of the regional difference after the paraneurium is cut with the mean strain unchanged (17.6 to 18.5 %), and the gradient's return with adhesions within 6 weeks; it also quotes Smith 1966 through this paper. Crossref checked 2026-11-27: agrees with the report."
+
+[foran2016]
+citation = "Foran I, Vaz K, Sikora-Klak J, Ward SR, Hentzen ER, Shah SB (2016). Regional ulnar nerve strain following decompression and anterior subcutaneous transposition in patients with cubital tunnel syndrome. J Hand Surg Am 41(10):e343–e350."
+doi = "10.1016/j.jhsa.2016.07.095"
+url = "https://doi.org/10.1016/j.jhsa.2016.07.095"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 1.3 Branches as tethers. Subjects: patients with cubital tunnel syndrome, measured intraoperatively. R23a takes that circumferential decompression or transposition gave about 68 % higher ulnar strain than simple decompression in extension, and the reverse in flexion. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[nagashima2021]
+citation = "Nagashima M, Omokawa S, Nakanishi Y, Mahakkanukrauh P, Hasegawa H, Tanaka Y (2021). A cadaveric study of ulnar nerve movement and strain around the elbow joint. Appl Sci 11(14):6487."
+doi = "10.3390/app11146487"
+url = "https://doi.org/10.3390/app11146487"
+read = "abstract"
+verified = "2026-11-27"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R23a (2026-11-27). Abstract only: the publisher's server refused automated fetches of the open full text (on R23a's access list, to download by hand). Cited in reports/r23a-nerve-tethering.md, sections: 2.1 Ulnar nerve at the elbow; 2.3 What produces the concentration; 3.4 Cadaver condition. Subjects: 4 fresh-frozen limbs; a displacement sensor at 8 points 20 mm apart; elbow flexion 0 to 120°. R23a takes the largest excursion 2 cm above the medial epicondyle (10.5 mm), small and similar excursions distal to it, and the segment strains 2–4 cm above (15 % over 0–60°, 3 % over 60–120°) and 6–8 cm above (5 % and 9 %); printed without a band as a cadaver comparison. Crossref checked 2026-11-27: agrees with the report."
+
+[lee2023fcu]
+citation = "Lee WS, Yang HJ, Park SB, Son YJ, Hong N, Lee SH (2023). Location of ulnar nerve branches to the flexor carpi ulnaris during surgery for cubital tunnel syndrome. J Korean Neurosurg Soc 66(1):90–94."
+doi = "10.3340/jkns.2022.0128"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9837487/"
+read = "abstract"
+verified = "2026-11-27"
+licence = "CC BY-NC 3.0"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 1.3 Branches as tethers. Subjects: 21 anterior transpositions for cubital tunnel syndrome, branches confirmed by intraoperative stimulation. R23a takes 1.8 (0–3) ulnar branches round the elbow, the medial-head FCU branch 16.3 ± 8.6 mm (0–35) and the lateral-head branch 19.5 ± 9.5 mm distal to the medial epicondyle, as branch-tether levels. Abstract only, so a lead. Crossref checked 2026-11-27: volume 66, issue 1 and pages 90–94 added (the report gave none); licence version 3.0 from Crossref's licence record."
+
+[felder2019]
+citation = "Felder JM, Mackinnon SE, Patterson MM (2019). The 7 structures distal to the elbow that are critical to successful anterior transposition of the ulnar nerve. Hand 14(6):776–781."
+doi = "10.1177/1558944718771390"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6900688/"
+read = "abstract"
+verified = "2026-11-27"
+licence = "not stated in the report"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 1.3 Branches as tethers. Subjects: 10 cadavers. R23a takes that the FCU branches are one of 7 structures that stop a straight-line transposition and had to be freed for up to 6 cm. Abstract only, so a lead. Crossref checked 2026-11-27: volume 14, issue 6 and pages 776–781 added (the report gave none); published online 2018-04-22, in print 2019."
+
+[bekler2009]
+citation = "Bekler H, Wolfe VM, Rosenwasser MP (2009). A cadaveric study of ulnar nerve innervation of the medial head of triceps brachii. Clin Orthop Relat Res 467(1):235–238."
+doi = "10.1007/s11999-008-0535-6"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2600974/"
+read = "abstract"
+verified = "2026-11-27"
+licence = "not stated in the report"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 1.3 Branches as tethers. Subjects: 18 cadaver limbs. R23a takes that ulnar branches to the medial head of triceps arise above the epicondyles in 17 of 18 limbs, as a branch-tether level. Abstract only, so a lead. Crossref checked 2026-11-27: volume 467, issue 1 and pages 235–238 added (the report gave none)."
+
+[wilgis1986]
+citation = "Wilgis EFS, Murphy R (1986). The significance of longitudinal excursion in peripheral nerves. Hand Clin 2(4):761–766."
+doi = "10.1016/S0749-0712(21)00622-3"
+url = "https://doi.org/10.1016/S0749-0712(21)00622-3"
+read = "not read"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read only second-hand, through a review quoting it. Cited in reports/r23a-nerve-tethering.md, sections: 2.2 Median nerve. Subjects: cadaver; n not seen. R23a takes the excursions with full elbow motion (7.3 mm median, 9.8 mm ulnar) and just above the wrist (14.5 and 13.8 mm), as leads. Crossref checked 2026-11-27: the report gave no DOI; Crossref's bibliographic search found 10.1016/S0749-0712(21)00622-3 (Hand Clinics 2(4):761–766, November 1986), and its first author as E. F. Shaw Wilgis, so the initials are EFS, not EF."
+
+[caetano2020rb]
+citation = "Caetano EB, Vieira LA, Sabongi Neto JJ, Caetano MBF, Picin CP, Silva Júnior LCN da (2020). Anatomical study of the motor branches of the radial nerve in the forearm [Estudo anatômico dos ramos motores do nervo radial no antebraço]. Rev Bras Ortop 55(6):764–770."
+doi = "10.1055/s-0040-1713403"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7748920/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read in full by R23a's delegated helper. Not the registry's caetano2020 (the radial tunnel paper, PMC7048573). Cited in reports/r23a-nerve-tethering.md, sections: Summary; 4.2 Other series; 4.3 Recommended pooling. Subjects: 30 limbs of 15 male cadavers, glycerin–formaldehyde fixed; elbow extended, forearm pronated; caliper from the intercondylar line. R23a takes the radial nerve's division 12 mm (0–23) proximal to the intercondylar line, never distal (−20.8 mm on the model's forearm axis), as the third series in its recommended n-weighted pool (−13.2 mm; its SD taken as range/4, judged). Crossref checked 2026-11-27: Crossref's record carries the Portuguese title, given here in brackets after the English title the report used; licence version 4.0 from Crossref's licence record."
+
+[nair2020]
+citation = "Nair S, Ankolekar VH, Hosapatna M, D'Souza A (2020). A morphologic and histologic study of the radial nerve and its branches at potential compression sites. J Taibah Univ Med Sci 15(5):358–362."
+doi = "10.1016/j.jtumed.2020.07.009"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7564898/"
+read = "full"
+verified = "2026-11-27"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read in full by R23a's delegated helper. Cited in reports/r23a-nerve-tethering.md, sections: 4.2 Other series. Subjects: 14 formalin-fixed cadavers (28 limbs). R23a takes the radial nerve's division relative to the biepicondylar line (above it in 18, at it in 6, below it in 4); no mean, so not pooled. Crossref checked 2026-11-27: issue 5 added (the report gave none)."
+
+[prasartritha1993]
+citation = "Prasartritha T, Liupolvanish P, Rojanakit A (1993). A study of the posterior interosseous nerve (PIN) and the radial tunnel in 30 Thai cadavers. J Hand Surg Am 18(1):107–112."
+doi = "10.1016/0363-5023(93)90253-Y"
+url = "https://doi.org/10.1016/0363-5023(93)90253-Y"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 4.2 Other series; 4.3 Recommended pooling. Subjects: 60 fresh cadaver arms (30 cadavers). R23a takes the radial nerve's division 13 mm proximal to the 'elbow joint line', a landmark the abstract leaves ambiguous (−1.3 mm on the model's axis if the radiocapitellar joint, −21.8 mm if the epicondyles); shown as an alternative pool, not in the recommendation. Abstract only, so a lead; on R23a's access list. Crossref checked 2026-11-27: '(PIN)' added to the title from Crossref."
+
+[abrams1992]
+citation = "Abrams RA, Brown RA, Botte MJ (1992). The superficial branch of the radial nerve: an anatomic study with surgical implications. J Hand Surg Am 17(6):1037–1041."
+doi = "10.1016/S0363-5023(09)91056-5"
+url = "https://doi.org/10.1016/S0363-5023(09)91056-5"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 4.2 Other series. Subjects: 20 fresh cadaver arms. R23a takes that the radial nerve divides at the lateral epicondyle in 8 of 20 and within 21 mm of it in all; no mean. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[ozkan1999]
+citation = "Özkan M, Bacakoğlu AK, Gül Ö, Ekin A, Mağden O (1999). Anatomic study of posterior interosseous nerve in the arcade of Frohse. J Shoulder Elbow Surg 8(6):617–620."
+doi = "10.1016/S1058-2746(99)90100-3"
+url = "https://doi.org/10.1016/S1058-2746(99)90100-3"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 4.2 Other series. Subjects: 60 cadaver arms. R23a takes the radial nerve's division 46 mm above the arcade of Frohse, comparable with the other series only by combining studies. Abstract only, so a lead. Crossref checked 2026-11-27: first author's surname spelled Özkan and the fourth author's initial Ö, as in Crossref (the report wrote Ozkan)."
+
+[benham2012]
+citation = "Benham A, Introwicz B, Waterfield J, Sim J, Derricott H, Mahon M (2012). Intra-individual variations in the bifurcation of the radial nerve and the length of the posterior interosseous nerve. Man Ther 17(1):22–26."
+doi = "10.1016/j.math.2011.07.009"
+url = "https://doi.org/10.1016/j.math.2011.07.009"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 4.1 What the two series measured; 4.2 Other series. Subjects: 18 embalmed cadavers (36 limbs). R23a takes the left–right difference in the radial nerve's division level within a person (median 18 mm) and that the division lies on both sides of the lateral epicondyle. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[rempel1997]
+citation = "Rempel D, Keir PJ, Smutz WP, Hargens A (1997). Effects of static fingertip loading on carpal tunnel pressure. J Orthop Res 15(3):422–426."
+doi = "10.1002/jor.1100150315"
+url = "https://doi.org/10.1002/jor.1100150315"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read as abstract plus a secondary source. Cited in reports/r23a-nerve-tethering.md, sections: Summary; 5.1 Carpal tunnel, healthy subjects. Subjects: 15 healthy people; saline catheter; forearm pronated, fingers straight; index-finger press of 0–12 N at 10 wrist postures. R23a takes that fingertip load adds pressure independently of posture, about 0.7 kPa (5.3 mmHg, computed by R23a) per newton, and radial deviation 28 against ulnar 15 mmHg. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[keir1998pinch]
+citation = "Keir PJ, Bach JM, Rempel DM (1998). Fingertip loading and carpal tunnel pressure: differences between a pinching and a pressing task. J Orthop Res 16(1):112–115."
+doi = "10.1002/jor.1100160119"
+url = "https://doi.org/10.1002/jor.1100160119"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.1 Carpal tunnel, healthy subjects. Subjects: 20 healthy people; catheter; wrist at its lowest-pressure posture. R23a takes carpal tunnel pressure for a press of 0 / 5 / 10 / 15 N (7.8 / 14.1 / 20.0 / 33.8 mmHg) and a pinch at the same forces (14.2 / 29.9 / 41.9 / 49.7 mmHg). Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[keir1998finger]
+citation = "Keir PJ, Bach JM, Rempel DM (1998). Effects of finger posture on carpal tunnel pressure during wrist motion. J Hand Surg Am 23(6):1004–1009."
+doi = "10.1016/S0363-5023(98)80007-5"
+url = "https://doi.org/10.1016/S0363-5023(98)80007-5"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read as abstract plus a secondary source. Cited in reports/r23a-nerve-tethering.md, sections: 5.1 Carpal tunnel, healthy subjects. Subjects: 14 healthy people; MCP joints at 0, 45 and 90°. R23a takes that straight fingers (MCP 0°) give higher pressure than 45° at every deviation and from 10° flexion through extension, and above 30 mmHg beyond 10° extension. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[rempel1998rot]
+citation = "Rempel D, Bach JM, Gordon L, So Y (1998). Effects of forearm pronation/supination on carpal tunnel pressure. J Hand Surg Am 23(1):38–42."
+doi = "10.1016/S0363-5023(98)80086-5"
+url = "https://doi.org/10.1016/S0363-5023(98)80086-5"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read as abstract plus a secondary source. Cited in reports/r23a-nerve-tethering.md, sections: 5.1 Carpal tunnel, healthy subjects. Subjects: 17 healthy people; forearm from full pronation to full supination. R23a takes carpal tunnel pressure at full supination 34, full pronation 14 and 45° pronation 13 mmHg, maximum 55 (supination, MCP 90°) and minimum 12 (45° pronation, MCP 45°). Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[werner1997]
+citation = "Werner R, Armstrong TJ, Bir C, Aylard MK (1997). Intracarpal canal pressures: the role of finger, hand, wrist and forearm position. Clin Biomech 12(1):44–51."
+doi = "10.1016/S0268-0033(96)00044-7"
+url = "https://doi.org/10.1016/S0268-0033(96)00044-7"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read as abstract plus a secondary source. Cited in reports/r23a-nerve-tethering.md, sections: 5.1 Carpal tunnel, healthy subjects. Subjects: 7 healthy people; slit catheter. R23a takes that pressure is lowest with a neutral wrist, relaxed fingers and semi-pronation; supination 14 to pronation 8 mmHg; fist 12 mmHg. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[keir2007]
+citation = "Keir PJ, Bach JM, Hudes M, Rempel DM (2007). Guidelines for wrist posture based on carpal tunnel pressure thresholds. Hum Factors 49(1):88–99."
+doi = "10.1518/001872007779598127"
+url = "https://doi.org/10.1518/001872007779598127"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.1 Carpal tunnel, healthy subjects; 5.3 Other tunnels and thresholds. Subjects: 37 healthy people; slow active wrist motion. R23a takes the 25th-percentile wrist angles at which pressure reaches 30 mmHg (extension 32.7°, CI 27.2–38.1; flexion 48.6°, 37.7–59.4; radial 21.8°; ulnar 14.5°) and the ergonomic 30 mmHg limit. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[rempel2008]
+citation = "Rempel DM, Keir PJ, Bach JM (2008). Effect of wrist posture on carpal tunnel pressure while typing. J Orthop Res 26(9):1269–1273."
+doi = "10.1002/jor.20599"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2649727/"
+read = "full"
+verified = "2026-11-27"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.1 Carpal tunnel, healthy subjects; 5.3 Other tunnels and thresholds. Subjects: 20 healthy typists, mean age 29.8 y; 20 G saline catheter at the hook of the hamate. R23a takes carpal tunnel pressure static / while typing at 15° flexion 10.5 / 14.3, 0° 9.0 / 14.3, 15° extension 10.5 / 17.3, 30° extension 17.3 / 23.3 and 38° extension 24.8 / 30.0 mmHg (typing adds 4.0 ± 2.2), the best like-for-like healthy set for walled tunnels. Crossref checked 2026-11-27: agrees with the report."
+
+[luchetti1989]
+citation = "Luchetti R, Schoenhuber R, De Cicco G, Alfarano M, Deluca S, Landi A (1989). Carpal-tunnel pressure. Acta Orthop Scand 60(4):397–399."
+doi = "10.3109/17453678909149305"
+url = "https://doi.org/10.3109/17453678909149305"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.1 Carpal tunnel, healthy subjects. Subjects: 4 controls and patients with carpal tunnel syndrome; infusion method. R23a takes a control pressure of 13 mmHg and, in the syndrome, a pressure about 50 % higher in the middle of the canal than at its ends. Abstract only, so a lead. Crossref checked 2026-11-27: the full author list (the report gave three names and et al.) from Crossref."
+
+[okutsu1989]
+citation = "Okutsu I, Ninomiya S, Hamanaka I, Kuroshima N, Inanami H (1989). Measurement of pressure in the carpal canal before and after endoscopic management of carpal tunnel syndrome. J Bone Joint Surg Am 71(5):679–683."
+doi = "10.2106/00004623-198971050-00006"
+url = "https://doi.org/10.2106/00004623-198971050-00006"
+read = "not read"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read only second-hand, through li2023ct. Cited in reports/r23a-nerve-tethering.md, sections: 5.1 Carpal tunnel, healthy subjects. Subjects: 16 controls and 46 patients with carpal tunnel syndrome; infusion method. R23a takes 14.3 mmHg at rest in controls, and in patients a resting 43.0 mmHg falling to 6.2 after release, with grip above 200; leads only. Crossref checked 2026-11-27: agrees with the report."
+
+[werner1985]
+citation = "Werner CO, Ohlin P, Elmqvist D (1985). Pressures recorded in ulnar neuropathy. Acta Orthop Scand 56(5):404–406."
+doi = "10.3109/17453678508994358"
+url = "https://doi.org/10.3109/17453678508994358"
+read = "full"
+verified = "2026-11-27"
+licence = "free archive on actaorthop.org, licence not checked"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R23a (2026-11-27). Read in full by R23a's delegated helper, from the journal's free archive at actaorthop.org. Cited in reports/r23a-nerve-tethering.md, sections: Summary; 5.2 Cubital tunnel; 5.3 Other tunnels and thresholds. Subjects: 10 patients with ulnar neuropathy (9 M, 40–65 y), intraoperative under general anaesthesia; a 1.5 mm saline-perfused catheter on the nerve under the FCU arcade. R23a takes the pressure extended at rest 9 (0–19) mmHg and at 120° flexion at rest 63 (2–187) mmHg, a rise of 54 (computed by R23a), and with FCU tetanus 92 extended and 209 flexed. Crossref checked 2026-11-27: the report gave no DOI; Crossref's bibliographic search found 10.3109/17453678508994358, with authors, title, volume, issue and pages as the report gives them."
+
+[iba2006]
+citation = "Iba K, Wada T, Aoki M, Tsuji H, Oda T, Yamashita T (2006). Intraoperative measurement of pressure adjacent to the ulnar nerve in patients with cubital tunnel syndrome. J Hand Surg Am 31(4):553–558."
+doi = "10.1016/j.jhsa.2006.01.009"
+url = "https://doi.org/10.1016/j.jhsa.2006.01.009"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.2 Cubital tunnel. Subjects: 8 patients with cubital tunnel syndrome, mean age 62 y; fibre-optic micro-transducer. R23a takes the pressure at 130° flexion of 105 / 29 / 18 mmHg at 1 / 2 / 3 cm distal to the proximal edge of Osborne's ligament, flexion above extension at 1 and 2 cm. Abstract only, so a lead. Crossref checked 2026-11-27: the full author list (the report gave three names and et al.) from Crossref."
+
+[pechan1975]
+citation = "Pechan J, Juliš I (1975). The pressure measurement in the ulnar nerve. A contribution to the pathophysiology of the cubital tunnel syndrome. J Biomech 8(1):75–79."
+doi = "10.1016/0021-9290(75)90045-7"
+url = "https://doi.org/10.1016/0021-9290(75)90045-7"
+read = "not read"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Seen only as a search snippet. Cited in reports/r23a-nerve-tethering.md, sections: 5.2 Cubital tunnel. Subjects: cadaver; intraneural pressure. R23a takes about 46 mmHg in the 'ulnar nerve manoeuvre', with elbow flexion contributing most; a lead only, on R23a's access list. Crossref checked 2026-11-27: the title's subtitle and the diacritic in Juliš added from Crossref."
+
+[macnicol1982]
+citation = "Macnicol MF (1982). Extraneural pressures affecting the ulnar nerve at the elbow. Hand 14(1):5–11."
+doi = "10.1016/S0072-968X(82)80030-2"
+url = "https://doi.org/10.1016/S0072-968X(82)80030-2"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.2 Cubital tunnel. Subjects: fresh cadavers. R23a takes that the extraneural pressure on the ulnar nerve rises significantly beyond 90° of flexion, more with the shoulder abducted, and that release halves it at full flexion. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report; Crossref numbers the volume 'os-14' (the journal's original series)."
+
+[werner1980]
+citation = "Werner CO, Haeffner F, Rosén I (1980). Direct recording of local pressure in the radial tunnel during passive stretch and active contraction of the supinator muscle. Arch Orthop Trauma Surg 96(4):299–301."
+doi = "10.1007/BF00432870"
+url = "https://doi.org/10.1007/BF00432870"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.3 Other tunnels and thresholds. Subjects: patients, measured intraoperatively. R23a takes that the supinator's edge presses 40–50 mmHg on the posterior interosseous nerve in passive stretch and about four times that with contraction. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."
+
+[szabo1984]
+citation = "Szabo RM, Gelberman RH (1984). Peripheral nerve compression: etiology, critical pressure threshold, and clinical assessment. Orthopedics 7(9):1461–1466."
+doi = "10.3928/0147-7447-19840901-11"
+url = "https://doi.org/10.3928/0147-7447-19840901-11"
+read = "abstract"
+verified = "2026-11-27"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.3 Other tunnels and thresholds. A review. R23a takes the critical pressure for nerve compression, 40–50 mmHg in people with normal blood pressure and 30 mmHg below diastolic, which agrees with the thresholds nerves round 1 carries. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report."

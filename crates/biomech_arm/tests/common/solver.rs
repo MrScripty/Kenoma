@@ -20,6 +20,7 @@ use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{BalanceCap, StepControl, Wrist, ACTIVE};
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_surfaces::TissueSurfaces;
+use biomech_arm::veins::Veins;
 
 /// The ways of reaching the tissue's balance that change its path, named in
 /// `TISSUE_PATH` as a comma-separated list, each off unless named
@@ -89,6 +90,15 @@ use biomech_arm::tissue_surfaces::TissueSurfaces;
 ///   [`balance_cap`]), `volume-tolerance` or `volume-tolerance:floor` (the
 ///   force test per unit of node volume, each node's share of the
 ///   tolerance at least `floor`, [`VOLUME_FLOOR`] unless given).
+/// - round P19 (`biomech::tissue::economy`): `cubic` (the line search
+///   shortens a rejected step to the minimum of the cubic through the start
+///   and the last two trials), `predict-carry` and `predict-start` (the carried searches, or every
+///   step's first search, start from the tangent prediction of the bound
+///   nodes' move, `biomech::tissue::economy::bound_predictor`),
+///   `hold-shift` (with `lm=`, each iteration's shift starts from the raise
+///   that last factorised, not a quarter of it); with
+///   `near`, the records also say how each search ended and how far its
+///   bound nodes moved.
 /// - tissue round 15: `line-muscles=omit` leaves out the forearm's muscles
 ///   without bodies, which otherwise pull on the bones as line muscles
 ///   beside the bodies (read by [`line_muscles`]; the model's anatomy, so
@@ -159,12 +169,17 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("balance-cap", _)) => {}
             Some(("line-muscles", _)) => {}
             Some(("wrist", _)) => {}
+            Some(("veins", _)) => {}
             None if item == "volume-tolerance" => {
                 path.newton.near.volume_scaled = Some(VOLUME_FLOOR)
             }
             Some(("volume-tolerance", floor)) => {
                 path.newton.near.volume_scaled = Some(floor.parse()?)
             }
+            None if item == "cubic" => path.newton.economy.cubic = true,
+            None if item == "predict-carry" => path.newton.economy.predict_carry = true,
+            None if item == "predict-start" => path.newton.economy.predict_start = true,
+            None if item == "hold-shift" => path.newton.economy.hold_shift = true,
             None if item == "ncg" => path.newton.fallback.newton_cg = true,
             None if item == "trust" => path.newton.fallback.trust = true,
             None if item == "negcurv" => path.newton.fallback.negative_curvature = true,
@@ -362,6 +377,17 @@ pub fn wrist() -> Result<Wrist, Box<dyn Error>> {
     }
     println!("wrist in the controller: {wrist:?}");
     Ok(wrist)
+}
+
+/// Whether the deep veins are read from each recorded state as
+/// compressible channels (vessels round 3, `biomech_arm::veins::Veins`):
+/// `veins=channels` or `veins=off` (the default, until validated) in `TISSUE_PATH`. The
+/// model's anatomy, not the solver's path, so `legacy` does not change it;
+/// it changes nothing in the run.
+pub fn veins() -> Result<Veins, Box<dyn Error>> {
+    let list = items();
+    let (veins, _) = Veins::from_items(list.iter().map(String::as_str))?;
+    Ok(veins)
 }
 
 /// The cap on what a balance stopped by its energy test may leave
@@ -863,7 +889,7 @@ pub fn near_balance(label: &str) -> Vec<String> {
             for r in &searches {
                 let _ = writeln!(
                     out,
-                    "S,{label},{},{},{:e},{:e},{},{},{},{:e}",
+                    "S,{label},{},{},{:e},{:e},{},{},{},{:e},{},{:e}",
                     r.search,
                     r.origin.label(),
                     r.start_residual,
@@ -871,7 +897,9 @@ pub fn near_balance(label: &str) -> Vec<String> {
                     r.iterations,
                     r.near,
                     u8::from(r.converged),
-                    r.tolerance
+                    r.tolerance,
+                    r.end.label(),
+                    r.bound_move
                 );
             }
         }
@@ -904,9 +932,21 @@ pub fn near_balance(label: &str) -> Vec<String> {
             .count();
         let near_in: usize = of.iter().map(|s| s.near).sum();
         let all: usize = of.iter().map(|s| s.iterations).sum();
+        // How they ended (round P19).
+        let mut ends: Vec<&str> = of.iter().map(|s| s.end.label()).collect();
+        ends.sort_unstable();
+        let mut ended = String::new();
+        for end in ends
+            .iter()
+            .copied()
+            .collect::<std::collections::BTreeSet<_>>()
+        {
+            let n = ends.iter().filter(|e| **e == end).count();
+            ended.push_str(&format!(" {end} {n};"));
+        }
         lines.push(format!(
             "near ({label}) {origin}: {} searches ({begun_near} begun below 1 N), {all} \
-             iterations, {near_in} below 1 N",
+             iterations, {near_in} below 1 N; ended:{ended}",
             of.len()
         ));
     }

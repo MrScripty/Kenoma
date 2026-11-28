@@ -8,7 +8,9 @@ centreline and models/arm/arm.json, and writes models/arm/nerves/nerves.json: fo
 (median, anterior interosseous, ulnar, radial, posterior interosseous, superficial radial,
 musculocutaneous, axillary) its stations in order from proximal to distal, each a point on a body of
 the arm in the reference pose (world frame, metres), the cylinders it is held on at the elbow, the
-law, thresholds and cross-sections. biomech_arm::nerves reads it.
+law, thresholds, cross-sections and the bed's grip (nerves round 2, R23a section 3). biomech_arm::nerves
+reads it. It also checks the form of models/arm/nerves/tunnel-pressures.toml (R23a section 5), data
+kept for when the tunnels get walls.
 
 The annotations are textbook-placed and coarse (R18a 2.3). They give each nerve's depth and course;
 R18a's measured landmarks give the levels of its fixed points and branch origins (the spec says
@@ -507,7 +509,8 @@ def build(directory):
     d = lm["radial_division_below_axis"]
     me_level = frame.level(frame.me)
     levels = [(d["qawasmi_mm"] / 1000.0, d["qawasmi_n"]),
-              (me_level - d["theeuwes_above_me_mm"] / 1000.0, d["theeuwes_n"])]
+              (me_level - d["theeuwes_above_me_mm"] / 1000.0, d["theeuwes_n"]),
+              (frame.iel_level() - d["caetano_above_iel_mm"] / 1000.0, d["caetano_n"])]
     div_level = sum(l * n for l, n in levels) / sum(n for _, n in levels)
     division_r = extend_to_level(r_lateral, r_division, frame, div_level)
     fork_body = "ulna" if div_level > 0 else "humerus"
@@ -526,7 +529,8 @@ def build(directory):
     emergence = extend_to_level(division_r, srn_split, frame, rs_level - lm["srn_emergence_above_rs"]["value"] / 1000.0)
     srn_end = extend_to_level(division_r, srn_split, frame, rs_level - lm["srn_division_above_rs"]["value"] / 1000.0)
     fork_note = (f"level {mm(div_level)} mm distal of the flexion axis: the subject-weighted mean of qawasmi2025pin "
-                 f"({d['qawasmi_mm']} mm, n {d['qawasmi_n']}) and theeuwes2017 ({mm(levels[1][0])} mm, n {d['theeuwes_n']}); "
+                 f"({d['qawasmi_mm']} mm, n {d['qawasmi_n']}), theeuwes2017 ({mm(levels[1][0])} mm, n {d['theeuwes_n']}) "
+                 f"and caetano2020rb ({mm(levels[2][0])} mm, n {d['caetano_n']}); pooled SD {d['pooled_sd_mm']} mm (R23a 4.3); "
                  f"moved {mm(moved_from(division_r, r_division))} mm from the annotation along its course")
     radial_wraps = [] if fork_body == "humerus" else [
         held_cylinder(frame, "through the lateral septum", abs(r_radial), "negative",
@@ -591,7 +595,7 @@ def build(directory):
     tip, insertion = tuple(cb[0]["at"]), tuple(cb[-1]["at"])
     entry = add(tip, mul(unit(sub(insertion, tip)), lm["mcn_entry_below_coracoid"]["value"] / 1000.0))
     lines.append({
-        "name": "musculocutaneous", "nerve": "musculocutaneous", "origin": {"kind": "tie"}, "area": None,
+        "name": "musculocutaneous", "nerve": "musculocutaneous", "origin": {"kind": "tie"}, "area": "musculocutaneous",
         "stations": [
             *plexus(ann, "C6 anterior", c_origin),
             station("lateral cord", "ring", "thorax", c_origin, "annotation", "the nerve's start"),
@@ -644,15 +648,62 @@ def build(directory):
         "pressure_thresholds": [{"name": t["name"], "effect": t["effect"], "mmhg": t["mmhg"], "sources": t["source"]}
                                 for t in spec["pressure_threshold"]],
         "areas_m2": {k: v["value"] * 1e-6 for k, v in spec["area_mm2"].items()},
+        "bed": bed(spec["bed"]),
         "build": [{"quantity": q, "value": v} for q, v in report],
         "lines": lines,
     }
+
+
+def bed(spec):
+    """The bed's grip in the file's units (N/m, m), each condition with its kind, sources and note."""
+    def condition(c):
+        return {"resistance_n_per_m": c["resistance_n_per_m"], "kind": c["kind"], "sources": c["source"],
+                "note": c["note"]}
+    slip = spec["slip_to_limit_mm"]
+    if spec["default"] not in ("living", "cadaver"):
+        raise SystemExit(f"bed.default `{spec['default']}` is not a condition")
+    return {
+        "default": spec["default"],
+        "slip_to_limit_m": slip["value"] / 1000.0,
+        "slip_to_limit_kind": slip["kind"],
+        "slip_to_limit_note": slip["note"],
+        "living": condition(spec["living"]),
+        "cadaver": condition(spec["cadaver"]),
+    }
+
+
+PRESSURES = os.path.join(ROOT, "models", "arm", "nerves", "tunnel-pressures.toml")
+READS = {"full", "abstract", "secondary", "snippet"}
+
+
+def check_pressures():
+    """The tunnel pressure tables (R23a section 5) are data only: check their form, so that a later
+    walled tunnel can read them. Each table names a registered source (sources.py checks the id),
+    its read depth and its subjects, and gives rows with a posture or effect."""
+    with open(PRESSURES, "rb") as fh:
+        tables = tomllib.load(fh)
+    count = 0
+    for group, entries in tables.items():
+        if group == "units":
+            continue
+        for entry in entries:
+            for key in ("source", "read", "subjects", "rows"):
+                if key not in entry:
+                    raise SystemExit(f"{PRESSURES}: a [[{group}]] table has no `{key}`")
+            if entry["read"] not in READS:
+                raise SystemExit(f"{PRESSURES}: {entry['source']}: read `{entry['read']}` not one of {sorted(READS)}")
+            for row in entry["rows"]:
+                if "posture" not in row and "effect" not in row:
+                    raise SystemExit(f"{PRESSURES}: {entry['source']}: a row has no posture or effect")
+                count += 1
+    return count
 
 
 def main():
     args = [a for a in sys.argv[1:] if a != "--check"]
     if len(args) != 2:
         raise SystemExit(__doc__)
+    check_pressures()
     text = json.dumps(build(args[0]), indent=1) + "\n"
     if "--check" in sys.argv:
         with open(args[1]) as fh:

@@ -1944,3 +1944,252 @@ On `worktree-agent-adc4d0b2653021cec` (base `300a4d70`; `feature/accurate-arm-ba
   - book built; labcheck: 109, 0 failed.
 - **Book items:** `book-pass-numbers.md`, "From nerves round 1".
 - **For the owner:** a bed with shear (measure, or bracket a judged value); the corrected lines in the volume's filler minimum; the pooled radial division level.
+
+## 2026-11-27 — P19 (lane S): the default curl's halved moves, the tangent prediction, the curl's reproducibility
+
+On `worktree-agent-a66bf1d86e2ea6b64` (base `300a4d70`, then `cecb275b` merged). Report: `reports/p19-solver-cost.md`. No helper agents.
+
+- **Diagnosed** (`near` extended: how each search ended, the halving depth, the bound move; failed searches kept; assemblies and trials timed). On the default 2 kg curl 65 of 345 solves halve: each first search **fails at its start** (the bound nodes moved alone by 2–4 mm invert a brick); 25 recover on the whole move from the start shape, 13 in halves, 27 in quarters that start nearly inverted. The carried searches are **53 % of the iterations** (3,935 of 7,415). Assemblies 36 %, trials 15 %, factorisations 13 % of the steps' time; half the factorisations are failed first shift tries.
+- **Built, all off by default; bit-exact off** (28/28 dumps on both bases; the whole curl with `near` writes the base's recording byte for byte): `predict-carry` and `predict-start` (the tangent prediction of the bound move, `economy::bound_predictor`), `cubic` (line search), `hold-shift`. Halves-first was refuted by the diagnosis and removed.
+- **Curl with `predict-carry`:** 4,570 and 4,232 iterations in two runs against 7,415 and 6,179 for the default (0.65); assemblies 0.67, trials 0.60, factorisations 0.63; MET with contact checks met. Differences from the default up to 0.56° / 0.68 N·m / 22.7 N, **beyond I46's 0.13° / 4.6 N; but the default with the shift changed by 10⁻⁵ differs from itself by 0.40° / 0.50 N·m / 14.5 N.** Not switched.
+- **12 steps:** `predict-carry` turning 252 against 483 iterations; `predict-start` 223; `cubic` 664 (worse); `hold-shift` more iterations for fewer factorisations (worse).
+- **Checks** (merged `cecb275b`): workspace 1,362 passed, 23 failed, all in files this round does not touch (`atlas_forearm` 4, `atlas_shoulder` 1, `nerves` 3, `biomech_labs` chapter numbers in `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`); clippy clean (biomech, biomech_arm, all targets, `parallel`); WASM check clean; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From solver round P19".
+- **For the owner:** a tolerance for path changes that the default itself meets (the I46 one no longer is); then `predict-carry` as the default.
+
+## 2026-11-27 — Joint round 15 (lane J): the carpus and the ulna re-seated together
+
+On `worktree-agent-a0697ca625ffd7311` (base `300a4d70`, joint round 14 merged; `00f64c0f` merged before the final checks). Report: `reports/joint-round15.md`. No helper agent.
+
+- **Built: the joint re-seat** (`tools/research/jr15/joint_reseat.py` → `models/atlas/bodyparts3d/carpus_seating_jr15.json`; `[carpus] seating`). It finds each carpal's least translation from carpus round 1's seat that keeps the 17 joint spaces in the three CT wrists' windows against the shortened ulna. It uses sequential linearisation and a Hildreth QP, and converges in 13 steps. Joint round 13's relaxation did not converge.
+- **The ulna is shortened 3.85 mm** (`ULNAR_VARIANCE_CORRECTION`, was 1.70).
+  - Variance **−0.77 mm**, the CT mean (was +1.08).
+  - 17 of 17 joint spaces are inside; lunate–ulna 4.68 mm (2.04–4.71).
+  - The lunate's relation to the ulnar head is 1.91 mm from the CT mean (was 3.70). Its place on the radius is 4.32 mm from the CT mean (was 1.60).
+  - The builder refuses an ulna that differs from the seat's recorded shortening.
+- **The forearm paths' ulnar ends move with the bone** (`on_ulna_corrected`): the distal oblique bundle 3.48 mm, the membrane 1.56–2.52 mm.
+- **What moved:**
+  - the hand 4.09 mm from the atlas (was 5.25); the wrist centre 1.7 mm;
+  - Garland's 12 within 2 SD;
+  - strength: extension −1.64 → −1.37 SD, flexion +0.81 → +0.63, ulnar deviation +0.16 → +0.69, radial deviation −1.49 → −1.81;
+  - the two-row coupling unchanged;
+  - elbow suites: the same failing functions. T4h 70.9 % (FAIL), T6h 10 → 9 of 12, Markolf neutral 75.1 % (pass), T4k 51.3 %, Biewener, Roth and Solitro unchanged.
+- **Newly failing model checks (not loosened):**
+  - pronator quadratus at 60° of pronation, 0.9 mm against 1 mm;
+  - FPL against the published models, 0.48 against 0.5.
+- **Found:** the atlas's DRUJ is open, 2.40 mm bone to bone against 0.12–0.28 mm in the CT. The atlas ulnar head sits 3.8 mm ulnar of the CT heads on the registered radius. Not changed.
+- **Records:** the `lamas2023` (osteotomised control, across the joint) and `weber2023` (30° pronation, 5 kg; read full) condition corrections are applied.
+- **Checks:**
+  - workspace 27 failing after two whole-arm quote re-pins: the base's 20 (grasp now passes; bone bending re-measured by bone round 4), the 2 model checks above, and 5 chapter numbers (bone bending among them);
+  - clippy clean; book built; labcheck 109, 0 failed;
+  - `arm_builder --check` and `joint_reseat.py --check` pass.
+- **Book items:** `book-pass-numbers.md`, "From joint round 15".
+- **For the owner:** seat the atlas ulnar head in the sigmoid notch (a lateral ramp; the forearm axis turns about 0.5°); the lunate's trade between its radius and ulna relations; pronator quadratus and FPL; ulna − radius 13.7 mm against 16.5–18.0 in the length series.
+
+## 2026-11-28 — Joint round 15, part 2 (lane J): one weighted fit of every measured forearm and wrist relation
+
+Same branch. The lead's brief: a correction must satisfy the measured relations together, each weighted by its spread. Report: `reports/joint-round15.md` sections 7–9.
+
+- **Built:** `tools/research/jr15/ct_relations.py`, `joint_fit.py` and `write_seating.py`, which writes `carpus_seating_jr15.json`.
+  - The fit has 56 residuals in SDs and uses signed gaps by winding number. It tries the ulna's shortening, the radius lengthened or re-placed, the ulnar head seated, and the carpus, alone and together, and chooses by AIC.
+- **Chosen:**
+  - ulna shortened 3.86 mm (`ULNAR_VARIANCE_CORRECTION`);
+  - its head seated 2.31 mm radially and 0.91 mm volarly (`ULNAR_HEAD_SEAT`, `UlnaLength::seated`; the forearm paths carry it into the seated frame);
+  - the carpus re-seated.
+
+  Misfit 24.6 (part 1: 644; joint round 13: 447). All relations are within 1.5 SD but the ulnar head's radial place (+2.9). Ulna − radius is 13.7 mm (−1.4 SD). 13 of 17 spaces are inside the CT windows, the rest within 1.5 SD.
+- **What moved:**
+  - the forearm axis turned 0.7°; the hand is 4.98 mm from the atlas;
+  - Garland 12 within 2 SD; strength as on the base;
+  - pronator quadratus at 60° and FPL pass again;
+  - elbow: T4k 52.7 %, T4h 71.4 % (FAIL), T6h 8 of 12, Roth released 0.67 (FAIL by 0.01), T5m 1.18 mm (`kim2011` pass, R17 target fail); the same failing functions.
+- **Pronator quadratus:** its radius attachment is 51.8 mm against 51.19 measured (`zeybek2025`). The single path has the deep head's leverage, so two heads are needed.
+- **Checks:**
+  - workspace 28 failing after re-pins: the base's 20 and 8 chapter numbers;
+  - clippy, fmt, the builder's `--check` and `write_seating.py --check`: see the report.
+- **For the owner:** windows as hard limits in the fit?; the lengths' difference (an elbow-end question); re-tune the radial play on the seated DRUJ; a two-head pronator quadratus.
+
+## 2026-11-28 — R24a (research lane): the elbow end and the ulna − radius length difference
+
+Branch `worktree-agent-a1d8e5d5a14a63a5a`. Research and design only; no model code changed. Report: `reports/r24a-elbow-end-lengths.md`; scripts `tools/research/r24a/`.
+
+- **Question:** joint round 15's ulna − radius is 13.7 mm (−1.4 SD), and only the elbow end seemed able to fix it.
+- **Found:**
+  - The model's ulna M1 ends at its dome, because the atlas's styloid does not project. Measured M1 ends at the styloid tip, which stands 2.08 ± 0.82 mm beyond the dome in the three CT wrists (`li2023ulna`: 4.4 mm, 100 adults, another rule).
+  - Like for like, the difference is 15.8 mm.
+  - `hong2021`'s per-donor workbook (CC BY) gives the per-person SD of the difference: 3.17 mm, not the derived 2.4. In it the model reads −0.44 SD.
+- **Elbow end** (MULTIS CT 005–007 and the atlas, one rule):
+  - The atlas's olecranon tip stands 22.9 mm beyond the radial head's top, against 29.1 ± 3.0 in three donors aged 55–65 y. Its notch is turned 9–20° anteriorly.
+  - Moving the olecranon there would give a difference of 22.0 mm (+1.5 SD), so it is not recommended without young-adult data.
+  - The coronoid–head relation is rule-sensitive by up to 1.2 mm on the atlas.
+- **Recommended:**
+  - a styloid-projection unknown and relation in `joint_fit.py`;
+  - the difference's SD set to 3.17;
+  - the elbow-end relations reported but not yet free.
+- **Registry:** new file `reference/sources/forearm-lengths.toml` (10 sources); `hong2021`'s note extended.
+- **Data requests:** four papers, two datasets (MULTIS donors 004 and 008–012, about 1 GB, owner; NMDID) and one study.
+- **Checks:** `check_elbow_end.py` 72/72, `hong2021_difference.py` 7/7, `sources.py check` ok.
+
+## 2026-11-28 — R25a (research lane): design of the filler, fat, skin and bursae in the 3-D tissue solver
+
+Branch `worktree-agent-acea7636c807a723a`. Research and design only; no model, solver or volume code changed. Report: `reports/r25a-soft-tissue-design.md`; scripts `tools/research/r25a/`.
+
+- **Design:**
+  - The shaft's filler is per-pair S T1 interfaces (F0), not a body.
+  - The cubital fossa fat and the three fat pads are solids at 4 and 2–3 mm (F0 refinement).
+  - The skin is a GOH, tension-field, pre-stretched membrane (F0 sheet body plus a new fibre law) on a new one-layer prism fat body that slides on the fascia.
+  - The bursae are interface laws (S T0; the bicipitoradial bursa as today's contact).
+  - The neurovascular channels wait for vessels round 3.
+- **Measured:** subcutaneous fat every 15 mm on MULTIS MRI 005–007:
+  - upper arm 12.9, 7.7 and 6.4 mm;
+  - forearm 4.8, 2.5 and 4.2 mm;
+  - thinning to zero over the elbow's bony points, where MULTIS in vivo has no site.
+
+  A fat-pad volume measure was tried and dropped (marrow as bright as fat, gas at the joint, 3 mm slices).
+- **Costs on the 2 kg curl (15–25 min):** ST1 ×1.0–1.5; ST2 ×1.3–2.3; ST3 ×2.9–4.0. Fat as a lattice solid is not viable (12,800 bricks at 4 mm).
+- **Registry:** `reference/sources/soft-tissue-design.toml` holds 11 sources: one new and ten ids that R14e/f/h cited unregistered, all confirmed on Crossref. `pettenuzzo2025` is CC BY, not closed.
+- **Data requests:**
+  - one paper (`neumann2019stiff`) and one to find (a same-subject girth study);
+  - one item blocked to tools (`pettenuzzo2025`);
+  - two MULTIS datasets (the in vivo indentation trials; the in vitro per-donor configuration, thickness and indentation);
+  - two studies.
+
+  The whole-arm MULTIS row is marked approved (R24b).
+- **For the owner:** fat as a prism layer or a foundation; which subjects set the arm's fat stiffness.
+- **Checks:** `r25a_checks.py` 57/57; `sources.py check` ok. No Rust was changed, so the workspace tests, clippy and the builder checks were not rerun (see the report's hand-back).
+
+## 2026-11-28 — R25b (research lane): the arm's fat stiffness from MULTIS indentation; fat on nine donors; two rounding fixes
+
+Branch `worktree-agent-a41a0f3a6bd869159`. Research only; no Rust, solver or volume code changed. Report: `reports/r25b-fat-indentation.md`; scripts `tools/research/r25b/` (one helper did the CT measures in `ct/`).
+
+- **Fetched** (CC BY 4.0, use terms read again, no images, no raw force streams):
+  - MULTIS in vivo indentation trials of 100 subjects, 50.05 MB;
+  - the in vitro per-donor files of nine donors, 27.16 MB.
+
+  Manifests with sha256 are in `tools/research/r25b/`; the data sit in the main checkout's `local/research-data/multis-invivo-indent-r25b/` and `multis-invitro-r25b/`.
+- **Processing reproduces the published values:** `neumann2023` Table 1 within 1 % (LL_A fat 5 %); `neumann2019stiff`'s two means within +6.2 and +2.9 %.
+- **Fat modulus (derived):** a plane-strain layer model per trial and a pooled least-squares fit on the fat's and muscle's compliance give μ_fat **6.68 kPa** on all 95 subjects with data.
+  - Range over the judged conditions: 4.3–8.4 kPa (skin modulus, bond; 7.7 with the finite probe).
+  - Per site: 3.3–7.9 kPa.
+  - Recorded, not the default: women 6.16, men 9.25; age and BMI bands; activity; young lean men 10.0 kPa.
+  - Cadavers: 4.95 kPa.
+  - Abdominal ex vivo over the same 1 s ramp: 0.59 kPa.
+- **Prism layer (derived):** one element through the fat suffices (within 3.4 %), but only with an in-plane spacing of 1 mm or finer under the probe. At the probe's half-width the fat compliance is 10–21 % low. T-F3 should refit μ in the solver's neo-Hookean law (about 4.8–5.5 kPa expected).
+- **M1–M3 on the nine cadaver arms** (on-disk CT slabs; R24b's whole-arm volumes had not arrived):
+  - site fat: upper arm 11.0 mm on CT, 9.1 mm on ultrasound;
+  - elbow profile: 0.38 mm over the olecranon, 5.4 mm over the medial epicondyle; the lateral side cannot be measured;
+  - shaft filler: 0.048 against the volume's 0.062 (kept);
+  - pads: 3.23 ± 0.65 cm³ against 3.42 cm³;
+  - cubital fossa fat: 2.9–4.1 cm³ (the 19.7 cm³ label has no like-for-like measure).
+- **Corrections:** R14e 18 N → 17.45 N; R14h 78 / 1,560 → 76 / 1,532 MPa (reports, R14 scripts, reproducibility notes); no model value, chapter or registry entry used them.
+- **Registry:** `schimmoeller2019probe` new (abstract); notes of `neumann2019stiff`, `neumann2023` and `multis-simtk` extended.
+- **Data requests:** the two MULTIS rows marked fetched; two new studies (the arm fat's in vivo relaxation; the arm skin's modulus across the limb).
+- **Checks:** `r25b_checks.py` 164/164, `ct/check_ct.py` 277/277, `layer_indent_fe.py` self-checks, `r14e_arithmetic.py` 28/28, `r14h_arithmetic.py` 29/30 (its one mismatch is older, unrelated: R14h's −0.49 strain), `r25a_checks.py` all agree, `sources.py check` ok.
+
+## 2026-11-28 — Hand stage H2, build round (lane H): the individual fingers and the thumb, staged
+
+Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, staged, and make it the default if it meets the measurements. Report: `reports/hand-h2-build.md`.
+
+- **Data:**
+  - the 57 Andreassen 2026 digit meshes are committed (CC BY 4.0), copied by `tools/research/hand2/copy_digit_meshes.py` with each sha256 checked;
+  - the manifest covers 128 files;
+  - R22c's 1,303 CT values reproduce from the committed copy;
+  - the joint table is `models/ct/andreassen2026/digit_joints_h2.json` (`tools/research/hand2/digit_joints.py`): each hand's values and their mean, with the thumb CMC on `crisco2015`'s axes.
+- **Built:**
+  - `arm_builder::hand` and `[hand]` in `spec.toml`; `biomech_arm::hand` (`HandDefinition`, `ArmDefinition::with_hand`, `JointMoment`);
+  - 21 coordinates, 22 long tendons on held pulleys, 17 intrinsics, a passive moment per coordinate;
+  - `arm.json` gains `hand` and nothing else changes.
+- **Tests** (`tests/hand_h2.rs`):
+  - pass: T-M2 (lengths; CMC 54.1° and 10.7 mm against 56 (19)° and 9.2 (2.5)); T-M1 against Table 1, Lee and Smutz;
+  - fail: franko2011's curves (12 of 84 samples); Kursa's press (FDP 1.64, −1.1 SD; FDS 2.13); Valero-Cuevas's fingertip forces (2–4 SD weak);
+  - tenodesis is smooth and curls the measured way (slopes 0.14, 0.56, 0.25 against su2005's 0.30, 0.42, 0.16, reported).
+- **Not the default:** the three failures, and no several-body handle for the grip law. H1, the grip law and the 8.5 kg curl are unchanged.
+- **Reported differences:** specific tension 58.7 (model) against R22c's 50.8 N/cm²; FDS > FDP totals kept for the forearm-share round; no extensor network; no angle-dependent moment arms; no lumbrical path on FDP; no friction in the dynamics.
+- **Registered:** `franko2011`, `martin2012`, `valerocuevas1998`, `shi2020`, `dionysian2005`, `kalshoven2024`, `crisco2015`, `halilaj2013`, `bk2024`, `kursa2006niosh`, `su2005`, `massywestropp2023`.
+- **Checks:**
+  - workspace 1,360 passed and 33 failed: the 3 H2 measured tests and 30 not this round's;
+  - clippy clean; `arm_builder --check` passes; sources 2,085 ok; book built; labcheck 109, 0 failed.
+- **For the owner:** the order of angle-dependent moment arms, the network and the handle; the intrinsics' specific tension; the flexor totals; keeping the digit meshes in git.
+
+
+## 2026-11-28 — Vessels round 3 (lane V3): the brachial veins' calibre; veins as compressible channels
+
+On `worktree-agent-aee709d12f69677f8` (base `66e76ca0`, fast-forwarded to `30e637fb`, merged with `248d9ec8`). Report: `reports/vessels-round3.md`. One helper agent searched the venous tube-law and arm-vein literature.
+
+- **Brachial veins (lead's decision, research beats the atlas):** both venae comitantes set to 2.82 ± 0.80 mm (subject-weighted, n 69) 5 cm above the epicondylar line: `shima1992` 2.7 mm (59 embalmed sides, circumference / π; Tables 1 and 4 read from the page images this round; vessels round 2's 2.5 mm was site H below the elbow) and `decastrosantos2019` 3.5 mm (10 patients). Was 5.35 mm (atlas, median) and 3.0 mm (generated). The atlas vein scaled by one factor (keeps its widening to the axilla); 2.25 mm on the epicondylar line against 2.55 ± 0.9 (check, within). `repair_bp3d_vessels.py --check` 20 files match (run twice, before and after the merge). `centrelines.json` changed for the brachial pair: the volume must be rebuilt after F0.
+- **Tube law (`biomech::vessel::tube_law`):** distension read off `oue2017` (brachial vein, 21 young adults, 10–58 mmHg; `tools/research/vessels3/oue2017_tube_law.py --check`), pooled by subjects, `A₀ + ΔA tanh(p/p_c) + c_s p`, rms 0.031 mm²; collapse Shapiro −3/2 with K_p 0.084 mmHg from `thalhammer2007` (abstract). Validations: the resting supine lumen 2.73 mm against `shima1992`'s 2.7 ± 0.75 (pass); hanging the arm +36.6 % against basilic +27.2 % and cephalic +41.8 % (`cappelletti2022`, pass); the 60–180 mmHg leads (`kolegard2009`, `kolegard2011`, abstracts) fail (3 % against 14 ± 5 %; 9 % against 23 %).
+- **Channels (`biomech::vessel::channel`, `biomech_arm::veins`):** six venae comitantes as stations at posture's venous pressure plus the blood column, less the tissue's pressure read one way from a solved state; `veins=channels|off`. **Measured on the tissue elbow (8 mm, rest and flexors 0.3): the solver's recovered pressure at the veins is −2,300 to +240 mmHg at rest and −7,900 to +390 at 0.3; the wall contact pressure is zero but for one vein with MPa spikes against bone. Not a vein's pressure, so the coupling is staged off (default `off`).** Design for after F0 (vein channel label and wall faces in the volume; normal-pressure read; two-way load as a hook in `coupled.rs`, P20's): report section 4. No solver or volume file touched.
+- **Registered:** `oue2017`, `halliwill1999`, `thalhammer2007`, `lotti2024`, `toro2022`, `kolegard2009`, `bassez2001`, `drzewiecki1997` (Crossref-checked); `shima1992`, `decastrosantos2019` notes updated; subject record `subjects/vessels-round3.toml`; register `code.toml` (8 entries) and `gaps.toml` rank 22.
+- **Data requests (listed, not sent):** `bassez2001` (high); Drzewiecki, Shapiro, Wesly; Thalhammer and Shoemaker in full; Kölegård 2009/2011; the Oue group's numbers; an ultrasound study of the deep veins in contraction and collapse.
+- **Checks:** vessel generator --check 20/20 (twice); oue2017 digitisation --check; vessel 21/21 and veins 3/3 unit tests; workspace (release, after the merge) 1,370 passed and **33 failed** (arm_part 9, joints 6, arm_catchup 5, atlas_forearm 4, hand_h2 3, nerves 3, arm, atlas_shoulder, interfaces_remesh 1 each; none reads a vessel file or the new modules; brief expected about 28, the difference from the lanes merged since); clippy clean; `arm_builder --check` passes; sources 2,093 ok; book built; labcheck 109, 0 failed. Not run: `arm_volume -- --check` (differs until F0 rebuilds the volume on the new centrelines). After a second merge (`69e8ce15`, nerves round 2) the `nerves` binary passes 13/13 and the `biomech_arm` lib 61/61 (30 failures expected to remain; workspace not re-run).
+- **Book items:** `book-pass-numbers.md`, "From vessels round 3" (no chapter number moves).
+## 2026-11-27 — Nerves round 2 (lane N): a bed that holds each nerve
+
+On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-baseline` merged at `248d9ec8`, and the nerve values re-measured). Report: `reports/nerves-round2.md`. One helper agent registered R23a's sources.
+
+- **Built:**
+  - `biomech_arm::nerves::bed` (new):
+    - a distributed elastic-plastic bed along every line with a cross-section: limit *f* per metre of nerve, 5 mm of slip to the limit (judged), the slip remembered;
+    - `NerveMotion` follows a motion in steps of at most 1°;
+    - a Newton solve with a fill-free tree elimination: the radial division is one shared node, and the anterior interosseous nerve follows the median;
+    - `BedLine` is R23a's 1-D model on the same solver.
+  - `nerves.rs`: the bed conditions; the largest local strain against the thresholds; tension and moments span by span; a profile per line.
+  - `nerve-spec.toml` and `nerves.json`, rebuilt by the generator (`--check` ok): `[bed]`, the radial pool with `caetano2020rb`, the musculocutaneous area.
+  - `tunnel-pressures.toml`: R23a's tables, data only; the generator checks their form.
+  - `tools/research/r23a/` is left pinned to R23a's inputs: 60 of 60 before the merge with `nerves.json` repinned; the merged `arm.json` shifts 18 values by up to 0.03.
+- **Values:**
+  - living bed 0.05 N/m (derived; the default);
+  - cadaver bed 18.7 N/m (from `kleinrensink1995`; cadaver comparisons only);
+  - radial division 13.22 mm above the flexion axis (three series, n 79);
+  - musculocutaneous 3.81 mm² (`bae2021`, sex-weighted, n 107), so it reports its tension (0.070 N in situ).
+- **R23a reproduced:** 24 values within 0.004 (0.011 after the merge). Quarter-degree steps change the results by under 0.001.
+- **Validation:** all 9 of round 1's tests pass. Those that changed:
+  - **Replaced target:** `dilley2003`'s forearm strain for 40° of wrist extension, computed as `julius2004` computes it: 1.03 % against 1.1 ± 0.2 (SEM). The old median elbow target compared unlike conditions.
+  - `mihata2025`, in the cadaver bed: 7.22 % against 9.3 ± 2.6. It is run with the shoulder at rest, because the specimens ended at the scapula and had no root to tension. Methods re-read; at 60° against the model's C8 tie the segment strains 5.87 %, printed.
+  - `novak2012`, in the cadaver bed: 7.12 and 1.16 mm against 7 ± 3 and 2 ± 2.
+  - Others still passing: `tomazin2026` 3.81 mm; upper arm 5.17 mm; round 1 reproduced with *f* = 0.
+- **Printed references:**
+  - `wright1996` at the elbow: −1.88 mm against 12.3. This is a conflict: the bed shortens in flexion and the held line goes slack.
+  - The Wright series' wrist and radial excursions match only the frictionless line. Their nerves were dissected and marked.
+  - `nagashima2021`: 6.49 mm against 10.5. `nagashima2022`: 5.21 % against 13.2, with the shoulder pre-tensioning the line.
+- **Committed motions** (living): no threshold passed (largest local strain: ulnar +2.90 %); largest moment 0.18 % of the gravity moment.
+- **Checks:**
+  - nerve tests: 13 of 13 integration and 5 of 5 unit tests pass, before and after the merge;
+  - workspace (before the merge): 20 failing, all in files this round does not touch, the base's known disagreements and chapter numbers: `atlas_forearm` 4, `atlas_shoulder` 1, `biomech_labs` `arm_catchup` 3, `arm_part` 9, `interfaces_remesh` 1, `joints` 2;
+  - clippy clean (workspace, all targets); rustfmt clean on the changed files;
+  - `arm_builder --check` ok (before the merge); `nerves_from_annotations.py --check` ok after rebuilding `nerves.json` on the merged `arm.json`;
+  - `sources.py check` ok (2,115 sources after the merge);
+  - book built; labcheck: 109, 0 failed (before the merge).
+- **Book items:** `book-pass-numbers.md`, "From nerves round 2".
+- **For the owner:**
+  - Should dissected cadaver specimens (the Wright series) be compared with a frictionless bed rather than the cadaver bed?
+  - The corrected lines in the volume's filler minimum wait for the forearm lane.
+
+## 2026-11-28 — R24b (research lane): the elbow end and the distal ends on nine MULTIS donors
+
+Branch `worktree-agent-ab5c5bf6c0fa04667`. Research only; no model code changed. Report: `reports/r24b-multis-elbow-wrist.md`; scripts `tools/research/r24b/`.
+
+- **Data:**
+  - Fetched the owner-approved elbow and wrist CT slabs of MULTIS donors 004 and 008–012: 975 MB, sha256 manifest `manifest_slabs.json`.
+  - Terms re-read: CC BY 4.0, no added restrictions.
+  - The lead's widened scope (the whole-arm CT and MRI, 7.6 GB) was refused by the session's permission check. `fetch_full.py` is ready for the owner to approve.
+- **Segmentation:**
+  - Why R24a's distal ends failed: the osteopenic epiphyses fragment above 550 HU, and each piece was kept as a bone of its own.
+  - Replaced by a seeded watershed on intensity with pass merging, a slice-wise radius–ulna split and three-way hole filling. All nine elbows and wrists were checked by eye.
+  - It reproduces R24a's olecranon readings on 005–007 within 0.8 mm.
+- **Elbow end, n 9 (4 F, 5 M, 39–65 y):**
+  - olecranon projection 29.78 ± 1.65 mm, with no age trend (r 0.04); the atlas reads 22.86 (−4.2 SD);
+  - olecranon-to-coronoid span 27.46 ± 1.52 (atlas 23.93);
+  - coronoid against the head's top −2.32 ± 0.94 (atlas +1.07; rotation-dependent);
+  - Doornberg's plane −2.42 ± 1.12, against his +0.8.
+- **Distal ends:**
+  - R24a's styloid comparison was unlike (atlas along the forearm axis, CT along the radius's axis).
+  - Along the ulna's own axis, MULTIS reads 2.55 ± 1.86 mm and the atlas 0.44, so the relation holds at about 2.1 mm.
+  - Variance −1.13 ± 2.68; radial styloid beyond the rim 7.23 ± 1.60. MULTIS's own ulna − radius is 18.05 ± 3.17.
+- **For joint round 16:**
+  - difference SD 3.17;
+  - styloid relation 2.55 ± 1.86 with s0 0.44;
+  - a free olecranon unknown against the span relation 27.46 ± 1.52 (expected o ≈ 3.1 mm, difference +0.56 SD);
+  - `head_coronoid` unchanged until Doornberg's full text settles the rule.
+- **Registry:** `mariotti2004`, `baxi2025` (new); `multis-simtk` and `doornberg2006` notes extended.
+- **Checks:** `check_r24b.py` 196/196; `manifest.py` 12/12; `sources.py check` ok.

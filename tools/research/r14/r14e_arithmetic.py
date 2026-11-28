@@ -60,7 +60,7 @@ def F(R, h, eta, hdot=1e-3):
 
 amb = lambda R: 1.0e5 * math.pi * R ** 2  # noqa: E731
 check("R 10 mm, h 10 um, eta 0.01: N", F(0.01, 10e-6, 0.01), "471")
-check("R 10 mm, h 30 um, eta 0.01: N", F(0.01, 30e-6, 0.01), "18", tol=0.6)
+check("R 10 mm, h 30 um, eta 0.01: N", F(0.01, 30e-6, 0.01), "17.45", tol=0.005)  # printed 18 until R25b
 check("R 10 mm, h 30 um, eta 1: N", F(0.01, 30e-6, 1.0), "1750", tol=5)
 check("R 5 mm, h 30 um, eta 0.01: N", F(0.005, 30e-6, 0.01), "1.1")
 check("R 10 mm, h 100 um, eta 0.01: N", F(0.01, 100e-6, 0.01), "0.47")

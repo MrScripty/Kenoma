@@ -201,9 +201,12 @@ fn three_forearm_extensors_bend_the_elbow_at_a_right_angle() -> TestResult {
     let bent = pose(&arm, &[("elbow_flexion", 90.0)])?;
     for (muscle, at_right_angle) in [
         ("extensor_carpi_radialis_brevis", 15.8),
-        // 3.9 mm until carpus round 3 moved its wrist holds.
-        ("extensor_carpi_ulnaris", 4.0),
-        ("extensor_digitorum", 6.7),
+        // 3.9 mm until carpus round 3 moved its wrist holds; 4.0 until joint
+        // round 15 seated the ulnar head in the notch (the forearm's axis
+        // turned 0.7°).
+        ("extensor_carpi_ulnaris", 3.9),
+        // 6.7 mm until joint round 15.
+        ("extensor_digitorum", 6.6),
     ] {
         let extended = moment_arm(&arm, muscle, "elbow_flexion", &straight)?;
         let flexed = moment_arm(&arm, muscle, "elbow_flexion", &bent)?;

@@ -25,6 +25,7 @@ mod forearm_soft;
 mod girdle;
 mod girdle_muscles;
 mod grasp;
+mod hand;
 mod hand_seat;
 mod ligaments;
 mod look;
@@ -177,6 +178,9 @@ fn run() -> Result<(), BuildError> {
                 atlas.landmark("ulnar_styloid_tip")?,
                 biomech_arm::forearm_paths::ULNAR_VARIANCE_CORRECTION,
             )
+            .seated(nalgebra::Vector3::from(
+                biomech_arm::forearm_paths::ULNAR_HEAD_SEAT,
+            ))
             .carrying(
                 &atlas.mesh(ulna_length::ULNA)?,
                 spec.muscles
@@ -188,6 +192,28 @@ fn run() -> Result<(), BuildError> {
         ),
         None => None,
     };
+    // Joint round 15: the carpus is seated against the ulna as shortened;
+    // the two are one solution and must not drift apart.
+    if let Some(seated) = atlas.seat().and_then(|seat| seat.ulna_shortening()) {
+        let built = ulna.as_ref().map_or(0.0, |u| u.shortening());
+        if (seated - built).abs() > 1e-9 {
+            return Err(BuildError::Atlas(format!(
+                "the carpus is seated against the ulna shortened {:.2} mm, but the ulna is shortened {:.2} mm",
+                seated * 1e3,
+                built * 1e3
+            )));
+        }
+    }
+    if let Some(seated) = atlas.seat().and_then(|seat| seat.ulna_seat()) {
+        let built = ulna
+            .as_ref()
+            .map_or(nalgebra::Vector3::zeros(), |u| u.seat());
+        if (seated - built).norm() > 1e-9 {
+            return Err(BuildError::Atlas(format!(
+                "the carpus is seated against the ulnar head moved {seated:?} m, but the ulna's is moved {built:?} m"
+            )));
+        }
+    }
     let atlas = atlas.with_ulna(ulna);
     if variants {
         return variants::build(&atlas, &root, &arm_directory);
@@ -300,6 +326,7 @@ fn arm_definition(
         landmarks: skeleton.landmarks.clone(),
         muscles: Vec::new(),
         grasp: None,
+        hand: None,
         girdle: None,
         carpus: None,
     };
@@ -319,6 +346,14 @@ fn arm_definition(
     definition.grasp = grasp::build(
         atlas,
         spec,
+        &definition,
+        &skeleton.frames,
+        &mut skeleton.notes,
+    )?;
+    definition.hand = hand::build(
+        atlas,
+        spec,
+        &root,
         &definition,
         &skeleton.frames,
         &mut skeleton.notes,
