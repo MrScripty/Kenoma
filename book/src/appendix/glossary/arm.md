@@ -110,6 +110,8 @@
 
 **Friction margin** — the sideways force two opposed contacts could hold, $2\mu N$, divided by the load they carry; at 1 the load is about to slip.
 
+**Glenohumeral joint** — the ball and socket between the head of the humerus and the glenoid cavity of the shoulder blade. A strength test of the shoulder measures the moment about it.
+
 **Glenoid cavity** — the socket on the outer corner of the scapula against which the head of the humerus turns.
 
 **Gliding surface** — in the model, an ellipsoid fitted to the outer surface of the ribs, near which the moving shoulder blade is kept as it slides over the chest wall.
@@ -209,6 +211,8 @@
 **Radial tuberosity** — the eminence below the head of the radius, on its inner side, where biceps ends.
 
 **Radiocarpal joint** — the joint between the radius and the proximal carpal row.
+
+**Registration** — the move, turn and scale that lays one bone's surface on another's, so that what was measured on one can be carried onto the other.
 
 **Retraction** — the clavicle's outer end swinging back, or the scapula turning back round the chest; the opposite of protraction.
 

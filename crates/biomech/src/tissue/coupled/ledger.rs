@@ -137,7 +137,8 @@ pub struct EnergyStep {
     pub kinetic: f64,
     /// Ground substance and passive fibres.
     pub elastic: f64,
-    /// Contact with bones, between bodies, and ties.
+    /// Contact with bones, between bodies, and ties, and the channels'
+    /// contents ([`super::channels`]).
     pub contact: f64,
     /// The tissue's gravitational energy (zero without its weight).
     pub gravitational: f64,
@@ -338,6 +339,11 @@ pub(super) fn contact_of(
     }
     for (_, _, tie) in &group.ties {
         rest += energy_of(tie, x, gradient.as_deref_mut())?;
+    }
+    // the channels' contents (neurovascular round 2): a stored energy of
+    // the shape and the carrying link's pose, booked as contact is
+    for channel in &terms.channels {
+        rest += energy_of(channel, x, gradient.as_deref_mut())?;
     }
     Ok((with_bones, rest))
 }

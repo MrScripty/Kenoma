@@ -2740,6 +2740,21 @@ Branch `worktree-agent-afa62e4d5576c2432`, from `feature/accurate-arm-baseline` 
 - **Checks:** see the report, section 7.
 - **Book items:** `book-pass-numbers.md`, "From joint round 19". Roadmap: joint round 19 note.
 
+## 2026-11-28 — Book pass: the chapters brought up to the merged model
+
+Lane: the book pass (lead with one helper for the line-model muscle chapters). From `f532fc30`, merged forward five times as the other lanes landed (final merge `32d4e8f1`, joint round 19). Report: `reports/book-pass-2026-11-28.md`.
+
+- **Rule:** every quoted number re-measured on the model (lab readouts, the arm tests' prints, the committed recording); chapter-number tests re-pinned with the old values in comments; no measurement comparison loosened.
+- **Chapters re-measured:** `joints/real-elbow.md` (whole), `balance.md`, `what-a-joint-is.md`, `ligaments-3d.md`; `arm/carpus.md`, `grasp.md`, `bone-bending.md`, `limits.md` (re-dated), `whole-arm-3d.md`; `interfaces/remeshing.md`; `solving/line-and-tissue.md`, `inertia.md`, `trust.md`, `coupling.md`; `tissue/attachment.md`, `equilibrium.md`; helper: `arm/anatomy.md`, `scaling.md`, `shoulder-girdle.md`, `muscle/whole-arm-1d.md`, `activation.md`, `retinacula.md`, `moment-arms.md`.
+- **Method text carried:** the lever rule and the seated elbow's like-for-like rigs (forearm load paths, the ring counted once, a flat fit, the DRUJ's cartilage and the CT space, the olecranon's stop, hyperextension with and without passive muscle); the ulna and carpus seated together; the enthesis binding; the fascia sleeve and the touching law; P19's halved moves and tangent start; thin bodies; the forearm share rule, measured shares, footprints, the head-and-neck wrap, the glenohumeral comparison (helper).
+- **Written:** `tissue/muscle-3d.md` (Stage 5; its "Try it" is the desktop replay, no browser lab). `accuracy/convergence.md` gains "Thinner than a cube"; `interfaces/membranes.md` "The arm's sleeve".
+- **The 2 kg tissue curl:** re-run on the merge with `c263d35b` (8,674 s at 45 W, load 15–37): MET, 110.1°, 0.09° off, stray 1.13°; tissue 5.65 against its stand-ins' 21.93 N·m; R26b came after and was not re-run.
+- **Registered:** `aronis2025`, `macdonell2005`, `saul2015strength` (`reference/sources/book-pass-2026-11-28.toml`). Corrected: `cappelletti2022` (article DOI, read in full by R18b). Report corrected: `vessels-round3.md` (2.42 mm, 3.3 %, 9.4 %, dated note).
+- **Lab code:** `joint-levers`'s phone chart rescaled for BR's 77 mm peak.
+- **Book-pass items:** a dated Done note for every section of `book-pass-numbers.md`; not done, with reasons: P19's counts, tissue round 19's tendon line and pair laws, the staged hand, the optional R26b boxes, Stage 5's lab, the curl after R26b.
+- **Roadmap:** chapter column for bone, girdle and carpus, Stage 5, the hand, retinacula, the forearm joints and fascia.
+- **Checks:** workspace (measure, final merge, stopped at the last desktop test for the wind-down) 1,420 passed, 12 failed (all comparisons with measurement or with the line model; no chapter-number test), 117 ignored; clippy clean (`biomech_labs`, `biomech_arm`); `arm_builder --check` ok; `sources.py check` 2,241 ok; book built and labcheck 112/0 before the last two merges, not re-run after; proofs not touched. Details in the report, section 5.
+
 ## 2026-11-28 — Carpus round 4: ECU over the distal ulna and the carpus
 
 Branch `worktree-agent-a4a15aecedd1337c4`, from `4ccca0cb` (R26b), merged forward to `a379fbce` (R28a) and `969ffc55` (joint round 19: no carpus re-seat adopted; the builder check and the forearm suites re-run unchanged). Report: `reports/carpus-round4.md`. One helper read the literature (told not to fork; it did not). CPU at 45 W, machine load 16–31.
@@ -2812,3 +2827,18 @@ On `worktree-agent-a9142827beaa8cf4e`. Base `338f814d`; `af85a62f` (F0) merged m
   - runs: `n4` (stopped at 0.79 s), `pc2`, `t100a` and `t100b`, `predict-start`;
   - checks: workspace tests, clippy, `arm_builder --check`, book build, labcheck.
 - **Book items:** `book-pass-numbers.md`, "From solver round P20".
+
+## 2026-11-28 — Neurovascular lane, round 2: vessels round 5 (the veins' walls) and nerves round 4
+
+Report: `reports/neurovascular-volume-2.md`. Base `37d56cb8` (round 1 merged), merged with the working branch at `a379fbce` before the checks. Helper (nerves): branch `worktree-agent-af63f8559fb1fa981`, merged. Timings at 45 W.
+
+- **Nerves (helper; lead's decision 1):** the bed's ground by stretch is the tissue the nerve is embedded in (`nerves/embedding.rs`, `gray1918` by page): septa and lacertus (carried by the bones in the model), within pronator teres for the median nerve and within triceps in the spiral groove for the radial; stations elsewhere. Curl offsets −8.7 to +9.2 mm (round 3's rule −68.8 to +32.1). Every measured nerve comparison unchanged (bone frames).
+- **`mihata2025` (decision 2):** asserted with the septal stretch opened: **+6.30 % against 9.3 ± 2.6 — FAIL** (band not loosened); bed intact +7.03 % printed.
+- **Wall traction convergence (decision 3):** in the arm the free walls' rms 196 / 323 / 230 mmHg on 8 / 6 / 4 mm cubes (walled bodies only); against Lamé (`biomech/tests/tissue_channel_walls.rs`, new) a free channel wall's error falls to 0.15 of the load on 0.75 mm cubes with the outer nodes free, and stalls at 0.36–0.43 with them tied, as the arm's are: the ties hold the recovery back. The wall's pressure is read as the channel term's contact pressure; the recovered traction stays a diagnostic.
+- **Room in the carrying bone's frame** (`WallChannel`, `carrying_bone`): humerus, radius, ulna; brachial readings unchanged.
+- **Two-way as a balance term (decision 4):** `biomech::tissue::coupled::{WallChannel, ChannelLaw}` (new `coupled/channels.rs`) with `biomech::vessel::channel::HeldVein` (stored energy `L ∫ p dA`, consistent stiffness); booked with the contact in the ledger. Unit case: 3 Newton iterations, unaccounted = −newton to 1e-18 J. P20's files: `coupled.rs` +15/−11 (replacing round 1's node-load hook; `CoupledError::ChannelAcrossGroups`), `coupled/ledger.rs` +7/−1; `coupled/node_loads.rs` removed.
+- **Re-tests:** resting lumen 2.82 mm (2.7 ± 0.75) and hanging +30.9 % (27.2–41.8): pass. Flexors 0.30: 3 brachial stations held, ≤ 11.0 mmHg upright. Two way at 0.30 (paired steps): the push opens the held pair by 0.01–0.02 % of volume, 0.1 mmHg lower, the same at 10 and 5 mN; unaccounted = −newton to 1e-16 J. Round 1's drift was the elbow's own creep between steps (−0.1 to −0.3 % a step one way too). `vedsted2006` is not like for like (extramuscular veins); the intramuscular pressure read from the bodies is checkerboard noise (thousands of mmHg by brick).
+- **Curl's angles:** sweep stopped after 12° on the wind-down; at 12° two way and one way differ station by station by up to 4.5 % of room (the push is not resolved per station at 10 mN). 60° and 110° not measured.
+- **Default:** `veins=channels` (one way, the bone-frame room); `veins=two-way` staged.
+- **Checks:** workspace tests NOT RUN (wind-down); generator checks, book build and labcheck not run (no generator, book or lab input changed). Clippy clean (biomech, biomech_arm); `sources.py check` 2,227 ok; `biomech_arm` lib 71/71; `nerves` 13/14 (the `mihata2025` assertion fails).
+- **Book items:** `book-pass-numbers.md`, "From vessels round 5 and nerves round 4". Roadmap rows and step 10.

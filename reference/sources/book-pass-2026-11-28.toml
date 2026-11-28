@@ -1,0 +1,36 @@
+# Sources registered in the book pass of 2026-11-28
+# (docs/plans/accurate-arm-baseline/reports/book-pass-2026-11-28.md).
+# Format: see reference/sources/README.md. Each was used by a modelling round
+# (shoulder rounds 6 and 7) and proposed there, but not registered; the
+# details below were checked against Crossref on 2026-11-28, and the read
+# depth is the one the round's report records.
+
+[aronis2025]
+citation = "Aronis G, Kurz M, Wimmer F, Hackl H, Angeli T, Gföhler M (2025). Maximum Shoulder Torque and Muscle Activation During Standing Arm Flexion: Reference Data for Biomechanical and Ergonomic Applications. Journal of Functional Morphology and Kinesiology 11(1):20."
+doi = "10.3390/jfmk11010020"
+url = "https://doi.org/10.3390/jfmk11010020"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by shoulder round 6 (reports/shoulder-round6.md, sources table). 14 men, 37.1 (12.6) y, 1.81 m, 87.9 kg. Taken: biceps's activation in maximal shoulder flexion with the elbow straight, 0.80 of its maximum (the strength rule's two-joint value for biceps in shoulder flexion, crates/biomech_arm/src/strength.rs)."
+
+[macdonell2005]
+citation = "MacDonell CW, Keir PJ (2005). Interfering effects of the task demands of grip force and mental processing on isometric shoulder strength and muscle activity. Ergonomics 48(15):1749-1769."
+doi = "10.1080/00140130500319757"
+url = "https://doi.org/10.1080/00140130500319757"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract read by shoulder round 7, with its values as tabulated by Kritzer 2024 (reports/shoulder-round7.md, section 1). 8 men, 30.4 (3.8) y, 1.79 m, 79.9 kg; Cybex II at 30, 60 and 90 degrees of abduction; abduction 67.5 (7.4) N·m at 60 degrees. One of the four studies pooled in the shoulder strength check (crates/biomech_arm/tests/atlas_shoulder.rs). Second-hand values: a lead, not an acceptance target on its own."
+
+[saul2015strength]
+citation = "Saul KR, Vidt ME, Gold GE, Murray WM (2015). Upper Limb Strength and Muscle Volume in Healthy Middle-Aged Adults. Journal of Applied Biomechanics 31(6):484-491."
+doi = "10.1123/jab.2014-0177"
+url = "https://doi.org/10.1123/jab.2014-0177"
+read = "full"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Read in full by shoulder round 7 (reports/shoulder-round7.md, sources table). Not the registry's saul2015 (a different paper). 5 men, 53.4 (6.3) y, 1.763 m, 80.9 kg; Holzbaur's protocol on a Biodex System 3, seated, torso restrained, hand braced, elbow straight; shoulder abduction 58.1 (14.9) and adduction 75.7 (18.3) N·m at 60 degrees. One of the four studies pooled in the shoulder strength check."

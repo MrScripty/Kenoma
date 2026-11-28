@@ -169,11 +169,13 @@ used as A(p) / A(p_ref), p_ref = 11.3 mmHg (resting supine venous pressure, shoe
 | Check | Model | Measured | Result |
 |---|---|---|---|
 | The living brachial vein at the resting supine pressure, 11.3 mmHg: the same site's lumen (independent of the fit) | 2.73 mm (5.87 mm²) | 2.7 ± 0.75 mm (`shima1992`, full, 59 sides, cadaver circumference); 2.82 ± 0.80 pooled | **pass** |
-| The same at the upright pressure, 4.55 mmHg | 2.43 mm | as above | **pass** |
+| The same at the upright pressure, 4.55 mmHg | 2.42 mm (corrected, see the note below) | as above | **pass** |
 | Arm hanging, supine (+23 mmHg), area rise (transfer to the superficial veins; no deep-vein posture study found) | +36.6 % | basilic +27.2 %, cephalic +41.8 % (`cappelletti2022`, full) | **pass** (between the two) |
 | Collapse within 3.5 cmH₂O of zero transmural pressure | by construction | `thalhammer2007` (abstract) | not a validation |
-| Diameter 60 → 140 mmHg | +3.0 % | +14 ± 5 % (`kolegard2009`, abstract) | **fails** (a lead) |
-| Diameter 30 → 180 mmHg | +8.9 % | +23 % (`kolegard2011`, abstract) | **fails** (a lead) |
+| Diameter 60 → 140 mmHg | +3.3 % (corrected) | +14 ± 5 % (`kolegard2009`, abstract) | **fails** (a lead) |
+| Diameter 30 → 180 mmHg | +9.4 % (corrected) | +23 % (`kolegard2011`, abstract) | **fails** (a lead) |
+
+**Correction (book pass, 2026-11-28).** The table first gave 2.43 mm, +3.0 % and +8.9 %. They do not reproduce from the committed law (`biomech::vessel::tube_law`): computed from it, as `crates/biomech_labs/tests/arm_vessels.rs` does for the chapter `book/src/arm/vessels.md`, they are 2.42 mm, +3.3 % and +9.4 %. The verdicts are unchanged (pass; the two high-pressure leads still fail).
 
 - **The high-pressure failures** are against abstracts, in a pressure chamber, outside the fitted range (10–58 mmHg).
   The law's tail is the linear compliance of 46–58 mmHg. The full curves are a data request.
