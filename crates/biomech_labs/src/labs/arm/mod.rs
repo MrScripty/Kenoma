@@ -12,6 +12,7 @@ mod grasp;
 mod held_tendons;
 mod joint_levers;
 mod measured;
+mod nerve_bed;
 mod shoulder_girdle;
 mod strength;
 mod support;
@@ -34,6 +35,7 @@ pub(crate) const NAMES: &[&str] = &[
     "shoulder-girdle",
     "bone-bending",
     "beside-the-bodies",
+    "nerve-bed",
 ];
 
 /// The bone surfaces the arm labs draw, each with the name of the body that
@@ -62,6 +64,7 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "shoulder-girdle" => boxed(shoulder_girdle::ShoulderGirdleLab::new()),
         "bone-bending" => boxed(bone_bending::BoneBendingLab::new()),
         "beside-the-bodies" => boxed(beside_the_bodies::BesideTheBodiesLab::new()),
+        "nerve-bed" => boxed(nerve_bed::NerveBedLab::new()),
         _ => None,
     }
 }

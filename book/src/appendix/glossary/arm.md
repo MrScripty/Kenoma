@@ -10,9 +10,17 @@
 
 **Anconeus** — a small triangular muscle behind the elbow, from the back of the lateral epicondyle to the side of the olecranon, which helps triceps straighten the elbow.
 
+**Anterior interosseous nerve** — a branch of the median nerve that runs deep in the front of the forearm, on the membrane between the radius and the ulna.
+
+**Axillary nerve** — the nerve that winds round the neck of the humerus to deltoid.
+
+**Bed (of a nerve)** — the channel of loose tissue a nerve lies in, which lets it glide along its length.
+
 **Biceps** — the muscle on the front of the upper arm, with a short head from the coracoid process and a long head from above the glenoid cavity, ending on the radial tuberosity; it bends the elbow and turns the palm up.
 
 **Body-mass ratio** — a person's body mass divided by the atlas man's, written $\mu$; scaling the arm to the person multiplies every mass, muscle volumes included, by it.
+
+**Brachial plexus** — the network in the neck and armpit in which the spinal roots join, divide and join again to form the nerves of the arm.
 
 **Brachialis** — the muscle under biceps, from the lower half of the front of the humerus to the coronoid process of the ulna, which bends the elbow.
 
@@ -32,6 +40,8 @@
 
 **Coupling coefficient** — how many degrees a bone turns for each degree another body turns, such as the proximal carpal row for the hand.
 
+**Cubital tunnel** — the passage behind the medial epicondyle through which the ulnar nerve passes the elbow.
+
 **Deltoid** — the thick triangular muscle that caps the shoulder, from the clavicle, the acromion and the spine of the scapula to the deltoid tuberosity; it raises the arm sideways.
 
 **Deltoid tuberosity** — the raised patch in the middle of the outer side of the humerus where the deltoid ends.
@@ -41,6 +51,8 @@
 **Elbow set** — biceps, brachialis, brachioradialis, pronator teres and triceps, each with all its heads: the muscles whose shares of volume are compared with measurement.
 
 **Error budget** — how far a result would move if a simplification were removed; for rigid bones, how far the hand would be from where they put it if the bones bent and twisted.
+
+**Excursion (of a nerve)** — how far a nerve moves along its bed at one place during a motion; its slide.
 
 **Extensor carpi radialis brevis** — a muscle from the lateral epicondyle to the base of the third metacarpal, which bends the wrist back.
 
@@ -84,7 +96,11 @@
 
 **Grip law** — in the model, the rule that sets the hand's squeeze from the planned load: the margin times the load across the squeeze over twice the wrap factor times the friction coefficient, plus half the load along the squeeze.
 
+**Guyon's canal** — the passage beside the pisiform through which the ulnar nerve passes the wrist.
+
 **Head of the humerus** — the nearly hemispherical top of the humerus, which turns against the glenoid cavity.
+
+**In situ strain** — the strain a nerve already carries in the body in a neutral pose, measured from the length it shrinks to when cut.
 
 **Infraspinatus** — the muscle filling the hollow below the spine of the scapula, ending on the greater tubercle; it turns the arm outward.
 
@@ -106,17 +122,25 @@
 
 **Medial epicondyle** — the projection on the inner side of the lower end of the humerus, where most of the muscles that bend the wrist and fingers start.
 
+**Median nerve** — the nerve that runs down the front of the upper arm, in front of the elbow and through the middle of the forearm and the carpal tunnel to the thumb, index and middle fingers.
+
 **Metacarpals** — the five bones of the palm, numbered from the thumb (first) to the little finger (fifth).
 
 **Microstrain** — one millionth of strain: a lengthening of one part in a million; written µε.
 
 **Midcarpal joint** — the joint between the proximal and distal carpal rows.
 
+**Musculocutaneous nerve** — the nerve to the muscles on the front of the upper arm.
+
+**Nerve** — a cord of fibres that carry signals between the spinal cord and the muscles and skin, wrapped in tougher layers that carry its tension.
+
 **Neutral axis** — the line across a bent beam's section along which the strain is zero; the section is stretched on one side of it and squeezed on the other.
 
 **Normal force** — the force pressing two surfaces together, at right angles to them.
 
 **Olecranon** — the large curved projection at the back of the top of the ulna, which makes the point of the elbow.
+
+**One-way coupled** — of a part of a model: following the rest of the model without acting back on it.
 
 **Palmaris longus** — a slender muscle from the medial epicondyle to the tough sheet of the palm, which bends the wrist.
 
@@ -127,6 +151,8 @@
 **Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that rides on the proximal row.
 
 **Pisohamate and pisometacarpal ligaments** — the bands that continue the tendon of flexor carpi ulnaris from the pisiform to the hook of the hamate and to the base of the fifth metacarpal.
+
+**Posterior interosseous nerve** — the branch of the radial nerve to the muscles on the back of the forearm; it passes through supinator.
 
 **Posterior tilt** — the top of the scapula tipping back against the thorax; negative when it tips forward.
 
@@ -142,11 +168,15 @@
 
 **Radial deviation** — tilting the hand towards the thumb.
 
+**Radial nerve** — the nerve that winds round the back of the humerus to the outer side of the elbow, where it divides into the posterior interosseous and superficial radial nerves.
+
 **Radial tuberosity** — the eminence below the head of the radius, on its inner side, where biceps ends.
 
 **Radiocarpal joint** — the joint between the radius and the proximal carpal row.
 
 **Retraction** — the clavicle's outer end swinging back, or the scapula turning back round the chest; the opposite of protraction.
+
+**Ring (of a nerve line)** — a point carried by a bone through which a model nerve passes and along which it can slide.
 
 **Rotator cuff** — supraspinatus, infraspinatus, teres minor and subscapularis together, the four short muscles that wrap the head of the humerus.
 
@@ -166,9 +196,13 @@
 
 **Slip reflex** — the quick rise of the grip, some 70 ms after a held object starts to slip; in the model, a rise of the planned squeeze by the ratio of the load felt to the load planned.
 
+**Spinal root** — one of the bundles by which a nerve leaves the spinal cord, numbered by the level of the spine it leaves at (C5 to C8 and T1 for the arm).
+
 **Spine of the scapula** — the plate of bone across the upper back of the scapula that divides it into a hollow above and a hollow below.
 
 **Squeeze** — in the grasp, the normal force with which the palm and the fingers press the handle from either side.
+
+**Standard error of the mean (SEM)** — how far the mean of a group is likely to be from the mean of everyone: the standard deviation divided by the square root of the number of subjects.
 
 **Statistical shape model** — a mean shape and its shape modes.
 
@@ -176,7 +210,11 @@
 
 **Styloid process of the radius** — the strong cone at the lower end of the radius on the thumb side.
 
+**Subject-weighted mean** — a mean of several studies' means in which each study counts once for each subject it measured.
+
 **Subscapularis** — the muscle filling the front face of the scapula, ending on the lesser tubercle; it turns the arm inward.
+
+**Superficial radial nerve** — the branch of the radial nerve to the skin on the back of the hand.
 
 **Supinator** — a broad muscle curled round the upper third of the radius, which helps biceps turn the palm up.
 
@@ -192,11 +230,14 @@
 
 **Triceps** — the muscle on the back of the upper arm, with a long head from below the glenoid cavity and lateral and medial heads from the humerus, ending on the olecranon; it straightens the elbow.
 
+**Tunnel (of a nerve)** — a narrow passage walled by bone, ligament or muscle through which a nerve passes.
+
 **Ulnar deviation** — tilting the hand towards the little finger.
+
+**Ulnar nerve** — the nerve that runs down the inner side of the upper arm, behind the medial epicondyle and along the little-finger side of the forearm to the ring and little fingers.
 
 **Upward rotation** — the scapula turning so that its socket faces up, as it does when the arm is raised.
 
 **Volume fraction** — one muscle's share of the volume of all the arm's muscles in the same person.
-
 
 **Wrap factor** — how much more a whole hand wrapped round a cylinder can hold by friction than two opposed contacts with the same squeeze; 1.22 for a 48 mm handle.

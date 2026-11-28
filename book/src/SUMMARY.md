@@ -117,6 +117,7 @@
 - [Fitting the arm to a person](arm/scaling.md)
 - [One muscle, many people](arm/shape-variation.md)
 - [How much does a bone bend?](arm/bone-bending.md)
+- [Nerves that slide](arm/nerves.md)
 - [What the model leaves out](arm/limits.md)
 
 # Appendices
