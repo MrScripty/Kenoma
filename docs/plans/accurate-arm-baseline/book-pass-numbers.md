@@ -2121,3 +2121,39 @@ New section "Stress at a body's surface (pending implementation)" in `accuracy/s
 - 4 to 8 mm bricks against a 2 to 4 mm channel: `reports/neurovascular-volume-2.md` §2.1.
 - Glossary added (`glossary/accuracy.md`): aggregate, free surface, tie reaction (tied node is W4's, `glossary/arm.md`).
 - `arm/vessels.md`, "Channels" paragraph: W4's sentence on why ties stall the traction is replaced by R34a's refined cause (the pressure; tied cut cubes keep their own volume rule), linking to the new section. No number changed.
+
+## From W5 (editorial pass over the whole book)
+
+Book lane W5 (2026-11-28, `reports/book-w5-editorial.md`). **No number was re-measured or recomputed.** Each number below is copied from the merged report or test named. "Awaiting re-measurement" marks a number left as it was, with a dated note in the chapter.
+
+**Changed to a merged report's value**
+- `joints/real-elbow.md`, the seated elbow's rig table and "Three lessons": Kahmann's rig **63.4 → 63.2 %** (`joint-round18.md` section 4, final column, after the anterior capsule).
+- `joints/real-elbow.md`, "What this model leaves out": the posterior bundle at 144.6° **10.1 → 10.0 %**, to agree with the same chapter's "The end of the bend", which the book pass of 2026-11-28 re-measured (commit `73c8a3f3`).
+- `muscle/whole-arm-1d.md`, "Leverage at the wrist": ECU's extension lever at the neutral forearm **4.3 → 5.3 mm** (`garland2018` 4.0 (0.9); +1.4 SD) and its deviation lever **18.1 → 20.2 mm** (23.7 (3.3); −1.7 → −1.1 SD) (`carpus-round4.md` summary and sections 3–4). The same values in `arm/anatomy.md` (5.3 mm) and `muscle/retinacula.md` (20.2 mm, −1.1 SD).
+- `muscle/whole-arm-1d.md`, the held kilogram (`carpus-round4.md` section 6.1; `atlas_shoulder.rs` re-pinned):
+  - rigid tendons: largest stray **0.41 → 0.39°**, end **0.05 → 0.06°**, fibre work **8.88 → 8.85 J**, gained **8.01 → 7.99 J**;
+  - stretching tendons: fibre work **9.32 → 9.31 J**, gained **8.45 → 8.44 J**.
+- `joints/fitting-to-ct.md`, "What this model leaves out", a new bullet (CT joint spaces read short):
+  - 1.50 ± 0.23 mm against about 2.3 mm of cartilage, and 0.8 mm between 200 and 400 HU (`joint-round18.md` section 1.2);
+  - about 1 mm wider when corrected, 1.4–1.7 mm against 0.2–0.8 mm (`moore2011carpal`; `joint-round19.md` section 2, as this file's round-19 item gives it);
+  - the carpus would move up to 4.5 mm (`joint-round19.md` section 2, "Reading").
+
+**Awaiting re-measurement (dated notes added, numbers unchanged)**
+- **The 2 kg tissue curl, measured before R26b gave pronator teres 6.0 cm:**
+  - `solving/inertia.md` ("The simulator's arm");
+  - `arm/whole-arm-3d.md` ("The 2 kg curl" and the summary);
+  - `tissue/muscle-3d.md` ("The curl" and the summary);
+  - `arm/limits.md` (the curl's item);
+  - `interfaces/membranes.md` (the sleeve's pressures and slides at the end of the curl);
+  - `arm/bone-bending.md` (both curls: 581 / 817 µε and 668 / 771 µε; the hand's 4.1, 2.6–7.2 and 4.8 mm).
+- `joints/real-elbow.md`: Kahmann's film area, 341 mm² against 395 mm². It is joint round 17's, before the anterior capsule; round 18 prints no area.
+- ECU's lab readings, all from before carpus round 4:
+  - `muscle/whole-arm-1d.md` exercise 8 and `arm/anatomy.md` exercise 7: −4.555 mm and −6.849 mm;
+  - `arm/anatomy.md` exercise 3: −12.47 mm at 20° of the elbow (carpus round 4 moved the lever at 90° from 3.9 to 4.2 mm, `carpus-round4.md` section 4).
+- `muscle/whole-arm-1d.md`, the slack-length reckoning's run: 14.6°, 12.7° and 12.6°.
+  - The test that pins it now reads 11.6° at the end (`carpus-round4.md` section 6.1). Its "was" values, 12.5° and 15.0°, do not match the chapter's, so the chapter's three are left.
+  - The "about 0.45 J" more work, and its 0.23 J, with stretching tendons were not recomputed from the re-pinned 9.31 and 8.85 J.
+
+**Checked, nothing to apply**
+- Solver round P20: no chapter quotes P19's or P20's reproducibility or stopping figures, so nothing was replaced. Adding them waits for a run on the present model; the report asks for a re-measure on the book's base.
+- Soft-tissue round ST1, vessels round 5 with nerves round 4, and hand round H2g: their chapters are W4's and W2's.

@@ -3021,3 +3021,15 @@ Report: `reports/r35a-flexor-sharing.md`. Branch `worktree-agent-aaf16941f7372ca
 - **Registry:** 25 sources in `reference/sources/r35a.toml` (`yoshitake2018` is ST1's entry).
 - **Data requests:** `data-requests.md` section 1.R35a, section 2 (Bouillard 2012), section 4 (Delft data set), section 5 (new study).
 - **Checks:** `sources.py check` and `mdbook build book` run. Not run: full book build (`book/build.sh`), labcheck, workspace tests.
+
+## 2026-11-28 — Book lane W5: editorial pass over the whole book
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a19f6dc2da9aa0e34` from `9f78c0f4`, merged forward with W2 and W4. Report: `reports/book-w5-editorial.md`. One helper (glossary only).
+
+- **Known fixes:** `joints/real-elbow.md` Kahmann 63.4 → 63.2 % (joint round 18); "no capsule and no bony end stop" now said of the atlas elbow, with the seated elbow's stop and anterior capsule and a link to `passive-elbow.md`; posterior bundle 10.1 → 10.0 % to match the chapter's re-measured value.
+- **Stale numbers:** carpus round 4's ECU levers (5.3 / 20.2 mm) and held-kilogram re-pins applied in `whole-arm-1d.md`, `retinacula.md`, `anatomy.md`; dated "awaiting re-measurement" notes on the pre-R26b 2 kg curl in six chapters (the coordinator's five and `bone-bending.md`), Kahmann's film area, ECU's lab readings and the slack-length run's angles. `fitting-to-ct.md` gains rounds 18–19's CT-bias bullet; `data.md` the MULTIS shape models. All in `book-pass-numbers.md`, "From W5". Nothing re-measured or recomputed.
+- **Links and structure:** 0 broken internal links or anchors; every chapter in `SUMMARY.md`; every Next line matches (W1's two pages included after the final merge); two Next lines gained links.
+- **Glossary:** 79 terms added, about 25 duplicates merged, homonyms qualified; first-use explanations in six chapters.
+- **Sources:** no missing ids; `shoap2024` raised to full (carpus rounds 3 and 4); partial reads registered as "abstract" with their sections in the notes, left as the convention; `featherstone-2008` listed. Credits cover every CC BY data set used; the MULTIS line names the shape models.
+- **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
+- **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.

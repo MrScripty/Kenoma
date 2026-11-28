@@ -4,6 +4,8 @@
 
 **Acromial angle** — the back corner of the acromion; the ISB frame of the scapula draws its lateral axis from the root of the scapula's spine to it.
 
+**Acromioclavicular joint** — the small joint between the outer end of the clavicle and the acromion; some studies end the scapula's frame there instead of at the acromial angle.
+
 **Acromion** — the large flat end of the spine of the scapula, which forms the summit of the shoulder.
 
 **Action** — the movement a muscle produces at a joint it crosses; in the model, the sign of its moment arm about that joint's coordinate.
@@ -88,9 +90,13 @@
 
 **Distension** — of a vein: its widening when the pressure inside it exceeds the pressure outside.
 
+**Dynamometer** — a meter that measures a force or a moment; a grip dynamometer is a handle squeezed in the fist, and the model's handle is the size of a common one.
+
 **Effective axial force** — the force along a pressurised tube that keeps it taut: the wall's pull less the pressure times the lumen's area, $N = N_\text{wall} - pA$.
 
 **Elbow set** — biceps, brachialis, brachioradialis, pronator teres and triceps, each with all its heads: the muscles whose shares of volume are compared with measurement.
+
+**Elevation** — of the clavicle, its outer end rising; of the arm, its angle from the trunk's vertical, worked out from the arm's flexion and abduction.
 
 **Error budget** — how far a result would move if a simplification were removed; for rigid bones, how far the hand would be from where they put it if the bones bent and twisted.
 
@@ -100,7 +106,7 @@
 
 **Extensor carpi radialis longus** — a muscle from the ridge above the lateral epicondyle to the base of the second metacarpal, which bends the wrist back and tilts the hand towards the thumb.
 
-**Extensor carpi ulnaris** — a muscle from the lateral epicondyle and the back of the ulna to the base of the fifth metacarpal, which bends the wrist back and tilts the hand towards the little finger.
+**Extensor carpi ulnaris (ECU)** — a muscle from the lateral epicondyle and the back of the ulna to the base of the fifth metacarpal, which bends the wrist back and tilts the hand towards the little finger.
 
 **Extensor digiti minimi** — a muscle from the lateral epicondyle to the little finger, which straightens it.
 
@@ -120,9 +126,9 @@
 
 **Flexor carpi ulnaris** — a muscle from the medial epicondyle and the ulna to the pisiform, which bends the wrist towards the palm and tilts it towards the little finger.
 
-**Flexor digitorum profundus** — a muscle from the front of the ulna to the last bone of each finger, which bends the fingers.
+**Flexor digitorum profundus (FDP)** — a muscle from the front of the ulna to the last bone of each finger, which bends the fingers.
 
-**Flexor digitorum superficialis** — a muscle from the medial epicondyle, the ulna and the radius to the middle bone of each finger, which bends the fingers.
+**Flexor digitorum superficialis (FDS)** — a muscle from the medial epicondyle, the ulna and the radius to the middle bone of each finger, which bends the fingers.
 
 **Flexor pollicis brevis** — one of the thenar muscles, with a superficial and a deep head, ending on the base of the thumb's first phalanx; it bends the thumb at its base and its knuckle.
 
@@ -178,9 +184,9 @@
 
 **Intertubercular groove** — the deep groove between the two tubercles of the humerus, in which the tendon of the long head of biceps runs.
 
-**Joint capsule** — the sleeve of fibrous tissue round a joint; at the shoulder it is thickened into the glenohumeral ligaments and pulls only near the ends of the range.
-
 **Judged value** — a number in a model chosen where no measurement says, with the reason given.
+
+**Labrum** — the rim of fibrous cartilage round the socket of the shoulder joint; the model leaves it out.
 
 **Lamé's solution** — the exact stresses in a thick round tube pressed inside or out; on a surface nothing presses, the push is nil.
 
@@ -192,6 +198,8 @@
 
 **Lesser tubercle** — the smaller knob in front of the head of the humerus, where subscapularis ends.
 
+**Levator scapulae** — one of the scapula's own muscles; with the rhomboids and pectoralis minor it turns the scapula down.
+
 **Line model** — the arm in which every muscle is a line along its path, built in Stage 3.
 
 **Linear programme** — a problem of finding the largest value of a sum of unknowns, each held between limits, that satisfies a set of linear equations; here, the largest force that muscles, each between zero and its full strength, can hold with every joint in balance.
@@ -199,6 +207,8 @@
 **Lumbricals** — four small muscles of the palm that start on the tendons of flexor digitorum profundus and end in the extensor mechanism.
 
 **Lumen** — the channel inside a vessel, where the blood runs.
+
+**Lumped grasp** — the simplest grip: fingers that bend together at the knuckles and nowhere else, as the model's grasp does.
 
 **Mean shape** — the average, number by number, of the same muscle described in the same way in many people.
 
@@ -237,6 +247,8 @@
 **Palmaris longus** — a slender muscle from the medial epicondyle to the tough sheet of the palm, which bends the wrist.
 
 **Pectoralis major** — the fan-shaped muscle of the front of the chest, ending below the greater tubercle; it brings the arm forward and across the chest and turns it inward.
+
+**Pectoralis minor** — a small muscle of the chest and one of the scapula's own muscles; with the rhomboids and levator scapulae it turns the scapula down.
 
 **Phalanges** — the bones of the fingers and thumb: three in each finger and two in the thumb.
 
@@ -280,6 +292,10 @@
 
 **Retraction** — the clavicle's outer end swinging back, or the scapula turning back round the chest; the opposite of protraction.
 
+**Rhomboids** — rhomboid major and minor, two of the scapula's own muscles, which turn it down.
+
+**Rhythm (of the shoulder)** — the fixed number of degrees by which each angle of the scapula and the clavicle changes for each degree of the arm's elevation, so that the girdle moves with the arm.
+
 **Riding origin** — a muscle's origin on another muscle's tendon, which moves with that tendon; a lumbrical's origin rides on flexor digitorum profundus's tendon, and its pull slackens it.
 
 **Ring (of a nerve line)** — a point carried by a bone through which a model nerve passes and along which it can slide.
@@ -290,7 +306,7 @@
 
 **Scapula** — the shoulder blade: the flat triangular bone on the back of the chest that carries the socket of the shoulder.
 
-**Second moment of area** — the sum over a section's area of each piece times the square of its distance from the neutral axis, in m⁴; with Young's modulus it sets how stiffly the section bends.
+**Serratus anterior** — a muscle in three parts from the ribs round the side of the chest to the inner border of the scapula; its lower part turns the scapula up and so helps raise the arm, and it wraps the ribs' gliding surface.
 
 **Sesamoid** — a bone that lies inside a tendon, such as the pisiform in the tendon of flexor carpi ulnaris or the kneecap in the tendon of the thigh's front muscle.
 
@@ -344,13 +360,17 @@
 
 **Thenar muscles** — in this book, the four short muscles that act on the thumb from the palm: opponens pollicis, abductor pollicis brevis, flexor pollicis brevis and adductor pollicis.
 
-**Tied node** — a corner of a cube that the body's surface cuts and that belongs to no whole cube; in the arm it follows the whole cubes beside it instead of moving freely.
+**Thorax** — the chest. The ISB measures the angles of the girdle bones against a frame fixed in it.
+
+**Tied node (of a cut cube)** — a corner of a cube that the body's surface cuts and that belongs to no whole cube; in the arm it follows the whole cubes beside it instead of moving freely.
 
 **Tissue arm** — the arm in which some muscles are bodies of tissue, on the line model's skeleton, with the other muscles as lines beside them.
 
 **Transmural pressure** — the pressure inside a vessel less the pressure outside it, written $p_t$.
 
 **Trapezium** — the bone of the wrist's distal row on which the thumb's metacarpal sits.
+
+**Trapezius** — a muscle in three parts and one of the scapula's own muscles; its upper and lower parts turn the scapula up and so help raise the arm.
 
 **Triceps** — the muscle on the back of the upper arm, with a long head from below the glenoid cavity and lateral and medial heads from the humerus, ending on the olecranon; it straightens the elbow.
 

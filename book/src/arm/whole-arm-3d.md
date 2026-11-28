@@ -69,6 +69,8 @@ The laboratory draws the tissue arm's nine bodies and its three bones in the atl
 
 The arm's standard experiment raises 2 kg, held in its closed fingers, from 20° of elbow bend to 110° in one second along a smooth path, and holds it there. The aim is to follow the path, peak within a degree of 110° and end there at rest.
 
+**Not yet re-measured (28 November 2026).** The curl's numbers in this section, and those in the summary below, were measured before pronator teres was given its pooled fibre length of 6.0 cm ([Stage 3](../muscle/whole-arm-1d.md)). That change made the muscle's body and its line stand-in about a fifth weaker, so these numbers await a new run of the curl on the present model. They are kept here as they were measured.
+
 **What it did.** The curl met its aim: the elbow peaked at 110.1° and ended 0.09° from 110°, turning at 0.017 rad/s, and strayed at most 1.26° from the wanted path in the lead-in and 1.13° once the move had begun. No muscle went more than 0.45 mm into a bone or more than 0.40 mm into another; the deepest overlap of any two surfaces was 0.38 mm, brachioradialis in brachialis. The fibres did 12.74 J of work; on the skeleton the tissue did 9.98 J and the line muscles 1.13 J, and the skeleton's account of energy closes to 0.0001 J. The muscles slid in their sleeve, those in front of the humerus by up to 7 cm, and at the end the sleeve pressed on biceps and brachialis with 23 to 44 mmHg on average.
 
 **What it shows.**

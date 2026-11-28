@@ -1,7 +1,5 @@
 **Axis (of a swept shape)** — the line along a swept shape at each place of which it has one cross-section; here a straight line, the x axis.
 
-**B-spline** — a smooth curve that is a weighted mix of a few control values, each mattering over a short stretch only, with weights that are never negative and add up to one everywhere.
-
 **Bernstein basis** — the three quadratics $(1 - t)^2$, $2t(1 - t)$ and $t^2$, never negative between 0 and 1 and adding up to 1 there, and their products in several directions.
 
 **Bernstein coefficients** — the numbers with which a polynomial is written as a mix of the Bernstein basis; the polynomial is never below the smallest of them on the cube.
@@ -22,15 +20,17 @@
 
 **Cross-section** — the face of a cut made through a body square to its axis; a **section** for short.
 
+**Diffusion MRI** — magnetic resonance imaging that follows the movement of water along a muscle's fibres, so that their directions can be traced.
+
 **Discrete maximum principle** — the rule that values each of which is a weighted mean of others, with weights never negative, stay within the range of the values fixed on the boundary.
 
 **Fibre template** — a field of fibre directions drawn in the unit cube, to be carried into a muscle by its parametrisation.
 
 **Fourier series** — a radius, or any quantity that goes round once, written as a constant plus waves that rise and fall a whole number of times in one turn.
 
-**Harmonic** — one wave of a Fourier series; harmonic $k$ rises and falls $k$ times in one turn.
+**fTetWild** — a program that cuts a body into tetrahedra, under the MPL, a licence compatible with the simulator's own.
 
-**Internal tendon** — a sheet of tendon running into a muscle, on which its fibres start or end.
+**Harmonic** — one wave of a Fourier series; harmonic $k$ rises and falls $k$ times in one turn.
 
 **Jacobian (of a parametrisation)** — the matrix whose column $i$ is where a unit step along cube coordinate $i$ goes in the body; its determinant is the volume of body that a unit of the cube's volume becomes.
 
@@ -46,15 +46,19 @@
 
 **Radius (of a section)** — the distance from a section's centre to its outline in a given direction, $r(\theta)$, in metres.
 
-**Root mean square** — the square root of the mean of the squares of many numbers, used to sum up many errors as one.
-
 **Scaled Jacobian** — at a corner of a brick, its Jacobian determinant divided by the lengths of the three edges that meet there: 1 at the corner of a cube, 0 at a flattened corner.
+
+**Soleus** — a muscle of the calf, whose fibres have been traced by diffusion MRI.
 
 **Spindle** — the test body of the laboratory "Fibres drawn in a cube": straight, 120 mm long, its rectangular section swelling from the ends to the middle.
 
 **Star-shaped** — said of a section every line from whose centre leaves it exactly once.
 
 **Swept shape** — a body made by carrying a cross-section along an axis.
+
+**TetGen** — a program that cuts a body into tetrahedra, under the AGPL, a licence that would extend itself to the simulator if linked to it; it is only ever run as a separate program, offline.
+
+**Unipennate** — said of a fibre template, or a muscle, whose fibres all slant one way, from one face to the opposite one.
 
 **Unit cube** — the points $(u, v, w)$ with each number between 0 and 1.
 

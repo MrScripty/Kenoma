@@ -20,6 +20,8 @@
 
 **Centroid** — the point of a cross-section about which its area balances.
 
+**Codimensional (barrier)** — made for bodies with fewer dimensions than the space they move in, such as sheets and rods; a codimensional barrier keeps such thin bodies at least their thickness apart.
+
 **Complementarity condition** — the three conditions of exact contact at a point: the gap is not negative, the pressure is not negative, and one of them is zero.
 
 **Consistent loads** — the forces a uniform pressure gives the corners of a surface: the pressure times each corner's share of the face.
@@ -48,13 +50,19 @@
 
 **Feature loop** — the closed chain of feature edges round a patch of a surface; its corners are neither moved nor removed.
 
+**FEBio** — an open finite-element program for biomechanics; the tissue arm makes up to ten updates of its contact a step, as FEBio's sliding contact does by default.
+
 **Fibre family** — a set of parallel fibres in a material, described by one direction and one fibre law.
 
 **Footprint** — the patch of bone over which a tendon or ligament attaches.
 
+**Gauss points** — the two places on an edge at which a reading is taken, each standing for half the edge, placed so that the two readings add up a straight line, or the product of two straight lines, exactly over the edge; the sample points of the chapter on elements, on a line.
+
+**Incremental potential contact (IPC)** — a way of keeping surfaces apart by a barrier, an energy that becomes infinite at touching, with every trial move checked along its path for crossings.
+
 **Intermuscular septum** — a wall of fascia that runs from the deep fascia in to a bone and parts one group of muscles from another.
 
-**Internal tendon** — the part of a tendon that runs on inside its muscle's belly as a band or sheet, on which the fibres end.
+**Internal tendon** — the part of a tendon that runs on inside its muscle's belly as a band or sheet, on which the fibres start or end.
 
 **Interosseous membrane** — the sheet of fibres that joins the radius to the ulna along most of their length.
 

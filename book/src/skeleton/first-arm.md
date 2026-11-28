@@ -102,4 +102,4 @@ The torques come from `Multibody::inverse_dynamics` and the motion from `Multibo
 - Kinetic plus potential energy always equals the starting energy plus the work done by the elbow torque.
 - The skeleton is complete and correct, and cannot lift anything by itself.
 
-**Next:** the next part replaces the stand-in torque with muscle.
+**Next:** the next part replaces the stand-in torque with muscle, beginning with [what a muscle is](../muscle/anatomy.md).

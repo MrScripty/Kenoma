@@ -26,6 +26,8 @@
 
 **Bisection** — a way of solving an equation by repeatedly halving a range that is known to contain the answer.
 
+**BodyParts3D** — the anatomy atlas the book's arm is built on: labelled three-dimensional shapes of one adult man, made from magnetic resonance images taken 2 mm apart and completed by medical illustrators.
+
 **Bowstringing** — a tendon lifting away from the bones on the inside of a bending joint and running straight across it, like the string of a drawn bow, once nothing holds it down; its moment arm then grows as the joint bends.
 
 **Calibrated value** — a number in a model set so that the model reproduces a named measurement, which can then no longer serve as a test of the model.
@@ -34,7 +36,7 @@
 
 **Capstan relation** — the rule that friction round a turn of $\theta$ radians multiplies a rope's or tendon's tension by $e^{-\mu\theta}$ in the direction it slides, $\mu$ the friction coefficient.
 
-**Capsule** — the sleeve of tissue that encloses a joint.
+**Capsule** — the sleeve of fibrous tissue that encloses a joint; also called the joint capsule. At the shoulder it is thickened into the glenohumeral ligaments and pulls only near the ends of the range.
 
 **Carpal tunnel** — the channel between the carpal bones and the flexor retinaculum through which the long finger flexors pass the wrist.
 
@@ -42,7 +44,11 @@
 
 **Co-contraction** — agonists and antagonists switched on together. The net torque is unchanged and every tension is higher.
 
+**Collagen** — the tough protein whose fibres make up almost all of a tendon. Its wavy bundles start soft and stiffen as they straighten, and buckle, carrying nothing, when shortened.
+
 **Collateral ligaments** — the ligaments on the two sides of a hinge joint, which stop it tipping sideways.
+
+**Composite** — a value or curve made by combining the measurements of several studies, where no single study gives it.
 
 **Computed muscle control** — a way of making a muscle-driven model follow a target motion: at each instant a wanted acceleration with error correction is turned into joint torques, the torques into activations by load sharing, and the activations into excitations.
 
@@ -52,13 +58,11 @@
 
 **Crease** — the circle where the sphere of the head of the humerus meets its narrower neck. A taut cord never lies in it: it runs over the head, round the neck, or both, with a straight piece between.
 
+**Crimp** — the waviness of the collagen fibres of a ligament or tendon at rest. Stretch straightens them, so the tissue stiffens; the toe of a ligament's curve stands for it.
+
 **Cross-bridge** — a projection from a thick filament that takes hold of a neighbouring thin filament and pulls on it.
 
-**Damping** — a force that opposes velocity and so removes oscillation.
-
 **Effort** — the sum of the squared activations of all the muscles; the quantity that load sharing makes as small as it can.
-
-**Elbow angle** — the angle through which the elbow is bent, zero when the arm is straight.
 
 **Equilibrium condition** — the requirement that the tendon force equals the fibre force along the tendon.
 
@@ -78,7 +82,7 @@
 
 **Fibril** — one of the many strands inside a muscle fibre, each a chain of sarcomeres.
 
-**First-order** — said of a rule that gives one rate of change in terms of the present value and nothing more.
+**First-order (of a rate equation)** — said of a rule that gives one rate of change in terms of the present value and nothing more.
 
 **Fixed-end contraction** — a contraction in which both ends of a muscle are held still, so that its fibres can shorten only by stretching its tendon.
 
@@ -96,6 +100,8 @@
 
 **Geodesic** — the shortest path between two points that stays on a surface: an arc of a great circle on a ball, a screw-shaped curve on a cylinder.
 
+**Gracilis** — a long muscle of the thigh; whole gracilis muscles measured during surgery give the passive stress of human muscle against its length.
+
 **Head** — one of the separate parts in which some muscles begin, each with its own origin; the biceps has two and the triceps three.
 
 **Hill's hyperbola** — A. V. Hill's 1938 relation between load and shortening speed, $(P + a)(v + b) = (P_0 + a)\,b$.
@@ -108,9 +114,9 @@
 
 **In series** — joined end to end, so that the same force passes through each part and the parts' changes of length add.
 
-**Insertion** — the attachment of a muscle–tendon unit farther from the trunk, usually on the bone that moves.
+**Inferior** — lower: towards the feet. A muscle's inferior part is its lower part.
 
-**Inverse dynamics** — using the equations of motion backwards: finding the joint torques that produce a wanted acceleration.
+**Insertion** — the attachment of a muscle–tendon unit farther from the trunk, usually on the bone that moves.
 
 **Isometric** — at fixed length; for a fibre, a contraction in which the fibre does not change length, and for a joint, one in which the joint does not move.
 
@@ -118,15 +124,19 @@
 
 **Lateral** — on the side away from the middle of the body.
 
+**Lateral collateral ligaments** — the ligaments on the outer side of the elbow, from the lateral epicondyle: one part blends into the ring that holds the head of the radius, another runs to the ulna.
+
 **Law of cosines** — the rule that gives the third side of a triangle from the other two sides and the angle between them.
 
 **Length factor** — the value of the active force–length curve at the fibre's present length.
 
 **Ligament** — a band of fibrous tissue that joins bone to bone across a joint. It pulls only when stretched.
 
-**Line of action** — the straight line along which a force pulls.
+**Like for like** — said of a comparison in which the model's value and the measurement are the same quantity, taken the same way under the same conditions: the model set up, loaded and read out as the measured people or specimens were. An unlike comparison is replaced by a like-for-like one, not loosened.
 
 **Linear region** — the nearly straight part of a tendon's stress–strain curve, beyond the toe region.
+
+**Magnetic resonance imaging (MRI)** — scanning that makes pictures of the inside of the body in thin slices without X-rays; outlining a muscle in each slice gives its volume in living people.
 
 **Maximum isometric force** — the force $F_0$, in newtons, that a fully active fibre bundle holds at its optimal length without moving.
 
@@ -136,9 +146,13 @@
 
 **Medial** — on the side nearest the middle of the body.
 
+**Medial collateral ligament** — the ligament on the inner side of the elbow, from the medial epicondyle to the ulna; it has an anterior bundle at the front and a posterior bundle behind it.
+
 **Minimum-jerk move** — the move between two rests with the least total squared jerk. At a fraction $s$ of its duration it has covered $10s^3 - 15s^4 + 6s^5$ of the distance.
 
 **Moment arm** — the joint torque a muscle or ligament produces for each newton of its tension, in metres. It equals the rate at which its path shortens as the joint turns, $r = -dL/d\theta$, and for a straight path it is the perpendicular distance from the joint to the path.
+
+**Motor unit** — one of the groups in which a muscle's fibres are switched on together.
 
 **Muscle fibre** — one muscle cell: a long thin cell packed with fibrils.
 
@@ -153,6 +167,8 @@
 **Normalised fibre length** — fibre length divided by optimal fibre length, written $\widetilde l$.
 
 **Normalised velocity** — the rate of change of fibre length divided by the maximum shortening velocity, written $\widetilde v$; negative when the fibre shortens.
+
+**OpenSim** — a widely used open program for simulating muscles and bones, the reference program for the muscle model the simulator follows; the simulator takes its muscle and tendon curves in the form given by OpenSim 4.6.
 
 **Operating range** — the span of a muscle's sarcomere or fibre lengths over the motion of the joints it crosses, as a fraction of its optimal length.
 
@@ -180,11 +196,13 @@
 
 **Post-activation potentiation** — the larger twitch a muscle gives just after a maximal effort, while its greatest force is unchanged; in the model, a gain on the activation capped at full activation.
 
-**Power** — the rate of doing work, in watts (W); for a force moving its point of application, force multiplied by speed.
-
 **Pronation** — a turn of the forearm that brings the palm to face down.
 
 **Proportional scaling** — fitting a model to a person of another size by multiplying every length by one number and every mass by another, which keeps the shape the same. The arm's scaling keeps its muscles' optimal fibre lengths out of the rule, as the chapter on fitting the arm to a person explains.
+
+**Range of motion** — the span through which a joint can be moved. The book's are the ranges through which an examiner could move the joints of healthy people, read from a protractor laid along the limb.
+
+**Recruitment** — the bringing in of a muscle's motor units, group by group, which takes time.
 
 **Redundant** — having more ways to act than demands to meet. A joint crossed by several muscles is redundant, because many activation patterns give the same torque.
 
@@ -206,17 +224,13 @@
 
 **Shortfall** — the part of a wanted joint torque that the muscles cannot deliver even when every agonist is fully on.
 
-**Slack length** — the longest length $l_s$ at which a tendon carries no force.
-
-**Slack length (of a ligament)** — the length at which a ligament just begins to carry load.
+**Slack length** — the longest length $l_s$ at which a tendon carries no force; for a ligament, the length at which it just begins to carry load.
 
 **Sliding-filament theory** — the account of contraction in which filaments keep their lengths and slide past each other.
 
 **Specific tension** — the maximum isometric force of muscle per unit of physiological cross-sectional area, in N/cm².
 
 **Speed factor** — the value of the force–velocity curve at the fibre's present velocity.
-
-**State** — the list of numbers that must be known at one instant for a model to carry on from it.
 
 **Static balance** — the condition of a body that is at rest with the torques on it adding to zero.
 
@@ -229,6 +243,8 @@
 **Strain** — stretch as a fraction of the unstretched length; for a tendon, of its slack length.
 
 **Stress** — force divided by the area of the cross-section that carries it, in pascals (Pa).
+
+**Superior** — upper: towards the head. A muscle's superior part is its upper part.
 
 **Supination** — a turn of the forearm that brings the palm to face up.
 
@@ -248,11 +264,19 @@
 
 **Thin filament** — a thread of the protein actin, fixed to a Z-disc and reaching toward the middle of the sarcomere.
 
+**Tibialis anterior** — a muscle of the front of the lower leg, whose tendon has been watched by ultrasound while the muscle pulled.
+
 **Time constant** — the time $\tau$ in which a first-order process closes 63 % of the gap to its target.
+
+**Titin** — a very large protein inside muscle fibres; within a single fibre it is the main source of passive force.
 
 **Toe** — the first part of a ligament's response beyond its slack length, in which tension grows with the square of strain. It ends at twice the toe strain.
 
 **Toe region** — the first part of a tendon's stress–strain curve, where the tendon stiffens as it is stretched.
+
+**Triquetrum** — a wrist bone of the row next to the forearm, on the little-finger side; the extensor retinaculum holds extensor carpi ulnaris over it.
+
+**Twitch** — the pulse of force that a single stimulus produces in a muscle.
 
 **Two-joint muscle** — a muscle whose path crosses two joints. It has a moment arm about each.
 
@@ -266,7 +290,9 @@
 
 **Voluntary activation** — the share of a muscle's full drive that a person reaches in a maximal effort, measured by laying an electrical twitch over the effort and seeing how much it adds; about 0.96 in young men's elbow flexors.
 
-**Weighted least-squares fit** — the choice of an unknown that makes a weighted sum of squared differences between model and measurement as small as it can be; in the arm, the one specific tension, each difference counted in its study's standard deviations and each study given equal weight.
+**Voxel** — one small box of a three-dimensional scan or model, the counterpart of a pixel in a flat picture.
+
+**Weighted least-squares fit** — the choice of an unknown that makes a weighted sum of squared differences between model and measurement as small as it can be; in the arm, the one specific tension, each difference counted in its study's standard deviations and each study given equal weight. Dividing each misfit by its measured spread before it is squared makes a closely shared measurement count for more; also called weighted least squares.
 
 **Work done by the active fibres** — the active fibre force times the distance the fibres shorten, added up over a movement. It is the only source of mechanical energy in a model moved by its muscles.
 

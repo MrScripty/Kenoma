@@ -69,7 +69,7 @@ In words: the starting gap over the distance closed by the whole step. For any f
 
 **In time.** In a moving model the barrier is one fixed potential, the same at every step, so it never adds energy behind the scenes. The augmented Lagrangian changes the potential at every update, and the change can add energy: in the simulator's fast curl of the arm the updates between steps added 1.74 J, 13 % of the work of the muscle fibres, most of it from pairs of muscles that never part and are better joined by the laws of the [previous chapter](interface-laws.md). IPC adapts $\kappa$ during a solve (Li et al. 2020, section 4); in a moving model that too is a change of potential, and must be held fixed through each step.
 
-**Where each belongs.** Interfaces that never part need neither: they are equalities, with no overlap to remove. The barrier belongs to contacts that open and close and must never cross, the skin against what lies outside the body, where the gap $\hat d$ is stated like the penalty's overlap. Thin bodies, sheets and rods, can be kept at least their thickness apart by a codimensional version of the same barrier ([Li, Kaufman and Jiang 2021](../appendix/sources.md#li2021-cipc), abstract).
+**Where each belongs.** Interfaces that never part need neither: they are equalities, with no overlap to remove. The barrier belongs to contacts that open and close and must never cross, the skin against what lies outside the body, where the gap $\hat d$ is stated like the penalty's overlap. Thin bodies, sheets and rods, can be kept at least their thickness apart by a **codimensional** version of the same barrier, one made for bodies with fewer dimensions than the space they move in ([Li, Kaufman and Jiang 2021](../appendix/sources.md#li2021-cipc), abstract).
 
 ## A worked example
 
@@ -118,4 +118,4 @@ There is no measurement to compare here: the laboratory compares three numerical
 - The barrier $-(d-\hat d)^2\ln(d/\hat d)$ is infinite at touching, switches on with no jump in force or stiffness, always pushes and is convex. A search whose steps stop short of the time of impact never crosses a surface.
 - The barrier holds touching surfaces between 0 and $\hat d$ apart, gives no guarantee for lagged friction, and needs a reformulation to converge under refinement. It belongs to contacts that open and close.
 
-**Next:** the interfaces so far are surfaces. Fascia is a sheet, thinner than a lattice cell, that only pulls; the next chapter of this part gives it a law of its own.
+**Next:** the interfaces so far are surfaces. Fascia is a sheet, thinner than a lattice cell, that only pulls; [Sheets that only pull](membranes.md) gives it a law of its own.

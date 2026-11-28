@@ -1,5 +1,9 @@
 **Adaptive rule** — a stepping rule that estimates the error of each step it takes and uses the estimate to accept or repeat the step and to choose the length of the next.
 
+**ADMM** — the alternating direction method of multipliers: an alternation like projective dynamics' that allows general materials and hard constraints while keeping the matrix it solves with the same from step to step. Run to the end, it gives the time step of the true material.
+
+**Algebraic multigrid** — a multigrid that builds its coarse levels from the matrix alone, as smoothed aggregation does, and not from coarser bricks as a geometric multigrid would; the simulator's is of this kind.
+
 **Amplification factor** — the number by which one step of a stepping rule multiplies the solution of the test equation. A rule keeps a decaying quantity from growing when the factor's size is at most 1.
 
 **Amplitude kept per period** — the ratio of one peak of a damped vibration to the peak one period later; $e^{-\delta}$ for logarithmic decrement $\delta$.
@@ -12,7 +16,7 @@
 
 **Bound node** — a node of a body of tissue that moves with a bone: its place in the bone's frame is fixed, so the bone's pose puts it in the world. The tissue pulls on the bone with the force that holds the node, reversed.
 
-**Calibration** — adjusting a model's numbers to improve its agreement with measurements. Measurements used for calibration cannot also serve as validation.
+**Chebyshev smoother** — a smoother that is a polynomial, of degree 3 in the simulator, in the preconditioned matrix; it needs only products with the matrix, so it runs the same on any number of threads.
 
 **Cholesky factorisation** — elimination for a symmetric positive definite matrix, kept for reuse. It breaks down exactly when the matrix is not positive definite.
 
@@ -28,9 +32,13 @@
 
 **Damping ratio** — the damping of one mode of vibration as a fraction of the least damping that would stop it vibrating; $\zeta = \delta/\sqrt{4\pi^2 + \delta^2}$ for logarithmic decrement $\delta$.
 
+**Dashpot** — a damper whose force is in proportion to how fast it is stretched; drawn beside a spring, it pictures the Kelvin–Voigt law.
+
 **Dissipation potential** — a term added to a step's incremental potential whose derivative is the viscous force at the step's rate; it keeps a step with damping one minimisation.
 
 **Dynamic amplification** — how many times further a body is moved by a force changing at frequency $f$ than by the same force held still: $1/(1 - (f/f_n)^2)$ for a natural frequency $f_n$.
+
+**Elastography** — measuring a soft tissue's stiffness, and its loss of energy, from waves of shaking sent through it; magnetic resonance elastography does it inside a scanner.
 
 **Elimination** — solving linear equations by using one equation to remove one unknown from the others, until one equation in one unknown is left, and then working backward.
 
@@ -74,6 +82,8 @@
 
 **MINRES** — an iterative method for symmetric linear equations that need not be positive definite, such as a saddle-point system.
 
+**Model reduction** — letting a body move only in a few tens or hundreds of chosen shapes and solving for how much of each. Run to the end, it gives the best answer among those shapes.
+
 **Multigrid** — an iterative method that smooths the error on the body's own bricks and sends what is left to ever coarser levels, where it looks rough again and can be smoothed in turn.
 
 **Musculotendinous junction** — the place where a muscle's fibres end and its tendon begins.
@@ -82,9 +92,15 @@
 
 **Nested dissection** — an order of elimination that cuts a mesh in half by a separator, numbers the separator last, and does the same inside each half.
 
+**Newmark family** — the family of stepping rules for bodies with mass that goes back to Newmark in 1959; the trapezoidal rule and the Bossak rule belong to it.
+
+**Position-based dynamics (PBD)** — the method behind many real-time simulations, which relaxes its constraints one at a time, as Gauss–Seidel does; its constraints grow stiffer as the iteration count rises or the time step falls.
+
 **Positive definite** — said of a symmetric matrix for which every possible move costs energy; the matrix of a body at a stable balance.
 
 **Preconditioner** — a cheap, rough solve applied to the residual in every step of an iterative method, which reshapes the bowl into a rounder one.
+
+**Projective dynamics** — a method that takes implicit time steps with specially designed energies that an alternating optimisation can solve quickly. Run to the end, it gives the time step of those energies, not of the arm's fibres; it is a quasi-Newton method.
 
 **Prolongation** — in multigrid, carrying a correction from a coarse level to the next finer one.
 
@@ -96,7 +112,7 @@
 
 **Repaired stiffness** — the stiffness matrix built from bricks whose downward curvatures have each been set to zero; it is always positive semi-definite, so a step made with it points downhill.
 
-**Residual** — what is left of the right-hand side of a set of linear equations after a guess has been put into them. It is zero at the solution and points downhill on the bowl.
+**Residual (of linear equations)** — what is left of the right-hand side of a set of linear equations after a guess has been put into them. It is zero at the solution and points downhill on the bowl.
 
 **Restriction** — in multigrid, carrying a residual from a level to the next coarser one.
 
@@ -128,7 +144,7 @@
 
 **Test equation** — the equation dy/dt = −λy, in which a quantity shrinks at a rate λ times its own size; the simplest equation with one rate in it.
 
-**Tolerance** — the error a stepping rule is allowed in one step, given for each state as an absolute amount plus a fraction of the state's size.
+**Tolerance (of a stepping rule)** — the error a stepping rule is allowed in one step, given for each state as an absolute amount plus a fraction of the state's size.
 
 **Trapezoidal rule** — advancing over an interval at the average of the slopes at its two ends.
 
@@ -147,3 +163,5 @@
 **Viscosity** — the ratio of a viscous stress to the rate of shape change that causes it, in Pa·s.
 
 **Viscous stress** — a stress in proportion to how fast a material changes shape.
+
+**XPBD** — a version of position-based dynamics whose stiffness does not depend on the iteration count. It drops parts of the stiffness matrix to do so, and so converges to the answer of changed equations, no faster than PBD.

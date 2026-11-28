@@ -4,11 +4,13 @@
 
 **Aggregate** — a brick wholly inside an embedded body together with the cut bricks at the surface whose outer corners are tied to it.
 
+**ArtiSynth** — a widely used open toolkit for simulating muscles and bones, whose manual advises how to keep volume in tetrahedra and in hexahedra.
+
 **Asymptotic range** — the brick sizes small enough for the error to behave as $C\,h^p$; an order read from larger bricks means nothing.
 
 **Average nodal pressure tetrahedron** — a four-node tetrahedron whose volume change is averaged at each node over the tetrahedra round it, so that the volume is charged once per node.
 
-**B-spline** — a curve, or a set of weights, built from pieces of polynomial joined smoothly; its weights are never negative, add up to 1 and each touches only a few spans.
+**B-spline** — a curve, or a set of weights, built from pieces of polynomial joined smoothly; its weights are never negative, add up to 1 and each touches only a few spans. As a curve it is a weighted mix of a few control values, each mattering over a short stretch only.
 
 **Cauchy stress** — force divided by the area it acts on in the deformed body, a symmetric matrix $\sigma = P F^{\mathsf T} / J$; the same as the true stress.
 
@@ -44,11 +46,15 @@
 
 **Hanging node** — a node of small bricks that lies in the middle of an edge or face of a larger neighbour and is not one of its corners.
 
+**Hexahedron** — an element with six faces and eight corners, such as a brick; conforming hexahedra are bent to fill a body's outline.
+
 **Ignored test** — a test left out of the ordinary run, because it is long or tests a part that is an option; it is run on request.
 
 **Inf–sup condition** — the precise condition that a pairing of displacement and pressure in an element is stable: no pattern of pressure exists that the displacements do not feel.
 
-**Like-for-like comparison** — a comparison in which the model is set up, loaded and read out as the measured people or specimens were. An unlike comparison is replaced by a like-for-like one, not loosened.
+**Interquartile range** — the span that holds the middle half of a set of values, from the value a quarter of the way up to the value three quarters of the way up.
+
+**Isogeometric analysis** — using splines as elements, so that one set of weights describes both a body's shape and its deformation.
 
 **Local support** — the property of a weight that it is non-zero only near its own node.
 
@@ -94,22 +100,20 @@
 
 **SD score** — the model's value less the measured mean, divided by the measured standard deviation: how many standard deviations the model lies from the average subject. The CT fit calls it a residual.
 
-**Shear locking** — the over-stiffness of a straight-edged element in bending, which can bend only by shearing.
-
 **Subject metadata** — who was measured for a value: how many, their sex, age and size, and the method; kept so that the model can later be fitted to a person or a group.
 
 **Symmetric** — said of a matrix whose entry in row $i$, column $j$ equals the one in row $j$, column $i$.
 
 **Tetrahedron** — an element with four triangular faces and four corners.
 
-**Tie** — the rule that fixes a hanging node at the average of the corners of the edge or face it lies on, so that the mesh stays in one piece.
+**Tie (of a hanging node)** — the rule that fixes a hanging node at the average of the corners of the edge or face it lies on, so that the mesh stays in one piece; a node so held is a tied node, and a force on it is passed half to each end it is tied to.
 
 **Tie reaction** — the force that holds a tied node where its rule puts it: the force the balance leaves unbalanced on that node. Tie reactions add up to no force and no moment, and they do no work on the motions the ties allow.
 
 **Traction** — the force per unit area on a small plane through a point, $\sigma\,\mathbf n$ for the plane's unit normal $\mathbf n$.
 
-**von Mises stress** — the size of the deviator, $\sqrt{\tfrac32\,s : s}$; it ignores the pressure and has no direction.
+**Trilinear** — said of the weights of an eight-cornered brick, each of which changes in a straight line along each of the cube's three directions; they carry every point of the unit cube to a point of the brick.
 
-**Weighted misfit** — the sum of the squared SD scores of several relations; making it least is weighted least squares.
+**von Mises stress** — the size of the deviator, $\sqrt{\tfrac32\,s : s}$; it ignores the pressure and has no direction.
 
 **Zienkiewicz–Zhu error indicator** — the difference between the recovered and the raw stress at a brick's sample points, squared and weighted by volume: an estimate of where the bricks are too coarse.
