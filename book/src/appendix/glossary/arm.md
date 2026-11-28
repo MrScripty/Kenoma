@@ -92,6 +92,8 @@
 
 **Four-dimensional CT** — computed tomography taken many times a second while a joint moves, so that each bone's position is known at each moment.
 
+**Free lumen** — a vein's lumen by its tube law with nothing pressing on it from outside.
+
 **Friction coefficient** — the ratio of the largest sideways force a contact can hold before it slides to the force pressing its surfaces together; no unit.
 
 **Friction margin** — the sideways force two opposed contacts could hold, $2\mu N$, divided by the load they carry; at 1 the load is about to slip.

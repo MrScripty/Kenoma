@@ -512,6 +512,14 @@ fn the_blood_column_and_the_hanging_veins_are_the_chapters() -> TestResult {
     );
     let stations: usize = set.veins.iter().map(|v| v.channel.stations.len()).sum();
     assert_quotes(&text, &format!("six deep veins, as {stations} cross-sections"));
+    // the channel kept round each deep vein: its radius plus the sheath
+    assert_quotes(
+        &text,
+        &format!(
+            "a sheath of loose tissue {} mm thick (a judged value)",
+            fixed(biomech_arm::veins::SHEATH * 1e3, 1)
+        ),
+    );
     Ok(())
 }
 
