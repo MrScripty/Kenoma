@@ -114,16 +114,16 @@ Where a muscle sits on its curve matters as much as the curve. R29a split the mo
 
 | Muscle | Length at rest, over optimal | Share of the stiffness | Its tendon slack length is set by |
 |---|---|---|---|
-| Triceps, long head | 1.24 | 41% | an **assumed** sarcomere length |
+| Triceps, long head | 1.24 | 41% | a sarcomere length measured in cadavers (R29a called it assumed; see below) |
 | Brachioradialis | 1.13 | 27% | a measurement, read in an abstract and second-hand ([Lieber et al. 2005](../appendix/sources.md#lieber2005br)) |
-| Triceps, lateral head | 0.97 | 15% | assumed |
+| Triceps, lateral head | 0.97 | 15% | the same cadaver value |
 | Brachialis | 1.00 | 11% | calibrated to strength |
-| Triceps, medial head | 0.96 | 6% | assumed |
+| Triceps, medial head | 0.96 | 6% | the same value, by judgement |
 | Biceps, long head | 0.92 | 5% | calibrated to strength |
 
-The three heads of triceps carry 62% of it. Their slack lengths are set so that their sarcomeres are 2.1 µm long at 10° of flexion, a value an earlier model **assumed** ([Murray et al. 2000](../appendix/sources.md#murray2000)), not measured. No sarcomere length of the triceps has been found measured in a living or operated arm. The long head is long at rest because the shoulder is flexed: it crosses both joints.
+The three heads of triceps carry 62% of it. Their slack lengths are set so that their sarcomeres are 2.1 µm long at 10° of flexion, taken from an earlier study ([Murray et al. 2000](../appendix/sources.md#murray2000)). R29a read that value as assumed. Research lane R29b corrected it: Murray **measured** 2.13 µm in five cadaver arms fixed in extension, and assumed only that "extended" meant 10° ([Tendon](../muscle/tendon.md#research-update-the-models-tendon-slack-lengths)). No sarcomere length of the triceps has been found measured in a living or operated arm. The long head is long at rest because the shoulder is flexed: it crosses both joints.
 
-So the single number that most decides the relaxed elbow's stiffness is one nobody has measured. It could be measured as the biceps was, by a fine probe through the skin that images sarcomeres: 3.53 µm at 25° of flexion in seven arms ([Adkins et al. 2021](../appendix/sources.md#adkins2021pnas)). A request for that measurement is on the data request list.
+So the single number that most decides the relaxed elbow's stiffness has been measured only after death. R29b's cadaver value, 0.789 of optimal length, would pass the stiffness test under the gracilis curve, but only by 0.05 to 0.17 SD, too little to trust (**planned**, not built). It could be measured as the biceps was, by a fine probe through the skin that images sarcomeres: 3.53 µm at 25° of flexion in seven arms ([Adkins et al. 2021](../appendix/sources.md#adkins2021pnas)). A request for that measurement is on the data request list.
 
 **Why the project will not set it to pass.** A slack length chosen so that the stiffness test passes would make the test a calibration, as the strain at $F_0$ would. It would also move every other passive force of the triceps: the curl's passive work, the shoulder's, the end of flexion. The owner's rule is that a default is the mean of a measured distribution and that a comparison with a measurement is never loosened. So the option stays staged, the stiffness test stays failing, and the failure is recorded as a like-for-like disagreement of the line model's passive curve until the triceps' operating length, or the passive share of skin and fascia in mid-range, is measured.
 
