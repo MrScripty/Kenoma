@@ -25,7 +25,10 @@
 //! hand's wrap round the handle (H1's 1.22 factor, `welcome2004`) is no
 //! longer a factor but the sum of the contacts' forces. Since hand H2d the
 //! contacts are damped as H1's handle is, the hand's measured damping shared
-//! among them as its stiffness is.
+//! among them as its stiffness is. Since hand H2e they can carry the
+//! handle's friction (μ 0.45) as well ([`HandleContacts::with_friction`]):
+//! each pad sticks where it lies at the start of a movement and slides at μ
+//! times its normal force.
 //!
 //! [`FingerGrip`] is the grip law's steering on the phalanges (hand H2d,
 //! R22c section 7 step 7): the finger joints' angles at which every contact
@@ -41,7 +44,7 @@ use std::sync::Arc;
 use nalgebra::{DMatrix, DVector, Vector3, Vector6};
 
 use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
-use biomech::model::Tendon;
+use biomech::model::{Model, Tendon};
 use biomech::task::Target;
 
 use super::{phalanx, FINGERS};
@@ -360,6 +363,9 @@ pub struct HandleContacts {
     stiffness: f64,
     damping: f64,
     friction: f64,
+    /// Hand H2e: where each pad stuck to the handle, in the hand's frame
+    /// (`None`: the contacts push along the normal only, as before).
+    anchors: Option<Vec<Vector3<f64>>>,
 }
 
 impl HandleContacts {
@@ -396,7 +402,37 @@ impl HandleContacts {
             damping: handle.damping / contacts.len() as f64,
             contacts,
             friction: handle.friction,
+            anchors: None,
         })
+    }
+
+    /// The contacts with friction (hand H2e): each pad sticks to the
+    /// handle where it lies in pose `touching` (the fingers just touching,
+    /// [`FingerGrip::closed`] at no squeeze), and is held there by a
+    /// tangential spring and damper as stiff as the normal ones (judgement:
+    /// no measured tangential stiffness of the finger pads on a handle was
+    /// read), up to the friction μ times its normal force, beyond which it
+    /// slides at that force (Coulomb). The stuck point is not moved by a
+    /// slide (the law has no memory), so it holds for the small slides of a
+    /// held grip.
+    pub fn with_friction(mut self, arm: &Arm, touching: &DVector<f64>) -> Result<Self, ArmError> {
+        let kinematics = arm.model.skeleton().kinematics(touching)?;
+        let rotation = kinematics.rotation(self.hand)?.transpose();
+        let origin = *kinematics.origin(self.hand)?;
+        let anchors = self
+            .contacts
+            .iter()
+            .map(|(_, link, local)| -> Result<Vector3<f64>, ArmError> {
+                Ok(rotation * (kinematics.point(*link, local)? - origin))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        self.anchors = Some(anchors);
+        Ok(self)
+    }
+
+    /// Whether the contacts carry friction ([`Self::with_friction`]).
+    pub fn has_friction(&self) -> bool {
+        self.anchors.is_some()
     }
 
     /// Each contact's body, link and point in that link's frame.
@@ -464,8 +500,23 @@ impl HandleContacts {
         state: &SkeletonState<'_>,
         touches: &[Touch],
     ) -> Result<Vec<f64>, ElementError> {
+        Ok(self
+            .slides(state, touches)?
+            .iter()
+            .zip(touches)
+            .map(|(relative, (_, _, normal))| -normal.dot(relative))
+            .collect())
+    }
+
+    /// Each pad point's velocity against the handle's at the same point,
+    /// m/s (zero at rest).
+    fn slides(
+        &self,
+        state: &SkeletonState<'_>,
+        touches: &[Touch],
+    ) -> Result<Vec<Vector3<f64>>, ElementError> {
         let Some((_, velocities)) = state.motion else {
-            return Ok(vec![0.0; touches.len()]);
+            return Ok(vec![Vector3::zeros(); touches.len()]);
         };
         let kinematics = state.kinematics;
         let hand_rotation = kinematics.rotation(self.hand)?.transpose();
@@ -473,11 +524,42 @@ impl HandleContacts {
         touches
             .iter()
             .zip(&self.contacts)
-            .map(|((_, point, normal), (_, link, local))| {
+            .map(|((_, point, _), (_, link, local))| {
                 let on_hand = hand_rotation * (point - hand_origin);
-                let relative =
-                    velocities.point(*link, local)? - velocities.point(self.hand, &on_hand)?;
-                Ok(-normal.dot(&relative))
+                Ok(velocities.point(*link, local)? - velocities.point(self.hand, &on_hand)?)
+            })
+            .collect()
+    }
+
+    /// Each contact's friction force on its phalanx, world, newtons, for
+    /// normal forces `normals`, and whether the pad sticks (zero and
+    /// sticking without friction): the stuck pad's tangential spring and
+    /// damper, at most μ times the normal force.
+    fn frictions(
+        &self,
+        state: &SkeletonState<'_>,
+        touches: &[Touch],
+        normals: &[f64],
+    ) -> Result<Vec<(Vector3<f64>, bool)>, ElementError> {
+        let Some(anchors) = &self.anchors else {
+            return Ok(vec![(Vector3::zeros(), true); touches.len()]);
+        };
+        let slides = self.slides(state, touches)?;
+        touches
+            .iter()
+            .zip(anchors)
+            .zip(slides.iter().zip(normals))
+            .map(|(((_, point, normal), anchor), (slide, n))| {
+                let stuck_at = state.kinematics.point(self.hand, anchor)?;
+                let tangent = |v: Vector3<f64>| v - normal * normal.dot(&v);
+                let force =
+                    -(tangent(point - stuck_at) * self.stiffness + tangent(*slide) * self.damping);
+                let limit = self.friction * n;
+                Ok(if force.norm() <= limit {
+                    (force, true)
+                } else {
+                    (force * (limit / force.norm()), false)
+                })
             })
             .collect()
     }
@@ -548,8 +630,18 @@ impl ForceElement for HandleContacts {
         let mut dissipation = 0.0;
         let touches = self.geometry(state)?;
         let rates = self.rates(state, &touches)?;
-        for (((depth, point, normal), (_, link, _)), rate) in
-            touches.iter().zip(&self.contacts).zip(&rates)
+        let normals: Vec<f64> = touches
+            .iter()
+            .zip(&rates)
+            .map(|((depth, _, _), rate)| self.force(*depth, *rate))
+            .collect();
+        let frictions = self.frictions(state, &touches, &normals)?;
+        let slides = self.slides(state, &touches)?;
+        for ((((depth, point, normal), (_, link, _)), rate), ((friction, stuck), slide)) in touches
+            .iter()
+            .zip(&self.contacts)
+            .zip(&rates)
+            .zip(frictions.iter().zip(&slides))
         {
             if *depth <= 0.0 {
                 continue;
@@ -559,7 +651,16 @@ impl ForceElement for HandleContacts {
             if force > 0.0 {
                 dissipation += (force - self.stiffness * depth) * rate;
             }
-            let push = normal * force;
+            // The friction's spring stores energy while the pad sticks
+            // (approximately: its damper's part is counted with it); a
+            // sliding pad's friction dissipates.
+            if *stuck {
+                let along = friction.norm();
+                energy += 0.5 * along * along / self.stiffness.max(f64::EPSILON);
+            } else {
+                dissipation -= friction.dot(slide);
+            }
+            let push = normal * force + friction;
             for (on, along) in [(*link, push), (self.hand, -push)] {
                 let applied = state.kinematics.force_on_link(on, &along, point)?;
                 let total = forces.get_mut(on).ok_or(ElementError::UnknownLink {
@@ -717,6 +818,23 @@ pub struct HeldInHand {
     /// The grip posture the contacts were found in (the definition's
     /// reference pose otherwise).
     pub posture: DVector<f64>,
+    /// The arm's model before the contacts were added.
+    bare: Model,
+}
+
+impl HeldInHand {
+    /// The contacts given friction (hand H2e, [`HandleContacts::with_friction`]),
+    /// the pads stuck where they lie in pose `settled` (the start of a
+    /// movement, the grip already pressed: judgement, the pads having
+    /// settled on the handle as the grip formed), in the arm's model too.
+    pub fn with_friction_at(mut self, settled: &DVector<f64>) -> Result<Self, ArmError> {
+        self.contacts = self.contacts.with_friction(&self.arm, settled)?;
+        self.arm.model = self
+            .bare
+            .clone()
+            .with_elements(vec![Arc::new(self.contacts.clone()) as Arc<dyn ForceElement>]);
+        Ok(self)
+    }
 }
 
 /// `definition`, which has the digits ([`ArmDefinition::with_hand`]),
@@ -749,16 +867,18 @@ pub fn held_in_hand(
     }
     let mut arm = Arm::assemble(loaded, tendon)?;
     let contacts = HandleContacts::new(&arm, &handle, &posture, CONTACT_REACH)?;
+    let grip = FingerGrip::new(&arm, &contacts, &posture)?;
+    let bare = arm.model.clone();
     arm.model = arm
         .model
         .clone()
         .with_elements(vec![Arc::new(contacts.clone()) as Arc<dyn ForceElement>]);
-    let grip = FingerGrip::new(&arm, &contacts, &posture)?;
     Ok(HeldInHand {
         arm,
         handle,
         contacts,
         grip,
         posture,
+        bare,
     })
 }

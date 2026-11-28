@@ -6150,19 +6150,19 @@
         "name": "thumb_cmc",
         "parent": "hand",
         "joint_centre": [
-          0.1376502262,
-          0.7904055081,
-          0.2779447995
+          0.1379371378,
+          0.7930436348,
+          0.279634903
         ],
         "joints": [
           {
             "coordinate": "thumb_cmc_flexion",
             "axis": [
-              -0.9247621409,
-              0.2575341519,
-              0.2801627088
+              0.1710166143,
+              0.9805959905,
+              0.0958374717
             ],
-            "reference_angle": -0.1494534517,
+            "reference_angle": 0.1343525562,
             "range": [
               -0.557632696,
               0.557632696
@@ -6172,9 +6172,9 @@
         ],
         "mass": 0.0,
         "centre_of_mass": [
-          0.1376502262,
-          0.7904055081,
-          0.2779447995
+          0.1379371378,
+          0.7930436348,
+          0.279634903
         ],
         "inertia": [
           [
@@ -6200,19 +6200,19 @@
         "name": "thumb_cmc_abducted",
         "parent": "thumb_cmc",
         "joint_centre": [
-          0.1361229366,
-          0.7876619003,
-          0.2859833078
+          0.1457429717,
+          0.7847437418,
+          0.2862579443
         ],
         "joints": [
           {
             "coordinate": "thumb_cmc_abduction",
             "axis": [
-              -0.7299307279,
-              -0.6335301265,
-              -0.2565944492
+              -0.6176995121,
+              0.664453474,
+              0.4206529372
             ],
-            "reference_angle": -0.0312905371,
+            "reference_angle": -0.1923364413,
             "range": [
               -0.5873032933,
               0.5873032933
@@ -6222,9 +6222,9 @@
         ],
         "mass": 0.0,
         "centre_of_mass": [
-          0.1361229366,
-          0.7876619003,
-          0.2859833078
+          0.1457429717,
+          0.7847437418,
+          0.2862579443
         ],
         "inertia": [
           [
@@ -6262,7 +6262,7 @@
               0.6454022626,
               -0.6343250262
             ],
-            "reference_angle": -0.1399138455,
+            "reference_angle": -0.1735762428,
             "range": [
               -0.5969026042,
               0.8552113335
@@ -9218,33 +9218,33 @@
           {
             "body": "hand",
             "at": [
-              0.1425664262,
-              0.8080100237,
-              0.2779896008
+              0.1441164212,
+              0.7936461438,
+              0.2624435261
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.143661109,
-              0.7997232388,
-              0.2892204006
+              0.1523723061,
+              0.7911290007,
+              0.2734664274
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1339235386,
-              0.7908381597,
-              0.2843977403
+              0.145940871,
+              0.7871048262,
+              0.2828190322
             ]
           },
           {
-            "body": "thumb_metacarpal",
+            "body": "thumb_cmc_abducted",
             "at": [
-              0.1369575631,
-              0.7853365834,
-              0.2893502501
+              0.1473822636,
+              0.7838960296,
+              0.2900041565
             ]
           },
           {
@@ -9287,14 +9287,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1376502262,
-                  0.7904055081,
-                  0.2779447995
+                  0.1379371378,
+                  0.7930436348,
+                  0.279634903
                 ],
                 "axis": [
-                  -0.9247621409,
-                  0.2575341519,
-                  0.2801627088
+                  0.1710166143,
+                  0.9805959905,
+                  0.0958374717
                 ],
                 "radius": 0.0143,
                 "sense": "negative",
@@ -9310,14 +9310,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1361229366,
-                  0.7876619003,
-                  0.2859833078
+                  0.1457429717,
+                  0.7847437418,
+                  0.2862579443
                 ],
                 "axis": [
-                  -0.7299307279,
-                  -0.6335301265,
-                  -0.2565944492
+                  -0.6176995121,
+                  0.664453474,
+                  0.4206529372
                 ],
                 "radius": 0.0002,
                 "sense": "negative",
@@ -9435,33 +9435,33 @@
           {
             "body": "hand",
             "at": [
-              0.133490407,
-              0.7893974226,
-              0.2651407154
+              0.124881094,
+              0.7955502696,
+              0.2772851363
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1345850898,
-              0.7811106377,
-              0.2763715153
+              0.133136979,
+              0.7930331265,
+              0.2883080377
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1405767993,
-              0.7866898147,
-              0.2757135388
+              0.136984564,
+              0.779727137,
+              0.281320944
             ]
           },
           {
-            "body": "thumb_metacarpal",
+            "body": "thumb_cmc_abducted",
             "at": [
-              0.1436108239,
-              0.7811882384,
-              0.2806660486
+              0.1384259567,
+              0.7765183403,
+              0.2885060683
             ]
           },
           {
@@ -9504,14 +9504,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1376502262,
-                  0.7904055081,
-                  0.2779447995
+                  0.1379371378,
+                  0.7930436348,
+                  0.279634903
                 ],
                 "axis": [
-                  -0.9247621409,
-                  0.2575341519,
-                  0.2801627088
+                  0.1710166143,
+                  0.9805959905,
+                  0.0958374717
                 ],
                 "radius": 0.00807,
                 "sense": "positive",
@@ -9527,14 +9527,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1361229366,
-                  0.7876619003,
-                  0.2859833078
+                  0.1457429717,
+                  0.7847437418,
+                  0.2862579443
                 ],
                 "axis": [
-                  -0.7299307279,
-                  -0.6335301265,
-                  -0.2565944492
+                  -0.6176995121,
+                  0.664453474,
+                  0.4206529372
                 ],
                 "radius": 0.0095,
                 "sense": "positive",
@@ -9616,33 +9616,33 @@
           {
             "body": "hand",
             "at": [
-              0.1316543473,
-              0.7856321323,
-              0.2625414128
+              0.1209898276,
+              0.7959354703,
+              0.280287563
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1327490301,
-              0.7773453475,
-              0.2737722127
+              0.1292457125,
+              0.7934183272,
+              0.2913104644
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1322175743,
-              0.7919018379,
-              0.2866244586
+              0.1482373599,
+              0.7889965414,
+              0.2832031573
             ]
           },
           {
-            "body": "thumb_metacarpal",
+            "body": "thumb_cmc_abducted",
             "at": [
-              0.1352515989,
-              0.7864002617,
-              0.2915769684
+              0.1496787526,
+              0.7857877448,
+              0.2903882816
             ]
           },
           {
@@ -9669,14 +9669,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1376502262,
-                  0.7904055081,
-                  0.2779447995
+                  0.1379371378,
+                  0.7930436348,
+                  0.279634903
                 ],
                 "axis": [
-                  -0.9247621409,
-                  0.2575341519,
-                  0.2801627088
+                  0.1710166143,
+                  0.9805959905,
+                  0.0958374717
                 ],
                 "radius": 0.013,
                 "sense": "positive",
@@ -9692,14 +9692,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1361229366,
-                  0.7876619003,
-                  0.2859833078
+                  0.1457429717,
+                  0.7847437418,
+                  0.2862579443
                 ],
                 "axis": [
-                  -0.7299307279,
-                  -0.6335301265,
-                  -0.2565944492
+                  -0.6176995121,
+                  0.664453474,
+                  0.4206529372
                 ],
                 "radius": 0.0032,
                 "sense": "negative",
@@ -9758,33 +9758,41 @@
           {
             "body": "hand",
             "at": [
-              0.1338255903,
-              0.7900847981,
-              0.2656152331
+              0.1255914672,
+              0.795479949,
+              0.276737026
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1349202731,
-              0.7817980132,
-              0.276846033
+              0.1338473522,
+              0.7929628059,
+              0.2877599273
             ]
           },
           {
             "body": "thumb_cmc",
             "at": [
-              0.1280663945,
-              0.7944901216,
-              0.2920428065
+              0.153825483,
+              0.793599715,
+              0.2841378619
+            ]
+          },
+          {
+            "body": "thumb_cmc_abducted",
+            "at": [
+              0.1552668757,
+              0.7903909184,
+              0.2913229862
             ]
           },
           {
             "body": "thumb_metacarpal",
             "at": [
-              0.1311004191,
-              0.7889885453,
-              0.2969953163
+              0.1569690516,
+              0.7878093093,
+              0.2938602863
             ]
           }
         ],
@@ -9795,14 +9803,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1376502262,
-                  0.7904055081,
-                  0.2779447995
+                  0.1379371378,
+                  0.7930436348,
+                  0.279634903
                 ],
                 "axis": [
-                  -0.9247621409,
-                  0.2575341519,
-                  0.2801627088
+                  0.1710166143,
+                  0.9805959905,
+                  0.0958374717
                 ],
                 "radius": 0.00717,
                 "sense": "positive",
@@ -9818,14 +9826,14 @@
             "surface": {
               "cylinder": {
                 "point": [
-                  0.1361229366,
-                  0.7876619003,
-                  0.2859833078
+                  0.1457429717,
+                  0.7847437418,
+                  0.2862579443
                 ],
                 "axis": [
-                  -0.7299307279,
-                  -0.6335301265,
-                  -0.2565944492
+                  -0.6176995121,
+                  0.664453474,
+                  0.4206529372
                 ],
                 "radius": 0.0105,
                 "sense": "negative",
@@ -9850,7 +9858,7 @@
       {
         "muscle": {
           "name": "first_dorsal_interosseous",
-          "peak_force": 88.05,
+          "peak_force": 138.532,
           "optimal_fibre_length": 0.0317,
           "tendon_slack_length": 0.0317,
           "pennation": 0.0,
@@ -9901,13 +9909,13 @@
             {
               "of": "peak_force",
               "kind": "derived",
-              "source": "jacobson1992",
-              "note": "Cadaver PCSA 1.500 cm² times 58.7 N/cm² (saul2015) = 88.1 N (R22c section 5 used 50.8 N/cm², saul2015: 76.2 N). Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: it ends on the proximal phalanx only, as valerocuevas1998 (Table 2) and an1983 have it: no share into the hood."
+              "source": "nishikawa2024",
+              "note": "Cadaver PCSA 2.360 cm² times 58.7 N/cm² (saul2015) = 138.5 N (R22c section 5 used 50.8 N/cm², saul2015: 119.9 N). Hand H2e: the cross-section is measured in living adults, as the forearm muscles' sizes are (holzbaur2007vol's MRI volumes): nishikawa2024 (full, CC BY 4.0; 13 men and 14 women, 22 y; B-mode ultrasound at 7.5 MHz, transverse, midway between origin and insertion, probe square to the second metacarpal, hand open) measured the dominant first dorsal interosseous at 2.80 (0.97) cm2 in men and 1.95 (0.40) in women; the default is the 27's mean, 2.36 cm2 (computed here), at the model's specific tension. Derived: that is the anatomical cross-section at mid-belly taken as the physiological one; for a pennate muscle the physiological is the larger, so it is a lower bound (judgement). No in vivo volume or fibre length of the muscle was found in open text (infantolino2014, n 4, and jenkins2013, MRI, are closed); ro2025 (17 controls, 2.78 cm2) and cleary2022 (1.93 (0.35) cm2) corroborate. The cadaver value it replaces: 1.5 cm2 (jacobson1992; infantolino2010, 17 cadavers of mean age 67, 1.8 cm2). Before hand H2e: Cadaver PCSA and fibre length (jacobson1992 through wang2014-lumbrical, R18e section 1.1; R22c section 5); a line from its metacarpal to the proximal phalanx's base over the knuckle's pulley (ARMS style, mcfarland2023), arising 35 mm before the knuckle (chosen). MCP moment arms an1983's index values as valerocuevas1998 lists them (sec., at MCP 45 deg): flexion 2.0, sideways 6.77 mm towards its side (abduction); taken for the same side of the other fingers (judgement; their own are access needed). Hand H2b: it ends on the proximal phalanx only, as valerocuevas1998 (Table 2) and an1983 have it: no share into the hood."
             },
             {
               "of": "path",
               "kind": "derived",
-              "source": "jacobson1992",
+              "source": "nishikawa2024",
               "note": "From 35 mm before its first joint, held on a pulley at each joint it crosses: mcp_deviation 6.77 mm (offset), mcp_flexion 2.00 mm. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
@@ -12730,33 +12738,33 @@
             {
               "body": "hand",
               "at": [
-                0.1464216577,
-                0.8422453708,
-                0.2592447829
+                0.1374473813,
+                0.7985560298,
+                0.2241067692
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1502530474,
-                0.8132416237,
-                0.2985525824
+                0.1663429787,
+                0.7897460287,
+                0.2626869239
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1458652886,
-                0.7833924122,
-                0.268810712
+                0.1298654483,
+                0.7738628199,
+                0.280130156
               ]
             },
             {
-              "body": "thumb_metacarpal",
+              "body": "thumb_cmc_abducted",
               "at": [
-                0.1488993132,
-                0.777890836,
-                0.2737632218
+                0.131306841,
+                0.7706540233,
+                0.2873152803
               ]
             },
             {
@@ -12783,14 +12791,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1376502262,
-                    0.7904055081,
-                    0.2779447995
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
                   ],
                   "axis": [
-                    -0.9247621409,
-                    0.2575341519,
-                    0.2801627088
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
                   ],
                   "radius": 0.032,
                   "sense": "negative",
@@ -12805,14 +12813,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1361229366,
-                    0.7876619003,
-                    0.2859833078
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
                   ],
                   "axis": [
-                    -0.7299307279,
-                    -0.6335301265,
-                    -0.2565944492
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
                   ],
                   "radius": 0.0188,
                   "sense": "positive",
@@ -12873,33 +12881,33 @@
             {
               "body": "hand",
               "at": [
-                0.1403136948,
-                0.8221968534,
-                0.2575128074
+                0.1287423266,
+                0.7982035496,
+                0.2432469829
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1433631683,
-                0.7991122384,
-                0.2887986071
+                0.1517408633,
+                0.7911915079,
+                0.2739536366
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1280663945,
-                0.7944901216,
-                0.2920428065
+                0.153825483,
+                0.793599715,
+                0.2841378619
               ]
             },
             {
-              "body": "thumb_metacarpal",
+              "body": "thumb_cmc_abducted",
               "at": [
-                0.1311004191,
-                0.7889885453,
-                0.2969953163
+                0.1552668757,
+                0.7903909184,
+                0.2913229862
               ]
             },
             {
@@ -12926,14 +12934,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1376502262,
-                    0.7904055081,
-                    0.2779447995
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
                   ],
                   "axis": [
-                    -0.9247621409,
-                    0.2575341519,
-                    0.2801627088
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
                   ],
                   "radius": 0.0135,
                   "sense": "negative",
@@ -12948,14 +12956,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1361229366,
-                    0.7876619003,
-                    0.2859833078
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
                   ],
                   "axis": [
-                    -0.7299307279,
-                    -0.6335301265,
-                    -0.2565944492
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
                   ],
                   "radius": 0.0105,
                   "sense": "negative",
@@ -13016,33 +13024,33 @@
             {
               "body": "hand",
               "at": [
-                0.1351857464,
-                0.8267260247,
-                0.2364231026
+                0.1093945704,
+                0.8025472108,
+                0.2333282211
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1397990524,
-                0.7918031455,
-                0.283752902
+                0.1441872285,
+                0.7919392504,
+                0.2797818767
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1246544659,
-                0.796617478,
-                0.2964962432
+                0.1584184609,
+                0.7973831454,
+                0.2849061123
               ]
             },
             {
-              "body": "thumb_metacarpal",
+              "body": "thumb_cmc_abducted",
               "at": [
-                0.1276884905,
-                0.7911159017,
-                0.301448753
+                0.1598598536,
+                0.7941743487,
+                0.2920912365
               ]
             },
             {
@@ -13069,14 +13077,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1376502262,
-                    0.7904055081,
-                    0.2779447995
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
                   ],
                   "axis": [
-                    -0.9247621409,
-                    0.2575341519,
-                    0.2801627088
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
                   ],
                   "radius": 0.00393,
                   "sense": "negative",
@@ -13091,14 +13099,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1361229366,
-                    0.7876619003,
-                    0.2859833078
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
                   ],
                   "axis": [
-                    -0.7299307279,
-                    -0.6335301265,
-                    -0.2565944492
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
                   ],
                   "radius": 0.0165,
                   "sense": "negative",
@@ -13159,33 +13167,41 @@
             {
               "body": "hand",
               "at": [
-                0.1400902392,
-                0.8217386031,
-                0.2571964623
+                0.1282687445,
+                0.79825043,
+                0.2436123898
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1431397127,
-                0.7986539881,
-                0.288482262
+                0.1512672812,
+                0.7912383883,
+                0.2743190435
               ]
             },
             {
               "body": "thumb_cmc",
               "at": [
-                0.1313077267,
-                0.792469133,
-                0.2878120417
+                0.149462154,
+                0.7900054562,
+                0.2834080241
+              ]
+            },
+            {
+              "body": "thumb_cmc_abducted",
+              "at": [
+                0.1509035467,
+                0.7867966595,
+                0.2905931484
               ]
             },
             {
               "body": "thumb_metacarpal",
               "at": [
-                0.1343417512,
-                0.7869675567,
-                0.2927645515
+                0.1526057226,
+                0.7842150504,
+                0.2931304485
               ]
             }
           ],
@@ -13196,14 +13212,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1376502262,
-                    0.7904055081,
-                    0.2779447995
+                    0.1379371378,
+                    0.7930436348,
+                    0.279634903
                   ],
                   "axis": [
-                    -0.9247621409,
-                    0.2575341519,
-                    0.2801627088
+                    0.1710166143,
+                    0.9805959905,
+                    0.0958374717
                   ],
                   "radius": 0.0129,
                   "sense": "negative",
@@ -13218,14 +13234,14 @@
               "surface": {
                 "cylinder": {
                   "point": [
-                    0.1361229366,
-                    0.7876619003,
-                    0.2859833078
+                    0.1457429717,
+                    0.7847437418,
+                    0.2862579443
                   ],
                   "axis": [
-                    -0.7299307279,
-                    -0.6335301265,
-                    -0.2565944492
+                    -0.6176995121,
+                    0.664453474,
+                    0.4206529372
                   ],
                   "radius": 0.0048,
                   "sense": "negative",
@@ -13639,18 +13655,8 @@
             "wall_above": 4.0107045659
           }
         },
-        "coupled": [
-          {
-            "coordinate": "thumb_cmc_flexion",
-            "slope": 0.358
-          },
-          {
-            "coordinate": "thumb_cmc_abduction",
-            "slope": 0.423
-          }
-        ],
         "source": "kalshoven2024",
-        "note": "Rest coupled (derived from crisco2015, full, 44 adults in vivo, CT): the CMC rotates internally about 16 deg over 45 deg of extension to flexion and externally about 18 deg over 42 deg of abduction to adduction, through its helical axes' elevation of 21 (13) deg proximally and 25 (14) deg distally; so the rest of the axial rotation follows sin 21 deg = 0.358 deg per deg of flexion and sin 25 deg = 0.423 deg per deg of abduction (internal with abduction, external with adduction); no SD of the coupled rotation itself is reported. Stiffness and range derived from kalshoven2024 (full, 10 cadavers) as for FE and AA, each side apart since the paper measured them apart: the linear stiffness beyond about 0.3 N m is 0.07 (0.03) N m/deg in internal rotation and 0.09 (0.02) in external, reaching 1 N m at 49.0 deg and 34.2 deg; so the walls lie 0.7 N m short of those, at 39.0 deg internal (49.0 - 0.7/0.07) and 26.42 deg external (34.2 - 0.7/0.09), with 0.3 N m there and linear inside (0.007692 N m/deg internal, 0.011355 external)."
+        "note": "Rest at the neutral, not coupled (hand H2e). crisco2015 (full, 44 adults in vivo, CT) finds the CMC rotating internally about 16 deg over 45 deg of extension to flexion and externally about 18 deg over 42 deg of abduction to adduction, and gives that rotation as the consequence of its helical axes' elevation, 21 (13) deg proximally and 25 (14) deg distally (sin 21 deg x 45 = 16, sin 25 deg x 42 = 18). The model turns about those elevated axes, so the conjunct rotation is in its FE and AA already (the build report prints 0.36 and 0.42 of internal rotation per unit of flexion and abduction at the CMC's zero); hand H2d also made the rest of this coordinate follow them (0.358 and 0.423 per deg), which counted it twice, and is removed. Stiffness and range derived from kalshoven2024 (full, 10 cadavers) as for FE and AA, each side apart since the paper measured them apart: the linear stiffness beyond about 0.3 N m is 0.07 (0.03) N m/deg in internal rotation and 0.09 (0.02) in external, reaching 1 N m at 49.0 deg and 34.2 deg; so the walls lie 0.7 N m short of those, at 39.0 deg internal (49.0 - 0.7/0.07) and 26.42 deg external (34.2 - 0.7/0.09), with 0.3 N m there and linear inside (0.007692 N m/deg internal, 0.011355 external)."
       },
       {
         "coordinate": "thumb_mcp_flexion",

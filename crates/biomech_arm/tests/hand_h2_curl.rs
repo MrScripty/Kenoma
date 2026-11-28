@@ -113,6 +113,10 @@ fn curl(hand: Hand) -> Result<Run, Box<dyn Error>> {
                 &times,
             )?;
             let base = found.grip.closed(&base, plan.planned_squeeze(0.0));
+            // Hand H2e: the pads carry the handle's friction (μ 0.45), stuck
+            // where they lie at the start.
+            let start = elbow_at(&found.arm, &base, 0.0)?;
+            let found = found.with_friction_at(&start)?;
             (
                 found.arm,
                 plan,
