@@ -402,8 +402,11 @@ pub struct BundleRule {
     /// the measured diameters of its own surface's sections).
     #[serde(default)]
     pub vessel: Option<String>,
-    /// A nerve: its key in `models/arm/volume/nerve-paths.json`, with its
-    /// measured cross-sectional area in the upper arm and the forearm.
+    /// A nerve (nerves round 3): the name of its line in
+    /// `models/arm/nerves/nerves.json`, whose course in the arm's reference
+    /// pose (`biomech_arm::nerves::NerveSet::reference_course`) is the
+    /// bundle's centreline, with its measured cross-sectional area in the
+    /// upper arm and the forearm.
     #[serde(default)]
     pub nerve: Option<String>,
     #[serde(default)]

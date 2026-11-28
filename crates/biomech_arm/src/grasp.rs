@@ -601,14 +601,26 @@ pub fn handle_load(
         .grasp
         .as_ref()
         .ok_or_else(|| invalid("the definition has no grasp"))?;
+    handle_load_on(arm, &grasp.handle, mass, pose, time)
+}
+
+/// The same for a handle `handle` carried by the hand in place of the
+/// grasp's (hand H2d: the handle the phalanges hold).
+pub fn handle_load_on(
+    arm: &Arm,
+    handle: &HandleDefinition,
+    mass: f64,
+    pose: impl Fn(f64) -> Result<DVector<f64>, ArmError>,
+    time: f64,
+) -> Result<(f64, f64), ArmError> {
     let hand = arm
         .body("hand")
         .ok_or_else(|| invalid("the arm has no hand"))?;
     let gravity = vec3(&arm.definition.gravity);
     let place = |time: f64| -> Result<(Vector3<f64>, Vector3<f64>), ArmError> {
         let kinematics = arm.model.skeleton().kinematics(&pose(time)?)?;
-        let point = arm.carried(hand, &vec3(&grasp.handle.centre), &kinematics)?;
-        let normal = kinematics.rotation(hand.link)? * vec3(&grasp.handle.normal).normalize();
+        let point = arm.carried(hand, &vec3(&handle.centre), &kinematics)?;
+        let normal = kinematics.rotation(hand.link)? * vec3(&handle.normal).normalize();
         Ok((point, normal))
     };
     const H: f64 = 1e-3;

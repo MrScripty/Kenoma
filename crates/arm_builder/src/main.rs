@@ -181,6 +181,19 @@ fn run() -> Result<(), BuildError> {
             .seated(nalgebra::Vector3::from(
                 biomech_arm::forearm_paths::ULNAR_HEAD_SEAT,
             ))
+            // Joint round 16: the olecranon's tip region extended (R24b).
+            .with_olecranon(
+                biomech_arm::forearm_paths::OLECRANON_EXTENSION,
+                atlas.landmark("trochlea_centre")?,
+                atlas.landmark("capitellum_centre")?,
+            )
+            // The muscles that arise from the ulna follow it where they lie
+            // on it. Those that insert on the olecranon (the triceps,
+            // anconeus) keep their surfaces as drawn (joint round 16):
+            // carried, the beak's extension deformed the triceps' surface
+            // near its insertion and its enclosed volume, from which the
+            // tissue body and the line muscle both take their strength,
+            // parted by 0.06 %.
             .carrying(
                 &atlas.mesh(ulna_length::ULNA)?,
                 spec.muscles
@@ -199,6 +212,16 @@ fn run() -> Result<(), BuildError> {
         if (seated - built).abs() > 1e-9 {
             return Err(BuildError::Atlas(format!(
                 "the carpus is seated against the ulna shortened {:.2} mm, but the ulna is shortened {:.2} mm",
+                seated * 1e3,
+                built * 1e3
+            )));
+        }
+    }
+    if let Some(seated) = atlas.seat().and_then(|seat| seat.ulna_olecranon()) {
+        let built = ulna.as_ref().map_or(0.0, |u| u.olecranon_extension());
+        if (seated - built).abs() > 1e-9 {
+            return Err(BuildError::Atlas(format!(
+                "the joint fit chose the olecranon extended {:.2} mm, but the ulna's is extended {:.2} mm",
                 seated * 1e3,
                 built * 1e3
             )));

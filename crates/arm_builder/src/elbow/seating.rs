@@ -207,6 +207,11 @@ struct RadialPlaySpec {
 struct ForearmAxisSpec {
     source: String,
     dorsal_of_ulnar_head_mm: f64,
+    /// How far the axis passes towards the radius (square to the axis and
+    /// to the dorsal direction) of the ulnar head's fitted centre (joint
+    /// round 17; absent, 0).
+    #[serde(default)]
+    radial_of_ulnar_head_mm: f64,
     /// The ulnar head's sphere is fitted to the points of the ulna within
     /// this distance of its distal end, further than `styloid_clear_mm`
     /// from the styloid's tip.
@@ -728,7 +733,20 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         let back = -motion.direction(&triad.anterior);
         (back - atlas_axis * back.dot(&atlas_axis)).normalize()
     };
-    let distal = ulnar_centre + dorsal * (axis_spec.dorsal_of_ulnar_head_mm * MM);
+    // Towards the radius: square to the axis and to the dorsal direction,
+    // on the radial styloid's side of the ulnar head.
+    let radial = {
+        let across = atlas_axis.cross(&dorsal);
+        let towards = motion.point(&landmark("radial_styloid_tip")?) - ulnar_centre;
+        if across.dot(&towards) < 0.0 {
+            -across
+        } else {
+            across
+        }
+    };
+    let distal = ulnar_centre
+        + dorsal * (axis_spec.dorsal_of_ulnar_head_mm * MM)
+        + radial * (axis_spec.radial_of_ulnar_head_mm * MM);
     let axis = (head.centre - distal).normalize();
     // Refit the head about the new axis.
     let head = fit_head(&radius_on_ulna, &head.centre, &axis, &spec.fit)?;
@@ -1243,10 +1261,11 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             seated_spec.notch_note
         ),
         format!(
-            "Forearm axis: through the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm) and {:.1} mm dorsal of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
+            "Forearm axis: through the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm) and {:.2} mm dorsal and {:.2} mm radial of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
             mm(head.radius),
             mm(head.rms),
             axis_spec.dorsal_of_ulnar_head_mm,
+            axis_spec.radial_of_ulnar_head_mm,
             mm(ulnar_radius),
             ulnar_points,
             mm(ulnar_rms),
@@ -1370,7 +1389,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
                 .join(" / "),
         ),
         format!(
-            "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}° (derived from `baeyens2006` and `matsuki2010`, R17; the direction constructed from `tay2010`).",
+            "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}° (joint round 16: fitted on the seated distal radio-ulnar joint by one weighted fit of the measured elbow and forearm rigs, within the range `baeyens2006` and `kim2011` give over `matsuki2010`'s arc; R17 had derived 1.0 mm and constructed 0°).",
             play_spec.force_n / play_spec.displacement_mm[0],
             play_spec.force_n / play_spec.displacement_mm[1],
             play_spec.force_n,

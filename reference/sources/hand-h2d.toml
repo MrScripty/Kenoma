@@ -1,0 +1,116 @@
+# Sources for hand round H2d (reports/hand-h2d.md, 2026-11-28): the finger MCP collateral ligaments and the
+# knuckle's sideways strength, and the thumb CMC's third freedom (axial rotation). Read by this round's helper
+# (it did not fork) and checked against the quoted passages where a number is used. Format: see
+# reference/sources/README.md.
+
+[sars2018]
+citation = "Sars V, Prak RF, Hortobagyi T, Zijdewind I (2018). Age- and sex-related differences in motor performance during sustained maximal voluntary contraction of the first dorsal interosseous. Frontiers in Physiology 9:637."
+doi = "10.3389/fphys.2018.00637"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5989487/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "51 healthy adults (25 F), 19-77 y; index abduction MVC against a C-shaped wedge over the PIP, index straight, thumb taped to fingers 3-5, forearm midway between pronation and supination. Right hand: men 43.0 (11.2) N, women 32.0 (6.6) N; left: men 51.6 (11.7), women 39.8 (9.7) N; no effect of age. Hand H2d's like-for-like test of the index's sideways strength (hand_h2.rs, the_index_abducts_with_its_measured_strength)."
+
+[cooney1981]
+citation = "Cooney WP 3rd, Lucca MJ, Chao EYS, Linscheid RL (1981). The kinesiology of the thumb trapeziometacarpal joint. Journal of Bone and Joint Surgery (Am) 63(9):1371-1381."
+url = "https://pubmed.ncbi.nlm.nih.gov/7320028/"
+read = "full"
+verified = "2026-11-28"
+licence = "closed (JBJS); read through an archived author-site copy"
+licence_class = "closed"
+notes = "19 adults (9 M, 10 F, mean 26 y, 22-39), skin T-markers and biplane radiographs, Euler angles of the first metacarpal on the trapezium (its frame reconstructed from the third metacarpal with cadaver offsets). Table III, flexion / abduction / pronation (deg): rest = lateral pinch 20.5 (10), -23.2 (5), 13.6 (9); tip pinch 28.0 (13), -18.2 (10), 18.7 (9); grasp 24.6 (15), 9.8 (8), 19.8 (11). Functional arcs FE 52.9 (11.4), AA 42.4 (4.0), pronation-supination 17.2 (9.5). The authors note axial rotation is the least accurate. Hand H2d: the measured CMC postures the pinch test reports against (not a target: Cooney's frame is not halilaj2013's)."
+
+[crisco2015b]
+citation = "Crisco JJ, Patel T, Halilaj E, Moore DC (2015). The envelope of physiological motion of the first carpometacarpal joint. Journal of Biomechanical Engineering 137(10):101002."
+doi = "10.1115/1.4031117"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4574857/"
+read = "full"
+verified = "2026-11-28"
+licence = "ASME; PMC copy, no reuse licence"
+licence_class = "unknown"
+notes = "44 asymptomatic adults (20 M, 24 F, 40.3 (17.7) y), CT, halilaj2013's trapezial frame. The helical axis's elevation against its azimuth (first harmonic 36.6 deg, phase -2.347 rad, RMSE 14.5 deg): positive elevation couples a rotation with internal rotation, about +45 deg at flexion-abduction and -30 deg at extension-adduction. Hand H2d: corroborates crisco2015's coupling signs; the continuous model is a lead for a direction-dependent coupling."
+
+[dy2013a]
+citation = "Dy CJ, Tucker SM, Kok PL, Hearns KA, Carlson MG (2013). Anatomy of the radial collateral ligament of the index metacarpophalangeal joint. Journal of Hand Surgery (Am) 38(1):124-128."
+doi = "10.1016/j.jhsa.2012.09.032"
+url = "https://pubmed.ncbi.nlm.nih.gov/23200946/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "17 fresh-frozen index fingers: the RCL's metacarpal attachment centre 5.4 (1.1) mm from the dorsal border, 8.0 (2.2) from the volar and 10.3 (3.2) from the articular surface; the phalangeal 6.8 (1.4), 5.7 (0.9) and 4.4 (0.8) mm. Hand H2d: the geometry a collateral line would take (not built: no open stiffness)."
+
+[dy2013b]
+citation = "Dy CJ, Tucker SM, Hearns KA, Carlson MG (2013). Comparison of in vitro motion and stability between techniques for index metacarpophalangeal joint radial collateral ligament reconstruction. Journal of Hand Surgery (Am) 38(7):1324-1330."
+doi = "10.1016/j.jhsa.2013.04.014"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3755456/"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "unknown"
+notes = "17 fresh-frozen index fingers, first dorsal interosseous detached, palmar plate and deep transverse metacarpal ligament intact; a 5 N cyclic load 15 mm distal to the MCP (about 0.075 N m): intact ulnar deviation 40 (11) deg at 0 deg of flexion and about 18 (11) deg at 90 deg (Fig. 5, read from the figure). Hand H2d: the knuckle's measured sideways laxity, which bounds what the collaterals carry at small loads."
+
+[werner2003]
+citation = "Werner D, Kozin SH, Brozovich M, Porter ST, Junkin D, Seigler S (2003). The biomechanical properties of the finger metacarpophalangeal joints to varus and valgus stress. Journal of Hand Surgery (Am) 28(6):1044-1051."
+doi = "10.1016/s0363-5023(03)00425-8"
+url = "https://pubmed.ncbi.nlm.nih.gov/14642524/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "9 fresh-frozen hands, all four finger MCPs, varus and valgus moment against angle at 0, 30, 60 and 90 deg of flexion: a laxity region (under 0.5 N m) that shrinks with flexion in the index and long fingers, then early and late stiffness slopes that flexion does not change. The slopes are in the closed text: hand H2d's data request for the collateral ligaments' stiffness."
+
+[lutsky2014]
+citation = "Lutsky K, Matzon J, Walinchus L, Ross DA, Beredjiklian P (2014). Collateral ligament laxity of the finger metacarpophalangeal joints: an in vivo study. Journal of Hand Surgery (Am) 39(6):1088-1093."
+doi = "10.1016/j.jhsa.2014.02.033"
+url = "https://pubmed.ncbi.nlm.nih.gov/24785697/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "100 subjects in vivo, all finger MCPs at 0, 30 and 90 deg of flexion with a custom device: mean laxity 24 deg in neutral, 15 deg at 90 deg. Load, age and sex not in the abstract."
+
+[minami1985]
+citation = "Minami A, An KN, Cooney WP 3rd, Linscheid RL, Chao EY (1985). Ligament stability of the metacarpophalangeal joint: a biomechanical study. Journal of Hand Surgery (Am) 10(2):255-260."
+doi = "10.1016/s0363-5023(85)80117-9"
+url = "https://pubmed.ncbi.nlm.nih.gov/3980940/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "15 cadavers, sequential sectioning: both collateral ligaments are primary stabilisers in all four modes; the accessory collaterals mainly in ab/adduction; the palmar plate only at full extension. No numbers in the abstract."
+
+[carter1990]
+citation = "Carter RR, Crago PE, Keith MW (1990). Stiffness regulation by reflex action in the normal human hand. Journal of Neurophysiology 64(1):105-118."
+doi = "10.1152/jn.1990.64.1.105"
+url = "https://pubmed.ncbi.nlm.nih.gov/2388060/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "5 subjects; index MCP abduction (first dorsal interosseous): 20 N cm is 15-39 per cent of the maximal voluntary contraction, so the maximal abduction moment is about 0.5-1.3 N m (derived); the passive part 6-32 per cent of the stiffness at 20 N cm."
+
+[li2003]
+citation = "Li ZM, Pfaeffle HJ, Sotereanos DG, Goitz RJ, Woo SL (2003). Multi-directional strength and force envelope of the index finger. Clinical Biomechanics 18(10):908-915."
+doi = "10.1016/s0268-0033(03)00178-5"
+url = "https://pubmed.ncbi.nlm.nih.gov/14580834/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "8 subjects; maximal isometric force at the middle of the index's proximal phalanx in 16 directions: flexion 110.7 (9.0) N; abduction 97.9 and adduction 79.3 per cent of it (about 108 and 88 N, derived)."
+
+[infantolino2010]
+citation = "Infantolino BW, Challis JH (2010). Architectural properties of the first dorsal interosseous muscle. Journal of Anatomy 216(4):463-469."
+doi = "10.1111/j.1469-7580.2009.01196.x"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2849523/"
+read = "full"
+verified = "2026-11-28"
+licence = "Anatomical Society; PMC copy, no reuse licence"
+licence_class = "unknown"
+notes = "Cadaver first dorsal interossei (n 17-18, mean age 67): PCSA 1.8 (0.6) cm2, optimal fibre 29.9 (9.1) mm; abduction moment arm at the index MCP 2.1 (0.5) mm by excursion over 20 deg with the MCP straight (n 8). A cross-check of the interosseus's strength, not a default."
+
+[sun2017]
+citation = "Sun YC, Sheng XM, Chen J, Qian ZW (2017). In vivo metacarpophalangeal joint collateral ligament length changes during flexion. Journal of Hand Surgery (European) 42(6):610-615."
+doi = "10.1177/1753193417692708"
+url = "https://pubmed.ncbi.nlm.nih.gov/28488458/"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "6 healthy adults in vivo, CT of the index to little MCPs at 0, 30, 60 and 90 deg: the dorsal and middle parts of both collaterals lengthen to a maximum at 90 deg; the volar part peaks at 30 deg. No mm values in the abstract."

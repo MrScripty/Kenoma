@@ -283,8 +283,11 @@ impl ForearmPathsDefinition {
 /// the radius and 0.91 mm volarly, square to the ulna's line, by the
 /// shortening's ramp (`crates/arm_builder/src/ulna_length.rs`), with the
 /// shortening [`ULNAR_VARIANCE_CORRECTION`] and the carpus re-seated
-/// (`carpus_seating_jr15.json`, which records the same vector).
-pub const ULNAR_HEAD_SEAT: [f64; 3] = [0.000_872_260, 0.000_475_324, 0.002_277_246];
+/// (`carpus_seating_jr15.json`, which records the same vector). Joint round
+/// 16 re-ran the fit with R24a's and R24b's relations (the length
+/// difference at its measured SD, the olecranon free,
+/// [`OLECRANON_EXTENSION`]): 2.34 mm and 0.81 mm.
+pub const ULNAR_HEAD_SEAT: [f64; 3] = [0.000_778_488, 0.000_457_149, 0.002_303_098];
 
 /// [`ULNAR_HEAD_SEAT`] in the seated elbow's frame, where the forearm's
 /// paths lie: turned by the seating's rotation of the ulna
@@ -349,8 +352,24 @@ pub const MEASURED_ULNAR_VARIANCE: f64 = -0.77e-3;
 /// the shortened ulna (`tools/research/jr15/joint_reseat.py`,
 /// `carpus_seating_jr15.json`): every one of the 17 joint spaces is inside
 /// its window at 3.85 mm, so the variance is the measured mean
-/// (`reports/joint-round15.md` section 1).
-pub const ULNAR_VARIANCE_CORRECTION: f64 = 3.86e-3;
+/// (`reports/joint-round15.md` section 1). Joint round 15's weighted fit
+/// chose 3.86 mm with the head's seat; joint round 16's, with the
+/// olecranon free, 3.91 mm (`reports/joint-round16.md` section 3).
+pub const ULNAR_VARIANCE_CORRECTION: f64 = 3.911e-3;
+
+/// How far the arm builder extends the olecranon's tip region proximally
+/// along the ulna's line, m (joint round 16; research beats the atlas). On
+/// nine MULTIS CT donors (4 F, 5 M, 39-65 y, no age trend) the olecranon
+/// tip stands 27.46 ± 1.52 mm proximal of the coronoid tip along the
+/// ulna's axis, where the atlas reads 23.93 mm (R24b,
+/// `reports/r24b-multis-elbow-wrist.md`). The weighted fit of every
+/// measured relation (`tools/research/jr15/joint_fit.py`, with the length
+/// difference ulna − radius at `hong2021`'s per-donor SD) chose it with the
+/// ulna's shortening and the head's seat (`reports/joint-round16.md`
+/// section 3). The builder moves the tip region by its ramp
+/// (`crates/arm_builder/src/ulna_length.rs`, `OLECRANON_REACH`) and holds
+/// it to the seating file's `ulna.olecranon_mm`.
+pub const OLECRANON_EXTENSION: f64 = 3.563e-3;
 
 /// Which of the forearm's axial load paths the elbow is built with.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -389,6 +408,9 @@ pub struct ForearmPaths {
     /// ([`crate::druj_laxity`]), instead of being a perfect pin. `None`
     /// keeps the pin.
     pub druj: Option<crate::druj_laxity::DrujLaxity>,
+    /// The distal radio-ulnar joint's cartilage contact, the ulnar head's
+    /// seat on the sigmoid notch (joint round 17, [`crate::druj_contact`]).
+    pub druj_contact: bool,
 }
 
 /// The proximal radio-ulnar joint's ring net of the forearm's fibres (joint
@@ -448,6 +470,7 @@ impl ForearmPaths {
             || self.seat_rotation != [0.0; 2]
             || self.pivot
             || self.druj.is_some()
+            || self.druj_contact
     }
 
     /// Every path off: the elbow as before joint round 9.
@@ -460,6 +483,7 @@ impl ForearmPaths {
         ring: None,
         pivot: false,
         druj: None,
+        druj_contact: false,
     };
 
     /// Every path on, with joint round 10's measured seat: the radius at the
@@ -480,6 +504,7 @@ impl ForearmPaths {
         ring: None,
         pivot: false,
         druj: None,
+        druj_contact: false,
     };
 
     /// [`Self::MEASURED`] with the radius's distal restraints (joint round 11).
@@ -513,6 +538,13 @@ impl ForearmPaths {
     pub const PIVOTED_LAX: Self = Self {
         druj: Some(crate::druj_laxity::DRUJ_MEASURED),
         ..Self::PIVOTED
+    };
+
+    /// [`Self::PIVOTED_LAX`] with the distal radio-ulnar joint's cartilage
+    /// contact (joint round 17, [`crate::druj_contact`]).
+    pub const PIVOTED_CONTACT: Self = Self {
+        druj_contact: true,
+        ..Self::PIVOTED_LAX
     };
 }
 
@@ -746,14 +778,15 @@ mod tests {
         // that line is tilted from the radius's shaft; the carpus re-seated
         // with it keeps all 17 joint spaces in their CT windows (jr15).
         const { assert!(ULNAR_VARIANCE_CORRECTION > ATLAS_ULNAR_VARIANCE - MEASURED_ULNAR_VARIANCE) };
-        assert!((ULNAR_VARIANCE_CORRECTION - 3.86e-3).abs() < 1e-12);
+        assert!((ULNAR_VARIANCE_CORRECTION - 3.911e-3).abs() < 1e-12);
         let paths = ForearmPathsDefinition::atlas()?;
         let up = Vector3::new(0.0, 1.0, 0.0);
         let moved = paths.ulnar_head_corrected(&up) - Vector3::from(paths.ulnar_head);
-        assert!((moved - up * 3.86e-3 - ulnar_head_seat_seated()).norm() < 1e-12);
-        // The seat is square to the ulna's line, 2.48 mm (2.31 radial, 0.91 volar).
+        assert!((moved - up * ULNAR_VARIANCE_CORRECTION - ulnar_head_seat_seated()).norm() < 1e-12);
+        // The seat is square to the ulna's line, 2.47 mm (2.34 radial, 0.81
+        // volar; joint round 16's re-fit).
         let seat = ulnar_head_seat_seated();
-        assert!((seat.norm() - 2.484e-3).abs() < 0.005e-3, "{seat}");
+        assert!((seat.norm() - 2.474e-3).abs() < 0.005e-3, "{seat}");
         Ok(())
     }
 
