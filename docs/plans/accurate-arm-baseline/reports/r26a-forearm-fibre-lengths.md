@@ -1,6 +1,6 @@
 # R26a: the forearm muscles' optimal fibre lengths from the sarcomere-normalised cadaver series
 
-Written 2026-11-28 by research lane R26a on `worktree-agent-a84642c343e5be5da`, from `feature/accurate-arm-baseline` at 0522dfbc (the forearm share round), merged forward to f532fc30 (hand H2d, the volume regeneration).
+Written 2026-11-28 by research lane R26a on `worktree-agent-a84642c343e5be5da`, from `feature/accurate-arm-baseline` at 0522dfbc (the forearm share round), merged forward to f532fc30 (hand H2d, the volume regeneration) and then to f7b81b71 (joint round 17, the neurovascular lane, R27a, the publish audit).
 
 The task came from the forearm share round (`line-model-forearm-shares.md` section 4.6). The forearm set now has measured volume shares. The model kept `holzbaur2005` Table 1's fibre lengths, so three things looked wrong:
 - its FDS cross-section (PCSA) is +1.4 SD above `holzbaur2007vol`'s in vivo PCSA;
@@ -283,7 +283,8 @@ Also wanted, not yet listed:
 - `arm_builder --check`: passes (after the merge).
 - `arm_builder --volume --check`: not run. The labelled volume does not read fibre lengths.
 - `python3 -I tools/research/r26a/r26a_fibre_lengths.py`: 98 of 98.
-- `python3 tools/book/sources.py check`: 2,152 sources ok.
+- `python3 tools/book/sources.py check`: 2,152 sources ok (2,180 after the second merge).
+- **After the second merge (f7b81b71):** `arm_builder` regenerated nothing new; `atlas_forearm`, `grasp`, `hand_h2`, `hand_h2_grip`, `carpus_round2`, `carpus_round3`, `strength_refit`, `atlas_arm`, `atlas_lift`, the four `atlas_shoulder` held-kilogram runs and `arm_catchup` were re-run in release, every number quoted here unchanged and the same tests failing; clippy clean. The book and labcheck were run before it.
 - `./book/build.sh`: built. `node tools/labcheck/labcheck.mjs`: 109 laboratories, 0 failed.
 - Proofs not touched.
 
