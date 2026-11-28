@@ -39,7 +39,8 @@
 use nalgebra::{DVector, Matrix3, Vector3};
 
 use super::beam::{
-    deflection, deflection_with_twist, reference_point, station_strain, BeamSettings, Deflection,
+    deflection, deflection_with_twist, joined_station_strain, reference_point, station_strain,
+    BeamSettings, Deflection,
 };
 use super::beam::{SectionLoad, StationStrain};
 use super::section::SegmentGeometry;
@@ -569,6 +570,35 @@ impl BoneSegment {
             world_displacement,
             world_rotation,
         })
+    }
+
+    /// Recomputes `state`'s strains with the members joined as a frame
+    /// (`super::frame`, bone round 4): at each station, each member's own
+    /// load `own[station][member]` takes the place of its share of the
+    /// torque ([`joined_station_strain`]). The section loads and the shared
+    /// bending are as [`Self::analyse`] gave them.
+    pub fn strain_as_joined(
+        &self,
+        state: &mut SegmentState,
+        own: &[Vec<Option<SectionLoad>>],
+        settings: &BeamSettings,
+    ) -> Result<(), BoneError> {
+        let stations = &self.geometry.stations;
+        if own.len() != stations.len() || state.loads.len() != stations.len() {
+            return Err(BoneError::WrongLength {
+                expected: stations.len(),
+                found: own.len().min(state.loads.len()),
+            });
+        }
+        state.strains = stations
+            .iter()
+            .zip(&state.loads)
+            .zip(own)
+            .map(|((station, load), own)| {
+                joined_station_strain(&self.geometry, station, load, own, settings)
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(())
     }
 
     /// Recomputes `state`'s deflection of `target` (as [`Self::analyse`]
