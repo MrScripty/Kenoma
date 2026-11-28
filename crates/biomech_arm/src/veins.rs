@@ -52,11 +52,14 @@
 //! changed, and a run with the veins is the same, bit for bit, as one
 //! without. The largest pressure a squeezed vein pushes back with is its
 //! venous pressure and a few mmHg (`biomech::vessel::channel::
-//! holding_pressure`). **Two-way** ([`Veins::TwoWay`], staged): the walls
-//! that hold a vein carry that pressure back ([`WallReader::wall_loads`]
-//! into `biomech::tissue::coupled::CoupledTissue::set_node_loads`), a load
-//! set from one balance and held through the next; measured in static
-//! states only (`tests/veins.rs`).
+//! holding_pressure`). **Two-way** ([`Veins::TwoWay`], staged; vessels
+//! round 5, `reports/neurovascular-volume-2.md`): each wall station's
+//! channel, with its vein filling it, is a term of the tissue's balance
+//! ([`WallReader::channels`] into `biomech::tissue::coupled::CoupledTissue::
+//! set_channels`: the vein's stored energy `L ∫ p dA`, its force on the
+//! walls and its stiffness, booked in the energy ledger with the contact);
+//! measured in static states, through the curl's angles included
+//! (`tests/veins.rs`). The curl's own steps do not set it yet.
 //!
 //! **Toggle.** `veins=channels` (the default, vessels round 4), `veins=two-way`
 //! or `veins=off`, in a list such as the measurements' `TISSUE_PATH`

@@ -319,3 +319,196 @@ fn measure_the_traction_on_a_channels_wall_as_the_cubes_shrink() -> TestResult {
     );
     Ok(())
 }
+
+mod as_a_term {
+    //! The channel's contents as a term of the coupled tissue's balance
+    //! (`biomech::tissue::coupled::WallChannel`): a block whose top face is a
+    //! channel's wall, the contents a spring that presses once the channel
+    //! closes below its free room.
+
+    use std::sync::Arc;
+
+    use biomech::multibody::{Joint, LinkSpec, Multibody};
+    use biomech::tissue::attached::Attachment;
+    use biomech::tissue::coupled::{
+        ChannelForce, ChannelLaw, CoupledTissue, CouplingSettings, EnergyStep, TissueBody,
+        WallChannel, WallFace,
+    };
+    use biomech::tissue::solid::{Material, NewtonOptions, Solid};
+    use nalgebra::{DVector, Matrix3, Vector3};
+
+    use super::TestResult;
+
+    const SIDE: f64 = 0.032;
+    const DIVISIONS: usize = 4;
+
+    /// Presses with `stiffness (free − A)` once the room is below `free`.
+    #[derive(Debug)]
+    struct Spring {
+        free: f64,
+        stiffness: f64,
+    }
+
+    impl ChannelLaw for Spring {
+        fn at(&self, room: f64) -> ChannelForce {
+            if room >= self.free {
+                return ChannelForce::default();
+            }
+            let closed = self.free - room;
+            ChannelForce {
+                energy: 0.5 * self.stiffness * closed * closed,
+                pressure: self.stiffness * closed,
+                slope: -self.stiffness,
+            }
+        }
+    }
+
+    /// The balance with the channel converges in a few Newton iterations
+    /// (the term's stiffness is its force's derivative), the wall moves away
+    /// from the channel, and the energy ledger closes: what it leaves
+    /// unaccounted is the unbalanced force's work alone, the channel's
+    /// energy booked with the contact.
+    #[test]
+    fn a_channel_pushes_on_its_wall_within_the_balance_and_the_ledger_books_it() -> TestResult {
+        let skeleton = Multibody::new(
+            &[LinkSpec {
+                name: "bed".into(),
+                parent: None,
+                joint: Joint::Prismatic { axis: Vector3::x() },
+                rotation_in_parent: Matrix3::identity(),
+                origin_in_parent: Vector3::zeros(),
+                mass: 1.0,
+                com: Vector3::zeros(),
+                inertia_about_com: Matrix3::identity() * 1e-3,
+            }],
+            Vector3::zeros(),
+        )?;
+        let q = DVector::from_element(1, 0.0);
+        let solid = Solid::block(
+            Vector3::zeros(),
+            Vector3::repeat(SIDE),
+            [DIVISIONS; 3],
+            Material {
+                shear_modulus: 5230.0,
+                bulk_modulus: 1000.0 * 5230.0,
+                fibre_law: None,
+            },
+            Vector3::y(),
+        )?;
+        let reference = solid.reference().to_vec();
+        let attachments = reference
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p.y.abs() < 1e-12)
+            .map(|(node, p)| Attachment {
+                node,
+                link: 0,
+                location: *p,
+            })
+            .collect();
+        // the top face's quads as triangles wound with +y out of the block
+        let node_at = |x: f64, z: f64| {
+            reference
+                .iter()
+                .position(|p| {
+                    (p.x - x).abs() < 1e-12
+                        && (p.z - z).abs() < 1e-12
+                        && (p.y - SIDE).abs() < 1e-12
+                })
+                .ok_or("no top node")
+        };
+        let h = SIDE / DIVISIONS as f64;
+        let mut faces = Vec::new();
+        for i in 0..DIVISIONS {
+            for k in 0..DIVISIONS {
+                let (x0, x1) = (i as f64 * h, (i + 1) as f64 * h);
+                let (z0, z1) = (k as f64 * h, (k + 1) as f64 * h);
+                let (a, b) = (node_at(x0, z0)?, node_at(x1, z0)?);
+                let (c, d) = (node_at(x1, z1)?, node_at(x0, z1)?);
+                for [p, q, r] in [[a, c, b], [a, d, c]] {
+                    faces.push(WallFace {
+                        body: 0,
+                        corners: [vec![(p, 1.0)], vec![(q, 1.0)], vec![(r, 1.0)]],
+                    });
+                }
+            }
+        }
+        let body = TissueBody {
+            solid,
+            attachments,
+            touch: None,
+            start: reference.clone(),
+        };
+        let newton = NewtonOptions {
+            force_tolerance: 1e-9,
+            max_iterations: 100,
+            linear_tolerance: 1e-12,
+            max_linear_iterations: 10_000,
+        };
+        let mut tissue = CoupledTissue::new(
+            vec![body],
+            Vec::new(),
+            &[],
+            &[],
+            CouplingSettings::without_contact(newton, 4),
+        )?;
+        tissue.hold(&skeleton, &q, &[vec![0.0]])?;
+        // a channel 32 mm long over the block, 1 cm² of room, closed 5 %
+        // below its free room: the spring presses with 120 Pa at first
+        let kinematics = skeleton.kinematics(&q)?;
+        let (room, free, stiffness) = (1.0e-4, 1.05e-4, 2.4e7);
+        let law = Arc::new(Spring { free, stiffness });
+        let channel = WallChannel::new(&tissue, &kinematics, 0, SIDE, room, &faces, law)?;
+        assert!((channel.room(&tissue, &kinematics)? - room).abs() < 1e-15);
+        tissue.set_channels(vec![channel])?;
+        tissue.ledger = Some(Vec::new());
+        let before = biomech::tissue::counters::snapshot();
+        tissue.hold(&skeleton, &q, &[vec![0.0]])?;
+        let work = biomech::tissue::counters::snapshot().since(&before);
+        let reading = tissue.channel_readings(&kinematics)?[0];
+        let top: Vec<usize> = (0..reference.len())
+            .filter(|&n| (reference[n].y - SIDE).abs() < 1e-12)
+            .collect();
+        let x = tissue.positions(0);
+        let sink = top.iter().map(|&n| reference[n].y - x[n].y).sum::<f64>() / top.len() as f64;
+        println!(
+            "room {:.6e} m² (free {free:.2e}), pressure {:.2} Pa, top sunk {sink:.3e} m; {work}",
+            reading.room, reading.pressure
+        );
+        assert!(reading.room > room && reading.room < free, "{reading:?}");
+        assert!(
+            (reading.pressure - stiffness * (free - reading.room)).abs() < 1e-9 * reading.pressure
+        );
+        assert!(sink > 0.0, "the wall moved away from the channel: {sink}");
+        assert!(work.iterations <= 12, "{} iterations", work.iterations);
+        let ledger = tissue.ledger.take().unwrap_or_default();
+        let total = EnergyStep::total(&ledger);
+        let stored = reading.energy;
+        let start = 0.5 * stiffness * (free - room).powi(2) * SIDE;
+        println!(
+            "ledger: elastic Δ {:.4e} J, contact (the channel) {:.4e} J (Δ {:.4e}; the \
+             channel's own {stored:.4e} from {start:.4e}), numerical {:.2e}, newton {:.2e}, \
+             unaccounted {:.2e} J",
+            total.d_elastic,
+            total.contact,
+            total.d_contact,
+            total.numerical,
+            total.newton,
+            total.residual
+        );
+        assert!((total.contact - stored).abs() < 1e-12 * start);
+        assert!((total.d_contact - (stored - start)).abs() < 1e-9 * start);
+        assert!(
+            (total.residual + total.newton).abs() < 1e-9 * start,
+            "unaccounted {} against the unbalanced work {}",
+            total.residual,
+            total.newton
+        );
+        assert!(
+            total.residual.abs() < 1e-6 * start,
+            "unaccounted {}",
+            total.residual
+        );
+        Ok(())
+    }
+}

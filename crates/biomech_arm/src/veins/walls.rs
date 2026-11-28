@@ -1,5 +1,6 @@
-//! Vessels round 4: the deep veins read from their channels' walls
-//! (`docs/plans/accurate-arm-baseline/reports/neurovascular-volume.md`;
+//! Vessels rounds 4 and 5: the deep veins read from their channels' walls
+//! (`docs/plans/accurate-arm-baseline/reports/neurovascular-volume.md` and
+//! `neurovascular-volume-2.md`;
 //! the design is vessels round 3's section 4).
 //!
 //! On the labelled volume's bodies (`surfaces=volume`), the six venae
@@ -13,19 +14,16 @@
 //! the channel. So a station reads the pressure with which its walls hold
 //! the vein, as a contact does:
 //!
-//! - the channel's **room** now: its built area, `π (r + sheath)²`, plus
-//!   the area its walls have moved out by since the reference shape (minus
-//!   each face's movement along its normal then, times its area then,
-//!   over the station's length: [`WallReader::area_changes`]). The
-//!   reference is the bodies' built shape unless [`WallReader::settle`]
-//!   takes the resting balance instead, which the measurements do: the
-//!   first balance moves walls that border one side of a channel by
-//!   millimetres, and such a wall cannot tell a squeeze from the body's
-//!   own shift. In a motion the same holds for a body carried by the
-//!   forearm, so the reading is validated in static states only; the
-//!   rest of the channel's round, where no body borders it (filler, fat,
-//!   septum, bone), is taken as still (judgement; the share of the round
-//!   the bodies make is printed by the measurement);
+//! - the channel's **room** now: `π (r + sheath)²` in the resting balance
+//!   ([`WallReader::settle`]; the atlas's built shape is not a balance),
+//!   less the walls' movement onto the channel since then (minus each
+//!   face's movement along its normal then, times its area then, over the
+//!   station's length), measured in the frame of the bone that carries the
+//!   vein ([`carrying_bone`]; vessels round 5): a body that moves with that
+//!   bone leaves the room as it was, one that moves onto the channel
+//!   relative to it closes it (`biomech::tissue::coupled::WallChannel`).
+//!   The rest of the channel's round, where no body borders it (filler,
+//!   fat, septum, bone), is taken as carried by the bone (judgement);
 //! - the vein's **free lumen**: its tube law at its venous pressure with
 //!   only the interstitial pressure outside;
 //! - while the room is at least the free lumen the walls do not touch the
@@ -34,15 +32,25 @@
 //!   pressure; once the walls close the room below it, they hold the vein
 //!   at the room's area, with the pressure
 //!   `biomech::vessel::channel::holding_pressure` gives (the venous
-//!   pressure less the tube law's transmural pressure at that share).
+//!   pressure less the tube law's transmural pressure at that share): the
+//!   vein's contact pressure on its walls (`biomech::vessel::channel::
+//!   HeldVein`). Two way, that is a term of the balance
+//!   ([`WallReader::channels`]), and the walls' own traction is then that
+//!   pressure by equilibrium.
 //!
-//! **Why not the stress at the wall.** Vessels round 3 read the recovered
-//! mean stress near the veins: −2,300 to +240 mmHg at rest. The normal
-//! traction recovered at the walls themselves, `−n·σ·n` from the lattice's
-//! nodal Cauchy stress, is still −580 to +400 mmHg on single faces at rest
-//! on the 8 mm lattice, where it must be nil (a free surface): the
-//! recovery's error at a surface that cuts its cubes, not a pressure. It is
-//! kept as a diagnostic ([`WallStation::traction`]).
+//! **Why not the stress recovered at the wall.** Vessels round 3 read the
+//! recovered mean stress near the veins: −2,300 to +240 mmHg at rest. The
+//! normal traction recovered at the walls themselves, `−n·σ·n` from the
+//! lattice's nodal Cauchy stress, must be nil on a free surface; it is a
+//! root mean square of 196 mmHg on the arm's 8 mm cubes and does not fall
+//! as the walled bodies' cubes shrink (vessels round 5,
+//! `tests/veins.rs`). Against Lamé's closed form for a channel through a
+//! tube (`biomech/tests/tissue_channel_walls.rs`), the recovery's error on
+//! a free channel wall falls with the cubes (0.15 of the load on 0.75 mm
+//! cubes, 4.7 to the channel's radius) only where the body's outer nodes
+//! are unknowns; with them tied to the whole cubes beside them, as the
+//! arm's bodies are, it stays at 0.36–0.43 of the load from 1.5 mm down. It
+//! is kept as a diagnostic ([`WallStation::traction`]).
 //!
 //! A station without a wall (where no body of the model borders the vein:
 //! most of the forearm, whose muscles are line muscles) reads the

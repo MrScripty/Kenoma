@@ -295,8 +295,15 @@ fn settle_at_rest(
 ///   (`cappelletti2022`, 30 adults; a transfer from the superficial veins,
 ///   as in vessels round 3: no deep-vein posture study is known).
 ///
-/// The rise of the outside pressure with activation (`vedsted2006`, 30–42
-/// mmHg in biceps at 10–20 % MVC) is printed: it is an abstract, a lead.
+/// The rise of the outside pressure with activation is printed, and beside
+/// it the like-for-like reading of `vedsted2006`'s lead (30–42 mmHg by a
+/// catheter in biceps at 10–20 % MVC; an abstract): the pressure inside the
+/// biceps and brachialis bodies (their full cubes). The brachial veins lie
+/// outside the muscles, in the medial bicipital groove (`gray1918`), so an
+/// intramuscular pressure is not what their walls press them with.
+///
+/// Vessels round 5: each channel's room is measured in its carrying bone's
+/// frame (`biomech_arm::veins::carrying_bone`).
 ///
 /// ```text
 /// TISSUE_PATH=surfaces=volume cargo measure -p biomech_arm --test veins -- \
@@ -413,6 +420,11 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
         )?;
         let (positions, outside) = &reading.stations;
         let hanging = veins.states(positions, outside)?;
+        println!(
+            "\nflexors at {level:.2}, elbow {:.1}°, {:.0} s; upright, the arm hanging:",
+            elbow.q.to_degrees(),
+            started.elapsed().as_secs_f64()
+        );
         for name in ["biceps_long", "biceps_short", "brachialis"] {
             if let Some([mean, p10, p50, p90]) = intramuscular_pressure(&elbow, name)? {
                 println!(
@@ -421,11 +433,6 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
                 );
             }
         }
-        println!(
-            "\nflexors at {level:.2}, elbow {:.1}°, {:.0} s; upright, the arm hanging:",
-            elbow.q.to_degrees(),
-            started.elapsed().as_secs_f64()
-        );
         for ((line, walls), out) in summary(&veins, &hanging)
             .iter()
             .zip(&reading.walls)
@@ -526,11 +533,13 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
 /// activation of the flexors in `VEIN_ACTIVATIONS` (default 0.02 and 0.3),
 /// supine with the arm hanging, on the volume's bodies (the walled bodies on
 /// `VEIN_WALL_CUBES` cubes, default the arm's): the one-way balance, then
-/// for each force tolerance in `VEIN_TOLERANCES` (default 10 and 2 mN) the
-/// two-way balance and a second one with the venous pressures taken at the
-/// stations' new heights (the drift between them), with the energy ledger
-/// kept: the channels' energy is booked with the contact, so the ledger's
-/// unaccounted line is the measure of the booking.
+/// for each force tolerance in `VEIN_TOLERANCES` (default 10 and 5 mN) two
+/// more one-way balances of the same state (the control: what a balance
+/// does by itself), then two two-way balances, the second with the venous
+/// pressures taken at the stations' new heights, each with the energy
+/// ledger kept: the channels' energy is booked with the contact, so the
+/// ledger's unaccounted line less the unbalanced force's work (its
+/// `newton` line) is the measure of the booking.
 ///
 /// ```text
 /// cargo test --profile measure --features biomech/parallel -p biomech_arm \
@@ -550,7 +559,7 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
         .map(str::parse)
         .collect::<Result<_, _>>()?;
     let tolerances: Vec<f64> = std::env::var("VEIN_TOLERANCES")
-        .unwrap_or_else(|_| "0.01,0.002".into())
+        .unwrap_or_else(|_| "0.01,0.005".into())
         .split(',')
         .map(str::parse)
         .collect::<Result<_, _>>()?;
@@ -712,14 +721,17 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
             started.elapsed().as_secs_f64()
         );
         for &tolerance in &tolerances {
-            elbow.bodies.tissue.set_channels(Vec::new())?;
-            elbow.bodies.tissue.settings.newton.force_tolerance = tight;
-            elbow.bring(angle, &activations, 0.01)?;
             elbow.bodies.tissue.settings.newton.force_tolerance = tolerance;
-            let mut reading = reader.read(&veins, &binding, &elbow.bodies, &elbow.activations, &pose(&elbow)?)?;
+            let mut reading = one_way.clone();
             let mut last: Option<Vec<f64>> = None;
-            for pass in 1..=2 {
-                let (channels, _) = reader.channels(&veins, &reading)?;
+            // two balances one way (the control: what one more balance of
+            // the same state does by itself), then two two way
+            for (pass, two_way) in [false, false, true, true].into_iter().enumerate() {
+                let channels = if two_way {
+                    reader.channels(&veins, &reading)?.0
+                } else {
+                    Vec::new()
+                };
                 elbow.bodies.tissue.set_channels(channels)?;
                 elbow.bodies.tissue.ledger = Some(Vec::new());
                 let before = biomech::tissue::counters::snapshot();
@@ -731,26 +743,32 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                 let inside = elbow.bodies.tissue.channel_readings(&pose_now)?;
                 let largest = inside.iter().map(|c| c.pressure).fold(0.0, f64::max);
                 let (line, volumes) = describe(&reading)?;
+                let lines = elbow.bodies.tissue.ledger.as_deref().unwrap_or(&[]);
+                let total = EnergyStep::total(lines);
                 println!(
-                    "  two way, tolerance {:.0} mN, pass {pass} ({:.0} s): {line}\n    the \
-                     channels' own largest pressure {:.2} mmHg; {}\n    {work}",
+                    "  {}, tolerance {:.0} mN, balance {} ({:.0} s): {line}\n    the channels' \
+                     own largest pressure {:.2} mmHg; {}; unaccounted less the unbalanced \
+                     force's work {:+.2e} J\n    {work}",
+                    if two_way { "two way" } else { "one way" },
                     tolerance * 1e3,
+                    pass + 1,
                     clock.elapsed().as_secs_f64(),
                     largest / MMHG,
-                    ledger_since(&elbow, 0)
+                    ledger_since(&elbow, 0),
+                    total.residual + total.newton
                 );
                 println!(
-                    "    volume against one way: {}",
+                    "    volume against the first one-way balance: {}",
                     volumes
                         .iter()
                         .zip(&first)
-                        .map(|(a, b)| format!("{:+.4}", a - b))
+                        .map(|(a, b)| format!("{:+.5}", a - b))
                         .collect::<Vec<_>>()
                         .join(", ")
                 );
                 if let Some(last) = &last {
                     println!(
-                        "    drift from the last pass: {}",
+                        "    change from the last balance: {}",
                         volumes
                             .iter()
                             .zip(last)
@@ -778,7 +796,11 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
 /// Printed per edge: the walled bodies' nodes, the faces' area-weighted
 /// root mean square traction and its two parts (the recovered pressure and
 /// the deviator's normal part), the stations' mean tractions' range, the
-/// faces' extremes, the solver's counts and the time.
+/// faces' extremes, the solver's counts and the time. `VEIN_TIES=no` builds
+/// every body with its outer nodes as unknowns rather than tied to the whole
+/// cubes beside them (`BodySettings::tie_outer_nodes`): against a closed
+/// form the ties hold the recovery's error at a channel wall at about 0.4
+/// of the load however fine the cubes (`biomech/tests/tissue_channel_walls.rs`).
 ///
 /// ```text
 /// TISSUE_PATH=surfaces=volume cargo test --profile measure --features \
@@ -819,7 +841,10 @@ fn measure_the_wall_traction_as_the_walls_cubes_shrink() -> TestResult {
                 bones: true,
                 muscles: MuscleContact::Near,
             },
-            &BodySettings::with_spacing(0.008),
+            &BodySettings {
+                tie_outer_nodes: std::env::var("VEIN_TIES").as_deref() != Ok("no"),
+                ..BodySettings::with_spacing(0.008)
+            },
             &SolveSettings::default(),
             ElbowSettings::default(),
         )?;
