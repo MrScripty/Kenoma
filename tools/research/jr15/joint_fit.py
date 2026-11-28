@@ -70,12 +70,14 @@ SPACING = 0.4
 FLOOR_GAP = 0.10
 DEEPEST = 1.5
 FLOOR_POS = 0.5
-SCALARS = ["c", "L", "p", "dr", "dv", "s"]
-# Joint round 16 (R24a, the lead's items of 2026-11-28): `s` is a local shape change of the ulnar styloid, its points
-# moved distally along the radius's distal-shaft axis by s x w, w = clamp((rho - STYLOID_INNER) / (STYLOID_OUTER -
-# STYLOID_INNER)) x clamp(1 - (tip - level) / STYLOID_LENGTH), rho the distance from the head's centroid line
-# (constructed: the central dome, within 3 mm of that line, does not move; the styloid's tip, 4.9 mm off it, moves
-# by s). It enters the styloid's projection, the ulna's M1 and, through the dome rule, the variance.
+SCALARS = ["c", "L", "p", "dr", "dv", "s", "o"]
+# Joint round 16 (R24a, then R24b; the lead's items of 2026-11-28): `s` is a local shape change of the ulnar styloid,
+# its points moved distally along the ulna's own principal axis (the frame of its M1) by s x w, w = clamp((rho -
+# STYLOID_INNER) / (STYLOID_OUTER - STYLOID_INNER)) x clamp(1 - (tip - level) / STYLOID_LENGTH), rho the distance
+# from the head's centroid line (constructed: the central dome, within 3 mm of that line, does not move). It enters
+# the styloid's projection, the ulna's M1 and, through the dome rule, the variance. `o` moves the olecranon's tip
+# region proximally along the ulna's axis (R24b section 6 item 3): it enters the ulna's M1, the difference and the
+# olecranon-to-coronoid span, and nothing at the wrist.
 STYLOID_INNER, STYLOID_OUTER, STYLOID_LENGTH = 3.0, 4.0, 8.0
 # Joint round 16 (`--floor MM`): a non-penetration floor on the distal radio-ulnar space, the cartilage between the
 # bones (reports/joint-round16.md section 2). Below the floor a hinge residual (floor - space) / FLOOR_SD is added,
@@ -110,7 +112,12 @@ RELATIONS = {
     # The ulnar styloid's tip beyond the head's central dome (within 3 mm of the head's centroid line), along each
     # radius's own distal-shaft axis on 0.5 mm samples (joint round 13's rule); the three CT wrists' mean and SD
     # (R24a: 1.30, 2.00, 2.94), recomputed from the CT in `targets`. Derived (n 3).
-    "styloid": (None, 0.82, "andreassen2026data (three wrists), joint round 13's rule; R24a section 1.2"),
+    # R24b supersedes R24a's 2.08 +/- 0.82 (read along the radius's shaft against an atlas read along the forearm
+    # axis: unlike frames): along the ulna's own axis, MULTIS n 9 reads 2.55 +/- 1.86, the atlas 0.44.
+    "styloid": (2.55, 1.86, "multis-simtk n 9 (4 F 5 M, 39-65 y), joint round 13's rule along the ulna's own axis "
+                "(R24b section 4)"),
+    # R24b section 6 item 3: the olecranon tip to the coronoid tip along the ulna's axis, MULTIS n 9.
+    "olecranon_span": (27.46, 1.52, "multis-simtk n 9, R24b's rule (`../r24b/elbow_wrist_ct.py`)"),
     # The lengths for a 172.8 cm man (hong2021's proportions 0.139 and 0.149 of stature); the regression SE about
     # 13 mm (joint-round13.md 1.1).
     "radius_m1": (240.2, 13.0, "hong2021 proportion x the atlas's stature; SE 13 mm"),
@@ -123,10 +130,12 @@ RELATIONS = {
 
 # Reported beside the fit, not weighed and with no unknown (R24a section 4, the lead's item 3): mean, SD, source.
 REPORTED = {
-    "radial styloid beyond the distal rim": (6.73, 1.35, "andreassen2026data (three wrists), joint round 13's rule"),
-    "olecranon tip beyond the radial head's top, ulna's axis": (29.08, 2.98, "multis-simtk donors 005-007 (55-65 y), "
-                                                                "R24a's rule (`../r24a/elbow_end_ct.py`)"),
-    "trochlear notch arc": (180.0, 15.0, "joint round 6 (MULTIS, the same donors); R24a 178.7 +/- 9.7"),
+    "radial styloid beyond the distal rim": (7.23, 1.60, "multis-simtk n 9 (R24b); andreassen2026data 6.73 +/- 1.35"),
+    "olecranon tip beyond the radial head's top, ulna's axis": (29.78, 1.65, "multis-simtk n 9 (R24b)"),
+    "coronoid tip beyond the radial head's top, ulna's axis": (-2.32, 0.94, "multis-simtk n 9 (R24b; rotation-"
+                                                                         "dependent)"),
+    "coronoid tip beyond the head's rim plane (R24b's Doornberg rule)": (-2.42, 1.12, "multis-simtk n 9 (R24b)"),
+    "trochlear notch arc": (189.6, 8.7, "multis-simtk n 9 (R24b)"),
 }
 
 
@@ -284,24 +293,32 @@ class Model:
         self.V0 = tip - rim
         self.lengths0 = (FL.max_length(self.radius_dense)[0], FL.max_length(self.ulna_dense)[0])
         self.H0_jr13 = self.head_coronoid_jr13()
-        self.H0 = self.head_coronoid()
-        # the styloid's shape change (joint round 16): its effect, per mm, on the relations it enters
+        self.H0_plate = self.head_coronoid()
+        # the styloid's shape change (joint round 16): its effect, per mm, on the relations it enters; the projection
+        # is read along the ulna's own principal axis (R24b)
+        _, a_ulna = FL.principal(self.ulna_dense)
+        self.a_ulna = a_ulna if a_ulna @ self.distal > 0 else -a_ulna
         moved = self.styloid_moved(self.ulna_dense, 1.0)
-        self.S0 = -FL.central_dome(self.ulna_dense, self.a_s)
-        self.k_styloid = -FL.central_dome(moved, self.a_s) - self.S0
+        self.S0 = -FL.central_dome(self.ulna_dense, self.a_ulna)
+        self.S0_shaft = -FL.central_dome(self.ulna_dense, self.a_s)
+        self.k_styloid = -FL.central_dome(moved, self.a_ulna) - self.S0
         self.k_m1 = FL.max_length(moved)[0] - self.lengths0[1]
         tip1, rim1, *_ = FL.dome_and_rim(self.radius_dense, moved, self.a_s)
         self.k_variance = (tip1 - rim1) - self.V0
         # the reported relations, on the atlas (no unknown moves them but p, for the olecranon)
         _, rim, styloid, *_ = FL.dome_and_rim(self.radius_dense, self.ulna_dense, self.a_s)
         self.radial_styloid = styloid - rim
-        _, a_ulna = FL.principal(self.ulna_dense)
-        a_ulna = a_ulna if a_ulna @ self.distal > 0 else -a_ulna
-        self.a_ulna = a_ulna
-        self.olecranon0 = float((self.radius_dense @ a_ulna).min() - (self.ulna_dense @ a_ulna).min())
-        with open(os.path.join(HERE, "..", "r24a", "out_elbow_end_ct.json")) as fh:
-            atlas_end = next(r for r in json.load(fh)["arms"] if r["name"].startswith("atlas"))
+        # the atlas's elbow end by R24b's rules (seated frame; `../r24b/out_elbow_wrist_ct.json`)
+        with open(os.path.join(HERE, "..", "r24b", "out_elbow_wrist_ct.json")) as fh:
+            atlas_end = next(r for r in json.load(fh)["arms"] if "atlas" in r["name"])
         self.notch_arc = atlas_end["notch_arc_deg"]
+        # the relation to doornberg2006 is read by R24b's rule (the coronoid tip along the normal of the plane fitted
+        # to the head's rim), the rule its MULTIS values use; this script's plate rule is printed beside it
+        self.H0 = atlas_end["coronoid_beyond_head_plane_doornberg"]
+        self.olecranon0 = atlas_end["olecranon_beyond_head_top_on_ulna_axis"]
+        self.coronoid_top0 = atlas_end["coronoid_beyond_head_top_on_ulna_axis"]
+        self.span0 = self.olecranon0 + self.coronoid_top0
+        self.coronoid_plane0 = atlas_end["coronoid_beyond_head_plane_doornberg"]
         self.regions = {}
         self.targets()
 
@@ -315,8 +332,8 @@ class Model:
         return found[1], found[2]
 
     def styloid_moved(self, P, amount):
-        """P (ulna points) with the styloid's shape change of `amount` mm (see STYLOID_INNER)."""
-        a = self.a_s
+        """P (ulna points) with the styloid's shape change of `amount` mm (see STYLOID_INNER), along the ulna's axis."""
+        a = self.a_ulna
         level = P @ a
         tip = level.max()
         centre = P[level > tip - 15.0].mean(0)
@@ -431,9 +448,10 @@ class Model:
         self.ct_styloid = ct_s
         sd, _ = RELATIONS["variance_sd"]
         self.rel.append(("ulnar variance", "variance", float(np.mean(ct_v)), sd))
-        _, sd, _ = RELATIONS["styloid"]
-        self.rel.append(("ulnar styloid beyond the head's dome", "styloid", float(np.mean(ct_s)),
-                         max(float(np.std(ct_s, ddof=1)), sd)))
+        mean, sd, _ = RELATIONS["styloid"]
+        self.rel.append(("ulnar styloid beyond the head's dome, ulna's axis", "styloid", mean, sd))
+        mean, sd, _ = RELATIONS["olecranon_span"]
+        self.rel.append(("olecranon tip to coronoid tip, ulna's axis", "olecranon_span", mean, sd))
         for key, name in (("difference", "ulna minus radius (M1)"), ("radius_m1", "radius M1"),
                           ("ulna_m1", "ulna M1"), ("head_coronoid", "coronoid against the radial head (doornberg2006's rule)")):
             mean, sd, _ = RELATIONS[key]
@@ -445,7 +463,7 @@ class Model:
 
     def du(self):
         return {"c": -self.a_u, "L": -self.a_s, "p": -self.a_x, "dr": self.r_hat, "dv": self.v_hat,
-                "s": np.zeros(3)}
+                "s": np.zeros(3), "o": np.zeros(3)}
 
     def evaluate(self, s, t):
         """Residuals (z) and Jacobian against [scalars..., carpal translations...] (carpal t: dict bone -> 3)."""
@@ -511,16 +529,21 @@ class Model:
                 v = self.S0 + self.k_styloid * s["s"]
                 row[col["s"]] = self.k_styloid
             elif kind == "difference":
-                v = self.lengths0[1] - self.lengths0[0] - s["c"] - s["L"] + self.k_m1 * s["s"]
+                v = self.lengths0[1] - self.lengths0[0] - s["c"] - s["L"] + self.k_m1 * s["s"] + s["o"]
                 row[col["c"]] = row[col["L"]] = -1.0
                 row[col["s"]] = self.k_m1
+                row[col["o"]] = 1.0
             elif kind == "radius_m1":
                 v = self.lengths0[0] + s["L"]
                 row[col["L"]] = 1.0
             elif kind == "ulna_m1":
-                v = self.lengths0[1] - s["c"] + self.k_m1 * s["s"]
+                v = self.lengths0[1] - s["c"] + self.k_m1 * s["s"] + s["o"]
                 row[col["c"]] = -1.0
                 row[col["s"]] = self.k_m1
+                row[col["o"]] = 1.0
+            elif kind == "olecranon_span":
+                v = self.span0 + s["o"]
+                row[col["o"]] = 1.0
             elif kind == "head_coronoid":
                 v = self.H0 - s["p"]
                 row[col["p"]] = -1.0
@@ -600,9 +623,11 @@ CANDIDATES = [
     ("lengthen the radius + seat the head + carpus", ["L", "dr", "dv"], True),
     ("ulna, radius length, head seat + carpus", ["c", "L", "dr", "dv"], True),
     ("everything", ["c", "L", "p", "dr", "dv"], True),
-    # joint round 16 (R24a): the styloid's shape change with the joint round 15 choice, and with everything
+    # joint round 16 (R24a, R24b): the styloid's shape change and the olecranon with the joint round 15 choice
     ("shorten the ulna + seat the head + styloid + carpus", ["c", "dr", "dv", "s"], True),
     ("everything + styloid", ["c", "L", "p", "dr", "dv", "s"], True),
+    ("shorten the ulna + seat the head + olecranon + carpus", ["c", "dr", "dv", "o"], True),
+    ("shorten the ulna + seat the head + styloid + olecranon + carpus", ["c", "dr", "dv", "s", "o"], True),
 ]
 
 
@@ -642,12 +667,14 @@ def main():
     print(f"variance at no correction {m.V0:+.2f} mm; CT {', '.join(f'{v:+.2f}' for v in m.ct_variance)} "
           f"(0.5 mm samples, each radius's own shaft axis)")
     print(f"radius M1 {m.lengths0[0]:.1f}, ulna M1 {m.lengths0[1]:.1f}, difference {m.lengths0[1] - m.lengths0[0]:.1f} mm; "
-          f"coronoid against the radial head {m.H0:+.2f} mm (doornberg2006's rule: the rim plane "
-          f"{m.rim_below_top:.2f} mm beyond the head's top, tilted {m.rim_tilt_deg:.1f} deg; joint round 13's rule "
-          f"{m.H0_jr13:+.2f})")
-    print(f"ulnar styloid beyond the dome (radius shaft axis): atlas {m.S0:.2f} mm, CT "
-          f"{', '.join(f'{v:.2f}' for v in m.ct_styloid)}; per mm of the styloid's change: projection "
-          f"{m.k_styloid:+.3f}, ulna M1 {m.k_m1:+.3f}, variance {m.k_variance:+.3f}")
+          f"coronoid against the radial head {m.H0:+.2f} mm (R24b's Doornberg rule, seated frame; this script's plate "
+          f"rule {m.H0_plate:+.2f}, the plate {m.rim_below_top:.2f} mm beyond the head's top, tilted "
+          f"{m.rim_tilt_deg:.1f} deg; joint round 13's rule {m.H0_jr13:+.2f})")
+    print(f"ulnar styloid beyond the dome: atlas {m.S0:.2f} mm along the ulna's axis ({m.S0_shaft:.2f} along the "
+          f"radius's shaft; CT wrists there {', '.join(f'{v:.2f}' for v in m.ct_styloid)}); per mm of the styloid's "
+          f"change: projection {m.k_styloid:+.3f}, ulna M1 {m.k_m1:+.3f}, variance {m.k_variance:+.3f}")
+    print(f"olecranon tip to coronoid tip (ulna's axis, R24b's rule): atlas {m.span0:.2f} mm (olecranon "
+          f"{m.olecranon0:.2f} beyond the radial head's top, coronoid {m.coronoid_top0:+.2f})")
     if m.floor is not None:
         print(f"non-penetration floor on the radio-ulnar space: {m.floor:.2f} mm (+ {m.floor_offset:.2f} for the "
               f"sampled gap), the line model's radius and the seated elbow's (slid {np.round(m.slide, 3)} mm)")
@@ -713,9 +740,11 @@ def main():
         print(f"non-penetration floor (nearer radio-ulnar space, sampled) | >= {m.floor + m.floor_offset:.2f} | "
               f"{v0[-1]:.2f} | {v13[-1]:.2f} | {v15[-1]:.2f} | {vf[-1]:.2f} | {vb[-1]:.2f} (residual {zb[-1]:+.2f})")
     print("\n## Reported, not weighed (no unknown): relation | measured mean (SD) | chosen (value, SD)")
-    olecranon = m.olecranon0 + best[3]["p"] * float(m.a_x @ m.a_ulna)
+    olecranon = m.olecranon0 + best[3]["o"] + best[3]["p"] * float(m.a_x @ m.a_ulna)
     for name, value in (("radial styloid beyond the distal rim", m.radial_styloid),
                         ("olecranon tip beyond the radial head's top, ulna's axis", olecranon),
+                        ("coronoid tip beyond the radial head's top, ulna's axis", m.coronoid_top0 - best[3]["p"]),
+                        ("coronoid tip beyond the head's rim plane (R24b's Doornberg rule)", m.H0 - best[3]["p"]),
                         ("trochlear notch arc", m.notch_arc)):
         mean, sd, src = REPORTED[name]
         print(f"{name} | {mean:.2f} ({sd:.2f}) | {value:.2f} ({(value - mean) / sd:+.2f} SD); {src}")
