@@ -75,7 +75,16 @@ The existing bound left the fallback out. With it (one cube when none reaches `t
 
 ## 3. Checks
 
-See the execution-ledger entry for the numbers of this run.
+- `proofs/check.sh`: OK, 134 theorems, 134 Rust tests (after merging `c12d90ae`).
+- `cargo test -p biomech -p biomech_arm --test proved_properties`: 126 and 8 passed.
+- Workspace (`cargo test --workspace`, before the merge): 22 failing, the base's 22 (joint round 14's count): `atlas_forearm` 4, `atlas_shoulder` 1, `tissue_muscles` 1, `arm_catchup` 4, `arm_part` 9, `interfaces_remesh` 1, `joints` 2. All are chapter numbers awaiting the book pass or known disagreements recorded in earlier reports; none is in code this round changed. `strength_refit` passes with `fitted_factor`.
+- Clippy clean on `biomech` and `biomech_arm` (with tests); `arm_builder --check` passes; `sources.py check` ok; the book builds; labcheck: 109, 0 failed.
+
+### What changed in the merge
+
+The base's bone round added `joined_station_strain` (each member with its own load) beside `station_strain`; `station_strain` keeps the shared axial strain and gradient, so `shared_curvature_carries_the_load` still describes it. `joined_station_strain` is not covered. The frame's `element` is unchanged.
+
+The new `crates/biomech/src/vessel/` was not covered: its hydrostatic pressure and Laplace balance are identities (which `proofs/README.md` excludes), and its GOH wall stresses would need a derivative proof of the energy with dispersion, more than a simple round.
 
 ## 4. For the owner
 

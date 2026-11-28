@@ -1909,5 +1909,6 @@ On `worktree-agent-ac6711609537a6907` (base `300a4d70`, later merged with `c12d9
   - `proofs/check.sh`: 134 theorems, 134 Rust tests;
   - both `proved_properties` suites pass (126 and 8);
   - workspace: 22 failing, the base's 22 (chapter numbers and known disagreements awaiting the book pass; none in changed code);
-  - clippy clean on `biomech` and `biomech_arm`; `arm_builder --check` passes; `sources.py check` ok.
+  - clippy clean on `biomech` and `biomech_arm`; `arm_builder --check` passes; `sources.py check` ok; book built; labcheck: 109, 0 failed.
+- **Not covered:** `joined_station_strain` (new in the base) and `vessel/` (identities, or a GOH derivative proof beyond this round).
 - **Book items:** `book-pass-numbers.md`, "From the proofs round".
