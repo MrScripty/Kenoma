@@ -49,7 +49,16 @@ Compare the bending stiffness across the fibres, per metre of width, of the mode
 
 The model's layer is $6.4 \times 10^{-3} \div 1.0 \times 10^{-5} = 600$ to $5.1 \times 10^{-2} \div 1.0 \times 10^{-5} = 5{,}000$ times too stiff to bend across its fibres, although its material is softer than the real one. The cube of the thickness did it: $(8 / 0.5)^3 = 4{,}096$. With the lower measured modulus, 0.4 MPa, it is 2.5 times worse again.
 
-A layer that cannot bow cannot let the muscle under it thicken. Measured by ultrasound in 8 adults, the fibres of the brachialis lie at 9.0 ± 2.0° to its tendon when it is relaxed and at 24.7 ± 2.4° when it pulls with all its strength at a right angle of the elbow, and the muscle thickens ([Herbert & Gandevia 1995](../appendix/sources.md#herbert1995)). Measured as Herbert measured it, against the humerus in the plane through the middle of the belly, the tissue arm's brachialis lies at 8.5° in the pose of the atlas, but at 17° relaxed at 80–90° of elbow bend: the slack body bunches as the elbow bends, where the living muscle's angle did not change with the elbow's. Fully active at a right angle it lies at 19.4°, and it thins where the living muscle thickens. The stiff layer is not the cause. Cut to one layer of cubes, soft across its fibres, or replaced by a sheet of the measured stiffness, 0.5 mm thick, 200 MPa along its fibres and 1 MPa across, embedded in the muscle's surface, it leaves the brachialis thinning by 5 to 7 % at an activation of 0.3 and its angle unchanged. What does change it is the sleeve over the flexors, the brachial fascia: bonded over their free surfaces, it brings the relaxed angle to 9.3° and lets the brachialis thicken, from 25.0 to 28.2 mm, but it costs 18 to 47 % of the muscles' pull, because a bonded sleeve resists the shortening that a real, sliding one allows.
+A layer that cannot bow cannot let the muscle under it thicken. Measured by ultrasound in 8 adults, the fibres of the brachialis lie at 9.0 ± 2.0° to its tendon when it is relaxed, and at 24.7 ± 2.4° when it pulls with all its strength at a right angle of the elbow; the muscle thickens ([Herbert & Gandevia 1995](../appendix/sources.md#herbert1995)).
+
+The tissue arm's brachialis does not behave so. Measured as Herbert measured it, against the humerus in the plane through the middle of the belly, it lies at 8.5° in the pose of the atlas, but at 17° relaxed at 80–90° of elbow bend: the slack body bunches as the elbow bends, where the living muscle's angle did not change with the elbow's. Fully active at a right angle it lies at 19.4°, and it thins where the living muscle thickens.
+
+The stiff layer is not the cause. Two changes were tried, and neither helped:
+
+- the layer cut to one layer of cubes, soft across its fibres;
+- the layer replaced by a sheet of the measured stiffness, 0.5 mm thick, 200 MPa along its fibres and 1 MPa across, embedded in the muscle's surface.
+
+Each leaves the brachialis thinning by 5 to 7 % at an activation of 0.3, and its angle unchanged. What does change it is the sleeve over the flexors, the brachial fascia. Bonded over their free surfaces, it brings the relaxed angle to 9.3° and lets the brachialis thicken, from 25.0 to 28.2 mm. But it costs 18 to 47 % of the muscles' pull, because a bonded sleeve resists the shortening that a real, sliding one allows.
 
 ## A thin brick refuses to bend
 
