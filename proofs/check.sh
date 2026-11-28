@@ -8,7 +8,8 @@
 #   - `#print axioms` reports, for any registered theorem, an axiom other than
 #     propext, Classical.choice and Quot.sound;
 #   - a theorem in the sources is missing from claims.toml, or a Rust test
-#     named in claims.toml is missing from the test file.
+#     named in claims.toml is in neither test file (crates/biomech and
+#     crates/biomech_arm, tests/proved_properties.rs).
 # Prints one summary line on success.
 #
 # Usage: proofs/check.sh
@@ -73,12 +74,19 @@ for file in Kenoma/*.lean; do
     done < <(sed -n 's/^theorem \([^ ]*\).*/\1/p' "${file}")
 done
 
-# Every registered Rust test exists.
-tests_file="${here}/../crates/biomech/tests/proved_properties.rs"
-[[ -f "${tests_file}" ]] || fail "missing ${tests_file}"
+# Every registered Rust test exists. The laws of `biomech` are tested in its
+# own crate; the arm model's laws (the grip, the strength studies, binding
+# tissue) in `biomech_arm`, which `biomech` cannot depend on.
+tests_files=(
+    "${here}/../crates/biomech/tests/proved_properties.rs"
+    "${here}/../crates/biomech_arm/tests/proved_properties.rs"
+)
+for tests_file in "${tests_files[@]}"; do
+    [[ -f "${tests_file}" ]] || fail "missing ${tests_file}"
+done
 for test in "${tests[@]}"; do
-    grep -qE "^fn ${test}\(" "${tests_file}" \
-        || fail "Rust test ${test} is not in crates/biomech/tests/proved_properties.rs"
+    grep -qE "^fn ${test}\(" "${tests_files[@]}" \
+        || fail "Rust test ${test} is in neither crates/biomech nor crates/biomech_arm tests/proved_properties.rs"
 done
 
 # --- clean build ---------------------------------------------------------------
