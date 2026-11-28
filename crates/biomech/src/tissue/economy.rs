@@ -33,21 +33,23 @@ pub struct EconomyOptions {
     pub predict_start: bool,
 }
 
-/// The stiffness, in N/m on every free coordinate, added to the exact
-/// stiffness for [`bound_predictor`]'s solve: the default path's
-/// Levenberg–Marquardt shift at the start of a search (round P11's
-/// `lm=100`), raised fourfold until the matrix factorises, at most
-/// [`PREDICTOR_TRIES`] times.
-pub const PREDICTOR_SHIFT: f64 = 100.0;
+/// The first stiffness, in N/m on every free coordinate, added to the exact
+/// stiffness for [`bound_predictor`]'s solve when the exact one does not
+/// factorise (near a balance it seldom does, round P11), raised fourfold
+/// until the matrix factorises, at most [`PREDICTOR_TRIES`] times: small
+/// against the soft directions' few hundred N/m (round P16), so that the
+/// prediction is nearly the exact tangent's (a choice).
+pub const PREDICTOR_SHIFT: f64 = 1.0;
 
-/// Raises of [`PREDICTOR_SHIFT`] tried.
-pub const PREDICTOR_TRIES: usize = 8;
+/// Shifts tried after the exact stiffness: up to [`PREDICTOR_SHIFT`] times
+/// 4⁹, about 2.6 × 10⁵ N/m.
+pub const PREDICTOR_TRIES: usize = 10;
 
 /// The tangent prediction of the shape after the bound nodes move from
 /// `base` to `targets` (round P19): the free coordinates moved by
 /// `δ = −(K + σI)⁻¹ (r + K Δ)`, with `K` the exact stiffness and `r` the
-/// free forces at `base`, `Δ` the bound nodes' move, and `σ`
-/// [`PREDICTOR_SHIFT`] raised until the matrix factorises: one Newton step
+/// free forces at `base`, `Δ` the bound nodes' move, and `σ` zero or, if
+/// `K` does not factorise, [`PREDICTOR_SHIFT`] raised until it does: one Newton step
 /// from the moved shape linearised about `base`, so that the bricks next to
 /// the bound nodes are carried with them instead of being stretched (or
 /// turned inside out) by their move alone. The bound nodes are at their
@@ -128,9 +130,12 @@ fn predicted(
     let Some(solver) = super::direct::DirectSolver::analyse(&stiffness, &solve_held) else {
         return Ok(None);
     };
-    let mut step = None;
+    let mut step = solver.solve(&stiffness, &rhs);
     let mut size = PREDICTOR_SHIFT;
     for _ in 0..PREDICTOR_TRIES {
+        if step.is_some() {
+            break;
+        }
         let mut shifted = stiffness.clone();
         for (node, flags) in solve_held.iter().enumerate() {
             if flags.iter().all(|&flag| flag) {
@@ -138,10 +143,7 @@ fn predicted(
             }
             shifted.add(node, node, &(nalgebra::Matrix3::identity() * size));
         }
-        if let Some(found) = solver.solve(&shifted, &rhs) {
-            step = Some(found);
-            break;
-        }
+        step = solver.solve(&shifted, &rhs);
         size *= 4.0;
     }
     let Some(mut step) = step else {
