@@ -80,6 +80,7 @@ use super::dynamics::Integrator;
 use super::dynamics::{
     BodyMass, GroupMass, Inertia, MassError, NodeMotion, Prediction, TissueDynamics, Weight,
 };
+use super::economy;
 use super::interface::{InterfaceTraction, SharedInterface, SharedInterfaces};
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
@@ -664,6 +665,20 @@ pub fn points_away_from_nodes(
         .iter()
         .map(|point| !marked_cell[point.cell])
         .collect()
+}
+
+/// The largest distance of a bound node from where it starts to its target,
+/// over the groups (round P19's record, [`near_balance::set_bound_move`]).
+fn largest_move(starts: &[Vec<Vector3<f64>>], targets: &[Vec<(usize, Vector3<f64>)>]) -> f64 {
+    starts
+        .iter()
+        .zip(targets)
+        .flat_map(|(start, targets)| {
+            targets
+                .iter()
+                .filter_map(|(node, target)| start.get(*node).map(|p| (p - target).norm()))
+        })
+        .fold(0.0, f64::max)
 }
 
 /// A group's kept analysis. A search that panicked while holding it left
@@ -2927,7 +2942,8 @@ impl CoupledTissue {
             .iter()
             .zip(starts)
             .zip(&targets)
-            .map(|((group, start), targets)| {
+            .enumerate()
+            .map(|(index, ((group, start), targets))| {
                 let mut guess = match (&group.earlier, histories) {
                     (Some((earlier, last_step)), Some(histories))
                         if extrapolate && *last_step > 0.0 =>
@@ -2943,12 +2959,28 @@ impl CoupledTissue {
                     }
                     _ => start.clone(),
                 };
+                // Round P19 ([`EconomyOptions::predict_start`]): the
+                // tangent prediction of the bound nodes' move from there.
+                if self.path.newton.economy.predict_start && extrapolate {
+                    if let Some(predicted) = economy::bound_predictor(
+                        &systems[index],
+                        &guess,
+                        targets,
+                        &group.held,
+                        &loads[index],
+                    ) {
+                        return predicted;
+                    }
+                }
                 for (node, target) in targets {
                     guess[*node] = *target;
                 }
                 guess
             })
             .collect();
+        if self.path.newton.near.observe {
+            near_balance::set_bound_move(largest_move(starts, &targets));
+        }
         let first: Vec<Result<NewtonReport, SolidError>> = {
             let mut problems: Vec<Problem<'_>> = systems
                 .iter()
@@ -3038,7 +3070,25 @@ impl CoupledTissue {
         for (node, target) in targets {
             x[*node] = *target;
         }
-        near_balance::set_origin(SearchOrigin::Halving);
+        // Round P19 ([`EconomyOptions::predict_carry`]): from the tangent
+        // prediction of the move instead.
+        if self.path.newton.economy.predict_carry {
+            if let Some(predicted) =
+                economy::bound_predictor(system, &before, targets, &group.held, loads)
+            {
+                *x = predicted;
+            }
+        }
+        let depth = self.settings.max_halvings.saturating_sub(halvings_left);
+        near_balance::set_origin(SearchOrigin::Halving(depth.min(255) as u8));
+        if self.path.newton.near.observe {
+            near_balance::set_bound_move(
+                targets
+                    .iter()
+                    .map(|(node, target)| (before[*node] - target).norm())
+                    .fold(0.0, f64::max),
+            );
+        }
         let outcome = match self.factorisations.get(index) {
             Some(kept) => minimise_with(
                 system,
