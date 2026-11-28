@@ -39,6 +39,7 @@ Written on 2026-11-28 by research lane R24b (research only; no model code change
   - The SimTK downloads page's licence for the in vitro static dataset reads: "Copyright (c) [2019], [Cleveland Clinic Foundation] This work is available under the Creative Commons Attribution 4.0 International Public License".
   - It allows sharing and adapting "for any purpose, even commercially", with attribution and "No additional restrictions".
   - The archive's `license.txt` says the same. Its link to the wiki's Licensing page returns 404.
+  - `acknowledgements.txt` asks that the US Army MRMC award (W81XWH-15-1-0232) and its disclaimer be credited, as R25b also read. That is a credit request, not a restriction.
   - Nothing forbids derived meshes or commercial use. Credit: MULTIS on SimTK, A. Erdemir and colleagues (`multis-simtk`, `schimmoeller2020`).
 - **Fetched** with `fetch_slabs.sh` and joint round 6's range fetcher, one request per slab:
   - the elbow slab (200 slices) and the wrist slab (110 slices) of 004 and 008–012, each donor in a new `local/research-data/multis-ct-r24b-d<d>/`;

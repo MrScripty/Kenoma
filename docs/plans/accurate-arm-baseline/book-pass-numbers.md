@@ -1360,3 +1360,69 @@ These replace the part-1 items above where they differ.
   - the curl's fibre work 8.637 and 8.723 J, 2018 steps.
 - **Chapter numbers this change moves** (on top of part 1's): weight curl 2.1 N·m short; grip 377 and 284 N; grasp FDS 27.2 N; bone bending humerus 693 µε, forearm 777 µε, hand 8.56 mm; six freedoms 253.9 mm; ligament bundles slack 20.400 mm; joint balance cut at 30° 29.57°, intact at 90° 2.27°.
 - **Glossary:** **AIC** (Akaike's information criterion): a fit's misfit plus twice its number of free unknowns, so that an extra correction is kept only if it lowers the misfit by more than it costs.
+
+## From research round R25a (the soft-tissue design; `reports/r25a-soft-tissue-design.md`)
+
+No model number changed. No chapter quotes the values R25a recomputed:
+- R14e's 18 N squeeze-film force is 17.45 N;
+- R14h's skin fibre tangents of 78 and 1,560 MPa are 76 and 1,532 MPa.
+
+If a chapter on fillers, fat or skin is drafted (R25a section 7 item 8), take these values and the MULTIS composite from R25a section 2.1:
+- fat 5.46 mm on the upper arm and 2.59 mm on the forearm (men aged 18–35, BMI 18.5–25);
+- skin 1.41 and 1.30 mm (all men).
+
+## From research round R25b (the fat's stiffness from MULTIS indentation; `reports/r25b-fat-indentation.md`)
+
+No model number changed and no chapter quotes R25b's values. R14e and R14h now print the corrected 17.45 N and 76 / 1,532 MPa (R25a's list above).
+
+If a chapter on fat or skin is drafted, take from R25b:
+- the arm's fat shear modulus fitted on all 95 MULTIS subjects with indentation data: 6.68 kPa (derived; plane strain, the fat sliding on the muscle, skin 0.13 MPa), against the abdominal ex vivo 0.59 kPa over the same 1 s ramp (`calvogallego2018`);
+- why the published "fat modulus" of 37 kPa (`neumann2023`) is an apparent modulus: a thin, nearly incompressible layer under a wide probe has to flow sideways to thin;
+- the reproduction of `neumann2023` Table 1 (within 1 %) as a worked example of reading open data like for like.
+- **Glossary (proposed):** *compliance* (thinning per unit pressure); *apparent modulus* (pressure over strain in a test that is not a pure compression); *plane strain*.
+
+## From hand stage H2's build round (`reports/hand-h2-build.md`)
+
+No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the default hand is still H1. For the book pass when H2 is made the default, or now as a staged section:
+
+- **`arm/anatomy.md` or a hand chapter — "A finger is a chain of hinges":**
+  - The joints come from three CT hands. Each centre fits a sphere (MCP) or two condyles (PIP, DIP) to a fraction of a millimetre, and the PIP axes tilt 9° (index, middle).
+  - The model's index links are 45.8, 24.8, 20.6 mm, the CT's scaled by the atlas's third metacarpal (×1.069).
+- **"Two tendons, three joints":**
+  - Kursa's press (FDP 2.4, FDS 1.5 N per N) is a fingertip press, not a grip.
+  - H2 gives FDP 1.64 and FDS 2.13 with constant moment arms. FDP is set by the DIP's moment arm alone: the teaching point.
+  - H1's 0.98 was one joint's arithmetic (r·F²).
+- **"A saddle with skewed axes":** the thumb CMC's two axes are 54° apart and 10.7 mm apart in the model (Crisco 56 (19)°, 9.2 (2.5) mm). The saddle's curvature axes would give 86°, because each surface's principal directions are perpendicular.
+- **"The relaxed hand":** with each joint's own moment (shi2020, dionysian2005), the fingers curl smoothly as the wrist extends: MCP 55 → 71°, PIP −9 → 58°, DIP −7 → 23° over 120° (su2005: 27 → 63, 19 → 70, 12 → 31°).
+- **Labs (R22c):** "Press with one finger" can read H2's numbers above.
+- **Glossary:** **held pulley** (a cylinder on a joint's axis the tendon cannot leave, so that its moment arm is the radius); **slip** (one finger's share of a muscle with tendons to several fingers).
+
+
+## From vessels round 3 (the brachial veins' calibre; the veins' tube law and channels; `reports/vessels-round3.md`)
+
+- **No chapter number moves:** no chapter describes the veins yet; the coupling to the tissue is staged off.
+- **For R18b's proposed section "Veins and collapse"** when it is written:
+  - one brachial vena comitans is 2.82 ± 0.80 mm across 5 cm above the elbow (subject-weighted, n 69: 2.7 mm in 59 cadaver sides, `shima1992`; 3.5 mm in 10 patients, `decastrosantos2019`), not the atlas's 5.35 mm;
+  - a living brachial vein's cross-section rises from 5.7 to 8.5 mm² as its pressure goes from 10 to 58 mmHg, steeply up to about 25 mmHg and then slowly (21 young adults, `oue2017`); at the resting supine pressure (11.3 mmHg, `shoemaker1999`) it is 2.73 mm across, the cadaver lumen;
+  - hanging the arm adds about 23 mmHg above the elbow and distends a vein by about a third (law 36.6 %; basilic 27 %, cephalic 42 %, `cappelletti2022`);
+  - a vein collapses as soon as the pressure outside exceeds the pressure inside: the probe pressure that shuts a forearm vein equals the venous pressure within 3.5 cmH₂O (`thalhammer2007`, abstract), which is why the deep veins are a compressible channel and not a solid;
+  - a lesson in what a model's numbers mean: the tissue solver's mean stress beside the veins (hundreds to thousands of mmHg at rest) is not the pressure a vein feels (a few mmHg), so the veins are not yet read from it.
+- **Lab idea (R18b's "raise-the-hand"):** the tube law and the blood column give each vein's calibre against the hand's height above or below the heart (`biomech::vessel::{tube_law, channel}`), instantly.
+- **Glossary** (check first): **transmural pressure**: the pressure inside a vessel less the pressure outside it; **tube law**: a vessel's lumen area against its transmural pressure.
+## From nerves round 2 (a bed that holds each nerve; `reports/nerves-round2.md`)
+
+No chapter quotes the nerves yet. These items are for the new section that round 1 proposed (R18a section 10, "A cable that slides"):
+
+- **Where the strain goes** replaces round 1's item of the same name. A bed that grips the nerve concentrates the strain at the joint whose bed lengthens:
+  - In the cadaver bed (18.7 N/m, `kleinrensink1995`), the ulnar segment from Struthers to the tunnel strains +7.22 % from extension to 90°. Frictionless, it strains +2.05 %. `mihata2025` measured 9.3 ± 2.6 %.
+  - The excursion falls away from the joint: 9.93 mm at the tunnel, 7.12 mm 3 cm above and 1.16 mm 14 cm above (`novak2012`: about 0, 7 ± 3 and 2 ± 2).
+  - The teaching point: the bed's resistance against the nerve's tension sets how far the pull reaches.
+- **Living and cadaver beds.** In the body, the median nerve carries only 0.15 N in situ. If its bed resisted more than about 0.4 N/m, it could not slide the 3.8 mm measured in living people. The living bed is therefore derived as 0.05 N/m. Cadaver profiles need at least 11 N/m. Two conditions are used, and each comparison uses its subjects' condition.
+- **How strain is measured in living nerves.** Dilley's group measures it as the difference between two sites' excursions over their distance (`julius2004`). The model, measured the same way, gives +1.03 % for 40° of wrist extension (`dilley2003`: +1.1, SEM 0.2).
+- **A trap in like-for-like.** `mihata2025`'s specimens ended at the scapula, so its 60° of shoulder abduction could not tension the nerve. In the model, the same abduction against the C8 root raises the ulnar tension from 0.11 to 3.07 N.
+- **Who carries the load?** The largest moment in the committed motions is now 0.18 % of the gravity moment (round 1: 0.19 %). In the cadaver bed at 140° it is 0.99 %.
+- **Lab candidate.** "Pin, wrap or slide" can now drive a `BedLine` directly, with a slider for *f* from 0 to 20 N/m.
+- **Lean candidate.** A frictionless bed (*f* = 0) gives uniform strain, and the tree solve's elimination has no fill.
+- **Glossary** (check `glossary/` first):
+  - **paraneurium (mesoneurium):** the loose tissue round a nerve that lets it glide;
+  - **bed resistance:** the force per metre needed to slide a nerve through its bed.

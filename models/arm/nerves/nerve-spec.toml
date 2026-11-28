@@ -113,6 +113,7 @@ source = ["lundborg1982", "gelberman1983"]
 median = { value = 8.3, kind = "measured", source = ["fisse2021"], note = "upper arm, where R18a's force bound is taken (forearm 6.4)" }
 ulnar = { value = 5.9, kind = "measured", source = ["fisse2021"], note = "at the elbow (tissue round 17: fisse2021's upper-arm interval is misprinted)" }
 radial = { value = 5.08, kind = "measured", source = ["chen2014radial"], note = "mid-humerus, 5.08 +/- 1.23 mm2, n 200" }
+musculocutaneous = { value = 3.81, kind = "pooled", source = ["bae2021"], note = "at the axilla (distal to it, supine, shoulder abducted 90 deg), dominant side, 107 healthy Korean adults (46.2 y, 24-75; 56 women), one examiner, 6-18 MHz: the whole sample's mean from Table 3's sex groups, men 4.18 (SD 1.35, n 51) and women 3.48 (SD 1.13, n 56), subject-weighted (no age effect, P 0.96). The volume rules use the under-40 group's 3.78 (models/arm/volume/volume-rules.toml)" }
 
 # The radial nerve's two branches share its fascicles (judged): each takes half its area. No
 # cross-section of the posterior interosseous or superficial radial nerve is in the registry.
@@ -179,9 +180,12 @@ qawasmi_mm = 6.7
 qawasmi_n = 29
 theeuwes_above_me_mm = 20.9
 theeuwes_n = 20
+caetano_above_iel_mm = 12.0
+caetano_n = 30
+pooled_sd_mm = 17.7
 kind = "pooled"
-source = ["qawasmi2025pin", "theeuwes2017"]
-note = "5 +/- 3 mm proximal to the radiocapitellar joint (29 fresh arms, qawasmi2025pin, full), i.e. 6.7 mm distal to the flexion axis with the capitellum's 11.7 mm radius (R18a 1.4, derived); and 2.09 +/- 1.43 cm above the medial epicondyle (20 embalmed arms, AP radiographs, theeuwes2017, full; k_multi_neurovascular_r10a.csv). The level is their subject-weighted mean, each turned into a level along the forearm axis from the elbow axis."
+source = ["qawasmi2025pin", "theeuwes2017", "caetano2020rb"]
+note = "The subject-weighted mean of the three series read in full (R23a 4.3), each turned into a level along the forearm axis from the elbow axis: qawasmi2025pin, 5 +/- 3 mm proximal to the radiocapitellar joint (29 fresh-frozen arms, 17 M / 12 F, 59-78 y; caliper in an opened anterior field; elbow extended, forearm supinated), i.e. 6.7 mm distal to the flexion axis with the capitellum's 11.7 mm radius (R18a 1.4, derived); theeuwes2017, 2.09 +/- 1.43 cm above the line through the medial epicondyle square to the humeral shaft (20 AnubiFiX soft-embalmed arms of 10 donors, 57-89 y; AP radiographs; posture not stated; k_multi_neurovascular_r10a.csv); caetano2020rb, 12 mm (0-23) above the intercondylar line, never distal (30 glycerin-formaldehyde limbs of 15 males; caliper; elbow extended, forearm pronated). Pooled SD 17.7 mm (within-series SDs plus the spread of the means; Caetano's SD taken as range/4, judged; R23a 4.3). Inverse-variance weighting is not used: it would be set by Qawasmi's SD of 3 mm, which its own 0-30 mm range contradicts (R23a 4.1). Round 1 pooled the first two only (8.6 mm above the axis)."
 
 [landmark.radiocapitellar_below_axis]
 value = 11.7
@@ -257,3 +261,37 @@ value = 1.08
 kind = "derived"
 source = ["fisse2021", "li2023ct"]
 note = "The median lies on the palmar side of the superficial flexor tendons in the carpal tunnel. Its moment arm about the wrist's flexion axis is taken as the FDS tendon's held wrap radius in arm.json plus the half-thickness of the flattened nerve: area 6.4 mm2 (fisse2021, forearm) at a flattening ratio of 1.76 (Kotevoglu 2005 via li2023ct, proximal tunnel), semi-minor axis 1.08 mm."
+
+# ---------------------------------------------------------------------------
+# The bed that holds each nerve (nerves round 2, R23a section 3). A distributed elastic-plastic
+# shear along every line that has a cross-section: elastic up to its limit `resistance` (N per
+# metre of nerve), reached at a slip `slip_to_limit` against the bed, then sliding at the limit,
+# with the slip remembered along a motion. Two conditions: the living bed is the default; the
+# cadaver bed is used only where the model is compared with a cadaver study (as the joint rigs copy
+# their sources' set-ups). One value cannot serve both: with R18a's toe law the median carries
+# 0.15 N in situ, and a living median slides the measured 3.8 mm only below about 0.4 N/m, while
+# the cadaver strain profiles need at least 11 N/m (R23a 3.2, 3.4).
+
+[bed]
+default = "living"
+
+[bed.slip_to_limit_mm]
+value = 5.0
+range = [1.0, 10.0]
+kind = "judged"
+source = ["filius2017", "yoshii2008"]
+note = "By analogy with the carpal tunnel's subsynovial connective tissue: R18g 2.4's derived law, tau_max 3 kPa over k_t 6e5 Pa/m, is 5.0 mm of slip to its limit. No slip of a nerve's paraneurium is measured. In the cadaver condition the mihata2025 strain leaves its band between 5 and 10 mm (R23a 3.4: 8.12 % at 1 mm, 6.48 % at 10 mm)."
+
+[bed.living]
+resistance_n_per_m = 0.05
+window = [0.0, 0.28]
+kind = "derived"
+source = ["tomazin2026", "dilley2003"]
+note = "No living bed has been measured. Fitted by R23a 3.3 (tools/research/r23a/r23a_nerve_bed.py) to two independent living measurements: 0.055 N/m gives tomazin2026's mean median excursion in the distal forearm (3.8 mm, elbow 90 -> 0 deg, 20 healthy adults, ultrasound) and 0.057 N/m dilley2003's mean forearm strain for 40 deg of wrist extension (1.1 %, SEM 0.2, living, ultrasound); 0.05 is taken. The window keeps both inside their bands (Tomazin's below 0.43, Dilley's +/- SEM below 0.28 N/m)."
+
+[bed.cadaver]
+resistance_n_per_m = 18.7
+window = [11.2, 60.0]
+kind = "derived"
+source = ["kleinrensink1995"]
+note = "The mean of the two forearm tension gradients of the embalmed human median nerve (kleinrensink1995, full: 10 arms of 5 bodies, embalmed 48-60 h post mortem and stored 3 months; buckle transducers at Ax, PP and Wr): (8.44 - 4.81) N over 220.2 mm for elbow 90 deg -> extension, 16.5 N/m, and (8.34 - 3.72) N for hand neutral -> 70 deg dorsiflexion, 21.0 N/m, the distance PP -> Wr taken along the model's median (tools/research/r23a/r23a_arithmetic.py). A lower bound on the bed's limit, since the nerve may not slide along the whole segment. It lies below the rat sciatic pull-out (smit2004, 38.1 +/- 6.2 N/m, n 14) and the carpal tunnel SSCT spread round the median (33 N/m, R18g), and inside the window fitted to the three cadaver targets (from 11.2 N/m for mihata2025; novak2012 still in band at 60 N/m; R23a 3.4)."

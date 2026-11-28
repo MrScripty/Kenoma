@@ -1,0 +1,10 @@
+donor,sex,age,bmi,olecranon_mean_mm,olecranon_min_mm,olecranon_rays,olecranon_rejected,medial_epicondyle_mean_mm,medial_epicondyle_min_mm,medial_epicondyle_rays,medial_epicondyle_rejected,lateral_epicondyle_mean_mm,lateral_epicondyle_min_mm,lateral_epicondyle_rays,lateral_epicondyle_rejected,cubital_fossa_mean_mm,cubital_fossa_min_mm,cubital_fossa_rays,cubital_fossa_rejected
+004,F,56.0,23.778,0.713,0.0,54,0,8.992,7.6,12,0,3.383,0.0,6,6,5.583,1.8,36,0
+005,M,65.0,24.018,0.119,0.0,54,0,6.758,6.2,12,0,0.0,0.0,10,2,4.986,3.1,36,0
+006,M,55.0,24.389,0.0,0.0,54,0,2.583,0.0,12,0,1.258,0.0,12,0,2.574,0.0,34,2
+007,F,55.0,24.873,0.0,0.0,54,0,5.333,3.3,12,0,0.0,0.0,12,0,5.308,0.0,36,0
+008,F,62.0,20.918,0.017,0.0,54,0,8.025,4.3,12,0,12.371,0.0,7,5,5.942,2.0,36,0
+009,M,44.0,19.239,0.104,0.0,51,3,2.283,0.7,12,0,0.0,0.0,10,2,0.244,0.0,36,0
+010,F,44.0,21.403,1.502,0.0,53,1,9.133,8.2,12,0,2.02,0.0,10,2,9.381,6.9,36,0
+011,M,46.0,24.958,0.375,0.0,53,1,2.05,0.0,12,0,0.236,0.0,11,1,1.072,0.0,36,0
+012,M,39.0,23.112,0.0,0.0,54,0,2.267,0.0,12,0,2.686,1.7,7,5,1.661,0.0,36,0
