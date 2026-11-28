@@ -3033,3 +3033,17 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Sources:** no missing ids; `shoap2024` raised to full (carpus rounds 3 and 4); partial reads registered as "abstract" with their sections in the notes, left as the convention; `featherstone-2008` listed. Credits cover every CC BY data set used; the MULTIS line names the shape models.
 - **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
 - **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-28 — Book lane B2: the one-dimensional muscle chapters (R29a, R29b, R35a, P20, tissue round 20)
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a00c0e612fc062557` from `d20fc846`. Report: `reports/book-b2-muscle.md`. No helper used.
+
+- **New sections, each "Research update: …"** with what the model does now, what research says, and what is planned:
+  - `muscle/force-length.md`: the passive curve (R29a);
+  - `muscle/tendon.md`: the tendon slack lengths (R29b);
+  - `muscle/load-sharing.md`: measured flexor sharing (R35a, P20), with EMG normalised to MVC explained;
+  - `muscle/moment-arms.md`: ECRB's origin (tissue round 20, unmerged, described as not in the model).
+- **Correction** (R29b section 7): the triceps' 2.1 µm is measured in cadavers. It was fixed in `joints/passive-elbow.md`, `accuracy/disagreements.md` and `muscle/whole-arm-1d.md`.
+- **Glossary:** 11 terms in `glossary/muscle.md`.
+- **Numbers:** `book-pass-numbers.md`, "From B2". Nothing was re-measured.
+- **Checks:** `sources.py check` 2,332 ok; `mdbook build book` built. Not run: the full book build (`./book/build.sh`), labcheck, the workspace tests.

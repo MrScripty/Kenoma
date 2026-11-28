@@ -193,6 +193,18 @@ Averages are over 20° to 120° for the flexors and 30° to 120° for triceps, a
 
 The averages all fall within one standard deviation of the measured means. The angle of the largest moment arm is right for brachioradialis and wrong for the other three. A straight path always peaks beyond 90°, and the measured peaks of biceps and brachialis come at 88°: the model is 11° and 17° late, and later than any measured arm. The wrapped triceps peaks 18° early, before any measured arm, and is then constant once the tendon lies on the cylinder. In two measured arms the triceps moment arm varied by 38% and 29% of its largest value over the range ([Murray et al. 1995, Table 2](../appendix/sources.md#murray1995)). A round cylinder centred on the hinge cannot reproduce that.
 
+## Research update: where a muscle is held decides which way it turns
+
+*From tissue round 20 (`tissue-round20-ecrb.md`), whose work is on a branch that has not been merged. None of it is in the model yet.*
+
+Extensor carpi radialis brevis, a muscle that bends the wrist back, starts at the lateral epicondyle, close to the elbow's axis. So a few millimetres decide which way it turns the elbow. In three embalmed arms whose muscles were replaced by strings, it bent the elbow at every angle measured. Its moment arms were 0.7 to 13.9 mm at 60° of flexion, 1.3 to 17.0 mm at 85° and 3.4 to 19.7 mm at 110° ([Ettema et al. 1998, Table 2](../appendix/sources.md#ettema1998); the angle convention is **judged** from the paper's methods). The line model agrees, with +6.4, +13.1 and +17.7 mm.
+
+**What the model does now.** The muscle's three-dimensional body is staged, not in the default arm. Built as it stands, it straightened the elbow: −10.7 mm at 60°. The atlas binds the body's origin to the humerus over 31 mm behind and above the lateral epicondyle. That patch is where the neighbouring extensor carpi radialis longus arises, according to the attachments measured in 10 male arms ([Bernholt et al. 2020, Table 2](../appendix/sources.md#bernholt2020)). In those arms the shorter muscle's own footprint runs from the epicondyle (5.5 mm in front of it) down to 20.7 mm below it and 18.2 mm in front. A body bound over a long patch acts like a clamp. The binding can hold a twisting load, so the line of the pull need not pass through the origin, as a tendon's must. Held there, the pull ran 10 to 12 mm behind the elbow's axis.
+
+**What the branch does.** The body is cut through the measured footprint's first point and held there by a short **tendon of origin**, 12.6 to 12.9 mm long, instead of a bound patch. Its moment arms become +4.2, +4.9 and +4.7 mm at 60°, 85° and 110°. All three are inside the three measured arms' range and below their means. A new test compares them with Ettema's arms and passes on the branch. The longer muscle keeps its long bound origin, because that origin is measured.
+
+**Planned.** Merge the tendon of origin with tissue round 20, then run the body's full curl, which was stopped part-way. The muscle's body stays staged until then.
+
 ## What this model leaves out
 
 - **The true shape of the bones.** A cylinder centred on the hinge is the simplest obstacle. The measured peak angles show that it is too simple. [Stage 3](whole-arm-1d.md) builds each path from an anatomy atlas: attachments where the muscle's surface meets the bone, and a wrapping surface sized from the muscle's own course past the joint.
