@@ -41,6 +41,12 @@ In words: the chord and the two lines to the fixed points make an isosceles tria
 
 A held tendon keeps its arc even when the turn would make it negative: the two tangent points have passed each other, and the arc's length counts backwards. The rule $L = 2t + r\,\alpha$ still holds, and so does a moment arm of $r$.
 
+**Two joints in a row.** The wrist bends at two joints one after the other: the first row of wrist bones turns on the radius, and the hand turns on the row ([The wrist as two rows of bones](../arm/carpus.md)). The curve that holds a tendon is centred on the second joint and carried by the row. About its own axis the held tendon is still a rope on a pulley of radius $r$: both turns wind it on by $r$ per radian. But the row's turn also carries the curve sideways. If the row takes a share $a$ of the wrist's bend, and the centre the row turns about lies a distance $e$ (in metres) across the axis from the curve's centre, the curve moves sideways by $a\,e$ for each radian of bend, and that lengthens or shortens the straight piece from the radius by up to as much. The moment arm about the wrist's angle is then
+
+$$\text{moment arm} = r + a\,e\cos\beta,$$
+
+where $\beta$ is the angle between that sideways carry and the straight piece. In words: the held tendon has the pulley's leverage plus a share of the row's carry, never more than $r + a\,e$. In the model's wrist the row takes $a = 0.61$ of the bend, measured on four-dimensional CT scans of living wrists ([Andreassen et al. 2026, data](../appendix/sources.md#andreassen2026data)), and $e = 1.59$ mm, so the held moment arm never exceeds the radius by more than 0.97 mm. Beside the row, at one joint, $e = 0$ and the moment arm is exactly $r$.
+
 ## A worked example
 
 Take a tendon held on a circle of radius $r = 10$ mm with both its fixed points $d = 25$ mm from the axis.
@@ -58,18 +64,18 @@ The laboratory shows the arm model's wrist with one tendon drawn. In the model t
 
 <kenoma-lab name="held-tendons"></kenoma-lab>
 
-1. **Check the worked example's idea.** The lab opens on extensor carpi radialis brevis with the hand bent back 45°. Held, its moment arm is 10.8 mm, 1.04 of its 10.4 mm with the wrist straight; the cylinder's radius is 10.9 mm. Cut, the tendon runs straight across the back of the wrist and its moment arm is 17.5 mm, 1.48 times what it was straight.
-2. **Why not exactly the radius?** The held moment arm is close to the cylinder's radius but not equal to it, because the cylinder's axis lies a few degrees off the wrist's axis of bending, and the wrist bends at two joints in series, the first row of wrist bones on the radius and the hand on the row ([The wrist as two rows of bones](../arm/carpus.md)). Sweep the wrist with **Play**: the held curve stays within about 4 % of its straight value over 45° either way, near the dashed line of a pulley, and with the hand bent back 60° it rises just past the radius, to 11.0 mm.
-3. **Predict, then check: a flexor.** Choose flexor carpi radialis and bend the hand 40° toward the palm. Predict whether cutting its tunnel will matter. Held, it has 13.8 mm; cut, 18.0 mm.
+1. **Check the worked example's idea.** The lab opens on extensor carpi radialis brevis with the hand bent back 45°. Held, its moment arm is 10.7 mm, 1.03 of its 10.4 mm with the wrist straight; the cylinder's radius is 10.8 mm. Cut, the tendon runs straight across the back of the wrist and its moment arm is 18.1 mm, 1.54 times what it was straight.
+2. **Why not exactly the radius?** The held moment arm is close to the cylinder's radius but not equal to it, because the cylinder's axis lies a few degrees off the wrist's axis of bending, and the wrist bends at two joints in a row, so the row's turn carries the cylinder sideways. Sweep the wrist with **Play**: the held curve stays within about 3 % of its straight value over 45° either way, near the dashed line of a pulley, and with the hand bent back 60° it rises to 10.8 mm, just under the radius and far below the 0.97 mm the carry could add.
+3. **Predict, then check: a flexor.** Choose flexor carpi radialis and bend the hand 40° toward the palm. Predict whether cutting its tunnel will matter. Held, it has 13.7 mm; cut, 18.0 mm.
 4. **The other side of the bend.** With extensor carpi radialis brevis, bend the hand toward the palm. The extensor now lies on the outside of the bend, wound on its cylinder, and the cut and held tendons lie almost together. A retinaculum matters only on the inside of a bend.
 
 ## Check against measurement
 
-**Constant leverage.** In cadaver wrists the moment arms of the wrist tendons were found consistent through the whole range of motion ([Horii et al. 1993, abstract](../appendix/sources.md#horii1993)). The held tendons of the model stay within 3 % over 45° either way.
+**Constant leverage.** In cadaver wrists the moment arms of the wrist tendons were found consistent through the whole range of motion ([Horii et al. 1993, abstract](../appendix/sources.md#horii1993)). Over 45° of bend toward their own side, the held tendons of the model change their moment arms by 2 to 5 %; the two radial extensors, by 3 and 4 %, inside the 10 % that measured wrists and a published wrist model allow ([Horii et al. 1993, abstract](../appendix/sources.md#horii1993); [Gonzalez et al. 1997](../appendix/sources.md#gonzalez1997)).
 
-**Strength.** With its extensors held, the model bends the hand back with 7.6 N·m at its strongest, at 45° of extension; ten men measured 7.1 N·m, with a standard deviation of 2.1 N·m ([Delp et al. 1996, Table 1](../appendix/sources.md#delp1996)). Bending toward the palm at 40°, the model gives 15.7 N·m against their 12.2 (3.7) N·m. [Stage 3](whole-arm-1d.md) gives the whole comparison.
+**Strength.** With its extensors held, the model bends the hand back with 6.2 N·m at its strongest, with the wrist bent back 10°; ten men measured 7.1 N·m, with a standard deviation of 2.1 N·m ([Delp et al. 1996, Table 1](../appendix/sources.md#delp1996)). Bending toward the palm at 40°, the model gives 15.7 N·m against their 12.2 (3.7) N·m. [Stage 3](whole-arm-1d.md) gives the whole comparison.
 
-**Tendons that stay free.** Three tendons that cross the wrist are left free in the model: extensor carpi ulnaris and the two tendons on the thumb side, abductor pollicis longus and extensor pollicis brevis. They act mostly to tilt the hand sideways. Held on their cylinders, their leverage about that tilt was about half what was measured in cadaver arms (extensor carpi ulnaris 12.2 mm against 23.7 ± 3.3 mm); free, they match it (24.2 mm), so their free paths are the ones the measurements describe ([Garland et al. 2018](../appendix/sources.md#garland2018)). Palmaris longus runs over the flexor retinaculum, not under it, and flexor carpi ulnaris ends on the pisiform bone before the band; both are free too.
+**Tendons that stay free of a cylinder.** Three tendons that cross the wrist are not held on a cylinder in the model: extensor carpi ulnaris and the two tendons on the thumb side, abductor pollicis longus and extensor pollicis brevis. They act mostly to tilt the hand sideways. Held on their cylinders, their leverage about that tilt was about half what was measured in cadaver arms (extensor carpi ulnaris 12.2 mm against 23.7 ± 3.3 mm), so their paths bend freely round the side of the wrist. Two of them are instead held at single points where their sheaths hold them: extensor carpi ulnaris at the styloid of the ulna and over the triquetrum, and abductor pollicis longus at the styloid of the radius ([The arm, piece by piece](../arm/anatomy.md)). Extensor carpi ulnaris then tilts the hand with 18.1 mm, 1.7 standard deviations short of the measured 23.7 mm ([Garland et al. 2018](../appendix/sources.md#garland2018)). Palmaris longus runs over the flexor retinaculum, not under it, and flexor carpi ulnaris ends on the pisiform bone before the band; both are free too.
 
 ## Friction in the sheath
 
@@ -96,7 +102,7 @@ In the model, with friction on, the wrist's strength changes by 0.2 % with the w
 
 - A tendon held on a curve of radius $r$ about a joint's axis has a moment arm of $r$ at every angle, like a rope on a pulley; its length changes by $r$ per radian.
 - A free tendon on the inside of a bend lifts off and runs straight, and its moment arm, the chord's distance from the axis, grows as the joint bends: bowstringing.
-- In the model the retinacula and the tunnel of flexor carpi radialis hold eleven tendons; held, extensor carpi radialis brevis keeps its leverage at 45° of extension to within 4 %, where cut it would have 1.48 times as much.
+- In the model the retinacula and the tunnel of flexor carpi radialis hold eleven tendons; held, extensor carpi radialis brevis keeps its leverage at 45° of extension to within 4 %, where cut it would have 1.54 times as much. With the wrist's two joints in a row, a held tendon's moment arm is the radius plus at most the row's sideways carry, $r + a\,e$.
 - Friction in a sheath follows the capstan relation $e^{-\mu\theta}$; at the wrist it changes strength by a few per cent.
 
 **Next:** [What holds a joint together](../joints/what-a-joint-is.md) turns from lines to the surfaces of real joints.

@@ -29,6 +29,7 @@ use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::radial_play::RadialPlay;
 use biomech_arm::real_elbow::{
     BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
+    RelaxedMuscles,
 };
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -118,6 +119,9 @@ fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
         rigid_radius: setup.play.is_none(),
         // Joint round 9's forearm paths, `FOREARM_PATHS` (off unset).
         forearm: common::forearm_variant::paths(),
+        // Joint round 19: the rigs' specimens were stripped of muscle, so the
+        // relaxed muscles carry nothing (`RELAXED_MUSCLES` asks otherwise).
+        relaxed_muscles: common::relaxed::muscles(RelaxedMuscles::Slack),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(

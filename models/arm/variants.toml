@@ -239,3 +239,30 @@ muscle = "extensor_carpi_radialis_longus"
 volume_factor = 1.0
 source = "bodyparts3d-2009"
 locator = "The atlas surface FJ1490's own volume, 25.28 cm3: the size before the forearm share round (a diagnosis, not a measurement)."
+
+# Hand H2g (R28a section 7 step 4; report hand-h2g.md): the index's
+# intrinsic muscles with the MCP moment arms of mirakhorlo2016data's
+# measured lines (one donor, F 87 y; derived, n 1) in place of an1983's
+# (through valerocuevas1998, measured at MCP 45 deg). `hand_arms` replaces
+# entries of `[[hand.intrinsics]]` arms_mm.
+[[variants]]
+name = "index-intrinsics-mirakhorlo"
+note = "Hand H2g: the first dorsal interosseous, the first palmar interosseous and the first lumbrical with the index-MCP moment arms of mirakhorlo2016data's lines (R28a section 1.2), against an1983's."
+
+[[variants.hand_arms]]
+muscle = "first_dorsal_interosseous"
+arms_mm = { mcp_flexion = 4.71, mcp_deviation = 9.78 }
+source = "mirakhorlo2016data"
+locator = "DERIVED, n 1 (R28a section 1.2; tools/research/r28a/r28a_thumb_levers.py): the line from the printed via point over the index knuckle to the printed insertion on the proximal phalanx, about the donor's functional index-MCP axes (Table 3, Table 7): abduction 9.78 mm, flexion 4.71 mm; committed: an1983's 6.77 and 2.0 mm at MCP 45 deg"
+
+[[variants.hand_arms]]
+muscle = "first_palmar_interosseous"
+arms_mm = { mcp_flexion = 3.01, mcp_deviation = -7.99 }
+source = "mirakhorlo2016data"
+locator = "DERIVED, n 1 (R28a section 1.2): the donor's palmar interosseous to the index (PI2 in its tables; its first palmar interosseous is absent), the line from its printed via point over the knuckle to its insertion: adduction 7.99 mm, flexion 3.01 mm; committed: an1983's 4.08 and 4.0 mm"
+
+[[variants.hand_arms]]
+muscle = "lumbrical_1"
+arms_mm = { mcp_flexion = 4.90, mcp_deviation = 7.28 }
+source = "mirakhorlo2016data"
+locator = "DERIVED, n 1 (R28a section 1.2): the line from the printed origin (MC2 segment; Table 2: on FDP2) to the printed insertion on the proximal phalanx (no via point printed): radial 7.28 mm, flexion 4.90 mm; committed: 3.84 and 7.0 mm (an1983 through valerocuevas1998)"

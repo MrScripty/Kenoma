@@ -1,0 +1,78 @@
+check 1: model tensions reproduced, worst relative error 7.0e-09
+
+hinge reading, upper arm forward, default curve: rest 72.3 deg, stiffness 2.97 N m/rad (full balance, round 19: 72.8 deg, 2.66)
+
+per-muscle share of the stiffness about rest (window +/-30 deg):
+muscle | l/L0 at rest | tension at rest N | lever at rest mm | stiffness N m/rad | share
+triceps_long | 1.239 | 51.9 | -21.8 | +1.221 | +41%
+brachioradialis | 1.132 | 8.4 | +61.8 | +0.800 | +27%
+triceps_lateral | 0.972 | 12.6 | -21.2 | +0.434 | +15%
+brachialis | 1.000 | 15.7 | +21.7 | +0.332 | +11%
+flexor_carpi_ulnaris | 1.256 | 21.0 | +2.9 | -0.167 | -6%
+triceps_medial | 0.957 | 6.0 | -18.5 | +0.164 | +6%
+biceps_long | 0.918 | 3.8 | +35.4 | +0.146 | +5%
+extensor_carpi_ulnaris | 1.235 | 10.4 | -0.7 | -0.126 | -4%
+extensor_carpi_radialis_longus | 1.041 | 5.2 | +24.4 | +0.105 | +4%
+flexor_carpi_radialis | 1.021 | 6.5 | +12.0 | +0.069 | +2%
+extensor_digitorum | 1.044 | 5.3 | +2.9 | -0.063 | -2%
+pronator_teres | 0.851 | 1.5 | +16.0 | +0.046 | +2%
+biceps_short | 0.808 | 1.2 | +34.6 | +0.034 | +1%
+extensor_carpi_radialis_brevis | 1.177 | 10.8 | +11.7 | -0.018 | -1%
+
+normalised fibre length l/L0 against elbow flexion (forward posture):
+muscle | 0 | 10 | 25 | 50 | 72.5 | 95 | 120
+brachioradialis | 1.38 | 1.36 | 1.34 | 1.25 | 1.13 | 0.98 | 0.79
+brachialis | 1.24 | 1.21 | 1.16 | 1.09 | 1.00 | 0.89 | 0.76
+biceps_long | 1.15 | 1.12 | 1.09 | 1.02 | 0.92 | 0.79 | 0.62
+biceps_short | 1.00 | 0.98 | 0.95 | 0.90 | 0.81 | 0.69 | 0.55
+triceps_long | 1.03 | 1.06 | 1.11 | 1.18 | 1.24 | 1.30 | 1.37
+triceps_lateral | 0.68 | 0.72 | 0.78 | 0.88 | 0.97 | 1.06 | 1.17
+triceps_medial | 0.68 | 0.72 | 0.78 | 0.87 | 0.96 | 1.04 | 1.14
+pronator_teres | 1.15 | 1.11 | 1.05 | 0.95 | 0.85 | 0.75 | 0.67
+extensor_carpi_radialis_longus | 1.21 | 1.20 | 1.19 | 1.13 | 1.04 | 0.92 | 0.77
+anconeus | 0.51 | 0.57 | 0.65 | 0.77 | 0.86 | 0.95 | 1.05
+
+measured passive curves as exp(a + b (l - 1)), l = SL / 2.7 um, force / (PCSA x 58.7 N/cm2):
+  persad2021 whole gracilis, in vivo: a -9.860, b 19.77 per unit l; F0 reached at l = 1.499; f(1.0) 5.22e-05; f(1.2) 0.0027
+  debruin2014 FCU fascicles, 20 C: a -3.147, b 3.72 per unit l; F0 reached at l = 1.845; f(1.0) 4.30e-02; f(1.2) 0.0906
+  debruin2014 FCU fibres, 20 C: a -2.699, b 3.22 per unit l; F0 reached at l = 1.839; f(1.0) 6.73e-02; f(1.2) 0.1280
+  model (De Groote, shape 4, strain 0.6): b 6.67; f(1.0) 1.82e-02; f(1.2) 0.0694
+  persad2021 per unit muscle-length strain (JC1 to JC4): b 6.49
+
+per-muscle share under the persad2021 fit (rest 60.6 deg, 0.33 N m/rad):
+  triceps_long: +0.164 N m/rad (+50%)
+  brachioradialis: +0.161 N m/rad (+49%)
+  flexor_carpi_ulnaris: -0.014 N m/rad (-4%)
+  brachialis: +0.009 N m/rad (+3%)
+  extensor_carpi_radialis_longus: +0.004 N m/rad (+1%)
+  extensor_carpi_ulnaris: -0.004 N m/rad (-1%)
+
+curve | posture | rest deg | stiffness N m/rad | M at 5/10/15 deg beyond straight (muscles + round 18's joint) | z vs chen1986
+model default (strain 0.6) | forward | 72.3 | 2.97 | 2.04 / 2.36 / 3.29 | -0.8 / -1.0 / -0.9
+model default (strain 0.6) | side | 80.3 | 4.27 |  | 
+model default (strain 0.6) | hanging | 99.9 | 3.01 |  | 
+persad2021 SL-indexed fit | forward | 60.6 | 0.33 | 0.47 / 0.61 / 1.36 | -1.6 / -1.3 / -1.1
+persad2021 SL-indexed fit | side | 65.7 | 0.47 |  | 
+persad2021 SL-indexed fit | hanging | 101.9 | 0.07 |  | 
+debruin2014 fascicles fit | forward | 75.8 | 4.87 | 1.88 / 2.19 / 3.06 | -0.9 / -1.0 / -0.9
+debruin2014 fascicles fit | side | 88.5 | 6.17 |  | 
+debruin2014 fascicles fit | hanging | 94.0 | 6.03 |  | 
+sensitivity: De Groote strain 0.8 | forward | 78.3 | 2.00 | 1.17 / 1.37 / 2.16 | -1.2 / -1.2 / -1.0
+sensitivity: De Groote strain 0.8 | side | 86.6 | 2.67 |  | 
+sensitivity: De Groote strain 0.8 | hanging | 103.6 | 2.26 |  | 
+sensitivity: De Groote strain 1.0 | forward | 83.8 | 1.54 | 0.80 / 0.95 / 1.69 | -1.4 / -1.3 / -1.1
+sensitivity: De Groote strain 1.0 | side | 92.0 | 2.01 |  | 
+sensitivity: De Groote strain 1.0 | hanging | 107.3 | 1.83 |  | 
+
+pooled stiffness target (wiegner1986 + howell1993): n 32, 1.057 +/- 0.344 N m/rad
+  with wu2018 (sensitivity): n 41, 1.038 +/- 0.368
+  full balance / hinge reading for the default curve: 0.894
+  model default (strain 0.6): hinge 2.97, scaled to the full balance 2.66 N m/rad, z +4.7 (pooled), +4.2 (wiegner1986), +8.6 (howell1993)
+  persad2021 SL-indexed fit: hinge 0.33, scaled to the full balance 0.29 N m/rad, z -2.2 (pooled), -1.7 (wiegner1986), -5.3 (howell1993)
+  debruin2014 fascicles fit: hinge 4.87, scaled to the full balance 4.35 N m/rad, z +9.6 (pooled), +8.5 (wiegner1986), +18.6 (howell1993)
+  sensitivity: De Groote strain 0.8: hinge 2.00, scaled to the full balance 1.79 N m/rad, z +2.1 (pooled), +2.1 (wiegner1986), +3.5 (howell1993)
+  sensitivity: De Groote strain 1.0: hinge 1.54, scaled to the full balance 1.38 N m/rad, z +0.9 (pooled), +1.0 (wiegner1986), +1.0 (howell1993)
+
+anterior capsule thickness, pooled: n 27, 1.119 +/- 0.473 mm (0.860 of the present 1.3 mm)
+
+6 checks passed

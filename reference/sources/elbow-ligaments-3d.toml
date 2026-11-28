@@ -947,11 +947,11 @@ notes = "Both hips of 5 cadavers, capsule cut into 8 sectors: structural stiffne
 citation = "Cohen MS, Schimmel DR, Masuda K, Hastings H, Muehleman C (2007). Structural and biochemical evaluation of the elbow capsule after trauma. J Shoulder Elbow Surg 16(4):484-490."
 doi = "10.1016/j.jse.2006.06.018"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17368926%20AND%20SRC:MED&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-14"
+read = "full"
+verified = "2026-11-28"
 licence = "closed (PMC2080784 abstract only)"
 licence_class = "closed"
-notes = "37 contracture capsules vs 7 normal donor capsules: contracture capsules significantly thicker, collagen disorganised. Thickness numbers NOT in abstract."
+notes = "37 contracture capsules vs 7 normal donor capsules: contracture capsules significantly thicker, collagen disorganised. Thickness numbers NOT in abstract. Joint round 19 (full text, PMC2080784 NIH manuscript, helper): anterior capsule thickness by micrometer under light microscopy, controls 0.6 +/- 0.2 mm (7 cadaver elbows, 63 y), contractures 4.0 +/- 2.1 mm (37); no mechanical test. Against fukai2022 (1.3 +/- 0.4 mm, micro-CT, 20): an owner item (joint-round19.md section 6)."
 
 [castile2022]
 citation = "Castile RM, Cannon PC, Smith MV, Brophy RH, Lake SP (2022). Donor age and sex have limited effects on the mechanical and microstructural properties of human connective tissues. J Orthop Res 40(8):1844-1852."
