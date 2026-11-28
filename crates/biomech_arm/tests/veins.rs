@@ -823,10 +823,10 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                 rooms[1]
                     .iter()
                     .zip(&rooms[0])
-                    .filter_map(|(a, b)| Some((a.as_ref()?, b.as_ref()?)))
                     .zip(reading.stations.1.iter().flatten())
                     .filter(|(_, p)| **p > 0.0)
-                    .map(|((a, b), _)| format!("{:+.1} %", 100.0 * (a / b - 1.0)))
+                    .filter_map(|((a, b), _)| Some((a.as_ref()?, b.as_ref()?)))
+                    .map(|(a, b)| format!("{:+.2} %", 100.0 * (a / b - 1.0)))
                     .collect::<Vec<_>>()
                     .join(", ")
             );
@@ -1157,7 +1157,7 @@ fn measure_the_deep_veins_through_the_curls_angles() -> TestResult {
             .filter(|(_, p)| **p > 0.0)
             .filter_map(|((a, b), _)| {
                 Some(format!(
-                    "{:+.1} %",
+                    "{:+.2} %",
                     100.0 * (a.as_ref()?.room / b.as_ref()?.room - 1.0)
                 ))
             })

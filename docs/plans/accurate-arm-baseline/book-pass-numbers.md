@@ -1726,3 +1726,28 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - The thumb's base turns about its own long axis as it opposes. No open study has measured how far each thumb muscle's line passes from that axis, so the model's thumb cannot yet pinch.
 - **Glossary** (check `glossary/` first):
   - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
+
+## From vessels round 5 and nerves round 4 (`reports/neurovascular-volume-2.md`)
+
+- **No chapter number moves:** no chapter quotes the veins or the nerves' ground yet, and the default curl does not
+  read them.
+- **For R18b's proposed section "Veins and collapse":**
+  - the vein pushes back on the walls that close on it, with at most its venous pressure and a few mmHg; in the model
+    that push hardly moves the walls (it opens a squeezed brachial vein by a few hundredths of a per cent);
+  - a contracting biceps does not squeeze the brachial veins much, because they lie beside the muscles, in the groove
+    along the medial septum, not inside them; the pressure measured inside biceps (30–42 mmHg, `vedsted2006`) is
+    not what presses on them;
+  - **a lesson in reading a model** (update of round 1's): the stress a model computes at a surface it does not
+    resolve need not get better with finer cubes. Against an exact solution for a tube, the recovered pressure on a
+    free channel wall converges only when the surface's own nodes are free to move; with them tied to the cubes
+    inside, as the arm's are for robustness, it stays at about 40 % of the load however fine the cubes. So the model
+    reads a vein's pressure from the contact itself, not from the wall's stress.
+- **For the nerve section ("A cable that slides"):**
+  - a nerve slides in the tissue that wraps it: the septa and the neurovascular sheath in the upper arm, the two heads
+    of pronator teres for the median nerve, the spiral groove under triceps for the radial nerve; not on the belly of
+    a muscle beside it (the median nerve slides independently of biceps, `buenogracia2022`);
+  - Mihata's dissected specimens had the septal part of the ulnar nerve exposed; modelled so, the cubital segment
+    strains 6.3 % for 0–90° of flexion, below the measured 9.3 ± 2.6 % (the model's cadaver bed is calibrated on
+    embalmed arms).
+- **Glossary** (check first): **tied node** (a lattice corner outside the body that follows the cubes inside it
+  instead of moving freely).

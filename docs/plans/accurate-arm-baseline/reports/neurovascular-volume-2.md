@@ -50,7 +50,7 @@ Logs are in `/tmp/nv2-*.log` (not committed). *(judgement)* marks a reading no m
    - Contraction: at 0.30, 3 brachial stations are held, at up to 11.0 mmHg upright and 17.3 mmHg supine.
    - The `vedsted2006` lead is not like for like: the brachial veins lie outside the muscles. Its like-for-like
      reading, the pressure inside biceps, is printed but is not readable either (section 3.4).
-   - The two-way result is in section 3.5, the curl's angles in section 3.6.
+   - Two way (section 3.5): the push opens the held brachial pair by 0.01–0.02 % of volume; round 1's drift was the elbow's own creep. The curl-angle sweep was stopped after 12° (section 3.6). **Workspace tests and the generator, book and lab checks were not run** (wind-down, section 4).
 
 ---
 
@@ -280,11 +280,59 @@ cubes.
 
 ### 3.5 Two way, static (`measure_the_deep_veins_pushing_on_their_walls`)
 
-PENDING
+The state is flexors at 0.30, supine, the arm hanging, on the volume's bodies at 8 mm. One way, 3 brachial stations
+are held, the largest at 17.30 mmHg.
 
-### 3.6 Through the curl's angles (`measure_the_deep_veins_through_the_curls_angles`)
+**The drift round 1 saw is the tissue's own creep, not the veins.**
+- The elbow's solves are time steps of 10 ms with the fibres' rate laws. A static state reached by them still creeps.
+- One more one-way step of the same state closes the brachial pair by 0.15 % and 0.11 % of their volume and raises
+  the held pressure to 18.51 mmHg. A further one does so again: −0.16 % and −0.28 %, to 19.98 mmHg.
+- Round 1's four two-way passes rose 17.0 → 23.0 mmHg in the same way.
+- A static balance with the fibres held still (`CoupledTissue::hold`) does not converge from this state: 2.48 N is
+  left after 400 iterations.
+- So the veins' push is measured as a pair: the same step from the same shape (`TissueShape`), one way and then two
+  way.
 
-PENDING
+| Force tolerance | One way: largest held pressure | Two way: largest held pressure (the channels' own) | The push alone: brachial pair's volume, two way less one way (of reference) | Ledger: unaccounted less the unbalanced force's work | Counts, one way / two way (iterations; factorisations; line-search trials) |
+|---|---|---|---|---|---|
+| 10 mN | 18.51 mmHg | 18.41 (18.42) mmHg | +0.018 %, +0.013 % | +1e-16 J, −1e-16 J | 334; 630; 694 / 185; 349; 375 |
+| 5 mN | 19.66 mmHg | 19.61 (19.61) mmHg | +0.022 %, +0.009 % | +8e-17 J, +9e-17 J | 187; 359; 368 / 198; 377; 397 |
+
+- **The push has the right sign and is small.** The held veins press their walls back by about 0.1 mmHg less than
+  one way leaves them, and open the pair by 0.01–0.02 % of their volume. The forearm pairs do not change (nothing is
+  held there).
+  - Round 1 estimated the push as about 0.07 N a held station (*our arithmetic*: 2.4 kPa on about 30 mm²), a few mN
+    a node. The pair shows how little that moves walls that the bodies and the fascia behind them hold in place
+    *(judgement: which of them holds most was not separated)*.
+- **Converged in the integral, not station by station.** The push on the pair's volume agrees between 10 and 5 mN to 0.004 % of the volume, but a pair of steps differs at single stations by a few per cent of room either way (section 3.6), so the push is not resolved station by station at these tolerances. It is reached in one
+  balance whose cost is that of a one-way step: 185 and 198 iterations against 334 and 187.
+  - The term adds a dense block per held station (its wall's nodes) to the factorisation. The count of factorisations
+    does not rise.
+- **Booked.** In every balance, one way and two way, the ledger's unaccounted line equals minus the unbalanced
+  force's work (its `newton` line) to 1e-16 J. The channels' energy is in the contact line.
+  - The unbalanced work itself is ±1–2e-2 J a balance at 10 mN (±1e-2 at 5 mN), the same one way and two way: it is
+    the tissue's tolerance, not the veins'.
+- Run time 2,231 s at 45 W, load about 30: 1,521 s to the state, then 130–260 s a step.
+
+### 3.6 Through the curl's angles (`measure_the_deep_veins_through_the_curls_angles`): stopped after 12°
+
+The run was stopped by its PID after 49 minutes, on the coordinator's wind-down, while it was turning to 60°. Only
+the 12° state was measured (upright, hanging, merged base `a379fbce`).
+
+- **At rest, one way:** no station is held. The rooms are 1.20–3.06 times the free lumen. The brachial pair's
+  volumes are 1.140 and 1.162, the same as section 3.3.
+- **Flexors at 0.30, one way:** 1 medial station (up to 4.6 mmHg) and 2 lateral ones (up to 5.3 mmHg) are held.
+  - One more step creeps to 6.4 and 8.2 mmHg (section 3.5's creep).
+  - Section 3.4's 8.1 and 11.0 mmHg came after the state was reached through 0.15, so the path differs.
+- **Two way, the same step:** the medial station is at 6.3 mmHg and the lateral ones at up to 9.5 mmHg.
+  - The held stations' rooms differ from the one-way step's by +0.35 %, −4.52 % and −2.93 %.
+  - A lateral radial station that was not held at the start is held two way, at 17.4 mmHg.
+  - **Station by station, the two balances differ by more than the push.** The push is a few mN a node against the
+    10 mN tolerance, and the contact balance is not unique at that tolerance. Integrated over a vein (section 3.5),
+    the difference is 0.01–0.02 %.
+  - **So the push is not resolved station by station at 10 mN; only its integral is.**
+- **Not measured:** 60° and 110°, where the forearm pairs' bone-frame room is tested in motion. To resume, run the
+  test with `VEIN_ANGLES=60,110` (about 1.5 h at 45 W, load about 30). It settles at 12° first.
 
 ### 3.7 Default and toggle
 
@@ -296,11 +344,68 @@ PENDING
 
 ## 4. Checks
 
-PENDING
+All are on the branch after merging the working branch at `a379fbce`, unless stated. The coordinator's wind-down
+came before the final runs.
+
+- **Workspace tests: NOT RUN** (skipped on the coordinator's instruction). The base has about 31 failures.
+  - This lane adds one known failure: `nerves` `mihata2025`, the assertion of section 1.2 (6.30 % against 9.3 ± 2.6).
+- **Run and passing** (before the last merge, except where stated):
+  - `biomech` library channel tests 5/5, including `a_channels_force_and_stiffness_are_its_energys_derivatives` and
+    `a_held_veins_energy_is_its_pressures_integral`;
+  - `tissue_channel_walls`: the term test (not ignored), and the closed-form measurement (ignored, run: pass);
+  - the `biomech_arm` library 71/71;
+  - `nerves` 13/14 (helper; the failure above);
+  - `veins`: the channel-wall measurement (asserted, pass), the two-way and convergence measurements (printed).
+- **Clippy** (`biomech`, `biomech_arm`, all targets, after the merge): clean, once a type-complexity warning in
+  `walls.rs` was fixed (`StationIndex`).
+- **rustfmt** on this lane's files only. `coupled.rs` and `ledger.rs` were left unformatted, being P20's.
+- **`python3 tools/book/sources.py check`:** 2,227 sources ok (after the merge).
+- **Not run (wind-down):** `arm_builder --check`, `--volume --check`, `arm_volume --check`, `./book/build.sh`,
+  `node tools/labcheck/labcheck.mjs`.
+  - This lane changes no generator input: no volume rule, no `tissue-volume.json`, no `arm.json`.
+  - The merge brought only the R26b rule-text change in `tissue-volume.json`. No book or lab file is touched.
+- **Not touched:** proofs.
+- **To resume:**
+  - run the workspace tests in the measure profile;
+  - run the generator checks, the book and labcheck;
+  - run the sweep's remaining angles;
+  - fix the two-way measurement's per-station room print. It is fixed in source but was not re-run: section 3.5's
+    held rooms column was misaligned in that run and is not quoted.
 
 ## 5. For the lead and the owner
 
-PENDING
+1. **`mihata2025` fails as decided** (6.30 % against 9.3 ± 2.6). Should the failing assertion be merged as it stands
+   (the owner's rule: never loosen)? The helper's other questions:
+   - Should the wrist-extended, supinated variant (6.39 %, Table 3's own condition, angles judged) be the asserted
+     one?
+   - Should the cadaver bed get a fresh-frozen calibration? It is `kleinrensink1995`'s, from embalmed specimens.
+   - The triceps lateral head now drags the radial nerve up to 9.2 mm on the curl, where it lies in the groove
+     against bone. Is that plausible, or is the groove's floor (the humerus) the better ground?
+   - Only 8 of the 33 nodes in the pronator-teres stretch reach that body. Should the body's head (humeral or ulnar)
+     be checked against the nerve's course?
+   - The fascial grounds are carried by the bones because the recording does not keep the membranes' nodes. Should
+     the recording format carry them (the tissue lane's)?
+2. **For P20 (solver owner): exactly what was touched.**
+   - `coupled.rs` +15/−11: round 1's node-load hook is replaced by the channels hook at the same six places, plus
+     one error variant.
+   - `coupled/ledger.rs` +7/−1: the channels are added to `contact_of`.
+   - New `coupled/channels.rs`; `coupled/node_loads.rs` removed.
+   - No change to `economy.rs`, `newton.rs` or `near_balance.rs`.
+3. **For the stress owner (`biomech::tissue::stress`, judgement).** With the outer nodes tied, the recovered stress
+   at a cut surface does not converge (section 2.2), in any body, not only at the veins' walls. A tie-aware recovery
+   is open: fit the whole cubes only and impose the surface's traction. This bears on every chapter that shows stress
+   at a surface.
+4. **The two-way term in the curl.** `TissueElbow::follow` hands its callback `&Self`, so a run cannot set the
+   channels between steps. A `&mut Self` callback, or a hook that updates the channels' venous pressures each step,
+   in `tissue_elbow.rs` (the tissue lane's) would let `veins=two-way` run in the curl. On this round's evidence it
+   would change the curl by little (the push moves a held vein by 0.01–0.02 %).
+5. **Static states creep.** The elbow's by-hand solves are time steps, and a state reached by them still moves by
+   0.1–0.3 % of the veins' volume a step. A static balance with the fibres held still does not converge from such a
+   state (2.48 N left after 400 iterations). Measurements that compare states should pair their steps, as section 3.5
+   does.
+6. **Data requests:** the full text of `vedsted2006` (catheter site and posture); a deep-vein ultrasound of the
+   brachial veins during an isometric curl (round 3's request); Mihata's fresh-frozen bed (nerve excursion with the
+   septum intact and opened).
 
 ## Sources
 
