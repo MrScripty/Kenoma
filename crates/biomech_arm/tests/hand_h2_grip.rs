@@ -23,7 +23,9 @@ use std::error::Error;
 use biomech::joint::{element_forces, ForceElement, SkeletonState};
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::hand::{grip_pose, phalanx, Handle, HandleContacts, PhalanxContact, FINGERS};
+use biomech_arm::hand::{
+    contact_shares, grip_pose, phalanx, FingerGrip, Handle, HandleContacts, PhalanxContact, FINGERS,
+};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::{DMatrix, DVector, Vector3};
@@ -543,8 +545,9 @@ fn posed_pinch(
                     start[c] = (measured[c] + by.to_radians()).clamp(low, high);
                 }
                 let found = pads_to(arm, &start, &moving, on, thickness)?;
-                let miss =
-                    (pad(arm, "thumb_distal", "thumb_tip", &found, thickness)?.0 - on(&found)?).norm();
+                let miss = (pad(arm, "thumb_distal", "thumb_tip", &found, thickness)?.0
+                    - on(&found)?)
+                .norm();
                 let change: f64 = moving
                     .iter()
                     .map(|&c| (found[c] - measured[c]).to_degrees().powi(2))
@@ -980,10 +983,81 @@ fn the_stuck_pads_resist_sliding_within_their_friction() -> TestResult {
         "index deviation moment, stuck pads against normal only: {:.4} / {:.4} N m in the stuck pose, {:.4} / {:.4} N m deviated 1° (the index's pads press {normal:.1} N)",
         at_rest.0, at_rest.1, after.0, after.1
     );
-    assert!((at_rest.0 - at_rest.1).abs() < 1e-9, "friction in the pose the pads stuck in");
+    assert!(
+        (at_rest.0 - at_rest.1).abs() < 1e-9,
+        "friction in the pose the pads stuck in"
+    );
     let friction_part = after.0 - after.1;
-    assert!(friction_part < 0.0, "the stuck pads do not pull the finger back");
+    assert!(
+        friction_part < 0.0,
+        "the stuck pads do not pull the finger back"
+    );
     // Each pad lies within the finger's length (0.1 m) of the knuckle.
     assert!(friction_part.abs() <= 0.45 * normal * 0.1 + 1e-9);
+    Ok(())
+}
+
+/// Hand H2f: the grip law's steering presses each finger with its measured
+/// share of the squeeze (`kong2005grip`, 24 adults, maximal grip on 45 and
+/// 50 mm cylinders, interpolated to the 48 mm handle; the lead's decision),
+/// not every contact equally far: closed on the handle for the 8.5 kg
+/// curl's 155 N, each finger's summed normal force is its share within half
+/// a percentage point and the contacts push 155 N within 2 per cent (the
+/// steering is exact at squeezes 10 N apart and interpolated between).
+/// Reported: how each finger's force falls on its phalanges, against the
+/// same table's phalanges pooled over the fingers (48 mm, derived: distal
+/// 55, middle 25, proximal 20 per cent of the phalanges').
+#[test]
+fn the_steering_presses_each_finger_in_its_measured_share() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let q = at_wrist(&arm, &base, 0.0)?;
+    let contacts = HandleContacts::new(&arm, &handle, &q, REACH)?;
+    let shares = contact_shares(&arm, &contacts)?;
+    assert!((shares.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+    let grip = FingerGrip::new(&arm, &contacts, &q)?;
+    let squeeze = 155.0;
+    let closed = grip.closed(&q, squeeze);
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(&closed)?;
+    let state = SkeletonState {
+        skeleton,
+        q: &closed,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    let normals = contacts.normal_forces(&state)?;
+    let total: f64 = normals.iter().sum();
+    println!("closed for {squeeze:.0} N: the contacts push {total:.1} N");
+    let mut misses = Vec::new();
+    for finger in FINGERS {
+        let (mut wanted, mut held) = (0.0, 0.0);
+        let mut by_phalanx = Vec::new();
+        for ((body, share), normal) in contacts.bodies().iter().zip(&shares).zip(&normals) {
+            if body.starts_with(finger) {
+                wanted += share;
+                held += normal / total;
+                by_phalanx.push(format!("{body} {normal:.1} N"));
+            }
+        }
+        println!(
+            "{finger}: {:.1} per cent of the squeeze (measured share {:.1}); {}",
+            held * 100.0,
+            wanted * 100.0,
+            by_phalanx.join(", ")
+        );
+        if (held - wanted).abs() > 0.005 {
+            misses.push(format!(
+                "{finger} pushes {:.1} per cent against {:.1}",
+                held * 100.0,
+                wanted * 100.0
+            ));
+        }
+    }
+    assert!(
+        (total - squeeze).abs() < 0.02 * squeeze,
+        "{total:.1} N squeezed"
+    );
+    assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }

@@ -99,6 +99,10 @@ pub struct HandSpec {
     /// H2c), from which the grip's posture on the grasp's handle is
     /// interpolated.
     pub grip_posture: GripPostureSpec,
+    /// The fingers' measured shares of a maximal power grip's force on
+    /// cylinders (hand H2f), from which the grip law's steering on the
+    /// handle is interpolated.
+    pub grip_shares: GripSharesSpec,
     pub tendons: Vec<HandTendonSpec>,
     pub intrinsics: Vec<IntrinsicSpec>,
     pub passive: Vec<PassiveSpec>,
@@ -142,22 +146,80 @@ pub struct GripFingerSpec {
     pub dip_deg: Vec<[f64; 2]>,
 }
 
-/// The measured means interpolated to a handle `diameter_mm` across:
-/// linearly in the diameter between the two measured cylinders that
-/// bracket it (derived).
-fn grip_posture(spec: &GripPostureSpec, diameter_mm: f64) -> Result<Vec<GripFinger>, BuildError> {
-    let d = &spec.diameters_mm;
+/// `[hand.grip_shares]`: each finger's measured share of the four fingers'
+/// summed normal force in a maximal power grip on cylinders of several
+/// diameters (hand H2f).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GripSharesSpec {
+    pub source: String,
+    /// The subjects and the method (the data policy's metadata).
+    pub subjects: String,
+    /// The cylinders' diameters, rising.
+    pub diameters_mm: Vec<f64>,
+    /// Per finger: its share at each diameter, per cent.
+    pub fingers: BTreeMap<String, Vec<f64>>,
+    pub note: String,
+}
+
+/// Where `diameter_mm` lies between the two of `d` (rising) that bracket
+/// it: the lower one's index and the fraction of the way to the next.
+fn bracket(d: &[f64], diameter_mm: f64, what: &str) -> Result<(usize, f64), BuildError> {
     let upper = d
         .iter()
         .position(|&x| x >= diameter_mm)
         .filter(|&k| k > 0)
         .ok_or_else(|| {
             hand_error(format!(
-                "the grip posture's cylinders do not bracket the handle's {diameter_mm} mm"
+                "the {what}'s cylinders do not bracket the handle's {diameter_mm} mm"
             ))
         })?;
-    let (low, high) = (upper - 1, upper);
-    let t = (diameter_mm - d[low]) / (d[high] - d[low]);
+    Ok((
+        upper - 1,
+        (diameter_mm - d[upper - 1]) / (d[upper] - d[upper - 1]),
+    ))
+}
+
+/// The measured shares interpolated to a handle `diameter_mm` across,
+/// linearly in the diameter between the two measured cylinders that
+/// bracket it, and normalised to sum to 1 (derived), written into
+/// `fingers`.
+fn grip_shares(
+    spec: &GripSharesSpec,
+    diameter_mm: f64,
+    fingers: &mut [GripFinger],
+) -> Result<(), BuildError> {
+    let d = &spec.diameters_mm;
+    let (low, t) = bracket(d, diameter_mm, "grip shares")?;
+    if spec.fingers.values().any(|v| v.len() != d.len()) {
+        return Err(hand_error("a grip share row has the wrong length"));
+    }
+    let at = |values: &[f64]| values[low] + t * (values[low + 1] - values[low]);
+    let mut shares = Vec::new();
+    for finger in fingers.iter() {
+        let found = spec
+            .fingers
+            .get(&finger.finger)
+            .ok_or_else(|| hand_error(format!("no grip share for the {} finger", finger.finger)))?;
+        shares.push(at(found));
+    }
+    let total: f64 = shares.iter().sum();
+    if total <= 0.0 {
+        return Err(hand_error("the grip shares sum to nothing"));
+    }
+    for (finger, share) in fingers.iter_mut().zip(shares) {
+        finger.share = Some(round(share / total));
+    }
+    Ok(())
+}
+
+/// The measured means interpolated to a handle `diameter_mm` across:
+/// linearly in the diameter between the two measured cylinders that
+/// bracket it (derived).
+fn grip_posture(spec: &GripPostureSpec, diameter_mm: f64) -> Result<Vec<GripFinger>, BuildError> {
+    let d = &spec.diameters_mm;
+    let (low, t) = bracket(d, diameter_mm, "grip posture")?;
+    let high = low + 1;
     let at = |values: &[[f64; 2]]| -> Result<f64, BuildError> {
         if values.len() != d.len() {
             return Err(hand_error("a grip posture row has the wrong length"));
@@ -177,6 +239,7 @@ fn grip_posture(spec: &GripPostureSpec, diameter_mm: f64) -> Result<Vec<GripFing
             mcp_flexion: at(&found.mcp_deg)?,
             pip_flexion: at(&found.pip_deg)?,
             dip_flexion: at(&found.dip_deg)?,
+            share: None,
         });
     }
     Ok(out)
@@ -1960,7 +2023,9 @@ pub fn build(
         * 2.0
         / MM;
     let grip = &hand.grip_posture;
-    let grip_fingers = grip_posture(grip, handle_diameter_mm)?;
+    let mut grip_fingers = grip_posture(grip, handle_diameter_mm)?;
+    let shares = &hand.grip_shares;
+    grip_shares(shares, handle_diameter_mm, &mut grip_fingers)?;
     notes.push(format!(
         "Hand (H2c): the grip posture on the {:.0} mm handle, interpolated from {} ({}): {}.",
         handle_diameter_mm,
@@ -1974,6 +2039,21 @@ pub fn build(
                 f.mcp_flexion.to_degrees(),
                 f.pip_flexion.to_degrees(),
                 f.dip_flexion.to_degrees()
+            ))
+            .collect::<Vec<_>>()
+            .join("; ")
+    ));
+    notes.push(format!(
+        "Hand (H2f): the fingers' shares of the grip on the {:.0} mm handle, interpolated from {} ({}): {}.",
+        handle_diameter_mm,
+        shares.source,
+        shares.subjects,
+        grip_fingers
+            .iter()
+            .map(|f| format!(
+                "{} {:.1} per cent",
+                f.finger,
+                f.share.unwrap_or(f64::NAN) * 100.0
             ))
             .collect::<Vec<_>>()
             .join("; ")
@@ -1997,6 +2077,12 @@ pub fn build(
                 kind: "derived".into(),
                 source: grip.source.clone(),
                 note: format!("{} Subjects: {}.", grip.note, grip.subjects),
+            },
+            Provenance {
+                of: "grip_shares".into(),
+                kind: "derived".into(),
+                source: shares.source.clone(),
+                note: format!("{} Subjects: {}.", shares.note, shares.subjects),
             },
             Provenance {
                 of: "handle_pad".into(),
