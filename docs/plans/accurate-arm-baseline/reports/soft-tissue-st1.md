@@ -13,7 +13,20 @@ Soft-tissue lane, round ST1, 2026-11-28. Base `feature/accurate-arm-baseline` at
 
 ## Summary
 
-PENDING
+| Item | Outcome |
+|---|---|
+| Constants | **Re-derived and kept** (derived): k_t 2 × 10⁶ Pa/m (the four estimates' geometric mean 2.7 × 10⁶, lowered for the two upper bounds; the two that are not bounds give 2.5 × 10⁶), τ_max 300 Pa (three routes' centres 329 Pa). **The code still had R13c's 10⁶; now 2 × 10⁶.** `yoshitake2018`: abstract only (full text refused to tools), direction of coupling, no numbers; registered |
+| Law | **A tether** (`InterfaceLaw::Tethered`): R14i's saturating shear with the pair's contact as the normal, not R25a's tied normal, which fails on the atlas's rest gaps (judgement, section 2.1). Tested against the tied-normal law on F0's blocks: 0.4 % apart |
+| Pairs | 11 tethered pairs of the nine bodies (biceps heads, biceps on brachialis, brachioradialis on brachialis and ECRL, pronator teres, the triceps heads); 3 pairs across the septa and the fleshy origins as they were (bound); the subtendinous and bicipitoradial bursae as frictionless contact on their bones (no arm bursa friction is measured; synovium 0.042, tendon in pulley 0.016) |
+| Curl, pre-merge, 30 W (A on / B off) | **MET both:** 0.15° / 0.06° off, stray 1.19° / 1.11°, contact 0.40 / 0.48 / 0.37 mm against 0.40 / 0.40 / 0.40; **cost ×1.04–1.12 in counts (×1.08 iterations)**, ×1.13 step time: inside R25a's ×1.0–1.5 |
+| Curl, merged, 45 W (C on) | **MET**, 0.07° off, stray 0.96°, contact under 0.4 mm; re-recorded. The off run (D) stopped at 0.74 s for the owner: to there the filler took 0.89 of its iterations |
+| T-I2 | passive moment −4.7 (20°) and −10.7 mN·m (50°): within R14f's 12 mN·m bound |
+| T-I1 | the volume's filler 0.052 against the nine donors' 0.048 (+0.2 SD): passes; the atlas bodies' void 0.13 (+4.3 SD) |
+| T-I3 | sleeve over biceps 30.7–33.8 mmHg (A) in 30–49; on the merged base the short head reads 22.7 |
+| Biceps–brachialis slip (no measurement exists) | tethered points 17.2 mm mean; bellies' shortening differs by 22.8 mm; anatomy's demand 25.1 mm (Murray's moment arms); the face's pull 0.29 N, saturated |
+| T-B1 | **fails in near-extension:** the tendon lies 4–7.5 mm off the olecranon tip at 20–45° (atlas geometry), on it from about 65° |
+| Default | **On** (`BodySettings::filler`): the curl met with its checks, T-I2 and T-I3 hold |
+| Checks | workspace 1,409 passed, 34 failed (1 this round's: the sliding-strips lab's chapter number); clippy, builder checks, sources, book, labcheck pass. After the last merge: not run |
 
 ## 1. The constants, re-derived
 
@@ -116,7 +129,7 @@ Counts of the two 2° halves to 50° (each with its build, first balance and the
 
 ### 4.2 Where the filler acts
 
-Of the 214 cm² the nine bodies share in the atlas (R22b's rule), **40.1 cm²** lies within the 2 mm reach at the first balance and is tethered (1,198 points): the rest of the atlas's faces are more than 2 mm apart once the bodies are relaxed and kept apart. Pronator teres on brachialis and the medial on the lateral head of triceps get no points at all; the short head of biceps on the long head gets 0.6 of 47.2 cm² (most of their face lies where the short head is tied into the long head, or apart). **The volume's gap-free shared surfaces would give the filler its whole area** (R25a's own condition; `tissue-volume.json` carries the laws).
+Of the 214 cm² the nine bodies share in the atlas (R22b's rule), **40.1 cm²** lies within the 2 mm reach at the first balance and is tethered (1,198 points): the rest of the atlas's faces are more than 2 mm apart once the bodies are relaxed and kept apart. Pronator teres on brachialis and the medial on the lateral head of triceps get no points at all; the short head of biceps on the long head gets 0.6 of 47.2 cm² (most of their face lies where the short head is tied into the long head, or apart). **The volume's gap-free shared surfaces would bring most of the shared faces within reach** (R25a's own condition; `tissue-volume.json` carries the laws).
 
 ### 4.3 The olecranon tip (T-B1)
 
@@ -150,7 +163,7 @@ At 20° only one or no vertex of each head lies within 10 mm of the tip (the ins
 
 **Readings.**
 - **The filler costs ×1.04–1.12 in counts** (×1.08 in iterations and assemblies) and ×1.13 in step time at equal power and similar load: inside R25a's ×1.0–1.5.
-- **The claim and the checks barely move:** end 0.15° against 0.06°, stray 1.19 against 1.11°, the model-error estimate −15.24 against −15.10 N·m, the deepest contact between paired muscles 0.48 against 0.40 mm (limit 1 mm), the skeleton's energy closing to 0.0000 J in both. The tissue's moment is the line muscles' 27 % in both.
+- **The claim and the checks barely move:** end 0.15° against 0.06°, stray 1.19 against 1.11°, the model-error estimate −15.24 against −15.10 N·m, the deepest contact between paired muscles 0.48 against 0.40 mm (limit 1 mm), the skeleton's energy closing to 0.0000 J in both. The tissue's moment is 27–28 % of the line muscles' in both.
 - **The default after tissue round 19 is better on this base than it was** (B against round 19's B: stray 1.11 against 1.75°, paired contact 0.40 against 1.00 mm, model-error −15.1 against −20.3 N·m): the merges between (hand H2b and the rest) changed it, not this round.
 - **The tethers' work is small:** their net pull is 0.1–0.3 N per pair (table below), saturated within the first half-millimetre; the active fibres delivered 12.675 J against 12.630 J.
 
@@ -172,15 +185,54 @@ The tethers over the curl (run A; slip since the curl's start at 20°):
 
 The "largest gap change" (up to 2.3 mm) is how far a tethered point's distance to its neighbour moved from its first-balance value: with contact as the normal, the surfaces may part where the tied normal would hold them. R14f puts the real loose layers at 0.1–0.5 mm; whether parting by 2 mm is real or the atlas's geometry is not settled here **(judgement: the latter, as T-I1 and T-B1 show the atlas bodies' spacing is not the arm's)**.
 
-PENDING-MERGED-CURL
+### 5.1 On the merged base (after the 45 W change)
 
-## 6. Checks
+After merging `feature/accurate-arm-baseline` at `c263d35b` (R26a's forearm fibre lengths, which change ECRL's body; vessels round 4; the hand rounds), the default curl was run again with the filler on (**C**, 11:20–13:30 MST, **45 W**, load 19–32) and re-recorded; a filler-off run on the same base (**D**, 45 W, load 29–32) was **stopped at t 0.74 s** when the owner asked for the machine back.
 
-PENDING
+| | C. Filler on, merged | D. Filler off, merged (to 0.74 s) |
+|---|---|---|
+| Claim | **MET**, peak 110.2°, **0.07°** off (0.029 rad/s) | — (stopped) |
+| Stray: lead-in; from the move's start | 1.27°; **0.96°** | to 0.74 s: within 0.6° of C at every printed time |
+| End: wanted; model-error; tissue; line muscles | 6.75; −15.04; 5.75; 20.61 N·m | — |
+| Into bone; paired; overlap | 0.40; 0.40; 0.35 mm | — |
+| Skeleton energy unaccounted | −0.0000 J | — |
+| Contact updates in place | **+57.71 J** (A: +4.44 J) | — |
+| Counts over the whole curl: searches; iterations; assemblies; factorisations; line-search trials | 759; 13,719; 14,478; 29,136; 40,771 (27.3 a solve over 345 solves) | — |
+| Newton iterations to t 0.74 s (the printed per-step counts summed) | **2,785** | **3,123** |
+| Steps; whole run (45 W) | 7,045 s (20.7 s a step); 7,766 s | — |
+| Sleeve pressure at the end over biceps long, short, brachialis | 44.2, 22.7, 34.5 mmHg | — |
+| Tethers | 1,193 points over 40.0 cm²; biceps long on brachialis 270 points, 16.9 cm², mean slip 17.3 mm (largest point 29.8 mm), 0.49 N; the bellies' shortening 53.2 and 29.3 mm, difference 23.9 mm | — |
 
-## 7. For the owner
+**Readings.**
+- **The merged base costs more than the pre-merge one with the filler on** (13,719 against 11,063 iterations, 40,771 against 23,362 line-search trials, +57.7 J of contact updates against +4.4 J), **but not because of the filler:** to t 0.74 s the filler-off run on the same base took 3,123 iterations against the filler-on run's 2,785 (0.89). The merge's other changes (ECRL's new fibre length and force, R26a) are the likely cause **(judgement; not separated)**. Tissue round 20 is diagnosing the default curl's cost.
+- The claim and checks hold on the merged base: 0.07° off, stray 0.96°, contact under 0.4 mm. The sleeve over the short head of biceps fell to 22.7 mmHg (below 30–49), over the long head 44.2 (inside); T-I3 holds over the long head only on this base.
+- Which pairs are within reach changes with the first balance: on the merged base the lateral head of triceps gets no points on the long head (8.2 cm² before) and the short head of biceps 2.5 cm² on the long head (0.6 before).
 
-PENDING
+## 6. What remains, and how to resume
+
+- **Not finished (the owner needed the machine):** run D, the filler-off curl on the merged base, to the end (`TISSUE_FILLER=off TISSUE_RECORDING_OUT=<scratch> cargo measure -p biomech_arm --test tissue_lift -- --ignored --nocapture --exact measure_the_tissue_elbow_curling_a_two_kilogram_weight`), to give the merged base's like-for-like cost and pressures; the passive sweep's 80° and 110° (`TISSUE_SWEEP=80,110 TISSUE_SWEEP_STEP=2`, both halves, about 3 h at load 30); T-B1 on recording C (`TISSUE_RECORDING=elbow-curl.kenrun`, the committed file, about a minute).
+- **The workspace tests after the last merge were not run** (the lead's wind-down). The run after the first merge is section 7's.
+- **Next build:** the filler on the volume's gap-free shared surfaces (`surfaces=volume`; `tissue-volume.json` carries the laws), where the tied normal of R25a's design (`sliding_loose`) can be tried against the tether; then ST2 (the fat pads, which should also close the tendon's gap at the olecranon tip, T-B1).
+
+## 7. Checks
+
+- **Workspace tests** (measure profile, `--no-fail-fast`, after the first merge of `c263d35b`, before the 45 W runs C and D): **1,409 passed, 34 failed** (the lanes' base was about 35). By cause:
+  - **this round, one:** `biomech_labs` `interfaces.rs` `the_strips_reproduce_the_worked_example` ("A's end ahead of B's: expected 0.3001, read 0.2282"): the sliding-strips lab reads `LOOSE_TISSUE_SHEAR_STIFFNESS`, now 2 × 10⁶; the chapter's worked example (`interface-laws.md`) quotes the 10⁶ run. A chapter number to re-measure (book-pass item), not loosened.
+  - **not this round** (no pair law or shear constant reaches them): `tissue_muscles` `a_muscle_held_at_both_ends…` (triceps long alone, no pairs: body over line 1.008 against its 0.85–1.0 window; the merge's fibre lengths); `interfaces_remesh` `the_laboratory_reproduces_the_chapter` (2,320 triangles against 2,344, in the base list); `atlas_forearm` 4 (wrist strength ×3, fibre lengths), `atlas_shoulder` 1, `grasp` 2, `hand_h2` 2, `hand_h2_grip` 1, `real_elbow` 1, `arm` 1, `arm_catchup` 3, `arm_part` 10, `joints` 5 — the line model, hand and joint lanes' areas and chapter quotes, as their reports list.
+- **After the last merge: not run** (the lead's wind-down).
+- Unit and integration tests added, passing: `tissue_pair_laws.rs` `a_tethered_pair_keeps_its_contact_and_adds_the_loose_tissues_bounded_shear`; the two existing pair-law tests pass with the new k_t.
+- `cargo clippy -p biomech -p biomech_arm -p arm_builder --all-targets`: clean. rustfmt on every changed file (one pre-existing unformatted function in `arm_builder/src/tissue.rs`, `main_part`, left as it was).
+- `arm_builder --check` and `--volume --check`: pass (after the first merge; `tissue-volume.json` rebuilt then, as R26a's fibre lengths had not reached it).
+- `python3 tools/book/sources.py check`: 2,188 sources ok. `./book/build.sh`: built. `node tools/labcheck/labcheck.mjs`: 109 laboratories, 0 failed. `tools/research/st1/st1_checks.py`: 25 of 25.
+- **Timings:** runs A, B and the first sweep at 30 W; the second sweep spans the 45 W change; C and D at 45 W. Costs are compared by counts.
+
+## 8. For the owner
+
+1. **The filler is built as a tether, not R25a's tied normal.** On the atlas's surfaces the tied normal holds each point's rest gap after it has slid (round P10's failure); the tether keeps the contact and adds the loose tissue's bounded shear. On the volume's gap-free surfaces the tied normal can be tried; should it be, once the volume surfaces are the default?
+2. **Only 40 of the 214 cm² the nine bodies share in the atlas are tethered**, because the rest is more than 2 mm apart after the first balance. The atlas bodies leave 13 % of the subfascial section empty against the nine donors' 4.8 % (T-I1). The volume (5.2 %) is the geometry for which the filler is like for like.
+3. **The subtendinous bursa cannot be checked on these bodies:** the triceps tendon lies 4–7.5 mm off the olecranon tip at 20–45° (T-B1 fails in near-extension); it rests on the tip from about 65°. The bursa stays frictionless contact.
+4. **T-I2 as written ("under 1 %" of the passive moment)** is not well posed where the passive moment passes near zero (−6.1 % of 0.18 N·m at 50°); the test used is R14f's absolute bound (12 mN·m), which it meets (4.7–10.7 mN·m).
+5. The filler's cost: ×1.08 in iterations before the merge; on the merged base, fewer iterations with it than without to t 0.74 s. The merged base itself costs more (tissue round 20's question).
 
 ## Sources
 
