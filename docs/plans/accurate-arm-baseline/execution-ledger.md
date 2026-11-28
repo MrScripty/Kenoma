@@ -2386,3 +2386,54 @@ Same branch, from `2dd045a1`, merged forward (joint round 16). Report: `reports/
 - **For the owner:**
   - the interossei's capacity: cadaver PCSA (and fail `sars2018`), or the in vivo moment;
   - check the thumb CMC's sense against `crisco2015`'s frame before more thumb work.
+
+## 2026-11-28 — R26a: the forearm muscles' optimal fibre lengths from the sarcomere-normalised cadaver series
+
+Branch `worktree-agent-a84642c343e5be5da`, from 0522dfbc, merged forward to f532fc30 (H2d). Report: `reports/r26a-forearm-fibre-lengths.md`. Script: `tools/research/r26a/r26a_fibre_lengths.py` (98 of 98). One research helper.
+
+The lead's rule: keep the volume shares; take fibre lengths from measured, like-for-like (sarcomere-normalised) data, the mean of the measured distribution.
+
+- **`holzbaur2007vol`'s PCSA is not a target.** It divides by an MRI muscle length times a cadaver ratio, an estimate of fibre length, not an optimal fibre length (Methods p. 744, Discussion p. 746). Its implied FDS 12.4 and FDP 10.9 cm are longer than every measured series.
+- **Pooled** over Lieber 1990 and 1992 (via `holzbaur2005`'s renormalisation; tables still closed), `murray2000`, `liu2014`, `abrams2005` (new), `ward2006` and the two single donors, each rescaled to 2.7 µm and weighted by specimens.
+- **Applied** where a second multi-specimen series joins Lieber's (cm):
+
+  | Muscle | Before | After |
+  |---|---|---|
+  | FCR | 6.3 | 5.74 |
+  | FDS | 7.55 | 8.45 |
+  | FDP | 7.86 | 8.44 |
+  | ECRL | 8.1 (one Murray specimen) | 8.93 |
+  | ECRB | 5.9 | 6.05 |
+  | ECU | 4.1 (in vivo pool) | 4.57 |
+  | EPL | 5.4 | 5.26 |
+
+- **Kept:**
+  - FCU (5.13, the same at 1 mm);
+  - PL, PQ, FPL, ED, EDM and EI (only the two elderly single donors join Lieber's; the full pool also overstretches EI in the grasp);
+  - APL, EPB, anconeus and supinator (no normalised multi-specimen series).
+- **Tendon slack lengths:** re-derived by the builder from the unchanged operating rules, as for the elbow set (2–10 mm).
+- **ECRL's tissue body** follows (216.3 N). The 2 kg tissue curl is the lead's to re-run.
+- **Moved:**
+  - T-F2 palmar 42.8 → 38.8 N (+3.6 → +2.7 SD); T-F1 unchanged;
+  - wrist flexion +2.1 → +1.9 SD, and flexion at 40° now passes; ulnar deviation −1.0 → −1.2 SD;
+  - grip 444 → 412 N; the grasp's 4.00 → 3.94 N per newton, still failing;
+  - the fibre range fails on FCR and PL (ECRL passes);
+  - Garland's moment arms, `strength_refit` and the line-model curl are unchanged.
+- **Re-pinned** (model quotes, comments kept):
+  - `atlas_forearm`'s derived list and `grasp.rs`'s FDP:FDS window (2.30);
+  - `atlas_shoulder`'s two held-kilogram runs;
+  - the slack-length reckoning run, which now reaches its end 12.5° off instead of running away;
+  - `arm_catchup`'s grasp and grip quotes, with `arm/grasp.md` and the anatomy chapter's nine rows.
+- **Registry and register:**
+  - new: `abrams2005`; the Liu 2014 and Abrams 2005 tables and their subject records;
+  - notes on `lieber1990`, `lieber1992`, `jacobson1992`, `ward2006`, `liu2014` and `holzbaur2007vol`;
+  - the finding `forearm-fibre-length-series`; `ecu-fibre-length` superseded; `gaps.toml` updated;
+  - data requests: the Lieber 1990 and 1992 and Jacobson 1992 tables.
+- **Checks:**
+  - workspace (release, `--no-fail-fast`): 1,389 passed, 38 failed, 110 ignored before the re-pins. 33 are the base's; 5 were this round's model quotes, re-pinned, and their binaries re-run;
+  - clippy clean; `arm_builder --check` ok; `sources.py check` ok; book built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From R26a".
+- **For the lead:**
+  - confirm the applying rule;
+  - ECRB 5.90 → 6.05 cm (tissue round 20);
+  - pronator teres (elbow set) is again one Murray specimen against three normalised series about a quarter longer.
