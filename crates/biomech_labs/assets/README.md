@@ -2,14 +2,15 @@
 
 ## `bones/`: arm bones from the BodyParts3D atlas
 
-Three bone surfaces drawn by the skeleton laboratories. They are compiled into
-the laboratories with `include_str!`.
+Two bone surfaces drawn by the skeleton laboratories. They are compiled into
+the laboratories with `include_str!`. The ulna is not here: since joint round 14
+every laboratory draws the ulna the model uses, the builder's corrected surface
+`models/arm/bones/ulna.obj` (`biomech_arm::bone_surfaces`), not the atlas's.
 
 | File | Atlas element | Bone | Triangles | How it was made |
 |---|---|---|---|---|
 | `bones/humerus.obj` | FJ3368 (FMA23130) | right humerus | 2,000 | welded and reduced from 3,784 triangles |
 | `bones/radius.obj` | FJ3349 (FMA23464) | right radius | 672 | byte-for-byte copy |
-| `bones/ulna.obj` | FJ3391 (FMA23467) | right ulna | 834 | byte-for-byte copy |
 
 **Attribution.** BodyParts3D, © The Database Center for Life Science licensed
 under CC Attribution 4.0 International.
@@ -21,7 +22,7 @@ BodyParts3D: 3D structure database for anatomical concepts. *Nucleic Acids
 Research* 37 (2009), D782–D785. DOI 10.1093/nar/gkn613 (source id
 `bodyparts3d-2009`).
 
-The two copied files still carry the atlas's original header comment, which
+The copied radius still carries the atlas's original header comment, which
 names the earlier CC BY-SA 2.1 Japan licence. The archive's current licence is
 CC BY 4.0; `models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md` records both
 facts and is the provenance record for the source files.
@@ -36,7 +37,6 @@ edge collapse. Its enclosed volume changed from 154.5 cm³ to 155.2 cm³.
 |---|---|
 | `FJ3368.obj` | `85f5445a11ecb029b027db0b9b34933982836d442b19ff531d1ca35a3bc3a237` |
 | `FJ3349.obj` | `0f824e639b13ea02959734a0d9bd8d7ca67d0b51f531a138d769e1d3b22e0c98` |
-| `FJ3391.obj` | `0aad73148e036c980ab24dfa675fcc1f109e5c60d82c12f3696420cf93cb4a98` |
 
 **Files here**, SHA-256:
 
@@ -44,7 +44,6 @@ edge collapse. Its enclosed volume changed from 154.5 cm³ to 155.2 cm³.
 |---|---|
 | `bones/humerus.obj` | `f1c59ece0cc0a4fb6ff659bfc3f915cd93abc2fbb34851e62526cde6378d6e6d` |
 | `bones/radius.obj` | `0f824e639b13ea02959734a0d9bd8d7ca67d0b51f531a138d769e1d3b22e0c98` |
-| `bones/ulna.obj` | `0aad73148e036c980ab24dfa675fcc1f109e5c60d82c12f3696420cf93cb4a98` |
 
 **Units and axes.** The files keep the atlas's own: millimetres, with x toward
 the body's left, y toward its back and z up. The laboratories convert to metres
@@ -54,8 +53,9 @@ with x forward, y up and z toward the body's right when they load the files
 ## `arm/`: the other bones of the arm model
 
 The whole-arm laboratories draw every surface that the arm model lists for its
-bodies (`models/arm/arm.json`, `bodies[].meshes`). The humerus, radius and ulna
-are the three files of `bones/` above. The other 29 are here, one file per
+bodies (`models/arm/arm.json`, `bodies[].meshes`). The humerus and radius
+are the two files of `bones/` above; the ulna is the model's
+(`models/arm/bones/ulna.obj`). The other 29 are here, one file per
 atlas element, named by its atlas file id: the right clavicle and scapula
 (drawn with the fixed thorax) and the 27 bones of the right hand (8 carpals,
 5 metacarpals and 14 phalanges). They are compiled into the laboratories with

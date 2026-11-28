@@ -1830,14 +1830,33 @@ On `worktree-agent-a0e93171444e27ba8` (base `296b0534`, joint round 12 merged; `
 - **Book items:** `book-pass-numbers.md`, "From joint round 13".
 - **For the owner:** reshape the atlas ulna's head from the CT heads; draw the shortened ulna (the labs still draw it as drawn); the distal joint's laxity; T4h's rig.
 
+## 2026-11-19 — Joint round 14 (lane J): the drawn ulna, the ulnar head's shape, the distal radio-ulnar joint's laxity
+
+On `worktree-agent-a8e0e177a7caea80f` (base `31e0a0fe`, joint round 13 merged). Report: `reports/joint-round14.md`. One helper agent did the DRUJ laxity literature.
+
+- **Fixed: the drawing matches the model.** The builder writes the corrected ulna (`models/arm/bones/ulna.obj`, `UlnaLength::obj`; held by `--check`). The labs (whole-arm, skeleton, elbow, bone bending), the desktop's bone fallback and bone strain read it through `biomech_arm::bone_surfaces`. The labs' atlas copy is deleted. A test checks the tissue definition's ulna against the drawn file vertex for vertex.
+- **Not reshaped: the ulnar head.** Read like for like along each radius's own shaft (`tools/research/jr14/ulnar_head_shape.py`), the atlas's central dome lies 2.11 mm below its styloid tip, against 0.87–2.37 mm in the three CT heads (mean 1.71). Joint round 13's 0.00 was read along the forearm axis. The variance rule reads the styloid in all four bones. Variance +1.08 mm and 17 of 17 carpal spaces, unchanged; the residual goes with the lunate's place.
+- **Built: DRUJ laxity** (`druj_laxity.rs`, `ForearmPaths::PIVOTED_LAX`, `FOREARM_PATHS=druj|pin|pivoted-lax`). The pivot slides on the ulna at 4.38 / 5.62 / 5.68 N/mm dorsal–palmar in neutral, supination and pronation (`orbay2021`), 17.7 N/mm across (`lamas2023`). It is freed in the rigs that keep the DRUJ. **Seated default.**
+  - T4h 72.2 → 70.83 % (FAIL by 0.03, known disagreement), T6h 8 → 10 of 12, Markolf neutral 77.7 → 75.8 % (pass);
+  - T4k 51.4 %, T1 16.7°, Biewener 1.50 / 0.70 / 1.61, Roth, Solitro, T5m 1.24 mm: unchanged, pass;
+  - elbow suites: the same failing functions as joint round 13.
+- **Checks:**
+  - workspace 22 failing after two bone-strain tests were pointed back at R18f's atlas inputs: the base's 21 and 1 chapter number (the bone-bending lab, 771.6 against 767 µε);
+  - elbow suites: the same failing functions as joint round 13;
+  - clippy clean;
+  - book built;
+  - labcheck: 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 14".
+- **For the owner:** a joint re-seat of the carpus and ulna against the CT lunate–ulna relation; an intact across-joint DRUJ stiffness and the DRUJ toe region; T4h's rig.
+
 ## 2026-11-19 — Tissue round 18 (lane T): the triceps test converged, the fascia as membranes, vessels displacing muscles, the volume curl diagnosed
 
-On `worktree-agent-a308e406af56b7cdf` (base `556b43eb`, merged up to `31e0a0fe`; the helper's `worktree-agent-ab6c80d00176af8b7` merged). Reports: `reports/tissue-round18.md`, `reports/tissue-round18-volume.md`.
+On `worktree-agent-a308e406af56b7cdf` (base `556b43eb`, merged up to `300a4d70`; the helper's `worktree-agent-ab6c80d00176af8b7` merged). Reports: `reports/tissue-round18.md`, `reports/tissue-round18-volume.md`.
 
 - **Triceps test:** `a_muscle_held_at_both_ends…` runs on 5 mm cubes and passes (0.873, 0.944; limits unchanged). Convergence over 8/7/6/5/4 mm: 0.850/0.885/0.877/0.873/0.885 and 0.924/0.958/0.951/0.944/0.945; 8 mm's discretisation error −0.028 and −0.023.
 - **Solver (toggle-free unless used):** `biomech::tissue::membrane_body` (membranes on nodes of their own, built stretched), `CoupledTissue::add_membrane`, `add_slide`, `slide_tractions`; `InterfaceLaw::Touching` (frictionless contact that may lift off). Test `tissue_membrane_body.rs`: Laplace within 0.9 %, frictionless slip 0.088 mm, bonded 0.0009 mm (the first pass mark, five times the bonded motion, failed at 4.6 and was replaced by the slip, reported).
 - **Anatomy (`biomech_arm::tissue_fascia`, `TISSUE_FASCIA`):** brachial sleeve, septa, forearm fascia, lacertus. 2 kg curls: sleeve with the tied normal stopped after its first balance (it pulled the muscles outward); **sleeve MET** (0.08°, stray 1.03°, −14.59 N·m, 14,026 its); **sleeve and septa MET** (0.06°, stray 1.14°, −14.86 N·m, 11,957 its); **forearm fascia and lacertus met by claim only** (stray 2.95°, −35.03 N·m, brachialis at 1.000): not adopted; one forearm run stopped when the lacertus was found unbuilt. Unpaired overlap biceps short in triceps medial 4.5–5.3 mm with the sleeve (0.68 mm before).
-- **Default:** the sleeve and septa (`DEFAULT_PARTS`), whole arm only; `TISSUE_FASCIA=none` restores the old bodies. Re-recorded on the merged base: see the report, section 8.
+- **Default:** the sleeve and septa (`DEFAULT_PARTS`), whole arm only; `TISSUE_FASCIA=none` restores the old bodies. **Re-recorded on the merged base** (`31e0a0fe`; `300a4d70` changes no tissue input): MET, 110.2°, 0.12° off, stray 1.28° lead-in / 1.03° moving, model-error −13.64 N·m, tissue 5.80 against 19.13 N·m, brachialis 0.521, 12,261 iterations (18.5 a solve), 0.68 mm into bone, 0.40 mm between pairs, unpaired overlap 4.45 mm (biceps short in triceps medial), contact updates and re-pairings +32.1 J in place; steps 2,578 s, run 2,825 s; `models/arm/recordings/elbow-curl.kenrun`.
 - **Not built:** the articularis cubiti's capsule ties (no capsule surface; research says the tie carries little).
 - **Volume (helper):** vessels displace atlas muscle (`[gap.displace] bundles = "vessels"`, on; 12.88 cm³; budget holds). Volume curl diagnosed: the volume's brachialis body (pull 0.18 of its line at 80°) and the biceps–brachialis contact; not retried.
 - **`bae2021` registered** (read in full; CC BY-NC 4.0).

@@ -1225,12 +1225,29 @@ These apply on top of the items "From joint round 12".
   - `joints/real-elbow.md` (`flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`): eleven muscles, not twelve, keep their moment arm within 2.0 mm of the hinged arm's at every angle; brachialis is 2.01 mm off at 20°.
   - The real elbow's curl (`real_elbow.rs`, re-pinned here): the hinged arm's fibre work 8.611 J and 884 steps, the real elbow's 1,988 steps, 61 N on the radius at the peak. The whole arm with stretching tendons (`atlas_shoulder.rs`, re-pinned): 9.34 and 8.47 J.
 
+## From joint round 14 (the drawn ulna, the ulnar head's shape, the distal radio-ulnar joint's laxity; `reports/joint-round14.md`)
+
+These apply on top of the items "From joint round 13".
+
+- **The wrist (joint round 13's ulnar-variance sentences).**
+  - Replace "its dome reaches its styloid's level, where in living wrists the styloid stands 1.3–2.9 mm beyond it" with: read in the radius's own frame, the atlas's ulnar head has the shape of the CT heads (its dome 2.1 mm below its styloid, against 0.9–2.4 mm). The excess is in where the ulna's end lies, not in its shape.
+  - Keep "+1.1 mm" and the lunate-to-ulna limit. Add: what stops the full correction is the lunate's place against the ulnar head, 2–4 mm further from it than in the three wrists.
+  - The teaching point "compare like with like" gains a second example: joint round 13's dome reading itself mixed the two frames.
+- **Every picture of the ulna** (the skeleton, joints, arm and bone-bending chapters): the bone drawn is now the model's shortened ulna, not the atlas file. A caption that says the bones are "the atlas's surfaces" should say that the ulna is corrected from the atlas (`models/arm/bones/ulna.obj`).
+- **`joints/real-elbow.md`, the radius's pivot.**
+  - "The radius tilts on the distal radio-ulnar joint" gains: the joint is not a pin. The radius may shift a few millimetres on the ulna there: dorsally and palmarly at 4.4 N/mm in neutral and about 5.7 N/mm towards either end of rotation (cadaver measurements), and across the joint at 17.7 N/mm.
+  - Smithson's hand-loaded rig: **70.8 %** (was 72.2 %), at the band's top and still a known disagreement; T6h **10 of 12** (was 8).
+  - Markolf's rig with the forearm held in neutral: **75.8 %** (73–77, now inside; was 77.7 %).
+  - Kahmann's potted rig: **51.4 %** (was 51.3 %). Biewener, Roth and Solitro are unchanged.
+- **Glossary** (check `glossary/joints.md` first): **laxity**: how far a joint moves under a small load before its ligaments hold it, given as translation (mm) at a stated force or as stiffness (N/mm).
+- **Chapter numbers this round moves** (the labs' tests that fail on this round and pass on the base; re-measure and update with the chapters):
+  - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`): the lab now bends the model's ulna. The forearm's largest shaft strain is 771.6 µε (quoted 767); the hand moves 8.55 mm, the forearm turns 1.42°. Re-measure the soft and stiff wall sets with it.
 
 ## From tissue round 18 (the fascia's sleeve and septa as membranes; the triceps test at 5 mm; `reports/tissue-round18.md`)
 
-The tissue curl now carries the brachial fascia as a membrane sleeve that the muscles slide in, joined to the humerus by the medial and lateral septa (the default). The recording is re-made on the merged base. Re-measure every number from the run; this round's are in the report, section 3 and its section 8.
+The tissue curl now carries the brachial fascia as a membrane sleeve that the muscles slide in, joined to the humerus by the medial and lateral septa (the default). The recording is re-made on the merged base. Re-measure every number from the run; this round's are in the report, section 3.
 
-- **`book/src/solving/inertia.md`:106, `solving/line-and-tissue.md`:47, `arm/whole-arm-3d.md`:72 and :121, `arm/limits.md`:54** (the 2 kg tissue curl): the met/off/stray figures, the tissue's and the line muscles' moments at the end, the model-error estimate, the iterations and the energy lines all move (on this round's base, with the sleeve and septa: 0.06° off, stray 1.31° in the lead-in and 1.14° once moving, tissue 5.71 against 20.43 N·m, model-error −14.86 N·m, 11,957 iterations; the merged base's run in section 8 replaces them).
+- **`book/src/solving/inertia.md`:106, `solving/line-and-tissue.md`:47, `arm/whole-arm-3d.md`:72 and :121, `arm/limits.md`:54** (the 2 kg tissue curl): the met/off/stray figures, the tissue's and the line muscles' moments at the end, the model-error estimate, the iterations and the energy lines all move (on this round's base, with the sleeve and septa: 0.06° off, stray 1.31° in the lead-in and 1.14° once moving, tissue 5.71 against 20.43 N·m, model-error −14.86 N·m, 11,957 iterations; the merged base's recorded run replaces them: MET, peak **110.2°**, **0.12°** off, stray **1.28°** in the lead-in and **1.03°** once moving, tissue **5.80** against **19.13 N·m**, model-error **−13.64 N·m**, **12,261** iterations (18.5 a solve), into bone 0.68 mm, between paired muscles 0.40 mm, fibres 12.50 J, on the skeleton 10.18 J (tissue) and 0.97 J (line muscles)).
 - **Where the tissue chapters say the arm has no fascia** (or that the fascia is "bonded to each muscle" or "not built"): the deep fascia of the arm is a sheet 0.60 mm thick in front and 0.80 mm behind, on nodes of its own, that the muscles press on and slide in without friction; the septa tie it to the humerus's supracondylar ridges. It is built stretched round the arm to hold the resting compartment pressure (8 mmHg), and at the end of the curl it presses on the flexors with 23–42 mmHg on average. The muscles slide up to 6 cm under it over the curl.
 - **`book/src/tissue/` chapter on sheets (membranes)**: a membrane can now be a body of its own (nodes, no bricks), not only a sheet embedded in a muscle's cubes; the new teaching point is that a sheet a body slides in must be able to lift off where the body falls away (a tied surface pulled the muscles outward where the sheet was laid inward of its own hull).
 - **Interfaces chapter (`book/src/interfaces/`)**: a fourth law beside bonded, tied and saturating: frictionless contact that may lift off (`Touching`).

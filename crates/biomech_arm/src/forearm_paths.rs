@@ -317,6 +317,12 @@ pub struct ForearmPaths {
     /// when the elbow has radial play (see [`crate::radial_play`] and
     /// `crate::real_elbow::PIVOT_TURNS`).
     pub pivot: bool,
+    /// The distal radio-ulnar joint's laxity (joint round 14): with
+    /// [`Self::pivot`], the pivot may translate dorsally-palmarly and across
+    /// the joint, held by the joint's measured spring
+    /// ([`crate::druj_laxity`]), instead of being a perfect pin. `None`
+    /// keeps the pin.
+    pub druj: Option<crate::druj_laxity::DrujLaxity>,
 }
 
 /// The proximal radio-ulnar joint's ring net of the forearm's fibres (joint
@@ -375,6 +381,7 @@ impl ForearmPaths {
             || self.seat_height != 0.0
             || self.seat_rotation != [0.0; 2]
             || self.pivot
+            || self.druj.is_some()
     }
 
     /// Every path off: the elbow as before joint round 9.
@@ -386,6 +393,7 @@ impl ForearmPaths {
         restraints: false,
         ring: None,
         pivot: false,
+        druj: None,
     };
 
     /// Every path on, with joint round 10's measured seat: the radius at the
@@ -405,6 +413,7 @@ impl ForearmPaths {
         restraints: false,
         ring: None,
         pivot: false,
+        druj: None,
     };
 
     /// [`Self::MEASURED`] with the radius's distal restraints (joint round 11).
@@ -431,6 +440,13 @@ impl ForearmPaths {
         pivot: true,
         ring: Some(RING_NET_PIVOT),
         ..Self::RESTRAINED
+    };
+
+    /// [`Self::PIVOTED`] with the distal radio-ulnar joint's measured laxity
+    /// in place of the pin (joint round 14, [`crate::druj_laxity::DRUJ_MEASURED`]).
+    pub const PIVOTED_LAX: Self = Self {
+        druj: Some(crate::druj_laxity::DRUJ_MEASURED),
+        ..Self::PIVOTED
     };
 }
 

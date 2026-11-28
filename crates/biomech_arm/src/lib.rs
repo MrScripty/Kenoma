@@ -10,6 +10,7 @@
 #![allow(clippy::indexing_slicing)]
 
 pub mod bone_strain;
+pub mod bone_surfaces;
 pub mod capsule;
 pub mod carpus;
 pub mod cartilage_layers;
@@ -17,6 +18,7 @@ pub mod definition;
 pub mod elbow_incongruity;
 pub mod elbow_layers;
 pub mod elbow_seating;
+pub mod druj_laxity;
 pub mod forearm_paths;
 pub mod girdle;
 pub mod grasp;

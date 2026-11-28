@@ -49,9 +49,17 @@ fn workspace() -> PathBuf {
 struct Texts;
 
 impl Texts {
-    /// The atlas files, each checked against the manifest's sha256.
+    /// The bones as the model has them (the atlas files, each checked
+    /// against the manifest's sha256, and the corrected ulna).
     fn read() -> Result<BoneTexts, Box<dyn Error>> {
         Ok(BoneTexts::read(&workspace())?)
+    }
+
+    /// The atlas files as drawn, R18f's inputs (joint round 14: the model's
+    /// ulna is corrected, so R18f's printed numbers are reproduced on the
+    /// atlas's own).
+    fn atlas() -> Result<BoneTexts, Box<dyn Error>> {
+        Ok(BoneTexts::read_atlas(&workspace())?)
     }
 }
 
@@ -85,7 +93,7 @@ fn alone(
 fn the_atlas_sections_match_r18f() -> TestResult {
     // r18f-bone-tissue.md section 1.3, the table of what the atlas gives,
     // and section 4.4 (torsion), as `r18f_bones.py` prints them.
-    let texts = Texts::read()?;
+    let texts = Texts::atlas()?;
     struct Printed {
         volume_cm3: f64,
         length_mm: f64,
@@ -256,7 +264,7 @@ fn the_two_kilogram_hold_matches_r18f_on_these_sections() -> TestResult {
     // cantilever from the elbow, side by side, M(x) = W (lever − x). The
     // moment-area integrals of `r18f_bones.py` (`bend`), on the sections
     // found here.
-    let texts = Texts::read()?;
+    let texts = Texts::atlas()?;
     let fractions = station_fractions(60);
     let humerus = alone(&texts.humerus, HUMERUS_FILE, 4.4e-3, &fractions)?;
     let ulna = alone(&texts.ulna, ULNA_FILE, 2.5e-3, &fractions)?;
