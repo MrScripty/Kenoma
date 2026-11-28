@@ -41,10 +41,12 @@ const FLEXORS: [&str; 4] = [
 #[test]
 #[ignore = "a measurement that takes several minutes per state"]
 fn measure_the_deep_veins_in_the_tissue_elbow() -> TestResult {
-    if common::solver::veins()? == biomech_arm::veins::Veins::Off {
-        println!("veins=off: the deep veins are not read");
-        return Ok(());
-    }
+    // the staging measurement: it reads the veins whatever `veins=` says
+    // (off by default until the coupling meets the measurements)
+    println!(
+        "veins setting in TISSUE_PATH: {:?}",
+        common::solver::veins()?
+    );
     let spacing: f64 = std::env::var("TISSUE_SPACING")
         .unwrap_or_else(|_| "0.008".into())
         .parse()?;
@@ -128,11 +130,37 @@ fn measure_the_deep_veins_in_the_tissue_elbow() -> TestResult {
             elbow.q.to_degrees(),
             started.elapsed().as_secs_f64()
         );
-        for (line, out) in summary(&veins, &states).iter().zip(&outside) {
+        for ((line, out), readings) in summary(&veins, &states)
+            .iter()
+            .zip(&outside)
+            .zip(&binding.readings)
+        {
             let lo = out.iter().copied().fold(f64::INFINITY, f64::min) / MMHG;
             let hi = out.iter().copied().fold(f64::NEG_INFINITY, f64::max) / MMHG;
             let mean = out.iter().sum::<f64>() / out.len().max(1) as f64 / MMHG;
-            println!("  {line}; outside {lo:.1} to {hi:.1} mmHg (mean {mean:.1})");
+            // the normal contact pressure the solver finds at the wall points
+            // (the larger of bone and muscle contact), for comparison
+            let contact: Vec<f64> = readings
+                .iter()
+                .filter_map(|r| match r {
+                    biomech_arm::veins::Reading::Wall { points, .. } => Some(
+                        points
+                            .iter()
+                            .map(|&(b, i)| {
+                                let c = &frame[b].channels;
+                                c[c.len() - 2][i].max(c[c.len() - 1][i])
+                            })
+                            .fold(0.0, f64::max),
+                    ),
+                    _ => None,
+                })
+                .collect();
+            let contact_max = contact.iter().copied().fold(0.0, f64::max) / MMHG;
+            let contact_mean = contact.iter().sum::<f64>() / contact.len().max(1) as f64 / MMHG;
+            println!(
+                "  {line}; outside {lo:.1} to {hi:.1} mmHg (mean {mean:.1}); wall contact \
+                 pressure mean {contact_mean:.1}, largest {contact_max:.1} mmHg"
+            );
         }
     }
     Ok(())

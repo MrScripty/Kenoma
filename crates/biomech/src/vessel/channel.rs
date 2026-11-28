@@ -221,7 +221,11 @@ mod tests {
         let channel = brachial()?;
         let n = channel.stations.len();
         let zero = vec![0.0; n];
-        let rest = channel.state(&law, &vec![VenousPressure::supine().at_depth(0.0); n], &zero)?;
+        let rest = channel.state(
+            &law,
+            &vec![VenousPressure::supine().at_depth(0.0); n],
+            &zero,
+        )?;
         assert!((rest.volume / rest.reference_volume - 1.0).abs() < 1e-12);
         let hanging = VenousPressure::upright().at_depth(hanging_elbow_depth());
         assert!(((hanging / MMHG) - 27.55).abs() < 0.01);
@@ -231,7 +235,11 @@ mod tests {
         assert!(squeezed.volume < 0.05 * rest.reference_volume);
         assert_eq!(squeezed.narrowed_below(0.1, &channel), 1.0);
         // raised: 20 cm above the heart, upright, the vein collapses
-        let raised = channel.state(&law, &vec![VenousPressure::upright().at_depth(-0.2); n], &zero)?;
+        let raised = channel.state(
+            &law,
+            &vec![VenousPressure::upright().at_depth(-0.2); n],
+            &zero,
+        )?;
         assert!(raised.volume < 0.1 * rest.reference_volume);
         assert!(channel.state(&law, &zero, &[0.0]).is_err());
         Ok(())
@@ -250,6 +258,13 @@ mod tests {
             let p = holding_pressure(&law, venous, share).unwrap_or(f64::NAN);
             assert!(p > venous && p < venous + 5.0 * MMHG, "{share}: {p}");
         }
-        assert!(Channel::new("bad", vec![Station { reference_area: 0.0, length: 1.0 }]).is_err());
+        assert!(Channel::new(
+            "bad",
+            vec![Station {
+                reference_area: 0.0,
+                length: 1.0
+            }]
+        )
+        .is_err());
     }
 }

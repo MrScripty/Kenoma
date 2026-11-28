@@ -44,9 +44,17 @@
 //! contraction pressures of tens of kPa. A run with the veins is the same,
 //! bit for bit, as one without.
 //!
-//! **Toggle.** `veins=channels` (the default once validated, as anatomy is
-//! not optional) or `veins=off`, in a list such as the measurements'
-//! `TISSUE_PATH` ([`Veins::from_items`]).
+//! **Toggle, and why it is off.** `veins=channels` or `veins=off` (the
+//! default), in a list such as the measurements' `TISSUE_PATH`
+//! ([`Veins::from_items`]). The coupling does not yet meet the
+//! measurements (vessels round 3, section 3): at rest the tissue's recovered
+//! pressure next to the veins spans about −2,300 to +240 mmHg on the 8 mm
+//! lattice (dominated by the near-incompressible pressure where tendons and
+//! aponeuroses pull), against a resting interstitial and intramuscular
+//! pressure of a few mmHg, so the veins it reads are not the living arm's.
+//! It becomes the default (anatomy is not optional) once the channel's
+//! walls are surfaces of the volume's bodies and their normal pressure is
+//! read instead (the report's section 4).
 
 use nalgebra::Vector3;
 use serde::Deserialize;
@@ -106,7 +114,9 @@ pub enum VeinError {
     Channel(#[from] ChannelError),
     #[error("the stress frame has {found} bodies for {expected}")]
     Frame { expected: usize, found: usize },
-    #[error("body {0}'s stress has no recorded lattice: record it with `StressRecorder::with_lattice`")]
+    #[error(
+        "body {0}'s stress has no recorded lattice: record it with `StressRecorder::with_lattice`"
+    )]
     NoLattice(usize),
     #[error("veins={0}: channels or off")]
     Setting(String),
@@ -180,8 +190,7 @@ impl VeinSet {
             .iter()
             .find(|l| l.bone == "humerus" && l.landmark == "humeral_head_centre")
             .ok_or_else(|| VeinError::Landmark("humerus humeral_head_centre".into()))?;
-        let heart_height =
-            atlas_mm_to_world(head.release4_mesh_m.map(|c| c * 1e3)).y;
+        let heart_height = atlas_mm_to_world(head.release4_mesh_m.map(|c| c * 1e3)).y;
         let mut veins = Vec::with_capacity(DEEP_VEINS.len());
         for (key, name) in DEEP_VEINS {
             let line = file
@@ -192,8 +201,16 @@ impl VeinSet {
             let stations = (0..n)
                 .map(|i| {
                     let s = &line.stations[i];
-                    let before = if i > 0 { line.stations[i - 1].s_mm } else { s.s_mm };
-                    let after = if i + 1 < n { line.stations[i + 1].s_mm } else { s.s_mm };
+                    let before = if i > 0 {
+                        line.stations[i - 1].s_mm
+                    } else {
+                        s.s_mm
+                    };
+                    let after = if i + 1 < n {
+                        line.stations[i + 1].s_mm
+                    } else {
+                        s.s_mm
+                    };
                     let r = 0.5e-3 * s.diameter_mm;
                     Station {
                         reference_area: std::f64::consts::PI * r * r,
@@ -209,7 +226,11 @@ impl VeinSet {
                     .iter()
                     .map(|s| atlas_mm_to_world(s.point_mm))
                     .collect(),
-                radii: line.stations.iter().map(|s| 0.5e-3 * s.diameter_mm).collect(),
+                radii: line
+                    .stations
+                    .iter()
+                    .map(|s| 0.5e-3 * s.diameter_mm)
+                    .collect(),
             });
         }
         Ok(Self {
@@ -307,7 +328,8 @@ impl VeinBinding {
                     .zip(&vein.radii)
                     .map(|(x, r)| {
                         for b in 0..arm.bodies.len() {
-                            let Some(touch) = arm.tissue.body(b).and_then(|body| body.touch.as_ref())
+                            let Some(touch) =
+                                arm.tissue.body(b).and_then(|body| body.touch.as_ref())
                             else {
                                 continue;
                             };
@@ -427,7 +449,11 @@ impl VeinBinding {
                                 .sum::<f64>()
                                 / n,
                         );
-                        let now = points.iter().map(|&(b, i)| surfaces[b][i]).sum::<Vector3<f64>>() / n;
+                        let now = points
+                            .iter()
+                            .map(|&(b, i)| surfaces[b][i])
+                            .sum::<Vector3<f64>>()
+                            / n;
                         x.push(reference + (now - start));
                     }
                     Reading::Free => {
@@ -488,9 +514,10 @@ pub fn summary(veins: &VeinSet, states: &[ChannelState]) -> Vec<String> {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Veins {
     /// The deep veins as compressible channels, read from each solved
-    /// state (the default).
-    #[default]
+    /// state (staged: see the module description).
     Channels,
+    /// Not read (the default until the coupling meets the measurements).
+    #[default]
     Off,
 }
 
@@ -519,11 +546,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_setting_is_read_from_the_list_and_defaults_to_channels() -> Result<(), VeinError> {
-        let (choice, others) = Veins::from_items(["nd", "veins=off", "lm=100"])?;
-        assert_eq!(choice, Veins::Off);
+    fn the_setting_is_read_from_the_list_and_stays_off_until_validated() -> Result<(), VeinError> {
+        let (choice, others) = Veins::from_items(["nd", "veins=channels", "lm=100"])?;
+        assert_eq!(choice, Veins::Channels);
         assert_eq!(others, vec!["nd", "lm=100"]);
-        assert_eq!(Veins::from_items(["nd"])?.0, Veins::Channels);
+        assert_eq!(Veins::from_items(["nd"])?.0, Veins::Off);
+        assert_eq!(Veins::from_items(["veins=off"])?.0, Veins::Off);
         assert!(Veins::from_items(["veins=rigid"]).is_err());
         Ok(())
     }
@@ -565,8 +593,14 @@ mod tests {
             .map(|s| s.volume / s.reference_volume)
             .collect();
         let at_heart = set.law.area_ratio(set.venous.at_heart_level);
-        assert!(ratios.iter().all(|r| *r > at_heart && *r < 1.6), "{ratios:?}");
-        assert!(ratios[2..].iter().all(|r| *r > ratios[0].max(ratios[1])), "{ratios:?}");
+        assert!(
+            ratios.iter().all(|r| *r > at_heart && *r < 1.6),
+            "{ratios:?}"
+        );
+        assert!(
+            ratios[2..].iter().all(|r| *r > ratios[0].max(ratios[1])),
+            "{ratios:?}"
+        );
         let supine = set.clone().with_venous(VenousPressure::supine());
         // supine the arm lies at heart level: the column is the posture's, so
         // put every station at heart height
@@ -580,7 +614,11 @@ mod tests {
                     .collect()
             })
             .collect();
-        let outside: Vec<Vec<f64>> = supine.veins.iter().map(|v| vec![0.0; v.positions.len()]).collect();
+        let outside: Vec<Vec<f64>> = supine
+            .veins
+            .iter()
+            .map(|v| vec![0.0; v.positions.len()])
+            .collect();
         for state in supine.states(&at_heart, &outside)? {
             assert!((state.volume / state.reference_volume - 1.0).abs() < 1e-9);
         }

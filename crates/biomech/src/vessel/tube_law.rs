@@ -223,10 +223,14 @@ mod tests {
             let h = 1e-3;
             let numeric = (law.area(p + h) - law.area(p - h)) / (2.0 * h);
             if p.abs() > 1.0 {
-                assert!((numeric - law.compliance(p)).abs() <= 1e-6 * law.compliance(p).abs() + 1e-16);
+                assert!(
+                    (numeric - law.compliance(p)).abs() <= 1e-6 * law.compliance(p).abs() + 1e-16
+                );
             }
             last = a;
-            let back = law.transmural_pressure(law.area_ratio(p)).unwrap_or(f64::NAN);
+            let back = law
+                .transmural_pressure(law.area_ratio(p))
+                .unwrap_or(f64::NAN);
             assert!((back - p).abs() < 1e-6 * MMHG, "{back} against {p}");
         }
         assert!(law.transmural_pressure(0.0).is_none());
@@ -260,7 +264,10 @@ mod tests {
         for p in [REFERENCE_VENOUS_PRESSURE_MMHG, 4.55] {
             let d = diameter(p);
             assert!((2.7 - 0.75..=2.7 + 0.75).contains(&d), "{d} mm at {p} mmHg");
-            assert!((2.82 - 0.80..=2.82 + 0.80).contains(&d), "{d} mm at {p} mmHg");
+            assert!(
+                (2.82 - 0.80..=2.82 + 0.80).contains(&d),
+                "{d} mm at {p} mmHg"
+            );
         }
         assert!((diameter(REFERENCE_VENOUS_PRESSURE_MMHG) - 2.73).abs() < 0.01);
     }
