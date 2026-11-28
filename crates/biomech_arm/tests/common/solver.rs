@@ -275,7 +275,30 @@ pub fn tissue_definition() -> Result<TissueDefinition, Box<dyn Error>> {
     if surfaces != TissueSurfaces::Atlas {
         println!("tissue surfaces: {surfaces:?}");
     }
-    Ok(surfaces.definition()?)
+    staged_forearm(surfaces.definition()?)
+}
+
+/// Lane T, stage F0's toggle `TISSUE_FOREARM`: the staged forearm bodies
+/// (`models/arm/tissue-forearm.json`) added to `definition`, by name
+/// (separated by commas), or `all`; unset or `none`, the definition as it
+/// is. With them come the interface laws of their pairs.
+pub fn staged_forearm(definition: TissueDefinition) -> Result<TissueDefinition, Box<dyn Error>> {
+    let wanted = std::env::var("TISSUE_FOREARM").unwrap_or_default();
+    if wanted.is_empty() || wanted == "none" {
+        return Ok(definition);
+    }
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../models/arm/tissue-forearm.json");
+    let text =
+        std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let staged = biomech_arm::tissue_definition::StagedBodies::from_json(&text)?;
+    let names: Vec<&str> = if wanted == "all" {
+        staged.muscles.iter().map(|m| m.name.as_str()).collect()
+    } else {
+        wanted.split(',').map(str::trim).collect()
+    };
+    println!("staged forearm bodies: {}", names.join(", "));
+    Ok(definition.with_staged(&staged, &names)?)
 }
 
 /// The floor of each node's share of the force tolerance under

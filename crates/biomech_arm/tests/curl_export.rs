@@ -634,6 +634,9 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
                     "on": match &end.on {
                         AttachedTo::Bone { bone, body } => json!({"bone": bone, "body": body}),
                         AttachedTo::Muscle { muscle } => json!({"muscle": muscle}),
+                        AttachedTo::TendonLine { bone, body } => {
+                            json!({"tendon_line_to": bone, "body": body})
+                        }
                     },
                     "vertices": end.vertices,
                 })
@@ -758,6 +761,9 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
                             })
                             .collect()
                     }
+                    // A cut end whose tendon runs on as a line lies on
+                    // nothing (lane T, stage F0).
+                    AttachedTo::TendonLine { .. } => continue,
                     AttachedTo::Muscle { muscle: other } => {
                         let other_index = muscles
                             .iter()
@@ -789,6 +795,7 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
             let on = match &end.on {
                 AttachedTo::Bone { bone, .. } => bone.clone(),
                 AttachedTo::Muscle { muscle } => format!("muscle {muscle}"),
+                AttachedTo::TendonLine { bone, .. } => format!("tendon line to the {bone}"),
             };
             println!(
                 "| {} | {kind} | {on} | {} | {} |",

@@ -184,12 +184,13 @@ use biomech::tissue::belly::{BellyArchitecture, BellyError, BellyFibre};
 use biomech::tissue::contact::{ContactSettings, DEFAULT_PENETRATION_FRACTION};
 use biomech::tissue::coupled::{
     points_away_from_nodes, Augmentation, BodyTie, CoupledError, CoupledTissue, CouplingSettings,
-    LinkObstacle, NodeForces, TissueBody, TouchSurface,
+    LinkObstacle, NodeForces, PairZone, TissueBody, TouchSurface, ZonePoints,
 };
 use biomech::tissue::embedded_sheet::{self, EmbeddedSheet, EmbeddedSheetLaw, SheetTriangle};
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::TendonFibre;
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
+use biomech::tissue::interface::{InterfaceLaw, Tangential};
 use biomech::tissue::internal_tendon::{self, Band, InternalTendonError};
 use biomech::tissue::lattice::{
     CellTissue, EmbeddedSurface, Lattice, LatticeError, LatticeSettings,
@@ -197,6 +198,7 @@ use biomech::tissue::lattice::{
 use biomech::tissue::overlap::{DeformedSurface, SurfaceOverlap};
 use biomech::tissue::regions::{Region, RegionError, Regions, DEFAULT_TENDON_AREA_FRACTION};
 use biomech::tissue::solid::{Material, NewtonOptions, DEFAULT_MIN_FILL};
+use biomech::tissue::tendon_line::{TendonLaw, TendonLine, TendonLineError};
 use nalgebra::{DVector, Vector3};
 
 use crate::definition::ArmDefinition;
@@ -204,8 +206,8 @@ use crate::grasp::{Hold, GRASP};
 use crate::tissue_binding::nodes_of_vertices;
 use crate::tissue_definition::{
     AponeurosisDefinition, AttachedTo, AttachmentDefinition, FasciaDefinition,
-    InternalTendonDefinition, InternalTendonFace, TissueDefinition, TissueDefinitionError,
-    TissueMuscleDefinition,
+    InternalTendonDefinition, InternalTendonFace, PairLaw, PairLawDefinition, TissueDefinition,
+    TissueDefinitionError, TissueMuscleDefinition,
 };
 use crate::{Arm, ArmError};
 
@@ -310,6 +312,11 @@ pub struct BodySettings {
     /// round 18's 2 kg curls with them met: 0.08° and 0.06° off at the end);
     /// none builds the bodies as before.
     pub fascia: crate::tissue_fascia::FasciaParts,
+    /// Lane T, stage F0: whether a body whose definition gives it cubes of
+    /// its own ([`TissueMuscleDefinition::cube_edge`], a body thinner than
+    /// the arm's cubes) is built on them ([`Self::spacing_for`]). On in
+    /// [`Self::with_spacing`]; no committed body has its own.
+    pub own_cube_edges: bool,
 }
 
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
@@ -340,6 +347,19 @@ impl BodySettings {
             bind_reach: Some(ENTHESIS_REACH),
             bind_reach_everywhere: false,
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
+            own_cube_edges: true,
+        }
+    }
+
+    /// The edge of the cubes `muscle`'s body is built on: its own where its
+    /// definition gives one finer than [`Self::spacing`] and
+    /// [`Self::own_cube_edges`] is on, else [`Self::spacing`]. Each body has
+    /// its own lattice and bodies meet at their surfaces, so a body on finer
+    /// cubes needs no tie to the lattices beside it (lane T, stage F0).
+    pub fn spacing_for(&self, muscle: &TissueMuscleDefinition) -> f64 {
+        match (self.own_cube_edges, muscle.cube_edge) {
+            (true, Some(edge)) => edge.min(self.spacing),
+            _ => self.spacing,
         }
     }
 }
@@ -376,6 +396,27 @@ pub enum TissueArmError {
     Path { muscle: String, source: PathError },
     #[error("muscle `{muscle}`: {source}")]
     Line { muscle: String, source: MuscleError },
+    #[error("muscle `{muscle}`: its tendon line: {source}")]
+    TendonLine {
+        muscle: String,
+        source: TendonLineError,
+    },
+    #[error(
+        "muscle `{muscle}`: its tendon line would start at path point {first}, but its line has {points} points and a line must leave its origin first"
+    )]
+    TendonLineStart {
+        muscle: String,
+        first: usize,
+        points: usize,
+    },
+    #[error(
+        "muscle `{muscle}`: its tendon line's slack length, {line} m, leaves nothing of the line muscle's {whole} m tendon to the body"
+    )]
+    TendonLineTooLong {
+        muscle: String,
+        line: f64,
+        whole: f64,
+    },
     #[error("`{owner}`: its distance grid could not be built: {source}")]
     Distance { owner: String, source: SdfError },
     #[error("muscle `{muscle}`: its origin binds no vertex")]
@@ -547,6 +588,10 @@ pub struct MuscleBody {
     pub station_of_cube: Vec<usize>,
     /// The belly law of each cube that is muscle (`None` for tendon).
     pub laws: Vec<Option<BellyFibre>>,
+    /// Lane T, stage F0: the tendon that runs on from the body's cut end
+    /// as a line ([`biomech::tissue::tendon_line`]), its body index not yet
+    /// set; `None` for a body that reaches its insertion.
+    pub tendon_line: Option<TendonLine>,
     /// The thin sheets the body carries (tissue round 11), in its own
     /// numbering of nodes: an aponeurosis in place of a slab of cubes
     /// ([`AponeurosisDefinition::membrane`]) and the deep fascia over its
@@ -773,6 +818,12 @@ impl MuscleBody {
         settings: &BodySettings,
     ) -> Result<Self, TissueArmError> {
         let name = &muscle.name;
+        // Lane T, stage F0: a thin body on cubes of its own.
+        let own = BodySettings {
+            spacing: settings.spacing_for(muscle),
+            ..*settings
+        };
+        let settings = &own;
         let line = line_facts(arm, tissue, muscle, settings.resting_activation)?;
         let mesh = muscle
             .surface
@@ -911,6 +962,9 @@ impl MuscleBody {
                     *bound = nodes.len();
                 }
                 AttachedTo::Muscle { .. } => tied_nodes.extend(nodes.iter().copied()),
+                // Lane T, stage F0: the cut end is pulled by its tendon line
+                // (below); nothing binds it.
+                AttachedTo::TendonLine { .. } => {}
             }
         }
 
@@ -968,6 +1022,36 @@ impl MuscleBody {
             }
         }
 
+        // Lane T, stage F0: the tendon beyond a cut end, and the share of the
+        // line muscle's tendon it takes.
+        let tendon_line = match &muscle.tendon_line {
+            Some(definition) => Some(Self::tendon_line(
+                arm,
+                muscle,
+                definition,
+                &line,
+                (&mesh, &surface),
+            )?),
+            None => None,
+        };
+        // The body's own tendons carry the rest of the line muscle's
+        // tendon: its slack length less the line's (step 6 of the module
+        // description, with `L_s` the remainder).
+        let body_line = match &tendon_line {
+            Some(tendon) => {
+                let mut remainder = line;
+                remainder.parameters.tendon_slack_length -= tendon.law.slack_length;
+                if remainder.parameters.tendon_slack_length <= 0.0 {
+                    return Err(TissueArmError::TendonLineTooLong {
+                        muscle: name.clone(),
+                        line: tendon.law.slack_length,
+                        whole: line.parameters.tendon_slack_length,
+                    });
+                }
+                remainder
+            }
+            None => line,
+        };
         let facts = Self::facts(
             muscle,
             &lattice,
@@ -1021,7 +1105,7 @@ impl MuscleBody {
             }
         }
         let (mut materials, material_of_cube, mut laws) = Self::materials(
-            &line,
+            &body_line,
             &tissue.constants,
             &stations,
             &regions,
@@ -1045,7 +1129,7 @@ impl MuscleBody {
             laws.iter_mut().for_each(|law| *law = None);
         }
         facts.length_gain = regions.belly_length / line.parameters.optimal_fiber_length;
-        facts.tendon_strain = Self::tendon_strain(&line, &regions);
+        facts.tendon_strain = Self::tendon_strain(&body_line, &regions);
         let mut sheets: Vec<EmbeddedSheet> = aponeurosis
             .filter(|a| a.membrane)
             .map(|a| aponeurosis_sheet(a, &mesh, &lattice, &surface, &regions, field.directions()))
@@ -1080,8 +1164,91 @@ impl MuscleBody {
             material_of_cube,
             station_of_cube,
             laws,
+            tendon_line,
             sheets,
         })
+    }
+
+    /// Lane T, stage F0: the tendon of a body cut at its junction, carried
+    /// on as a line from the cut face (`muscle.insertion`'s vertices, each by
+    /// the area it stands for) to the line muscle's path point
+    /// `definition.first_point` and along the rest of that path. It takes
+    /// the line muscle's tendon curve and peak force, and the line
+    /// muscle's tendon strain in its atlas-pose balance: its slack length is
+    /// its atlas-pose length over the line's normalised tendon length.
+    fn tendon_line(
+        arm: &Arm,
+        muscle: &TissueMuscleDefinition,
+        definition: &crate::tissue_definition::TendonLineDefinition,
+        line: &LineFacts,
+        (mesh, surface): (&TriangleMesh, &EmbeddedSurface),
+    ) -> Result<TendonLine, TissueArmError> {
+        let path_error = |source| TissueArmError::Path {
+            muscle: muscle.name.clone(),
+            source,
+        };
+        let whole = &arm.model.muscles()[line.index].path;
+        let first = definition.first_point;
+        if first == 0 || first >= whole.points().len() {
+            return Err(TissueArmError::TendonLineStart {
+                muscle: muscle.name.clone(),
+                first,
+                points: whole.points().len(),
+            });
+        }
+        let wraps = whole
+            .wraps()
+            .iter()
+            .filter(|wrap| wrap.after_point >= first)
+            .map(|wrap| biomech::path::PathWrap {
+                after_point: wrap.after_point - first,
+                ..*wrap
+            })
+            .collect();
+        let path = biomech::path::MusclePath::with_wraps(whole.points()[first..].to_vec(), wraps)
+            .map_err(path_error)?;
+        let area: f64 = muscle
+            .insertion
+            .vertices
+            .iter()
+            .map(|&v| surface.areas[v as usize])
+            .sum();
+        let end: Vec<_> = muscle
+            .insertion
+            .vertices
+            .iter()
+            .map(|&v| (surface.points[v as usize], surface.areas[v as usize] / area))
+            .collect();
+        let centre: Vector3<f64> = muscle
+            .insertion
+            .vertices
+            .iter()
+            .map(|&v| mesh.vertices()[v as usize] * (surface.areas[v as usize] / area))
+            .sum();
+        let kinematics = arm
+            .model
+            .skeleton()
+            .kinematics(&arm.reference_pose())
+            .map_err(|source| path_error(source.into()))?;
+        let mut tendon = TendonLine {
+            body: 0,
+            end,
+            path,
+            law: TendonLaw {
+                peak_force: line.parameters.max_isometric_force,
+                slack_length: 1.0,
+                strain_at_peak_force: line.parameters.tendon_strain_at_one_norm_force,
+            },
+        };
+        let (anchor, beyond) =
+            tendon
+                .anchor(&kinematics)
+                .map_err(|source| TissueArmError::TendonLine {
+                    muscle: muscle.name.clone(),
+                    source,
+                })?;
+        tendon.law.slack_length = ((centre - anchor).norm() + beyond) / line.norm_tendon_length;
+        Ok(tendon)
     }
 
     /// The tenth, fiftieth and ninetieth percentiles, by muscle volume, of
@@ -1627,6 +1794,39 @@ fn fascia_sheet(
     }
 }
 
+/// Lane T, stage F0: the zones of the interface `law` gives a pair whose
+/// first body arises at `origin`, each paired within `reach` of the second
+/// body's surface: none for contact; bonded within the law's distance of
+/// the origin, where it gives one, and its own law beyond.
+pub fn pair_zones(law: &PairLawDefinition, origin: &[Vector3<f64>], reach: f64) -> Vec<PairZone> {
+    let held = match law.law {
+        PairLaw::Contact => return Vec::new(),
+        PairLaw::Bonded => InterfaceLaw::Bonded,
+        PairLaw::Sliding => InterfaceLaw::Sliding(Tangential::Free),
+        PairLaw::SlidingLoose => InterfaceLaw::Sliding(Tangential::loose_tissue()),
+        PairLaw::Touching => InterfaceLaw::Touching,
+    };
+    match law.bonded_near_origin {
+        Some(distance) => vec![
+            PairZone {
+                law: InterfaceLaw::Bonded,
+                reach,
+                points: ZonePoints::Within(origin.to_vec(), distance),
+            },
+            PairZone {
+                law: held,
+                reach,
+                points: ZonePoints::Beyond(origin.to_vec(), distance),
+            },
+        ],
+        None => vec![PairZone {
+            law: held,
+            reach,
+            points: ZonePoints::All,
+        }],
+    }
+}
+
 /// Which muscles are kept out of each other.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MuscleContact<'a> {
@@ -1966,11 +2166,13 @@ impl TissueArm {
                 source,
             })
         };
+        // Each body's grid at half its own cube edge (lane T, stage F0: a
+        // thin body's cubes may be finer than the arm's).
         let distances: Vec<Option<SignedDistanceGrid>> = built
             .iter()
             .map(|body| {
                 with_contact
-                    .then(|| grid(&body.name, &body.mesh, 0.5 * settings.spacing))
+                    .then(|| grid(&body.name, &body.mesh, 0.5 * body.lattice.spacing()))
                     .transpose()
             })
             .collect::<Result<_, _>>()?;
@@ -2000,6 +2202,27 @@ impl TissueArm {
                         pairs.push((a, b));
                     }
                 }
+            }
+        }
+        // Lane T, stage F0: the pairs the definition gives a law of their
+        // own (`models/arm/tissue-interfaces.toml`) are paired whether or
+        // not they come within a cube of each other.
+        let interface_reach = tissue.contact_reach;
+        let laws: Vec<(usize, usize, &PairLawDefinition)> = tissue
+            .interfaces
+            .iter()
+            .filter(|law| law.law != PairLaw::Contact)
+            .filter_map(|law| {
+                let a = chosen.iter().position(|m| m.name == law.first)?;
+                let b = chosen.iter().position(|m| m.name == law.second)?;
+                Some((a, b, law))
+            })
+            .filter(|_| contact.muscles != MuscleContact::None && solve.pair_mesh_reach.is_some())
+            .collect();
+        for &(a, b, _) in &laws {
+            let key = (a.min(b), a.max(b));
+            if !pairs.contains(&key) {
+                pairs.push(key);
             }
         }
         // Tissue round 18: the fascia's sleeve presses the arm's bodies
@@ -2053,11 +2276,17 @@ impl TissueArm {
         let mut infos = Vec::new();
         let mut bodies = Vec::new();
         let mut sheets = Vec::new();
+        // Lane T, stage F0: each body's tendon line with its lattice, and
+        // where each body's origin lies (for a pair bonded near it).
+        let mut lines = Vec::new();
+        let mut origins: Vec<Vec<Vector3<f64>>> = Vec::new();
         for (((muscle, body), distance), sheet_tied) in
             chosen.iter().zip(built).zip(distances).zip(sheet_tied)
         {
             let link_of = |end: &AttachmentDefinition| match &end.on {
-                AttachedTo::Bone { body, .. } => arm.body(body).map(|carrier| carrier.link),
+                AttachedTo::Bone { body, .. } | AttachedTo::TendonLine { body, .. } => {
+                    arm.body(body).map(|carrier| carrier.link)
+                }
                 AttachedTo::Muscle { .. } => None,
             };
             let field = &body.field;
@@ -2167,6 +2396,15 @@ impl TissueArm {
                 matrix_transverse_ratio: muscle.transverse_ratio(&tissue.constants),
             });
             let start = body.lattice.nodes().to_vec();
+            lines.push(body.tendon_line.map(|line| (line, body.lattice.clone())));
+            origins.push(
+                muscle
+                    .origin
+                    .vertices
+                    .iter()
+                    .map(|&v| body.mesh.vertices()[v as usize])
+                    .collect(),
+            );
             sheets.push(body.sheets);
             bodies.push(TissueBody {
                 solid,
@@ -2218,6 +2456,20 @@ impl TissueArm {
             tolerance: DEFAULT_PENETRATION_FRACTION * settings.spacing,
             max_updates: solve.max_contact_updates,
         };
+        // Lane T, stage F0: tendons carried on as lines, and the pairs with
+        // laws of their own.
+        for (index, entry) in lines.into_iter().enumerate() {
+            if let Some((mut line, lattice)) = entry {
+                line.body = index;
+                tissue.add_tendon_line(line, &lattice)?;
+            }
+        }
+        for &(a, b, law) in &laws {
+            let zones = pair_zones(law, &origins[a], interface_reach);
+            if !zones.is_empty() {
+                tissue.set_pair_law(a, b, zones)?;
+            }
+        }
         for (index, list) in sheets.into_iter().enumerate() {
             for sheet in list {
                 tissue.add_sheet(index, sheet)?;
