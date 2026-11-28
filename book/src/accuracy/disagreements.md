@@ -80,14 +80,14 @@ Some comparisons are **ignored** in the ordinary test run: they are long, or the
 **The seated elbow in the cadaver rigs** (ignored tests; the seated elbow is an option). Joint rounds 17 and 18 give these readings:
 
 - *The forearm left free to tip towards valgus:* 75.3 % of the load reaches the radius, against the 88 to 93 % band ([Markolf et al. 1998](../appendix/sources.md#markolf1998), abstract).
-- *Valgus with the anterior bundle released:* a secant stiffness of 0.68 N·m per degree, just outside 0.38 to 0.66, the means of two groups of ten ([Roth et al. 2021](../appendix/sources.md#roth2021)).
-- *Solitro's rig:* its neutral zone is 1.67° against 3.69 (1.65)° in twelve elbows ([Solitro et al. 2021](../appendix/sources.md#solitro2021)), and its secant measure is just over its limit.
+- *Valgus with the anterior bundle released:* a secant stiffness of 0.68 N·m per degree, just outside 0.38 to 0.66, the means of two groups ([Roth et al. 2021](../appendix/sources.md#roth2021)).
+- *Solitro's rig:* its neutral zone is 1.67° against the measured 3.69 (1.65)° ([Solitro et al. 2021](../appendix/sources.md#solitro2021)), and its secant measure is just over its limit.
 - *The hand-loaded film areas:* 10 of 12 cases lie inside 44 to 110 mm² ([Smithson et al. 2021](../appendix/sources.md#smithson2021)). The two outside are at 0° of flexion with the forearm 45° turned.
 - *Cause:* no report names one cause for all of them. Joint round 19 tried the relaxed muscles' passive pull in the rigs as a check, and it made them worse (misfit 44.31 to 207.33). The rigs' specimens had their muscles removed, so the rigs stay muscle-free, like for like. [Stage 4: the real elbow](../joints/real-elbow.md) describes each rig.
 
 **The seated elbow's axes and carrying angle** (ignored tests; joint round 17).
 
-- *The forearm's axis against the elbow's:* they pass 1.7 mm apart, against about 4 mm in five specimens ([Veeger et al. 1997](../appendix/sources.md#veeger1997), abstract).
+- *The forearm's axis against the elbow's:* they pass 1.7 mm apart, against about 4 mm ([Veeger et al. 1997](../appendix/sources.md#veeger1997), abstract).
 - *The carrying angle:* −0.5°, against 11.6 ± 3.2° in men ([Van Roy et al. 2005](../appendix/sources.md#vanroy2005), abstract). The test's own note puts this on the atlas bones' shapes.
 - *Planned:* none in the reports.
 
