@@ -155,12 +155,29 @@ def section_e_volume():
     check("E1 ratio of the measured forearm swelling to T-A4's window", 3.0 / 0.5, 6.0, 1e-9)
 
 
+def section_f_obropta():
+    print("\n== F. obropta2015 Table 4.1: biceps circumference relaxed and flexed, subjects A-F")
+    relaxed = (31, 29, 22.5, 29, 28, 29)
+    flexed = (34, 32, 24, 30.4, 28, 30)
+    d = [f - r for f, r in zip(flexed, relaxed)]
+    p = [100 * (f / r - 1) for f, r in zip(flexed, relaxed)]
+    check("F1 flexed - relaxed, mean (cm)", st.mean(d), 1.65, 0.005)
+    check("F1 flexed - relaxed, SD (cm)", st.stdev(d), 1.17, 0.005)
+    check("F1 flexed - relaxed, min (cm)", min(d), 0.0, 0.005)
+    check("F1 flexed - relaxed, max (cm)", max(d), 3.0, 0.005)
+    check("F1 flexed / relaxed - 1, mean (%)", st.mean(p), 5.8, 0.05)
+    print("\n== G. lakhani2021: direction of the largest modulus against the limb axis")
+    check("G1 angle from the limb axis (deg), 180 - 110.3", 180 - 110.3, 69.7, 0.05)
+    check("G1 khatyr2004 (abstract) vs lakhani2021 gap (deg)", (180 - 110.3) - 5.33, 64.4, 0.05)
+
+
 def main():
     section_a_openarm()
     section_b_akagi()
     section_c_wang()
     section_d_klepser()
     section_e_volume()
+    section_f_obropta()
     print()
     if FAIL:
         print(f"{len(FAIL)} mismatches: {FAIL}")

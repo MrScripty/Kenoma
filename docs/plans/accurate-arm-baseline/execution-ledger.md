@@ -2398,3 +2398,24 @@ Report: `reports/neurovascular-volume.md`. Base `af85a62f`. Helper (nerve line m
 - **Nerves (helper):** the bed's ground moves with the tissue on the recorded curl (excursions within 0.25 mm of bone frames); `mihata2025` cut at the cords, shoulder 60°: 7.03 % against 9.3 ± 2.6, pass, replacing round 2's assertion; `NerveSet::opened` for dissected specimens (Wright full texts awaited); plexus bed and living waviness not built (no measured values). New source `buenogracia2022`.
 - **Checks** (merged `0522dfbc`): workspace (measure, `--no-fail-fast`) 1,404 passed, 31 failed, none this lane's (`arm_part` 9, `joints` 6, `atlas_forearm` 4, `arm_catchup` 3, `grasp` 2; `atlas_shoulder`, `hand_h2`, `hand_h2_grip`, `tissue_muscles` (joint round 16's), `arm`, `interfaces_remesh` 1 each); clippy clean; `arm_builder --check`, `--volume --check` and `arm_volume --check` pass; `sources.py check` 2,131 ok; book built; labcheck 109, 0 failed. 2 kg curl (pre-merge `eea1d9ca`): MET, peak 110.1°, stray 1.11°, 0.40 mm into bone and between pairs, unaccounted −0.0000 J, 5,109 s; unchanged by this lane by construction (no walls on the atlas bodies, no node loads set). Volume regenerated on the base: `3338bc66` (with this lane), `886c60b3` on branch `nv-regen-only` (the base's rules and code only, for the lead).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 4 and nerves round 3". Roadmap rows and step 10.
+
+## 2026-11-28 — Research round R27a: like-for-like targets for the skin, the subcutaneous fat and the arm's outer shape (ST2–ST3)
+
+Same branch, from `feature/accurate-arm-baseline` (merged forward). Report: `reports/r27a-skin-shape-targets.md`. Research only; no Rust. One helper (no forks) for skin strain, stiffness and fat sliding; its key readings were checked against the full texts.
+- **Outer shape, found:**
+  - mid-upper-arm girth +1.86 ± 0.95 cm from 0 to 90° in all ten young OpenArm 2.0 subjects (data on disk, CC BY; elbow girth +2.80 ± 0.73 cm; T-A5);
+  - the flexors' section at 30 % MVC, digitised reproducibly from `akagi2011` (depth +34 to +41 %, width −9 to −21 %; T-A6);
+  - girth strain at MVC from `wang2016sms` (medians 4.8–11.1 %, derived; T-A7);
+  - a 1 kg curl's girths, −1.3 to +2.8 cm (`klepser2020`; T-A8).
+- **Skin:**
+  - Obropta's MIT thesis read in full: T-S3 becomes acceptance target T-S11;
+  - `lakhani2021` (full) puts the volar forearm's stiff direction about 70° from the limb axis, against `khatyr2004`'s abstract: R25a's fibre direction should follow it;
+  - `fujimoto2023` Cutometer by site (T-S12).
+- **Fat:**
+  - `yamada2024`: the fat's slip under skin shear (T-F7), an independent check of the fat–fascia law;
+  - `soedirdjo2016`: the fat over the biceps thins with contraction at 105° (signs; T-F8).
+- **Not found:** an arm volume change in a curl (T-A4 stays a model check; blood alone gives about 3 %, `schnizer1979`), the fat's slip at the elbow in mm, and any open pose-varying arm scan or two-angle arm MRI.
+- **Registered:** 22 sources in `reference/sources/skin-shape-targets.toml`; `akagi2011` updated to full. Requests (listed, not sent) in `data-requests.md`: `russell2009`, `akagi2008` (high); `laiacona2019`, `diridollou2000b`, `cua1990`, `ryu2008`, `latella2019`; blocked manuscripts; OpenArm 1.0 (size first); two new measurements.
+- **Checks:** `tools/research/r27a/r27a_checks.py` 64 values agree; `sources.py check` ok. No code, book or proofs touched, so no cargo, book build, labcheck or proofs were run.
+- **Book items:** `book-pass-numbers.md`, "From research round R27a". Roadmap step 5 (ST3) note.
+- **For the owner:** whether to size and fetch OpenArm 1.0 (wrist-weight curl data).
