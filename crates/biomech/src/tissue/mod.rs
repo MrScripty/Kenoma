@@ -28,6 +28,7 @@ pub mod lattice;
 pub mod layer_contact;
 pub mod material;
 pub mod membrane;
+pub mod membrane_body;
 pub mod mesh_contact;
 pub mod motion;
 pub mod multigrid;

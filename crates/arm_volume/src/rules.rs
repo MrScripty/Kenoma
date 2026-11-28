@@ -410,6 +410,13 @@ pub struct BundleRule {
     pub area_upper_arm_mm2: Option<Value>,
     #[serde(default)]
     pub area_forearm_mm2: Option<Value>,
+    /// Tissue round 18: `false` keeps this bundle from displacing muscle
+    /// under its rule's `displace` (its course inside the fascia not
+    /// checked); with `displace_note` saying why.
+    #[serde(default)]
+    pub displaces: Option<bool>,
+    #[serde(default)]
+    pub displace_note: Option<String>,
     pub note: String,
 }
 
@@ -437,8 +444,51 @@ pub struct GapRule {
     pub bundles: Vec<BundleRule>,
     #[serde(default)]
     pub sheath_mm: Option<Value>,
+    /// For `around-bundles` (tissue round 18): which of the bundles also
+    /// take the muscle voxels the atlas draws over them. Absent, or with
+    /// `bundles = "none"`, only the space no body claims is kept.
+    #[serde(default)]
+    pub displace: Option<DisplaceRule>,
     pub source: String,
     pub note: String,
+}
+
+/// Which bundles displace muscle (tissue round 18).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum Displacing {
+    /// None: the rule keeps only empty space (tissue round 17).
+    None,
+    /// The vessels, from the repaired centrelines.
+    Vessels,
+    /// The vessels and the nerves.
+    All,
+}
+
+/// How an around-bundles rule's bundles displace the muscles the atlas
+/// draws over them (tissue round 18): every muscle voxel within a chosen
+/// bundle's tube, where the bundle's centreline runs inside the deep
+/// fascia's envelope, in `levels`, becomes the rule's filler and counts
+/// toward the budget's share of its section; the share growth then gives
+/// the muscles their measured volumes back elsewhere.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DisplaceRule {
+    pub bundles: Displacing,
+    /// Ranges of the arm's level where they displace; the rule's own levels
+    /// when empty.
+    #[serde(default)]
+    pub levels: Vec<[f64; 2]>,
+    /// Leave the voxels the tendon rule makes tendon (a tendon keeps its
+    /// course to its bone).
+    #[serde(default = "yes")]
+    pub keep_tendons: bool,
+    pub source: String,
+    pub note: String,
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// A layer outside the deep fascia's envelope, by thickness.

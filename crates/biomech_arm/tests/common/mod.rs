@@ -53,6 +53,20 @@ pub fn bind_reach(default: Option<f64>) -> (Option<f64>, bool) {
     }
 }
 
+/// Tissue round 18's toggle `TISSUE_FASCIA` (`BodySettings::fascia`): the
+/// parts of the fascia built as membranes, `sleeve`, `septa`, `forearm`,
+/// `lacertus`, `all` or `none` (`biomech_arm::tissue_fascia::FasciaParts`).
+/// Unset, `default` stands.
+pub fn fascia(
+    default: biomech_arm::tissue_fascia::FasciaParts,
+) -> Result<biomech_arm::tissue_fascia::FasciaParts, Box<dyn Error>> {
+    match std::env::var("TISSUE_FASCIA") {
+        Ok(text) => biomech_arm::tissue_fascia::FasciaParts::parse(&text)
+            .ok_or_else(|| format!("TISSUE_FASCIA: unknown part in `{text}`").into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Splits one line of comma-separated values, honouring double quotes.
 fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];

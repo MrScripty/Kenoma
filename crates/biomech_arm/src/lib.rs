@@ -34,6 +34,7 @@ pub mod tissue_damping;
 pub mod tissue_defaults;
 pub mod tissue_definition;
 pub mod tissue_elbow;
+pub mod tissue_fascia;
 pub mod tissue_mass;
 pub mod tissue_recording;
 pub mod tissue_stress;
