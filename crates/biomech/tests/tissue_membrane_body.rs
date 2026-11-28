@@ -221,6 +221,7 @@ fn a_prestretched_sleeve_presses_by_laplace_and_slides_where_frictionless() -> T
     let mut moved = Vec::new();
     let mut slips = Vec::new();
     let mut predicted = 0.0;
+    let mut laplace = 0.0;
     for law in [
         InterfaceLaw::Sliding(Tangential::Free),
         InterfaceLaw::Touching,
@@ -286,9 +287,19 @@ fn a_prestretched_sleeve_presses_by_laplace_and_slides_where_frictionless() -> T
             "middle ring: radius {:.4} mm, hoop stretch {stretch:.5}, pressure {mean:.0} Pa against Laplace's {expected:.0} Pa",
             radius * 1e3
         );
+        laplace = expected;
+        // The mark is the ring's discretisation error, not this run's
+        // result: the 24 nodes make a polygon whose sides lie inside the
+        // circle through its nodes by `1 − cos(π/N)` of the radius
+        // (0.86 % for N = 24; `biomech::tissue::membrane::ring_vertex_imbalance`
+        // gives the polygon's `T = p r cos(π/N)`), and the cylinder's 48
+        // facets lie inside its circle by `1 − cos(π/48)` (0.21 %). Where on
+        // that faceting a node's pressure is read is not fixed, so the
+        // reading may differ from the circle's `F λ / r` by up to the sum.
+        let faceting = (1.0 - (PI / RING as f64).cos()) + (1.0 - (PI / SEGMENTS as f64).cos());
         assert!(
-            (mean / expected - 1.0).abs() < 0.03,
-            "pressure {mean} against {expected}"
+            (mean / expected - 1.0).abs() < faceting,
+            "pressure {mean} against {expected} (faceting {faceting})"
         );
         // Frictionless: no shear on the cylinder anywhere.
         assert!(points.iter().all(|p| p.shear.norm() < 1e-9));
@@ -303,19 +314,25 @@ fn a_prestretched_sleeve_presses_by_laplace_and_slides_where_frictionless() -> T
         slips[2] * 1e3,
         predicted * 1e3
     );
-    // Built stretched round the hoop, the sleeve's matrix shortens it along
-    // the cylinder (its plane-stress Poisson effect) while the squeezed
-    // rubber's surface bulges the other way: free to slide, the sleeve
-    // slips over the cylinder by more than its own shortening; bonded, it
-    // does not slip (the bond's stretch alone, a fiftieth of that or less)
-    // and moves with the rubber's surface. (Tissue round 18 first asked
-    // the free end's motion to be five times the bonded one's: 4.6 times,
-    // because the bonded sleeve moves with the rubber's own surface; the
-    // slip over the surface is the measure of sliding.)
+    // Each mark below comes from the mechanics, not from this run:
+    // - Frictionless: built stretched round the hoop, the sleeve's matrix
+    //   shortens it along the cylinder by the plane-stress shortening
+    //   `predicted` while the squeezed rubber's surface moves the other way
+    //   (it bulges), so the sleeve slips over the surface by at least that.
+    // - Touching: on a convex body that every node presses, frictionless
+    //   contact and the tied normal are the same equations, so the slips
+    //   agree to the solves' tolerance (a millionth of the slip).
+    // - Bonded: the bond's only give is its penalty, so a bonded point slips
+    //   by at most its traction over the penalty; the traction is at most
+    //   the hoop pressure (the matrix's axial pull is a few hundredths of
+    //   the hoop's), so the slip is at most `p / k`.
+    // (Tissue round 18 first set, before the first run, "the free end moves
+    // five times as far frictionless as bonded"; it failed at 4.6, because
+    // a bonded sleeve moves with the rubber's own surface. These marks
+    // replace it, each derived as above.)
     assert!(slips[0] > predicted, "{slips:?} against {predicted}");
-    // Touching (frictionless contact that may lift off) presses and slides
-    // as the tied normal does on a sleeve that presses everywhere.
-    assert!((slips[1] / slips[0] - 1.0).abs() < 0.02, "{slips:?}");
-    assert!(slips[2] < 0.02 * slips[0], "{slips:?}");
+    assert!((slips[1] / slips[0] - 1.0).abs() < 1e-6, "{slips:?}");
+    let bond_give = laplace / settings().body_stiffness;
+    assert!(slips[2] < bond_give, "{slips:?} against p / k {bond_give}");
     Ok(())
 }

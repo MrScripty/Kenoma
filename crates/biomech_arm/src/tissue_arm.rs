@@ -2002,6 +2002,23 @@ impl TissueArm {
                 }
             }
         }
+        // Tissue round 18: the fascia's sleeve presses the arm's bodies
+        // together, so pairs that lie more than a cube apart in the atlas
+        // pose can meet (the short head of biceps went 4.5-5.3 mm into the
+        // triceps's medial head, 10.4 mm apart as built). With the fascia,
+        // every pair of the whole arm's bodies is kept apart.
+        if settings.fascia.any()
+            && chosen.len() == tissue.muscles.len()
+            && contact.muscles == MuscleContact::Near
+        {
+            for a in 0..built.len() {
+                for b in a + 1..built.len() {
+                    if !pairs.contains(&(a, b)) {
+                        pairs.push((a, b));
+                    }
+                }
+            }
+        }
 
         let mut obstacles = Vec::new();
         let mut obstacle_names = Vec::new();
