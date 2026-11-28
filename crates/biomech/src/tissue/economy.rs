@@ -9,10 +9,14 @@
 
 use nalgebra::Vector3;
 
+#[cfg(not(target_arch = "wasm32"))]
 use super::counters::{self, Counter};
+#[cfg(not(target_arch = "wasm32"))]
 use super::solid::{Curvature, SolidError};
 use super::sparse::Held;
-use super::system::{KeptStiffness, System};
+#[cfg(not(target_arch = "wasm32"))]
+use super::system::KeptStiffness;
+use super::system::System;
 
 /// Round P19's options; each off unless set.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
