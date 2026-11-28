@@ -9,6 +9,6 @@ Written by `cargo run -p arm_builder` (`tissue-forearm.json`, lane T stage F0). 
 
 ## Interfaces
 
-85 pairs in `tissue-interfaces.toml`; those of a staged body with another body:
+101 pairs in `tissue-interfaces.toml`; those of a staged body with another body:
 
 - ECRB / ECRL (body) (18.2 cm²): SlidingLoose ()

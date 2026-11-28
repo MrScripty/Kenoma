@@ -192,9 +192,165 @@ pub fn holding_pressure(law: &VenousTubeLaw, venous: f64, share: f64) -> Option<
     law.transmural_pressure(share).map(|p| venous - p)
 }
 
+/// A vein filling a channel of the tissue (neurovascular round 2), as the
+/// law of the channel's contents (`crate::tissue::coupled::ChannelLaw`):
+/// while the channel's room is at least the vein's free lumen (its tube law
+/// at `venous` with `outside` round it) it presses on nothing; closed below
+/// it, the walls hold the vein at the room, and it presses on them with
+/// [`holding_pressure`] there, down to a tenth of its zero-pressure lumen
+/// (vessels round 3's "fully compressed", `thalhammer2007`), below which the
+/// pressure stays (the walls then meet each other: contact, not the vein).
+///
+/// The stored energy is the pressure's integral from the free lumen down to
+/// the room, `Φ(A) = ∫_A^{A_free} p da`, in closed form through the tube
+/// law's transmural pressure `t` (`A = c a(t)`, `c` the vein's reference
+/// area over the law's): `Φ = c [F(t_free) − F(t) − (venous − t) a(t)]`, with
+/// `F(t) = ∫₀ᵗ a(s) ds`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HeldVein {
+    pub law: VenousTubeLaw,
+    /// The vein's reference area, m².
+    pub reference: f64,
+    /// The venous pressure and the pressure round the vein while it is
+    /// free, Pa.
+    pub venous: f64,
+    pub outside: f64,
+}
+
+impl HeldVein {
+    /// `c`: the vein's reference area over the law's.
+    fn scale(&self) -> f64 {
+        self.reference / self.law.area(self.law.reference_pressure)
+    }
+
+    /// `F(t) = ∫₀ᵗ a(s) ds` (m²·Pa).
+    fn integral(&self, t: f64) -> f64 {
+        let law = &self.law;
+        if t >= 0.0 {
+            let x = (t / law.scale).abs();
+            let log_cosh = x + (-2.0 * x).exp().ln_1p() - std::f64::consts::LN_2;
+            law.area_at_zero * t
+                + law.span * law.scale * log_cosh
+                + 0.5 * law.stiff_compliance * t * t
+        } else {
+            let k = law.collapse_stiffness;
+            -3.0 * k * law.area_at_zero * ((1.0 - t / k).cbrt() - 1.0)
+        }
+    }
+
+    /// The transmural pressure at the shut lumen, Pa: a tenth of the law's
+    /// zero-pressure area.
+    fn shut(&self) -> f64 {
+        let k = self.law.collapse_stiffness;
+        k * (1.0 - 0.1f64.powf(-1.5))
+    }
+
+    /// The vein's free lumen, m².
+    pub fn free(&self) -> f64 {
+        self.scale() * self.law.area(self.venous - self.outside)
+    }
+
+    /// The energy per length, pressure and slope at transmural pressure
+    /// `t`, between the shut and the free lumen.
+    fn held(&self, t: f64) -> (f64, f64, f64) {
+        let c = self.scale();
+        let free = self.venous - self.outside;
+        let energy = c
+            * (self.integral(free) - self.integral(t) - (self.venous - t) * self.law.area(t)
+                + (self.venous - free) * self.law.area(free));
+        (energy, self.venous - t, -1.0 / (c * self.law.compliance(t)))
+    }
+}
+
+impl crate::tissue::coupled::ChannelLaw for HeldVein {
+    fn at(&self, room: f64) -> crate::tissue::coupled::ChannelForce {
+        use crate::tissue::coupled::ChannelForce;
+        let shut = self.shut();
+        let free = self.venous - self.outside;
+        if !room.is_finite() || room >= self.free() || free <= shut {
+            return ChannelForce::default();
+        }
+        let c = self.scale();
+        let shut_room = c * self.law.area(shut);
+        if room <= shut_room {
+            let (energy, pressure, _) = self.held(shut);
+            return ChannelForce {
+                energy: energy + pressure * (shut_room - room),
+                pressure,
+                slope: 0.0,
+            };
+        }
+        let t = self
+            .law
+            .transmural_pressure(room / self.reference)
+            .unwrap_or(shut)
+            .clamp(shut, free);
+        let (energy, pressure, slope) = self.held(t);
+        ChannelForce {
+            energy,
+            pressure,
+            slope,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The held vein's pressure is [`holding_pressure`] where its walls hold
+    /// it and nothing where they do not; its energy's derivative is minus
+    /// its pressure and its pressure's derivative its slope (central
+    /// differences); its energy is nil at the free lumen.
+    #[test]
+    fn a_held_veins_energy_is_its_pressures_integral() {
+        use crate::tissue::coupled::ChannelLaw;
+        let law = VenousTubeLaw::oue2017_brachial();
+        let vein = HeldVein {
+            law,
+            reference: std::f64::consts::PI * 1.41e-3_f64.powi(2),
+            venous: 27.6 * MMHG,
+            outside: 0.0,
+        };
+        let free = vein.free();
+        assert_eq!(vein.at(free * 1.01), Default::default());
+        assert!(vein.at(free * (1.0 - 1e-9)).energy.abs() < 1e-12);
+        let shut = 0.1 * law.area(0.0) / law.area(law.reference_pressure);
+        for share in [0.97, 0.9, 0.7, 0.5, 0.3, 0.1, 0.03] {
+            let room = share * free;
+            let state = vein.at(room);
+            if room / vein.reference > shut {
+                let expected = holding_pressure(&law, vein.venous, room / vein.reference)
+                    .unwrap_or(0.0)
+                    .max(0.0);
+                assert!(
+                    (state.pressure - expected).abs() < 1e-6 * expected,
+                    "{share}: {} against {expected}",
+                    state.pressure
+                );
+            }
+            let h = 1e-6 * room;
+            let (up, down) = (vein.at(room + h), vein.at(room - h));
+            let force = -(up.energy - down.energy) / (2.0 * h);
+            assert!(
+                (force - state.pressure).abs() < 1e-4 * state.pressure,
+                "{share}: −dΦ/dA {force} against p {}",
+                state.pressure
+            );
+            if state.slope != 0.0 {
+                let slope = (up.pressure - down.pressure) / (2.0 * h);
+                assert!(
+                    (slope - state.slope).abs() < 1e-3 * state.slope.abs(),
+                    "{share}: dp/dA {slope} against {}",
+                    state.slope
+                );
+            }
+            assert!(
+                state.slope <= 0.0 && state.energy > 0.0,
+                "{share}: {state:?}"
+            );
+        }
+    }
 
     fn brachial() -> Result<Channel, ChannelError> {
         // 200 mm of a 2.82 mm vein in 5 mm stations

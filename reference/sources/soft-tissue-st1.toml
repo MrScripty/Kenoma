@@ -1,0 +1,16 @@
+# Sources registered by soft-tissue round ST1 (reports/soft-tissue-st1.md,
+# 2026-11-28): the intermuscular filler and the bursae in the 3-D tissue solver.
+#
+# R14i and R25a cited yoshitake2018 without registering it. ST1 looked for its
+# full text (the publisher's page is closed; the accepted manuscript on CORE
+# refused automated fetches) and read the abstract through NCBI E-utilities; the
+# bibliographic details were confirmed on Crossref on 2026-11-28.
+
+[yoshitake2018]
+citation = "Yoshitake Y, Uchida D, Hirata K, Mayfield DL, Kanehisa H (2018). Mechanical interaction between neighboring muscles in human upper limb: evidence for epimuscular myofascial force transmission in humans. Journal of Biomechanics 74:150-155."
+doi = "10.1016/j.jbiomech.2018.04.036"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Elsevier (closed)"
+licence_class = "closed"
+notes = "PMID 29776820. 13 healthy young men; shear-wave elastography of biceps brachii and brachialis at proximal and distal regions, forearm passively supinated, neutral and pronated, elbow at 100 and 160 deg. Biceps shear modulus rose from supination to pronation, brachialis's fell; the effect was largest distally at 160 deg. The abstract gives no numbers. A lead for R25a's T-I4 (needs forearm rotation in the tissue runs); the full text is on data-requests.md."

@@ -31,11 +31,15 @@
 //!
 //! **Round 3.** On a motion with tissue states (a recorded tissue run,
 //! [`NerveSet::follow_recording`], the default for one) the bed's ground
-//! moves with the tissue's bodies round the nerve where there are any
-//! ([`ground`]); set motions keep the bones' frames. A specimen's condition
-//! can be built: a nerve cut where the specimen was cut ([`NerveFile::cut_at`],
-//! its end free) and a stretch dissected out of its bed
-//! ([`NerveSet::opened`]).
+//! moves with the tissue round the nerve ([`ground`]); set motions keep the
+//! bones' frames. A specimen's condition can be built: a nerve cut where the
+//! specimen was cut ([`NerveFile::cut_at`], its end free) and a stretch
+//! dissected out of its bed ([`NerveSet::opened`]).
+//!
+//! **Round 4.** The ground is the tissue each stretch of nerve is
+//! anatomically embedded in ([`embedding`]: a muscle body it runs through
+//! or within, a fascial septum, or the bones' stations, each sourced), not
+//! any muscle belly within reach.
 //!
 //! With *f* = 0 ([`Bed::FRICTIONLESS`]) a line is round 1's: its tension, and
 //! with one cross-section its strain, are the same all along it. Lines with
@@ -75,10 +79,12 @@
 
 pub mod bed;
 mod course;
+pub mod embedding;
 pub mod ground;
 
 pub use bed::{Bed, BedLine, BedPoint};
-pub use ground::{TissueBinding, TissueMotion, TISSUE_REACH};
+pub use embedding::{Embedding, Ground, EMBEDDING};
+pub use ground::{StretchBinding, TissueBinding, TissueMotion, TISSUE_REACH};
 
 use nalgebra::{DVector, Vector3};
 use serde::Deserialize;

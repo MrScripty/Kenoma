@@ -122,6 +122,12 @@ fn peak_memory_megabytes() -> f64 {
 /// The tissue elbow with its nine bodies, kept out of the bones; see the top
 /// of the file for muscle against muscle.
 fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
+    build_as(load, None)
+}
+
+/// As [`build`], with the filler on or off whatever `TISSUE_FILLER` says
+/// when `filler` gives it.
+fn build_as(load: f64, filler: Option<bool>) -> Result<TissueElbow, Box<dyn Error>> {
     // The committed model, the variant `KENOMA_VARIANT` names
     // (`common::variant`), or the surfaces `TISSUE_PATH` names.
     let tissue = common::variant::tissue()?;
@@ -157,9 +163,17 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
                 common::bind_reach(settings.bind_reach);
             // Tissue round 18: `TISSUE_FASCIA` builds the fascia's membranes.
             settings.fascia = common::fascia(settings.fascia)?;
+            // Soft-tissue round ST1: `TISSUE_FILLER=on|off`.
+            settings.filler = match filler {
+                Some(on) => on,
+                None => common::filler(settings.filler)?,
+            };
             settings
         },
         &SolveSettings {
+            // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
+            force_tolerance: common::solver::force_tolerance()?
+                .unwrap_or(SolveSettings::default().force_tolerance),
             // `TISSUE_CONTACT=mesh` keeps paired muscles apart against each
             // other's triangles, `surface` against the reconstructed
             // surfaces.
@@ -891,6 +905,113 @@ fn print_wrist_balance(
 }
 
 /// The sample of `samples` nearest to `time`.
+/// Soft-tissue round ST1: one pair's own interface (the filler's tether)
+/// over the curl's recorded frames.
+struct TetherRecord {
+    /// Each point's area and its slip at the first frame.
+    first: Vec<(f64, Vector3<f64>)>,
+    /// The largest, over the frames, of: the area-weighted mean slip since
+    /// the first frame, the largest point's slip since then, the net shear
+    /// force, the sum of the shear forces' sizes, and the largest change of
+    /// gap (mm, mm, N, N, mm); with the time of the largest mean slip.
+    largest: [f64; 5],
+    at: f64,
+    /// The same five at the last frame.
+    last: [f64; 5],
+}
+
+impl TetherRecord {
+    fn first(tractions: &[biomech::tissue::interface::InterfaceTraction]) -> Self {
+        Self {
+            first: tractions.iter().map(|t| (t.area, t.slip)).collect(),
+            largest: [0.0; 5],
+            at: f64::NAN,
+            last: [0.0; 5],
+        }
+    }
+
+    fn add(&mut self, time: f64, tractions: &[biomech::tissue::interface::InterfaceTraction]) {
+        let (mut area, mut mean, mut most) = (0.0, 0.0, 0.0_f64);
+        let (mut net, mut total, mut gap) = (Vector3::zeros(), 0.0, 0.0_f64);
+        for (traction, (share, slip)) in tractions.iter().zip(&self.first) {
+            let moved = (traction.slip - slip).norm();
+            area += share;
+            mean += moved * share;
+            most = most.max(moved);
+            net += traction.shear * traction.area;
+            total += traction.shear.norm() * traction.area;
+            gap = gap.max(traction.gap.abs());
+        }
+        let now = [
+            mean / area.max(f64::MIN_POSITIVE) * 1e3,
+            most * 1e3,
+            net.norm(),
+            total,
+            gap * 1e3,
+        ];
+        if now[0] > self.largest[0] {
+            self.at = time;
+        }
+        for (largest, value) in self.largest.iter_mut().zip(now) {
+            *largest = largest.max(value);
+        }
+        self.last = now;
+    }
+}
+
+/// Soft-tissue round ST1: the filler's tethers over the curl, and the
+/// shortening of each belly (the slip the anatomy asks of each pair).
+fn print_tethers(
+    elbow: &TissueElbow,
+    tethers: &std::collections::BTreeMap<(usize, usize), TetherRecord>,
+    bellies_before: &[Option<f64>],
+) {
+    if tethers.is_empty() {
+        return;
+    }
+    let shortening: Vec<Option<f64>> = (0..elbow.bodies.bodies.len())
+        .map(|index| {
+            Some(bellies_before.get(index).copied().flatten()? - elbow.bodies.belly_length(index)?)
+        })
+        .collect();
+    println!(
+        "\n| tethered pair (first on second) | points | area | mean slip since the curl's start: \
+         largest (at), last | largest point's slip | net shear force: largest, last | sum of \
+         shear forces: largest | largest change of gap | bellies' shortening: first, second, \
+         difference |\n|---|---|---|---|---|---|---|---|---|"
+    );
+    let names: Vec<&str> = elbow
+        .bodies
+        .bodies
+        .iter()
+        .map(|b| b.name.as_str())
+        .collect();
+    for ((a, b), record) in tethers {
+        let area: f64 = record.first.iter().map(|(share, _)| share).sum();
+        let (sa, sb) = (shortening[*a], shortening[*b]);
+        println!(
+            "| {} on {} | {} | {:.1} cm² | {:.1} mm ({:.2} s), {:.1} mm | {:.1} mm | {:.3} N, {:.3} \
+             N | {:.3} N | {:.2} mm | {}, {}, {} |",
+            names[*a],
+            names[*b],
+            record.first.len(),
+            area * 1e4,
+            record.largest[0],
+            record.at,
+            record.last[0],
+            record.largest[1],
+            record.largest[2],
+            record.last[2],
+            record.largest[3],
+            record.largest[4],
+            sa.map_or("—".into(), |s| format!("{:.1} mm", s * 1e3)),
+            sb.map_or("—".into(), |s| format!("{:.1} mm", s * 1e3)),
+            sa.zip(sb)
+                .map_or("—".into(), |(x, y)| format!("{:.1} mm", (x - y) * 1e3)),
+        );
+    }
+}
+
 fn at(samples: &[ElbowSample], time: f64) -> Option<&ElbowSample> {
     samples
         .iter()
@@ -994,6 +1115,13 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     // `interfaces=`.
     let mut interfaces: std::collections::BTreeMap<(usize, usize), [f64; 4]> =
         std::collections::BTreeMap::new();
+    // Soft-tissue round ST1: the pairs' own laws (the filler) by pair, and
+    // the bodies' belly lengths at the first and last frames.
+    let mut tethers: std::collections::BTreeMap<(usize, usize), TetherRecord> =
+        std::collections::BTreeMap::new();
+    let bellies_before: Vec<Option<f64>> = (0..elbow.bodies.bodies.len())
+        .map(|index| elbow.bodies.belly_length(index))
+        .collect();
     let running = Instant::now();
     let work = biomech::tissue::counters::snapshot();
     // The round-P7 counts start with the curl, not with its setup.
@@ -1055,6 +1183,21 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                     entry[2] = entry[2].max(traction.shear.norm());
                     entry[3] = entry[3].max(traction.gap.abs());
                 }
+            }
+            // Soft-tissue round ST1: each pair's own laws (the filler's
+            // tethers) over the curl.
+            let mut by_pair: std::collections::BTreeMap<
+                (usize, usize),
+                Vec<biomech::tissue::interface::InterfaceTraction>,
+            > = std::collections::BTreeMap::new();
+            for (a, b, _, tractions) in elbow.bodies.tissue.pair_law_tractions()? {
+                by_pair.entry((a, b)).or_default().extend(tractions);
+            }
+            for ((a, b), tractions) in by_pair {
+                let record = tethers
+                    .entry((a, b))
+                    .or_insert_with(|| TetherRecord::first(&tractions));
+                record.add(sample.time, &tractions);
             }
             thickness.push((
                 sample.time,
@@ -1147,6 +1290,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             gap * 1e3
         );
     }
+    print_tethers(&elbow, &tethers, &bellies_before);
     println!("curl's {}", common::solver::solver_work(&work).0);
     for line in common::solver::near_balance("curl") {
         println!("{line}");
@@ -1694,6 +1838,216 @@ fn write_stress(
             );
         }
     }
+    Ok(())
+}
+
+/// Soft-tissue round ST1, target T-I2 of R25a section 4 (a model check):
+/// the tissue's passive elbow moment with the filler's tethers off and on,
+/// the bodies at the curl's resting activations, turned by hand from 20° to
+/// 110° in 15° steps (`TissueElbow::bring`, as the curl's lead-in turns
+/// them), with the tethers' slip and force and each sweep's cost. R25a's
+/// mark: the filler moves the passive moment by under 1 %, R14f section
+/// 3.3's bound (about 12 mN·m from a bonded filler). `TISSUE_SWEEP` gives
+/// other angles (degrees, comma-separated).
+#[test]
+#[ignore = "a measurement that takes about half an hour"]
+fn measure_the_filler_on_a_passive_sweep() -> TestResult {
+    let angles: Vec<f64> = std::env::var("TISSUE_SWEEP")
+        .ok()
+        .map(|text| {
+            text.split(',')
+                .filter_map(|item| item.trim().parse::<f64>().ok())
+                .collect()
+        })
+        .unwrap_or_else(|| vec![20.0, 35.0, 50.0, 65.0, 80.0, 95.0, 110.0]);
+    // `TISSUE_SWEEP_STEP` (degrees): the largest turn of one solve between
+    // the angles, 1° unless it says otherwise (the same for both sweeps).
+    let step = number("TISSUE_SWEEP_STEP", 1.0).to_radians();
+    // `TISSUE_FILLER=on|off` runs that sweep alone (a long measurement
+    // split in two); unset, both.
+    let sweeps: Vec<bool> = match std::env::var("TISSUE_FILLER").as_deref() {
+        Ok("on") => vec![true],
+        Ok("off") => vec![false],
+        _ => vec![false, true],
+    };
+    let mut moments = Vec::new();
+    for &filler in &sweeps {
+        let started = Instant::now();
+        let mut elbow = build_as(2.0, Some(filler))?;
+        elbow.start()?;
+        elbow.settings.turn_step = step;
+        let resting = elbow.activations.clone();
+        let (solves, iterations) = (elbow.solves, elbow.iterations);
+        let mut row = Vec::new();
+        for degrees in &angles {
+            elbow.bring(degrees.to_radians(), &resting, 0.01)?;
+            let load = elbow.load.as_ref().ok_or("no load")?;
+            let (mut slip, mut area, mut net, mut points) = (0.0, 0.0, 0.0, 0);
+            for (_, _, _, tractions) in elbow.bodies.tissue.pair_law_tractions()? {
+                let mut force = Vector3::zeros();
+                for traction in &tractions {
+                    slip += traction.slip.norm() * traction.area;
+                    area += traction.area;
+                    force += traction.shear * traction.area;
+                }
+                net += force.norm();
+                points += tractions.len();
+            }
+            row.push(load.joint_forces[0]);
+            println!(
+                "filler {}: {degrees:.0}°: tissue moment {:+.4} N·m; tethers {points} points, \
+                 {:.1} cm², mean slip from the first balance {:.2} mm, sum of the pairs' net \
+                 shear forces {:.3} N; deepest in bone {:.2} mm, between bodies {:.2} mm",
+                if filler { "on" } else { "off" },
+                load.joint_forces[0],
+                area * 1e4,
+                slip / area.max(f64::MIN_POSITIVE) * 1e3,
+                net,
+                load.deepest_in_obstacle * 1e3,
+                load.deepest_in_body * 1e3
+            );
+        }
+        println!(
+            "filler {}: the sweep took {} solves, {} iterations, {:.0} s (with the build and first \
+             balance)",
+            if filler { "on" } else { "off" },
+            elbow.solves - solves,
+            elbow.iterations - iterations,
+            started.elapsed().as_secs_f64()
+        );
+        moments.push(row);
+    }
+    if moments.len() < 2 {
+        return Ok(());
+    }
+    println!(
+        "\n| elbow | passive moment, filler off | on | change | change over off |\n|---|---|---|---|---|"
+    );
+    for (index, degrees) in angles.iter().enumerate() {
+        let (off, on) = (moments[0][index], moments[1][index]);
+        println!(
+            "| {degrees:.0}° | {off:+.4} N·m | {on:+.4} N·m | {:+.1} mN·m | {:+.2} % |",
+            (on - off) * 1e3,
+            100.0 * (on - off) / off.abs().max(f64::MIN_POSITIVE)
+        );
+    }
+    Ok(())
+}
+
+/// Soft-tissue round ST1, target T-B1 of R25a section 4 (R14e section 6):
+/// the subtendinous olecranon bursa. Over a recorded curl (the committed
+/// recording, or the file `TISSUE_RECORDING` names), each triceps body's
+/// surface vertices within 10 mm of the olecranon tip that lie within 1 mm
+/// of the ulna at the curl's first frame, outside the insertion: how far
+/// each one's gap to the ulna moves from its first-frame value. The
+/// bodies meet bone by frictionless unilateral contact, which is the
+/// bursa's law (sliding on a tied normal without friction, S T0) while the
+/// walls stay together; R14e's healthy bound on the gap is 0.2 mm
+/// (derived). Reads the recording; solves nothing.
+#[test]
+#[ignore = "a measurement that takes about a minute"]
+fn measure_the_triceps_tendon_on_the_olecranon_in_the_recorded_curl() -> TestResult {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("models")
+        .join("arm")
+        .join("recordings")
+        .join(std::env::var("TISSUE_RECORDING").unwrap_or_else(|_| "elbow-curl.kenrun".into()));
+    let recording = Recording::from_bytes(&std::fs::read(path)?)?;
+    let elbow = build(2.0)?;
+    let tissue = common::variant::tissue()?;
+    let definition = &elbow.arm.definition;
+    let tip = definition
+        .landmarks
+        .iter()
+        .find(|mark| mark.name == "olecranon")
+        .map(|mark| Vector3::from(mark.at))
+        .ok_or("no olecranon landmark")?;
+    let ulna_bone = tissue
+        .bones
+        .iter()
+        .find(|bone| bone.name == "ulna")
+        .ok_or("no ulna")?;
+    let ulna_mesh = ulna_bone.surface.mesh()?;
+    let ulna_tree = biomech::geometry::bvh::Bvh::build(&ulna_mesh)?;
+    let carrier = elbow.arm.body(&ulna_bone.body).ok_or("no ulna body")?;
+    let (link, reference) = (carrier.link, carrier.reference_origin);
+    let skeleton = elbow.model.skeleton();
+    // The point `x` (world, in the frame's pose) in the ulna's atlas frame.
+    let to_atlas = |q: f64, x: &Vector3<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+        let kinematics = skeleton.kinematics(&DVector::from_element(1, q))?;
+        let rotation = kinematics.rotation(link)?;
+        let origin = kinematics.origin(link)?;
+        Ok(rotation.transpose() * (x - origin) + reference)
+    };
+    println!(
+        "| body | frames | vertices within 10 mm of the tip (outside the insertion), first frame | \
+         their smallest gap to the ulna: first frame, smallest (at), largest (at), last frame \
+         |\n|---|---|---|---|"
+    );
+    let mut closed = 0.0_f64;
+    for name in ["triceps_long", "triceps_lateral", "triceps_medial"] {
+        let index = elbow.bodies.body(name).ok_or("no triceps body")?;
+        let insertion: std::collections::BTreeSet<u32> = tissue
+            .muscle(name)
+            .ok_or("no triceps definition")?
+            .insertion
+            .vertices
+            .iter()
+            .copied()
+            .collect();
+        // Frame by frame, the vertices that then lie within 10 mm of the tip
+        // (the patch R14e takes for the bursa, a judgement) and the
+        // smallest gap among them.
+        let mut gaps = Vec::new();
+        for frame in &recording.frames {
+            let q = frame.q.first().copied().ok_or("no angle")?;
+            let (mut count, mut smallest) = (0, f64::INFINITY);
+            for (vertex, x) in frame.surfaces[index].iter().enumerate() {
+                if insertion.contains(&(vertex as u32)) {
+                    continue;
+                }
+                let atlas = to_atlas(q, x)?;
+                if (atlas - tip).norm() > 0.010 {
+                    continue;
+                }
+                count += 1;
+                smallest = smallest.min(ulna_tree.closest_point(&atlas).distance);
+            }
+            gaps.push((frame.time, count, smallest));
+        }
+        let (Some(first), Some(last)) = (gaps.first(), gaps.last()) else {
+            return Err("no frames".into());
+        };
+        let low = gaps
+            .iter()
+            .min_by(|x, y| x.2.total_cmp(&y.2))
+            .ok_or("no frames")?;
+        let high = gaps
+            .iter()
+            .filter(|g| g.2.is_finite())
+            .max_by(|x, y| x.2.total_cmp(&y.2))
+            .unwrap_or(first);
+        closed = closed.max(high.2.min(f64::MAX));
+        println!(
+            "| {name} | {} | {} | {:.2} mm, {:.2} mm ({:.2} s), {:.2} mm ({:.2} s), {:.2} mm |",
+            gaps.len(),
+            first.1,
+            first.2 * 1e3,
+            low.2 * 1e3,
+            low.0,
+            high.2 * 1e3,
+            high.0,
+            last.2 * 1e3
+        );
+    }
+    println!(
+        "the triceps's deep face over the olecranon tip (the subtendinous bursa's patch): the \
+         most open of the three bodies' smallest gaps over the curl {:.2} mm; R14e's healthy \
+         bound on the bursa's gap 0.2 mm (the gap is to the bone's surface, unsigned)",
+        closed * 1e3
+    );
     Ok(())
 }
 

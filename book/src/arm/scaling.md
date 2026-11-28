@@ -89,18 +89,18 @@ The first man of the strength study, M1, was 1.727 m tall and weighed 72.6 kg. W
 | Optimal fibre length, every muscle | unchanged | × 1 |
 | Maximum isometric force, every muscle | $\mu$ | × 1.117 |
 | Moment arm, every muscle | $\lambda$ | × 1.004 |
-| Bending torque at the model's own size | from the model | 62.29 N·m |
-| Bending torque at M1's size, by hand | $62.29 \times 1.117 \times 1.004$ | 69.86 N·m |
-| Bending torque at M1's size, from the model | | 69.70 N·m |
-| Model ÷ measured | $69.70 \div 78.2$ | 0.891 |
-| Straightening torque at the model's own size | from the model | 35.12 N·m |
-| Straightening torque at M1's size, by hand | $35.12 \times 1.117 \times 1.004$ | 39.39 N·m |
-| Straightening torque at M1's size, from the model | | 39.37 N·m |
-| Model ÷ measured | $39.37 \div 62.3$ | 0.632 |
+| Bending torque at the model's own size | from the model | 68.19 N·m |
+| Bending torque at M1's size, by hand | $68.19 \times 1.117 \times 1.004$ | 76.47 N·m |
+| Bending torque at M1's size, from the model | | 76.32 N·m |
+| Model ÷ measured | $76.32 \div 78.2$ | 0.976 |
+| Straightening torque at the model's own size | from the model | 35.56 N·m |
+| Straightening torque at M1's size, by hand | $35.56 \times 1.117 \times 1.004$ | 39.88 N·m |
+| Straightening torque at M1's size, from the model | | 39.86 N·m |
+| Model ÷ measured | $39.86 \div 62.3$ | 0.640 |
 
-The estimate by hand is a little high, because at a right angle the bending muscles' fibres are not at their optimal length, and in M1's arm, with paths 0.4 % longer round fibres of the same length, they are a little further from it. Made M1's size, the model bends the elbow with nine tenths of his strength and straightens it with two thirds.
+The estimate by hand is a little high, because at a right angle the bending muscles' fibres are not at their optimal length, and in M1's arm, with paths 0.4 % longer round fibres of the same length, they are a little further from it. Made M1's size, the model bends the elbow almost exactly as hard as he did and straightens it with two thirds of his strength.
 
-A man pushing as hard as he can reaches about 0.96 of his muscles' full drive, his **voluntary activation**, and his opposing muscles work a little at the same time ([Arney et al. 2025](../appendix/sources.md#arney2025); [Stage 3](../muscle/whole-arm-1d.md)). The laboratory drives every muscle that turns the joint the tested way at that 0.96 and every other at rest, leaving the opposing muscles' work out. So its ratios are a little above what the model gives with that work counted. Driven as Holzbaur's men drove their muscles, the model holds 0.78 of their elbow bending and 0.71 of their straightening, on average over the five.
+A man pushing as hard as he can reaches about 0.96 of his muscles' full drive, his **voluntary activation**, and his opposing muscles work a little at the same time ([Arney et al. 2025](../appendix/sources.md#arney2025); [Stage 3](../muscle/whole-arm-1d.md)). The laboratory drives every muscle that turns the joint the tested way at that 0.96 and every other at rest, leaving the opposing muscles' work out. So its ratios are a little above what the model gives with that work counted. Driven as Holzbaur's men drove their muscles, the model holds 0.87 of their elbow bending and 0.72 of their straightening, on average over the five.
 
 ## Try it
 
@@ -108,12 +108,12 @@ The laboratory scales the model to one of the ten people at a time and works out
 
 <kenoma-lab name="fit-to-person"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens on M1. Every length is multiplied by 1.004, every optimal fibre length by 1, and every muscle volume and maximum isometric force by 1.117. Bending the elbow, the model holds 69.70 N·m against his 78.20 N·m, 0.891 of it.
-2. **One man at a time.** Choose M2, M3, M4 and M5 in turn and read the six ratios. Before you do, predict which way the shoulder will be wrong. In every man the model raises the arm sideways with between 0.44 and 0.71 of his strength, and pulls it down with between 0.96 and 1.11 of his.
-3. **Predict, then check.** M4 is 5 cm taller than M1 and weighs the same. Will the model bend his elbow harder than M1's, and by how much? By hand, body mass times stature says by $1.778 \div 1.727 = 1.030$. The model holds 70.66 N·m for M4 against 69.70 N·m for M1, only 1.014 times as much: his fibres, the same length as M1's on longer paths, are further from their optimal length at a right angle. M4 held 82.10 N·m, M1 78.20 N·m.
-4. **A woman of the same size.** Choose F5: 1.778 m and 72.6 kg, the same stature and body mass as M4. The model is the same as for M4, 70.66 N·m. She held 30.30 N·m, little more than a third of what M4 held, and the model is 2.33 times as strong as she is.
+1. **Check the worked example.** The lab opens on M1. Every length is multiplied by 1.004, every optimal fibre length by 1, and every muscle volume and maximum isometric force by 1.117. Bending the elbow, the model holds 76.32 N·m against his 78.20 N·m, 0.976 of it.
+2. **One man at a time.** Choose M2, M3, M4 and M5 in turn and read the six ratios. Before you do, predict which way the shoulder will be wrong. In every man the model raises the arm sideways with between 0.54 and 0.87 of his strength, and pulls it down with between 1.11 and 1.29 times his.
+3. **Predict, then check.** M4 is 5 cm taller than M1 and weighs the same. Will the model bend his elbow harder than M1's, and by how much? By hand, body mass times stature says by $1.778 \div 1.727 = 1.030$. The model holds 77.50 N·m for M4 against 76.32 N·m for M1, only 1.015 times as much: his fibres, the same length as M1's on longer paths, are further from their optimal length at a right angle. M4 held 82.10 N·m, M1 78.20 N·m.
+4. **A woman of the same size.** Choose F5: 1.778 m and 72.6 kg, the same stature and body mass as M4. The model is the same as for M4, 77.50 N·m. She held 30.30 N·m, little more than a third of what M4 held, and the model is 2.56 times as strong as she is.
 5. **Read the plots.** The model's points, one for each of the ten people, rise with body mass. At 72.6 kg there are two: M1's, and M4's and F5's together, a little higher. In bending, every woman's dot lies below the model's point for her, and two of the five men's above. Stature and body mass together do not separate the people who are strong from the people who are not.
-6. **Another rule.** Holzbaur's men suggested that muscle volume follows stature more closely than body mass. Set **Muscle volume grows with** to "stature cubed": each person gets the atlas man's build at their own stature. Choose M2, the man who weighs most for his height after M3. The model's bending strength falls from 1.188 of his to 0.974, and over the five men its mean falls from 1.006 to 0.890. The second rule gives every one of these men less muscle, because they are all heavier for their height than the atlas man.
+6. **Another rule.** Holzbaur's men suggested that muscle volume follows stature more closely than body mass. Set **Muscle volume grows with** to "stature cubed": each person gets the atlas man's build at their own stature. Choose M2, the man who weighs most for his height after M3. The model's bending strength falls from 1.302 of his to 1.068, and over the five men its mean falls from 1.104 to 0.976. The second rule gives every one of these men less muscle, because they are all heavier for their height than the atlas man.
 
 ## Check against measurement: five men, one at a time
 
@@ -121,26 +121,26 @@ The table gives the model's strength as a fraction of each man's measured streng
 
 | Man | Stature, body mass | Shoulder: raising sideways | Shoulder: pulling down | Elbow: bending | Elbow: straightening | Wrist: bending toward the palm | Wrist: bending back |
 |---|---|---|---|---|---|---|---|
-| M1 | 1.727 m, 72.6 kg | 0.45 | 1.03 | 0.89 | 0.63 | 0.98 | 0.62 |
-| M2 | 1.753 m, 83.9 kg | 0.71 | 1.07 | 1.19 | 0.80 | 0.98 | 0.79 |
-| M3 | 1.753 m, 93.0 kg | 0.55 | 0.97 | 0.99 | 0.98 | 0.78 | 0.59 |
-| M4 | 1.778 m, 72.6 kg | 0.44 | 0.96 | 0.86 | 0.58 | 1.02 | 0.91 |
-| M5 | 1.880 m, 86.2 kg | 0.52 | 1.11 | 1.10 | 0.82 | 1.51 | 0.81 |
-| Mean | | 0.53 | 1.03 | 1.01 | 0.76 | 1.05 | 0.74 |
+| M1 | 1.727 m, 72.6 kg | 0.55 | 1.19 | 0.98 | 0.64 | 1.01 | 0.62 |
+| M2 | 1.753 m, 83.9 kg | 0.87 | 1.24 | 1.30 | 0.81 | 1.01 | 0.79 |
+| M3 | 1.753 m, 93.0 kg | 0.68 | 1.12 | 1.09 | 0.99 | 0.80 | 0.58 |
+| M4 | 1.778 m, 72.6 kg | 0.54 | 1.11 | 0.94 | 0.59 | 1.05 | 0.91 |
+| M5 | 1.880 m, 86.2 kg | 0.64 | 1.29 | 1.21 | 0.83 | 1.56 | 0.80 |
+| Mean | | 0.66 | 1.19 | 1.10 | 0.77 | 1.09 | 0.74 |
 
-**What the table shows.** Some errors have a direction that is the same in every man. In three of the six columns the model is too weak for all five men: it raises the arm sideways, straightens the elbow and bends the wrist back too weakly. In the other three the men fall on both sides: in pulling the arm down M3 and M4 are stronger than the model, in bending the wrist towards the palm M1, M2 and M3 are, and in bending the elbow M1, M3 and M4 are. An error that points the same way for everyone is not a matter of how people differ. It is in the model, and the earlier chapters have found where: at the shoulder ten of the 34 measured moment arms are more than 20 mm off; the triceps' leverage hardly changes with the bend; the side tendons of the wrist pull the wrong way ([Stage 3](../muscle/whole-arm-1d.md); [The arm, piece by piece](anatomy.md)). Scaling cannot remove such errors, because it treats every muscle alike.
+**What the table shows.** Some errors have a direction that is the same in every man. In four of the six columns the model errs the same way for all five men: it raises the arm sideways, straightens the elbow and bends the wrist back too weakly, and pulls the arm down too strongly. In the other two the men fall on both sides: in bending the wrist towards the palm M3 is stronger than the model, and in bending the elbow M1 and M4 are. An error that points the same way for everyone is not a matter of how people differ. It is in the model, and the earlier chapters have found where: at the shoulder ten of the 34 measured moment arms are more than 20 mm off; the triceps' leverage hardly changes with the bend; the side tendons of the wrist pull the wrong way ([Stage 3](../muscle/whole-arm-1d.md); [The arm, piece by piece](anatomy.md)). Scaling cannot remove such errors, because it treats every muscle alike.
 
-**How much is left to scaling.** Down each column, the ratio still moves from man to man: by a factor of 1.4 in bending the elbow, 1.7 in straightening it and 1.9 in bending the wrist towards the palm. That is the part of each man's strength that his stature and body mass, put through the rule, do not account for. M1 and M4 weigh the same and differ by 5 cm, so the model makes M4 1 % stronger in bending the elbow; the men differ by 5 % in bending the elbow and 11 % in straightening it.
+**How much is left to scaling.** Down each column, the ratio still moves from man to man: by a factor of 1.4 in bending the elbow, 1.7 in straightening it and 1.9 in bending the wrist towards the palm. That is the part of each man's strength that his stature and body mass, put through the rule, do not account for. M1 and M4 weigh the same and differ by 5 cm, so the model makes M4 1.5 % stronger in bending the elbow; the men differ by 5 % in bending the elbow and 11 % in straightening it.
 
 **Five women.** The same comparison for the five women of the study comes out differently. The model is a man's arm. Made each woman's size, it bends the elbow harder than every one of them, and straightens it about as hard as they do or harder, where for M1 and M4 it was too weak at both.
 
 | Woman | Stature, body mass | Elbow: bending | Elbow: straightening |
 |---|---|---|---|
-| F1 | 1.575 m, 49.9 kg | 1.94 | 1.08 |
-| F2 | 1.626 m, 49.9 kg | 1.32 | 0.90 |
-| F3 | 1.626 m, 59.0 kg | 1.45 | 1.26 |
-| F4 | 1.651 m, 52.2 kg | 1.51 | 1.16 |
-| F5 | 1.778 m, 72.6 kg | 2.33 | 1.54 |
+| F1 | 1.575 m, 49.9 kg | 2.12 | 1.09 |
+| F2 | 1.626 m, 49.9 kg | 1.44 | 0.91 |
+| F3 | 1.626 m, 59.0 kg | 1.58 | 1.28 |
+| F4 | 1.651 m, 52.2 kg | 1.65 | 1.17 |
+| F5 | 1.778 m, 72.6 kg | 2.56 | 1.56 |
 
 F5 and M4 have the same stature and the same body mass. M4 bent his elbow with 82.1 N·m and F5 with 30.3 N·m ([Holzbaur et al. 2007, Table 1](../appendix/sources.md#holzbaur2007mom)). No rule that uses only stature and body mass can give them different strengths. In the leg, the muscles of women and men of the same size differed in mass and cross-section by about 40 %, and in fibre length by about 10 % ([Son, Ward & Lieber 2024, Results](../appendix/sources.md#son2024)).
 
@@ -150,7 +150,7 @@ Some differences between people are differences of shape, and multiplying every 
 
 **Where muscles attach.** Murray and co-authors measured the bones of their ten cadaver arms, which came from people between five feet and six feet four inches tall, and asked which bone dimensions went with large moment arms ([Murray et al. 2002, Methods and Table 1](../appendix/sources.md#murray2002)). The length of the humerus accounted for at most 40 % of the differences in any muscle's largest moment arm, and for none of those of triceps. What did predict a muscle's largest moment arm was the distance from the elbow's axis to its nearer attachment, which within single arms accounted for 93 % to 99 % of the differences between muscles ([Murray et al. 2002, Results and Fig. 2](../appendix/sources.md#murray2002)). A person with long bones does not necessarily have long levers.
 
-The model's brachioradialis shows what that means for scaling. Its largest moment arm is 52.0 mm, where the smallest measured arm had 70 mm ([The arm, piece by piece](anatomy.md)). To bring it up to 70 mm by scaling, every length would have to be multiplied by $70 \div 52.0 = 1.35$: a stature of 2.31 m. At that size the two heads of biceps would have largest moment arms of 61.8 and 62.0 mm, beyond the largest measured, 54 mm. No single stature puts both muscles inside the measured range, because their ratio is the atlas man's.
+The model's brachioradialis and biceps show what that means for scaling. The atlas drew the origin of brachioradialis much nearer the elbow's axis than any measured arm had it, and its largest moment arm was 52 mm, below the smallest measured, 70 mm; no single stature could have brought it into range without carrying biceps out of its own. So its origin is placed instead where Murray's law puts it ([The arm, piece by piece](anatomy.md)). At the atlas man's size its largest moment arm is now 76.9 mm, inside the measured 70 to 90 mm, and those of the two heads of biceps are 46.1 and 46.3 mm, inside 42 to 54 mm. Scaling multiplies all three by the same factor, so it keeps them inside only between $70 \div 76.9 = 0.911$ and $54 \div 46.3 = 1.168$ times the atlas man's stature: from 1.57 m to 2.01 m. Outside that band one of them leaves its range, whatever the person's own anatomy, because the ratio between them is the atlas man's. Moving an attachment changes that ratio; scaling cannot.
 
 **Proportions inside the limb.** Two men of the volume study, M1 and M2, differed in stature by 2.6 cm; M1's humerus was 35.1 cm long and M2's 31.5 cm ([Holzbaur et al. 2007, Table 1](../appendix/sources.md#holzbaur2007vol)). Scaled by stature, the model gives M2 the longer upper arm. And the shares of the muscles inside the arm are fixed. [What a muscle is](../muscle/anatomy.md) found the atlas man's brachialis at 45 % of his biceps, where measured people have the two the same size on average. The model gives each of the main elbow muscles, biceps, brachialis, brachioradialis, pronator teres and triceps, its measured share of their combined volume, the mean of ten young adults ([Holzbaur et al. 2007, Table 2](../appendix/sources.md#holzbaur2007vol)), so its biceps and brachialis are about the same size; every other muscle keeps the atlas man's share. Scaling leaves those shares as they are for everyone.
 
@@ -178,7 +178,7 @@ A model of one particular person has to be built from that person, not scaled to
 - Scaling the arm to a person multiplies every length fixed to the bones, and so every path length and moment arm, by the stature ratio, and every mass, muscle volume included, by the body-mass ratio. Optimal fibre lengths are left unchanged, because in 34 legs, and in 10 arms for all but two muscles, they did not follow body size; tendons take up the growth of the path.
 - Maximum isometric force then grows with body mass, moment arms with stature, and a muscle's torque, near the pose where its fibres are at optimal length, with body mass times stature; elsewhere by less, because the same fibres travel further along their force–length curve.
 - A muscle's torque is its volume times the ratio of its moment arm to its fibre length, times factors of the pose. Scaling multiplies the volume by the body-mass ratio and the ratio by the stature ratio.
-- Scaled to each of five men with the muscles that pull the tested way at the voluntary ceiling of 0.96, the model is too weak for all of them in three of six directions, by the same errors found at the model's own size; the man-to-man spread that remains reaches a factor of 1.9. Scaled to five women, it bends the elbow harder than any of them.
+- Scaled to each of five men with the muscles that pull the tested way at the voluntary ceiling of 0.96, the model errs the same way for all of them in four of six directions, by the same errors found at the model's own size; the man-to-man spread that remains reaches a factor of 1.9. Scaled to five women, it bends the elbow harder than any of them.
 - One rule from stature and body mass cannot tell a man from a woman of the same size, whose elbow strengths differed by a factor of 2.7.
 
 **Next:** [One muscle, many people](shape-variation.md) asks how a muscle's own shape differs from person to person.

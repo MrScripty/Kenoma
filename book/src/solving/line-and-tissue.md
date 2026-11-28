@@ -28,9 +28,9 @@ In words: the tissue's moment and each line muscle's moment are simply added; ne
 
 At 110° of elbow bend, with every other joint as the atlas draws it:
 
-- **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 46.2 N·m, the 22 lines with 13.3 N·m: 22 % of the total.
+- **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 51.7 N·m, the 22 lines with 12.5 N·m: 19 % of the total.
 - **The load.** Holding the forearm, the hand and 2 kg still at 110° takes 7.15 N·m.
-- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 4.62 N·m and the line muscles 1.43 N·m, together 6.05 N·m. The lines carried $1.43 / 6.05 = 0.24$, about a quarter: close to their 22 % share of the strength. The two together are less than the 7.15 N·m that holds the arm still, because at the end the elbow is still moving, 1.1° past 110° and turning back.
+- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 5.65 N·m and the line muscles 1.31 N·m, together 6.96 N·m. The lines carried $1.31 / 6.96 = 0.19$, about a fifth: their 19 % share of the strength. The two together are a little less than the 7.15 N·m that holds the arm still: at the end the elbow is 0.1° past 110° and still turning.
 
 ## Try it
 
@@ -38,22 +38,56 @@ The laboratory draws the nine muscles that have bodies in one colour and the 22 
 
 <kenoma-lab name="beside-the-bodies"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens at 110°: 46.2 N·m for the bodies, 13.3 N·m for the lines, 7.15 N·m to hold.
-2. **Predict, then check: a straight elbow.** Before you set 20°, predict whether the lines' share will rise or fall. It falls to 6 %: 2.0 N·m against 30.9. The forearm's muscles arise round the elbow's epicondyles, close to its axis, and their leverage about it grows as it bends.
+1. **Check the worked example.** The lab opens at 110°: 51.7 N·m for the bodies, 12.5 N·m for the lines, 7.15 N·m to hold.
+2. **Predict, then check: a straight elbow.** Before you set 20°, predict whether the lines' share will rise or fall. It falls to 7 %: 2.4 N·m against 31.2. The forearm's muscles arise round the elbow's epicondyles, close to its axis, and their leverage about it grows as it bends.
 3. **Who among the lines.** Read the three line muscles with the largest moment arms. At 110° they are extensor carpi radialis brevis (17.8 mm), flexor carpi radialis (11.1 mm) and extensor digitorum (9.7 mm): muscles of the wrist, from the epicondyles. The finger flexors that hold the handle have almost no leverage about the elbow.
 
 ## Check against the run
 
-The simulator's 2 kg curl, with the line muscles beside the bodies and the bodies at the line muscles' measured sizes, met its aim: the elbow peaked at 111.1° and ended 1.06° from 110°, never more than 1.71° from the wanted path once the move had begun ([When tissue's own inertia matters](inertia.md)).
+**Not yet re-measured (28 November 2026).** The curl's numbers in this section, and the run's numbers in the worked example above, were measured before pronator teres was given its pooled fibre length of 6.0 cm ([Stage 3](../muscle/whole-arm-1d.md)). That change made the muscle's body and its line stand-in about a fifth weaker, so these numbers await a new run of the curl on the present model. They are kept here as they were measured.
 
-- **The wrist.** The wrist is held in the curl, but the controller does not lean on the hold. It keeps the wrist balanced with the muscles that cross it, as a living arm must, and may use the wrist's muscles for the elbow only within that balance. A held wrist then carries little: at most 0.58 N·m of flexion and 0.19 N·m of tilt over the move.
-- **The lines' moment.** Together the 22 gave the elbow between −0.49 and +1.70 N·m over the move, and turned the held forearm toward pronation by 0.33 to 0.61 N·m.
-- **Who gave it.** Most came from the muscles of the epicondyles: extensor carpi radialis brevis up to 0.56 N·m, flexor carpi radialis up to 0.48 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.18 N·m, while it and flexor digitorum profundus together carried 110 N halfway through the move to hold the handle.
-- **The energy.** The fibres of the bodies did 12.47 J of work; on the skeleton, the tissue did 10.01 J and the line muscles 1.25 J.
+The simulator's 2 kg curl, with the line muscles beside the bodies and the bodies at the line muscles' measured sizes, met its aim: the elbow peaked at 110.1° and ended 0.09° from 110°, never more than 1.13° from the wanted path once the move had begun ([When tissue's own inertia matters](inertia.md)).
+
+- **The wrist.** The wrist is held in the curl, but the controller does not lean on the hold. It keeps the wrist balanced with the muscles that cross it, as a living arm must, and may use the wrist's muscles for the elbow only within that balance. A held wrist then carries little: at most 0.58 N·m of flexion and 0.25 N·m of tilt over the move.
+- **The lines' moment.** Together the 22 gave the elbow between −0.48 and +1.41 N·m over the move, and turned the held forearm toward pronation by 0.32 to 0.51 N·m.
+- **Who gave it.** Most came from the muscles of the epicondyles: flexor carpi radialis up to 0.58 N·m, extensor carpi radialis brevis up to 0.41 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.11 N·m, while it and flexor digitorum profundus together carried 101 N halfway through the move to hold the handle.
+- **The energy.** The fibres of the bodies did 12.74 J of work; on the skeleton, the tissue did 9.98 J and the line muscles 1.13 J.
+
+## Where a muscle becomes a line
+
+A muscle of the forearm is a short belly and a long tendon. The tendon of extensor carpi radialis brevis runs free of its belly for 114.4 mm before it reaches the third metacarpal, through the band that holds the wrist's tendons down. That length is measured in donated arms ([Blaker et al. 2026](../appendix/sources.md#blaker2026): 8 fresh-frozen donors, 5 men and 3 women, 49 to 65 years, measured with a ruler). A body of tissue for such a tendon would be a few millimetres thick and over a hand's width long, and it would have to bend round the wrist.
+
+So the model gives the belly a body and lets the tendon go on as a line. The place where a muscle's fibres end and its tendon begins is its **musculotendinous junction**. The part of the tendon beyond the belly is its **free tendon**. The builder cuts the atlas surface square to the muscle's line at the measured length of free tendon short of the insertion, and closes the cut with a flat cap. For extensor carpi radialis brevis the cap is 79.3 mm², and the body keeps 18.83 of the surface's 19.77 cm³.
+
+**The tendon line.** From the cap, a **tendon line** runs straight to the next point of the line muscle's path, and then along that path, with its wraps, to the insertion. Its length is
+
+$$L = |\mathbf{x}_e - \mathbf{a}| + L_d(\mathbf q).$$
+
+Here $\mathbf{x}_e$ is the cut end of the body (its points averaged, each weighted by its share of the cap's area), $\mathbf a$ is the first point of the path beyond, and $L_d(\mathbf q)$ is the length of the rest of the path, which depends on the joint angles $\mathbf q$. In words: the straight piece from the cut end to the first path point, plus the path the line muscle already has from there.
+
+The tendon's tension $T$ is the tendon curve of [Tendon: a stiff spring in series](../muscle/tendon.md), scaled to this tendon: zero below its slack length, then rising. Its stored energy $W(L)$ is the area under that curve up to $L$. Each point of the cut end is pulled by its area share of $T$, towards $\mathbf a$. The skeleton is pulled along the path, as any line muscle pulls.
+
+**Action equals reaction, exactly.** Both pulls are slopes of the one energy $W$: one with the body's points, the other with the joint angles. So whatever the body receives, the skeleton receives the opposite. In a test case, a 12 mm block hung from a fixed bone with its tendon line running past a hinge, the body's and the skeleton's forces add to $3.1 \times 10^{-11}$ N. The joint's moment, 0.385033 N·m, equals minus the slope of the energy with the hinge's angle to every printed figure. That is a tension of 12.834 N acting 30.0 mm from the hinge ($0.385033 \div 12.834$).
+
+**The tendon is counted once.** The line muscle's tendon has one slack length. The tendon line takes the part of it beyond the cut, and the body's own tendon cubes take the rest. Together they stretch as the line muscle's tendon would.
+
+In the arm, with extensor carpi radialis brevis alone and no bones, half active, the pull at its origin and the pull of its tendon line agree to within two millionths of the tension, 90 to 93 N, once balanced. In the relaxed start they differ by 0.024 N, which is the size of the force the solver leaves unbalanced.
+
+## The first forearm body: staged
+
+Extensor carpi radialis brevis is the first muscle of the forearm built as a body. It is the thickest of the extensors, and brachioradialis and extensor carpi radialis longus, which already have bodies, lie on it, so its interface with a built body can be tested ([Stuck, sliding, or free to part](../interfaces/interface-laws.md)).
+
+- **Its body.** The atlas surface, cut at its junction as above, on cubes 3 mm across: 2,182 nodes and 1,351 cubes. On the arm's 8 mm cubes a body this thin pulls only about three quarters of its line muscle; on 3 mm it pulls within a twentieth ([How fine is fine enough?](../accuracy/convergence.md)).
+- **Held and joined.** It is held at its origin on the humerus where the atlas shows it touching bone. Its tendon line runs on round the held wrap at the wrist to the third metacarpal. It slides under extensor carpi radialis longus, over 18.2 cm² of shared surface, with loose tissue's bounded shear; it is kept apart from its other neighbours by contact.
+- **It turns the elbow the wrong way.** Alone, half active, at 60° of elbow bend, its line muscle bends the elbow with 0.60 N·m. Its body straightens it with 0.99 N·m on 3 mm cubes, and it does so on every cube size tried, so the cubes are not the cause. The tendon line's straight piece, from the junction to the radius, runs about 10 mm behind the elbow's axis, while the line muscle's straight path from the epicondyle passes in front. The body of extensor carpi radialis longus does the same at 90°. Where the atlas draws the belly decides the sign of a moment whose lever is a few millimetres; a measurement of this muscle's leverage about the elbow would decide which is right.
+- **Its curl did not finish.** On 27 November 2026, before the change to pronator teres, the 2 kg curl was run with this body added. It was stopped in the hold at 1.235 s, 108.5°, 1.5° short of 110°, after 3 hours 35 minutes. Up to then it had followed the path as closely as the default arm did at the same moments: 108.34° against 108.59° at 1.20 s. It took 1.36 times the default's Newton iterations to reach that moment, 6,863 against 5,043.
+
+A part becomes the default only once its check passes. This curl did not reach its end, so it is not checked, and the body is **staged**: built, kept, and off by default. A run to the end is the next step.
 
 ## What this model leaves out
 
-- **Volume.** The line muscles press on nothing and are not pressed; the bodies do not wrap round them. Giving the forearm's muscles bodies, a group at a time, removes this.
+- **Volume.** The line muscles press on nothing and are not pressed; the bodies do not wrap round them. Giving the forearm's muscles bodies, a group at a time, removes this. The first, extensor carpi radialis brevis, is built and staged.
+- **A forearm body that turns the elbow as measured.** The staged body bends the elbow the other way from its line at 60°; which is right waits for a measurement of the muscle's leverage.
 - **Stretching tendons.** The 22 have rigid tendons, as in the controller's line model.
 - **Their strength from their bodies.** Their peak forces are the line model's, not the bodies' rule of volume.
 - **Their own joints.** In the tissue curl only the elbow moves; the lines' moments about the forearm's turn, the wrist and the grasp are carried by held joints.
@@ -63,6 +97,8 @@ The simulator's 2 kg curl, with the line muscles beside the bodies and the bodie
 - A skeleton feels only the total force on each bone, so the tissue's moment and the line muscles' moments, tension times moment arm, simply add.
 - The tissue arm takes as lines the 22 muscles without bodies that touch the ulna or beyond; a muscle with a body is never a line.
 - The lines' joint force is evaluated wherever the step evaluates the acceleration, and their work is in the energy ledger.
-- At 110° the lines hold 22 % of the elbow's bending strength; at the end of the 2 kg curl they carried about a quarter of the elbow's moment.
+- At 110° the lines hold 19 % of the elbow's bending strength; at the end of the 2 kg curl they carried about a fifth of the elbow's moment (measured before the change to pronator teres).
+- A forearm body can stop at its musculotendinous junction and pull on through a tendon line: one energy gives the body's pull and the skeleton's, so the two are equal and opposite exactly.
+- Extensor carpi radialis brevis is the first forearm body, on 3 mm cubes. Its 2 kg curl did not finish, so it is staged.
 
 **Next:** [When tissue's own inertia matters](inertia.md) gives the tissue a mass of its own.

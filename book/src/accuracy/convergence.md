@@ -128,6 +128,46 @@ Not every quantity converges as fast as a tip deflection. Two kinds are slow:
 
 The simulator's arm shows both. Its tissue, solved at the elbow's atlas angle on cubes of 8 mm and of 6 mm, gives each flexor's mean active fibre stress within 1–9 % on the two sizes, but the stress at the 95th percentile of each muscle moves by up to 23 %, and the largest contact pressure of the brachialis on bone falls from 8.5 to 3.2 MPa. The averages are close to their limit and the peaks are not.
 
+## Thinner than a cube
+
+A third kind of answer does not settle until the bricks are small enough to start with: a body thinner than its bricks. Many muscles of the forearm are a few millimetres thick, and the arm's cubes are 8 mm. A strip of muscle tissue 3 mm square and 96 mm long, clamped at one end and held from turning at the other, has a bending stiffness that beam theory gives exactly, $1.43 \times 10^{-3}$ N/m. The simulator gives:
+
+| Cube | Cubes across the strip | Stiffness ÷ beam theory |
+|---|---|---|
+| 8 mm | 0.38 | 2.52 |
+| 4 mm | 0.75 | 1.22 |
+| 3 mm | 1.00 | 0.72 |
+| 2 mm | 1.50 | 1.75 |
+| 1.5 mm | 2.00 | 1.048 |
+| 1 mm | 3.00 | 1.034 |
+| 0.5 mm | 6.00 | 1.021 |
+
+Below two cubes across the error jumps about, from −28 % to +152 %, because how much of the strip each cube holds changes with where the cubes happen to fall. From two cubes across it falls steadily, and the last three answers give an order of 1.2 and an extrapolated stiffness of 1.011 times beam theory. A body has to be at least two cubes thick before refinement behaves as the earlier sections of this chapter say. So a thin muscle needs cubes of its own, finer than the arm's.
+
+### Cubes of a body's own
+
+Every one of the forearm's 21 muscle surfaces in the atlas is thinner than one of the arm's 8 mm cubes. A simple measure of a body's thickness is twice its volume over its surface area, $2V/A$, which for a flat slab is its thickness. For these muscles it is 2.1 to 5.8 mm (derived from the atlas surfaces).
+
+Three ways of resolving them were weighed:
+
+- **Sheets.** Build each thin muscle as a thick sheet, like the [membranes](../interfaces/membranes.md). A sheet that keeps its volume through its thickness and has active fibres would be a new kind of element. And a forearm belly 4 to 6 mm thick is a third to a half as thick as it is wide, which is not thin enough to behave as a sheet (a judgement). Not chosen.
+- **Finer cubes inside a body.** Refine only where needed, as [Bricks of two sizes](refinement.md) does, which ties the corners of small cubes to the edges of large ones. For bodies built from their surfaces, with contact and attachments on every cube, it would be the largest piece of new code of the three. Not chosen.
+- **Each body on cubes of its own.** Chosen. Each body of the arm already has its own lattice, and two bodies meet only at their surfaces, through contact or an interface law. So one body can be given smaller cubes than its neighbours with no ties between lattices of different sizes. Only the thin body's cubes multiply.
+
+How small is small enough was measured on one muscle, extensor carpi radialis brevis, half active, alone among the bones. Its body's pull is compared with the pull of the line muscle that stands for it, which a body of the same muscle should match:
+
+| Cube | Nodes | Body ÷ line, elbow at 11.9° | Body ÷ line, elbow at 60° |
+|---|---|---|---|
+| 8 mm | 336 | 0.736 | 0.874 |
+| 6 mm | 535 | 0.710 | 0.801 |
+| 4 mm | 1,195 | 0.881 | 0.964 |
+| 3 mm | 2,182 | 0.955 | 0.995 |
+| 2 mm | 5,439 | 0.993 | 0.997 |
+
+These were measured on 27 November 2026, with the muscle at its atlas size, before its size was set by its measured share (which changed its volume by 4 %). On the arm's 8 mm cubes the body pulls three quarters of its line. From 3 mm down the answer settles, within 0.04 of the 2 mm answer, and it is above the 0.85 that the arm's nine bodies are held to. So 3 mm is that body's cube.
+
+The option is built, but none of the default bodies uses it, so every default run is unchanged. The forearm body that uses it is described in [Line muscles beside tissue bodies](../solving/line-and-tissue.md).
+
 ## What this model leaves out
 
 - **Nonlinear, nearly incompressible, contact-coupled problems.** The order of a method is proved only for smooth, linear problems. Whether the tissue of the arm, with large deformations, fibres, near-incompressibility and contact, converges at the same rates has to be measured. The simulator's arm has been solved on two cube sizes, not on the three a rate needs.

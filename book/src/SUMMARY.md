@@ -51,6 +51,8 @@
 - [Ligaments between real bones](joints/ligaments-3d.md)
 - [Finding the pose where every force balances](joints/balance.md)
 - [Stage 4: the real elbow](joints/real-elbow.md)
+- [The forearm turns: the radius around the ulna](joints/forearm-rotation.md)
+- [Why a relaxed elbow resists: capsule, bony stop and passive muscle](joints/passive-elbow.md)
 - [Fitting bones to CT scans](joints/fitting-to-ct.md)
 
 # Deformable tissue
@@ -101,6 +103,8 @@
 - [Bricks of two sizes](accuracy/refinement.md)
 - [Bricks that can curve](accuracy/higher-order.md)
 - [Other ways to cut a body](accuracy/other-methods.md)
+- [Where the numbers come from](accuracy/evidence.md)
+- [Where the model and the measurements disagree](accuracy/disagreements.md)
 
 # Shapes from numbers
 
@@ -114,6 +118,8 @@
 - [The whole arm in three dimensions](arm/whole-arm-3d.md)
 - [The wrist as two rows of bones](arm/carpus.md)
 - [Holding a weight with the fingers](arm/grasp.md)
+- [The fingers: joints, tendons and the extensor sheet](arm/fingers.md)
+- [The thumb](arm/thumb.md)
 - [The moving shoulder girdle](arm/shoulder-girdle.md)
 - [Fitting the arm to a person](arm/scaling.md)
 - [One muscle, many people](arm/shape-variation.md)

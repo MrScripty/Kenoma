@@ -99,6 +99,9 @@ use biomech_arm::veins::Veins;
 ///   that last factorised, not a quarter of it); with
 ///   `near`, the records also say how each search ended and how far its
 ///   bound nodes moved.
+/// - round P20: `force-tolerance=F` (the searches' force tolerance, F
+///   newtons, instead of `SolveSettings::default`'s 10 mN; also the floor
+///   of `balance-cap`; read by [`force_tolerance`]).
 /// - tissue round 15: `line-muscles=omit` leaves out the forearm's muscles
 ///   without bodies, which otherwise pull on the bones as line muscles
 ///   beside the bodies (read by [`line_muscles`]; the model's anatomy, so
@@ -167,6 +170,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("loose", force)) => path.newton.near.loose_updates = Some(force.parse()?),
             Some(("estop", energy)) => path.newton.near.energy_stop = Some(energy.parse()?),
             Some(("balance-cap", _)) => {}
+            Some(("force-tolerance", _)) => {}
             Some(("line-muscles", _)) => {}
             Some(("wrist", _)) => {}
             Some(("veins", _)) => {}
@@ -404,6 +408,25 @@ pub fn balance_cap() -> Result<Option<BalanceCap>, Box<dyn Error>> {
                 fraction,
                 active: ACTIVE,
             }));
+        }
+    }
+    Ok(None)
+}
+
+/// The searches' force tolerance named in `TISSUE_PATH` as
+/// `force-tolerance=F` (round P20, newtons), or `None` for
+/// `biomech_arm::tissue_arm::SolveSettings::default`'s. Round P20 tightens
+/// it with the energy stop and the balance cap to ask whether the default
+/// curl's spread under negligible perturbations comes from where the
+/// searches stop.
+pub fn force_tolerance() -> Result<Option<f64>, Box<dyn Error>> {
+    for item in items() {
+        if let Some(("force-tolerance", force)) = item.split_once('=') {
+            let force: f64 = force.parse()?;
+            if !(force.is_finite() && force > 0.0) {
+                return Err(format!("TISSUE_PATH: {item}: the force must be positive").into());
+            }
+            return Ok(Some(force));
         }
     }
     Ok(None)

@@ -1,0 +1,5448 @@
+{
+  "bones": {
+    "humerus": {
+      "factorisations": 1832,
+      "first_pass": [
+        {
+          "both_ways": {
+            "max": 0.619933,
+            "mean": 0.031069,
+            "p95": 0.087995,
+            "rms": 0.044112
+          },
+          "donor": "004",
+          "folded_triangles": 15
+        },
+        {
+          "both_ways": {
+            "max": 0.638238,
+            "mean": 0.021426,
+            "p95": 0.069246,
+            "rms": 0.034195
+          },
+          "donor": "005",
+          "folded_triangles": 0
+        },
+        {
+          "both_ways": {
+            "max": 1.479332,
+            "mean": 0.036695,
+            "p95": 0.100189,
+            "rms": 0.05718
+          },
+          "donor": "006",
+          "folded_triangles": 28
+        },
+        {
+          "both_ways": {
+            "max": 1.148056,
+            "mean": 0.029293,
+            "p95": 0.081141,
+            "rms": 0.045258
+          },
+          "donor": "007",
+          "folded_triangles": 15
+        },
+        {
+          "both_ways": {
+            "max": 1.911567,
+            "mean": 0.036566,
+            "p95": 0.098767,
+            "rms": 0.067565
+          },
+          "donor": "008",
+          "folded_triangles": 39
+        },
+        {
+          "both_ways": {
+            "max": 2.714805,
+            "mean": 0.042549,
+            "p95": 0.115819,
+            "rms": 0.08008
+          },
+          "donor": "009",
+          "folded_triangles": 60
+        },
+        {
+          "both_ways": {
+            "max": 1.796947,
+            "mean": 0.033426,
+            "p95": 0.088584,
+            "rms": 0.067907
+          },
+          "donor": "010",
+          "folded_triangles": 37
+        },
+        {
+          "both_ways": {
+            "max": 0.784498,
+            "mean": 0.03764,
+            "p95": 0.103909,
+            "rms": 0.051656
+          },
+          "donor": "011",
+          "folded_triangles": 11
+        },
+        {
+          "both_ways": {
+            "max": 1.028841,
+            "mean": 0.042426,
+            "p95": 0.11777,
+            "rms": 0.05943
+          },
+          "donor": "012",
+          "folded_triangles": 28
+        }
+      ],
+      "fit_options": {
+        "iterations": 15,
+        "landmark_weight": 10.0,
+        "largest_normal_angle_deg": 60.0,
+        "reject_distance_mm": 8.0,
+        "stiffness": [
+          1000.0,
+          300.0,
+          100.0,
+          30.0,
+          10.0,
+          3.0,
+          1.0
+        ],
+        "tolerance_mm": 0.01
+      },
+      "fits": [
+        {
+          "both_ways": {
+            "max": 0.626062,
+            "mean": 0.028054,
+            "p95": 0.082159,
+            "rms": 0.039961
+          },
+          "donor": "004",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.626062,
+            "mean": 0.034035,
+            "p95": 0.093245,
+            "rms": 0.04717
+          },
+          "factorisations": 99,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.409648,
+            "mean": 0.018795,
+            "p95": 0.048928,
+            "rms": 0.024992
+          },
+          "folded_triangles": 32,
+          "landmark_error_mm": {
+            "EL": 0.026161,
+            "EM": 0.039902
+          },
+          "levels": [
+            {
+              "backward_used": 23238,
+              "folded": 0,
+              "forward_used": 14959,
+              "iterations": 15,
+              "mean_distance": 0.179614,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 23252,
+              "folded": 7,
+              "forward_used": 14979,
+              "iterations": 15,
+              "mean_distance": 0.117753,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 23257,
+              "folded": 14,
+              "forward_used": 14985,
+              "iterations": 15,
+              "mean_distance": 0.081957,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 23260,
+              "folded": 16,
+              "forward_used": 14988,
+              "iterations": 15,
+              "mean_distance": 0.056496,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 23262,
+              "folded": 19,
+              "forward_used": 14992,
+              "iterations": 15,
+              "mean_distance": 0.040377,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 23263,
+              "folded": 25,
+              "forward_used": 14990,
+              "iterations": 9,
+              "mean_distance": 0.027152,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 23264,
+              "folded": 32,
+              "forward_used": 14991,
+              "iterations": 15,
+              "mean_distance": 0.018795,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.862989,
+          "volume_ratio": 0.999903
+        },
+        {
+          "both_ways": {
+            "max": 0.55488,
+            "mean": 0.027284,
+            "p95": 0.081912,
+            "rms": 0.041021
+          },
+          "donor": "005",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.55488,
+            "mean": 0.032791,
+            "p95": 0.094712,
+            "rms": 0.048195
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.234189,
+            "mean": 0.017803,
+            "p95": 0.046967,
+            "rms": 0.024103
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "EL": 0.039496,
+            "EM": 0.037287
+          },
+          "levels": [
+            {
+              "backward_used": 25840,
+              "folded": 0,
+              "forward_used": 15001,
+              "iterations": 15,
+              "mean_distance": 0.132951,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 25849,
+              "folded": 0,
+              "forward_used": 15012,
+              "iterations": 15,
+              "mean_distance": 0.095069,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 25853,
+              "folded": 0,
+              "forward_used": 15017,
+              "iterations": 15,
+              "mean_distance": 0.071183,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 25859,
+              "folded": 0,
+              "forward_used": 15022,
+              "iterations": 15,
+              "mean_distance": 0.051744,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 25862,
+              "folded": 0,
+              "forward_used": 15020,
+              "iterations": 15,
+              "mean_distance": 0.037741,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 25858,
+              "folded": 0,
+              "forward_used": 15023,
+              "iterations": 15,
+              "mean_distance": 0.025668,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 25860,
+              "folded": 0,
+              "forward_used": 15019,
+              "iterations": 15,
+              "mean_distance": 0.017803,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.968348,
+          "volume_ratio": 0.999907
+        },
+        {
+          "both_ways": {
+            "max": 1.623416,
+            "mean": 0.033133,
+            "p95": 0.094062,
+            "rms": 0.053753
+          },
+          "donor": "006",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 1.288589,
+            "mean": 0.039418,
+            "p95": 0.106158,
+            "rms": 0.061105
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.623416,
+            "mean": 0.021108,
+            "p95": 0.052636,
+            "rms": 0.035689
+          },
+          "folded_triangles": 19,
+          "landmark_error_mm": {
+            "EL": 0.031659,
+            "EM": 0.010129
+          },
+          "levels": [
+            {
+              "backward_used": 28616,
+              "folded": 0,
+              "forward_used": 14946,
+              "iterations": 15,
+              "mean_distance": 0.167144,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 28656,
+              "folded": 0,
+              "forward_used": 14982,
+              "iterations": 15,
+              "mean_distance": 0.11651,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 28667,
+              "folded": 0,
+              "forward_used": 15002,
+              "iterations": 15,
+              "mean_distance": 0.085067,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 28705,
+              "folded": 3,
+              "forward_used": 15008,
+              "iterations": 15,
+              "mean_distance": 0.06218,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 28721,
+              "folded": 9,
+              "forward_used": 15017,
+              "iterations": 15,
+              "mean_distance": 0.045919,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 28725,
+              "folded": 16,
+              "forward_used": 15019,
+              "iterations": 15,
+              "mean_distance": 0.031274,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 28727,
+              "folded": 19,
+              "forward_used": 15021,
+              "iterations": 15,
+              "mean_distance": 0.021108,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.970479,
+          "volume_ratio": 0.999712
+        },
+        {
+          "both_ways": {
+            "max": 0.752883,
+            "mean": 0.025565,
+            "p95": 0.0743,
+            "rms": 0.039582
+          },
+          "donor": "007",
+          "donor_euler": 0,
+          "donor_to_fitted": {
+            "max": 0.752883,
+            "mean": 0.031205,
+            "p95": 0.08617,
+            "rms": 0.046955
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.720595,
+            "mean": 0.018191,
+            "p95": 0.047378,
+            "rms": 0.027064
+          },
+          "folded_triangles": 7,
+          "landmark_error_mm": {
+            "EL": 0.017544,
+            "EM": 0.038579
+          },
+          "levels": [
+            {
+              "backward_used": 19553,
+              "folded": 0,
+              "forward_used": 14931,
+              "iterations": 15,
+              "mean_distance": 0.161135,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 19593,
+              "folded": 0,
+              "forward_used": 14959,
+              "iterations": 15,
+              "mean_distance": 0.110446,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 19610,
+              "folded": 0,
+              "forward_used": 14980,
+              "iterations": 15,
+              "mean_distance": 0.080648,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 19622,
+              "folded": 0,
+              "forward_used": 14997,
+              "iterations": 15,
+              "mean_distance": 0.056631,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 19633,
+              "folded": 2,
+              "forward_used": 15004,
+              "iterations": 15,
+              "mean_distance": 0.040109,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 19632,
+              "folded": 5,
+              "forward_used": 15009,
+              "iterations": 15,
+              "mean_distance": 0.026355,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 19636,
+              "folded": 7,
+              "forward_used": 15014,
+              "iterations": 15,
+              "mean_distance": 0.018191,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.884681,
+          "volume_ratio": 1.000287
+        },
+        {
+          "both_ways": {
+            "max": 2.055695,
+            "mean": 0.032594,
+            "p95": 0.090943,
+            "rms": 0.063014
+          },
+          "donor": "008",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 2.055695,
+            "mean": 0.03879,
+            "p95": 0.103705,
+            "rms": 0.071402
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.799648,
+            "mean": 0.021435,
+            "p95": 0.053601,
+            "rms": 0.044049
+          },
+          "folded_triangles": 33,
+          "landmark_error_mm": {
+            "EL": 0.013409,
+            "EM": 0.037431
+          },
+          "levels": [
+            {
+              "backward_used": 26925,
+              "folded": 0,
+              "forward_used": 14944,
+              "iterations": 15,
+              "mean_distance": 0.174482,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 26955,
+              "folded": 0,
+              "forward_used": 14963,
+              "iterations": 15,
+              "mean_distance": 0.121724,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 26972,
+              "folded": 2,
+              "forward_used": 14974,
+              "iterations": 15,
+              "mean_distance": 0.089701,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 26987,
+              "folded": 7,
+              "forward_used": 14988,
+              "iterations": 15,
+              "mean_distance": 0.064294,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 27001,
+              "folded": 15,
+              "forward_used": 14991,
+              "iterations": 15,
+              "mean_distance": 0.046702,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 27034,
+              "folded": 28,
+              "forward_used": 14990,
+              "iterations": 15,
+              "mean_distance": 0.031742,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 27046,
+              "folded": 33,
+              "forward_used": 14985,
+              "iterations": 15,
+              "mean_distance": 0.021435,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.072154,
+          "volume_ratio": 0.999755
+        },
+        {
+          "both_ways": {
+            "max": 2.929906,
+            "mean": 0.038446,
+            "p95": 0.107839,
+            "rms": 0.076197
+          },
+          "donor": "009",
+          "donor_euler": 0,
+          "donor_to_fitted": {
+            "max": 2.929906,
+            "mean": 0.045683,
+            "p95": 0.125249,
+            "rms": 0.088891
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.90847,
+            "mean": 0.022349,
+            "p95": 0.057057,
+            "rms": 0.033838
+          },
+          "folded_triangles": 41,
+          "landmark_error_mm": {
+            "EL": 0.013872,
+            "EM": 0.037974
+          },
+          "levels": [
+            {
+              "backward_used": 33099,
+              "folded": 0,
+              "forward_used": 14873,
+              "iterations": 15,
+              "mean_distance": 0.204332,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 33161,
+              "folded": 0,
+              "forward_used": 14921,
+              "iterations": 15,
+              "mean_distance": 0.140824,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 33247,
+              "folded": 0,
+              "forward_used": 14948,
+              "iterations": 15,
+              "mean_distance": 0.101893,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 33285,
+              "folded": 5,
+              "forward_used": 14986,
+              "iterations": 15,
+              "mean_distance": 0.071373,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 33309,
+              "folded": 24,
+              "forward_used": 14995,
+              "iterations": 15,
+              "mean_distance": 0.051378,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 33329,
+              "folded": 38,
+              "forward_used": 15008,
+              "iterations": 15,
+              "mean_distance": 0.033951,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 33332,
+              "folded": 41,
+              "forward_used": 15010,
+              "iterations": 15,
+              "mean_distance": 0.022349,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.098504,
+          "volume_ratio": 0.999934
+        },
+        {
+          "both_ways": {
+            "max": 1.99097,
+            "mean": 0.029834,
+            "p95": 0.082834,
+            "rms": 0.064446
+          },
+          "donor": "010",
+          "donor_euler": -2,
+          "donor_to_fitted": {
+            "max": 1.806984,
+            "mean": 0.0363,
+            "p95": 0.095853,
+            "rms": 0.072833
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.99097,
+            "mean": 0.020773,
+            "p95": 0.051272,
+            "rms": 0.050394
+          },
+          "folded_triangles": 45,
+          "landmark_error_mm": {
+            "EL": 0.012599,
+            "EM": 0.023563
+          },
+          "levels": [
+            {
+              "backward_used": 20768,
+              "folded": 0,
+              "forward_used": 14888,
+              "iterations": 15,
+              "mean_distance": 0.175745,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 20849,
+              "folded": 0,
+              "forward_used": 14923,
+              "iterations": 15,
+              "mean_distance": 0.108868,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 20897,
+              "folded": 0,
+              "forward_used": 14942,
+              "iterations": 15,
+              "mean_distance": 0.077557,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 20927,
+              "folded": 2,
+              "forward_used": 14962,
+              "iterations": 15,
+              "mean_distance": 0.055854,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 20949,
+              "folded": 14,
+              "forward_used": 14965,
+              "iterations": 15,
+              "mean_distance": 0.041541,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 20977,
+              "folded": 27,
+              "forward_used": 14986,
+              "iterations": 15,
+              "mean_distance": 0.028983,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 20988,
+              "folded": 45,
+              "forward_used": 14996,
+              "iterations": 15,
+              "mean_distance": 0.020773,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.91302,
+          "volume_ratio": 0.999154
+        },
+        {
+          "both_ways": {
+            "max": 0.503231,
+            "mean": 0.033632,
+            "p95": 0.096342,
+            "rms": 0.046924
+          },
+          "donor": "011",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.472048,
+            "mean": 0.040001,
+            "p95": 0.107889,
+            "rms": 0.054042
+          },
+          "factorisations": 104,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.503231,
+            "mean": 0.020843,
+            "p95": 0.053647,
+            "rms": 0.027544
+          },
+          "folded_triangles": 9,
+          "landmark_error_mm": {
+            "EL": 0.01974,
+            "EM": 0.00943
+          },
+          "levels": [
+            {
+              "backward_used": 30127,
+              "folded": 0,
+              "forward_used": 14975,
+              "iterations": 15,
+              "mean_distance": 0.176995,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 30155,
+              "folded": 0,
+              "forward_used": 14989,
+              "iterations": 15,
+              "mean_distance": 0.121715,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 30164,
+              "folded": 0,
+              "forward_used": 15002,
+              "iterations": 15,
+              "mean_distance": 0.088422,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 30173,
+              "folded": 2,
+              "forward_used": 15013,
+              "iterations": 15,
+              "mean_distance": 0.063405,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 30179,
+              "folded": 3,
+              "forward_used": 15020,
+              "iterations": 15,
+              "mean_distance": 0.046257,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 30176,
+              "folded": 8,
+              "forward_used": 15021,
+              "iterations": 15,
+              "mean_distance": 0.03115,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 30178,
+              "folded": 9,
+              "forward_used": 15022,
+              "iterations": 14,
+              "mean_distance": 0.020843,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.04761,
+          "volume_ratio": 0.999794
+        },
+        {
+          "both_ways": {
+            "max": 0.755398,
+            "mean": 0.03834,
+            "p95": 0.110109,
+            "rms": 0.054642
+          },
+          "donor": "012",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.755398,
+            "mean": 0.044972,
+            "p95": 0.121997,
+            "rms": 0.061876
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.690577,
+            "mean": 0.022519,
+            "p95": 0.056957,
+            "rms": 0.03123
+          },
+          "folded_triangles": 18,
+          "landmark_error_mm": {
+            "EL": 0.036267,
+            "EM": 0.019113
+          },
+          "levels": [
+            {
+              "backward_used": 35668,
+              "folded": 2,
+              "forward_used": 14897,
+              "iterations": 15,
+              "mean_distance": 0.342015,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 35762,
+              "folded": 2,
+              "forward_used": 14937,
+              "iterations": 15,
+              "mean_distance": 0.204661,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 35800,
+              "folded": 6,
+              "forward_used": 14965,
+              "iterations": 15,
+              "mean_distance": 0.130901,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 35822,
+              "folded": 9,
+              "forward_used": 14977,
+              "iterations": 15,
+              "mean_distance": 0.08248,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 35829,
+              "folded": 9,
+              "forward_used": 14981,
+              "iterations": 15,
+              "mean_distance": 0.055126,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 35839,
+              "folded": 11,
+              "forward_used": 14986,
+              "iterations": 15,
+              "mean_distance": 0.035062,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 35841,
+              "folded": 18,
+              "forward_used": 14988,
+              "iterations": 15,
+              "mean_distance": 0.022519,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.182234,
+          "volume_ratio": 0.99966
+        }
+      ],
+      "mean_euler": 2,
+      "mean_folded_against_second_template": 0,
+      "mean_landmarks_mean_isb_frame": {
+        "EL": [
+          0.007501,
+          -274.915414,
+          32.387671
+        ],
+        "EM": [
+          0.047605,
+          -277.761416,
+          -32.443676
+        ]
+      },
+      "second_pass_template": "the first pass's size-kept mean, 5 Taubin iterations, placed by the donors' mean landmarks",
+      "statistics": {
+        "form": {
+          "centroid_sizes": [
+            11699.794721,
+            13097.905163,
+            13130.726962,
+            11924.149903,
+            14473.130727,
+            14877.542709,
+            12381.181745,
+            14228.552687,
+            15915.578396
+          ],
+          "kept_modes": 2,
+          "leave_one_out": [
+            {
+              "mean_distance": 10.402733,
+              "modes": 0,
+              "per_donor": [
+                15.614566,
+                3.953625,
+                4.106543,
+                13.455768,
+                8.208125,
+                11.602485,
+                10.459491,
+                6.041149,
+                20.182843
+              ],
+              "rms": 11.366497,
+              "sd": 5.461801
+            },
+            {
+              "mean_distance": 2.530014,
+              "modes": 1,
+              "per_donor": [
+                2.892388,
+                1.439046,
+                2.157716,
+                2.150108,
+                2.404179,
+                2.524341,
+                4.078933,
+                1.765408,
+                3.358004
+              ],
+              "rms": 2.814357,
+              "sd": 0.813147
+            },
+            {
+              "mean_distance": 2.175069,
+              "modes": 2,
+              "per_donor": [
+                1.711842,
+                1.341516,
+                1.615728,
+                2.093001,
+                2.307724,
+                2.330492,
+                3.436984,
+                1.510607,
+                3.227728
+              ],
+              "rms": 2.469054,
+              "sd": 0.742695
+            },
+            {
+              "mean_distance": 2.161622,
+              "modes": 3,
+              "per_donor": [
+                1.654812,
+                1.337123,
+                1.579447,
+                2.084559,
+                2.300105,
+                2.327882,
+                3.432293,
+                1.509993,
+                3.228389
+              ],
+              "rms": 2.453549,
+              "sd": 0.750463
+            },
+            {
+              "mean_distance": 1.696562,
+              "modes": 4,
+              "per_donor": [
+                1.598766,
+                1.314361,
+                1.260721,
+                1.566917,
+                1.548167,
+                1.61896,
+                2.289538,
+                1.100952,
+                2.970675
+              ],
+              "rms": 1.973386,
+              "sd": 0.583115
+            },
+            {
+              "mean_distance": 1.695644,
+              "modes": 5,
+              "per_donor": [
+                1.598568,
+                1.315289,
+                1.261102,
+                1.565621,
+                1.548229,
+                1.619644,
+                2.280761,
+                1.102786,
+                2.968793
+              ],
+              "rms": 1.972042,
+              "sd": 0.581172
+            },
+            {
+              "mean_distance": 1.685136,
+              "modes": 6,
+              "per_donor": [
+                1.578994,
+                1.316163,
+                1.249349,
+                1.548918,
+                1.526041,
+                1.611544,
+                2.268871,
+                1.100455,
+                2.965886
+              ],
+              "rms": 1.953233,
+              "sd": 0.581971
+            },
+            {
+              "mean_distance": 1.674477,
+              "modes": 7,
+              "per_donor": [
+                1.575394,
+                1.311819,
+                1.244592,
+                1.536926,
+                1.510471,
+                1.610576,
+                2.260377,
+                1.09388,
+                2.92626
+              ],
+              "rms": 1.940807,
+              "sd": 0.572645
+            }
+          ],
+          "modes": [
+            {
+              "cumulative": 0.961668,
+              "rms_displacement_at_1sd": 11.744125,
+              "share": 0.961668,
+              "variance": 2072866.938476
+            },
+            {
+              "cumulative": 0.980259,
+              "rms_displacement_at_1sd": 1.632891,
+              "share": 0.018591,
+              "variance": 40072.294542
+            },
+            {
+              "cumulative": 0.987788,
+              "rms_displacement_at_1sd": 1.039122,
+              "share": 0.007529,
+              "variance": 16227.922605
+            },
+            {
+              "cumulative": 0.994642,
+              "rms_displacement_at_1sd": 0.991484,
+              "share": 0.006854,
+              "variance": 14774.113649
+            },
+            {
+              "cumulative": 0.996295,
+              "rms_displacement_at_1sd": 0.486995,
+              "share": 0.001654,
+              "variance": 3564.342628
+            },
+            {
+              "cumulative": 0.997871,
+              "rms_displacement_at_1sd": 0.475312,
+              "share": 0.001575,
+              "variance": 3395.376263
+            },
+            {
+              "cumulative": 0.9991,
+              "rms_displacement_at_1sd": 0.419901,
+              "share": 0.001229,
+              "variance": 2649.859895
+            },
+            {
+              "cumulative": 1.0,
+              "rms_displacement_at_1sd": 0.35927,
+              "share": 0.0009,
+              "variance": 1939.870248
+            }
+          ],
+          "procrustes_iterations": 5,
+          "procrustes_last_change": 9.002086916787707e-11,
+          "scores": [
+            {
+              "donor": "004",
+              "meta": {
+                "age": 56.0,
+                "height_cm": 157.48,
+                "mass_kg": 58.97,
+                "sex": "F"
+              },
+              "scores_sd": [
+                1.278003,
+                -1.193265,
+                0.264307,
+                0.221586,
+                -1.577316,
+                0.713258,
+                0.925697,
+                0.285314
+              ]
+            },
+            {
+              "donor": "005",
+              "meta": {
+                "age": 65.0,
+                "height_cm": 162.6,
+                "mass_kg": 63.5,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.299538,
+                -0.348881,
+                -0.088438,
+                0.346622,
+                2.012318,
+                1.614788,
+                0.225501,
+                0.252761
+              ]
+            },
+            {
+              "donor": "006",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 177.8,
+                "mass_kg": 77.1,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.280669,
+                -0.9704,
+                0.822483,
+                0.433194,
+                0.347145,
+                -1.194666,
+                -1.699291,
+                0.889493
+              ]
+            },
+            {
+              "donor": "007",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 157.5,
+                "mass_kg": 61.7,
+                "sex": "F"
+              },
+              "scores_sd": [
+                1.109448,
+                0.235205,
+                -1.305392,
+                -0.51549,
+                0.692499,
+                -1.578942,
+                0.836005,
+                -0.428508
+              ]
+            },
+            {
+              "donor": "008",
+              "meta": {
+                "age": 62.0,
+                "height_cm": 180.3,
+                "mass_kg": 68.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -0.66168,
+                0.513354,
+                -0.828502,
+                -1.735084,
+                -0.546242,
+                0.548371,
+                -0.506429,
+                1.362815
+              ]
+            },
+            {
+              "donor": "009",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 188.0,
+                "mass_kg": 68.0,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.939833,
+                0.661832,
+                1.751943,
+                -0.177578,
+                0.210474,
+                -0.62122,
+                1.459683,
+                0.357877
+              ]
+            },
+            {
+              "donor": "010",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 145.0,
+                "mass_kg": 45.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                0.788644,
+                2.069103,
+                0.179817,
+                0.968184,
+                -0.547521,
+                0.405241,
+                -0.791913,
+                -0.383568
+              ]
+            },
+            {
+              "donor": "011",
+              "meta": {
+                "age": 46.0,
+                "height_cm": 177.8,
+                "mass_kg": 78.9,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.484641,
+                -0.543339,
+                0.449464,
+                -1.053837,
+                -0.145218,
+                0.287007,
+                -0.666528,
+                -2.172718
+              ]
+            },
+            {
+              "donor": "012",
+              "meta": {
+                "age": 39.0,
+                "height_cm": 198.1,
+                "mass_kg": 90.7,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -1.670148,
+                -0.423608,
+                -1.245681,
+                1.512403,
+                -0.446139,
+                -0.173836,
+                0.217274,
+                -0.163466
+              ]
+            }
+          ],
+          "specificity": [
+            3.79378,
+            3.45841,
+            3.591319,
+            3.698955,
+            3.867105,
+            3.897516,
+            3.896399,
+            3.801602,
+            3.929624
+          ],
+          "total_variance": 2155490.718304
+        },
+        "shape": {
+          "centroid_sizes": [
+            11699.794721,
+            13097.905163,
+            13130.726962,
+            11924.149903,
+            14473.130727,
+            14877.542709,
+            12381.181745,
+            14228.552687,
+            15915.578396
+          ],
+          "kept_modes": 3,
+          "leave_one_out": [
+            {
+              "mean_distance": 2.29721,
+              "modes": 0,
+              "per_donor": [
+                2.808242,
+                1.489763,
+                2.206927,
+                1.599652,
+                2.383503,
+                2.286739,
+                3.475565,
+                1.447004,
+                2.977496
+              ],
+              "rms": 2.565613,
+              "sd": 0.706185
+            },
+            {
+              "mean_distance": 1.893233,
+              "modes": 1,
+              "per_donor": [
+                1.699551,
+                1.360817,
+                1.560452,
+                1.600035,
+                2.192292,
+                1.905945,
+                2.511783,
+                1.245571,
+                2.962653
+              ],
+              "rms": 2.156932,
+              "sd": 0.564913
+            },
+            {
+              "mean_distance": 1.791222,
+              "modes": 2,
+              "per_donor": [
+                1.374144,
+                1.360693,
+                1.470262,
+                1.541772,
+                2.16144,
+                1.564265,
+                2.451415,
+                1.245847,
+                2.951158
+              ],
+              "rms": 2.05395,
+              "sd": 0.590748
+            },
+            {
+              "mean_distance": 1.572851,
+              "modes": 3,
+              "per_donor": [
+                1.374148,
+                1.357072,
+                1.287967,
+                1.240819,
+                1.545703,
+                1.533246,
+                1.802657,
+                1.099652,
+                2.914392
+              ],
+              "rms": 1.83493,
+              "sd": 0.542703
+            },
+            {
+              "mean_distance": 1.541234,
+              "modes": 4,
+              "per_donor": [
+                1.373803,
+                1.350626,
+                1.283564,
+                1.212111,
+                1.511559,
+                1.464224,
+                1.733023,
+                1.050049,
+                2.892148
+              ],
+              "rms": 1.802353,
+              "sd": 0.541861
+            },
+            {
+              "mean_distance": 1.492813,
+              "modes": 5,
+              "per_donor": [
+                1.320782,
+                1.226108,
+                1.252487,
+                1.14722,
+                1.460892,
+                1.423134,
+                1.662809,
+                1.050346,
+                2.891535
+              ],
+              "rms": 1.747848,
+              "sd": 0.555078
+            },
+            {
+              "mean_distance": 1.484845,
+              "modes": 6,
+              "per_donor": [
+                1.315364,
+                1.217264,
+                1.251181,
+                1.141626,
+                1.448339,
+                1.421957,
+                1.667668,
+                1.04766,
+                2.852551
+              ],
+              "rms": 1.739791,
+              "sd": 0.544654
+            },
+            {
+              "mean_distance": 1.477988,
+              "modes": 7,
+              "per_donor": [
+                1.314381,
+                1.21743,
+                1.242677,
+                1.141554,
+                1.442224,
+                1.423097,
+                1.666149,
+                1.043659,
+                2.81072
+              ],
+              "rms": 1.729563,
+              "sd": 0.532416
+            }
+          ],
+          "modes": [
+            {
+              "cumulative": 0.510566,
+              "rms_displacement_at_1sd": 0.000135,
+              "share": 0.510566,
+              "variance": 0.000272
+            },
+            {
+              "cumulative": 0.688504,
+              "rms_displacement_at_1sd": 0.000079,
+              "share": 0.177938,
+              "variance": 0.000095
+            },
+            {
+              "cumulative": 0.832661,
+              "rms_displacement_at_1sd": 0.000072,
+              "share": 0.144157,
+              "variance": 0.000077
+            },
+            {
+              "cumulative": 0.88861,
+              "rms_displacement_at_1sd": 0.000045,
+              "share": 0.055949,
+              "variance": 0.00003
+            },
+            {
+              "cumulative": 0.930403,
+              "rms_displacement_at_1sd": 0.000039,
+              "share": 0.041793,
+              "variance": 0.000022
+            },
+            {
+              "cumulative": 0.958108,
+              "rms_displacement_at_1sd": 0.000031,
+              "share": 0.027705,
+              "variance": 0.000015
+            },
+            {
+              "cumulative": 0.981917,
+              "rms_displacement_at_1sd": 0.000029,
+              "share": 0.023809,
+              "variance": 0.000013
+            },
+            {
+              "cumulative": 1.0,
+              "rms_displacement_at_1sd": 0.000025,
+              "share": 0.018083,
+              "variance": 0.00001
+            }
+          ],
+          "procrustes_iterations": 3,
+          "procrustes_last_change": 1.4173032513818658e-10,
+          "scores": [
+            {
+              "donor": "004",
+              "meta": {
+                "age": 56.0,
+                "height_cm": 157.48,
+                "mass_kg": 58.97,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -1.618558,
+                0.654238,
+                0.016962,
+                -0.036092,
+                -1.626041,
+                0.319565,
+                -1.060371,
+                0.444366
+              ]
+            },
+            {
+              "donor": "005",
+              "meta": {
+                "age": 65.0,
+                "height_cm": 162.6,
+                "mass_kg": 63.5,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.380863,
+                0.077921,
+                0.219916,
+                1.896491,
+                0.056758,
+                0.895141,
+                1.582676,
+                -0.01506
+              ]
+            },
+            {
+              "donor": "006",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 177.8,
+                "mass_kg": 77.1,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.959974,
+                0.676658,
+                0.549816,
+                -0.340888,
+                1.433586,
+                -1.604118,
+                0.367439,
+                0.741699
+              ]
+            },
+            {
+              "donor": "007",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 157.5,
+                "mass_kg": 61.7,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -0.006249,
+                -0.935173,
+                -1.100966,
+                0.829095,
+                1.266047,
+                0.367795,
+                -1.612431,
+                -0.008016
+              ]
+            },
+            {
+              "donor": "008",
+              "meta": {
+                "age": 62.0,
+                "height_cm": 180.3,
+                "mass_kg": 68.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                0.596093,
+                -1.003353,
+                -1.386526,
+                -0.656792,
+                -0.841986,
+                -0.529888,
+                0.951112,
+                1.225572
+              ]
+            },
+            {
+              "donor": "009",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 188.0,
+                "mass_kg": 68.0,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.682748,
+                1.098626,
+                0.080116,
+                -1.328026,
+                0.700869,
+                1.740318,
+                0.120045,
+                0.360896
+              ]
+            },
+            {
+              "donor": "010",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 145.0,
+                "mass_kg": 45.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                1.815251,
+                1.097804,
+                0.364604,
+                0.820672,
+                -0.655785,
+                -0.953207,
+                -0.652508,
+                -0.211079
+              ]
+            },
+            {
+              "donor": "011",
+              "meta": {
+                "age": 46.0,
+                "height_cm": 177.8,
+                "mass_kg": 78.9,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.371309,
+                0.011988,
+                -0.709881,
+                -0.713048,
+                -0.115139,
+                -0.386308,
+                0.498315,
+                -2.354686
+              ]
+            },
+            {
+              "donor": "012",
+              "meta": {
+                "age": 39.0,
+                "height_cm": 198.1,
+                "mass_kg": 90.7,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.2432,
+                -1.677639,
+                1.967533,
+                -0.470583,
+                -0.226403,
+                0.144244,
+                -0.206629,
+                -0.175378
+              ]
+            }
+          ],
+          "specificity": [
+            1.354185,
+            1.500403,
+            1.618532,
+            1.674685,
+            1.717337,
+            1.776953,
+            1.834364,
+            1.836917,
+            1.882495
+          ],
+          "total_variance": 0.000533
+        }
+      },
+      "template": {
+        "choice_mean_gap_mm": [
+          {
+            "donor": "004",
+            "gap": 2.515816
+          },
+          {
+            "donor": "005",
+            "gap": 2.038985
+          },
+          {
+            "donor": "006",
+            "gap": 2.35777
+          },
+          {
+            "donor": "008",
+            "gap": 2.709363
+          },
+          {
+            "donor": "011",
+            "gap": 2.116099
+          },
+          {
+            "donor": "012",
+            "gap": 3.787317
+          }
+        ],
+        "donor": "005",
+        "edge_mm": {
+          "median": 1.534427,
+          "p5": 1.256763,
+          "p95": 1.808328
+        },
+        "euler": 2,
+        "held_landmarks": [
+          "EL",
+          "EM"
+        ],
+        "placed_by": [
+          "GH",
+          "EL",
+          "EM"
+        ],
+        "remesh_iterations": 6,
+        "remeshed_centres_to_donor_surface": {
+          "max": 0.455449,
+          "mean": 0.028042,
+          "p95": 0.086537,
+          "rms": 0.04398
+        },
+        "target_edge_mm": 1.5,
+        "triangles": 30054,
+        "vertices": 15029
+      }
+    },
+    "radius": {
+      "factorisations": 1763,
+      "first_pass": [
+        {
+          "both_ways": {
+            "max": 0.998011,
+            "mean": 0.045088,
+            "p95": 0.12953,
+            "rms": 0.070153
+          },
+          "donor": "004",
+          "folded_triangles": 0
+        },
+        {
+          "both_ways": {
+            "max": 0.976086,
+            "mean": 0.043241,
+            "p95": 0.123278,
+            "rms": 0.063944
+          },
+          "donor": "005",
+          "folded_triangles": 1
+        },
+        {
+          "both_ways": {
+            "max": 1.095765,
+            "mean": 0.046448,
+            "p95": 0.130714,
+            "rms": 0.069355
+          },
+          "donor": "006",
+          "folded_triangles": 0
+        },
+        {
+          "both_ways": {
+            "max": 0.447009,
+            "mean": 0.025469,
+            "p95": 0.081615,
+            "rms": 0.038579
+          },
+          "donor": "007",
+          "folded_triangles": 0
+        },
+        {
+          "both_ways": {
+            "max": 0.873911,
+            "mean": 0.045733,
+            "p95": 0.131109,
+            "rms": 0.069907
+          },
+          "donor": "008",
+          "folded_triangles": 5
+        },
+        {
+          "both_ways": {
+            "max": 2.327364,
+            "mean": 0.055441,
+            "p95": 0.158393,
+            "rms": 0.09772
+          },
+          "donor": "009",
+          "folded_triangles": 0
+        },
+        {
+          "both_ways": {
+            "max": 1.124676,
+            "mean": 0.042488,
+            "p95": 0.116675,
+            "rms": 0.069628
+          },
+          "donor": "010",
+          "folded_triangles": 34
+        },
+        {
+          "both_ways": {
+            "max": 0.753583,
+            "mean": 0.048073,
+            "p95": 0.132185,
+            "rms": 0.06614
+          },
+          "donor": "011",
+          "folded_triangles": 0
+        },
+        {
+          "both_ways": {
+            "max": 0.691149,
+            "mean": 0.051997,
+            "p95": 0.142472,
+            "rms": 0.071113
+          },
+          "donor": "012",
+          "folded_triangles": 0
+        }
+      ],
+      "fit_options": {
+        "iterations": 15,
+        "landmark_weight": 10.0,
+        "largest_normal_angle_deg": 60.0,
+        "reject_distance_mm": 8.0,
+        "stiffness": [
+          1000.0,
+          300.0,
+          100.0,
+          30.0,
+          10.0,
+          3.0,
+          1.0
+        ],
+        "tolerance_mm": 0.01
+      },
+      "fits": [
+        {
+          "both_ways": {
+            "max": 0.947612,
+            "mean": 0.042013,
+            "p95": 0.121876,
+            "rms": 0.065815
+          },
+          "donor": "004",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.947612,
+            "mean": 0.049494,
+            "p95": 0.143029,
+            "rms": 0.076393
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.470304,
+            "mean": 0.027275,
+            "p95": 0.071973,
+            "rms": 0.036985
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "RS": 0.03918,
+            "radius_distal_centre": 0.043215,
+            "radius_head_top_centre": 0.002408,
+            "sigmoid_notch_base": 0.045156
+          },
+          "levels": [
+            {
+              "backward_used": 10149,
+              "folded": 0,
+              "forward_used": 5145,
+              "iterations": 15,
+              "mean_distance": 0.197861,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 10158,
+              "folded": 0,
+              "forward_used": 5153,
+              "iterations": 15,
+              "mean_distance": 0.142084,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 10165,
+              "folded": 0,
+              "forward_used": 5156,
+              "iterations": 15,
+              "mean_distance": 0.104448,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 10175,
+              "folded": 0,
+              "forward_used": 5161,
+              "iterations": 15,
+              "mean_distance": 0.07464,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 10177,
+              "folded": 0,
+              "forward_used": 5169,
+              "iterations": 15,
+              "mean_distance": 0.05495,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 10179,
+              "folded": 0,
+              "forward_used": 5170,
+              "iterations": 15,
+              "mean_distance": 0.038204,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 10182,
+              "folded": 0,
+              "forward_used": 5170,
+              "iterations": 15,
+              "mean_distance": 0.027275,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.877283,
+          "volume_ratio": 0.999144
+        },
+        {
+          "both_ways": {
+            "max": 0.701975,
+            "mean": 0.039574,
+            "p95": 0.115419,
+            "rms": 0.059345
+          },
+          "donor": "005",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.701975,
+            "mean": 0.045972,
+            "p95": 0.131891,
+            "rms": 0.068135
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.326468,
+            "mean": 0.026597,
+            "p95": 0.068807,
+            "rms": 0.035339
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "RS": 0.036467,
+            "radius_distal_centre": 0.015484,
+            "radius_head_top_centre": 0.010033,
+            "sigmoid_notch_base": 0.018
+          },
+          "levels": [
+            {
+              "backward_used": 10455,
+              "folded": 0,
+              "forward_used": 5159,
+              "iterations": 15,
+              "mean_distance": 0.177512,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 10466,
+              "folded": 0,
+              "forward_used": 5164,
+              "iterations": 15,
+              "mean_distance": 0.124715,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 10470,
+              "folded": 0,
+              "forward_used": 5165,
+              "iterations": 15,
+              "mean_distance": 0.092089,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 10475,
+              "folded": 0,
+              "forward_used": 5167,
+              "iterations": 15,
+              "mean_distance": 0.067996,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 10477,
+              "folded": 0,
+              "forward_used": 5171,
+              "iterations": 15,
+              "mean_distance": 0.051442,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 10483,
+              "folded": 0,
+              "forward_used": 5170,
+              "iterations": 15,
+              "mean_distance": 0.036524,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 10476,
+              "folded": 0,
+              "forward_used": 5171,
+              "iterations": 15,
+              "mean_distance": 0.026597,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.976385,
+          "volume_ratio": 0.999317
+        },
+        {
+          "both_ways": {
+            "max": 1.096928,
+            "mean": 0.043442,
+            "p95": 0.123904,
+            "rms": 0.065855
+          },
+          "donor": "006",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 1.096928,
+            "mean": 0.049911,
+            "p95": 0.138641,
+            "rms": 0.074853
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.272457,
+            "mean": 0.028235,
+            "p95": 0.06946,
+            "rms": 0.03689
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "RS": 0.014954,
+            "radius_distal_centre": 0.020296,
+            "radius_head_top_centre": 0.001492,
+            "sigmoid_notch_base": 0.035785
+          },
+          "levels": [
+            {
+              "backward_used": 12138,
+              "folded": 0,
+              "forward_used": 5169,
+              "iterations": 15,
+              "mean_distance": 0.198581,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 12145,
+              "folded": 0,
+              "forward_used": 5170,
+              "iterations": 15,
+              "mean_distance": 0.144122,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 12146,
+              "folded": 0,
+              "forward_used": 5169,
+              "iterations": 15,
+              "mean_distance": 0.107461,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 12149,
+              "folded": 0,
+              "forward_used": 5169,
+              "iterations": 15,
+              "mean_distance": 0.076965,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 12151,
+              "folded": 0,
+              "forward_used": 5171,
+              "iterations": 15,
+              "mean_distance": 0.056132,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 12152,
+              "folded": 0,
+              "forward_used": 5170,
+              "iterations": 15,
+              "mean_distance": 0.039091,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 12154,
+              "folded": 0,
+              "forward_used": 5172,
+              "iterations": 15,
+              "mean_distance": 0.028235,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.960489,
+          "volume_ratio": 0.998693
+        },
+        {
+          "both_ways": {
+            "max": 0.495221,
+            "mean": 0.030563,
+            "p95": 0.088829,
+            "rms": 0.04367
+          },
+          "donor": "007",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.495221,
+            "mean": 0.035202,
+            "p95": 0.10095,
+            "rms": 0.049842
+          },
+          "factorisations": 87,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.160599,
+            "mean": 0.022703,
+            "p95": 0.06218,
+            "rms": 0.030484
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "RS": 0.028566,
+            "radius_distal_centre": 0.051599,
+            "radius_head_top_centre": 0.003458,
+            "sigmoid_notch_base": 0.010199
+          },
+          "levels": [
+            {
+              "backward_used": 8763,
+              "folded": 0,
+              "forward_used": 5172,
+              "iterations": 15,
+              "mean_distance": 0.161526,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 8763,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 15,
+              "mean_distance": 0.110935,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 8763,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 13,
+              "mean_distance": 0.080155,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 8764,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 15,
+              "mean_distance": 0.056917,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 8764,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 14,
+              "mean_distance": 0.042647,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 8764,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 8,
+              "mean_distance": 0.030901,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 8764,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 7,
+              "mean_distance": 0.022703,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.894145,
+          "volume_ratio": 0.999596
+        },
+        {
+          "both_ways": {
+            "max": 1.011673,
+            "mean": 0.041616,
+            "p95": 0.123004,
+            "rms": 0.065536
+          },
+          "donor": "008",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 1.011673,
+            "mean": 0.047839,
+            "p95": 0.137358,
+            "rms": 0.074712
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.239026,
+            "mean": 0.027554,
+            "p95": 0.072822,
+            "rms": 0.037243
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "RS": 0.050791,
+            "radius_distal_centre": 0.024768,
+            "radius_head_top_centre": 0.006028,
+            "sigmoid_notch_base": 0.006885
+          },
+          "levels": [
+            {
+              "backward_used": 11627,
+              "folded": 0,
+              "forward_used": 5145,
+              "iterations": 15,
+              "mean_distance": 0.208755,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 11644,
+              "folded": 0,
+              "forward_used": 5149,
+              "iterations": 15,
+              "mean_distance": 0.145521,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 11657,
+              "folded": 0,
+              "forward_used": 5159,
+              "iterations": 15,
+              "mean_distance": 0.107654,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 11669,
+              "folded": 0,
+              "forward_used": 5164,
+              "iterations": 15,
+              "mean_distance": 0.07756,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 11678,
+              "folded": 0,
+              "forward_used": 5168,
+              "iterations": 15,
+              "mean_distance": 0.056027,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 11680,
+              "folded": 0,
+              "forward_used": 5170,
+              "iterations": 15,
+              "mean_distance": 0.038367,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 11671,
+              "folded": 0,
+              "forward_used": 5171,
+              "iterations": 15,
+              "mean_distance": 0.027554,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.083281,
+          "volume_ratio": 0.999222
+        },
+        {
+          "both_ways": {
+            "max": 2.223481,
+            "mean": 0.051106,
+            "p95": 0.148526,
+            "rms": 0.0886
+          },
+          "donor": "009",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 2.223481,
+            "mean": 0.058259,
+            "p95": 0.168287,
+            "rms": 0.10002
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.44687,
+            "mean": 0.030789,
+            "p95": 0.080122,
+            "rms": 0.041619
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "RS": 0.007444,
+            "radius_distal_centre": 0.018774,
+            "radius_head_top_centre": 0.008669,
+            "sigmoid_notch_base": 0.013064
+          },
+          "levels": [
+            {
+              "backward_used": 14631,
+              "folded": 0,
+              "forward_used": 5153,
+              "iterations": 15,
+              "mean_distance": 0.19808,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 14632,
+              "folded": 0,
+              "forward_used": 5154,
+              "iterations": 15,
+              "mean_distance": 0.148362,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 14634,
+              "folded": 0,
+              "forward_used": 5154,
+              "iterations": 15,
+              "mean_distance": 0.113328,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 14650,
+              "folded": 0,
+              "forward_used": 5158,
+              "iterations": 15,
+              "mean_distance": 0.083813,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 14663,
+              "folded": 0,
+              "forward_used": 5168,
+              "iterations": 15,
+              "mean_distance": 0.061788,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 14677,
+              "folded": 0,
+              "forward_used": 5168,
+              "iterations": 15,
+              "mean_distance": 0.043391,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 14671,
+              "folded": 0,
+              "forward_used": 5169,
+              "iterations": 15,
+              "mean_distance": 0.030789,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.097222,
+          "volume_ratio": 0.998496
+        },
+        {
+          "both_ways": {
+            "max": 1.493806,
+            "mean": 0.039917,
+            "p95": 0.110036,
+            "rms": 0.070826
+          },
+          "donor": "010",
+          "donor_euler": -4,
+          "donor_to_fitted": {
+            "max": 1.493806,
+            "mean": 0.047222,
+            "p95": 0.128202,
+            "rms": 0.081768
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.279901,
+            "mean": 0.027153,
+            "p95": 0.07008,
+            "rms": 0.045818
+          },
+          "folded_triangles": 23,
+          "landmark_error_mm": {
+            "RS": 0.008374,
+            "radius_distal_centre": 0.03918,
+            "radius_head_top_centre": 0.003667,
+            "sigmoid_notch_base": 0.025326
+          },
+          "levels": [
+            {
+              "backward_used": 8922,
+              "folded": 0,
+              "forward_used": 5106,
+              "iterations": 15,
+              "mean_distance": 0.172762,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 8943,
+              "folded": 0,
+              "forward_used": 5105,
+              "iterations": 15,
+              "mean_distance": 0.127465,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 8961,
+              "folded": 0,
+              "forward_used": 5131,
+              "iterations": 15,
+              "mean_distance": 0.094331,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 8979,
+              "folded": 0,
+              "forward_used": 5145,
+              "iterations": 15,
+              "mean_distance": 0.066449,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 8990,
+              "folded": 0,
+              "forward_used": 5147,
+              "iterations": 15,
+              "mean_distance": 0.049788,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 9000,
+              "folded": 9,
+              "forward_used": 5161,
+              "iterations": 15,
+              "mean_distance": 0.036212,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 9002,
+              "folded": 23,
+              "forward_used": 5163,
+              "iterations": 15,
+              "mean_distance": 0.027153,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.878963,
+          "volume_ratio": 1.000305
+        },
+        {
+          "both_ways": {
+            "max": 0.787933,
+            "mean": 0.044214,
+            "p95": 0.12474,
+            "rms": 0.061818
+          },
+          "donor": "011",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.787933,
+            "mean": 0.04996,
+            "p95": 0.136648,
+            "rms": 0.068918
+          },
+          "factorisations": 97,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.221651,
+            "mean": 0.029438,
+            "p95": 0.073972,
+            "rms": 0.037874
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "RS": 0.035914,
+            "radius_distal_centre": 0.021299,
+            "radius_head_top_centre": 0.005733,
+            "sigmoid_notch_base": 0.025445
+          },
+          "levels": [
+            {
+              "backward_used": 13297,
+              "folded": 0,
+              "forward_used": 5169,
+              "iterations": 15,
+              "mean_distance": 0.165425,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 13299,
+              "folded": 0,
+              "forward_used": 5170,
+              "iterations": 15,
+              "mean_distance": 0.124402,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 13299,
+              "folded": 0,
+              "forward_used": 5171,
+              "iterations": 15,
+              "mean_distance": 0.096306,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 13300,
+              "folded": 0,
+              "forward_used": 5171,
+              "iterations": 15,
+              "mean_distance": 0.073093,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 13302,
+              "folded": 0,
+              "forward_used": 5172,
+              "iterations": 15,
+              "mean_distance": 0.056206,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 13302,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 8,
+              "mean_distance": 0.040727,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 13302,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 14,
+              "mean_distance": 0.029438,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.091058,
+          "volume_ratio": 0.998581
+        },
+        {
+          "both_ways": {
+            "max": 0.561858,
+            "mean": 0.048203,
+            "p95": 0.136421,
+            "rms": 0.066091
+          },
+          "donor": "012",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.561858,
+            "mean": 0.054015,
+            "p95": 0.147055,
+            "rms": 0.072799
+          },
+          "factorisations": 92,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.199525,
+            "mean": 0.030597,
+            "p95": 0.077087,
+            "rms": 0.039326
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "RS": 0.011061,
+            "radius_distal_centre": 0.032436,
+            "radius_head_top_centre": 0.003804,
+            "sigmoid_notch_base": 0.023928
+          },
+          "levels": [
+            {
+              "backward_used": 15667,
+              "folded": 0,
+              "forward_used": 5172,
+              "iterations": 15,
+              "mean_distance": 0.217227,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 15668,
+              "folded": 0,
+              "forward_used": 5172,
+              "iterations": 15,
+              "mean_distance": 0.155336,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 15668,
+              "folded": 0,
+              "forward_used": 5172,
+              "iterations": 15,
+              "mean_distance": 0.113605,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 15668,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 15,
+              "mean_distance": 0.080228,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 15668,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 12,
+              "mean_distance": 0.059651,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 15668,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 11,
+              "mean_distance": 0.042526,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 15668,
+              "folded": 0,
+              "forward_used": 5173,
+              "iterations": 9,
+              "mean_distance": 0.030597,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.143986,
+          "volume_ratio": 0.99819
+        }
+      ],
+      "mean_euler": 2,
+      "mean_folded_against_second_template": 0,
+      "mean_landmarks_mean_isb_frame": {
+        "RS": [
+          0.772417,
+          -125.290112,
+          2.243368
+        ],
+        "radius_distal_centre": [
+          0.173341,
+          -122.954995,
+          -1.406476
+        ],
+        "radius_head_top_centre": [
+          6.184132,
+          121.618094,
+          -5.310835
+        ],
+        "sigmoid_notch_base": [
+          0.601152,
+          -106.736059,
+          -24.674702
+        ]
+      },
+      "second_pass_template": "the first pass's size-kept mean, 5 Taubin iterations, placed by the donors' mean landmarks",
+      "statistics": {
+        "form": {
+          "centroid_sizes": [
+            4928.06749,
+            5514.098656,
+            5402.085466,
+            5068.332551,
+            6115.692242,
+            6186.60441,
+            4983.016806,
+            6167.170865,
+            6458.264767
+          ],
+          "kept_modes": 2,
+          "leave_one_out": [
+            {
+              "mean_distance": 7.482913,
+              "modes": 0,
+              "per_donor": [
+                9.964295,
+                2.357592,
+                3.961574,
+                8.309112,
+                6.822221,
+                7.655768,
+                9.306749,
+                7.308905,
+                11.659998
+              ],
+              "rms": 8.366711,
+              "sd": 2.889197
+            },
+            {
+              "mean_distance": 1.52287,
+              "modes": 1,
+              "per_donor": [
+                1.79119,
+                1.245298,
+                1.684818,
+                1.533194,
+                1.826241,
+                1.317672,
+                1.293447,
+                1.068061,
+                1.945909
+              ],
+              "rms": 1.720938,
+              "sd": 0.305771
+            },
+            {
+              "mean_distance": 1.381573,
+              "modes": 2,
+              "per_donor": [
+                1.440354,
+                1.231077,
+                1.641385,
+                1.234937,
+                1.440828,
+                1.24841,
+                1.269438,
+                1.064549,
+                1.863174
+              ],
+              "rms": 1.5543,
+              "sd": 0.245298
+            },
+            {
+              "mean_distance": 1.315222,
+              "modes": 3,
+              "per_donor": [
+                1.217302,
+                1.209992,
+                1.599651,
+                1.2119,
+                1.433126,
+                1.17116,
+                1.13152,
+                1.062098,
+                1.800249
+              ],
+              "rms": 1.484631,
+              "sd": 0.244939
+            },
+            {
+              "mean_distance": 1.192393,
+              "modes": 4,
+              "per_donor": [
+                1.202807,
+                1.005859,
+                1.449604,
+                1.125692,
+                1.307821,
+                1.130124,
+                1.000459,
+                0.995319,
+                1.513856
+              ],
+              "rms": 1.351588,
+              "sd": 0.194205
+            },
+            {
+              "mean_distance": 1.175311,
+              "modes": 5,
+              "per_donor": [
+                1.188176,
+                0.981538,
+                1.43447,
+                1.124762,
+                1.308192,
+                1.127064,
+                0.99614,
+                0.979622,
+                1.437834
+              ],
+              "rms": 1.334328,
+              "sd": 0.182597
+            },
+            {
+              "mean_distance": 1.16848,
+              "modes": 6,
+              "per_donor": [
+                1.184527,
+                0.975128,
+                1.409473,
+                1.126182,
+                1.30679,
+                1.116947,
+                0.990606,
+                0.974373,
+                1.432299
+              ],
+              "rms": 1.321925,
+              "sd": 0.179657
+            },
+            {
+              "mean_distance": 1.160295,
+              "modes": 7,
+              "per_donor": [
+                1.184846,
+                0.976404,
+                1.391582,
+                1.100854,
+                1.302593,
+                1.112016,
+                0.991017,
+                0.969475,
+                1.413866
+              ],
+              "rms": 1.316113,
+              "sd": 0.174424
+            }
+          ],
+          "modes": [
+            {
+              "cumulative": 0.971044,
+              "rms_displacement_at_1sd": 8.285254,
+              "share": 0.971044,
+              "variance": 355102.860139
+            },
+            {
+              "cumulative": 0.982687,
+              "rms_displacement_at_1sd": 0.907231,
+              "share": 0.011643,
+              "variance": 4257.728858
+            },
+            {
+              "cumulative": 0.989132,
+              "rms_displacement_at_1sd": 0.675007,
+              "share": 0.006445,
+              "variance": 2356.996763
+            },
+            {
+              "cumulative": 0.993552,
+              "rms_displacement_at_1sd": 0.558993,
+              "share": 0.00442,
+              "variance": 1616.425996
+            },
+            {
+              "cumulative": 0.99577,
+              "rms_displacement_at_1sd": 0.396009,
+              "share": 0.002218,
+              "variance": 811.247855
+            },
+            {
+              "cumulative": 0.99748,
+              "rms_displacement_at_1sd": 0.347687,
+              "share": 0.00171,
+              "variance": 625.3434
+            },
+            {
+              "cumulative": 0.998846,
+              "rms_displacement_at_1sd": 0.310652,
+              "share": 0.001365,
+              "variance": 499.219602
+            },
+            {
+              "cumulative": 1.0,
+              "rms_displacement_at_1sd": 0.285669,
+              "share": 0.001154,
+              "variance": 422.152331
+            }
+          ],
+          "procrustes_iterations": 5,
+          "procrustes_last_change": 3.130972241178022e-10,
+          "scores": [
+            {
+              "donor": "004",
+              "meta": {
+                "age": 56.0,
+                "height_cm": 157.48,
+                "mass_kg": 58.97,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -1.210661,
+                -1.322574,
+                -0.633672,
+                -0.219153,
+                -0.606647,
+                0.36405,
+                -1.715414,
+                -0.058675
+              ]
+            },
+            {
+              "donor": "005",
+              "meta": {
+                "age": 65.0,
+                "height_cm": 162.6,
+                "mass_kg": 63.5,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.231967,
+                0.270629,
+                0.822595,
+                1.615572,
+                0.494272,
+                0.753275,
+                -0.109943,
+                1.695144
+              ]
+            },
+            {
+              "donor": "006",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 177.8,
+                "mass_kg": 77.1,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.420309,
+                -0.711428,
+                1.765882,
+                -1.340218,
+                0.992413,
+                0.193697,
+                0.585551,
+                -0.385392
+              ]
+            },
+            {
+              "donor": "007",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 157.5,
+                "mass_kg": 61.7,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -0.973652,
+                1.157482,
+                -0.357218,
+                -0.824385,
+                -0.434066,
+                -1.652222,
+                0.318927,
+                0.998083
+              ]
+            },
+            {
+              "donor": "008",
+              "meta": {
+                "age": 62.0,
+                "height_cm": 180.3,
+                "mass_kg": 68.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                0.793804,
+                1.691909,
+                -0.087811,
+                -0.869757,
+                -0.338459,
+                1.411407,
+                -0.770289,
+                -0.39278
+              ]
+            },
+            {
+              "donor": "009",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 188.0,
+                "mass_kg": 68.0,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.90523,
+                -0.554775,
+                0.812974,
+                0.516443,
+                -2.095573,
+                -0.377834,
+                0.614642,
+                -0.379848
+              ]
+            },
+            {
+              "donor": "010",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 145.0,
+                "mass_kg": 45.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -1.114919,
+                0.288569,
+                -0.959457,
+                0.860842,
+                0.252659,
+                0.583164,
+                1.406536,
+                -1.319441
+              ]
+            },
+            {
+              "donor": "011",
+              "meta": {
+                "age": 46.0,
+                "height_cm": 177.8,
+                "mass_kg": 78.9,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.874839,
+                0.199198,
+                0.079067,
+                0.861045,
+                1.131092,
+                -1.426528,
+                -1.058525,
+                -1.060005
+              ]
+            },
+            {
+              "donor": "012",
+              "meta": {
+                "age": 39.0,
+                "height_cm": 198.1,
+                "mass_kg": 90.7,
+                "sex": "M"
+              },
+              "scores_sd": [
+                1.377636,
+                -1.01901,
+                -1.442361,
+                -0.600391,
+                0.604309,
+                0.150991,
+                0.728514,
+                0.902914
+              ]
+            }
+          ],
+          "specificity": [
+            2.284834,
+            2.744207,
+            2.727389,
+            2.741541,
+            2.86062,
+            2.893788,
+            2.838388,
+            2.878139,
+            2.95403
+          ],
+          "total_variance": 365691.974944
+        },
+        "shape": {
+          "centroid_sizes": [
+            4928.06749,
+            5514.098656,
+            5402.085466,
+            5068.332551,
+            6115.692242,
+            6186.60441,
+            4983.016806,
+            6167.170865,
+            6458.264767
+          ],
+          "kept_modes": 0,
+          "leave_one_out": [
+            {
+              "mean_distance": 1.526117,
+              "modes": 0,
+              "per_donor": [
+                1.603149,
+                1.302841,
+                1.771228,
+                1.43278,
+                1.951055,
+                1.1181,
+                1.075516,
+                0.997679,
+                2.482703
+              ],
+              "rms": 1.721236,
+              "sd": 0.483344
+            },
+            {
+              "mean_distance": 1.478045,
+              "modes": 1,
+              "per_donor": [
+                1.570608,
+                1.244034,
+                1.644679,
+                1.431844,
+                1.901924,
+                1.114487,
+                1.053124,
+                0.889589,
+                2.452114
+              ],
+              "rms": 1.670331,
+              "sd": 0.484862
+            },
+            {
+              "mean_distance": 1.304877,
+              "modes": 2,
+              "per_donor": [
+                1.169915,
+                1.096272,
+                1.580497,
+                1.110846,
+                1.45026,
+                1.011126,
+                1.005998,
+                0.888633,
+                2.430347
+              ],
+              "rms": 1.478513,
+              "sd": 0.475926
+            },
+            {
+              "mean_distance": 1.123398,
+              "modes": 3,
+              "per_donor": [
+                1.113337,
+                1.008914,
+                1.456951,
+                1.088213,
+                1.311056,
+                1.009234,
+                0.829897,
+                0.858366,
+                1.434609
+              ],
+              "rms": 1.285505,
+              "sd": 0.231081
+            },
+            {
+              "mean_distance": 1.108497,
+              "modes": 4,
+              "per_donor": [
+                1.092579,
+                0.946067,
+                1.425205,
+                1.085849,
+                1.308242,
+                1.009192,
+                0.822035,
+                0.851709,
+                1.435595
+              ],
+              "rms": 1.260636,
+              "sd": 0.232435
+            },
+            {
+              "mean_distance": 1.096115,
+              "modes": 5,
+              "per_donor": [
+                1.083353,
+                0.941813,
+                1.427727,
+                1.073377,
+                1.307724,
+                0.998357,
+                0.820171,
+                0.815918,
+                1.396595
+              ],
+              "rms": 1.245516,
+              "sd": 0.232845
+            },
+            {
+              "mean_distance": 1.086335,
+              "modes": 6,
+              "per_donor": [
+                1.083477,
+                0.944935,
+                1.391646,
+                1.056169,
+                1.301427,
+                0.998677,
+                0.819954,
+                0.813931,
+                1.366802
+              ],
+              "rms": 1.237633,
+              "sd": 0.221331
+            },
+            {
+              "mean_distance": 1.082953,
+              "modes": 7,
+              "per_donor": [
+                1.084989,
+                0.942435,
+                1.393147,
+                1.045753,
+                1.301197,
+                0.99048,
+                0.816309,
+                0.813877,
+                1.358392
+              ],
+              "rms": 1.231676,
+              "sd": 0.221614
+            }
+          ],
+          "modes": [
+            {
+              "cumulative": 0.354308,
+              "rms_displacement_at_1sd": 0.000176,
+              "share": 0.354308,
+              "variance": 0.000161
+            },
+            {
+              "cumulative": 0.650274,
+              "rms_displacement_at_1sd": 0.000161,
+              "share": 0.295966,
+              "variance": 0.000134
+            },
+            {
+              "cumulative": 0.785934,
+              "rms_displacement_at_1sd": 0.000109,
+              "share": 0.135661,
+              "variance": 0.000062
+            },
+            {
+              "cumulative": 0.856005,
+              "rms_displacement_at_1sd": 0.000078,
+              "share": 0.070071,
+              "variance": 0.000032
+            },
+            {
+              "cumulative": 0.90342,
+              "rms_displacement_at_1sd": 0.000064,
+              "share": 0.047414,
+              "variance": 0.000022
+            },
+            {
+              "cumulative": 0.942767,
+              "rms_displacement_at_1sd": 0.000059,
+              "share": 0.039348,
+              "variance": 0.000018
+            },
+            {
+              "cumulative": 0.975589,
+              "rms_displacement_at_1sd": 0.000054,
+              "share": 0.032822,
+              "variance": 0.000015
+            },
+            {
+              "cumulative": 1.0,
+              "rms_displacement_at_1sd": 0.000046,
+              "share": 0.024411,
+              "variance": 0.000011
+            }
+          ],
+          "procrustes_iterations": 3,
+          "procrustes_last_change": 5.422100834524261e-10,
+          "scores": [
+            {
+              "donor": "004",
+              "meta": {
+                "age": 56.0,
+                "height_cm": 157.48,
+                "mass_kg": 58.97,
+                "sex": "F"
+              },
+              "scores_sd": [
+                1.23956,
+                -1.13396,
+                0.472297,
+                1.376625,
+                -0.436702,
+                1.395821,
+                0.136868,
+                0.118371
+              ]
+            },
+            {
+              "donor": "005",
+              "meta": {
+                "age": 65.0,
+                "height_cm": 162.6,
+                "mass_kg": 63.5,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.683891,
+                0.634489,
+                0.836555,
+                -1.419815,
+                -0.315829,
+                0.505622,
+                -1.677255,
+                -0.597841
+              ]
+            },
+            {
+              "donor": "006",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 177.8,
+                "mass_kg": 77.1,
+                "sex": "M"
+              },
+              "scores_sd": [
+                1.189982,
+                -0.27596,
+                -2.017388,
+                -0.883115,
+                0.671851,
+                -0.192615,
+                0.51388,
+                -0.131158
+              ]
+            },
+            {
+              "donor": "007",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 157.5,
+                "mass_kg": 61.7,
+                "sex": "F"
+              },
+              "scores_sd": [
+                0.060687,
+                1.448141,
+                -0.407165,
+                1.755717,
+                0.522675,
+                -0.830097,
+                -0.779178,
+                -0.439835
+              ]
+            },
+            {
+              "donor": "008",
+              "meta": {
+                "age": 62.0,
+                "height_cm": 180.3,
+                "mass_kg": 68.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -1.416534,
+                0.984824,
+                -0.734001,
+                -0.154623,
+                -0.963357,
+                1.454471,
+                0.726248,
+                -0.048577
+              ]
+            },
+            {
+              "donor": "009",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 188.0,
+                "mass_kg": 68.0,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.098276,
+                -0.563044,
+                -0.070559,
+                -0.071022,
+                -1.920244,
+                -1.572102,
+                -0.086806,
+                0.777446
+              ]
+            },
+            {
+              "donor": "010",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 145.0,
+                "mass_kg": 45.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                0.338613,
+                0.529766,
+                1.447826,
+                -0.372444,
+                0.417595,
+                -0.626721,
+                1.869078,
+                -0.648674
+              ]
+            },
+            {
+              "donor": "011",
+              "meta": {
+                "age": 46.0,
+                "height_cm": 177.8,
+                "mass_kg": 78.9,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.525369,
+                -0.021508,
+                0.448347,
+                -0.242435,
+                1.281401,
+                0.136816,
+                -0.247279,
+                2.201878
+              ]
+            },
+            {
+              "donor": "012",
+              "meta": {
+                "age": 39.0,
+                "height_cm": 198.1,
+                "mass_kg": 90.7,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -1.472802,
+                -1.60321,
+                0.02279,
+                0.012447,
+                0.743776,
+                -0.267172,
+                -0.455322,
+                -1.24181
+              ]
+            }
+          ],
+          "specificity": [
+            0.958156,
+            1.092492,
+            1.087988,
+            1.138727,
+            1.194424,
+            1.217393,
+            1.245051,
+            1.275308,
+            1.295022
+          ],
+          "total_variance": 0.000454
+        }
+      },
+      "template": {
+        "choice_mean_gap_mm": [
+          {
+            "donor": "004",
+            "gap": 1.762383
+          },
+          {
+            "donor": "005",
+            "gap": 1.868176
+          },
+          {
+            "donor": "006",
+            "gap": 2.098721
+          },
+          {
+            "donor": "007",
+            "gap": 1.607462
+          },
+          {
+            "donor": "008",
+            "gap": 2.184938
+          },
+          {
+            "donor": "009",
+            "gap": 1.708877
+          },
+          {
+            "donor": "011",
+            "gap": 1.722228
+          },
+          {
+            "donor": "012",
+            "gap": 2.572542
+          }
+        ],
+        "donor": "007",
+        "edge_mm": {
+          "median": 1.530454,
+          "p5": 1.258514,
+          "p95": 1.799013
+        },
+        "euler": 2,
+        "held_landmarks": [
+          "RS",
+          "radius_distal_centre",
+          "radius_head_top_centre",
+          "sigmoid_notch_base"
+        ],
+        "placed_by": [
+          "RS",
+          "radius_distal_centre",
+          "radius_head_top_centre",
+          "sigmoid_notch_base"
+        ],
+        "remesh_iterations": 6,
+        "remeshed_centres_to_donor_surface": {
+          "max": 0.423432,
+          "mean": 0.034641,
+          "p95": 0.108588,
+          "rms": 0.051205
+        },
+        "target_edge_mm": 1.5,
+        "triangles": 10342,
+        "vertices": 5173
+      }
+    },
+    "ulna": {
+      "factorisations": 1786,
+      "first_pass": [
+        {
+          "both_ways": {
+            "max": 2.140014,
+            "mean": 0.04357,
+            "p95": 0.120078,
+            "rms": 0.077796
+          },
+          "donor": "004",
+          "folded_triangles": 14
+        },
+        {
+          "both_ways": {
+            "max": 1.488222,
+            "mean": 0.048993,
+            "p95": 0.138806,
+            "rms": 0.083771
+          },
+          "donor": "005",
+          "folded_triangles": 39
+        },
+        {
+          "both_ways": {
+            "max": 1.728581,
+            "mean": 0.046523,
+            "p95": 0.126534,
+            "rms": 0.072002
+          },
+          "donor": "006",
+          "folded_triangles": 11
+        },
+        {
+          "both_ways": {
+            "max": 2.49037,
+            "mean": 0.037062,
+            "p95": 0.096976,
+            "rms": 0.076116
+          },
+          "donor": "007",
+          "folded_triangles": 23
+        },
+        {
+          "both_ways": {
+            "max": 2.010952,
+            "mean": 0.044491,
+            "p95": 0.120933,
+            "rms": 0.074543
+          },
+          "donor": "008",
+          "folded_triangles": 7
+        },
+        {
+          "both_ways": {
+            "max": 2.018055,
+            "mean": 0.073207,
+            "p95": 0.217212,
+            "rms": 0.162794
+          },
+          "donor": "009",
+          "folded_triangles": 112
+        },
+        {
+          "both_ways": {
+            "max": 0.512476,
+            "mean": 0.0264,
+            "p95": 0.082542,
+            "rms": 0.040089
+          },
+          "donor": "010",
+          "folded_triangles": 0
+        },
+        {
+          "both_ways": {
+            "max": 1.966446,
+            "mean": 0.047659,
+            "p95": 0.126585,
+            "rms": 0.076481
+          },
+          "donor": "011",
+          "folded_triangles": 17
+        },
+        {
+          "both_ways": {
+            "max": 1.967476,
+            "mean": 0.054885,
+            "p95": 0.150864,
+            "rms": 0.082861
+          },
+          "donor": "012",
+          "folded_triangles": 9
+        }
+      ],
+      "fit_options": {
+        "iterations": 15,
+        "landmark_weight": 10.0,
+        "largest_normal_angle_deg": 60.0,
+        "reject_distance_mm": 8.0,
+        "stiffness": [
+          1000.0,
+          300.0,
+          100.0,
+          30.0,
+          10.0,
+          3.0,
+          1.0
+        ],
+        "tolerance_mm": 0.01
+      },
+      "fits": [
+        {
+          "both_ways": {
+            "max": 1.38081,
+            "mean": 0.039535,
+            "p95": 0.112649,
+            "rms": 0.064182
+          },
+          "donor": "004",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.639088,
+            "mean": 0.045211,
+            "p95": 0.128151,
+            "rms": 0.064861
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.38081,
+            "mean": 0.029273,
+            "p95": 0.072308,
+            "rms": 0.062936
+          },
+          "folded_triangles": 8,
+          "landmark_error_mm": {
+            "US": 0.023669,
+            "coronoid_tip": 0.023364,
+            "olecranon_tip": 0.166559,
+            "ulnar_dome_centre": 0.189178
+          },
+          "levels": [
+            {
+              "backward_used": 10806,
+              "folded": 5,
+              "forward_used": 5950,
+              "iterations": 15,
+              "mean_distance": 0.264155,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 10815,
+              "folded": 5,
+              "forward_used": 5948,
+              "iterations": 15,
+              "mean_distance": 0.181677,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 10832,
+              "folded": 6,
+              "forward_used": 5960,
+              "iterations": 15,
+              "mean_distance": 0.130381,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 10834,
+              "folded": 8,
+              "forward_used": 5962,
+              "iterations": 15,
+              "mean_distance": 0.089737,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 10834,
+              "folded": 10,
+              "forward_used": 5962,
+              "iterations": 15,
+              "mean_distance": 0.062128,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 10835,
+              "folded": 11,
+              "forward_used": 5963,
+              "iterations": 15,
+              "mean_distance": 0.04125,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 10840,
+              "folded": 8,
+              "forward_used": 5965,
+              "iterations": 15,
+              "mean_distance": 0.029273,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.891086,
+          "volume_ratio": 0.999411
+        },
+        {
+          "both_ways": {
+            "max": 1.236994,
+            "mean": 0.044839,
+            "p95": 0.12748,
+            "rms": 0.077327
+          },
+          "donor": "005",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 1.236994,
+            "mean": 0.052121,
+            "p95": 0.14556,
+            "rms": 0.085689
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.159394,
+            "mean": 0.030125,
+            "p95": 0.075788,
+            "rms": 0.056791
+          },
+          "folded_triangles": 16,
+          "landmark_error_mm": {
+            "US": 0.021494,
+            "coronoid_tip": 0.031918,
+            "olecranon_tip": 0.046543,
+            "ulnar_dome_centre": 0.083774
+          },
+          "levels": [
+            {
+              "backward_used": 11976,
+              "folded": 0,
+              "forward_used": 5901,
+              "iterations": 15,
+              "mean_distance": 0.388119,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 12033,
+              "folded": 0,
+              "forward_used": 5954,
+              "iterations": 15,
+              "mean_distance": 0.239504,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 12054,
+              "folded": 1,
+              "forward_used": 5959,
+              "iterations": 15,
+              "mean_distance": 0.155679,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 12083,
+              "folded": 1,
+              "forward_used": 5967,
+              "iterations": 15,
+              "mean_distance": 0.100656,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 12098,
+              "folded": 6,
+              "forward_used": 5969,
+              "iterations": 15,
+              "mean_distance": 0.066353,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 12098,
+              "folded": 8,
+              "forward_used": 5972,
+              "iterations": 15,
+              "mean_distance": 0.042219,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 12107,
+              "folded": 16,
+              "forward_used": 5972,
+              "iterations": 15,
+              "mean_distance": 0.030125,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.974351,
+          "volume_ratio": 0.998985
+        },
+        {
+          "both_ways": {
+            "max": 1.325118,
+            "mean": 0.042961,
+            "p95": 0.120629,
+            "rms": 0.064362
+          },
+          "donor": "006",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.643467,
+            "mean": 0.048695,
+            "p95": 0.13151,
+            "rms": 0.066299
+          },
+          "factorisations": 100,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.325118,
+            "mean": 0.030164,
+            "p95": 0.073262,
+            "rms": 0.059815
+          },
+          "folded_triangles": 5,
+          "landmark_error_mm": {
+            "US": 0.061082,
+            "coronoid_tip": 0.046162,
+            "olecranon_tip": 0.015045,
+            "ulnar_dome_centre": 0.078515
+          },
+          "levels": [
+            {
+              "backward_used": 13385,
+              "folded": 0,
+              "forward_used": 5967,
+              "iterations": 15,
+              "mean_distance": 0.248268,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 13387,
+              "folded": 0,
+              "forward_used": 5974,
+              "iterations": 15,
+              "mean_distance": 0.175154,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 13387,
+              "folded": 0,
+              "forward_used": 5974,
+              "iterations": 15,
+              "mean_distance": 0.127787,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 13386,
+              "folded": 0,
+              "forward_used": 5976,
+              "iterations": 15,
+              "mean_distance": 0.088872,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 13386,
+              "folded": 0,
+              "forward_used": 5978,
+              "iterations": 14,
+              "mean_distance": 0.061977,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 13386,
+              "folded": 0,
+              "forward_used": 5977,
+              "iterations": 11,
+              "mean_distance": 0.041747,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 13384,
+              "folded": 5,
+              "forward_used": 5977,
+              "iterations": 15,
+              "mean_distance": 0.030164,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.972486,
+          "volume_ratio": 0.998686
+        },
+        {
+          "both_ways": {
+            "max": 1.413047,
+            "mean": 0.03243,
+            "p95": 0.089389,
+            "rms": 0.052937
+          },
+          "donor": "007",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.316252,
+            "mean": 0.035775,
+            "p95": 0.098414,
+            "rms": 0.047913
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.413047,
+            "mean": 0.027101,
+            "p95": 0.067079,
+            "rms": 0.060077
+          },
+          "folded_triangles": 14,
+          "landmark_error_mm": {
+            "US": 0.045502,
+            "coronoid_tip": 0.019179,
+            "olecranon_tip": 0.016908,
+            "ulnar_dome_centre": 0.008332
+          },
+          "levels": [
+            {
+              "backward_used": 9525,
+              "folded": 1,
+              "forward_used": 5956,
+              "iterations": 15,
+              "mean_distance": 0.253888,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 9539,
+              "folded": 4,
+              "forward_used": 5963,
+              "iterations": 15,
+              "mean_distance": 0.16559,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 9544,
+              "folded": 7,
+              "forward_used": 5961,
+              "iterations": 15,
+              "mean_distance": 0.114603,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 9552,
+              "folded": 12,
+              "forward_used": 5962,
+              "iterations": 15,
+              "mean_distance": 0.077452,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 9553,
+              "folded": 14,
+              "forward_used": 5965,
+              "iterations": 15,
+              "mean_distance": 0.053956,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 9555,
+              "folded": 16,
+              "forward_used": 5968,
+              "iterations": 15,
+              "mean_distance": 0.036591,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 9556,
+              "folded": 14,
+              "forward_used": 5968,
+              "iterations": 15,
+              "mean_distance": 0.027101,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.897065,
+          "volume_ratio": 0.999644
+        },
+        {
+          "both_ways": {
+            "max": 1.738317,
+            "mean": 0.039605,
+            "p95": 0.108592,
+            "rms": 0.065361
+          },
+          "donor": "008",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.69015,
+            "mean": 0.044064,
+            "p95": 0.120066,
+            "rms": 0.062744
+          },
+          "factorisations": 101,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.738317,
+            "mean": 0.029671,
+            "p95": 0.068907,
+            "rms": 0.070843
+          },
+          "folded_triangles": 1,
+          "landmark_error_mm": {
+            "US": 0.075217,
+            "coronoid_tip": 0.041849,
+            "olecranon_tip": 0.017401,
+            "ulnar_dome_centre": 0.017591
+          },
+          "levels": [
+            {
+              "backward_used": 13345,
+              "folded": 1,
+              "forward_used": 5971,
+              "iterations": 15,
+              "mean_distance": 0.269718,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 13353,
+              "folded": 1,
+              "forward_used": 5973,
+              "iterations": 15,
+              "mean_distance": 0.189604,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 13359,
+              "folded": 1,
+              "forward_used": 5975,
+              "iterations": 15,
+              "mean_distance": 0.133577,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 13361,
+              "folded": 0,
+              "forward_used": 5975,
+              "iterations": 15,
+              "mean_distance": 0.088873,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 13362,
+              "folded": 0,
+              "forward_used": 5976,
+              "iterations": 15,
+              "mean_distance": 0.061274,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 13363,
+              "folded": 0,
+              "forward_used": 5977,
+              "iterations": 11,
+              "mean_distance": 0.040944,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 13362,
+              "folded": 1,
+              "forward_used": 5977,
+              "iterations": 15,
+              "mean_distance": 0.029671,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.093524,
+          "volume_ratio": 0.998746
+        },
+        {
+          "both_ways": {
+            "max": 2.055286,
+            "mean": 0.064931,
+            "p95": 0.195755,
+            "rms": 0.140482
+          },
+          "donor": "009",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 1.721092,
+            "mean": 0.072626,
+            "p95": 0.224544,
+            "rms": 0.144595
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 2.055286,
+            "mean": 0.043309,
+            "p95": 0.097707,
+            "rms": 0.128224
+          },
+          "folded_triangles": 92,
+          "landmark_error_mm": {
+            "US": 0.129235,
+            "coronoid_tip": 0.030336,
+            "olecranon_tip": 0.018431,
+            "ulnar_dome_centre": 0.031631
+          },
+          "levels": [
+            {
+              "backward_used": 16044,
+              "folded": 0,
+              "forward_used": 5888,
+              "iterations": 15,
+              "mean_distance": 0.299109,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 16077,
+              "folded": 6,
+              "forward_used": 5900,
+              "iterations": 15,
+              "mean_distance": 0.217722,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 16135,
+              "folded": 20,
+              "forward_used": 5899,
+              "iterations": 15,
+              "mean_distance": 0.160526,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 16460,
+              "folded": 33,
+              "forward_used": 5893,
+              "iterations": 15,
+              "mean_distance": 0.118425,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 16581,
+              "folded": 62,
+              "forward_used": 5903,
+              "iterations": 15,
+              "mean_distance": 0.085073,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 16653,
+              "folded": 79,
+              "forward_used": 5909,
+              "iterations": 15,
+              "mean_distance": 0.057895,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 16682,
+              "folded": 92,
+              "forward_used": 5909,
+              "iterations": 15,
+              "mean_distance": 0.043309,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.078804,
+          "volume_ratio": 0.995559
+        },
+        {
+          "both_ways": {
+            "max": 0.532463,
+            "mean": 0.032352,
+            "p95": 0.094461,
+            "rms": 0.046507
+          },
+          "donor": "010",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.532463,
+            "mean": 0.037863,
+            "p95": 0.105934,
+            "rms": 0.053334
+          },
+          "factorisations": 98,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 0.209541,
+            "mean": 0.022743,
+            "p95": 0.062118,
+            "rms": 0.031215
+          },
+          "folded_triangles": 0,
+          "landmark_error_mm": {
+            "US": 0.03497,
+            "coronoid_tip": 0.021079,
+            "olecranon_tip": 0.016185,
+            "ulnar_dome_centre": 0.022563
+          },
+          "levels": [
+            {
+              "backward_used": 10444,
+              "folded": 0,
+              "forward_used": 5985,
+              "iterations": 15,
+              "mean_distance": 0.223027,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 10450,
+              "folded": 0,
+              "forward_used": 5990,
+              "iterations": 15,
+              "mean_distance": 0.149357,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 10452,
+              "folded": 0,
+              "forward_used": 5995,
+              "iterations": 15,
+              "mean_distance": 0.102498,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 10452,
+              "folded": 0,
+              "forward_used": 5996,
+              "iterations": 15,
+              "mean_distance": 0.065924,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 10457,
+              "folded": 0,
+              "forward_used": 5994,
+              "iterations": 13,
+              "mean_distance": 0.044296,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 10455,
+              "folded": 0,
+              "forward_used": 5997,
+              "iterations": 10,
+              "mean_distance": 0.030395,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 10455,
+              "folded": 0,
+              "forward_used": 5999,
+              "iterations": 15,
+              "mean_distance": 0.022743,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 0.887964,
+          "volume_ratio": 0.999613
+        },
+        {
+          "both_ways": {
+            "max": 1.436161,
+            "mean": 0.043332,
+            "p95": 0.119696,
+            "rms": 0.064659
+          },
+          "donor": "011",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.856875,
+            "mean": 0.048644,
+            "p95": 0.130372,
+            "rms": 0.066083
+          },
+          "factorisations": 100,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.436161,
+            "mean": 0.03081,
+            "p95": 0.073677,
+            "rms": 0.061172
+          },
+          "folded_triangles": 10,
+          "landmark_error_mm": {
+            "US": 0.067315,
+            "coronoid_tip": 0.032441,
+            "olecranon_tip": 0.042181,
+            "ulnar_dome_centre": 0.027836
+          },
+          "levels": [
+            {
+              "backward_used": 14120,
+              "folded": 0,
+              "forward_used": 5970,
+              "iterations": 15,
+              "mean_distance": 0.296959,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 14133,
+              "folded": 0,
+              "forward_used": 5976,
+              "iterations": 15,
+              "mean_distance": 0.207333,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 14138,
+              "folded": 0,
+              "forward_used": 5975,
+              "iterations": 15,
+              "mean_distance": 0.142153,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 14142,
+              "folded": 2,
+              "forward_used": 5976,
+              "iterations": 15,
+              "mean_distance": 0.092772,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 14142,
+              "folded": 8,
+              "forward_used": 5974,
+              "iterations": 15,
+              "mean_distance": 0.064053,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 14143,
+              "folded": 10,
+              "forward_used": 5975,
+              "iterations": 15,
+              "mean_distance": 0.043356,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 14142,
+              "folded": 10,
+              "forward_used": 5976,
+              "iterations": 10,
+              "mean_distance": 0.03081,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.086557,
+          "volume_ratio": 0.998813
+        },
+        {
+          "both_ways": {
+            "max": 1.549196,
+            "mean": 0.050476,
+            "p95": 0.140787,
+            "rms": 0.074893
+          },
+          "donor": "012",
+          "donor_euler": 2,
+          "donor_to_fitted": {
+            "max": 0.985809,
+            "mean": 0.05642,
+            "p95": 0.153405,
+            "rms": 0.077433
+          },
+          "factorisations": 105,
+          "fitted_euler": 2,
+          "fitted_to_donor": {
+            "max": 1.549196,
+            "mean": 0.033243,
+            "p95": 0.079523,
+            "rms": 0.066985
+          },
+          "folded_triangles": 2,
+          "landmark_error_mm": {
+            "US": 0.027028,
+            "coronoid_tip": 0.021228,
+            "olecranon_tip": 0.023424,
+            "ulnar_dome_centre": 0.019206
+          },
+          "levels": [
+            {
+              "backward_used": 17368,
+              "folded": 0,
+              "forward_used": 5967,
+              "iterations": 15,
+              "mean_distance": 0.27845,
+              "stiffness": 1000.0
+            },
+            {
+              "backward_used": 17369,
+              "folded": 0,
+              "forward_used": 5971,
+              "iterations": 15,
+              "mean_distance": 0.197648,
+              "stiffness": 300.0
+            },
+            {
+              "backward_used": 17371,
+              "folded": 0,
+              "forward_used": 5970,
+              "iterations": 15,
+              "mean_distance": 0.14343,
+              "stiffness": 100.0
+            },
+            {
+              "backward_used": 17376,
+              "folded": 0,
+              "forward_used": 5973,
+              "iterations": 15,
+              "mean_distance": 0.100482,
+              "stiffness": 30.0
+            },
+            {
+              "backward_used": 17380,
+              "folded": 0,
+              "forward_used": 5974,
+              "iterations": 15,
+              "mean_distance": 0.070726,
+              "stiffness": 10.0
+            },
+            {
+              "backward_used": 17381,
+              "folded": 1,
+              "forward_used": 5976,
+              "iterations": 15,
+              "mean_distance": 0.047253,
+              "stiffness": 3.0
+            },
+            {
+              "backward_used": 17380,
+              "folded": 2,
+              "forward_used": 5976,
+              "iterations": 15,
+              "mean_distance": 0.033243,
+              "stiffness": 1.0
+            }
+          ],
+          "start_scale": 1.129583,
+          "volume_ratio": 0.998374
+        }
+      ],
+      "mean_euler": 2,
+      "mean_folded_against_second_template": 0,
+      "mean_landmarks_mean_isb_frame": {
+        "US": [
+          -4.697034,
+          -120.502413,
+          0.203464
+        ],
+        "coronoid_tip": [
+          30.010418,
+          116.402664,
+          -12.768504
+        ],
+        "olecranon_tip": [
+          9.189843,
+          144.835436,
+          -12.535001
+        ],
+        "ulnar_dome_centre": [
+          0.235387,
+          -118.407493,
+          -0.140703
+        ]
+      },
+      "second_pass_template": "the first pass's size-kept mean, 5 Taubin iterations, placed by the donors' mean landmarks",
+      "statistics": {
+        "form": {
+          "centroid_sizes": [
+            5507.862928,
+            6107.225007,
+            6048.87567,
+            5617.367345,
+            6806.928969,
+            6737.819312,
+            5534.368095,
+            6777.987521,
+            7026.68552
+          ],
+          "kept_modes": 2,
+          "leave_one_out": [
+            {
+              "mean_distance": 7.229986,
+              "modes": 0,
+              "per_donor": [
+                9.483311,
+                2.965264,
+                3.211267,
+                8.293422,
+                7.447178,
+                6.648326,
+                9.229345,
+                7.120055,
+                10.671701
+              ],
+              "rms": 8.130255,
+              "sd": 2.664272
+            },
+            {
+              "mean_distance": 2.094245,
+              "modes": 1,
+              "per_donor": [
+                2.371872,
+                2.360023,
+                1.828969,
+                1.78288,
+                2.4298,
+                1.691778,
+                1.359697,
+                2.018368,
+                3.00482
+              ],
+              "rms": 2.389888,
+              "sd": 0.495489
+            },
+            {
+              "mean_distance": 1.719392,
+              "modes": 2,
+              "per_donor": [
+                1.580036,
+                2.354682,
+                1.788319,
+                1.768149,
+                1.801306,
+                1.43774,
+                1.17358,
+                1.667611,
+                1.903105
+              ],
+              "rms": 2.055963,
+              "sd": 0.32606
+            },
+            {
+              "mean_distance": 1.682366,
+              "modes": 3,
+              "per_donor": [
+                1.585988,
+                2.353061,
+                1.750069,
+                1.758804,
+                1.702257,
+                1.424994,
+                0.998429,
+                1.668445,
+                1.899249
+              ],
+              "rms": 2.013525,
+              "sd": 0.362489
+            },
+            {
+              "mean_distance": 1.633328,
+              "modes": 4,
+              "per_donor": [
+                1.574411,
+                2.352788,
+                1.705478,
+                1.701779,
+                1.678537,
+                1.361981,
+                0.99856,
+                1.600611,
+                1.725803
+              ],
+              "rms": 1.97644,
+              "sd": 0.356933
+            },
+            {
+              "mean_distance": 1.59579,
+              "modes": 5,
+              "per_donor": [
+                1.476895,
+                2.31204,
+                1.534757,
+                1.679939,
+                1.671337,
+                1.31808,
+                0.999333,
+                1.585471,
+                1.784255
+              ],
+              "rms": 1.919361,
+              "sd": 0.355699
+            },
+            {
+              "mean_distance": 1.572741,
+              "modes": 6,
+              "per_donor": [
+                1.466525,
+                2.303583,
+                1.508872,
+                1.585235,
+                1.662768,
+                1.268998,
+                0.999324,
+                1.585472,
+                1.773895
+              ],
+              "rms": 1.899162,
+              "sd": 0.356974
+            },
+            {
+              "mean_distance": 1.548496,
+              "modes": 7,
+              "per_donor": [
+                1.443845,
+                2.303605,
+                1.421638,
+                1.484767,
+                1.65065,
+                1.270451,
+                0.997651,
+                1.586913,
+                1.776942
+              ],
+              "rms": 1.856854,
+              "sd": 0.361617
+            }
+          ],
+          "modes": [
+            {
+              "cumulative": 0.939432,
+              "rms_displacement_at_1sd": 7.871605,
+              "share": 0.939432,
+              "variance": 371711.013184
+            },
+            {
+              "cumulative": 0.964786,
+              "rms_displacement_at_1sd": 1.293183,
+              "share": 0.025355,
+              "variance": 10032.262578
+            },
+            {
+              "cumulative": 0.976814,
+              "rms_displacement_at_1sd": 0.890663,
+              "share": 0.012027,
+              "variance": 4758.889253
+            },
+            {
+              "cumulative": 0.985176,
+              "rms_displacement_at_1sd": 0.742673,
+              "share": 0.008362,
+              "variance": 3308.830818
+            },
+            {
+              "cumulative": 0.991106,
+              "rms_displacement_at_1sd": 0.625407,
+              "share": 0.00593,
+              "variance": 2346.413155
+            },
+            {
+              "cumulative": 0.995154,
+              "rms_displacement_at_1sd": 0.516727,
+              "share": 0.004048,
+              "variance": 1601.776765
+            },
+            {
+              "cumulative": 0.99835,
+              "rms_displacement_at_1sd": 0.459082,
+              "share": 0.003195,
+              "variance": 1264.326794
+            },
+            {
+              "cumulative": 1.0,
+              "rms_displacement_at_1sd": 0.329917,
+              "share": 0.00165,
+              "variance": 652.961383
+            }
+          ],
+          "procrustes_iterations": 6,
+          "procrustes_last_change": 1.8544590430486283e-11,
+          "scores": [
+            {
+              "donor": "004",
+              "meta": {
+                "age": 56.0,
+                "height_cm": 157.48,
+                "mass_kg": 58.97,
+                "sex": "F"
+              },
+              "scores_sd": [
+                1.205167,
+                -1.334968,
+                0.073447,
+                0.205083,
+                1.129879,
+                -0.305046,
+                -1.476161,
+                0.529492
+              ]
+            },
+            {
+              "donor": "005",
+              "meta": {
+                "age": 65.0,
+                "height_cm": 162.6,
+                "mass_kg": 63.5,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.222297,
+                0.393826,
+                -2.517159,
+                -0.510065,
+                -0.018613,
+                0.546832,
+                0.104713,
+                0.001599
+              ]
+            },
+            {
+              "donor": "006",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 177.8,
+                "mass_kg": 77.1,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.31917,
+                0.356892,
+                0.812702,
+                -1.843459,
+                0.554821,
+                -0.198703,
+                1.168146,
+                1.05412
+              ]
+            },
+            {
+              "donor": "007",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 157.5,
+                "mass_kg": 61.7,
+                "sex": "F"
+              },
+              "scores_sd": [
+                1.019583,
+                0.222604,
+                0.286995,
+                1.407757,
+                -1.487245,
+                0.254791,
+                0.653727,
+                1.119683
+              ]
+            },
+            {
+              "donor": "008",
+              "meta": {
+                "age": 62.0,
+                "height_cm": 180.3,
+                "mass_kg": 68.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -0.922857,
+                1.283104,
+                0.710637,
+                0.275951,
+                0.494039,
+                1.583368,
+                -1.112499,
+                0.207732
+              ]
+            },
+            {
+              "donor": "009",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 188.0,
+                "mass_kg": 68.0,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.825835,
+                -0.70068,
+                0.247236,
+                -1.047379,
+                -1.834912,
+                -0.491602,
+                -1.012088,
+                -0.383579
+              ]
+            },
+            {
+              "donor": "010",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 145.0,
+                "mass_kg": 45.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                1.164403,
+                0.446777,
+                0.554176,
+                0.009635,
+                0.080383,
+                0.068595,
+                0.417951,
+                -2.250025
+              ]
+            },
+            {
+              "donor": "011",
+              "meta": {
+                "age": 46.0,
+                "height_cm": 177.8,
+                "mass_kg": 78.9,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.882601,
+                0.955815,
+                -0.202981,
+                0.839809,
+                0.561864,
+                -2.086848,
+                -0.001327,
+                0.037906
+              ]
+            },
+            {
+              "donor": "012",
+              "meta": {
+                "age": 39.0,
+                "height_cm": 198.1,
+                "mass_kg": 90.7,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -1.299327,
+                -1.623371,
+                0.034947,
+                0.662669,
+                0.519784,
+                0.628613,
+                1.257537,
+                -0.316928
+              ]
+            }
+          ],
+          "specificity": [
+            2.928034,
+            3.110574,
+            3.137594,
+            3.178632,
+            3.31877,
+            3.341116,
+            3.295367,
+            3.354523,
+            3.413034
+          ],
+          "total_variance": 395676.473929
+        },
+        "shape": {
+          "centroid_sizes": [
+            5507.862928,
+            6107.225007,
+            6048.87567,
+            5617.367345,
+            6806.928969,
+            6737.819312,
+            5534.368095,
+            6777.987521,
+            7026.68552
+          ],
+          "kept_modes": 1,
+          "leave_one_out": [
+            {
+              "mean_distance": 1.928811,
+              "modes": 0,
+              "per_donor": [
+                1.908193,
+                2.355053,
+                1.849968,
+                1.444511,
+                1.920784,
+                1.846529,
+                1.486618,
+                1.821136,
+                2.726503
+              ],
+              "rms": 2.202608,
+              "sd": 0.398928
+            },
+            {
+              "mean_distance": 1.670249,
+              "modes": 1,
+              "per_donor": [
+                1.624127,
+                2.350741,
+                1.797911,
+                1.386843,
+                1.374443,
+                1.584235,
+                1.273747,
+                1.655048,
+                1.985145
+              ],
+              "rms": 1.967245,
+              "sd": 0.337882
+            },
+            {
+              "mean_distance": 1.648666,
+              "modes": 2,
+              "per_donor": [
+                1.630293,
+                2.35257,
+                1.756518,
+                1.378755,
+                1.341704,
+                1.585268,
+                1.1664,
+                1.651096,
+                1.975391
+              ],
+              "rms": 1.938812,
+              "sd": 0.3567
+            },
+            {
+              "mean_distance": 1.575382,
+              "modes": 3,
+              "per_donor": [
+                1.616396,
+                2.352122,
+                1.739508,
+                1.344024,
+                1.291159,
+                1.571658,
+                1.056061,
+                1.581914,
+                1.625598
+              ],
+              "rms": 1.87297,
+              "sd": 0.360299
+            },
+            {
+              "mean_distance": 1.457558,
+              "modes": 4,
+              "per_donor": [
+                1.399451,
+                2.311853,
+                1.514843,
+                1.181105,
+                1.275737,
+                1.289808,
+                0.991963,
+                1.567735,
+                1.585526
+              ],
+              "rms": 1.751904,
+              "sd": 0.374065
+            },
+            {
+              "mean_distance": 1.435293,
+              "modes": 5,
+              "per_donor": [
+                1.387463,
+                2.292129,
+                1.451851,
+                1.120419,
+                1.272762,
+                1.265025,
+                0.980241,
+                1.562807,
+                1.584938
+              ],
+              "rms": 1.732775,
+              "sd": 0.376996
+            },
+            {
+              "mean_distance": 1.426582,
+              "modes": 6,
+              "per_donor": [
+                1.367201,
+                2.29184,
+                1.408823,
+                1.118331,
+                1.273264,
+                1.263001,
+                0.980433,
+                1.554591,
+                1.58175
+              ],
+              "rms": 1.720441,
+              "sd": 0.377046
+            },
+            {
+              "mean_distance": 1.424891,
+              "modes": 7,
+              "per_donor": [
+                1.365896,
+                2.292039,
+                1.406506,
+                1.109421,
+                1.273277,
+                1.272594,
+                0.973404,
+                1.555258,
+                1.575627
+              ],
+              "rms": 1.712589,
+              "sd": 0.378323
+            }
+          ],
+          "modes": [
+            {
+              "cumulative": 0.364181,
+              "rms_displacement_at_1sd": 0.000203,
+              "share": 0.364181,
+              "variance": 0.000248
+            },
+            {
+              "cumulative": 0.55441,
+              "rms_displacement_at_1sd": 0.000147,
+              "share": 0.190229,
+              "variance": 0.000129
+            },
+            {
+              "cumulative": 0.705038,
+              "rms_displacement_at_1sd": 0.000131,
+              "share": 0.150628,
+              "variance": 0.000102
+            },
+            {
+              "cumulative": 0.827436,
+              "rms_displacement_at_1sd": 0.000118,
+              "share": 0.122398,
+              "variance": 0.000083
+            },
+            {
+              "cumulative": 0.888033,
+              "rms_displacement_at_1sd": 0.000083,
+              "share": 0.060597,
+              "variance": 0.000041
+            },
+            {
+              "cumulative": 0.935952,
+              "rms_displacement_at_1sd": 0.000074,
+              "share": 0.047919,
+              "variance": 0.000033
+            },
+            {
+              "cumulative": 0.971184,
+              "rms_displacement_at_1sd": 0.000063,
+              "share": 0.035232,
+              "variance": 0.000024
+            },
+            {
+              "cumulative": 1.0,
+              "rms_displacement_at_1sd": 0.000057,
+              "share": 0.028816,
+              "variance": 0.00002
+            }
+          ],
+          "procrustes_iterations": 4,
+          "procrustes_last_change": 1.761901759636111e-11,
+          "scores": [
+            {
+              "donor": "004",
+              "meta": {
+                "age": 56.0,
+                "height_cm": 157.48,
+                "mass_kg": 58.97,
+                "sex": "F"
+              },
+              "scores_sd": [
+                -1.328428,
+                0.479383,
+                1.490305,
+                1.18293,
+                -0.126296,
+                -1.052334,
+                -0.397828,
+                0.463597
+              ]
+            },
+            {
+              "donor": "005",
+              "meta": {
+                "age": 65.0,
+                "height_cm": 162.6,
+                "mass_kg": 63.5,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.429231,
+                -2.421279,
+                0.863819,
+                -0.11838,
+                0.497006,
+                0.239299,
+                0.004927,
+                0.025566
+              ]
+            },
+            {
+              "donor": "006",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 177.8,
+                "mass_kg": 77.1,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.45367,
+                0.901572,
+                1.01731,
+                -1.612389,
+                -0.423142,
+                0.872265,
+                0.081402,
+                1.229423
+              ]
+            },
+            {
+              "donor": "007",
+              "meta": {
+                "age": 55.0,
+                "height_cm": 157.5,
+                "mass_kg": 61.7,
+                "sex": "F"
+              },
+              "scores_sd": [
+                0.466102,
+                0.24205,
+                -1.175453,
+                1.028378,
+                1.151793,
+                0.077562,
+                0.841692,
+                1.534392
+              ]
+            },
+            {
+              "donor": "008",
+              "meta": {
+                "age": 62.0,
+                "height_cm": 180.3,
+                "mass_kg": 68.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                1.015707,
+                0.489414,
+                -0.390442,
+                0.236192,
+                0.479855,
+                0.053046,
+                -2.25843,
+                -0.546494
+              ]
+            },
+            {
+              "donor": "009",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 188.0,
+                "mass_kg": 68.0,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -0.824883,
+                -0.046257,
+                -0.893152,
+                -1.604611,
+                0.637058,
+                -1.552701,
+                0.205342,
+                -0.443046
+              ]
+            },
+            {
+              "donor": "010",
+              "meta": {
+                "age": 44.0,
+                "height_cm": 145.0,
+                "mass_kg": 45.0,
+                "sex": "F"
+              },
+              "scores_sd": [
+                0.789031,
+                0.815316,
+                0.658294,
+                0.373893,
+                0.417288,
+                0.222946,
+                1.373191,
+                -1.772114
+              ]
+            },
+            {
+              "donor": "011",
+              "meta": {
+                "age": 46.0,
+                "height_cm": 177.8,
+                "mass_kg": 78.9,
+                "sex": "M"
+              },
+              "scores_sd": [
+                0.680909,
+                -0.338713,
+                -0.763638,
+                0.372744,
+                -2.305058,
+                -0.644279,
+                0.282937,
+                0.039718
+              ]
+            },
+            {
+              "donor": "012",
+              "meta": {
+                "age": 39.0,
+                "height_cm": 198.1,
+                "mass_kg": 90.7,
+                "sex": "M"
+              },
+              "scores_sd": [
+                -1.682163,
+                -0.122665,
+                -0.805941,
+                0.141438,
+                -0.328384,
+                1.78605,
+                -0.135123,
+                -0.530728
+              ]
+            }
+          ],
+          "specificity": [
+            1.629494,
+            1.438017,
+            1.520462,
+            1.534055,
+            1.575883,
+            1.600845,
+            1.663247,
+            1.671507,
+            1.701287
+          ],
+          "total_variance": 0.00068
+        }
+      },
+      "template": {
+        "choice_mean_gap_mm": [
+          {
+            "donor": "004",
+            "gap": 3.105218
+          },
+          {
+            "donor": "005",
+            "gap": 3.833715
+          },
+          {
+            "donor": "006",
+            "gap": 2.835959
+          },
+          {
+            "donor": "007",
+            "gap": 2.538634
+          },
+          {
+            "donor": "008",
+            "gap": 2.741997
+          },
+          {
+            "donor": "009",
+            "gap": 3.056216
+          },
+          {
+            "donor": "010",
+            "gap": 2.225046
+          },
+          {
+            "donor": "011",
+            "gap": 3.028043
+          },
+          {
+            "donor": "012",
+            "gap": 3.599589
+          }
+        ],
+        "donor": "010",
+        "edge_mm": {
+          "median": 1.529689,
+          "p5": 1.261731,
+          "p95": 1.804423
+        },
+        "euler": 2,
+        "held_landmarks": [
+          "coronoid_tip",
+          "olecranon_tip",
+          "ulnar_dome_centre",
+          "US"
+        ],
+        "placed_by": [
+          "coronoid_tip",
+          "olecranon_tip",
+          "ulnar_dome_centre",
+          "US"
+        ],
+        "remesh_iterations": 6,
+        "remeshed_centres_to_donor_surface": {
+          "max": 0.395431,
+          "mean": 0.036041,
+          "p95": 0.106184,
+          "rms": 0.053223
+        },
+        "target_edge_mm": 1.5,
+        "triangles": 11994,
+        "vertices": 5999
+      }
+    }
+  },
+  "credit": [
+    "Derived from MULTIS (Cleveland Clinic Foundation, simtk.org/projects/multis), CC BY 4.0",
+    "changes: segmented, meshed (Kenoma own-mesh stage 1), template-fitted and averaged (stage 2)"
+  ],
+  "donors": [
+    "004",
+    "005",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010",
+    "011",
+    "012"
+  ],
+  "generated_by": "cargo run --profile measure -p bone_shape --bin bone_shape -- .",
+  "mean_placement": {
+    "frame": "humerus ISB frame (mm); each entry is the bone's ISB frame in it (4 x 4, columns X Y Z origin)",
+    "radius": [
+      [
+        0.6278537129861869,
+        -0.2732939967479037,
+        0.7287730143405531,
+        40.18256899829019
+      ],
+      [
+        0.02930505785488155,
+        0.9439639892762997,
+        0.3287448867034987,
+        -408.3541155527165
+      ],
+      [
+        -0.7777794858914582,
+        -0.18504696239368856,
+        0.6006801919784668,
+        47.30731666972666
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "rule": "chordal mean of the nine donors' rotations, mean of their translations (constructed)",
+    "ulna": [
+      [
+        0.9455311269215181,
+        -0.26373376433529105,
+        -0.19082816765892185,
+        16.573495171995823
+      ],
+      [
+        0.2930415625186917,
+        0.9448654443790598,
+        0.1461366985221918,
+        -409.7265554329009
+      ],
+      [
+        0.14176575982629927,
+        -0.19409738166162752,
+        0.9706846428026834,
+        29.429037620084745
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "report": "docs/plans/accurate-arm-baseline/reports/ownmesh-stage2.md"
+}
