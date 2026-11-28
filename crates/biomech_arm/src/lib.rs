@@ -23,6 +23,7 @@ pub mod forearm_paths;
 pub mod girdle;
 pub mod grasp;
 pub mod ligament_solids;
+pub mod nerves;
 pub mod radial_play;
 pub mod real_elbow;
 mod scaling;
