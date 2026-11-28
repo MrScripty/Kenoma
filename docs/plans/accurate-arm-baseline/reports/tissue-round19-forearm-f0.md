@@ -14,7 +14,7 @@ Lane T, 2026-11-27. Base `feature/accurate-arm-baseline` at `4324a7fa` (tissue r
 | 4. Forearm share rule (helper) | **Built and the default:** the 18 forearm rows at their measured shares of Holzbaur's mean volumes, the set scaled ×1.0905 to its measured proportion of the elbow set (390.8 cm³). **FCU 32.56 cm³, not 29.9** (29.9 is R22b's unscaled value). ECRL's body grows 25.28 → 32.91 cm³. Wrist strength still fails (as before, differently), two grasp tests newly fail (section 4). |
 | 5. A first body | **ECRB staged** (`models/arm/tissue-forearm.json`, `TISSUE_FOREARM`): cut 114.4 mm short of its insertion (`blaker2026`), on 3 mm cubes, its pair with ECRL sliding with loose tissue's shear. 2 kg curl: see section 5. |
 
-Curls run: CURLS_SUMMARY.
+Curls run: two 2 kg curls, both reported (section 5): **with ECRB staged, stopped in the hold** at 1.235 s, 108.5° (1.5° short), after 3 h 35 min and 6,863 iterations; **the default on the share rule, MET** (0.10° off, stray 1.75°), 7,290 s, 12,763 iterations. ECRB stays off by default (its curl did not complete).
 
 ## 1. Thin muscles: cubes of a body's own
 
@@ -124,11 +124,45 @@ The default tissue curl on the new sizes: section 5.
 
 ## 5. The first body: ECRB, and the 2 kg curls
 
-CURL_SECTION
+### 5.1 The body
+
+`models/arm/tissue-forearm.json` (staged; `TISSUE_FOREARM=extensor_carpi_radialis_brevis`): ECRB's atlas surface (FJ1489) cut 114.4 mm along its line short of the insertion (`blaker2026`'s free tendon), 18.83 cm³ of body; the tendon line from the cap to the line muscle's radius point and on round its held wrap at the wrist to the base of the third metacarpal; 3 mm cubes (2,182 nodes, 1,351 cubes); origin on the humerus by the atlas contact; its pair with ECRL (18.2 cm²) sliding with loose tissue's shear (S T1), its other pairs contact. After item 4 its line volume is 18.96 cm³ (factor 0.9587). Of R22b's two candidates ECRB was chosen over FCR: it is the thickest extensor and the bed of the bodies already built, so its pair law meets an existing body (FCR's neighbours, FDS and PL, have no bodies).
+
+### 5.2 The curls
+
+`tissue_lift.rs`, `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, measure profile, `--features biomech/parallel`, 8 threads, `nice -n 10`, `TISSUE_VERBOSE=1`, recordings to `target/runs/`. Machine load 10–37 (another lane's curl ran beside both); wall times are for the record.
+
+| | Tissue round 18's default (its base) | **A. ECRB staged** (base `1235521c`, share rule merged) | **B. Default on the share rule** (the same base) |
+|---|---|---|---|
+| Bodies; nodes; pairs | 9; 6,428; 36 | 10; 8,610; 45 | 9; 6,428; 36 |
+| First balance; turn to 20° | — | 100 s; 9 solves, 839 s | 240 s |
+| Claim | MET, 110.2°, 0.13° off | **stopped at t 1.235 s** (in the hold), 108.47°, 1.53° short | **MET**, peak 110.4°, 0.10° off (0.085 rad/s) |
+| Largest stray: lead-in; from the move's start | 1.28°; 1.05° | —; 1.73° (to t 1.235 s) | 1.22°; **1.75°** |
+| At t 1.20 s: elbow; tissue moment; line muscles in the same state | — | 108.34°; 6.05; 28.99 N·m | 108.59°; 5.71; 27.15 N·m |
+| At the end: wanted; model-error estimate; tissue; line muscles in the same state | 6.80; −13.54; 5.79; 19.19 N·m | — | 6.20; **−20.25**; 5.50; 25.25 N·m |
+| Brachialis at the end: activation | 0.520 | — | **0.670** |
+| Into bone; paired muscles (1 mm limits); deepest overlap of any two | 0.68; 0.40; 0.39 mm | — (not reached) | 0.72; **1.00**; 0.62 mm (biceps long in brachialis, 0.75 s) |
+| Work: tissue, line muscles on the skeleton; skeleton gained; unaccounted | 10.18, 0.97; —; −0.0000 J | — | 9.95, 1.19; 10.447; −0.0000 J |
+| Contact updates and re-pairings, in place | +34.9 J | — | +11.36 J |
+| Newton iterations | 12,524 (20.0 a solve) | 6,863 to t 1.235 s (the default: 5,043 there) | 12,763 (18.2 a solve), 343 solves |
+| Steps; whole run | 3,926 s; 5,264 s | 12,900 s to t 1.235 s, stopped | 5,729 s (16.9 s a step); 7,290 s; 586 MB |
+
+**Readings.**
+- **B, the default on the share rule, is met and its checks pass** (the test passes; the skeleton's energy closes to 0.0000 J). It is worse than tissue round 18's in the stray (1.75 against 1.05°), the controller's model-error estimate (−20.3 against −13.5 N·m), the brachialis's drive (0.67 against 0.52) and the paired contact (1.00 mm, at the check's limit) **(judgement: the line muscles in the controller's picture now pull more, 25.3 against 19.2 N·m at the end, with ECRL's body grown 30 % and the forearm flexors' line forces changed, while the bodies deliver what they did, 5.5 against 5.8 N·m)**. It is the default by the share rule (item 4, the owner's decision) and is the recording (`models/arm/recordings/elbow-curl.kenrun`, re-recorded from this run; base before the last merge of `feature/accurate-arm-baseline`, which changed no tissue input but the joint round's ulna and carpus, rebuilt after).
+- **A, with ECRB, was stopped in the hold**, 1.53° short at t 1.235 s, when its steps had slowed to 3.5 min each (about 5 more hours to the end). Up to there it followed as the default did at the same times (108.34° against 108.59° at 1.20 s; strays 1.73 and 1.75°), and the default closed its 1.4° in the hold. **Not met, because not completed; ECRB stays staged** (the owner's rule). A run to the end is the next step.
+- **What it cost:** 1.36 times the default's iterations to the same time, and about 2.5 times its wall time per step at similar load (the ECRB body is 2,182 of the 8,610 nodes, and its surface on 3 mm cubes is finer than the others'). The two were not separated further (the sliding interface's re-pairing, the finer surface's contact, the tendon line's dense block); R22b's estimate for all 21 at 5 mm, 1.5–2.7 h, would be several times longer on this evidence **(judgement)**.
+- The body's elbow moment is of the wrong sign at 60° alone (section 1.3); in the curl the tissue's total moment is what the controller drives, and its estimate of the model's error is the measure of the shortfall.
 
 ## 6. Checks and toggles
 
-CHECKS_SECTION
+- **Workspace tests** (measure profile, `--no-fail-fast`, merged `edc8285d`): **1,385 passed, 36 failed**; after re-pinning the nine bodies' total volume (`the_tissue_definition_belongs_to_the_arm`, 686.7 → 694.3 cm³, a model value moved by ECRL's share, commented), 35. Vessels round 3 reported 33 on its merge (arm_part 9, joints 6, arm_catchup 5, atlas_forearm 4, hand_h2 3, nerves 3, arm, atlas_shoulder, interfaces_remesh 1 each); `nerves` now passes. **New against that list, by cause:**
+  - **the forearm share rule (item 4), measured comparisons, not loosened:** `grasp.rs` `a_held_weight_needs_a_squeeze…` (3.98 N per newton held against R18e's derived 1.5–3.9) and `the_arm_curls_two_kilograms_held_by_friction` (the welded hand's flexors carry 39.4 N, above the grip law's least, 35.0 N);
+  - **chapter numbers that moved, most likely by the share rule (not separated from the merge's joint round 15):** `atlas_shoulder` `the_whole_arm_moves_a_held_kilogram_to_a_target_pose` and `…with_stretching_tendons` (energy gained 8.00 / 8.45 J against the quoted 8.06 / 8.51), `real_elbow` `the_real_elbow_curls_the_weight…` (cartilage 26.5 against 28.0 mJ, ligaments 2.64 against 2.5 mJ). `arm_catchup`'s five are the base's count, but two now fail on quotes the share rule moved (`grasp_reproduces…`: FDP's 38.7 N; `grip_strength…`: 446 N, re-pinned by the helper before the merge). The chapters are listed as book-pass items, not edited.
+  - none in a file this round's solver or builder work changed.
+- **Unit and integration tests added, passing:** `tissue::tendon_line` (2), `tissue_tendon_line.rs` (2), `tissue_pair_laws.rs` (2), `tissue_thin_bodies.rs` (1), `tissue_forearm::tests` (1), the helper's `size_shares` forearm test.
+- `cargo clippy -p biomech -p biomech_arm -p arm_builder --all-targets`: clean. rustfmt on every changed file.
+- `arm_builder --check`, `arm_builder --volume --check`, `arm_volume --check`: pass, after rebuilding on the merged base. **The volume is rebuilt on vessels round 3's centrelines** (the lead's request): displaced muscle 12.30 → 11.35 cm³, kept empty space 6.40 → 6.27 cm³; the medial brachial vein takes 0.52 cm³ of the short head of biceps (was 1.20) and 0.04 of brachialis (0.17); its lateral partner 0.50 and 0.39 (0.55, 0.43). Biceps short's volume-body 61.00 → 60.26 cm³ (final 63.53 → 62.72), brachialis 126.74 → 127.11. `tissue-volume.json` rebuilt from it. Nothing here closes the way to vessels round 3's `vein_channel` label: the pair laws and the staged file are independent of the volume's labels.
+- `python3 tools/book/sources.py check`: 2,126 sources ok (the two staged parameters registered in `register/tissue.toml`; the table cites only registered ids). `./book/build.sh`: built. labcheck: 109 laboratories, 0 failed.
 
 | Toggle | Default | Off |
 |---|---|---|
@@ -139,7 +173,11 @@ CHECKS_SECTION
 
 ## 7. For the owner
 
-OWNER_SECTION
+1. **ECRB's curl did not complete.** It was stopped in the hold at 1.235 s, 1.5° short, after 3 h 35 min, following the default as closely as the default ran at the same times. It stays staged. A run to the end (about 5 more hours at the rate it had reached) would decide it by your rule; should it be run, or should the cost of a staged body per iteration be found first?
+2. **The body turns the elbow the wrong way at 60°** (−0.99 against its line's +0.60 N·m on 3 mm cubes, alone), as ECRL's does at 90°. The atlas draws both bellies where the tendon's line of action from the junction passes behind the axis. I29c is the open question; a measurement of ECRB's elbow moment arm (or its MRI path, MULTIS) would decide whether the line or the body is right.
+3. **The share rule is the default and its curl is met, but worse** (stray 1.75 against 1.05°, model-error estimate −20.3 against −13.5 N·m, the brachialis at 0.67), and two grasp tests now fail against measured bands. FCU is 32.56 cm³ (the brief's 29.9 is the unscaled figure). Shares are of Holzbaur's mean volumes, as R22b's ratio is; the fractions would give ×1.122.
+4. **The pair laws for the forearm** follow R22b section 4.2, with two judgements: 30 mm for the flexors' bonded origin zone (2–4 cm measured), and the same rule applied to the common extensor tendon's members by analogy.
+5. **Cost.** On this evidence the 21 forearm bodies at their own cubes would take several times R22b's 1.5–2.7 h estimate a curl.
 
 ## Sources
 

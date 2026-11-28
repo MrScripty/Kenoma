@@ -1309,7 +1309,7 @@ The appendix (`appendix/proofs.md`) already carries the new statements. The chap
 - **Tissue chapter, "Where a muscle becomes a line"** (R22b's proposal): the cut at the junction, the tendon line's energy `W(L)`, `L = |x_e − a| + L_d(q)`, and why action equals reaction exactly (net force 3e-11 N in the test).
 - **Interfaces chapter**: each pair with its own law; R22b's 85-pair table (`models/arm/tissue-interfaces.toml`); bonded near a shared origin, sliding beyond.
 - **Glossary** (check first): **musculotendinous junction**, **free tendon**, **local refinement**, **Richardson extrapolation**.
-- No chapter number moves this round.
+- **Chapter numbers moved, their tests failing (re-measure in the book pass):** the whole arm moving a held kilogram (`atlas_shoulder.rs`: energy gained 8.00 / 8.45 J, quoted 8.06 / 8.51), the real elbow's curl (`real_elbow.rs`: cartilage 26.5 mJ, quoted 28.0; ligaments 2.64, quoted 2.5), the grasp lab's FDP (quoted 38.7 N) and the grip chapter's 446 N (`arm_catchup.rs`).
 ## From solver round P19 (the halved moves, the tangent prediction, the curl's reproducibility; `reports/p19-solver-cost.md`)
 
 Measured on the default 2 kg tissue curl at `300a4d70` (before nerves round 1 merged); re-measure on the book's base before quoting.

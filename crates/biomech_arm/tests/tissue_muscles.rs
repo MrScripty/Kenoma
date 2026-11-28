@@ -592,9 +592,11 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
     // muscles' measured sizes, biceps 125.8, brachialis 128.1,
     // brachioradialis 56.2, pronator teres 24.0, triceps 327.3 and the long
     // radial wrist extensor 25.3; at the atlas sizes, variant `sizes-atlas`,
-    // they were 690 cm³).
+    // they were 690 cm³). Re-pinned in tissue round 19 (a model value): the
+    // forearm share rule gives the long radial wrist extensor its measured
+    // share, 32.9 cm³, and the nine enclose 694.3 cm³.
     let total: f64 = tissue.muscles.iter().map(|muscle| muscle.volume).sum();
-    assert!((total * 1e6 - 686.7).abs() < 1.0, "{} cm³", total * 1e6);
+    assert!((total * 1e6 - 694.3).abs() < 1.0, "{} cm³", total * 1e6);
     // Reading a definition of another schema, or a broken one, is refused.
     let mut other = tissue.clone();
     other.schema += 1;
