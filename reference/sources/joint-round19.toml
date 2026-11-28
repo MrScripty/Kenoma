@@ -1,0 +1,104 @@
+# Sources registered by joint round 19 (docs/plans/accurate-arm-baseline/reports/joint-round19.md), 2026-11-28.
+# Format: see reference/sources/README.md. Read by the round's research helper unless a note says otherwise.
+
+[moore2011carpal]
+citation = "Moore D.C., Casey J.A., Gilbert S.L., Crisco J.J. (2011). muCT-generated carpal cartilage surfaces: validation of a technique. Journal of Biomechanics 44(13):2516-2519."
+doi = "10.1016/j.jbiomech.2011.06.027"
+url = "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3156314/"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript (copyright Elsevier)"
+licence_class = "closed"
+notes = "Two unembalmed female cadaver wrists (58, 69 y). Micro-CT (10 um, no contrast) against flatbed scans of one ~0.27 mm section per bone; facet not named. Table 1, whole-bone cartilage thickness, mm (flatbed / micro-CT): scaphoid 0.838 +/- 0.149 / 0.847 +/- 0.174 (133 points); lunate 0.847 +/- 0.155 / 0.855 +/- 0.136 (160); trapezoid 0.656 +/- 0.148 / 0.658 +/- 0.163 (103); triquetrum 0.719 +/- 0.127 / 0.717 +/- 0.119 (189) and 0.681 +/- 0.168 / 0.712 (SD misprinted 0.715; 113). Section 3.2, Table 2: on 7 cadaver wrists (4 M, 3 F, 68.4 +/- 6.2 y) the micro-CT bone surfaces of scaphoid, lunate and capitate lay 0.36 +/- 0.10 mm outside clinical-CT surfaces (0.3 x 0.3 x 1.0 mm; threshold not described). Joint round 19: the carpal layers of the CT joint-space bias (tools/research/jr19/ct_bias.py), micro-CT values."
+
+[marai2006]
+citation = "Marai G.E., Crisco J.J., Laidlaw D.H. (2006). A kinematics-based method for generating cartilage maps and deformations in the multi-articulating wrist joint from CT images. Conf Proc IEEE Eng Med Biol Soc 2006:2079-2082."
+doi = "10.1109/IEMBS.2006.259742"
+url = "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3269096/"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Trapezoid cartilage 0.66 +/- 0.14 mm (0.22-1.07), one unembalmed female cadaver wrist (66 y), micro-CT 34 um and histology; 0.64 +/- 0.19 mm in one young man's model (Table I). Joint round 19: beside moore2011carpal's trapezoid."
+
+[koff2003]
+citation = "Koff M.F., Ugwonali O.F., Strauch R.J., Rosenwasser M.P., Ateshian G.A., Mow V.C. (2003). Sequential wear patterns of the articular cartilage of the thumb carpometacarpal joint in osteoarthritis. Journal of Hand Surgery (American) 28(4):597-604."
+doi = "10.1016/s0363-5023(03)00145-x"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "104 fresh-frozen cadaver thumb CMC joints, stereophotogrammetry. Normal joints: trapezium (metacarpal facet) 0.8 +/- 0.2 mm, first metacarpal 0.7 +/- 0.2 mm, surface means. Joint round 19: the trapezium's layer in the CT joint-space bias (the metacarpal facet's value applied to its carpal facets, judged; abstract-level input, on the gap list)."
+
+[podolsky2019]
+citation = "Podolsky D.J., Mainprize J., McMillan C., Binhammer P. (2019). Suitability of using the hamate for reconstruction of the finger middle phalanx base: an assessment of cartilage thickness. Plastic Surgery (Oakville) 27(3):211-216."
+doi = "10.1177/2292550319826084"
+url = "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6696865/"
+read = "full"
+verified = "2026-11-28"
+licence = "copyright the authors (licence not named)"
+licence_class = "unknown"
+notes = "Six unembalmed cadaver hamates (79, 62-91 y; sex not given); 3-D laser scan (+/- 0.1 mm) before and after dissolving the cartilage. Distal articular surface mean 0.73 +/- 0.08 mm (0.63-0.82), maximum 1.27 +/- 0.14 mm (Table 1). Joint round 19: the hamate's layer in the CT joint-space bias (the distal surface's value applied to its triquetral facet, judged)."
+
+[burghardt2013]
+citation = "Burghardt A.J., Lee C.H., Kuo D., Majumdar S., Imboden J.B., Link T.M., Li X. (2013). Quantitative in vivo HR-pQCT imaging of 3D wrist and metacarpophalangeal joint space width in rheumatoid arthritis. Annals of Biomedical Engineering 41(12):2553-2564."
+doi = "10.1007/s10439-013-0871-x"
+url = "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3823828/"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "HR-pQCT, 82 um, bone edge at 40 % of the maximum grey value; accuracy not tested. Table 2, controls (n 3 wrists): radiolunate JSW 1.80 +/- 0.15, minimum 1.07 +/- 0.22; radioscaphoid 1.81 +/- 0.16, minimum 0.98 +/- 0.22; distal radio-ulnar 1.70 +/- 0.19, minimum 0.82 +/- 0.08 mm. Joint round 19: a second CT rule's least radiocarpal spaces beside andreassen2026data's (report section 1)."
+
+[howell1993]
+citation = "Howell J.N., Chleboun G., Conatser R. (1993). Muscle stiffness, strength loss, swelling and soreness following exercise-induced injury in humans. Journal of Physiology 464:183-196."
+doi = "10.1113/jphysiol.1993.sp019629"
+url = "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1175380/"
+read = "full"
+verified = "2026-11-28"
+licence = "free in PMC as scanned page images"
+licence_class = "unknown"
+notes = "13 adults (6 M, 7 F, 22-32 y), arm and forearm in the horizontal plane, relaxed (EMG watched): neutral 95-105 deg between upper arm and forearm; passive stiffness over the first 50 deg of extension beyond neutral 0.021 +/- 0.003 N m/deg (1.20 +/- 0.17 N m/rad) before exercise (p. 190); rising sharply and non-linearly near full extension. Joint round 19: beside wiegner1986's stiffness (real_elbow_round19)."
+
+[mount2003nbp]
+citation = "Mount F.E., Whitmore M., Stealey S.L. (2003). Evaluation of neutral body posture on Shuttle mission STS-57 (SPACEHAB-1). NASA/TM-2003-104805."
+url = "https://ntrs.nasa.gov/citations/20040200967"
+read = "full"
+verified = "2026-11-28"
+licence = "US government work"
+licence_class = "open"
+notes = "Six crew (2 F, 4 M), flight day 6, relaxed with a sleep mask, multi-view video reconstructed in 3-D. Table 1 elbow flexion (left-right): 78; 45-53; 61-57; 94-91; 78-80; 51-64 deg (mean of the crew about 69 deg, helper's arithmetic); shoulder flexion 29-67, abduction 23-45 deg. Joint round 19: the relaxed elbow's rest angle without gravity (survey)."
+
+[kim2019nbp]
+citation = "Kim K.H., Young K.S., Rajulu S.L. (2019). Neutral body posture in spaceflight. Proceedings of the Human Factors and Ergonomics Society Annual Meeting 63(1):992-996."
+doi = "10.1177/1071181319631129"
+url = "https://ntrs.nasa.gov/citations/20190032496"
+read = "abstract"
+verified = "2026-11-28"
+licence = "US government work (slides)"
+licence_class = "open"
+notes = "Slides read (NTRS). Three ISS crew, calibrated photogrammetry: elbow 122 [113, 130] deg between upper arm and forearm (58 deg of flexion), as NASA-STD-3000's 122 (+/- 24); shoulder flexion 39 [36, 43] against the standard's 36 (+/- 19). Joint round 19: the posture of weightlessness in real_elbow_round19's survey."
+
+[hinds2015pq]
+citation = "Hinds R.M., Gottschalk M.B., Capo J.T. (2015). Cadaveric analysis of the pronator quadratus: anatomy and application to distal radius fracture fixation. Journal of Wrist Surgery 4(3):183-187."
+doi = "10.1055/s-0035-1556858"
+url = "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4530181/"
+read = "full"
+verified = "2026-11-28"
+licence = "copyright Thieme"
+licence_class = "closed"
+notes = "25 preserved cadaver forearms (14 M, 11 F, 81 y). Whole muscle: width 3.8 +/- 0.5, length 4.6 +/- 0.7, thickness 0.6 +/- 0.2 cm; its distal border 1.2 +/- 0.2 cm from the radial styloid, 0.8 +/- 0.2 from the scaphoid facet, 1.2 +/- 0.3 from the ulnar styloid. 4 of 25 double-bundled; no per-head dimensions. Joint round 19: the heads' attachments not measured (data request)."
+
+[choung2016pq]
+citation = "Choung P.W. et al. (2016). Anatomic characteristics of pronator quadratus muscle: a cadaver study. Annals of Rehabilitation Medicine 40(3):496-501."
+doi = "10.5535/arm.2016.40.3.496"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "20 forearms of 10 fresh cadavers (9 M, 1 F). Whole muscle, medians from a line through the ulnar styloid's tip: ulnar origin 6.0 to 1.2 cm, radial insertion 5.2 to 0.5 cm proximal. No per-head values. Joint round 19: a lead on the one-head muscle's attachments."
+
+[sakamoto2015pq]
+citation = "Sakamoto K., Nasu H., Nimura A., Hamada J., Akita K. (2015). An anatomic study of the structure and innervation of the pronator quadratus muscle. Anatomical Science International 90(2):82-88."
+doi = "10.1007/s12565-014-0234-1"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "46 forearms; the deep head's attachment studied by trichrome staining; the most distal fascicle reaches the base of the ulnar styloid; the nerves to the superficial head pierce the deep head. Full text closed: the heads' attachments it holds are a data request (joint round 19)."

@@ -203,8 +203,9 @@ fn three_forearm_extensors_bend_the_elbow_at_a_right_angle() -> TestResult {
         ("extensor_carpi_radialis_brevis", 15.8),
         // 3.9 mm until carpus round 3 moved its wrist holds; 4.0 until joint
         // round 15 seated the ulnar head in the notch (the forearm's axis
-        // turned 0.7°).
-        ("extensor_carpi_ulnaris", 3.9),
+        // turned 0.7°); 3.9 until carpus round 4 put its held point on the
+        // ulna in the groove beside the styloid (a quote of the model).
+        ("extensor_carpi_ulnaris", 4.2),
         // 6.7 mm until joint round 15.
         ("extensor_digitorum", 6.6),
     ] {

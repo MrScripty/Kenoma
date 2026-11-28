@@ -1727,6 +1727,46 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 - **Glossary** (check `glossary/` first):
   - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
 
+## From hand round H2g (`reports/hand-h2g.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"What the thumb still lacks"** (replace H2f's text):
+  - The short thumb muscles now run where one dissected hand shows them (one woman of 87, Mirakhorlo 2016), and every one of them turns the thumb's metacarpal towards the fingers, as anatomy books say. Before, four of them turned it the other way.
+  - The staged thumb still cannot pinch: pushed at its middle joint it holds 1 to 17 N, where people hold 26 to 105 N. Its base, not the long flexor, is what gives way.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - Studies of index-finger sideways strength disagree by about two times. The two that hold the hand still, as the model does, average 27 N (75 people); the model gives 22 N, within their spread. A third study, where people hold the meter themselves, measures about 38 N.
+- **Glossary** (check `glossary/` first):
+  - **pinch gauge:** a small meter squeezed between the thumb and a finger; its flat jaws push back square to their faces.
+
+## From joint round 19 (CT joint spaces corrected for their bias, passive muscle tension in the elbow's balance; `reports/joint-round19.md`)
+
+No chapter quotes a number this round moved: the defaults are unchanged. For the book pass:
+
+- **`joints/fitting-to-ct.md`, the CT spaces.** Add what round 19 found:
+  - Corrected for the CT surfaces' bias, measured on the same surfaces against the cartilage on both sides (Moore 2011's micro-CT carpal layers), every narrow carpal joint should be about 1 mm wider than the CT reads. That is 1.4–1.7 mm against 0.2–0.8 mm.
+  - The atlas carpus can open that far only by moving its bones up to 4.5 mm. That is still the owner's decision.
+  - The atlas carpals are 0.88 of the CT carpals' volume, about what CT edges 0.3 mm outside the bone would read.
+- **A possible lab or chapter paragraph, "Why the elbow hyperextends too easily" (round 18's item), now answered.**
+  - With the relaxed muscles' passive pull in the balance, the model needs 2.5, 3.8 and 6.1 N·m to push the elbow 5, 10 and 15° beyond straight. Ten relaxed men need 3.7, 7.1 and 12.2 (Chen 1986).
+  - Weightless and relaxed, the model's elbow rests at 73° of flexion, as living elbows do (Wiegner & Watts: 73 ± 10°).
+  - But about that rest it is 2.8 times as stiff as theirs, because every muscle on the 0.6-strain passive curve pulls 10–80 N in mid-range.
+  - The option is `RelaxedMuscles::Passive`; it is not yet the default.
+- **Glossary** (check `glossary/` first):
+  - **neutral body posture:** the posture a relaxed body takes without gravity (NASA: the elbow about 122° between upper arm and forearm);
+  - **passive stiffness:** the change of a relaxed joint's resisting moment per radian of rotation.
+
+## From carpus round 4 (`reports/carpus-round4.md`)
+
+ECU's held point on the ulna moved into its groove; several ECU numbers in chapters were already stale before this round (carpus round 3 held it over the triquetrum).
+
+- **`muscle/whole-arm-1d.md`, "Leverage at the wrist" and exercise 8:** all twelve of Garland's moment arms are within 2 SD (since carpus round 3). ECU now extends the wrist with 5.3 mm at the neutral forearm (measured 4.0, SD 0.9) and tilts it towards the little finger with 20.2 mm (measured 23.7, SD 3.3), averaged over the sweep. The text's 2.1 mm flexing, 25.2 mm and the sign change with the forearm turned describe the model before carpus round 3; re-read the lab's values.
+- **`muscle/retinacula.md`, "Tendons that stay free":** ECU is no longer free: it is held on the ulna in its groove where its subsheath ends (Shoap 2024; the groove's place from Nemeth 2015) and over the triquetrum by the retinaculum (Omokawa 2021). The 12.2 / 24.2 mm comparison is out of date.
+- **`arm/anatomy.md`, exercises 3 and 7:** ECU's elbow moment arm at 90° is now 4.2 mm (was 3.9); re-read the lab's ECU values at 20° of the elbow and at the wrist (2.390 / −5.253 mm are older than carpus round 3).
+- **New, short, for the wrist section ("Why the ulnar extensor's leverage changes as the forearm turns"):** the tendon lies in a groove on the back of the ulnar head beside the styloid, held by its own sheath, and the ulna does not turn with the hand. Measured in cadaver arms, its sideways leverage is larger with the palm down (28 mm) than with it up (21 mm) (Loren 1996); in the model it is the other way round (16.5 against 19.4 mm), a disagreement the model has not yet fixed.
+- **Glossary** (check `glossary/` first): **subsheath:** the tendon's own fibrous tunnel under the extensor retinaculum, fixed to the ulna; **fibro-osseous groove:** a groove in bone roofed by fibrous tissue that holds a tendon.
+- **`muscle/whole-arm-1d.md`, the held kilogram's quotes** (`atlas_shoulder.rs`, re-pinned): rigid tendons 0.39° largest stray, 0.06° at the end, fibre work 8.85 J, gained 7.99 J (were 0.41°, 0.05°, 8.88, 8.01), clavicular deltoid 0.51; stretching tendons 9.31 and 8.44 J (were 9.32, 8.45). The slack-length reckoning's run now ends 11.6° off in wrist deviation (was 12.5°, strayed 15.0°).
+
 ## From vessels round 5 and nerves round 4 (`reports/neurovascular-volume-2.md`)
 
 - **No chapter number moves:** no chapter quotes the veins or the nerves' ground yet, and the default curl does not
