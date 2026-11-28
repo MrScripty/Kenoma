@@ -76,6 +76,22 @@ for mu, printed in ((0.016, "0.37"), (0.042, "0.98"), (0.1, "2.3")):
 note("over about 1 cm2 (assumed) the friction force is under 0.1 N at mu <= 0.042: the default is")
 note("frictionless (S T0, R14e section 6); mu 0.03 (0.01-0.1, judged) is the sensitivity.")
 
+print("-- D. T-I1: the filler's share of the subfascial section over the shaft (levels 0.36-0.82)")
+# R25b section 5.3 (M2, nine MULTIS cadaver arms, CT, best estimate): 0.048 over the shaft, SD about
+# 0.02, per donor 0.024-0.091. The volume's filler share of its fascia envelope at R14f's levels
+# (models/arm/volume/volume-report.md, the section table: z 1220, 1183, 1150, 1117, 1100 mm =
+# 0.36, 0.50, 0.63, 0.75, 0.82 of the humerus), bundles left out as the CT's muscle window leaves
+# them; and the atlas's void in the convex hull of its sections (R14f section 1.2, same levels).
+measured, sd = 0.048, 0.02
+volume = [4.05 / 82.7, 2.08 / 61.5, 2.96 / 47.8, 2.04 / 37.2, 1.90 / 30.6]
+atlas = [7.4 / 41.4, 7.2 / 48.3, 5.7 / 47.3, 3.7 / 37.6, 3.9 / 32.2]
+v, a = sum(volume) / len(volume), sum(atlas) / len(atlas)
+check("the volume's filler share, mean of the five levels", v, "0.052")
+check("its distance from the nine donors' 0.048, SD", (v - measured) / sd, "0.2")
+check("the atlas's void share in the hull, mean of the five levels", a, "0.13")
+check("its distance from 0.048, SD", (a - measured) / sd, "4.3")
+note("the hull bridges concavities, so the atlas's share is an upper bound of its void")
+
 if "--pairs" in sys.argv[1:]:
     import atlas_obj  # noqa: E402
     import r22b_geometry as g  # noqa: E402

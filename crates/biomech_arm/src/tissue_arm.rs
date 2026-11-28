@@ -320,7 +320,10 @@ pub struct BodySettings {
     /// Soft-tissue round ST1 (report R25a section 3.1): whether the pairs
     /// of the definition's own bodies take the intermuscular filler's laws
     /// ([`TissueDefinition::filler`]); off, they keep contact alone, as
-    /// before. Off in [`Self::with_spacing`] (staged).
+    /// before. On in [`Self::with_spacing`] since round ST1: its 2 kg curl met
+    /// (0.15° off, stray 1.19°, contact 0.40 / 0.48 / 0.37 mm) and the passive
+    /// moment moved by 4.7–10.7 mN·m, within R14f's 12 mN·m bound
+    /// (`docs/plans/accurate-arm-baseline/reports/soft-tissue-st1.md`).
     pub filler: bool,
 }
 
@@ -353,7 +356,7 @@ impl BodySettings {
             bind_reach_everywhere: false,
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
             own_cube_edges: true,
-            filler: false,
+            filler: true,
         }
     }
 

@@ -1857,11 +1857,22 @@ fn measure_the_filler_on_a_passive_sweep() -> TestResult {
                 .collect()
         })
         .unwrap_or_else(|| vec![20.0, 35.0, 50.0, 65.0, 80.0, 95.0, 110.0]);
+    // `TISSUE_SWEEP_STEP` (degrees): the largest turn of one solve between
+    // the angles, 1° unless it says otherwise (the same for both sweeps).
+    let step = number("TISSUE_SWEEP_STEP", 1.0).to_radians();
+    // `TISSUE_FILLER=on|off` runs that sweep alone (a long measurement
+    // split in two); unset, both.
+    let sweeps: Vec<bool> = match std::env::var("TISSUE_FILLER").as_deref() {
+        Ok("on") => vec![true],
+        Ok("off") => vec![false],
+        _ => vec![false, true],
+    };
     let mut moments = Vec::new();
-    for filler in [false, true] {
+    for &filler in &sweeps {
         let started = Instant::now();
         let mut elbow = build_as(2.0, Some(filler))?;
         elbow.start()?;
+        elbow.settings.turn_step = step;
         let resting = elbow.activations.clone();
         let (solves, iterations) = (elbow.solves, elbow.iterations);
         let mut row = Vec::new();
@@ -1902,6 +1913,9 @@ fn measure_the_filler_on_a_passive_sweep() -> TestResult {
             started.elapsed().as_secs_f64()
         );
         moments.push(row);
+    }
+    if moments.len() < 2 {
+        return Ok(());
     }
     println!(
         "\n| elbow | passive moment, filler off | on | change | change over off |\n|---|---|---|---|---|"
