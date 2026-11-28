@@ -1,0 +1,112 @@
+   Compiling biomech_arm v0.1.0 (/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-afa62e4d5576c2432/crates/biomech_arm)
+    Finished `measure` profile [optimized + debuginfo] target(s) in 34.41s
+     Running tests/real_elbow_round19.rs (target/measure/deps/real_elbow_round19-0896e9a4218ed29d)
+
+running 4 tests
+test passive_muscles_survey ... slack muscles (round 18), chen1986's posture:
+  at 0°: model Some(0.02931823754987912) N·m | chen1986 1.01 ± 1.15
+  at 5°: model Some(0.0659699169281167) N·m | chen1986 3.66 ± 2.03
+  at 10°: model Some(0.12670289133947832) N·m | chen1986 7.08 ± 4.86
+  at 15°: model Some(0.7720215719072668) N·m | chen1986 12.16 ± 9.65
+passive, rigid tendons, chen1986's posture:
+  at 0°: model Some(1.9484037387223367) N·m | chen1986 1.01 ± 1.15
+  at 5°: model Some(2.492617286113801) N·m | chen1986 3.66 ± 2.03
+  at 10°: model Some(3.766065743194922) N·m | chen1986 7.08 ± 4.86
+  at 15°: model Some(6.071189653687711) N·m | chen1986 12.16 ± 9.65
+passive, stretchy tendons, chen1986's posture:
+  at 0°: model Some(1.935627077860612) N·m | chen1986 1.01 ± 1.15
+  at 5°: model Some(2.384798573715101) N·m | chen1986 3.66 ± 2.03
+  at 10°: model Some(3.636742170791202) N·m | chen1986 7.08 ± 4.86
+  at 15°: model Some(5.901808712007998) N·m | chen1986 12.16 ± 9.65
+passive, rigid tendons, arm hanging:
+  at 0°: model Some(2.943831810415075) N·m | chen1986 1.01 ± 1.15
+  at 5°: model Some(3.487012634685337) N·m | chen1986 3.66 ± 2.03
+  at 10°: model Some(4.994799469263494) N·m | chen1986 7.08 ± 4.86
+  at 15°: model Some(7.348167938287306) N·m | chen1986 12.16 ± 9.65
+passive, rigid tendons, upper arm to the side:
+  at 0°: model Some(2.9526378026454765) N·m | chen1986 1.01 ± 1.15
+  at 5°: model Some(3.73622730686738) N·m | chen1986 3.66 ± 2.03
+  at 10°: model Some(5.268672472599916) N·m | chen1986 7.08 ± 4.86
+  at 15°: model Some(7.673512004568403) N·m | chen1986 12.16 ± 9.65
+upper arm forward: rest 72.8° of flexion, stiffness 2.66 N·m/rad
+upper arm forward, stretchy tendons: rest 74.4° of flexion, stiffness 2.51 N·m/rad
+upper arm to the side: rest 81.3° of flexion, stiffness 4.01 N·m/rad
+arm hanging: rest 100.3° of flexion, stiffness 2.77 N·m/rad
+neutral body posture: rest 87.8° of flexion, stiffness 3.45 N·m/rad
+flexion 30°: the muscles' passive moment on the hinge +1.166 N·m
+  brachioradialis: 30.84 N, +0.834 N·m
+  brachialis: 42.41 N, +0.657 N·m
+  triceps_long: 23.41 N, -0.516 N·m
+  biceps_long: 11.01 N, +0.171 N·m
+  extensor_carpi_radialis_longus: 13.08 N, +0.101 N·m
+  flexor_carpi_radialis: 14.86 N, +0.094 N·m
+  flexor_carpi_ulnaris: 19.44 N, -0.086 N·m
+  triceps_lateral: 3.93 N, -0.083 N·m
+flexion 10°: the muscles' passive moment on the hinge +1.328 N·m
+  brachialis: 64.37 N, +0.998 N·m
+  brachioradialis: 39.48 N, +0.545 N·m
+  triceps_long: 15.87 N, -0.361 N·m
+  biceps_long: 15.03 N, +0.233 N·m
+  pronator_teres: 8.96 N, +0.122 N·m
+  flexor_carpi_ulnaris: 14.88 N, -0.109 N·m
+  extensor_carpi_radialis_brevis: 15.37 N, -0.097 N·m
+  biceps_short: 4.01 N, +0.062 N·m
+flexion 0°: the muscles' passive moment on the hinge +1.734 N·m
+  brachialis: 79.31 N, +1.230 N·m
+  brachioradialis: 43.32 N, +0.598 N·m
+  triceps_long: 13.09 N, -0.289 N·m
+  biceps_long: 17.57 N, +0.272 N·m
+  pronator_teres: 11.65 N, +0.158 N·m
+  extensor_carpi_radialis_brevis: 13.26 N, -0.121 N·m
+  flexor_carpi_ulnaris: 12.44 N, -0.106 N·m
+  biceps_short: 4.60 N, +0.071 N·m
+flexion -5°: the muscles' passive moment on the hinge +1.971 N·m
+  brachialis: 88.04 N, +1.365 N·m
+  brachioradialis: 45.37 N, +0.626 N·m
+  biceps_long: 18.99 N, +0.294 N·m
+  triceps_long: 11.92 N, -0.256 N·m
+  pronator_teres: 13.28 N, +0.181 N·m
+  extensor_carpi_radialis_brevis: 12.07 N, -0.126 N·m
+  flexor_carpi_ulnaris: 11.26 N, -0.102 N·m
+  biceps_short: 4.93 N, +0.076 N·m
+flexion -10°: the muscles' passive moment on the hinge +2.232 N·m
+  brachialis: 97.73 N, +1.516 N·m
+  brachioradialis: 47.53 N, +0.656 N·m
+  biceps_long: 20.53 N, +0.318 N·m
+  triceps_long: 10.89 N, -0.225 N·m
+  pronator_teres: 15.14 N, +0.206 N·m
+  extensor_carpi_radialis_brevis: 10.86 N, -0.127 N·m
+  flexor_carpi_ulnaris: 10.14 N, -0.096 N·m
+  biceps_short: 5.28 N, +0.082 N·m
+flexion -15°: the muscles' passive moment on the hinge +2.521 N·m
+  brachialis: 108.48 N, +1.683 N·m
+  brachioradialis: 49.79 N, +0.687 N·m
+  biceps_long: 22.19 N, +0.344 N·m
+  pronator_teres: 17.26 N, +0.235 N·m
+  triceps_long: 9.98 N, -0.197 N·m
+  extensor_carpi_radialis_brevis: 9.65 N, -0.124 N·m
+  flexor_carpi_ulnaris: 9.09 N, -0.090 N·m
+  biceps_short: 5.65 N, +0.087 N·m
+ok
+test the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest ... stiffness 2.66 N·m/rad about 72.8° (wiegner1986 0.96 ± 0.4)
+
+thread 'the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest' (1604829) panicked at crates/biomech_arm/tests/real_elbow_round19.rs:260:5:
+stiffness 2.66 N·m/rad, living elbows 0.96 ± 0.4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test the_relaxed_elbow_resists_hyperextension_as_living_arms_do ... beyond straight (deg) | moment (N·m): [(-72.83780495510376, 0.0), (-70.88637509338649, 0.1), (-67.83311802995398, 0.25), (-62.25382313768789, 0.5), (-45.11040995705594, 1.0), (2.454153651505362, 2.0), (7.622154085632463, 3.0), (10.726125168389137, 4.0), (14.899659512569508, 6.0), (17.71862216325628, 8.0), (20.7097089358427, 10.0), (23.570849369179175, 12.0)]
+5°: model 2.49 N·m | chen1986 3.66 ± 2.03
+10°: model 3.77 N·m | chen1986 7.08 ± 4.86
+15°: model 6.07 N·m | chen1986 12.16 ± 9.65
+ok
+test the_relaxed_elbow_rests_where_living_elbows_do ... rest 72.8° of flexion (wiegner1986 73 ± 10); stiffness 2.66 N·m/rad
+ok
+
+failures:
+
+failures:
+    the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.55s
+
+error: test failed, to rerun pass `-p biomech_arm --test real_elbow_round19`

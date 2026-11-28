@@ -1,0 +1,36 @@
+## 1. Joints with cartilage measured on both sides: the bias on the fit's own CT surfaces (mm)
+pair | CT mean (SD, n 3) | layers | cartilage sum | bias | uncertainty
+Scaphoid-Lunate | 1.283 (0.759) | Scaphoid 0.85 (moore2011carpal), Lunate 0.85 (moore2011carpal) | 1.70 | +0.419 | 0.465
+Scaphoid-Trapezium | 0.595 (0.173) | Scaphoid 0.85 (moore2011carpal), Trapezium 0.80 (koff2003) | 1.65 | +1.052 | 0.160
+Scaphoid-Trapezoid | 0.395 (0.155) | Scaphoid 0.85 (moore2011carpal), Trapezoid 0.66 (moore2011carpal) | 1.50 | +1.110 | 0.191
+Scaphoid-Radius | 0.783 (0.152) | Scaphoid 0.85 (moore2011carpal), Radius 0.70 (miyamura2020) | 1.55 | +0.764 | 0.157
+Lunate-Triquetrum | 0.632 (0.134) | Lunate 0.85 (moore2011carpal), Triquetrum 0.72 (moore2011carpal) | 1.57 | +0.940 | 0.150
+Lunate-Radius | 1.149 (0.386) | Lunate 0.85 (moore2011carpal), Radius 0.75 (miyamura2020) | 1.60 | +0.456 | 0.246
+Triquetrum-Hamate | 0.414 (0.021) | Triquetrum 0.72 (moore2011carpal), Hamate 0.73 (podolsky2019) | 1.45 | +1.033 | 0.091
+Trapezium-Trapezoid | 0.156 (0.039) | Trapezium 0.80 (koff2003), Trapezoid 0.66 (moore2011carpal) | 1.46 | +1.302 | 0.119
+Radius-Ulna | 0.215 (0.083) | Radius 0.64 (miyamura2020), Ulna 0.64 (judged) | 1.28 | +1.065 | 0.142
+
+2. intercarpal joints' mean bias 0.976 mm (spread 0.298; 6 joints)
+3. per-surface bias of the resolved radiocarpal joints 0.305 mm (half-biases 0.382, 0.228; uncertainty 0.131)
+
+## Every CT space of the joint fit: pair | CT mean | shift | uncertainty | corrected | how
+Scaphoid-Lunate | 1.283 | +0.419 | 0.465 | 1.702 | 1: its own bias (cartilage measured on both sides)
+Scaphoid-Trapezium | 0.595 | +1.052 | 0.160 | 1.647 | 1: its own bias (cartilage measured on both sides)
+Scaphoid-Trapezoid | 0.395 | +1.110 | 0.191 | 1.505 | 1: its own bias (cartilage measured on both sides)
+Scaphoid-Capitate | 0.457 | +0.976 | 0.298 | 1.432 | 2: articular, one side unmeasured: the intercarpal joints' mean bias
+Scaphoid-Radius | 0.783 | +0.764 | 0.157 | 1.547 | 1: its own bias (cartilage measured on both sides)
+Lunate-Triquetrum | 0.632 | +0.940 | 0.150 | 1.572 | 1: its own bias (cartilage measured on both sides)
+Lunate-Capitate | 0.628 | +0.976 | 0.298 | 1.604 | 2: articular, one side unmeasured: the intercarpal joints' mean bias
+Lunate-Hamate | 2.329 | +0.610 | 0.262 | 2.939 | 3: wide space, twice the radiocarpal per-surface bias
+Lunate-Radius | 1.149 | +0.456 | 0.246 | 1.605 | 1: its own bias (cartilage measured on both sides)
+Lunate-Ulna | 3.502 | +0.610 | 0.262 | 4.112 | 3: wide space, twice the radiocarpal per-surface bias
+Triquetrum-Pisiform | 0.751 | +0.976 | 0.298 | 1.727 | 2: articular, one side unmeasured: the intercarpal joints' mean bias
+Triquetrum-Capitate | 3.979 | +0.610 | 0.262 | 4.589 | 3: wide space, twice the radiocarpal per-surface bias
+Triquetrum-Hamate | 0.414 | +1.033 | 0.091 | 1.447 | 1: its own bias (cartilage measured on both sides)
+Pisiform-Hamate | 4.776 | +0.610 | 0.262 | 5.386 | 3: wide space, twice the radiocarpal per-surface bias
+Trapezium-Trapezoid | 0.156 | +1.302 | 0.119 | 1.458 | 1: its own bias (cartilage measured on both sides)
+Trapezoid-Capitate | 0.256 | +0.976 | 0.298 | 1.232 | 2: articular, one side unmeasured: the intercarpal joints' mean bias
+Capitate-Hamate | 0.181 | +0.976 | 0.298 | 1.157 | 2: articular, one side unmeasured: the intercarpal joints' mean bias
+Radius-Ulna | 0.215 | +1.065 | 0.142 | 1.280 | 1: its own bias (cartilage measured on both sides)
+
+wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-afa62e4d5576c2432/tools/research/jr19/out_ct_bias.json
