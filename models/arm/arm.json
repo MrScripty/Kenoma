@@ -6197,7 +6197,7 @@
         "source": "andreassen2026data"
       },
       {
-        "name": "thumb_metacarpal",
+        "name": "thumb_cmc_abducted",
         "parent": "thumb_cmc",
         "joint_centre": [
           0.1362750732,
@@ -6216,6 +6216,56 @@
             "range": [
               -0.5873032933,
               0.5873032933
+            ],
+            "source": "crisco2015"
+          }
+        ],
+        "mass": 0.0,
+        "centre_of_mass": [
+          0.1362750732,
+          0.7876649948,
+          0.2861400676
+        ],
+        "inertia": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "meshes": [],
+        "source": "andreassen2026data"
+      },
+      {
+        "name": "thumb_metacarpal",
+        "parent": "thumb_cmc_abducted",
+        "joint_centre": [
+          0.1400501881,
+          0.7793738575,
+          0.2965225471
+        ],
+        "joints": [
+          {
+            "coordinate": "thumb_cmc_rotation",
+            "axis": [
+              -0.425543982,
+              0.6454022626,
+              -0.6343250262
+            ],
+            "reference_angle": -0.1387410228,
+            "range": [
+              -0.5969026042,
+              0.8552113335
             ],
             "source": "crisco2015"
           }
@@ -13577,6 +13627,32 @@
         "note": "Derived from kalshoven2024 as for FE, over 67.3 deg of AA: walls 28.0 deg either side, 0.0107 N m/deg inside and 0.125 N m/deg beyond."
       },
       {
+        "coordinate": "thumb_cmc_rotation",
+        "law": {
+          "two_sided": {
+            "rest": 0.0,
+            "below": 0.6505935764,
+            "above": 0.440719136,
+            "low": -0.4611159884,
+            "high": 0.6806784083,
+            "wall_below": 5.1566201562,
+            "wall_above": 4.0107045659
+          }
+        },
+        "coupled": [
+          {
+            "coordinate": "thumb_cmc_flexion",
+            "slope": 0.358
+          },
+          {
+            "coordinate": "thumb_cmc_abduction",
+            "slope": 0.423
+          }
+        ],
+        "source": "kalshoven2024",
+        "note": "Rest coupled (derived from crisco2015, full, 44 adults in vivo, CT): the CMC rotates internally about 16 deg over 45 deg of extension to flexion and externally about 18 deg over 42 deg of abduction to adduction, through its helical axes' elevation of 21 (13) deg proximally and 25 (14) deg distally; so the rest of the axial rotation follows sin 21 deg = 0.358 deg per deg of flexion and sin 25 deg = 0.423 deg per deg of abduction (internal with abduction, external with adduction); no SD of the coupled rotation itself is reported. Stiffness and range derived from kalshoven2024 (full, 10 cadavers) as for FE and AA, each side apart since the paper measured them apart: the linear stiffness beyond about 0.3 N m is 0.07 (0.03) N m/deg in internal rotation and 0.09 (0.02) in external, reaching 1 N m at 49.0 deg and 34.2 deg; so the walls lie 0.7 N m short of those, at 39.0 deg internal (49.0 - 0.7/0.07) and 26.42 deg external (34.2 - 0.7/0.09), with 0.3 N m there and linear inside (0.007692 N m/deg internal, 0.011355 external)."
+      },
+      {
         "coordinate": "thumb_mcp_flexion",
         "law": {
           "linear": {
@@ -13732,6 +13808,12 @@
         "kind": "measured",
         "source": "bk2024",
         "note": "Ranges: the fingers' MCP, PIP and DIP flexion and extension are the mean active ranges of 390 hands (bk2024, full, Table 3); the MCP's radial and ulnar deviation, 20 deg either way, is chosen (no measured range read); the thumb's CMC ranges are the passive ranges at 1 N m (kalshoven2024, full, 10 cadavers: 63.9 deg FE and 67.3 deg AA) halved about the CMC's zero, which hand H2c puts at the ISB's anatomical neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) deg AA from that alignment); the split of each range between its two directions is in that paper's supplement, which could not be read (derived: halved); the thumb's MCP and IP ranges are barakat2013's (full, 100 adults, 62 F and 38 M, 26 (18-37) y, goniometer, zero with the bones in line): MCP flexion 60.0 (5.5), extension 8.1 (4.4); IP flexion 88 (2.3), extension 12 (9.2) deg. Before hand H2c the CMC was zero at the atlas's posture and the MCP and IP ranges were chosen."
+      },
+      {
+        "of": "thumb_cmc_rotation",
+        "kind": "measured",
+        "source": "kalshoven2024",
+        "note": "Measured (kalshoven2024, full, 10 cadaver thumbs, 5 M and 5 F, 44.9 (14.7) y, 6-DOF robot): the passive range at 1 N m, internal rotation 49.0 (18.8) deg and external 34.2 (8.1) deg from the neutral, measured apart, so not halved. The axis is the metacarpal's long axis (principal axis of least inertia of the atlas bone, through its centroid), the ISB's third axis of the first CMC (wu-isb-upper-limb-2005); positive is internal rotation (pronation), as in opposition: the thumbnail, which faces radially at rest, turned towards the palm's side. Hand H2d: the third freedom, so that the thumb can oppose (hand-h2c.md section 3.3: with two axes the pads stayed 26 mm or more apart)."
       }
     ]
   },
