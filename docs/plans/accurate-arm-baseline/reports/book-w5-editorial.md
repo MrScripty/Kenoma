@@ -5,7 +5,7 @@ Written 2026-11-28 by book lane W5, on `worktree-agent-a19f6dc2da9aa0e34`. The b
 This was low-resource mode (`local/agent-briefs/writing-common.md`): no cargo, no Rust binaries, no workspace tests, no `./book/build.sh`, no labcheck. One helper agent did the glossary audit; it edited the glossary files only.
 
 **Not edited (other lanes):**
-- `accuracy/evidence.md` and `accuracy/disagreements.md` (W1; not yet merged);
+- `accuracy/evidence.md` and `accuracy/disagreements.md` (W1);
 - `arm/fingers.md` and `arm/thumb.md` (W2);
 - `interfaces/interface-laws.md`, `interfaces/tendon-volumes.md`, `solving/line-and-tissue.md`, `arm/nerves.md` and `arm/vessels.md` (W4);
 - the stress section of `accuracy/stress.md` (R34a).
@@ -36,7 +36,7 @@ This was low-resource mode (`local/agent-briefs/writing-common.md`): no cargo, n
 ## 2. Links and structure
 
 - **Links and anchors:** every internal link and anchor in the rendered book resolves, 0 broken. This was checked on `target/book` with a scratch script over each page's `<main>`; `mdbook build` itself prints no link warnings.
-- **`SUMMARY.md`:** every chapter file is listed. W2's `fingers.md` and `thumb.md` sit after `grasp.md`. W1's two accuracy chapters are not merged yet, so they still need entries and Next lines.
+- **`SUMMARY.md`:** every chapter file is listed. W2's `fingers.md` and `thumb.md` sit after `grasp.md`. W1's `evidence.md` and `disagreements.md`, merged at the end of this lane, close the accuracy part, and their Next lines match.
 - **"Next" lines:** every one names the chapter that follows in `SUMMARY.md`. Two had no link and now have one.
 
 ## 3. Sources
@@ -87,7 +87,8 @@ This was low-resource mode (`local/agent-briefs/writing-common.md`): no cargo, n
 
 ## 5. Checks
 
-- `python3 tools/book/sources.py check`: 2,265 sources ok. `sources.py render`: ok.
+- `python3 tools/book/sources.py check`: 2,307 sources ok after the final merge (2,265 before W1). `sources.py render`: ok.
 - `mdbook build book`: built. The only warnings are mdbook-katex's version notice and the search index's size. Lab widgets are absent, as expected.
-- Internal links: 0 broken.
+- Internal links: 0 broken (re-checked after the final merge).
+- **Final merge:** `feature/accurate-arm-baseline` with W1's evidence pages. The glossary conflict in `accuracy.md` kept both sides. W1's "Like-for-like comparison" was folded into `muscle.md`'s "Like for like", and its "Weighted misfit" into `joints.md`'s. The documents kept both sides.
 - **Not run (by the brief): the full book build (`./book/build.sh`), labcheck, and any cargo build or test.** The lead runs them later. The chapter-number tests (for example `the_strips_reproduce_the_worked_example`, and the lab tests that pin `whole-arm-1d.md` and `anatomy.md` readings) have not been re-run against these edits.
