@@ -17,7 +17,7 @@ use std::error::Error;
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::GRASP;
-use biomech_arm::strength::{Protocol, SeoGrip};
+use biomech_arm::strength::{fitted_factor, Protocol, SeoGrip};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::{measurements, number, pose, row, strength_as, TestResult};
 
@@ -405,13 +405,13 @@ fn fit(points: &[Point], by_study: bool) -> (f64, f64) {
         let share = if by_study { 1.0 / count(&p.study) } else { 1.0 };
         share / (p.sd * p.sd)
     };
-    let (cross, square) = fitted.iter().fold((0.0, 0.0), |(c, s), p| {
-        (
-            c + weight(p) * p.model * p.mean,
-            s + weight(p) * p.model * p.model,
-        )
-    });
-    let factor = cross / square;
+    let weighted: Vec<(f64, f64, f64)> = fitted
+        .iter()
+        .map(|p| (p.model, p.mean, weight(p)))
+        .collect();
+    // The least-squares factor (proved: `Kenoma.Strength.fitted_factor_is_least_squares`).
+    let factor = fitted_factor(&weighted).unwrap_or(f64::NAN);
+    let square: f64 = weighted.iter().map(|(m, _, w)| w * m * m).sum();
     let residual: f64 = fitted
         .iter()
         .map(|p| weight(p) * (factor * p.model - p.mean).powi(2))

@@ -78,6 +78,7 @@ Proofs: [Ligament.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Ken
 - **A ligament only pulls, and a longer ligament never pulls less.**
 - **The stiffness the code reports is the true rate of change of force with length at every length, and it has no jumps**, including at the two lengths where the law changes from slack to curved and from curved to straight. *Used for:* solvers that take steps based on stiffness behave badly at a jump; there is none.
 - **The ligament's stored energy is exactly the area under its force curve**, and is zero while the ligament is slack.
+- **The forearm's tension-only rods pull, never push, at the stiffness that was measured.** The interosseous membrane's two rods and the radius's distal restraints are ligaments given a stiffness $k$ in newtons per metre and a toe that ends at a stretch $e$ (1 mm for the membrane). Such a rod carries no force at or below its resting length $l_0$, and beyond the toe its force is the straight line $k\,(l - l_0 - e/2)$, whose slope is exactly $k$. Along any motion its energy changes at its force times the rate it lengthens. *Used for:* the forearm's load paths in [Stage 4: the real elbow](../joints/real-elbow.md) cannot push the bones apart, and the force each rod puts on the joints agrees with the energy it reports.
 
 ## Muscle paths
 
@@ -93,6 +94,12 @@ Proofs: [Path.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/
 - **A path wrapped round a cylinder is a straight line on the unrolled surface.** Its length is $\sqrt{L^2 + h^2}$, with $L$ the length of its shadow across the cylinder's axis and $h$ the distance it travels along the axis.
 - **A tendon held on its curve changes length by the curve's radius for every radian the joint turns**, wound on the curve or turned past where a free tendon would lift off. *Used for:* a tendon held by a retinaculum keeps the moment arm of a pulley at every angle ([Holding tendons down: retinacula](../muscle/retinacula.md)).
 - **Friction in a sheath scales the tension past a turn by $e^{-\mu\theta s}$, a factor between 0 and 1 when the tendon slides toward its muscle, and two turns cost as much as one turn of their summed angle.** *Used for:* the capstan option of the wrist's tendons.
+
+**The head of a bone and its neck.** At the shoulder a path can wrap over the humerus's head, a sphere of radius $R$, or round its neck, a narrower cylinder of radius $r$ on the bone's axis. The two meet in a crease at height $\sqrt{R^2 - r^2}$ along the axis.
+
+- **A cord wrapped round a cylinder on the joint's own axis has the cylinder's radius for its moment arm, or less as it climbs.** Turning one end about the axis by $\theta$ makes the unrolled path $\sqrt{(f + r\theta)^2 + h^2}$ long, so the moment arm is $r(f + r\theta)$ divided by that length: never more than $r$, and exactly $r$ when the two ends are level. *Used for:* a muscle that wraps the neck turns the arm about its long axis with a leverage set by the neck's radius.
+- **The test that keeps a straight piece of path outside the head and neck finds the piece's nearest point.** The simulator checks one point of each straight piece, the point nearest the sphere's centre (or, across the neck, nearest the axis). No other point of the piece is nearer, so a piece that passes the test is outside along all its length, not only at the points checked.
+- **The crease divides the surface between the head and the neck.** Beyond the crease, a point on or outside the neck is on or outside the head, and a point of the head's sphere is on or inside the neck. *Used for:* a path round the neck beyond the crease never enters the head, and a path over the head is kept below the crease, which is what the simulator checks.
 
 ## Stepping through time
 
@@ -268,6 +275,11 @@ Proofs: [Bone.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/
 
 - **For a round tube, the simulator's hollow factor is exact.** A hollow of radius $sR$, with $s = \sqrt{1 - A_c/A}$, leaves exactly the wall's area $A_c$, and the tube's second moment is the solid disc's times $1 - s^4$. *Used for:* every bone section's stiffness, worked out from its outline and its wall.
 - **A hollow section keeps at least its area's share of the stiffness, and less the thinner its wall.** $1 - s^2 \le 1 - s^4 \le 1$, and $1 - s^4$ falls as $s$ grows.
+- **For a round outline, the rule for the wall's area gives exactly the ring inside the outline.** The cortex of a wall $t$ thick is taken as $P t - \pi t^2$ for an outline of perimeter $P$; for a circle of radius $R$ that is $\pi R^2 - \pi (R - t)^2$, and the hollow is the circle of radius $R - t$.
+- **For a round tube, the thin-walled tube's twisting stiffness is never more than the hollow section's polar moment.** The thin-walled formula is $2\pi r_m^3 t$ with $r_m$ the radius of the middle of the wall; the polar moment is $\pi(R^4 - r^4)/2$; the first is the smaller, equal only for a wall of no thickness. *Used for:* the two settings of twisting stiffness bracket the tube's, the thin-walled one the softer.
+- **The strain the simulator gives a section carries exactly the load on it.** Strain along the shaft rises linearly across each bone, with one slope shared by bones side by side. Added up over the bones' sections, the stress it gives is the axial force, and its turning effect about the area-weighted centre is the bending moment. *Used for:* the largest strain, read off each bone's outline, is the strain the section's load produces.
+- **The beam element of the forearm's frame is exact for every beam with no load along its length.** Such a beam bends as a cubic, and the element's end forces for a cubic are those of the beam equation, so a bone cut into one element or forty carries a load at its ends the same way.
+- **Two equal bars $2a$ apart, clamped at one end and joined by a rigid plate at the other, twist as the closed form $2GJ/L + 24 EI a^2/L^3$ per radian.** *Used for:* the check that the forearm's frame of two bones gives the right answer where one is known.
 
 
 ## Binding tissue to bone
@@ -277,3 +289,24 @@ An attachment holds the nodes of a body of tissue to a bone. Binding by area hol
 Proofs: [Attachment.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Attachment.lean)
 
 - **Binding by area binds no more cubes than the attachment's area allows.** If the cubes hold areas $a_c \ge 0$ adding up to $A$, the number $n$ of cubes holding at least $t$ satisfies $n\,t \le A$. *Used for:* the number of cubes an attachment binds is bounded by its area and the size of the cubes, however finely its surface is cut into triangles.
+- **With its fallback, binding by area binds at most one cube more than none.** When no cube holds $t$, the rule binds the one that holds the most, so a small attachment still holds; either way at most the larger of 1 and $A/t$ cubes are bound.
+
+## Holding a handle
+
+The hand squeezes a held handle with a force planned from the load the coming motion puts on it: the load across the squeeze, held by friction, times a gain, plus half the load along it, plus an offset, kept between a small numerical guard and the hand's greatest grip ([Holding a weight with the fingers](../arm/grasp.md)).
+
+Proofs: [Grasp.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Grasp.lean)
+
+- **The squeeze never goes above the hand's greatest grip, and never below the guard** while the guard is below that grip.
+- **More load never asks for less squeeze.** A larger load across the squeeze, a larger load along it or a larger offset never lowers it.
+- **Below the greatest grip, the squeeze holds the handle with at least the safety factor.** The weaker contact's margin against slipping, $2w\mu(N - |L_\parallel|/2)/L_\perp$, is at least the safety factor $S$ (1.67) whenever the squeeze the law wants is within the hand's greatest grip. A margin of 1 is the edge of slipping, so the handle does not slip.
+- **The squeeze that holds a still weight in any orientation is exactly the largest the law asks of it.** For a weight $W$ at angle $\varphi$ to the squeeze the law asks $gW\sin\varphi + W|\cos\varphi|/2$, never more than $W\sqrt{g^2 + 1/4}$, and equal to it at one angle.
+
+## Strength tests
+
+Each strength study is compared with the model driven as its own subjects drove their muscles: each muscle gets an activation from a table of measured and judged values, and the one specific tension is fitted to every study at once ([Stage 3: the whole arm in one dimension](../muscle/whole-arm-1d.md)).
+
+Proofs: [Strength.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Strength.lean)
+
+- **Every activation the rule gives lies between rest (0.01) and full activation (1).** The drive of the prime movers near the end of the range lies between 0.4 and 1 of their voluntary activation and never rises toward the end. That the table's own values are at most 1 is data, not a proof: the paired test runs the rule over the whole table.
+- **The fitted specific tension is the weighted least-squares factor.** No other factor on the model's moments brings them closer to the measurements, weighted as the fit weights them. This is about the fit, not the muscles: the fit treats each moment as proportional to the specific tension, which is exact with stiff tendons and close with stretching ones.

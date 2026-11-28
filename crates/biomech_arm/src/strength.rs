@@ -446,6 +446,20 @@ impl Protocol {
     }
 }
 
+/// The factor on the model's values that fits the measurements best by
+/// weighted least squares, `Σ w m y / Σ w m²`, over points `(m, y, w)`: the
+/// model's value, the measured value and the point's weight (not negative).
+/// `None` when `Σ w m²` is not positive. The muscle refit round fits the
+/// specific tension with it (`tests/strength_refit.rs`); that it makes the
+/// weighted squared misfit least is proved in `proofs/Kenoma/Strength.lean`
+/// (`fitted_factor_is_least_squares`).
+pub fn fitted_factor(points: &[(f64, f64, f64)]) -> Option<f64> {
+    let (cross, square) = points.iter().fold((0.0, 0.0), |(c, s), (m, y, w)| {
+        (c + w * m * y, s + w * m * m)
+    });
+    (square > 0.0).then(|| cross / square)
+}
+
 /// An error evaluating a strength.
 #[derive(Debug, thiserror::Error)]
 pub enum StrengthError {
