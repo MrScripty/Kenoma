@@ -1371,6 +1371,16 @@ If a chapter on fillers, fat or skin is drafted (R25a section 7 item 8), take th
 - fat 5.46 mm on the upper arm and 2.59 mm on the forearm (men aged 18–35, BMI 18.5–25);
 - skin 1.41 and 1.30 mm (all men).
 
+## From research round R25b (the fat's stiffness from MULTIS indentation; `reports/r25b-fat-indentation.md`)
+
+No model number changed and no chapter quotes R25b's values. R14e and R14h now print the corrected 17.45 N and 76 / 1,532 MPa (R25a's list above).
+
+If a chapter on fat or skin is drafted, take from R25b:
+- the arm's fat shear modulus fitted on all 95 MULTIS subjects with indentation data: 6.68 kPa (derived; plane strain, the fat sliding on the muscle, skin 0.13 MPa), against the abdominal ex vivo 0.59 kPa over the same 1 s ramp (`calvogallego2018`);
+- why the published "fat modulus" of 37 kPa (`neumann2023`) is an apparent modulus: a thin, nearly incompressible layer under a wide probe has to flow sideways to thin;
+- the reproduction of `neumann2023` Table 1 (within 1 %) as a worked example of reading open data like for like.
+- **Glossary (proposed):** *compliance* (thinning per unit pressure); *apparent modulus* (pressure over strain in a test that is not a pure compression); *plane strain*.
+
 ## From hand stage H2's build round (`reports/hand-h2-build.md`)
 
 No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the default hand is still H1. For the book pass when H2 is made the default, or now as a staged section:
