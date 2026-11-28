@@ -83,8 +83,8 @@ def fibre_tangent(lmb, k1, k2):
     return 4 * lmb * d1 + 4 * lmb ** 3 * d2
 
 
-check("fibre tangent at stretch 1.3, k1 0.132, k2 5, MPa", fibre_tangent(1.3, k1f, 5), "78", tol=0.03 * 78)
-check("fibre tangent at stretch 1.4, MPa", fibre_tangent(1.4, k1f, 5), "1560", tol=0.03 * 1560)
-note("reconstruction (ours): the report does not define 'tangent'; d(Cauchy stress)/d(stretch) agrees to 1-2 %")
+check("fibre tangent at stretch 1.3, k1 0.13 (the default), k2 5, MPa", fibre_tangent(1.3, 0.13, 5), "76", tol=0.5)
+check("fibre tangent at stretch 1.4, MPa", fibre_tangent(1.4, 0.13, 5), "1532", tol=1)
+note("R25b: the tangent is d(Cauchy stress)/d(stretch) with the default k1 0.13 MPa; R14h printed 78 and 1,560 (rounding errors, corrected)")
 
 summary()

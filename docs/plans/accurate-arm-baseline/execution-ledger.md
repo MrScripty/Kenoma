@@ -2058,6 +2058,34 @@ Branch `worktree-agent-acea7636c807a723a`. Research and design only; no model, s
 - **For the owner:** fat as a prism layer or a foundation; which subjects set the arm's fat stiffness.
 - **Checks:** `r25a_checks.py` 57/57; `sources.py check` ok. No Rust was changed, so the workspace tests, clippy and the builder checks were not rerun (see the report's hand-back).
 
+## 2026-11-28 — R25b (research lane): the arm's fat stiffness from MULTIS indentation; fat on nine donors; two rounding fixes
+
+Branch `worktree-agent-a41a0f3a6bd869159`. Research only; no Rust, solver or volume code changed. Report: `reports/r25b-fat-indentation.md`; scripts `tools/research/r25b/` (one helper did the CT measures in `ct/`).
+
+- **Fetched** (CC BY 4.0, use terms read again, no images, no raw force streams):
+  - MULTIS in vivo indentation trials of 100 subjects, 50.05 MB;
+  - the in vitro per-donor files of nine donors, 27.16 MB.
+
+  Manifests with sha256 are in `tools/research/r25b/`; the data sit in the main checkout's `local/research-data/multis-invivo-indent-r25b/` and `multis-invitro-r25b/`.
+- **Processing reproduces the published values:** `neumann2023` Table 1 within 1 % (LL_A fat 5 %); `neumann2019stiff`'s two means within +6.2 and +2.9 %.
+- **Fat modulus (derived):** a plane-strain layer model per trial and a pooled least-squares fit on the fat's and muscle's compliance give μ_fat **6.68 kPa** on all 95 subjects with data.
+  - Range over the judged conditions: 4.3–8.4 kPa (skin modulus, bond; 7.7 with the finite probe).
+  - Per site: 3.3–7.9 kPa.
+  - Recorded, not the default: women 6.16, men 9.25; age and BMI bands; activity; young lean men 10.0 kPa.
+  - Cadavers: 4.95 kPa.
+  - Abdominal ex vivo over the same 1 s ramp: 0.59 kPa.
+- **Prism layer (derived):** one element through the fat suffices (within 3.4 %), but only with an in-plane spacing of 1 mm or finer under the probe. At the probe's half-width the fat compliance is 10–21 % low. T-F3 should refit μ in the solver's neo-Hookean law (about 4.8–5.5 kPa expected).
+- **M1–M3 on the nine cadaver arms** (on-disk CT slabs; R24b's whole-arm volumes had not arrived):
+  - site fat: upper arm 11.0 mm on CT, 9.1 mm on ultrasound;
+  - elbow profile: 0.38 mm over the olecranon, 5.4 mm over the medial epicondyle; the lateral side cannot be measured;
+  - shaft filler: 0.048 against the volume's 0.062 (kept);
+  - pads: 3.23 ± 0.65 cm³ against 3.42 cm³;
+  - cubital fossa fat: 2.9–4.1 cm³ (the 19.7 cm³ label has no like-for-like measure).
+- **Corrections:** R14e 18 N → 17.45 N; R14h 78 / 1,560 → 76 / 1,532 MPa (reports, R14 scripts, reproducibility notes); no model value, chapter or registry entry used them.
+- **Registry:** `schimmoeller2019probe` new (abstract); notes of `neumann2019stiff`, `neumann2023` and `multis-simtk` extended.
+- **Data requests:** the two MULTIS rows marked fetched; two new studies (the arm fat's in vivo relaxation; the arm skin's modulus across the limb).
+- **Checks:** `r25b_checks.py` 164/164, `ct/check_ct.py` 277/277, `layer_indent_fe.py` self-checks, `r14e_arithmetic.py` 28/28, `r14h_arithmetic.py` 29/30 (its one mismatch is older, unrelated: R14h's −0.49 strain), `r25a_checks.py` all agree, `sources.py check` ok.
+
 ## 2026-11-28 — Hand stage H2, build round (lane H): the individual fingers and the thumb, staged
 
 Same branch, from `bb53dbe1`. The lead's brief: build H2 as R22c designed it, staged, and make it the default if it meets the measurements. Report: `reports/hand-h2-build.md`.
@@ -2095,3 +2123,44 @@ On `worktree-agent-aee709d12f69677f8` (base `66e76ca0`, fast-forwarded to `30e63
 - **Data requests (listed, not sent):** `bassez2001` (high); Drzewiecki, Shapiro, Wesly; Thalhammer and Shoemaker in full; Kölegård 2009/2011; the Oue group's numbers; an ultrasound study of the deep veins in contraction and collapse.
 - **Checks:** vessel generator --check 20/20 (twice); oue2017 digitisation --check; vessel 21/21 and veins 3/3 unit tests; workspace (release, after the merge) 1,370 passed and **33 failed** (arm_part 9, joints 6, arm_catchup 5, atlas_forearm 4, hand_h2 3, nerves 3, arm, atlas_shoulder, interfaces_remesh 1 each; none reads a vessel file or the new modules; brief expected about 28, the difference from the lanes merged since); clippy clean; `arm_builder --check` passes; sources 2,093 ok; book built; labcheck 109, 0 failed. Not run: `arm_volume -- --check` (differs until F0 rebuilds the volume on the new centrelines).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 3" (no chapter number moves).
+## 2026-11-27 — Nerves round 2 (lane N): a bed that holds each nerve
+
+On `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-baseline` merged at `248d9ec8`, and the nerve values re-measured). Report: `reports/nerves-round2.md`. One helper agent registered R23a's sources.
+
+- **Built:**
+  - `biomech_arm::nerves::bed` (new):
+    - a distributed elastic-plastic bed along every line with a cross-section: limit *f* per metre of nerve, 5 mm of slip to the limit (judged), the slip remembered;
+    - `NerveMotion` follows a motion in steps of at most 1°;
+    - a Newton solve with a fill-free tree elimination: the radial division is one shared node, and the anterior interosseous nerve follows the median;
+    - `BedLine` is R23a's 1-D model on the same solver.
+  - `nerves.rs`: the bed conditions; the largest local strain against the thresholds; tension and moments span by span; a profile per line.
+  - `nerve-spec.toml` and `nerves.json`, rebuilt by the generator (`--check` ok): `[bed]`, the radial pool with `caetano2020rb`, the musculocutaneous area.
+  - `tunnel-pressures.toml`: R23a's tables, data only; the generator checks their form.
+  - `tools/research/r23a/` is left pinned to R23a's inputs: 60 of 60 before the merge with `nerves.json` repinned; the merged `arm.json` shifts 18 values by up to 0.03.
+- **Values:**
+  - living bed 0.05 N/m (derived; the default);
+  - cadaver bed 18.7 N/m (from `kleinrensink1995`; cadaver comparisons only);
+  - radial division 13.22 mm above the flexion axis (three series, n 79);
+  - musculocutaneous 3.81 mm² (`bae2021`, sex-weighted, n 107), so it reports its tension (0.070 N in situ).
+- **R23a reproduced:** 24 values within 0.004 (0.011 after the merge). Quarter-degree steps change the results by under 0.001.
+- **Validation:** all 9 of round 1's tests pass. Those that changed:
+  - **Replaced target:** `dilley2003`'s forearm strain for 40° of wrist extension, computed as `julius2004` computes it: 1.03 % against 1.1 ± 0.2 (SEM). The old median elbow target compared unlike conditions.
+  - `mihata2025`, in the cadaver bed: 7.22 % against 9.3 ± 2.6. It is run with the shoulder at rest, because the specimens ended at the scapula and had no root to tension. Methods re-read; at 60° against the model's C8 tie the segment strains 5.87 %, printed.
+  - `novak2012`, in the cadaver bed: 7.12 and 1.16 mm against 7 ± 3 and 2 ± 2.
+  - Others still passing: `tomazin2026` 3.81 mm; upper arm 5.17 mm; round 1 reproduced with *f* = 0.
+- **Printed references:**
+  - `wright1996` at the elbow: −1.88 mm against 12.3. This is a conflict: the bed shortens in flexion and the held line goes slack.
+  - The Wright series' wrist and radial excursions match only the frictionless line. Their nerves were dissected and marked.
+  - `nagashima2021`: 6.49 mm against 10.5. `nagashima2022`: 5.21 % against 13.2, with the shoulder pre-tensioning the line.
+- **Committed motions** (living): no threshold passed (largest local strain: ulnar +2.90 %); largest moment 0.18 % of the gravity moment.
+- **Checks:**
+  - nerve tests: 13 of 13 integration and 5 of 5 unit tests pass, before and after the merge;
+  - workspace (before the merge): 20 failing, all in files this round does not touch, the base's known disagreements and chapter numbers: `atlas_forearm` 4, `atlas_shoulder` 1, `biomech_labs` `arm_catchup` 3, `arm_part` 9, `interfaces_remesh` 1, `joints` 2;
+  - clippy clean (workspace, all targets); rustfmt clean on the changed files;
+  - `arm_builder --check` ok (before the merge); `nerves_from_annotations.py --check` ok after rebuilding `nerves.json` on the merged `arm.json`;
+  - `sources.py check` ok (2,115 sources after the merge);
+  - book built; labcheck: 109, 0 failed (before the merge).
+- **Book items:** `book-pass-numbers.md`, "From nerves round 2".
+- **For the owner:**
+  - Should dissected cadaver specimens (the Wright series) be compared with a frictionless bed rather than the cadaver bed?
+  - The corrected lines in the volume's filler minimum wait for the forearm lane.

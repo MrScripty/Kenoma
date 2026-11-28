@@ -39,7 +39,7 @@ def check(label, computed, printed, tol):
 # R14e 4.1: squeeze film F = 3 pi eta R^4 hdot / (2 h^3); R 10 mm, h 10 um, eta 0.01 Pa s, 1 mm/s
 F = 3 * math.pi * 0.01 * 0.010 ** 4 * 1e-3 / (2 * (10e-6) ** 3)
 check("R14e squeeze-film force, h 10 um (N)", F, 471, 0.5)
-# R14e prints 18 N; the formula gives 17.45 (the report rounded up): recorded as a correction
+# R14e printed 18 N; the formula gives 17.45 (the report rounded up): corrected in R14e by R25b
 check("R14e squeeze-film force, h 30 um (N)", F / 27, 17.45, 0.005)
 check("R14e ambient pressure x area, R 10 mm (N)", 101325 * math.pi * 0.010 ** 2, 31, 1.0)
 # R14f 3.3: the filler's moment bound
@@ -68,9 +68,9 @@ def fibre_tangent(lam, k1, k2):
     return (sig(lam + h) - sig(lam - h)) / (2 * h)
 
 
-# R14h 10.2 prints 78 and 1,560 MPa; this form gives 76 and 1,532 with k1 0.13 (within 3 %)
-check("R14h fibre tangent at stretch 1.3 (MPa)", fibre_tangent(1.3, 0.13, 5.0), 78, -0.03)
-check("R14h fibre tangent at stretch 1.4 (MPa)", fibre_tangent(1.4, 0.13, 5.0), 1560, -0.03)
+# R14h 10.2 printed 78 and 1,560 MPa; this form gives 76 and 1,532 with k1 0.13 (corrected in R14h by R25b)
+check("R14h fibre tangent at stretch 1.3 (MPa)", fibre_tangent(1.3, 0.13, 5.0), 76, 0.5)
+check("R14h fibre tangent at stretch 1.4 (MPa)", fibre_tangent(1.4, 0.13, 5.0), 1532, 1.0)
 check("R14h wrinkle wavelength, low (mm)", 2 * math.pi * 1.0 * (130 / (3 * 15)) ** (1 / 3), 9, 0.5)
 check("R14h wrinkle wavelength, high (mm)", 2 * math.pi * 1.5 * (660 / (3 * 1.5)) ** (1 / 3), 50, 0.5)
 check("R14h taut-skin moment bound (N m)", 0.66e6 * 1.2e-3 * 0.4 * 0.13 * 0.025, 1.0, 0.05)
