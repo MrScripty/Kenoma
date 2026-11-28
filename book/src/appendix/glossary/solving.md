@@ -44,6 +44,8 @@
 
 **Forcing term** — in inexact Newton, the fraction of the unbalanced force that each step's linear equations are allowed to leave unsolved.
 
+**Free tendon** — the part of a tendon beyond the muscle's belly, from the last fibres to the bone.
+
 **Gauss–Seidel** — an iteration that visits the corners in turn and moves each to where the forces on it balance, with its neighbours held where they are at that moment.
 
 **Green strain** — $\tfrac12(F^\mathsf{T}F - I)$ for deformation gradient $F$: a measure of stretch in every direction that is zero in the reference shape and unchanged by a rigid rotation.
@@ -73,6 +75,8 @@
 **MINRES** — an iterative method for symmetric linear equations that need not be positive definite, such as a saddle-point system.
 
 **Multigrid** — an iterative method that smooths the error on the body's own bricks and sends what is left to ever coarser levels, where it looks rough again and can be smoothed in turn.
+
+**Musculotendinous junction** — the place where a muscle's fibres end and its tendon begins.
 
 **Natural frequency** — a frequency at which a body, disturbed and let go, vibrates by itself.
 
@@ -119,6 +123,8 @@
 **Sweep** — one visit of Gauss–Seidel, or of a smoother, to every corner.
 
 **Symmetric matrix** — a matrix whose entry in row *i*, column *j* equals its entry in row *j*, column *i*.
+
+**Tendon line** — in the tissue arm, a tendon that goes on as a line from the cut end of a muscle body, along the line muscle's path to the insertion, pulled by one stored energy of its length.
 
 **Test equation** — the equation dy/dt = −λy, in which a quantity shrinks at a rate λ times its own size; the simplest equation with one rate in it.
 

@@ -29,6 +29,10 @@ The internal tendon's cubes are given the tendon law of the one-dimensional mode
 
 These internal tendons are bodies of a sort, but they are made of the lattice's cubes. A tendon 12 mm wide is about one and a half cubes across, and one 3 mm thick is less than one. They change where the fibres end; they do not resolve the stress inside the tendon. The tissue arm has no free distal tendon of the biceps as a body of its own.
 
+## Or a line beyond the body
+
+The opposite choice is open where a tendon's force and path are all that matter. The long tendons of the forearm's muscles run on past the wrist in sheaths, far from their bellies. A body for the belly can stop where its fibres end, and the tendon can go on as a line along the line muscle's path. Both are pulled by one stored energy of the tendon's length, so the tendon's pull on the body and on the skeleton are equal and opposite exactly. The first forearm body is built this way, with a free tendon 114.4 mm long as a line ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)). A tendon line gives no stress inside the tendon and no spread of pressure where it wraps a bone, so it is not the answer for the biceps tendon above.
+
 ## A tendon with its own bricks
 
 A tendon body of its own is a solid with its own mesh, fine enough to have several bricks across its thickness, with its fibres along its length and turning with its twist. It is joined to its neighbours in three ways.

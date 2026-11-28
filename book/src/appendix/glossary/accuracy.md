@@ -16,6 +16,8 @@
 
 **Converge** — said of a method whose answers approach one value as its bricks, or steps, are made smaller.
 
+**Cubes of a body's own** — a lattice finer than the arm's for one thin body; possible because bodies meet only at their surfaces, so no ties between lattices are needed.
+
 **Deviator** — the part of a stress left when its pressure is taken out, $\sigma + p\,I$.
 
 **Discretisation error** — the error made by cutting a body into pieces of finite size, as distinct from the error of the equations themselves.

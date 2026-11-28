@@ -94,6 +94,31 @@ The arm's muscles were drawn separately in the atlas, and their surfaces overlap
 
 On the atlas's own surfaces it did not. Each point kept the gap or overlap it had at rest; after tens of millimetres of slip it lay over a part of its neighbour where the gap was different, and the tied normal held the old gap with a penalty of $1.25 \times 10^9$ Pa/m, making pressures up to 1.9 MPa that no tissue carries. Nine of the twenty pairs of muscles lay more than 2 mm apart at rest and got no interface at all, so the medial head of the triceps ended 4.68 mm inside the lateral head. The searches took twice the iterations of contact. Shared surfaces need shapes built without gaps or overlaps, with the spaces between muscles filled by a soft tissue of their own; the arm's shapes are not yet built that way, and its muscles are kept apart by contact.
 
+## Each pair its own law
+
+The forearm has 21 muscles, packed side by side in two groups round two bones. Their neighbours are joined in every one of the ways above. So for the forearm the simulator gives each pair of neighbouring bodies its own law, a **pair law**, chosen from what is known of that interface.
+
+**The table.** A file of the model, `models/arm/tissue-interfaces.toml`, lists 85 pairs: every pair that involves one of the forearm's 21 surfaces and has at least 0.5 cm² of surface within 4 mm of its neighbour in the atlas's pose. Each row gives the shared area, the law, and the source or the judgement behind it.
+
+**How a pair's law is chosen.** The rules are applied in this order.
+
+1. **Two heads of one muscle are bonded** where they fuse. The atlas's contact between the heads is taken as where they fuse (a judgement). Four pairs: the two heads of pronator teres, of flexor carpi ulnaris and of extensor carpi ulnaris, and the two parts of flexor digitorum superficialis.
+2. **Two muscles that share a sheet of tendon are bonded** along it. Flexor carpi ulnaris and extensor carpi ulnaris meet at the ulna's back border through a shared aponeurosis, a flat sheet of tendon, to which the forearm's fascia is anchored ([Drees et al. 2025](../appendix/sources.md#drees2025): 10 fresh-frozen arms). Two pairs.
+3. **Muscles from a common origin are bonded near it and slide beyond.** The superficial flexors arise together from the medial epicondyle. In 17 dissected elbows from 16 Japanese donors (8 men and 8 women, mean age 83, formalin-fixed), a shared origin tendon and tendinous walls between the muscles joined them over their first 2 to 4 cm ([Hoshika et al. 2019](../appendix/sources.md#hoshika2019)). So each pair of them is bonded where the first body lies within 30 mm of its origin, the middle of that span (a judgement), and slides below. Five pairs.
+4. **The extensors from the common extensor tendon** (extensor carpi radialis brevis, extensor digitorum, extensor digiti minimi and extensor carpi ulnaris) take the same rule, by analogy with the flexors (a judgement). That tendon is measured, 4.9 mm thick at the epicondyle of the dominant arm in 264 adults by ultrasound ([Krogh et al. 2017](../appendix/sources.md#krogh2017)), but the length over which its members are joined has not been. Five pairs.
+5. **Every other pair of neighbouring bellies slides and never parts**, with loose tissue's bounded shear. Flexor digitorum superficialis lies over profundus on a layer of loose tissue. Flexor pollicis longus slides beside profundus: moving it passes at most 0.1 % of the index finger's greatest force ([Diong et al. 2019](../appendix/sources.md#diong2019): 15 healthy adults). Extensor carpi radialis brevis lies under longus and over supinator. Thirty-four pairs.
+6. **Against bone or the membrane between the bones**, a muscle is held where it attaches and kept out of the bone by frictionless contact elsewhere, as the elbow's bodies are ([Tissue pulling on bone](../tissue/attachment.md)). The membrane is not yet a body, so a muscle's origin on it waits for a tie that can follow two bones at once. Thirty-five pairs.
+
+Of the 85 rows, 48 cite a registered source; the other 37 rest on a judgement recorded in the row.
+
+**Zones.** A pair can have more than one law, each over its own **zone** of the surface. Rules 3 and 4 split the first body's surface into points within 30 mm of its own origin, which are bonded, and the points beyond, which slide. The split is made once, where the points lie at the first balance.
+
+**How it is solved.** A pair with a law is first kept apart by contact, as any pair is. At the first balance the contact has closed the atlas's gaps and overlaps, and from then on the pair is held by one [shared surface](#one-surface-for-two-tissues) for each zone. That is where the shared surface failed on the atlas's own shapes: each point kept the gap it had at rest. Here a sliding zone is paired again at the start of every solve, so each point faces the part of its neighbour that faces it now. The energy that the re-pairing changes is booked in the [energy ledger](../solving/energy-ledger.md) on its line for contact updates.
+
+**Tested.** Two blocks are sheared along a shared face by a slider. Bonded, the interface holds the slider back with 0.0408 N; with loose tissue's shear, 0.0296 N, below its limit of 0.06 N; frictionless, $3 \times 10^{-12}$ N. Each law gives the same answer as the shared surface built alone to within $10^{-9}$. Bonded on its lower half only, the face holds 0.87 as much as bonded over the whole.
+
+**In the arm.** None of this changes the default arm. Its nine bodies keep contact on all 36 of their pairs, and its definition lists no pair law. The laws come into use only when a forearm body is staged. So far one has been: extensor carpi radialis brevis, which slides under the body of extensor carpi radialis longus by rule 5 ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)).
+
 ## Check against measurement
 
 No sliding between two muscles of the human arm has been measured: none was found. What has been measured is the sliding of the skin over the elbow, 19 mm in a quarter of full flexion and 79 mm in full flexion in forty adults ([Choi, Lee and Lee 2023](../appendix/sources.md#choi2023)), and the small force between human muscles at rest that bounds the shear. The two strips are a principle, not a measurement.
@@ -101,10 +126,11 @@ No sliding between two muscles of the human arm has been measured: none was foun
 ## What this model leaves out
 
 - **The time the interface takes to give.** Loose connective tissue relaxes over seconds to minutes; the bounded shear is elastic.
-- **Re-pairing.** The strips' nodes face each other forever. In the arm, the point facing a point changes as the surfaces slide, and the interface must find it again.
+- **Re-pairing.** The strips' nodes face each other forever. In the arm, the point facing a point changes as the surfaces slide. The forearm's pair laws find it again at the start of each solve; that has been run only with one forearm body staged.
 - **Bursae.** An interface that slides and can open a little, but not far, is a fourth law; it is not built.
 - **Fibres.** The strips are the simulator's soft tendon law, the same in every direction; a real tendon is far stiffer along its fibres. A later chapter of this part, *Tendons as bodies*, gives tendon its own material.
 - **Shapes without gaps.** The shared surfaces need them, and the arm's shapes are not yet built so.
+- **Measured interfaces.** Every law in the forearm's table is chosen from anatomy, not measured at that interface; 37 of the 85 rest on judgement alone.
 
 ## Summary
 
@@ -112,5 +138,6 @@ No sliding between two muscles of the human arm has been measured: none was foun
 - Bonded, tied normal and unilateral contact are three energies of one gap. The tied normal pulls as well as pushes and has no active set.
 - A force shared among the corners of a brick keeps its size and its turning effect, so an interface adds no net force to the pair.
 - A shear spring would carry impossible stresses over the centimetres of slide in a curl; the bounded shear $\tau\tanh(k_t s/\tau)$ is stiff at first and never exceeds $\tau$. Its numbers are unmeasured, so results are bracketed by frictionless and bonded runs.
+- In the forearm each of 85 pairs has its own law, chosen by rule from anatomy: heads of one muscle bonded, a common origin bonded within 30 mm and sliding beyond, other bellies sliding, bone by attachment and contact. The default arm uses none of them yet.
 
 **Next:** contact that can open must still never let surfaces cross: [Barriers that never let surfaces cross](barriers.md).
