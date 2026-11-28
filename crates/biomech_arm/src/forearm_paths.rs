@@ -408,6 +408,9 @@ pub struct ForearmPaths {
     /// ([`crate::druj_laxity`]), instead of being a perfect pin. `None`
     /// keeps the pin.
     pub druj: Option<crate::druj_laxity::DrujLaxity>,
+    /// The distal radio-ulnar joint's cartilage contact, the ulnar head's
+    /// seat on the sigmoid notch (joint round 17, [`crate::druj_contact`]).
+    pub druj_contact: bool,
 }
 
 /// The proximal radio-ulnar joint's ring net of the forearm's fibres (joint
@@ -467,6 +470,7 @@ impl ForearmPaths {
             || self.seat_rotation != [0.0; 2]
             || self.pivot
             || self.druj.is_some()
+            || self.druj_contact
     }
 
     /// Every path off: the elbow as before joint round 9.
@@ -479,6 +483,7 @@ impl ForearmPaths {
         ring: None,
         pivot: false,
         druj: None,
+        druj_contact: false,
     };
 
     /// Every path on, with joint round 10's measured seat: the radius at the
@@ -499,6 +504,7 @@ impl ForearmPaths {
         ring: None,
         pivot: false,
         druj: None,
+        druj_contact: false,
     };
 
     /// [`Self::MEASURED`] with the radius's distal restraints (joint round 11).
@@ -532,6 +538,13 @@ impl ForearmPaths {
     pub const PIVOTED_LAX: Self = Self {
         druj: Some(crate::druj_laxity::DRUJ_MEASURED),
         ..Self::PIVOTED
+    };
+
+    /// [`Self::PIVOTED_LAX`] with the distal radio-ulnar joint's cartilage
+    /// contact (joint round 17, [`crate::druj_contact`]).
+    pub const PIVOTED_CONTACT: Self = Self {
+        druj_contact: true,
+        ..Self::PIVOTED_LAX
     };
 }
 

@@ -2387,6 +2387,100 @@ Same branch, from `2dd045a1`, merged forward (joint round 16). Report: `reports/
   - the interossei's capacity: cadaver PCSA (and fail `sars2018`), or the in vivo moment;
   - check the thumb CMC's sense against `crisco2015`'s frame before more thumb work.
 
+## 2026-11-28 — Joint round 17 (lane J): the distal radio-ulnar joint's contact, the olecranon's stop, the forearm axis re-fitted
+
+Branch `worktree-agent-af5463c44e0b48eff`. The lead's brief of 2026-11-28 (decisions 1–3). Report: `reports/joint-round17.md`; scripts `tools/research/jr17/`.
+
+- **DRUJ contact** (`biomech_arm::druj_contact`, `models/arm/elbow-druj.json`; **default**, `ForearmPaths::PIVOTED_CONTACT`):
+  - the seat is fitted to the model's ulna (7.67 mm; `li2026druj` 8.3);
+  - the notch is the atlas notch at its measured area (75.6 mm²; `yi2026`, `malone2016`);
+  - layers 0.64 + 0.64 mm (`miyamura2020`; the head's layer judged equal);
+  - the elbow's large-strain law;
+  - a 2.22 mm clearance derived from `li2026druj`'s relaxed 1.3 mm gap.
+- **What it showed.** On joint round 16's axis the rigid turn's bone space spread 2.7 mm; without clearance the unloaded joint carried 15–18 N, broke Roth's intact secant and Solitro's slopes, and lost contact in pronation.
+- **The axis re-fitted** (`druj_axis.py`; `elbow-spec.toml` `dorsal_of_ulnar_head_mm` 0.65, new `radial_of_ulnar_head_mm` 0.5; only `elbow-seated.json` moves):
+  - residuals were `matsuki2010`'s offset and translation and the spread, from `gordon2006jb` and `lamas2023` (derived);
+  - misfit 37 → 13;
+  - the head glides 2.49 mm dorsally in its notch (test against `matsuki2010` 3.9 ± 1.5: pass).
+- **Olecranon's stop** (`biomech_arm::olecranon_stop`, `models/arm/elbow-olecranon.json`; **default**, `ElbowOptions::olecranon_stop`):
+  - a sphere on the tip plus 0.78 mm cartilage (`miyamura2019`) against the fossa;
+  - it first carries force at −5.2° (test against `cdc-normal-rom`'s passive hyperextension 3.85 ± 4.85°: pass);
+  - it holds −13° at 0.5 N·m and −20° at 2 N·m; without it, nothing stops extension (no anterior capsule in the default).
+- **Play re-fitted** on the new model (`RadialPlay::jr17`, 25° of supination; joint round 16's grid and scan, `out_rig_grid.txt`).
+- **Rigs** (`rigs.py`), base → adopted:
+  - T4h 69.5 → 69.3 % (pass); T6h 10 of 12; T4k 59.9 → 63.4 %;
+  - Markolf 20.1 / 73.8 / 72.9 → 15.7 / 73.1 / 75.3 (free FAIL as before);
+  - Roth 1.36 / 0.67 → 1.37 / 0.68 (released FAIL as before); Solitro unchanged; Biewener 1.49 / 0.70 / 1.60;
+  - T5m 1.22 / 0.79 → 1.01 / 0.65 mm;
+  - misfit 54.97 → 44.19. No band loosened.
+- **Sources:** `olerud1988` (full), `gordon2006jb`, `chen2013druj`, `gammon2018`, `haque2024` (abstracts) registered. `teule2026`'s 15.2 % corrected: it is the ulnar epicentre's travel, not a contact centre. The register holds the axis's two offsets.
+- **Checks:** workspace (measure, `--no-fail-fast`, after merging `20fe934c`) 1,399 passed, 32 failed, 113 ignored, all the base's (H2d's list less three that now pass); the elbow suites fail in the base's functions; `real_elbow_round17` passes; clippy clean; `arm_builder --check` ok; sources 2,156 ok; book built; labcheck 109, 0 failed.
+- **Book items:** `book-pass-numbers.md`, "From joint round 17".
+- **For the owner:**
+  - re-seat the ulnar head against its cartilage in the joint fit (the CT's 0.12–0.28 mm space cannot hold 1.28 mm of cartilage);
+  - matsuki's offset (now −2.1 SD);
+  - the anterior capsule against hyperextension;
+  - pronator quadratus loading the DRUJ with 45–64 % of its pull (`gordon2006` 2–10 %);
+  - the ulnar head's cartilage (Buck 2010's full text).
+
+## 2026-11-28 — Neurovascular lane: vessels round 4 (the veins' channels in the volume) and nerves round 3
+
+Report: `reports/neurovascular-volume.md`. Base `af85a62f`. Helper (nerve line model): branch `worktree-agent-ac39e4ede74e8479e`, merged.
+
+- **Volume:** a `vein_channel` label for the six venae comitantes (5.90 cm³; bundles 12.7 cm³), after `neurovascular_bundles`; the nerve bundles' centrelines are the nerve lines' reference-pose courses (`NerveSet::reference_course`), the posterior interosseous and superficial radial lines added (2.57 mm², derived); bundles keep 7.24 cm³ of empty space (was 6.27); displacement unchanged, 11.35 cm³. `nerve-paths.json` and its generator removed. `arm_volume` depends on `biomech_arm`.
+- **Walls:** `TissueDefinition::channel_walls` (94 walls, 1,136 triangles, 77 of 266 stations), written by `arm_builder --volume` (`tissue/channel_walls.rs`); `tissue.json` unchanged.
+- **Veins:** the recovered normal traction at the walls is still −932 to +469 mmHg by face at rest (recovery error at a free surface); a vein now reads the pressure its walls hold it with once they close below its free lumen (`WallReader`, `held_pressure`), the room measured from the resting balance (`WallReader::settle`; the first balance leaves walls 0.31–1.29 of their built room). Asserted: resting lumen 2.82 mm at A′ (2.7 ± 0.75, `shima1992`), hanging +30.9 % (27.2–41.8, `cappelletti2022`): pass; **`veins=channels` the default**. Flexors 0.30: 3 of 39 brachial wall stations held, up to 10.3 mmHg; the `vedsted2006` lead not met.
+- **Two-way (staged):** `CoupledTissue::set_node_loads` (`coupled/node_loads.rs`, 12 additive lines in `coupled.rs`, P20's file), `WallReader::wall_loads`; at rest identical to one way; at 0.30 the held load drifts 17.0 → 23.0 mmHg over four passes, at the balance's 10 mN tolerance: not resolved.
+- **Nerves (helper):** the bed's ground moves with the tissue on the recorded curl (excursions within 0.25 mm of bone frames); `mihata2025` cut at the cords, shoulder 60°: 7.03 % against 9.3 ± 2.6, pass, replacing round 2's assertion; `NerveSet::opened` for dissected specimens (Wright full texts awaited); plexus bed and living waviness not built (no measured values). New source `buenogracia2022`.
+- **Checks** (merged `0522dfbc`): workspace (measure, `--no-fail-fast`) 1,404 passed, 31 failed, none this lane's (`arm_part` 9, `joints` 6, `atlas_forearm` 4, `arm_catchup` 3, `grasp` 2; `atlas_shoulder`, `hand_h2`, `hand_h2_grip`, `tissue_muscles` (joint round 16's), `arm`, `interfaces_remesh` 1 each); clippy clean; `arm_builder --check`, `--volume --check` and `arm_volume --check` pass; `sources.py check` 2,131 ok; book built; labcheck 109, 0 failed. 2 kg curl (pre-merge `eea1d9ca`): MET, peak 110.1°, stray 1.11°, 0.40 mm into bone and between pairs, unaccounted −0.0000 J, 5,109 s; unchanged by this lane by construction (no walls on the atlas bodies, no node loads set). Volume regenerated on the base: `3338bc66` (with this lane), `886c60b3` on branch `nv-regen-only` (the base's rules and code only, for the lead).
+- **Book items:** `book-pass-numbers.md`, "From vessels round 4 and nerves round 3". Roadmap rows and step 10.
+
+## 2026-11-28 — Research round R27a: like-for-like targets for the skin, the subcutaneous fat and the arm's outer shape (ST2–ST3)
+
+Same branch, from `feature/accurate-arm-baseline` (merged forward). Report: `reports/r27a-skin-shape-targets.md`. Research only; no Rust. One helper (no forks) for skin strain, stiffness and fat sliding; its key readings were checked against the full texts.
+- **Outer shape, found:**
+  - mid-upper-arm girth +1.86 ± 0.95 cm from 0 to 90° in all ten young OpenArm 2.0 subjects (data on disk, CC BY; elbow girth +2.80 ± 0.73 cm; T-A5);
+  - the flexors' section at 30 % MVC, digitised reproducibly from `akagi2011` (depth +34 to +41 %, width −9 to −21 %; T-A6);
+  - girth strain at MVC from `wang2016sms` (medians 4.8–11.1 %, derived; T-A7);
+  - a 1 kg curl's girths, −1.3 to +2.8 cm (`klepser2020`; T-A8).
+- **Skin:**
+  - Obropta's MIT thesis read in full: T-S3 becomes acceptance target T-S11;
+  - `lakhani2021` (full) puts the volar forearm's stiff direction about 70° from the limb axis, against `khatyr2004`'s abstract: R25a's fibre direction should follow it;
+  - `fujimoto2023` Cutometer by site (T-S12).
+- **Fat:**
+  - `yamada2024`: the fat's slip under skin shear (T-F7), an independent check of the fat–fascia law;
+  - `soedirdjo2016`: the fat over the biceps thins with contraction at 105° (signs; T-F8).
+- **Not found:** an arm volume change in a curl (T-A4 stays a model check; blood alone gives about 3 %, `schnizer1979`), the fat's slip at the elbow in mm, and any open pose-varying arm scan or two-angle arm MRI.
+- **Registered:** 22 sources in `reference/sources/skin-shape-targets.toml`; `akagi2011` updated to full. Requests (listed, not sent) in `data-requests.md`: `russell2009`, `akagi2008` (high); `laiacona2019`, `diridollou2000b`, `cua1990`, `ryu2008`, `latella2019`; blocked manuscripts; OpenArm 1.0 (size first); two new measurements.
+- **Checks:** `tools/research/r27a/r27a_checks.py` 64 values agree; `sources.py check` ok. No code, book or proofs touched, so no cargo, book build, labcheck or proofs were run.
+- **Book items:** `book-pass-numbers.md`, "From research round R27a". Roadmap step 5 (ST3) note.
+- **For the owner:** whether to size and fetch OpenArm 1.0 (wrist-weight curl data).
+
+## 2026-11-28 — Publish-readiness audit (audit lane): licences, restricted material, privacy, the Pages build, the merge path
+
+- **Report:** `reports/publish-readiness-2026-11-28.md`. Audit only; nothing pushed or published.
+- **Blockers:**
+  - `book.yml` cannot publish as written: its Pages upload follows the test steps. `decimate_bones.py --check` fails on the ulna that joint round 14 removed, and the workspace's 30 to 34 measurement tests fail by design. Proposed: publish from a job that needs only the book and labcheck.
+  - Three workflows deploy to the one Pages site; publishing this book replaces the education book (owner decision).
+  - The never-pushed history holds the staging trees removed on 2026-11-18, including the DBCLS terms-of-use PDF (owner decision: accept or rewrite before the first push). No share-alike, non-commercial, release-2.0 or release-3.0 file is in the branch's history.
+- **Clean:**
+  - no `local/` or OpenStax material; no Wikipedia citation; no secrets;
+  - the locally built wasm carries home paths, which a CI build would not;
+  - 0 broken internal links in 95 pages; built book 44 MB.
+- **Attribution fixed:**
+  - credit fields for `openarm_simtk`, `hong2021`, `kolz2021data`, `vanbeesel2025`, `veeger2024-4tu` and `shimawaki2019`;
+  - MULTIS's Cleveland Clinic copyright line and funding acknowledgement;
+  - `data.md` brought up to date (open data sets, vessels and laboratory surfaces, prefixes `i_` to `l_`, Rust crates);
+  - `<id>` placeholders in the MULTIS notes no longer break the sources page.
+- **Merge:** 1,176 commits ahead of `origin/main` (`66e76ca0`), 0 behind, so a fast-forward; 1,960 files; 164 MB packed.
+- **Checks:**
+  - `./book/build.sh` built (warnings: mdbook-katex built for mdBook 0.5.3; search index 12.5 MB);
+  - labcheck 109, 0 failed;
+  - `sources.py check` 2,151 ok, also with the local `extra-citations`;
+  - `arm_builder --check` passed (12 min 40 s debug, `-j 4`, 45 W);
+  - `decimate_bones.py --check` failed (above);
+  - the workspace tests were not run: no code was changed.
+
 ## 2026-11-28 — R26a: the forearm muscles' optimal fibre lengths from the sarcomere-normalised cadaver series
 
 Branch `worktree-agent-a84642c343e5be5da`, from 0522dfbc, merged forward to f532fc30 (H2d). Report: `reports/r26a-forearm-fibre-lengths.md`. Script: `tools/research/r26a/r26a_fibre_lengths.py` (98 of 98). One research helper.

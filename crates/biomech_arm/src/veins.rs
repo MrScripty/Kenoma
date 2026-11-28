@@ -14,8 +14,18 @@
 //! measured in resting adults). The superficial veins lie in the
 //! subcutaneous fat, which the tissue model does not have (R18b 4.3).
 //!
-//! **What the tissue gives a station** ([`VeinBinding`]), in the atlas pose
-//! where the bodies are built:
+//! **Vessels round 4: the channels' walls** ([`VeinBinding::from_walls`],
+//! [`WallReader`], `veins/walls.rs`). On the labelled volume's bodies
+//! (`surfaces=volume`) the veins have channels of their own and a station
+//! with a wall reads the pressure with which its walls hold the vein: the
+//! interstitial pressure while the channel has room for the free lumen,
+//! the tube law's holding pressure once the walls close below it. That is
+//! the default reading. The atlas's bodies (`tissue.json`) have no channel
+//! walls: there every station reads the interstitial pressure.
+//!
+//! **Vessels round 3's reading** (kept for comparison,
+//! [`VeinBinding::new`], [`VeinBinding::read`]), in the atlas pose where the
+//! bodies are built:
 //! - a station inside a body (in a cube of its lattice more than half
 //!   tissue) reads that body's recovered pressure there (`−tr σ / 3`,
 //!   positive in compression), interpolated from the lattice's nodes;
@@ -38,23 +48,22 @@
 //! by the tissue it reads (its cube, or the mean displacement of its
 //! surface points); a station reading nothing stays where it is.
 //!
-//! **One-way.** The veins read the tissue; the tissue is not changed. The
-//! largest pressure a squeezed vein pushes back with is its venous pressure
-//! (`biomech::vessel::channel::holding_pressure`), a few kPa against
-//! contraction pressures of tens of kPa. A run with the veins is the same,
-//! bit for bit, as one without.
+//! **One-way by default.** The veins read the tissue; the tissue is not
+//! changed, and a run with the veins is the same, bit for bit, as one
+//! without. The largest pressure a squeezed vein pushes back with is its
+//! venous pressure and a few mmHg (`biomech::vessel::channel::
+//! holding_pressure`). **Two-way** ([`Veins::TwoWay`], staged): the walls
+//! that hold a vein carry that pressure back ([`WallReader::wall_loads`]
+//! into `biomech::tissue::coupled::CoupledTissue::set_node_loads`), a load
+//! set from one balance and held through the next; measured in static
+//! states only (`tests/veins.rs`).
 //!
-//! **Toggle, and why it is off.** `veins=channels` or `veins=off` (the
-//! default), in a list such as the measurements' `TISSUE_PATH`
-//! ([`Veins::from_items`]). The coupling does not yet meet the
-//! measurements (vessels round 3, section 3): at rest the tissue's recovered
-//! pressure next to the veins spans about −2,300 to +240 mmHg on the 8 mm
-//! lattice (dominated by the near-incompressible pressure where tendons and
-//! aponeuroses pull), against a resting interstitial and intramuscular
-//! pressure of a few mmHg, so the veins it reads are not the living arm's.
-//! It becomes the default (anatomy is not optional) once the channel's
-//! walls are surfaces of the volume's bodies and their normal pressure is
-//! read instead (the report's section 4).
+//! **Toggle.** `veins=channels` (the default, vessels round 4), `veins=two-way`
+//! or `veins=off`, in a list such as the measurements' `TISSUE_PATH`
+//! ([`Veins::from_items`]). Vessels round 3's reading of the recovered mean
+//! stress near the veins, −2,300 to +240 mmHg at rest on the 8 mm lattice
+//! against a few mmHg measured, is no longer used for the default; the
+//! report is `docs/plans/accurate-arm-baseline/reports/neurovascular-volume.md`.
 
 use nalgebra::Vector3;
 use serde::Deserialize;
@@ -67,6 +76,9 @@ use biomech::vessel::tube_law::VenousTubeLaw;
 
 use crate::tissue_arm::TissueArm;
 use crate::tissue_stress::{BodyStress, RECORDED};
+
+mod walls;
+pub use walls::{WallReader, WallReading, WallStation};
 
 /// The repaired vessels' centrelines and stations.
 pub const VESSEL_CENTRELINES_JSON: &str =
@@ -120,6 +132,8 @@ pub enum VeinError {
     NoLattice(usize),
     #[error("veins={0}: channels or off")]
     Setting(String),
+    #[error("a vein's channel wall: {0}")]
+    Wall(String),
 }
 
 #[derive(Deserialize)]
@@ -292,6 +306,14 @@ pub enum Reading {
         points: Vec<(usize, usize)>,
         start: Vector3<f64>,
     },
+    /// Vessels round 4: on the channel wall made of the faces `faces`
+    /// (body, triangle of its surface) of the volume's bodies, whose centres'
+    /// mean was `start` when bound ([`VeinBinding::from_walls`],
+    /// [`WallReader`]).
+    Walls {
+        faces: Vec<(usize, usize)>,
+        start: Vector3<f64>,
+    },
     /// No tissue: the interstitial pressure.
     Free,
 }
@@ -312,6 +334,8 @@ pub type StationReadings = (Vec<Vec<Vector3<f64>>>, Vec<Vec<f64>>);
 pub struct BindingCounts {
     pub inside: usize,
     pub wall: usize,
+    /// Stations on a channel wall of the volume's bodies (vessels round 4).
+    pub walls: usize,
     pub free: usize,
 }
 
@@ -384,6 +408,7 @@ impl VeinBinding {
             match reading {
                 Reading::Inside { .. } => counts.inside += 1,
                 Reading::Wall { .. } => counts.wall += 1,
+                Reading::Walls { .. } => counts.walls += 1,
                 Reading::Free => counts.free += 1,
             }
         }
@@ -464,6 +489,11 @@ impl VeinBinding {
                         out.push(INTERSTITIAL);
                         x.push(*reference);
                     }
+                    Reading::Walls { .. } => {
+                        return Err(VeinError::Wall(
+                            "a station on a channel wall is read by WallReader".into(),
+                        ))
+                    }
                 }
             }
             positions.push(x);
@@ -517,16 +547,21 @@ pub fn summary(veins: &VeinSet, states: &[ChannelState]) -> Vec<String> {
 /// Whether the veins are coupled to a run.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Veins {
-    /// The deep veins as compressible channels, read from each solved
-    /// state (staged: see the module description).
-    Channels,
-    /// Not read (the default until the coupling meets the measurements).
+    /// The deep veins as compressible channels held by their walls, read
+    /// one way from each solved state (the default since vessels round 4:
+    /// the resting lumen and the hanging arm's distension meet the
+    /// measurements, `tests/veins.rs`).
     #[default]
+    Channels,
+    /// As `Channels`, with the walls carrying the veins' push back (staged:
+    /// static states only).
+    TwoWay,
+    /// Not read.
     Off,
 }
 
 impl Veins {
-    /// Reads `veins=channels|off` from a list of named options (as
+    /// Reads `veins=channels|two-way|off` from a list of named options (as
     /// `TISSUE_PATH` gives them), returning the choice and the other items.
     pub fn from_items<'a>(
         items: impl IntoIterator<Item = &'a str>,
@@ -536,6 +571,7 @@ impl Veins {
         for item in items {
             match item.split_once('=') {
                 Some(("veins", "channels")) => choice = Self::Channels,
+                Some(("veins", "two-way")) => choice = Self::TwoWay,
                 Some(("veins", "off")) => choice = Self::Off,
                 Some(("veins", other)) => return Err(VeinError::Setting(other.into())),
                 _ => others.push(item),
@@ -550,12 +586,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_setting_is_read_from_the_list_and_stays_off_until_validated() -> Result<(), VeinError> {
-        let (choice, others) = Veins::from_items(["nd", "veins=channels", "lm=100"])?;
-        assert_eq!(choice, Veins::Channels);
+    fn the_setting_is_read_from_the_list_and_channels_are_the_default() -> Result<(), VeinError> {
+        let (choice, others) = Veins::from_items(["nd", "veins=off", "lm=100"])?;
+        assert_eq!(choice, Veins::Off);
         assert_eq!(others, vec!["nd", "lm=100"]);
-        assert_eq!(Veins::from_items(["nd"])?.0, Veins::Off);
-        assert_eq!(Veins::from_items(["veins=off"])?.0, Veins::Off);
+        assert_eq!(Veins::from_items(["nd"])?.0, Veins::Channels);
+        assert_eq!(Veins::from_items(["veins=two-way"])?.0, Veins::TwoWay);
         assert!(Veins::from_items(["veins=rigid"]).is_err());
         Ok(())
     }
