@@ -30,7 +30,7 @@ import nerve_bed as nb  # noqa: E402
 
 check, note = arith.check, arith.note
 SHA = {
-    nb.NERVES: "dbff40a3a0938ff97f06104235ecc66b4682a13789d87ab2f42ed83d2326055a",
+    nb.NERVES: "106db244eb6e60460df86be28712885045b0ee4e314728a794dae1c44445857b",
     nb.ARM: "87aacd6ebf97ca0d1549cc444f94b904e25c15db488f27665c3463f2faea84f3",
 }
 for path, digest in SHA.items():

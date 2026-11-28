@@ -1300,6 +1300,92 @@ The appendix (`appendix/proofs.md`) already carries the new statements. The chap
 - **`muscle/moment-arms.md`** (wrapping): a cord round a cylinder on the joint's own axis has the radius for its moment arm when its ends are level, less when it climbs (`r` times the cosine of its climb).
 - No chapter number moves this round.
 
+## From solver round P19 (the halved moves, the tangent prediction, the curl's reproducibility; `reports/p19-solver-cost.md`)
+
+Measured on the default 2 kg tissue curl at `300a4d70` (before nerves round 1 merged); re-measure on the book's base before quoting.
+
+- **`solving/saddles.md`:92** ("A third of them were in searches that had halved a move of the bones after a first search failed"): with today's defaults the halved moves are **42 %** of the iterations begun below 1 N and **53 % of all the curl's Newton iterations** (3,935 of 7,415), in a fifth of the solves (65 of 345). The first searches do not fail after many iterations: each fails **at its start**, because moving the bound nodes alone (by 2–4 mm in the fast part of the move) turns a brick beside them inside out; the halves and quarters then start nearly inverted (median 10¹¹ and 3.5 × 10⁵ N).
+- **Where the search's starting shape is described** (`tissue/equilibrium.md`, `solving/coupling.md`): carrying the free nodes with the bound ones by the stiffness's tangent (a Newton step from the moved shape linearised about the last balance) makes the whole move start evaluable; on the curl it takes 0.65 of the iterations (an option, not the default). Under a twist the straight-line tangent motion changes a nearly incompressible brick's volume to second order, so the prediction helps less there.
+- **`tissue/equilibrium.md`:133** ("A cleverer search, which fits a curve to the energy along the step"): the cubic fit was tried on the setup and 12 steps: it saved iterations in the steps and cost more in the turning (664 against 483); not adopted.
+- **Where the curl's accuracy or reproducibility is stated** (`accuracy/convergence.md`, `arm/limits.md`): changing the Levenberg–Marquardt shift by one part in 10⁵ moves the default curl by up to 0.40° and 14.5 N in the overshoot and settling at 110°, and its iterations by a sixth (7,415 against 6,179); the end state differs by 0.013°. The I46 tolerance of 0.13° is tighter than this.
+
+## From joint round 15 (the carpus and the ulna re-seated together; `reports/joint-round15.md`)
+
+These apply on top of the items "From joint round 14".
+
+- **The wrist and the ulna (joint rounds 13 and 14's ulnar-variance sentences).**
+  - "+1.1 mm" becomes **−0.77 mm**: the ulna is shortened 3.85 mm (was 1.70) and the variance is the three wrists' mean.
+  - Replace the lunate-to-ulna limit ("what stops the full correction is the lunate's place…") with this: re-seated together with the ulna, the carpus keeps every one of its 17 joint spaces inside the three wrists' range (the lunate–ulna space 4.68 mm, against 2.04–4.71).
+  - Add the cost. The lunate now sits nearer its scanned place on the ulnar head (1.9 mm off, was 3.7) and further from its place on the radius (4.3 mm, was 1.6). In the scans, the ulnar head sits 3.8 mm closer to the radius than the atlas's.
+  - Teaching point: when two measurements of the same wrists disagree, solve them together rather than one after the other.
+- **`arm/carpus.md`.**
+  - "Re-seated, the hand moved 5.25 mm" becomes **4.1 mm** (3.1 radial, 1.4 toward the palm, 2.2 toward the fingers). The carpus is re-seated a second time with the shortened ulna.
+  - The paragraph "Where the atlas put the carpus" keeps carpus round 1's numbers as the first seat.
+- **The wrist's moment arms and strength** (`arm/wrist.md`, the wrist tables; check which numbers the chapter quotes):
+  - Garland's twelve: all within 2 SD. ECU deviation 19.5 mm (−1.3 SD, was 18.4); FCR deviation −5.8 mm (+1.7 SD, was −6.5).
+  - Peak strength: flexion 17.7 N·m (was 18.5), extension 7.0 (6.5), radial deviation 7.1 (7.4), ulnar deviation 8.4 (7.4).
+  - Across every registered study of men: extension −1.37 SD (−1.64), flexion +0.63 (+0.81), ulnar deviation +0.69 (+0.16), radial deviation −1.81 (−1.49).
+- **Pronator quadratus** (wherever its pronation moment arm is quoted): 5.2 / 5.4 / 4.0 mm at −30° / 0° / 30° (was 5.4 / 5.7 / 4.4), and 0.9 mm at 60°.
+- **`joints/real-elbow.md`.**
+  - Smithson's hand-loaded rig: 70.9 % (was 70.8 %), T6h **9 of 12** (was 10).
+  - Markolf's neutral case: 75.1 % (was 75.8 %); free alignment 74.1 % (73.0).
+  - Kahmann's potted rig 51.3 % (51.4). Biewener, Roth and Solitro are unchanged.
+  - The curl: fibre work 8.603 and 8.691 J (8.611 and 8.697), 1970 steps (1988).
+- **Glossary** (check `glossary/joints.md` first): **distal radio-ulnar joint space**, the gap between the ulnar head and the radius's sigmoid notch on CT. It is 0.1–0.3 mm bone to bone in the three scanned wrists and 2.4 mm in the atlas.
+- **Chapter numbers this round moves** (the labs' tests that fail on this round and pass on the base; re-measure and update with the chapters):
+  - the weight-curl chapter (`weight_curl_gives_the_numbers_its_chapter_quotes`): the too-fast 8.5 kg curl falls **2.2 N·m** short (quoted 2.3);
+  - the grip chapter (`grip_strength_against_measurement_and_the_flexed_wrist`): strongest **377 N**, at 40° of wrist flexion **287 N** (quoted 379 and 285);
+  - the anatomy chapter (`the_tendons_and_forces_the_anatomy_chapter_singles_out`): the medial head of triceps' tendon is **25.1 mm** (25.05; quoted 25.0);
+  - the six-freedoms chapter (`six_freedoms_lab_reproduces_the_worked_example`): elbow centre to wrist centre is **254.8 mm** (quoted 254.3);
+  - the bone-bending chapter (`bone_bending_reproduces_the_worked_example`, on top of bone round 4's numbers): the forearm's largest shaft strain is **780 µε** (780.4; quoted 772), the hand moves 8.62 mm (8.6) and the forearm turns 1.45° (1.42). Re-measure the soft and stiff wall sets with it.
+- **No longer failing:** `grasp_reproduces_the_worked_example` (joint round 13's item) passes on this round's hand.
+
+## From joint round 15, part 2 (one weighted fit of every measured relation; `reports/joint-round15.md` sections 7–9)
+
+These replace the part-1 items above where they differ.
+
+- **The wrist and the ulna.**
+  - The ulna is shortened 3.86 mm **and its head is seated in the radius's notch**: the atlas's distal radio-ulnar joint stood 2.4 mm open, against 0.1–0.3 mm in the scanned wrists.
+  - The carpus is re-seated with them by one fit of every measured relation, each weighed by its spread. Every relation lies within 1.5 SD but one: the ulnar head, still 1.4 mm towards the little-finger side.
+  - The variance is −1.6 mm, against the wrists' −1.1, read the same way.
+  - Teaching point: when measurements of the same anatomy disagree, fit them together, each weighted by how much people vary, rather than satisfying one at the others' expense.
+- **`arm/carpus.md`:** the hand moved **5.0 mm** (4.98) from where the atlas draws it.
+- **The forearm's axis** turns 0.7°, and the reference pronation is −78.4° (was −77.4°), wherever these are quoted.
+- **`joints/real-elbow.md`:**
+  - Smithson's rig 71.4 %, T6h 8 of 12;
+  - Kahmann's 52.7 %;
+  - Markolf's neutral 74.9 %;
+  - Roth's released secant 0.67 N·m/° (just outside 0.38–0.66);
+  - T5m 1.18 mm;
+  - the curl's fibre work 8.637 and 8.723 J, 2018 steps.
+- **Chapter numbers this change moves** (on top of part 1's): weight curl 2.1 N·m short; grip 377 and 284 N; grasp FDS 27.2 N; bone bending humerus 693 µε, forearm 777 µε, hand 8.56 mm; six freedoms 253.9 mm; ligament bundles slack 20.400 mm; joint balance cut at 30° 29.57°, intact at 90° 2.27°.
+- **Glossary:** **AIC** (Akaike's information criterion): a fit's misfit plus twice its number of free unknowns, so that an extra correction is kept only if it lowers the misfit by more than it costs.
+
+## From research round R25a (the soft-tissue design; `reports/r25a-soft-tissue-design.md`)
+
+No model number changed. No chapter quotes the values R25a recomputed:
+- R14e's 18 N squeeze-film force is 17.45 N;
+- R14h's skin fibre tangents of 78 and 1,560 MPa are 76 and 1,532 MPa.
+
+If a chapter on fillers, fat or skin is drafted (R25a section 7 item 8), take these values and the MULTIS composite from R25a section 2.1:
+- fat 5.46 mm on the upper arm and 2.59 mm on the forearm (men aged 18–35, BMI 18.5–25);
+- skin 1.41 and 1.30 mm (all men).
+
+## From hand stage H2's build round (`reports/hand-h2-build.md`)
+
+No chapter number moves: H2 is staged (`ArmDefinition::with_hand`) and the default hand is still H1. For the book pass when H2 is made the default, or now as a staged section:
+
+- **`arm/anatomy.md` or a hand chapter — "A finger is a chain of hinges":**
+  - The joints come from three CT hands. Each centre fits a sphere (MCP) or two condyles (PIP, DIP) to a fraction of a millimetre, and the PIP axes tilt 9° (index, middle).
+  - The model's index links are 45.8, 24.8, 20.6 mm, the CT's scaled by the atlas's third metacarpal (×1.069).
+- **"Two tendons, three joints":**
+  - Kursa's press (FDP 2.4, FDS 1.5 N per N) is a fingertip press, not a grip.
+  - H2 gives FDP 1.64 and FDS 2.13 with constant moment arms. FDP is set by the DIP's moment arm alone: the teaching point.
+  - H1's 0.98 was one joint's arithmetic (r·F²).
+- **"A saddle with skewed axes":** the thumb CMC's two axes are 54° apart and 10.7 mm apart in the model (Crisco 56 (19)°, 9.2 (2.5) mm). The saddle's curvature axes would give 86°, because each surface's principal directions are perpendicular.
+- **"The relaxed hand":** with each joint's own moment (shi2020, dionysian2005), the fingers curl smoothly as the wrist extends: MCP 55 → 71°, PIP −9 → 58°, DIP −7 → 23° over 120° (su2005: 27 → 63, 19 → 70, 12 → 31°).
+- **Labs (R22c):** "Press with one finger" can read H2's numbers above.
+- **Glossary:** **held pulley** (a cylinder on a joint's axis the tendon cannot leave, so that its moment arm is the radius); **slip** (one finger's share of a muscle with tendons to several fingers).
 
 ## From nerves round 2 (a bed that holds each nerve; `reports/nerves-round2.md`)
 
@@ -1307,12 +1393,12 @@ No chapter quotes the nerves yet. These items are for the new section that round
 
 - **Where the strain goes** replaces round 1's item of the same name. A bed that grips the nerve concentrates the strain at the joint whose bed lengthens:
   - In the cadaver bed (18.7 N/m, `kleinrensink1995`), the ulnar segment from Struthers to the tunnel strains +7.22 % from extension to 90°. Frictionless, it strains +2.05 %. `mihata2025` measured 9.3 ± 2.6 %.
-  - The excursion falls away from the joint: 9.94 mm at the tunnel, 7.13 mm 3 cm above and 1.16 mm 14 cm above (`novak2012`: about 0, 7 ± 3 and 2 ± 2).
+  - The excursion falls away from the joint: 9.93 mm at the tunnel, 7.12 mm 3 cm above and 1.16 mm 14 cm above (`novak2012`: about 0, 7 ± 3 and 2 ± 2).
   - The teaching point: the bed's resistance against the nerve's tension sets how far the pull reaches.
 - **Living and cadaver beds.** In the body, the median nerve carries only 0.15 N in situ. If its bed resisted more than about 0.4 N/m, it could not slide the 3.8 mm measured in living people. The living bed is therefore derived as 0.05 N/m. Cadaver profiles need at least 11 N/m. Two conditions are used, and each comparison uses its subjects' condition.
 - **How strain is measured in living nerves.** Dilley's group measures it as the difference between two sites' excursions over their distance (`julius2004`). The model, measured the same way, gives +1.03 % for 40° of wrist extension (`dilley2003`: +1.1, SEM 0.2).
 - **A trap in like-for-like.** `mihata2025`'s specimens ended at the scapula, so its 60° of shoulder abduction could not tension the nerve. In the model, the same abduction against the C8 root raises the ulnar tension from 0.11 to 3.07 N.
-- **Who carries the load?** The largest moment in the committed motions is now 0.20 % of the gravity moment (round 1: 0.19 %). In the cadaver bed at 140° it is 0.99 %.
+- **Who carries the load?** The largest moment in the committed motions is now 0.18 % of the gravity moment (round 1: 0.19 %). In the cadaver bed at 140° it is 0.99 %.
 - **Lab candidate.** "Pin, wrap or slide" can now drive a `BedLine` directly, with a slider for *f* from 0 to 20 N/m.
 - **Lean candidate.** A frictionless bed (*f* = 0) gives uniform strain, and the tree solve's elimination has no fill.
 - **Glossary** (check `glossary/` first):

@@ -237,12 +237,82 @@ impl ForearmPathsDefinition {
     /// as drawn) moved along the forearm's axis by
     /// [`ULNAR_VARIANCE_CORRECTION`], towards the elbow, where the arm
     /// builder's shortened ulna has it (to within the 5° between the ulna's
-    /// line and that axis: 0.02 mm). `towards_elbow`
-    /// is the forearm's axis (unit) in the reference pose.
+    /// line and that axis: 0.02 mm), and seated in the radius's sigmoid
+    /// notch by [`ULNAR_HEAD_SEAT`] (joint round 15), carried into the seated
+    /// elbow's frame. `towards_elbow` is the forearm's axis (unit) in the
+    /// reference pose.
     pub fn ulnar_head_corrected(&self, towards_elbow: &Vector3<f64>) -> Vector3<f64> {
-        Vector3::from(self.ulnar_head) + towards_elbow * ULNAR_VARIANCE_CORRECTION
+        Vector3::from(self.ulnar_head)
+            + towards_elbow * ULNAR_VARIANCE_CORRECTION
+            + ulnar_head_seat_seated()
+    }
+
+    /// Where the arm builder's shortened ulna has the point `on_ulna` of the
+    /// ulna as drawn (a membrane rod's or a distal restraint's end; joint
+    /// round 15). The builder moves a point of the ulna towards the elbow
+    /// by the correction times a share that is 1 over the bone's distal
+    /// 25 mm, 0 beyond 70 % of its length from the styloid tip, and linear
+    /// between (`crates/arm_builder/src/ulna_length.rs`). Here the share is
+    /// read along the forearm's axis from the ulnar head, which lies
+    /// [`ULNAR_HEAD_TO_TIP`] short of the tip, with the bone's length along
+    /// that axis (constructed; the ulna's line is 5° from the axis, so the
+    /// share is within about 0.01 of the builder's). Joint rounds 13 and 14
+    /// left these ends where the atlas draws them, up to 1.5 mm from the
+    /// bone; at 3.85 mm the distal oblique bundle's would lie 3.5 mm away.
+    pub fn on_ulna_corrected(
+        &self,
+        on_ulna: &[f64; 3],
+        towards_elbow: &Vector3<f64>,
+    ) -> Vector3<f64> {
+        let point = Vector3::from(*on_ulna);
+        let from_tip =
+            (point - Vector3::from(self.ulnar_head)).dot(towards_elbow) + ULNAR_HEAD_TO_TIP;
+        let fixed = (1.0 - 0.30) * self.bone_length.ulna;
+        let share = ((fixed - from_tip) / (fixed - 25e-3)).clamp(0.0, 1.0);
+        point + (towards_elbow * ULNAR_VARIANCE_CORRECTION + ulnar_head_seat_seated()) * share
     }
 }
+
+/// How far the arm builder moves the ulnar head into the radius's sigmoid
+/// notch, m, in the builder's world axes as the atlas draws the ulna (joint
+/// round 15; research beats the atlas). The atlas's distal radio-ulnar joint
+/// stands open: 2.4 mm bone to bone against 0.12-0.28 mm in the three CT
+/// wrists of `andreassen2026data`, its head 3.8 mm further ulnar on the
+/// registered radius. One weighted fit of every measured forearm and wrist
+/// relation (`tools/research/jr15/joint_fit.py`) moves it 2.31 mm towards
+/// the radius and 0.91 mm volarly, square to the ulna's line, by the
+/// shortening's ramp (`crates/arm_builder/src/ulna_length.rs`), with the
+/// shortening [`ULNAR_VARIANCE_CORRECTION`] and the carpus re-seated
+/// (`carpus_seating_jr15.json`, which records the same vector).
+pub const ULNAR_HEAD_SEAT: [f64; 3] = [0.000_872_260, 0.000_475_324, 0.002_277_246];
+
+/// [`ULNAR_HEAD_SEAT`] in the seated elbow's frame, where the forearm's
+/// paths lie: turned by the seating's rotation of the ulna
+/// ([`crate::elbow_seating::ATLAS_SEATED_ELBOW_JSON`]).
+pub fn ulnar_head_seat_seated() -> Vector3<f64> {
+    static SEAT: std::sync::OnceLock<Vector3<f64>> = std::sync::OnceLock::new();
+    *SEAT.get_or_init(|| {
+        let seat = Vector3::from(ULNAR_HEAD_SEAT);
+        let parsed: Result<serde_json::Value, _> =
+            serde_json::from_str(crate::elbow_seating::ATLAS_SEATED_ELBOW_JSON);
+        let rotation = parsed.ok().and_then(|value| {
+            let rows = value["seating"]["ulna"]["rotation"].as_array()?.clone();
+            let mut m = nalgebra::Matrix3::zeros();
+            for (i, row) in rows.iter().enumerate().take(3) {
+                for j in 0..3 {
+                    m[(i, j)] = row.get(j)?.as_f64()?;
+                }
+            }
+            Some(m)
+        });
+        rotation.map_or(seat, |m| m * seat)
+    })
+}
+
+/// How far the ulnar head's centre lies short of the styloid tip, m: the
+/// arm builder takes the centre as the mean of the surface 5-15 mm short of
+/// the tip (`crates/arm_builder/src/skeleton.rs`), so 10 mm (constructed).
+pub const ULNAR_HEAD_TO_TIP: f64 = 10e-3;
 
 /// The atlas's ulnar variance, m (+ the ulna reaching further towards the
 /// hand): the ulnar dome's most distal point against the radius's most
@@ -264,27 +334,23 @@ pub const ATLAS_ULNAR_VARIANCE: f64 = 2.69e-3;
 /// −0.9 ± 1.8 mm).
 pub const MEASURED_ULNAR_VARIANCE: f64 = -0.77e-3;
 
-/// How far the atlas ulna is shortened, m (joint round 13; research beats
-/// the atlas): its head moved this far towards the elbow along its own line
-/// by the arm builder (`crates/arm_builder/src/ulna_length.rs`).
+/// How far the atlas ulna is shortened, m (joint rounds 13 and 15; research
+/// beats the atlas): its head moved this far towards the elbow along its own
+/// line by the arm builder (`crates/arm_builder/src/ulna_length.rs`).
 ///
-/// The same three CT wrists bound it from two sides:
-/// - their variance asks for 3.88 mm (to [`MEASURED_ULNAR_VARIANCE`] by the
-///   same rule, `tools/research/jr13/ulna_correction.py`);
-/// - their lunate-to-ulna joint space (2.04-4.71 mm, carpus round 1's
-///   window) allows at most 1.70 mm with the carpus seated on the radius:
-///   3.88 mm opens it to 6.72 mm, and re-seating the carpus against the
-///   shortened ulna leaves 7 of the 17 joint spaces outside their windows
-///   (`tools/research/jr13/joint_spaces_shortened.py`,
-///   `tools/research/carpus1/carpus_reseat.py --ulna-shortening`).
-///
-/// 1.70 mm is the largest shortening that keeps all 17 joint spaces in
-/// their windows (lunate-ulna 4.67 mm); the variance is then +1.08 mm along
-/// the radius's shaft, inside the healthy radiographic range (+0.2 ± 1.6 mm)
-/// but above the three wrists (a known disagreement, `reports/joint-round13.md`
-/// section 1). Joint round 12 moved only the wrist's ulnar path's entry
-/// point, by 5.15 mm read in unlike frames; it now moves with the bone.
-pub const ULNAR_VARIANCE_CORRECTION: f64 = 1.70e-3;
+/// 3.85 mm reaches [`MEASURED_ULNAR_VARIANCE`] by the same rule
+/// (`tools/research/jr13/ulna_correction.py`: −0.77 mm; the secant there
+/// gave 3.88 mm to 0.01 mm of its sampling; the line runs 5° from the
+/// forearm's axis and more from the radius's shaft, so a millimetre along it
+/// moves the variance by less than a millimetre). Joint round 13 took only
+/// 1.70 mm, because with the carpus as carpus round 1 seated it the
+/// lunate-to-ulna joint space opened beyond the same three wrists' CT
+/// window (2.04-4.71 mm). Joint round 15 re-seated the carpus together with
+/// the shortened ulna (`tools/research/jr15/joint_reseat.py`,
+/// `carpus_seating_jr15.json`): every one of the 17 joint spaces is inside
+/// its window at 3.85 mm, so the variance is the measured mean
+/// (`reports/joint-round15.md` section 1).
+pub const ULNAR_VARIANCE_CORRECTION: f64 = 3.86e-3;
 
 /// Which of the forearm's axial load paths the elbow is built with.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -673,15 +739,21 @@ mod tests {
     #[test]
     fn the_ulnar_head_moves_towards_the_elbow_by_the_variance_correction(
     ) -> Result<(), serde_json::Error> {
-        // Joint round 13: +2.69 mm (atlas) against -0.77 mm (measured), read
-        // along each radius's own distal-shaft axis; the carpus's lunate-ulna
-        // joint space limits the shortening to 1.70 mm, short of closing it.
-        const { assert!(ULNAR_VARIANCE_CORRECTION < ATLAS_ULNAR_VARIANCE - MEASURED_ULNAR_VARIANCE) };
-        assert!((ULNAR_VARIANCE_CORRECTION - 1.70e-3).abs() < 1e-12);
+        // Joint rounds 13 and 15: +2.69 mm (atlas) against -0.77 mm
+        // (measured), read along each radius's own distal-shaft axis. Along
+        // the ulna's own line, 3.85 mm closes it (tools/research/jr13/
+        // ulna_correction.py), more than the 3.46 mm difference, because
+        // that line is tilted from the radius's shaft; the carpus re-seated
+        // with it keeps all 17 joint spaces in their CT windows (jr15).
+        const { assert!(ULNAR_VARIANCE_CORRECTION > ATLAS_ULNAR_VARIANCE - MEASURED_ULNAR_VARIANCE) };
+        assert!((ULNAR_VARIANCE_CORRECTION - 3.86e-3).abs() < 1e-12);
         let paths = ForearmPathsDefinition::atlas()?;
         let up = Vector3::new(0.0, 1.0, 0.0);
         let moved = paths.ulnar_head_corrected(&up) - Vector3::from(paths.ulnar_head);
-        assert!((moved - up * 1.70e-3).norm() < 1e-12);
+        assert!((moved - up * 3.86e-3 - ulnar_head_seat_seated()).norm() < 1e-12);
+        // The seat is square to the ulna's line, 2.48 mm (2.31 radial, 0.91 volar).
+        let seat = ulnar_head_seat_seated();
+        assert!((seat.norm() - 2.484e-3).abs() < 0.005e-3, "{seat}");
         Ok(())
     }
 

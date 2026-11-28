@@ -1,6 +1,6 @@
 # Nerves round 2 (lane N): a bed that holds each nerve
 
-2026-11-27, on `worktree-agent-a647a850f726482ba` (base `fbfb9b67`, `feature/accurate-arm-baseline`, which had not moved when the checks were run). Source: `reports/r23a-nerve-tethering.md` (R23a) and its 1-D model `tools/research/r23a/nerve_bed.py`; `reports/nerves-round1.md`. One helper agent registered R23a's sources. `arm_volume` is not touched: putting these lines into the volume's filler waits for the forearm lane.
+2026-11-27, on `worktree-agent-a647a850f726482ba` (base `fbfb9b67`; `feature/accurate-arm-baseline` merged at `248d9ec8` before hand-back, and the nerve values below re-measured on the merged tree). Source: `reports/r23a-nerve-tethering.md` (R23a) and its 1-D model `tools/research/r23a/nerve_bed.py`; `reports/nerves-round1.md`. One helper agent registered R23a's sources. `arm_volume` is not touched: putting these lines into the volume's filler waits for the forearm lane.
 
 ## Summary
 
@@ -8,13 +8,13 @@
 |---|---|
 | Bed | **Built** (`biomech_arm::nerves::bed`). Every line with a cross-section has a distributed grip. The shear per metre of nerve is elastic up to a limit *f*, reached at 5 mm of slip (judged, from R18g's SSCT), and then slides. The slip is remembered, so a motion is followed in steps of at most 1° (`NerveMotion`). |
 | Conditions | **Living, the default:** *f* = 0.05 N/m, derived by fitting `tomazin2026` and `dilley2003`. **Cadaver:** *f* = 18.7 N/m, the mean of `kleinrensink1995`'s two gradients, used only against cadaver studies. With *f* = 0 the model is round 1 again (checked). |
-| R23a reproduced | The Rust solver, given R23a's 1-D geometry, reproduces its 24 printed values within **0.004** (mm, %, N). |
-| Validation | **All nine of round 1's tests pass**, now with like-for-like targets (section 3). The median elbow target is replaced by `dilley2003`'s forearm strain for 40° of wrist extension: 1.03 % against 1.1 ± 0.2 (SEM). `mihata2025` gives 7.22 % (9.3 ± 2.6) and `novak2012` 7.13 and 1.16 mm (7 ± 3 and 2 ± 2), both in the cadaver bed. |
+| R23a reproduced | The Rust solver, given R23a's 1-D geometry, reproduces its 24 printed values within **0.004** (mm, %, N) on R23a's inputs. After the merge it is within 0.011, because the hand round moved the fingertip ends. |
+| Validation | **All nine of round 1's tests pass**, now with like-for-like targets (section 3). The median elbow target is replaced by `dilley2003`'s forearm strain for 40° of wrist extension: 1.03 % against 1.1 ± 0.2 (SEM). `mihata2025` gives 7.22 % (9.3 ± 2.6) and `novak2012` 7.12 and 1.16 mm (7 ± 3 and 2 ± 2), both in the cadaver bed. |
 | Radial division | 13.2 mm above the flexion axis (−13.22 mm): the subject-weighted mean of `qawasmi2025pin`, `theeuwes2017` and `caetano2020rb`. `nerves.json` was rebuilt with the generator, and `--check` passes. |
 | Musculocutaneous | Cross-section 3.81 mm² from `bae2021`: the subject-weighted mean of its men and women, 107 adults, at the axilla. It now reports tension: 0.070 N in situ. |
 | Sources | 30 of R23a's new ids registered (`reference/sources/nerves-r23a.toml`), each checked against Crossref (section 6). |
 | Tunnel pressures | R23a's tables kept as data in `models/arm/nerves/tunnel-pressures.toml`. The generator checks their form. No pressure is computed. |
-| Committed motions | The largest nerve moment is **0.20 %** of the gravity moment. No threshold is passed: the largest local strain is the ulnar nerve's +2.94 % beyond in situ, against 6 %. |
+| Committed motions | The largest nerve moment is **0.18 %** of the gravity moment. No threshold is passed: the largest local strain is the ulnar nerve's +2.90 % beyond in situ, against 6 %. |
 
 ## 1. What was built
 
@@ -45,7 +45,7 @@
   - Caetano's term in the radial pool, with every series' subject metadata;
   - the musculocutaneous area.
 - **`tools/meshes/nerves_from_annotations.py`** writes the bed and the new pool, and checks `tunnel-pressures.toml`.
-- **`tools/research/r23a/r23a_nerve_bed.py`:** only its sha256 of `nerves.json` is updated, because the radial lines moved. It still matches 60 of 60 values, and `r23a_arithmetic.py` 41 of 41.
+- **`tools/research/r23a/`** is left as R23a's record, pinned by sha256 to its inputs. Before the merge, with only `nerves.json` repinned (the radial lines moved), the scripts matched 60 of 60 and 41 of 41 values. After the merge, the hand round's `arm.json` moves the fingertip ends, and 18 of the 60 shift by up to 0.03. The Rust test now carries the reproduction.
 
 ## 2. R23a's 1-D results in Rust
 
@@ -61,7 +61,7 @@ Test `the_bed_reproduces_r23a_s_one_dimensional_results`. It uses R23a's geometr
 | cadaver: ulnar Struthers–tunnel; tunnel / 3 cm / 14 cm; tension at 140° | 7.294; 10.046 / 7.219 / 1.191; 2.447 N | 7.29; 10.05 / 7.22 / 1.19; 2.45 |
 | cadaver: median palm; tension change at PP; at the elbow 0° → 140° | 0.019; 0.282 N; −1.873 | 0.02; 0.28; −1.87 |
 
-**Largest difference: 0.004.** In the arm, on the real 3-D paths, the values move by up to 0.1 (section 3). The step size does not matter: quarter-degree steps change the cadaver ulnar results by under 0.001 (`the_motion_step_is_fine_enough`).
+**Largest difference: 0.004** on R23a's inputs (the table), and **0.011** after the merge. In the arm, on the real 3-D paths, the values move by up to 0.1 (section 3). The step size does not matter: quarter-degree steps change the cadaver ulnar results by under 0.001 (`the_motion_step_is_fine_enough`).
 
 ## 3. Validation on the arm
 
@@ -69,13 +69,13 @@ Each motion is followed from the reference pose through the paper's start to its
 
 | Target | Bed | Model | Measured | Result |
 |---|---|---|---|---|
-| Median excursion, distal forearm, elbow 90° → 0° (`tomazin2026`, full, 20 living) | living | 3.82 mm | 3.8 ± 1.2 | pass |
+| Median excursion, distal forearm, elbow 90° → 0° (`tomazin2026`, full, 20 living) | living | 3.81 mm | 3.8 ± 1.2 | pass |
 | Median excursion, upper arm, same motion (`dilley2003`, abstract, living) | living | 5.17 mm | ≤ 10.4 | pass |
 | **Replacement:** median forearm strain, wrist 0° → 40° extension (`dilley2003`) | living | **+1.03 %** (frictionless +0.96) | +1.1, SEM 0.2 | pass |
 | Ulnar Struthers → tunnel strain, elbow 0° → 90° (`mihata2025`, full, 7 fresh-frozen) | cadaver | **+7.22 %** | +9.3 ± 2.6 | pass |
-| Ulnar excursion 3 cm / 14 cm above, elbow 0° → 140° (`novak2012`, abstract, 11 fresh) | cadaver | **7.13 / 1.16 mm** (9.94 at the tunnel) | 7 ± 3 / 2 ± 2 | pass |
-| In situ strain, landmarks (radial division now −13.22 mm, within 0.05 of R23a's −13.2), musculocutaneous tension, round 1 frictionless reproduced (3.99 / 5.55 mm, 2.21 / 2.05 %) | — | — | — | pass |
-| Committed motions: moment ≤ 3 % of gravity's | living | largest 0.20 % | — | pass |
+| Ulnar excursion 3 cm / 14 cm above, elbow 0° → 140° (`novak2012`, abstract, 11 fresh) | cadaver | **7.12 / 1.16 mm** (9.93 at the tunnel) | 7 ± 3 / 2 ± 2 | pass |
+| In situ strain, landmarks (radial division now −13.22 mm, within 0.05 of R23a's −13.2), musculocutaneous tension, round 1 frictionless reproduced (3.99 / 5.56 mm, 2.21 / 2.05 %) | — | — | — | pass |
+| Committed motions: moment ≤ 3 % of gravity's | living | largest 0.18 % | — | pass |
 
 **The replaced target.** Round 1 compared the whole line's strain for elbow motion with `dilley2003`'s 1.0–1.1 %. Those figures are forearm strains for wrist extension and for shoulder abduction, so the comparison was unlike. The new test measures the model as Dilley's group measures nerves (`julius2004`). It takes the difference between the excursions at two forearm sites, the FDS arch and the palmar branch's origin, 140.1 mm apart, over their distance, for 40° of wrist extension at the reference elbow. The band is ± SEM until the full text gives n. That is stricter than ± SD. The whole-line strain change for the elbow is still printed: +2.21 %, with no measurement to compare.
 
@@ -85,13 +85,13 @@ Each motion is followed from the reference pose through the paper's start to its
 
 | Comparison | Model | Measured | Reading |
 |---|---|---|---|
-| ulnar at the tunnel, 10° → 90° (`wright2001`) | 5.51 mm (frictionless 6.97) | 5.1 | agrees |
-| ulnar 2 cm above, 0° → 120° (`nagashima2021`, abstract) | 6.50 mm | 10.5 | low |
-| ulnar 15 mm gauge 2 cm above, 0° → 125°, ULNT3 posture (`nagashima2022`) | +5.23 % (R23a at rest: 9.24) | +13.2 | low. As with Mihata, the shoulder at 90° pre-tensions the root-tied line; whether Nagashima's specimens kept their plexus is not checked |
+| ulnar at the tunnel, 10° → 90° (`wright2001`) | 5.51 mm (frictionless 6.96) | 5.1 | agrees |
+| ulnar 2 cm above, 0° → 120° (`nagashima2021`, abstract) | 6.49 mm | 10.5 | low |
+| ulnar 15 mm gauge 2 cm above, 0° → 125°, ULNT3 posture (`nagashima2022`) | +5.21 % (R23a at rest: 9.24) | +13.2 | low. As with Mihata, the shoulder at 90° pre-tensions the root-tied line; whether Nagashima's specimens kept their plexus is not checked |
 | ulnar segment, wrist 60° flexion → 60° extension at 90° (`mihata2025`) | +0.09 % | +2.8 | low: in the cadaver bed the wrist's pull dies out before the elbow |
-| **median at the elbow, 0° → 140° (`wright1996`)** | **−1.87 mm** (frictionless −13.10) | 12.3 in flexion | **conflict**, printed as a reference. In flexion the median's bed in front of the elbow shortens, and a held, tension-only line goes slack there instead of sliding. Wright dissected the nerve to mark it; how much of the bed survived is not in the abstract |
-| median at the wrist, 60° extension → 65° flexion (`wright1996`) | −4.71 mm against the radius (frictionless −19.05) | 19.6 | the size matches only frictionless; the marked, dissected nerves had open beds |
-| ulnar at the wrist, same motion (`wright2001`) | −5.87 mm (frictionless −24.39) | 13.6 | as above |
+| **median at the elbow, 0° → 140° (`wright1996`)** | **−1.88 mm** (frictionless −13.10) | 12.3 in flexion | **conflict**, printed as a reference. In flexion the median's bed in front of the elbow shortens, and a held, tension-only line goes slack there instead of sliding. Wright dissected the nerve to mark it; how much of the bed survived is not in the abstract |
+| median at the wrist, 60° extension → 65° flexion (`wright1996`) | −4.69 mm against the radius (frictionless −19.01) | 19.6 | the size matches only frictionless; the marked, dissected nerves had open beds |
+| ulnar at the wrist, same motion (`wright2001`) | −5.66 mm (frictionless −23.48) | 13.6 | as above |
 | radial at the elbow, 10° → 90° (`wright2005`) | −0.06 mm at the septum (frictionless −9.41) | 8.8 | as above |
 | median tension change at PP, 90° → 0° (`kleinrensink1995`) | +0.28 N | 8.44 (embalmed) | the toe law carries a tenth of the embalmed tension; only the gradient was taken |
 | ulnar at the FCU heads, 0° → 90°, living (`dilley2007`) | 6.75 mm | 0.7 ± 0.2 | the living nerve straightens; the model has no waviness |
@@ -104,15 +104,15 @@ The motions are the recorded tissue curl (35 frames), the line curl (20° → 11
 
 | Motion | Largest local strain beyond in situ | Largest moment | Excursions (mm) |
 |---|---|---|---|
-| tissue curl, recorded | ulnar +2.18 %; median −0.14 % | 0.14 % of gravity's (ulnar) | cubital 7.81, Struthers 6.85, pronator 7.50, FDS arch 6.77, carpal tunnel 2.70, Frohse 2.20 |
+| tissue curl, recorded | ulnar +2.17 %; median −0.14 % | 0.14 % of gravity's (ulnar) | cubital 7.81, Struthers 6.84, pronator 7.50, FDS arch 6.77, carpal tunnel 2.69, Frohse 2.20 |
 | line curl | the same to 0.02 | 0.14 % | the same to 0.01 |
-| wrist extension ↔ flexion | ulnar +2.90 / +2.94 % | 0.20 % (ulnar) | carpal tunnel 2.6–2.9, FDS arch 8.2–8.7, cubital 9.3–9.5 |
-| wrist deviation | ulnar +2.20 % | 0.15 % | Guyon 11.20, carpal tunnel 5.88, cubital 4.03 |
+| wrist extension ↔ flexion | ulnar +2.86 / +2.90 % | 0.18 % (ulnar) | carpal tunnel 2.6–2.9, FDS arch 8.2–8.7, cubital 9.0–9.2 |
+| wrist deviation | ulnar +2.15 % | 0.14 % | Guyon 10.45, carpal tunnel 5.79, cubital 3.60 |
 
 - **Thresholds:** no line passes any.
 - **Slack:** the anterior interosseous nerve goes slack in the curls and in wrist flexion, as in round 1.
 - **Tensions:** the musculocutaneous nerve's is 0.070 N and does not change, because these motions do not move the shoulder.
-- **Living bed against round 1:** the curls' excursions are within 0.2 mm of round 1's (carpal tunnel 2.70 against 2.9; Frohse 2.20 against about 2, where the division has moved). The living bed hardly holds the nerve: that was the purpose of fitting it. Round 1's wrist-motion excursions were printed in another form, and are not compared here.
+- **Living bed against round 1:** the curls' excursions are within 0.2 mm of round 1's (carpal tunnel 2.69 against 2.9; Frohse 2.20 against about 2, where the division has moved). The living bed hardly holds the nerve: that was the purpose of fitting it. Round 1's wrist-motion excursions were printed in another form, and are not compared here.
 
 ## 5. Limits and questions
 
@@ -161,15 +161,15 @@ Two existing entries were raised to `full`: `kleinrensink1995`, and `phillips200
 
 ## 7. Checks
 
-- Nerve tests: 13 of 13 integration tests and 5 of 5 unit tests pass.
-- Workspace tests: **20 failing**, all in files this round does not touch:
+- Nerve tests: 13 of 13 integration tests and 5 of 5 unit tests pass, before and after the merge.
+- Workspace tests, run before the merge: **20 failing**, all in files this round does not touch:
   - `atlas_forearm` 4, `atlas_shoulder` 1 (`shoulder_fibre_lengths_over_the_ranges_of_motion`);
   - the `biomech_labs` chapter-number and worked-example checks: `arm_catchup` 3, `arm_part` 9, `interfaces_remesh` 1, `joints` 2.
   - These are the base's known disagreements and chapter numbers, which wait for the book pass. Round 1 listed the same files, plus `tissue_muscles`, which passes now.
 - Clippy (workspace, all targets): clean. Rustfmt is clean on the changed files.
-- `arm_builder --check`, `nerves_from_annotations.py --check`: ok.
-- R23a scripts: 60 of 60 and 41 of 41.
-- `sources.py check`: ok, 2,082 sources.
+- `arm_builder --check`: ok (before the merge). `nerves_from_annotations.py --check`: ok, with `nerves.json` rebuilt on the merged `arm.json` (the carpal radius is 12.34 mm against 12.36).
+- R23a scripts: 60 of 60 and 41 of 41 before the merge; after it they are left pinned to R23a's inputs (section 1).
+- `sources.py check`: ok, 2,082 sources (2,115 after the merge).
 - Book: built. Labcheck: 109 checked, 0 failed.
 
 ## 8. Book-pass items

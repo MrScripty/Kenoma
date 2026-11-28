@@ -144,7 +144,7 @@
   },
   {
    "quantity": "median: carpal tunnel moment arm (mm)",
-   "value": 12.36
+   "value": 12.34
   },
   {
    "quantity": "ulnar: posterior offset at the cubital tunnel (mm)",
@@ -333,34 +333,34 @@
      "kind": "ring",
      "body": "proximal_row",
      "at": [
-      0.1338873324,
-      0.8040881346,
-      0.2568429374
+      0.133893668,
+      0.8040969045,
+      0.2570310663
      ],
      "provenance": "derived",
-     "note": "palmar of the radiocarpal centre by the FDS wrap's 11.28 mm plus the nerve's half-thickness: 12.36 mm"
+     "note": "palmar of the radiocarpal centre by the FDS wrap's 11.26 mm plus the nerve's half-thickness: 12.34 mm"
     },
     {
      "name": "carpal tunnel, distal (division in the palm)",
      "kind": "ring",
      "body": "hand",
      "at": [
-      0.1387371264,
-      0.7859164948,
-      0.2605189453
+      0.1386730996,
+      0.7859116288,
+      0.2604801502
      ],
      "provenance": "annotation level, derived depth",
-     "note": "at the annotated division's level along the hand, 12.36 mm palmar of the hand's axis; moved 17.96 mm from the annotation",
-     "moved_mm": 17.96
+     "note": "at the annotated division's level along the hand, 12.34 mm palmar of the hand's axis; moved 17.94 mm from the annotation",
+     "moved_mm": 17.94
     },
     {
      "name": "common palmar digital nerve to digits 2 and 3",
      "kind": "ring",
      "body": "hand",
      "at": [
-      0.1408768193,
-      0.7414825059,
-      0.2834032024
+      0.1407561193,
+      0.7418532059,
+      0.2831754024
      ],
      "provenance": "annotation, seated",
      "note": "the annotation's point, moved with the seated hand (carpus round 2)"
@@ -370,9 +370,9 @@
      "kind": "tie",
      "body": "hand",
      "at": [
-      0.1748338658,
-      0.6803220445,
-      0.3013084758
+      0.1747131658,
+      0.6806927445,
+      0.3010806758
      ],
      "provenance": "annotation, seated",
      "note": "the annotation's point on the skin of digit 2, moved with the seated hand; the fingers are carried by the hand in this arm"
@@ -584,9 +584,9 @@
      "kind": "ring",
      "body": "pisiform",
      "at": [
-      0.1365155768,
-      0.8000544193,
-      0.2456059938
+      0.1363125702,
+      0.8003620541,
+      0.2470511131
      ],
      "provenance": "judged",
      "note": "5 mm radial of the pisiform point of flexor carpi ulnaris in arm.json"
@@ -596,9 +596,9 @@
      "kind": "ring",
      "body": "hand",
      "at": [
-      0.1415540715,
-      0.7762870817,
-      0.24876467
+      0.1413113081,
+      0.776577426,
+      0.2501420814
      ],
      "provenance": "measured",
      "note": "24.5 mm distal to the proximal pisiform along the hand (depukat2017)"
@@ -608,9 +608,9 @@
      "kind": "tie",
      "body": "hand",
      "at": [
-      0.1749726597,
-      0.6943426744,
-      0.2225283702
+      0.1748519597,
+      0.6947133744,
+      0.2223005702
      ],
      "provenance": "annotation, seated",
      "note": "the superficial branch's proper palmar digital nerve: the annotation's point on the skin of digit 5, moved with the seated hand"

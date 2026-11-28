@@ -13,10 +13,22 @@
 //! of the coronoid's tip (0.8–0.9 mm measured, `doornberg2006`). The ulna's
 //! distal end does: its central dome reaches its most distal point, where in
 //! each CT wrist the styloid stands 1.3–2.9 mm beyond the dome. So the ulna
-//! is shortened (`reports/joint-round13.md` section 1), by 1.70 mm: the most
-//! the carpus's lunate-to-ulna joint space allows (3.88 mm would close the
-//! variance, but opens that space to 6.72 mm against 2.04–4.71 mm in the
-//! same three wrists).
+//! is shortened (`reports/joint-round13.md` section 1), by 3.85 mm, which
+//! reaches the three wrists' mean variance. Joint round 13 took 1.70 mm, the
+//! most the carpus's lunate-to-ulna joint space allowed with the carpus as
+//! carpus round 1 seated it; joint round 15 re-seated the carpus together
+//! with the shortened ulna (`tools/research/jr15/joint_reseat.py`), and all
+//! 17 joint spaces stay inside the same wrists' CT windows
+//! (`reports/joint-round15.md` section 1). The seating file records the
+//! shortening it was solved against, and the builder refuses a different one.
+//!
+//! Joint round 15's weighted fit of every measured relation
+//! (`tools/research/jr15/joint_fit.py`) also seats the ulnar head in the
+//! radius's sigmoid notch: the atlas's distal radio-ulnar joint stands 2.4 mm
+//! open against 0.12–0.28 mm in the CT wrists. [`UlnaLength::seated`] moves
+//! the head by `biomech_arm::forearm_paths::ULNAR_HEAD_SEAT` (2.31 mm towards
+//! the radius, 0.91 mm volarly, square to the ulna's line) by the same ramp,
+//! and the fit chose 3.86 mm of shortening with it.
 //!
 //! [`UlnaLength`] moves a point of the ulna at s along its line from the
 //! olecranon tip to the ulnar styloid tip by −c w(s) along that line: w = 0
@@ -70,6 +82,9 @@ pub struct UlnaLength {
     along: Vector3<f64>,
     ramp: (f64, f64),
     shortening: f64,
+    /// The ulnar head's move into the radius's sigmoid notch (joint round
+    /// 15), world, metres, by the same ramp.
+    seat: Vector3<f64>,
     /// The ulna's surface points as drawn, for the muscles' distance to it.
     bone: Vec<Vector3<f64>>,
     /// Surfaces of the muscles that arise from the ulna.
@@ -90,6 +105,7 @@ impl UlnaLength {
             along: line / length,
             ramp: (RAMP_START * length, length - HEAD),
             shortening,
+            seat: Vector3::zeros(),
             bone: Vec::new(),
             soft: Default::default(),
             reach: 0.0,
@@ -116,6 +132,19 @@ impl UlnaLength {
         file == ULNA || self.soft.contains(file)
     }
 
+    /// The same correction with the ulnar head also moved by `seat` (world,
+    /// metres) by the same ramp: seated in the radius's sigmoid notch
+    /// (`biomech_arm::forearm_paths::ULNAR_HEAD_SEAT`, joint round 15).
+    pub fn seated(mut self, seat: Vector3<f64>) -> Self {
+        self.seat = seat;
+        self
+    }
+
+    /// The ulnar head's seat, world, metres.
+    pub fn seat(&self) -> Vector3<f64> {
+        self.seat
+    }
+
     /// The shortening, metres.
     pub fn shortening(&self) -> f64 {
         self.shortening
@@ -129,7 +158,7 @@ impl UlnaLength {
         if w == 0.0 {
             *x
         } else {
-            x - self.along * (self.shortening * w)
+            x + (self.seat - self.along * self.shortening) * w
         }
     }
 

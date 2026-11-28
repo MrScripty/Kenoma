@@ -1,0 +1,102 @@
+# Forearm bone lengths and the elbow end (R24a, reports/r24a-elbow-end-lengths.md). Read by R24a's research helper
+# unless the note says otherwise; bibliographic details checked against Crossref on 2026-11-28.
+
+[duangto2020]
+citation = "Duangto P, Mahakkanukrauh P (2020). Sex estimation from upper limb bones in a Thai population. Anatomy & Cell Biology 53(1):36-43."
+doi = "10.5115/acb.19.179"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7118256/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "228 dry skeletons (114 M, 114 F, 26-91 y, mean about 64 y), Chiang Mai collection; osteometric board (Buikstra & Ubelaker). MaxU: olecranon's most superior point to the styloid's most inferior point; PhyU: the coronoid's most distal surface point to the head's most distal point; MaxR: the head's most proximal point to the styloid tip. Tables 2-3, mean (SD) mm: left M MaxU 262.18 (12.26), MaxR 244.90 (12.69); left F 235.37 (10.91), 218.14 (10.86); right M 264.03 (12.05), 246.35 (12.05); right F 237.04 (10.49), 219.44 (10.55): ulna - radius 17.2-17.7 mm. MaxU - PhyU 47-50 mm. Table 7 quotes five other populations' means (U-R 16.6-19.0 mm). No per-person difference or correlation. Joint round 13 used the M means (as `duangto2020`, proposed there). R24a."
+
+[li2023ulna]
+citation = "Li D, Li X, Hou Z, Pan F (2023). Measurement of bony anatomical parameters of the distal ulna based on healthy adult data: a cross-sectional study. Frontiers in Surgery 10:1120030."
+doi = "10.3389/fsurg.2023.1120030"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10050329/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "100 healthy Han Chinese volunteers (50 M, 50 F, 20-50 y, mean 37.5), bilateral 64-row CT, Mimics 3-D models. Ulnar styloid length = parallel distance from the ulnar carpal surface (the head's distal articular surface) to the styloid tip. Table 2: left 4.46 (0.58) mm PA view, 4.55 (0.51) AP view; right 4.41 (0.80) / 4.66 (0.45); M left 4.38, F left 4.53, no sex difference. The SDs look small (head diameter SD 0.40 mm). R24a reads the styloid's projection beyond the dome, the quantity the model's ulna M1 lacks."
+
+[bieckmann2025]
+citation = "Bieckmann LJP, de Vries BCJM, van der Heijden BEPA (2025). Correlations among ulnar variance, ulnar styloid length, and lunate type: implications for wrist impaction syndromes. Plastic and Reconstructive Surgery Global Open 13:e7227."
+doi = "10.1097/GOX.0000000000007227"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12558225/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "1,780 true-neutral PA wrist radiographs of Dutch clinic patients (various complaints). Styloid length from the base of the groove to the tip: 5.45 mm overall (SD about 1.35); M 5.89 (1.36), F 5.13 (1.30). Ulnar variance (perpendiculars) M 0.21 (1.66), F 0.18 (1.63). r(variance, styloid length) = -0.18 (Table 3). A different styloid definition from li2023ulna's (from the groove's base, not the dome). R24a."
+
+[oulianski2026]
+citation = "Oulianski M, Yehuda, Jammal, Avraham, et al. (2026). Normative distal radius radiological measurements: the influence of age, gender, and menopause. Clinical Medicine Insights: Arthritis and Musculoskeletal Disorders 19."
+doi = "10.1177/11795441261495952"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13775410/fullTextXML"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "466 Israeli adults (mean 45 y, 40.6% F), emergency-department radiographs after contusion. Radial height 13.41 (1.80) mm (Table 1); M 13.85 (1.79), F 12.76 (1.60) (Table 2). Ulnar variance only in categories. A radiographic radial height, not the CT rule (styloid beyond the sigmoid notch's distal rim) that the model's wrist is pinned to; recorded for R24a, not used as a target. Authors after the first as Crossref lists them (surnames only)."
+
+[doornberg2006]
+citation = "Doornberg JN, Linzel DS, Zurakowski D, Ring D (2006). Reference points for radial head prosthesis size. Journal of Hand Surgery (American) 31(1):53-57."
+doi = "10.1016/j.jhsa.2005.06.012"
+url = "https://doi.org/10.1016/j.jhsa.2005.06.012"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Elsevier); numbers only"
+licence_class = "closed"
+notes = "17 elbows, quantitative 3-D CT. The plane of the radial head's articular surface lies 0.8 mm proximal of the coronoid's central ridge and 0.9 mm proximal of the lateral edge of the coronoid's articular surface; 'substantial variability', SD not in the abstract. Joint round 15's head-coronoid relation (0.57 +/- 0.74 mm with vanriet2007) uses it (proposed in joint-round13.md, registered here by R24a). Full text on the data-request list."
+
+[vanriet2007]
+citation = "van Riet RP, van Glabbeek F, de Weerdt W, Oemar J, Bortier H (2007). Validation of the lesser sigmoid notch of the ulna as a reference point for accurate placement of a prosthesis for the head of the radius. Journal of Bone and Joint Surgery (British) 89-B(3):413-416."
+doi = "10.1302/0301-620X.89B3.18099"
+url = "https://doi.org/10.1302/0301-620X.89B3.18099"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed; numbers only"
+licence_class = "closed"
+notes = "8 fresh cadaver arms. The excised head's height and the distance from the neck stump to the lesser sigmoid notch's proximal edge differed by -0.02 mm (range -1.24 to +0.97): the head's top lies level with the notch's proximal edge. Used by joint round 15's head-coronoid relation (with doornberg2006). Registered by R24a; authors after the fourth from the abstract record."
+
+[puchwein2012]
+citation = "Puchwein P, Schildhauer TA, Schöffmann S, Heidari N, Windisch G, Pichler W (2012). Three-dimensional morphometry of the proximal ulna: a comparison to currently used anatomically preshaped ulna plates. Journal of Shoulder and Elbow Surgery 21(8):1018-1023."
+doi = "10.1016/j.jse.2011.07.004"
+url = "https://doi.org/10.1016/j.jse.2011.07.004"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Elsevier); numbers only"
+licence_class = "closed"
+notes = "40 elbows, CT, mean age 68 y. Olecranon tip to 'the proximal edge of the ulna' 24.7 (2.7) mm (definition unclear in the abstract); proximal ulna dorsal angulation 6.2 (2.7) deg. A lead for the olecranon's projection (R24a); full text on the data-request list. Authors after the fourth from the abstract record."
+
+[desai2014]
+citation = "Desai SJ, Deluce S, Johnson JA, Ferreira LM, et al. (2014). An anthropometric study of the distal humerus. Journal of Shoulder and Elbow Surgery 23(4):463-469."
+doi = "10.1016/j.jse.2013.11.026"
+url = "https://doi.org/10.1016/j.jse.2013.11.026"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Elsevier); numbers only"
+licence_class = "closed"
+notes = "50 distal humeri, CT. The flexion axis through the capitellum's and the trochlear groove's centres lies 1 (1) deg from the C line; trochlea width 22 (3), height 18 (2) mm; capitellum 17 (2) by 23 (2) mm. R24a (humeral geometry)."
+
+[giannicola2022lc]
+citation = "Giannicola G, Cantore M, Prigent S, Cinotti G, et al. (2022). Morphometric analysis of the lateral column of the distal humerus with an interest on radio-capitellar arthroplasty. European Journal of Trauma and Emergency Surgery 49:143-153."
+doi = "10.1007/s00068-022-02053-3"
+url = "https://doi.org/10.1007/s00068-022-02053-3"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Springer); numbers only"
+licence_class = "closed"
+notes = "50 distal humeri (24 M), CT. Capitellum sagittal radius 10.7 (1.1) mm, transverse 13.0 (1.1) mm (r 0.78); capitellum offsets 7.6 (2.1) sagittal and 16.0 (2.7) mm coronal from the lateral column. R24a (humeral geometry). Published online 2022, in print 2023."
+
+[vanderheijden2005]
+citation = "van der Heijden B, Groot D, Schuurman AH (2005). Evaluation of ulnar styloid length. Journal of Hand Surgery (American) 30(5):954-959."
+doi = "10.1016/j.jhsa.2005.05.007"
+url = "https://doi.org/10.1016/j.jhsa.2005.05.007"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed (Elsevier); numbers only"
+licence_class = "closed"
+notes = "69 patients, both wrists, standard PA radiographs: ulnar styloid length 4.4 (1.2) mm; styloid-capitate ratio 0.18 (0.05). R24a."
