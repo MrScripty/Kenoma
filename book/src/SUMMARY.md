@@ -82,6 +82,7 @@
 - [Tissue that loses energy](solving/damping.md)
 - [Keeping the books on energy](solving/energy-ledger.md)
 - [How the simulator is checked](solving/trust.md)
+- [When two runs disagree](solving/two-runs.md)
 - [Fast methods and what they converge to](solving/fast-methods.md)
 
 # Surfaces, sheets and tendons

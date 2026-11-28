@@ -408,6 +408,8 @@
 
 **Terminal tendon** — the end of a finger's extensor mechanism, on the last phalanx; it straightens the DIP.
 
+**Tether** — anything that ties a sliding structure, such as a nerve, to one place.
+
 **Thenar muscles** — in this book, the four short muscles that act on the thumb from the palm: opponens pollicis, abductor pollicis brevis, flexor pollicis brevis and adductor pollicis.
 
 **Thorax** — the chest. The ISB measures the angles of the girdle bones against a frame fixed in it.
@@ -417,6 +419,8 @@
 **Tied node (of a cut cube)** — a corner of a cube that the body's surface cuts and that belongs to no whole cube; in the arm it follows the whole cubes beside it instead of moving freely.
 
 **Tissue arm** — the arm in which some muscles are bodies of tissue, on the line model's skeleton, with the other muscles as lines beside them.
+
+**Total SD (of pooled series)** — the spread of every specimen of several series about their common mean; it counts the spread within each series and the spread between the series' means.
 
 **Transmural pressure** — the pressure inside a vessel less the pressure outside it, written $p_t$.
 
