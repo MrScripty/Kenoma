@@ -8880,7 +8880,7 @@ value = 0.0
 unit = "mixed"
 quantity = "Intrinsic muscles' PCSA, fibre lengths, origins and MCP/CMC moment arms"
 derivation = "pooled"
-how = "PCSA and fibre lengths from jacobson1992 (through wang2014-lumbrical), valerocuevas2003 and mirakhorlo2016 (R22c section 5); finger MCP moment arms an1983's index values through valerocuevas1998, taken by side for the other fingers; thumb moment arms smutz1998; origins chosen (path length only). Hand H2e: the first dorsal interosseous at nishikawa2024's in vivo cross-section, 2.36 cm2. Hand H2f (derived, the lead's decision): the other interossei and the lumbricals at jacobson1992's cadaver values times that muscle's in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (PI 1.18, 1.02, 0.96; DI 2.11, 1.49, 1.43; lumbricals 0.173, 0.126, 0.126, 0.094 cm2); checked against the forearm set's in vivo-to-cadaver volume ratio, 1.93 summed, 1.29-3.45 by muscle (holzbaur2007vol over holzbaur2005, n 16), and the thenar group's, about 1.5 (yi2021thenar over mirakhorlo2016)."
+how = "PCSA and fibre lengths from jacobson1992 (through wang2014-lumbrical), valerocuevas2003 and mirakhorlo2016 (R22c section 5); finger MCP moment arms an1983's index values through valerocuevas1998, taken by side for the other fingers; thumb moment arms smutz1998; origins chosen (path length only). Hand H2e: the first dorsal interosseous at nishikawa2024's in vivo cross-section, 2.36 cm2. Hand H2f (derived, the lead's decision): the other interossei and the lumbricals at jacobson1992's cadaver values times that muscle's in vivo-to-cadaver ratio, 2.36 / 1.50 = 1.573 (PI 1.18, 1.02, 0.96; DI 2.11, 1.49, 1.43; lumbricals 0.173, 0.126, 0.126, 0.094 cm2); checked against the forearm set's in vivo-to-cadaver volume ratio, 1.93 summed, 1.29-3.45 by muscle (holzbaur2007vol over holzbaur2005, n 16), and the thenar group's, about 1.5 (yi2021thenar over mirakhorlo2016). Hand H2g (derived, n 1): the thenar muscles' origins and their lines across the CMC's axial rotation from mirakhorlo2016data's measured attachments (`measured`, mapped by tools/research/h2g/h2g_thenar_map.py), replacing the chosen origin_mm; FPB and the adductor as two heads each, valerocuevas2003's PCSA shared as mirakhorlo2016's heads (FPB 0.37 / 0.29, adductor 2.83 / 1.17 cm2) with the donor's head fibre lengths (49.6 / 23.0, 30.7 / 40.8 mm)."
 why = "The cadaver PCSA, not the atlas volumes (0.22-0.38 of cadaver mass). Peak force uses the model's specific tension (spec specific_tension), not R22c's 50.8 N/cm2."
 evidence = "several sources"
 
@@ -8889,6 +8889,13 @@ source = "jacobson1992"
 value = "dorsal interossei 1.50, 1.34, 0.95, 0.91; palmar 0.75, 0.65, 0.61; lumbricals 0.11, 0.08, 0.08, 0.06 cm2"
 subjects = "cadaver hands"
 method = "dissection"
+used = true
+
+[[parameter.candidates]]
+source = "mirakhorlo2016data"
+value = "thenar origins, insertions and lines; levers about the first metacarpal's long axis OP +5.58, APB +6.59, FPB superficial +11.10, deep +7.98, adductor oblique +3.41, transverse +5.52, FPL +3.01 mm (internal rotation positive; R28a)"
+subjects = "1 fresh-frozen right arm, F 87 y"
+method = "Optotrak digitising of attachments, landmarks and functional joint axes"
 used = true
 
 [[parameter.candidates]]

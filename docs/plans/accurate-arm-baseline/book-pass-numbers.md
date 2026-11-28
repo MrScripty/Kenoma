@@ -1727,6 +1727,18 @@ No chapter number moves: H1 is still the default. For the staged hand section:
 - **Glossary** (check `glossary/` first):
   - **power grip:** the whole hand closed round a handle, the thumb wrapped the other way.
 
+## From hand round H2g (`reports/hand-h2g.md`)
+
+No chapter number moves: H1 is still the default. For the staged hand section:
+
+- **"What the thumb still lacks"** (replace H2f's text):
+  - The short thumb muscles now run where one dissected hand shows them (one woman of 87, Mirakhorlo 2016), and every one of them turns the thumb's metacarpal towards the fingers, as anatomy books say. Before, four of them turned it the other way.
+  - The staged thumb still cannot pinch: pushed at its middle joint it holds 1 to 17 N, where people hold 26 to 105 N. Its base, not the long flexor, is what gives way.
+- **"Why a fingertip pushes sideways weakly in the model"** (update):
+  - Studies of index-finger sideways strength disagree by about two times. The two that hold the hand still, as the model does, average 27 N (75 people); the model gives 22 N, within their spread. A third study, where people hold the meter themselves, measures about 38 N.
+- **Glossary** (check `glossary/` first):
+  - **pinch gauge:** a small meter squeezed between the thumb and a finger; its flat jaws push back square to their faces.
+
 ## From joint round 19 (CT joint spaces corrected for their bias, passive muscle tension in the elbow's balance; `reports/joint-round19.md`)
 
 No chapter quotes a number this round moved: the defaults are unchanged. For the book pass:
