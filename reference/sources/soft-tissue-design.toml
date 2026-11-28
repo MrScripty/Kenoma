@@ -1,0 +1,111 @@
+# Sources registered by R25a (reports/r25a-soft-tissue-design.md, 2026-11-28): the
+# design of the filler, fat, skin and bursae in the 3-D tissue solver.
+#
+# One was found this round (neumann2019stiff, at record depth; the MULTIS
+# indentation paper read again this round is `neumann2023`, already registered). The others were read by R14e, R14h and R14f, which cited them under
+# these ids without registering them; R25a's design names them as validation
+# targets or model inputs, so they are registered here with the read depth those
+# reports recorded. Every DOI and bibliographic detail below was confirmed
+# against Crossref on 2026-11-28.
+
+[neumann2019stiff]
+citation = "Neumann EE, Owings TM, Erdemir A (2019). Regional variations of in vivo surface stiffness of soft tissue layers of musculoskeletal extremities. Journal of Biomechanics 95:109307."
+doi = "10.1016/j.jbiomech.2019.08.001"
+read = "registry"
+verified = "2026-11-28"
+licence = "Elsevier (closed)"
+licence_class = "closed"
+notes = "Registry record and a search summary only. The same MULTIS in vivo indentation data by site and demographics; the summary gives the posterior forearm as the stiffest site on average (3.89e-3 MPa/mm). A lead: the per-site means and spreads would be the published indentation targets (data-requests.md, R25a)."
+
+[obropta2020patent]
+citation = "Obropta EW Jr, Newman DJ (2020). Digital image correlation for measuring skin strain and deformation. US Patent 10,555,697 B2 (filed 2015-10-05, granted 2020-02-11), Massachusetts Institute of Technology."
+url = "https://patents.google.com/patent/US10555697B2"
+read = "abstract"
+verified = "2026-11-28"
+licence = "US patent (public)"
+licence_class = "open"
+notes = "Registered by R25a for R14h's reading (text through a summarising fetch, so partial; recorded here as abstract depth). Six subjects (23.2 +/- 2.8 y), 3D DIC over the elbow, 0-135 deg in 15 deg steps: principal Green strain extremes at 90 deg per subject (Table 3) -0.34 to -0.49 and +0.36 to +0.60; olecranon E1 about 0.5, E2 about 0.3 (subject A). A lead for the skin's strain-field target until the patent PDF or the MIT thesis is read in full (R14h section 7.2)."
+
+[maiti2016]
+citation = "Maiti R, Gerhardt L-C, Lee ZS, Byers RA, Woods D, Sanz-Herrera JA, Franklin SE, Lewis R, Matcher SJ, Carré MJ (2016). In vivo measurement of skin surface strain and sub-surface layer deformation induced by natural tissue stretching. Journal of the Mechanical Behavior of Biomedical Materials 62:556-569."
+doi = "10.1016/j.jmbbm.2016.05.035"
+url = "https://eprints.whiterose.ac.uk/101138"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (White Rose repository copy)"
+licence_class = "open"
+notes = "Registered by R25a for R14h's reading (full). One man, 38 y; 3D DIC with OCT on the volar forearm, elbow 90 to 180 deg: E1 26.1 +/- 2.3 %, Eyy 23.3 +/- 2.2 %, Exx -5.6 +/- 1.0 %, Exy 7.6 +/- 1.7 % (Table 3); epidermis 108 +/- 14 um at 90 deg, 90 +/- 12 um extended. The skin's volar-forearm strain target (n = 1)."
+
+[khatyr2004]
+citation = "Khatyr F, Imberdis C, Vescovo P, Varchon D, Lagarde J-M (2004). Model of the viscoelastic behaviour of skin in vivo and study of anisotropy. Skin Research and Technology 10(2):96-103."
+doi = "10.1111/j.1600-0846.2004.00057.x"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Wiley (closed)"
+licence_class = "closed"
+notes = "Registered by R25a for R14h's reading (abstract). 63 people of various ages; in vivo uniaxial extensometer in four directions on the forearm with orthotropic FE inversion: E1 657 kPa near the limb axis, E2 130 kPa across, G12 132 kPa; main direction 5.3 +/- 5.8 deg from the axis; a four-parameter viscoelastic model. The source of R14h's derived skin fibre constants (k1 = (E1 - E2)/4); an abstract input, on the gap list until the full text is read."
+
+[niannaidh2012b]
+citation = "Ní Annaidh A, Bruyère K, Destrade M, Gilchrist MD, Maurini C, Otténio M, Saccomandi G (2012). Automated estimation of collagen fibre dispersion in the dermis and its contribution to the anisotropic behaviour of skin. Annals of Biomedical Engineering 40(8):1666-1678."
+doi = "10.1007/s10439-012-0542-3"
+url = "https://arxiv.org/abs/1203.4733"
+read = "full"
+verified = "2026-11-28"
+licence = "arXiv author copy"
+licence_class = "closed"
+notes = "Registered by R25a for R14h's reading (full, arXiv copy). Back skin of two donors (81 F, 89 M): GOH fit mu 0.2014 MPa, k1 243.6 (x mu), k2 0.1327; dispersion kappa 0.1404 +/- 0.0028 (12 samples, 0.10-0.17). The printed Abaqus k1 (24.53 MPa) is half of k1 x mu (49.06): check the published version. Kappa is the skin model's dispersion input."
+
+[johnswright1962]
+citation = "Johns RJ, Wright V (1962). Relative importance of various tissues in joint stiffness. Journal of Applied Physiology 17(5):824-828."
+doi = "10.1152/jappl.1962.17.5.824"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Registered by R25a for R14h's reading (abstract via a search record). Cat wrist dissection: skin 2 %, capsule 47 %, muscle 41 %, tendon 10 % of the mid-range passive torque. A lead for the bound that skin adds little to the elbow's passive moment (R14h T8)."
+
+[canoso1983]
+citation = "Canoso JJ, Stack MT, Brandt KD (1983). Hyaluronic acid content of deep and subcutaneous bursae of man. Annals of the Rheumatic Diseases 42(2):171-175."
+doi = "10.1136/ard.42.2.171"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1001094/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "free on PMC (scan)"
+licence_class = "closed"
+notes = "Registered by R25a for R14e's reading (abstract). Cadaveric olecranon bursae held no free fluid; 53 nmol hexosamine (about 21 ug hyaluronan, R14e's arithmetic); the olecranon bursa has three times the retrocalcaneal bursa's surface. Bounds the healthy bursa gap (R14e section 2)."
+
+[draghi2007us]
+citation = "Draghi F, Danesino GM, de Gautard R, Bianchi S (2007). Ultrasound of the elbow: examination techniques and US appearance of the normal and pathologic joint. Journal of Ultrasound 10(2):76-84."
+doi = "10.1016/j.jus.2007.04.005"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3478702/"
+read = "full"
+verified = "2026-11-28"
+licence = "Elsevier Masson Italy; free on PMC"
+licence_class = "closed"
+notes = "Registered by R25a for R14e's reading (full, through a page-summary tool). Normal olecranon and bicipitoradial bursae are not visible on ultrasound: the healthy bursa gap is below the probe's resolution."
+
+[matsuki2020]
+citation = "Matsuki K, Sugaya H, Takahashi N, Tokai M, Ueda Y, Hoshika S, Hamada H, Banks SA (2020). Three-dimensional measurement of proximal radioulnar space during active forearm pronation. Journal of Biomechanics 113:110120."
+doi = "10.1016/j.jbiomech.2020.110120"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Elsevier (closed)"
+licence_class = "closed"
+notes = "Registered by R25a for R14e's reading (abstract). Living subjects, active pronation: the proximal radioulnar space at the tuberosity falls to 4.6 +/- 1.3 mm at 90 deg of radial rotation. The bicipitoradial bursa's clearance target; the curve needs the full text."
+
+[rausch2020press]
+citation = "Rausch V, Kahmann SL, Baltschun C, Staat M, Müller LP, Wegmann K (2020). Pressure distribution to the distal biceps tendon at the radial tuberosity: a biomechanical study. Journal of Hand Surgery (Am) 45(8):776.e1-776.e9."
+doi = "10.1016/j.jhsa.2020.01.006"
+read = "abstract"
+verified = "2026-11-28"
+licence = "Elsevier (closed)"
+licence_class = "closed"
+notes = "Registered by R25a for R14e's reading (abstract). Cadaver, passive: pressure on the distal biceps tendon at the tuberosity peaks at about 23.3 +/- 53.5 kPa at 60 deg pronation and 90 deg flexion. An order-of-magnitude mark only (SD larger than the mean)."
+
+[pettenuzzo2025]
+citation = "Pettenuzzo S, Berardo A, Belluzzi E, Pozzuoli A, Ruggieri P, Carniel EL, Fontanella CG (2025). Mechanical insights into fat pads: a comparative study of infrapatellar and suprapatellar fat pads in osteoarthritis. Connective Tissue Research 66(4):272-283."
+doi = "10.1080/03008207.2025.2502591"
+read = "abstract"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (Crossref licence record, 2026-11-28; R14f had it as closed)"
+licence_class = "open"
+notes = "Registered by R25a for R14f's reading (abstract). Osteoarthritic knee fat pads from knee replacement: unconfined compression, final compressive modulus 84.4 kPa (infrapatellar) and 35.5 kPa (suprapatellar); equilibrium relative stiffness 0.13 and 0.11. The only fat-pad analogue for the elbow's pads (no elbow pad has been tested). Open access per Crossref, but the publisher's page refused automated fetches and Europe PMC has no full text: open by hand."
