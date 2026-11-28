@@ -340,6 +340,13 @@ Index abduction now passes on the like-for-like target.
 
 **Load:** the machine was shared with several other lanes' runs at 45 W, so no wall time is reported.
 
+**After merging the working branch at `969ffc55`** (joint round 19: the relaxed elbow, CT joint spaces; no hand or model-file change):
+- the ledger and book-pass conflicts were append-only, and both sides were kept;
+- `hand_h2` was re-run: 11 passed and 1 failed (T-F2), the same numbers;
+- `hand_h2_grip` was re-run: 6 passed and 1 failed (the pinches, 0.27 / 0.47 / 0.00 kg);
+- `arm_builder --check`: ok; `sources.py check`: 2,238 ok;
+- the workspace, clippy, the book and labcheck were not re-run after the merge. The merged files are joint round 19's, checked there.
+
 ## Sources
 
 No new registry entries. **Registry ids used:**
