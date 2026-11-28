@@ -1,0 +1,9 @@
+muscle,abbreviation,kind,origin_mc3_x,origin_mc3_y,origin_mc3_z,proximal_mc1_x,proximal_mc1_y,proximal_mc1_z,distal_mc1_x,distal_mc1_y,distal_mc1_z,rotation_mm,cmc_flexion_mm,cmc_abduction_mm
+opponens_pollicis,OPP,metacarpal,0.1288,-0.0659,0.563,-0.2765,-0.238,0.5351,0.1267,0.4998,0.1705,5.58,3.32,6.54
+abductor_pollicis_brevis,AbPB,phalanx,0.0751,0.0501,0.5493,-0.3585,-0.1336,0.6172,0.2086,1.0,0.193,6.59,7.76,5.05
+flexor_pollicis_brevis_superficial,FPBs,phalanx,0.0209,0.2439,0.5026,-0.4756,0.0659,0.7137,0.1684,1.0,0.369,11.1,14.63,2.35
+flexor_pollicis_brevis_deep,FPBd,phalanx,0.0461,0.0554,0.4166,-0.4767,-0.0872,0.512,0.0293,1.0,0.4209,7.98,7.77,-0.12
+adductor_pollicis_oblique,AdPo,phalanx,0.0089,0.1042,0.3914,-0.5388,-0.042,0.5361,-0.2047,1.0,0.3612,3.41,7.94,-4.71
+adductor_pollicis_transverse,AdPt,phalanx,-0.0566,0.437,0.3123,-0.7114,0.3126,0.6882,-0.2474,1.0,0.3927,5.52,16.03,-9.45
+flexor_pollicis_longus,FPL,tendon,,,,-0.2366,-0.2664,0.4297,-0.1035,0.7761,0.489,3.01,2.12,4.95
+abductor_pollicis_longus,AbPL,tendon,,,,-0.231,-0.6106,-0.2682,0.103,0.1587,0.0655,-0.62,-17.16,5.67

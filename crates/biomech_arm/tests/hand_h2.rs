@@ -434,22 +434,32 @@ fn moment_arms_by_excursion_lie_within_the_measured_spread() -> TestResult {
         ("extensor_pollicis_longus", -8.07, 2.58, -9.5, 7.13),
         ("extensor_pollicis_brevis", -13.0, 2.47, 3.2, 6.69),
         ("abductor_pollicis_longus", -7.17, 3.44, 10.5, 3.26),
-        ("adductor_pollicis", 32.0, 10.56, -18.8, 15.42),
+        // Hand H2g: each head of the adductor and of FPB against the whole
+        // muscle's (smutz1998 did not part them).
+        ("adductor_pollicis_oblique", 32.0, 10.56, -18.8, 15.42),
+        ("adductor_pollicis_transverse", 32.0, 10.56, -18.8, 15.42),
         ("opponens_pollicis", 12.9, 3.87, 4.8, 4.99),
         ("abductor_pollicis_brevis", 3.93, 3.10, 16.5, 6.93),
-        ("flexor_pollicis_brevis", 13.5, 7.56, 10.5, 6.83),
+        ("flexor_pollicis_brevis_superficial", 13.5, 7.56, 10.5, 6.83),
+        ("flexor_pollicis_brevis_deep", 13.5, 7.56, 10.5, 6.83),
     ] {
         let q = arm.reference_pose();
         let fe = excursion(&arm, muscle, "thumb_cmc_flexion", &q)? * 1e3;
         let aa = excursion(&arm, muscle, "thumb_cmc_abduction", &q)? * 1e3;
-        // Hand H2f: reported, not tested: the lever about the CMC's axial
-        // rotation (internal rotation positive) that the path's geometry
-        // gives; no measured one was found (smutz1998 measured FE and AA
-        // only; hand-h2f.md section 3).
+        // The lever about the CMC's axial rotation (internal rotation
+        // positive), in the atlas posture; since hand H2g the thenar heads'
+        // and FPL's are tested against mirakhorlo2016data at the CMC's zero
+        // (`the_thenar_muscles_and_fpl_pronate_the_first_metacarpal_as_measured`).
         let rotation = excursion(&arm, muscle, "thumb_cmc_rotation", &q)? * 1e3;
-        println!("{muscle} at the CMC: flexion {fe:.2} mm (smutz1998 {flexion} ± {flexion_sd}), abduction {aa:.2} mm ({abduction} ± {abduction_sd}); axial rotation {rotation:+.2} mm (from the path's geometry; none measured)");
+        println!("{muscle} at the CMC: flexion {fe:.2} mm (smutz1998 {flexion} ± {flexion_sd}), abduction {aa:.2} mm ({abduction} ± {abduction_sd}); axial rotation {rotation:+.2} mm");
         assert!((fe - flexion).abs() <= 2.0 * flexion_sd);
         assert!((aa - abduction).abs() <= 2.0 * abduction_sd);
+        // Hand H2g: and with smutz1998's signs (R28a's 14 of 14 for the
+        // measured lines).
+        assert!(
+            fe * flexion > 0.0 && aa * abduction > 0.0,
+            "{muscle}'s signs"
+        );
     }
     Ok(())
 }
@@ -1139,6 +1149,56 @@ fn the_thumb_cmc_turns_internally_with_flexion_and_abduction_as_measured() -> Te
         );
         if !(low..=high).contains(&per_unit) {
             misses.push(format!("{coordinate} carries {per_unit:.3}"));
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// Hand H2g (R28a section 1.2; the lead's decision): every thenar head and
+/// FPL turns the first metacarpal internally (pronates it) about its long
+/// axis, with the lever its measured line gives. `mirakhorlo2016data` (one
+/// fresh-frozen right arm, F 87 y, Optotrak; derived, n 1): the line from
+/// the centroid of the printed origins to that of the printed insertions
+/// (FPL: its two via points either side of the CMC), about the first
+/// metacarpal's base-to-head axis, internal rotation positive. The model
+/// lays the same line across its axial rotation at the CMC's zero
+/// (`MeasuredLineSpec` in the builder), on bones of its own length. Each
+/// lever lies within the spread over the donor's printed origin–insertion
+/// pairs (R28a), and at least within 1 mm (judgement: one donor, attachment
+/// footprints several millimetres across, `havelkova2020data`) of the
+/// centroid line's value.
+#[test]
+fn the_thenar_muscles_and_fpl_pronate_the_first_metacarpal_as_measured() -> TestResult {
+    let arm = hand_arm()?;
+    let zero = posed(
+        &arm,
+        &[
+            ("thumb_cmc_flexion", 0.0),
+            ("thumb_cmc_abduction", 0.0),
+            ("thumb_cmc_rotation", 0.0),
+        ],
+    )?;
+    let atlas_posture = arm.reference_pose();
+    let mut misses = Vec::new();
+    // (muscle, the centroid line's lever, the pairs' spread), mm.
+    for (muscle, measured, low, high) in [
+        ("opponens_pollicis", 5.58, 4.2_f64, 6.5_f64),
+        ("abductor_pollicis_brevis", 6.59, 4.7, 8.6),
+        ("flexor_pollicis_brevis_superficial", 11.10, 11.10, 11.10),
+        ("flexor_pollicis_brevis_deep", 7.98, 7.98, 7.98),
+        ("adductor_pollicis_oblique", 3.41, 2.7, 4.1),
+        ("adductor_pollicis_transverse", 5.52, 4.1, 6.8),
+        ("flexor_pollicis_longus", 3.01, 3.01, 3.01),
+    ] {
+        let model = excursion(&arm, muscle, "thumb_cmc_rotation", &zero)? * 1e3;
+        let atlas = excursion(&arm, muscle, "thumb_cmc_rotation", &atlas_posture)? * 1e3;
+        let (low, high) = (low.min(measured - 1.0), high.max(measured + 1.0));
+        println!(
+            "{muscle}: axial lever {model:+.2} mm at the CMC's zero, {atlas:+.2} mm in the atlas posture (mirakhorlo2016data {measured:+.2}; tested {low:+.2} to {high:+.2})"
+        );
+        if !(low..=high).contains(&model) {
+            misses.push(format!("{muscle} {model:+.2} mm"));
         }
     }
     assert!(misses.is_empty(), "{}", misses.join("; "));
