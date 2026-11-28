@@ -30,7 +30,7 @@
 //! (brachialis on the humerus) is then one point, which overstates the
 //! bending near it (R18f section 4.3).
 
-use biomech::bone::beam::{BeamSettings, StationStrain};
+use biomech::bone::beam::{BeamSettings, SectionLoad, StationStrain};
 use biomech::bone::frame::{ForearmFrame, Joining, PronationHold};
 use biomech::bone::loads::{
     muscle_point_loads, Accelerations, BoneSegment, SegmentLinks, SegmentState,
@@ -111,11 +111,13 @@ pub const RADIUS_WALL_PROFILE: [(f64, f64); 6] = [
     (0.75, 0.898),
 ];
 
-/// How the forearm's twist is found for the hand-position error.
+/// How the forearm carries a torque about its axis: for the twist in the
+/// hand-position error and, since bone round 4, for the strains.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ForearmTorsion {
     /// The ulna and radius as two tubes in parallel, `T / (G Σ J)` at each
-    /// station (bone rounds 1–2).
+    /// station, each bone's share of the torque in proportion to its
+    /// torsion constant (bone rounds 1–2).
     Tubes,
     /// The two bones as a joined frame (`biomech::bone::frame`, bone round
     /// 2; built into the budget in bone round 3): ulna clamped at the elbow,
@@ -123,7 +125,10 @@ pub enum ForearmTorsion {
     /// as springs (N/m), and pronation held where the model's pronation
     /// joint is (its centre, at the radial head). Each station's torque is
     /// applied to the bone that carries it (the hand's to the radius), and
-    /// the hand turns with the radius.
+    /// the hand turns with the radius. Since bone round 4 each bone's
+    /// strain takes what the frame puts in it: its own torsion, and the
+    /// bending, stretch and shear with which the pivots make the two bones
+    /// share the torque, in place of the tubes' shares.
     Frame { druj: f64, membrane: f64 },
 }
 
@@ -167,9 +172,9 @@ pub struct BoneAssumptions {
     /// Shell round the trabecular ends (R18f judgement, 1 mm, 0.5–2).
     pub end_wall: f64,
     pub beam: BeamSettings,
-    /// How the forearm twists for the hand error: the joined frame since
-    /// bone round 3 ([`ForearmTorsion::Frame`]); the strains still share
-    /// the torque as parallel tubes.
+    /// How the forearm carries a torque: the joined frame
+    /// ([`ForearmTorsion::Frame`]), for the hand's twist since bone round 3
+    /// and for the strains since bone round 4.
     pub forearm_torsion: ForearmTorsion,
 }
 
@@ -516,17 +521,20 @@ impl ArmBones {
         })
     }
 
-    /// The twist about the forearm's axis at each station (rad) in the
-    /// joined frame, for `state`'s carried torques: each carrier's torque
-    /// increment between stations is applied as a moment about the axis to
-    /// the node of its bone at the station's distal side (the links beyond,
-    /// the hand, are carried by the radius). The twist the hand follows is
-    /// the ulna's up to the radius's first node and the radius's from there.
-    fn frame_twist(
+    /// The joined frame's answer to `state`'s carried torques: each
+    /// carrier's torque increment between stations is applied as a moment
+    /// about the axis to the node of its bone at the station's distal side
+    /// (the links beyond, the hand, are carried by the radius). Returns the
+    /// twist about the forearm's axis at each station (rad), the ulna's up
+    /// to the radius's first node and the radius's from there, which the
+    /// hand follows; and at each station what each bone carries of the
+    /// torque (`[station][member]`, `None` where the plane misses the bone),
+    /// for the strains (bone round 4).
+    pub fn frame_response(
         &self,
         frame: &ForearmFrame,
         state: &SegmentState,
-    ) -> Result<Vec<f64>, BoneStrainError> {
+    ) -> Result<FrameAnswer, BoneStrainError> {
         let count = state.carried_torques.len();
         let nodes = [frame.stations(0), frame.stations(1)];
         let nearest = |bone: usize, station: usize| -> usize {
@@ -554,14 +562,23 @@ impl ArmBones {
                 moments[bone][nearest(bone, at)] += here - next;
             }
         }
-        let turns = frame.turns(&moments)?;
+        let response = frame.respond(&moments)?;
         let radius_start = nodes[1].first().copied().unwrap_or(0);
-        Ok((0..count)
+        let twist = (0..count)
             .map(|station| {
                 let bone = usize::from(station >= radius_start);
-                turns[bone][nearest(bone, station)]
+                response.turns[bone][nearest(bone, station)]
             })
-            .collect())
+            .collect();
+        let mut own = vec![vec![None; 2]; count];
+        for (bone, loads) in response.loads.iter().enumerate() {
+            for (&station, load) in nodes[bone].iter().zip(loads) {
+                if let Some(slot) = own.get_mut(station) {
+                    slot[bone] = Some(*load);
+                }
+            }
+        }
+        Ok(FrameAnswer { twist, own })
     }
 
     /// The bones in the state `(q, q̇, q̈)` of `arm` with muscle tensions
@@ -586,9 +603,11 @@ impl ArmBones {
             self.forearm
                 .analyse(&motion, &gravity, &loads, settings, Some(self.hand))?;
         if let Some(frame) = &self.forearm_frame {
-            let twist = self.frame_twist(frame, &forearm)?;
+            let answer = self.frame_response(frame, &forearm)?;
             self.forearm
-                .redeflect(&motion, &mut forearm, self.hand, &twist)?;
+                .strain_as_joined(&mut forearm, &answer.own, settings)?;
+            self.forearm
+                .redeflect(&motion, &mut forearm, self.hand, &answer.twist)?;
         }
         let hand_error = humerus.world_displacement + forearm.world_displacement;
         Ok(BoneFrame {
@@ -599,6 +618,16 @@ impl ArmBones {
             hand_error,
         })
     }
+}
+
+/// The joined frame's answer for one state ([`ArmBones::frame_response`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct FrameAnswer {
+    /// The twist the hand follows at each station, rad.
+    pub twist: Vec<f64>,
+    /// What each bone carries at each station, `[station][member]`
+    /// ([`biomech::bone::frame::FrameResponse::loads`]).
+    pub own: Vec<Vec<Option<SectionLoad>>>,
 }
 
 /// A segment's largest strains over the shaft.
@@ -880,7 +909,7 @@ impl BoneRange {
         let _ = writeln!(
             out,
             "Bone strain and hand-position error budget (rigid bones; beam post-processor, bone \
-             rounds 1-3), {names}:"
+             rounds 1-4), {names}:"
         );
         let _ = writeln!(
             out,
@@ -923,7 +952,7 @@ impl BoneRange {
         let _ = writeln!(
             out,
             "  rotation across the humerus / forearm, peak: {} ° / {} °; forearm twist (the bones \
-             joined as a frame, pronation held at its joint; bone round 3) {} °",
+             joined as a frame, pronation held at its joint; bone rounds 3-4) {} °",
             row(&|p| p.humerus_rotation.0, 180.0 / std::f64::consts::PI, 2),
             row(&|p| p.forearm_rotation.0, 180.0 / std::f64::consts::PI, 2),
             row(&|p| p.forearm_twist.0, 180.0 / std::f64::consts::PI, 2),
@@ -934,16 +963,16 @@ impl BoneRange {
     /// The budget as it is written into a recording's header.
     pub fn record(&self) -> RecordedBoneBudget {
         RecordedBoneBudget {
-            method: "Bone rounds 1-3 (docs/plans/accurate-arm-baseline/reports/bone-round2.md, \
-                     round-bone3-grasp4-labs.md): bones rigid in the run; afterwards, \
+            method: "Bone rounds 1-4 (docs/plans/accurate-arm-baseline/reports/bone-round2.md, \
+                     round-bone3-grasp4-labs.md, bone-round4.md): bones rigid in the run; afterwards, \
                      Euler-Bernoulli beam strain in the humerus, ulna and radius from the \
                      section loads of each state (the recorded pulls applied along the line \
                      muscles), and the displacement of the landmark `grip` from where rigid \
                      bones put it. Walls measured on the MULTIS CT (nine donors; soft and \
-                     stiff the thinnest and thickest). The hand's twist comes from the \
-                     forearm as a joined frame (biomech::bone::frame: pivots, DRUJ, membrane, \
-                     pronation held at its joint); the strains share the torque as parallel \
-                     tubes."
+                     stiff the thinnest and thickest). The forearm carries its torque as a \
+                     joined frame (biomech::bone::frame: pivots, DRUJ, membrane, pronation \
+                     held at its joint): the hand's twist and each forearm bone's share of \
+                     the torque, with the bending the pivots add, come from it."
                 .into(),
             times: self.times.clone(),
             sets: self

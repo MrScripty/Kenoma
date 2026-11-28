@@ -33,4 +33,5 @@ pub mod sheath_friction;
 pub mod spatial;
 pub mod task;
 pub mod tissue;
+pub mod vessel;
 pub mod wrap;
