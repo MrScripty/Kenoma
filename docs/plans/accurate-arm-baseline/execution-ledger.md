@@ -2842,3 +2842,27 @@ Report: `reports/neurovascular-volume-2.md`. Base `37d56cb8` (round 1 merged), m
 - **Default:** `veins=channels` (one way, the bone-frame room); `veins=two-way` staged.
 - **Checks:** workspace tests NOT RUN (wind-down); generator checks, book build and labcheck not run (no generator, book or lab input changed). Clippy clean (biomech, biomech_arm); `sources.py check` 2,227 ok; `biomech_arm` lib 71/71; `nerves` 13/14 (the `mihata2025` assertion fails).
 - **Book items:** `book-pass-numbers.md`, "From vessels round 5 and nerves round 4". Roadmap rows and step 10.
+
+## 2026-11-28 — Research lane R35a: elbow-flexor load sharing (measurements, models, the curl's split)
+
+Report: `reports/r35a-flexor-sharing.md`. Branch `worktree-agent-aaf16941f7372ca37` from `feature/accurate-arm-baseline` at `85b3c537`. Research only (low-resource mode): no cargo, tests or simulations.
+
+- **The curl's sharing (read from the code):** activations come from the line model's least-squared-activation sharing (`share_load`). The flexors' activation ratios are therefore the line model's capacity ratios, and they are unique. P20's 22–40 N spread in the long head is in the force the bodies deliver for nearly the same activations. End-of-hold ratios (tissue round 20): brachialis/long head 2.15, brachioradialis/long head 1.47.
+- **Measured (like for like, one study):** `naito1998` (9 subjects, fine-wire EMG, elbow 90°, external moment 0–7.2 N·m, supine and prone).
+  - Supine at 7.2 N·m: BL 41, BS 24, BA 35, BR 11 %Max. BA/BL 0.85 (window 0.30–1.20); BR/BL 0.27 (window 0.04–0.58).
+  - Prone: biceps nearly silent.
+  - Elastography (`grinspan2023`, 13 men, supinated, 90°) disagrees with the EMG about brachioradialis and about the order of recruitment. It is kept as a separate test family.
+- **Models:** no sharing rule has been validated against elbow-flexor EMG (`buchanan1996`; `vanwijk2011` flexor R² 0.0009–0.30; `gastaldi2021` computed muscle control up to +0.23 at 4 kg). No model reports how contact changes the biceps–brachialis shares.
+- **Indeterminacy:** in vivo the split varies between people and repeats within a person. The model's run-to-run spread is numerical in kind (judgement). Derived: with the curl's capacities, no unweighted Σaᵖ cost can bring BR/BL below 1.
+- **Interface:** no measurement of biceps–brachialis slip or shear exists (R14i stands). Transverse loading costs a muscle at most about 15 % of its force (`siebert2018`, `siebert2014`, `siebert2016`). The model's biceps lost 72 % of its pull under a 90.5 N press (tissue round 18, volume report).
+- **Proposed tests (not built):**
+  - T1: activation ratios in `naito1998`'s posture;
+  - T2: activation of each muscle in the same posture;
+  - T3: elastography profile (`grinspan2023`);
+  - T4: determinacy over the P20 band;
+  - T5: transverse-press analogue (`siebert2018`).
+
+  Ranked plan in the report, section 5.
+- **Registry:** 26 sources in `reference/sources/r35a.toml`.
+- **Data requests:** `data-requests.md` section 1.R35a, section 2 (Bouillard 2012), section 4 (Delft data set), section 5 (new study).
+- **Checks:** `sources.py check` and `mdbook build book` run. Not run: full book build (`book/build.sh`), labcheck, workspace tests.
