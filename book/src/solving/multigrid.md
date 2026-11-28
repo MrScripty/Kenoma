@@ -42,7 +42,7 @@ One **V-cycle** smooths on the finest level, restricts what is left of the resid
 
 ## Coarse levels without a coarse grid
 
-The simulator's bodies are embedded in a regular lattice of bricks ([A muscle from its surface](../tissue/bodies-from-surfaces.md)), so it would be natural to make each coarse brick out of 2 × 2 × 2 fine ones. The simulator does not. Its multigrid finds its coarse levels from the matrix alone, by **smoothed aggregation** ([Vaněk, Mandel and Brezina 1996](../appendix/sources.md#vanek-mandel-brezina-1996)):
+The simulator's bodies are embedded in a regular lattice of bricks ([A muscle from its surface](../tissue/bodies-from-surfaces.md)), so it would be natural to make each coarse brick out of 2 × 2 × 2 fine ones. The simulator does not. Its multigrid finds its coarse levels from the matrix alone, which makes it an **algebraic multigrid**; one built from coarser bricks would be a **geometric multigrid**. Its way of doing so is **smoothed aggregation** ([Vaněk, Mandel and Brezina 1996](../appendix/sources.md#vanek-mandel-brezina-1996)):
 
 - **Aggregates.** Corners joined by entries of the matrix are gathered into small groups. On a regular lattice the groups come out close to boxes of 3 × 3 × 3 corners. Each group becomes one corner of the next level.
 - **What a coarse corner can do.** A group cannot move only as one point. A body that moves without bending, a rigid motion, stores no energy and so leaves no residual for a smoother to see. Each coarse corner is therefore given the six rigid motions of its group (three shifts and three turns), so that the coarse level can represent every rigid motion exactly.

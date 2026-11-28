@@ -214,6 +214,71 @@ The arm in this laboratory is the Arm26 model of the elbow ([Arm26](../appendix/
 
 **The movement.** The minimum-jerk target is supported for the path of the hand in free reaching ([Flash and Hogan 1985, abstract](../appendix/sources.md#flash-hogan-1985)). Using it for the elbow angle of an arm lifting a load is a convenience.
 
+## Research update: how living flexors share a held load
+
+*From research lane R35a (`r35a-flexor-sharing.md`) and solver round P20 (`p20-solver-band.md`), 28 November 2026. The model has not changed. The tests under "Planned" have not been built.*
+
+### What the model does now
+
+The arm's controller shares every load by the rule of this chapter: the least sum of squared activations. With fixed capacities that problem has a single lowest point, so **it gives one answer, and only one**. Each flexor is switched on in proportion to its capacity.
+
+In the arm of tissue, the muscle bodies take their activations from the same rule, worked on the line muscles that stand beside them. So the bodies cannot change the ratios between the flexors. At the end of the 2 kg tissue curl, holding at 110° with the forearm palm up, the activations were 0.312 for the long head of biceps, 0.268 for its short head, 0.670 for brachialis and 0.460 for brachioradialis (R35a, section 0, from the run of tissue round 19). Brachialis was at 2.15 times the long head, and brachioradialis at 1.47 times.
+
+### Measuring activation: EMG normalised to MVC
+
+A muscle's activity can be heard electrically. Each time its fibres are switched on they give off a small electrical signal, and recording it is **electromyography** (EMG). The raw size of the signal, in microvolts, depends on where the electrode sits, how much fat lies over the muscle and how big the muscle is. So the signal of one muscle cannot be compared with another's directly.
+
+The usual cure is to ask the person to pull as hard as they can, a **maximal voluntary contraction** (MVC), and to record each muscle's signal then. Every later signal is given as a percentage of that one, as **% MVC**. In plain words, 40 % MVC means "this muscle's electrical activity is 40 % of what it was when the person tried their hardest". That number can be set beside a model's activation, though not one for one: the electrical signal and the share of force-making machinery switched on are related, not identical (**judged**, as other modellers do).
+
+Brachialis lies under biceps, so an electrode on the skin over it mostly hears biceps. Recording it needs **fine-wire EMG**: thin wires passed through a needle into the muscle itself.
+
+### What research says
+
+**One study is like for like.** Only one study gives each flexor's EMG as a share of its maximum, with fine wires in brachialis, while people held graded loads ([Naito et al. 1998](../appendix/sources.md#naito1998); full text). It had 9 subjects: 6 men and 3 women, aged 22 to 34. The upper arm lay on a table with the shoulder flexed about 90°. A cord at the wrist applied a straightening torque of up to 7.2 N·m with the elbow at 30, 60 or 90°, the palm up or the palm down. At 90° with the palm up and 7.2 N·m, its fitted lines give these activities (as % of each muscle's maximum, **measured**):
+
+| | Biceps, long head | Biceps, short head | Brachialis | Brachioradialis | Brachialis / long head | Brachioradialis / long head |
+|---|---|---|---|---|---|---|
+| Palm up | 41.3 | 23.8 | 35.0 | 11.3 | **0.85** | **0.27** |
+| Palm down | 4.9 | 3.4 | 42.6 | 17.9 | 8.8 | 3.7 |
+
+The ratios are **derived**. In words: with the palm up, brachialis and the long head of biceps work about equally hard, and brachioradialis is nearly quiet. With the palm down, biceps is almost silent and brachialis and brachioradialis carry the hold. From the spread between subjects, R35a worked out ratio windows at 7.2 N·m with the palm up: 0.30 to 1.20 for brachialis over the long head, and 0.04 to 0.58 for brachioradialis over the long head (**derived**).
+
+**The model's split is off by about twice the window.** The curl's 2.15 and 1.47 lie well outside both windows. That comparison is not yet like for like. The curl holds at 110° with the shoulder in the atlas pose and a weight in the hand, while Naito's subjects held at 90° with the shoulder flexed and a cord at the wrist. So it is a statement of direction until the line model is run in Naito's posture.
+
+**A second method disagrees with the first.** Shear-wave elastography measures how fast a shear wave crosses a muscle, which rises with the muscle's force. In 13 men at 90° with the palm up, it found brachialis stiffening first and levelling off by about 14 % MVC, brachioradialis next, and biceps only above about 11 % MVC ([Grinspan et al. 2023](../appendix/sources.md#grinspan2023)). That ordering disagrees with Naito's EMG about brachioradialis and about who starts first. EMG measures the drive to a muscle and elastography a stand-in for its force, so the two are kept as separate tests and never averaged.
+
+**No published rule has been shown to reproduce these shares.**
+- Five least-cost rules were tested against elbow EMG, and none was adequate ([Buchanan & Shreeve 1996](../appendix/sources.md#buchanan1996), abstract).
+- A cost based on energy, in the Delft model of the shoulder and elbow, explained between 0.09 % (long head of biceps) and 30 % (brachioradialis) of the variation in measured flexor EMG ([van Wijk et al. 2011](../appendix/sources.md#vanwijk2011), a master's thesis).
+- Computed muscle control in OpenSim over-estimated biceps by up to 0.23 of full activation with 4 kg held, in one man ([Gastaldi et al. 2021](../appendix/sources.md#gastaldi2021)).
+
+This chapter's rule is the field's usual choice, and like the others it is unvalidated for the elbow's flexors.
+
+**No simple power of activation can fix it.** Replace the squares in the effort with any power $p$ greater than 1. The same steps as in "Two muscles, by hand" give $p\,a_i^{p-1} = \lambda\,k_i$, so
+
+$$ \frac{a_i}{a_j} = \left(\frac{k_i}{k_j}\right)^{1/(p-1)} $$
+
+In words: the muscle with the larger capacity is always the more active one, whatever the power. In the curl, brachioradialis has 1.47 times the long head's capacity. Powers of 2, 3, 4 and 10 give a ratio of 1.47, 1.21, 1.14 and 1.04, and the limit of very high powers gives 1. None comes near 0.04 to 0.58 (**derived**). A rule that passes would have to bring in something the capacities leave out. One measured candidate is the forearm's turning: a supinated hand holding a weight must resist a pronating moment, and biceps is a supinator.
+
+### What the three-dimensional bodies add
+
+The activations are unique, but the forces the bodies deliver for them are not. In solver round P20, repeated 2 kg curls differed only by a change of one part in 100,000 or one part in 1,000,000 in one setting of the solver. The activations between runs differed by at most 0.054. Yet the long head of biceps ended the hold pulling anywhere from **22 to 40 N**, and brachialis took up the difference (166 to 186 N). The joint moment was the same to within ±0.07 N·m. A ten times smaller change moved the split as far as the larger one did.
+
+In living arms the split differs between people, but within one person it repeats from trial to trial: elastography traces repeat with an intraclass correlation of 0.89 to 0.97, on a scale where 1 would mean identical every time ([Grinspan et al. 2023](../appendix/sources.md#grinspan2023)). Each run of the model is the same person, so R35a judged the spread to be numerical, not physical. The biceps lies on brachialis with contact that has no friction, under a sheet of fascia that also slides freely. Nothing but the bodies' own bindings resists one sliding along the other. So there is a direction in which the balance hardly changes, and tiny differences early in the move pick different end points.
+
+The same contact makes the bodies lose pull in a way muscle does not. In tissue round 18, pressed onto brachialis with 90.5 N, the long head of biceps lost **72 %** of its pull, from 108.5 to 30.8 N, and its lever shrank from 32.9 to 20.4 mm. Muscle pressed from the side loses far less. In 15 young men, a 108 N sling across the calf cut the calf muscles' force by 4.8 ± 7.0 % ([Siebert et al. 2018](../appendix/sources.md#siebert2018)), and in rat muscle such loads cost up to about 13 to 14 % ([Siebert et al. 2014](../appendix/sources.md#siebert2014); [Siebert et al. 2016](../appendix/sources.md#siebert2016); abstracts), so at most about 15 %. R35a judged that the loss in the model comes from the contact pushing the bodies' bindings and levers, not from the fibres.
+
+### Planned
+
+None of these tests is built. Each compares with a measurement and will not be loosened. The first three are expected to fail today.
+1. **Activation ratios in Naito's posture**, on the line model: brachialis, brachioradialis and the short head against the long head, palm up and palm down, at 2.4, 4.8 and 7.2 N·m, within the windows above.
+2. **Each muscle's activation** in the same posture, within Naito's mean ± SD. This also tests the model's strength.
+3. **The elastography profile** in Grinspan's posture. Under least squares every muscle's force rises in proportion to the moment, so the biceps would read 0.33 at 10 % MVC against a measured 0.05 ± 0.08.
+4. **Repeatability of the bodies' forces** over repeated curls. No within-person force spread has been measured, so its margin is a judgement to be set with the owner.
+5. **A side press against force loss**, compared with Siebert's sling. This is an analogue: a different muscle and a different load.
+
+Before trying any other sharing rule, R35a plans to check whether the held forearm's turning moment enters the sharing, and to give the biceps–brachialis plane the measured sliding law of [Interface laws](../interfaces/interface-laws.md) as a staged variant. Another rule would be adopted only if it lands inside every window without being fitted to it.
+
 ## What this model leaves out
 
 - **Other rules for sharing.** Least squared activation is one criterion among several. Thelen and co-authors point to [Crowninshield and Brand 1981](../appendix/sources.md#crowninshield1981) for the idea of settling redundancy with such a criterion, and for evidence from walking in favour of the sum of squared muscle stresses, a stress being a force divided by the muscle's cross-section ([Thelen et al. 2003, sections 2.2 and 4](../appendix/sources.md#thelen-cmc-2003)). The 1981 paper itself was not read for this book.
