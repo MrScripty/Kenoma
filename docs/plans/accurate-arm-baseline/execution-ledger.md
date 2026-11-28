@@ -3033,3 +3033,19 @@ Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktre
 - **Sources:** no missing ids; `shoap2024` raised to full (carpus rounds 3 and 4); partial reads registered as "abstract" with their sections in the notes, left as the convention; `featherstone-2008` listed. Credits cover every CC BY data set used; the MULTIS line names the shape models.
 - **Plain language:** dense paragraphs split in `equilibrium.md`, `real-elbow.md`, `carpus.md`, `thin-bending.md`, `whole-arm-1d.md`, every number and citation kept (diff-checked).
 - **Checks:** `sources.py check` 2,307 ok after the final merge; `mdbook build book` built; 0 broken links. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-28 — Book lane B1: "Bones from CT scans: one bone, many people"
+
+Writing lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a422b692c6fb8a4a0`, fast-forwarded from `main` to `feature/accurate-arm-baseline`. Report: `reports/book-b1-bone-shapes.md`. No helper.
+
+- **New chapter** `book/src/arm/bone-shapes.md`, after `arm/shape-variation.md`, from own-mesh stages 1 and 2 (with R24b).
+  - Why the atlas bones are to be replaced; MULTIS (9 donors, 4 F, 5 M, 39–65 y; CC BY 4.0, Cleveland Clinic Foundation), with a credit box.
+  - Seeded-watershed segmentation, meshing and the handle problem.
+  - The genus-0 template fit: two passes, surface distance, folds.
+  - Generalised Procrustes (form and shape) and PCA, with two worked examples on invented numbers.
+  - The leave-one-out mode rule; the mean bone against the donors and the atlas (4.4–4.7 % shorter); the styloid and notch arc blunted.
+  - Stage 3 as planned, not done; sex weighting and size named only as pending.
+- **Also:** `SUMMARY.md`; `shape-variation.md`'s Next line; `limits.md` (four imaging comparisons); 28 glossary terms in `arm.md`, with mean shape and shape mode widened to bones; Hounsfield unit in `joints.md`; `book-pass-numbers.md` "From B1".
+- **Proposed labs** (report section 4, not built): a shape-mode slider, a Procrustes-average toy, a two-number PCA, the modes-kept rule, and Euler handles.
+- **No number re-measured.** Every number is from a merged report, except the worked examples' arithmetic.
+- **Checks:** `sources.py check` and `render` ok; `mdbook build book` built, every link in the new chapter resolves. The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
