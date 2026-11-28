@@ -39,6 +39,7 @@ const FIT_JR16: &str = include_str!("../../../tools/research/jr16/out_joint_fit_
 const SEATING_OUT: &str = include_str!("../../../tools/research/jr16/out_write_seating.txt");
 const DRUJ: &str = include_str!("../../../tools/research/jr16/out_druj_rotation.txt");
 const STOP: &str = include_str!("../../../tools/research/jr16/out_olecranon_stop.txt");
+const STOP_JR17: &str = include_str!("../../../tools/research/jr17/out_olecranon_contact.txt");
 const STYLOID: &str = include_str!("../../../tools/research/jr16/out_styloid_axes.txt");
 const SEATING: &str = include_str!("../../../models/atlas/bodyparts3d/carpus_seating_jr15.json");
 const ATLAS_RADIUS: &str =
@@ -525,16 +526,24 @@ fn the_chapter_quotes_the_fit_and_the_built_model() -> TestResult {
     let least = numbers(line_starting(DRUJ, "least space over the range")?)[0];
     quote("DRUJ overlap", format!("up to {} mm", fixed(-least, 2)));
 
-    // Where the olecranon meets the humerus.
-    let (drawn, extended) = STOP
+    // Where the extended olecranon meets the humerus: joint round 17's
+    // finer sampling of the built bones, which joint round 16's coarser table
+    // agrees with to half a degree.
+    let meets = numbers(
+        STOP_JR17
+            .split_once("bone meets bone at")
+            .ok_or("no meeting angle")?
+            .1,
+    )[0];
+    let (_, extended) = STOP
         .split_once("olecranon extended 3.56")
         .ok_or("no extended table")?;
+    assert!((crossing(extended)? - meets).abs() < 0.5);
     quote(
         "extension stop",
         format!(
-            "meets the humerus {}° beyond straight ({}° as the atlas draws it)",
-            fixed(-crossing(extended)?, 1),
-            fixed(-crossing(drawn)?, 1)
+            "bone meets bone when the elbow straightens {}° beyond straight",
+            fixed(-meets, 2)
         ),
     );
 
