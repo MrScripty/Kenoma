@@ -1,8 +1,10 @@
 /-
-Muscle paths: length, moment arms and wrapping around a circle.
+Muscle paths: length, moment arms and wrapping around a circle, a cylinder,
+and the head of a bone joined to its neck.
 
-Rust sources: `crates/biomech/src/path.rs`, `crates/biomech/src/wrap.rs`, and
-the closed forms used by `crates/biomech/tests/path.rs`.
+Rust sources: `crates/biomech/src/path.rs`, `crates/biomech/src/wrap.rs`,
+`crates/biomech/src/wrap/head_neck.rs`, and the closed forms used by
+`crates/biomech/tests/path.rs`.
 -/
 import Mathlib
 
@@ -240,6 +242,131 @@ theorem capstan_factor (μ θ₁ θ₂ s : ℝ) (h : 0 ≤ μ * θ₁ * s) :
   · rw [← exp_add]
     congr 1
     ring
+
+/-! ## The head of a bone and its neck (`wrap/head_neck.rs`) -/
+
+/-- **A cord wrapped on a cylinder about the joint's own axis has the
+cylinder's radius for its moment arm, or less as it climbs.** Turn the far
+end of a path wrapped on a cylinder of radius `r` about the cylinder's axis
+by `θ`. Its distance from the axis and its height do not change, so the two
+tangents' shadows across the axis do not either, and the shadow of the part
+on the surface grows by `r θ`: the unrolled path (`cylinder_path_unrolls`)
+is `L(θ) = √((f + r θ)² + h²)`, with `f` the shadow's length at `θ = 0` and
+`h` the ends' height difference. Its rate of change, the moment arm about the
+axis, is `r (f + r θ) / L`: the radius times the cosine of the path's climb.
+It is never more than `r`, and it is exactly `r` when the two ends are level
+(`h = 0`). Rust items: `wrap::wrap` (`Obstacle::Cylinder`, and the neck of
+`Obstacle::HeadAndNeck`, `head_neck::HeadAndNeck::over_neck`). Chapter:
+"Leverage: moment arms and wrapping paths". -/
+theorem axis_cylinder_moment_arm {r f h θ : ℝ} (hr : 0 ≤ r) (hf : 0 < f + r * θ) :
+    HasDerivAt (fun τ => sqrt ((f + r * τ) ^ 2 + h ^ 2))
+        (r * (f + r * θ) / sqrt ((f + r * θ) ^ 2 + h ^ 2)) θ ∧
+      r * (f + r * θ) / sqrt ((f + r * θ) ^ 2 + h ^ 2) ≤ r ∧
+      (h = 0 → r * (f + r * θ) / sqrt ((f + r * θ) ^ 2 + h ^ 2) = r) := by
+  have hpos : 0 < (f + r * θ) ^ 2 + h ^ 2 := by positivity
+  have hsqrt : 0 < sqrt ((f + r * θ) ^ 2 + h ^ 2) := sqrt_pos.mpr hpos
+  refine ⟨?_, ?_, ?_⟩
+  · have hin : HasDerivAt (fun τ => (f + r * τ) ^ 2 + h ^ 2) (2 * (f + r * θ) * r) θ := by
+      have h1 : HasDerivAt (fun τ => f + r * τ) r θ := by
+        simpa using ((hasDerivAt_id θ).const_mul r).const_add f
+      simpa using (h1.pow 2).add_const (h ^ 2)
+    convert hin.sqrt hpos.ne' using 1
+    field_simp
+    ring
+  · rw [div_le_iff₀ hsqrt]
+    apply mul_le_mul_of_nonneg_left _ hr
+    rw [le_sqrt hf.le hpos.le]
+    nlinarith [sq_nonneg h]
+  · intro h0
+    rw [h0]
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+    rw [sqrt_sq hf.le]
+    field_simp
+
+/-- **The test that a straight piece keeps outside finds the piece's nearest
+point.** `HeadAndNeck::clear` takes the point of the piece `u + t d`,
+`t ∈ [lo, hi]`, at `t = clamp(⟨c − u, d⟩ / ‖d‖², lo, hi)` and compares its
+distance from `c` with the radius: from the sphere's centre over the whole
+piece (`[0, 1]`), and, for the cylinder, in the plane across the axis over
+the part of the piece beyond the crease (the shadow of a straight piece is a
+straight piece, so the same holds there with `c` on the axis). No point of
+the piece is nearer `c` than that one, so a piece that passes the test does
+not enter the sphere or the neck anywhere along it, not only at sampled
+points. Rust item: `wrap::head_neck::HeadAndNeck::clear`. Chapter:
+"Leverage: moment arms and wrapping paths". -/
+theorem clamped_projection_is_nearest {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (u d c : E) {lo hi t : ℝ} (hlh : lo ≤ hi)
+    (ht : t ∈ Set.Icc lo hi) :
+    ‖u + max lo (min (⟪c - u, d⟫_ℝ / ‖d‖ ^ 2) hi) • d - c‖ ≤ ‖u + t • d - c‖ := by
+  set t₀ := ⟪c - u, d⟫_ℝ / ‖d‖ ^ 2 with ht₀
+  set tc := max lo (min t₀ hi) with htc
+  have expand : ∀ s : ℝ,
+      ‖u + s • d - c‖ ^ 2 = ‖u - c‖ ^ 2 + 2 * s * ⟪u - c, d⟫_ℝ + s ^ 2 * ‖d‖ ^ 2 := by
+    intro s
+    have : u + s • d - c = (u - c) + s • d := by abel
+    rw [this, norm_add_sq_real, real_inner_smul_right, norm_smul, mul_pow, Real.norm_eq_abs,
+      sq_abs]
+    ring
+  apply (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp
+  rw [expand, expand]
+  by_cases hd : d = 0
+  · simp [hd]
+  have hq : 0 < ‖d‖ ^ 2 := by positivity
+  have hneg : ⟪c - u, d⟫_ℝ = -⟪u - c, d⟫_ℝ := by
+    rw [← inner_neg_left, neg_sub]
+  have hvertex : ‖d‖ ^ 2 * t₀ = -⟪u - c, d⟫_ℝ := by
+    rw [ht₀, ← hneg]
+    field_simp
+  -- The clamped point is no farther from the vertex than any point allowed.
+  have hclose : (tc - t₀) ^ 2 ≤ (t - t₀) ^ 2 := by
+    obtain ⟨hlo, hhi⟩ := ht
+    rcases le_or_lt t₀ lo with h1 | h1
+    · have : tc = lo := by
+        rw [htc]; exact max_eq_left (le_trans (min_le_left _ _) h1)
+      rw [this]; nlinarith
+    rcases le_or_lt t₀ hi with h2 | h2
+    · have : tc = t₀ := by
+        rw [htc, min_eq_left h2]; exact max_eq_right h1.le
+      rw [this]; nlinarith [sq_nonneg (t - t₀)]
+    · have : tc = hi := by
+        rw [htc, min_eq_right h2.le]; exact max_eq_right hlh
+      rw [this]; nlinarith
+  have ha : ⟪u - c, d⟫_ℝ = -(‖d‖ ^ 2 * t₀) := by rw [hvertex, neg_neg]
+  have key : (‖u - c‖ ^ 2 + 2 * t * ⟪u - c, d⟫_ℝ + t ^ 2 * ‖d‖ ^ 2)
+      - (‖u - c‖ ^ 2 + 2 * tc * ⟪u - c, d⟫_ℝ + tc ^ 2 * ‖d‖ ^ 2)
+      = ‖d‖ ^ 2 * ((t - t₀) ^ 2 - (tc - t₀) ^ 2) := by
+    rw [ha]; ring
+  have := mul_le_mul_of_nonneg_left (sub_nonneg.mpr hclose) hq.le
+  linarith
+
+/-- **The crease divides the joined surface between the head and the neck.**
+For a head of radius `R` and a neck of radius `r ≤ R` on one axis, the crease
+is at the height `h* = √(R² − r²)`, where the neck's circle lies on the
+sphere. Beyond it (height `h ≥ h*`): (i) a point on or outside the neck's
+cylinder (distance `ρ ≥ r` from the axis) is on or outside the sphere, so the
+helix `over_neck` lays from the crease on never enters the head; and (ii) a
+point of the sphere lies on or inside the neck, so a path over the sphere
+keeps outside the joined surface only below the crease, which `on_its_part`
+checks. Rust items: `wrap::head_neck::HeadAndNeck::crease`, `over_neck`,
+`on_its_part`. Chapter: "Leverage:
+moment arms and wrapping paths". -/
+theorem crease_divides_the_surface {R r h ρ : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R)
+    (hh : sqrt (R ^ 2 - r ^ 2) ≤ h) :
+    sqrt (R ^ 2 - r ^ 2) ^ 2 + r ^ 2 = R ^ 2 ∧
+      (r ≤ ρ → R ^ 2 ≤ h ^ 2 + ρ ^ 2) ∧
+      (0 ≤ ρ → h ^ 2 + ρ ^ 2 = R ^ 2 → ρ ≤ r) := by
+  have hdiff : 0 ≤ R ^ 2 - r ^ 2 := by nlinarith
+  have hsq : sqrt (R ^ 2 - r ^ 2) ^ 2 = R ^ 2 - r ^ 2 := sq_sqrt hdiff
+  have hs0 : 0 ≤ sqrt (R ^ 2 - r ^ 2) := sqrt_nonneg _
+  have hh2 : R ^ 2 - r ^ 2 ≤ h ^ 2 := by
+    rw [← hsq]; exact pow_le_pow_left₀ hs0 hh 2
+  refine ⟨by rw [hsq]; ring, ?_, ?_⟩
+  · intro hρ
+    have : r ^ 2 ≤ ρ ^ 2 := pow_le_pow_left₀ hr hρ 2
+    linarith
+  · intro hρ hsphere
+    have : ρ ^ 2 ≤ r ^ 2 := by linarith
+    exact (pow_le_pow_iff_left₀ hρ hr two_ne_zero).mp this
 
 end
 

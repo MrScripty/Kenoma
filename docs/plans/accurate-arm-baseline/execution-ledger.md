@@ -1912,3 +1912,16 @@ On `worktree-agent-a308e406af56b7cdf` (base `556b43eb`, merged up to vessels rou
 - **`bae2021` registered** (read in full; CC BY-NC 4.0).
 - **Checks** (last, merged `c12d90ae`): workspace 1,334 passed, 20 failed, all the base's; earlier (merged `300a4d70`): 1,316 passed, 21 failed, all the base's (the base reported 22; `a_muscle_held_at_both_ends…` now passes); clippy clean on the four crates; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 109, 0 failed. `arm_volume --check` and `arm_builder --volume --check` pass after the fix: on the shortened ulna the triceps long head joined with its common tendon had 3 non-manifold edges; `arm_volume::surface::make_manifold_grouped` repairs joined groups as one label (unit test), and the volume was rebuilt.
 - **Book items:** `book-pass-numbers.md`, "From tissue round 18". Roadmap 2d.
+## 2026-11-27 — Proofs round (lane P): bone beams, the head-and-neck wrap, the grip law, the activation rule, the forearm's rods
+
+On `worktree-agent-ac6711609537a6907` (base `300a4d70`, later merged with `c12d90ae`). Report: `reports/proofs-round-bone-wrap-grasp.md`.
+
+- **Proved (16 theorems, no sorry, no new axiom):** the wall rule's annulus, Bredt below polar for a round tube, the beam strain carries the section's load, the frame element exact for cubics, the two-bar frame's closed form; a cord's moment arm round an axis-centred cylinder (`r` when level, less when climbing), `clear`'s nearest point, the crease between head and neck; the grip law's bounds, monotonicity, safety margin below the ceiling and the still squeeze; activations in `[REST, 1]`; the specific tension's least-squares fit (`strength::fitted_factor`, now used by `strength_refit`); the forearm's rods; binding by area with its fallback.
+- **Tested, not proved:** the activation table's values (data); the grip margin where the ceiling binds and along the plan's spline; Bredt below polar for non-round outlines; the frame's penalty ties; the head-and-neck search.
+- **Checks:**
+  - `proofs/check.sh`: 134 theorems, 134 Rust tests;
+  - both `proved_properties` suites pass (126 and 8);
+  - workspace: 22 failing, the base's 22 (chapter numbers and known disagreements awaiting the book pass; none in changed code);
+  - clippy clean on `biomech` and `biomech_arm`; `arm_builder --check` passes; `sources.py check` ok; book built; labcheck: 109, 0 failed.
+- **Not covered:** `joined_station_strain` (new in the base) and `vessel/` (identities, or a GOH derivative proof beyond this round).
+- **Book items:** `book-pass-numbers.md`, "From the proofs round".

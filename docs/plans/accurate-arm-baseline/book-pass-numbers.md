@@ -1280,3 +1280,13 @@ The tissue curl now carries the brachial fascia as a membrane sleeve that the mu
 - **The tissue test chapter that quotes `a_muscle_held_at_both_ends…`**: it now runs on 5 mm cubes; the body pulls 0.873 / 0.944 of its line muscle (8 mm: 0.850 / 0.924, the lattice's error of about −0.03).
 - **A future chapter on the labelled volume**: the vessels displace the muscles the atlas draws over them (12.3 cm³, within the measured filler share); the volume curl's moment is lost in the volume's brachialis body and the biceps–brachialis contact.
 - **Glossary** (check first): **deep fascia**, **intermuscular septum**, **lacertus fibrosus (bicipital aponeurosis)**, **compartment pressure**, **prestretch**.
+## From the proofs round (bone beams, the head-and-neck wrap, the grip law, the activation rule, the forearm's rods; `reports/proofs-round-bone-wrap-grasp.md`)
+
+The appendix (`appendix/proofs.md`) already carries the new statements. The chapters may point to them:
+
+- **`arm/grasp.md`**: where the grip law is given, add that below the hand's greatest grip the law's squeeze is proved to leave the weaker contact a margin of at least the safety factor (1.67), and that the still squeeze `W √(g² + 1/4)` is proved to be the worst orientation's. Link "Holding a handle" in the appendix. Do not say the margin holds where the squeeze is at the ceiling (341 N) or between the plan's samples.
+- **`muscle/whole-arm-1d.md`**: where the 58.7 N/cm² fit is described, the factor is the weighted least-squares one (proved). Keep the caveat that the fit scales each moment in proportion to the specific tension.
+- **`arm/bone-bending.md`**: the two torsion settings bracket a round tube's stiffness, Bredt's the softer (proved for round tubes only); the forearm's frame is checked against two bars joined at their ends.
+- **`muscle/moment-arms.md`** (wrapping): a cord round a cylinder on the joint's own axis has the radius for its moment arm when its ends are level, less when it climbs (`r` times the cosine of its climb).
+- No chapter number moves this round.
+
