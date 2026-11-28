@@ -276,32 +276,37 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     assert!((readout(&frame, "Least squeeze that holds it")? - weight / 0.90).abs() < 1e-9);
     // Re-measured in the cleanup pass of 2026-11-19 at μ 0.45 (at 0.29:
     // 33.8 N, 1.14 N·m, 42.1, 41.1 and 22.5 N, 4.24; strongest 293 N).
+    // The sharing and the strength re-measured again in the line-model
+    // forearm share round, when the forearm muscles took their measured
+    // shares (FDS 27.1, FDP 26.4 and the interossei 14.5 N, 2.73, strongest
+    // 327 N before it).
     assert!(quoted(readout(&frame, "Squeeze")?, 21.8, 0.1));
     assert!(quoted(
         readout(&frame, "Closing moment at the knuckles")?,
         0.74,
         0.01
     ));
-    assert!(quoted(readout(&frame, "FDS (both parts)")?, 27.1, 0.1));
-    assert!(quoted(readout(&frame, "FDP")?, 26.4, 0.1));
-    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 14.5, 0.1));
+    assert!(quoted(readout(&frame, "FDS (both parts)")?, 18.3, 0.1));
+    assert!(quoted(readout(&frame, "FDP")?, 38.7, 0.1));
+    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 9.6, 0.1));
     assert!(quoted(
         readout(&frame, "FDS + FDP per newton held")?,
-        2.73,
+        2.91,
         0.01
     ));
     assert!(quoted(
         readout(&frame, "Strongest squeeze in this posture")?,
-        327.0, // 340 N at full activation, before the 0.96 ceiling (round 4)
+        385.0, // 401 N at full activation, without round 4's ceiling of 0.96
         1.0
     ));
     // Step 4: R19b's margin, 1.67, at the arm's friction; step 5: the
     // sliding fingertip's 0.29, used until grasp round 3.
     let lab = lab_with("grasp", &[("safety", 1.67)])?;
     assert!(quoted(readout(&lab.frame(), "Squeeze")?, 36.4, 0.1));
+    // 4.55 before the forearm share round (quoted as 4.56).
     assert!(quoted(
         readout(&lab.frame(), "FDS + FDP per newton held")?,
-        4.56,
+        4.85,
         0.01
     ));
     let lab = lab_with("grasp", &[("friction", 0.29)])?;
@@ -323,13 +328,19 @@ fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
         .iter()
         .find(|p| (p[0] - 40.0).abs() < 1e-9)
         .ok_or("no 40°")?[1];
-    println!("strongest {strongest:.0} N; at 40° {flexed:.0} N");
+    let at = curve
+        .iter()
+        .find(|p| p[1] == strongest)
+        .map_or(f64::NAN, |p| p[0]);
+    println!("strongest {strongest:.0} N at {at}°; at 40° {flexed:.0} N");
     assert!(((strongest - 402.1) / 131.4).abs() < 1.0);
     // Quotes, re-measured in the cleanup pass of 2026-11-19 (341 and 253 N
     // before it, at 50.8 N/cm²). Since round 4 the lab's curve is at the
     // voluntary ceiling, 0.96 (arney2025): 394 and 296 N fully active.
-    assert!(quoted(strongest, 379.0, 1.0));
-    assert!(quoted(flexed, 285.0, 1.0));
+    // Re-measured in the line-model forearm share round, when the forearm
+    // muscles took their measured shares (379 and 285 N before it).
+    assert!(quoted(strongest, 446.0, 1.0));
+    assert!(quoted(flexed, 337.0, 1.0));
     let weaker = 1.0 - flexed / strongest;
     assert!((0.2..0.3).contains(&weaker), "{weaker}");
     // The flexors' load is linear in the weight.
