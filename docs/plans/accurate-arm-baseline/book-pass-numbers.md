@@ -1856,3 +1856,5 @@ No chapter quotes a number this round moved: the defaults are unchanged. For the
 - **Glossary** (check `glossary/` first):
   - **neutral body posture:** the posture a relaxed body takes without gravity (NASA: the elbow about 122° between upper arm and forearm);
   - **passive stiffness:** the change of a relaxed joint's resisting moment per radian of rotation.
+
+**Done in the book pass, 2026-11-28** (lead): the hyperextension item, re-run with `real_elbow_round19` (measure profile): with `RelaxedMuscles::Passive` (an option) 2.49 / 3.77 / 6.07 N·m at 5 / 10 / 15° beyond straight against `chen1986`'s 3.66 / 7.08 / 12.16, the relaxed rest 72.8° (`wiegner1986` 73 ± 10°), the stiffness about it 2.66 N·m/rad against 0.96 ± 0.4 (that test **fails**, a measured comparison, round 19's); in `joints/real-elbow.md` and `arm/limits.md`. The CT-space items: `joints/fitting-to-ct.md`, the writing lane's chapter, not edited here. Glossary: neutral body posture and passive stiffness not added (not used).
