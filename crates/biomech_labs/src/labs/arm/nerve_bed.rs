@@ -26,8 +26,6 @@ const CYCLE: f64 = 8.0;
 const SWEEP_STEP: f64 = 2.0;
 /// How many times the drawn slides are magnified.
 const MAGNIFY: f64 = 5.0;
-/// Length of the pieces the strain along the nerve is read over, metres.
-const PIECE: f64 = 0.01;
 
 const LINES: [&str; 2] = ["ulnar", "median"];
 const BEDS: [&str; 3] = ["frictionless rings", "living bed", "cadaver bed"];
@@ -45,9 +43,7 @@ fn shown_stations(line: &str) -> &'static [(&'static str, &'static str)] {
         &[
             ("C8 root, leaving its foramen", "C8 root"),
             ("medial to the brachial artery, upper arm", "upper arm"),
-            (STRUTHERS, "arcade of Struthers"),
             (TUNNEL, "cubital tunnel"),
-            ("between the heads of flexor carpi ulnaris", "FCU heads"),
             ("Guyon's canal, proximal", "Guyon's canal"),
             ("end in the little finger", "little finger"),
         ]
@@ -56,9 +52,7 @@ fn shown_stations(line: &str) -> &'static [(&'static str, &'static str)] {
             ("C7 root, leaving its foramen", "C7 root"),
             (UPPER, "upper arm"),
             (PRONATOR, "pronator heads"),
-            (FDS, "FDS arch"),
             (PALMAR, "palmar branch"),
-            ("carpal tunnel, proximal", "carpal tunnel"),
             ("end in the index finger", "index finger"),
         ]
     }
@@ -283,8 +277,8 @@ impl NerveBedLab {
             ),
         ]);
 
-        // Along the nerve: how far each point has slid, and how much each
-        // centimetre has stretched, since the start bend.
+        // Along the nerve: how far each point has slid, and how much each piece
+        // between rings has stretched, since the start bend.
         let mut slid = Vec::new();
         for (now, then) in line.profile.iter().zip(&start.profile) {
             slid.push([
@@ -292,18 +286,22 @@ impl NerveBedLab {
                 (now.excursion - then.excursion).abs() * 1e3,
             ]);
         }
+        // The strain change of the piece between each pair of neighbouring
+        // stations, drawn as a step along the piece.
         let mut stretched = Vec::new();
-        let length = line.profile.last().map_or(0.0, |p| p.reference_arc);
-        let mut from = 0.0;
-        while from + PIECE <= length + 1e-9 {
-            let to = from + PIECE;
+        for pair in start.stations.windows(2) {
+            let (from, to) = (pair[0].reference_arc, pair[1].reference_arc);
+            if to - from < 1e-6 {
+                continue;
+            }
             if let (Some(a), Some(b)) = (
                 line.strain_between(from, to),
                 start.strain_between(from, to),
             ) {
-                stretched.push([1e3 * (from + 0.5 * PIECE), 100.0 * (a - b)]);
+                let change = 100.0 * (a - b);
+                stretched.push([1e3 * from, change]);
+                stretched.push([1e3 * to, change]);
             }
-            from = to;
         }
         let mut slides = vec![series(
             "the model, since the start bend",
@@ -346,7 +344,7 @@ impl NerveBedLab {
                 PlotData {
                     name: "strain".into(),
                     series: vec![series(
-                        "the model, each centimetre since the start bend",
+                        "the model, each piece between rings since the start bend",
                         stretched,
                         SeriesKind::Model,
                     )],
@@ -361,12 +359,15 @@ impl NerveBedLab {
     /// stations and, at each, how far it has slid (magnified).
     fn scene(&self, line: &LineState, start: &LineState) -> Vec<Item> {
         let length = start.profile.last().map_or(0.8, |p| p.reference_arc);
+        // A ruler of whole tenths of a metre, ticked every 20 mm and
+        // numbered every 200 mm.
+        let tenths = (length * 10.0).ceil().max(1.0);
         let mut scene = vec![
             ruler(
                 (0.0, 0.0),
-                (length, 0.0),
-                ((length / 0.02).round() as u32, 5),
-                (0.0, length * 1e3),
+                (tenths / 10.0, 0.0),
+                ((tenths * 5.0) as u32, 10),
+                (0.0, tenths * 100.0),
                 "mm",
             ),
             line_item(length),
@@ -454,7 +455,7 @@ impl Lab for NerveBedLab {
                 ),
                 plot(
                     "strain",
-                    "How much each centimetre of the nerve has stretched",
+                    "How much each piece of the nerve between rings has stretched",
                     "distance along the nerve from its root (mm)",
                     "strain change since the start bend (%)",
                 ),

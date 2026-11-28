@@ -75,7 +75,7 @@ In fresh donated arms the strain of the same piece over the same bend is 9.3 % o
 
 ## Try it
 
-The laboratory lays the ulnar or the median nerve out straight, from its root to its finger, with its named rings, and follows it as the elbow bends from the start bend to the chosen bend. The arrows show how far the nerve has slid at each ring, magnified five times. The first plot shows the slide at every point of the nerve, the second how much each centimetre has stretched. **What holds the nerve in its bed** chooses frictionless rings, the living bed or the cadaver bed.
+The laboratory lays the ulnar or the median nerve out straight, from its root to its finger, with its named rings, and follows it as the elbow bends from the start bend to the chosen bend. The arrows show how far the nerve has slid at each ring, magnified five times. The first plot shows the slide at every point of the nerve, the second how much each piece of nerve between neighbouring rings has stretched. **What holds the nerve in its bed** chooses frictionless rings, the living bed or the cadaver bed.
 
 <kenoma-lab name="nerve-bed"></kenoma-lab>
 

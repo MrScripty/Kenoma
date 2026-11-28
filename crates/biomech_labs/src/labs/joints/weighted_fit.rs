@@ -201,14 +201,14 @@ impl WeightedFitLab {
     fn scene(relations: &[Relation; 2], extension: f64, keeps: bool) -> Vec<Item> {
         let mut scene = Vec::new();
         for (row, r) in relations.iter().enumerate() {
-            let y = 0.09 * (1.0 - row as f64);
+            let y = 0.12 * (1.0 - row as f64);
             let x = |value: f64| (value - r.shown.0) * SCALE;
             let at = |value: f64, up: f64| Vector3::new(x(value), y + up, 0.0);
             scene.push(Item::Ruler {
                 from: [0.0, y, 0.0],
                 to: [x(r.shown.1), y, 0.0],
                 ticks: (r.shown.1 - r.shown.0) as u32,
-                major: 2,
+                major: 4,
                 value_from: r.shown.0,
                 value_to: r.shown.1,
                 unit: "mm".into(),
@@ -294,8 +294,8 @@ impl Lab for WeightedFitLab {
                 source("akaike1974", "The criterion that weighs a fit against its unknowns."),
             ],
             camera: Camera {
-                target: [0.12, 0.06, 0.0],
-                extent: [0.28, 0.2],
+                target: [0.12, 0.075, 0.0],
+                extent: [0.28, 0.24],
                 azimuth: 0.0,
                 elevation: 0.0,
             },
