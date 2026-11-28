@@ -203,6 +203,8 @@ Elbow at 90°, rotation held, each muscle at 20, 40 and 80 N. Share of the muscl
 - `./book/build.sh`: built (WASM and mdBook). `node tools/labcheck/labcheck.mjs`: 109 laboratories, 0 failed.
 - Proofs: not touched.
 
+**After the last merge** (`b0dba0d4`: the neurovascular lane, the MULTIS whole-arm data; two appended-docs conflicts resolved keeping both): `arm_builder --check` passes, sources 2,157 ok, and `real_elbow_round17`, `real_elbow_round9` and the `biomech_arm` unit tests pass. The full workspace and clippy were not re-run after it.
+
 ## 6. For the owner
 
 1. **The DRUJ's seat against its cartilage.**
