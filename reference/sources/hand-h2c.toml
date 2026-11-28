@@ -10,6 +10,8 @@ read = "full"
 verified = "2026-11-28"
 licence = "CC BY (Creative Commons Attribution License)"
 licence_class = "open"
+credit_to = "Shimawaki, Murai, Nakabayashi and Sugimoto (Applied Bionics and Biomechanics, 2019)"
+credit_for = "The finger-joint flexion angles of ten men gripping cylinders, measured on CT bone models (CC BY), from which the hand's grip posture is interpolated."
 notes = "10 Japanese men, 21-25 y, hand length 185.8 (8.1) mm; CT bone models gripping polypropylene cylinders 10, 60 and 120 mm across with all five digits and the palm, forearm banded, wrist neutral in a jig, grip force not reported. Table 2: MCP, PIP and DIP flexion of the four fingers, mean (SD), the angle between adjacent bones' base-to-head vectors. Hand H2c's grip posture on the 48 mm handle is interpolated from it (models/arm/spec.toml [hand.grip_posture])."
 
 [caumes2019]

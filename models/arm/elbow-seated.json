@@ -67,9 +67,9 @@
     {
       "coordinate": "elbow_valgus",
       "axis": [
-        -0.9780639899,
-        -0.188627103,
-        -0.0883778689
+        -0.9770480342,
+        -0.194441279,
+        -0.0870041833
       ],
       "reference_angle": 0.0,
       "range": [
@@ -81,9 +81,9 @@
     {
       "coordinate": "elbow_axial",
       "axis": [
-        -0.1794473629,
-        0.9784272295,
-        -0.1023660127
+        -0.1851112745,
+        0.9771029952,
+        -0.1048978211
       ],
       "reference_angle": 0.0,
       "range": [
@@ -1627,9 +1627,9 @@
     ],
     "radius": 0.0114178758,
     "dish_pole": [
-      0.4211683573,
-      -0.8809832164,
-      0.2156056289
+      0.4280102353,
+      -0.8789891975,
+      0.2102028288
     ],
     "dish_half_angle": 0.5782903173,
     "dish_grid": [
@@ -1647,15 +1647,15 @@
     },
     "dish": {
       "centre": [
-        0.0662060906,
-        1.0475600119,
-        0.2272066339
+        0.0661026947,
+        1.0475294241,
+        0.2272659496
       ],
       "radius": 0.0123,
       "axis": [
-        0.4211683573,
-        -0.8809832164,
-        0.2156056289
+        0.4280102353,
+        -0.8789891975,
+        0.2102028288
       ]
     },
     "layers": {
@@ -1948,15 +1948,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0707626746,
-            1.0350323713,
-            0.2403722447
+            0.0707697378,
+            1.0350115164,
+            0.2403745303
           ]
         }
       ],
       "wraps": [],
       "stiffness": 15500.0,
-      "zero_load_length": 0.0146625371,
+      "zero_load_length": 0.0146846592,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -2020,17 +2020,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718564987,
-                1.0341610648,
-                0.2301267166
+                0.0718597126,
+                1.0341182564,
+                0.230130527
               ],
-              "radius": 0.0103405257
+              "radius": 0.0103404817
             }
           }
         }
       ],
       "stiffness": 57000.0,
-      "zero_load_length": 0.0313459311,
+      "zero_load_length": 0.0313439686,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -2994,17 +2994,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718564987,
-                1.0341610648,
-                0.2301267166
+                0.0718597126,
+                1.0341182564,
+                0.230130527
               ],
-              "radius": 0.0103405257
+              "radius": 0.0103404817
             }
           }
         }
       ],
-      "stiffness": 27742.2370554005,
-      "zero_load_length": 0.0442826582,
+      "stiffness": 27742.05621962,
+      "zero_load_length": 0.0442829468,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3051,17 +3051,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.0718564987,
-                1.0341610648,
-                0.2301267166
+                0.0718597126,
+                1.0341182564,
+                0.230130527
               ],
-              "radius": 0.0103405257
+              "radius": 0.0103404817
             }
           }
         }
       ],
-      "stiffness": 22338.8435587209,
-      "zero_load_length": 0.0549938942,
+      "stiffness": 22338.6159223404,
+      "zero_load_length": 0.0549944546,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3137,15 +3137,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0744900852,
-            1.0297395355,
-            0.2187283398
+            0.0744936807,
+            1.0297304094,
+            0.2187323714
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 2121.9804651892,
-      "zero_load_length": 0.0242603553,
+      "stiffness": 2121.1386657509,
+      "zero_load_length": 0.0242699833,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3179,15 +3179,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0730126893,
-            1.025809377,
-            0.2207740137
+            0.0730070454,
+            1.0258049169,
+            0.2207768029
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 1663.021629421,
-      "zero_load_length": 0.0309557008,
+      "stiffness": 1662.8318710601,
+      "zero_load_length": 0.0309592334,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3389,15 +3389,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0744900852,
-            1.0297395355,
-            0.2187283398
+            0.0744936807,
+            1.0297304094,
+            0.2187323714
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 12646.1462066832,
-      "zero_load_length": 0.0242603553,
+      "stiffness": 12641.129422152,
+      "zero_load_length": 0.0242699833,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3431,15 +3431,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0730126893,
-            1.025809377,
-            0.2207740137
+            0.0730070454,
+            1.0258049169,
+            0.2207768029
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 9910.936983418,
-      "zero_load_length": 0.0309557008,
+      "stiffness": 9909.8061002573,
+      "zero_load_length": 0.0309592334,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -3601,9 +3601,9 @@
     "notch_seated_space": 0.0036343261,
     "notch_seated_shift": 0.0004484835,
     "notch_seated_turn": 0.0483007209,
-    "dish_space_mean": 0.0048944915,
-    "dish_space_min": 0.0011393738,
-    "dish_space_max": 0.0084817017,
+    "dish_space_mean": 0.0049203485,
+    "dish_space_min": 0.0011730405,
+    "dish_space_max": 0.0085045254,
     "dish_points": 28
   },
   "provenance": [
@@ -3725,13 +3725,13 @@
       "of": "play of the radial head in its ring",
       "kind": "derived",
       "source": "biewener2019",
-      "note": "Derived (joint round 4; the owner's approval of 2026-11-18: on by default for the seated elbow; ElbowOptions::rigid_radius leaves it out). The radius may slide on the ulna square to the forearm's axis, held by a spring at the proximal radio-ulnar joint's measured secant stiffness: 40 N moves the intact head 1.5 mm anteriorly, 0.7 mm laterally and 1.6 mm posteriorly in 8 stripped specimens (biewener2019, read in full), so 40/1.55 N/mm front to back (the mean of 1.5 and 1.6) and 40/0.7 N/mm sideways (R16 section 2). These are whole-joint values, not the annular ligament's own; no slack zone larger than about 0.2 mm is supported (mingo2025, hayami2017; R17 section 2.1), so none is modelled. Each slide's range, 6 mm, is chosen wide enough never to bind. The oval head, 23.95 x 21.86 mm (deschrijver2019, read in full, 27 living adults by CT; R16): its long axis points at the ulna's radial notch at 33.46 degrees of pronation (deschrijver2019: 33.46 +/- 13.91 degrees, the long axis against the normal of the radio-ulnar joint's plane corrected to neutral; R17 section 1), so it lies 33 degrees from the notch in neutral rotation. The atlas's own styloid would give -8.5 degrees by deschrijver2019's other rule (R17 section 1.2, computed there); the notch-relative value is used because the oval's job is the head's support in the notch. Joint round 3 had constructed 0 degrees. Joint round 16 (the lead's decision of 2026-11-27: re-tune, on the seated distal radio-ulnar joint, what was set on the atlas's open joint, by one weighted fit of every measured elbow and forearm rig; tools/research/jr16/rig_fit.py, reports/joint-round16.md section 4): the offset 1.12 mm, the bound of its measured range (baeyens2006's 1.96 + 0.24 mm over matsuki2010's arc; kim2011's 1.17 mm gives 0.60), and the pose in which the centre lies straight lateral of the axis -15 degrees (supination; fitted, +/- 18 degrees for one unit of misfit; constructed 0 before, as no source gives it). The weighted misfit is flat there: joint round 4's 1.0 mm at 0 degrees lies within one unit of it. Joint round 4: The head's centre lies 1.0 mm off the forearm's rotation axis (derived, R17 section 2.2): a centre e off the axis travels 2 e sin(arc/2) as the forearm turns, and over the 157 degree arc (matsuki2010) the 1.96 +/- 0.24 mm measured in active rotation (baeyens2006, abstract, 3 subjects) needs e = 1.00 mm (kim2011's static 1.17 mm, abstract, 12 elbows, needs 0.60 mm). In vivo the axis runs between the head's kinematic centre and the radio-ulnar joint (tay2010, abstract), so the centre is put lateral of the axis, away from the notch; the pose in which it lies straight lateral is constructed as neutral rotation, because no source gives it. The ring follows the head round this orbit (the travel is kinematic, not stretch: cutting the ring raises it only 24 % front to back, galik2007, abstract); the notch, a bony wall, holds the head's rim sideways. The atlas's radius (388 vertices) cannot show the offset; its fitted head centre lies on the axis by construction. Joint round 5 (the seated curl's stray with the play on, owner's item 5 of 2026-11-18). The ring is the annular ligament, and every other ligament of the elbow carries a parallel damper of 0.5 N s/mm ([ligament_law], rahman2018mcl, read in full; terzini2017 uses the same). The ring's spring had none, so the radius, carrying the hand and the weight, could ring in it (about 15 Hz at 25.8 N/mm under 2.9 kg). The same damper acts on the head's speed square to the forearm's axis, relative to the ulna, in both directions. It acts only in motion: no balance changes."
+      "note": "Derived (joint round 4; the owner's approval of 2026-11-18: on by default for the seated elbow; ElbowOptions::rigid_radius leaves it out). The radius may slide on the ulna square to the forearm's axis, held by a spring at the proximal radio-ulnar joint's measured secant stiffness: 40 N moves the intact head 1.5 mm anteriorly, 0.7 mm laterally and 1.6 mm posteriorly in 8 stripped specimens (biewener2019, read in full), so 40/1.55 N/mm front to back (the mean of 1.5 and 1.6) and 40/0.7 N/mm sideways (R16 section 2). These are whole-joint values, not the annular ligament's own; no slack zone larger than about 0.2 mm is supported (mingo2025, hayami2017; R17 section 2.1), so none is modelled. Each slide's range, 6 mm, is chosen wide enough never to bind. The oval head, 23.95 x 21.86 mm (deschrijver2019, read in full, 27 living adults by CT; R16): its long axis points at the ulna's radial notch at 33.46 degrees of pronation (deschrijver2019: 33.46 +/- 13.91 degrees, the long axis against the normal of the radio-ulnar joint's plane corrected to neutral; R17 section 1), so it lies 33 degrees from the notch in neutral rotation. The atlas's own styloid would give -8.5 degrees by deschrijver2019's other rule (R17 section 1.2, computed there); the notch-relative value is used because the oval's job is the head's support in the notch. Joint round 3 had constructed 0 degrees. Joint round 17: the pose re-fitted by joint round 16's grid and scan on the re-fitted forearm axis with the distal radio-ulnar contact and the olecranon's stop (tools/research/jr17/out_rig_grid.txt, reports/joint-round17.md section 4): -25 degrees, the least misfit (44.19; -15 degrees gives 45.95 and Smithson's rig 70.9 %, just outside its band; -20 degrees 45.11). The offset stays at 1.12 mm, the grid's least at every pose. Joint round 16 (the lead's decision of 2026-11-27: re-tune, on the seated distal radio-ulnar joint, what was set on the atlas's open joint, by one weighted fit of every measured elbow and forearm rig; tools/research/jr16/rig_fit.py, reports/joint-round16.md section 4): the offset 1.12 mm, the bound of its measured range (baeyens2006's 1.96 + 0.24 mm over matsuki2010's arc; kim2011's 1.17 mm gives 0.60), and the pose in which the centre lies straight lateral of the axis -15 degrees (supination; fitted, +/- 18 degrees for one unit of misfit; constructed 0 before, as no source gives it). The weighted misfit is flat there: joint round 4's 1.0 mm at 0 degrees lies within one unit of it. Joint round 4: The head's centre lies 1.0 mm off the forearm's rotation axis (derived, R17 section 2.2): a centre e off the axis travels 2 e sin(arc/2) as the forearm turns, and over the 157 degree arc (matsuki2010) the 1.96 +/- 0.24 mm measured in active rotation (baeyens2006, abstract, 3 subjects) needs e = 1.00 mm (kim2011's static 1.17 mm, abstract, 12 elbows, needs 0.60 mm). In vivo the axis runs between the head's kinematic centre and the radio-ulnar joint (tay2010, abstract), so the centre is put lateral of the axis, away from the notch; the pose in which it lies straight lateral is constructed as neutral rotation, because no source gives it. The ring follows the head round this orbit (the travel is kinematic, not stretch: cutting the ring raises it only 24 % front to back, galik2007, abstract); the notch, a bony wall, holds the head's rim sideways. The atlas's radius (388 vertices) cannot show the offset; its fitted head centre lies on the axis by construction. Joint round 5 (the seated curl's stray with the play on, owner's item 5 of 2026-11-18). The ring is the annular ligament, and every other ligament of the elbow carries a parallel damper of 0.5 N s/mm ([ligament_law], rahman2018mcl, read in full; terzini2017 uses the same). The ring's spring had none, so the radius, carrying the hand and the weight, could ring in it (about 15 Hz at 25.8 N/mm under 2.9 kg). The same damper acts on the head's speed square to the forearm's axis, relative to the ulna, in both directions. It acts only in motion: no balance changes."
     },
     {
       "of": "forearm rotation axis",
       "kind": "derived",
       "source": "matsuki2010",
-      "note": "The forearm's rotation axis runs through the radial head (tay2010, abstract) and through the ulnar head 1.9 mm (SD 0.7) dorsal of its geometric centroid (matsuki2010, abstract; 10 forearms of 5 men; registered in h_joint_axes_and_frames.csv). An abstract-level value, used as R14m recommendation 3 and the joint round's brief ask. The radial head's centre is the centre of the circle fitted to its side wall; the ulnar head's is the centre of a sphere fitted to the ulna's surface points 2 to 12 mm short of its distal end and further than 6 mm from the styloid's tip (chosen windows). Dorsal is taken as posterior in the atlas pose, whose forearm is supinated."
+      "note": "Joint round 17 (the lead's decision of 2026-11-28: build the distal radio-ulnar joint's contact and re-fit the rotation axis if the contact shows it is off; tools/research/jr17/druj_axis.py, reports/joint-round17.md section 2): the axis's distal point moved 1.25 mm volarly and 0.5 mm towards the radius, to 0.65 mm dorsal and 0.5 mm radial of the head's fitted centre, by one weighted fit of three measured relations: matsuki2010's offset (1.9 +/- 0.7 mm dorsal; now 0.42 mm by the model's own reading, -2.1 SD), the head's dorsal translation in the notch from supination to pronation (matsuki2010, 3.9 +/- 1.5 mm; now 2.6 mm, -0.9 SD, as li2026druj's 2.2 mm and olerud1988's 1.3-2.2 mm), and the spread of the rigid turn's bone space through the range, against which the joint's contact must hold the radius (gordon2006jb's 2-10 N in unresisted rotation over lamas2023's 17.7 N/mm across the joint, 0.45 mm per SD, derived; 2.7 mm on the old axis, now 1.3 mm). Misfit 37 -> 13. Joint round 4: The forearm's rotation axis runs through the radial head (tay2010, abstract) and through the ulnar head 1.9 mm (SD 0.7) dorsal of its geometric centroid (matsuki2010, abstract; 10 forearms of 5 men; registered in h_joint_axes_and_frames.csv). An abstract-level value, used as R14m recommendation 3 and the joint round's brief ask. The radial head's centre is the centre of the circle fitted to its side wall; the ulnar head's is the centre of a sphere fitted to the ulna's surface points 2 to 12 mm short of its distal end and further than 6 mm from the styloid's tip (chosen windows). Dorsal is taken as posterior in the atlas pose, whose forearm is supinated."
     }
   ],
   "seating": {
@@ -3760,30 +3760,30 @@
       ]
     },
     "radius_slide": [
-      -0.0001240725,
-      0.0006764988,
-      -0.0000707774
+      -0.000121476,
+      0.0006412065,
+      -0.0000688373
     ],
     "forearm_point": [
-      0.0718564987,
-      1.0341610648,
-      0.2301267166
+      0.0718597126,
+      1.0341182564,
+      0.230130527
     ],
     "forearm_axis": [
-      -0.1794473629,
-      0.9784272295,
-      -0.1023660127
+      -0.1851112745,
+      0.9771029952,
+      -0.1048978211
     ],
     "radial_neck": [
       [
-        0.0755877821,
-        1.0205483233,
-        0.2317336333
+        0.0755766567,
+        1.0205513923,
+        0.2317293185
       ],
       [
-        -0.3038357208,
-        0.9427481869,
-        -0.1375125846
+        -0.3031462221,
+        0.9430899497,
+        -0.1366883855
       ]
     ]
   },
@@ -3802,7 +3802,7 @@
     },
     "centre": {
       "offset": 0.00112,
-      "lateral_at": -0.2617993878
+      "lateral_at": -0.436332313
     },
     "damping": 500.0
   }

@@ -1557,6 +1557,24 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - **conjunct rotation:** a turn about a bone's long axis that comes with a joint's other motions;
   - **laxity:** how far a joint moves under a small load before its ligaments tighten.
 
+## From joint round 17 (the distal radio-ulnar joint's contact, the olecranon's stop, the forearm axis re-fitted; `reports/joint-round17.md`)
+
+- **`joints/real-elbow.md`** (and wherever joint round 16's elbow numbers are quoted):
+  - Smithson's rig **69.3 %** (69.5), T6h 10 of 12 (now failing at 0° of flexion in 45° of pronation and of supination);
+  - Kahmann's **63.4 %** (59.9);
+  - Markolf's varus / neutral / free cases **15.7 / 73.1 / 75.3 %** (20.1 / 73.8 / 72.9);
+  - T5m **1.01 mm** at 0 N and **0.65 mm** at 10 N (1.22 / 0.79);
+  - Roth's released secant 0.68 N·m/° (0.67; still just outside 0.38–0.66); Biewener 1.49 / 0.70 / 1.60 mm.
+- **The radial head's play:** its centre lies straight lateral of the axis at **25° of supination** (was 15°), re-fitted on the new axis; the offset stays 1.12 mm.
+- **The distal radio-ulnar joint** (for the forearm-rotation section; replaces joint round 16's item where they differ):
+  - the joint now has its cartilage: the ulnar head's seat (radius 7.7 mm; measured 8.3) against the sigmoid notch (75 mm², as measured), 0.64 mm of cartilage on each side, the elbow's cartilage law;
+  - the forearm's rotation axis now passes **0.65 mm dorsal and 0.5 mm radial** of the ulnar head's centre (was 1.9 mm dorsal), fitted so that the radius stays on the head through the arc; the head glides **2.5 mm** dorsally in its notch from supination to pronation (measured 2.2–3.9 mm);
+  - teaching point: a joint space read from CT can be thinner than the cartilage in it (0.12–0.28 mm against 1.28 mm); the model seats the joint at the living relaxed gap, 1.3 mm, so the cartilage just touches at rest;
+  - lab candidate: "Turn the forearm" with the contact: the bone space, the head's place on the notch and the contact force against rotation (`real_elbow_round17 druj_contact_through_rotation`).
+- **The olecranon's stop:** the tip meets its fossa at **5.2° beyond straight** (healthy elbows extend passively 3.85 ± 4.85° beyond straight).
+  - Teaching point: bone stops the joint only together with soft tissue. With relaxed muscles and no anterior capsule the stop lets the elbow open to 13° under 0.5 N·m, because the ulna pivots on the tip and the joint opens in front.
+- **Glossary** (check `glossary/` first): **clearance** (of a joint): the gap left between two cartilage surfaces at rest; **bony end feel**: the hard stop an examiner feels when bone meets bone at the end of a joint's range.
+
 ## From vessels round 4 and nerves round 3 (the neurovascular volume; `reports/neurovascular-volume.md`)
 
 - **No chapter number moves:** no chapter quotes the veins or the nerves yet; the default curl is unchanged.
@@ -1570,3 +1588,17 @@ No chapter number moves: H1 is still the default. For the staged hand section:
   - on a recorded tissue run the nerve's bed moves with the muscles round it; in the living bed this changes excursions by under 0.3 mm;
   - cut at the cords, as in Mihata's scapula-to-fingers specimens, the ulnar nerve's cubital segment strains 7.0 % for 0–90° of flexion at 60° abduction (measured 9.3 ± 2.6 %, `mihata2025`): the like-for-like specimen, not the root-tied arm.
 - **Glossary** (check first): **channel** (the space kept for a vein: its lumen and a sheath of loose tissue); **free lumen** (a vein's lumen with nothing pressing on it).
+
+## From research round R27a (targets for the skin, the fat and the arm's outer shape; `reports/r27a-skin-shape-targets.md`)
+
+No model number changed and no chapter quotes these values yet. If a chapter on skin, fat or the arm's shape is drafted, take from R27a:
+
+- **"The arm changes shape as it bends"** (new):
+  - The mid upper arm's girth grows by about 1.9 cm (6.6 %) from a straight to a right-angled elbow, in every one of ten young adults (OpenArm 2.0 data). The elbow's own girth grows by 2.8 cm.
+  - Lying down at 30 % of a maximal effort, the elbow flexors stand about 1.0–1.4 cm taller over the humerus and become 0.6–1.4 cm narrower (Akagi 2011, MRI, 11 men).
+- **"Skin stretches by half at the back of the elbow"**: Obropta's six subjects at 90° reach principal Green strains of +0.36 to +0.60 and −0.34 to −0.49 on the lateral elbow (MIT thesis 2015).
+- **"Skin is stiffer in one direction"** (a caution for R14h's section): on the volar forearm, suction finds the stiff direction about 70° from the limb's axis, on Kraissl's lines, with a ratio of 1.85 (Lakhani 2021). An extensometer study's abstract (Khatyr 2004) finds it along the axis. Different tests load the skin differently; the book should say so.
+- **"The fat slides on the fascia, not within itself"**: under a 7.5 mm skin shear, tissue 2 mm deep follows the skin almost fully, and tissue 4–5 mm deep moves only 10–30 % as far (Yamada 2024, 5 men).
+- **Glossary** (check `glossary/` first):
+  - **girth:** a limb's circumference measured square to its axis;
+  - **Kraissl lines:** surgical lines of skin tension that follow the wrinkles.
