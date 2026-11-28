@@ -1,6 +1,6 @@
 # R26b: pronator teres's fibre length, the forearm fibre-range check and ulnar deviation strength
 
-Written 2026-11-28 by research lane R26b on `worktree-agent-af68136653b40cd98`. The branch starts from `feature/accurate-arm-baseline` at c263d35b (R26a merged) and was merged forward to c353515e; that merge changes no model file.
+Written 2026-11-28 by research lane R26b on `worktree-agent-af68136653b40cd98`. The branch starts from `feature/accurate-arm-baseline` at c263d35b (R26a merged) and was merged forward to c353515e (no model file changed) and then to a9cbfb6f (joint round 18, hand H2f; section 6).
 
 The brief (after R26a, `r26a-forearm-fibre-lengths.md` section 8) had four tasks:
 1. apply R26a's pooling rule to pronator teres (PT) and report what its tissue body does;
@@ -235,6 +235,7 @@ Both pass on re-running, so the workspace stands at 33 failures, all on the base
 - `python3 -I tools/research/r26b/r26b_pronator_teres.py`: 18 of 18. `python3 -I tools/research/r26a/r26a_fibre_lengths.py`: unchanged (its rows do not include PT).
 - `python3 tools/book/sources.py check`: 2,189 sources ok.
 - `./book/build.sh`: built. `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed.
+- **After the second merge (a9cbfb6f):** `arm_builder --check` and `--volume --check` pass. `atlas_forearm`, `atlas_shoulder`, `atlas_arm`, `grasp`, `hand_h2`, `hand_h2_grip`, `carpus_round3` and `atlas_lift` were re-run (release), and every number quoted here is unchanged. The failing tests are the same, except that `hand_h2_grip` now passes 5 of 6 (H2f's). The r26b script gives 18 of 18 and `sources.py check` 2,207 ok.
 - Proofs not touched.
 - **Scratch work, not committed:**
   - a probe test (excursions and per-muscle ulnar moments; kept under `target/runs/`);

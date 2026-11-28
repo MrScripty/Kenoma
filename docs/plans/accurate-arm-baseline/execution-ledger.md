@@ -2546,7 +2546,7 @@ The lead's rule: keep the volume shares; take fibre lengths from measured, like-
 
 ## 2026-11-28 — R26b: pronator teres's pooled fibre length, the forearm fibre-range check, ulnar deviation strength
 
-Branch `worktree-agent-af68136653b40cd98`, from c263d35b, merged forward to c353515e. Report: `reports/r26b-pronator-fibre-range.md`. Script: `tools/research/r26b/r26b_pronator_teres.py` (18 of 18). One research helper. Timings at the 45 W CPU limit, machine load 22–31.
+Branch `worktree-agent-af68136653b40cd98`, from c263d35b, merged forward to c353515e and a9cbfb6f (joint round 18, H2f; every quoted number re-checked unchanged). Report: `reports/r26b-pronator-fibre-range.md`. Script: `tools/research/r26b/r26b_pronator_teres.py` (18 of 18). One research helper. Timings at the 45 W CPU limit, machine load 22–31.
 
 - **Pronator teres:**
   - 4.9 → **6.00 cm**, both heads, by R26a's rule (confirmed by the lead; judged);
