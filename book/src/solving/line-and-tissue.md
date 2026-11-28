@@ -30,7 +30,7 @@ At 110° of elbow bend, with every other joint as the atlas draws it:
 
 - **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 52.0 N·m, the 22 lines with 12.5 N·m: 19 % of the total.
 - **The load.** Holding the forearm, the hand and 2 kg still at 110° takes 7.15 N·m.
-- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 4.62 N·m and the line muscles 1.43 N·m, together 6.05 N·m. The lines carried $1.43 / 6.05 = 0.24$, about a quarter: close to their 22 % share of the strength. The two together are less than the 7.15 N·m that holds the arm still, because at the end the elbow is still moving, 1.1° past 110° and turning back.
+- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 5.65 N·m and the line muscles 1.31 N·m, together 6.96 N·m. The lines carried $1.31 / 6.96 = 0.19$, about a fifth: their 19 % share of the strength. The two together are a little less than the 7.15 N·m that holds the arm still: at the end the elbow is 0.1° past 110° and still turning.
 
 ## Try it
 
@@ -44,12 +44,12 @@ The laboratory draws the nine muscles that have bodies in one colour and the 22 
 
 ## Check against the run
 
-The simulator's 2 kg curl, with the line muscles beside the bodies and the bodies at the line muscles' measured sizes, met its aim: the elbow peaked at 111.1° and ended 1.06° from 110°, never more than 1.71° from the wanted path once the move had begun ([When tissue's own inertia matters](inertia.md)).
+The simulator's 2 kg curl, with the line muscles beside the bodies and the bodies at the line muscles' measured sizes, met its aim: the elbow peaked at 110.1° and ended 0.09° from 110°, never more than 1.13° from the wanted path once the move had begun ([When tissue's own inertia matters](inertia.md)).
 
-- **The wrist.** The wrist is held in the curl, but the controller does not lean on the hold. It keeps the wrist balanced with the muscles that cross it, as a living arm must, and may use the wrist's muscles for the elbow only within that balance. A held wrist then carries little: at most 0.58 N·m of flexion and 0.19 N·m of tilt over the move.
-- **The lines' moment.** Together the 22 gave the elbow between −0.49 and +1.70 N·m over the move, and turned the held forearm toward pronation by 0.33 to 0.61 N·m.
-- **Who gave it.** Most came from the muscles of the epicondyles: extensor carpi radialis brevis up to 0.56 N·m, flexor carpi radialis up to 0.48 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.18 N·m, while it and flexor digitorum profundus together carried 110 N halfway through the move to hold the handle.
-- **The energy.** The fibres of the bodies did 12.47 J of work; on the skeleton, the tissue did 10.01 J and the line muscles 1.25 J.
+- **The wrist.** The wrist is held in the curl, but the controller does not lean on the hold. It keeps the wrist balanced with the muscles that cross it, as a living arm must, and may use the wrist's muscles for the elbow only within that balance. A held wrist then carries little: at most 0.58 N·m of flexion and 0.25 N·m of tilt over the move.
+- **The lines' moment.** Together the 22 gave the elbow between −0.48 and +1.41 N·m over the move, and turned the held forearm toward pronation by 0.32 to 0.51 N·m.
+- **Who gave it.** Most came from the muscles of the epicondyles: flexor carpi radialis up to 0.58 N·m, extensor carpi radialis brevis up to 0.41 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.11 N·m, while it and flexor digitorum profundus together carried 101 N halfway through the move to hold the handle.
+- **The energy.** The fibres of the bodies did 12.74 J of work; on the skeleton, the tissue did 9.98 J and the line muscles 1.13 J.
 
 ## What this model leaves out
 
@@ -63,6 +63,6 @@ The simulator's 2 kg curl, with the line muscles beside the bodies and the bodie
 - A skeleton feels only the total force on each bone, so the tissue's moment and the line muscles' moments, tension times moment arm, simply add.
 - The tissue arm takes as lines the 22 muscles without bodies that touch the ulna or beyond; a muscle with a body is never a line.
 - The lines' joint force is evaluated wherever the step evaluates the acceleration, and their work is in the energy ledger.
-- At 110° the lines hold 19 % of the elbow's bending strength; at the end of the 2 kg curl they carried about a quarter of the elbow's moment.
+- At 110° the lines hold 19 % of the elbow's bending strength; at the end of the 2 kg curl they carried about a fifth of the elbow's moment.
 
 **Next:** [When tissue's own inertia matters](inertia.md) gives the tissue a mass of its own.
