@@ -2753,3 +2753,32 @@ Branch `worktree-agent-a4a15aecedd1337c4`, from `4ccca0cb` (R26b), merged forwar
 - **Registered:** `nemeth2015`, `iorio2014`, `toprak2018`, `omokawa2021`, `boutin2013`, `tang1998` (`carpus-round4.toml`); `hauraix2018` upgraded to full. Data requests section 1.C4.
 - **Checks:** workspace (release, `--no-fail-fast`): 1,423 passed, 37 failed, 116 ignored — the base's 33, three model quotes (re-pinned, pass on re-run) and the new measured test; clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,233 ok; `./book/build.sh` built; labcheck 112, 0 failed. Proofs not touched.
 - **Book items:** `book-pass-numbers.md`, "From carpus round 4".
+
+## 2026-11-28 — R29a (research only): the relaxed muscles' measured passive properties
+
+Research lane R29a, from `969ffc55` (joint round 19 merged). Report: `reports/r29a-passive-muscle.md`. One research helper read the joint-level literature (no forks, no repository files). One scratch probe was built and run once (measure profile, 45 W); its source is kept as `tools/research/r29a/probe_passive_hinge.rs.txt`, not as a test.
+
+- **Passive force–length (question 1).** No whole-muscle passive curve of any arm muscle has been measured in humans.
+  - The one like-for-like human measurement (whole muscle, stress over PCSA, against sarcomere length) is `persad2021`'s gracilis (11 patients). Against SL / 2.7 µm it fits k 9.86 with a strain at F0 of 0.50 (derived).
+  - Against muscle-length strain its rate is 6.49, against the model's 6.67.
+  - Fibre and fascicle curves (`debruin2014`) are not like for like (`bindermarkey2021`: human muscle:fascicle stiffness 7.2×).
+- **Stiffness target (question 2).** Pooled `wiegner1986` + `howell1993`: 1.06 ± 0.34 N·m/rad (n 32).
+  - `wu2018catch` (0.97 ± 0.46, 9 men) agrees; it is printed, not pooled.
+  - `vandervelden2022`, `endo2013park` and `mackay1986` are not like for like.
+- **Who carries it (question 3).** From a hinge reading (`r29a_passive.py`, 6 of 6 checks): triceps long head 41 %, brachioradialis 27 %, triceps lateral 15 %, brachialis 11 %.
+  - The triceps' slack lengths are assumed (`murray2000`'s 2.1 µm).
+  - Brachioradialis's is measured (abstract and second-hand); the flexors' are calibrated.
+- **Predictions (full-balance estimate).**
+  - Present curve: 2.66 N·m/rad (+4.7 SD of the pooled target).
+  - `persad2021` fit: 0.29 (−2.2 SD); rest 60.6°; `chen1986` passes.
+  - FCU fascicles: 4.35.
+  - Only an unmeasured strain at F0 near 1.0 passes, and choosing it would be calibration.
+- **Capsule (question 4).** Both measurements are anterior and both are fixed tissue. Proposed: pooled **1.12 ± 0.47 mm** (`fukai2022` 1.3, 20; `cohen2007` 0.6, 7). No new tensile data.
+- **Ranked plan:**
+  1. the pooled stiffness target;
+  2. the capsule's 1.12 mm;
+  3. the `persad2021` curve (an owner question);
+  4. the triceps' operating length as a data request;
+  5. no calibrated strain or slack length.
+- **Registered:** `r29a.toml` (10 entries). Data requests: section 1.R29a (5 rows) and section 5 (3 rows), listed, not sent.
+- **Checks:** `r29a_passive.py` 6 of 6; `sources.py check` ok. No model, spec, Rust (beyond the deleted probe), book, lab or proof file was touched. No workspace tests (a research lane).
