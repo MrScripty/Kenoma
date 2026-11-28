@@ -20,6 +20,7 @@ use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{BalanceCap, StepControl, Wrist, ACTIVE};
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_surfaces::TissueSurfaces;
+use biomech_arm::veins::Veins;
 
 /// The ways of reaching the tissue's balance that change its path, named in
 /// `TISSUE_PATH` as a comma-separated list, each off unless named
@@ -168,6 +169,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("balance-cap", _)) => {}
             Some(("line-muscles", _)) => {}
             Some(("wrist", _)) => {}
+            Some(("veins", _)) => {}
             None if item == "volume-tolerance" => {
                 path.newton.near.volume_scaled = Some(VOLUME_FLOOR)
             }
@@ -352,6 +354,17 @@ pub fn wrist() -> Result<Wrist, Box<dyn Error>> {
     }
     println!("wrist in the controller: {wrist:?}");
     Ok(wrist)
+}
+
+/// Whether the deep veins are read from each recorded state as
+/// compressible channels (vessels round 3, `biomech_arm::veins::Veins`):
+/// `veins=channels` (the default) or `veins=off` in `TISSUE_PATH`. The
+/// model's anatomy, not the solver's path, so `legacy` does not change it;
+/// it changes nothing in the run.
+pub fn veins() -> Result<Veins, Box<dyn Error>> {
+    let list = items();
+    let (veins, _) = Veins::from_items(list.iter().map(String::as_str))?;
+    Ok(veins)
 }
 
 /// The cap on what a balance stopped by its energy test may leave
