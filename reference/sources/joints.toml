@@ -961,11 +961,11 @@ notes = "title ending completed from truncated index record; part I (contact are
 citation = "Wiegner AW, Watts RL. Elastic properties of muscles measured at the elbow in man: I. Normal controls. J Neurol Neurosurg Psychiatry 1986;49(10):1171-1176."
 doi = "10.1136/jnnp.49.10.1171"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3783178%20AND%20SRC:MED&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-13"
+read = "full"
+verified = "2026-11-28"
 licence = "free in PMC as scanned page images"
 licence_class = "unknown"
-notes = "Values read from it are in reference/joints: joint_geometry.csv."
+notes = "Values read from it are in reference/joints: joint_geometry.csv. Joint round 19 (full text, scanned pages, helper): 19 healthy adults (11 M, 8 F, 20-78 y, median 32), seated, the right upper arm on a table at shoulder height, the forearm and the semi-pronated hand strapped to a torque motor, triceps EMG watched; angles between upper arm and forearm. Neutral (rest) angle 107 +/- 10 deg (87-130), so 73 +/- 10 deg of flexion; stiffness 0.96 +/- 0.40 N m/rad (0.40-1.79), linear within +/- 30 deg of neutral (table, p. 1174). The rest-angle and stiffness tests of real_elbow_round19."
 
 [hayes1977]
 citation = "Hayes KC, Hatze H. Passive visco-elastic properties of the structures spanning the human elbow joint. Eur J Appl Physiol Occup Physiol 1977;37(4):265-274."

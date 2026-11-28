@@ -2706,6 +2706,26 @@ Same branch, from `c7a0d396` (after H2f). Report: `reports/r28a-hand-gaps.md`. B
 - **Registered:** `hand-r28a.toml` (20 entries, including `bindermarkey2017` and `dogadov2025`, proposed in R22c and not registered until now); `mirakhorlo2016`'s note extended. Data requests added (sections 1, 3, 4).
 - **Checks:** `r28a_checks.py` 70 of 70; `sources.py check` 2,216 ok. No Rust, book, lab or proof file touched; no cargo run.
 
+## 2026-11-28 — Joint round 19: CT joint spaces corrected for their bias, the relaxed muscles' passive tension, pronator quadratus's heads
+
+Branch `worktree-agent-afa62e4d5576c2432`, from `feature/accurate-arm-baseline` at `a9cbfb6f`; `a379fbce` merged before the checks. Report: `reports/joint-round19.md`. One research helper (no forks, no files).
+
+- **DRUJ seat (decision 1).** Unchanged: the atlas seat and the 2.23 mm clearance, interim until the bones are reshaped from CT.
+- **CT joint-space bias (decision 2).** The model's atlas surfaces cannot be read with the CT's edge rule (no intensities; the segmentation's threshold is not published), so the CT readings are corrected.
+  - `jr19/ct_bias.py` (derived): each pair's bias is the cartilage measured on both sides less the three wrists' mean space (+0.42 to +1.30 mm; radiocarpal +0.76 / +0.46; DRUJ +1.07). Pairs with one side unmeasured take the intercarpal mean, +0.98 ± 0.30 mm; wide spaces take +0.61 ± 0.26 mm. Layers: `moore2011carpal`, `podolsky2019`, `koff2003`, `miyamura2020`.
+  - `joint_fit.py --ct-bias`, `--hold-built`, `--out`. The built model's misfit is 318.5 against the corrected targets (22.4 against the raw ones); 3 of 18 spaces are inside the corrected windows.
+  - The carpus re-seated alone reaches a misfit of 84.6 (45 of it the held DRUJ), with 10 of 18 spaces inside and moves of up to 4.5 mm. With the ulna free as well: 58.3. **Not adopted** (owner item).
+  - The atlas carpals are 0.88 of the CT bones' volume.
+- **Passive muscle tension (decision 3).** `RelaxedMuscles::{Passive, Slack}` (`ElbowOptions::relaxed_muscles`, default `Slack`), with the line model's own passive curve.
+  - `chen1986` two-sided: 2.49 / 3.77 / 6.07 N·m (pass).
+  - `wiegner1986` rest angle: 72.8° against 73 ± 10° (pass).
+  - Stiffness about rest: 2.66 against 0.96 ± 0.40 N·m/rad (**FAIL**; the 0.6-strain rule, R26b's).
+  - The rigs stay `Slack` (their specimens were stripped of muscle); forced on, their misfit is 207.3. The curl already carried passive tension (unchanged by construction).
+  - Anterior capsule: no readable elbow capsule tensile data; it stays on the glenohumeral analogue.
+- **Pronator quadratus (decision 4).** No per-head attachments are open (`hinds2015pq`, `choung2016pq`: whole muscle). One head stays; the data request is updated.
+- **Checks:** see the report, section 7.
+- **Book items:** `book-pass-numbers.md`, "From joint round 19". Roadmap: joint round 19 note.
+
 ## 2026-11-28 — Carpus round 4: ECU over the distal ulna and the carpus
 
 Branch `worktree-agent-a4a15aecedd1337c4`, from `4ccca0cb` (R26b), merged forward to `a379fbce` (R28a). Report: `reports/carpus-round4.md`. One helper read the literature (told not to fork; it did not). CPU at 45 W, machine load 16–31.
