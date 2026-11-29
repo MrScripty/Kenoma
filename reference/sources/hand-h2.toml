@@ -53,14 +53,14 @@ licence_class = "closed"
 notes = "PIP passive stiffness 0.05 N cm/deg (0.029 N m/rad), 89 adults (abstract; R22c section 2.1): the H2 PIP law, scaled for the DIP; a model input from an abstract, on the gap list."
 
 [kalshoven2024]
-citation = "Kalshoven JM, Badida R, Morton AM, Molino J, Crisco JJ (2024). Thumb carpometacarpal joint stiffness and range of motion measured with a 6-DOF robot. Journal of Biomechanics 166:112129."
+citation = "Kalshoven JM, Badida R, Morton AM, Molino J, Crisco JJ (2024). The passive biomechanics of the thumb carpometacarpal joint: an in vitro study. Journal of Biomechanics 168:112129."
 doi = "10.1016/j.jbiomech.2024.112129"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11154835/"
 read = "full"
 verified = "2026-11-27"
 licence = "NIH author manuscript, no reuse licence"
 licence_class = "unknown"
-notes = "Ten cadaver thumbs: passive CMC ranges at 1 N m (FE 63.9, AA 67.3 deg) and the linear stiffness beyond about 0.3 N m (0.09-0.16 N m/deg): the H2 thumb CMC's ranges and joint moments."
+notes = "Ten cadaver thumbs: passive CMC ranges at 1 N m (FE 63.9, AA 67.3 deg) and the linear stiffness beyond about 0.3 N m (0.09-0.16 N m/deg): the H2 thumb CMC's ranges and joint moments. Hand H2h (2026-11-28; the PMC author manuscript re-read, saved by the H2h helper in local/research-data/h2h-helper/kalshoven2024/): the title and volume corrected (was 'Thumb carpometacarpal joint stiffness and range of motion measured with a 6-DOF robot', volume 166). 10 fresh-frozen right forearms (5 M, 5 F; 44.9 (14.7) y, 27-62). The MC1 was turned about the trapezium at 1 deg/s to a resultant torque of 1 N m only, so nothing above 1 N m was measured; stiffness K is the slope of the terminal linear part between 0.5 and 1 N m (pilot tests reached the linear part by about 0.3 N m; no toe region is reported). In the 4 primary and 20 combined (multidirectional) tests the axial rotation was locked at 0 deg; internal and external rotation were tested apart, the other rotations locked: 49.0 (18.8) and 34.2 (8.1) deg at 0.07 (0.03) and 0.09 (0.02) N m/deg. The split of the FE and AA ranges between their two directions is in the supplement (NIHMS1993288-supplement-1.docx), not read (behind a browser check). Neutral: 0 N m (within 0.05) in every rotation, 7.9 (12.9) deg of flexion and 0.2 (0.8) deg of abduction from the CT frames' alignment."
 
 [crisco2015]
 citation = "Crisco JJ, Halilaj E, Moore DC, Patel T, Weiss APC, Ladd AL (2015). In vivo kinematics of the trapeziometacarpal joint during thumb extension–flexion and abduction–adduction. Journal of Hand Surgery (Am) 40:289–296."

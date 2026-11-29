@@ -2311,3 +2311,11 @@ No chapter quotes a number this round moved: the defaults are unchanged. For the
   - The smaller atlas bones cannot open every joint and still sit where the persons' larger bones sit. The distal row ends about 0.5 mm beyond the three wrists' range.
 - **Wrist-strength chapter, "Why ulnar deviation is weak":** the staged seat raises the ulnar moment from 7.0 to 7.8 N·m at 20°. Wait for carpus round 5's like-for-like Delp test before writing numbers.
 - **Glossary** (check `glossary/` first): **propagated uncertainty**, the uncertainty of a correction carried into the window it moves.
+## From hand round H2h (`reports/hand-h2h.md`)
+
+No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged hand) was updated this round: new sections "A lever belongs to its axis" and "The joint's own restraint", the check table (pinches 0.00 kg, T-P3, T-P4, T-P5, the in-vivo laxity), the thenar sizes, "What is next" and the summary. For the book pass:
+
+- `arm/fingers.md` (staged hand): a paragraph "A sharing law, built and set aside" added after "Two measurements that conflict" (`valerocuevas2007`'s law, staged; Lee's sharing is inverse statics).
+- **Glossary** (check `glossary/` first): **moment arm about an axis** (a lever belongs to the axis it was measured about); **laxity test** (a small load on a relaxed joint, the turn it causes).
+- **A possible worked example:** re-expressing a lever, u · (m + (c − p) × F), with the adductor's numbers (report section 1.1).
+

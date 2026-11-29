@@ -393,6 +393,16 @@ Listed, not sent.
 | Bassez S et al. (2001). J Biomech Eng 123:58 (`bassez2001`); Drzewiecki G et al. (1997). Am J Physiol 273:H2030 (`drzewiecki1997`); Shapiro AH (1977). J Biomech Eng 99:126 (`shapiro1977`) | [10.1115/1.1336143](https://doi.org/10.1115/1.1336143); [10.1152/ajpheart.1997.273.4.H2030](https://doi.org/10.1152/ajpheart.1997.273.4.H2030); [10.1115/1.3426281](https://doi.org/10.1115/1.3426281) | A measured tube law through collapse (human leg veins; canine jugular) and the theory's own statement of the collapse branch | R40a B.1 | library |
 | Thalhammer C et al. (2007). J Am Coll Cardiol 50:1584 (`thalhammer2007`) | [10.1016/j.jacc.2007.07.022](https://doi.org/10.1016/j.jacc.2007.07.022) | The compression criterion and any partial-collapse readings behind the collapse stiffness K_p (free on the publisher's site; HTTP 403 to our tools) | R40a B.1 | a normal browser |
 
+### 1.H2h From hand round H2h (the thumb CMC's levers, restraint and strength tests, `hand-h2h.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Kalshoven JM et al. (2024). J Biomech 168:112129 (`kalshoven2024`), supplement NIHMS1993288-supplement-1.docx | [10.1016/j.jbiomech.2024.112129](https://doi.org/10.1016/j.jbiomech.2024.112129) | The split of each CMC range between its two directions, and the moment-angle curves' inner region (the model's law is softer than living thumbs) | H2h 3 | a normal browser (behind a browser check) |
+| Nataraj R, Li ZM (2013). J Biomech Eng 135:091002 (`nataraj2013a`) | [10.1115/1.4024753](https://doi.org/10.1115/1.4024753) | The segment frames behind `nataraj2015`'s CMC Euler angles, to map its tip pinch's CMC onto the model | H2h 4 | PMC (author manuscript) |
+| Crisco JJ et al. (2015) (`crisco2015`): the axes' coordinates in the CT bones' frames, per subject | | Where the CMC's axes lie against the trapezium's and the metacarpal's landmarks, to check the model's placement (the donor's lines give APB an adducting lever about the model's axes) | H2h 1.2, 8 | Crisco laboratory |
+| Valero-Cuevas laboratory: `valerocuevas2007`'s data for both specimens; the centre of `smutz1998`'s and `valerocuevas2003`'s orthogonal CMC axes | | An independent test of the network law (the second finger); the point c the lever transform assumes | H2h 1.1, 7 | the authors |
+| Sarrafian SK et al. (1970), J Bone Joint Surg Am; Garcia-Elias M et al. (1991), J Hand Surg Am (volumes and pages to be confirmed) | | Measured strains or tensions in the hood's slips, a test of the network law not built from `valerocuevas2007` | H2h 7 | library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
