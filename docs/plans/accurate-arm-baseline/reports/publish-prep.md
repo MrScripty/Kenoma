@@ -166,7 +166,7 @@ The original tip is kept as `refs/kenoma-rewrite-original/heads/<branch>`.
 |---|---|
 | `./book/build.sh` | Passes after the merge. 2,425 sources ok. With 0.5.4 the only warning is the mdbook-katex version, which disappears with 0.5.3. |
 | `node tools/labcheck/labcheck.mjs` | 112 laboratories, 0 failed. Run on the 0.5.3 build and on the final 0.5.4 build. |
-| `python3 tools/book/sources.py check` | 2,417 ok (inside the build). |
+| `python3 tools/book/sources.py check` | 2,425 ok (inside the build). |
 | `decimate_bones.py --check` | Passes. |
 | `arm_builder --volume --check` | Passes. |
 | `arm_builder --check`, workspace tests, clippy | Not run: this lane changed no model code (brief). |
