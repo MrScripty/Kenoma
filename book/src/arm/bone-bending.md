@@ -65,7 +65,7 @@ No strain gauge has ever been fixed to a living person's humerus, ulna or radius
 
 **The model's 2 kg curls.** Applied to the recorded tissue curl of [When tissue's own inertia matters](../solving/inertia.md), with the bodies' pulls along their muscles, the post-processor finds the humerus's largest shaft strain at 581 µε and the forearm's at 817 µε, in the ulna, about three tenths and two fifths of the running ceiling. The hand is at most 4.1 mm from where rigid bones put it. Across the range of wall and modulus it is 2.6 to 7.2 mm. In the line model's own curl the strains are 668 and 771 µε and the hand moves 4.8 mm, less than with the weight alone because the elbow flexors' pull relieves the humerus.
 
-**Not yet re-measured (28 November 2026).** The strains and hand movements of both curls in this paragraph were measured before pronator teres was given its pooled fibre length of 6.0 cm ([Stage 3](../muscle/whole-arm-1d.md)). That change made the muscle's body and its line stand-in about a fifth weaker, so these numbers await a new run of the curls on the present model. They are kept here as they were measured.
+**Not yet re-measured (28 November 2026).** The strains and hand movements of both curls in this paragraph were measured before pronator teres was given its pooled fibre length of 6.0 cm ([Stage 3](../muscle/whole-arm-1d.md)) and before the passive round softened the line muscles' passive curve. The tissue curl was recorded again on 28 November 2026 (tissue round 20), but the bone post-processor has not been run on the new recording, so these numbers are the earlier model's.
 
 ## When rigid bones are enough, and when not
 

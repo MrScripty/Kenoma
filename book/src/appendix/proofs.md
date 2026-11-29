@@ -38,7 +38,7 @@ Proofs: [Muscle.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenom
 **Passive fibre force**
 
 - **A fibre stretched further always resists harder.** The passive multiplier rises with fibre length everywhere.
-- **Passive force is exactly zero at one fifth of the optimal length, and exactly the muscle's largest steady force at the reference strain** (60 % beyond optimal length by default). *Used for:* the meaning of the passive strain parameter.
+- **Passive force is exactly zero at one fifth of the optimal length, and exactly the muscle's largest steady force at the reference strain** (60 % beyond optimal length by default; 50 % for the arm's line muscles). The four properties of the passive curve hold for any positive shape of its exponential, so they cover both the default curve and the arm's measured one. *Used for:* the meaning of the passive strain parameter.
 - **The slope the code reports for the passive curve is its true rate of change.** *Used for:* the stiffness of muscle tissue in the deformable model.
 - **The fibre's stored passive energy is exactly the area under the passive curve, starting from zero at one fifth of the optimal length.** *Used for:* the energy account of the muscle-driven arm.
 

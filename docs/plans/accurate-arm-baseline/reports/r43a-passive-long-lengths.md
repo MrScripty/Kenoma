@@ -205,7 +205,13 @@ Computed in the script, section 1 (derived).
 
 1. **Flag, do not fit** (lead's decision). Record `persad2021`'s bound, l 1.344 at 3.63 µm, with the curve. Report each muscle beyond it in every test that does so: muscle, l and force. The tenodesis test reports its probe posture as beyond the measured domain rather than raising the 5 F0 search limit.
 2. **Frey-Law like for like:** subtract the model's relaxed moment per angle (4.3 item 1), and add the mapped-angle printout (item 2). Re-run `elbow_strength_compared_with_frey_law_2012` and report the z found.
-3. **Correct the record:** f(1.34) = 0.043, not 0.084, in `passive-m1.md`'s section 2 as quoted later (section 1 here).
+3. **Correct the record:** f(1.34) = 0.043, not 0.084 (section 1 here). After the merge with the W6 book lane, the wrong value stands in four places:
+   - `passive-m1.md` section 2;
+   - `book/src/muscle/force-length.md`, line 84 (the table);
+   - `book/src/joints/passive-elbow.md`, line 126;
+   - `book-pass-numbers.md`, line 2433.
+
+   This lane did not edit the chapters: a chapter number must come from a merged report, so the fix belongs to the next book pass, once this report is merged.
 4. **A probe, when cargo is allowed:** print `extensor_indicis`'s l against wrist and grasp angle, and the share of its tendon unit's excursion that its fibres take. Set that beside `llewellyn2008`'s 0.057 (section 3.2). This gives the size of the fibre-excursion disagreement without changing anything.
 5. **Read before testing:** `knutson2000`, `su2005`, `pinter2010`'s Table 2 signs, `tsunoda1993`, and `smeulders2004jor` in full (data requests).
 

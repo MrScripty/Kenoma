@@ -69,15 +69,18 @@ The laboratory draws the tissue arm's nine bodies and its three bones in the atl
 
 The arm's standard experiment raises 2 kg, held in its closed fingers, from 20° of elbow bend to 110° in one second along a smooth path, and holds it there. The aim is to follow the path, peak within a degree of 110° and end there at rest.
 
-**Not yet re-measured (28 November 2026).** The curl's numbers in this section, and those in the summary below, were measured before pronator teres was given its pooled fibre length of 6.0 cm ([Stage 3](../muscle/whole-arm-1d.md)). That change made the muscle's body and its line stand-in about a fifth weaker, so these numbers await a new run of the curl on the present model. They are kept here as they were measured.
+**Re-recorded (28 November 2026).** The numbers below are those of the committed recording, made again by tissue round 20 on the model of the passive round, which gave the line muscles a softer, measured passive curve ([How a fibre makes force: length](../muscle/force-length.md)). The bodies keep the published curve for now.
 
-**What it did.** The curl met its aim: the elbow peaked at 110.1° and ended 0.09° from 110°, turning at 0.017 rad/s, and strayed at most 1.26° from the wanted path in the lead-in and 1.13° once the move had begun. No muscle went more than 0.45 mm into a bone or more than 0.40 mm into another; the deepest overlap of any two surfaces was 0.38 mm, brachioradialis in brachialis. The fibres did 12.74 J of work; on the skeleton the tissue did 9.98 J and the line muscles 1.13 J, and the skeleton's account of energy closes to 0.0001 J. The muscles slid in their sleeve, those in front of the humerus by up to 7 cm, and at the end the sleeve pressed on biceps and brachialis with 23 to 44 mmHg on average.
+**What it did.** The curl met its aim and its checks: the elbow ended 0.10° from 110° and strayed at most 2.14° from the wanted path once the move had begun. No muscle went more than 0.92 mm into a bone, no two muscles kept apart more than 0.80 mm into each other, and no two surfaces overlapped by more than 0.75 mm, all within the 1 mm the curl allows. The searches took 18,346 Newton iterations, about 1.5 times the 12,340 of the same curl on the model before the passive round; the steps took 4,881 s at the computer's 45 W setting.
 
 **What it shows.**
 
-- **The bodies pull less than their stand-ins.** At the end the bodies gave the elbow 5.65 N·m and the line muscles 1.31 N·m more, together 6.96 N·m, a little less than the 7.15 N·m that holds the forearm, the hand and the weight still at 110° with the arm at rest ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)); the elbow is still turning. The bodies' line stand-ins in the same state would have given 21.93 N·m. A body pulls with about a quarter of its stand-in's moment here: brachialis, at an activation of 0.58, pulled 182 N where its stand-in would have pulled 428 N, and the long head of biceps 24 N against 58 N. The controller makes up the difference by its correction, so the arm follows its path with more activation than the line model asks for.
-- **The forearm's other muscles matter.** The 22 line muscles carried about a fifth of the elbow's moment at the end, between −0.48 and +1.41 N·m over the move, most of it from the muscles of the epicondyles.
+- **The bodies pull less than their stand-ins.** The controller's estimate of how far the bodies fall short of their line stand-ins in the same state reaches −23.1 N·m at 1.70 s, and the controller makes up the difference by its correction, so the arm follows its path with more activation than the line model asks for. At the end brachialis is at an activation of 0.672 and pulls 191.1 N; the two heads of biceps are at 0.416 and 0.254, brachioradialis at 0.471 and extensor carpi radialis longus at 0.203.
+- **Two passive curves, one arm.** The relaxed lateral head of triceps pulls 177.5 N as a body at the end, where its line, on the softer curve, pulls 8.8 N. The controller reckons with the lines, so it does not expect that resistance. Before the passive round the same curl strayed 1.24°, and its estimate of the shortfall was −16.2 N·m at 1.70 s. Giving the bodies a curve that matches the lines' is the next tissue round's work.
+- **The forearm's other muscles matter.** The 22 line muscles beside the bodies, most of all those of the epicondyles, add to the elbow's moment ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)).
 - **The sizes are the measured ones.** Biceps and brachialis are each about 19 % of the set, so the tissue arm shares its bending among the elbow's muscles as a measured arm does. Brachialis, the largest of them, works hardest.
+
+The earlier run's fibre work, its split between tissue and lines and its sleeve pressures were not re-printed for this recording, so they are left out here.
 
 **A recording.** The run writes every body's surface in every frame of the motion to a recording, which the desktop application replays ([Building the book and the simulator](../appendix/build.md)). It can also write the stress inside the tissue beside it: for every body, every frame and every corner of its surface, eleven quantities, among them the active and passive fibre stress, the pressure, the principal stresses, the contact pressures on bone and on neighbours, and the map of the recovery's error of [Reading stress out of a body](../accuracy/stress.md). For the curl it is a file of about 8.6 MB, made again whenever it is wanted. The replay colours each body by the quantity chosen.
 
@@ -89,10 +92,10 @@ What the arm is when nothing is changed:
 |---|---|---|
 | Muscle surfaces | the atlas's own | surfaces rebuilt from a labelled volume of the arm |
 | Sizes of the nine bodies | the line muscles' measured shares (young adults) | the atlas's |
-| Attachments | binding by vertex; brachialis's tendon at its enthesis; biceps's long head by its tendon of origin; the lateral head of triceps above the radial groove | binding by area (the curl ends 8.5° short); the medial head below the groove (it overlaps biceps) |
+| Attachments | binding by vertex; brachialis's tendon at its enthesis; biceps's long head by its tendon of origin; the lateral head of triceps above the radial groove; the long head of triceps on its measured insertion, 14.7 to 18.3 mm from the olecranon's tip as built | binding by area (the curl ends 8.5° short); the medial head below the groove (it overlaps biceps) |
 | Fascia | the arm's sleeve and its two septa, as membranes the bodies slide in | the forearm's fascia with the bicipital aponeurosis |
 | Contact between bodies | every pair of the nine kept apart | only neighbours within a cube |
-| The forearm's other muscles | 22 line muscles beside the bodies | extensor carpi radialis brevis as a body of its own |
+| The forearm's other muscles | 22 line muscles beside the bodies | extensor carpi radialis brevis as a body of its own, held by a tendon of origin (staged: its curl fails the contact check) |
 | The hand | fingers held closed on the handle | the weight welded to the hand |
 | The wrist in the controller | balanced by the muscles that cross it | carried by the held joint |
 | Shoulder blade and collar bone | fixed to the trunk | moving with the arm by the measured rhythm ([The moving shoulder girdle](shoulder-girdle.md)) |
@@ -122,6 +125,6 @@ There is no measurement of a living arm curling 2 kg against which the curl's in
 - The tissue arm is nine bodies of tissue on the line model's skeleton, held to their bones at their attachments, kept out of bone and their paired neighbours by contact, with weight, inertia and relaxing materials, and 22 line muscles beside them.
 - A muscle's strength is $\sigma V / L_0$, so its share of the elbow set's volume is its share of the set's strength.
 - The line model gives the elbow muscles their measured shares, and the bodies are resized to the same volumes; the atlas had drawn biceps 2.2 times the size of brachialis, 3.8 standard deviations too large.
-- The arm curls 2 kg to 110° within 1.26° of its path, ending 0.09° off, with its bodies pulling about a quarter of what their line stand-ins would, made up by the controller.
+- The arm curls 2 kg to 110° within 2.14° of its path, ending 0.10° off and within its contact limits, with its bodies pulling less than their line stand-ins would, made up by the controller (recorded 28 November 2026).
 
 **Next:** the wrist that the curl holds still is itself two rows of small bones: [The wrist as two rows of bones](carpus.md).
