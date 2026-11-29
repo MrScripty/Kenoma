@@ -2559,3 +2559,12 @@ No model value changed (the staged seat was adopted and reverted). For the book 
 - **"Why ulnar deviation is weak":** Delp's deviation trials were palm down and at three wrist angles only. In that posture the model gives 5.5 N·m at the neutral wrist against 9.1 (the earlier thumb-up sweep gave 7.2 at 20°).
 - **`joints/fitting-to-ct.md`** (replaces joint round 20's second bullet): the re-seated carpus stays an option because, with it, FCU stays an ulnar deviator past 30° of ulnar deviation and the wrist loses its radial moment at full ulnar deviation (−1.25 N·m against the ten men's 1.4–12.4), not because of the flexion moment at 40° (that fails on both seats once compared like for like).
 - **Glossary** (check `glossary/` first): **ensemble average**, the mean of several subjects' curves taken angle by angle, as against the mean of each subject's own peak.
+
+## From carpus round 6 (FCU's lever through the pisiform; `reports/carpus-round6.md`)
+
+No model value changed (the measured pisiform is staged). For the book pass:
+
+- **`arm/carpus.md`, "The shape of the curve"** (line 146): the model's collapse "to −5 mm at 28°" is not anatomy. FCU's last span, from the pisiform to the hook of the hamate and the fifth metacarpal, shrinks from 10 mm to 1 mm by 28° of ulnar deviation and flips, because the pisiform rides on the proximal row. In 60 living wrists (the Brown carpal database) the pisiform's pole stays within 2 mm of its neutral 13.8 mm from the hook. With the pisiform turned as measured, FCU's lever stays 12–16 mm to 30° and does not cross zero; Loren's crossing at 21.4° is not reproduced by the path alone.
+- **`arm/carpus.md`, the pisiform:** it is measured now. In the Brown database it turns 0.73° per degree of wrist flexion and 0.29° per degree of ulnar deviation, and hardly extends in ulnar deviation (−0.04°/°), where the row extends 0.63–0.70°/°; Moojen et al. 2001 (11 living wrists) agree. The model still carries it with the row (the measured coupling is an option, `pisiform-measured`).
+- **The pisiform note in `arm.json`** printed its ligament span as "0.0 mm"; it reads 9.2 mm now. Any chapter that quoted the note should be checked.
+- **Glossary** (check `glossary/` first): **pisohamate ligament** and **pisometacarpal ligament**, FCU's continuation beyond the pisiform to the hook of the hamate and the base of the fifth metacarpal; **attitude vector**, a rotation written as its axis times its angle, whose components the carpal kinematics studies report.

@@ -756,3 +756,49 @@ method_class = ["in vivo imaging", "model fit"]
 method_detail = "CT statistical shape model of the distal humerus."
 basis = "R18h report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
 notes = "Chinese population."
+
+[moojen2001]
+source = "moojen2001"
+tables = ["i_pisiform_motion"]
+rows = "The rows of Table VI-I (the pisiform against the radius)."
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 32, sd = "not reported", min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 4 }
+side = { right = 11 }
+dominance = "not reported"
+condition = "healthy volunteers without wrist complaints, surgery or substantial trauma"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "Spiral CT of the right wrist in neutral (regular dose) and 15 to 20 static postures (low dose) set by a positioning device in 5 degree steps; bones matched to the neutral scan by voxel registration (error under 0.4 degrees and 0.5 mm); rotations as attitude-vector components in a radius frame against the capitate angle; deviation in 9 to 11 wrists, flexion and extension in 5."
+basis = "Read in full in the authors' 2003 thesis (chapter 6 reprints the paper; local/research-data/cr6-helper/moojen2003-thesis/) in carpus round 6."
+
+[akhbari2019-pisiform]
+source = "akhbari2019"
+tables = ["i_pisiform_motion"]
+rows = "The four coupling rows, derived from the database's CT transforms by tools/research/cr6/pisiform_kinematics.py."
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = 60
+subject_type = ["living"]
+age_y = { mean = 24.7, sd = 2.2, min = 21, max = 28, note = "recorded for 20 of the 30 subjects (40 wrists); the database codes the rest 99" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 15, female = 15 }
+side = { right = 30, left = 30 }
+dominance = "not reported"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "The Brown carpal database's Orthog_Tasks and CombinedMotion_Tasks: static CT of both wrists in neutral and in flexion, extension, radial and ulnar deviation and combined positions (460 positions); every bone, the pisiform among them, registered to its neutral scan (x' = R x + T, mm), with each wrist's radius coordinate system and bone surfaces. Each wrist's sex is kept in tools/research/cr6/out_pisiform_kinematics.json."
+basis = "The data read in carpus round 6 (fetched by tools/research/cr6/fetch_brown.sh, MIT licence; MANIFEST.md beside it); the subject counts from the database's own demographic files."

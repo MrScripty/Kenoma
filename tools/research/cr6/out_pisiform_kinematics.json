@@ -1,0 +1,1284 @@
+{
+ "source": "akhbari2019 (Brown carpal database, MIT licence); moore2007",
+ "subjects": {
+  "wrists": 60,
+  "subjects": 30,
+  "by_sex": {
+   "F": 15,
+   "M": 15
+  },
+  "age_recorded_wrists": 40,
+  "age_mean": 24.7,
+  "age_range": [
+   21.0,
+   28.0
+  ],
+  "positions": 460,
+  "positions_fitted": 438,
+  "tasks": [
+   "Orthog_Tasks",
+   "CombinedMotion_Tasks"
+  ],
+  "method": "in vivo static CT, each bone registered to its neutral scan (akhbari2019, moore2007)",
+  "each_wrist": [
+   {
+    "task": "Orthog_Tasks",
+    "subject": "15259",
+    "side": "R",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "15259",
+    "side": "L",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "56762",
+    "side": "R",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "56762",
+    "side": "L",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "79183",
+    "side": "R",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "79183",
+    "side": "L",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "86363",
+    "side": "R",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "86363",
+    "side": "L",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "98048",
+    "side": "R",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "98048",
+    "side": "L",
+    "sex": "F",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "19186",
+    "side": "R",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "19186",
+    "side": "L",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "63899",
+    "side": "R",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "63899",
+    "side": "L",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "66900",
+    "side": "R",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "66900",
+    "side": "L",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "77209",
+    "side": "R",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "77209",
+    "side": "L",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "83303",
+    "side": "R",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "Orthog_Tasks",
+    "subject": "83303",
+    "side": "L",
+    "sex": "M",
+    "age": null,
+    "positions": 7
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "13586",
+    "side": "R",
+    "sex": "F",
+    "age": 25.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "13586",
+    "side": "L",
+    "sex": "F",
+    "age": 25.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "14931",
+    "side": "R",
+    "sex": "F",
+    "age": 25.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "14931",
+    "side": "L",
+    "sex": "F",
+    "age": 25.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "33508",
+    "side": "R",
+    "sex": "F",
+    "age": 25.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "33508",
+    "side": "L",
+    "sex": "F",
+    "age": 25.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "39870",
+    "side": "R",
+    "sex": "F",
+    "age": 21.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "39870",
+    "side": "L",
+    "sex": "F",
+    "age": 21.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "43736",
+    "side": "R",
+    "sex": "F",
+    "age": 24.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "43736",
+    "side": "L",
+    "sex": "F",
+    "age": 24.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "47116",
+    "side": "R",
+    "sex": "F",
+    "age": 26.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "47116",
+    "side": "L",
+    "sex": "F",
+    "age": 26.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "53250",
+    "side": "R",
+    "sex": "F",
+    "age": 21.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "53250",
+    "side": "L",
+    "sex": "F",
+    "age": 21.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "60684",
+    "side": "R",
+    "sex": "F",
+    "age": 22.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "60684",
+    "side": "L",
+    "sex": "F",
+    "age": 22.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "72579",
+    "side": "R",
+    "sex": "F",
+    "age": 27.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "72579",
+    "side": "L",
+    "sex": "F",
+    "age": 27.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "94239",
+    "side": "R",
+    "sex": "F",
+    "age": 28.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "94239",
+    "side": "L",
+    "sex": "F",
+    "age": 28.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "22985",
+    "side": "R",
+    "sex": "M",
+    "age": 22.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "22985",
+    "side": "L",
+    "sex": "M",
+    "age": 22.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "24117",
+    "side": "R",
+    "sex": "M",
+    "age": 25.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "24117",
+    "side": "L",
+    "sex": "M",
+    "age": 25.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "28528",
+    "side": "R",
+    "sex": "M",
+    "age": 26.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "28528",
+    "side": "L",
+    "sex": "M",
+    "age": 26.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "35842",
+    "side": "R",
+    "sex": "M",
+    "age": 24.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "35842",
+    "side": "L",
+    "sex": "M",
+    "age": 24.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "62641",
+    "side": "R",
+    "sex": "M",
+    "age": 28.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "62641",
+    "side": "L",
+    "sex": "M",
+    "age": 28.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "64050",
+    "side": "R",
+    "sex": "M",
+    "age": 26.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "64050",
+    "side": "L",
+    "sex": "M",
+    "age": 26.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "66582",
+    "side": "R",
+    "sex": "M",
+    "age": 22.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "66582",
+    "side": "L",
+    "sex": "M",
+    "age": 22.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "68134",
+    "side": "R",
+    "sex": "M",
+    "age": 26.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "68134",
+    "side": "L",
+    "sex": "M",
+    "age": 26.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "86864",
+    "side": "R",
+    "sex": "M",
+    "age": 24.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "86864",
+    "side": "L",
+    "sex": "M",
+    "age": 24.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "97808",
+    "side": "R",
+    "sex": "M",
+    "age": 27.0,
+    "positions": 8
+   },
+   {
+    "task": "CombinedMotion_Tasks",
+    "subject": "97808",
+    "side": "L",
+    "sex": "M",
+    "age": 27.0,
+    "positions": 8
+   }
+  ]
+ },
+ "coupling": {
+  "fe_per_fe": 0.7294,
+  "fe_per_rud": -0.0403,
+  "rud_per_fe": 0.0671,
+  "rud_per_rud": 0.2885,
+  "rule": "the mean of the women's and the men's fits (sexes weighted equally)"
+ },
+ "fits": {
+  "pis": {
+   "flexion": {
+    "coefficients": [
+     0.7326,
+     -0.0419
+    ],
+    "se_ols": [
+     0.0153,
+     0.0319
+    ],
+    "se_by_wrist": [
+     0.0179,
+     0.0284
+    ],
+    "residual_sd_deg": 8.7,
+    "n_positions": 438,
+    "n_wrists": 60
+   },
+   "deviation": {
+    "coefficients": [
+     0.0672,
+     0.2977
+    ],
+    "se_ols": [
+     0.013,
+     0.0271
+    ],
+    "se_by_wrist": [
+     0.0197,
+     0.0371
+    ],
+    "residual_sd_deg": 7.76,
+    "n_positions": 438,
+    "n_wrists": 60
+   },
+   "flexion_F": {
+    "coefficients": [
+     0.7446,
+     -0.0803
+    ],
+    "se_ols": [
+     0.0261,
+     0.0574
+    ],
+    "se_by_wrist": [
+     0.0283,
+     0.0468
+    ],
+    "residual_sd_deg": 10.85,
+    "n_positions": 213,
+    "n_wrists": 30
+   },
+   "deviation_F": {
+    "coefficients": [
+     0.0257,
+     0.2111
+    ],
+    "se_ols": [
+     0.0215,
+     0.0472
+    ],
+    "se_by_wrist": [
+     0.0313,
+     0.0555
+    ],
+    "residual_sd_deg": 9.43,
+    "n_positions": 213,
+    "n_wrists": 30
+   },
+   "flexion_M": {
+    "coefficients": [
+     0.7142,
+     -0.0003
+    ],
+    "se_ols": [
+     0.0156,
+     0.0307
+    ],
+    "se_by_wrist": [
+     0.0209,
+     0.031
+    ],
+    "residual_sd_deg": 5.86,
+    "n_positions": 225,
+    "n_wrists": 30
+   },
+   "deviation_M": {
+    "coefficients": [
+     0.1085,
+     0.366
+    ],
+    "se_ols": [
+     0.0137,
+     0.0269
+    ],
+    "se_by_wrist": [
+     0.017,
+     0.0409
+    ],
+    "residual_sd_deg": 5.37,
+    "n_positions": 225,
+    "n_wrists": 30
+   }
+  },
+  "trq": {
+   "flexion": {
+    "coefficients": [
+     0.6065,
+     -0.3872
+    ],
+    "se_ols": [
+     0.0155,
+     0.0322
+    ],
+    "se_by_wrist": [
+     0.0172,
+     0.0328
+    ],
+    "residual_sd_deg": 9.15,
+    "n_positions": 438,
+    "n_wrists": 60
+   },
+   "deviation": {
+    "coefficients": [
+     0.041,
+     0.4276
+    ],
+    "se_ols": [
+     0.0129,
+     0.0269
+    ],
+    "se_by_wrist": [
+     0.0092,
+     0.0267
+    ],
+    "residual_sd_deg": 7.63,
+    "n_positions": 438,
+    "n_wrists": 60
+   },
+   "flexion_F": {
+    "coefficients": [
+     0.6186,
+     -0.3594
+    ],
+    "se_ols": [
+     0.0261,
+     0.0572
+    ],
+    "se_by_wrist": [
+     0.0284,
+     0.0551
+    ],
+    "residual_sd_deg": 11.24,
+    "n_positions": 213,
+    "n_wrists": 30
+   },
+   "deviation_F": {
+    "coefficients": [
+     0.0452,
+     0.4038
+    ],
+    "se_ols": [
+     0.0226,
+     0.0497
+    ],
+    "se_by_wrist": [
+     0.0148,
+     0.0422
+    ],
+    "residual_sd_deg": 9.77,
+    "n_positions": 213,
+    "n_wrists": 30
+   },
+   "flexion_M": {
+    "coefficients": [
+     0.5947,
+     -0.4097
+    ],
+    "se_ols": [
+     0.0165,
+     0.0325
+    ],
+    "se_by_wrist": [
+     0.0177,
+     0.0363
+    ],
+    "residual_sd_deg": 6.56,
+    "n_positions": 225,
+    "n_wrists": 30
+   },
+   "deviation_M": {
+    "coefficients": [
+     0.0336,
+     0.4522
+    ],
+    "se_ols": [
+     0.0121,
+     0.0238
+    ],
+    "se_by_wrist": [
+     0.0107,
+     0.0319
+    ],
+    "residual_sd_deg": 4.75,
+    "n_positions": 225,
+    "n_wrists": 30
+   }
+  },
+  "row": {
+   "flexion": {
+    "coefficients": [
+     0.6941,
+     -0.625
+    ],
+    "se_ols": [
+     0.0101,
+     0.021
+    ],
+    "se_by_wrist": [
+     0.0123,
+     0.0259
+    ],
+    "residual_sd_deg": 5.7,
+    "n_positions": 438,
+    "n_wrists": 60
+   },
+   "deviation": {
+    "coefficients": [
+     0.0254,
+     0.3094
+    ],
+    "se_ols": [
+     0.0081,
+     0.0169
+    ],
+    "se_by_wrist": [
+     0.0068,
+     0.0267
+    ],
+    "residual_sd_deg": 4.15,
+    "n_positions": 438,
+    "n_wrists": 60
+   },
+   "flexion_F": {
+    "coefficients": [
+     0.7088,
+     -0.6183
+    ],
+    "se_ols": [
+     0.0142,
+     0.0312
+    ],
+    "se_by_wrist": [
+     0.0158,
+     0.0379
+    ],
+    "residual_sd_deg": 5.76,
+    "n_positions": 213,
+    "n_wrists": 30
+   },
+   "deviation_F": {
+    "coefficients": [
+     0.0242,
+     0.2771
+    ],
+    "se_ols": [
+     0.0104,
+     0.0228
+    ],
+    "se_by_wrist": [
+     0.0096,
+     0.0372
+    ],
+    "residual_sd_deg": 3.91,
+    "n_positions": 213,
+    "n_wrists": 30
+   },
+   "flexion_M": {
+    "coefficients": [
+     0.677,
+     -0.626
+    ],
+    "se_ols": [
+     0.0144,
+     0.0283
+    ],
+    "se_by_wrist": [
+     0.0194,
+     0.0365
+    ],
+    "residual_sd_deg": 5.61,
+    "n_positions": 225,
+    "n_wrists": 30
+   },
+   "deviation_M": {
+    "coefficients": [
+     0.0236,
+     0.3402
+    ],
+    "se_ols": [
+     0.0127,
+     0.025
+    ],
+    "se_by_wrist": [
+     0.0102,
+     0.0366
+    ],
+    "residual_sd_deg": 4.31,
+    "n_positions": 225,
+    "n_wrists": 30
+   }
+  },
+  "ham": {
+   "flexion": {
+    "coefficients": [
+     0.9474,
+     -0.1439
+    ],
+    "se_ols": [
+     0.0142,
+     0.0295
+    ],
+    "se_by_wrist": [
+     0.0146,
+     0.0278
+    ],
+    "residual_sd_deg": 8.59,
+    "n_positions": 438,
+    "n_wrists": 60
+   },
+   "deviation": {
+    "coefficients": [
+     0.0029,
+     0.9729
+    ],
+    "se_ols": [
+     0.0078,
+     0.0162
+    ],
+    "se_by_wrist": [
+     0.0091,
+     0.0163
+    ],
+    "residual_sd_deg": 4.65,
+    "n_positions": 438,
+    "n_wrists": 60
+   },
+   "flexion_F": {
+    "coefficients": [
+     0.948,
+     -0.1451
+    ],
+    "se_ols": [
+     0.0256,
+     0.0561
+    ],
+    "se_by_wrist": [
+     0.0254,
+     0.0444
+    ],
+    "residual_sd_deg": 11.17,
+    "n_positions": 213,
+    "n_wrists": 30
+   },
+   "deviation_F": {
+    "coefficients": [
+     0.0182,
+     0.9888
+    ],
+    "se_ols": [
+     0.0135,
+     0.0297
+    ],
+    "se_by_wrist": [
+     0.0152,
+     0.0272
+    ],
+    "residual_sd_deg": 5.95,
+    "n_positions": 213,
+    "n_wrists": 30
+   },
+   "flexion_M": {
+    "coefficients": [
+     0.9466,
+     -0.1425
+    ],
+    "se_ols": [
+     0.0119,
+     0.0234
+    ],
+    "se_by_wrist": [
+     0.0126,
+     0.0353
+    ],
+    "residual_sd_deg": 4.85,
+    "n_positions": 225,
+    "n_wrists": 30
+   },
+   "deviation_M": {
+    "coefficients": [
+     -0.0139,
+     0.9633
+    ],
+    "se_ols": [
+     0.0074,
+     0.0146
+    ],
+    "se_by_wrist": [
+     0.0079,
+     0.0177
+    ],
+    "residual_sd_deg": 2.77,
+    "n_positions": 225,
+    "n_wrists": 30
+   }
+  }
+ },
+ "pisiform_flexion_asymmetry": {
+  "flexion_side_slope": 0.6528,
+  "extension_side_slope": 0.89,
+  "flexion_side_n": 70,
+  "extension_side_n": 129
+ },
+ "centre": {
+  "pooled_per_capitate_size_dup": [
+   -0.6802,
+   -0.4797,
+   0.4926
+  ],
+  "pooled_at_mean_capitate_dup_mm": [
+   -9.82,
+   -6.93,
+   7.11
+  ],
+  "own_centres_dup_mm_median": [
+   -10.16,
+   -11.04,
+   8.51
+  ],
+  "own_centres_dup_mm_iqr": [
+   [
+    -12.62,
+    -18.33,
+    5.09
+   ],
+   [
+    -7.71,
+    -1.46,
+    10.2
+   ]
+  ],
+  "capitate_size_mm_mean": 14.44,
+  "n_wrists": 60,
+  "frame": "from the capitate's centroid; distal, ulnar, palmar unit vectors of each wrist's RCS"
+ },
+ "vertex_rms_mm": {
+  "fitted": 3.82,
+  "on_triquetrum": 4.67,
+  "on_hamate": 4.62,
+  "own_centre": 3.28,
+  "model_row_rule": 4.53,
+  "fitted_coupling_radiocarpal_centre": 3.9
+ },
+ "pole_to_hook": {
+  "neutral_mm_mean": 13.83,
+  "change_fit_mm_per_degree": {
+   "coefficients": [
+    -0.0001,
+    0.0348
+   ],
+   "se_ols": [
+    0.0029,
+    0.006
+   ],
+   "se_by_wrist": [
+    0.0035,
+    0.0116
+   ],
+   "residual_sd_deg": 1.74,
+   "n_positions": 438,
+   "n_wrists": 60
+  }
+ },
+ "pole_to_measured_hook_change_by_rule_mm": {
+  "measured": {
+   "change_fit_mm_per_degree": [
+    -0.0001,
+    0.0348
+   ],
+   "ud -25..-4 (n 39)": -0.75,
+   "ud 12..28 (n 47)": 0.84,
+   "ud 28..40 (n 12)": -1.27,
+   "fe -75..-25 (n 46)": -0.19,
+   "fe 25..75 (n 48)": -1.33
+  },
+  "fitted": {
+   "change_fit_mm_per_degree": [
+    -0.022,
+    -0.0207
+   ],
+   "ud -25..-4 (n 39)": -0.75,
+   "ud 12..28 (n 47)": -0.0,
+   "ud 28..40 (n 12)": -2.69,
+   "fe -75..-25 (n 46)": 0.42,
+   "fe 25..75 (n 48)": -1.76
+  },
+  "fitted_coupling_radiocarpal_centre": {
+   "change_fit_mm_per_degree": [
+    -0.0258,
+    -0.0305
+   ],
+   "ud -25..-4 (n 39)": -0.7,
+   "ud 12..28 (n 47)": -0.04,
+   "ud 28..40 (n 12)": -3.78,
+   "fe -75..-25 (n 46)": 0.36,
+   "fe 25..75 (n 48)": -2.69
+  },
+  "model_row_rule": {
+   "change_fit_mm_per_degree": [
+    -0.0379,
+    -0.0748
+   ],
+   "ud -25..-4 (n 39)": -0.58,
+   "ud 12..28 (n 47)": -1.43,
+   "ud 28..40 (n 12)": -6.03,
+   "fe -75..-25 (n 46)": 0.75,
+   "fe 25..75 (n 48)": -2.86
+  }
+ },
+ "pisiform_centroid_translation": {
+  "centroid_fitted_centre_from_pisiform_centroid_dup_mm": [
+   -12.38,
+   -25.28,
+   -5.69
+  ],
+  "pisiform_size_mm_mean": 8.74,
+  "slopes_mm_per_degree_fe_ud": {
+   "measured": {
+    "D": [
+     -0.0978,
+     -0.138
+    ],
+    "U": [
+     0.0177,
+     0.1558
+    ],
+    "P": [
+     0.1368,
+     -0.0446
+    ]
+   },
+   "centroid_fitted_centre": {
+    "D": [
+     -0.1002,
+     -0.1372
+    ],
+    "U": [
+     0.0131,
+     0.0567
+    ],
+    "P": [
+     0.1379,
+     -0.0315
+    ]
+   },
+   "radiocarpal_centre": {
+    "D": [
+     -0.1254,
+     -0.0927
+    ],
+    "U": [
+     0.0122,
+     0.0503
+    ],
+    "P": [
+     0.1193,
+     -0.0235
+    ]
+   },
+   "vertex_fitted_centre": {
+    "D": [
+     -0.1055,
+     -0.1352
+    ],
+    "U": [
+     0.0143,
+     0.0574
+    ],
+    "P": [
+     0.1361,
+     -0.0183
+    ]
+   }
+  },
+  "rms_error_mm": {
+   "centroid_fitted_centre": 3.74,
+   "radiocarpal_centre": 3.7,
+   "vertex_fitted_centre": 3.63
+  }
+ },
+ "bins": [
+  {
+   "bin": "ud -25..-12",
+   "n": 6,
+   "wrist_FE": 0.1,
+   "wrist_UD": -13.6,
+   "pisiform_FE": -3.8,
+   "pisiform_UD": -2.6,
+   "triquetrum_FE": 4.0,
+   "triquetrum_UD": -6.6,
+   "row_FE": 6.6,
+   "row_UD": -0.6,
+   "pole_to_hook_change_mm": -1.24,
+   "pole_to_hook_change_sd_mm": 0.83
+  },
+  {
+   "bin": "ud -12..-4",
+   "n": 33,
+   "wrist_FE": -1.8,
+   "wrist_UD": -8.7,
+   "pisiform_FE": -4.1,
+   "pisiform_UD": -1.1,
+   "triquetrum_FE": 0.2,
+   "triquetrum_UD": -3.3,
+   "row_FE": 1.0,
+   "row_UD": -0.6,
+   "pole_to_hook_change_mm": -0.73,
+   "pole_to_hook_change_sd_mm": 0.71
+  },
+  {
+   "bin": "ud 4..12",
+   "n": 16,
+   "wrist_FE": -2.0,
+   "wrist_UD": 7.0,
+   "pisiform_FE": -8.3,
+   "pisiform_UD": 5.6,
+   "triquetrum_FE": -3.3,
+   "triquetrum_UD": 6.4,
+   "row_FE": -5.6,
+   "row_UD": 6.8,
+   "pole_to_hook_change_mm": 0.21,
+   "pole_to_hook_change_sd_mm": 0.96
+  },
+  {
+   "bin": "ud 12..20",
+   "n": 28,
+   "wrist_FE": 4.6,
+   "wrist_UD": 15.6,
+   "pisiform_FE": 1.4,
+   "pisiform_UD": 9.5,
+   "triquetrum_FE": -3.9,
+   "triquetrum_UD": 8.8,
+   "row_FE": -11.6,
+   "row_UD": 7.8,
+   "pole_to_hook_change_mm": 0.2,
+   "pole_to_hook_change_sd_mm": 1.68
+  },
+  {
+   "bin": "ud 20..28",
+   "n": 19,
+   "wrist_FE": 1.9,
+   "wrist_UD": 22.0,
+   "pisiform_FE": 0.3,
+   "pisiform_UD": 9.6,
+   "triquetrum_FE": -9.1,
+   "triquetrum_UD": 9.3,
+   "row_FE": -14.9,
+   "row_UD": 8.9,
+   "pole_to_hook_change_mm": 1.95,
+   "pole_to_hook_change_sd_mm": 2.31
+  },
+  {
+   "bin": "ud 28..40",
+   "n": 12,
+   "wrist_FE": -0.8,
+   "wrist_UD": 34.3,
+   "pisiform_FE": -1.5,
+   "pisiform_UD": 7.4,
+   "triquetrum_FE": -16.4,
+   "triquetrum_UD": 12.0,
+   "row_FE": -25.6,
+   "row_UD": 10.0,
+   "pole_to_hook_change_mm": -1.27,
+   "pole_to_hook_change_sd_mm": 0.72
+  },
+  {
+   "bin": "fe -75..-45",
+   "n": 12,
+   "wrist_FE": -56.5,
+   "wrist_UD": 5.2,
+   "pisiform_FE": -42.5,
+   "pisiform_UD": -3.5,
+   "triquetrum_FE": -40.4,
+   "triquetrum_UD": -0.9,
+   "row_FE": -47.0,
+   "row_UD": 3.2,
+   "pole_to_hook_change_mm": -0.31,
+   "pole_to_hook_change_sd_mm": 0.65
+  },
+  {
+   "bin": "fe -45..-25",
+   "n": 34,
+   "wrist_FE": -28.8,
+   "wrist_UD": 2.6,
+   "pisiform_FE": -25.9,
+   "pisiform_UD": -2.2,
+   "triquetrum_FE": -19.7,
+   "triquetrum_UD": -0.1,
+   "row_FE": -23.5,
+   "row_UD": 2.5,
+   "pole_to_hook_change_mm": -0.01,
+   "pole_to_hook_change_sd_mm": 0.91
+  },
+  {
+   "bin": "fe -25..-10",
+   "n": 78,
+   "wrist_FE": -17.5,
+   "wrist_UD": -2.0,
+   "pisiform_FE": -17.8,
+   "pisiform_UD": 1.2,
+   "triquetrum_FE": -12.3,
+   "triquetrum_UD": 0.5,
+   "row_FE": -13.4,
+   "row_UD": 2.7,
+   "pole_to_hook_change_mm": -0.05,
+   "pole_to_hook_change_sd_mm": 0.95
+  },
+  {
+   "bin": "fe 10..25",
+   "n": 20,
+   "wrist_FE": 13.1,
+   "wrist_UD": 1.4,
+   "pisiform_FE": 7.8,
+   "pisiform_UD": 2.0,
+   "triquetrum_FE": 9.6,
+   "triquetrum_UD": 1.6,
+   "row_FE": 9.1,
+   "row_UD": 1.8,
+   "pole_to_hook_change_mm": -0.05,
+   "pole_to_hook_change_sd_mm": 0.58
+  },
+  {
+   "bin": "fe 25..45",
+   "n": 33,
+   "wrist_FE": 36.0,
+   "wrist_UD": -1.0,
+   "pisiform_FE": 21.8,
+   "pisiform_UD": 3.7,
+   "triquetrum_FE": 21.8,
+   "triquetrum_UD": 3.6,
+   "row_FE": 26.8,
+   "row_UD": 3.9,
+   "pole_to_hook_change_mm": -1.33,
+   "pole_to_hook_change_sd_mm": 1.19
+  },
+  {
+   "bin": "fe 45..75",
+   "n": 16,
+   "wrist_FE": 50.8,
+   "wrist_UD": 1.1,
+   "pisiform_FE": 32.7,
+   "pisiform_UD": 6.8,
+   "triquetrum_FE": 29.7,
+   "triquetrum_UD": 5.3,
+   "row_FE": 34.4,
+   "row_UD": 5.0,
+   "pole_to_hook_change_mm": -1.5,
+   "pole_to_hook_change_sd_mm": 2.2
+  }
+ ]
+}
