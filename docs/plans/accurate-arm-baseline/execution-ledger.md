@@ -3509,3 +3509,15 @@ Branch `worktree-agent-a7a93f51e4c24d2b3`, from `feature/accurate-arm-baseline` 
 - **For the lead (H2i):** the MC1 base lies inside the trapezium 3.37 mm at the drawn posture on jr15 and 3.92 mm on jr20 (4.12 and 4.79 at 30° of adduction).
 - **Checks:** workspace 1,485 passed, 27 failed (3 this round's new measured tests; 24 the base's, listed in the report), 124 ignored; clippy clean; `arm_builder --check` passes (`--volume` unaffected); `pisiform_kinematics.py --check` matches; `sources.py check` ok; book and labcheck in the report.
 - **Records:** roadmap step 7 (carpus round 6 and next); `book-pass-numbers.md` "From carpus round 6".
+
+## 2026-11-29 — Carpus round 7: the measured pisiform adopted and re-seated; its ligaments; the thumb's base
+
+Branch `worktree-agent-a0e883fda65363572`, from `feature/accurate-arm-baseline` at `aace7ce5`. Report: `reports/carpus-round7.md`. One research helper (the PH/PM ligament literature). 45 W CPU limit; no wall time compared.
+
+- **Adopted (owner's decision):** `pisiform_measured = true`. Confirming run on it: 1,475 passed, 37 failed (26 the base's and carpus round 6's; 11 model quotes moved by FCU's tendon re-set, 226.8 → 221.5 mm; re-pinned). Moojen's turns now pass. Delp's Table 1 full-ulnar rows fail honestly (7.94 and −1.85 N·m on the final model; their passes rested on the row rule's path fault); recorded in `disagreements.md` and `limits.md`.
+- **Adopted:** the pisiform seated on the Brown database's relations (`tools/research/cr7/carpal_relations.py`, 60 wrists, sexes equal; `carpus_seating_cr7.json`): 1.4 mm distal, 1.9 mm ulnar; all five relations within 1.5 SD; CT spaces 4 of 17. FCU at 20° ulnar fails (+2.12 SD; +1.96 on the atlas seat, whose pass rests on a seat the measurement contradicts). Variant `pisiform-atlas-seat` reverses it.
+- **Built, staged:** `MusclePath::with_slack_end` and `[carpus] pisiform_ligament_slack` (PH/PM slack below the neutral span, judged; no source measures their stiffness, slack or length). FCU's zero crossing is not reproduced on any configuration: the pull on the pisiform alone stays ulnar (about 4 mm).
+- **Derived, not built:** MC1's base lies in the trapezium because of the seat (the atlas overlaps 1.07 mm; the jr15 trapezium re-pose with MC1 left on the capitate makes 2.54 mm). The Brown database's relation asks a 7.4 mm thumb-ray move (TM space 0.54 mm against 0.57, SD 0.25); for H2j and the lead.
+- **Recordings:** `elbow-curl.kenrun` is out of date in FCU's line (not re-recorded).
+- **Checks:** see the report, section 8.
+- **Records:** roadmap step 7 (carpus round 7 and next); `book-pass-numbers.md` "CR7"; sources `ombaba2010`, `adamczyk2008`, `moraux2012`.

@@ -76,6 +76,31 @@ Some comparisons are **ignored** in the ordinary test run: they are long, or the
 - *Cause* (carpus round 4): "The held point is fixed to the ulna. As the radius and the carpus turn round it in pronation, the point swings towards the palm against the carpus, and the span to the triquetrum leans across the wrist." Not in the model, as possible causes: the radius's glide on the ulna's head in pronation, the distal part of the tendon's sheath, and the tendon riding out of its groove in supination. No source gives any of them in millimetres.
 - *Planned:* a measured position of the tendon at each forearm rotation (a data request), or the radius's glide in the line model. [The forearm turns](../joints/forearm-rotation.md) describes the groove.
 
+**Delp's Table 1 at full tilt toward the little finger** (`atlas_forearm`, `wrist_deviation_moments_at_delp_1996_s_three_positions_lie_in_the_ten_men_s_ranges`; carpus rounds 5 and 7).
+
+- *Measured:* at each man's limit, 35° on average, the ulnar deviators gave 2.8 N·m (2.3 to 7.3 over the ten men) and the radial deviators 6.9 (1.4 to 12.4), palm down ([Delp et al. 1996](../appendix/sources.md#delp1996), Table 1). The test asks each of the six Table 1 values to lie in the men's range; Table 1 prints no SD.
+- *Model:* 7.94 N·m and −1.85 N·m: both outside. Two of the six values are inside (4 of 6 fail).
+- *Cause:* the two full-tilt values passed until carpus round 7 (4.27 and 4.61 N·m), and only through a modelling fault. The pisiform rode on the proximal row, so flexor carpi ulnaris's last span collapsed from 10 mm to 1 mm by 28° and its lever flipped, and FCU turned from an ulnar to a radial deviator. A pass that rests on a fault does not count (the owner's rule of 29 November 2026). With the pisiform turned as 60 living wrists measured and seated where they put it ([Akhbari et al. 2019](../appendix/sources.md#akhbari2019)), FCU keeps its lever and both values fail. They are honest failures and the test is not loosened.
+- *Planned:* no measured mechanism that weakens the ulnar deviators at full tilt is in the model. The pisohamate and pisometacarpal ligaments going slack was built as an option and tried: it rests on a judged slack length, steps FCU's lever at the neutral wrist, and in living wrists the span it would need to shorten keeps its length. It is not adopted.
+
+**FCU's lever at 20° toward the little finger** (`carpus_round5`, `fcu_deviation_lever_compared_with_loren_1996_in_the_neutral_forearm`; failing since carpus round 7).
+
+- *Measured:* 5.4 mm from Loren's fitted curve in 5 cadaver arms ([Loren et al. 1996](../appendix/sources.md#loren1996)), SD 4.7 mm (judged from his standard error); window two SD.
+- *Model:* 15.4 mm, +2.12 SD. On the atlas's seat of the pisiform it was 14.6 mm, +1.96 SD, and passed.
+- *Cause:* carpus round 7 moved the pisiform to the Brown database's mean place on the triquetrum, 1.9 mm towards the little finger, which lengthens FCU's tilting lever by about 1 mm at every angle. The atlas's seat contradicted the measurement, so its pass did not count. The model's lever stays near 15 mm where Loren's falls: neither the turns nor the seat reproduce his fall.
+
+**Where FCU's lever crosses zero** (`carpus_round6`, `fcu_deviation_lever_changes_sign_where_loren_1996_measured`).
+
+- *Measured:* Loren's neutral fit crosses zero at 21.4° (window 18.7° to 23.2°, derived from where the fit lies within two SD of zero). No other series read shows a crossing.
+- *Model:* no crossing up to 40°; at 40° the lever is 0.8 mm.
+- *Cause:* unknown. Loren's fall comes from a fifth-power term in a fit to five arms. With the ligaments allowed to go slack, FCU pulls on the pisiform alone, which still tilts the hand toward the little finger by about 4 mm, so even that cannot cross.
+
+**The pisohamate span as the hand tilts** (`carpus_round6`, `the_pisohamate_span_keeps_its_length_as_in_the_brown_database`).
+
+- *Measured:* the change in the distance from the pisiform's far end to the hook of the hamate, by bins of wrist angle, in the Brown database's 60 wrists.
+- *Model:* 4 of 12 bins beyond two SD, all in tilting: the span shortens by 4 to 6 mm at 22° to 34° toward the little finger where it holds within 2 mm, and lengthens towards the thumb. Every bending bin passes.
+- *Cause:* the measured pisiform also slides on the triquetrum, 0.16 mm per degree of tilt, which no single centre of turning gives; the model's has none.
+
 ## The shoulder
 
 **Supraspinatus with the shoulder blade fixed** (`atlas_shoulder`, `shoulder_fibre_lengths_over_the_ranges_of_motion`).
