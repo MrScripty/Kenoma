@@ -2301,3 +2301,13 @@ New chapter `arm/bone-shapes.md` (between `arm/shape-variation.md` and `arm/bone
 - **`accuracy/disagreements.md`**: the merged model's count (1,466 passed, 24 failed, 122 ignored; 13 left failing after the re-pins: 11 against measurement, 2 against the model itself), and the relaxed elbow's 2.69 N·m/rad.
 
 **Not re-measured (left as they were):** `real-elbow.md`'s welded-hand peak (443 N, "about 28 N" from the finger muscles) and its range 247–364 N (the test's ±1.5 N windows pass; the exact readings were not printed); `scaling.md`'s 0.87 and 0.72 with co-contraction (no test prints them); `line-and-tissue.md`'s 31.2 N·m for the bodies at 20° (the bodies do not include ECU).
+## From joint round 20 (the bias-corrected joint spaces as a measured test, the re-seated carpus staged; `reports/joint-round20.md`)
+
+No chapter quotes a number this round moved: the defaults are unchanged. For the book pass:
+
+- **`joints/fitting-to-ct.md`, the CT spaces** (with joint round 19's item):
+  - The model's carpal spaces are now tested against the CT wrists' spaces corrected for the CT edge's bias (`joint_round20.rs`). The committed carpus fits 3 of 17, the re-seated one 14 of 17.
+  - The re-seat stays an option because it makes the wrist's flexion moment at 40° too large (16.9 N·m against Delp's 12.2 ± 3.7).
+  - The smaller atlas bones cannot open every joint and still sit where the persons' larger bones sit. The distal row ends about 0.5 mm beyond the three wrists' range.
+- **Wrist-strength chapter, "Why ulnar deviation is weak":** the staged seat raises the ulnar moment from 7.0 to 7.8 N·m at 20°. Wait for carpus round 5's like-for-like Delp test before writing numbers.
+- **Glossary** (check `glossary/` first): **propagated uncertainty**, the uncertainty of a correction carried into the window it moves.

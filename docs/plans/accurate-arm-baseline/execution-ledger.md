@@ -3217,6 +3217,38 @@ Research only, low-resource mode (no cargo, builds, tests or simulations). Branc
 - **Gaps:** notes added to ranks 15, 16, 18 and 21.
 - **Data requests:** listed, not sent. Sections 1.R38a (5 rows), 2 (3), 4 (3) and 5 (2).
 - **Checks:** `sources.py check` and `mdbook build book` were run. The full book build (`book/build.sh`), labcheck and workspace tests were not run.
+
+## 2026-11-28 — Joint round 20: the bias-corrected joint spaces as a measured test, the re-seated carpus staged
+
+Started on `worktree-agent-a5c526ca405db50b5` (stopped early, `52c080c8`) and finished on `worktree-agent-a42f77b9ab86e3c7e`, merged forward to `70218ee0` before the checks. Report: `reports/joint-round20.md`. No helper. CPU at 45 W.
+
+- **Windows (decision 1).** `jr20/windows.py` (derived): the three CT wrists' range moved by joint round 19's bias, its half-width widened in quadrature by the bias's uncertainty only.
+- **Measured test.** `tests/joint_round20.rs` reproduces `carpus_reseat.gap` on the model's seated carpals, the atlas radius and the model's ulna.
+  - **FAILS** on the committed model: 3 of 17 carpal spaces inside; DRUJ 0.02 mm against 1.10–1.42.
+  - It reproduces the Python numbers to 0.01 mm.
+- **Re-seated carpus (decision 2), staged as variant `carpus-ct-bias`.** Built with the variant field `carpus_seating` and `prepared_atlas` in the builder, from `carpus_seating_jr20.json` (written by `write_seating.py --fit/--windows/--out`).
+  - The default is unchanged: `arm_builder --check` passes, and `write_seating.py --check` matches.
+  - 14 of 17 spaces inside.
+  - **Not made the default:** the flexion moment at 40° goes from +0.95 to +1.27 SD (`delp1996`; it passes on the base, fails on the variant).
+  - Ulnar deviation strength −1.13 → −0.77 SD.
+  - `carpus.rs`'s 4.77 mm hand-move pin reads 4.88 (a model quote).
+  - Centroids: 17 of 24 inside the three wrists' range (the built model 23); the distal row lies 0.5–0.6 mm ulnar and distal beyond it.
+  - Rotations are unchanged (the fit translates the bones only).
+- **Tests read the variant.** The wrist, carpus, DRUJ and grasp suites read the model through `common::variant` (`arm_definition`, new `arm`).
+- **Ulna-free fit (decision 3), reported only:**
+  - ulna − radius 17.25 → 16.60 mm;
+  - DRUJ space 0.02 → 0.93 mm (still out);
+  - clearance about 2.23 → 1.5 mm (derived, first order);
+  - olecranon 3.56 → 3.71 mm;
+  - the head's radial place +4.3 SD.
+- **Re-measured (decision 4):**
+  - Garland, ECU deviation −1.1 → −1.0 SD and flexion −1.4 → −1.1; FCU deviation +0.4 → +0.6;
+  - FCU against `loren1996`: 14.0 mm at 20° ulnar, zero crossing at 27.2° on the base and beyond 30° on the variant (Loren 5.4 mm, 21.4°);
+  - ECU's rotation trend −2.9 → −3.1 mm.
+- **CT originals.** None of this round's scripts opens `models/ct/andreassen2026/` (checked with strace). They read only the committed derived `ct_relations.json`.
+- **Checks:** see the report, section 7.
+- **Book items:** `book-pass-numbers.md`, "From joint round 20". Roadmap: joint round 20 note.
+
 ## 2026-11-28 — Publish preparation (owner's decisions on publishing)
 
 Branch `worktree-agent-aac54fabc5cb76ea1`, from the feature branch at `70218ee0` and merged again with it at `4e8b8604`. Report: `reports/publish-prep.md`. This lane did not push, rewrite shared history or write anything on GitHub. It changed no model code.
