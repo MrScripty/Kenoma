@@ -1,6 +1,6 @@
 # Passive round M1: the relaxed muscles' passive tension, on the measured curve and operating lengths
 
-Written on 2026-11-28 by one delegated implementation task (round M1), on branch `worktree-agent-ab128b9ff88490e26`. The base was `feature/accurate-arm-baseline` at `26fc146d` (R40a merged). It was merged again before the final checks (section 8).
+Written on 2026-11-28 by one delegated implementation task (round M1), on branch `worktree-agent-ab128b9ff88490e26`. The base was `feature/accurate-arm-baseline` at `26fc146d` (R40a merged). It was merged with the base at `e49e4f8d` before the final checks, and with `0666e349` (research tools and documents only) before hand-back.
 
 Sources:
 - the lead's brief of 2026-11-28 (decisions 1–6);
@@ -261,7 +261,7 @@ CURL_PLACEHOLDER
 
 ### 6.5 The workspace (measure profile, `--no-fail-fast`)
 
-On the merged tree (after `feature/accurate-arm-baseline` at `fefe122a`'s successors, merge `302d4795`): **1,459 passed, 37 failed, 123 ignored.**
+On the merged tree (merge `302d4795` with the base at `e49e4f8d`; the later merge `32bb0341` with `0666e349` brought only research tools and documents): **1,459 passed, 37 failed, 123 ignored.**
 
 **This round adds 7 failures.** Each is a measured comparison that is not loosened, the model breaking where the curve is extrapolated, or a chapter quote left for the book pass:
 
