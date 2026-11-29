@@ -2,13 +2,10 @@ name: Kenoma educational book
 # The education book is kept in education/ but no longer published: GitHub Pages
 # shows the book in book/ (.github/workflows/book.yml; owner, 2026-11-28). This
 # workflow still builds and checks it; it has no Pages deployment.
+# Automatic runs are off (owner, 2026-11-29): its research rerun reads
+# third-party sources (arm26.osim and others) that were removed from the tree on
+# 2026-11-28 and are kept in local/. Manual runs remain possible.
 on:
-  push:
-    branches: [main, 'education/**']
-    paths: ['README.md', 'education/**', 'browser/**', 'crates/human_*/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/education.yml']
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths: ['README.md', 'education/**', 'browser/**', 'crates/human_*/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/education.yml']
   workflow_dispatch:
 permissions:
   contents: read
