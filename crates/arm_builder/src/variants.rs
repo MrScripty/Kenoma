@@ -64,6 +64,11 @@ struct Variant {
     /// follows; the file must record the same ulna as the committed one.
     #[serde(default)]
     carpus_seating: Option<String>,
+    /// Carpus round 6: turn the pisiform by its measured coupling
+    /// (`[carpus] pisiform_coupling` of `spec.toml`) instead of riding on
+    /// the proximal row.
+    #[serde(default)]
+    pisiform_measured: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -173,6 +178,15 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             }
             intrinsic.source = change.source.clone();
             intrinsic.note = format!("Variant `{}`: {}", variant.name, change.locator);
+        }
+        if variant.pisiform_measured {
+            let carpus = spec.carpus.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [carpus] whose pisiform to turn",
+                    variant.name
+                ))
+            })?;
+            carpus.pisiform_measured = true;
         }
         let reseated = match &variant.carpus_seating {
             Some(path) => {

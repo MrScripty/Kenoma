@@ -37,6 +37,7 @@ use biomech_arm::Arm;
 use nalgebra::{DMatrix, DVector, Vector3};
 
 use crate::atlas::Atlas;
+use crate::carpus::PisiformCouplingSpec;
 use crate::skeleton::{round, Frames};
 use crate::BuildError;
 
@@ -203,7 +204,13 @@ pub fn build(
     frames: &Frames,
     definition: &ArmDefinition,
     slides: bool,
+    measured: Option<&PisiformCouplingSpec>,
 ) -> Result<PisiformDefinition, BuildError> {
+    if slides && measured.is_some() {
+        return Err(error(
+            "`pisiform_slides` and `pisiform_measured` are two rules for one motion; choose one",
+        ));
+    }
     let g = geometry(atlas, frames)?;
     let carpus = definition
         .carpus
@@ -338,7 +345,27 @@ pub fn build(
     let (fitted, _) = best.ok_or_else(|| error("no fit"))?;
     // Without `slides` (the default) the pisiform rides on the triquetrum
     // with the proximal row (R19a section 5.5): the fit is reported only.
-    let c = if slides { fitted } else { starts[0] };
+    // With `measured` (carpus round 6) it turns by its own measured
+    // coupling about the radiocarpal centre, the row's: in the Brown
+    // database no centre fits the pisiform's vertices much better (3.6 to
+    // 3.9 mm RMS, mostly the rotations' scatter), and a centre carried over
+    // from the measured wrists' pisiforms to the atlas's spoils FCU's
+    // flexion lever and the pisohamate span in extension
+    // (`tools/research/cr6/out_pisiform_kinematics.json`;
+    // reports/carpus-round6.md).
+    let c = match (slides, measured) {
+        (true, _) => fitted,
+        (false, Some(m)) => [
+            m.fe_per_fe,
+            m.fe_per_rud,
+            m.rud_per_fe,
+            m.rud_per_rud,
+            0.0,
+            0.0,
+            0.0,
+        ],
+        (false, None) => starts[0],
+    };
     let centre = centre_of(&c);
     let stats = |c: &[f64; 7]| {
         let r = residual(c);
@@ -356,7 +383,21 @@ pub fn build(
     let (fit_rms, fit_greatest) = stats(&fitted);
     let (_, slide) = stats(&starts[0]);
     let list = |v: &Vector3<f64>| [round(v.x), round(v.y), round(v.z)];
-    let length = (g.distal_pole - g.ligament_end).norm();
+    let length = (g.distal_pole - g.ligament_end).norm() * 1e3;
+    let motion = match (slides, measured) {
+        (true, _) => "It turns by the fitted turns below (`pisiform_slides`).".to_string(),
+        (false, Some(m)) => format!(
+            "It turns by its own measured coupling (carpus round 6, `pisiform_measured`; {}): {:.3} \
+             of a degree of flexion per degree of wrist flexion and {:.3} per degree of ulnar \
+             deviation, {:.3} and {:.3} of a degree of ulnar deviation, about the radiocarpal \
+             centre; the path's ligament stretch is taken as the tendon's. {}",
+            m.source, m.fe_per_fe, m.fe_per_rud, m.rud_per_fe, m.rud_per_rud, m.note
+        ),
+        (false, None) => "It rides on the triquetrum with the proximal row (R19a section 5.5), by \
+                          the row's coupling about the radiocarpal centre; the path's ligament \
+                          stretch is taken as the tendon's."
+            .to_string(),
+    };
     Ok(PisiformDefinition {
         mesh: PISIFORM.into(),
         centre: list(&centre),
@@ -375,8 +416,7 @@ pub fn build(
              body, the sesamoid of flexor carpi ulnaris: FCU inserts on it and runs on from its distal pole \
              along the pisohamate and pisometacarpal ligaments, {length:.1} mm, to the middle of the hook of \
              the hamate and the palmar base of the fifth metacarpal ({:.1} mm apart) on the hand (R18d \
-             section 4.1). {} Sensitivity (judgement: the pisiform's motion is not in the open data; \
-             akhbari2019 would give it): if the pisiform kept the triquetrum's attitude and its contact with \
+             section 4.1). {motion} Sensitivity (judgement): if the pisiform kept the triquetrum's attitude and its contact with \
              the pisotriquetral facet ({} triquetrum vertices within {:.0} mm of it) and slid on the facet \
              as far as keeps the ligaments at their length, it would move up to {:.1} mm from the row over \
              four fifths of the wrist's ranges ({} poses); two driven turns fitted to that rule (flexion \
@@ -384,13 +424,6 @@ pub fn build(
              {:.3} and {:.3}, about a centre {:.1} mm from the radiocarpal centre) leave its vertices \
              {:.2} mm (root mean square) and {:.2} mm (greatest) from the rule.",
             (g.hook - g.base).norm() * 1e3,
-            if slides {
-                "It turns by the fitted turns below (`pisiform_slides`)."
-            } else {
-                "It rides on the triquetrum with the proximal row (R19a section 5.5), by the row's \
-                 coupling about the radiocarpal centre; the path's ligament stretch is taken as the \
-                 tendon's."
-            },
             g.facet_points,
             FACET * 1e3,
             slide * 1e3,

@@ -1,0 +1,24 @@
+# Carpus round 6 (2026-11-29): flexor carpi ulnaris's lever through the pisiform
+# (docs/plans/accurate-arm-baseline/reports/carpus-round6.md).
+# Format: see reference/sources/README.md. "Helper" marks what the round's one research helper
+# read and the lane did not re-read. Downloads sit in the main checkout's git-ignored
+# local/research-data/brown-carpal-db/ and cr6-helper/.
+
+[moojen2003thesis]
+citation = "Moojen TM (2003). Carpal kinematics. PhD thesis (externally prepared), Universiteit van Amsterdam."
+url = "https://pure.uva.nl/ws/files/3471625/25666_thesis_color.PDF"
+read = "full"
+verified = "2026-11-29"
+licence = "UvA-DARE repository; personal use only, no open licence (numbers cited only)"
+licence_class = "closed"
+notes = "Carpus round 6 (helper found it; the lane re-read chapter 6's methods, Table VI-I and Table VI-II). Chapter 6 reprints moojen2001 (Pisiform kinematics in vivo, J Hand Surg Am 2001) with its tables; chapter 4 has the eight carpal bones' kinematics (Clin Biomech 2002). Used through moojen2001."
+
+[jameson2002]
+citation = "Jameson BH, Rayan GM, Acker RE (2002). Radiographic analysis of pisotriquetral joint and pisiform motion. Journal of Hand Surgery (American) 27(5):863-869."
+doi = "10.1053/jhsu.2002.34317"
+url = "https://europepmc.org/article/MED/12239677"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Carpus round 6, helper, abstract. 45 wrists, radiographs and fluoroscopy: the pisiform moves about 2.5 mm distally in extension and 3 mm (active) or 2 mm (passive) proximally in flexion; the pisiform-hamate distance 7.5 mm neutral, 8 mm in extension, 2 mm in active and 0 in passive flexion (a radiographic gap, not the 3-D pole-to-hook distance of the Brown database). A lead; not a test."
