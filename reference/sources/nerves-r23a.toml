@@ -285,7 +285,7 @@ read = "abstract"
 verified = "2026-11-27"
 licence = "closed"
 licence_class = "closed"
-notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.2 Cubital tunnel. Subjects: fresh cadavers. R23a takes that the extraneural pressure on the ulnar nerve rises significantly beyond 90° of flexion, more with the shoulder abducted, and that release halves it at full flexion. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report; Crossref numbers the volume 'os-14' (the journal's original series)."
+notes = "Registered from the Sources table of R23a (2026-11-27). Cited in reports/r23a-nerve-tethering.md, sections: 5.2 Cubital tunnel. Subjects: fresh cadavers. R23a takes that the extraneural pressure on the ulnar nerve rises significantly beyond 90° of flexion, more with the shoulder abducted, and that release halves it at full flexion. Abstract only, so a lead. Crossref checked 2026-11-27: agrees with the report; Crossref numbers the volume 'os-14' (the journal's original series). R42a (2026-11-29, abstract re-read): fine silastic cannula along the nerve in fresh cadaver arms."
 
 [werner1980]
 citation = "Werner CO, Haeffner F, Rosén I (1980). Direct recording of local pressure in the radial tunnel during passive stretch and active contraction of the supinator muscle. Arch Orthop Trauma Surg 96(4):299–301."
