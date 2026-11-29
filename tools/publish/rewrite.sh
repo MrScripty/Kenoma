@@ -63,6 +63,11 @@ git ls-tree -r --name-only "$base" | sort > "$work/base-tree"
 
 echo "rewrite.sh: $branch at $old, base $base, $count_paths paths"
 commits=$(git rev-list --count "$base..$old")
+# A commit made on GitHub (a pull request's merge) after the base means the base
+# is older than the published main: rewriting would change published commits
+# and the branch would no longer descend from main.
+on_github=$(git log --format='%H %ce' "$old" "^$base" | awk '$2 == "noreply@github.com" { print $1 }')
+[[ -z "$on_github" ]] || fail "commit(s) made on GitHub after the base ($(head -3 <<< "$on_github" | tr '\n' ' ')): is --base GitHub's current main?"
 meta() { git log --topo-order --format='%H%x00%an%x00%ae%x00%ad%x00%cn%x00%ce%x00%cd%x00%B%x01' "$1" "^$base" | cut -d $'\x00' -f 2- ; }
 meta "$old" | sha256sum > "$work/meta-old"
 git rev-list --topo-order --reverse "$old" "^$base" > "$work/commits-old"
