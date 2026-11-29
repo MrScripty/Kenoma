@@ -336,3 +336,18 @@ The seat moves the hand, the wrist's levers and the tissue bodies, so adopting i
 - `sources.py check`: 2,437 sources ok;
 - `./book/build.sh`: built;
 - labcheck: 112 laboratories, 0 failed.
+
+### 6.2 After merging the working branch (`c5c2c41d`, merge `db468c0b`)
+
+The merge brought W6, R42a, R43a and Q1. They change no model file: book, sources, and the labs' quote tests. The ledger and book-pass conflicts were both appends, and both sides were kept.
+
+Re-run after it:
+- `atlas_forearm`, `carpus_round5`, `atlas_shoulder` and the five `biomech_labs` quote suites the merge touched:
+  - Q1's re-pins clear 11 of the 12 lab failures in 6.1;
+  - `arm_catchup::grip_strength_against_measurement_and_the_flexed_wrist` still fails (0.183). That is the measured miss Q1 exposed, and it is the base's;
+  - the wrist and shoulder results are as in 6.1.
+- `sources.py check`: 2,465 ok.
+- `./book/build.sh`: built.
+
+So on the merged branch the workspace's failures are 6.1's 35 less these 11, that is 24 (inferred: the rest of the workspace was not re-run, since no crate it builds changed).
+
