@@ -261,7 +261,41 @@ CURL_PLACEHOLDER
 
 ### 6.5 The workspace (measure profile, `--no-fail-fast`)
 
-WORKSPACE_PLACEHOLDER
+On the merged tree (after `feature/accurate-arm-baseline` at `fefe122a`'s successors, merge `302d4795`): **1,459 passed, 37 failed, 123 ignored.**
+
+**This round adds 7 failures.** Each is a measured comparison that is not loosened, the model breaking where the curve is extrapolated, or a chapter quote left for the book pass:
+
+| Test | Cause |
+|---|---|
+| `atlas_arm::elbow_strength_compared_with_frey_law_2012` | Flexion at 15° is −2.03 SD: the biceps' measured operating length (section 6.1). A recorded disagreement. |
+| `grasp::the_fingers_close_as_the_wrist_extends_with_the_muscles_at_rest` | `extensor_indicis` has no equilibrium below 5 F0: the curve extrapolated beyond l = 1.34 (section 7). |
+| `arm_catchup::grip_strength_against_measurement_and_the_flexed_wrist` | The chapter quotes 412 N; the model gives 406 N (book pass). |
+| `arm_part::joint_levers_compares_elbow_peaks_with_murray_2002`, `joint_levers_lays_its_chart_out_for_a_phone` | The chapter's "45.6 mm, 14.76 N·m": the biceps' force at its new slack length (book pass). |
+| `arm_part::the_tendons_and_forces_the_anatomy_chapter_singles_out` | The triceps medial head's slack length is 23.7 → 20.3 mm (book pass). |
+| `interfaces_remesh::the_laboratory_reproduces_the_chapter` | Triangles 2320 → 2346: `tissue.json`'s biceps origin follows the line fibre length (book pass). |
+
+**This round fixes 5 of the base's failures:**
+- `real_elbow::the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up` (its quotes re-pinned);
+- `real_elbow_round19::the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest` (it now passes the pooled target);
+- `grasp::the_arm_curls_two_kilograms_held_by_friction`;
+- `tissue_muscles::a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone`.
+
+Both of the last two pass on the pre-merge run too. Their mechanism was not traced.
+
+**The other 30 are the base's:**
+- **Environment, not the model** (7): `biomech` `geometry` ×7. They read `education/data/elbow-v1/sources/bodyparts3d/*.obj`, which the base removed from git (`e49e4f8d`, the publish preparation), and this worktree has no local copy.
+- `atlas_forearm` ×4 (wrist strength ×3, fibre reach);
+- `atlas_shoulder::shoulder_fibre_lengths_over_the_ranges_of_motion`;
+- `carpus_round4` ECU;
+- `grasp`'s held-weight squeeze;
+- `hand_h2` T-F2 and `hand_h2_grip` ×5 (H2h's);
+- `joint_round20` ×2 (fails on the committed model, by design);
+- `nerves` ulnar strain;
+- `biomech_labs`: `arm_catchup` beside the bodies, `arm_part` fit to person ×3 and joint levers' worked example, `arm` weight curl, `joints` real-elbow chapter.
+
+Each of the 30 failed in the same function before the merge, or is listed in H2h's and I1's reports.
+
+On the pre-merge tree (base `26fc146d` + M1): 1,453 passed, 35 failed, 123 ignored, against the base's 1,464 / 24 / 122 run here first. The base's biomech_arm doc-test failure in that first run was this round's editing during the run, not the base's.
 
 ## 7. The curve beyond its measured range
 
@@ -276,7 +310,24 @@ WORKSPACE_PLACEHOLDER
 
 ## 8. Checks
 
-CHECKS_PLACEHOLDER
+- **Workspace:** section 6.5.
+- `cargo clippy --profile measure --workspace --all-targets -- -D warnings`: clean.
+- rustfmt on every changed Rust file. One file it touched that this round did not change (`arm_builder/src/elbow/seating.rs`) was restored.
+- `cargo run -p arm_builder -- --check` on the merged tree: passes. `--volume --check` was not run: the volume is not touched.
+- `python3 tools/book/sources.py check`: 2,433 sources ok, after the register was brought to the new values (the passive curve, the biceps' entry, the triceps as measured, brachioradialis, the deactivation time).
+- `./book/build.sh`: built.
+- `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed.
+- `proofs/check.sh`: OK, 134 theorems. The Lean `MuscleParameters` gains `passiveShape`.
+- **Runs**, one long run at a time, `nice -n 10`, cargo `-j 4`, 45 W:
+  - the base workspace;
+  - the base strength suites (saved binaries);
+  - M1's workspace before and after the merge;
+  - the round-19 surveys;
+  - the rigs (`tools/research/m1/out_rigs_slack.txt`);
+  - the deactivation fit;
+  - the 2 kg tissue curl (section 5.5).
+  - A baseline tissue curl was started on the pre-merge base's binary without the tissue's threads, and stopped after an hour at its start: single-threaded it would have taken several hours. So the curl is compared with the committed recording (section 5.5).
+- **Disk:** 49–78 GB free; the measure profile only.
 
 ## 9. For the owner and the lead
 
