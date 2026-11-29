@@ -174,14 +174,12 @@ These muscles start in the forearm and send their tendons to the fingers and the
 
 How hard does each of the main elbow muscles turn the elbow at a right angle, with the upper arm hanging and the forearm in its thumb-up position? Every muscle is fully active and held still, with its tendon at its slack length. The force is read from the model, as the worked example of [Stage 3](../muscle/whole-arm-1d.md) worked it out for the long head of biceps; the torque is the force times the moment arm.
 
-**Awaiting re-measurement (29 November 2026).** Passive round M1 gave biceps, triceps and brachioradialis measured operating lengths, which moved their tendon slack lengths: the long head of biceps from 215.3 to 203.9 mm, the long head of triceps from 153.8 to 148.4 mm and brachioradialis from 78.6 to 75.1 mm. Their forces in this pose move with them. The numbers below were read before that round and are kept as they were measured until they are read again.
-
 | Path | Moment arm | Force | Torque about the elbow |
 |---|---|---|---|
-| biceps long | 45.57 mm | 323.8 N | $323.84 \times 0.045569 = 14.76$ N·m |
-| brachioradialis | 73.59 mm | 194.5 N | $194.49 \times 0.073587 = 14.31$ N·m |
-| brachialis | 26.82 mm | 834.5 N | $834.55 \times 0.026821 = 22.38$ N·m |
-| triceps long | −21.76 mm | 573.1 N | $573.08 \times (-0.021762) = -12.47$ N·m |
+| biceps long | 45.57 mm | 352.7 N | $352.70 \times 0.045569 = 16.07$ N·m |
+| brachioradialis | 73.59 mm | 190.5 N | $190.51 \times 0.073587 = 14.02$ N·m |
+| brachialis | 26.82 mm | 825.2 N | $825.20 \times 0.026821 = 22.13$ N·m |
+| triceps long | −21.76 mm | 571.8 N | $571.79 \times (-0.021762) = -12.44$ N·m |
 
 Three things can be read from it. Brachialis gives the most torque of the four, because it is the strongest, though its leverage is the shortest of the bending muscles; brachioradialis, with less than a quarter of its force, gives nearly two thirds as much, because its leverage is nearly three times as great. The long head of triceps pulls harder than the long head of biceps, and still gives less torque, because its leverage is less than half. And the sign does the bookkeeping: positive torques bend the elbow, negative ones straighten it, and the torque a joint feels is their sum.
 
@@ -191,7 +189,7 @@ The laboratory lists every muscle path that crosses the chosen joint, in the pos
 
 <kenoma-lab name="joint-levers"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens on the elbow at 90°. The rows for biceps long, brachioradialis, brachialis and triceps long read the numbers of the table. 18 paths cross the elbow. Fully active, those on the positive side would give 83.40 N·m together and those on the negative side −40.00 N·m.
+1. **Check the worked example.** The lab opens on the elbow at 90°. The rows for biceps long, brachioradialis, brachialis and triceps long read the numbers of the table. 18 paths cross the elbow. Fully active, those on the positive side would give 83.37 N·m together and those on the negative side −38.30 N·m.
 2. **Read the comparison.** For each elbow muscle that was measured, the readouts give the model's largest moment arm between 20° and 120°, with the forearm thumb-up, and the mean of the largest moment arms of ten cadaver arms ([Murray et al. 2002, Table 3](../appendix/sources.md#murray2002)). The plot sets the two side by side, with the smallest and largest measured beside each; a muscle that agreed exactly would lie on the dashed line. Brachioradialis is the point furthest to the right, and it lies almost on the line: 76.86 mm in the model against a mean of 77 mm and a range of 70 to 90 mm. All nine points lie within their measured ranges.
 3. **Predict, then check.** A textbook says the extensors of the wrist and fingers help straighten the elbow ([Gray 1918, p. 323](../appendix/sources.md#gray1918)). Which side of the list are extensor carpi radialis brevis, extensor carpi ulnaris and extensor digitorum on at 90°? On the positive side: in the model they bend the elbow. Now set the elbow to 20°. All three have moved to the negative side, with −3.243 mm, −12.36 mm and −9.701 mm. (Carpus round 4 moved the tendon of extensor carpi ulnaris into its groove on the ulna, which raised its leverage at 90° from 3.9 to 4.2 mm.) They start on the lateral epicondyle, close to the elbow's axis, and a few millimetres of path decide which way they pull.
 4. **The shoulder at the side.** Choose "Shoulder: raise sideways" and set the elbow back to 90°. The two paths that raise the arm hardest are deltoid acromial, 24.13 mm, and supraspinatus, 19.54 mm, as the textbook says. Two muscles are on the positive side that the textbook lists among the muscles that bring the arm down: the upper part of subscapularis, with 3.109 mm, and latissimus dorsi superior, 6.394 mm. The middle and lower parts of subscapularis bring the arm down, with −2.978 mm and −8.580 mm. The front and back parts of the deltoid are on the negative side, with −30.44 mm and −15.26 mm.
