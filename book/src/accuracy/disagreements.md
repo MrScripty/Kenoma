@@ -35,13 +35,15 @@ Everything here is as the reports of 28 and 29 November 2026 give it. The full c
 - **carpus round 6**, after merging H2i: 1,485 passed, 27 failed and 124 ignored. Its three new tests of the pisiform and flexor carpi ulnaris are the difference;
 - **passive round M2**, before merging carpus round 6: 1,488 passed, 26 failed and 125 ignored. Its two new tests against `pinter2010` are the difference. After the merge it re-ran only the suites the merge touched.
 
-So the merged model is expected to fail 29 tests: **28 against measurement**, and the check of the desktop application. The full count has not been run on it. The 28 are:
+- **hand round H2j**, after merging passive round M2 and carpus round 6, and with its fix of the grasp's extensor paths (the tenodesis test passes): 1,490 passed, 29 failed and 125 ignored; its one chapter-number failure (the real elbow's curl, whose adaptive step count moved from 2,215 to 2,200) was then re-pinned.
+
+So the merged model fails 28 tests: **27 against measurement**, and the check of the desktop application. The 27 are:
 
 - at the wrist's muscles, 11: the wrist's strength in three tests (the passive moment at full extension, the studies of men, Holzbaur's men), Delp's three like-for-like tests, two flexors' fibre ranges, extensor carpi ulnaris as the forearm turns, and the pisiform's turns, the pisohamate span and flexor carpi ulnaris's change of sign;
 - the wrist's bones against CT, 2;
 - at the elbow, 3: bending strength at 15°, and the bending and straightening curves against `pinter2010`;
 - at the shoulder, 1;
-- in the hand, 9: the default hand's squeeze, its tenodesis and its grip with the wrist bent, and the staged hand's six;
+- in the hand, 8: the default hand's squeeze and its grip with the wrist bent, and the staged hand's six;
 - in the nerves, 2.
 
 None fails against another form of the model itself. The relaxed elbow's stiffness, which failed before, now passes (below). Every test the run ignores (long measurements, and options such as the seated elbow) was left out of the count; the ignored ones below are as their rounds report them.
@@ -162,9 +164,9 @@ The default hand, H1, closes four lumped fingers on a handle. The hand with ever
 **The default hand's tenodesis** (`grasp`, `the_fingers_close_as_the_wrist_extends_with_the_muscles_at_rest`; new in passive round M1).
 
 - *Measured:* with every muscle at rest, bending the wrist back closes the fingers and bending it forward opens them ([Knutson et al. 2000](../appendix/sources.md#knutson2000), abstract).
-- *Model:* with the wrist flexed 60°, extensor indicis finds no balance below 5 times its greatest active force, the search's limit.
-- *Cause* (passive round M2): a fault in the grasp's paths, not the passive curve. The test searches between the fingers open (0°) and closed. At 0°, the extensors' wrap round their knuckle pulley winds one full extra turn: between 5° and 0° extensor indicis lengthens by 46 mm, from 1.23 to 2.01 times its optimal fibre length, and one turn round the 7.4 mm pulley is 46.5 mm. No muscle can balance that stretch. With the fingers closed, extensor indicis is at 1.39 to 1.42 times optimal, beyond the passive curve's measured range and flagged, but in balance at 0.11 of its greatest force. Passive round M1 had put the failure on the curve's extrapolation; M2 traced it further.
-- *Planned:* the wrap is being corrected in hand round H2j. Whether the test then passes has not been run. A whole-muscle passive measurement beyond 1.34 times optimal length is still on the data request list.
+- *Model:* with the wrist flexed 60°, extensor indicis found no balance below 5 times its greatest active force, the search's limit.
+- *Cause* (found in passive round M2, fixed in hand round H2j): not the passive curve but the path. With the fingers fully open the extensors' knuckle pulleys wound one full turn more (extensor indicis 46 mm longer), because the pulley's turn window was centred on the hand's and the fingers' lines rather than on the tendon's end points. M1 had blamed the curve's extrapolation beyond 1.34 times the optimal length.
+- *Now:* the test passes; the paths are tested for continuity over the grasp's range. Extensor indicis still goes past the curve's measured range with the fingers closed (l 1.39), flagged, in balance at 0.11 of its greatest active force.
 
 **The default hand's grip with the wrist bent** (`arm_catchup`, `grip_strength_against_measurement_and_the_flexed_wrist`; uncovered in Q1).
 
@@ -246,7 +248,7 @@ Other disagreements are printed, not asserted as tests. The tissue arm's control
 - The last full run on the merged model, on 28 November 2026, counted 32 failing tests: 19 against measurement, 12 chapter-number tests and one check of the desktop application. The chapter-number tests have since been re-pinned. With the rounds of 29 November the merged model is expected to fail 29: 28 against measurement, and the desktop check. That count has not been run in one piece.
 - At the wrist: Delp's three like-for-like tests, the passive moment at full extension, strength across studies and against Holzbaur's men, two flexors' fibre ranges, extensor carpi ulnaris's leverage as the forearm turns, the pisiform's turns, the pisohamate span and flexor carpi ulnaris's change of sign, and the carpal and radio-ulnar spaces against bias-corrected CT. Two of Delp's values passed only through a fault in flexor carpi ulnaris's path; the measured pisiform that removes it is being adopted.
 - At the elbow: bending strength at 15° (−2.11 SD like for like), and the torque's shape against measured angles in `pinter2010`, bending and straightening. The relaxed elbow's stiffness now passes, low. At the shoulder: supraspinatus with the blade fixed. The seated elbow's rigs, axes and carrying angle fail in ignored tests.
-- In the hand: the default grasp's squeeze, its grip with the wrist bent and its tenodesis (from a wrap that winds a full extra turn, being corrected), and the staged hand's fingertip forces, pinches (now 0.7 to 1.0 kg), thumb forces and laxity, and curl. In the nerves: Mihata's elbow and wrist series, whose cause lies in the nerve's path.
+- In the hand: the default grasp's squeeze, its grip with the wrist bent (its tenodesis, which failed from a wrap that wound a full extra turn, passes since hand round H2j), and the staged hand's fingertip forces, pinches (now 0.5 to 0.7 kg), thumb forces and laxity, and curl. In the nerves: Mihata's elbow and wrist series, whose cause lies in the nerve's path.
 - Each failure is kept failing. The causes known point mostly at parts chosen without measurement, or measured only in part: the middle-of-range rule, the pisiform carried on the row, the fixed extensor shares, the thumb base's cadaver laws, the triceps' operating length, the nerve's path behind the elbow.
 
 **Next:** the part on shapes built from numbers: [A muscle from a few numbers](../shapes/swept-sections.md).

@@ -3,7 +3,7 @@
 //! builds is turned into a body, a joint and muscles by
 //! `biomech_arm::grasp` when the arm is assembled with the grasp.
 
-use std::f64::consts::PI;
+use std::f64::consts::{PI, TAU};
 
 use biomech_arm::definition::{
     ArmDefinition, JointDefinition, JointKind, MuscleDefinition, PointDefinition, Provenance,
@@ -175,14 +175,33 @@ pub fn build(
     ));
 
     // The long tendons over the knuckles.
-    let pulley = |radius: f64, side: &Vector3<f64>, friction: f64| -> Surface {
+    //
+    // A held cylinder takes the turn about its axis from the path's point
+    // before it (`from`, on the hand) to the point after it (`to`, on the
+    // fingers) within one full turn starting at `least_turn`
+    // (`biomech::wrap`); the window is centred on the turns the grasp's
+    // range gives, so the path never jumps a full turn inside the range.
+    // Hand H2j (passive round M2's finding): those turns are the end
+    // points' own. Until then they were taken from the hand's and the
+    // fingers' lines, about 180° at the open hand where the extensors' end
+    // points lie only 41-68° apart, so at grasp 0-4° extensor digitorum and
+    // indicis fell below the window's start (+45°) and wound one full turn
+    // more (46 mm round the 7.4 mm pulley).
+    let pulley = |radius: f64,
+                  side: &Vector3<f64>,
+                  friction: f64,
+                  (from, to): (&Vector3<f64>, &Vector3<f64>)|
+     -> Result<Surface, BuildError> {
         let way = axis.dot(&side.cross(&finger)).signum();
-        // The turn from the hand's line to the fingers' through `side`, at
-        // the drawn angle; it changes with the grasp by `way` per radian.
-        let turn = way * (angle_about(&axis, &(-along), side) + angle_about(&axis, side, &finger));
+        // The turn from `from` to `to` in the pulley's sense at the drawn
+        // angle; it changes with the grasp by `way` per radian.
+        let turn = (way * angle_about(&axis, &(from - centre), &(to - centre))).rem_euclid(TAU);
         let turn = |angle: f64| turn + way * (angle - drawn);
         let (low, high) = (turn(range[0]), turn(range[1]));
-        Surface::Cylinder {
+        if (high - low).abs() >= TAU {
+            return Err(spec_error("the grasp's range turns a tendon a full turn"));
+        }
+        Ok(Surface::Cylinder {
             point: list(&centre),
             axis: list(&axis),
             radius: round(radius),
@@ -196,7 +215,7 @@ pub fn build(
             held: true,
             friction,
             cam: None,
-        }
+        })
     };
     let mut tendons = Vec::new();
     for tendon in &grasp.tendons {
@@ -240,7 +259,8 @@ pub fn build(
                 } else {
                     spec.sheath_friction.paratenon
                 },
-            ),
+                (&on_hand, &on_fingers),
+            )?,
             source: tendon.source.clone(),
             note: format!(
                 "Held over the knuckles at a moment arm of {:.1} mm ({}); its first point on the hand is kept (lifted on its side to {:.0} mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least {:.0} mm beyond the knuckles' axis and as far as keeps the tendon's length. {}",
@@ -261,6 +281,8 @@ pub fn build(
         .ok_or_else(|| spec_error(format!("no tendon entry {}", intrinsic.tendon)))?;
     let peak_force = intrinsic.pcsa_m2 * spec.specific_tension.pa;
     let front = in_front * intrinsic.moment_arm_m;
+    let intrinsic_origin = centre - along * intrinsic.origin_m + front;
+    let intrinsic_insertion = centre + finger * intrinsic.insertion_m + front;
     let intrinsic_muscle = MuscleDefinition {
         parts: Vec::new(),
         name: intrinsic.name.clone(),
@@ -273,17 +295,22 @@ pub fn build(
         points: vec![
             PointDefinition {
                 body: "hand".into(),
-                at: list(&(centre - along * intrinsic.origin_m + front)),
+                at: list(&intrinsic_origin),
             },
             PointDefinition {
                 body: biomech_arm::grasp::FINGERS.into(),
-                at: list(&(centre + finger * intrinsic.insertion_m + front)),
+                at: list(&intrinsic_insertion),
             },
         ],
         wraps: vec![WrapDefinition {
             after_point: 0,
             body: "hand".into(),
-            surface: pulley(intrinsic.moment_arm_m, &in_front, 0.0),
+            surface: pulley(
+                intrinsic.moment_arm_m,
+                &in_front,
+                0.0,
+                (&intrinsic_origin, &intrinsic_insertion),
+            )?,
         }],
         provenance: vec![Provenance {
             of: "peak_force".into(),
