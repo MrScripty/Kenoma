@@ -6,7 +6,20 @@ Lane T, 2026-11-28. Base `feature/accurate-arm-baseline` at `af85a62f` (tissue r
 
 ## Summary
 
-**Wound down early at the lead's request** (the owner needs the machine): two curls were stopped part-way and the final checks were not run. What follows is what was done and measured; section 8 says how to resume.
+**Resumed the same evening (section 9; 45 W throughout).** What the resumed half found:
+
+| Item | Outcome |
+|---|---|
+| Builder after the base merge | reproduced every committed output; both `--check`s pass |
+| The long triceps over its measured footprint (lead's decision) | **Built:** `wegmann2022`'s superficial insertion, 14.7–26.7 mm from the tip as built (derived; `keener2010` 14.8 mm). Atlas: **140 mm²** (the atlas's long head ends 18–20 mm from the tip; Wegmann 218 ± 41); volume: **221 mm²**. Body test **passes** (0.860, 0.963). Cost: the alone-body's lever at 60° falls to 16.5 mm (was 21.1; `murray2002` 18–28 mm), the tendon now lying on the olecranon |
+| T-B1 (ST1) | **Still fails:** 4.47 mm at the landmark, 5.29 mm about the tip as built (bound 0.2 mm); the atlas draws the tendon 3–9 mm above the tip's first 5 mm; waits for ST2/ST3 |
+| Why the default got 2.1× dearer (12 steps, counts) | **The 459 mm² triceps binding** of this round's first half: first balance ×4.5 iterations and ×18 trials, turning ×1.6–1.8. R26b's pronator teres, the filler, joint rounds 16–17 and R26a: within the noise (a 10⁻⁵ perturbation moves the 12 steps 12–27 %) |
+| Default curl, pre-M1 | **MET**, 0.04° off, stray 1.24°, contact under 0.71 mm; **12,340 iterations** (round 19 12,763); to 0.66 s 2,606 (the doubled run 4,393) |
+| ECRB's curl to the end | motion met (0.12°, stray 1.21°); **contact not** (1.06 mm between kept pairs; ECRL in ECRB 1.83 mm); 16,000 iterations (×1.30). **ECRB stays staged** |
+| Default re-recorded on M1's base | **MET with its checks** (0.10°, stray 2.14°, contact 0.92 / 0.80 / 0.75 mm); **18,346 iterations** (×1.49 pre-M1); the relaxed lateral triceps' body pulls 177.5 N against its line's 8.8 N (M1's curve mismatch, the next tissue round's). `elbow-curl.kenrun` committed |
+| `ecrl-atlas-size` (question 3) | stray 1.70° against 2.14°, 15,203 iterations, activations ×0.82; **not attributed** to ECRL: the lateral triceps' passive pull also differs (73.9 against 177.5 N) |
+
+**First half: wound down early at the lead's request** (the owner needed the machine): two curls were stopped part-way and the final checks were not run. Sections 1–8 are what was done and measured then.
 
 **Power setting.** The owner raised the CPU limit from 30 W to 45 W at about 09:25 MST on 2026-11-28. The setup-and-12-steps runs (section 1) ran at 30 W (05:30–06:20 MST); every curl of this round ran at 45 W. Wall times are compared only within one setting; costs are compared by counts.
 
@@ -177,9 +190,15 @@ ECRB's curl did not complete, so **ECRB stays staged** (the owner's rule). Its m
 3. **The default curl's cost doubled on the merged base** (4,393 against 2,106 iterations to 0.66 s). Separating R26b, joint round 16 and the triceps footprints is the next measurement before anything is judged by cost.
 4. **The triceps' bound insertion** is now twice `wegmann2022`'s superficial footprint (459 against 218 ± 41 mm²), because all the contact beyond the capsule is bound. Bound it by Wegmann's far end, or by area?
 
+**After the resumed half (section 9):**
+
+5. **The long triceps' footprint on the atlas** binds 140 mm² because the atlas's tendon ends 6–8 mm short of Wegmann's measured insertion; the volume path's surfaces reach 221 mm². Should the atlas tendon be extended to the measured insertion, or is the volume path the place where size and place are both met?
+6. **The long head's lever, alone at 60°,** fell from 21.1 to 16.5 mm (Murray's 18–28 mm) once freed over the deep insertion. Is a three-heads-together lever test, against `murray2002`, the like-for-like check to add before judging it?
+7. **ECRB's contact with ECRL** (1.06 mm, 1.83 mm of overlap) is now what keeps ECRB staged. Measure the pair's shapes as built against the 30 % larger ECRL next, before the tissue takes M1's curve?
+
 ## 8. How to resume
 
-The scratch scripts and logs were in the worktree's `target/runs/`, deleted at the wind-down. The curl is `tissue_lift.rs`'s measurement with `TISSUE_PATH=near`, `NEAR_BALANCE_CSV` and `TISSUE_RECORDING_OUT`; the cost check is `solver_cost.rs`'s.
+*(The first half's list; items 1–4 and 6 are done in section 9, item 5 is still P20's.)* The scratch scripts and logs were in the worktree's `target/runs/`, deleted at the wind-down. The curl is `tissue_lift.rs`'s measurement with `TISSUE_PATH=near`, `NEAR_BALANCE_CSV` and `TISSUE_RECORDING_OUT`; the cost check is `solver_cost.rs`'s.
 1. The setup and 12 steps on the merged base, then with the triceps footprints measured from the drawn tip, to separate section 5.2's cost (counts, not wall times).
 2. The default 2 kg curl on the merged base to the end; if met, re-record `models/arm/recordings/elbow-curl.kenrun` (the triceps footprints and R26b changed its inputs).
 3. ECRB's curl to the end (`TISSUE_FOREARM=extensor_carpi_radialis_brevis`); if met with its checks, make it the default (its measured test already passes).
@@ -264,6 +283,44 @@ Same settings with `TISSUE_FOREARM=extensor_carpi_radialis_brevis`, the same bas
 - **ECRB itself:** at the end activation 0.097, body pull 19.3 N (its line in the same state 23.1 N). The others hardly move: brachialis 0.590 and 186.8 N (default 0.582, 186.4 N); the model-error estimate at 1.20 s −15.75 N·m (−15.19).
 - **Not made default** (the owner's rule: the curl must meet its checks): the contact between ECRB and ECRL exceeds the 1 mm limit. ECRB's measured elbow test (section 2.3) still passes. **(judgement)** The pair presses where the share rule grew ECRL by 30 % (section 3.2); whether the two bodies' shapes as built leave room for that is the first thing to measure (`measure_where_the_recorded_bodies_overlap` on a recorded ECRB curl, now that it can be recorded).
 
+### 9.6 The default re-recorded on M1's base, and the `ecrl-atlas-size` curl beside it
+
+M1 (the passive round) merged while ECRB's curl ran; it and neurovascular round 3 were merged (`a50f97b2`, `4f2c6b0f`), `tissue.json` rebuilt over both sides, and the volume's tissue regenerated in the same merge (M1's `000ca2ea` had changed fibre lengths without it; `--volume --check` passes after). **The tissue keeps the old passive curve** (the lead: the next tissue round's). The default curl was re-recorded once on that base (`models/arm/recordings/elbow-curl.kenrun`), and the `ecrl-atlas-size` variant, rebuilt on the same base (`KENOMA_VARIANTS=ecrl-atlas-size`), ran beside it on the owner's word (both 45 W; load 3–10).
+
+| | Default, pre-M1 (9.4) | **Default on M1 (recorded)** | `ecrl-atlas-size` on M1 | M1's own run (its report) |
+|---|---|---|---|---|
+| ends off 110°; stray from the move's start | 0.04°; 1.24° | **0.10°; 2.14°** | 0.16°; 1.70° | 0.0°; 2.98° |
+| into bone; between kept pairs; surfaces' overlap | 0.61; 0.71; 0.40 mm | **0.92; 0.80; 0.75 mm** | 0.55; 0.42; 0.39 mm | 1.57 mm into a muscle (fails) |
+| iterations; searches | 12,340; 935 | **18,346; 1,344** | 15,203; 1,043 | 19,793 |
+| factorisations; line-search trials | 27,023; 26,078 | 38,048; 36,004 | 33,302; 34,048 | |
+| per step: to 0.66 s; 0.9–1.1 s; whole | 2,606; 1,015; 6,203 | 3,259; **3,421**; 11,028 | 2,425; 1,195; 8,044 | |
+| model-error estimate at 1.70 s | −16.2 N·m | **−23.1 N·m** | −17.2 N·m | −28.6 N·m |
+| end activation: BL, BS, BA, BR, ECRL | 0.270, 0.233, 0.582, 0.401, 0.186 | 0.416, 0.254, 0.672, 0.471, 0.203 | 0.340, 0.208, 0.548, 0.385, 0.153 | BA 0.80 |
+| end pull: brachialis; triceps lateral (relaxed) | 186.4; 90.5 N | 191.1; **177.5 N** (its line 8.8 N) | 169.4; 73.9 N | |
+| steps' wall time | 4,035 s | 4,881 s | 4,175 s | |
+
+- **The recorded default meets the claim and its contact checks** (MET, 0.10°; under the 1 mm limits), where M1's single run failed contact at 1.57 mm; it strays 2.14°, nearly twice the pre-M1 1.24°, and costs **1.49 times** the pre-M1 default's iterations (most of it at 0.9–1.1 s, ×3.4).
+- **The mismatch M1 reported shows in the relaxed triceps:** the lateral head's body pulls 177.5 N at the end against its line's 8.8 N (M1 shortened the triceps' operating length on the lines; the bodies keep the old curve), and the controller's model-error estimate grows to −23.1 N·m. **(judgement)** This is the tissue curve's mismatch the next tissue round owns, not this round's footprint.
+- **Question 3 (the share rule's stray), not settled:** with ECRL at its atlas size the curl strays less (1.70° against 2.14°), costs 0.83 times, and ends with activations 0.82 times the default's; but the relaxed lateral triceps also pulls 73.9 N rather than 177.5 N, though its tissue is the same to 0.1 % of the insertion's area (the variant's other bodies differ only by the overlap pass, by under 0.3 % of any attachment). Single runs, P20's branch spread (up to 0.054 in an activation, 21 N in a pull) is smaller than these differences, but the lateral triceps' passive pull, which ECRL does not touch, differs most **(judgement: the difference is the relaxed triceps' branch under the mismatched curve more than ECRL's size; repeat both after the tissue takes M1's curve)**.
+- **T-B1** on the recording (`measure_the_triceps_tendon_on_the_olecranon_in_the_recorded_curl`; the smallest gap among each body's vertices within 10 mm of the tip, outside its insertion):
+
+| Tip | Long head: first frame, closest (at), last | Lateral | Medial | Largest of the three |
+|---|---|---|---|---|
+| the landmark (ST1's reading) | 4.47, 0.00 (0.85 s), 0.02 mm | 4.11, 0.33 (1.10 s), 1.25 mm | 0.82, 0.12 (1.20 s), 0.19 mm | **4.47 mm** |
+| as built (`TISSUE_TIP=built`, new) | 4.47, 0.00 (0.85 s), 0.02 mm | 3.51, 0.33 (1.10 s), 1.25 mm | 5.29, 0.12 (1.20 s), 0.19 mm | **5.29 mm** |
+
+  **T-B1 still fails in near extension** (R14e's bound 0.2 mm): the long head now lies on the bone from 0.85 s (85°) and the lateral and medial heads from about 1.1 s, but at 20° all three bodies are 3.5–5.3 mm off the tip. The measured insertion changes where the long head is held (14.7 mm on), not where the atlas draws its tendon near the tip, 3–9 mm above the bone over the first 5 mm (the probe of 9.2); what fills that space in vivo (the posterior fat pad, the bursa, the deep bundle, `yamamoto2026`) is ST2's and ST3's. Nothing was loosened.
+
+### 9.7 Checks (resumed)
+
+- `arm_builder --check` and `--volume --check`: pass (after every merge and rebuild).
+- `python3 tools/book/sources.py check`: 2,437 sources ok.
+- `cargo clippy --profile measure -p biomech_arm -p arm_builder --tests`: clean. `rustfmt --check` on the two test files changed: clean (the crates' other files carry the base's unformatted lines, not touched).
+- Tests run and passing: the triceps body test (0.860, 0.963); `measure_how_a_body_turns_the_elbow` (long head, both bindings); T-B1's measurement (reads, the target fails as above); the three curls of 9.4–9.6.
+- **Workspace tests** (`cargo test --profile measure --workspace --no-fail-fast`, on `4f2c6b0f` with the new recording): **1,468 passed, 32 failed**. The failures: `atlas_arm` (Frey-Law strength, M1 recorded it), `atlas_forearm` (4: wrist strength, fibre reach), `atlas_shoulder` (fibre lengths), `carpus_round4` (ECU's lever across rotation), `grasp` (2), `hand_h2` (1), `hand_h2_grip` (5), `joint_round20` (2, failing by design on the committed seat), `nerves` (2 Mihata strains, neurovascular round 3's), `biomech_labs` `arm` (1), `arm_catchup` (2), `arm_part` (7), `interfaces_remesh` (triangle count 2,360 against 2,320), `joints` (holding at 110°, 169.8 N: the line model on M1's curve), `headless` (every lab renders). **None reads the triceps footprint or the curl recording** (the tests that do, `tissue_muscles`, `tissue_lift`'s plain tests, `bone_strain`, `kenoma_desktop` `replay` and `nerves`' recording test, pass; `curl_export` is ignored), so none is attributed to this round **(by inspection; the base's own list was not re-run beside it)**; the lead's count before was about 35.
+- `./book/build.sh`: builds. `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed. Proofs not touched.
+- Scratch: the variant directories `r20-built-tip`, `r20-drawn-tip`, `r20-drawn-tip-old-pt`, `r20-old-pt` (git-ignored) and `target/r20/` were deleted after the round; `ecrl-atlas-size` stays built.
+
 ## Sources
 
-Registry ids used: `ettema1998`, `bernholt2020` (its note gains Table 2's ECRB and EDC points), `cohen2008`, `bunata2007`, `an1981`, `amis1979`, `lieber1997acta`, `ramsay2009`, `holzbaur2005`, `holzbaur2007vol`, `wegmann2022`, `blaker2026`, `murray2002`. New sources: none (the helper's search found no new primary measurement; the MoBL-ARMS model file it read, the ESM of doi:10.1186/s12938-016-0291-x, was used for one model number quoted above and is not registered).
+Registry ids used: `ettema1998`, `bernholt2020` (its note gains Table 2's ECRB and EDC points), `cohen2008`, `bunata2007`, `an1981`, `amis1979`, `lieber1997acta`, `ramsay2009`, `holzbaur2005`, `holzbaur2007vol`, `wegmann2022`, `blaker2026`, `murray2002`; resumed half: `keener2010`, `madsen2006`, `barco2017`, `yamamoto2026` (all registered). New sources: none (the helper's search found no new primary measurement; the MoBL-ARMS model file it read, the ESM of doi:10.1186/s12938-016-0291-x, was used for one model number quoted above and is not registered).

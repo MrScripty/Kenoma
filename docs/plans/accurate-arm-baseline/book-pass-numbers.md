@@ -1643,6 +1643,13 @@ No chapter number moves: H1 is still the default, and the grasp, grip-strength a
 
 **Done in the book pass, 2026-11-28** (checked): as the H2 build round.
 
+**Added when tissue round 20 resumed (2026-11-28, evening; not yet in the book):**
+
+- **Triceps footprints, again** (supersedes the 459 mm² item above): the long head is bound over `wegmann2022`'s superficial tendinous insertion, 14.7 to 26.7 mm from the tip as built (26.7 − 12.0, derived; `keener2010` 14.8 mm). On the atlas it binds 140 mm², 14.7–18.3 mm, because the atlas's long head ends 18–20 mm from the tip; on the labelled volume 221 mm² (Wegmann 218 ± 41 mm²). The body test reads 0.860 and 0.963.
+- **The long head alone at 60°, half active** (a caution for any figure of the triceps body's lever): with the measured footprint the tendon lies on the olecranon over 7.7–14.7 mm and the body's lever is 16.5 mm (line 21.8 mm; `murray2002`'s peak 23 ± 3 mm, 18–28); bound from the capsule's end it was 21.1 mm.
+- **Solving chapters, what made the curl dear:** a binding over 459 mm² next to the extended olecranon cost the first balance 4.5 times its iterations and 18 times its line-search trials, and the curl to 0.66 s 2.1 times round 19's. With the measured footprint the curl takes 12,340 iterations (round 19: 12,763); to 0.66 s 2,606 (2,106). A 10⁻⁵ change of one solver constant moves the 12 steps' count by 12–27 %.
+- **Staged ECRB's curl to the end:** motion met (0.12° off, stray 1.21°), contact not (1.06 mm between kept pairs; ECRL in ECRB 1.83 mm); 16,000 iterations against the default's 12,340, the hold's last 0.3 s 3.3 times. Replaces round 19's "stopped at 1.235 s" figures once the book describes the staged body.
+
 ## From hand round H2d (`reports/hand-h2d.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:

@@ -2711,6 +2711,21 @@ Report: `reports/tissue-round20-ecrb.md`. Base `af85a62f`; merged `feature/accur
 - **Checks:** not run (workspace, clippy, `arm_builder --check`, book, labcheck); `sources.py check` ok; the ECRB and triceps tests pass.
 - **Book items:** `book-pass-numbers.md`, "From tissue round 20". Roadmap step 5.
 
+## 2026-11-28 — Tissue round 20, resumed (lane T): the measured triceps footprint, the cost separated, the curls to the end, the re-record on M1
+
+Report: `reports/tissue-round20-ecrb.md`, sections 9.1–9.7. Merged the base three times (fast-forward and the wound-down branch; hand H2h; M1 and neurovascular round 3). 45 W throughout; load 3–30; costs by counts. The `ecrl-atlas-size` curl ran beside the re-record on the owner's word.
+
+- **Builder:** reproduced every output after the merge; `--check`, `--volume --check` pass. The volume's tissue regenerated in the M1 merge (`a50f97b2`), which M1's `000ca2ea` (fibre lengths) needed.
+- **Triceps long head (lead's decision, research over atlas):** bound over `wegmann2022`'s superficial insertion, start 14.7 mm (26.7 − 12.0, derived; `keener2010` 14.8 mm), length 12.0 mm (measured), from the tip as built; registered. Atlas 140 mm² (was 459; Wegmann 218 ± 41; the atlas tendon ends at 18–20 mm), volume 221 mm². Body test passes (0.860, 0.963). The long head alone at 60° then levers 16.5 mm (was 21.1; `murray2002` 18–28 mm).
+- **T-B1:** still fails, 4.47 mm (landmark) / 5.29 mm (tip as built, `TISSUE_TIP=built`, new) at 20°, against 0.2 mm.
+- **Cost separated (12 steps, `KENOMA_VARIANT` tissues; `TISSUE_FILLER` now read by the cost check):** the 459 mm² binding cost the first balance ×4.5 iterations (×18 trials) and the turning ×1.6–1.8; R26b, the filler, joint rounds 16–17 and R26a within the noise (12–27 % under a 10⁻⁵ perturbation).
+- **Default curl, pre-M1:** MET, 0.04°, stray 1.24°, contact ≤ 0.71 mm; 12,340 iterations (round 19 12,763).
+- **ECRB's curl:** motion met, contact not (1.06 mm between kept pairs; ECRL in ECRB 1.83 mm); 16,000 iterations; the bone-strain budget then stopped on `NoMuscle` (fixed, `d3688a42`: the line model carries the staged bodies' lines; not re-run). ECRB stays staged.
+- **Re-recorded default on M1's base:** MET with its checks (0.10°, stray 2.14°, 0.92 / 0.80 / 0.75 mm); 18,346 iterations, 38,048 factorisations; model-error −23.1 N·m; the relaxed lateral triceps' body 177.5 N against its line's 8.8 N (tissue on the old curve, as the lead ruled). `models/arm/recordings/elbow-curl.kenrun` committed.
+- **`ecrl-atlas-size` on M1:** MET, stray 1.70°, 15,203 iterations, end activations ×0.82; not attributed to ECRL (the lateral triceps' passive pull differs too).
+- **Checks:** see the report's 9.7–9.8 (workspace tests, book, labcheck).
+- **Book items:** `book-pass-numbers.md`, "Added when tissue round 20 resumed". Roadmap: the F1-preparation note.
+
 ## 2026-11-28 — R28a (research only): the hand's missing measurements
 
 Same branch, from `c7a0d396` (after H2f). Report: `reports/r28a-hand-gaps.md`. Brief: instead of a seventh build round, find the measurements behind H2's failures (T-F2 palmar, medial and dorsal; index abduction; the pinches; the 8.5 kg curl). One helper read the literature (told not to fork; it did not).
