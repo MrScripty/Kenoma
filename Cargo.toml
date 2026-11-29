@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/human_core", "crates/human_persistence", "crates/human_wasm", "crates/human_surface", "crates/human_rig"]
+members = ["crates/human_core", "crates/human_persistence", "crates/human_wasm", "crates/human_surface", "crates/human_rig", "crates/biomech", "crates/biomech_labs", "crates/biomech_wasm", "crates/biomech_arm", "crates/arm_builder", "crates/arm_volume","crates/kenoma_desktop", "crates/bone_shape"]
 resolver = "2"
 
 [workspace.package]
@@ -12,6 +12,20 @@ glam = { version = "0.30", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
 rusqlite = { version = "0.38", features = ["bundled"] }
+nalgebra = "0.35"
+serde_json = "1"
+# Desktop application (crates/kenoma_desktop). eframe, egui, egui-wgpu and
+# egui_plot must share one egui release, and wgpu must be the release that
+# egui-wgpu is built against. These are the newest releases that build with
+# the project's Rust 1.92 toolchain.
+eframe = { version = "0.35", default-features = false }
+egui = { version = "0.35", default-features = false }
+egui-wgpu = { version = "0.35", default-features = false }
+egui_plot = { version = "0.36", default-features = false }
+wgpu = { version = "29", default-features = false }
+bytemuck = { version = "1.25", features = ["derive"] }
+png = "0.18"
+pollster = "0.4"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -20,3 +34,25 @@ unsafe_code = "forbid"
 unwrap_used = "deny"
 expect_used = "deny"
 indexing_slicing = "deny"
+
+# The physics crates are numeric code: unoptimised builds make their tests and
+# the labs that run them many times slower, so optimise them (and all
+# dependencies) in development builds too.
+[profile.dev.package.biomech]
+opt-level = 2
+
+[profile.dev.package."*"]
+opt-level = 2
+# Dependencies are never stepped through in a debugger here, and their debug
+# information is most of the size of the build directory.
+debug = false
+
+# The long measurements (the ignored tests, run with `cargo measure`; see
+# `.cargo/config.toml`). `cargo test` builds in the `dev` profile, with debug
+# assertions and many code-generation units; the release build evaluates the
+# tissue's bricks about three times faster and gives the same numbers bit for
+# bit (docs/plans/accurate-arm-baseline/reports/p1-solver-performance.md,
+# sections 4 and P2). Line tables let a profiler name the code.
+[profile.measure]
+inherits = "release"
+debug = "line-tables-only"

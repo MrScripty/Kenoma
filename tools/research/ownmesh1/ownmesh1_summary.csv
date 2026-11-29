@@ -1,0 +1,24 @@
+quantity,label,mean,sd,n,female_mean,female_n,male_mean,male_n,atlas,atlas_z,r24b_slab_mean,r24b_slab_sd,r24b_n,max_abs_diff_vs_r24b
+humerus_h1_chord,"Humerus maximum length H1 (largest chord, proximal to distal tenth)",323.97,33.56,9,301.99,4,341.56,5,309.82,-0.42,,,0,
+humerus_h1_extent,Humerus extent along its principal axis,323.53,33.51,9,301.61,4,341.06,5,309.45,-0.42,,,0,
+humeral_head_radius,Humeral head sphere radius (GH fit),24.801,2.368,9,22.514,4,26.631,5,23.273,-0.65,,,0,
+tew,Transepicondylar width (R22a rule),65.69,6.93,9,59.37,4,70.74,5,63.22,-0.36,,,0,
+trochlear_groove_radius,Trochlear groove least radius (R24a rule),9.878,1.032,9,9.584,4,10.113,5,8.270,-1.56,9.881,1.072,9,0.408
+capitellum_sphere_radius,Capitellum sphere radius (R24b rule),11.502,1.302,9,10.562,4,12.254,5,10.086,-1.09,11.473,1.313,9,0.217
+ulna_m1_extent,Ulna M1 (extent along its principal axis),266.29,25.68,9,250.55,4,278.89,5,255.08,-0.44,266.36,25.66,9,0.55
+ulna_m1_chord,Ulna maximum chord,266.48,25.72,9,250.61,4,279.17,5,255.25,-0.44,266.55,25.71,9,0.57
+radius_m1_extent,Radius M1 (extent along its principal axis),248.89,25.42,9,232.74,4,261.81,5,237.49,-0.45,248.31,25.63,9,3.31
+radius_m1_chord,Radius maximum chord,249.55,25.50,9,233.30,4,262.55,5,238.43,-0.44,249.01,25.69,9,3.10
+difference,Ulna M1 - radius M1,17.401,2.484,9,17.810,4,17.074,5,17.597,0.08,18.046,3.170,9,3.865
+styloid_ulna_axis,"Ulnar styloid beyond the dome, ulna's axis (jr13 rule)",2.537,1.794,9,1.512,4,3.356,5,0.437,-1.17,2.553,1.858,9,0.562
+styloid_ulna_axis_neck,"Ulnar styloid beyond the dome, ulna's axis (neck rule)",1.899,1.599,9,1.014,4,2.608,5,0.588,-0.82,1.874,1.574,9,0.215
+styloid_radius_shaft,"Ulnar styloid beyond the dome, radius's distal-shaft axis (jr13 rule)",2.742,1.810,9,1.771,4,3.518,5,2.080,-0.37,2.721,1.830,9,0.175
+variance,Ulnar variance (jr13 rule),-0.918,2.898,9,0.058,4,-1.698,5,2.755,1.27,-1.134,2.677,9,0.650
+radial_styloid,Radial styloid beyond the distal rim (jr13 rule),7.923,1.789,9,6.380,4,9.158,5,7.707,-0.12,7.230,1.604,9,4.633
+olecranon_projection,"Olecranon tip beyond the radial head's top, ulna's axis",29.753,1.720,9,29.017,4,30.341,5,22.861,-4.01,29.784,1.652,9,0.531
+coronoid_head_top,"Coronoid tip beyond the radial head's top, ulna's axis (+ distal)",-2.348,0.919,9,-2.346,4,-2.350,5,1.073,3.72,-2.322,0.943,9,0.131
+coronoid_rim_plane,Coronoid tip beyond the radial head's rim plane (Doornberg rule),-2.302,1.194,9,-1.937,4,-2.593,5,-0.080,1.86,-2.415,1.119,9,0.740
+olecranon_span,"Olecranon tip to coronoid tip, ulna's axis",27.405,1.511,9,26.671,4,27.992,5,23.934,-2.30,27.462,1.522,9,0.577
+notch_arc,Trochlear notch arc (deg),190.17,7.76,9,193.78,4,187.29,5,187.69,-0.32,189.58,8.69,9,10.09
+flexion_to_forearm_deg,Flexion axis to forearm axis (deg),86.84,2.69,9,87.43,4,86.36,5,80.01,-2.55,86.99,2.79,9,1.81
+rotation_proxy_deg,Forearm rotation proxy (deg),62.9,33.0,9,62.6,4,63.1,5,18.5,-1.35,62.7,33.7,9,1.8

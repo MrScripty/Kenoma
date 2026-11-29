@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "note": "Written by tools/research/jr10/forearm_paths.py (joint round 10): the central band's margins at noda2009's levels, at 21 deg to the forearm axis (skahen1997); positions in the seated reference pose, metres; restraints (the distal restraints of the radius, noda2009's attachment centres) added by tools/research/jr11/forearm_restraints.py (joint round 11).",
+  "bone_length": {
+    "radius": 0.23425041270580205,
+    "ulna": 0.25429364501269547
+  },
+  "membrane": [
+    {
+      "name": "iom_central_proximal",
+      "on_radius": [
+        0.08400715914078795,
+        0.9546710086065501,
+        0.2392132351665977
+      ],
+      "on_ulna": [
+        0.08763418436231152,
+        0.9186967770905824,
+        0.229397294217728
+      ]
+    },
+    {
+      "name": "iom_central_distal",
+      "on_radius": [
+        0.08812185741392835,
+        0.9315456573724389,
+        0.24526491442039236
+      ],
+      "on_ulna": [
+        0.09343749252873818,
+        0.8809737496320432,
+        0.2314125700651217
+      ]
+    }
+  ],
+  "ulnar_head": [
+    0.11099112411767648,
+    0.8165313169639589,
+    0.24966297771763185
+  ],
+  "restraints": [
+    {
+      "name": "oblique_cord",
+      "on_radius": [
+        0.07666789108052476,
+        0.9904180313856521,
+        0.23196615935471396
+      ],
+      "on_ulna": [
+        0.06591901579779275,
+        1.0079905503442257,
+        0.22601760895310397
+      ]
+    },
+    {
+      "name": "dorsal_oblique_accessory_cord",
+      "on_radius": [
+        0.08359552113672038,
+        0.9518628366884486,
+        0.24043259898968788
+      ],
+      "on_ulna": [
+        0.07535841288606704,
+        0.9660847960549148,
+        0.23549121409579793
+      ]
+    },
+    {
+      "name": "distal_oblique_bundle",
+      "on_radius": [
+        0.11211128135267669,
+        0.8316872880535979,
+        0.26071089544489345
+      ],
+      "on_ulna": [
+        0.10391540940987457,
+        0.8456799908359169,
+        0.24952960717420578
+      ]
+    }
+  ]
+}

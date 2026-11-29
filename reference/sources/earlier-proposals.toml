@@ -1,0 +1,231 @@
+# Sources that earlier reports (R13a, R14a, R14a2, R14d, R14g, R14g2, R14l, R14m, R15-R17) proposed and that models/ or crates/ cite, found unregistered,
+# registered in the records round of 2026-11-19. Format: see reference/sources/README.md.
+# Read depth is as the reports record it: a part of a text, a search snippet or a congress abstract's
+# summary is entered as abstract unless the whole short text was read; values read only through
+# another paper as not read. A source read by a round's research helper (a subagent) says so.
+# Citations, DOIs and titles were checked against Crossref, Europe PMC or DataCite on 2026-11-19.
+
+[akima2020]
+citation = "Akima H, Maeda H, Koike T, Ishida K, Ando R (2020). Comparison of fascicle behaviors between superficial and deeper muscles of triceps brachii during isometric contractions. Journal of Electromyography and Kinesiology 54:102452."
+doi = "10.1016/j.jelekin.2020.102452"
+read = "abstract"
+verified = "2026-11-19"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r13a-distal-attachments.md, reports/r14a-triceps.md, reports/r14a2-triceps-fibre-scaling.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R13a: abstract; R14a2: paper abstract (and the KAKENHI 17H02142 report read in full, in Japanese). Details checked against Crossref on 2026-11-19. Cited in models/arm/arm.json, models/arm/register/arm.toml, models/arm/spec.toml."
+
+[benes2024]
+citation = "Benes M, Novotny T, Kachlik D, Uhlik J, Kunc V (2024). Does the articularis cubiti muscle really exist? Anatomical, histological, and magnetic resonance imaging study with a narrative review of literature. Journal of Anatomy 244(1):96-106."
+doi = "10.1111/joa.13943"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10734650/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r13a-distal-attachments.md, reports/r14a-triceps.md, reports/volume-round2.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R13a: full (Europe PMC XML: Methods, Results). Details checked against Crossref on 2026-11-19. Cited in models/arm/register/tissue.toml, models/arm/tissue-spec.toml, models/arm/volume/volume-rules.toml."
+
+[tubbs2006subanc]
+citation = "Tubbs RS, Oakes WJ, Salter EG (2006). The subanconeus muscle. Folia Morphologica 65(1):22-25."
+url = "https://journals.viamedica.pl/folia_morphologica/article/view/16115"
+read = "full"
+verified = "2026-11-19"
+licence = "not stated (publisher's free PDF)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r13a-distal-attachments.md, reports/r14a-triceps.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R13a: full; R14a: abstract re-read. No DOI found (Crossref search, 2026-11-19). Cited in models/arm/tissue-spec.toml."
+
+[kawakami1993]
+citation = "Kawakami Y, Abe T, Fukunaga T (1993). Muscle-fiber pennation angles are greater in hypertrophied than in normal muscles. Journal of Applied Physiology 74(6):2740-2744."
+doi = "10.1152/jappl.1993.74.6.2740"
+read = "abstract"
+verified = "2026-11-19"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r13a-distal-attachments.md, reports/r14a-triceps.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R13a and R14a: abstract. Details checked against Crossref on 2026-11-19. Cited in models/arm/tissue-spec.toml."
+
+[gerwin1996]
+citation = "Gerwin M, Hotchkiss RN, Weiland AJ (1996). Alternative operative exposures of the posterior aspect of the humeral diaphysis with reference to the radial nerve. The Journal of Bone & Joint Surgery 78(11):1690-5."
+doi = "10.2106/00004623-199611000-00008"
+read = "abstract"
+verified = "2026-11-19"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14a-triceps.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14a: abstract. Details checked against Crossref on 2026-11-19. Cited in models/arm/register/tissue.toml, models/arm/tissue-spec.toml."
+
+[woodley2012]
+citation = "Woodley SJ, Latimer CP, Meikle GR, Stringer MD (2012). Articularis Genus: An Anatomic and MRI Study in Cadavers. Journal of Bone and Joint Surgery 94(1):59-67."
+doi = "10.2106/jbjs.k.00157"
+read = "abstract"
+verified = "2026-11-19"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14a-triceps.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14a: abstract. Details checked against Crossref on 2026-11-19. Cited in models/arm/register/tissue.toml, models/arm/tissue-spec.toml."
+
+[xia2026]
+citation = "Xia WZ, Abukar A, Moosavi H, Nandi N, Rashid A (2026). Snapping triceps syndrome: a review of the literature and proposed operative treatment algorithm. JSES Reviews, Reports, and Techniques 6(1):100580."
+doi = "10.1016/j.xrrt.2025.08.017"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12553053/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14a-triceps.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14a: full, skimmed (case table and discussion). Details checked against Crossref on 2026-11-19. Cited in models/arm/tissue-spec.toml."
+
+[li2016tong]
+citation = "Li L, Tong RK-Y (2016). Combined Ultrasound Imaging and Biomechanical Modeling to Estimate Triceps Brachii Musculotendon Changes in Stroke Survivors. BioMed Research International 2016:1-11."
+doi = "10.1155/2016/5275768"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0 (Crossref licence deposit)"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14a-triceps.md, reports/r14a2-triceps-fibre-scaling.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14a: full (results, Table 2; how fascicles longer than the probe were measured is not stated in the parts read); R14a2 uses it as R14a read it. Details checked against Crossref on 2026-11-19. R14a proposed the id (Li and Tong); Crossref: Li L, Tong RK. Cited in models/arm/arm.json, models/arm/register/arm.toml, models/arm/spec.toml."
+
+[huang2009]
+citation = "Huang C-Y, Wang VM, Flatow EL, Mow VC (2009). Temperature-dependent viscoelastic properties of the human supraspinatus tendon. Journal of Biomechanics 42(4):546-549."
+doi = "10.1016/j.jbiomech.2008.11.013"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2684675/"
+read = "full"
+verified = "2026-11-19"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14d-tendon-viscoelasticity.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14d: full (Methods and Table 1). Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/src/tissue_viscoelastic.rs."
+
+[johnson1994]
+citation = "Johnson GA, Tramaglini DM, Levine RE, Ohno K, Choi NY, Woo SLY (1994). Tensile and viscoelastic properties of human patellar tendon. Journal of Orthopaedic Research 12(6):796-803."
+doi = "10.1002/jor.1100120607"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14d-tendon-viscoelasticity.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14d: abstract. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/src/tissue_viscoelastic.rs."
+
+[brum2014]
+citation = "Brum J, Bernal M, Gennisson JL, Tanter M (2014). In vivo evaluation of the elastic anisotropy of the human Achilles tendon using shear wave dispersion analysis. Physics in Medicine and Biology 59(3):505-523."
+doi = "10.1088/0031-9155/59/3/505"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14d-tendon-viscoelasticity.md, reports/reproducibility-r13-r14.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14d: abstract. Details checked against Crossref on 2026-11-19. Cited in crates/biomech/tests/tissue_prony_waves.rs."
+
+[woo1987]
+citation = "Woo SLY, Lee TQ, Gomez MA, Sato S, Field FP (1987). Temperature Dependent Behavior of the Canine Medial Collateral Ligament. Journal of Biomechanical Engineering 109(1):68-71."
+doi = "10.1115/1.3138645"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14d-tendon-viscoelasticity.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14d: abstract. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/src/tissue_viscoelastic.rs."
+
+[szotek2024]
+citation = "Szotek S, Dawidowicz J, Maksymowicz K (2024). Mechanical behaviour and structural characterization of human fascia lata. Acta of Bioengineering and Biomechanics 26(4)."
+doi = "10.37190/ABB-02532-2024-02"
+url = "https://actabio.pwr.edu.pl/"
+read = "full"
+verified = "2026-11-19"
+licence = "open access; licence not checked"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14g-membranes.md, reports/r14g2-fascia-fibres-prestress.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14g: full (methods, results, discussion); page range not verified in R14g. Details checked against Crossref on 2026-11-19. Cited in models/arm/register/tissue.toml, models/arm/tissue-spec.toml."
+
+[macchi2014]
+citation = "Macchi V, Tiengo C, Porzionato A, Stecco C, Sarasin G, Tubbs S, Maffulli N, De Caro R (2014). The cubital tunnel: a radiologic and histotopographic study. Journal of Anatomy 225(2):262-269."
+doi = "10.1111/joa.12206"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4111932/"
+read = "full"
+verified = "2026-11-19"
+licence = "PMC copy; licence not checked"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14g2-fascia-fibres-prestress.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14g2: full (relevant sections, via the PMC text). Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/src/tissue_definition.rs, models/arm/register/tissue.toml, models/arm/tissue-spec.toml."
+
+[benetazzo2011]
+citation = "Benetazzo L, Bizzego A, De Caro R, Frigo G, Guidolin D, Stecco C (2011). 3D reconstruction of the crural and thoracolumbar fasciae. Surgical and Radiologic Anatomy 33(10):855-862."
+doi = "10.1007/s00276-010-0757-7"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14g2-fascia-fibres-prestress.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14g2: abstract. Details checked against Crossref on 2026-11-19. Cited in models/arm/register/tissue.toml, models/arm/tissue-spec.toml."
+
+[stanescu2004]
+citation = "Stanescu V (2004). Immunohistochemistry and biomechanical properties of the non-pathological elbow joint capsule. MSc thesis, University of British Columbia."
+doi = "10.14288/1.0091654"
+url = "https://open.library.ubc.ca/collections/831/items/1.0091654"
+read = "abstract"
+verified = "2026-11-19"
+licence = "open repository (terms not seen)"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14l-elbow-ligaments.md, reports/joint-round-seating-ligaments.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14l: a search-engine snippet only (the host refused; values unverified); entered as abstract by the R18 rule for snippets. Details checked against DataCite on 2026-11-19. The thesis's DataCite DOI (UBC Open Collections) is given; DataCite's record year is 2009, the thesis 2004. Cited in models/arm/elbow-seated.json, models/arm/elbow-spec.toml."
+
+[robertlachaine2013]
+citation = "Robert-Lachaîne X, Allard P, Godbout V, Begon M (2013). Linear regression models of the 3D scapulo-humeral rhythm for active/passive and static/dynamic conditions. XXIV Congress of the International Society of Biomechanics, Natal."
+url = "https://media.isbweb.org/images/conferences/isb-congresses/2013/oral/cb-shoulder1.08.pdf"
+read = "full"
+verified = "2026-11-19"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r14m-joint-geometry.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R14m: full (the two-page congress abstract). Cited in models/arm/arm.json, models/arm/register/girdle.toml, models/arm/spec.toml."
+
+[geyer2025]
+citation = "Geyer S, Hinz M, Kadantsev P, Lappen S, Winkler PW, Neumann J, Schwaiger BJ, Siebenlist S (2025). Joint Position and General Hypermobility Affect Elbow Joint Congruence on Magnetic Resonance Imaging: A Prospective Cohort Study. The American Journal of Sports Medicine 53(6):1469-1476."
+doi = "10.1177/03635465251330152"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12044199/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0 (PMC XML licence statement)"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r15-radial-head-dish.md, reports/joint-round3-radial-head.md, reports/joint-round4-r17.md, reports/joint-round7.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R15: full; joint round 3 and joint round 4 use it; joint round 7 lists it as registered, which it was not. Details checked against Crossref on 2026-11-19. Joint round 7 lists it among registered ids; it was not registered until now. Cited in crates/biomech_arm/src/radial_play.rs, crates/biomech_arm/tests/real_elbow_round3.rs, models/arm/elbow-seated.json."
+
+[luenam2021]
+citation = "Luenam S, Bantuchai T, Kosiyatrakul A, Chanpoo M, Phakdeewisetkul K, Puncreobutr C (2021). Precision of computed tomography and cartilage-reproducing image reconstruction method in generating digital model for potential use in 3D printing of patient-specific radial head prosthesis: a human cadaver study. 3D Printing in Medicine 7(1):3."
+doi = "10.1186/s41205-021-00093-w"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7842042/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r15-radial-head-dish.md, reports/joint-round3-radial-head.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R15: full (Table 1). Details checked against Crossref on 2026-11-19. Cited in crates/arm_builder/src/elbow/seating.rs, models/arm/elbow-seated-report.md, models/arm/elbow-seated.json."
+
+[kadel2020]
+citation = "Kadel M, Thapa TP (2020). Study of the Head of Human Dry Radii in a Medical College of Nepal: A Descriptive Cross-sectional Study. JNMA J Nepal Med Assoc 58(223):141-143."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7580317/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r15-radial-head-dish.md, reports/joint-round3-radial-head.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R15: full. Details checked against Europe PMC on 2026-11-19. No DOI in Europe PMC (PMC7580317, PMID 32347817). Cited in crates/arm_builder/src/elbow/seating.rs, models/arm/elbow-seated-report.md, models/arm/elbow-seated.json."
+
+[ampadiotaki2026]
+citation = "Ampadiotaki M-M, Antonopoulos I, Pechlivanidou E, Shihada A, Tsakotos G, Chrysikos D, Troupis T (2026). Anatomy and morphometrics of the radial head: an anthropometric study on dried cadaveric radiae. Journal of Shoulder and Elbow Surgery 35(1):e110-e116."
+doi = "10.1016/j.jse.2025.03.026"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r15-radial-head-dish.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R15: abstract. Details checked against Crossref on 2026-11-19. Cited in models/arm/elbow-seated.json, models/arm/elbow-spec.toml, models/arm/register/elbow.toml."
+
+[swieszkowski2001]
+citation = "Święszkowski W, Skalski K, Pomianowski S, Kędzior K (2001). The anatomic features of the radial head and their implication for prosthesis design. Clinical Biomechanics 16(10):880-887."
+doi = "10.1016/S0268-0033(01)00075-4"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r15-radial-head-dish.md, reports/joint-round3-radial-head.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R15: abstract. Details checked against Crossref on 2026-11-19. Cited in crates/arm_builder/src/elbow/seating.rs, models/arm/elbow-seated-report.md, models/arm/elbow-seated.json."
+
+[velasquezgarcia2026]
+citation = "Velasquez Garcia AR, Wentworth AJ, Nishikawa H, O’Driscoll SW (2026). Three-Dimensional Orientation of the Radial Neck Axis Angulation: Implications for Radial Head Replacement. The Journal of Hand Surgery 51(1):12.e1-12.e11."
+doi = "10.1016/j.jhsa.2025.03.023"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r15-radial-head-dish.md, reports/joint-round3-radial-head.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R15: abstract. Details checked against Crossref on 2026-11-19. Cited in crates/arm_builder/src/elbow/seating.rs, models/arm/elbow-seated-report.md, models/arm/elbow-seated.json."
+
+[deschrijver2019]
+citation = "Deschrijver M, Lamquet S, Planckaert G, Vermue H, De Wilde L, Van Tongel A (2020). Positioning of longest axis of the radial head in neutral forearm rotation. Shoulder & Elbow 12(5):362-367."
+doi = "10.1177/1758573219831285"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7545526/"
+read = "full"
+verified = "2026-11-19"
+licence = "© BESS; no open licence"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20): an id that reports/r16-pb-footprints-annular.md, reports/r17-radial-head-valgus.md, reports/joint-round3-radial-head.md proposed or cited and that the models or the code cite, found unregistered. Read depth as the reports record it: R16 and R17: full (Methods, Results, Tables 1-2, Discussion; numbers only). Details checked against Crossref on 2026-11-19. Published online 2019, in print 2020; the id keeps R16's year. Cited in crates/arm_builder/src/elbow/seating.rs, crates/biomech_arm/src/radial_play.rs, models/arm/elbow-seated-report.md."

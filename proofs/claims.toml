@@ -1,0 +1,1252 @@
+# Registry of machine-checked claims.
+#
+# One [[claim]] per theorem. `lean` is the fully qualified theorem name in the
+# Lake project in this directory; `rust_item` is the code the statement is
+# about; `rust_test` is the test in crates/biomech/tests/proved_properties.rs
+# that exercises the same property on the implementation at sampled inputs.
+# `proofs/check.sh` fails if a `lean` name does not exist, if its proof uses an
+# axiom other than propext, Classical.choice and Quot.sound, or if a
+# `rust_test` is missing from the test file.
+
+# ---------------------------------------------------------------- muscle ----
+
+[[claim]]
+id = "muscle.force-velocity.increasing"
+lean = "Kenoma.Muscle.forceVelocity_strictMono"
+file = "Kenoma/Muscle.lean"
+statement = "The force-velocity multiplier rises strictly with fibre velocity."
+rust_item = "biomech::muscle::curves::force_velocity"
+rust_test = "force_velocity_rises_strictly_with_velocity"
+hypotheses = "None: every real velocity, with the coded constants d1 to d4."
+
+[[claim]]
+id = "muscle.force-velocity.inverse"
+lean = "Kenoma.Muscle.forceVelocity_inverse"
+file = "Kenoma/Muscle.lean"
+statement = "force_velocity_inverse undoes force_velocity and force_velocity undoes force_velocity_inverse."
+rust_item = "biomech::muscle::curves::force_velocity_inverse"
+rust_test = "force_velocity_inverse_undoes_force_velocity_both_ways"
+hypotheses = "None: every real velocity and every real multiplier."
+
+[[claim]]
+id = "muscle.force-velocity.slope"
+lean = "Kenoma.Muscle.hasDerivAt_forceVelocity"
+file = "Kenoma/Muscle.lean"
+statement = "The slope returned by force_velocity is the derivative of the multiplier."
+rust_item = "biomech::muscle::curves::force_velocity"
+rust_test = "force_velocity_slope_is_its_derivative"
+hypotheses = "None: every real velocity."
+
+[[claim]]
+id = "muscle.tendon.increasing"
+lean = "Kenoma.Muscle.tendonForce_strictMono"
+file = "Kenoma/Muscle.lean"
+statement = "Normalised tendon force rises strictly with normalised tendon length."
+rust_item = "biomech::muscle::curves::tendon_force"
+rust_test = "tendon_force_rises_strictly_with_length"
+hypotheses = "The strain parameter is positive."
+
+[[claim]]
+id = "muscle.tendon.reference-points"
+lean = "Kenoma.Muscle.tendonForce_reference_points"
+file = "Kenoma/Muscle.lean"
+statement = "Tendon force is exactly zero at slack length and exactly one at a strain equal to the strain parameter."
+rust_item = "biomech::muscle::curves::tendon_force"
+rust_test = "tendon_force_is_zero_at_slack_and_one_at_the_strain_parameter"
+hypotheses = "The strain parameter is positive; uses the coded c1 = c3 = 0.2 and c2 = 1."
+
+[[claim]]
+id = "muscle.tendon.inverse"
+lean = "Kenoma.Muscle.tendonLength_inverse"
+file = "Kenoma/Muscle.lean"
+statement = "tendon_length undoes tendon_force for every length, and tendon_force undoes tendon_length for every force above -c3."
+rust_item = "biomech::muscle::curves::tendon_length"
+rust_test = "tendon_length_undoes_tendon_force_both_ways"
+hypotheses = "The strain parameter is positive; for force to length to force, the force exceeds -c3 = -0.2."
+
+[[claim]]
+id = "muscle.tendon.slope"
+lean = "Kenoma.Muscle.hasDerivAt_tendonForce"
+file = "Kenoma/Muscle.lean"
+statement = "The slope returned by tendon_force is the derivative of the force with length."
+rust_item = "biomech::muscle::curves::tendon_force"
+rust_test = "tendon_force_slope_is_its_derivative"
+hypotheses = "None: every length and strain parameter."
+
+[[claim]]
+id = "muscle.tendon.energy"
+lean = "Kenoma.Muscle.tendonEnergy_antiderivative"
+file = "Kenoma/Muscle.lean"
+statement = "tendon_energy has tendon force as its derivative and is zero at slack length."
+rust_item = "biomech::muscle::curves::tendon_energy"
+rust_test = "tendon_energy_is_the_area_under_tendon_force"
+hypotheses = "The strain parameter is positive."
+
+[[claim]]
+id = "muscle.passive.increasing"
+lean = "Kenoma.Muscle.passiveForceLength_strictMono"
+file = "Kenoma/Muscle.lean"
+statement = "The passive force-length multiplier rises strictly with fibre length."
+rust_item = "biomech::muscle::curves::PassiveForceLength::value"
+rust_test = "passive_force_rises_strictly_with_length"
+hypotheses = "The shape and the strain parameter are positive."
+
+[[claim]]
+id = "muscle.passive.reference-points"
+lean = "Kenoma.Muscle.passiveForceLength_reference_points"
+file = "Kenoma/Muscle.lean"
+statement = "Passive force is exactly zero at normalised fibre length 0.2 and exactly one at a fibre strain equal to the strain parameter."
+rust_item = "biomech::muscle::curves::PassiveForceLength::value"
+rust_test = "passive_force_is_zero_at_a_fifth_and_one_at_the_strain_parameter"
+hypotheses = "The shape and the strain parameter are positive."
+
+[[claim]]
+id = "muscle.passive.slope"
+lean = "Kenoma.Muscle.hasDerivAt_passiveForceLength"
+file = "Kenoma/Muscle.lean"
+statement = "The slope returned by the passive force-length curve is the derivative of the multiplier."
+rust_item = "biomech::muscle::curves::PassiveForceLength::value"
+rust_test = "passive_force_slope_is_its_derivative"
+hypotheses = "None: every length, shape and strain parameter."
+
+[[claim]]
+id = "muscle.passive.energy"
+lean = "Kenoma.Muscle.passiveEnergy_antiderivative"
+file = "Kenoma/Muscle.lean"
+statement = "The passive energy has passive force as its derivative and is zero at normalised fibre length 0.2."
+rust_item = "biomech::muscle::curves::PassiveForceLength::energy"
+rust_test = "passive_energy_is_the_area_under_passive_force"
+hypotheses = "The shape and the strain parameter are positive."
+
+[[claim]]
+id = "muscle.active.bounds"
+lean = "Kenoma.Muscle.activeForceLength_bounds"
+file = "Kenoma/Muscle.lean"
+statement = "The active force-length multiplier is strictly positive and at most b11 + b12 + b13."
+rust_item = "biomech::muscle::curves::active_force_length"
+rust_test = "active_force_length_is_positive_and_bounded"
+hypotheses = "None: every real fibre length."
+
+[[claim]]
+id = "muscle.active.slope"
+lean = "Kenoma.Muscle.hasDerivAt_activeForceLength"
+file = "Kenoma/Muscle.lean"
+statement = "The slope returned by active_force_length is the derivative of the multiplier."
+rust_item = "biomech::muscle::curves::active_force_length"
+rust_test = "active_force_length_slope_is_its_derivative"
+hypotheses = "Neither length-dependent Gaussian width b3 + b4*l is zero; this excludes two lengths, about -2.565 and 0.1495, and holds for every length of 0.15 or more."
+
+[[claim]]
+id = "muscle.active.continuous"
+lean = "Kenoma.Muscle.continuous_activeForceLength"
+file = "Kenoma/Muscle.lean"
+statement = "The active force-length multiplier is continuous at every fibre length, including the lengths where a Gaussian width vanishes."
+rust_item = "biomech::muscle::curves::active_force_length"
+rust_test = "active_force_length_is_continuous_where_a_width_vanishes"
+hypotheses = "None. A term is taken as 0 where its width is zero, which is what the floating-point evaluation exp(-inf) gives."
+
+[[claim]]
+id = "muscle.activation.direction"
+lean = "Kenoma.Muscle.activationRate_sign"
+file = "Kenoma/Muscle.lean"
+statement = "The activation rate is positive exactly when activation is below excitation, zero exactly when they are equal and negative exactly when activation is above."
+rust_item = "biomech::muscle::activation::activation_rate"
+rust_test = "activation_moves_towards_excitation"
+hypotheses = "Both time constants are positive and activation is not negative; any excitation and smoothing."
+
+[[claim]]
+id = "muscle.activation.interval"
+lean = "Kenoma.Muscle.activation_stays_in_unit_interval"
+file = "Kenoma/Muscle.lean"
+statement = "The activation rate is not negative at activation 0 and not positive at activation 1, so activation cannot leave the interval from 0 to 1."
+rust_item = "biomech::muscle::activation::activation_rate"
+rust_test = "activation_rate_points_inward_at_zero_and_one"
+hypotheses = "Both time constants are positive and excitation lies between 0 and 1; any smoothing."
+
+[[claim]]
+id = "muscle.pennation.velocity"
+lean = "Kenoma.Muscle.pennation_fibre_velocity"
+file = "Kenoma/Muscle.lean"
+statement = "With constant fibre width, fibre length changes at cos(pennation) times the rate of the fibre's length along the tendon, and that cosine lies above 0 and at most 1."
+rust_item = "biomech::muscle::unit::MuscleParameters::geometry"
+rust_test = "fibre_velocity_is_cos_pennation_times_along_tendon_velocity"
+hypotheses = "The fibre's length along the tendon is positive and differentiable in time."
+
+[[claim]]
+id = "muscle.equilibrium.exists"
+lean = "Kenoma.Muscle.equilibrium_exists"
+file = "Kenoma/Muscle.lean"
+statement = "The residual bisected by equilibrium has a root in every bracket the code accepts, so a force balance between fibres and tendon exists there."
+rust_item = "biomech::muscle::unit::MuscleParameters::equilibrium"
+rust_test = "equilibrium_finds_a_balance_point_whenever_its_bracket_is_valid"
+hypotheses = "Slack length not negative, tendon strain parameter positive, lower bracket end above -c3 and not above the upper end, the tendon at the upper end shorter than the muscle-tendon unit, residual negative at the lower end and not negative at the upper end. Any pennation, velocity and activation."
+
+[[claim]]
+id = "muscle.equilibrium.unique"
+lean = "Kenoma.Muscle.equilibrium_unique_of_antitone"
+file = "Kenoma/Muscle.lean"
+statement = "Where the fibre force along the tendon never rises with tendon force, the residual has at most one root."
+rust_item = "biomech::muscle::unit::MuscleParameters::equilibrium"
+rust_test = "equilibrium_is_the_only_root_when_fibre_force_falls_with_tendon_force"
+hypotheses = "The fibre force along the tendon is non-increasing in tendon force over the set considered. Sufficient, not necessary: on the falling side of the active curve with a very long tendon several roots can exist."
+
+[[claim]]
+id = "muscle.equilibrium.unique-unpennated"
+lean = "Kenoma.Muscle.equilibrium_unique_zero_pennation"
+file = "Kenoma/Muscle.lean"
+statement = "Without pennation the balance point in a bracket is unique whenever fibre force does not fall as the fibre lengthens over the fibre lengths the bracket spans."
+rust_item = "biomech::muscle::unit::MuscleParameters::equilibrium"
+rust_test = "unpennated_equilibrium_is_unique_on_the_rising_side"
+hypotheses = "Zero pennation, positive optimal fibre length, slack length not negative, tendon strain parameter positive, bracket as for existence, and fibre force non-decreasing in normalised fibre length over the bracket's range of fibre lengths."
+
+[[claim]]
+id = "muscle.tendon-force-rate.balance"
+lean = "Kenoma.Muscle.tendonForceRate_balances"
+file = "Kenoma/Muscle.lean"
+statement = "The fibre velocity tendon_force_rate takes from force_velocity_inverse makes the fibre force along the tendon equal the tendon force exactly."
+rust_item = "biomech::muscle::unit::MuscleParameters::tendon_force_rate"
+rust_test = "tendon_force_rate_velocity_balances_fibre_and_tendon_force"
+hypotheses = "Activation is positive and the cosine of the pennation angle is not zero."
+
+# -------------------------------------------------------------- ligament ----
+
+[[claim]]
+id = "ligament.force.sign-and-monotone"
+lean = "Kenoma.Ligament.force_nonneg_and_monotone"
+file = "Kenoma/Ligament.lean"
+statement = "Ligament tension is never negative and never falls as the ligament lengthens."
+rust_item = "biomech::ligament::LigamentLaw::state"
+rust_test = "ligament_force_is_never_negative_and_never_falls"
+hypotheses = "Zero-load length positive, stiffness parameter not negative, toe parameter positive."
+
+[[claim]]
+id = "ligament.stiffness.derivative"
+lean = "Kenoma.Ligament.stiffness_is_derivative_and_continuous"
+file = "Kenoma/Ligament.lean"
+statement = "The reported stiffness is the derivative of force with length at every length, including both joins of the law, and is continuous."
+rust_item = "biomech::ligament::LigamentLaw::state"
+rust_test = "ligament_stiffness_is_the_derivative_of_force_without_jumps"
+hypotheses = "Toe parameter positive."
+
+[[claim]]
+id = "ligament.energy"
+lean = "Kenoma.Ligament.energy_antiderivative"
+file = "Kenoma/Ligament.lean"
+statement = "The reported energy has the force as its derivative with length and is zero at and below the zero-load length."
+rust_item = "biomech::ligament::LigamentLaw::state"
+rust_test = "ligament_energy_is_the_area_under_force"
+hypotheses = "Zero-load length positive, toe parameter positive."
+
+[[claim]]
+id = "ligament.rod.linear-stiffness"
+lean = "Kenoma.Ligament.linear_stiffness_rod"
+file = "Kenoma/Ligament.lean"
+statement = "A rod built as from_linear_stiffness(l0, k, 0.5 e / l0), as the forearm's membrane rods and distal restraints are, never pushes, is slack at and below l0, is the line k (l - l0 - e/2) of slope exactly k beyond the toe's elongation e, and its energy changes along any motion at its force times the rate of lengthening."
+rust_item = "biomech::ligament::LigamentLaw::from_linear_stiffness (the rods of biomech_arm::real_elbow from forearm_paths::MEMBRANE_STIFFNESS, MEMBRANE_TOE and RESTRAINTS)"
+rust_test = "the_forearms_rods_pull_never_push_at_their_measured_stiffness"
+hypotheses = "Zero-load length positive, stiffness not negative, toe elongation positive; the motion's length differentiable."
+
+# ------------------------------------------------------------------ path ----
+
+[[claim]]
+id = "path.planar.length"
+lean = "Kenoma.Path.planar_path_length"
+file = "Kenoma/Path.lean"
+statement = "The planar two-point path has length sqrt(a^2 + b^2 + 2ab cos(theta))."
+rust_item = "biomech::path::MusclePath::state"
+rust_test = "planar_path_length_is_the_triangle_formula"
+hypotheses = "None: origin a from the hinge on the fixed link, insertion b from the hinge on the moving link, any angle."
+
+[[claim]]
+id = "path.planar.moment-arm"
+lean = "Kenoma.Path.planar_path_moment_arm"
+file = "Kenoma/Path.lean"
+statement = "The planar two-point path length changes with joint angle at the rate -ab sin(theta)/L, so its moment arm is ab sin(theta)/L."
+rust_item = "biomech::path::MusclePath::state"
+rust_test = "planar_moment_arm_is_minus_the_slope_of_length"
+hypotheses = "The two path points do not coincide (a^2 + b^2 + 2ab cos(theta) > 0)."
+
+[[claim]]
+id = "path.span.length-rate"
+lean = "Kenoma.Path.span_length_rate"
+file = "Kenoma/Path.lean"
+statement = "A straight span lengthens at the rate its ends separate along it, which is why joint force per unit tension equals minus the change of length with the joint coordinate."
+rust_item = "biomech::path::MusclePath::unit_tension_forces"
+rust_test = "moment_arms_are_minus_the_change_of_length_for_a_spatial_path"
+hypotheses = "Both ends move differentiably and do not coincide."
+
+[[claim]]
+id = "path.wrap.tangent-point"
+lean = "Kenoma.Path.tangent_point"
+file = "Kenoma/Path.lean"
+statement = "The wrap's tangent point lies on the circle, the segment to it is perpendicular to the radius, and that segment has length sqrt(d^2 - r^2)."
+rust_item = "biomech::wrap::around_circle"
+rust_test = "wrap_tangent_points_are_on_the_surface_and_tangent"
+hypotheses = "Radius not negative and not larger than the path point's distance d from the centre, d positive, the tangent point taken at the point's polar angle plus or minus acos(r/d)."
+
+[[claim]]
+id = "path.wrap.first-contact"
+lean = "Kenoma.Path.wrap_length_continuous_at_first_contact"
+file = "Kenoma/Path.lean"
+statement = "At first contact with the wrap surface (arc angle zero) the wrapped length equals the straight length, so path length does not jump."
+rust_item = "biomech::wrap::wrap"
+rust_test = "wrapped_length_meets_straight_length_at_first_contact"
+hypotheses = "Radius positive and both path points strictly outside the circle."
+
+[[claim]]
+id = "path.wrap.cylinder-unrolled"
+lean = "Kenoma.Path.cylinder_path_unrolls"
+file = "Kenoma/Path.lean"
+statement = "The three pieces of a cylinder wrap add up to sqrt(flat^2 + h^2), the straight line on the unrolled surface."
+rust_item = "biomech::wrap::wrap"
+rust_test = "cylinder_wrap_unrolls_to_a_straight_line"
+hypotheses = "Lead-in and lead-out lengths not negative and the flat length positive; any height difference."
+
+[[claim]]
+id = "path.wrap.held-rate"
+lean = "Kenoma.Path.held_wrap_length_rate"
+file = "Kenoma/Path.lean"
+statement = "A cord held on its cylinder changes length at exactly the cylinder's radius per radian of turn, wound or past where a free cord would lift off."
+rust_item = "biomech::wrap::wrap (Obstacle::Spool, held)"
+rust_test = "a_held_cord_lengthens_at_its_radius_per_radian_of_turn"
+hypotheses = "None: every radius, distance and turn; the tangent lengths are those of the two fixed points."
+
+[[claim]]
+id = "path.sheath.capstan"
+lean = "Kenoma.Path.capstan_factor"
+file = "Kenoma/Path.lean"
+statement = "Friction past a wrap multiplies the tension by exp(-mu theta s), a factor in (0, 1] when the tendon slides towards the muscle, and two wraps combine as one of their summed turn."
+rust_item = "biomech::path::MusclePath::unit_tension_forces_sliding"
+rust_test = "friction_past_a_wrap_scales_the_tension_by_the_capstan_factor"
+hypotheses = "mu theta s not negative for the bound; none for the combination."
+
+[[claim]]
+id = "path.head-neck.axis-cylinder-moment-arm"
+lean = "Kenoma.Path.axis_cylinder_moment_arm"
+file = "Kenoma/Path.lean"
+statement = "A path wrapped on a cylinder about the joint's own axis, its far end turned about that axis, has the moment arm r (f + r theta) / L: never more than the radius r, and exactly r when its ends are level."
+rust_item = "biomech::wrap::wrap (Obstacle::Cylinder and the neck of Obstacle::HeadAndNeck)"
+rust_test = "a_cord_round_the_neck_has_the_necks_radius_for_its_moment_arm"
+hypotheses = "Radius not negative; the unrolled shadow f + r theta positive (the path wraps); turning about the cylinder's axis leaves the ends' distances from the axis and heights unchanged."
+
+[[claim]]
+id = "path.head-neck.clear-is-nearest"
+lean = "Kenoma.Path.clamped_projection_is_nearest"
+file = "Kenoma/Path.lean"
+statement = "The clamped projection clear() tests is the point of a straight piece nearest the centre (or, across the axis, nearest the axis), so a piece that passes keeps outside the sphere and the neck at every point."
+rust_item = "biomech::wrap::head_neck::HeadAndNeck::clear"
+rust_test = "a_wrapped_paths_straight_pieces_keep_outside_the_head_and_neck"
+hypotheses = "lo <= hi and t in [lo, hi]; any inner-product space, any direction (a zero direction included)."
+
+[[claim]]
+id = "path.head-neck.crease"
+lean = "Kenoma.Path.crease_divides_the_surface"
+file = "Kenoma/Path.lean"
+statement = "The crease circle lies on the sphere, and beyond the crease a point on or outside the neck is on or outside the head while a point of the sphere is on or inside the neck."
+rust_item = "biomech::wrap::head_neck::HeadAndNeck::crease, over_neck, on_its_part"
+rust_test = "a_wrapped_path_lies_on_the_head_below_the_crease_and_on_the_neck_beyond_it"
+hypotheses = "Neck radius between 0 and the head's; height at or beyond the crease sqrt(R^2 - r^2)."
+
+# ---------------------------------------------------------- time stepping ----
+
+[[claim]]
+id = "stepping.explicit-euler.energy"
+lean = "Kenoma.TimeStepping.explicitEuler_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "Each explicit Euler step multiplies the oscillator's energy by exactly 1 + h^2 w^2, so n steps multiply it by that factor to the power n."
+rust_item = "biomech_labs::labs::rigid::time_stepping::TimeSteppingLab::step"
+rust_test = "explicit_euler_multiplies_oscillator_energy_by_one_plus_h2w2"
+hypotheses = "None: any step, frequency and state of the oscillator x'' = -w^2 x. The lab applies the same rule to a pendulum."
+
+[[claim]]
+id = "stepping.semi-implicit-euler.modified-energy"
+lean = "Kenoma.TimeStepping.semiImplicitEuler_modifiedEnergy"
+file = "Kenoma/TimeStepping.lean"
+statement = "Semi-implicit Euler conserves v^2/2 + w^2 x^2/2 - h w^2 x v/2 exactly on the oscillator."
+rust_item = "biomech_labs::labs::rigid::time_stepping::TimeSteppingLab::step"
+rust_test = "semi_implicit_euler_conserves_the_modified_energy"
+hypotheses = "None: any step, frequency and state of the oscillator. The lab applies the same rule to a pendulum."
+
+[[claim]]
+id = "stepping.semi-implicit-euler.bounded"
+lean = "Kenoma.TimeStepping.semiImplicitEuler_energy_bounded"
+file = "Kenoma/TimeStepping.lean"
+statement = "Under semi-implicit Euler the oscillator's energy never exceeds (2 + hw)/(2 - hw) times its starting value, after any number of steps."
+rust_item = "biomech_labs::labs::rigid::time_stepping::TimeSteppingLab::step"
+rust_test = "semi_implicit_euler_energy_stays_within_its_bound"
+hypotheses = "Step and frequency not negative and h w < 2."
+
+[[claim]]
+id = "stepping.rk4.linear"
+lean = "Kenoma.TimeStepping.rk4_linear_step"
+file = "Kenoma/TimeStepping.lean"
+statement = "One rk4_step on y' = lambda y multiplies y by 1 + z + z^2/2 + z^3/6 + z^4/24 with z = h lambda."
+rust_item = "biomech::integrate::rk4_step"
+rust_test = "rk4_step_on_the_linear_test_equation_is_the_quartic_taylor_polynomial"
+hypotheses = "None: any real lambda, step and state."
+
+[[claim]]
+id = "stepping.rk4.oscillator-energy"
+lean = "Kenoma.TimeStepping.rk4_oscillator_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "One rk4_step multiplies the oscillator's energy by exactly 1 - (hw)^6/72 + (hw)^8/576, which is at most one when (hw)^2 <= 8."
+rust_item = "biomech::integrate::rk4_step"
+rust_test = "rk4_step_multiplies_oscillator_energy_by_its_closed_form_factor"
+hypotheses = "None for the factor; (hw)^2 <= 8 for the factor to be at most one."
+
+[[claim]]
+id = "stepping.dopri5.linear"
+lean = "Kenoma.TimeStepping.dopri5_linear_step"
+file = "Kenoma/TimeStepping.lean"
+statement = "A dopri5 step on y' = lambda y multiplies y by the degree-six polynomial that matches e^z through z^5, and its error estimate is (-97 z^5/120000 + 13 z^6/40000 - z^7/24000) y."
+rust_item = "biomech::integrate::dopri5"
+rust_test = "dopri5_steps_on_the_linear_test_equation_follow_the_stability_polynomial"
+hypotheses = "None: any real lambda, step and state, with the coded tableau."
+
+[[claim]]
+id = "stepping.dopri5.quadrature"
+lean = "Kenoma.TimeStepping.dopri5_integrates_polynomials"
+file = "Kenoma/TimeStepping.lean"
+statement = "A dopri5 step integrates dy/dt = t^k exactly for k up to 4."
+rust_item = "biomech::integrate::dopri5"
+rust_test = "dopri5_integrates_quartic_forcing_exactly"
+hypotheses = "k is 0, 1, 2, 3 or 4; any start time, step and state."
+
+[[claim]]
+id = "stepping.tr-bdf2.linear"
+lean = "Kenoma.TimeStepping.trbdf2_linear_step"
+file = "Kenoma/TimeStepping.lean"
+statement = "A tr_bdf2 step on y' = lambda y multiplies y by (1 + (sqrt2 - 1) z)/(1 - d z)^2 and its raw error estimate is -(sqrt2 d^2/3) z^3 y/(1 - d z)^2."
+rust_item = "biomech::integrate::tr_bdf2"
+rust_test = "tr_bdf2_steps_on_the_linear_test_equation_follow_the_stability_function"
+hypotheses = "1 - d z is not zero (true for every z <= 0), and the two stage increments satisfy the stage equations the Newton iteration solves."
+
+[[claim]]
+id = "stepping.tr-bdf2.a-stable"
+lean = "Kenoma.TimeStepping.trbdf2_A_stable"
+file = "Kenoma/TimeStepping.lean"
+statement = "The TR-BDF2 stability function has modulus at most one for every complex z with non-positive real part."
+rust_item = "biomech::integrate::tr_bdf2"
+rust_test = "tr_bdf2_never_amplifies_a_stable_linear_mode"
+hypotheses = "The real part of z = h lambda is not positive."
+
+[[claim]]
+id = "stepping.tr-bdf2.real-axis"
+lean = "Kenoma.TimeStepping.trbdf2Stability_abs_le_one"
+file = "Kenoma/TimeStepping.lean"
+statement = "On the non-positive real axis the TR-BDF2 stability function has modulus at most one."
+rust_item = "biomech::integrate::tr_bdf2"
+rust_test = "tr_bdf2_decays_on_the_negative_real_axis"
+hypotheses = "z = h lambda is real and not positive."
+
+[[claim]]
+id = "stepping.tr-bdf2.l-stable"
+lean = "Kenoma.TimeStepping.trbdf2Stability_tendsto_zero"
+file = "Kenoma/TimeStepping.lean"
+statement = "The TR-BDF2 stability function tends to zero as z tends to minus infinity."
+rust_item = "biomech::integrate::tr_bdf2"
+rust_test = "tr_bdf2_damps_very_stiff_modes_to_zero"
+hypotheses = "None."
+
+[[claim]]
+id = "stepping.backward-euler.energy"
+lean = "Kenoma.TimeStepping.backwardEuler_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "Each backward Euler step divides the oscillator's energy by exactly 1 + h^2 w^2."
+rust_item = "biomech::tissue::dynamics::Integrator::BackwardEuler"
+rust_test = "backward_euler_divides_oscillator_energy_by_one_plus_h2w2"
+hypotheses = "None: any step, frequency and state of the oscillator x'' = -w^2 x."
+
+[[claim]]
+id = "stepping.trapezoidal.energy"
+lean = "Kenoma.TimeStepping.trapezoidal_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "Each step of the trapezoidal rule (Newmark beta = 1/4, gamma = 1/2) keeps the oscillator's energy exactly."
+rust_item = "biomech::tissue::dynamics::Integrator::TRAPEZOIDAL"
+rust_test = "trapezoidal_rule_keeps_the_oscillator_energy"
+hypotheses = "None: any step, frequency and state of the oscillator."
+
+[[claim]]
+id = "stepping.incremental-potential.stationary"
+lean = "Kenoma.TimeStepping.incremental_potential_stationary"
+file = "Kenoma/TimeStepping.lean"
+statement = "The potential c(x - xh)^2/2 + k x^2/2 is least at x = c xh/(c + k), where c(x - xh) + k x = 0: the step's minimiser satisfies the integrator's momentum equation."
+rust_item = "biomech::tissue::dynamics::Integrator::predict"
+rust_test = "the_step_minimiser_satisfies_the_momentum_equation"
+hypotheses = "One coordinate of unit mass on a linear spring; c positive, k not negative."
+
+[[claim]]
+id = "stepping.trapezoidal.damped-energy"
+lean = "Kenoma.TimeStepping.trapezoidal_damped_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "With the trapezoidal rule and m a + c v + k x = 0 at both ends of a step, the oscillator's energy falls by exactly c h ((v0 + v1)/2)^2, the viscous force's mean work."
+rust_item = "biomech::tissue::viscosity::RateRule::Newmark"
+rust_test = "trapezoidal_rule_loses_exactly_the_viscous_mean_work"
+hypotheses = "One coordinate with mass m, viscosity c, stiffness k, linear; any step and state."
+
+[[claim]]
+id = "stepping.backward-euler.damped-energy"
+lean = "Kenoma.TimeStepping.backwardEuler_damped_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "With backward Euler, x1 = x0 + h v1 and m (v1 - v0) = -h (c v1 + k x1), the oscillator's energy falls by exactly c h v1^2 + m (v1 - v0)^2/2 + k (x1 - x0)^2/2: the damper's work and a numerical loss of the rule's own."
+rust_item = "biomech::tissue::dynamics::Integrator::BackwardEuler"
+rust_test = "backward_euler_loses_the_damper_s_work_and_its_own_numerical_share"
+hypotheses = "One coordinate with mass m, viscosity c, stiffness k, linear; any step and state."
+
+# --------------------------------------------------------------- control ----
+
+[[claim]]
+id = "control.least-effort"
+lean = "Kenoma.Control.leastEffort_minimises"
+file = "Kenoma/Control.lean"
+statement = "The activations tau k_i / sum k_j^2 deliver the joint force tau, and every other pattern that delivers it has a larger sum of squares by exactly the squared distance between the two patterns."
+rust_item = "biomech::control::share_load"
+rust_test = "share_load_matches_the_closed_form_split"
+hypotheses = "Any number of muscles with capacities not all zero. The closed form is share_load's answer when it lies inside the activation limits 0 to 1."
+
+[[claim]]
+id = "control.coordinate-step"
+lean = "Kenoma.Control.coordinate_step_minimises"
+file = "Kenoma/Control.lean"
+statement = "The clamped vertex of the parabola q t^2/2 - g t lies in the interval and minimises the parabola over it."
+rust_item = "biomech::control::box_constrained_quadratic"
+rust_test = "coordinate_update_is_the_best_value_on_its_interval"
+hypotheses = "q is positive and the lower bound does not exceed the upper bound."
+
+[[claim]]
+id = "control.fixed-point"
+lean = "Kenoma.Control.sweep_fixed_point_is_minimiser"
+file = "Kenoma/Control.lean"
+statement = "A point that a full coordinate sweep leaves unchanged lies in the box and minimises the quadratic objective over the box."
+rust_item = "biomech::control::box_constrained_quadratic"
+rust_test = "converged_box_solve_beats_every_sampled_point_of_the_box"
+hypotheses = "Q symmetric and positive semidefinite with positive diagonal; lower bound not above upper bound."
+
+[[claim]]
+id = "control.share-load-matrix"
+lean = "Kenoma.Control.loadSharing_matrix"
+file = "Kenoma/Control.lean"
+statement = "The matrix rho N^T N + I of each round of share_load's method of multipliers, for whatever penalty rho that round uses (the rows of N are the scaled capacities of the muscles between their limits), is symmetric, has every diagonal entry at least one and satisfies v^T Q v >= v^T v."
+rust_item = "biomech::control::share_load"
+rust_test = "share_load_copes_with_dependent_and_powerless_muscles"
+hypotheses = "The penalty rho is not negative; any capacity matrix, including one with zero or repeated columns."
+
+# ---------------------------------------------------------------- tissue ----
+
+[[claim]]
+id = "tissue.isochoric.scale"
+lean = "Kenoma.Tissue.isochoricI1_scale_invariant"
+file = "Kenoma/Tissue.lean"
+statement = "Scaling the deformation gradient by a positive factor leaves the isochoric first invariant, and so the ground-substance energy, unchanged."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "isochoric_energy_ignores_uniform_scaling"
+hypotheses = "The deformation gradient has positive determinant and the scale factor is positive."
+
+[[claim]]
+id = "tissue.isochoric.rotation"
+lean = "Kenoma.Tissue.isochoricI1_rotation_invariant"
+file = "Kenoma/Tissue.lean"
+statement = "Rotating the deformed shape leaves the isochoric first invariant unchanged."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "isochoric_energy_ignores_rigid_rotation"
+hypotheses = "Q is a rotation: Q^T Q = I and det Q = 1."
+
+[[claim]]
+id = "tissue.uniaxial.volume"
+lean = "Kenoma.Tissue.uniaxial_volume_preserving"
+file = "Kenoma/Tissue.lean"
+statement = "The stretch diag(lambda^(-1/2), lambda^(-1/2), lambda) has determinant one and isochoric first invariant lambda^2 + 2/lambda."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "volume_preserving_stretch_has_unit_determinant_and_closed_form_energy"
+hypotheses = "The stretch lambda is positive."
+
+[[claim]]
+id = "tissue.uniaxial.lateral"
+lean = "Kenoma.Tissue.lateral_stretch"
+file = "Kenoma/Tissue.lean"
+statement = "A block stretched by lambda along one axis and equally along the other two keeps its volume only if the sideways stretch is lambda^(-1/2)."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "lateral_stretch_at_constant_volume_is_the_inverse_square_root"
+hypotheses = "Both stretches positive and det diag(s, s, lambda) = 1."
+
+[[claim]]
+id = "tissue.uniaxial.stress"
+lean = "Kenoma.Tissue.uniaxial_stress"
+file = "Kenoma/Tissue.lean"
+statement = "Along the volume-preserving stretch the ground-substance energy has derivative mu (lambda - lambda^-2), the incompressible neo-Hookean nominal stress."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "uniaxial_stress_is_shear_modulus_times_stretch_minus_inverse_square"
+hypotheses = "The stretch lambda is positive."
+
+[[claim]]
+id = "tissue.uniaxial.minimum"
+lean = "Kenoma.Tissue.uniaxial_energy_minimum"
+file = "Kenoma/Tissue.lean"
+statement = "Along the volume-preserving stretch the ground-substance energy is zero at lambda = 1, never negative, and zero only there when the shear modulus is positive."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "ground_substance_energy_is_least_at_rest"
+hypotheses = "Shear modulus not negative and stretch positive."
+
+[[claim]]
+id = "tissue.uniaxial.total-stress"
+lean = "Kenoma.Tissue.uniaxial_total_stress"
+file = "Kenoma/Tissue.lean"
+statement = "With linear fibres along the stretch the energy has derivative mu (lambda - lambda^-2) + E_f (lambda - 1) + a sigma, which is a sigma at lambda = 1."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "uniaxial_stress_with_linear_fibres_matches_the_closed_form"
+hypotheses = "The stretch lambda is positive; the fibre law is the linear test fibre of tests/tissue.rs."
+
+[[claim]]
+id = "tissue.volumetric.derivatives"
+lean = "Kenoma.Tissue.volumetric_derivatives"
+file = "Kenoma/Tissue.lean"
+statement = "For U = (kappa/2)(ln theta)^2 the first derivative is kappa ln(theta)/theta and the second is kappa (1 - ln theta)/theta^2, the pressure and curvature the element uses."
+rust_item = "biomech::tissue::element::Brick::evaluate"
+rust_test = "volumetric_pressure_and_curvature_are_derivatives_of_the_energy"
+hypotheses = "The volume ratio theta is positive."
+
+[[claim]]
+id = "tissue.determinant.derivative"
+lean = "Kenoma.Tissue.det_derivative_entry"
+file = "Kenoma/Tissue.lean"
+statement = "The determinant of F changes with its (i, j) entry at the rate det(F) times the (j, i) entry of the inverse."
+rust_item = "biomech::tissue::element::Brick::evaluate"
+rust_test = "volume_ratio_gradient_matches_the_determinant_derivative"
+hypotheses = "det F is not zero; any size of square matrix."
+
+[[claim]]
+id = "tissue.stress.gradient"
+lean = "Kenoma.Tissue.neoHookean_stress_entry"
+file = "Kenoma/Tissue.lean"
+statement = "Each entry of the ground-substance stress is the derivative of the ground-substance energy with the matching entry of F."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "ground_substance_stress_is_the_gradient_of_its_energy"
+hypotheses = "det F is positive; no fibres."
+
+[[claim]]
+id = "tissue.voigt.nonnegative"
+lean = "Kenoma.Tissue.voigt_bracket_nonneg"
+file = "Kenoma/Tissue.lean"
+statement = "For a symmetric 3 x 3 matrix, tr(M^2) - (tr M)^2/3 = |dev M|^2 is never negative: the Kelvin-Voigt dissipation potential and power are never negative."
+rust_item = "biomech::tissue::viscosity::Voigt"
+rust_test = "voigt_dissipation_is_never_negative"
+hypotheses = "None: any symmetric matrix (diagonal a b c, off-diagonal d e f)."
+
+[[claim]]
+id = "tissue.voigt.rigid"
+lean = "Kenoma.Tissue.green_rigid"
+file = "Kenoma/Tissue.lean"
+statement = "(QF)^T (QF) = F^T F when Q^T Q = 1: Green strain, and with it the viscous term, is unchanged by a rigid rotation."
+rust_item = "biomech::tissue::viscosity::Voigt"
+rust_test = "voigt_damping_ignores_a_rigid_motion"
+hypotheses = "Q orthogonal (Q^T Q = 1); any square size."
+
+[[claim]]
+id = "tissue.damping.decrement"
+lean = "Kenoma.Tissue.decrement_damping_ratio"
+file = "Kenoma/Tissue.lean"
+statement = "For 0 <= zeta < 1 the logarithmic decrement delta = 2 pi zeta / sqrt(1 - zeta^2) gives back delta / sqrt(4 pi^2 + delta^2) = zeta: a decay per period and a damping ratio are one quantity."
+rust_item = "biomech::tissue::viscosity::damping_ratio_of_decrement"
+rust_test = "a_decrement_returns_the_damping_ratio_it_came_from"
+hypotheses = "0 <= zeta < 1 (an underdamped mode)."
+
+# ----------------------------------------------------------------- rigid ----
+
+[[claim]]
+id = "rigid.double-pendulum.kinetic-energy"
+lean = "Kenoma.Rigid.massMatrix_is_kinetic_energy"
+file = "Kenoma/Rigid.lean"
+statement = "The closed-form two-link mass matrix gives the kinetic energy of the two point masses at every pose and joint velocity."
+rust_item = "biomech::multibody::Multibody::mass_matrix"
+rust_test = "double_pendulum_kinetic_energy_matches_point_mass_velocities"
+hypotheses = "None: any masses, rod lengths, angles and joint speeds."
+
+[[claim]]
+id = "rigid.double-pendulum.positive-definite"
+lean = "Kenoma.Rigid.massMatrix_posDef"
+file = "Kenoma/Rigid.lean"
+statement = "The two-link mass matrix is symmetric positive definite at every angle and its determinant is m2 l1^2 l2^2 (m1 + m2 sin^2 q2)."
+rust_item = "biomech::multibody::Multibody::forward_dynamics"
+rust_test = "double_pendulum_mass_matrix_is_positive_definite_at_every_angle"
+hypotheses = "Both masses and both rod lengths are positive."
+
+[[claim]]
+id = "rigid.pendulum.energy"
+lean = "Kenoma.Rigid.pendulum_energy_conserved"
+file = "Kenoma/Rigid.lean"
+statement = "Along any motion obeying theta'' = -(g/l) sin(theta), the energy m l^2 w^2/2 - m g l cos(theta) is constant."
+rust_item = "biomech::multibody::Multibody::forward_dynamics"
+rust_test = "pendulum_energy_does_not_change_along_the_equation_of_motion"
+hypotheses = "Rod length not zero; angle and angular speed differentiable at all times and satisfying the equation of motion."
+
+# ---------------------------------------------------------------- shapes ----
+
+[[claim]]
+id = "shape.fourier.area"
+lean = "Kenoma.Shape.fourier_section_area"
+file = "Kenoma/Shape.lean"
+statement = "For r(t) = a0 + sum over k < K of (a_k cos((k+1)t) + b_k sin((k+1)t)), half the integral of r^2 over a whole turn is pi a0^2 + (pi/2) sum (a_k^2 + b_k^2)."
+rust_item = "biomech::shape::fourier::FourierSection::area"
+rust_test = "fourier_section_area_is_half_the_integral_of_r_squared"
+hypotheses = "None for the integral. It is the area of the section when r stays positive all round, as for a star-shaped section."
+
+[[claim]]
+id = "shape.cavalieri"
+lean = "Kenoma.Shape.cavalieri_volume"
+file = "Kenoma/Shape.lean"
+statement = "The volume of a measurable set of points (s, (y, z)) is the integral over s of the area of its section at s."
+rust_item = "biomech::shape::sweep::Slices::midpoint_volume"
+rust_test = "cavalieri_sum_matches_the_enclosed_volume"
+hypotheses = "A straight axis and sections square to it; the body is a measurable set. The code's midpoint sum is a quadrature of this integral, tested, not proved."
+
+[[claim]]
+id = "shape.push-forward.nonzero"
+lean = "Kenoma.Shape.push_forward_nonzero"
+file = "Kenoma/Shape.lean"
+statement = "If det J is not zero and t is not zero, then J t is not zero, so the fibre direction J t / |J t| is defined."
+rust_item = "biomech::shape::map::push_forward"
+rust_test = "pushed_fibres_are_defined_where_the_map_does_not_squash"
+hypotheses = "J a real 3 x 3 matrix with non-zero determinant; t a non-zero vector."
+
+[[claim]]
+id = "shape.push-forward.tangent"
+lean = "Kenoma.Shape.push_forward_tangent"
+file = "Kenoma/Shape.lean"
+statement = "If t has no component along w, J t = t_0 J e_u + t_1 J e_v: the pushed fibre lies in the plane of the image of the face w = constant."
+rust_item = "biomech::shape::map::push_forward"
+rust_test = "pushed_fibres_along_a_face_stay_on_its_image"
+hypotheses = "None: any 3 x 3 matrix and any vector whose third component is zero."
+
+[[claim]]
+id = "shape.bernstein.positive"
+lean = "Kenoma.Shape.bernstein_positive"
+file = "Kenoma/Shape.lean"
+statement = "If all 27 coefficients of a polynomial in the tensor-product quadratic Bernstein basis are positive, the polynomial is positive at every point of the unit cube."
+rust_item = "biomech::shape::hex::bernstein_coefficients"
+rust_test = "positive_bernstein_coefficients_bound_the_jacobian_below"
+hypotheses = "The point lies in the unit cube. That the code's 27 coefficients are those of the brick's Jacobian determinant is tested, not proved."
+
+[[claim]]
+id = "shape.maximum-principle"
+lean = "Kenoma.Shape.potential_between_boundary_values"
+file = "Kenoma/Shape.lean"
+statement = "If every interior value is a mean of the values with weights that are never negative and sum to one, and every set of interior nodes has a positive weight to a node outside it, every value lies between the bounds of the boundary values."
+rust_item = "biomech::tissue::fibre_field::FibreField::solve"
+rust_test = "the_fibre_potential_stays_between_its_end_values"
+hypotheses = "Non-negative weights (an M-matrix discretisation), which the isotropic trilinear cubes give (off-diagonal entries 0 and -1/12); FibreField::solve_along with any ratio above 1, even along a lattice axis, gives some positive entries and is not covered."
+# ------------------------------------------------------------ interfaces ----
+
+[[claim]]
+id = "interfaces.embedded.weights"
+lean = "Kenoma.Interfaces.trilinear_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The eight trilinear weights of a cube add up to one at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "trilinear_weights_add_up_to_one"
+hypotheses = "None: any local coordinates x, y, z."
+
+[[claim]]
+id = "interfaces.embedded.forces"
+lean = "Kenoma.Interfaces.shared_forces_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "A point's force shared among its carriers in proportion to weights that add up to one adds back up to the point's force."
+rust_item = "biomech::tissue::contact"
+rust_test = "shared_corner_forces_add_up_to_the_point_force"
+hypotheses = "The weights add up to one; any finite set of carriers."
+
+[[claim]]
+id = "interfaces.embedded.moments"
+lean = "Kenoma.Interfaces.shared_moments_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The carriers' shares of a force have the moment about the origin that the whole force has at the weighted position of the carriers."
+rust_item = "biomech::tissue::contact"
+rust_test = "shared_corner_forces_have_the_point_force_moment"
+hypotheses = "None: any weights, carrier positions and force; the point is the weighted position (with weights adding to one, the moment then balances about any point)."
+
+[[claim]]
+id = "interfaces.penalty.derivative"
+lean = "Kenoma.Interfaces.penalty_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "The penalty energy (1/2) k A max(0, -g)^2 has the derivative -k A max(0, -g) at every gap g, including g = 0."
+rust_item = "biomech::tissue::contact::contact_pressure"
+rust_test = "penalty_force_is_minus_the_slope_of_the_energy"
+hypotheses = "None: any k, A and g."
+
+[[claim]]
+id = "interfaces.penalty.continuous"
+lean = "Kenoma.Interfaces.penalty_force_continuous"
+file = "Kenoma/Interfaces.lean"
+statement = "The penalty's force -k A max(0, -g) is continuous in the gap, so the energy is continuously differentiable."
+rust_item = "biomech::tissue::contact::contact_pressure"
+rust_test = "penalty_force_does_not_jump_at_touching"
+hypotheses = "None: any k and A."
+
+[[claim]]
+id = "interfaces.tie"
+lean = "Kenoma.Interfaces.tie_properties"
+file = "Kenoma/Interfaces.lean"
+statement = "The tie energy (1/2) k A |x_a - x_b|^2 is never negative, is zero exactly when the two points coincide, and is unchanged by a translation common to both."
+rust_item = "biomech::tissue::tie::Tie"
+rust_test = "tie_energy_is_never_negative_and_ignores_a_common_motion"
+hypotheses = "k A > 0; any normed space of positions."
+
+[[claim]]
+id = "interfaces.segment.forces"
+lean = "Kenoma.Interfaces.segment_forces_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The nodal forces a uniform pressure gives through readings whose interpolation weights each add up to one sum to the pressure times the readings' total area, whatever the meshes."
+rust_item = "biomech::interfaces::patch_test::nodal_forces"
+rust_test = "nodal_forces_of_a_uniform_pressure_sum_to_pressure_times_area"
+hypotheses = "Each reading's weights over the nodes add up to one; finite sets of readings and nodes; any pressure."
+
+[[claim]]
+id = "interfaces.segment.pieces"
+lean = "Kenoma.Interfaces.cut_weights_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The two Gauss weights of half a piece each, over the pieces of a segment cut at any points, add up to the segment's length."
+rust_item = "biomech::interfaces::patch_test::Patch::readings"
+rust_test = "cut_segments_stand_for_the_whole_face"
+hypotheses = "None: any cut points, in any order (the sum telescopes)."
+
+[[claim]]
+id = "interfaces.barrier.slope"
+lean = "Kenoma.Interfaces.barrier_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "barrier_slope is the derivative of the barrier b(d) = -(d - dhat)^2 ln(d/dhat) at every distance d > 0."
+rust_item = "biomech::interfaces::barrier::barrier_slope"
+rust_test = "barrier_slope_is_the_derivative_of_the_barrier"
+hypotheses = "d > 0 and dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.curvature"
+lean = "Kenoma.Interfaces.barrierSlope_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "barrier_curvature is the derivative of barrier_slope at every distance d > 0."
+rust_item = "biomech::interfaces::barrier::barrier_curvature"
+rust_test = "barrier_curvature_is_the_derivative_of_the_slope"
+hypotheses = "d > 0 and dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.clamp"
+lean = "Kenoma.Interfaces.barrier_vanishes_at_reach"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier, its slope and its curvature are all zero at d = dhat, where the code switches to zero."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_and_its_derivatives_are_zero_at_the_reach"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.continuous"
+lean = "Kenoma.Interfaces.barrier_continuousOn"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier, its slope and its curvature are continuous for d > 0; with barrier_vanishes_at_reach, the barrier clamped to zero beyond dhat has continuous value, slope and curvature."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_and_its_derivatives_approach_zero_at_the_reach"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.unbounded"
+lean = "Kenoma.Interfaces.barrier_tendsto_atTop"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier tends to plus infinity as the distance falls to zero from above."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_grows_without_bound_towards_touching"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.shape"
+lean = "Kenoma.Interfaces.barrier_decreasing_convex"
+file = "Kenoma/Interfaces.lean"
+statement = "Inside its reach (0 < d < dhat) the barrier's slope is negative and its curvature positive: it is decreasing and convex."
+rust_item = "biomech::interfaces::barrier::barrier_curvature"
+rust_test = "barrier_is_decreasing_and_convex_inside_its_reach"
+hypotheses = "0 < d < dhat."
+
+[[claim]]
+id = "interfaces.safe-step"
+lean = "Kenoma.Interfaces.safe_step"
+file = "Kenoma/Interfaces.lean"
+statement = "A distance going linearly from d0 > 0 to d1 <= 0 stays positive at every fraction t in [0, s] when s is below the time of impact d0/(d0 - d1); a distance positive at both ends stays positive on all of [0, 1]."
+rust_item = "biomech::interfaces::barrier::time_of_impact"
+rust_test = "a_step_cut_below_the_time_of_impact_never_crosses"
+hypotheses = "d0 > 0; the step is a straight path (the distance linear along it)."
+# ---------------------------------------------------------------- sheets ----
+
+[[claim]]
+id = "sheets.membrane.thickness"
+lean = "Kenoma.Sheets.thickness_of_incompressible"
+file = "Kenoma/Sheets.lean"
+statement = "If l1 l2 l3 = 1 then l3 = 1/(l1 l2): an incompressible sheet's stretch across its thickness follows from its two stretches in the plane."
+rust_item = "biomech::tissue::membrane::thickness_stretch"
+rust_test = "a_sheet_that_keeps_its_volume_thins_as_it_stretches"
+hypotheses = "None beyond l1 l2 l3 = 1 (which makes l1 l2 non-zero)."
+
+[[claim]]
+id = "sheets.membrane.matrix-slope"
+lean = "Kenoma.Sheets.matrix_slope"
+file = "Kenoma/Sheets.lean"
+statement = "With l3 = 1/(l1 l2) substituted, the matrix energy t0 C1 (l1^2 + l2^2 + l3^2 - 3) has slope 2 t0 C1 (l1 - l3^2/l1) in l1, and l1 times that slope is t0 times 2 C1 (l1^2 - l3^2), the neo-Hookean in-plane stress with the faces free."
+rust_item = "biomech::tissue::membrane::SheetLaw::response"
+rust_test = "the_membrane_matrix_slope_is_the_plane_stress_neo_hookean_stress"
+hypotheses = "l1 and l2 non-zero; any t0 and C1."
+
+[[claim]]
+id = "sheets.ring.laplace"
+lean = "Kenoma.Sheets.ring_balance_iff"
+file = "Kenoma/Sheets.lean"
+statement = "A node of a regular polygon of n >= 2 sides, circumradius r, side tension T and inside pressure p (each side's share p s acting square to it, half to each end) is in balance if and only if T = p r cos(pi/n)."
+rust_item = "biomech::tissue::membrane::ring_vertex_imbalance"
+rust_test = "a_pressed_ring_balances_when_its_tension_is_pressure_times_inradius"
+hypotheses = "n >= 2; any r, T and p."
+
+[[claim]]
+id = "sheets.rod.beam-resultants"
+lean = "Kenoma.Sheets.beam_stress_resultants"
+file = "Kenoma/Sheets.lean"
+statement = "For a rectangle w wide and h high with y from its centre, the beam stress N/A + M y/I with A = w h and I = w h^3/12 integrates over the section to N, and its moment about the centre to M."
+rust_item = "biomech::tissue::rod::beam_stress"
+rust_test = "beam_stress_integrates_back_to_its_force_and_moment"
+hypotheses = "w > 0, h > 0; any N and M."
+
+# ----------------------------------------------------- convergence (B4) ----
+
+[[claim]]
+id = "convergence.observed-order"
+lean = "Kenoma.Convergence.observed_order_exact"
+file = "Kenoma/Convergence.lean"
+statement = "If the answer on cells of size h is exactly u + C h^p, then ln((u_h - u_{h/r}) / (u_{h/r} - u_{h/r^2})) / ln r = p."
+rust_item = "biomech::convergence::observed_order"
+rust_test = "observed_order_gives_back_the_order_of_an_exact_power_law"
+hypotheses = "C is not zero, h and p are positive, the ratio r is above 1; the error is exactly a power of h."
+
+[[claim]]
+id = "convergence.richardson"
+lean = "Kenoma.Convergence.richardson_exact"
+file = "Kenoma/Convergence.lean"
+statement = "If the answer on cells of size h is exactly u + C h^p, then u_{h/r^2} + (u_{h/r^2} - u_{h/r}) / (r^p - 1) = u."
+rust_item = "biomech::convergence::richardson"
+rust_test = "richardson_removes_an_error_of_known_order"
+hypotheses = "h and p are positive, the ratio r is above 1; the error is exactly a power of h."
+
+# ---------------------------------------------------------- stress (B4) ----
+
+[[claim]]
+id = "stress.cauchy.symmetric"
+lean = "Kenoma.Stress.piola_mul_transpose_symmetric"
+file = "Kenoma/Stress.lean"
+statement = "For P = alpha F + beta F (a a^T) + gamma F^-T, the form of the ground substance's and the fibres' first Piola-Kirchhoff stress, P F^T is symmetric, so the Cauchy stress is."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "the_cauchy_stress_of_the_ground_substance_and_fibres_is_symmetric"
+hypotheses = "det F is not zero; any coefficients and any fibre vector."
+
+[[claim]]
+id = "stress.fibre-normal.between-principal"
+lean = "Kenoma.Stress.fibreNormal_between"
+file = "Kenoma/Stress.lean"
+statement = "For sigma = Q diag(l) Q^T with Q orthogonal and a unit vector a, a . sigma a lies between the smallest and the largest principal stress l_i."
+rust_item = "biomech::tissue::stress::principal"
+rust_test = "the_normal_stress_along_a_fibre_lies_between_the_principal_stresses"
+hypotheses = "Q^T Q = 1; a . a = 1; lo and hi bound every l_i."
+
+[[claim]]
+id = "stress.von-mises.pressure-free"
+lean = "Kenoma.Stress.vonMises_add_pressure"
+file = "Kenoma/Stress.lean"
+statement = "von Mises stress of sigma + p I equals that of sigma: it does not see the pressure."
+rust_item = "biomech::tissue::stress::von_mises"
+rust_test = "von_mises_stress_does_not_change_with_the_pressure"
+hypotheses = "None: any 3 x 3 stress and any pressure."
+
+[[claim]]
+id = "stress.recovery.checkerboard"
+lean = "Kenoma.Stress.nodal_average_checkerboard"
+file = "Kenoma/Stress.lean"
+statement = "The volume-weighted average, at an interior node of a regular lattice, of the eight surrounding bricks' checkerboard pressures q (-1)^(i+j+k) is zero."
+rust_item = "biomech::tissue::stress::Recovery::average_bricks"
+rust_test = "averaging_brick_pressures_to_interior_nodes_cancels_a_checkerboard"
+hypotheses = "The eight bricks have equal volumes (a regular lattice, all tissue)."
+
+[[claim]]
+id = "stress.recovery.patch-reproduces"
+lean = "Kenoma.Stress.patch_fit_reproduces"
+file = "Kenoma/Stress.lean"
+statement = "The weighted least-squares fit (A^T W A)^-1 A^T W y of data y = A c0 is c0: a patch fit returns exactly any field in its basis."
+rust_item = "biomech::tissue::stress::Recovery::recover_points"
+rust_test = "patch_recovery_gives_back_a_linear_field_at_every_node"
+hypotheses = "A^T W A is invertible (enough sample points, not all in one plane)."
+
+# -------------------------------------------------------- elements (B4) ----
+
+[[claim]]
+id = "elements.quad9.partition-affine"
+lean = "Kenoma.Elements.quad9_partition_affine"
+file = "Kenoma/Elements.lean"
+statement = "The nine-node square's weights q_a(s) q_b(t) sum to 1 and reproduce the parent coordinates s and t."
+rust_item = "biomech::plane::shape::Layout::weights"
+rust_test = "nine_node_weights_add_to_one_and_carry_an_affine_field"
+hypotheses = "None: every point (s, t)."
+
+[[claim]]
+id = "elements.quad27.partition-affine"
+lean = "Kenoma.Elements.quad27_partition_affine"
+file = "Kenoma/Elements.lean"
+statement = "The 27-node brick's weights q_a(s) q_b(t) q_c(u) sum to 1 and reproduce the parent coordinates s, t and u."
+rust_item = "biomech::plane::shape::quadratic"
+rust_test = "twenty_seven_node_weights_add_to_one_and_carry_an_affine_field"
+hypotheses = "None: every point (s, t, u). The simulator's tissue has no 27-node brick; the test exercises the edge weight it is built from."
+
+[[claim]]
+id = "elements.mean-volume-ratio.between"
+lean = "Kenoma.Elements.meanVolumeRatio_between"
+file = "Kenoma/Elements.lean"
+statement = "theta = sum of w_g J_g with w_g >= 0 summing to 1 lies between the smallest and the largest J_g."
+rust_item = "biomech::tissue::stress::ElementStress::volume_ratio"
+rust_test = "a_brick_s_mean_volume_ratio_lies_between_its_points_volume_ratios"
+hypotheses = "Weights non-negative and summing to 1; any number of sample points."
+
+[[claim]]
+id = "elements.mean-volume-ratio.not-pointwise"
+lean = "Kenoma.Elements.meanVolumeRatio_one_not_pointwise"
+file = "Kenoma/Elements.lean"
+statement = "There are volume ratios J_g, none equal to 1, whose mean with equal weights is 1."
+rust_item = "biomech::tissue::stress::ElementStress::volume_ratio"
+rust_test = "a_bent_brick_keeps_its_mean_volume_while_its_points_do_not"
+hypotheses = "None (an example: 1/2 and 3/2)."
+
+[[claim]]
+id = "elements.condition-count"
+lean = "Kenoma.Elements.conditionRatio_limits"
+file = "Kenoma/Elements.lean"
+statement = "On an n x m x m block clamped on one face, conditions per free coordinate tend to 8/3 with a volume condition at each of eight sample points and to 1/3 with one per brick, as m grows."
+rust_item = "biomech::tissue::solid::Solid::block"
+rust_test = "keeping_the_volume_at_every_point_puts_more_conditions_on_a_finer_block"
+hypotheses = "n is positive; the clamped face is an m x m end face."
+
+[[claim]]
+id = "elements.tie.continuous"
+lean = "Kenoma.Elements.tie_continuous"
+file = "Kenoma/Elements.lean"
+statement = "With the middle node of a coarse edge tied to the mean of its ends, linear interpolation on each half of the edge equals the coarse edge's interpolation, and an affine field is carried exactly."
+rust_item = "biomech::plane::mesh::Mesh::quadtree"
+rust_test = "tied_nodes_keep_a_refined_mesh_in_one_piece"
+hypotheses = "None: any end values and any point along the edge (the plane mesh's 2:1 edges; the 3-D face case is not proved)."
+
+[[claim]]
+id = "elements.bspline.convex"
+lean = "Kenoma.Elements.bspline_convex"
+file = "Kenoma/Elements.lean"
+statement = "For |t| <= 1/2 the uniform quadratic B-spline weights (1/2 - t)^2/2, 3/4 - t^2, (1/2 + t)^2/2 are non-negative and sum to 1, so the interpolated value lies between the smallest and largest node value."
+rust_item = "biomech::tissue::contact::smooth_interpolant"
+rust_test = "the_smooth_distance_lies_within_its_nearest_node_values"
+hypotheses = "|t| <= 1/2; uniform quadratic case only (no general clamped knot vector)."
+
+# --------------------------------------------------------------- lattice ----
+
+[[claim]]
+id = "lattice.trilinear.partition-of-unity"
+lean = "Kenoma.Lattice.weights_sum_to_one"
+file = "Kenoma/Lattice.lean"
+statement = "The eight trilinear weights of a brick add up to one at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "lattice_trilinear_weights_add_up_to_one"
+hypotheses = "None: any position, inside the brick or not."
+
+[[claim]]
+id = "lattice.trilinear.affine"
+lean = "Kenoma.Lattice.weights_reproduce_affine"
+file = "Kenoma/Lattice.lean"
+statement = "Corner values taken from an affine function k0 + k1 X + k2 Y + k3 Z are interpolated by the trilinear weights to that function's value at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "trilinear_weights_carry_points_with_an_affine_motion"
+hypotheses = "None: any coefficients and position."
+
+[[claim]]
+id = "lattice.weight.corner-shares"
+lean = "Kenoma.Lattice.corner_masses_sum"
+file = "Kenoma/Lattice.lean"
+statement = "The masses of a brick's sample points, shared among its corners by the trilinear weights at those points, add up over the corners to the sum of the masses."
+rust_item = "biomech::tissue::dynamics::BodyMass::new"
+rust_test = "a_bricks_lumped_masses_add_up_to_its_point_masses"
+hypotheses = "Any finite set of sample points with any masses and positions."
+
+[[claim]]
+id = "lattice.weight.cut-brick"
+lean = "Kenoma.Lattice.cut_brick_weight"
+file = "Kenoma/Lattice.lean"
+statement = "With eight sample points sharing rho phi V equally, the corner loads of a cut brick add up to its weight rho g phi V."
+rust_item = "biomech::tissue::dynamics::Weight"
+rust_test = "a_cut_bricks_corner_loads_add_up_to_its_weight"
+hypotheses = "Any density, filled fraction, volume, gravity and sample positions."
+
+[[claim]]
+id = "lattice.duplication.fill"
+lean = "Kenoma.Lattice.copies_keep_the_fill"
+file = "Kenoma/Lattice.lean"
+statement = "When the inside sample points of a brick are shared out among pieces, the copies' filled fractions add up to the brick's."
+rust_item = "biomech::tissue::duplication::SplitLattice::new"
+rust_test = "copies_of_a_split_brick_keep_its_filled_fraction"
+hypotheses = "Each inside sample point belongs to exactly one piece; any number of pieces and points."
+
+[[claim]]
+id = "lattice.duplication.affine"
+lean = "Kenoma.Lattice.copies_follow_affine_motion"
+file = "Kenoma/Lattice.lean"
+statement = "When every node, copies included, is moved by one affine motion, every point a copy of a brick carries is moved by that motion."
+rust_item = "biomech::tissue::duplication::SplitLattice::new"
+rust_test = "copies_of_a_split_brick_follow_an_affine_motion"
+hypotheses = "Each copy's corner nodes sit at the brick's corners before the motion."
+
+# ---------------------------------------------------------------- newton ----
+
+[[claim]]
+id = "newton.mass-term.positive-definite"
+lean = "Kenoma.Newton.mass_term_positive_definite"
+file = "Kenoma/Newton.lean"
+statement = "If K is symmetric with x^T K x >= -c x^T x and every diagonal mass is at least m, then K + M / dt^2 is positive definite whenever m / dt^2 > c."
+rust_item = "biomech::tissue::dynamics::Inertia"
+rust_test = "a_large_enough_mass_term_makes_an_indefinite_stiffness_factorise"
+hypotheses = "K symmetric; dt positive; the lower bound on the curvature holds for every direction."
+
+# ------------------------------------------------------------------ bone ----
+
+[[claim]]
+id = "bone.hollow.round-tube"
+lean = "Kenoma.Bone.round_tube_hollow_factor"
+file = "Kenoma/Bone.lean"
+statement = "For a round tube the hollow of ratio s = sqrt(1 - A_c/A) leaves exactly the cortex's area, and the tube's second moment is the solid disc's times 1 - s^4."
+rust_item = "biomech::bone::section::BoneSection::hollow_factor"
+rust_test = "a_round_tubes_hollow_factor_gives_its_exact_second_moment"
+hypotheses = "Positive outer radius; cortical area between 0 and the outline's area."
+
+[[claim]]
+id = "bone.hollow.bounds"
+lean = "Kenoma.Bone.hollow_factor_bounds"
+file = "Kenoma/Bone.lean"
+statement = "The hollow factor 1 - s^4 lies between the cortex's area share 1 - s^2 and 1, and falls as the hollow ratio s grows."
+rust_item = "biomech::bone::section::BoneSection::hollow_factor"
+rust_test = "a_hollow_section_keeps_at_least_its_area_share_of_stiffness"
+hypotheses = "Hollow ratio between 0 and 1."
+
+[[claim]]
+id = "bone.wall.round-annulus"
+lean = "Kenoma.Bone.round_wall_is_the_annulus"
+file = "Kenoma/Bone.lean"
+statement = "For a round outline the wall rule min(A, P t - pi t^2) gives exactly the annulus pi R^2 - pi (R - t)^2, and the hollow ratio is (R - t)/R."
+rust_item = "biomech::bone::section::cut (the cortex), BoneSection::hollow_ratio"
+rust_test = "the_wall_rule_cuts_a_round_outline_to_its_annulus"
+hypotheses = "Positive radius; wall no thicker than the radius."
+
+[[claim]]
+id = "bone.torsion.bredt-below-polar"
+lean = "Kenoma.Bone.round_tube_bredt_below_polar"
+file = "Kenoma/Bone.lean"
+statement = "For a round tube Bredt's constant as the code writes it is the thin tube's 2 pi r_m^3 t, the polar moment is the exact pi (R^4 - r^4)/2, and Bredt's is never the larger."
+rust_item = "biomech::bone::section::BoneSection::torsion_constant"
+rust_test = "bredts_constant_of_a_round_tube_is_the_thin_tubes_and_below_its_polar_moment"
+hypotheses = "Positive outer radius; the hollow's radius between 0 and it (the wall rule's hollow, s = r/R)."
+
+[[claim]]
+id = "bone.strain.carries-the-load"
+lean = "Kenoma.Bone.shared_curvature_carries_the_load"
+file = "Kenoma/Bone.lean"
+statement = "The strain N/(E A) + g . y, with one gradient g solving E S g = axis x M shared by side-by-side members, integrates over their sections to the axial force N and, about the cortex-weighted reference point, to the turned bending moment axis x M."
+rust_item = "biomech::bone::beam::station_strain"
+rust_test = "the_beam_strain_carries_the_stations_force_and_moment"
+hypotheses = "E and A not zero; each member's first moment about its own centre zero; the members' centres placed about the reference point with zero area-weighted sum; the members' second moments summing to S."
+
+[[claim]]
+id = "bone.frame.element-exact"
+lean = "Kenoma.Bone.element_exact_for_cubics"
+file = "Kenoma/Bone.lean"
+statement = "The frame's beam element, given the end values of any cubic deflection, returns EI (w''', -w''(0), -w''', w''(l)): the beam equation's end forces, so a row of elements carries end loads exactly."
+rust_item = "biomech::bone::frame::element (through forearm_twist)"
+rust_test = "the_frames_twist_does_not_depend_on_how_many_elements_it_has"
+hypotheses = "Element length not zero."
+
+[[claim]]
+id = "bone.frame.two-bar-twist"
+lean = "Kenoma.Bone.two_bar_frame_twist"
+file = "Kenoma/Bone.lean"
+statement = "Two equal bars 2a apart, clamped at one end and joined by a rigid plate at the other, bend as the guided cubic and need the torque phi (2 GJ/L + 24 EI a^2/L^3) to twist the plate by phi."
+rust_item = "biomech::bone::frame::forearm_twist (Joining::RigidEnds)"
+rust_test = "two_bars_joined_at_their_ends_twist_as_the_frames_closed_form"
+hypotheses = "Length not zero; small rotations (the plate's turn moves each bar's end a phi sideways)."
+
+# ------------------------------------------------------------ attachment ----
+
+[[claim]]
+id = "attachment.bind-by-area.count"
+lean = "Kenoma.Attachment.bound_cubes_area_bound"
+file = "Kenoma/Attachment.lean"
+statement = "Binding by area binds every cube holding at least t of the footprint's area; the number of cubes bound times t is at most the footprint's whole area, whatever the triangles."
+rust_item = "biomech_arm::tissue_binding::nodes_by_area"
+rust_test = "binding_by_area_binds_at_most_the_footprint_over_the_threshold"
+hypotheses = "Each cube's share of the area not negative. The rule's fallback, binding the one cube holding the most when none reaches t, is outside the statement (see attachment.bind-by-area.fallback)."
+
+[[claim]]
+id = "attachment.bind-by-area.fallback"
+lean = "Kenoma.Attachment.bound_cubes_with_fallback"
+file = "Kenoma/Attachment.lean"
+statement = "With its fallback (the one cube holding the most when none reaches t), binding by area binds at most max(1, A/t) cubes."
+rust_item = "biomech_arm::tissue_binding::nodes_by_area"
+rust_test = "binding_by_area_with_its_fallback_binds_at_most_one_cube_or_the_area_over_the_threshold"
+hypotheses = "Each cube's share of the area not negative; t positive."
+
+# ----------------------------------------------------------------- grasp ----
+
+[[claim]]
+id = "grasp.squeeze.bounds"
+lean = "Kenoma.Grasp.squeeze_bounds"
+file = "Kenoma/Grasp.lean"
+statement = "The grip law's squeeze is never above the ceiling N_max, and never below the guard whenever the guard is below the ceiling."
+rust_item = "biomech_arm::grasp::grip::GripLaw::squeeze"
+rust_test = "the_grip_law_keeps_the_squeeze_between_its_guard_and_ceiling"
+hypotheses = "None for the ceiling; guard <= ceiling for the guard."
+
+[[claim]]
+id = "grasp.squeeze.monotone"
+lean = "Kenoma.Grasp.squeeze_monotone_in_load"
+file = "Kenoma/Grasp.lean"
+statement = "A larger load across the squeeze, a load along it larger in size, or a larger offset never gives a smaller squeeze."
+rust_item = "biomech_arm::grasp::grip::GripLaw::squeeze"
+rust_test = "the_grip_law_never_squeezes_less_for_more_load"
+hypotheses = "Gain not negative; the same guard and ceiling."
+
+[[claim]]
+id = "grasp.squeeze.safety-margin"
+lean = "Kenoma.Grasp.squeeze_keeps_the_safety_margin"
+file = "Kenoma/Grasp.lean"
+statement = "With the gain S/(2 w mu), where the ceiling does not cut the wanted squeeze off, the weaker contact's margin 2 w mu (N - |L_along|/2) / L_across is at least the safety factor S."
+rust_item = "biomech_arm::grasp::grip::GripLaw::squeeze, GripPlan::margin, grasp::HandleContact::contact_margin"
+rust_test = "the_grip_law_holds_the_load_with_its_safety_factor_below_the_ceiling"
+hypotheses = "w mu positive; load across the squeeze positive; offset not negative; the wanted squeeze within the ceiling; any guard."
+
+[[claim]]
+id = "grasp.static-squeeze.worst-orientation"
+lean = "Kenoma.Grasp.static_squeeze_is_the_worst_orientation"
+file = "Kenoma/Grasp.lean"
+statement = "g W sin(phi) + W |cos(phi)| / 2 is never more than W sqrt(g^2 + 1/4), and reaches it at phi = arctan(2 g): the still squeeze is the largest any orientation of the weight asks."
+rust_item = "biomech_arm::grasp::grip::GripLaw::static_squeeze"
+rust_test = "the_still_squeeze_is_the_largest_any_orientation_of_the_weight_asks"
+hypotheses = "Weight not negative."
+
+# -------------------------------------------------------------- strength ----
+
+[[claim]]
+id = "strength.activation.unit-interval"
+lean = "Kenoma.Strength.activation_in_unit_interval"
+file = "Kenoma/Strength.lean"
+statement = "The end-of-range drive lies in [0.4, 1] and never rises towards the end of the range, and max(REST, a) lies in [REST, 1] for the agonists' VOLUNTARY times it and for any table value a <= 1."
+rust_item = "biomech_arm::strength::Protocol::activation, end_of_range"
+rust_test = "every_studys_activation_lies_between_rest_and_full"
+hypotheses = "None for the drive; table values at most 1, which the Rust test checks over the whole table (data, not proved)."
+
+[[claim]]
+id = "strength.specific-tension.least-squares"
+lean = "Kenoma.Strength.fitted_factor_is_least_squares"
+file = "Kenoma/Strength.lean"
+statement = "The factor sum(w m y) / sum(w m^2) makes the weighted squared misfit least: sum w (c m - y)^2 = sum w (c* m - y)^2 + (c - c*)^2 sum w m^2 for every c."
+rust_item = "biomech_arm::strength::fitted_factor (used by tests/strength_refit.rs fit)"
+rust_test = "the_fitted_factor_makes_the_weighted_misfit_least"
+hypotheses = "sum w m^2 positive. About the fit only: the model's moments are taken as proportional to the specific tension, exact with rigid tendons, near with compliant ones."
+

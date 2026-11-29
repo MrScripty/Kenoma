@@ -1,0 +1,1012 @@
+# Sources for the joints of the shoulder girdle, from research round R18c (reports/r18c-shoulder-joints.md),
+# registered when R18 was consolidated on 2026-11-18. Format: see reference/sources/README.md.
+# Entries come from the report's Sources table; ids proposed by earlier reports and reused here
+# are included with their earlier citation. A source used by several R18 reports is entered
+# once, in the file of the first report that lists it. Read depth is as the report records it:
+# 'partial' and search snippets are entered as abstract, and values read only through another
+# paper as not read.
+
+[nourissat2024]
+citation = "Nourissat G et al. (2024) J Exp Orthop 11:e12014 (IGHL bands)."
+doi = "10.1002/jeo2.12014"
+url = "https://doi.org/10.1002/jeo2.12014"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 2.3 Capsule and ligaments: anatomy and footprints; 2.4 Mechanics; 6. Proposed model representation and build steps; 7. Validation targets. Read depth as the reports record it: R18c: full. Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[momma2018]
+citation = "Momma D et al. (2018) J Exp Orthop 5:16 (capsule attachment)."
+doi = "10.1186/s40634-018-0134-8"
+url = "https://doi.org/10.1186/s40634-018-0134-8"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: full. Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[massimini2012]
+citation = "Massimini DF et al. (2012) J Orthop Surg Res 7:29."
+doi = "10.1186/1749-799X-7-29"
+url = "https://doi.org/10.1186/1749-799X-7-29"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 2.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 2.4 Mechanics; 2.5 Translation in vivo; 7. Validation targets. Read depth as the reports record it: R18c: full. Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[rainis2012]
+citation = "Rainis CA et al. (2012) Med Biol Eng Comput 50:1299."
+doi = "10.1007/s11517-012-0961-1"
+url = "https://doi.org/10.1007/s11517-012-0961-1"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 2.4 Mechanics. Read depth as the reports record it: R18c: full. Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[drury2011]
+citation = "Drury NJ et al. (2011) J Biomech 44:607."
+doi = "10.1016/j.jbiomech.2010.11.018"
+url = "https://doi.org/10.1016/j.jbiomech.2010.11.018"
+read = "full"
+verified = "2026-11-18"
+licence = "PMC"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: full."
+
+[ellis2010]
+citation = "Ellis BJ et al. (2010) Comput Methods Biomech Biomed Eng 13:413."
+doi = "10.1080/10255840903317378"
+url = "https://doi.org/10.1080/10255840903317378"
+read = "full"
+verified = "2026-11-18"
+licence = "PMC"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: full."
+
+[almajed2021]
+citation = "Almajed YA et al. (2021) J Anat 240:761 (review)."
+doi = "10.1111/joa.13582"
+url = "https://doi.org/10.1111/joa.13582"
+read = "full"
+verified = "2026-11-18"
+licence = "© Anat Soc"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.2 Labrum; 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: full (secondary values)."
+
+[dekker2020]
+citation = "Dekker TJ et al. (2020) Am J Sports Med 48:1837."
+doi = "10.1177/0363546520917665"
+url = "https://doi.org/10.1177/0363546520917665"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints; 6. Proposed model representation and build steps. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[ciccone2000]
+citation = "Ciccone WJ et al. (2000) Arthroscopy 16:457."
+doi = "10.1053/jars.2000.7807"
+url = "https://doi.org/10.1053/jars.2000.7807"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[itoi1993caps]
+citation = "Itoi E et al. (1993) Tohoku J Exp Med 171:203."
+doi = "10.1620/tjem.171.203"
+url = "https://doi.org/10.1620/tjem.171.203"
+read = "abstract"
+verified = "2026-11-18"
+licence = "free scan"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[amadi2008]
+citation = "Amadi HO et al. (2008) J Anat 212:863."
+doi = "10.1111/j.1469-7580.2008.00903.x"
+url = "https://doi.org/10.1111/j.1469-7580.2008.00903.x"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[gohlke1994]
+citation = "Gohlke F et al. (1994) J Shoulder Elbow Surg 3:111."
+doi = "10.1016/s1058-2746(09)80090-6"
+url = "https://doi.org/10.1016/s1058-2746(09)80090-6"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[debski2003]
+citation = "Debski RE et al. (2003) J Shoulder Elbow Surg (fibre orientation)."
+doi = "10.1016/s1058-2746(02)00044-7"
+url = "https://doi.org/10.1016/s1058-2746(02)00044-7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[moore2004]
+citation = "Moore SM et al. (2004) J Biomech Eng 126."
+doi = "10.1115/1.1695574"
+url = "https://doi.org/10.1115/1.1695574"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[moore2005]
+citation = "Moore SM et al. (2005) J Biomech 38."
+doi = "10.1016/j.jbiomech.2004.06.005"
+url = "https://doi.org/10.1016/j.jbiomech.2004.06.005"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mcmahon1998]
+citation = "McMahon PJ et al. (1998) J Shoulder Elbow Surg."
+doi = "10.1016/s1058-2746(98)90196-3"
+url = "https://doi.org/10.1016/s1058-2746(98)90196-3"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mcmahon1999]
+citation = "McMahon PJ et al. (1999) J Bone Joint Surg Br 81:529."
+doi = "10.1302/0301-620x.81b3.9153"
+url = "https://doi.org/10.1302/0301-620x.81b3.9153"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[stefko1997]
+citation = "Stefko JM et al. (1997) J Shoulder Elbow Surg 6:473."
+doi = "10.1016/s1058-2746(97)70055-7"
+url = "https://doi.org/10.1016/s1058-2746(97)70055-7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[lee1999]
+citation = "Lee TQ et al. (1999) Clin Biomech 14:471."
+doi = "10.1016/s0268-0033(99)00007-8"
+url = "https://doi.org/10.1016/s0268-0033(99)00007-8"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[malicky1996]
+citation = "Malicky DM, Soslowsky LJ, Blasier RB, et al. (1996). Anterior glenohumeral stabilization factors: progressive effects in a biomechanical model. J Orthop Res 14(2):282-288."
+doi = "10.1002/jor.1100140217"
+url = "https://doi.org/10.1067/mse.2002.127093"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[malicky2002]
+citation = "Malicky DM, Kuhn JE, Frisancho JC, et al. (2002). Neer Award 2001: nonrecoverable strain fields of the anteroinferior glenohumeral capsule under subluxation. J Shoulder Elbow Surg 11(6):529-540."
+doi = "10.1067/mse.2002.127093"
+url = "https://doi.org/10.1067/mse.2002.127093"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[debski1999]
+citation = "Debski RE et al. (1999) J Orthop Res 17:769."
+doi = "10.1002/jor.1100170523"
+url = "https://doi.org/10.1002/jor.1100170523"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sekiya2012]
+citation = "Sekiya JK et al. (2012) Am J Sports Med 40:388."
+doi = "10.1177/0363546511425018"
+url = "https://doi.org/10.1177/0363546511425018"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[izumi2011]
+citation = "Izumi T et al. (2011) Sports Med Arthrosc Rehabil Ther Technol 3:2."
+doi = "10.1186/1758-2555-3-2"
+url = "https://doi.org/10.1186/1758-2555-3-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open (not read in full)"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[neer1992]
+citation = "Neer CS et al. (1992) Clin Orthop 280:182."
+doi = "10.1097/00003086-199207000-00023"
+url = "https://doi.org/10.1097/00003086-199207000-00023"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics; 6. Proposed model representation and build steps; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[jost2000]
+citation = "Jost B et al. (2000) J Shoulder Elbow Surg 9:336."
+doi = "10.1067/mse.2000.106746"
+url = "https://doi.org/10.1067/mse.2000.106746"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[harryman1992ri]
+citation = "Harryman DT et al. (1992) J Bone Joint Surg Am 74:53."
+doi = "10.2106/00004623-199274010-00008"
+url = "https://doi.org/10.2106/00004623-199274010-00008"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[itoi1998]
+citation = "Itoi E et al. (1998) Mayo Clin Proc 73:508."
+doi = "10.4065/73.6.508"
+url = "https://doi.org/10.4065/73.6.508"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[yang2009]
+citation = "Yang HF et al. (2009) J Shoulder Elbow Surg 18:305."
+doi = "10.1016/j.jse.2008.07.012"
+url = "https://doi.org/10.1016/j.jse.2008.07.012"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[tetro2002]
+citation = "Tetro AM et al. (2002) Arthroscopy 18:145."
+doi = "10.1053/jars.2002.30438"
+url = "https://doi.org/10.1053/jars.2002.30438"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[dhanaraj2021]
+citation = "Dhanaraj D et al. (2021) Arthrosc Sports Med Rehabil 3:e645."
+doi = "10.1016/j.asmr.2020.12.011"
+url = "https://doi.org/10.1016/j.asmr.2020.12.011"
+read = "abstract"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[cho2020]
+citation = "Cho HR et al. (2020) (CHL MRI), PMC7167408."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167408/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "CC BY-NC"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[howell1989]
+citation = "Howell SM, Galinat BJ (1989) Clin Orthop 243:122."
+url = "https://pubmed.ncbi.nlm.nih.gov/2721051/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.2 Labrum. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[lippitt1993]
+citation = "Lippitt SB et al. (1993) J Shoulder Elbow Surg 2:27."
+doi = "10.1016/S1058-2746(09)80134-1"
+url = "https://doi.org/10.1016/S1058-2746(09)80134-1"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.2 Labrum. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[halder2001]
+citation = "Halder AM et al. (2001) J Bone Joint Surg Am 83:1062."
+doi = "10.2106/00004623-200107000-00013"
+url = "https://doi.org/10.2106/00004623-200107000-00013"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.2 Labrum. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[drury2010]
+citation = "Drury NJ et al. (2010) J Biomech Eng 132:121003."
+doi = "10.1115/1.4002622"
+url = "https://doi.org/10.1115/1.4002622"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.2 Labrum. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[gibb1991]
+citation = "Gibb TD et al. (1991) Clin Orthop 268:120."
+url = "https://pubmed.ncbi.nlm.nih.gov/2060199/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[yamamoto2006]
+citation = "Yamamoto N et al. (2006) Am J Sports Med 34:939."
+doi = "10.1177/0363546505283834"
+url = "https://doi.org/10.1177/0363546505283834"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints; 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hurschler2000]
+citation = "Hurschler C et al. (2000) Clin Biomech 15:306."
+doi = "10.1016/s0268-0033(99)00088-1"
+url = "https://doi.org/10.1016/s0268-0033(99)00088-1"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mccully2005]
+citation = "McCully SP, Kumar N, Lazarus MD, et al. (2005). Internal and external rotation of the shoulder: effects of plane, end-range determination, and scapular motion. J Shoulder Elbow Surg 14(6):602-610."
+doi = "10.1016/j.jse.2005.05.003"
+url = "https://doi.org/10.1016/j.jse.2005.05.003"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.4 Mechanics. Read depth as the reports record it: R18c: partial. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[giphart2013]
+citation = "Giphart JE et al. (2013) J Bone Joint Surg Am 95:238."
+doi = "10.2106/JBJS.J.01875"
+url = "https://doi.org/10.2106/JBJS.J.01875"
+read = "full"
+verified = "2026-11-18"
+licence = "author copy"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 2.5 Translation in vivo; 7. Validation targets. Read depth as the reports record it: R18c: full. Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[giphart2012]
+citation = "Giphart JE, van der Meijden OA, Millett PJ (2012) J Shoulder Elbow Surg 21:1593."
+doi = "10.1016/j.jse.2011.11.023"
+url = "https://doi.org/10.1016/j.jse.2011.11.023"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 4.2 Subacromial space against motion; 6. Proposed model representation and build steps; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[matsuki2012]
+citation = "Matsuki K et al. (2012) J Orthop Sports Phys Ther 42:96."
+doi = "10.2519/jospt.2012.3584"
+url = "https://doi.org/10.2519/jospt.2012.3584"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.5 Translation in vivo. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[matsuki2011]
+citation = "Matsuki K et al. (2011) J Shoulder Elbow Surg 20:659."
+doi = "10.1016/j.jse.2010.09.012"
+url = "https://doi.org/10.1016/j.jse.2010.09.012"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.3 Scapulothoracic plane. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sahara2007gh]
+citation = "Sahara W et al. (2007) Clin Biomech 22:304."
+doi = "10.1016/j.clinbiomech.2006.04.012"
+url = "https://doi.org/10.1016/j.clinbiomech.2006.04.012"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 2.5 Translation in vivo. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[graichen2000b]
+citation = "Graichen H et al. (2000) J Biomech 33:609."
+doi = "10.1016/s0021-9290(99)00209-2"
+url = "https://doi.org/10.1016/s0021-9290(99)00209-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 2.5 Translation in vivo. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kelkar2001]
+citation = "Kelkar R et al. (2001) J Shoulder Elbow Surg 10:73."
+doi = "10.1067/mse.2001.111959"
+url = "https://doi.org/10.1067/mse.2001.111959"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.5 Translation in vivo. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[harryman1992]
+citation = "Harryman DT et al. (1992) J Shoulder Elbow Surg 1:66."
+doi = "10.1016/S1058-2746(09)80123-7"
+url = "https://doi.org/10.1016/S1058-2746(09)80123-7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.5 Translation in vivo. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[zumstein2014]
+citation = "Zumstein V et al. (2014) Surg Radiol Anat 36:327."
+doi = "10.1007/s00276-013-1221-2"
+url = "https://doi.org/10.1007/s00276-013-1221-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.1 Cartilage. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[fox2008]
+citation = "Fox JA et al. (2008) Orthopedics 31:216."
+doi = "10.3928/01477447-20080301-11"
+url = "https://doi.org/10.3928/01477447-20080301-11"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.1 Cartilage. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[yeh1998]
+citation = "Yeh LR et al. (1998) Skeletal Radiol 27:500."
+doi = "10.1007/s002560050427"
+url = "https://doi.org/10.1007/s002560050427"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.1 Cartilage. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[soslowsky1992b]
+citation = "Soslowsky LJ et al. (1992) J Orthop Res 10:524."
+doi = "10.1002/jor.1100100407"
+url = "https://doi.org/10.1002/jor.1100100407"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.1 Cartilage; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[conzen2000]
+citation = "Conzen A, Eckstein F (2000). Quantitative determination of articular pressure in the human shoulder joint. J Shoulder Elbow Surg 9(3):196-204."
+doi = "10.1067/mse.2000.105137"
+url = "https://doi.org/10.1067/mse.2000.105137"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.1 Cartilage; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[mcpherson1997]
+citation = "McPherson EJ et al. (1997) J Shoulder Elbow Surg 6:105."
+doi = "10.1016/s1058-2746(97)90030-6"
+url = "https://doi.org/10.1016/s1058-2746(97)90030-6"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 1.1 Glenoid and head. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[churchill2001]
+citation = "Churchill RS et al. (2001) J Shoulder Elbow Surg 10:327."
+doi = "10.1067/mse.2001.115269"
+url = "https://doi.org/10.1067/mse.2001.115269"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 1.1 Glenoid and head. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[bergmann2007]
+citation = "Bergmann G et al. (2007) J Biomech 40:2139."
+doi = "10.1016/j.jbiomech.2006.10.037"
+url = "https://doi.org/10.1016/j.jbiomech.2006.10.037"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.1 Cartilage. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[westerhoff2009]
+citation = "Westerhoff P et al. (2009) J Biomech 42:1840."
+doi = "10.1016/j.jbiomech.2009.05.035"
+url = "https://doi.org/10.1016/j.jbiomech.2009.05.035"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.1 Cartilage; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[bergmann2011]
+citation = "Bergmann G et al. (2011) J Biomech 44:1543."
+doi = "10.1016/j.jbiomech.2011.02.142"
+url = "https://doi.org/10.1016/j.jbiomech.2011.02.142"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.1 Cartilage. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[harris2000]
+citation = "Harris RI et al. (2000) Am J Sports Med 28:103."
+doi = "10.1177/03635465000280010201"
+url = "https://doi.org/10.1177/03635465000280010201"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 3.1 AC joint; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[costic2003]
+citation = "Costic RS et al. (2003) Scand J Med Sci Sports 13:305."
+doi = "10.1034/j.1600-0838.2003.00335.x"
+url = "https://doi.org/10.1034/j.1600-0838.2003.00335.x"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 2.4 Mechanics; 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[costic2004]
+citation = "Costic RS et al. (2004) Am J Sports Med 32:1929."
+doi = "10.1177/0363546504264637"
+url = "https://doi.org/10.1177/0363546504264637"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[koh2005]
+citation = "Koh S-W, Cavanaugh JM, Leach JP, Rouhana SW (2005) Mechanical properties of the shoulder ligaments under quasi-static and dynamic loading. ISB XX / ASB 29, abstract 0186."
+url = "https://media.isbweb.org/images/conf/2005/abstracts/0186.pdf"
+read = "full"
+verified = "2026-11-18"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 3.1 AC joint. Read depth as the reports record it: R18c: full (2-page abstract). Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[velasquez2022]
+citation = "Velasquez Garcia A et al. (2022) J Orthop Surg Res 17:73."
+doi = "10.1186/s13018-022-02966-0"
+url = "https://doi.org/10.1186/s13018-022-02966-0"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint. Read depth as the reports record it: R18c: full."
+
+[fukuda1986]
+citation = "Fukuda K et al. (1986) J Bone Joint Surg Am 68:434."
+url = "https://pubmed.ncbi.nlm.nih.gov/3949839/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[debski2000]
+citation = "Debski RE et al. (2000) Ann Biomed Eng 28:612."
+doi = "10.1114/1.1304848"
+url = "https://doi.org/10.1114/1.1304848"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[debski2001]
+citation = "Debski RE et al. (2001) J Bone Joint Surg Am 83:1344."
+doi = "10.2106/00004623-200109000-00009"
+url = "https://doi.org/10.2106/00004623-200109000-00009"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[klimkiewicz1999]
+citation = "Klimkiewicz JJ et al. (1999) J Shoulder Elbow Surg 8:119."
+doi = "10.1016/s1058-2746(99)90003-4"
+url = "https://doi.org/10.1016/s1058-2746(99)90003-4"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[oki2012]
+citation = "Oki S et al. (2012) Am J Sports Med 40:2617."
+doi = "10.1177/0363546512458571"
+url = "https://doi.org/10.1177/0363546512458571"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[grutter2005]
+citation = "Grutter PW, Petersen SA (2005) Am J Sports Med 33:1723."
+doi = "10.1177/0363546505275646"
+url = "https://doi.org/10.1177/0363546505275646"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[rios2007]
+citation = "Rios CG, Arciero RA, Mazzocca AD (2007) Am J Sports Med 35:811."
+doi = "10.1177/0363546506297536"
+url = "https://doi.org/10.1177/0363546506297536"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 1.2 Landmarks and resting girdle angles; 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[boehm2003]
+citation = "Boehm TD et al. (2003) Acta Orthop Scand 74:718."
+doi = "10.1080/00016470310018261"
+url = "https://doi.org/10.1080/00016470310018261"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[stine2009]
+citation = "Stine IA, Vangsness CT (2009) Arthroscopy 25:968."
+doi = "10.1016/j.arthro.2009.04.072"
+url = "https://doi.org/10.1016/j.arthro.2009.04.072"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sahara2006]
+citation = "Sahara W et al. (2006) J Orthop Res 24:1823."
+doi = "10.1002/jor.20208"
+url = "https://doi.org/10.1002/jor.20208"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sahara2007ac]
+citation = "Sahara W et al. (2007) J Orthop Res 25:1243."
+doi = "10.1002/jor.20407"
+url = "https://doi.org/10.1002/jor.20407"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint; 3.2 SC joint; 4.4 The scapulohumeral rhythm already used. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[leejt2014]
+citation = "Lee JT et al. (2014) J Bone Joint Surg Am 96:e166."
+doi = "10.2106/JBJS.M.01451"
+url = "https://doi.org/10.2106/JBJS.M.01451"
+read = "full"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 3.2 SC joint. Read depth as the reports record it: R18c: full. Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[tubbs2009cc]
+citation = "Tubbs RS et al. (2009) Rom J Morphol Embryol 50:475."
+url = "https://pubmed.ncbi.nlm.nih.gov/19690777/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.2 SC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[tubbs2007icl]
+citation = "Tubbs RS et al. (2007) Surg Radiol Anat 29:357."
+doi = "10.1007/s00276-007-0219-z"
+url = "https://doi.org/10.1007/s00276-007-0219-z"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.2 SC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Registered as tubbs2007icl because tubbs2007 is already registered for Tubbs RS et al. (2007), the oblique cord of the forearm (Clin Anat 20:411); the report calls it tubbs2007."
+
+[vantongel2012]
+citation = "van Tongel A et al. (2012) Clin Anat 25:903."
+doi = "10.1002/ca.22021"
+url = "https://doi.org/10.1002/ca.22021"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.2 SC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[spencer2002]
+citation = "Spencer EE et al. (2002) J Shoulder Elbow Surg 11:43."
+doi = "10.1067/mse.2002.119394"
+url = "https://doi.org/10.1067/mse.2002.119394"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.2 SC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[dennis2000]
+citation = "Dennis MG et al. (2000) Bull Hosp Jt Dis 59:153."
+url = "https://pubmed.ncbi.nlm.nih.gov/11126718/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.2 SC joint. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[demir2019]
+citation = "Demir M, Güneri B (2019) Biomed Res Int 2019:3024769."
+doi = "10.1155/2019/3024769"
+url = "https://doi.org/10.1155/2019/3024769"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open access"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.1 Coracoacromial ligament. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[vonschroeder2001]
+citation = "von Schroeder HP et al. (2001) Clin Orthop 383:131."
+doi = "10.1097/00003086-200102000-00015"
+url = "https://doi.org/10.1097/00003086-200102000-00015"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.1 Coracoacromial ligament. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kesmezacar2008]
+citation = "Kesmezacar H et al. (2008) J Shoulder Elbow Surg 17:182."
+doi = "10.1016/j.jse.2007.05.015"
+url = "https://doi.org/10.1016/j.jse.2007.05.015"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.1 Coracoacromial ligament. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[soslowsky1996]
+citation = "Soslowsky LJ et al. (1996) Clin Orthop 330:40."
+doi = "10.1097/00003086-199609000-00006"
+url = "https://doi.org/10.1097/00003086-199609000-00006"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.1 Coracoacromial ligament. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[fremerey2000]
+citation = "Fremerey R et al. (2000) Knee Surg Sports Traumatol Arthrosc 8:309."
+doi = "10.1007/s001670000135"
+url = "https://doi.org/10.1007/s001670000135"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.1 Coracoacromial ligament. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[wuelker1995]
+citation = "Wuelker N et al. (1995) Z Orthop Ihre Grenzgeb 133:61."
+doi = "10.1055/s-2008-1039460"
+url = "https://doi.org/10.1055/s-2008-1039460"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.1 Coracoacromial ligament. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[moor2013]
+citation = "Moor BK et al. (2013) Bone Joint J 95-B:935."
+doi = "10.1302/0301-620X.95B7.31028"
+url = "https://doi.org/10.1302/0301-620X.95B7.31028"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 1.3 Arch and subacromial space. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[nyffeler2006]
+citation = "Nyffeler RW, Werner CML, Sukthankar A, et al. (2006). Association of a large lateral extension of the acromion with rotator cuff tears. J Bone Joint Surg Am 88(4):800-805."
+doi = "10.2106/JBJS.D.03042"
+url = "https://doi.org/10.2106/JBJS.D.03042"
+read = "not read"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 1.3 Arch and subacromial space. Read depth as the reports record it: R18c: secondary. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[petersson1984]
+citation = "Petersson CJ, Redlund-Johnell I (1984) Acta Orthop Scand 55:57."
+doi = "10.3109/17453678408992312"
+url = "https://doi.org/10.3109/17453678408992312"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 1.3 Arch and subacromial space. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[graichen1999]
+citation = "Graichen H et al. (1999) Surg Radiol Anat 21:59."
+doi = "10.1007/BF01635055"
+url = "https://doi.org/10.1007/BF01635055"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: Summary; 1.3 Arch and subacromial space; 4.2 Subacromial space against motion; 6. Proposed model representation and build steps; 7. Validation targets. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_shoulder_joints_r18c.csv."
+
+[hinterwimmer2003]
+citation = "Hinterwimmer S et al. (2003) Med Sci Sports Exerc 35:2055."
+doi = "10.1249/01.MSS.0000099089.49700.53"
+url = "https://doi.org/10.1249/01.MSS.0000099089.49700.53"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.2 Subacromial space against motion. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[graichen2005]
+citation = "Graichen H et al. (2005) J Biomech 38:755."
+doi = "10.1016/j.jbiomech.2004.05.020"
+url = "https://doi.org/10.1016/j.jbiomech.2004.05.020"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.2 Subacromial space against motion. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[bey2007]
+citation = "Bey MJ et al. (2007) Clin Biomech 22:767."
+doi = "10.1016/j.clinbiomech.2007.04.006"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2033432/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.2 Subacromial space against motion. Read depth as the reports record it: R18c: full."
+
+[lawrence2019]
+citation = "Lawrence RL, Braman JP, Ludewig PM (2019) J Orthop Sports Phys Ther 49:180."
+doi = "10.2519/jospt.2019.8590"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7112160/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.2 Subacromial space against motion. Read depth as the reports record it: R18c: full."
+
+[richards2005]
+citation = "Richards DP, Burkhart SS, Campbell SE (2005) Arthroscopy 21:1223."
+doi = "10.1016/j.arthro.2005.06.015"
+url = "https://doi.org/10.1016/j.arthro.2005.06.015"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 1.3 Arch and subacromial space. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[williams1999]
+citation = "Williams GR, Shakil M, Klimkiewicz J, et al. (1999). Anatomy of the scapulothoracic articulation. Clin Orthop Relat Res 359:237-246."
+doi = "10.1097/00003086-199902000-00027"
+url = "https://doi.org/10.1097/00003086-199902000-00027"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.3 Scapulothoracic plane. Read depth as the reports record it: R18c: snippet. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[vanderhelm1994]
+citation = "van der Helm FCT (1994). A finite element musculoskeletal model of the shoulder mechanism. J Biomech 27(5):551-569."
+doi = "10.1016/0021-9290(94)90065-5"
+url = "https://doi.org/10.1016/0021-9290(94)90065-5"
+read = "not read"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.3 Scapulothoracic plane. Read depth as the reports record it: R18c: secondary. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[garner1999]
+citation = "Garner BA, Pandy MG (1999). A kinematic model of the upper limb based on the Visible Human Project (VHP) image dataset. Comput Methods Biomech Biomed Engin 2(2):107-124."
+doi = "10.1080/10255849908907981"
+url = "https://doi.org/10.1080/10255849908907981"
+read = "not read"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.3 Scapulothoracic plane. Read depth as the reports record it: R18c: secondary. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[daghir2012]
+citation = "Daghir AA, Sookur PA, Shah S, Watson M (2012). Dynamic ultrasound of the subacromial-subdeltoid bursa in patients with shoulder impingement: a comparison with normal volunteers. Skeletal Radiology 41(9):1047–1053."
+doi = "10.1007/s00256-011-1295-z"
+url = "https://doi.org/10.1007/s00256-011-1295-z"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed in reports/r14e-bursae.md and reused by R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 4.2 Subacromial space against motion. Read depth as the reports record it: R14e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kolz2021data]
+citation = "Kolz CW, Sulkar HS (as listed on the Zenodo record), Aliaj K, Tashjian RZ, Chalmers PN, Qiu Y, Zhang Y, Foreman KB, Anderson AE, Henninger HB (2020). Age-related humerothoracic, scapulothoracic, and glenohumeral kinematics during elevation and rotation motions (data set), Zenodo."
+doi = "10.5281/zenodo.4289456"
+url = "https://doi.org/10.5281/zenodo.4289456"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+licence_class = "open"
+credit_to = "Kolz, Henninger and colleagues: the open data set of their 2021 shoulder study, on Zenodo"
+credit_for = "The biplane-fluoroscopy shoulder poses and landmarks of 20 people (Zenodo, DOI 10.5281/zenodo.4289456, CC BY 4.0), re-expressed for the resting orientation of the arm model's shoulder blade."
+notes = "Proposed in reports/r14m-joint-geometry.md and reused by R18c (consolidated 2026-11-18). Listed in reports/r18c-shoulder-joints.md (Sources) without a section citing it by id. Read depth as the reports record it: R14m: full (pose and landmark CSVs, README, demographics; STL meshes not read)."
+
+[yoshida2023]
+citation = "Yoshida Y, Matsumura N, Yamada Y, et al. (2023). Dynamic evaluation of the sternoclavicular and acromioclavicular joints using an upright four-dimensional computed tomography. J Biomech 111697."
+doi = "10.1016/j.jbiomech.2023.111697"
+url = "https://doi.org/10.1016/j.jbiomech.2023.111697"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed in reports/r14m-joint-geometry.md and reused by R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 3.1 AC joint; 3.2 SC joint. Read depth as the reports record it: R14m: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."

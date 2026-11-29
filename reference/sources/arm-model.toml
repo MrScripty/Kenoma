@@ -1,0 +1,1054 @@
+# Sources for the arm model: its subject, joint ranges and axes, fibre operating lengths and control.
+# Format: see reference/sources/README.md.
+
+# Sources for the arm-model literature collection (staging), verified 2026-11-13.
+#
+# read:   full      the body text and tables were read directly (text extracted from the PDF or the
+#                   publisher/Europe PMC XML)
+#         abstract  only the indexed abstract was read directly
+#         registry  only the bibliographic record was confirmed (no abstract available)
+#         not read  nothing of the source itself was read directly; where an automated page summary
+#                   was the only route, the notes say so and the values are leads only
+# access: open | paywalled | partial (abstract or record open, body closed)
+#
+# Ids already in reference/sources/*.toml are reused and marked "existing registry id".
+
+# ----------------------------------------------------------------------------------------------
+# Q1  The atlas subject
+# ----------------------------------------------------------------------------------------------
+
+[nagaoka2004]
+authors = "Nagaoka T., Watanabe S., Sakurai K., Kunieda E., Watanabe S., Taki M., Yamanaka Y."
+title = "Development of realistic high-resolution whole-body voxel models of Japanese adult males and females of average height and weight, and application of models to radio-frequency electromagnetic-field dosimetry"
+year = 2004
+venue = "Physics in Medicine and Biology 49(1):1-15"
+doi = "10.1088/0031-9155/49/1/001"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1088/0031-9155/49/1/001%22&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: MRI-based models of 'Japanese adult males and females of average height and weight', cubic voxels of 2 mm, 51 anatomic regions. The abstract gives no age, stature or mass; the body of the paper (paywalled) was not read, so the subject's age is still unknown."
+
+[nagaoka2002]
+authors = "Nagaoka T., Sakurai K., Kunieda E., Watanabe S., Honma H., Suzuki T., Kawai M., Sakamoto K., Ogawa K., Konokawa K., Kubota K., Kim B., Taki M., Yamanaka Y., Watanabe S."
+title = "The Development of Whole-body High-resolution Voxel Models of the Average Japanese Adult Male and Female"
+year = 2002
+venue = "Japanese Journal of Medical Electronics and Biological Engineering 40(4):239-246"
+doi = "10.11239/jsmbe1963.40.239"
+url = "https://www.jstage.jst.go.jp/article/jsmbe1963/40/4/40_4_239/_pdf"
+access = "partial"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "English abstract on J-STAGE: MR images of volunteers taken as a series of scans over several days, in blocks, with 'an implement ... to keep the position and form of the subject'; resolution changed to 2 x 2 mm; 51 tissues, segmented manually. No age, stature or mass in the abstract. Japanese body text not read. Data round 3 (2026-11-15): read in full (J-STAGE PDF in Japanese, the url above; Tables 3 and 4 read from the page image, p. 243). The TARO volunteer was 22 y, 172.8 cm and 65.0 kg, chosen as the volunteer nearest the Japanese 18-30 average (171.4 cm, 63.3 kg); the voxel model measures 1,732 mm. Table 3 gives eleven body dimensions of the model (none of the arm; bideltoid breadth 454 mm the nearest); Table 4 gives whole-body tissue masses from voxel counts (bone 11,186 g, fat 14,444.7 g, muscle 26,566.4 g, skin 3,722 g), about 22 % fat by mass (our arithmetic). No arm segment lengths or masses are published. Values in reference/measurements/g_multi_segment_inertia_round3.csv."
+
+[nict-voxel-models]
+authors = "National Institute of Information and Communications Technology (NICT), Electromagnetic Compatibility Laboratory"
+title = "High precision exposure assessment: Development of whole-body voxel human models; Information on the provision of whole-body voxel human models"
+year = 2026
+venue = "NICT web pages (BioEMC)"
+doi = ""
+url = "https://emc.nict.go.jp/bio/en-introduce-investigation/high-precision-exposure-assessment.html ; https://emc.nict.go.jp/bio/en-data-offer/information-on-the-provision.html"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+credit_to = "National Institute of Information and Communications Technology (NICT), Japan"
+credit_for = "The TARO whole-body voxel model on which BodyParts3D was built, and its stated height and body mass, which the arm model takes as its subject's."
+notes = "The old address emc.nict.go.jp/bio/model/model01_1_e.html now returns 404; the two pages listed replace it. Research page, comparison table: 'NICT (TARO) | M | 173.2 | 65 | 51 | 2x2x2' (height cm, weight kg, tissues, voxel mm). Data-provision page, table 'Comparison of average physique and model physique': male model height 172.8 cm (average 171.4, +0.82 %), weight 65.0 kg (average 63.3, +2.69 %); averages are for 'subjects aged 18 to 30' from the 1996 Japanese body dimension data; 'numerical model: supine position'. About 8 million voxels (male). Text says the models are 'based on the accumulated MRI images of adult Japanese volunteers of average build'. Free for non-commercial research, fee for commercial use. No age given on either page. The two pages disagree on stature (173.2 vs 172.8 cm)."
+
+# ----------------------------------------------------------------------------------------------
+# Q2  Ranges of motion
+# ----------------------------------------------------------------------------------------------
+
+[soucie2011]
+authors = "Soucie J. M., Wang C., Forsyth A., Funk S., Denny M., Roach K. E., Boone D., Hemophilia Treatment Center Network"
+title = "Range of motion measurements: reference values and a database for comparison studies"
+year = 2011
+venue = "Haemophilia 17(3):500-507"
+doi = "10.1111/j.1365-2516.2010.02399.x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21070485%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 674 healthy subjects (53.6 % female) aged 2-69 y; nine physical therapists; universal goniometers; PASSIVE motion, bilateral; elbow flexion, extension, supination, pronation and shoulder flexion only for the arm (no shoulder extension, abduction or rotation, no wrist). Four age groups 2-8, 9-19, 20-44, 45-69. The paper's own tables were not read; the numbers used come from cdc-normal-rom."
+
+[cdc-normal-rom]
+authors = "Centers for Disease Control and Prevention, National Center on Birth Defects and Developmental Disabilities"
+title = "Joint Range of Motion Study: reference values, Methods and Materials, Data Description and Sample Tables, and the public-use data set Normal-Dataset.xls"
+year = 2010
+venue = "CDC web page (archived) and public-use documents dated 10/27/2010"
+doi = ""
+url = "https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html ; http://web.archive.org/web/20190917043204/https://www.cdc.gov/ncbddd/jointrom/documents/Normal-ROM-Data-Description-and-Sample-Tables.pdf ; http://web.archive.org/web/2019/https://www.cdc.gov/ncbddd/jointrom/documents/Normal-ROM-Study-Materials-and-Methods.pdf ; http://web.archive.org/web/20210404185543/https://www.cdc.gov/ncbddd/jointrom/documents/Normal-Dataset.xls"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+credit_to = "Centers for Disease Control and Prevention (CDC), National Center on Birth Defects and Developmental Disabilities"
+credit_for = "The Joint Range of Motion Study and its public data set, which set the ranges of the arm's joints."
+notes = "Page: reference values (mean, 95 % CI) by sex and age group; men 20-44: shoulder flexion 168.8 (167.3-170.3), elbow flexion 144.6 (143.6-145.6), elbow extension 0.8 (0.1-1.5), pronation 76.9 (75.6-78.2), supination 85.0 (83.8-86.2). Methods document: convenience sample, exclusion criteria, BMI > 35 excluded, postures, passive end range read to the nearest degree. Sample tables document p. 5: whole-sample N, mean, SD, median, min, max per variable (e.g. right shoulder flexion 170.53, SD 8.43). Data set: 674 rows read here; the page's reference values are reproduced exactly as the mean of the left/right average, with 'elbow extension' = extension deficit + hyperextension; group sizes (men 20-44 n = 114, women n = 143, men 45-69 n = 96, women n = 123) and SDs in rom.csv are computed from it. Data use restrictions: statistical reporting and analysis only (Public Health Service Act s. 308(d)); the data file is therefore not copied into the repository. The live cdc.gov document links return 403/404; the Wayback copies were used."
+
+[moromizato2016]
+authors = "Moromizato K., Kimura R., Fukase H., Yamaguchi K., Ishida H."
+title = "Whole-body patterns of the range of joint motion in young adults: masculine type and feminine type"
+year = 2016
+venue = "Journal of Physiological Anthropology 35:23"
+doi = "10.1186/s40101-016-0112-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5045662/fullTextXML"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "open"
+notes = "CC BY 4.0. 42 men (20-29 y, mean 21.4, SD 1.9; 168.9 +/- 7.7 cm; 61.1 +/- 9.3 kg) and 36 women, Okinawa, Japan; PASSIVE range, goniometer, four observers. Table 1: shoulder flexion, extension, abduction, external and internal rotation, horizontal flexion and extension; elbow flexion and extension; wrist flexion and extension (mean and SD, by sex; average of dominant and non-dominant sides). No forearm rotation and no radial/ulnar deviation. Measuring posture per motion is not described in the text; Table 3 gives side differences."
+
+[gill2020]
+authors = "Gill T. K., Shanahan E. M., Tucker G. R., Buchbinder R., Hill C. L."
+title = "Shoulder range of movement in the general population: age and gender stratified normative data using a community-based cohort"
+year = 2020
+venue = "BMC Musculoskeletal Disorders 21:676"
+doi = "10.1186/s12891-020-03665-9"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7549223/fullTextXML"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "open"
+notes = "2404 adults without history of shoulder pain or stiffness (1237 men), Adelaide. ACTIVE flexion and abduction in standing with a Plurimeter-V inclinometer; external rotation with the arm at the side judged visually to 5 deg. Tables 1-3: mean (SD), median (IQR) and range by sex and five-year age group, left and right. All men, right: flexion 161.5 (18.7), abduction 151.5 (20.1), external rotation 56.8 (17.6); men 20-24 (n = 97): 170.8 (18.2), 158.4 (25.0), 62.3 (15.9)."
+
+[chung1986]
+authors = "Chung W. K., Park D. C., Chi K. S."
+title = "Range of Active Motion and Axial Angles of the Wrist Joint in Normal Adult Korean"
+year = 1986
+venue = "Journal of the Korean Orthopaedic Association 21(6):993-1002"
+doi = "10.4055/jkoa.1986.21.6.993"
+url = "https://synapse.koreamed.org/articles/1122791"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 120 normal adults aged 20-49, ACTIVE motion, 'ordinary goniometer': flexion 73.9 +/- 6.386, extension 65.9 +/- 5.164, ulnar deviation 28.3 +/- 5.124, radial deviation 18.6 +/- 2.556 deg (both sexes pooled). 'Males had a smaller range of motion than female'; right smaller than left. Sex-specific values are in the body (open access, CC BY-NC, PDF not read)."
+
+[crisco2011]
+authors = "Crisco J. J., Heard W. M., Rich R. R., Paller D. J., Wolfe S. W."
+title = "The mechanical axes of the wrist are oriented obliquely to the anatomical axes"
+year = 2011
+venue = "Journal of Bone and Joint Surgery (American) 93(2):169-177"
+doi = "10.2106/JBJS.I.01222"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21248214&rettype=abstract&retmode=text ; https://pmc.ncbi.nlm.nih.gov/articles/PMC3016043/"
+access = "open"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract read directly: six fresh-frozen cadaver wrists, unconstrained moments of +/-2 N m in 24 directions; range-of-motion envelope oblique to pure flexion-extension by 26.6 +/- 4.4 deg; largest range 111.5 +/- 10.2 deg in ulnar flexion, 30 deg from pure flexion; stiffness 0.4 N m/deg (radial flexion) and 0.15 N m/deg (ulnar flexion). The free PMC full text could be reached only through an automated page summary (direct download is blocked by a browser check); from that summary, NOT checked by eye: flexion 65.2 +/- 23.2, extension 64.2 +/- 9.8, radial deviation 20.5 +/- 9.0, ulnar deviation 42.3 +/- 7.2 deg at 2 N m; donors one female and two male aged 59, 62, 65. The paper does not locate the axes of rotation."
+
+[lendner2019]
+authors = "Lendner N., Wells E., Lavi I., Kwok Y. Y., Ho P. C., Wollstein R."
+title = "Utility of the iPhone 4 Gyroscope Application in the Measurement of Wrist Motion"
+year = 2019
+venue = "Hand (New York) 14(3):352-356"
+doi = "10.1177/1558944717730604"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6535937/"
+access = "open"
+read = "not read"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Bibliographic record confirmed through Europe PMC. Content seen ONLY through an automated page summary: 306 wrists of 171 adults aged 18-80 (50 % male), goniometer: flexion 74.03 +/- 13.0, extension 66.71 +/- 14.1, radial deviation 28.84 +/- 10.8, ulnar deviation 39.40 +/- 11.8 deg (Table 2). Lead only."
+
+[ryu1991]
+authors = "Ryu J. Y., Cooney W. P., Askew L. J., An K. N., Chao E. Y."
+title = "Functional ranges of motion of the wrist joint"
+year = 1991
+venue = "Journal of Hand Surgery (American) 16(3):409-419"
+doi = "10.1016/0363-5023(91)90006-W"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1861019%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 40 normal subjects (20 men, 20 women), biaxial electrogoniometer; all tested daily tasks achievable with 60 deg extension, 54 deg flexion, 40 deg ulnar deviation, 17 deg radial deviation; most tasks with 70 % of the maximal range (40 deg flexion, 40 deg extension, 40 deg combined radial-ulnar deviation). Functional requirement, not the anatomical limit; the maximal ranges themselves are not in the abstract."
+
+[boone1979]
+authors = "Boone D. C., Azen S. P."
+title = "Normal range of motion of joints in male subjects"
+year = 1979
+venue = "Journal of Bone and Joint Surgery (American) 61(5):756-759"
+doi = "10.2106/00004623-197961050-00017"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:457719%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: clinical goniometer, ACTIVE motion of shoulder, elbow, forearm, wrist, hip, knee, ankle and foot in 109 normal males aged 18 months to 54 years; limits given for ages 1-19 and 20-54. NO numbers in the abstract; the table was not found in any open source. This is the one study covering every motion asked for, and it remains unread."
+
+[gunal1996]
+authors = "Gunal I., Kose N., Erdogan O., Gokturk E., Seber S."
+title = "Normal range of motion of the joints of the upper extremity in male subjects, with special reference to side"
+year = 1996
+venue = "Journal of Bone and Joint Surgery (American) 78(9):1401-1404"
+doi = "10.2106/00004623-199609000-00017"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8816658%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: universal full-circle goniometer, active and passive arcs of shoulder, elbow, forearm and wrist in 1000 healthy right-handed men aged 18-22; right side significantly smaller than left. No numbers in the abstract."
+
+[barnes2001]
+authors = "Barnes C. J., Van Steyn S. J., Fischer R. A."
+title = "The effects of age, sex, and shoulder dominance on range of motion of the shoulder"
+year = 2001
+venue = "Journal of Shoulder and Elbow Surgery 10(3):242-246"
+doi = "10.1067/mse.2001.115270"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11408905%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: active and passive forward elevation, abduction, internal and external rotation at 90 deg abduction, external rotation with the arm adducted, and extension in 280 subjects aged 4-70; range falls with age except internal rotation; women greater than men; dominant arm more external and less internal rotation. No numbers in the abstract."
+
+[macedo2009]
+authors = "Macedo L. G., Magee D. J."
+title = "Effects of age on passive range of motion of selected peripheral joints in healthy adult females"
+year = 2009
+venue = "Physiotherapy Theory and Practice 25(2):145-164"
+doi = "10.1080/09593980802686870"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19212902%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: passive range of ankle, knee, hip, shoulder, elbow and wrist in 90 healthy Caucasian women aged 18-59, standard goniometer; age effect small (-0.420 to 0.207 deg per year). No joint values in the abstract. Lead for women's values including the wrist."
+
+[klum2012]
+authors = "Klum M., Wolf M. B., Hahn P., Leclere F. M., Bruckner T., Unglaub F."
+title = "Normative data on wrist function"
+year = 2012
+venue = "Journal of Hand Surgery (American) 37(10):2050-2060"
+doi = "10.1016/j.jhsa.2012.06.031"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22960029%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 750 working volunteers (363 women, 387 men, all white); wrist range of motion greatest at ages 18-29 and falling with age and manual strain. No range values in the abstract. Lead for wrist norms by sex and age."
+
+[mckay2017]
+authors = "McKay M. J., Baldwin J. N., Ferreira P., Simic M., Vanicek N., Burns J., 1000 Norms Project Consortium"
+title = "Normative reference values for strength and flexibility of 1,000 children and adults"
+year = 2017
+venue = "Neurology 88(1):36-43"
+doi = "10.1212/WNL.0000000000003466"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27881628%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 1000 healthy people aged 3-101, goniometry of 13 joint movements. An automated summary of the PMC page (PMC5200854) lists the arm items as elbow flexion and extension and shoulder internal and external rotation (active), with the values in an image table and supplementary Table e-4; no wrist. No numbers read."
+
+[fleisig2023]
+authors = "Fleisig G. S., Slowik J. S., Daggett M., Rothermich M. A., Cain E. L. Jr., Wilk K. E."
+title = "Active range of motion of the shoulder: a cross-sectional study of 6635 subjects"
+year = 2023
+venue = "JSES International 7(1):132-137"
+doi = "10.1016/j.jseint.2022.09.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9937824/fullTextXML"
+access = "open"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "CC BY. Abstract and section headings read: markerless eight-camera motion capture of active external and internal rotation, flexion, extension, abduction and horizontal abduction in 6635 males and females of all ages; external rotation falls about 10 deg and flexion about 15 deg from under 30 to over 60 years. The group means are in appendix tables that were not read. Lead for active shoulder extension and rotation."
+
+# ----------------------------------------------------------------------------------------------
+# Q3  Joint axes
+# ----------------------------------------------------------------------------------------------
+
+[duck2003]
+authors = "Duck T. R., Dunning C. E., King G. J., Johnson J. A."
+title = "Variability and repeatability of the flexion axis at the ulnohumeral joint"
+year = 2003
+venue = "Journal of Orthopaedic Research 21(3):399-404"
+doi = "10.1016/S0736-0266(02)00198-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12706011%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: screw displacement axes; forearm supinated, active vs passive flexion: 2.4 deg more valgus, 1.4 deg more internally rotated, 1.6 mm more proximal, 0.8 mm more anterior relative to the capitellum; passive flexion, pronated vs supinated: 3.4 deg, 1.0 deg, 1.7 mm, 0.7 mm; elbow 'behaves similar to a loose hinge joint'. Specimen count not in the abstract."
+
+[stokdijk1999]
+authors = "Stokdijk M., Meskers C. G., Veeger H. E., de Boer Y. A., Rozing P. M."
+title = "Determination of the optimal elbow axis for evaluation of placement of prostheses"
+year = 1999
+venue = "Clinical Biomechanics 14(3):177-184"
+doi = "10.1016/S0268-0033(98)00057-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10619105%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: mean optimal instantaneous helical axis of 10 right elbows in vivo (electromagnetic tracking): 0.81 cm (SD 0.66) cranial and 1.86 cm (SD 0.72) ventral of the lateral epicondyle; angle with the frontal plane 15.3 deg (SD 2)."
+
+[deland1987]
+authors = "Deland J. T., Garg A., Walker P. S."
+title = "Biomechanical basis for elbow hinge-distractor design"
+year = 1987
+venue = "Clinical Orthopaedics and Related Research (215):303-312"
+doi = ""
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3802649%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: five fresh autopsy elbows; average axis of rotation approximates the centre of the capitellum and trochlea; motion approximates a fixed axis; carrying angle from 13-22 deg in extension to near zero in full flexion. The Europe PMC record attaches DOI 10.1097/00003086-199702000-00044, which looks wrong for a 1987 paper and is therefore left out. Quoted by Bottlang 2000 for 80 +/- 3 deg between axis and humerus."
+
+[nikooyan2011]
+authors = "Nikooyan A. A., Veeger H. E. J., Chadwick E. K. J., Praagman M., van der Helm F. C. T."
+title = "Development of a comprehensive musculoskeletal model of the shoulder and elbow"
+year = 2011
+venue = "Medical & Biological Engineering & Computing 49(12):1425-1435"
+doi = "10.1007/s11517-011-0839-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3223593/fullTextXML ; https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3223593/supplementaryFiles"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Open access. Delft data set: one 57-year-old muscular male cadaver, 31 muscles in 139 elements. Table 1: landmarks EM, EL, OL, SU, SR (cm, global frame of Klein Breteler 1999). Table 2: six wrapping cylinders. Table 3: flexion-extension axis P = (19.36, -30.80, 9.02), d = (0.8531, 0.0183, -0.5108); pronation-supination axis P = (20.11, -32.27, 6.87), d = (-0.0604, 0.9874, 0.1465). Text: optimal sarcomere length of 2.7 um assumed, citing Walker and Schrodt 1974. Supplement (Word file): methods for the axes; Table A1 elbow muscle elements; Table A2 PCSA, mass and optimum fibre length of 42 elbow muscle elements; sarcomere length curves only as Figure A1 (biceps short head, anconeus). No latissimus coordinates."
+
+[veeger1997]
+authors = "Veeger H. E., Yu B., An K. N., Rozendal R. H."
+title = "Parameters for modeling the upper extremity"
+year = 1997
+venue = "Journal of Biomechanics 30(6):647-652"
+doi = "10.1016/S0021-9290(97)00011-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9165401%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: five specimens from four fresh cadavers, 3Space tracking; results given for one specimen: glenohumeral rotation centre 'very close to the geometric center of the joint with a mean distance of 4 mm'; mean angle between flexion-extension and pro-supination axes 94 deg; minimum distance between them about 4 mm. Muscle origins and insertions were digitised (not in the abstract)."
+
+[paraskevas2004]
+authors = "Paraskevas G., Papadopoulos A., Papaziogas B., Spanidou S., Argiriadou H., Gigis J."
+title = "Study of the carrying angle of the human elbow joint in full extension: a morphometric analysis"
+year = 2004
+venue = "Surgical and Radiologic Anatomy 26(1):19-23"
+doi = "10.1007/s00276-003-0185-z"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:14648036%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 600 students; carrying angle 12.88 +/- 5.92 deg overall, 10.97 +/- 4.27 in men, 15.07 +/- 4.95 in women; greater on the dominant side."
+
+[yilmaz2005]
+authors = "Yilmaz E., Karakurt L., Belhan O., Bulut M., Serin E., Avci M."
+title = "Variation of carrying angle with age, sex, and special reference to side"
+year = 2005
+venue = "Orthopedics 28(11):1360-1363"
+doi = "10.3928/0147-7447-20051101-16"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16295195&rettype=abstract&retmode=text"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 1275 healthy volunteers (631 male, 644 female), mean age 22.87 +/- 15.99 (2-91); right-dominant group: right 11.25 +/- 3.73 deg, left 10.57 +/- 3.63 deg; left-dominant group: right 10.65 +/- 3.99, left 12.93 +/- 4.22; larger above 14 years and in females."
+
+[zampagni2008]
+authors = "Zampagni M. L., Casino D., Zaffagnini S., Visani A. A., Marcacci M."
+title = "Estimating the elbow carrying angle with an electrogoniometer: acquisition of data and reliability of measurements"
+year = 2008
+venue = "Orthopedics 31(4):370"
+doi = "10.3928/01477447-20080401-39"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19292279%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 37 healthy adults, three-dimensional digitiser, full extension: 12.7 +/- 3.8 deg; no side or sex difference."
+
+[hollister1994]
+authors = "Hollister A. M., Gellman H., Waters R. L."
+title = "The relationship of the interosseous membrane to the axis of rotation of the forearm"
+year = 1994
+venue = "Clinical Orthopaedics and Related Research (298):272-276"
+doi = "10.1097/00003086-199401000-00036"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8118987%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: fresh specimen forearms, mechanical axis finder; the axis 'is constant and independent of elbow flexion or extension. It runs from the center of the radial head to the center of the distal ulna.' No numbers."
+
+[matsuki2010]
+authors = "Matsuki K. O., Matsuki K., Mu S., Sasho T., Nakagawa K., Ochiai N., Takahashi K., Banks S. A."
+title = "In vivo 3D kinematics of normal forearms: analysis of dynamic forearm rotation"
+year = 2010
+venue = "Clinical Biomechanics 25(10):979-983"
+doi = "10.1016/j.clinbiomech.2010.07.006"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20696507%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: ten forearms of five healthy men (mean age 37), fluoroscopy with 3D-2D registration, elbow flexed about 45 deg; radial rotation arc 157 deg; ulna translates 3.9 mm (SD 1.5) dorsally; rotation axis through the centre of the radial head and through the ulnar head 1.9 mm (SD 0.7) posterior to its geometric centroid."
+
+[nakamura1999]
+authors = "Nakamura T., Yabe Y., Horiuchi Y., Yamazaki N."
+title = "In vivo motion analysis of forearm rotation utilizing magnetic resonance imaging"
+year = 1999
+venue = "Clinical Biomechanics 14(5):315-320"
+doi = "10.1016/S0268-0033(98)90091-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10521608%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: axial MRI of the right forearms of 20 healthy volunteers in five positions; the radius rotates on a near-circular ellipse about a centre 'located on a line through the radial head and the ulnar head' from maximum supination to 45 deg pronation; ulna rotation within 6 deg; palmar translation of the radius at maximum pronation."
+
+[youm1979]
+authors = "Youm Y., Dryer R. F., Thambyrajah K., Flatt A. E., Sprague B. L."
+title = "Biomechanical analyses of forearm pronation-supination and elbow flexion-extension"
+year = 1979
+venue = "Journal of Biomechanics 12(4):245-255"
+doi = "10.1016/0021-9290(79)90067-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:468850%20AND%20SRC:MED&resultType=core&format=json"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Record only (no abstract indexed). Lead for forearm and elbow axes."
+
+[youm1978]
+authors = "Youm Y., McMurthy R. Y., Flatt A. E., Gillespie T. E."
+title = "Kinematics of the wrist. I. An experimental study of radial-ulnar deviation and flexion-extension"
+year = 1978
+venue = "Journal of Bone and Joint Surgery (American) 60(4):423-431"
+doi = "10.2106/00004623-197860040-00001"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:670263%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: six cadaver wrists (forearm fully pronated, motions constrained to one plane), six volunteers, 100 wrists on roentgenograms; 'during each of these motions, rotation occurs about a fixed axis located within the head of the capitate, and the location of each axis is not changed by the position of the hand in either plane'; carpal height constant during radial-ulnar deviation. No coordinates in the abstract."
+
+[andrews1979]
+authors = "Andrews J. G., Youm Y."
+title = "A biomechanical investigation of wrist kinematics"
+year = 1979
+venue = "Journal of Biomechanics 12(1):83-93"
+doi = "10.1016/0021-9290(79)90012-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:762184%20AND%20SRC:MED&resultType=core&format=json"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Record only (no abstract indexed)."
+
+[sommer1980]
+authors = "Sommer H. J., Miller N. R."
+title = "A technique for kinematic modeling of anatomical joints"
+year = 1980
+venue = "Journal of Biomechanical Engineering 102(4):311-317"
+doi = "10.1115/1.3138228"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:6965194%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: nonlinear least-squares fit of 'a universal joint with skew-oblique revolutes' to the motion of the right wrists of five subjects. No axis offsets or angles in the abstract."
+
+[neu2001]
+authors = "Neu C. P., Crisco J. J., Wolfe S. W."
+title = "In vivo kinematic behavior of the radio-capitate joint during wrist flexion-extension and radio-ulnar deviation"
+year = 2001
+venue = "Journal of Biomechanics 34(11):1429-1438"
+doi = "10.1016/S0021-9290(01)00117-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11672717%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 20 uninjured wrists in vivo, CT in seven positions, markerless bone registration; capitate rotation axes do not intersect: flexion vs ulnar deviation axes 3.9 +/- 2.0 mm apart, extension vs ulnar deviation axes 3.9 +/- 1.4 mm apart; minimal motion between capitate and third metacarpal; axes more distal in males (attributed to size)."
+
+[meskers1998]
+authors = "Meskers C. G., van der Helm F. C., Rozendaal L. A., Rozing P. M."
+title = "In vivo estimation of the glenohumeral joint rotation center from scapular bony landmarks by linear regression"
+year = 1998
+venue = "Journal of Biomechanics 31(1):93-96"
+doi = "10.1016/S0021-9290(97)00101-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9596544%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 36 cadaver scapulae with humeri; the rotation centre was 'estimated by mathematically fitting spheres to the glenoid and humeral head'; regression from five scapular landmarks gives RMS errors of 2.32, 2.69 and 3.04 mm (x, y, z); resulting humerus orientation error 2.86, 0.84 and 2.69 deg SD. Author list as indexed (the ISB paper's reference list prints a different list)."
+
+[veeger2000]
+authors = "Veeger H. E."
+title = "The position of the rotation center of the glenohumeral joint"
+year = 2000
+venue = "Journal of Biomechanics 33(12):1711-1715"
+doi = "10.1016/S0021-9290(00)00141-X"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11006398%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: four fresh cadaver arms, scapula fixed; kinematic centre from instantaneous helical axes compared with 'a spherical fit through the surface of the glenoid'; 'Results indicate no differences between the methods'; concludes that taking the centre as 'the center of a sphere through the glenoid surface, with the radius of the humeral head, appears to be valid'. No distances in the abstract."
+
+[stokdijk2000]
+authors = "Stokdijk M., Nagels J., Rozing P. M."
+title = "The glenohumeral joint rotation centre in vivo"
+year = 2000
+venue = "Journal of Biomechanics 33(12):1629-1636"
+doi = "10.1016/S0021-9290(00)00121-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11006387%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: regression, sphere-fit and helical-axis methods in vivo; each reproduces the centre within 4 mm but the three locations differ significantly; authors prefer the helical-axis method."
+
+[iannotti1992]
+authors = "Iannotti J. P., Gabriel J. P., Schneck S. L., Evans B. G., Misra S."
+title = "The normal glenohumeral relationships. An anatomical study of one hundred and forty shoulders"
+year = 1992
+venue = "Journal of Bone and Joint Surgery (American) 74(4):491-500"
+doi = "10.2106/00004623-199274040-00004"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1583043%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 140 shoulders (96 cadaver, 44 MRI); humeral head radius of curvature in the coronal plane 24 +/- 2.1 mm (19-28); head thickness 19 +/- 2.4 mm (15-24); surface 'spherical in the center', peripheral radius 2 mm less in the axial plane (ratio 0.92); glenoid radius 2.3 +/- 0.2 mm greater than the head's; glenoid 39 +/- 3.5 by 29 +/- 3.2 mm; lateral humeral offset 56 +/- 5.7 mm; head size correlates with stature."
+
+[hertel2002]
+authors = "Hertel R., Knothe U., Ballmer F. T."
+title = "Geometry of the proximal humerus and implications for prosthetic design"
+year = 2002
+venue = "Journal of Shoulder and Elbow Surgery 11(4):331-338"
+doi = "10.1067/mse.2002.124429"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12195250%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 200 macerated humeri; 10th-90th percentiles: frontal head radius 21-26.5 mm; base diameter 39.4-50 mm; head height 14.4-18.8 mm; inclination 132-142 deg; medial offset 3.9-8.6 mm; posterior offset -0.4 to 3.2 mm; retrotorsion 7-38.5 deg."
+
+[robertson2000]
+authors = "Robertson D. D., Yuan J., Bigliani L. U., Flatow E. L., Yamaguchi K."
+title = "Three-dimensional analysis of the proximal part of the humerus: relevance to arthroplasty"
+year = 2000
+venue = "Journal of Bone and Joint Surgery (American) 82(11):1594-1602"
+doi = "10.2106/00004623-200011000-00013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11097450%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 60 cadaver humeri (15 male, 15 female donors), CT models; head centre offset 7 mm medially and 2 mm posteriorly from the canal axis; head thickness 19 mm; inclination 41 deg (95 % within 35-46); retroversion 19 deg, extremely variable. Head radius not in the abstract."
+
+[boileau1997]
+authors = "Boileau P., Walch G."
+title = "The three-dimensional geometry of the proximal humerus. Implications for surgical technique and prosthetic design"
+year = 1997
+venue = "Journal of Bone and Joint Surgery (British) 79(5):857-865"
+doi = "10.1302/0301-620x.79b5.7579"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9331050%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: digitised cadaver humeri; 'The articular surface, which is part of a sphere varies individually in its orientation as regards inclination and retroversion, and it has variable medial and posterior offsets'. No dimensions in the abstract; the publisher's free PDF link serves a script page that could not be read."
+
+# ----------------------------------------------------------------------------------------------
+# Q4  Sarcomere lengths and optimal sarcomere length
+# ----------------------------------------------------------------------------------------------
+
+[lieber1994]
+authors = "Lieber R. L., Loren G. J., Friden J."
+title = "In vivo measurement of human wrist extensor muscle sarcomere length changes"
+year = 1994
+venue = "Journal of Neurophysiology 71(3):874-881"
+doi = "10.1152/jn.1994.71.3.874"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8201427%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: ECRB sarcomere length by intraoperative laser diffraction in five subjects: 2.6 um at full wrist extension to 3.4 um at full flexion, 7.6 nm per degree; active range after tendon-stretch correction 2.44-3.33 um (shortening on activation < 0.15 um); thin filaments 1.30 +/- 0.027 (SE) um, thick 1.66 +/- 0.027 um, 'suggesting an optimal sarcomere length of 2.80 microns and a maximum sarcomere length for active force generation of 4.26 microns'; conclusion: the muscle works on the descending limb. This is the paper later cited for 2.7 um (ward2006cuff, ward2009)."
+
+[lieber1997jeb]
+authors = "Lieber R. L., Ljung B. O., Friden J."
+title = "Intraoperative sarcomere length measurements reveal differential design of human wrist extensor muscles"
+year = 1997
+venue = "Journal of Experimental Biology 200(1):19-25"
+doi = "10.1242/jeb.200.1.19"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9023992%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: sarcomere length change per degree as the wrist moves from neutral to full flexion: ECRB 9.06 +/- 1.06, ECRL 4.69 +/- 1.20 nm per degree (mean +/- SEM, N = 7). Absolute lengths are in the body; the publisher page shows only the abstract without a subscription."
+
+[lieber1997fcu]
+authors = "Lieber R. L., Friden J."
+title = "Intraoperative measurement and biomechanical modeling of the flexor carpi ulnaris-to-extensor carpi radialis longus tendon transfer"
+year = 1997
+venue = "Journal of Biomechanical Engineering 119(4):386-391"
+doi = "10.1115/1.2798283"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9407275%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: five patients with radial nerve palsy, elbow in 20 deg of flexion; FCU sarcomere length before transfer 2.84 +/- 0.12 um (mean +/- SEM) with the wrist flexed and 4.16 +/- 0.15 um with the wrist extended; after transfer to ECRL 4.82 +/- 0.11 um (wrist flexed) and 3.20 +/- 0.09 um (wrist extended)."
+
+[lieber1996fcu]
+authors = "Lieber R. L., Ponten E., Burkholder T. J., Friden J."
+title = "Sarcomere length changes after flexor carpi ulnaris to extensor digitorum communis tendon transfer"
+year = 1996
+venue = "Journal of Hand Surgery (American) 21(4):612-618"
+doi = "10.1016/S0363-5023(96)80012-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8842952%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: five patients with radial nerve palsy; before transfer FCU 4.22 +/- 0.24 um with the wrist fully extended and fingers flexed, 3.19 +/- 0.05 um with the wrist fully flexed (range 1.03 um); after transfer 4.96 +/- 0.43 um (wrist and digits flexed) and 3.50 +/- 0.06 um (wrist and digits extended)."
+
+[lieber1998]
+authors = "Lieber R. L., Friden J."
+title = "Musculoskeletal balance of the human wrist elucidated using intraoperative laser diffraction"
+year = 1998
+venue = "Journal of Electromyography and Kinesiology 8(2):93-100"
+doi = "10.1016/S1050-6411(97)00025-4"
+url = "https://web.archive.org/web/20170809141543id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Lieber_JEK_1998.pdf ; https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9680949%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Review abstract, no numbers: ECRB works on the descending limb with maximum tension at full wrist extension; ECRL also on the descending limb over a narrower range; wrist flexors at shorter sarcomere lengths, on the ascending limb; both groups generate maximum force with the wrist fully extended; flexor-to-extensor torque ratio nearly constant. R26b (research helper, full text through the Internet Archive): no FCR sarcomere length measured in vivo; its Fig. 6 is loren1996's model. Intraoperative FCU with the elbow at 20 deg of flexion and the forearm supinated (p. 94). Prints the FCR moment arm r = -15 + 0.082 theta mm."
+
+[ljung1999]
+authors = "Ljung B. O., Friden J., Lieber R. L."
+title = "Sarcomere length varies with wrist ulnar deviation but not forearm pronation in the extensor carpi radialis brevis muscle"
+year = 1999
+venue = "Journal of Biomechanics 32(2):199-202"
+doi = "10.1016/S0021-9290(98)00152-3"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=10052927&rettype=abstract&retmode=text"
+access = "partial"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: seven patients; ECRB sarcomere length changes with ulnar deviation (p < 0.05) but not with pronation (p > 0.7), no interaction (p > 0.9). No lengths in the abstract. R30a (2026-11-28): full text read (Lieber laboratory copy through the Internet Archive, http://web.archive.org/web/2015id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Ljung_JB_1999.pdf): 7 patients, elbow 20 deg flexed, intraoperative ECRB laser diffraction; passive ECRB sarcomere length 3.85 +/- 0.07 um with the forearm neutral and 3.83 +/- 0.07 um supinated (n 10 other subjects); forearm rotation does not change ECRB sarcomere length (p > 0.7). Also reports cadaver FCU (two specimens, nine regions): sarcomere length did not vary between regions (p > 0.4)."
+
+[friden1998]
+authors = "Friden J., Lieber R. L."
+title = "Evidence for muscle attachment at relatively long lengths in tendon transfer surgery"
+year = 1998
+venue = "Journal of Hand Surgery (American) 23(1):105-110"
+doi = "10.1016/S0363-5023(98)80097-X"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9523963%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: 22 tendon transfers (15 FCU, 4 ECRL, 3 brachioradialis); sarcomere length after transfer 3.78 +/- 0.52 um (mean +/- SD), compared with 'optimal sarcomere length (2.8 microm) in human skeletal muscle'; predicted 28 % of maximum active force; passive tension in upper-extremity muscles becomes important only at relatively long lengths."
+
+[lieber2005br]
+authors = "Lieber R. L., Murray W. M., Clark D. L., Hentz V. R., Friden J."
+title = "Biomechanical properties of the brachioradialis muscle: implications for surgical tendon transfer"
+year = 2005
+venue = "Journal of Hand Surgery (American) 30(2):273-282"
+doi = "10.1016/j.jhsa.2004.10.003"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15781349%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: brachioradialis sarcomere length in situ with the elbow fully extended and the forearm in neutral rotation 3.90 +/- 0.27 um (mean +/- SD, n = 8), 'corresponding to an active force of only 23% maximum'; under slack conditions 2.81 +/- 0.10 um (n = 4), 93 % of maximum."
+
+[murray2006]
+authors = "Murray W. M., Hentz V. R., Friden J., Lieber R. L."
+title = "Variability in surgical technique for brachioradialis tendon transfer. Evidence and implications"
+year = 2006
+venue = "Journal of Bone and Joint Surgery (American) 88(9):2009-2016"
+doi = "10.2106/JBJS.E.00973"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16951118%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: brachioradialis after transfer to flexor pollicis longus in eleven individuals (twelve limbs) with tetraplegia: 3.5 +/- 0.3 um (mean and SD), correlated with the in situ length (r2 = 0.53). Posture not in the abstract."
+
+[ward2006cuff]
+authors = "Ward S. R., Hentzen E. R., Smallwood L. H., Eastlack R. K., Burns K. A., Fithian D. C., Friden J., Lieber R. L."
+title = "Rotator cuff muscle architecture: implications for glenohumeral stability"
+year = 2006
+venue = "Clinical Orthopaedics and Related Research 448:157-163"
+doi = "10.1097/01.blo.0000194680.94882.d3"
+url = "https://muscle2.ucsd.edu/pubs/pdf/Ward_CORR_2006.pdf"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "New id: the registry id ward2006 is a different paper (digital flexor tendons). Author-laboratory copy, journal copyright. Ten cadaver shoulders (5 male, 5 female, 89 +/- 12 y, humeral head diameter 4.42 +/- 0.37 cm), fixed in 0 deg abduction, flexion and lateral rotation. Table 1 (mean +/- SE): resting sarcomere length supraspinatus 3.23 +/- 0.05, infraspinatus 3.18 +/- 0.06, teres minor 2.80 +/- 0.07, subscapularis 2.52 +/- 0.09 um, with mass, muscle length, normalised fibre length, pennation and PCSA. Methods p. 158: fibre lengths normalised to 2.7 um, 'it represents the optimum sarcomere length in human muscle', citing Lieber, Loren and Friden 1994. Results pp. 160-161: modelled ranges subscapularis 1.23-3.75, infraspinatus 1.95-4.17, teres minor 1.86-3.85, supraspinatus 1.95-3.39 um; peak active tension at 25 deg abduction and 20 deg lateral rotation. Supplementary figures not read. Data round 2 (2026-11-15, same laboratory PDF): Table 1 (normalised fibre length, fibre-to-muscle length ratio, sarcomere number, pennation, PCSA; mean +/- SE) is in b_ward2006cuff_table1_rotator_cuff_architecture.csv, and Table 3 (fibre length and PCSA of Roh 2000, Bassett 1990 and Aluisio 2003, not normalised, second-hand) in b_ward2006cuff_table3_previous_cuff_architecture.csv."
+
+[ward2009]
+authors = "Ward S. R., Eng C. M., Smallwood L. H., Lieber R. L."
+title = "Are current measurements of lower extremity muscle architecture accurate?"
+year = 2009
+venue = "Clinical Orthopaedics and Related Research 467(4):1074-1082"
+doi = "10.1007/s11999-008-0594-8"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2650051/"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract read directly (no sarcomere statement in it). An automated summary of the free PMC page (PMC2650051) reports the Methods sentence '2.7 um represents the optimum sarcomere length for human muscle' with reference 22 = Lieber, Loren and Friden 1994; not checked by eye, but it matches ward2006cuff, which was read in full. Data round 3 (2026-11-15): read in full in PMC (PMC2650051; the url above, which replaces a Europe PMC search record). 21 formaldehyde-fixed lower extremities (9 M, 12 F; 83 +/- 9 y; 168.4 +/- 9.3 cm; 82.7 +/- 15.3 kg) fixed in the anatomical position, ankles about 50 deg plantarflexed; Table 3 gives 27 muscles' architecture (mean +/- SD). Taken in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv: sarcomere lengths 2.12-3.31 um, their mean over muscles 2.70 um (SD 0.38; our arithmetic); normalisation to 2.7 um, citing lieber1994."
+
+[lieber2011]
+authors = "Lieber R. L., Ward S. R."
+title = "Skeletal muscle design to meet functional demands"
+year = 2011
+venue = "Philosophical Transactions of the Royal Society B 366(1570):1466-1476"
+doi = "10.1098/rstb.2010.0316"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3130443/"
+access = "open"
+read = "not read"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Record confirmed through Europe PMC. Content seen only through an automated page summary: section 7 and Figs 8-9 restate the ECRB and ECRL slopes (9.06 and 4.69 nm per degree) and say wrist extensors work on the plateau and descending limb and flexors on the ascending limb, all producing maximal force in full extension; no absolute upper-limb sarcomere lengths and no numeric optimal length. Lead only."
+
+[burkholder2001]
+authors = "Burkholder T. J., Lieber R. L."
+title = "Sarcomere length operating range of vertebrate muscles during movement"
+year = 2001
+venue = "Journal of Experimental Biology 204(9):1529-1536"
+doi = "10.1242/jeb.204.9.1529"
+url = "https://web.archive.org/web/20170814152839id_/http://jeb.biologists.org/content/jexbio/204/9/1529.full.pdf ; https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11296141%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Abstract: review; 'many muscles operate over a narrow range of sarcomere lengths, covering 94 +/- 13 % of optimal sarcomere length'; measurements depend on rigor state and method. The table of ranges by muscle (including human rows) is behind the publisher's paywall. R26b (research helper, full text through the Internet Archive): Table 1 (p. 1530) takes human optimal sarcomere length as 2.64 um (thick filament 1.60, thin 1.27 um). Table 2 (p. 1532), human rows, operating range in um and of optimal: FCR 1.20-2.40 (0.45-0.91) and FCU 1.10-2.40 (0.42-0.91) from loren1996's model; FCU 2.84-4.16 (1.08-1.58) intraoperative (Lieber et al.); FCU 2.40-2.90 and PL 2.40-2.70 (0.91-1.02) from Fleeter 1985; ECRB 2.00-3.10 (Loren) and 2.60-3.40 (lieber1994); ECRL 2.30-2.60 and ECU 2.20-2.60 (Loren). Over 90 data sets (p. 1531, Fig. 1) the least length of a range is 81 +/- 17 % of optimal and the greatest 117 +/- 21 %; 90 % of minima within 50-110 % and of maxima within 92-167 %; the human extremes 0.38 (gastrocnemius) and 1.67 (gastrocnemius, semimembranosus), masseter 1.89. Basis of atlas_forearm.rs's fibre-range limits (R26b)."
+
+[walker1974]
+authors = "Walker S. M., Schrodt G. R."
+title = "I segment lengths and thin filament periods in skeletal muscle fibers of the Rhesus monkey and the human"
+year = 1974
+venue = "The Anatomical Record 178(1):63-81"
+doi = "10.1002/ar.1091780107"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:4202806%20AND%20SRC:MED&resultType=core&format=json"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Record only (no abstract indexed). Cited by nikooyan2011 as the basis for an optimal sarcomere length of 2.7 um; the filament lengths it reports were not read."
+
+[gollapudi2009]
+authors = "Gollapudi S. K., Lin D. C."
+title = "Experimental determination of sarcomere force-length relationship in type-I human skeletal muscle fibers"
+year = 2009
+venue = "Journal of Biomechanics 42(13):2011-2016"
+doi = "10.1016/j.jbiomech.2009.06.013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19647260%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: chemically skinned human type-I fibres; experimental tolerance interval for optimal sarcomere length (2.37, 2.95 um), which includes the sliding-filament prediction (2.64, 2.81 um); passive slack length 2.22 +/- 0.08 um; ascending and descending slopes 0.42 and -0.52 Fo per um, shallower than the standard model."
+
+[chang1999]
+authors = "Chang Y. W., Su F. C., Wu H. W., An K. N."
+title = "Optimum length of muscle contraction"
+year = 1999
+venue = "Clinical Biomechanics 14(8):537-542"
+doi = "10.1016/S0268-0033(99)00014-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10521638%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: isometric elbow flexion torque at eight positions in seven subjects, fitted with a muscle model; optimum muscle lengths 14.05, 6.53 and 17.24 cm for biceps, brachialis and brachioradialis, at 110, 100 and 50 deg of elbow flexion; muscle stress 109 N/cm2. Model-derived."
+
+[hansen2003]
+authors = "Hansen E. A., Lee H. D., Barrett K., Herzog W."
+title = "The shape of the force-elbow angle relationship for maximal voluntary contractions and sub-maximal electrically induced contractions in human elbow flexors"
+year = 2003
+venue = "Journal of Biomechanics 36(11):1713-1718"
+doi = "10.1016/S0021-9290(03)00167-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:14522213%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: force-elbow angle relations at nine angles between 48 and 160 deg in 13 healthy subjects; unpotentiated twitch curves are shifted to larger elbow angles (longer muscle) than maximal voluntary contraction curves. No peak angles in the abstract. Lead."
+
+[kleinbreteler1999]
+authors = "Klein Breteler M. D., Spoor C. W., Van der Helm F. C."
+title = "Measuring muscle and joint geometry parameters of a shoulder for modeling purposes"
+year = 1999
+venue = "Journal of Biomechanics 32(11):1191-1197"
+doi = "10.1016/S0021-9290(99)00122-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10541069%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Its cadaver measurements are open as kleinbreteler1996 in the CC0 deposit veeger2024-4tu; cite values through that path (owner, 2026-11-19). Abstract: right shoulder of one embalmed male; optimal fibre length from laser-diffraction sarcomere lengths, tendon length and PCSA for all muscles; abduction simulated in seven positions with 104 muscle elements of 16 shoulder muscles; most elements stay within the force-producing sarcomere range, on ascending limb, plateau and descending limb. The coordinate tables (including latissimus dorsi) are paywalled; the Wayback index for the group's old data pages timed out."
+
+[peterson2011]
+authors = "Peterson S. L., Rayan G. M."
+title = "Shoulder and upper arm muscle architecture"
+year = 2011
+venue = "Journal of Hand Surgery (American) 36(5):881-889"
+doi = "10.1016/j.jhsa.2011.01.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21527142%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: eleven shoulder and arm muscles in five fresh cadavers (107 muscles): resting length, required excursion, fibre length, pennation, mass, PCSA. No numbers and no mention of sarcomere length in the abstract. Lead for deltoid and other shoulder muscles."
+
+[friden2001deltoid]
+authors = "Friden J., Lieber R. L."
+title = "Quantitative evaluation of the posterior deltoid to triceps tendon transfer based on muscle architectural properties"
+year = 2001
+venue = "Journal of Hand Surgery (American) 26(1):147-155"
+doi = "10.1053/jhsu.2001.20161"
+url = "https://web.archive.org/web/2020id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Friden_JHS_2001.pdf"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Abstract: ten fresh cadaver specimens, perfusion fixed; fibre bundle length posterior deltoid 123.1 +/- 7.8 mm, triceps medial 64.5 +/- 3.8, lateral 66.5 +/- 5.4, long 85.3 +/- 9.5 mm; sarcomere length was measured but its values and the fixation posture are not in the abstract. Only deltoid sarcomere lead found; the 'Gokeler / Hawkins deltoid' reference could not be identified. R37a (2026-11-28): read in full (laboratory PDF through the Internet Archive). 10 fresh cadavers perfusion-fixed through the carotid artery with buffered formaldehyde over about 3 days (posture not stated); donor sex and age not given; 3 specimens excluded from fibre lengths for poor fixation (n 7). Three bundles per muscle, laser diffraction; muscle and fibre lengths normalised to 2.5 um (p. 149). Table 2 (p. 151, mean +/- SEM): posterior deltoid (the posterior quarter) fibre 123.1 +/- 7.8 mm, pennation 0, mass 65.0 g, PCSA 5.1 cm2; triceps medial 64.5 +/- 3.8 mm (14.5 deg), lateral 66.5 +/- 5.4 (8.3 deg), long 85.3 +/- 9.5 (6.3 deg); whole triceps 294.1 g, 39.2 cm2: b_r37a_series_at_2p7um.csv (derived; the verbatim transcription is local only). At 2.7 um: 132.9, 69.7, 71.8 and 92.1 mm."
+
+# ----------------------------------------------------------------------------------------------
+# Q5  Latissimus dorsi
+# ----------------------------------------------------------------------------------------------
+
+[seth2019]
+authors = "Seth A., Dong M., Matias R., Delp S."
+title = "Muscle Contributions to Upper-Extremity Movement and Work From a Musculoskeletal Model of the Human Shoulder"
+year = 2019
+venue = "Frontiers in Neurorobotics 13:90"
+doi = "10.3389/fnbot.2019.00090"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6856649/fullTextXML ; https://raw.githubusercontent.com/opensim-org/opensim-core/963ab4b1d9a7c90df4b88367c573a1c1e9c3242a/OpenSim/Tests/shared/ThoracoscapularShoulderModel.osim ; https://simtk.org/frs/?group_id=1708"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "open"
+credit_to = "OpenSim and SimTK, Stanford University"
+credit_for = "The thoracoscapular shoulder model of Seth, Dong, Matias and Delp (2019), from which the three bundles of latissimus dorsi are taken."
+notes = "Paper CC BY. Methods: 'muscle paths and architecture based on (Klein Breteler et al., 1999)', bundles of van der Helm 1994 aggregated, paths and wrapping adjusted to the cadaver moment arms of Ackland 2008. Table 1: latissimus dorsi superior (bundles 1-2) 201.6, 0.2109, 0.081, 0; middle (3-4) 315, 0.2656, 0.095, 0; inferior (5-6) 270.2, 0.3062, 0.062, 0 (maximum isometric force, optimal fibre length, tendon slack length, pennation). Data availability: model 'freely available, deployable, and modifiable for any research or commercial use without restrictions' at simtk.org/projects/thoracoscapular; the SimTK package (196 MB, login needed) is labelled CC BY 4.0, 'Copyright (c) 2019, Stanford University and the authors'. The model file itself was fetched without login from the opensim-core repository (sha256 892bd333...71fe, identical to the copy already staged under reference/_staging/opensim/models/); the latissimus path points, the thorax wrap ellipsoid and the joint offsets in latissimus.csv were read from it. The joints, centres and ranges of its shoulder girdle, read in the paper and the model file, are also in reference/measurements/h_shoulder_rhythm_models.csv."
+
+[bogduk1998]
+authors = "Bogduk N., Johnson G., Spalding D."
+title = "The morphology and biomechanics of latissimus dorsi"
+year = 1998
+venue = "Clinical Biomechanics 13(6):377-385"
+doi = "10.1016/S0268-0033(98)00102-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11415812%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract: five adult cadavers; fascicles attach segmentally to the lower six thoracic spinous processes, the L1 and L2 spinous processes, the lateral raphe of the thoracolumbar fascia, the iliac crest and the lower three ribs; maximum force on the shoulder 162-529 N; lumbar extensor moment 6.3 N m. Fascicle sizes and orientations are in the body (paywalled)."
+
+[chadwick2014]
+authors = "Chadwick E. K., Blana D., Kirsch R. F., van den Bogert A. J."
+title = "Real-time simulation of three-dimensional shoulder girdle and arm dynamics"
+year = 2014
+venue = "IEEE Transactions on Biomedical Engineering 61(7):1947-1956"
+doi = "10.1109/TBME.2014.2309727"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24956613%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Record only (free author manuscript PMC4068297 not read). nikooyan2011 says the model of Blana et al. uses the new Delft anatomical data set; a second route to the Delft latissimus elements if the model file can be obtained."
+
+# ----------------------------------------------------------------------------------------------
+# Q6  Control and trajectory references added at the coordinator's request
+# ----------------------------------------------------------------------------------------------
+
+[thelen-cmc-2003]
+authors = "Thelen D. G., Anderson F. C., Delp S. L."
+title = "Generating dynamic simulations of movement using computed muscle control"
+year = 2003
+venue = "Journal of Biomechanics 36(3):321-328"
+doi = "10.1016/S0021-9290(02)00432-3"
+url = "https://nmbl.stanford.edu/publications/pdf/Thelen2003.pdf"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Author-laboratory copy, copyright 2003 Elsevier Science Ltd. New id (the registry ids thelen2003 and thelen2003 are the J Biomech Eng muscle-model paper). Section 2.2 and Fig. 1: the algorithm runs at every integration time step and has FOUR stages. Stage 1, Eq. 4: desired accelerations = experimental accelerations (feedforward) + kv x velocity error + kp x position error; Eq. 5 error dynamics, critically damped if kv = 2 sqrt(kp). Stage 2: static optimisation for steady-state activations whose steady-state muscle forces (force-length-velocity with contraction dynamics equilibrated, Eq. 10) reproduce the desired accelerations (Eq. 9); here the criterion is the sum of squared activations (Eq. 8), with two extra equality constraints tracking radial pedal forces (Eqs 11-12). Stage 3, Eq. 7: excitation u = a* + ku (a* - a), clipped to 0..1. Stage 4: excitations drive the forward model, which keeps activation and contraction dynamics (Eqs 1-3). Section 2.3: gains kp = 400, kv = 40, ku = 10, 'critically damped error dynamics with a time constant of 50 ms'; activation and deactivation time constants 15 ms and 50 ms; 30 muscles, 3 degrees of freedom, pedalling at 60 rpm and 250 W; SQP optimiser. Results: about 10 min on a 1.7 GHz Pentium IV, kinematic RMS error <= 1 deg, pedal force RMS errors 17 N (tangential) and 37 N (radial). No look-ahead window is used or mentioned in this paper. Limitations (Discussion): actuator delays cause lag; only instantaneous criteria can be used."
+
+[flash-hogan-1985]
+authors = "Flash T., Hogan N."
+title = "The coordination of arm movements: an experimentally confirmed mathematical model"
+year = 1985
+venue = "Journal of Neuroscience 5(7):1688-1703"
+doi = "10.1523/JNEUROSCI.05-07-01688.1985"
+url = "http://web.archive.org/web/20170901184407/http://www.jneurosci.org/content/jneuro/5/7/1688.full.pdf"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Scanned PDF from the journal site through the Wayback Machine (the live jneurosci.org and PMC links refuse automated download); key passages read from the text layer and checked against the page image. p. 1689, Eq. 1: the objective is 'the time integral of the square of the magnitude of jerk' of the hand, C = 1/2 integral over 0..tf of ((d3x/dt3)^2 + (d3y/dt3)^2) dt, in a laboratory-fixed Cartesian frame. p. 1689, Eq. 2 (start and end at rest): x(t) = x0 + (x0 - xf)(15 tau^4 - 6 tau^5 - 10 tau^3), y(t) likewise, tau = t/tf; this is the same polynomial as x0 + (xf - x0)(10 tau^3 - 15 tau^4 + 6 tau^5). Derivation in Appendix A (p. 1699) and by Pontryagin's method in Appendix B. Prediction: straight path, 'bell-shaped unimodal velocity profile', invariant under translation, rotation, amplitude and duration scaling. Methods p. 1691: planar horizontal arm movements recorded with a two-link mechanical manipulandum, shoulder restrained; data from nine subjects; durations 0.5-1.0 s. Results p. 1692: Vmax = C A/tf with C = 1.875 predicted; measured mean 1.805 over 30 movements, SD 0.153; the model 'does not capture the asymmetry in the tangential velocity profile'. The theory works only when written for the hand in extracorporal coordinates, not joint angles (Abstract; Discussion)."
+
+# ----------------------------------------------------------------------------------------------
+# Registry ids referred to but not re-read in this pass
+# ----------------------------------------------------------------------------------------------
+
+[bodyparts3d-2009]
+authors = "Mitsuhashi N., Fujieda K., Tamura T., Kawamoto S., Takagi T., Okubo K."
+title = "BodyParts3D: 3D structure database for anatomical concepts"
+year = 2009
+venue = "Nucleic Acids Research 37(Database issue):D782-D785"
+doi = "10.1093/nar/gkn613"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2686534/fullTextXML"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Existing registry id. Section 'Construction process of BodyParts3D': built 'on the framework of a voxel human model for electromagnetic dosimetry, TARO (4), which was created from a whole-body set of 2 mm interval MRI images of a male volunteer'; phase 1 added segmentations, phase 2 'missing details were supplemented and blurred contours were clarified using a 3D editing program by referring to textbooks, atlases and mock-up models by medical illustrators'. Abstract: 'a 3D whole-body model for an adult human male'. Acknowledgements name NICT, Kitasato University, Keio University and Tokyo Metropolitan University. Gives no age, stature or mass. Article licence CC BY-NC 2.0 UK."
+
+[langenderfer2004]
+authors = "Langenderfer J., Jerabek S. A., Thangamani V. B., Kuhn J. E., Hughes R. E."
+title = "Musculoskeletal parameters of muscles crossing the shoulder and elbow and the effect of sarcomere length sample size on estimation of optimal muscle length"
+year = 2004
+venue = "Clinical Biomechanics 19(7):664-670"
+doi = "10.1016/j.clinbiomech.2004.04.009"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.clinbiomech.2004.04.009%22&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Existing registry id (was 'not read'); abstract now read. Cadaver model; 120 laser-diffraction sarcomere lengths per muscle; 'Parameters are reported in tabular format'; 40-60 samples per muscle suffice for 80 % power at 0.75-1.0 mm effect size. Table not read: Unpaywall and OpenAlex report no open copy. The venue is Clinical Biomechanics 19:664-670; no paper by these authors exists at Journal of Biomechanics 37:439-446 (Crossref lists other papers at 37:437-441 and 37:443-455)."
+
+[garner2001]
+authors = "Garner B. A., Pandy M. G."
+title = "Musculoskeletal model of the upper limb based on the Visible Human Male dataset"
+year = 2001
+venue = "Computer Methods in Biomechanics and Biomedical Engineering 4(2):93-126"
+doi = "10.1080/10255840008908000"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1080/10255840008908000%22&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Existing registry id (was 'not read'); abstract now read. 13 degrees of freedom, seven bones, 42 muscle bundles for 26 muscle groups, obstacle-set paths; 'The entire musculoskeletal model can be reconstructed using the data given in this paper, along with information presented in a companion paper'. Coordinate tables paywalled."
+
+[loren1996]
+authors = "Loren G. J., Shoemaker S. D., Burkholder T. J., Jacobson M. D., Friden J., Lieber R. L."
+title = "Human wrist motors: biomechanical design and application to tendon transfers"
+year = 1996
+venue = "Journal of Biomechanics 29(3):331-342"
+doi = "10.1016/0021-9290(95)00055-0"
+url = "https://web.archive.org/web/20170808111644id_/http://muscle.ucsd.edu/More_HTML/papers/pdf/Loren_JB_1996.pdf ; https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8850639%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "Existing registry id (was 'not read'); abstract now read. Cadaver moment arms, architecture and tendon compliance used to model wrist torque against joint angle; extensor torque profiles set mainly by moment arm, flexors produce near-maximal torque over the whole range. No numbers in the abstract. Stage A: OpenAlex reports no open copy and a web search found none, so the body is still unread. Its neutral-wrist moment arms for ECRB, ECRL, ECU, FCR and FCU are re-plotted in gonzalez1997 Fig. 3 (read off that figure to +/-0.15 cm in a_gonzalez1997_fig3_experimental_wrist_moment_arms.csv; secondary and approximate) and against wrist angle in gonzalez1997 Fig. 4B; garland2018 Fig. 2 caption gives 5 specimens. R26b (research helper, full text through the Internet Archive; Lieber laboratory copy): a model from five fresh cadaver arms, elbow fixed at 90 deg, forearm neutral; fibre lengths normalised to 2.5 um. Table 2 (p. 337): FCR fibre length 59.8 +/- 1.5 mm (SE), peak flexion moment arm 17.3 +/- 0.55 mm at 36 deg flexion, sarcomere change 11.5 +/- 0.5 nm/deg (flexion-extension) and 4.48 +/- 1.27 (deviation); peak ECU deviation moment arm 29.3 +/- 1.8 mm, FCU 27.5 +/- 2.1 mm at 9 deg radial deviation. Appendix (p. 342), deviation moment arms in mm against ulnar deviation x in degrees: ECU 28.0 + 0.082x pronated, 28 neutral, 21 supinated; FCU 19.0 - 9.4e-4 x^3 pronated, 23.0 - 0.24x - 4.0e-6 x^5 neutral, 22.0 - 0.45x supinated; FCR -8.7 - 0.21x, -5.7 - 0.27x + 8.0e-5 x^4, -7.3 - 0.26x + 0.017x^2. Its predicted FCU sarcomere lengths were about 1 um shorter than the intraoperative ones (p. 338, Fig. 7B), which the authors put down to the elbow posture."
+
+[bottlang2000]
+authors = "Bottlang M., Madey S. M., Steyers C. M., Marsh J. L., Brown T. D."
+title = "Assessment of elbow joint kinematics in passive motion by electromagnetic motion tracking"
+year = 2000
+venue = "Journal of Orthopaedic Research 18(2):195-202"
+doi = "10.1002/jor.1100180206"
+url = "http://bibtexbib.free.fr/bibliographie_net/Bottlang_2000.pdf"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Existing registry id, now read in full from a scanned copy on a third-party site (journal copyright; not an official open copy); numbers checked against the page images. Seven cadaver specimens. p. 199: screw displacement axis excursion tf = 2.0 mm (SD 0.62) and af = 2.6 deg (SD 0.6) in the frontal plane, th = 1.4 mm (SD 0.32) and ah = 5.7 deg (SD 2.19) in the horizontal plane; axes nearly intersect 20 mm (SD 4.4) medial to the trochleo-capitellar mid-sagittal plane; average axis 'penetrated the inferior anterior aspect of the medial epicondyle, the center of the trochlea, and the center of the projection of the capitellum'; 86.1 deg (SD 2.5) to the humeral long axis and 85.4 deg (SD 3.8) to the ulnar long axis. Table 1 prints af as 2.6 +/- 1.0 (differs from the text). Discussion p. 200 quotes Deland 80 +/- 3 deg, Tanaka 84.3 +/- 1.7 deg, London 82-86 deg. Varus-valgus laxity largest in the first 40 deg of flexion (1.8 and 1.9 deg under 0.5 N m)."
+
+# Wrist and forearm moment arms (stage A)
+
+[garland2018]
+authors = "Garland A. K., Shah D. S., Kedgley A. E."
+title = "Wrist tendon moment arms: quantification by imaging and experimental techniques"
+year = 2018
+venue = "Journal of Biomechanics 68:136-140"
+doi = "10.1016/j.jbiomech.2017.12.024"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5793998/fullTextXML"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Full text read (Europe PMC XML, PMC5793998). Ten fresh-frozen cadaveric upper limbs (8 female, 2 male, 49.7 +/- 10.4 y). Functional (tendon-excursion) moment arms on a wrist simulator, forearm mid-prone, mean over each specimen's range of passive motion; Table 1, mean +/- SD in mm, flexion and ulnar deviation positive. Flexion-extension: FCR 12.2 +/- 2.1, FCU 11.3 +/- 2.1, ECRL -6.6 +/- 3.0, ECRB -10.8 +/- 2.8, ECU -4.0 +/- 0.9, APL 6.8 +/- 1.9. Radial-ulnar deviation: FCR -10.2 +/- 2.5, FCU 11.7 +/- 4.2, ECRL -17.2 +/- 3.6, ECRB -10.0 +/- 2.2, ECU 23.7 +/- 3.3, APL -23.6 +/- 2.5. MRI anatomical moment arms (forearm supinated) are tabulated too and differ for FCU, ECU in flexion-extension and APL. The authors treat these tendons as having 'relatively constant moment arms' over the range, and note that the ECU flexion-extension moment arm in supination is more than twice that in pronation. Transcribed in a_garland2018_table1_wrist_moment_arms.csv. Fig. 2 compares with Brand and Hollister (11 specimens), Horii 1993 (7) and Loren 1996 (5); those values are in the figure only."
+
+[haugstvedt2001]
+authors = "Haugstvedt J.-R., Berger R. A., Berglund L. J."
+title = "A mechanical study of the moment-forces of the supinators and pronators of the forearm"
+year = 2001
+venue = "Acta Orthopaedica Scandinavica 72(6):629-634"
+doi = "10.1080/000164701317269076"
+url = "https://actaorthop.org/actao/article/download/20120/23925"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "Copyright of the journal owner; no open licence. The publisher's article page (https://actaorthop.org/actao/article/view/20120, MJS Publishing, read 2026-11-16) states 'The journal owner owns the copyright for all material published until volume 80, 2009' (this is volume 72, 2001), and Creative Commons licences only from June 2009 on; the PDF prints 'Copyright (c) Taylor & Francis 2001 ... all rights reserved'. An index entry (OpenAlex) giving an open licence is not borne out by the publisher; Crossref records no licence."
+licence_class = "closed"
+notes = "Full text read (text extracted from the journal-archive PDF). The numbers are only in Fig. 3a-g and were read off the rendered pages (+/-0.5 to 1 mm), so they are approximate. Eight fresh-frozen cadaveric upper extremities (5 male, median age 65), humerus and ulna fixed with the elbow at 90 deg flexion, forearm locked every 10 deg from 90 deg supination to 90 deg pronation; moment arm = slope of axial torque against tendon load, mean of all specimens. Approximate means (supinating positive as plotted): biceps 1.1 cm at neutral, about 1.2 cm at 10-30 deg pronation, 0.07 cm at 90 deg supination; supinator about 0.2 cm at neutral (0.03 to 0.3 cm across the range); pronator teres -0.66 cm at neutral and -0.75 cm at 20-30 deg supination; pronator quadratus superficial head -0.93 cm and deep head -0.55 cm at neutral; ECU -0.2 cm and FCU -0.12 cm at neutral, both changing sign toward pronation. Text: the biceps generates 'four times more torque' than the supinator in a pronated position, with its maximum at approximately 20 deg of pronation; PT and PQ are 'most efficient around the neutral position'. The sign of the plotted axis is not defined in words. Transcribed in a_haugstvedt2001_fig3_forearm_rotation_moment_arms.csv."
+
+[stevens2014]
+authors = "Stevens D. E., Smith C. B., Harwood B., Rice C. L."
+title = "In vivo measurement of fascicle length and pennation of the human anconeus muscle at several elbow joint angles"
+year = 2014
+venue = "Journal of Anatomy 225(5):502-509"
+doi = "10.1111/joa.12233"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4292751/"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated (copyright 2014 Anatomical Society; free full text in PubMed Central)"
+licence_class = "closed"
+notes = "Full text read (PubMed Central HTML converted to text). In vivo ultrasound of the relaxed anconeus in 10 healthy males (25 +/- 3 y), shoulder flexed 90 deg, forearm semi-prone. Table 1, mean +/- SD at 135, 120, 90, 45 and 0 deg of elbow flexion: fascicle length 56 +/- 7, 50 +/- 9, 44 +/- 9, 40 +/- 8, 38 +/- 7 mm; pennation 11 +/- 1, 12 +/- 2, 13 +/- 3, 14 +/- 2, 16 +/- 3 deg; thickness 10 +/- 2 mm at 135 deg and 11 +/- 2 mm at 0 deg. Fascicle length changes by 18 mm (32 %) over the range. One embalmed cadaver at 120 deg: ultrasound 37 +/- 6 mm against direct 32 +/- 3 mm, and 17 +/- 2 against 15 +/- 2 deg. Introduction: the primary functions 'appear to be active stabilization of the elbow joint ... and an approximate 15% contribution to maximum elbow extension torque' (citing Basmajian and Griffin 1972, Le Bozec and Maton 1982, Zhang and Nuber 2000); earlier cadaver fibre lengths about 30 mm (Coriolano 2009, Pereira 2013). No moment arm is reported. Transcribed in f_stevens2014_table1_anconeus_architecture.csv."
+
+[nichols2015]
+authors = "Nichols J. A., Bednar M. S., Havey R. M., Murray W. M."
+title = "Wrist salvage procedures alter moment arms of the primary wrist muscles"
+year = 2015
+venue = "Clinical Biomechanics 30:424-430"
+doi = "10.1016/j.clinbiomech.2015.03.015"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=4428973&rettype=xml"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated (copyright 2015 Elsevier Ltd; NIH author manuscript in PubMed Central, PMC4428973, offered for text mining and fair use)"
+licence_class = "closed"
+notes = "Author manuscript read in full (PubMed Central XML through E-utilities). Tendon-excursion moment arms of ECRB, ECRL, ECU, FCR and FCU in 8 fresh-frozen cadaver upper extremities (4 male, 4 female, 62.3 y, SD 8.9), elbow at 90 deg, forearm in neutral rotation, 250 g tendon load, for the nonimpaired wrist and after two salvage procedures; curves analysed over 40 deg extension to 40 deg flexion and 10 deg radial to 30 deg ulnar deviation; Fig. 3 uses extension and ulnar deviation positive. The body text and Tables 1-2 hold only p-values: the moment-arm values are in Figs 3 and 7 and in the supplementary appendix of curves, which could not be downloaded (the server returned a browser challenge). Nonimpaired moment arms 'fell within two standard deviations' of six earlier studies. A lead only: nothing transcribed."
+
+[horii1993]
+authors = "Horii E., An K. N., Linscheid R. L."
+title = "Excursion of prime wrist tendons"
+year = 1993
+venue = "Journal of Hand Surgery (American) 18(1):83-90"
+doi = "10.1016/0363-5023(93)90250-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8423325%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract only (Europe PMC); OpenAlex reports no open copy. Tendon excursion against joint angle for the five prime wrist motor tendons in fresh-frozen cadavers. Moment arms were 'consistent throughout a full range of flexion-extension wrist motion and radioulnar deviation'; FCU gave the largest moment contribution; forearm rotation affected only ECU, whose excursion in flexion-extension 'decreased significantly from 10 to 4 mm, with the forearm in neutral and pronated positions' and in radioulnar deviation 'increased from 14 to 17 mm with the forearm in supinated and pronated positions'. No moment-arm values in the abstract (garland2018 Fig. 2 caption gives 7 specimens)."
+
+[ramsay2009]
+authors = "Ramsay J. W., Hunter B. V., Gonzalez R. V."
+title = "Muscle moment arm and normalized moment contributions as reference data for musculoskeletal elbow and wrist joint models"
+year = 2009
+venue = "Journal of Biomechanics 42(4):463-473"
+doi = "10.1016/j.jbiomech.2008.11.035"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19185304%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Abstract only (Europe PMC); OpenAlex reports no open copy and a web search found none. A geometric MODEL (not a measurement) of the elbow and wrist giving polynomial moment-arm equations for 16 muscles in elbow flexion-extension, forearm pronation-supination, wrist flexion-extension and radial-ulnar deviation, 'verified with data from cadaver specimen studies and geometric models available in the literature'. No numbers in the abstract."

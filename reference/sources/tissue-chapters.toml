@@ -1,0 +1,115 @@
+# Sources for the first six chapters of the deformable-tissue part of the book
+# and their laboratories.
+# Format: see reference/sources/README.md.
+
+[bower-solids]
+authors = "Bower A. F."
+title = "Applied Mechanics of Solids"
+year = 2025
+venue = "Electronic text, solidmechanics.org"
+url = "https://solidmechanics.org/"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "(c) A.F. Bower (2025); the home page states that the electronic text will continue to be freely available"
+licence_class = "closed"
+notes = "Read in full, as text: sections 2.2.4 to 2.2.6, 3.2.5, 3.5, 8.1.10 to 8.1.12, the opening of 8.6 and sections 8.6.2 and 8.6.3. The figures, and the tables that the site shows as images, were not seen, and nothing else in the book was read. Section 2.2.4: the deformation gradient F carries a small line of material dx to dy = F dx, and such a line is only stretched and turned. Section 2.2.5: two deformations in turn multiply. Section 2.2.6: J = det F is the ratio of new volume to old, J > 0 for any possible deformation, J = 1 for a material that keeps its volume, and dJ/dF = J F^-T. Section 3.2.5: bulk modulus K = E/(3(1 - 2 nu)) and shear modulus mu = E/(2(1 + nu)). Section 3.5: rubber resists change of volume strongly and change of shape weakly; a hyperelastic law is a stored energy per unit reference volume W(F); the nominal stress is dW/dF (3.5.3); the invariant I1 divided by J^(2/3) does not change under a pure change of volume (3.5.1); the generalised neo-Hookean solid has energy (mu/2)(I1bar - 3) + (K/2)(J - 1)^2, with mu and K the shear and bulk moduli at small deformation and K much larger than mu (3.5.5); a neo-Hookean fit to Treloar's vulcanised rubber gives mu = 0.4 MN/m^2 (3.5.7). Sections 8.1.11 and 8.1.12: position inside an element is the sum of corner positions weighted by interpolation functions; integrals over an element are replaced by weighted sums at integration points, two per direction at +-0.5773502691 with weight 1, eight points for a linear brick. Section 8.6: an element 'locks' when its response is unphysically stiff; volumetric locking arises because the interpolation cannot keep the volume at every integration point, mesh refinement does not cure it, and the B-bar method for large strains replaces the volume ratio at each point by its average over the element."
+
+[blemker2005]
+citation = "Blemker SS, Pinsky PM, Delp SL. A 3D model of muscle reveals the causes of nonuniform strains in the biceps brachii. Journal of Biomechanics 38(4):657-665, 2005."
+doi = "10.1016/j.jbiomech.2004.04.009"
+url = "https://nmbl.stanford.edu/publications/pdf/Blemker2005.pdf"
+read = "full"
+verified = "2026-11-13"
+licence = "(c) 2004 Elsevier Ltd. All rights reserved. The PDF hosted by the authors' laboratory was read; it is not redistributed here."
+licence_class = "closed"
+notes = "Muscle as a fibre-reinforced solid whose stored energy is split into a shape-changing part and a volume-changing part (equation 1); the volume part (K/2) ln(J)^2 (equation 9) with the statement that a bulk modulus 1000 times the shear modulus gives nearly incompressible behaviour; stress along the fibres built from a normalised passive and active force-length relation scaled by a greatest isometric stress and by activation (equations 5 to 7); tendon tissue as the same solid with its own stress along the fibres (equation 8). Table 2: for muscle, greatest isometric stress 3.0e5 Pa, shear moduli 5.0e2 Pa, bulk modulus 1.0e7 Pa; for aponeurosis and fascia, shear moduli 5.0e4 Pa, bulk modulus 1.0e8 Pa. The model had about 20,000 eight-cornered elements and its strains lay within one standard deviation of strains measured in 12 subjects. The authors state that the resistance of muscle to shear along and across its fibres had not been measured and that their shear moduli were chosen 'within a physiological range'. The fibre term of this project follows the paper's construction with this project's own force curves. R12a (2026-11-17) re-read sections 2.1-2.2: about 20,000 linear hexahedra in NIKE3D, the uncoupled energy of weiss1996, bulk modulus 10 MPa."
+
+[eby2015]
+citation = "Eby SF, Cloud BA, Brandenburg JE, Giambini H, Song P, Chen S, LeBrasseur NK, An KN. Shear wave elastography of passive skeletal muscle stiffness: influences of sex and age throughout adulthood. Clinical Biomechanics 30(1):22-27, 2015."
+doi = "10.1016/j.clinbiomech.2014.11.011"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=4298479&rettype=xml"
+read = "full"
+verified = "2026-11-13"
+licence = "(c) 2014 Elsevier Ltd. All rights reserved. The author manuscript in PubMed Central (PMC4298479) was read; its file states that it is available for text mining."
+licence_class = "closed"
+notes = "The author manuscript was read in full as text; its two figures were not seen. Shear modulus of the relaxed long head of the biceps brachii measured by ultrasound shear wave elastography in 133 healthy adults aged 21 to 94, with the elbow at 90 degrees of flexion and fully extended. Table 1, ages 20 to 29 (n = 45): 5.23 kPa (SD 1.86) at 90 degrees and 16.13 kPa (SD 4.51) at full extension. The shear modulus was higher at full extension in every subject. Relaxation was judged by eye and not confirmed by electromyography. Data round 3 (2026-11-15): Table 1 recorded in full in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (133 adults, 47 M, 86 F, 21-94 y, dominant arm; G = E/3 from the system's Young's modulus): shear modulus at 90 deg by decade 5.23 (1.86), 5.44 (2.10), 5.75 (1.62), 5.78 (1.43), 6.15 (2.58), 6.15 (2.32), 6.40 (3.89), 5.06 (2.81) kPa for 20-29 to 90-99 y; at full extension 15.3-21.0 kPa; sex and age mattered only in older adults at extension (women higher); men above 30 y are 1-5 per decade."
+
+[bhave-neilson-2011]
+citation = "Bhave G, Neilson EG. Body fluid dynamics: back to the future. Journal of the American Society of Nephrology 22(12):2166-2181, 2011."
+doi = "10.1681/ASN.2011080865"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=4096826&rettype=xml"
+read = "abstract"
+verified = "2026-11-13"
+licence = "Author manuscript in PubMed Central (PMC4096826); its file states that it is available for text mining."
+licence_class = "unknown"
+notes = "Read directly: the abstract, the first two paragraphs of the section 'Compartmentalization of Body Water', and the skeletal muscle row of Table 3. The rest of the article was not read. Taken: most tissues, muscle among them, are 70 to 80 % water by weight, and the table gives skeletal muscle a water fraction of 0.76."
+
+[dourmashkin-elastic-properties]
+authors = "Dourmashkin P."
+title = "Classical Mechanics: MIT 8.01 Course Notes. Chapter 26: Elastic Properties of Materials"
+year = 2022
+venue = "MIT OpenCourseWare"
+url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter26.pdf"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "Read in full as text; the figures were not seen. Section 26.3: shear stress is the force along a surface divided by its area, shear strain is the sideways displacement divided by the height, and their ratio at small strain is the shear modulus; Table 26.2 gives 2e5 to 10e5 Pa for rubber and 7.5e10 Pa for steel. Section 26.5: the area moment of inertia of a rectangular section of width w and height h is w h^3 / 12. Section 26.7: a beam held fixed at one end and loaded by a force F at the other deflects there by F L^3 / (3 Y I), with Y Young's modulus (equation 26.5.30), and its deflection curve is equation 26.5.29."
+
+[boyd-vandenberghe-2004]
+authors = "Boyd S., Vandenberghe L."
+title = "Convex Optimization"
+year = 2004
+venue = "Cambridge University Press (seventh printing with corrections, 2009)"
+url = "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "(c) Cambridge University Press 2004; the PDF is offered by the authors on their own page"
+licence_class = "closed"
+notes = "Read in full: section 9.2 and sections 9.5.1 to 9.5.3 up to the outline of the convergence proof (pages 463 to 466 and 484 to 489). Nothing else in the book was read. Section 9.2: a descent method alternates between choosing a downhill direction and choosing a step length by a line search; the backtracking line search starts with a full step and shortens it by a fixed factor until the function has fallen by at least a set share of what the slope predicts (algorithm 9.2). Section 9.5: the Newton step minimises the second-order approximation of the function, and is also the solution of the optimality condition linearised about the present point; Newton's method with a line search (algorithm 9.5) has a first phase in which steps may be shortened and a second, 'quadratically convergent' phase in which full steps are taken and 'the number of correct digits doubles at each iteration'; six iterations of the second phase are more than enough in practice."
+
+[simo1985]
+citation = "Simo JC, Taylor RL, Pister KS. Variational and projection methods for the volume constraint in finite deformation elasto-plasticity. Computer Methods in Applied Mechanics and Engineering 51(1-3):177-208, 1985."
+doi = "10.1016/0045-7825(85)90033-7"
+url = "https://api.crossref.org/works/10.1016/0045-7825(85)90033-7"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "A lead. Bibliographic details are from the Crossref record, which has no abstract. The tissue code's documentation names this paper for the form of the mean volume ratio used at large deformation; nothing in the book is taken from it."
+
+[nagtegaal1974]
+citation = "Nagtegaal JC, Parks DM, Rice JR. On numerically accurate finite element solutions in the fully plastic range. Computer Methods in Applied Mechanics and Engineering 4(2):153-177, 1974."
+doi = "10.1016/0045-7825(74)90032-2"
+url = "https://api.crossref.org/works/10.1016/0045-7825(74)90032-2"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "A lead. Bibliographic details are from the Crossref record, which has no abstract. The tissue code's documentation names this paper as the origin of the mean dilatation method; nothing in the book is taken from it."
+
+[bonet-wood-2008]
+citation = "Bonet J, Wood RD. Nonlinear Continuum Mechanics for Finite Element Analysis, 2nd edition. Cambridge University Press, 2008. ISBN 9780521838702."
+doi = "10.1017/CBO9780511755446"
+url = "https://api.crossref.org/works/10.1017/CBO9780511755446"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "A lead. Bibliographic details and the publisher's description are from the Crossref record. The tissue code's documentation points to section 8.6.5 of this book for the mean dilatation brick; nothing in the book is taken from it."
+
+[nocedal-wright-2006]
+citation = "Nocedal J, Wright SJ. Numerical Optimization. Springer Series in Operations Research and Financial Engineering. Springer, New York, 2006. ISBN 9780387303031."
+doi = "10.1007/978-0-387-40065-5"
+url = "https://api.crossref.org/works/10.1007/978-0-387-40065-5"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "A lead. Bibliographic details are from the Crossref record, which has no abstract. The tissue code's documentation points to chapters 3 and 7 of its second edition for Newton's method with a line search and truncated conjugate gradients; nothing in the book is taken from it."
+
+[holzapfel2000]
+citation = "Holzapfel GA. Nonlinear Solid Mechanics. Wiley, 2000. ISBN 9780471823193."
+url = "https://openlibrary.org/works/OL8243839W"
+read = "registry"
+verified = "2026-11-13"
+licence_class = "unknown"
+notes = "A lead. Bibliographic details are from the Open Library record (author, title, first publication year 2000, publisher Wiley, ISBN). The tissue code's documentation points to section 6.4 of this book for the split of the stored energy into a shape-changing and a volume-changing part; nothing in the book is taken from it."

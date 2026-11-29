@@ -1,0 +1,48 @@
+# Methods of own-mesh stage 1b, the MULTIS hand bones (`tools/research/ownmesh2b/`,
+# `docs/plans/accurate-arm-baseline/reports/ownmesh-stage2b.md`). Each is named as the
+# method a part of the code follows; none was read for this code. Bibliographic records
+# checked on Crossref (2026-11-28).
+
+[besl1992icp]
+citation = "Besl PJ, McKay ND (1992). A method for registration of 3-D shapes. IEEE Transactions on Pattern Analysis and Machine Intelligence 14(2):239-256."
+doi = "10.1109/34.121791"
+url = "https://doi.org/10.1109/34.121791"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named as the method of `ownmesh2b/handlib.icp`: each template point paired with its closest target point, the best similarity found in closed form (umeyama1991), repeated. The gates (pairs further apart than a falling distance dropped) and the multi-start postures are the stage's own (constructed)."
+
+[beucher1993watershed]
+citation = "Beucher S, Meyer F (1993). The morphological approach to segmentation: the watershed transformation. In: Dougherty ER (ed.), Mathematical Morphology in Image Processing, Marcel Dekker, 433-481."
+doi = "10.1201/9781482277234-12"
+url = "https://doi.org/10.1201/9781482277234-12"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named as the method of the seeded (marker-controlled) watershed that `ownmesh2b/hand_segment.py` runs through scikit-image: regions grown from one marker per bone over the negated CT, meeting along the darkest surfaces between markers. Stage 1 (`ownmesh1/segment.py`) uses the same transform with intensity markers."
+
+[ericson2004rtcd]
+citation = "Ericson C (2004). Real-Time Collision Detection. Morgan Kaufmann / CRC Press. Section 5.1.5, closest point on a triangle to a point."
+doi = "10.1201/b14581"
+url = "https://doi.org/10.1201/b14581"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named as the method of `ownmesh2b/spacelib.closest_on_triangles` (the point's Voronoi region of the triangle, then its projection), which reads the joint spaces exactly from vertex to surface. Checked against the vertex-to-vertex rule of jr15/ct_relations.py on Andreassen's meshes (the vertex rule reproduces the committed spaces to the last digit; the surface rule reads 0.00-0.19 mm less)."
+
+[lewiner2003mc]
+citation = "Lewiner T, Lopes H, Vieira AW, Tavares G (2003). Efficient implementation of marching cubes' cases with topological guarantees. Journal of Graphics Tools 8(2):1-15."
+doi = "10.1080/10867651.2003.10487582"
+url = "https://doi.org/10.1080/10867651.2003.10487582"
+read = "registry"
+verified = "2026-11-28"
+licence = "publisher"
+licence_class = "closed"
+subject = "maths"
+notes = "Named as the marching cubes of scikit-image (method 'lewiner') that own-mesh stages 1 and 1b use for the bone meshes and for the level surfaces on which the carpal joint spaces are read."

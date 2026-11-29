@@ -1,0 +1,18 @@
+# Sources for choosing muscle activations (crates/biomech/src/control.rs).
+# Format: see reference/sources/README.md.
+#
+# The same module also cites `boyd-vandenberghe-2004` and
+# `nocedal-wright-2006` (tissue-chapters.toml), which are registered there.
+
+[hintermueller2002]
+authors = "Hintermüller M., Ito K., Kunisch K."
+title = "The primal-dual active set strategy as a semismooth Newton method"
+year = 2002
+venue = "SIAM Journal on Optimization 13(3):865-888"
+doi = "10.1137/S1052623401383558"
+url = "https://static.uni-graz.at/fileadmin/_files/_homepages/_karl_kunisch/Papers/144_KK.pdf"
+access = "partial"
+read = "full"
+verified = "2026-11-14"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record of the DOI (print date 2002; the article's own first page says 'published electronically February 12, 2003' and carries a 2003 copyright line). The article is behind the publisher's paywall and was read in a copy on the third author's university page at the address above. Read in full: sections 1 to 3 (pages 865 to 875), the finite-dimensional part. Section 4 (function spaces) and the appendix were not read. Section 2: for the quadratic problem min (1/2)(y, Ay) - (f, y) subject to y <= psi with A positive definite, the primal-dual active set algorithm guesses the active and inactive sets from the sign of lambda + c(y - psi), solves the linear system with y = psi on the active set and lambda = 0 on the inactive set, and repeats; this is the same iteration as a semismooth Newton method on the optimality system written with the max function, taking the derivative of max(0, v) to be 1 where v > 0 and 0 where v <= 0 (equations 2.1 to 2.8). Section 3: the iteration converges superlinearly from a start close enough to the solution (theorem 3.1); if the iterates converge they do so in finitely many steps, since there are finitely many choices of the sets; convergence from any start is proved when A is an M-matrix (theorem 3.2), for a class of P-matrices (theorem 3.3) and for small perturbations of an M-matrix (theorem 3.4), in each case without a line search. The problem solved in control.rs has limits on both sides and joint equations, and its matrices are not of those kinds, so the code does not rely on these theorems: it cuts a step back by a line search and accepts only a guess that is confirmed."

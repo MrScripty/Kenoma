@@ -1,0 +1,29 @@
+[package]
+name = "biomech_arm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The arm model: its definition file format and the assembly of a biomech skeleton with muscles from it."
+
+[features]
+# Evaluate the bricks of each tissue body, and solve tissue bodies that do
+# not touch side by side, on several threads (`biomech`'s feature of the
+# same name). The results are the same either way.
+parallel = ["biomech/parallel"]
+
+[dependencies]
+biomech = { path = "../biomech" }
+nalgebra.workspace = true
+serde.workspace = true
+# `float_roundtrip`: every double written is read back exactly. Without it
+# the reader's fast path can be one unit in the last place out, and a
+# recording's header does not survive being written and read (issue I34).
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+thiserror.workspace = true
+# SHA-256 of a recording file's bytes: the run identity a stress file names
+# (`tissue_recording::RunIdentity`). RustCrypto, MIT OR Apache-2.0; pure
+# Rust, builds for wasm32.
+sha2 = "0.10"
+
+[lints]
+workspace = true

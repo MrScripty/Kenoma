@@ -1,0 +1,35 @@
+# Sources for the carpus, from research round R19a (reports/r19a-carpal-kinematics.md) and carpus round 1,
+# registered in the records round of 2026-11-19. Format: see reference/sources/README.md.
+# Read depth is as the reports record it: a part of a text, a search snippet or a congress abstract's
+# summary is entered as abstract unless the whole short text was read; values read only through
+# another paper as not read. A source read by a round's research helper (a subagent) says so.
+# Citations, DOIs and titles were checked against Crossref, Europe PMC or DataCite on 2026-11-19.
+
+[brinkhorst2020]
+citation = "Brinkhorst M, Foumani M, van Rosmalen J, Selles R, Hovius S, Strackee S, Streekstra G (2021). Quantifying in vivo scaphoid, lunate, and capitate kinematics using four-dimensional computed tomography. Skeletal Radiology 50(2):351-359."
+doi = "10.1007/s00256-020-03543-4"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7736028/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19a-carpal-kinematics.md, reports/carpus-round1.md. Read depth as the reports record it: R19a: full (Tables 1-2; curves only in figures); carpus round 1 uses it (as read in R19a) for the sign of the row's extension in ulnar deviation. Details checked against Crossref on 2026-11-19. Published online 2020, in print 2021; the id keeps R19a's year."
+
+[marques2021data]
+citation = "Marqués R, Melchor J, Sánchez-Montesinos I, Roda O, Rus G, Hernández-Cortés P (2021). Proximal carpal row FEM model in FEBio. Zenodo, record 5607291."
+doi = "10.5281/zenodo.5607291"
+url = "https://zenodo.org/records/5607291"
+read = "registry"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19a-carpal-kinematics.md, reports/carpus-round1.md. Read depth as the reports record it: R19a: Zenodo record read, files not downloaded; carpus round 1: record only (stage 2 plan). Details checked against DataCite on 2026-11-19. The Zenodo record's DataCite DOI; the paper is the registered marques2021."
+
+[coburn2007]
+citation = "Coburn JC, Upal MA, Crisco JJ (2007). Coordinate systems for the carpal bones of the wrist. Journal of Biomechanics 40(1):203-209."
+doi = "10.1016/j.jbiomech.2005.11.015"
+read = "not read"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19a-carpal-kinematics.md. Read depth as the reports record it: R19a: as quoted by andreassen2026 for the radius coordinate system (not read). Details checked against Crossref on 2026-11-19."

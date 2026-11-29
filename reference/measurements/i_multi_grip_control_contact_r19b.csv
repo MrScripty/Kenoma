@@ -1,0 +1,28 @@
+quantity,group,value,unit,spread,spread_type,n,condition,locator,read_depth,note,source_id
+static grip force at 200 g,rayon,2.68,N,,,17,"17 adults (8 F, 9 M; 18-30 y, mean 22.2); precision grip lift and hold; slip by slow release","Results, Fig. 3A text",full,,hiramatsu2015
+static grip force at 200 g,sandpaper 240,1.37,N,,,17,"17 adults (8 F, 9 M; 18-30 y, mean 22.2); as above","Results, Fig. 3A text",full,,hiramatsu2015
+static friction coefficient (two digits) at 200 g,rayon,0.71,,,,17,"17 adults (8 F, 9 M; 18-30 y, mean 22.2); LF/(2 GF_slip)","Results, Fig. 3C text",full,,hiramatsu2015
+static friction coefficient (two digits) at 200 g,sandpaper 240,1.32,,,,17,"17 adults (8 F, 9 M; 18-30 y, mean 22.2); LF/(2 GF_slip)","Results, Fig. 3C text",full,,hiramatsu2015
+relative safety margin (GF - GF_slip)/GF,"both surfaces, loads >= 100 g",0.40-0.50,fraction of grip force,,,17,"17 adults (8 F, 9 M; 18-30 y, mean 22.2)","Results, Fig. 3D text",full,,hiramatsu2015
+grip-load lag (cross-correlation; + = grip leads),"upward vertical move, 400 g",-12,ms,,,19,"19 participants (R19b: 15 M), 24.2 +/- 5.1 y","Results, Fig. 4",full,,toma2020
+grip-load lag (cross-correlation; + = grip leads),"downward vertical move, 400 g",17,ms,,,19,as above,"Results, Fig. 4",full,,toma2020
+mean grip force at mean load force 2.3 N,0.235 kg oscillated 30 cm at 1 Hz,2,N,,,6,"6 participants (5 F), 25.3 y",Results text (example of Fig. 2B),full,,white2015
+mean grip force at mean load force 5.7 N,0.583 kg oscillated 30 cm at 1 Hz,8.5,N,,,6,as above,Results text (example of Fig. 2B),full,,white2015
+slip-triggered grip response latency,precision grip,74,ms,9,SD,not in the abstract,microneurography and grip force,Abstract,abstract,cited fact: from the abstract,johansson1987
+"static friction coefficient, dry, thumb-index pulp pinch",seven materials (sandpaper 320 to paper),0.27-0.66,,,,7,"4 M, 3 F, 23-41 y; pinch 9-55 N; slip onset",Results (R19b section 3.1),full,summarised: the range over the seven materials (the per-material table is not copied),buchholz1988
+"static friction coefficient, moist, thumb-index pulp pinch",seven materials,0.42-0.66,,,,7,as above; moist = dipped and shaken,Results (R19b section 3.1),full,summarised: the range over the seven materials,buchholz1988
+"static friction coefficient, dry, thumb-index pulp pinch",polished aluminium,0.33,,0.09,SD,7,as above,Results (R19b section 3.1),full,cited fact: the metal value behind the model's composite 0.45,buchholz1988
+"static friction coefficient, bare palm (tilt)",aluminium,0.8,,0.06,SE,8,"4 M, 4 F, 26 +/- 5 y; 30 N object",Results (R19b section 3.1),full,cited fact,seo2010
+"static friction coefficient, bare palm (tilt)",rubber,1.1,,0.06,SE,8,as above,Results (R19b section 3.1),full,cited fact,seo2010
+"static friction coefficient, middle-finger pad, slip onset","flat aluminium, 1-20 N",0.4-0.6,,,,10 or 12 (the paper differs between sections),washed hands; falls with normal force,Results (R19b section 3.1),full,"summarised: range over 1, 10 and 20 N",seo2009b
+"static friction coefficient, middle-finger pad, slip onset","rubber hoses, 1-20 N",0.6-1.4,,,,10 or 12,as above,Results (R19b section 3.1),full,"summarised: range over 1, 10 and 20 N",seo2009b
+"sliding friction coefficient, finger","metals and rigid plastics (steel, aluminium, brass, HDPE, PP, PVC, acetal, nylon)",0.16-0.34,,,,1,1 subject; 2-20 N; moisture held at 45-65 a.u.,Chapter 4 (R19b section 3.1),abstract,summarised: range over the materials; a 32-volunteer subset showed no age or sex effect,tomlinson2009
+"sliding friction coefficient, fingertip at 6 mm/s","fabrics (silk, polyester, cotton, rayon) at 4-12 N",0.33-0.45,,,,12,"6 M, 6 F",Table (R19b section 3.1),full,summarised: range over four fabrics,savescu2008
+"hand-handle contact stiffness, palm side","cylinder handle, 30 N grip + 50 N push",35.9-37.7,N/mm,,,not recorded,vibration-identified linear model,Tables (R19b section 4),full,summarised: range over the model's fits,dong2013
+"hand-handle contact stiffness, finger side","cylinder handle, 30 N grip + 50 N push",100-114,N/mm,,,not recorded,as above,Tables (R19b section 4),full,summarised: range; palm and fingers in series give 27.4 N/mm (computed in R19b),dong2013
+hand-handle contact damping,"cylinder handle, 30 N grip + 50 N push",56-74,N s/m,,,not recorded,as above,Tables (R19b section 4),full,summarised: range,dong2013
+"hand-handle contact area, 48 mm handle",grip 15-75 N,84-104,cm^2,,,10,10 men (glove size 9),Results (R19b section 4),full,summarised: range over grip 15 to 75 N; 58-70 cm^2 at no grip,welcome2004
+"peak hand-handle contact pressure, 48 mm handle, grip only",grip 15-75 N,46-128,kPa,,,10,same 10 men; always over the thenar eminence,Results (R19b section 4),full,summarised: range of the means over grip 15 to 75 N,aldien2005
+"index pulp force-displacement exponent m, F = (b/m)(exp(m x) - 1)",voluntary tapping,2.46-2.89,1/mm,,,8,"4 M, 4 F, 27-38 y",Results (R19b section 4),full,summarised: range of the fits; subjects 1.8-3.4; about 81 % of the energy dissipated,jindrich2003
+index pulp coefficient b,voluntary tapping,0.20-0.25,N/mm,,,8,as above,Results (R19b section 4),full,summarised: range of the fits,jindrich2003
+"palm stiffness over the trapezium, 3 mm flat indenter, 0.2 Hz",small strain; large strain,0.16-0.26; 0.43-0.58,N/mm,,,15,"8 M, 7 F, 26.5 y; no sex effect",Results,full,CC BY 4.0; at 20 Hz 0.32-0.66 and 1.04-1.25 N/mm,spartacus2021

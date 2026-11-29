@@ -1,0 +1,33 @@
+[package]
+name = "biomech"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Musculoskeletal mechanics: rigid skeleton dynamics, muscle, tendon, ligament, joint and tissue models. No I/O, windowing or browser dependencies."
+
+[features]
+# Use several threads: to build signed-distance grids, to evaluate the
+# bricks of a body, and to bring bodies that do not touch to equilibrium
+# side by side. Off by default so the crate
+# stays free of threads for WebAssembly; the results are identical either
+# way. The sparse factorisation itself stays on one thread: `faer`'s
+# threaded factorisation was measured to be many times slower on these
+# matrices (see `tests/tissue_cost.rs`), so its `rayon` feature is not
+# enabled.
+parallel = ["dep:rayon"]
+
+[dependencies]
+nalgebra.workspace = true
+rayon = { version = "1.10", optional = true }
+thiserror.workspace = true
+
+# Sparse direct solver for tissue equilibrium. Native builds only: the book's
+# WebAssembly labs solve small problems with the built-in iterative solver.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

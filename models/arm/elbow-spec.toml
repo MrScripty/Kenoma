@@ -1,0 +1,406 @@
+# The real elbow: everything that is not measured from the atlas surfaces.
+#
+# `cargo run -p arm_builder` combines this file with the anatomy atlas in
+# models/atlas/bodyparts3d and the arm definition, and writes elbow.json and
+# elbow-report.md beside it. Every `source` is an id in the registry
+# reference/sources/. A value chosen for this model rather than taken from a
+# source says so in its note.
+
+name = "Real elbow built on BodyParts3D release 4.0"
+
+# Atlas surfaces of the three bones and the bodies of the arm they belong to.
+[bones]
+humerus = { file = "FJ3368", body = "humerus" }
+ulna = { file = "FJ3391", body = "ulna" }
+radius = { file = "FJ3349", body = "radius" }
+
+# ---------------------------------------------------------------------------
+# Which surface points each joint surface is fitted to.
+#
+# Positions are measured in a frame at the elbow centre of the arm
+# definition: along the hinge axis (lateral positive), and as an angle about
+# it from straight ahead (anterior) towards the shoulder (proximal).
+
+[fit]
+note = "Chosen. The windows pick the articular part of the lower end of the humerus and leave out the fossae above it; the trim discards points further from a first fit than the stated distance before the final fit. They were set by looking at where the surface points lie, and the fit errors are reported for what they select."
+# The trochlea: surface points of the humerus between these positions along
+# the hinge axis, closer to it than the stated distance, and outside the
+# sector where the coronoid and olecranon fossae lie.
+trochlea_along_mm = [-24.5, 3.0]
+trochlea_within_mm = 16.0
+fossa_sector_deg = [40.0, 140.0]
+# The capitellum: surface points in a shell about the atlas's landmark
+# centre, lateral of the trochlea, on the front and underside.
+capitellum_along_mm = [6.0, 24.0]
+capitellum_shell_mm = [8.5, 13.0]
+capitellum_sector_deg = [-150.0, 70.0]
+# Points further than this from the first fit are left out of the final fit.
+trim_mm = 1.0
+# Degree of the polynomial that gives the trochlea's radius along the axis.
+profile_degree = 6
+# Beyond the crests the profile continues by a curvature ramp of this length
+# (joint round 5): see profile_ramp_note.
+profile_ramp_mm = 2.0
+profile_ramp_note = "Constructed continuation (joint round 5; R18h section 2.4; owner's approval of 2026-11-18). No paper measures the trochlea's surface beyond the crests of the medial flange and the lateral ridge (R18h section 2.3). Beyond each end of the fitted range the profile's second derivative falls linearly to zero over this length, and the profile then runs straight on, so radius, slope and second derivative are continuous (before: a straight line, whose second derivative jumps to zero at the crest; that step in the contact force stalled P20's balance search at 139 degrees). R18h derives 1-2 mm. 2 mm is taken because it follows the atlas bone best: laterally the surface then curves down into the capitulotrochlear groove (bone radius 9.41 / 9.09 mm at 1 / 2 mm past the end, against the atlas's medians of 9.5 / 8.7 mm; 9.44 / 9.36 mm with the straight line), and medially the flange stays within 0.1 mm of the atlas's 12.6 mm median for 3 mm, where the atlas rolls off (R18h section 2.2; computed in joint-round5-seating.md). Laterally cartilage runs on over the groove into the capitellum (misir2021, miyamura2019); medially the cartilage's edge is unmeasured."
+# The joint surface runs from the crest of the medial flange to the crest of
+# the lateral ridge; points this far beyond the crests still take part in
+# fitting the profile.
+crest_margin_mm = 1.5
+# The trochlear notch: surface points of the ulna within this distance of the
+# fitted trochlea whose outward normal points towards the axis by at least
+# the stated cosine.
+notch_reach_mm = 6.5
+notch_facing = 0.3
+# The radial head: the part of the radius within this distance of its
+# proximal end along the forearm's axis.
+head_band_mm = 9.0
+
+# ---------------------------------------------------------------------------
+# Cartilage and contact.
+
+[contact]
+# Gap between the two cartilage surfaces of each pair in the atlas pose, as a
+# multiple of the root-mean-square misfit of the pair's humeral surface.
+clearance_in_fit_errors = 1.0
+clearance_note = "Chosen. The atlas does not show cartilage, and the space it leaves between the bones (reported in elbow-report.md) is wider than published cartilage and uneven, so it cannot supply the fit of the joint. The surfaces of the ulna and of the radial head are therefore built as mates of the humeral surfaces in the atlas pose, set off from them by the misfit with which each humeral surface is known. No measurement of the play of the unloaded joint was read. Exact mates (no gap) were tried first and made the joint about three times stiffer against a valgus moment than measured; the present value was chosen after seeing that, so the agreement of the intact valgus laxity with measurement is not an independent test. tests/real_elbow.rs prints the laxity for gaps from 0 to 0.5 mm."
+# Number of patch points: along and around the notch; rings and points per
+# ring on the dish of the radial head. Chosen.
+notch_grid = [16, 40]
+dish_grid = [6, 20]
+large_strain = true
+large_strain_note = "Joint round 6 (the owner's approval of 2026-11-18, item 1): the atlas elbow takes the large-strain law of the elastic foundation that joint round 5 adopted for the seated elbow ([seated] large_strain). Cartilage cannot be compressed through its own thickness, because bone lies under it; p = -S ln(1 - d/h) (bei2004, equation 2, read in full; the form rahman2018mcl uses for the elbow) rises without bound as the depth d approaches the thickness h and equals the linear law at small depth (under 10 % apart below 18 % of the thickness). Until joint round 6 the atlas elbow kept the linear law, p = S d / h. The chapter numbers it moves are listed in book-pass-numbers.md (joint round 6)."
+
+[contact.material]
+source = "kahmann2023"
+youngs_modulus_mpa = 6.0
+poisson_ratio = 0.4
+note = "Modelling round M-B (2026-11-16; register finding cartilage-two-moduli): one short-time cartilage material in the foundation and in the solid layers (cartilage-spec.toml). Kahmann et al. 2023 (read in full, author manuscript) built subject-specific finite-element models of eight cadaveric elbows (4 donors, 78 y) loaded axially to 1000 N, with the cartilage linear elastic, Poisson's ratio fixed at 0.4 and Young's modulus tuned over 4 to 16 MPa to the measured joint stiffness: 6 MPa fitted best. It is a joint-level fit of the response over seconds, the loading time of the validation tests, nearer the knee's instantaneous moduli (4.4-27 MPa at 20 ms, shepherd1997, abstract) than its equilibrium ones (0.22-0.78 MPa; loy2018's glenohumeral equilibrium aggregate modulus 0.32 +/- 0.12 MPa is recorded as the drained value of upper-limb cartilage). Poisson's ratio is taken with the modulus, 0.4, because the 6 MPa was fitted with it: the foundation's pressure per depth, (1 - nu) E / ((1 + nu)(1 - 2 nu)) over the combined thickness, is then the layers' confined modulus, 12.86 MPa, over it (our arithmetic). Until round M-B the foundation used 0.7 MPa and 0.495, the values of Rahman, Cil and Stylianou 2018 (registry id rahman2018mcl, read in full; from Athanasiou et al. 1991 and Willing et al. 2013, not read), a confined modulus of 23.6 MPa; the proposal's 6 MPa with 0.495 would be 203 MPa, sixteen times the layers' (our arithmetic). The pressure law is equation 3 of rahman2018mcl, which is equation 1 of Bei and Fregly 2004 (registry id bei2004, read in full)."
+
+[contact.damping]
+source = "rahman2018mcl"
+n_s_per_mm = 2.0
+element_mm2 = 25.0
+full_depth_mm = 0.1
+note = "Contact damping of the same model: 2 N·s/mm for each 5 mm × 5 mm element, fully engaged at 0.1 mm of penetration. Here it is a viscous pressure, the damping divided by the element's area, engaged in proportion to depth up to that depth."
+
+[contact.thickness]
+source = "miyamura2019"
+trochlea_mm = 0.96
+notch_mm = [1.04, 0.78]
+capitellum_mm = 1.08
+dish_mm = [0.73, 0.73, 0.77, 0.86]
+note = "Mean cartilage thickness measured by laser scanning in 20 elderly embalmed elbows (Results, paragraphs 1 to 3; read in full). Notch: mean of the coronoid and olecranon parts. Dish of the radial head: mean of the four measurements from its deepest point to three quarters of the way to the rim. The layers of a pair are added to give the thickness of the elastic foundation; the humeral layers are also added to the fitted bone radii to give the cartilage surfaces."
+
+# ---------------------------------------------------------------------------
+# The five freedoms the hinge did not have.
+
+[joints]
+slide_mm = 5.0
+turn_deg = 20.0
+note = "Chosen. Bounds that a held elbow does not approach; they are recorded for display and are not enforced."
+
+# ---------------------------------------------------------------------------
+# Where the ligaments attach: published measurements that the builder maps
+# onto the atlas bones.
+
+[attachments.anterior_bundle_origin]
+source = "camp2018"
+from_epicondyle_mm = 11.7
+within_mm = 1.4
+note = "The centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
+
+[attachments.anterior_bundle_origin_check]
+source = "labott2018"
+distal_mm = 8.5
+lateral_mm = 7.8
+note = "A second study puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle: read in the review of Labott et al. 2018 ('Origin' paragraph; read in full), which attributes it to Frangiamore et al. 2018 (registry id frangiamore2018; its abstract, which prints the same two numbers, was read). Not used to place anything: the builder reports the placed origin's offsets beside these."
+
+[attachments.anterior_bundle_origin_area]
+source = "camp2018"
+area_mm2 = 32.3
+note = "Area of the humeral origin of the anterior bundle (Table 1; read in full). The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
+
+[attachments.anterior_bundle_lengths]
+source = "camp2018"
+flexion_deg = [0.0, 30.0, 60.0, 90.0]
+length_mm = [20.3, 21.3, 22.3, 22.6]
+note = "Distance from the centre of the origin to the apex of the sublime tubercle at four angles of flexion (Table 3; read in full; 10 elbows). The tubercle is taken as the most medial point of the upper end of the atlas ulna. The distances are those of the forearm turning about the fitted axis of the joint surfaces."
+
+[attachments.posterior_bundle_origin]
+source = "camp2018"
+from_anterior_bundle_mm = 5.4
+within_mm = 0.9
+note = "The humeral footprint of the posterior bundle is centred 5.4 mm (SD 0.9) from the centre of the anterior bundle's origin (Results, paragraph 2; read in full), on the posterior surface of the medial epicondyle (Fuss 1991, registry id fuss1991, abstract only). The builder takes the surface of the humerus within one standard deviation of that distance from the anterior bundle's origin, behind it."
+
+[attachments.posterior_bundle_lengths]
+source = "camp2018"
+flexion_deg = [0.0, 30.0, 60.0, 90.0]
+length_mm = [16.4, 15.5, 15.0, 16.0]
+note = "Distance between the centres of the posterior bundle's two footprints (Table 3; read in full). No description of where the bundle inserts on the ulna was read (the source shows it in figures only), so the builder chooses the origin, within the surface just described, and the insertion, on the medial surface of the upper end of the ulna, together, as the pair whose distances at these four angles are closest to the measured ones."
+
+[attachments.lateral_origin]
+source = "morrey1985"
+note = "The lateral collateral ligament arises where the flexion axis leaves the lateral side of the humerus (abstract only; Moritomo et al. 2007, registry id moritomo2007, abstract only, put the point of least length change 2 mm proximal to the centre of the capitellum). The builder takes the point where the fitted axis of the joint surfaces leaves the bone, for both lateral bundles. Only abstracts were read for the lateral side, so these placements are provisional."
+
+[attachments.lateral_ulnar_insertion]
+source = "camp2019"
+distal_of_crest_mm = 3.3
+crest_window_mm = [18.0, 45.0]
+note = "The lateral ulnar collateral ligament inserts 3.3 mm distal to the apex of the supinator crest (abstract only). The crest's apex is taken as the most lateral point of the ulna between the stated distances from the elbow centre along the ulna (chosen window, distal to the radial notch). Provisional."
+
+[attachments.radial_insertion]
+source = "hackl2016"
+note = "The radial collateral ligament blends into the annular ligament (abstract only). The builder attaches it to the point of the annular ligament on the lateral side of the radial head, at the head's fitted radius from the forearm's axis; the annular ligament is fixed to the ulna, so the point moves with the ulna. Provisional."
+
+# ---------------------------------------------------------------------------
+# Ligament bundles.
+#
+# `place` names the builder's placement rule. Stiffness is that of a spring
+# along the bundle. `taut_arc_deg` is the arc of flexion in which the bundle
+# is reported taut: its zero-load length is its shortest length within that
+# arc, with the forearm turning about the fitted axis of the joint surfaces,
+# so that it is just taut there. `slack_arc_deg` is the arc in which the
+# bundle is reported slack: its zero-load length is its longest length
+# within that arc, so that it is nowhere taut there. A bundle with neither
+# is just taut in the atlas pose.
+
+[ligament_law]
+source = "rahman2018mcl"
+toe_strain = 0.03
+damping_n_s_per_mm = 0.5
+note = "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+
+[failure_strain]
+source = "looney2026"
+medial = 0.087
+note = "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+
+[[ligaments]]
+name = "mcl_anterior_bundle_anterior_band"
+place = "anterior_band"
+stiffness_n_per_mm = 36.15
+taut_arc_deg = [0.0, 50.0]
+medial = true
+[ligaments.stiffness]
+source = "terzini2017"
+note = "Table I (read in full): 36.15 N/mm for each of the two bands of the anterior bundle; together 72.3 N/mm, the value of Miguel-Andres et al. 2017 (registry id miguel2017, read in full). Both models give Regan et al. 1991 (registry id regan1991, abstract only) as the origin of their values; a review prints Regan's stiffness of the anterior bundle as 1528 N and another its length as 21.1 mm (registry ids vantrigt2021, labott2018), and 72.3 N/mm times 21.1 mm is 1526 N (our arithmetic). The value is therefore second-hand."
+[ligaments.slack]
+source = "terzini2017"
+note = "Table I (read in full) gives the band as active from 0 to 50 degrees of flexion in neutral loading, as targets taken from Regan et al. 1991 (abstract only)."
+
+[[ligaments]]
+name = "mcl_anterior_bundle_posterior_band"
+place = "posterior_band"
+stiffness_n_per_mm = 36.15
+taut_arc_deg = [85.0, 140.0]
+medial = true
+[ligaments.stiffness]
+source = "terzini2017"
+note = "As the anterior band."
+[ligaments.slack]
+source = "terzini2017"
+note = "Table I: active from 85 to 140 degrees in neutral loading."
+
+[[ligaments]]
+name = "mcl_posterior_bundle"
+place = "posterior_bundle"
+stiffness_n_per_mm = 52.2
+slack_arc_deg = [0.0, 80.0]
+medial = true
+[ligaments.stiffness]
+source = "miguel2017"
+note = "Methods, material properties (read in full): 52.2 N/mm for the posterior part of the medial ligament; Terzini et al. 2017 give two bands of 26 N/mm. Second-hand, as for the anterior bundle."
+[ligaments.slack]
+source = "terzini2017"
+note = "Table I: the anterior band of the posterior bundle is active from 80 to 140 degrees in neutral loading (its posterior band from 100), so the bundle, modelled as one band, is taken as slack from 0 to 80 degrees; Regan et al. 1991 (abstract only) report it taut only when the elbow is flexed."
+
+[[ligaments]]
+name = "lcl_radial"
+place = "radial"
+stiffness_n_per_mm = 15.5
+medial = false
+[ligaments.stiffness]
+source = "miguel2017"
+note = "Methods, material properties (read in full): 15.5 N/mm. Terzini et al. 2017 give two bands of 23.25 N/mm, three times as much in total; the two models cite the same origin and disagree, and the lower value is used. Modelling round M-B (2026-11-16; register finding lateral-fibre-factor) gave the ligament bodies the higher value (ligament-spec.toml) and kept this one: with 46.5 N/mm here the line elbow rests in a pose that moves the long head of triceps 2.05 mm from the hinged arm's moment arm at 20 degrees (tests/real_elbow.rs allows 2 mm) and the step-to-step axis of the joint wanders 5.75 degrees (Bottlang 2000 allows 5.7), so the two elbow models give this ligament different stiffnesses until the joint is seated (issue I16)."
+[ligaments.slack]
+source = "morrey1985"
+note = "Chosen: just taut in the atlas pose. The ligament's length does not change with flexion (abstract only), so no flexion angle marks where it goes slack, and no measurement of its strain in place was read."
+
+[[ligaments]]
+name = "lcl_lateral_ulnar"
+place = "lateral_ulnar"
+stiffness_n_per_mm = 57.0
+medial = false
+[ligaments.stiffness]
+source = "miguel2017"
+note = "Methods, material properties (read in full): 57.0 N/mm; the same in Terzini et al. 2017."
+[ligaments.slack]
+source = "morrey1985"
+note = "Chosen: just taut in the atlas pose. With its origin on the flexion axis the bundle keeps its length through flexion in this model; the published tightening in flexion (abstracts only, no magnitudes) is not reproduced."
+
+# ---------------------------------------------------------------------------
+# The seated elbow (issue I16), written to elbow-seated.json beside
+# elbow.json. elbow.json, the atlas pose, is not changed by this section.
+
+[seated]
+note = "Derived (joint round, 2026-11-17; issue I16, the owner's ruling of 2026-11-16: 'The joint surfaces should match real anatomy, not try to fit fictional spacing made by illustrators'). The atlas ulna is tilted on the trochlea (R14m section 1.3): it is moved rigidly, with the radius and hand on it, so that the surface points of its notch lie most nearly at one distance from the fitted trochlear bone (its own axis on the trochlea's, the move R14m and elbow-report.md measure); the notch's surface is laid at the published cartilage (miyamura2019, read in full) plus the joint's clearance from the trochlea. The radius is then slid along the forearm's axis until its rebuilt dish meets the capitellum's cartilage at the same clearance as in elbow.json. Ligament attachments, joint surfaces and the forearm's axes are found by the rules above in that pose. The bones' meshes are not moved; only the definition is."
+notch_note = "The notch's surface is laid as the trochlea's mate at the clearance, and the measured incongruity ([seated.incongruity], joint round 3; eckstein1993 and eckstein1994, read in full) is added to it unless ElbowOptions::congruent_notch is set. The atlas mesh, with vertices about 2 mm apart and 0.5 mm of noise, cannot show the incongruity (R14m section 1.3). The atlas notch, seated, lies 1.0 to 1.7 mm deeper than trochlea and cartilage, uniformly; that depth cannot be closed by a rigid move and is not used."
+large_strain = true
+large_strain_note = "Joint round 5 (R18h section 3.4, the owner's approval of 2026-11-18 to retarget the valgus give-way at the joint's seating). With the linear (small-strain) foundation, the seated elbow's notch gave way in Solitro's rig by sinking its olecranon tip 1.4 mm (73 % of the 1.87 mm of combined cartilage) into the trochlea at 4.5 N m and then 2.6 mm, through the cartilage into the bone, before the ulna slid off medially (joint-round5-seating.md section 2). Cartilage cannot be compressed through its own thickness: bone stops it. The large-strain law of the elastic foundation, p = -S ln(1 - d/h) (bei2004, equation 2, read in full; the form rahman2018mcl uses for the elbow), rises without bound as the depth d approaches the thickness h, as the tissue does, and equals the linear law at small depth (the two differ by under 10 % below 18 % of the thickness). It is used for both joints of the seated elbow, and since joint round 6 for the atlas elbow too ([contact] large_strain; the owner's approval of 2026-11-18)."
+
+[seated.dish]
+source = "griswold2023"
+radius_mm = 12.3
+note = "Radius of curvature of the radial head's articular dish, median 12.3 mm (IQR 1.6) by MRI in 83 elbows (read in full); the capitellum's is 11.9 mm in the same study. The atlas dish fits a sphere of about 19 mm (R14m section 1.3, computed there): too flat. The dish is rebuilt as a sphere of the measured radius under the atlas head's top (R14m recommendation 2). The sphere is the dish's cartilage surface, its middle the dish's cartilage (miyamura2019) above the dish's deepest point."
+depth_mm = 2.0
+depth_note = "Depth (joint round 3, owner's approval of 2026-11-17): 2.03 +/- 0.20 mm (1.71-2.38) at the cartilage, measured from the line joining the medial and lateral rims, by CT arthrography of 8 elbows of 7 formalin cadavers (luenam2021, read in full; R15 section 1.2), rounded to 2.0 mm as R15 recommends. Other series agree: 1.92 +/- 0.32 (swieszkowski2001, abstract), 1.85 +/- 0.38 (ampadiotaki2026, abstract), 1.9 +/- 0.4 (kadel2020, full, dry bone). With the 12.3 mm sphere the rim is 6.77 mm from the dish's axis, a half-angle of 33.4 degrees. The joint round's dish was as deep as the atlas dish from the head's highest point (2.84 mm), which overstates a tilted dish's depth (R15)."
+fit_rotation_deg = 0.0
+fit_rotation_note = "Derived seating rule (joint round 3; R15 section 2, owner's approval of 2026-11-17): the dish's own axis is put through the capitellum's centre with the forearm in neutral rotation (forearm_pronation 0, thumb-up), not in the atlas's supination (-77.4 degrees). In vivo the radiocapitellar joint is most congruent in pronation and the head lies 2.4 mm (IQR 1.5-3.2) dorsal of the capitellum's centre in extension and supination against 0.7 mm (0.3-1.4) in pronation (geyer2025, read in full, 40 elbows, unloaded MRI); neutral is R15's recommendation between the two. The tilt this gives on the forearm's axis is a fit to the bones, not a measured angle: a dish of the measured curvature (12.3 mm) on a capitellum of 11.83 mm with its cartilage and clearance bears on its rim when its axis is 2 degrees off (R15 section 2), and published angles scatter by more than that."
+published_neck_deg = [5.1, 2.2]
+published_head_on_neck_deg = [4.2, 9.8]
+neck_window_mm = [14.0, 22.0]
+orientation_note = "Printed beside the derived tilt, not used: the radial neck's axis lies 5.1 +/- 2.2 degrees from the forearm's rotation axis (velasquezgarcia2026, abstract, 20 forearms, CT); the head tilts 4.2-9.8 degrees on its neck (kadel2020 and luenam2021 rim-line proxies, computed in R15; swieszkowski2001's 9.5 and 2.5 degrees combined, abstract). The neck's axis is fitted here to circles through the radius's surface points in 1 mm slabs from 14 to 22 mm below its proximal tip (R15's window; chosen)."
+
+[seated.incongruity]
+source = ""
+sector_middles_deg = [55.0, 150.0]
+sector_half_widths_deg = [25.0, 20.0]
+sector_edge_gap_mm = 0.3
+depth_gap_mm = 1.0
+edge_factor = 1.45
+note = "Measured magnitudes, constructed shape (joint round 3; R15 section 4.2; owner's approval of 2026-11-17: on by default for the seated elbow). The notch is deeper than the trochlea: at 10 N and 90 degrees the joint space of 8 formalin-fixed specimens with divided cartilage is under 0.3 mm at the front and back of the notch, about 1.0 mm in the centre of its depth, 2.3 mm at its medial and 2.6 mm at its lateral edge (eckstein1993, read in full; 15 specimens, 60-93 y, polyether casts); at 80 N the contacts lie at 30-80 and 130-170 degrees of the arc from the coronoid tip (0) to the olecranon tip (180) and merge at 640 N (eckstein1993) to 1280 N (eckstein1994, read in full, 16 elbows: about 10 % of the notch in contact at 10 N, 64-73 % at 1280 N). The gap g = min(0.3 ((t - 55)/25)^2, 0.3 ((t - 150)/20)^2, 1.0) mm x (1 + 1.45 u^2), t the arc in degrees and u across the notch from -1 to 1, is zero at the middles of the 80 N sectors, 0.3 mm at their edges, capped at the centre's 1.0 mm, and 2.45 mm (the mean of 2.3 and 2.6) at the edges. It is added to the clearance of the notch's surface. The specimens were old and fixed; Eckstein argues fixation and youth would make the true incongruity larger. The arc is mapped linearly onto the model's notch from its coronoid end to its olecranon end."
+tip_cap_mm = 0.3
+tip_cap_note = "Measured cap (joint round 5; R18h section 3.3; owner's approval of 2026-11-18). eckstein1993 (read in full) found the joint space under 0.3 mm everywhere at the front and back of the notch at 10 N. The quadratic sectors above keep growing past their outer edges (30 and 170 degrees) towards the tips, to 1.0 mm at the coronoid tip and 0.68 mm at the olecranon tip at mid-width and 2.45 mm at the corners (R18h, computed there). Beyond each sector's middle, towards its tip, the gap is therefore held at or below 0.3 mm, edges included; the gap is zero at the middles, so the cap joins the rest of the notch without a step. Between the middles the shape is unchanged."
+
+[seated.outline]
+# The cartilage past the bony tips, olecranon then coronoid (degrees about
+# the trochlear axis).
+tip_cartilage_deg = [6.0, 9.0]
+tip_source = "giannicola2015"
+tip_note = "Measured, abstract only (joint round 7; the owner's approval of 2026-11-19 to model the notch as its cartilage outline). On MRI of 39 healthy elbows (78 elbows in all, 28 y) the cartilage runs on past the bone by a median 6 degrees (range 2-12) at the olecranon tip and 9 degrees (2-16) at the coronoid tip, the angle taken at the trochlear centre; the articular arc is 198 degrees (167-222) against 182 degrees (153-204) bone to bone (giannicola2015, abstract). Joint round 7 measured the open MULTIS MRI (multis-simtk; tools/research/jr7) and could not resolve the caps: its slices are 3 mm apart along the arm, about 16 degrees of the notch's arc at the olecranon tip, which runs through the slices. The same images give the combined cartilage at the olecranon part of the notch, 1.5 mm (1.1-1.8; three donors), against miyamura2019's 1.60 mm (0.78 + 0.82), which the model uses. The bony notch of the seated atlas ulna spans 191 degrees, inside every measured bony range (joint round 6), and the patch is lengthened by these caps at its two ends; the incongruity (eckstein1993, eckstein1994: casts of the cartilage) is mapped over the lengthened arc and the articular outline widened by the caps."
+reach_mm = 2.0
+note = "Derived (joint round 4; R17 section 4). eckstein1994 (read in full) divided the contact area by 'the entire area of the potential articular surface' of the trochlear notch, traced on foil: the notch's outline. The model's notch patch is a rectangle in axial position and angle that may include corners off the real notch. A cell of the patch counts as articular when it lies, round the arc, inside the span of the seated ulna's notch surface points (those within notch_reach_mm of the trochlea that face it, as the fit selects them) that lie within reach_mm of its row along the axis, the span widened by reach_mm at each end. 2.0 mm is about the atlas mesh's vertex spacing (R14m section 1.3; chosen); per row, so that the sparse points (66) leave no holes inside the outline. Used only as the denominator of Eckstein's contact fraction in the tests."
+
+[seated.lateral]
+# The notch's lateral extent from the groove, in groove radii of the notch's
+# bone, in MULTIS donors 005, 006 and 007 (joint round 7).
+notch_lateral_in_r0 = [1.03, 1.15, 1.35]
+# Off by default (the owner's ruling of 2026-11-19): widened, the notch
+# moved no test into its band, cost T6 a pass and turned T3 over the outline
+# from pass to fail (reports/joint-round8.md section 7), and its surface
+# beyond the atlas ulna (0.6-0.9 r0) is constructed. The widened form is
+# written beside the fitted one (`widened`; tests: ELBOW_VARIANT=widened).
+# The flank and the cartilage map stay on.
+widen_notch = false
+notch_source = "multis-simtk"
+notch_note = "Measured (joint round 7, computed there: tools/research/jr7/ct_notch_map.py and notch_shape.py; joint round 8, the owner's approval of 2026-11-19 to widen the notch laterally to its measured extent). On the CT of three MULTIS in vitro arms (CC BY 4.0; schimmoeller2020) the bony notch, sections whose arc is at least 90 degrees about the fitted trochlear axis, reaches 1.03, 1.15 and 1.35 times the groove's bony radius r0 lateral of the groove (9.5, 11.5 and 10.5 mm); medially 1.25, 1.15 and 1.10 r0, which the model's notch already matches (1.28 r0). The model's notch stopped at the atlas trochlea's fitted lateral crest, 0.67 r0. The patch is widened to the donors' mean, 1.18 r0 of the model's groove (r0 = the trochlea's bony groove radius plus its cartilage, the clearance and the notch's mean cartilage, as joint round 7 measured the model). On the humerus's own scale the donors' notches reach 1.21, 1.21 and 1.33 times the humerus's groove radius (tools/research/jr8/humerus_profile.py), the same within the spread."
+# How the MULTIS notch narrows lateral of the groove: at x groove radii
+# lateral of it, each bony tip's retreat towards the notch's middle (degrees;
+# mean of the donors that reach that far: 3 to x = 0.9, 2 at 1.0, 1 beyond).
+outline_x_in_r0 = [0.7, 0.8, 0.9, 1.0, 1.1, 1.2]
+coronoid_retreat_deg = [31.0, 37.3, 41.7, 44.3, 42.1, 43.6]
+olecranon_retreat_deg = [3.0, 7.0, 13.0, 20.2, 30.9, 37.7]
+outline_note = "Measured (joint round 8, tools/research/jr8/notch_outline.py, from joint round 7's sections of the MULTIS CT). Lateral of the groove the real notch narrows: its coronoid tip retreats towards the middle by 31 degrees at 0.7 groove radii, 42 at 0.9 and about 44 at 1.0-1.2; its olecranon tip by 3, 13 and 20-38 degrees (mean of donors 005-007, 3 donors to 0.9 r0, 2 at 1.0, 1 beyond). The atlas ulna narrows likewise and ends at about 0.6-0.9 r0 (tools/research/jr8/atlas_ulna_width.py: its surface facing the trochlea spans 195 degrees at the groove, 135 at 0.6 r0, 45 at 0.9 r0). Where the notch's patch was widened past the fitted trochlea, its cells beyond the retreated tips (taken from the patch's ends, which include the cartilage past the bony tips) carry no area, and the cells inside are counted in the articular outline; the fitted part keeps its rectangle and its outline from the atlas ulna (joint round 4)."
+# The flank is fitted this far beyond the widened notch's edge.
+fit_beyond_mm = 3.0
+flank_powers = 3
+flank_order = 3
+sample_mm = 0.3
+# Left out of the flank's fit: the humeral shaft above the fossae (degrees
+# from anterior towards proximal).
+excluded_sector_deg = [70.0, 110.0]
+flank_note = "Measured on the atlas (joint round 8; tools/research/jr8/trochlea_refit.py; the owner's approval of 2026-11-19 to refit the trochlea's lateral side from measurement). Past the crest of its lateral ridge the atlas trochlea (BodyParts3D 4.0, FJ3368) is not a solid of revolution: about the fitted axis, behind (posterior sectors) its bone climbs from 10.0 mm at 1 mm past the crest to 13 mm at 5 mm past it, the lateral wall of the olecranon fossa; in front and below it falls into the capitulotrochlear sulcus, 6.2-6.7 mm at 5-6 mm past the crest, before the capitellum rises. The profile's continuation (the curvature ramp of joint round 5, then straight at about 9.46 mm) was constructed and stands near the average of the two. The MULTIS CT humeri show the same climb behind the notch (posterior-inferior sector, 1.13-1.16 r0 at 1.0 r0 lateral of the groove, 1.28-1.29 at 1.2; humerus_profile.py). The surface beyond the crest is the continuation plus terms x^3 to x^5 in position (x from 0 at the crest to 1 at the fitted end; the lowest power keeps radius, slope and curvature continuous at the crest) times Fourier terms in angle about the axis to order 3 (angle from the humerus's anterior direction towards proximal), fitted by least squares to the atlas's triangles sampled 0.3 mm apart, inside 16 mm of the axis, from the crest to 3 mm beyond the widened notch's edge (room for the ulna's slides, up to about 1.2 mm in the tests, before the linear run-on) (fit window and orders chosen; the sector 70-110 degrees, the front of the humeral shaft above the fossae, left out: past the crest the posterior-proximal sectors, 120-160 degrees, are the lateral pillar of the olecranon fossa, climbing to 15 mm, where the olecranon's lateral part lies in extension, and are fitted; points further than the fit's trim distance from a first fit dropped, as for the profile). Beyond the fitted end the flank runs on linearly. The cartilage surface is the flanked bone plus the trochlea's mean layer, as within the crests."
+
+[seated.layers]
+source = "miyamura2019"
+# Zone centres (degrees from anterior towards proximal about the trochlear
+# axis): anterior, inferior, posterior.
+zone_angles_deg = [30.0, -60.0, -150.0]
+trochlea_mm = [0.91, 1.12, 0.82]
+intermediate_mm = [1.34, 1.40, 1.06]
+capitellum_mm = [1.05, 1.23, 0.67]
+dish_fractions = [0.0, 0.25, 0.5, 0.75, 1.0]
+dish_mm = [0.73, 0.73, 0.77, 0.86, 1.10]
+lateral_edge_from_groove_mm = 26.0
+planes = 10
+intermediate_planes = [4.0, 6.0]
+coronoid_mm = 1.04
+coronoid_peak_mm = 2.20
+bare_mm = 0.27
+olecranon_combined_mm = 1.5
+olecranon_source = "multis-simtk"
+note = "Measured thickness by region, constructed map (joint round 8; the owner's approval of 2026-11-19 to make the cartilage vary across the joint). miyamura2019 (read in full; 20 elderly embalmed elbows, laser scans before and after dissolving the cartilage, 0.024 mm error against microscopy): trochlea anterior 0.91 +/- 0.15, inferior 1.12 +/- 0.20, posterior 0.82 +/- 0.16 mm; the intermediate region (sagittal planes 4-6, between the capitellum, planes 1-3, and the trochlea, planes 7-10), the thickest, 1.34 / 1.40 / 1.06 mm; capitellum medians 1.05 / 1.23 / 0.67 mm (Appendix 3 Table II); zones by radial planes at 30-90, 120-180 and 210-270 degrees (anterior, inferior, posterior), taken with 0 degrees along the humeral shaft, so centred 30 degrees proximal of anterior, 60 degrees distal of anterior and 150 degrees round (constructed: Appendix 1, which defines the planes, was not available; the main text names the zones). Across the humerus the ten planes are taken equally spaced from the capitellum's lateral edge (26 mm lateral of the groove on the atlas, where the capitellum's radius about the axis falls away; trochlea_refit.py) to the medial flange's crest, so the trochlea's zones meet the intermediate region's half-way between planes 6 and 7, the step smoothed over one plane's spacing. In angle the zones' values are interpolated between their centres (smoothstep, flat at the centres) and the turn is closed through the fossae, where nothing bears, at the mean of the anterior and posterior values. Notch (main text): coronoid part 1.04 +/- 0.51 mm, thickening laterally and anteriorly to 2.20 +/- 0.39 mm at its anterolateral edge; bare area 0.27 +/- 0.14 mm; olecranon part 0.78 +/- 0.30 mm, evenly distributed. The coronoid part is built bilinear in arc and across, from a base at its medial and bare-area edges to the peak at the anterolateral corner, with the base set so that its mean is 1.04 mm (base 0.65 mm; constructed shape, measured mean and peak). The bare area is placed where eckstein1993's casts stand furthest off, the arc over which the incongruity reaches its 1.0 mm depth (100.6-113.5 degrees from the coronoid tip; constructed). The olecranon part is set so that it and the posterior trochlea make the combined 1.5 mm measured between the olecranon and the trochlea on the MULTIS MRI (joint round 7: slice medians 1.1-1.8 mm, three donors 39-65 y, fat-suppressed, 0.47 mm pixels; multis-simtk), 0.68 mm, against miyamura2019's 0.78 mm in donors over 80 (1.60 mm combined). Dish of the radial head (main text): 0.73 mm at its deepest point and at 25 %, 0.77 at 50 %, 0.86 at 75 %, 1.10 at the rim. The foundation's combined thickness at a patch point is its own layer plus the humeral layer where it lies over the humerus, so it changes as the joint moves; the surfaces' shapes are not changed (the trochlea and the capitellum keep their mean layers, 0.96 and 1.08 mm). The combined thicknesses printed in the definition stay as the means, for reports."
+
+[seated.radial_play]
+source = "biewener2019"
+force_n = 40.0
+displacement_mm = [1.55, 0.7]
+range_mm = 6.0
+semi_axes_mm = [11.975, 10.93]
+long_axis_at_notch_deg = 33.46
+centre_offset_mm = 1.12
+centre_lateral_at_deg = -25.0
+damping_n_s_per_mm = 0.5
+damping_note = "Joint round 5 (the seated curl's stray with the play on, owner's item 5 of 2026-11-18). The ring is the annular ligament, and every other ligament of the elbow carries a parallel damper of 0.5 N s/mm ([ligament_law], rahman2018mcl, read in full; terzini2017 uses the same). The ring's spring had none, so the radius, carrying the hand and the weight, could ring in it (about 15 Hz at 25.8 N/mm under 2.9 kg). The same damper acts on the head's speed square to the forearm's axis, relative to the ulna, in both directions. It acts only in motion: no balance changes."
+note = "Derived (joint round 4; the owner's approval of 2026-11-18: on by default for the seated elbow; ElbowOptions::rigid_radius leaves it out). The radius may slide on the ulna square to the forearm's axis, held by a spring at the proximal radio-ulnar joint's measured secant stiffness: 40 N moves the intact head 1.5 mm anteriorly, 0.7 mm laterally and 1.6 mm posteriorly in 8 stripped specimens (biewener2019, read in full), so 40/1.55 N/mm front to back (the mean of 1.5 and 1.6) and 40/0.7 N/mm sideways (R16 section 2). These are whole-joint values, not the annular ligament's own; no slack zone larger than about 0.2 mm is supported (mingo2025, hayami2017; R17 section 2.1), so none is modelled. Each slide's range, 6 mm, is chosen wide enough never to bind."
+head_note = "The oval head, 23.95 x 21.86 mm (deschrijver2019, read in full, 27 living adults by CT; R16): its long axis points at the ulna's radial notch at 33.46 degrees of pronation (deschrijver2019: 33.46 +/- 13.91 degrees, the long axis against the normal of the radio-ulnar joint's plane corrected to neutral; R17 section 1), so it lies 33 degrees from the notch in neutral rotation. The atlas's own styloid would give -8.5 degrees by deschrijver2019's other rule (R17 section 1.2, computed there); the notch-relative value is used because the oval's job is the head's support in the notch. Joint round 3 had constructed 0 degrees."
+centre_note = "Joint round 17: the pose re-fitted by joint round 16's grid and scan on the re-fitted forearm axis with the distal radio-ulnar contact and the olecranon's stop (tools/research/jr17/out_rig_grid.txt, reports/joint-round17.md section 4): -25 degrees, the least misfit (44.19; -15 degrees gives 45.95 and Smithson's rig 70.9 %, just outside its band; -20 degrees 45.11). The offset stays at 1.12 mm, the grid's least at every pose. Joint round 16 (the lead's decision of 2026-11-27: re-tune, on the seated distal radio-ulnar joint, what was set on the atlas's open joint, by one weighted fit of every measured elbow and forearm rig; tools/research/jr16/rig_fit.py, reports/joint-round16.md section 4): the offset 1.12 mm, the bound of its measured range (baeyens2006's 1.96 + 0.24 mm over matsuki2010's arc; kim2011's 1.17 mm gives 0.60), and the pose in which the centre lies straight lateral of the axis -15 degrees (supination; fitted, +/- 18 degrees for one unit of misfit; constructed 0 before, as no source gives it). The weighted misfit is flat there: joint round 4's 1.0 mm at 0 degrees lies within one unit of it. Joint round 4: The head's centre lies 1.0 mm off the forearm's rotation axis (derived, R17 section 2.2): a centre e off the axis travels 2 e sin(arc/2) as the forearm turns, and over the 157 degree arc (matsuki2010) the 1.96 +/- 0.24 mm measured in active rotation (baeyens2006, abstract, 3 subjects) needs e = 1.00 mm (kim2011's static 1.17 mm, abstract, 12 elbows, needs 0.60 mm). In vivo the axis runs between the head's kinematic centre and the radio-ulnar joint (tay2010, abstract), so the centre is put lateral of the axis, away from the notch; the pose in which it lies straight lateral is constructed as neutral rotation, because no source gives it. The ring follows the head round this orbit (the travel is kinematic, not stretch: cutting the ring raises it only 24 % front to back, galik2007, abstract); the notch, a bony wall, holds the head's rim sideways. The atlas's radius (388 vertices) cannot show the offset; its fitted head centre lies on the axis by construction."
+
+[seated.forearm_axis]
+source = "matsuki2010"
+dorsal_of_ulnar_head_mm = 0.65
+radial_of_ulnar_head_mm = 0.5
+head_window_mm = [2.0, 12.0]
+styloid_clear_mm = 6.0
+note = "Joint round 17 (the lead's decision of 2026-11-28: build the distal radio-ulnar joint's contact and re-fit the rotation axis if the contact shows it is off; tools/research/jr17/druj_axis.py, reports/joint-round17.md section 2): the axis's distal point moved 1.25 mm volarly and 0.5 mm towards the radius, to 0.65 mm dorsal and 0.5 mm radial of the head's fitted centre, by one weighted fit of three measured relations: matsuki2010's offset (1.9 +/- 0.7 mm dorsal; now 0.42 mm by the model's own reading, -2.1 SD), the head's dorsal translation in the notch from supination to pronation (matsuki2010, 3.9 +/- 1.5 mm; now 2.6 mm, -0.9 SD, as li2026druj's 2.2 mm and olerud1988's 1.3-2.2 mm), and the spread of the rigid turn's bone space through the range, against which the joint's contact must hold the radius (gordon2006jb's 2-10 N in unresisted rotation over lamas2023's 17.7 N/mm across the joint, 0.45 mm per SD, derived; 2.7 mm on the old axis, now 1.3 mm). Misfit 37 -> 13. Joint round 4: The forearm's rotation axis runs through the radial head (tay2010, abstract) and through the ulnar head 1.9 mm (SD 0.7) dorsal of its geometric centroid (matsuki2010, abstract; 10 forearms of 5 men; registered in h_joint_axes_and_frames.csv). An abstract-level value, used as R14m recommendation 3 and the joint round's brief ask. The radial head's centre is the centre of the circle fitted to its side wall; the ulnar head's is the centre of a sphere fitted to the ulna's surface points 2 to 12 mm short of its distal end and further than 6 mm from the styloid's tip (chosen windows). Dorsal is taken as posterior in the atlas pose, whose forearm is supinated."
+
+[seated.fan]
+group = "pb_fan"
+count = 5
+base_mm = 8.0
+taut_from_deg = [80.0, 120.0]
+slack_to_deg = 60.0
+stiffness_n_per_mm = 52.2
+failure_strain = 0.094
+note = "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+failure_note = "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+
+[seated.pb_wrap]
+group = "pb_wrap"
+late_group = "pb_wrap_late"
+probe_from_deg = 60.0
+patch_mm = 3.0
+margin_mm = 0.5
+late_strain = 0.07
+note = "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for."
+late_note = "Sensitivity only, not a model input (constructed): the wrapped sub-bands with each zero-load length set so that the sub-band is late_strain (7 %, chosen: room under the derived 9.4 % for the 2 N.m loads of acceptance test c) strained unloaded at the end of the flexion range. It shows what the 90-degree stiffness (test b) becomes when test c is met by construction."
+
+[seated.extensor]
+group = "extensor"
+source = "fukai2022"
+modulus_mpa = 100.0
+thickness_mm = 2.7
+width_mm = 9.1
+origin_anterior_mm = 4.0
+distal_of_crest_mm = [12.0, 24.0]
+note = "Constructed (R14l section 1.2: releasing the front half of the common extensor origin doubles the radiocapitellar gap under load, arrigoni2021b, read in full). The deep aponeuroses of extensor digitorum, digiti minimi and carpi ulnaris join the posterior edge of the lateral ulnar collateral ligament by dense tissue (fukai2022, read in full; R8). The aponeurosis is two lines from the front of the lateral epicondyle (4 mm anterior of the atlas landmark, projected onto the bone; ECRB, EDC and EDM arise on the superior lateral epicondyle, zoner2010, abstract) round the radial head to the ulna 12 and 24 mm below the supinator crest (chosen). Stiffness E t w / L: E 100 MPa, R14g's composite for internal aponeuroses (an analogue from human calf and porcine triceps aponeurosis; no tensile test of the common extensor origin exists); thickness 2.7 mm, the common extensor tendon's 4.87 mm by ultrasound (krogh2017, read in full), which includes the lateral collateral complex beneath, less that complex's 2.2 mm (ligament-spec.toml; derived); width 9.1 mm, the lateral membrane's humeral attachment below the EDC/EDM origin (fukai2022), shared between the two lines. Just taut in the seated pose (chosen, as for the lateral ligaments)."
+
+[seated.capsule]
+group = "capsule"
+lead_group = "capsule_lead"
+source = "moore2010"
+modulus_mpa = 2.97
+lead_source = "stanescu2004"
+lead_modulus_mpa = 17.7
+anterior_thickness_mm = 1.12
+posterior_thickness_mm = 2.5
+anterior_width_mm = 40.0
+posterior_width_mm = 21.9
+anterior_across = [0.35, 0.55, 0.75]
+posterior_across = [0.30, 0.55, 0.80]
+above_line_mm = [11.6, 15.0]
+olecranon_from_tip_mm = 7.4
+anterior_default = true
+anterior_default_note = "Joint round 18 (the lead's decision 2 of 2026-11-28: an anterior capsule resisting hyperextension; reports/joint-round18.md section 2). The three anterior lines are in the default elbow; the posterior lines stay in the `capsule` group, and `capsule_lead` still replaces both. Geometry as measured: the humeral attachment over the coronoid and radial fossae 11.6 (SD 3.2) and 13.5 (3.3) mm above the transepicondylar line (kamineni2015, full, 22 elbows), the coronoid attachment about 6 mm below its tip (cage1995 6.4 mm, shimura2016, abstracts), 1.12 (0.47) mm thick, pooled (fukai2022, full, micro-CT, 20 elbows; cohen2007, full, light microscopy, 7; passive round M1). Stiffness: no tensile test of the human elbow capsule was found open (the only one located, Stanescu's thesis, is listed in data-requests), so the glenohumeral capsule's mean modulus stays as an analogue (moore2010). Checked against the passive resistance of living elbows beyond full extension (chen1986, engin1987: 10 men, relaxed, f(a) = 1.010 + 0.510 a - 0.00187 a^2 + 0.00116 a^3 N m at a degrees beyond full extension): the joint's own structures stay below it (real_elbow_round18)."
+note = "Constructed (R14l section 3; issue I19). The capsule as three anterior and three posterior lines, each with the stiffness of its strip of sheet, E t w / L. E 2.97 MPa, the mean of the glenohumeral capsule's regional moduli (moore2010, read in full; an analogue, as in the ligament bodies); thickness 1.12 mm in front and 2.5 mm behind (fukai2022, read in full). The front's is pooled measured (passive round M1, the lead's decision 4 of 2026-11-28; R29a section 4): 1.12 (SD 0.47) mm over 27 elbows, n-weighted with the spread between the studies, of fukai2022's 1.3 (SD 0.4) mm (micro-CT at 200 micrometres, 20 embalmed elbows of donors of 78.0 y, 54 to 99; the lateral third of the anterior capsule) and cohen2007's 0.6 (SD 0.2) mm (light microscopy of paraffin sections, 7 cadaver elbows, 63 y; the anterior capsule): both measure the anterior capsule in fixed tissue and neither method is known to be the better (paraffin shrinks tissue; coarse voxels and a flattened detached capsule may bias either way). Before: fukai2022 alone, 1.3 mm; width 40 mm in front (the humeral attachment from 35 % of the transepicondylar line from the medial epicondyle, kamineni2015 as read for ligament-spec.toml, to about 95 %; constructed) and 21.9 mm behind (the olecranon footprint, barco2017, read in full), shared equally. Humeral ends at the stated fractions of the transepicondylar line, 11.6 mm above it in front (the apex over the coronoid fossa, kamineni2015) and 15 mm behind (chosen: the margin of the olecranon fossa), projected onto the bone from in front or behind; distal ends in front from the sublime tubercle across to the annular ligament, behind across the olecranon 7.4 mm from its tip (barco2017: the footprint starts 4 mm from the tip and is 6.8 mm long). The anterior lines are just taut at full extension and the posterior lines at the end of the flexion range ('just taut at the ends of the arc', as ligament-spec.toml): slack in mid-range, which nielsen1999 requires."
+lead_note = "As the capsule group, with E 17.7 MPa: the only elbow capsule tensile value located, a lead from a thesis seen as a search-engine summary only (stanescu2004, snippet; R14l section 3.1). For sensitivity only; not a model input."

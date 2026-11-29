@@ -1,0 +1,1237 @@
+# Parameter register: models/arm/tissue-spec.toml (the deformable muscles).
+# Schema: README.md beside this file.
+
+[[parameter]]
+key = "tissue-spec.toml:contact_reach_mm"
+value = 2.0
+unit = "mm"
+quantity = "Distance within which a muscle surface counts as lying on a bone"
+derivation = "chosen"
+how = "The same rule and value as spec.toml's line muscles."
+why = "Decides every attachment area on the atlas; about the spacing of the atlas surfaces."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:tendon_end_mm"
+value = 15.0
+unit = "mm"
+quantity = "Length of the far end of a contact area that counts as a tendon's attachment"
+derivation = "chosen"
+how = "The line-muscle builder's 15 mm (crates/arm_builder/src/muscles.rs, TENDON_END)."
+why = "A tendon that runs along a bone attaches only at its end."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:constants.specific_tension.value"
+value = 587000.0
+unit = "Pa"
+quantity = "Greatest true fibre stress at optimal length (specific tension)"
+derivation = "calibrated"
+how = "The same number as spec.toml specific_tension.pa (the owner's ruling of 2026-11-19, cleanup pass): saul2015's method (one specific tension for every muscle, cross-section as volume over optimal fibre length) refitted to this model in the muscle refit round, one factor fitted in z-scores to 67 comparisons of 9 strength studies of men, each study counted once: 1.155 (SE 0.117) on 50.8, 58.7 N/cm2 (crates/biomech_arm/tests/strength_refit.rs). Before: saul2015's published 50.8 N/cm2, taken as published."
+why = "Keeps the solid and line muscles equally strong."
+evidence = "several sources"
+sensitivity = "Every muscle force scales with it; see the specific-tension finding in arm.toml."
+[[parameter.candidates]]
+source = "saul2015"
+cohort = "saul2015"
+value = "50.8 N/cm2 as published; refitted to this model's line muscles over 9 strength studies, 58.7 N/cm2 (SE 5.9)"
+subjects = "model fitted to holzbaur2007vol / holzbaur2007mom (living young adults); the refit to the 9 studies' men (spec.toml)"
+method = "model fit"
+used = true
+[[parameter.candidates]]
+source = "buchanan1995"
+value = "elbow flexors 99-148, extensors 43-91 N/cm2"
+subjects = "5 male subjects"
+method = "model fit (joint moments over cadaver cross-sections)"
+[[parameter.candidates]]
+source = "obrien2010"
+cohort = "obrien2010"
+value = "quadriceps 55 (men), 57.3 (women) N/cm2"
+subjects = "20 adults, 20 children (abstract only)"
+method = "in vivo dynamometry with imaging"
+
+[[parameter]]
+key = "tissue-spec.toml:constants.muscle_shear_modulus.value"
+value = 5230.0
+unit = "Pa"
+quantity = "Shear modulus of the muscles' ground substance"
+derivation = "direct"
+how = "Relaxed long head of biceps at 90 degrees of flexion, ages 20-29 (Table 1), where the muscle is slack and fibre tension does not enter."
+why = "A measured in vivo shear modulus of an arm muscle; the extended value (16.13 kPa) includes fibre tension, which the fibre law carries."
+evidence = "one source"
+[[parameter.candidates]]
+source = "eby2015"
+value = "5.23 (SD 1.86) kPa at 90 degrees, 16.13 (SD 4.51) kPa at full extension, ages 20-29 (n 45 of 133 aged 21-94)"
+subjects = "133 healthy adults aged 21-94; the value used is of the 45 aged 20-29"
+method = "in vivo elastography (shear wave)"
+used = true
+[[parameter.candidates]]
+source = "blemker2005"
+cohort = "blemker2005"
+value = "along- and cross-fibre shear moduli chosen 'within a physiological range', not measured"
+subjects = "idealised model"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "alfuraih2019"
+cohort = "alfuraih2019-young"
+value = "biceps brachii at 90 deg, rested: SWV 1.95 (SD 0.22) m/s young, 1.85 middle-aged, 1.73 elderly, i.e. G about 3.8, 3.4, 3.0 kPa (rho c^2, our arithmetic)"
+subjects = "young: 26 living, 13 M, 13 F, 28.1 y; middle-aged: 21 living, 6 M, 15 F, 48.5 y; elderly: 30 living, 81.7 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "romano2021"
+cohort = "romano2021-protocol-2-optimised-relaxed-positions"
+value = "relaxed positions, young adults: SWV biceps 1.95, triceps 1.81, deltoid 2.26, ECR 2.51, FDP 2.30 m/s (SD 0.30-0.49), i.e. G 3.3-6.3 kPa by rho c^2 (our arithmetic)"
+subjects = "Protocol 2 (optimised, relaxed positions): 27 living, 15 M, 12 F, 26.5 y; Protocol 1 (clinical feasibility, arms extended at the side): 25 living, 17 M, 8 F, 33 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "zhang2023swe"
+cohort = "zhang2023swe"
+value = "biceps, passive, 81-180 deg included angle: E median 7.55 to 19.7 kPa, i.e. G about 2.5 kPa (slack, 81-90 deg) to 6.6 kPa at full extension (E/3, our arithmetic)"
+subjects = "30 living, 32 M, 28 F, 32.4 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "wei2022"
+cohort = "wei2022"
+value = "biceps, elbow extended, older healthy adults (62 y): SWS 3.57-3.85 m/s (SD 0.47-0.65), G about 13-15 kPa (our arithmetic) - fibre tension included"
+subjects = "24 living, 13 M, 11 F, 62.1 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "kobayashi2023"
+cohort = "kobayashi2023"
+value = "biceps shear modulus not correlated with age in 83 women aged 21-82, relaxed (rho 0.022) or stretched (rho 0.070); absolute values in figures only"
+subjects = "83 living, 0 M, 83 F, 46.4 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "ates2023"
+cohort = "ates2023-older"
+value = "passive biceps shear modulus 53 % higher at 90 deg in 60-80 y than in 20-40 y (EMG-checked rest); absolute values in figures only"
+subjects = "older: 14 living, 6 M, 8 F, 68.71 y; young (data of Zimmer et al. 2023, same protocol): 14 living, 7 M, 7 F, 28.07 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "hoshika2024"
+cohort = "hoshika2024"
+value = "forearm flexor-pronators at elbow 90 deg, rest: 22.9-23.3 kPa (SD 3.2-4.2) as displayed, about 7.6-7.8 kPa shear modulus if the display is Young's modulus (not stated)"
+subjects = "22 living, 22 M, 0 F, 29 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "wang2021deltoid"
+cohort = "wang2021deltoid"
+value = "middle deltoid, arm hanging: SWV 3.48-3.66 m/s (SD 0.28-0.32), G about 12-13 kPa (our arithmetic); not slack (the hanging arm loads it)"
+subjects = "70 living, 35 M, 35 F, 42.1 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "ivanov2026"
+cohort = "ivanov2026"
+value = "deltoid SWE 17.9-26.4 kPa (abstract; E or G and posture not read), rising with age anteriorly and laterally"
+subjects = "40 living"
+method = "in vivo elastography"
+note = "abstract only"
+[[parameter.candidates]]
+source = "kim2025elasto"
+cohort = "kim2025elasto"
+value = "common extensor tendon at rest 90.7-112.2 kPa (SD 36.6-47.9) by SWE, about 30-37 kPa shear if the display is Young's modulus (not stated); wrist extensor muscle 20.8-22.7 kPa"
+subjects = "10 living, 10 M, 0 F, 30.7 y"
+method = "in vivo elastography"
+
+[[parameter]]
+key = "tissue-spec.toml:constants.muscle_bulk_modulus.value"
+value = 1.0e8
+unit = "Pa"
+quantity = "Bulk modulus of muscle"
+derivation = "numerical"
+how = "Ten times blemker2005's muscle value, to hold volume change under the larger active stress within acceptance claim A7."
+why = "A numerical near-incompressibility; real muscle is stiffer still. Recorded as a numerical near-incompressibility setting in modelling round M-B (2026-11-16, finding muscle-bulk-modulus-acoustic): the one measurement read, acoustic (ruby2021, 2.4-2.6 GPa by our arithmetic), is the megahertz response, and with either value the bulk-to-shear ratio exceeds 1e4."
+evidence = "not applicable"
+[[parameter.candidates]]
+source = "blemker2005"
+cohort = "blemker2005"
+value = "1.0e7 Pa for muscle; 1.0e8 Pa for aponeurosis and tendon"
+subjects = "idealised model"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "ruby2021"
+cohort = "ruby2021"
+value = "speed of sound in the living calf 1498-1572 m/s, giving an instantaneous bulk modulus of about 2.4-2.6 GPa (rho c^2 at an assumed 1060 kg/m3, our arithmetic)"
+subjects = "50 living, 40 M, 10 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "marsh2016"
+cohort = "marsh2016"
+value = "speed of sound in muscle about 1.045 times that in water (about 1590 m/s at 37 C), K about 2.7 GPa (rho c^2, our arithmetic); tendon higher"
+subjects = "compilation (not applicable)"
+method = "review"
+note = "abstract only"
+
+[[parameter]]
+key = "tissue-spec.toml:constants.tendon_shear_modulus.value"
+value = 5.0e4
+unit = "Pa"
+quantity = "Shear modulus of tendon and aponeurosis ground substance"
+derivation = "direct"
+how = "blemker2005 Table 2's value for aponeurosis and fascia, which that source chose within a physiological range."
+why = "No measured shear modulus of tendon matrix was found."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "blemker2005"
+cohort = "blemker2005"
+value = "5.0e4 Pa (chosen, not measured)"
+subjects = "idealised model"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "teran2005"
+cohort = "teran2005"
+value = "tendon Mooney-Rivlin c1 6.0e4 Pa"
+subjects = "Visible Human upper-limb model"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "sprenger2015thesis"
+cohort = "sprenger2015thesis"
+value = "tendon isotropic c1T 2.31 MPa"
+subjects = "Visible Human upper-limb model"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "avci-rohrle-2024"
+cohort = "avci-rohrle-2024"
+value = "tendon passive fibre constant C3T 0.5 MPa"
+subjects = "Visible Human upper-limb model"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "kim2025elasto"
+cohort = "kim2025elasto"
+value = "common extensor tendon at rest 90.7-112.2 kPa (SD 36.6-47.9) by SWE, about 30-37 kPa shear if the display is Young's modulus (not stated); wrist extensor muscle 20.8-22.7 kPa"
+subjects = "10 living, 10 M, 0 F, 30.7 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "fontenelle2024"
+cohort = "fontenelle2024-patellar-tendon"
+value = "unloaded human tendon (ex vivo, donors 22-35 y): SSI modulus 59 (patellar) and 124 kPa (semitendinosus) - E or G not settled"
+subjects = "patellar tendon: 7 cadaveric fresh-frozen, 5 M, 2 F; semitendinosus tendon: 5 cadaveric fresh-frozen, 4 M, 1 F"
+method = "tensile test, tendon or muscle-tendon unit"
+
+[[parameter]]
+key = "tissue-spec.toml:constants.tendon_bulk_modulus.value"
+value = 1.0e8
+unit = "Pa"
+quantity = "Bulk modulus of tendon and aponeurosis"
+derivation = "numerical"
+how = "blemker2005 Table 2."
+why = "Model value carried. Recorded as a numerical near-incompressibility setting in modelling round M-B (2026-11-16, finding muscle-bulk-modulus-acoustic): the one measurement read, acoustic (ruby2021, 2.4-2.6 GPa by our arithmetic), is the megahertz response, and with either value the bulk-to-shear ratio exceeds 1e4."
+evidence = "not applicable"
+[[parameter.candidates]]
+source = "blemker2005"
+cohort = "blemker2005"
+value = "1.0e8 Pa"
+subjects = "idealised model"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "marsh2016"
+cohort = "marsh2016"
+value = "speed of sound in muscle about 1.045 times that in water (about 1590 m/s at 37 C), K about 2.7 GPa (rho c^2, our arithmetic); tendon higher"
+subjects = "compilation (not applicable)"
+method = "review"
+note = "abstract only"
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachialis].start.value_mm"
+value = 11.0
+unit = "mm"
+quantity = "Brachialis bony insertion: proximal margin distal to the coronoid tip"
+derivation = "direct"
+how = "Cage et al. 1995 abstract, the only distance of the footprint from a joint landmark found (R7 section 1)."
+why = "Binding nearer the tip would bind the muscle where the capsule lies."
+evidence = "one source"
+[[parameter.candidates]]
+source = "cage1995"
+cohort = "cage1995"
+value = "11 mm distal to the coronoid tip (capsule 6.4 mm)"
+subjects = "20 cadaveric elbows (abstract only)"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "kamineni2015-brachialis"
+value = "footprint size but no distance from the joint"
+subjects = "23 formalin-preserved elbows (digitised)"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "ablove2006"
+cohort = "ablove2006"
+value = "brachialis insertion begins 10.13 (+/-1.6) mm distal to the coronoid tip (8 fresh-frozen specimens, sections; abstract)"
+subjects = "cadaveric fresh-frozen"
+method = "histology"
+note = "abstract only"
+[[parameter.candidates]]
+source = "weber2009"
+cohort = "weber2009-cadaveric-elbows-mri-and-sections"
+value = "brachialis tendon attached 12.1 mm distal to the coronoid tip (11 cadaveric elbows, MRI and sections; abstract)"
+subjects = "cadaveric elbows (MRI and sections): cadaveric, preservation not read; dry ulnae (museum): skeletal (dry bone)"
+method = "cadaver dissection measurement; cadaver imaging"
+note = "abstract only"
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachialis].length.value_mm"
+value = 30.8
+unit = "mm"
+quantity = "Projected length of the brachialis ulnar footprint along the ulna"
+derivation = "pooled"
+how = "Specimen-weighted mean of the two full-text series: (32.2 x 23 + 27.9 x 11) / 34 = 30.8 mm (our arithmetic; modelling round M-B, 2026-11-16, finding brachialis-footprint-length); cage1995 (abstract) left out. Until then kamineni2015-brachialis's 32.2 mm alone."
+why = "Both series were read in full and measure the same length; the larger alone sat 1.2 to 2 of the others' SDs above them."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "kamineni2015-brachialis"
+value = "32.2 (SD 3.6) mm"
+subjects = "23 digitised formalin-preserved elbows; donors of the 50-elbow series 81.3 y (68-92)"
+method = "cadaver dissection measurement (digitiser)"
+used = true
+[[parameter.candidates]]
+source = "cucchi2022"
+cohort = "cucchi2022"
+value = "ulnar insertion length 27.9 (SD 2.1) mm, most proximal to most distal point, by calliper"
+subjects = "11 fresh-frozen cadaveric elbows (63.6 % female, 73 +/- 12.9 y)"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "cage1995"
+cohort = "cage1995"
+value = "bony insertion length 26.3 mm"
+subjects = "20 cadaveric elbows (abstract only)"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[triceps_long].start.value_mm"
+value = 14.7
+unit = "mm"
+quantity = "Start of the long head's insertion (the superficial tendinous insertion), from the olecranon tip as built"
+derivation = "direct"
+how = "wegmann2022 Table 1: the olecranon's height to the most dorsal point of the insertion, 26.7 (SD 2.3) mm, less the superficial insertion's height, 12.0 (SD 1.5) mm (our arithmetic, tissue round 20); keener2010 (abstract) measures 14.8 mm from the tip to the tendon's footprint. The olecranon's axis taken to be the ulna's. Until tissue round 20, 7.4 mm (the posterior capsule's end), which bound 459 mm2 against the superficial insertion's 218 (SD 41) mm2."
+why = "The long head inserts by the superficial tendinous insertion; the medial head's deep insertion lies between it and the capsule (wegmann2022, madsen2006). Research beats the atlas, whose contact runs from the capsule's end."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "wegmann2022"
+cohort = "wegmann2022"
+value = "olecranon height 26.7 (SD 2.3) mm; superficial insertion height 12.0 (SD 1.5) mm; so 14.7 mm"
+subjects = "82 paired formalin-embalmed elbows of 41 donors (20 M, 21 F), 84 +/- 9 y"
+method = "cadaver dissection measurement (calibrated photographs)"
+used = true
+[[parameter.candidates]]
+source = "keener2010"
+cohort = "keener2010"
+value = "olecranon tip to triceps tendon footprint 14.8 mm"
+subjects = "36 elbows of 23 cadavers (abstract only)"
+method = "cadaver dissection measurement"
+note = "abstract only"
+[[parameter.candidates]]
+source = "barco2017"
+cohort = "barco2017"
+value = "capsule footprint starts 4 mm from the tip and is 6.8 mm long (ends about 10.8 mm)"
+subjects = "10 fresh-frozen limbs, 72.4 +/- 11.9 y"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[triceps_long].length.value_mm"
+value = 12.0
+unit = "mm"
+quantity = "Proximodistal length of the long head's insertion (the superficial tendinous insertion)"
+derivation = "direct"
+how = "wegmann2022 Table 1, the superficial insertion's greatest height along the olecranon's axis, 12.0 (SD 1.5) mm, range 7.2-16.4; it ends at the olecranon's height, 26.7 mm from the tip. The atlas's contact ends 18.3 mm from the tip, so 140 mm2 is bound (Wegmann's area 218.2, SD 41.2, mm2)."
+why = "The measured footprint's place and length (tissue round 20)."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "wegmann2022"
+cohort = "wegmann2022"
+value = "superficial insertion height 12.0 (SD 1.5) mm; area 218.2 (SD 41.2) mm2"
+subjects = "82 paired formalin-embalmed elbows of 41 donors (20 M, 21 F), 84 +/- 9 y"
+method = "cadaver dissection measurement (calibrated photographs)"
+used = true
+[[parameter.candidates]]
+source = "keener2010"
+cohort = "keener2010"
+value = "tendon-proper footprint 13.4 mm long by 20.9 mm wide"
+subjects = "36 elbows of 23 cadavers (abstract only)"
+method = "cadaver dissection measurement"
+note = "abstract only"
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[triceps_lateral].start.value_mm"
+value = 7.4
+unit = "mm"
+quantity = "As the long head"
+derivation = "direct"
+how = "wegmann2022, as the long head."
+why = "As the long head."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "wegmann2022"
+cohort = "wegmann2022"
+value = "7.4 (SD 1.5) mm"
+subjects = "82 formalin-embalmed elbows, 84 +/- 9 y"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[triceps_medial].start.value_mm"
+value = 7.4
+unit = "mm"
+quantity = "As the long head"
+derivation = "direct"
+how = "wegmann2022, as the long head."
+why = "As the long head."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "wegmann2022"
+cohort = "wegmann2022"
+value = "7.4 (SD 1.5) mm"
+subjects = "82 formalin-embalmed elbows, 84 +/- 9 y"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachioradialis.origin].start.value_mm"
+value = 45.2
+unit = "mm"
+quantity = "Start of the brachioradialis origin above the lateral epicondyle"
+derivation = "analogue"
+how = "The most proximal point of the neighbouring ECRL's origin (bernholt2020), taken as where brachioradialis begins because Gray 1918 puts brachioradialis above ECRL on the ridge."
+why = "No measurement of the brachioradialis origin itself was found (R7 section 6); bound over the ECRL's origin the body turned the elbow toward extension (I36)."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "ECRL humeral origin's most proximal point 45.2 mm (95 % CI 39.2-51.2) above the epicondyle"
+subjects = "10 male fresh-frozen cadaveric arms"
+method = "cadaver dissection measurement (3-D digitiser)"
+used = true
+[[parameter.candidates]]
+source = "gray1918"
+cohort = "gray1918"
+value = "brachioradialis from the upper two-thirds of the lateral supracondylar ridge, ECRL from the lower third"
+subjects = "not applicable (textbook)"
+method = "textbook description"
+[[parameter.candidates]]
+source = "park2019"
+cohort = "park2019"
+value = "brachioradialis humeral origin begins 81.8 (+/-14.9) mm distal to the deltoid tuberosity (17 fresh-frozen arms, 64 y)"
+subjects = "17 cadaveric fresh-frozen, 63.7 y"
+method = "cadaver dissection measurement"
+note = "R10b: measured going distally from the tuberosity, so the point is the origin's upper end. On the atlas humerus the deltoid's contact ends 137-154 mm above the lateral epicondyle (its three parts; our measurement, reports/r10b-muscle-geometry.md), which puts that upper end 55-72 mm above the epicondyle (our arithmetic; which point of the tuberosity Park used is not defined)."
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "lateral epicondylar (supracondylar) ridge 68.6 mm long (Results); the ECRL's origin spans 4.2 mm below to 45.2 mm above the epicondyle"
+subjects = "10 male fresh-frozen cadaveric arms, 42.2 y (28-64)"
+method = "cadaver dissection measurement (3-D digitiser)"
+note = "R10b: read with gray1918's placing of brachioradialis above ECRL on the ridge, the bony origin of brachioradialis lies between about 45 and 69 mm above the epicondyle (our inference); above the ridge Gray names the lateral intermuscular septum, not bone."
+[[parameter.candidates]]
+source = "tirrell2013"
+cohort = "tirrell2013"
+value = "distal end, not the origin: brachioradialis kept 95, 90 and 86 % of its elbow-flexion torque after its insertion was released 27, 46 and 52 mm from the radial styloid tip, and over 80 % up to 7 cm"
+subjects = "5 fresh-frozen cadaveric arms (1 M, 4 F), 78 y (59-88)"
+method = "joint-level cadaver test"
+note = "R10b: much of the muscle's pull reaches the radius through fascia and periosteum proximal to its bony footprint, so a body bound only at its bony ends misses a load path (R10a's fascia)."
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachioradialis].start.value_mm"
+value = 17.0
+unit = "mm"
+quantity = "Start of the brachioradialis insertion, proximal to the radial styloid tip along the radius's axis"
+derivation = "direct"
+how = "Koh et al. 2006 (abstract): the insertion lies on the proximal base of the first dorsal compartment, 17 mm from the radial styloid tip. Chosen from a lead, as the brachialis's start is from cage1995 (tissue round 13)."
+why = "The far 15 mm of contact bound before lay 3-16 mm from the tip, on the styloid process itself; Gray 1918 inserts the tendon on the base of the styloid."
+evidence = "one source"
+[[parameter.candidates]]
+source = "koh2006"
+cohort = "koh2006"
+value = "insertion 17 mm from the radial styloid tip, extending 15 mm proximally, 11 mm wide"
+subjects = "18 fresh-frozen cadaver arms (abstract only)"
+method = "cadaver dissection measurement (calliper and 3-D digitiser)"
+used = true
+[[parameter.candidates]]
+source = "gray1918"
+cohort = "gray1918"
+value = "a flat tendon inserted into the lateral side of the base of the styloid process"
+subjects = "not applicable (textbook)"
+method = "textbook description"
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachioradialis].length.value_mm"
+value = 15.0
+unit = "mm"
+quantity = "Length of the brachioradialis insertion along the radius's axis"
+derivation = "direct"
+how = "Koh et al. 2006 (abstract): the insertion extends 15 mm proximally from its start. Chosen from a lead (tissue round 13)."
+why = "With the start, it spans 17-32 mm from the styloid tip (our arithmetic)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "koh2006"
+cohort = "koh2006"
+value = "insertion extends 15 mm proximally"
+subjects = "18 fresh-frozen cadaver arms (abstract only)"
+method = "cadaver dissection measurement (calliper and 3-D digitiser)"
+used = true
+
+[[finding]]
+id = "brachioradialis-origin-upper-end"
+kind = "evidence argues for another value"
+parameters = ["tissue-spec.toml:footprints[brachioradialis.origin].start.value_mm"]
+text = "The brachioradialis body is bound from 45.2 mm above the lateral epicondyle (the ECRL's upper end, bernholt2020) to the upper end of the atlas's contact with the humerus, 96.3 mm above it (tissue-report.md). No source measures the origin directly (R7, R10b), but two read in full bound its upper end lower: the lateral supracondylar ridge is 68.6 mm long (bernholt2020, 10 male arms), and park2019's origin, 81.8 +/- 14.9 mm below the deltoid tuberosity (17 arms), falls 55-72 mm above the epicondyle on the atlas humerus (our arithmetic). Gray 1918 puts the rest of the origin on the lateral intermuscular septum, which is not bone. The upper 27 mm of the present binding (69 to 96 mm) is the fifth of the muscle nearest its origin where issue I44 counts most of brachioradialis' surface folds."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep the start at 45.2 mm and end the bone binding at 68.6 mm above the lateral epicondyle (a footprint about 23 mm long, our arithmetic); bind the part above to the lateral intermuscular septum when R10a's septum exists, and leave it free until then."
+basis = "Chosen from the two full-text bounds: bernholt2020's ridge length (68.6 mm) as the top of bone on which the muscle can arise, cross-checked by park2019's upper end (55-72 mm above the epicondyle on the atlas humerus, our arithmetic, whose midpoint 63.5 mm lies 5 mm below the ridge's top); the start stays at the ECRL's measured upper end since the two origins do not overlap (gray1918)."
+population = "10 male fresh-frozen arms, 42 y (bernholt2020); 17 fresh-frozen arms, 64 y, sex not reported (park2019); one atlas subject for the conversion."
+changes = "The bound region of brachioradialis in the tissue arm (tissue_muscles.rs, tissue_lift.rs) and its surface folds near the origin (I44); I38's leverage checks for brachioradialis."
+
+[[finding]]
+id = "brachialis-footprint-length"
+kind = "conflict"
+parameters = ["tissue-spec.toml:footprints[brachialis].length.value_mm"]
+text = "The brachialis ulnar footprint is 32.2 +/- 3.6 mm projected (33.3 +/- 3.7 surface) in kamineni2015-brachialis (formalin-preserved, donors 81 y) against 27.9 +/- 2.1 mm in cucchi2022 (fresh-frozen, 73 y) and 26.3 mm in cage1995 (abstract): the model's value is the largest, 1.2 to 2 of the others' SDs above them. Calliper and digitiser lengths may differ in where they end the footprint."
+[finding.proposal]
+status = "applied 2026-11-16 in modelling round M-B: 30.8 mm (tissue-spec.toml)."
+value = "30.8 mm (n-weighted mean of the two full-text series)."
+basis = "Pooled, weighted by specimens: kamineni2015 32.2 mm (n 23 digitised) and cucchi2022 27.9 mm (n 11): (32.2*23 + 27.9*11)/34 = 30.8 mm (our arithmetic); cage1995 (abstract) left out."
+population = "34 cadaveric elbows: 23 embalmed sides (11 M, 12 F) of donors 81 y (68-92) and 11 fresh-frozen specimens (4 M, 7 F) of 73 y."
+changes = "The brachialis's bound region on the ulna in the tissue arm (tissue_muscles.rs)."
+
+[[finding]]
+id = "shear-modulus-age"
+kind = "evidence argues for another value"
+parameters = ["tissue-spec.toml:constants.muscle_shear_modulus.value"]
+text = "The model takes eby2015's ages 20-29 (5.23 +/- 1.86 kPa) as the ground substance of a composite adult arm, while the same study measured 133 adults aged 21-94; the atlas subject's age is not recorded. For D8's later personalisation the age-resolved table of eby2015 is the data to record; for the composite, the choice of the youngest decade is a choice, not an average."
+[finding.proposal]
+status = "kept 2026-11-16 in modelling round M-B: 5.23 kPa unchanged, as proposed."
+value = "Keep 5.23 kPa (eby2015, 20-29 y) for the composite: its decade means at 90 deg, 5.06-6.40 kPa, differ by less than one SD."
+basis = "Chosen on agreement: eby2015's decade means at 90 deg (5.06-6.40 kPa, SD 1.4-3.9, both sexes) differ by less than one SD, so the youngest decade is representative; other arm-muscle series at 90 deg are lower (romano2021 biceps 3.8, alfuraih2019 3.0-3.8, zhang2023swe about 2.7 kPa by our arithmetic from Young's modulus) but inside eby2015's spread. The direction of any age effect is unsettled (alfuraih2019 falls, ates2023 rises, kobayashi2023 none)."
+population = "133 living adults 21-94 y, both sexes (eby2015); 27-77 adults in the other series."
+changes = "None for the composite; the decade table is recorded for personalisation."
+
+[[finding]]
+id = "muscle-bulk-modulus-acoustic"
+kind = "evidence argues for another value"
+parameters = ["tissue-spec.toml:constants.muscle_bulk_modulus.value", "tissue-spec.toml:constants.tendon_bulk_modulus.value"]
+text = "The tissue model gives muscle and tendon a bulk modulus of 1e8 Pa (blemker2005's choice of near-incompressibility). The one measurement read is acoustic: the speed of sound in the living calf muscle of 50 patients is 1498-1572 m/s (ruby2021), which at an assumed density of 1060 kg/m3 is a bulk modulus of 2.4-2.6 GPa (our arithmetic, rho c^2), and muscle's sound speed is about 1.045 times water's (marsh2016, abstract). The measured value is about 25 times the model's; it is the instantaneous (megahertz) response of a water-like tissue, not a quasi-static mechanical test, and none of the latter was found. With a shear modulus of 5.23 kPa both values make muscle incompressible for any purpose of the model (bulk-to-shear ratio 2e4 against 5e5)."
+[finding.proposal]
+status = "kept 2026-11-16 in modelling round M-B: 1e8 Pa unchanged and both bulk moduli re-labelled derivation 'numerical', evidence 'not applicable', as proposed; removed from gaps.toml's rank of weak evidence accordingly."
+value = "Keep 1e8 Pa as a numerical near-incompressibility setting and record it as such (derivation 'numerical')."
+basis = "Chosen: the measured 2.4-2.6 GPa (ruby2021, our arithmetic) would leave the volume change unchanged in practice (both ratios to the shear modulus exceed 1e4) and stiffen the solver; no quasi-static measurement exists to prefer another value."
+population = "50 living patients (calf, ruby2021)."
+changes = "None; re-labelling only. Raising it would slow tissue_muscles.rs and tissue_lift.rs balances without changing their results measurably (expected, not run)."
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_long].internal_tendon.from_insertion_mm"
+value = 126.7
+unit = "mm"
+quantity = "Reach of the biceps's internal tendon from its insertion along the long head's body"
+derivation = "direct"
+how = "The distal tendon's whole measured length, free tendon plus internal tendon (walton2015, Table 1)."
+why = "The fibres of both heads insert on the internal tendon above the muscle-tendon junction."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "126.7 +/- 10.7 mm total; internal 63.8 +/- 11.6 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_long].internal_tendon.width_mm"
+value = 12.0
+unit = "mm"
+quantity = "Width of the biceps's internal tendon"
+derivation = "direct"
+how = "As measured (walton2015, Table 1); taken through the middle of each cross-section (constructed)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "12.0 +/- 4.2 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_short].internal_tendon.from_insertion_mm"
+value = 63.8
+unit = "mm"
+quantity = "Reach of the internal tendon from the short head's end (its junction with the long head)"
+derivation = "constructed"
+how = "The measured internal tendon's length (walton2015), measured from the short head's body's end, taken to be the muscle-tendon junction (constructed)."
+why = "The short head's fibres insert on the shared internal tendon."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "internal tendon 63.8 +/- 11.6 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_short].internal_tendon.width_mm"
+value = 12.0
+unit = "mm"
+quantity = "Width of the internal tendon in the short head's body"
+derivation = "direct"
+how = "As for the long head (walton2015)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "12.0 +/- 4.2 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[brachialis].internal_tendon.from_insertion_mm"
+value = 75.0
+unit = "mm"
+quantity = "Reach of brachialis's aponeurosis from its insertion"
+derivation = "constructed"
+how = "Half the length of the atlas's body along it (149 mm on 8 mm cubes); no measurement of how far the aponeurosis reaches was found (R10b)."
+why = "Its fibres run from the humerus onto an aponeurosis on its superficial side (herbert1995; leonello2007)."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "herbert1995"
+value = "fascicles to the aponeurosis at 9.0 +/- 2.0 deg relaxed; no aponeurosis length"
+subjects = "8 living adults"
+method = "ultrasound"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[brachioradialis].internal_tendon.from_insertion_mm"
+value = 127.5
+unit = "mm"
+quantity = "Reach of brachioradialis's tendon from its insertion (a lower bound)"
+derivation = "direct"
+how = "The tendon's length as retrieved with the aponeurosis it was cut from (blaker2026), a lower bound on how far it runs into the belly."
+why = "The fibres insert on the tendon where it runs on into the belly."
+evidence = "one source"
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
+value = "free tendon 100.0 +/- 21.6 mm; as retrieved 127.5 +/- 14.1 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[brachioradialis].internal_tendon.width_mm"
+value = 6.7
+unit = "mm"
+quantity = "Width of brachioradialis's internal tendon"
+derivation = "analogue"
+how = "The free tendon's major axis at mid-length (blaker2026), taken for its part inside the belly (constructed)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
+value = "major axis 6.66 +/- 1.13 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[extensor_carpi_radialis_longus].internal_tendon.from_insertion_mm"
+value = 220.6
+unit = "mm"
+quantity = "Reach of ECRL's tendon from its insertion (a lower bound)"
+derivation = "direct"
+how = "The tendon's length as retrieved with its aponeurosis (blaker2026), a lower bound."
+why = "The fibres insert on the tendon where it runs on into the belly."
+evidence = "one source"
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
+value = "free tendon 178.1 +/- 21.7 mm; as retrieved 220.6 +/- 21.6 mm"
+used = true
+[[parameter.candidates]]
+source = "sarosi2026"
+value = "useful overlap of belly and tendon 0.1 cm"
+subjects = "9 (abstract only)"
+method = "dissection for tendon transfer"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[extensor_carpi_radialis_longus].internal_tendon.width_mm"
+value = 6.1
+unit = "mm"
+quantity = "Width of ECRL's internal tendon"
+derivation = "analogue"
+how = "The free tendon's major axis at mid-length (blaker2026), taken for its part inside the belly (constructed)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
+value = "major axis 6.14 mm"
+used = true
+
+# Tissue round 12 (R14a): entries behind the options of tissue-spec.toml.
+# They change no committed body; the variants of models/arm/variants.toml
+# turn them on. carlan2007, akamatsu2020 and benes2024 are ids R13a and R14a
+# propose that are not yet in the registry, so they are named in `how`
+# rather than as candidates.
+
+[[parameter]]
+key = "tissue-spec.toml:radial_groove.medial_level.value_mm"
+value = 171.0
+unit = "mm"
+quantity = "Level of the radial groove at the medial border of the humerus, above the lateral epicondyle (option triceps_origins)"
+derivation = "constructed"
+how = "carlan2007 (abstract, 27 specimens; proposed id): the radial nerve lies on the periosteum from 17.1 +/- 1.6 to 10.9 +/- 1.5 cm above the lateral epicondyle; the upper limit is taken at the shaft's medial border, the crossing's direction from gray1918 (p. 591) and gerwin1996 (abstract; proposed id). R14a section 4.1."
+why = "The lateral head is bound above the groove and the medial head below it (gray1918 pp. 211-212, 444); where the groove lies decides which part of each head's contact is its origin."
+evidence = "one source"
+[[parameter.candidates]]
+source = "gray1918"
+value = "lateral head above, medial head below the groove for the radial nerve; the nerve winds round from the medial to the lateral side between the heads"
+subjects = "descriptive anatomy"
+method = "textbook, read in full (pp. 211-212, 444, 591)"
+
+[[parameter]]
+key = "tissue-spec.toml:radial_groove.lateral_level.value_mm"
+value = 109.0
+unit = "mm"
+quantity = "Level of the radial groove at the lateral border of the humerus (option triceps_origins)"
+derivation = "constructed"
+how = "The lower limit of the nerve's contact with bone, 10.9 +/- 1.5 cm above the lateral epicondyle (carlan2007, abstract; proposed id), taken at the shaft's lateral border; gerwin1996 (abstract) has the crossing end 14.2 cm above it."
+why = "As the medial level."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:radial_groove.half_width.value_mm"
+value = 5.0
+unit = "mm"
+quantity = "Half the width of the strip along the radial groove bound to neither head (option triceps_origins)"
+derivation = "chosen"
+how = "R14a's judgement: at least 5-10 mm wide (the nerve about 5 mm2 in section, the deep brachial artery about 2.3 mm across, R10a); 10 mm taken."
+why = "The nerve and artery lie on the bone there in loose tissue; the muscle over them slides."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:origin_bands[triceps_medial].lowest.value_mm"
+value = 29.5
+unit = "mm"
+quantity = "Lowest level of the medial head's bone origin above the middle of the epicondyles (option triceps_origins)"
+derivation = "constructed"
+how = "gray1918 p. 444: to within 2.5 cm of the trochlea; the trochlea's top 4.5 mm above the epicondyles' middle on the atlas (constructed in tissue round 9), so 29.5 mm (our arithmetic)."
+why = "Below lie the olecranon fossa, the posterior capsule and the fat pad, over which the head slides."
+evidence = "one source"
+[[parameter.candidates]]
+source = "gray1918"
+value = "from the insertion of teres major to within 2.5 cm of the trochlea"
+subjects = "descriptive anatomy"
+method = "textbook, read in full (p. 444)"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:origin_bands[triceps_medial].gaps[pre-tricipital space over the medial condyle].start.value_mm"
+value = 35.5
+unit = "mm"
+quantity = "Lower end of the unbound space over the medial condyle, above the olecranon tip (option triceps_origins)"
+derivation = "constructed"
+how = "akamatsu2020 (full; 41 elbows, 33 M and 8 F, elbow about 30 degrees; proposed id): the space lies 43 +/- 3.5 mm from the olecranon (men) and is about 15 mm long; taken centred there along the humerus's axis from the olecranon tip, in the atlas pose (constructed)."
+why = "A bursa-like space of loose tissue under the medial head's lower edge: it lies on the bone there without being attached."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:origin_bands[triceps_medial].gaps[pre-tricipital space over the medial condyle].length.value_mm"
+value = 15.0
+unit = "mm"
+quantity = "Length of the unbound space over the medial condyle (option triceps_origins)"
+derivation = "direct"
+how = "About 1.5 cm long (akamatsu2020, full; proposed id)."
+why = "As its start."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:origin_bands[triceps_medial].gaps[pre-tricipital space over the medial condyle].medial_share"
+value = 0.33
+unit = "fraction"
+quantity = "Share of the shaft's width, from its medial border, that the space over the medial condyle covers (option triceps_origins)"
+derivation = "constructed"
+how = "The medial third; akamatsu2020 put its floor on the medial condyle and give no width."
+why = "Keeps the gap on the medial condyle."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:sheets[intramuscular tendon].start.value_mm"
+value = 25.0
+unit = "mm"
+quantity = "Lowest level, above the olecranon tip, at which the medial head is tied to the long head (option triceps_sheets)"
+derivation = "constructed"
+how = "The middle of the 20-30 mm over which a cleavage plane separates the medial head's deep insertion from the common tendon (barco2017, read in full, 10 of 10 limbs; madsen2006, abstract, 8 of 8)."
+why = "Over the last 2-3 cm the two are separate layers, rejoined at the bone."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "barco2017"
+value = "a cleavage plane between the deep muscular and the superficial tendinous insertions in every specimen"
+subjects = "10 fresh-frozen limbs (5 pairs; 3 M, 2 F; 72.4 +/- 11.9 y)"
+method = "dissection"
+used = true
+[[parameter.candidates]]
+source = "madsen2006"
+value = "the medial head's deep insertion separate on gross inspection, confluent at the olecranon on histology"
+subjects = "8 fresh-frozen elbows (abstract only)"
+method = "dissection and histology"
+
+[[parameter]]
+key = "tissue-spec.toml:sheets[intramuscular tendon].stop.value_mm"
+value = 150.0
+unit = "mm"
+quantity = "Highest level, above the olecranon tip, at which the medial head is tied to the long head (option triceps_sheets)"
+derivation = "analogue"
+how = "The intramuscular tendon between the long and medial heads (yamamoto2025, abstract: 2.2 +/- 0.4 mm thick) has no measured length; the medial aponeurosis reaches 150 +/- 17 mm from the olecranon tip (wahlers2026, read in full) and is taken as its top."
+why = "The two heads are bonded through the sheet only where both insert on it."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "wahlers2026"
+value = "medial aponeurosis 150 +/- 17 mm, lateral 115 +/- 18 mm from the olecranon tip"
+subjects = "54 formalin-fixed arms, elbow at 90 degrees"
+method = "dissection, calliper"
+used = true
+[[parameter.candidates]]
+source = "yamamoto2025"
+value = "intramuscular tendon between the long and medial heads, 2.2 +/- 0.4 mm thick"
+subjects = "25 elbows of 18 Japanese cadavers (21 analysed; abstract only)"
+method = "dissection and micro-CT"
+
+[[parameter]]
+key = "tissue-spec.toml:sheets[superficial aponeurosis].start.value_mm"
+value = 25.0
+unit = "mm"
+quantity = "Lowest level, above the olecranon tip, at which the medial head is tied to the lateral head (option triceps_sheets)"
+derivation = "constructed"
+how = "As the intramuscular tendon's (barco2017, madsen2006)."
+why = "As the intramuscular tendon's."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "barco2017"
+value = "a cleavage plane between the deep and superficial insertions in every specimen"
+subjects = "10 fresh-frozen limbs"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:sheets[superficial aponeurosis].stop.value_mm"
+value = 115.0
+unit = "mm"
+quantity = "Highest level, above the olecranon tip, at which the medial head is tied to the lateral head (option triceps_sheets)"
+derivation = "analogue"
+how = "The superficial aponeurosis attached to the lateral and medial heads (yamamoto2025, abstract: 0.9 +/- 0.2 mm) over the lower half of the muscle (gray1918); the lateral aponeurosis reaches 115 +/- 18 mm from the olecranon tip (wahlers2026), taken as its top."
+why = "As the intramuscular tendon's."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "wahlers2026"
+value = "lateral aponeurosis 115 +/- 18 mm from the olecranon tip"
+subjects = "54 formalin-fixed arms"
+method = "dissection, calliper"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.length.value_mm"
+value = 50.0
+unit = "mm"
+quantity = "Length of the articularis cubiti (option articularis)"
+derivation = "pooled"
+how = "Between benes2024's 54 +/- 7 mm (20 embalmed limbs) and 45 +/- 12 mm (MRI, 20 living elbows; read in full; proposed id)."
+why = "Its length up the humerus from the top of the olecranon."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.width.value_mm"
+value = 38.0
+unit = "mm"
+quantity = "Width of the articularis cubiti (option articularis)"
+derivation = "direct"
+how = "38 +/- 7 mm (24-50) in 20 embalmed limbs (benes2024, read in full; proposed id)."
+why = "The slab's width."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.thickness.value_mm"
+value = 6.0
+unit = "mm"
+quantity = "Thickness of the articularis cubiti (option articularis)"
+derivation = "direct"
+how = "6 +/- 2 mm (4-8) in 20 embalmed limbs (benes2024, read in full; proposed id)."
+why = "The slab's thickness."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.below_tip.value_mm"
+value = 5.0
+unit = "mm"
+quantity = "How far the articularis's lower end lies below the olecranon tip's level (option articularis)"
+derivation = "chosen"
+how = "Chosen so that the slab's lower end lies on the top of the olecranon, where the layer mainly inserts (benes2024)."
+why = "Places its insertion."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.origin_area.value_mm2"
+value = 138.0
+unit = "mm2"
+quantity = "Area of the articularis's top bound to the humerus (option articularis)"
+derivation = "analogue"
+how = "No area of its humeral origin is measured; taken: the medial head's deep muscular insertion on the olecranon, 138 +/- 30 mm2 (wegmann2022), as the round's brief states."
+why = "Sets how much of its deep face is its origin."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "wegmann2022"
+value = "deep muscular insertion of the medial head 138 +/- 30 mm2, 5.5 +/- 1.3 mm high"
+subjects = "82 formalin-embalmed elbows of 41 donors, 84 +/- 9 y"
+method = "digitised footprints"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.fibres.optimal_at_deg"
+value = 70.0
+unit = "deg"
+quantity = "Elbow flexion at which the articularis's fibres are at their optimal length (option articularis)"
+derivation = "constructed"
+how = "R14a section 3: no sarcomere length has been measured; the layer is set at its optimal length at mid-range, about 70 degrees."
+why = "Fixes its tendon slack length."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.fibres.optimal_fibre_length.value_mm"
+value = 50.0
+unit = "mm"
+quantity = "Optimal fibre length of the articularis cubiti (option articularis)"
+derivation = "analogue"
+how = "R14a section 3: fibres about as long as the layer (45-54 mm, benes2024, proposed id); the knee's articularis genus has fascicles of 59 +/- 10 mm (woodley2012, abstract, proposed id). No fibre count."
+why = "Sets its force-length range and its peak force (volume over this length)."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:constants.matrix_transverse_ratio.value"
+value = 0.2696
+unit = "1"
+quantity = "Cross-fibre over along-fibre shear modulus of the relaxed ground substance, for muscles without their own (anisotropic matrix law, round P17)"
+derivation = "analogue"
+how = "Brachialis's measured ratio (gennisson2010, proposed id, Table 1: 1.58 / 5.86 kPa at rest; our arithmetic 0.2696) applied to every muscle that states none: LABELLED DERIVED in tissue-spec.toml."
+why = "Shear-wave elastography gives the along-fibre modulus the model's 5.23 kPa is (eby2015); only Gennisson 2010 among the sources read measured across the fibres in an arm muscle (R14c section 2). Read only with TISSUE_PATH matrix-anisotropic, a default since round P17."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[brachialis].matrix_transverse_ratio.value"
+value = 0.2696
+unit = "1"
+quantity = "Brachialis: cross-fibre over along-fibre shear modulus of the relaxed ground substance (round P17)"
+derivation = "direct"
+how = "gennisson2010 (proposed id, full; R14c section 2), Table 1: supersonic shear imaging of brachialis at rest, elbow at 90 deg, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along the fibres, n = 5; their ratio, our arithmetic: LABELLED MEASURED in tissue-spec.toml."
+why = "The one arm muscle whose across-fibre modulus is measured; the same study's wave speeds (1.23 against 3.11 m/s, Table 2) would give 0.16, so the conversion from speed to modulus is uncertain (R14c)."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_long].matrix_transverse_ratio.value"
+value = 0.6914
+unit = "1"
+quantity = "Biceps long head: cross-fibre over along-fibre shear modulus of the relaxed ground substance (round P17)"
+derivation = "direct"
+how = "gennisson2010 (proposed id, full; R14c section 2, P14 section 3.2), Table 2: passive biceps at 90 deg, shear-wave group velocity 2.27 m/s across against 2.73 m/s along; the squared ratio of the speeds, our arithmetic (2.27/2.73)^2 = 0.6914: LABELLED DERIVED in tissue-spec.toml (from measured speeds, not measured moduli)."
+why = "The only cross-fibre measurement of biceps in the sources read; brachialis's 0.27 would be an analogue."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_short].matrix_transverse_ratio.value"
+value = 0.6914
+unit = "1"
+quantity = "Biceps short head: cross-fibre over along-fibre shear modulus of the relaxed ground substance (round P17)"
+derivation = "analogue"
+how = "The long head's ratio (gennisson2010's biceps wave speeds), taken for the short head, which the study did not measure apart: LABELLED DERIVED in tissue-spec.toml."
+why = "Same muscle, same imaging window in the study; no measurement of the short head alone."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].depth_cubes"
+value = 0.5
+unit = "cubes"
+quantity = "Depth of brachialis's band of aponeurosis cubes (options aponeurosis_layer, aponeurosis_membrane)"
+derivation = "numerical"
+how = "The outermost layer of cubes only, the thinnest band the lattice can hold (R14b section 7, rank 2); the committed slab is 1.5 cubes (tissue_arm.rs AWAY_DEPTH_CUBES)."
+why = "Where brachialis's fibres end, and how thick a layer is stiff along the muscle."
+evidence = "not applicable"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].thickness_mm"
+value = 0.5
+unit = "mm"
+quantity = "Thickness of brachialis's superficial aponeurosis (options aponeurosis_layer, aponeurosis_membrane)"
+derivation = "analogue"
+how = "R14b's 0.5 mm: human calf aponeuroses 0.40-0.57 mm (shan2019, embalmed), porcine triceps 0.51-0.63 mm (grega2020). Brachialis's own is not measured (R14g table 3.2)."
+why = "With the moduli, the sheet's stiffness per width along and across."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].along_modulus_mpa"
+value = 200.0
+unit = "MPa"
+quantity = "Modulus of brachialis's aponeurosis along its fibres (options aponeurosis_layer, aponeurosis_membrane)"
+derivation = "analogue"
+how = "R14b's 200 MPa: longitudinal 196-323 MPa in human calf aponeuroses (shan2019, embalmed elderly donors); R14g's composite is 100 MPa (44-323). Used only by the membrane; the layer keeps the line model's tendon curve along the muscle."
+why = "How much the sheet stretches along the muscle under the fibres' pull."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].across_modulus_mpa"
+value = 1.0
+unit = "MPa"
+quantity = "Modulus of brachialis's aponeurosis across its fibres, in its plane (options aponeurosis_layer, aponeurosis_membrane)"
+derivation = "analogue"
+how = "R14b's 1 MPa: transverse 0.4 (0.4-2.3) MPa (shan2019); R14g's matrix C1 = 0.185 MPa gives 6 C1 = 1.1 MPa. The layer spreads E t over its cube (shear modulus E t / 3h); the membrane takes C1 = E / 6."
+why = "How freely the muscle under the sheet widens and bows."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].clearance_mm"
+value = 2.0
+unit = "mm"
+quantity = "Distance beyond which a triangle of a flexor's surface counts as free, under the brachial fascia (option brachial_fascia)"
+derivation = "chosen"
+how = "The contact reach of the attachments (contact_reach_mm): a triangle further than it from every other muscle and bone lies on none of them."
+why = "Which part of each surface the fascia covers."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].crossed_angle_deg"
+value = 38.0
+unit = "deg"
+quantity = "Angle of the brachial fascia's crossed fibre families to the humerus's axis (option brachial_fascia)"
+derivation = "constructed"
+how = "R14g2 section 1.3: half the 74-78 degrees between adjacent layers (benetazzo2011, abstract, proposed id; bonaldi2023); no angle has been measured in the arm."
+why = "How much the fascia resists widening against lengthening."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].distal_reach_mm"
+value = 60.0
+unit = "mm"
+quantity = "Reach above the elbow's centre of the brachial fascia's longitudinal and circumferential laminae (option brachial_fascia)"
+derivation = "constructed"
+how = "R14g2 section 1.3: about 6 cm either side of the epicondyles (macchi2014, proposed id, read in full there); not measured as a length."
+why = "Where the fibre layout changes."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].distal_shares"
+value = [0.6, 0.4]
+unit = "1"
+quantity = "Shares of the fibre modulus along and round the axis in the brachial fascia near the elbow (option brachial_fascia)"
+derivation = "chosen"
+how = "R14g2 section 1.3: macchi2014 supports the two directions, not their proportions."
+why = "The fascia's stiffness round the arm near the elbow."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].fibre_modulus_mpa"
+value = 80.0
+unit = "MPa"
+quantity = "Modulus of the brachial fascia's straightened fibres (option brachial_fascia)"
+derivation = "analogue"
+how = "R14g table 3.2: human fascia lata, 63-83 MPa along the bundles (szotek2024, proposed id, 36 men), 102 MPa (bonaldi2023), composite about 80 MPa (56-192)."
+why = "The fascia's resistance to stretch along its fibres."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].matrix_c1_mpa"
+value = 0.30
+unit = "MPa"
+quantity = "Matrix constant of the brachial fascia (option brachial_fascia)"
+derivation = "analogue"
+how = "R14g table 3.2: the geometric mean of bonaldi2023's per-donor 0.107-0.681 MPa (fascia lata)."
+why = "The fascia's stiffness where its fibres are slack."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].thickness_mm"
+value = 0.60
+unit = "mm"
+quantity = "Thickness of the brachial fascia over the anterior arm (option brachial_fascia)"
+derivation = "direct"
+how = "0.60-0.61 mm by ultrasound over the anterior arm, 25 adults (pirri2021); 0.80 mm posteriorly (not built)."
+why = "With the moduli, the sheet's stiffness per width."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].half_angle_deg"
+value = 90.0
+unit = "deg"
+quantity = "Half the angle round brachialis that its wide aponeurosis covers (option aponeurosis_membrane_wide)"
+derivation = "constructed"
+how = "A quarter turn either side of the direction away from the humerus: the outer half of each cross-section. Not measured (R10b; R14g table 3.2); the committed band covers 45 degrees (tissue_arm.rs AWAY_HALF_ANGLE)."
+why = "How wide the sheet the fibres end on is."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[1].*"
+value = "as fascia[0], with matrix_c1_mpa 0.01"
+unit = "as fascia[0]"
+quantity = "The brachial fascia's sensitivity case with a soft matrix (option brachial_fascia_fibres)"
+derivation = "chosen"
+how = "As fascia[0] (brachial_fascia), with the matrix constant of the capsule's fabric, C1 0.01 MPa (ligament-spec.toml), in place of fascia lata's 0.30 MPa."
+why = "Separates what the fascia's matrix and its fibres each do to the flexors' shape and force."
+evidence = "constructed only"
+
+# Tissue round 16 (reports/tissue-round16.md): options, off in the committed tissue.
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachialis.origin].start.value_mm"
+value = 29.5
+unit = "mm"
+quantity = "Lowest level of brachialis's bound origin above the lateral epicondyle (option brachialis_origin)"
+derivation = "constructed"
+how = "Gray 1918's 'within about 2.5 cm of the articular margin', with the trochlea's top 4.5 mm above the middle of the epicondyles on the atlas (constructed in round 9): 29.5 mm (our arithmetic)."
+why = "Tried in tissue round 16 in place of the fibre-span rule; it fails (the body alone pulls 0.17-0.25 of its line muscle at 90 degrees), and stays an option as evidence."
+evidence = "one source"
+[[parameter.candidates]]
+source = "gray1918"
+cohort = "gray1918"
+value = "brachialis arises to within about 2.5 cm of the articular margin"
+subjects = "not applicable (textbook)"
+method = "textbook description"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:tendon_reaches[brachialis].from_insertion.value_mm"
+value = 110.0
+unit = "mm"
+quantity = "Reach of brachialis's aponeurosis from its insertion on the volume's surfaces (option brachialis_aponeurosis_110)"
+derivation = "chosen"
+how = "Of 75, 110 and 140 mm, the reach at which the volume's brachialis alone and fully active pulls the largest share of its line muscle at 90 degrees (0.28, 0.40, 0.30; tissue round 16, section 2.2)."
+why = "No length of the brachialis aponeurosis is measured (R14g, R10b); the volume's grown brachialis is 139 mm long along its stations and its fibres onto a 75 mm sheet are longer than the measured fibres at any conduction ratio."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "herbert1995"
+cohort = "herbert1995"
+value = "fascicles to the aponeurosis at 9.0 +/- 2.0 deg relaxed; no aponeurosis length"
+subjects = "8 living adults"
+method = "ultrasound"
+
+[[parameter]]
+key = "tissue-spec.toml:septa[medial_intermuscular_septum].top.value_mm"
+value = 118.0
+unit = "mm"
+quantity = "Upper end of the medial intermuscular septum above the medial epicondyle (option medial_septum)"
+derivation = "constructed"
+how = "The lower end of coracobrachialis's contact with the atlas humerus (R10b section 3.5, measured on the atlas), where the septum blends with its distal tendon (ferremartinez2023); round 9's value."
+why = "The septum runs from coracobrachialis's insertion to the medial epicondyle."
+evidence = "one source"
+[[parameter.candidates]]
+source = "ferremartinez2023"
+cohort = "ferremartinez2023"
+value = "the medial septum blends with the distal tendon of coracobrachialis at mid-shaft and inserts on the medial epicondyle"
+subjects = "cadaveric dissection (read in full)"
+method = "cadaver dissection"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:septa[medial_intermuscular_septum].obstacle_thickness.value_mm"
+value = 3.0
+unit = "mm"
+quantity = "Thickness of the medial septum's rigid slab (option medial_septum)"
+derivation = "numerical"
+how = "Two cells of the bones' 1.5 mm distance grid, so that the grid resolves the slab and no muscle node passes through it in one step."
+why = "The medial septum's thickness is not measured (R14g section 1.3); the lateral septum's is 1.0 mm on average (tubbs2009, abstract only; proposed id), which a 1.5 mm grid does not resolve."
+evidence = "not applicable"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].tendon_line.from_insertion_mm"
+value = 114.4
+unit = "mm"
+quantity = "Free tendon of ECRB, junction to insertion: where its staged body is cut and its tendon runs on as a line (lane T, stage F0)"
+derivation = "direct"
+how = "The mean free tendon length of ECRB over the 8 donors of blaker2026's open data set (our arithmetic; the registry note), the aponeurosis taken as the free tendon's boundary; laid along the line muscle's path from its insertion in the atlas pose."
+why = "The body ends where the muscle fibres end; beyond, the tendon is a line through the extensor compartment."
+evidence = "one source"
+[[parameter.candidates]]
+source = "blaker2026"
+value = "ECRB free tendon 114.4 mm, CSA 18.1 mm2 (per-tendon means from the open data set)"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y, one limb each"
+method = "dissection, ruler"
+used = true
+[[parameter.candidates]]
+source = "sarosi2026"
+value = "belly and tendon side by side over 0.6 cm (overlap zone; not added)"
+subjects = "9 soft-embalmed limbs (abstract)"
+method = "dissection"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].cube_edge_mm"
+value = 3.0
+unit = "mm"
+quantity = "Edge of the cubes of ECRB's own lattice (a body thinner than the arm's 8 mm cubes)"
+derivation = "numerical"
+how = "Two cubes across the atlas ECRB's 6.6 mm median belly thickness (R14k's census): from two cubes across, a clamped and guided strip of the muscles' ground substance is within 5 % of beam theory (crates/biomech/tests/tissue_thin_bodies.rs); the body alone's convergence is in the lane T stage F0 report."
+why = "A body one cube thick or less cannot bend across itself; finer cubes in this body alone cost little beside the nine bodies."
+evidence = "not applicable"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].origin_tendon.proximal_mm"
+value = 0.1
+unit = "mm"
+quantity = "Place of ECRB's tendon of origin on the humerus: proximal of the lateral epicondyle (tissue round 20)"
+derivation = "direct"
+how = "bernholt2020, Table 2: the most proximal point of ECRB's humeral footprint from the lateral epicondyle, in the humerus's anatomical axes (proximodistal along the shaft, mediolateral along the epicondyles, anteroposterior square to both); laid on the atlas from its lateral epicondyle with the builder's humerus axis (epicondyles' middle to the head's centre) and the epicondyles' line."
+why = "ECRB arises by a tendon; bound over the atlas's contact, which lies behind the epicondyle and above it where ECRL arises, the body was clamped and extended the elbow. The tendon of origin is attached where the measured footprint begins (judged: the footprint's proximal point; its capsular part is not modelled)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal point of the ECRB footprint 0.1 mm (95 % CI -3.0 to 3.1) proximal of the lateral epicondyle; footprint 237.2 mm2, to 20.7 mm distal and 18.2 mm anterior"
+subjects = "10 fresh-frozen non-paired arms, all male, 42.2 y (28-64)"
+method = "3-D coordinate measuring device, elbow in full extension and supination"
+used = true
+[[parameter.candidates]]
+source = "cohen2008"
+value = "bony origin beneath the distal-most supracondylar ridge, 13 +/- 2 by 7 +/- 2 mm (abstract)"
+subjects = "20 fresh-frozen elbows"
+method = "dissection"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].origin_tendon.anterior_mm"
+value = 5.5
+unit = "mm"
+quantity = "Place of ECRB's tendon of origin on the humerus: anterior of the lateral epicondyle (tissue round 20)"
+derivation = "direct"
+how = "bernholt2020, Table 2: the most proximal point of ECRB's humeral footprint from the lateral epicondyle, in the humerus's anatomical axes (proximodistal along the shaft, mediolateral along the epicondyles, anteroposterior square to both); laid on the atlas from its lateral epicondyle with the builder's humerus axis (epicondyles' middle to the head's centre) and the epicondyles' line."
+why = "ECRB arises by a tendon; bound over the atlas's contact, which lies behind the epicondyle and above it where ECRL arises, the body was clamped and extended the elbow. The tendon of origin is attached where the measured footprint begins (judged: the footprint's proximal point; its capsular part is not modelled)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal point of the ECRB footprint 5.5 mm (95 % CI 1.0 to 10.0) anterior of the lateral epicondyle; footprint 237.2 mm2, to 20.7 mm distal and 18.2 mm anterior"
+subjects = "10 fresh-frozen non-paired arms, all male, 42.2 y (28-64)"
+method = "3-D coordinate measuring device, elbow in full extension and supination"
+used = true
+[[parameter.candidates]]
+source = "cohen2008"
+value = "bony origin beneath the distal-most supracondylar ridge, 13 +/- 2 by 7 +/- 2 mm (abstract)"
+subjects = "20 fresh-frozen elbows"
+method = "dissection"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].origin_tendon.medial_mm"
+value = 3.7
+unit = "mm"
+quantity = "Place of ECRB's tendon of origin on the humerus: medial of the lateral epicondyle (tissue round 20)"
+derivation = "direct"
+how = "bernholt2020, Table 2: the most proximal point of ECRB's humeral footprint from the lateral epicondyle, in the humerus's anatomical axes (proximodistal along the shaft, mediolateral along the epicondyles, anteroposterior square to both); laid on the atlas from its lateral epicondyle with the builder's humerus axis (epicondyles' middle to the head's centre) and the epicondyles' line."
+why = "ECRB arises by a tendon; bound over the atlas's contact, which lies behind the epicondyle and above it where ECRL arises, the body was clamped and extended the elbow. The tendon of origin is attached where the measured footprint begins (judged: the footprint's proximal point; its capsular part is not modelled)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal point of the ECRB footprint 3.7 mm (95 % CI -0.8 to 9.0) medial of the lateral epicondyle; footprint 237.2 mm2, to 20.7 mm distal and 18.2 mm anterior"
+subjects = "10 fresh-frozen non-paired arms, all male, 42.2 y (28-64)"
+method = "3-D coordinate measuring device, elbow in full extension and supination"
+used = true
+[[parameter.candidates]]
+source = "cohen2008"
+value = "bony origin beneath the distal-most supracondylar ridge, 13 +/- 2 by 7 +/- 2 mm (abstract)"
+subjects = "20 fresh-frozen elbows"
+method = "dissection"

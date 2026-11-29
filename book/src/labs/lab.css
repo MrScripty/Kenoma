@@ -1,0 +1,100 @@
+/* Layout and theme for <kenoma-lab>. Colours come from the mdBook theme
+   variables so a lab matches whichever page theme the reader chose. */
+kenoma-lab {
+  display: block;
+  margin: 1.8em 0;
+  padding: 1em 1.1em;
+  border: 1px solid var(--table-border-color, #ccc);
+  border-radius: 8px;
+  background: var(--quote-bg, #f6f7f9);
+  font-size: 0.92em;
+}
+kenoma-lab header h4 { margin: 0 0 0.2em; font-size: 1.15em; }
+kenoma-lab .klab-summary { margin: 0 0 0.9em; opacity: 0.85; }
+kenoma-lab .klab-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(15em, 2fr); gap: 1em; }
+kenoma-lab .klab-view {
+  position: relative;
+  align-self: start;
+  width: 100%;
+  min-height: 12em;
+  border-radius: 6px;
+  background: var(--bg, #fff);
+  border: 1px solid var(--table-border-color, #ccc);
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+kenoma-lab .klab-view:focus-visible { outline: 3px solid var(--links, #2563eb); outline-offset: 2px; }
+kenoma-lab .klab-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+kenoma-lab .klab-labels { position: absolute; inset: 0; pointer-events: none; }
+kenoma-lab .klab-legends { position: absolute; top: 8px; right: 8px; display: grid; gap: 8px; pointer-events: none; max-width: 40%; }
+kenoma-lab .klab-legend {
+  font-size: 0.75em; line-height: 1.35; padding: 0.3em 0.5em; border-radius: 3px;
+  color: var(--fg, #111); background: color-mix(in srgb, var(--bg, #fff) 78%, transparent);
+}
+kenoma-lab .klab-legend-title { margin-bottom: 0.3em; }
+kenoma-lab .klab-legend-body { display: flex; gap: 0.4em; height: 9em; }
+kenoma-lab .klab-legend-bar { width: 0.9em; border: 1px solid currentColor; }
+kenoma-lab .klab-legend-numbers { display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums; white-space: nowrap; }
+kenoma-lab .klab-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke-width: 1; }
+kenoma-lab .klab-labels span {
+  position: absolute; left: 0; top: 0;
+  padding: 0 0.3em;
+  font-size: 0.8em; line-height: 1.5; white-space: nowrap;
+  color: var(--fg, #111);
+  background: color-mix(in srgb, var(--bg, #fff) 78%, transparent);
+  border-radius: 3px;
+}
+kenoma-lab .klab-labels span[data-role="force"] { color: var(--klab-force); font-weight: 600; }
+kenoma-lab .klab-labels span[data-role="velocity"] { color: var(--klab-velocity); font-weight: 600; }
+kenoma-lab .klab-labels span[data-role="accent"] { color: var(--klab-accent); font-weight: 600; }
+kenoma-lab .klab-transport { display: flex; flex-wrap: wrap; gap: 0.4em; align-items: center; margin-bottom: 0.8em; }
+kenoma-lab button {
+  font: inherit; padding: 0.3em 0.8em; border-radius: 5px; cursor: pointer;
+  color: var(--fg, #111); background: var(--bg, #fff);
+  border: 1px solid var(--table-border-color, #999);
+}
+kenoma-lab button:hover { border-color: var(--links, #2563eb); }
+kenoma-lab button:focus-visible, kenoma-lab input:focus-visible, kenoma-lab select:focus-visible {
+  outline: 3px solid var(--links, #2563eb); outline-offset: 1px;
+}
+kenoma-lab .klab-time { margin-left: auto; font-variant-numeric: tabular-nums; }
+kenoma-lab .klab-controls { display: grid; gap: 0.15em; margin-bottom: 0.9em; }
+kenoma-lab .klab-controls label { display: flex; justify-content: space-between; gap: 1em; margin-top: 0.45em; }
+kenoma-lab .klab-controls output { font-variant-numeric: tabular-nums; font-weight: 600; }
+kenoma-lab .klab-controls input[type="range"] { width: 100%; margin: 0; }
+/* A long option text must not widen the panel past the values beside the sliders. */
+kenoma-lab .klab-side { min-width: 0; }
+kenoma-lab .klab-controls select { font: inherit; padding: 0.2em; max-width: 100%; }
+kenoma-lab .klab-readouts { display: grid; grid-template-columns: 1fr auto; gap: 0.15em 1em; margin: 0; }
+kenoma-lab .klab-readouts dt { opacity: 0.85; }
+kenoma-lab .klab-readouts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+kenoma-lab .klab-notice { min-height: 1.4em; margin: 0.7em 0 0; font-weight: 600; }
+kenoma-lab .klab-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: 1em; margin-top: 0.4em; }
+kenoma-lab figure { margin: 0; }
+kenoma-lab figcaption { font-weight: 600; margin-bottom: 0.2em; }
+kenoma-lab figure canvas { width: 100%; height: 13em; display: block; background: var(--bg, #fff); border: 1px solid var(--table-border-color, #ccc); border-radius: 6px; }
+kenoma-lab .klab-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2em 1.2em; margin: 0.35em 0 0; padding: 0; font-size: 0.9em; }
+kenoma-lab .klab-legend li::before {
+  content: ""; display: inline-block; width: 1.4em; height: 0; margin-right: 0.4em; vertical-align: middle;
+  border-top: 3px solid var(--klab-load);
+}
+kenoma-lab .klab-legend li[data-colour="force"]::before { border-top-color: var(--klab-force); }
+kenoma-lab .klab-legend li[data-colour="accent"]::before { border-top-color: var(--klab-accent); }
+kenoma-lab .klab-legend li[data-colour="velocity"]::before { border-top-color: var(--klab-velocity); }
+kenoma-lab .klab-legend li[data-kind="exact"]::before { border-top: 3px dashed var(--klab-axis); }
+kenoma-lab .klab-legend li[data-kind="measured"]::before { width: 0.6em; height: 0.6em; border: 0; border-radius: 50%; background: var(--klab-load); }
+kenoma-lab .klab-legend li[data-kind="measured"][data-colour="force"]::before { background: var(--klab-force); }
+kenoma-lab .klab-legend li[data-kind="measured"][data-colour="accent"]::before { background: var(--klab-accent); }
+kenoma-lab .klab-legend li[data-kind="measured"][data-colour="velocity"]::before { background: var(--klab-velocity); }
+kenoma-lab .klab-sources { margin: 0.9em 0 0; font-size: 0.88em; opacity: 0.9; }
+kenoma-lab .klab-credits { margin: 0.3em 0 0; font-size: 0.8em; opacity: 0.85; }
+kenoma-lab .klab-credits summary { cursor: pointer; width: max-content; }
+kenoma-lab .klab-credits p { margin: 0.2em 0 0 1em; }
+kenoma-lab .klab-error { padding: 1em; }
+@media (max-width: 720px) {
+  kenoma-lab .klab-main { grid-template-columns: 1fr; }
+}
+@media print {
+  kenoma-lab .klab-transport, kenoma-lab .klab-controls { display: none; }
+}

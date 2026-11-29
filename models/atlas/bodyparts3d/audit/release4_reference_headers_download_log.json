@@ -1,0 +1,98 @@
+[
+ {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "final_url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "range": "109388523-109391922",
+  "status": 206,
+  "bytes": 3400,
+  "sha256": "49c31bfcac6bc0e607c55d349b435969f1b9a2be586c15973153b994a4ff8e7b",
+  "headers": {
+   "Date": "Sat, 14 Nov 2026 01:43:24 GMT",
+   "Content-Type": "application/zip",
+   "Content-Length": "3400",
+   "Connection": "close",
+   "Last-Modified": "Wed, 22 May 2013 06:46:24 GMT",
+   "ETag": "\"8848a5a-4dd48ec9df000\"",
+   "Accept-Ranges": "bytes",
+   "Content-Range": "bytes 109388523-109391922/142903898",
+   "X-Frame-Options": "DENY",
+   "X-Content-Type-Options": "nosniff",
+   "Referrer-Policy": "strict-origin-when-cross-origin"
+  },
+  "note": "header of FJ2810",
+  "started_utc": "2026-11-14T01:43:24.011512+00:00",
+  "completed_utc": "2026-11-14T01:43:24.824263+00:00"
+ },
+ {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "final_url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "range": "131428869-131432268",
+  "status": 206,
+  "bytes": 3400,
+  "sha256": "7b2627c467c3ec41cfffb0076be4fe27815d1c443a20ca20b447a6210edac548",
+  "headers": {
+   "Date": "Sat, 14 Nov 2026 01:43:25 GMT",
+   "Content-Type": "application/zip",
+   "Content-Length": "3400",
+   "Connection": "close",
+   "Last-Modified": "Wed, 22 May 2013 06:46:24 GMT",
+   "ETag": "\"8848a5a-4dd48ec9df000\"",
+   "Accept-Ranges": "bytes",
+   "Content-Range": "bytes 131428869-131432268/142903898",
+   "X-Frame-Options": "DENY",
+   "X-Content-Type-Options": "nosniff",
+   "Referrer-Policy": "strict-origin-when-cross-origin"
+  },
+  "note": "header of FJ3360",
+  "started_utc": "2026-11-14T01:43:24.824644+00:00",
+  "completed_utc": "2026-11-14T01:43:25.364061+00:00"
+ },
+ {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "final_url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "range": "123002357-123005756",
+  "status": 206,
+  "bytes": 3400,
+  "sha256": "4e294e87e18512dc5437bb2b4dc15d31239718fff32e3be27d3e8512032882e8",
+  "headers": {
+   "Date": "Sat, 14 Nov 2026 01:43:25 GMT",
+   "Content-Type": "application/zip",
+   "Content-Length": "3400",
+   "Connection": "close",
+   "Last-Modified": "Wed, 22 May 2013 06:46:24 GMT",
+   "ETag": "\"8848a5a-4dd48ec9df000\"",
+   "Accept-Ranges": "bytes",
+   "Content-Range": "bytes 123002357-123005756/142903898",
+   "X-Frame-Options": "DENY",
+   "X-Content-Type-Options": "nosniff",
+   "Referrer-Policy": "strict-origin-when-cross-origin"
+  },
+  "note": "header of FJ3192",
+  "started_utc": "2026-11-14T01:43:25.364410+00:00",
+  "completed_utc": "2026-11-14T01:43:25.917404+00:00"
+ },
+ {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "final_url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "range": "131938820-131942219",
+  "status": 206,
+  "bytes": 3400,
+  "sha256": "ea1991628e1a0ef19e166bbb5ddfeeda954bf1f11ca839b45b6d08271f25771d",
+  "headers": {
+   "Date": "Sat, 14 Nov 2026 01:43:26 GMT",
+   "Content-Type": "application/zip",
+   "Content-Length": "3400",
+   "Connection": "close",
+   "Last-Modified": "Wed, 22 May 2013 06:46:24 GMT",
+   "ETag": "\"8848a5a-4dd48ec9df000\"",
+   "Accept-Ranges": "bytes",
+   "Content-Range": "bytes 131938820-131942219/142903898",
+   "X-Frame-Options": "DENY",
+   "X-Content-Type-Options": "nosniff",
+   "Referrer-Policy": "strict-origin-when-cross-origin"
+  },
+  "note": "header of FJ3380",
+  "started_utc": "2026-11-14T01:43:25.917689+00:00",
+  "completed_utc": "2026-11-14T01:43:26.467760+00:00"
+ }
+]

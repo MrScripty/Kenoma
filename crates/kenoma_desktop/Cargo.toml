@@ -1,0 +1,51 @@
+[package]
+name = "kenoma_desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native desktop application for Kenoma: draws the teaching laboratories and hosts the reusable 3D viewport."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "kenoma"
+path = "src/main.rs"
+
+[dependencies]
+# The replay player reads recordings and stress files with the readers in
+# `biomech_arm` and places the bones with `biomech`'s kinematics.
+biomech = { path = "../biomech" }
+biomech_arm = { path = "../biomech_arm" }
+biomech_labs = { path = "../biomech_labs" }
+nalgebra.workspace = true
+serde_json.workspace = true
+bytemuck.workspace = true
+# Triangulates the cut face of a surface (outlines with holes) in the
+# replay's cut view (`replay::section`). georust, MIT OR Apache-2.0.
+earcut = "0.4"
+# Window, event loop and egui integration. `wgpu_no_default_features` selects
+# the wgpu renderer without pulling in every wgpu backend; the backends are
+# chosen on the `wgpu` line below. `accesskit` exposes widget names and roles
+# to assistive technology.
+eframe = { workspace = true, features = ["accesskit", "default_fonts", "wayland", "wgpu_no_default_features", "x11"] }
+egui = { workspace = true, features = ["default_fonts"] }
+egui-wgpu.workspace = true
+egui_plot.workspace = true
+glam.workspace = true
+png.workspace = true
+pollster.workspace = true
+thiserror.workspace = true
+# Vulkan is the primary backend on Linux; GLES is the fallback for machines
+# without a Vulkan driver.
+wgpu = { workspace = true, features = ["gles", "std", "vulkan", "wgsl"] }
+
+# The desktop's own file dialog, beside the in-app one (`replay::native_dialog`).
+# MIT. Only the XDG portal back end on Linux: the portal's file chooser over
+# D-Bus, with `libdbus` loaded at run time, so no GTK and nothing to link.
+# The crate is desktop only; it is kept off wasm32 all the same.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+
+[lints]
+workspace = true

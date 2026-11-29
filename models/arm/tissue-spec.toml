@@ -1,0 +1,764 @@
+# The deformable muscles of the arm: which muscles of arm.json are also built
+# as three-dimensional bodies, the atlas surface of each, what each end lies
+# on, the bones the bodies press on, and the tissue's material constants.
+#
+# `cargo run -p arm_builder` combines this file with the anatomy atlas in
+# models/atlas/bodyparts3d and writes tissue.json and tissue-report.md beside
+# it. Fibre lengths, tendon slack lengths and paths are not repeated here:
+# they are read from arm.json when the bodies are built. Every `source` is an
+# id in the registry reference/sources/. A value chosen for this model rather
+# than taken from a source says so in its note.
+
+# A muscle's surface counts as lying on a bone (or on the muscle it joins)
+# where it comes within this distance of that surface, or is inside it, in
+# millimetres. This is the rule, and the value, that spec.toml uses for the
+# attachments of the line muscles; keep the two equal.
+contact_reach_mm = 2.0
+
+# For an attachment with region = "end" (a tendon that runs along the bone
+# before it attaches), only the part of the contact area within this distance
+# of its far end counts, measured along the surface from the origin, in
+# millimetres. The builder of the line muscles uses the same 15 mm.
+tendon_end_mm = 15.0
+
+# ---------------------------------------------------------------------------
+# Material constants.
+
+[constants.specific_tension]
+value = 587000.0
+unit = "Pa"
+kind = "measured"
+source = "saul2015"
+note = "58.7 N/cm2 (cleanup pass of 2026-11-19, the owner's ruling): the line muscles' specific tension as refitted in the muscle refit round (models/arm/spec.toml, specific_tension: one factor, 1.155 (SE 0.117) on 50.8, fitted in z-scores to 67 comparisons of 9 strength studies of men, each study counted once; crates/biomech_arm/tests/strength_refit.rs), so that a tissue body and its line muscle have the same peak stress. Before: 50.8 N/cm2, the specific tension that best turns the muscle volumes of five young men (measured by magnetic resonance imaging) into their measured joint moments, with volume over optimal fibre length as the cross-section. The plan uses the same number for the peak force of every line muscle (execution ledger, decision of 2026-11-13). In the tissue it is the fibres' greatest true stress at optimal length."
+
+[constants.muscle_shear_modulus]
+value = 5230.0
+unit = "Pa"
+kind = "measured"
+source = "eby2015"
+note = "Shear modulus of the relaxed long head of biceps brachii with the elbow at 90 degrees of flexion, by shear wave elastography, mean of 45 adults aged 20 to 29 (Table 1; SD 1860 Pa). Used as the shear modulus of the ground substance of every muscle. The 90 degree value is taken because the muscle is then slack: at full extension the same study measured 16130 Pa, which includes the tension of the stretched fibres, and that tension is carried here by the fibre law."
+
+[constants.muscle_bulk_modulus]
+value = 1.0e8
+unit = "Pa"
+kind = "chosen"
+source = "blemker2005"
+note = "Chosen: ten times the 1.0e7 Pa that Blemker et al. 2005 (Table 2) use for muscle with a peak stress of 3.0e5 Pa. With the peak stress of 5.87e5 Pa used here (5.08e5 Pa before the cleanup pass of 2026-11-19), 1.0e7 Pa would let the tissue change volume by a few per cent under its own active stress, above the 2 per cent that acceptance claim A7 allows; 1.0e8 Pa keeps it near half a per cent. It is the value the source uses for aponeurosis and tendon. Real muscle, mostly water, is stiffer still against volume change; a larger value only makes the equations stiffer."
+
+[constants.tendon_shear_modulus]
+value = 5.0e4
+unit = "Pa"
+kind = "assumed"
+source = "blemker2005"
+note = "Shear modulus the source uses for aponeurosis and fascia (Table 2). The source states that its shear moduli were chosen within a physiological range, not measured."
+
+[constants.tendon_bulk_modulus]
+value = 1.0e8
+unit = "Pa"
+kind = "assumed"
+source = "blemker2005"
+note = "Bulk modulus the source uses for aponeurosis and fascia (Table 2)."
+
+[constants.matrix_transverse_ratio]
+value = 0.2696
+unit = "1"
+kind = "derived"
+source = ""
+note = "DERIVED for every muscle that states no ratio of its own: the cross-fibre over along-fibre shear modulus of the relaxed ground substance, read only by the transversely isotropic matrix law (TISSUE_PATH matrix-anisotropic, round P17). It is brachialis's measured ratio (its own entry below) applied to the other muscles: Gennisson et al. 2010 (proposed id gennisson2010, not yet registered; R14c section 2), Table 1, supersonic shear imaging at rest, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along, n = 5, our arithmetic 0.2696. No other arm muscle's across-fibre modulus is in the registry."
+
+# ---------------------------------------------------------------------------
+# Bones. `body` is the body of arm.json the bone moves with. A bone with
+# obstacle = true is written to tissue.json as a surface the muscles are kept
+# out of; the others are used only to find where muscles are attached. The
+# scapula and the hand are not obstacles: no joint between them and the
+# muscles' other bone moves in the motions simulated so far (the shoulder and
+# wrist are held), and the scapula's 26,000 triangles would double the file.
+
+[[bones]]
+name = "scapula"
+file = "FJ3384"
+body = "thorax"
+obstacle = false
+
+[[bones]]
+name = "humerus"
+file = "FJ3368"
+body = "humerus"
+obstacle = true
+
+[[bones]]
+name = "ulna"
+file = "FJ3391"
+body = "ulna"
+obstacle = true
+
+[[bones]]
+name = "radius"
+file = "FJ3349"
+body = "radius"
+obstacle = true
+
+[[bones]]
+name = "second_metacarpal"
+file = "FJ3352"
+body = "hand"
+obstacle = false
+
+# ---------------------------------------------------------------------------
+# Muscles. `name` is the muscle's name in arm.json; `surface` its atlas file.
+# The origin is the whole area where the surface lies on the bone named. The
+# insertion is the whole such area (region = "footprint", the default) or its
+# far end (region = "end"), as for the line muscle of the same name in
+# spec.toml. A muscle whose surface ends on another muscle names that muscle
+# instead of a bone. `held_on` lists bones the surface is also bound to
+# wherever it lies on them, without that being an end of the muscle.
+#
+# `internal_tendon` (tissue round 10, R10b stage 4): the tendon that runs on
+# from the insertion into the belly, an aponeurosis or internal tendon, onto
+# which the fibres from the origin insert. `from_insertion_mm` is how far it
+# reaches from the insertion end of the body, measured along the body (the
+# stations of its field from origin to insertion); `face` is "core" (a band
+# `width_mm` across through the middle of each cross-section) or
+# "away_from_bone" (the outer layer on the side away from `bone`). The
+# fibres then run from where the belly begins onto the first tendon they
+# meet, laid along the muscle as far as makes their median path as long as
+# the measured fibres (`crates/biomech_arm/src/tissue_arm.rs`, step 5). A
+# muscle without one keeps fibres that run from origin to insertion.
+
+[[muscles]]
+name = "biceps_long"
+surface = "FJ1478"
+origin = { bone = "scapula" }
+insertion = { bone = "radius", region = "end" }
+# Chosen for the motions simulated so far, in which the shoulder is held: the
+# long tendon of origin is bound to the humerus where it lies in the groove
+# and over the head of the humerus, instead of sliding there. Anatomically it
+# is not attached; but with the shoulder held nothing asks it to slide, and
+# the thin tendon, pulled into the bone with tens of newtons on a handful of
+# surface points, could not be brought to balance by the present contact
+# (the search stalls with about 1 N unbalanced at the groove from an
+# activation of 0.3). Remove this before the shoulder is allowed to move.
+held_on = ["humerus"]
+note = "The atlas draws the tendon shared by both heads as part of this surface. Its long tendon of origin lies in the groove of the humerus; it is bound there while the shoulder is held (see tissue-spec.toml)."
+matrix_transverse_ratio = { value = 0.6914, unit = "1", kind = "derived", source = "", note = "DERIVED from measured wave speeds, round P17: Gennisson et al. 2010 (proposed id gennisson2010, not yet registered; R14c section 2), Table 2, the passive biceps at 90 deg, shear-wave group velocity 2.27 m/s across against 2.73 m/s along the fibres; the ratio of the shear moduli is the square of the ratio of the speeds (density cancels), our arithmetic (2.27/2.73)^2 = 0.6914. The study reports no biceps moduli, and its brachialis gives 0.27 from the moduli but 0.16 from the speeds, so the step from speed to modulus is uncertain by that much (judgement)." }
+
+[muscles.internal_tendon]
+from_insertion_mm = 126.7
+face = "core"
+width_mm = 12.0
+source = "walton2015"
+note = "Walton et al. 2015 (read in full; 10 formalin-embalmed limbs, 7 with data, 78 y, digitised in 3-D): the distal tendon of biceps is 126.7 +/- 10.7 mm long in all, a free tendon of 63.0 mm and an internal tendon of 63.8 +/- 11.6 mm by 12.0 +/- 4.2 mm that runs up inside the belly above the muscle-tendon junction, centrally, with a thick sagittal collagen band between the two heads. Measured: the length from the insertion and the width. Constructed: that it lies through the middle of each cross-section of the long head's body."
+
+[[muscles]]
+name = "biceps_short"
+surface = "FJ1512"
+origin = { bone = "scapula" }
+insertion = { muscle = "biceps_long", region = "end" }
+note = "Its atlas surface ends where it joins the long head, 20 mm above the elbow; the body is tied to the long head there and pulls on the radius through the long head's tendon."
+matrix_transverse_ratio = { value = 0.6914, unit = "1", kind = "derived", source = "", note = "DERIVED: the long head's ratio (from Gennisson et al. 2010's biceps wave speeds, proposed id gennisson2010), taken for the short head, which the study did not measure apart." }
+
+[muscles.internal_tendon]
+from_insertion_mm = 63.8
+face = "core"
+width_mm = 12.0
+source = "walton2015"
+note = "The same internal tendon as the long head's (Walton et al. 2015, read in full: 63.8 +/- 11.6 mm long above the muscle-tendon junction, 12.0 mm wide; the fibres of both heads insert on it, interdigitating across the central band). The short head's body ends at that junction, where it is tied to the long head, so the internal tendon's length is measured from its end. Constructed: that its end is the junction, and that the tendon lies through the middle of its cross-sections."
+
+[[muscles]]
+name = "brachialis"
+surface = "FJ1486"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+note = "A fleshy origin over most of the muscle's deep surface."
+matrix_transverse_ratio = { value = 0.2696, unit = "1", kind = "measured", source = "", note = "MEASURED: Gennisson et al. 2010 (proposed id gennisson2010, not yet registered; R14c section 2), Table 1, brachialis at rest with the elbow at 90 deg, supersonic shear imaging, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along the fibres, n = 5 (sex and age not in the text read); the ratio is our arithmetic, 0.2696." }
+
+[muscles.internal_tendon]
+from_insertion_mm = 75.0
+face = "away_from_bone"
+bone = "humerus"
+source = "herbert1995"
+note = "Brachialis's fibres converge to a thick tendon (gray1918, p. 444, read in full) and its deep head inserts by an aponeurosis (leonello2007, ma-chang-2011, abstracts), and in living arms its fascicles run from the humerus to the aponeurosis on its superficial side at 9.0 +/- 2.0 deg relaxed (herbert1995, read in full; the authors model it as a planar pennate muscle between the two). How far up the muscle the aponeurosis reaches has not been measured (R10b): constructed as half the length of the atlas's body along it (149 mm on 8 mm cubes), on the side away from the humerus."
+
+[[muscles]]
+name = "brachioradialis"
+surface = "FJ1487"
+origin = { bone = "humerus" }
+# Tissue round 13: the whole contact with the radius, cut to its measured
+# footprint below (not its far 15 mm, which lay on the styloid's tip).
+insertion = { bone = "radius" }
+note = ""
+
+[muscles.internal_tendon]
+from_insertion_mm = 127.5
+face = "core"
+width_mm = 6.7
+source = "blaker2026"
+note = "Blaker et al. 2026 (read in full; 8 fresh-frozen donors, 49-65 y; per-tendon means our arithmetic from their CC BY-SA 4.0 data set, reference/measurements/d_multi_muscle_tendon_junctions_r10b.csv): the free tendon of brachioradialis, to the aponeurosis, is 100.0 +/- 21.6 mm, and the tendon as retrieved with the aponeurosis it was cut from 127.5 +/- 14.1 mm, so its tendon runs at least 127.5 mm from the insertion; the free tendon's major axis at mid-length 6.66 mm. Taken: 127.5 mm, a lower bound, and the free tendon's width. Constructed: that the internal part is as wide and lies through the middle of each cross-section."
+
+[[muscles]]
+name = "pronator_teres"
+surface = "FJ1474"
+origin = { bone = "humerus" }
+insertion = { bone = "radius", region = "end" }
+note = "Humeral head only, as for the line muscle."
+
+[[muscles]]
+name = "extensor_carpi_radialis_longus"
+surface = "FJ1490"
+origin = { bone = "humerus" }
+insertion = { bone = "second_metacarpal", region = "end" }
+note = ""
+
+[muscles.internal_tendon]
+from_insertion_mm = 220.6
+face = "core"
+width_mm = 6.1
+source = "blaker2026"
+note = "Blaker et al. 2026 (read in full; per-tendon means our arithmetic from their CC BY-SA 4.0 data set): the free tendon of ECRL is 178.1 +/- 21.7 mm and the tendon as retrieved 220.6 +/- 21.6 mm, so it runs at least 220.6 mm from the insertion; its major axis at mid-length 6.14 mm. Sarosi et al. 2026 (abstract) measure only 0.1 cm where belly and tendon run side by side usefully for a transfer, a different measure. Taken: 220.6 mm, a lower bound, and the free tendon's width. Constructed: that the internal part is as wide and lies through the middle of each cross-section."
+
+[[muscles]]
+name = "triceps_long"
+surface = "FJ1479"
+origin = { bone = "scapula" }
+insertion = { bone = "ulna" }
+note = ""
+
+# Tried in tissue round 10 and left out: with this internal tendon the
+# relaxed head pulled far more than its line muscle at 90 and 110 degrees
+# (lateral head 578 N at 110 degrees against 146 N without it, medial head
+# 531 N against 16 N, on 8 mm cubes alone; tissue round 10 report), and
+# the long head held at both ends pulled 0.64 of its line muscle half active
+# against 0.81 without it.
+# [muscles.internal_tendon]
+# from_insertion_mm = 150.0
+# face = "core"
+# width_mm = 12.0
+# source = "wahlers2026"
+# note = "The tendon of triceps begins about the middle of the muscle as two aponeurotic laminae, one subcutaneous, covering the back of the lower half of the muscle, the other more deeply seated in the substance of the muscle; after receiving the muscular fibres the two join above the elbow (gray1918, pp. 444-445, read in full). Wahlers et al. 2026 (read in full; 54 formalin-fixed arms, elbow at 90 deg) measure its medial aponeurosis 150 +/- 17 mm and its lateral aponeurosis 115 +/- 18 mm from the olecranon tip. Taken: 150 mm for the long head, which lies on the medial side of the back of the arm (constructed assignment). Constructed: the lamina in the substance of the muscle, through the middle of each cross-section, 12 mm wide (the width of the biceps's internal tendon, walton2015; no width of the triceps laminae is measured). Placed instead as the subcutaneous lamina, the outer layer of the body away from the humerus, the body half active on 8 mm cubes pulled 0.39 of its line muscle in the atlas pose, against 0.65 with the lamina in the middle and 0.81 with no internal tendon (crates/biomech_arm/tests/tissue_muscles.rs, a_muscle_held_at_both_ends_pulls...)."
+
+[[muscles]]
+name = "triceps_lateral"
+surface = "FJ1477"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+note = "A fleshy origin along the back of the humerus."
+
+# Tried in tissue round 10 and left out: with this internal tendon the
+# relaxed head pulled far more than its line muscle at 90 and 110 degrees
+# (lateral head 578 N at 110 degrees against 146 N without it, medial head
+# 531 N against 16 N, on 8 mm cubes alone; tissue round 10 report), and
+# the long head held at both ends pulled 0.64 of its line muscle half active
+# against 0.81 without it.
+# [muscles.internal_tendon]
+# from_insertion_mm = 115.0
+# face = "core"
+# width_mm = 12.0
+# source = "wahlers2026"
+# note = "Wahlers et al. 2026 (read in full; 54 formalin-fixed arms): the lateral aponeurosis of triceps reaches 115 +/- 18 mm from the olecranon tip, about 0.44 of the ulna's length. Taken for the lateral head. The authors warn that formalin fixation alters absolute lengths. Constructed, as for the long head: the lamina in the substance of the muscle (gray1918, pp. 444-445), through the middle of each cross-section, 12 mm wide."
+
+[[muscles]]
+name = "triceps_medial"
+surface = "FJ1480"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+note = "A fleshy origin over most of the muscle's deep surface."
+
+# Tried in tissue round 10 and left out: with this internal tendon the
+# relaxed head pulled far more than its line muscle at 90 and 110 degrees
+# (lateral head 578 N at 110 degrees against 146 N without it, medial head
+# 531 N against 16 N, on 8 mm cubes alone; tissue round 10 report), and
+# the long head held at both ends pulled 0.64 of its line muscle half active
+# against 0.81 without it.
+# [muscles.internal_tendon]
+# from_insertion_mm = 115.0
+# face = "core"
+# width_mm = 12.0
+# source = "gray1918"
+# note = "The medial head's fibres insert partly on the deep of the triceps tendon's two aponeurotic laminae, which lies in the substance of the muscle (gray1918, p. 444, read in full), and partly as muscle on the olecranon under a superficial aponeurosis (kamineni2024, read in full); Wahlers et al. 2026 measured no aponeurosis of the medial head, which is muscular almost to the bone. Constructed: the deep lamina reaches as far as the lateral aponeurosis does, 115 mm from the olecranon tip (wahlers2026), through the middle of each cross-section, 12 mm wide, as for the other two heads."
+
+# ---------------------------------------------------------------------------
+# Footprints: where on the ulna an insertion's tendon is bound to bone. A
+# footprint keeps the vertices of the insertion's contact area (found by the
+# rule above) whose distance from a landmark, measured along the ulna's axis
+# (olecranon tip to ulnar styloid tip, atlas landmarks), lies between `start`
+# and `start + length` (no far limit without a length). The rest of the
+# contact area is not bound: the body lies on the bone there and is kept out
+# of it by contact, free to slide. The olecranon tip is an atlas landmark;
+# the coronoid tip is constructed by arm_builder (the ulna vertex furthest
+# forward within 40 mm of the olecranon tip along the ulna's axis; see
+# tissue-report.md). Every finite-element muscle model read for research
+# task R7 fixes a muscle to bone over a footprint or a tendon's end face and
+# lets the rest slide; none binds it wherever it lies near bone
+# (docs/plans/accurate-arm-baseline/reports/r7-elbow-attachments.md,
+# section 5). The width of each footprint is the atlas's.
+
+[[footprints]]
+muscle = "brachialis"
+from = "coronoid_tip"
+# Tissue round 17 (reports/tissue-round17.md, section 1): the tendon is held
+# to the ulna at its enthesis, the footprint's surface (the cube corners
+# within half a cube edge of it), not through the whole cubes that hold the
+# footprint. On 8 mm cubes those cubes bound tissue up to a cube beyond the
+# footprint's proximal edge, over the coronoid and the anterior capsule's
+# insertion (cage1995: 6.4 mm from the tip), where the brachialis is not
+# attached; at 90 degrees the pull then left the ulna there, 16-17 mm from
+# the elbow's axis. Held at the enthesis it leaves 25-26 mm from the axis on
+# 8, 6 and 5 mm cubes (murray2002: 26 +/- 3 mm at its peak, 88 degrees).
+enthesis = true
+
+[footprints.start]
+value_mm = 11.0
+kind = "chosen"
+source = "cage1995"
+note = "Chosen from a lead: Cage et al. 1995 (abstract only, 20 cadaveric elbows) put the proximal margin of the bony insertion 11 mm distal to the coronoid tip, with the anterior capsule inserting 6.4 mm from the tip, between the two. It is the only distance of the footprint from a joint landmark found (R7, section 1); Kamineni et al. 2015, read in full, give the footprint's size but no distance from the joint. Binding nearer the tip would bind the brachialis where the joint capsule, not bone, lies."
+
+[footprints.length]
+value_mm = 30.8
+kind = "pooled"
+source = "kamineni2015-brachialis"
+note = "Pooled (modelling round M-B, 2026-11-16; register finding brachialis-footprint-length): the specimen-weighted mean of the two full-text series of the ulnar footprint's length, (32.2 x 23 + 27.9 x 11) / 34 = 30.8 mm (our arithmetic): Kamineni et al. 2015, projected length along the ulna 32.2 +/- 3.6 mm in 23 digitised sides of formalin-preserved donors of 81 y (68-92), 11 M and 12 F (Table 2; surface length 33.3 mm; read in full), and Cucchi et al. 2022 (registry id cucchi2022, read in full), 27.9 +/- 2.1 mm in 11 fresh-frozen specimens of 73 y, 4 M and 7 F. Cage et al. 1995's 26.3 mm (abstract only) is left out. Until round M-B the footprint was Kamineni's 32.2 mm alone, the largest of the three, 1.2 to 2 of the others' SDs above them; calliper and digitiser lengths may differ in where they end the footprint."
+
+# Tissue round 16 (reports/tissue-round16.md), behind the option
+# `brachialis_origin`: brachialis bound to the humerus over its whole
+# contact down to Gray's lower limit, in place of the fibre-span rule (which
+# leaves free the part of the contact nearer the insertion than the line
+# muscle's fibres are long). Its fibres from the distal origin then end on
+# the superficial aponeurosis close by, as R13a (section 3) finds they must.
+[[footprints]]
+option = "brachialis_origin"
+muscle = "brachialis"
+end = "origin"
+from = "lateral_epicondyle"
+
+[footprints.start]
+value_mm = 29.5
+kind = "constructed"
+source = "gray1918"
+note = "Brachialis arises from the front of the humerus 'to within about 2.5 cm of the articular margin' (Gray 1918, pp. 444-445, read in full; R13a section 1.1: no source gives the lower limit in millimetres). With the trochlea's top 4.5 mm above the middle of the epicondyles on the atlas (constructed in round 9, as for the medial head of triceps), the binding starts 29.5 mm above (our arithmetic), measured up the humerus's axis from the lateral epicondyle (the epicondyles lie within a few millimetres of one level on the atlas)."
+
+# Tissue round 16 (roadmap step 2, R18g), behind the option
+# `biceps_groove_slide`: the long tendon of biceps is not held to the
+# humerus in the groove; it lies on the bone there and slides, kept out of
+# it by the frictionless contact with bones.
+[[slides]]
+option = "biceps_groove_slide"
+muscle = "biceps_long"
+bone = "humerus"
+source = "heers2003"
+note = "The long head of biceps runs in a synovial sheath in the bicipital groove (R18g section 1; wang2018qims); R18g (section 7) maps a tendon in a synovial sheath onto a frictionless sliding interface held against the tunnel. Its gliding resistance is small: 0.28-0.41 N under 4.9 N (heers2003, abstract; apparent coefficient 0.08-0.11, a lead). Built: the tendon kept out of the humerus by the frictionless contact with bones, not held against the groove (the solver has no tie that holds the normal direction alone on a bone)."
+
+# Tissue round 16, behind the option `brachialis_aponeurosis_110`: the
+# superficial aponeurosis of brachialis reaching 110 mm from the insertion
+# in place of 75 mm. Built for the volume's surfaces, where the brachialis
+# grown to its measured share is 139 mm long along its stations (the
+# atlas's 104 mm) and its fibres onto a 75 mm sheet are longer than the
+# measured fibres at any conduction ratio (median 112 mm against 86 mm).
+[[tendon_reaches]]
+option = "brachialis_aponeurosis_110"
+muscle = "brachialis"
+
+[tendon_reaches.from_insertion]
+value_mm = 110.0
+kind = "chosen"
+source = "herbert1995"
+note = "No length of the brachialis aponeurosis has been measured (R14g, table of section 1.4; R10b). Chosen on the volume's surfaces as the reach, of 75, 110 and 140 mm, at which the body alone and fully active pulls the largest share of its line muscle at 90 degrees (0.28, 0.40, 0.30; reports/tissue-round16.md, section 3); its fibres still run from the humerus onto the aponeurosis on the side away from the bone (herbert1995)."
+
+# Tissue round 20 (reports/tissue-round20-ecrb.md, section 6): the long
+# head over the measured superficial insertion's place and length. From the
+# capsule's end (7.4 mm) on, the rule bound 459 mm2, twice Wegmann's
+# 218 +/- 41 mm2, over the deep insertion as well.
+[[footprints]]
+muscle = "triceps_long"
+from = "olecranon_tip"
+
+[footprints.start]
+value_mm = 14.7
+kind = "derived"
+source = "wegmann2022"
+note = "DERIVED from measurements: the long head inserts by the superficial tendinous insertion, the common tendon of the long and lateral heads; the medial head's deep, muscular insertion lies between it and the posterior capsule's (wegmann2022, Discussion; madsen2006, abstract). Wegmann et al. 2022 (read in full; 82 paired formalin-embalmed elbows of 41 donors, 20 M and 21 F, 84 +/- 9 y; calibrated photographs, Table 1) measure the olecranon's height, from its tip to the most dorsal point of the triceps insertion, 26.7 +/- 2.3 mm, and the superficial insertion's greatest proximodistal height 12.0 +/- 1.5 mm, so the superficial insertion begins 26.7 - 12.0 = 14.7 mm from the tip (our arithmetic). Keener et al. 2010 (keener2010, abstract only; 36 elbows of 23 cadavers) measure 14.8 mm from the olecranon tip to the tendon's footprint. The olecranon's axis is taken to be the ulna's, from the tip as built. Until tissue round 20 the start was the posterior capsule's end, 7.4 +/- 1.5 mm (wegmann2022), and the rule bound 459 mm2."
+
+[footprints.length]
+value_mm = 12.0
+kind = "measured"
+source = "wegmann2022"
+note = "The superficial tendinous insertion's greatest proximodistal height, 12.0 +/- 1.5 mm (range 7.2-16.4; Wegmann et al. 2022, Table 1, 82 elbows): the footprint spans 14.7 to 26.7 mm from the tip, ending at the most dorsal point of the insertion (the olecranon's height). Its measured area is 218.2 +/- 41.2 mm2 (Table 1); keener2010 (abstract) gives 13.4 mm by 20.9 mm for the tendon proper."
+
+[[footprints]]
+muscle = "triceps_lateral"
+from = "olecranon_tip"
+
+[footprints.start]
+value_mm = 7.4
+kind = "measured"
+source = "wegmann2022"
+note = "As for the long head: no binding over the posterior capsule's 7.4 mm next to the tip."
+
+[[footprints]]
+muscle = "triceps_medial"
+from = "olecranon_tip"
+
+[footprints.start]
+value_mm = 7.4
+kind = "measured"
+source = "wegmann2022"
+note = "As for the long head: no binding over the posterior capsule's 7.4 mm next to the tip. The medial head's deep, muscular insertion lies next beyond the capsule (Wegmann 2022; Kamineni 2024)."
+
+[[footprints]]
+muscle = "brachioradialis"
+end = "origin"
+from = "lateral_epicondyle"
+
+[footprints.start]
+value_mm = 45.2
+kind = "measured"
+source = "bernholt2020"
+note = "Brachioradialis arises from the upper two-thirds of the lateral supracondylar ridge and extensor carpi radialis longus from the lower third (Gray 1918, pp. 451-452; p. 211: the ridge's anterior lip gives origin to brachioradialis above and extensor carpi radialis longus below; read in full): the origin of brachioradialis begins where that of extensor carpi radialis longus ends. Bernholt et al. 2020 (read in full; 10 cadaveric arms, Table 2) put the most proximal point of the ECRL's humeral origin 45.2 mm (95 % CI 39.2-51.2) proximal to the lateral epicondyle along the humeral shaft's axis; no measurement of the brachioradialis origin itself was found (research R7, section 6). The atlas's surface of brachioradialis lies within the contact reach of the humerus from 5.7 mm below the epicondyle to 96.3 mm above it, over the ECRL's origin too (the atlas's ECRL surface touches the humerus from 4.3 mm below to 48.7 mm above it, 461 mm2, where Bernholt measured 451 mm2); bound there, the body of brachioradialis was held at the elbow's axis and turned the elbow toward extension when bent (issue I36). The upper end is the atlas's: Gray adds the lateral intermuscular septum, which is not bone."
+
+# Tissue round 13 (reports/tissue-round13-anchorage.md, section 2): the
+# insertion of brachioradialis. Its far 15 mm of contact, the rule before,
+# lay 2.9 to 15.6 mm from the styloid's tip, on the styloid process itself.
+[[footprints]]
+muscle = "brachioradialis"
+from = "radial_styloid_tip"
+
+[footprints.start]
+value_mm = 17.0
+kind = "chosen"
+source = "koh2006"
+note = "Chosen from a lead, as the brachialis's start is from cage1995: Koh et al. 2006 (abstract only; 18 fresh-frozen cadaver arms, calliper and 3-D digitiser) put the insertion on the proximal base of the first dorsal compartment, 17 mm from the radial styloid tip. Gray 1918 (p. 451, read in full) inserts the flat tendon 'into the lateral side of the base of the styloid process', not its tip. Measured along the radius's axis from the styloid tip toward the centre of the radial head (constructed: the abstract does not say along which line)."
+
+[footprints.length]
+value_mm = 15.0
+kind = "chosen"
+source = "koh2006"
+note = "Chosen from a lead: the insertion extends 15 mm proximally (koh2006, abstract), so it spans about 17 to 32 mm from the styloid tip (our arithmetic, as reference/measurements/i_elbow_attachment_footprints.csv notes); 11 mm wide, which the atlas's contact sets here. The abstract adds that the whole tendon is firmly attached to the antebrachial fascia; the model has no forearm fascia, so that attachment is missing (report, section 2)."
+
+# ---------------------------------------------------------------------------
+# Tissue round 12: the triceps (research R14a,
+# docs/plans/accurate-arm-baseline/reports/r14a-triceps.md). Every entry
+# below is behind an `option`; the committed tissue.json is built without
+# them. `cargo run -p arm_builder -- --variants` builds the variants of
+# models/arm/variants.toml that turn them on, into models/arm/variants/, and
+# KENOMA_VARIANT names the one a measurement reads. carlan2007, gerwin1996,
+# akamatsu2020, benes2024, kawakami1993, tubbs2006subanc, xia2026 and
+# woodley2012 are ids R13a and R14a propose that are not yet in the
+# registry: an entry whose source is one of them leaves `source` empty and
+# names it in its note.
+#
+# `triceps_origins`: each head bound to the humerus only over its origin,
+# in place of the rule that leaves free the part of the contact nearer the
+# insertion than the line muscle's fibres are long (which kept 0.40 of the
+# medial head's contact). The lateral head arises from the back of the
+# shaft above the radial groove, the medial head below it to within 2.5 cm
+# of the trochlea (gray1918, pp. 210-212 and 444, read in full). Neither is
+# bound on a strip along the radial nerve, over the last 2.5 cm and the
+# olecranon fossa, or over the space on the medial condyle; there they lie
+# on the bone and slide, kept out of it by contact.
+#
+# Tissue round 13 (owner's rule of 2026-11-18: anchorage and sliding as the
+# anatomy has them; reports/tissue-round13-anchorage.md): the radial groove
+# and the lateral head's band are committed, without an option. Bound by
+# the fibre-span rule, the lateral head was held over 15 cm² of bone it does
+# not arise from (the nerve's strip and the shaft below the groove) and,
+# alone and relaxed, pulled 2.8-3.1 times its line muscle at 90-110
+# degrees; bound above the groove it pulls 0.82-0.88 of it (tissue round
+# 12, section 3). The medial head keeps the fibre-span rule: its band fails
+# (round 12, and round 13 below). The option `triceps_origins` still builds
+# round 12's medial band.
+
+[radial_groove]
+
+[radial_groove.medial_level]
+value_mm = 171.0
+kind = "measured"
+source = ""
+note = "Carlan et al. 2007 (abstract; 27 cadaveric specimens, 18 embalmed and 9 fresh-frozen; proposed id): 6.3 +/- 1.7 cm of the radial nerve lies directly on the periosteum of the posterior humerus, from 17.1 +/- 1.6 to 10.9 +/- 1.5 cm proximal to the lateral epicondyle. The nerve crosses the back of the shaft from medial above to lateral below (gray1918, p. 591; gerwin1996, abstract, proposed id: from 20.7 cm above the medial epicondyle to 14.2 cm above the lateral). Constructed: the groove is a straight line on the back of the shaft, unrolled, from its medial border at the upper limit of the nerve's contact to its lateral border at the lower."
+
+[radial_groove.lateral_level]
+value_mm = 109.0
+kind = "measured"
+source = ""
+note = "The lower limit of the nerve's contact with the bone, 10.9 +/- 1.5 cm above the lateral epicondyle (carlan2007), taken at the lateral border of the shaft."
+
+[radial_groove.half_width]
+value_mm = 5.0
+kind = "chosen"
+source = ""
+note = "R14a's judgement: the strip under the nerve and the deep brachial artery is at least 5 to 10 mm wide (nerve about 5 mm2 in section, artery about 2.3 mm across; R10a). Taken: 10 mm, 5 mm either side of the line."
+
+[[origin_bands]]
+muscle = "triceps_lateral"
+side = "above"
+
+[[origin_bands]]
+option = "triceps_origins"
+muscle = "triceps_medial"
+side = "below"
+
+[origin_bands.lowest]
+value_mm = 29.5
+kind = "constructed"
+source = "gray1918"
+note = "The medial head arises from the back of the shaft below the radial groove, from the insertion of teres major to within 2.5 cm of the trochlea (Gray 1918, p. 444, read in full): with the trochlea's top 4.5 mm above the middle of the epicondyles on the atlas (constructed in round 9), the binding starts 29.5 mm above (our arithmetic). Below lie the olecranon fossa, the posterior capsule and the fat pad (kato2025; R13a, R13c)."
+
+[[origin_bands.gaps]]
+name = "pre-tricipital space over the medial condyle"
+medial_share = 0.33
+medial_share_note = "Constructed: the medial third of the shaft's width at each level; the space's floor is the medial condyle (akamatsu2020)."
+
+[origin_bands.gaps.start]
+value_mm = 35.5
+kind = "measured"
+source = ""
+note = "Akamatsu et al. 2020 (full; 41 elbows, 33 M and 8 F, fixed with the elbow at about 30 degrees; proposed id): a space of loose connective tissue, 'suggesting a bursa or sac', lies under the medial head's lower edge 43 +/- 3.5 mm (men) from the olecranon and about 15 mm long. Taken centred there: from 35.5 mm above the olecranon tip along the humerus's axis (constructed: the atlas's elbow is at about 12 degrees, not 30)."
+
+[origin_bands.gaps.length]
+value_mm = 15.0
+kind = "measured"
+source = ""
+note = "About 1.5 cm long (akamatsu2020). The medial head can snap over the medial epicondyle here (xia2026, proposed id)."
+
+# Tried in tissue round 13 and left out (report, section 3.3): the medial
+# head bound only below the strip along the radial groove, then cut by the
+# fibre-span rule as before. Alone and relaxed it pulled 1.2 times its line
+# muscle at 90-110 degrees, but in the 2 kg curl its freed upper part lay
+# 8.6 to 12.8 mm inside the short head of biceps, a pair the contact does
+# not keep apart. Built with `fibre_span = true` on a band without option:
+# [[origin_bands]]
+# muscle = "triceps_medial"
+# side = "below"
+# fibre_span = true
+#
+# Tissue round 16 (roadmap step 2): the same band behind the option
+# `medial_septum`, with the medial intermuscular septum built as an
+# obstacle between the posterior and anterior compartments (the septa
+# below), which keeps the freed upper part of the head out of the flexors.
+[[origin_bands]]
+option = "medial_septum"
+muscle = "triceps_medial"
+side = "below"
+fibre_span = true
+
+# ---------------------------------------------------------------------------
+# Septa (tissue round 16; round 9's construction, `crates/arm_builder/src/
+# tissue.rs`, `SeptumSpec`): each runs up the humerus's ridge on the side of
+# its epicondyle, from the epicondyle's level to `top`, and out from the
+# ridge, square to the humerus's axis, as far as the muscles named lie
+# against it in the atlas pose. With `origins = false` the muscles do not
+# arise from it (round 10: septal origins down to the epicondyle gave fibres
+# a few centimetres long across the joint, and the curl stalled); with
+# `obstacle_thickness` it is a rigid slab carried by the humerus that every
+# muscle is kept out of, as the bones are. The atlas draws no septum; its
+# outline and width are constructed.
+
+[[septa]]
+option = "medial_septum"
+name = "medial_intermuscular_septum"
+bone = "humerus"
+from = "medial_epicondyle"
+muscles = ["brachialis", "triceps_medial"]
+muscles_source = "ferremartinez2023"
+origins = false
+note = "The medial intermuscular septum separates the anterior compartment (brachialis, and above it coracobrachialis) from the posterior (the medial head of triceps, which arises from its whole length: Ferre-Martinez et al. 2023, read in full; gray1918, p. 444); R14g section 1.3. Built as an obstacle only: the septal origins are not bound (round 10). The ulnar nerve's passage through it and the arcade of Struthers (patra2026) are not built."
+
+[septa.top]
+value_mm = 118.0
+kind = "constructed"
+source = "ferremartinez2023"
+note = "As round 9: the septum blends with the distal tendon of coracobrachialis at mid-shaft and inserts on the medial epicondyle (ferremartinez2023, read in full); its upper end is taken at the lower end of coracobrachialis's contact with the atlas humerus, 118 mm above the medial epicondyle (R10b section 3.5, measured on the atlas)."
+
+[septa.obstacle_thickness]
+value_mm = 3.0
+kind = "chosen"
+source = ""
+note = "No thickness of the medial septum has been measured (R14g section 1.3); the lateral septum is 1.0 mm thick on average (Tubbs et al. 2009, abstract only, 50 sides; proposed id tubbs2009). Chosen 3 mm, two cells of the bones' 1.5 mm distance grid, so that the grid resolves the slab and no node of a muscle can pass through it in one step (a numerical choice, not anatomy)."
+
+# `triceps_sheets`: the heads tied to each other only where both insert on
+# one sheet of tendon (R14a section 1.1), with the ties of
+# `crates/biomech/src/tissue/tie.rs` between the shapes as written;
+# elsewhere they slide on each other, kept apart by contact as before.
+# Both sheets stop 25 mm above the olecranon tip: over the last 20 to 30
+# mm the medial head's deep insertion and the common tendon are separate
+# layers with a cleavage plane between them (barco2017, read in full, 10 of
+# 10 limbs; madsen2006, abstract, 8 of 8), rejoined only at the bone.
+
+[[sheets]]
+option = "triceps_sheets"
+name = "intramuscular tendon"
+from = "triceps_medial"
+into = "triceps_long"
+
+[sheets.start]
+value_mm = 25.0
+kind = "constructed"
+source = "barco2017"
+note = "The middle of the 20 to 30 mm over which the cleavage plane separates the medial head's deep insertion from the common tendon (barco2017; madsen2006)."
+
+[sheets.stop]
+value_mm = 150.0
+kind = "measured"
+source = "wahlers2026"
+note = "The long and medial heads insert from either side on a tendon inside the muscle, 2.2 +/- 0.4 mm thick (yamamoto2025, abstract; 21 elbows; kawakami1993, abstract, proposed id: one aponeurosis of the long and medial heads; gray1918, pp. 444-445). Its length is not measured; the medial aponeurosis reaches 150 +/- 17 mm from the olecranon tip (wahlers2026, read in full; 54 formalin-fixed arms at 90 degrees), taken as its top."
+
+[[sheets]]
+option = "triceps_sheets"
+name = "superficial aponeurosis"
+from = "triceps_medial"
+into = "triceps_lateral"
+
+[sheets.start]
+value_mm = 25.0
+kind = "constructed"
+source = "barco2017"
+note = "As for the intramuscular tendon."
+
+[sheets.stop]
+value_mm = 115.0
+kind = "measured"
+source = "wahlers2026"
+note = "A superficial aponeurosis 0.9 +/- 0.2 mm thick over the back of the lower half of the muscle is attached to the lateral and medial heads (yamamoto2025, abstract; gray1918: the subcutaneous lamina over the lower half). The lateral aponeurosis reaches 115 +/- 18 mm from the olecranon tip (wahlers2026), taken as its top."
+
+# `articularis`: the articularis cubiti (subanconeus), the deepest distal
+# layer of the medial head, as a body of its own (R13a section 1.2, R14a
+# section 3): on the back of the humerus above the olecranon fossa, onto
+# the top of the olecranon, loosely joined to the medial head (benes2024,
+# read in full, proposed id: 'easily separated by blunt dissection') and so
+# sliding against it. Its winding bands to the posterior capsule
+# (benes2024) are not built: the tissue model has no capsule body, and
+# pulled on, the layer compressed the capsule rather than retracting it
+# (tubbs2006subanc, abstract, proposed id), so a slack-capable tie would
+# carry no tension in these motions. Constructed as a slab, carved out of
+# the medial head, whose atlas surface draws it as part of itself.
+
+[articularis]
+option = "articularis"
+name = "articularis_cubiti"
+carved_from = "triceps_medial"
+note = "Its origin's area is not measured; its fibre length, sarcomere length and stiffness are not measured (R14a section 3). The volume of the slab is taken from the medial head, whose peak force falls with it."
+
+[articularis.length]
+value_mm = 50.0
+kind = "measured"
+source = ""
+note = "54 +/- 7 mm (41-64) in 20 embalmed limbs and 45 +/- 12 mm on MRI of 20 living elbows (benes2024, read in full); taken 50 mm, between the two."
+
+[articularis.width]
+value_mm = 38.0
+kind = "measured"
+source = ""
+note = "38 +/- 7 mm (24-50) in the cadavers, 36 +/- 9 mm on MRI (benes2024)."
+
+[articularis.thickness]
+value_mm = 6.0
+kind = "measured"
+source = ""
+note = "6 +/- 2 mm (4-8) in the cadavers (benes2024)."
+
+[articularis.below_tip]
+value_mm = 5.0
+kind = "chosen"
+source = ""
+note = "Chosen so that the slab's lower end lies on the top of the olecranon, where the layer mainly inserts (benes2024)."
+
+[articularis.origin_area]
+value_mm2 = 138.0
+kind = "chosen"
+source = "wegmann2022"
+note = "No area of its humeral origin has been measured (R13a, R14a). Taken: the area of the medial head's deep muscular insertion on the olecranon, 138 +/- 30 mm2, 5.5 mm high (wegmann2022, 82 elbows), as the round's brief states."
+
+[articularis.fibres]
+optimal_at_deg = 70.0
+optimal_at_kind = "derived"
+optimal_at_source = ""
+optimal_at_note = "No sarcomere length has been measured; R14a (section 3) proposes the layer at its optimal length at mid-range, about 70 degrees of flexion."
+
+[articularis.fibres.optimal_fibre_length]
+value_mm = 50.0
+kind = "derived"
+source = ""
+note = "Derived (R14a section 3): a short parallel-fibred layer whose fibres run about its whole length, 45-54 mm (benes2024); the knee's articularis genus has fascicles of 59 +/- 10 mm (woodley2012, abstract, proposed id; 22 limbs of 11 donors). No fibre count."
+
+# ---------------------------------------------------------------------------
+# Tissue round 11 (R14b, reports/r14b-transverse-deformation.md; the round's
+# report reports/tissue-round11-transverse.md): brachialis's superficial
+# aponeurosis without the slab of tendon cubes. Committed, the band of cubes
+# the fibres end on is 1.5 cubes deep (8-16 mm of tendon on 8 mm cubes), and
+# about 600-5000 times too stiff in bending across the fibres (R14b section
+# 6.2). Each entry is behind its option and off in the committed definition.
+# `depth_cubes` is the depth of the band (0.5: the outermost layer only);
+# the sheet is `thickness_mm` thick, `along_modulus_mpa` along its fibres and
+# `across_modulus_mpa` across them. `membrane = false` keeps the band's cubes
+# as tendon along the muscle, with the sheet's stiffness across spread over
+# the layer; `true` makes them ground substance without fibres and embeds the
+# sheet as a membrane in the body's surface
+# (crates/biomech_arm/src/tissue_arm.rs, biomech::tissue::embedded_sheet).
+
+[[aponeuroses]]
+option = "aponeurosis_layer"
+muscle = "brachialis"
+depth_cubes = 0.5
+thickness_mm = 0.5
+along_modulus_mpa = 200.0
+across_modulus_mpa = 1.0
+membrane = false
+source = "shan2019"
+note = "R14b's first test (section 7, rank 2): the slab cut to one layer of cubes. Thickness 0.40-0.57 mm and moduli 196-323 MPa along and 0.4 (0.4-2.3) MPa across in 25 human calf aponeuroses of 13 embalmed donors (shan2019, read in full); porcine triceps 0.51-0.63 mm (grega2020); brachialis's own aponeurosis is unmeasured (R14g table 3.2). Taken: R14b's 0.5 mm, 200 MPa and 1 MPa. Constructed: the depth of one layer."
+
+[[aponeuroses]]
+option = "aponeurosis_membrane"
+muscle = "brachialis"
+depth_cubes = 0.5
+thickness_mm = 0.5
+along_modulus_mpa = 200.0
+across_modulus_mpa = 1.0
+membrane = true
+source = "shan2019"
+note = "R14b section 7, rank 2, as a membrane: the same sheet as aponeurosis_layer, embedded in the surface of the outermost layer and of the tendon of insertion; the layer's cubes are ground substance without fibres. The across modulus is the plane-stress neo-Hookean matrix's (6 C1); the along modulus is a tension-only family along the muscle without a toe."
+
+[[aponeuroses]]
+option = "aponeurosis_membrane_wide"
+muscle = "brachialis"
+depth_cubes = 0.5
+half_angle_deg = 90.0
+thickness_mm = 0.5
+along_modulus_mpa = 200.0
+across_modulus_mpa = 1.0
+membrane = true
+source = "shan2019"
+note = "As aponeurosis_membrane, the band and its sheet reaching a quarter turn either side of the direction away from the humerus (the whole outer half of each cross-section over the distal 75 mm) instead of an eighth: how far round the muscle its aponeurosis reaches is not measured (R10b, R14g table 3.2), and the committed eighth holds 12-13 cubes, a strip one or two cubes wide."
+
+# Tissue round 11 (R14b rank 3), behind its option: the brachial fascia over
+# the free surface of the flexors (the triangles of each surface further than
+# `clearance_mm` from every other muscle and every bone in the shapes as
+# written), bonded to each muscle as an embedded membrane; its continuity from
+# one muscle to the next and its sliding over them are not built. Fibres:
+# two crossed families at +/- `crossed_angle_deg` to the humerus's axis, and
+# within `distal_reach_mm` above the elbow's centre one along the axis and one
+# round it with `distal_shares` of the fibre modulus (R14g2 section 1.3). No
+# toe and no prestress.
+
+[[fascia]]
+option = "brachial_fascia"
+muscles = ["biceps_long", "biceps_short", "brachialis", "brachioradialis"]
+clearance_mm = 2.0
+thickness_mm = 0.60
+matrix_c1_mpa = 0.30
+fibre_modulus_mpa = 80.0
+crossed_angle_deg = 38.0
+distal_reach_mm = 60.0
+distal_shares = [0.6, 0.4]
+source = "bonaldi2023"
+note = "R14g table 3.2 and R14g2 section 1.3: no arm fascia has been tested; the analogue is human fascia lata (szotek2024, 36 men, 63-83 MPa along; bonaldi2023, 102 MPa, C1 0.107-0.681 MPa, geometric mean 0.30; both read in full; szotek2024 a proposed id). Thickness 0.60 mm over the anterior arm by ultrasound (pirri2021). Layers at 74-78 deg to each other (benetazzo2011, bonaldi2023), so +/-38 deg; longitudinal and circumferential laminae about the elbow (macchi2014, proposed id), shares constructed. Clearance: the contact reach of the attachments."
+
+[[fascia]]
+option = "brachial_fascia_fibres"
+muscles = ["biceps_long", "biceps_short", "brachialis", "brachioradialis"]
+clearance_mm = 2.0
+thickness_mm = 0.60
+matrix_c1_mpa = 0.01
+fibre_modulus_mpa = 80.0
+crossed_angle_deg = 38.0
+distal_reach_mm = 60.0
+distal_shares = [0.6, 0.4]
+source = "bonaldi2023"
+note = "A sensitivity case of brachial_fascia: the fascia's matrix as soft as the capsule's (C1 0.01 MPa, ligament-spec.toml) so that what it carries is its tension-only fibres; the rest as brachial_fascia."

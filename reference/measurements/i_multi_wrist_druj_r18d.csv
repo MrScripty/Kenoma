@@ -1,0 +1,55 @@
+quantity,group,value,unit,spread,spread_type,n,condition,locator,read_depth,note,source_id
+"scaphoid rotation as % of capitate rotation, extreme flexion","wrist, scaphoid, living",70,%,66-73,CI,12,"6 M 6 F, 25 +/- 4 y; CT in neutral, extreme flexion and extreme extension under 98 N",Table 2,full,cited fact,rainbow2012
+"lunate rotation as % of capitate rotation, extreme flexion","wrist, lunate, living",46,%,43-49,CI,12,as above,Table 2,full,cited fact,rainbow2012
+"scaphoid rotation as % of capitate rotation, extreme extension","wrist, scaphoid, living",74,%,67-82,CI,12,as above,Table 2,full,cited fact,rainbow2012
+"lunate rotation as % of capitate rotation, extreme extension","wrist, lunate, living",42,%,33-50,CI,12,as above,Table 2,full,cited fact,rainbow2012
+"scaphoid rotation as % of capitate rotation, active flexion","wrist, scaphoid, living",73,%,,none,10,"5 M 5 F, both wrists, CT",Abstract,abstract,cited fact,wolfe2000
+"lunate rotation as % of capitate rotation, active flexion","wrist, lunate, living",46,%,,none,10,as above,Abstract,abstract,cited fact,wolfe2000
+"scaphoid rotation as % of capitate rotation, active extension","wrist, scaphoid, living",99,%,,none,10,as above,Abstract,abstract,cited fact,wolfe2000
+"lunate rotation as % of capitate rotation, active extension","wrist, lunate, living",68,%,,none,10,as above,Abstract,abstract,cited fact,wolfe2000
+"midcarpal joint share of radial deviation","wrist, cadaveric fresh-frozen",60,%,,none,8,tendon-driven simulator; CT,Abstract,abstract,cited fact,kaufmann2005
+"midcarpal joint share of ulnar deviation","wrist, cadaveric fresh-frozen",86,%,,none,8,as above,Abstract,abstract,cited fact,kaufmann2005
+"distal carpal row rigidity, largest relative motion","wrist, distal carpal row, living",3,deg,,upper bound,120 wrists,"90 healthy adults (43 M 47 F); CT; 1215 positions",Abstract; Discussion,full,cited fact: the bones move together within about 3 deg,akhbari2019
+"wrist passive stiffness toward flexion, muscles relaxed","wrist, living",0.554,N m/rad,0.170,SD,10,"7 M 3 F, 30 y; wrist robot at 0.1-0.2 rad/s; EMG under 1 % MVC",Table 2,full,cited fact,formica2012
+"wrist passive stiffness toward extension, muscles relaxed","wrist, living",1.021,N m/rad,0.379,SD,10,as above,Table 2,full,cited fact,formica2012
+"wrist passive stiffness toward radial deviation, muscles relaxed","wrist, living",1.710,N m/rad,0.573,SD,10,as above,Table 2,full,cited fact,formica2012
+"wrist passive stiffness toward ulnar deviation, muscles relaxed","wrist, living",1.245,N m/rad,0.448,SD,10,as above,Table 2,full,cited fact,formica2012
+"forearm passive stiffness toward pronation, muscles relaxed","forearm, living",0.240,N m/rad,0.135,SD,10,as above,Table 2,full,cited fact,formica2012
+"forearm passive stiffness toward supination, muscles relaxed","forearm, living",0.186,N m/rad,0.101,SD,10,as above,Table 2,full,cited fact,formica2012
+"scapholunate interosseous ligament yield strength, dorsal region","wrist, cadaveric",260.3,N,118.1,SD,24,bone-ligament-bone,Abstract,abstract,cited fact,berger1999
+"scapholunate interosseous ligament yield strength, palmar region","wrist, cadaveric",117.9,N,21.3,SD,24,bone-ligament-bone,Abstract,abstract,cited fact,berger1999
+"scapholunate interosseous ligament yield strength, proximal region","wrist, cadaveric",62.7,N,32.2,SD,24,bone-ligament-bone,Abstract,abstract,cited fact,berger1999
+"lunotriquetral interosseous ligament failure load, palmar region","wrist, cadaveric",301,N,36,SD,12,bone-ligament-bone,Abstract,abstract,cited fact,ritt1998
+"lunotriquetral interosseous ligament failure load, dorsal region","wrist, cadaveric",121,N,42,SD,12,bone-ligament-bone,Abstract,abstract,cited fact,ritt1998
+"lunotriquetral interosseous ligament failure load, proximal region","wrist, cadaveric",64,N,14,SD,12,bone-ligament-bone,Abstract,abstract,cited fact,ritt1998
+"extensor retinaculum width, wrist neutral","wrist, cadaveric fresh",13.56,mm,,none,10,MRI after tenography,Abstract,abstract,cited fact,massaki2013
+"extensor retinaculum thickness, wrist neutral","wrist, cadaveric fresh",1.67,mm,,none,10,as above,Abstract,abstract,cited fact,massaki2013
+"extensor retinaculum width, wrist dorsiflexion","wrist, cadaveric fresh",8.68,mm,,none,10,as above,Abstract,abstract,cited fact,massaki2013
+"extensor retinaculum thickness, wrist dorsiflexion","wrist, cadaveric fresh",2.15,mm,,none,10,as above,Abstract,abstract,cited fact,massaki2013
+"distal radius cartilage thickness, scaphoid fossa","wrist, cadaveric",0.70,mm,0.18,SD,17,laser scan before and after dissolving the cartilage,Abstract,abstract,cited fact,miyamura2020
+"distal radius cartilage thickness, lunate fossa","wrist, cadaveric",0.75,mm,0.17,SD,17,as above,Abstract,abstract,cited fact,miyamura2020
+"distal radius cartilage thickness, interfossal ridge","wrist, cadaveric",0.89,mm,0.23,SD,17,as above,Abstract,abstract,cited fact,miyamura2020
+"distal radius cartilage thickness, sigmoid notch","wrist, cadaveric",0.64,mm,0.13,SD,17,as above,Abstract,abstract,cited fact,miyamura2020
+"DRUJ deep radioulnar ligament (foveal) footprint, dorsovolar length","forearm, cadaveric fresh-frozen",13.40,mm,2.31,SD,11,"5 M 3 F donors, 69 y; 3-D scan and 3 T MRI",Table 1,full,cited fact,yi2026
+"DRUJ deep radioulnar ligament (foveal) footprint, radioulnar width","forearm, cadaveric fresh-frozen",3.98,mm,1.06,SD,11,as above,Table 1,full,cited fact,yi2026
+"DRUJ deep radioulnar ligament (foveal) footprint area","forearm, cadaveric fresh-frozen",43.39,mm2,13.49,SD,11,as above,Table 1,full,cited fact,yi2026
+"TFC disc thickness at its centre","forearm, cadaveric fresh-frozen",0.60,mm,0.16,SD,11,as above,Table 1,full,cited fact,yi2026
+"ulnar head radius of curvature","DRUJ, living",8.3,mm,6.45-11,range,38,4-D CT of normal wrists,Results,full,cited fact,li2026druj
+"sigmoid notch radius of curvature","DRUJ, living",17.1,mm,10.5-29.2,range,38,as above,Results,full,cited fact,li2026druj
+"superficial volar radioulnar ligament straight-line length change, maximal supination to maximal pronation","forearm, living",-5.27,mm,,none,14 wrists,"7 adults (6 M 1 F); MRI and biplane fluoroscopy",Table E1,full,"computed here from the printed means (17.17 to 11.90 mm); the full Table E1 is not transcribed",crowe2020
+"deep volar radioulnar ligament straight-line length change, maximal supination to maximal pronation","forearm, living",-5.51,mm,,none,14 wrists,as above,Table E1,full,computed here from the printed means (15.79 to 10.28 mm),crowe2020
+"superficial dorsal radioulnar ligament straight-line length change, maximal supination to maximal pronation","forearm, living",5.02,mm,,none,14 wrists,as above,Table E1,full,computed here from the printed means (9.78 to 14.80 mm),crowe2020
+"deep dorsal radioulnar ligament straight-line length change, maximal supination to maximal pronation","forearm, living",2.04,mm,,none,14 wrists,as above,Table E1,full,computed here from the printed means (10.93 to 12.97 mm),crowe2020
+"DRUJ displacement under 25 N transverse load, osteotomised control (soft tissue intact)","forearm, cadaveric fresh-frozen",1.41,mm,0.79,SD,12,"6 M 6 F, 74 y; radius osteotomised (diaphyseal, distal third), every soft tissue intact; neutral rotation; load radioulnar (transverse, across the joint), not dorsal-palmar (joint round 14)",Table 1,full,"cited fact: Table 1 control; R18d found the paper's text means do not match Table 1, so Table 1 is used",lamas2023
+"DRUJ displacement under 50 N transverse load, osteotomised control (soft tissue intact)","forearm, cadaveric fresh-frozen",2.60,mm,1.26,SD,12,as above,Table 1,full,cited fact,lamas2023
+"DRUJ displacement under 75 N transverse load, osteotomised control (soft tissue intact)","forearm, cadaveric fresh-frozen",3.47,mm,1.78,SD,12,as above,Table 1,full,cited fact,lamas2023
+"DRUJ displacement under 100 N transverse load, osteotomised control (soft tissue intact)","forearm, cadaveric fresh-frozen",4.17,mm,0.83,SD,12,as above,Table 1,full,cited fact,lamas2023
+"TFCC tensile modulus, volar part","forearm, cadaveric",7.0,MPa,2.4,SD,12,"6 donors (3 M 3 F, 78 y); forceps grip at 5 mm/min",Table 1,full,cited fact: probably a lower bound (R18d),yamazaki2020tfcc
+"TFCC tensile modulus, ulnar part","forearm, cadaveric",8.7,MPa,2.3,SD,12,as above,Table 1,full,cited fact,yamazaki2020tfcc
+"TFCC tensile modulus, dorsal part","forearm, cadaveric",5.4,MPa,1.7,SD,12,as above,Table 1,full,cited fact,yamazaki2020tfcc
+"TFCC tensile modulus, foveal part","forearm, cadaveric",6.1,MPa,3.3,SD,12,as above,Table 1,full,cited fact,yamazaki2020tfcc
+"IOM proximal central band length change over active rotation","forearm, living",2,% of length,0.4,SD,20 limbs,"10 healthy men, 36.9 y; biplane fluoroscopy",Results,full,cited fact,shiode2024
+"IOM distal central band length change over active rotation","forearm, living",1-2,% of length,,range,20 limbs,as above,Results,full,cited fact,shiode2024
+"radius axial translation along the ulna through active rotation","forearm, living",1.8,mm,0.8,SD,20 limbs,as above,Results,full,cited fact: not monotonic over the arc,shiode2024
+"radiocapitellar contact ratio under a 2:1 biceps:triceps load, intact","elbow, cadaveric fresh-frozen",5,% of capitellar diameter,7,SD,8,"73 y; 90 deg flexion",Results,full,cited fact,vannitamby2025
+"radiocapitellar contact ratio under a 2:1 biceps:triceps load, restraints cut","elbow, cadaveric fresh-frozen",78,% of capitellar diameter,34,SD,8,as above,Results,full,cited fact,vannitamby2025

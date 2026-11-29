@@ -1,0 +1,597 @@
+{
+  "schema": 1,
+  "name": "Real elbow built on BodyParts3D release 4.0",
+  "humerus": "humerus",
+  "ulna": "ulna",
+  "radius": "radius",
+  "joints": [
+    {
+      "coordinate": "elbow_shift_anterior",
+      "kind": "slide",
+      "axis": [
+        0.9915326862,
+        0.002573774,
+        0.1298318446
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.005,
+        0.005
+      ],
+      "source": ""
+    },
+    {
+      "coordinate": "elbow_shift_proximal",
+      "kind": "slide",
+      "axis": [
+        0.0243645925,
+        0.9783603722,
+        -0.2054686077
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.005,
+        0.005
+      ],
+      "source": ""
+    },
+    {
+      "coordinate": "elbow_shift_lateral",
+      "kind": "slide",
+      "axis": [
+        -0.1275511616,
+        0.2068921405,
+        0.970013579
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.005,
+        0.005
+      ],
+      "source": ""
+    },
+    {
+      "coordinate": "elbow_flexion",
+      "axis": [
+        -0.1275511616,
+        0.2068921405,
+        0.970013579
+      ],
+      "reference_angle": 0.2096181737,
+      "range": [
+        -0.013962634,
+        2.5237460984
+      ],
+      "source": "cdc-normal-rom"
+    },
+    {
+      "coordinate": "elbow_valgus",
+      "axis": [
+        -0.9740677016,
+        -0.2104007806,
+        -0.0832083186
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.3490658504,
+        0.3490658504
+      ],
+      "source": ""
+    },
+    {
+      "coordinate": "elbow_axial",
+      "axis": [
+        -0.2066783859,
+        0.9770700726,
+        -0.0511675484
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.3490658504,
+        0.3490658504
+      ],
+      "source": ""
+    }
+  ],
+  "humeroulnar": {
+    "axis_point": [
+      0.068982116,
+      1.0452680978,
+      0.21670071
+    ],
+    "axis": [
+      -0.1091998752,
+      0.1653269865,
+      0.9801746654
+    ],
+    "profile_centre": -0.00905875,
+    "profile_half_width": 0.00969375,
+    "profile_coefficients": [
+      0.0094344524,
+      -0.0040952093,
+      0.0051127242,
+      0.0045276557,
+      -0.0024284683,
+      -0.0020252644,
+      -0.0001020928
+    ],
+    "profile_ramp": 0.002,
+    "notch_along": [
+      -0.0187525,
+      0.000635
+    ],
+    "notch_angles": [
+      -1.6730708297,
+      1.4643365904
+    ],
+    "zero_direction": [
+      -0.6089454176,
+      -0.7905037075,
+      0.0654932579
+    ],
+    "notch_grid": [
+      16,
+      40
+    ],
+    "clearance": 0.0002571541,
+    "cartilage": {
+      "youngs_modulus": 6000000.0,
+      "poisson_ratio": 0.4,
+      "thickness": 0.00187,
+      "large_strain": true,
+      "damping": 80000000.0,
+      "damping_depth": 0.0001
+    }
+  },
+  "humeroradial": {
+    "centre": [
+      0.067349671,
+      1.0477395952,
+      0.231353485
+    ],
+    "radius": 0.0114178758,
+    "dish_pole": [
+      0.2119970533,
+      -0.9763398482,
+      -0.0426350817
+    ],
+    "dish_half_angle": 1.0610027804,
+    "dish_grid": [
+      6,
+      20
+    ],
+    "clearance": 0.0004090233,
+    "cartilage": {
+      "youngs_modulus": 6000000.0,
+      "poisson_ratio": 0.4,
+      "thickness": 0.0018525,
+      "large_strain": true,
+      "damping": 80000000.0,
+      "damping_depth": 0.0001
+    }
+  },
+  "ligaments": [
+    {
+      "name": "mcl_anterior_bundle_anterior_band",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0711782236,
+            1.0401081356,
+            0.18480933
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0703213,
+            1.02407,
+            0.197784
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 36150.0,
+      "zero_load_length": 0.0203999672,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.087,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "The centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "terzini2017",
+          "note": "Table I (read in full): 36.15 N/mm for each of the two bands of the anterior bundle; together 72.3 N/mm, the value of Miguel-Andres et al. 2017 (registry id miguel2017, read in full). Both models give Regan et al. 1991 (registry id regan1991, abstract only) as the origin of their values; a review prints Regan's stiffness of the anterior bundle as 1528 N and another its length as 21.1 mm (registry ids vantrigt2021, labott2018), and 72.3 N/mm times 21.1 mm is 1526 N (our arithmetic). The value is therefore second-hand."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "derived",
+          "source": "terzini2017",
+          "note": "Table I (read in full) gives the band as active from 0 to 50 degrees of flexion in neutral loading, as targets taken from Regan et al. 1991 (abstract only)."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "origin within the footprint",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Area of the humeral origin of the anterior bundle (Table 1; read in full). The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
+        },
+        {
+          "of": "origin",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Distance from the centre of the origin to the apex of the sublime tubercle at four angles of flexion (Table 3; read in full; 10 elbows). The tubercle is taken as the most medial point of the upper end of the atlas ulna. The distances are those of the forearm turning about the fitted axis of the joint surfaces."
+        },
+        {
+          "of": "origin, second study",
+          "kind": "derived",
+          "source": "labott2018",
+          "note": "A second study puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle: read in the review of Labott et al. 2018 ('Origin' paragraph; read in full), which attributes it to Frangiamore et al. 2018 (registry id frangiamore2018; its abstract, which prints the same two numbers, was read). Not used to place anything: the builder reports the placed origin's offsets beside these."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "measured",
+          "source": "looney2026",
+          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+        }
+      ]
+    },
+    {
+      "name": "mcl_anterior_bundle_posterior_band",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0694012277,
+            1.0389796804,
+            0.1837410248
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0703213,
+            1.02407,
+            0.197784
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 36150.0,
+      "zero_load_length": 0.0234984866,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.087,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "The centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "terzini2017",
+          "note": "As the anterior band."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "derived",
+          "source": "terzini2017",
+          "note": "Table I: active from 85 to 140 degrees in neutral loading."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "origin within the footprint",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Area of the humeral origin of the anterior bundle (Table 1; read in full). The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
+        },
+        {
+          "of": "origin",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Distance from the centre of the origin to the apex of the sublime tubercle at four angles of flexion (Table 3; read in full; 10 elbows). The tubercle is taken as the most medial point of the upper end of the atlas ulna. The distances are those of the forearm turning about the fitted axis of the joint surfaces."
+        },
+        {
+          "of": "origin, second study",
+          "kind": "derived",
+          "source": "labott2018",
+          "note": "A second study puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle: read in the review of Labott et al. 2018 ('Origin' paragraph; read in full), which attributes it to Frangiamore et al. 2018 (registry id frangiamore2018; its abstract, which prints the same two numbers, was read). Not used to place anything: the builder reports the placed origin's offsets beside these."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "measured",
+          "source": "looney2026",
+          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+        }
+      ]
+    },
+    {
+      "name": "mcl_posterior_bundle",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0579512333,
+            1.0430433333,
+            0.199463
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 52200.0,
+      "zero_load_length": 0.0165028208,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.087,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "The humeral footprint of the posterior bundle is centred 5.4 mm (SD 0.9) from the centre of the anterior bundle's origin (Results, paragraph 2; read in full), on the posterior surface of the medial epicondyle (Fuss 1991, registry id fuss1991, abstract only). The builder takes the surface of the humerus within one standard deviation of that distance from the anterior bundle's origin, behind it."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "miguel2017",
+          "note": "Methods, material properties (read in full): 52.2 N/mm for the posterior part of the medial ligament; Terzini et al. 2017 give two bands of 26 N/mm. Second-hand, as for the anterior bundle."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "derived",
+          "source": "terzini2017",
+          "note": "Table I: the anterior band of the posterior bundle is active from 80 to 140 degrees in neutral loading (its posterior band from 100), so the bundle, modelled as one band, is taken as slack from 0 to 80 degrees; Regan et al. 1991 (abstract only) report it taut only when the elbow is flexed."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "insertion",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Distance between the centres of the posterior bundle's two footprints (Table 3; read in full). No description of where the bundle inserts on the ulna was read (the source shows it in figures only), so the builder chooses the origin, within the surface just described, and the insertion, on the medial surface of the upper end of the ulna, together, as the pair whose distances at these four angles are closest to the measured ones."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "measured",
+          "source": "looney2026",
+          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+        }
+      ]
+    },
+    {
+      "name": "lcl_radial",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0665419755,
+            1.0489624342,
+            0.2386033348
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0703895599,
+            1.0296995222,
+            0.2408246758
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 15500.0,
+      "zero_load_length": 0.0197686125,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "morrey1985",
+          "note": "The lateral collateral ligament arises where the flexion axis leaves the lateral side of the humerus (abstract only; Moritomo et al. 2007, registry id moritomo2007, abstract only, put the point of least length change 2 mm proximal to the centre of the capitellum). The builder takes the point where the fitted axis of the joint surfaces leaves the bone, for both lateral bundles. Only abstracts were read for the lateral side, so these placements are provisional."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "miguel2017",
+          "note": "Methods, material properties (read in full): 15.5 N/mm. Terzini et al. 2017 give two bands of 23.25 N/mm, three times as much in total; the two models cite the same origin and disagree, and the lower value is used. Modelling round M-B (2026-11-16; register finding lateral-fibre-factor) gave the ligament bodies the higher value (ligament-spec.toml) and kept this one: with 46.5 N/mm here the line elbow rests in a pose that moves the long head of triceps 2.05 mm from the hinged arm's moment arm at 20 degrees (tests/real_elbow.rs allows 2 mm) and the step-to-step axis of the joint wanders 5.75 degrees (Bottlang 2000 allows 5.7), so the two elbow models give this ligament different stiffnesses until the joint is seated (issue I16)."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "chosen",
+          "source": "morrey1985",
+          "note": "Chosen: just taut in the atlas pose. The ligament's length does not change with flexion (abstract only), so no flexion angle marks where it goes slack, and no measurement of its strain in place was read."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "insertion",
+          "kind": "derived",
+          "source": "hackl2016",
+          "note": "The radial collateral ligament blends into the annular ligament (abstract only). The builder attaches it to the point of the annular ligament on the lateral side of the radial head, at the head's fitted radius from the forearm's axis; the annular ligament is fixed to the ulna, so the point moves with the ulna. Provisional."
+        }
+      ]
+    },
+    {
+      "name": "lcl_lateral_ulnar",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0665419755,
+            1.0489624342,
+            0.2386033348
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0614011011,
+            1.0181833085,
+            0.2234609739
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "ulna",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0713399627,
+                1.0293625437,
+                0.2305509907
+              ],
+              "radius": 0.010323053
+            }
+          }
+        }
+      ],
+      "stiffness": 57000.0,
+      "zero_load_length": 0.0350119414,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "morrey1985",
+          "note": "The lateral collateral ligament arises where the flexion axis leaves the lateral side of the humerus (abstract only; Moritomo et al. 2007, registry id moritomo2007, abstract only, put the point of least length change 2 mm proximal to the centre of the capitellum). The builder takes the point where the fitted axis of the joint surfaces leaves the bone, for both lateral bundles. Only abstracts were read for the lateral side, so these placements are provisional."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "miguel2017",
+          "note": "Methods, material properties (read in full): 57.0 N/mm; the same in Terzini et al. 2017."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "chosen",
+          "source": "morrey1985",
+          "note": "Chosen: just taut in the atlas pose. With its origin on the flexion axis the bundle keeps its length through flexion in this model; the published tightening in flexion (abstracts only, no magnitudes) is not reproduced."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "insertion",
+          "kind": "derived",
+          "source": "camp2019",
+          "note": "The lateral ulnar collateral ligament inserts 3.3 mm distal to the apex of the supinator crest (abstract only). The crest's apex is taken as the most lateral point of the ulna between the stated distances from the elbow centre along the ulna (chosen window, distal to the radial notch). Provisional."
+        }
+      ]
+    }
+  ],
+  "fits": {
+    "trochlea_rms": 0.0002571541,
+    "trochlea_points": 142,
+    "capitellum_rms": 0.0004090233,
+    "capitellum_points": 85,
+    "axis_angle_to_hinge": 0.0465625504,
+    "axis_offset_from_hinge": 0.000448158,
+    "notch_space_mean": 0.0039640538,
+    "notch_space_min": 0.0010856947,
+    "notch_space_max": 0.0064926152,
+    "notch_points": 59,
+    "notch_seated_rms": 0.000477568,
+    "notch_seated_space": 0.003541311,
+    "notch_seated_shift": 0.0024534218,
+    "notch_seated_turn": 0.108019581,
+    "dish_space_mean": 0.0079456745,
+    "dish_space_min": 0.0051723782,
+    "dish_space_max": 0.010568857,
+    "dish_points": 28
+  },
+  "provenance": [
+    {
+      "of": "joint surfaces of the humerus",
+      "kind": "derived",
+      "source": "bodyparts3d-2009",
+      "note": "One axis, a polynomial profile for the trochlea and a ball for the capitellum centred on the axis, fitted together to the surface points of the atlas humerus. Chosen. The windows pick the articular part of the lower end of the humerus and leave out the fossae above it; the trim discards points further from a first fit than the stated distance before the final fit. They were set by looking at where the surface points lie, and the fit errors are reported for what they select."
+    },
+    {
+      "of": "trochlea beyond its crests",
+      "kind": "constructed",
+      "source": "",
+      "note": "Constructed continuation (joint round 5; R18h section 2.4; owner's approval of 2026-11-18). No paper measures the trochlea's surface beyond the crests of the medial flange and the lateral ridge (R18h section 2.3). Beyond each end of the fitted range the profile's second derivative falls linearly to zero over this length, and the profile then runs straight on, so radius, slope and second derivative are continuous (before: a straight line, whose second derivative jumps to zero at the crest; that step in the contact force stalled P20's balance search at 139 degrees). R18h derives 1-2 mm. 2 mm is taken because it follows the atlas bone best: laterally the surface then curves down into the capitulotrochlear groove (bone radius 9.41 / 9.09 mm at 1 / 2 mm past the end, against the atlas's medians of 9.5 / 8.7 mm; 9.44 / 9.36 mm with the straight line), and medially the flange stays within 0.1 mm of the atlas's 12.6 mm median for 3 mm, where the atlas rolls off (R18h section 2.2; computed in joint-round5-seating.md). Laterally cartilage runs on over the groove into the capitellum (misir2021, miyamura2019); medially the cartilage's edge is unmeasured."
+    },
+    {
+      "of": "joint surfaces of the ulna and radius",
+      "kind": "chosen",
+      "source": "",
+      "note": "Chosen. The atlas does not show cartilage, and the space it leaves between the bones (reported in elbow-report.md) is wider than published cartilage and uneven, so it cannot supply the fit of the joint. The surfaces of the ulna and of the radial head are therefore built as mates of the humeral surfaces in the atlas pose, set off from them by the misfit with which each humeral surface is known. No measurement of the play of the unloaded joint was read. Exact mates (no gap) were tried first and made the joint about three times stiffer against a valgus moment than measured; the present value was chosen after seeing that, so the agreement of the intact valgus laxity with measurement is not an independent test. tests/real_elbow.rs prints the laxity for gaps from 0 to 0.5 mm."
+    },
+    {
+      "of": "cartilage thickness",
+      "kind": "measured",
+      "source": "miyamura2019",
+      "note": "Mean cartilage thickness measured by laser scanning in 20 elderly embalmed elbows (Results, paragraphs 1 to 3; read in full). Notch: mean of the coronoid and olecranon parts. Dish of the radial head: mean of the four measurements from its deepest point to three quarters of the way to the rim. The layers of a pair are added to give the thickness of the elastic foundation; the humeral layers are also added to the fitted bone radii to give the cartilage surfaces."
+    },
+    {
+      "of": "cartilage stiffness",
+      "kind": "assumed",
+      "source": "kahmann2023",
+      "note": "Modelling round M-B (2026-11-16; register finding cartilage-two-moduli): one short-time cartilage material in the foundation and in the solid layers (cartilage-spec.toml). Kahmann et al. 2023 (read in full, author manuscript) built subject-specific finite-element models of eight cadaveric elbows (4 donors, 78 y) loaded axially to 1000 N, with the cartilage linear elastic, Poisson's ratio fixed at 0.4 and Young's modulus tuned over 4 to 16 MPa to the measured joint stiffness: 6 MPa fitted best. It is a joint-level fit of the response over seconds, the loading time of the validation tests, nearer the knee's instantaneous moduli (4.4-27 MPa at 20 ms, shepherd1997, abstract) than its equilibrium ones (0.22-0.78 MPa; loy2018's glenohumeral equilibrium aggregate modulus 0.32 +/- 0.12 MPa is recorded as the drained value of upper-limb cartilage). Poisson's ratio is taken with the modulus, 0.4, because the 6 MPa was fitted with it: the foundation's pressure per depth, (1 - nu) E / ((1 + nu)(1 - 2 nu)) over the combined thickness, is then the layers' confined modulus, 12.86 MPa, over it (our arithmetic). Until round M-B the foundation used 0.7 MPa and 0.495, the values of Rahman, Cil and Stylianou 2018 (registry id rahman2018mcl, read in full; from Athanasiou et al. 1991 and Willing et al. 2013, not read), a confined modulus of 23.6 MPa; the proposal's 6 MPa with 0.495 would be 203 MPa, sixteen times the layers' (our arithmetic). The pressure law is equation 3 of rahman2018mcl, which is equation 1 of Bei and Fregly 2004 (registry id bei2004, read in full)."
+    },
+    {
+      "of": "contact damping",
+      "kind": "assumed",
+      "source": "rahman2018mcl",
+      "note": "Contact damping of the same model: 2 N·s/mm for each 5 mm × 5 mm element, fully engaged at 0.1 mm of penetration. Here it is a viscous pressure, the damping divided by the element's area, engaged in proportion to depth up to that depth."
+    },
+    {
+      "of": "cartilage pressure law",
+      "kind": "measured",
+      "source": "bei2004",
+      "note": "Joint round 6 (the owner's approval of 2026-11-18, item 1): the atlas elbow takes the large-strain law of the elastic foundation that joint round 5 adopted for the seated elbow ([seated] large_strain). Cartilage cannot be compressed through its own thickness, because bone lies under it; p = -S ln(1 - d/h) (bei2004, equation 2, read in full; the form rahman2018mcl uses for the elbow) rises without bound as the depth d approaches the thickness h and equals the linear law at small depth (under 10 % apart below 18 % of the thickness). Until joint round 6 the atlas elbow kept the linear law, p = S d / h. The chapter numbers it moves are listed in book-pass-numbers.md (joint round 6)."
+    },
+    {
+      "of": "ranges of the added coordinates",
+      "kind": "chosen",
+      "source": "",
+      "note": "Chosen. Bounds that a held elbow does not approach; they are recorded for display and are not enforced."
+    }
+  ]
+}

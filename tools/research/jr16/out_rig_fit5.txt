@@ -1,0 +1,105 @@
+
+## start: ring_a 25.600, ring_p 24.000, ring_l 55.600, offset 1.000, lateral_at 0.000; misfit 55.75
+reading | model | measured mean (SD) | residual (SD)
+T4h mean | 71.400 | 57.8 (13.0) | +1.05
+T6h 0 -45 | 57.400 | 77.0 (33.0) | -0.59
+T6h 0 +0 | 42.700 | 77.0 (33.0) | -1.04
+T6h 0 +45 | 28.500 | 77.0 (33.0) | -1.47
+T6h 30 -45 | 63.900 | 77.0 (33.0) | -0.40
+T6h 30 +0 | 43.700 | 77.0 (33.0) | -1.01
+T6h 30 +45 | 41.800 | 77.0 (33.0) | -1.07
+T6h 60 -45 | 70.500 | 77.0 (33.0) | -0.20
+T6h 60 +0 | 53.500 | 77.0 (33.0) | -0.71
+T6h 60 +45 | 76.400 | 77.0 (33.0) | -0.02
+T6h 90 -45 | 76.000 | 77.0 (33.0) | -0.03
+T6h 90 +0 | 61.800 | 77.0 (33.0) | -0.46
+T6h 90 +45 | 82.400 | 77.0 (33.0) | +0.16
+T4k | 52.700 | 57.2 (18.2) | -0.25
+Markolf varus | 23.700 | 18.3 (10.3) | +0.52
+Markolf neutral | 74.900 | 75.0 (2.0) | -0.05
+Markolf free | 73.000 | 90.0 (2.6) | -6.54
+Roth intact secant | 1.370 | 1.335 (0.12) | +0.29
+Roth released secant | 0.670 | 0.52 (0.2) | +0.75
+Roth intact slope | 1.760 | 2.225 (0.74) | -0.63
+Roth released slope | 0.880 | 1.075 (0.52) | -0.37
+Solitro intact slope | 1.800 | 1.52 (0.51) | +0.55
+Solitro AOL slope | 0.990 | 1.26 (0.32) | -0.84
+Solitro neutral zone | 1.680 | 3.69 (1.65) | -1.22
+Biewener anterior | 1.500 | 1.5 (1.08) | +0.00
+Biewener lateral | 0.700 | 0.7 (1.28) | +0.00
+Biewener posterior | 1.600 | 1.6 (1.57) | +0.00
+T5m 0 N | 1.180 | 1.17 (0.56) | +0.02
+T5m 10 N | 0.660 | 1.17 (0.56) | -0.91
+Solitro secant at 2 N m | 0.44 | <= 0.41 | +0.60
+Roth secants, all held | 2.38 / 2.25 | 1.25-1.42 / 0.38-0.66 | (not in the fit)
+verdicts: T4h 71.4 % (44.8-70.8) FAIL; T6h 8 of 12; T4k 52.7 % (39.0-75.4); Roth released secant 0.67 (0.38-0.66) FAIL, intact 1.37 (1.25-1.42); T5m 1.18 / 0.66 mm (kim2011 0.61-1.73); Biewener 1.50 / 0.70 / 1.60 (each +/- 0.15); Markolf 23.7 / 74.9 / 73.0
+   run ring_a 25.600, ring_p 24.000, ring_l 55.600, offset 1.000, lateral_at 0.000: misfit 55.75
+   run ring_a 27.600, ring_p 24.000, ring_l 55.600, offset 1.000, lateral_at 0.000: misfit 55.70
+   run ring_a 25.600, ring_p 26.000, ring_l 55.600, offset 1.000, lateral_at 0.000: misfit 55.72
+   run ring_a 25.600, ring_p 24.000, ring_l 59.600, offset 1.000, lateral_at 0.000: misfit 55.75
+   run ring_a 25.600, ring_p 24.000, ring_l 55.600, offset 1.060, lateral_at 0.000: misfit 56.21
+   run ring_a 25.600, ring_p 24.000, ring_l 55.600, offset 1.000, lateral_at 10.000: misfit 56.17
+   run ring_a 31.968, ring_p 29.628, ring_l 61.801, offset 0.827, lateral_at 7.026: misfit 56.79
+   run ring_a 31.581, ring_p 29.080, ring_l 60.712, offset 0.844, lateral_at 5.982: misfit 56.69
+   run ring_a 30.499, ring_p 27.669, ring_l 58.116, offset 0.887, lateral_at 3.442: misfit 56.32
+   run ring_a 28.626, ring_p 25.752, ring_l 55.460, offset 0.945, lateral_at 0.633: misfit 56.34
+   run ring_a 26.860, ring_p 24.555, ring_l 54.969, offset 0.981, lateral_at -0.230: misfit 55.68
+## iteration 1: misfit 55.68; ring_a 26.860, ring_p 24.555, ring_l 54.969, offset 0.981, lateral_at -0.230
+   run ring_a 28.860, ring_p 24.555, ring_l 54.969, offset 0.981, lateral_at -0.230: misfit 55.69
+   run ring_a 26.860, ring_p 26.555, ring_l 54.969, offset 0.981, lateral_at -0.230: misfit 55.65
+   run ring_a 26.860, ring_p 24.555, ring_l 58.969, offset 0.981, lateral_at -0.230: misfit 55.70
+   run ring_a 26.860, ring_p 24.555, ring_l 54.969, offset 1.041, lateral_at -0.230: misfit 56.15
+   run ring_a 26.860, ring_p 24.555, ring_l 54.969, offset 0.981, lateral_at 9.770: misfit 56.10
+   run ring_a 27.785, ring_p 25.854, ring_l 48.935, offset 0.945, lateral_at 0.111: misfit 56.23
+   run ring_a 27.120, ring_p 24.968, ring_l 52.448, offset 0.968, lateral_at -0.369: misfit 56.21
+   run ring_a 26.920, ring_p 24.663, ring_l 54.201, offset 0.977, lateral_at -0.306: misfit 55.86
+   run ring_a 26.874, ring_p 24.583, ring_l 54.766, offset 0.980, lateral_at -0.253: misfit 55.74
+   run ring_a 26.864, ring_p 24.562, ring_l 54.917, offset 0.980, lateral_at -0.236: misfit 55.67
+## iteration 2: misfit 55.67; ring_a 26.864, ring_p 24.562, ring_l 54.917, offset 0.980, lateral_at -0.236
+   run ring_a 28.864, ring_p 24.562, ring_l 54.917, offset 0.980, lateral_at -0.236: misfit 55.68
+   run ring_a 26.864, ring_p 26.562, ring_l 54.917, offset 0.980, lateral_at -0.236: misfit 55.65
+   run ring_a 26.864, ring_p 24.562, ring_l 58.917, offset 0.980, lateral_at -0.236: misfit 55.69
+   run ring_a 26.864, ring_p 24.562, ring_l 54.917, offset 1.040, lateral_at -0.236: misfit 56.15
+   run ring_a 26.864, ring_p 24.562, ring_l 54.917, offset 0.980, lateral_at 9.764: misfit 56.03
+   run ring_a 26.874, ring_p 24.580, ring_l 54.764, offset 0.980, lateral_at -0.241: misfit 55.74
+   run ring_a 26.866, ring_p 24.567, ring_l 54.879, offset 0.980, lateral_at -0.238: misfit 55.74
+   run ring_a 26.864, ring_p 24.563, ring_l 54.908, offset 0.980, lateral_at -0.237: misfit 55.67
+   run ring_a 26.864, ring_p 24.563, ring_l 54.915, offset 0.980, lateral_at -0.236: misfit 55.67
+   run ring_a 26.864, ring_p 24.562, ring_l 54.917, offset 0.980, lateral_at -0.236: misfit 55.67
+   run ring_a 26.864, ring_p 24.562, ring_l 54.917, offset 0.980, lateral_at -0.236: misfit 55.67
+## iteration 3: misfit 55.67; ring_a 26.864, ring_p 24.562, ring_l 54.917, offset 0.980, lateral_at -0.236
+
+## fitted: ring_a 26.864, ring_p 24.562, ring_l 54.917, offset 0.980, lateral_at -0.236; misfit 55.67
+reading | model | measured mean (SD) | residual (SD)
+T4h mean | 71.200 | 57.8 (13.0) | +1.03
+T6h 0 -45 | 57.400 | 77.0 (33.0) | -0.59
+T6h 0 +0 | 43.900 | 77.0 (33.0) | -1.00
+T6h 0 +45 | 28.500 | 77.0 (33.0) | -1.47
+T6h 30 -45 | 63.900 | 77.0 (33.0) | -0.40
+T6h 30 +0 | 45.200 | 77.0 (33.0) | -0.96
+T6h 30 +45 | 41.800 | 77.0 (33.0) | -1.07
+T6h 60 -45 | 70.500 | 77.0 (33.0) | -0.20
+T6h 60 +0 | 50.200 | 77.0 (33.0) | -0.81
+T6h 60 +45 | 76.400 | 77.0 (33.0) | -0.02
+T6h 90 -45 | 76.000 | 77.0 (33.0) | -0.03
+T6h 90 +0 | 62.100 | 77.0 (33.0) | -0.45
+T6h 90 +45 | 82.400 | 77.0 (33.0) | +0.16
+T4k | 52.900 | 57.2 (18.2) | -0.24
+Markolf varus | 23.400 | 18.3 (10.3) | +0.50
+Markolf neutral | 74.800 | 75.0 (2.0) | -0.10
+Markolf free | 73.000 | 90.0 (2.6) | -6.54
+Roth intact secant | 1.370 | 1.335 (0.12) | +0.29
+Roth released secant | 0.670 | 0.52 (0.2) | +0.75
+Roth intact slope | 1.760 | 2.225 (0.74) | -0.63
+Roth released slope | 0.880 | 1.075 (0.52) | -0.37
+Solitro intact slope | 1.800 | 1.52 (0.51) | +0.55
+Solitro AOL slope | 0.990 | 1.26 (0.32) | -0.84
+Solitro neutral zone | 1.680 | 3.69 (1.65) | -1.22
+Biewener anterior | 1.430 | 1.5 (1.08) | -0.06
+Biewener lateral | 0.710 | 0.7 (1.28) | +0.01
+Biewener posterior | 1.570 | 1.6 (1.57) | -0.02
+T5m 0 N | 1.160 | 1.17 (0.56) | -0.02
+T5m 10 N | 0.660 | 1.17 (0.56) | -0.91
+Solitro secant at 2 N m | 0.44 | <= 0.41 | +0.60
+Roth secants, all held | 2.38 / 2.25 | 1.25-1.42 / 0.38-0.66 | (not in the fit)
+verdicts: T4h 71.2 % (44.8-70.8) FAIL; T6h 9 of 12; T4k 52.9 % (39.0-75.4); Roth released secant 0.67 (0.38-0.66) FAIL, intact 1.37 (1.25-1.42); T5m 1.16 / 0.66 mm (kim2011 0.61-1.73); Biewener 1.43 / 0.71 / 1.57 (each +/- 0.15); Markolf 23.4 / 74.8 / 73.0

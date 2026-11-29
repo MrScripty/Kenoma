@@ -1,0 +1,12 @@
+# Sources added by the book pass after the tissue's new defaults (round P17),
+# registered 2026-11-18. Records were checked against Crossref on that date.
+
+[gennisson2010]
+citation = "Gennisson JL, Deffieux T, Mace E, Montaldo G, Fink M, Tanter M (2010). Viscoelastic and anisotropic mechanical properties of in vivo muscle tissue assessed by supersonic shear imaging. Ultrasound in Medicine and Biology 36(5):789-801."
+doi = "10.1016/j.ultrasmedbio.2010.02.013"
+url = "https://doi.org/10.1016/j.ultrasmedbio.2010.02.013"
+read = "full"
+verified = "2026-11-18"
+licence = "publisher's copyright; values only are used"
+licence_class = "closed"
+notes = "Read in full by round R14c (docs/plans/accurate-arm-baseline/reports/r14c-rate-dependent-tissue.md, section 2); the bibliographic record checked against Crossref here. Table 1: relaxed brachialis, shear modulus 1.58 +/- 0.15 kPa across the fibres and 5.86 +/- 0.20 kPa along them (n = 5), a ratio of 0.27, the arm's cross-fibre ratio of the muscle matrix for brachialis (measured) and for every muscle but biceps (derived). The biceps' 0.69 is derived from the study's group velocities. Used in tissue/fibres.md and solving/damping.md."

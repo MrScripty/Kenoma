@@ -1,0 +1,212 @@
+# Solving many equations at once
+
+**The question.** A muscle cut into bricks has thousands of corners, and every one of them moves in every Newton step. How are thousands of equations solved together, and why does soft tissue make them slow?
+
+[Finding the shape that balances](../tissue/equilibrium.md) reduced a deformable body to a loop: guess a shape, work out the unbalanced force on every corner, and solve for the move that would cancel it if every force changed in simple proportion to the moves. That last instruction hides almost all the computing time of a tissue simulation. This chapter opens it up.
+
+By the end you will be able to solve a pair of equations three ways by hand, say why the equations of a body of bricks are mostly zeros, predict how the work of an iterative solver grows as tissue is made harder to squeeze, and say which solver the simulator uses where.
+
+## The equations
+
+Each Newton step asks for the solution of
+
+$$ K\,d = b $$
+
+Here $d$ is the list of unknowns, the move of every free corner along x, y and z, in metres. The list $b$ holds the unbalanced force on each of those coordinates, in newtons. The matrix $K$ is the stiffness matrix of [Finding the shape that balances](../tissue/equilibrium.md): its entry in row $i$ and column $j$ says how much the force on coordinate $i$ changes for each metre that coordinate $j$ moves, in newtons per metre. In words: find the moves that, through the stiffness of the body, produce exactly the forces that are missing.
+
+These are **linear equations**: each unknown appears multiplied by a fixed number, and nothing is squared or put through a curve. A block of 8 × 8 × 16 bricks has 1377 corners. With three of its faces resting against smooth surfaces, as in the second laboratory below, it has 3744 unknowns, and so 3744 equations.
+
+The matrix has two properties that every method below leans on.
+
+**It is sparse.** A **sparse matrix** is one in which almost every entry is zero ([Driscoll and Braun, section 8.1](../appendix/sources.md#driscoll-braun-fnc)). The force on a corner depends only on the bricks that touch it, so its equations mention only that corner and the corners it shares a brick with: itself and at most 26 neighbours. Each row of $K$ therefore has at most $27 \times 3 = 81$ entries that are not zero, out of 3744. Each corner talks only to its neighbours, however large the body.
+
+**It is symmetric, and at a balance it is positive definite.** A **symmetric matrix** is one whose entry in row $i$, column $j$ equals its entry in row $j$, column $i$. Here that says the force on corner $i$ from moving corner $j$ equals the force on $j$ from moving $i$, and it holds because both come from one [stored energy](../tissue/stored-energy.md). A symmetric matrix is **positive definite** when every possible move $d$ costs energy: the [dot product](../math/vectors.md) $d \cdot K d$, taken over all the entries of the two lists, is positive ([Driscoll and Braun, section 2.9](../appendix/sources.md#driscoll-braun-fnc)). A body at a stable balance has this property: pushing it any way at all stores energy.
+
+## Solving by elimination
+
+The method learned at school is **elimination**: use one equation to remove one unknown from all the others, repeat until one equation in one unknown is left, then work backward. Its cost for a full matrix of $n$ equations is about $\tfrac{2}{3}n^3$ multiplications and additions ([Driscoll and Braun, theorem 2.5.9](../appendix/sources.md#driscoll-braun-fnc)), and about half that when the matrix is symmetric and positive definite, where the method is called **Cholesky factorisation** ([Driscoll and Braun, section 2.9](../appendix/sources.md#driscoll-braun-fnc)). A **factorisation** is an elimination carried out once and kept, so that the same matrix can be used again with a new right-hand side for little further work.
+
+For 3744 unknowns, a third of $n^3$ is $1.7 \times 10^{10}$ operations. Make the bricks half the size and there are eight times as many unknowns and 512 times the work. A full matrix is hopeless.
+
+A sparse one is not, because eliminating an unknown changes only the equations that mention it. Picture a chain of beads on a string, each tied to the next. The first bead appears in two equations, its own and its neighbour's. Removing it changes one equation and creates no new tie. So does removing the second, and the whole chain is done in a number of operations in proportion to its length and not to its cube. The factors of a matrix whose entries lie in a narrow band about the diagonal stay inside that band, and the work is in proportion to the number of equations times the square of the band's width ([Driscoll and Braun, section 2.9](../appendix/sources.md#driscoll-braun-fnc)).
+
+The danger is the opposite case. Take a hub tied to four beads that are not tied to each other. Eliminate the hub first, and its equation is added into all four of the others: each bead's equation now mentions every other bead, and twelve entries that were zero no longer are. Eliminate the four beads first and the hub last, and no new entry appears at all. New entries made by elimination are called **fill-in** ([Driscoll and Braun, section 8.1](../appendix/sources.md#driscoll-braun-fnc)), and the factors of a sparse matrix usually have many more entries than the matrix itself ([Shewchuk 1994, section 1](../appendix/sources.md#shewchuk-1994)). How many depends on the order in which the unknowns are removed.
+
+A sparse factorisation therefore begins by choosing its order. The library the simulator uses on the desktop picks, at each stage, an unknown with few remaining ties ([faer, the default ordering of its sparse Cholesky factorisation](../appendix/sources.md#faer-0.24)). For the block of 3744 unknowns the whole solve then takes about three hundredths of a second on a desktop computer. The other common order, nested dissection, cuts the mesh in two by a plane, orders each half the same way, and removes the plane's unknowns last. On the nine slender bodies of the arm built of tissue it gave factors with 2.1 to 3.8 times as many entries and took 5.8 times as long to factorise: a plane across the arm cuts through every body lying side by side, and its unknowns become one dense block.
+
+Cholesky factorisation has one more use. It breaks down, by meeting the square root of a negative number, exactly when the matrix is not positive definite ([Driscoll and Braun, section 2.9](../appendix/sources.md#driscoll-braun-fnc)). The simulator treats that failure as information: the present shape is not near a stable balance, and the Newton step needs the care described in [Finding the shape that balances](../tissue/equilibrium.md).
+
+## Fill-in in three dimensions
+
+A chain of beads makes no fill-in in any order that follows the chain. A block of bricks is not a chain, and however its unknowns are ordered, elimination fills in. How much decides how small the bricks can be made.
+
+Here is one good order, worked out for a cube of corners, $n$ along each edge, so $N = n^3$ corners in all. Cut the cube in half by the plane of corners across its middle, $n^2$ of them, and number those corners last. Nothing in one half touches the other half except through the plane, so the two halves can be eliminated without ever creating an entry that ties them together. Do the same inside each half, and inside each quarter, and so on. This order is called **nested dissection**, and its cutting planes are its **separators**. It was devised for meshes of squares ([George 1973, abstract](../appendix/sources.md#george1973-nested-dissection)) and later generalised to other meshes (Lipton, Rose and Tarjan, [listed as a lead](../appendix/sources.md#lipton1979-nested-dissection); only their paper's bibliographic record was checked for this book).
+
+The work is set by the first plane. By the time its $n^2$ corners are reached, eliminating the two halves has tied every one of them to every other, so their equations form a full matrix of $n^2$ rows. A full matrix of $n^2$ rows costs about a third of $(n^2)^3$ operations to factorise and keeps about half of $(n^2)^2$ entries:
+
+$$ \text{work} \approx \tfrac13\,n^6 = \tfrac13\,N^2, \qquad \text{memory} \approx \tfrac12\,n^4 = \tfrac12\,N^{4/3} $$
+
+In words: **for a block of bricks, the work of factorisation grows as the square of the number of unknowns, and its memory as the four-thirds power.** The planes that cut the two halves add less: each has half as many corners as the first, and so an eighth of its work, and there are only two of them. Each later round adds less again. For a mesh of squares the same argument gives a separator of $n$ corners and work in proportion to $n^3$, the result George found. In three dimensions the separators are planes, not lines, which is why a block fills in so much more than a sheet.
+
+Making the bricks half the size puts eight times as many unknowns in the same body. The work of building the matrix, one brick at a time, grows eightfold too; the work of factorising it grows about 64-fold.
+
+The simulator was timed on a block of muscle 40 × 40 × 200 mm, about the size and slenderness of the biceps, held at both ends, on one thread of a desktop computer, with its own factorisation:
+
+| Brick size | Free coordinates | Building the exact stiffness | Factorising and solving |
+|---|---|---|---|
+| 8 mm | 2,592 | 0.010 s | 0.0046 s |
+| 6 mm | 6,144 | 0.020 s | 0.028 s |
+| 5 mm | 9,477 | 0.032 s | 0.056 s |
+| 4 mm | 17,787 | 0.061 s | 0.30 s |
+| 3 mm | 38,808 | 0.155 s | 1.48 s |
+| 2 mm | 130,977 | 0.52 s | 29.4 s |
+
+From 8 to 4 mm the unknowns grew 6.9 times and the factorisation 64 times; from 4 to 2 mm, 7.4 and 99 times. Building the matrix grew 6 and 8.5 times. Measured, the factorisation grows as the 2.2th to 2.3th power of the unknowns, a little faster than the square; the default order is chosen one unknown at a time, not by planes. At 8 mm factorising takes 30 % of the time of building the matrix and factorising it; at 2 mm it takes 95 %.
+
+Scaled from the same measurements, the curl of a 2 kg weight with the whole arm, which takes about 17 minutes on eight threads with bricks of 8 mm, would take about an hour and a half on bricks of 5 mm, about 5 hours on 4 mm, about 21 hours on 3 mm and about two weeks on 2 mm, with the factor needing about 14 GB of memory at 2 mm. These are estimates: they assume each step takes as many Newton steps as now. Below about 5 mm the factorisation decides the cost, and that is why the direct solver runs out there.
+
+The simulator's desktop solver can also eliminate in a nested-dissection order of its own, made by cutting the arm with planes. On the arm's bodies at 8 mm it made factors with 2.1 to 3.8 times as many entries as the default order, and took 5.8 times as long to factorise. The arm is not a cube: it is nine slender bodies side by side, which the default order eliminates along their length with little fill, while a plane across the arm cuts through every body at once. Nested dissection pays on large, compact blocks.
+
+## Solving by repeated improvement
+
+The other family of methods never touches the matrix except to multiply it by a list of numbers, which for a sparse matrix is cheap and creates no fill-in. They start from a guess and improve it.
+
+The idea rests on the energy. Among all moves $d$, the solution of $K d = b$ is the one that makes
+
+$$ E(d) = \tfrac{1}{2}\,d \cdot K d - b \cdot d $$
+
+as small as possible. In words: half the energy stored by the move, less the work the forces do through it. For a positive definite $K$ this function is a bowl, its [gradient](../math/derivatives.md), the uphill direction, is $K d - b$, and the solution is its lowest point, where the gradient is zero ([Shewchuk 1994, section 3](../appendix/sources.md#shewchuk-1994)). So the downhill direction is
+
+$$ r = b - K d $$
+
+In words: the **residual** $r$ is what is left of the right-hand side after the present guess has been put into the equations. It is zero at the solution, and everywhere else it points downhill.
+
+**Steepest descent** moves from the guess along the residual to the lowest point on that line, and repeats from there. To find how far to go, write the new guess as $d + \alpha r$, with $\alpha$ the unknown distance, and multiply out, using the symmetry of $K$ and $K d - b = -r$:
+
+$$ E(d + \alpha r) = E(d) - \alpha\,(r \cdot r) + \tfrac{1}{2}\alpha^2\,(r \cdot K r) $$
+
+This is a parabola in $\alpha$, and it is lowest where its slope, $-(r \cdot r) + \alpha\,(r \cdot K r)$, is zero:
+
+$$ \alpha = \frac{r \cdot r}{r \cdot K r} $$
+
+In words: go a distance equal to the squared length of the residual divided by the curvature of the bowl along it ([Shewchuk 1994, section 4](../appendix/sources.md#shewchuk-1994)).
+
+**Conjugate gradients** take the same first step. From then on each step goes along the residual with a part of the previous direction $p$ mixed back in:
+
+$$ p_\text{new} = r_\text{new} + \beta\,p, \qquad \beta = \frac{r_\text{new} \cdot r_\text{new}}{r \cdot r}, \qquad \alpha = \frac{r_\text{new} \cdot r_\text{new}}{p_\text{new} \cdot K p_\text{new}} $$
+
+In words: the new direction is the new downhill direction plus a share of the old one, and the share is the ratio of the squared lengths of the new and old residuals ([Shewchuk 1994, section 8](../appendix/sources.md#shewchuk-1994)). The mixing is chosen so that a move along the new direction leaves the slope along every earlier direction at zero. Directions related in this way are called **conjugate**. Nothing gained by an earlier step is then undone by a later one, and with $n$ unknowns the solution is reached in at most $n$ steps ([Hestenes and Stiefel 1952](../appendix/sources.md#hestenes-stiefel-1952)).
+
+## A worked example
+
+Two equations in two unknowns:
+
+$$ 5x + 4y = 1.8 \qquad\qquad 4x + 5y = 0 $$
+
+In the notation above, $K$ has the rows $(5,\ 4)$ and $(4,\ 5)$, $b$ is $(1.8,\ 0)$ and $d$ is $(x,\ y)$.
+
+**By elimination.** Subtract $\tfrac{4}{5}$ of the first equation from the second. That removes $x$ and leaves $(5 - 3.2)\,y = -1.44$, so $y = -0.8$. Put this into the first: $5x = 1.8 + 3.2 = 5$, so $x = 1$.
+
+**By steepest descent**, from the guess $(0, 0)$.
+
+| Step | Residual $r$ | $K r$ | $r \cdot r$ | $r \cdot K r$ | $\alpha$ | New guess |
+|---|---|---|---|---|---|---|
+| 1 | $(1.8,\ 0)$ | $(9,\ 7.2)$ | 3.24 | 16.2 | 0.2 | $(0.36,\ 0)$ |
+| 2 | $(0,\ -1.44)$ | $(-5.76,\ -7.2)$ | 2.0736 | 10.368 | 0.2 | $(0.36,\ -0.288)$ |
+| 3 | $(1.152,\ 0)$ | $(5.76,\ 4.608)$ | 1.3271 | 6.6355 | 0.2 | $(0.5904,\ -0.288)$ |
+
+To check a row: at the guess $(0.36, 0)$ the first equation gives $5 \times 0.36 = 1.8$, so nothing is left of it, and the second gives $4 \times 0.36 = 1.44$ where 0 was wanted, so the residual is $(0, -1.44)$.
+
+The path is a staircase, each step at right angles to the last, and each residual is 0.8 times the one before: 1.8, 1.44, 1.152. To shrink the residual a millionfold takes 62 steps, for two unknowns.
+
+**By conjugate gradients.** Step 1 is the same and ends at $(0.36, 0)$ with the residual $(0, -1.44)$. Then
+
+$$ \beta = \frac{2.0736}{3.24} = 0.64, \qquad p = (0,\ -1.44) + 0.64 \times (1.8,\ 0) = (1.152,\ -1.44) $$
+
+$$ K p = (5 \times 1.152 - 4 \times 1.44,\ \ 4 \times 1.152 - 5 \times 1.44) = (0,\ -2.592), \qquad \alpha = \frac{2.0736}{1.44 \times 2.592} = 0.5556 $$
+
+and the new guess is $(0.36 + 0.5556 \times 1.152,\ \ -0.5556 \times 1.44) = (1,\ -0.8)$. Two unknowns, two steps, and the answer is exact.
+
+## Why some bowls are slow
+
+The bowl of the worked example is a valley. Along the direction $(1, 1)$ it is steep: $K$ turns $(1, 1)$ into $(9, 9)$, nine times itself. Along $(1, -1)$ it is shallow: $K$ turns $(1, -1)$ into $(1, -1)$, once itself. The **condition number** of a symmetric positive definite matrix, written $\kappa$, is the ratio of its bowl's greatest curvature to its least ([Shewchuk 1994, section 6.2](../appendix/sources.md#shewchuk-1994)). Here it is 9.
+
+Steepest descent in a valley bounces from wall to wall and makes little way along the floor. From the worst starting point, every step leaves the fraction
+
+$$ \frac{\kappa - 1}{\kappa + 1} $$
+
+of the error ([Shewchuk 1994, equations 27 and 28](../appendix/sources.md#shewchuk-1994)). In words: a round bowl, $\kappa = 1$, is finished in one step, and the narrower the valley the nearer this fraction is to 1. The worked example started from such a point, and $8 \div 10$ is the 0.8 found there. For large $\kappa$ the number of steps needed grows in proportion to $\kappa$.
+
+Conjugate gradients do better. After $i$ steps the error is at most
+
+$$ 2\left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^{i} $$
+
+times what it was at the start ([Shewchuk 1994, equation 52](../appendix/sources.md#shewchuk-1994)). In words: the same formula with the square root of the condition number in place of the condition number, so the steps needed grow as $\sqrt\kappa$ ([Driscoll and Braun, observation 8.6.7](../appendix/sources.md#driscoll-braun-fnc)). For $\kappa = 10\,000$ and a millionfold reduction, the two limits are about 69 000 steps for steepest descent and about 730 for conjugate gradients ([Shewchuk 1994, section 10](../appendix/sources.md#shewchuk-1994)). That is a great improvement, and it is still a number that grows with $\kappa$.
+
+## Why tissue is slow
+
+[Tissue keeps its volume](../tissue/volume.md): its bulk modulus, the stiffness against a change of volume, is tens of thousands of times its shear modulus, the stiffness against a change of shape. Seen as a bowl, a move of the corners that squeezes a brick climbs a wall set by the bulk modulus, and a move that only changes its shape runs along a floor set by the shear modulus. The harder the tissue is to squeeze, the narrower the valley, the larger the condition number, and the more steps an iterative solver takes.
+
+The block of 3744 unknowns shows it. The same gentle pull was solved for with three values of the bulk modulus, by conjugate gradients, run until a hundred-millionth of the residual was left, and by sparse Cholesky factorisation. The times are for one desktop computer and matter only in proportion to each other.
+
+| Bulk modulus ÷ shear modulus | Conjugate-gradient iterations | Conjugate gradients | Factorisation |
+|---|---|---|---|
+| 1 | 86 | 30 ms | 29 ms |
+| 100 | 485 | 143 ms | 27 ms |
+| 31 623 | 1971 | 595 ms | 29 ms |
+
+Factorisation does the same arithmetic whatever the numbers in the matrix are. Conjugate gradients take 23 times as many iterations for tissue about as hard to squeeze as muscle as for tissue that squeezes as easily as it shears.
+
+## Preconditioning
+
+A **preconditioner** is a cheap, rough solve applied to the residual in every step of an iterative method, which has the effect of reshaping the bowl into a rounder one ([Shewchuk 1994, section 12](../appendix/sources.md#shewchuk-1994)). The simplest divides each equation by its own diagonal entry ([Driscoll and Braun, section 8.8](../appendix/sources.md#driscoll-braun-fnc)). The simulator's goes one better and solves, for each corner, the three equations of that corner alone, ignoring its neighbours.
+
+This evens out differences between corners, such as a small brick beside a large one or soft tissue beside stiff. It does nothing for the wall and the floor of the valley, because squeezing a brick is a matter of how neighbouring corners move together, and that is exactly what the preconditioner ignores. A perfect preconditioner would be the matrix itself, which is the problem we started with ([Shewchuk 1994, section 12](../appendix/sources.md#shewchuk-1994)).
+
+In the worked example both diagonal entries are 5, so the preconditioner divides everything by 5. Scaling the whole problem by a constant changes none of the steps, which is why the simulator's solver walks the same path as the hand calculation.
+
+## Which solver the simulator uses
+
+On the desktop, every Newton step of a deformable body is solved by sparse Cholesky factorisation. Its work does not depend on the bulk modulus, and its failure reports that the matrix is not positive definite.
+
+In the browser, where the laboratories of this book run, that library is not built in, and the same step is solved by conjugate gradients with the corner-by-corner preconditioner. The bodies in the laboratories are small enough for this to be quick.
+
+## Try it: two ways down a bowl
+
+The lab draws the bowl of the worked example from above. The rings are curves of equal height, and both methods start at $(0, 0)$. Each press of **Step** takes one step of each.
+
+<kenoma-lab name="descent-paths"></kenoma-lab>
+
+1. **Check the worked example.** Press **Step** once: both methods are at $(0.36, 0)$ and 0.8 of the residual is left. Press again: steepest descent is at $(0.36, -0.288)$ with 0.64 left, and conjugate gradients are at $(1, -0.8)$ with nothing left. A third press takes steepest descent to $(0.5904, -0.288)$. The readouts say it needs 62 steps in all.
+2. **Predict, then check.** Set the narrowness to 1, a round bowl. How many steps will each method need? One: the residual points straight at the lowest point.
+3. **Predict, then check.** Set the narrowness to 99. What fraction of the residual will each steepest-descent step leave, and how many steps does it need? The fraction is $98 \div 100$, and it needs 684 steps. Conjugate gradients still need two.
+4. **Read the last plot.** The steps steepest descent needs rise in a straight line with the narrowness, about seven steps for each unit. The measured points lie on the formula.
+
+## Try it: harder to squeeze, slower to solve
+
+A block of tissue stands on a smooth table against two smooth walls and is pulled gently upward. Each press of **Step** multiplies its bulk modulus by about 3.2, so that two presses multiply it by ten, and solves the linear equations of the first Newton step again by conjugate gradients. Factorisation is not available in the browser; its behaviour is the right-hand column of the table above.
+
+<kenoma-lab name="tissue-iterations"></kenoma-lab>
+
+1. **Start.** With the bulk modulus equal to the shear modulus, the 264 unknowns take 33 iterations. The block stretches by 1.481 mm and its volume grows by 2.78 %.
+2. **A hundred times harder to squeeze.** Press **Step** four times. The count is 108, the stretch 1.115 mm and the change of volume 0.028 %.
+3. **Predict, then check.** Where is the stretch heading? Toward the dashed line, 1.111 mm, the stretch of tissue whose volume cannot change at all. Press **Play** to the end, where the bulk modulus is 100 000 times the shear modulus: 257 iterations.
+4. **Fewer bricks.** Choose 2 × 2 × 4 bricks and run again. There are 96 unknowns, and at the end conjugate gradients take 129 iterations to find them. With exact arithmetic they could not need more than 96; the rounding of the computer's numbers slowly spoils the relation between the directions ([Shewchuk 1994, section 9](../appendix/sources.md#shewchuk-1994)).
+5. **More bricks.** Choose 4 × 4 × 8 bricks: 560 unknowns, 44 iterations at the start and 452 at the end.
+
+## What this model leaves out
+
+- **Stronger preconditioners.** There are preconditioners that look further than one corner, such as a factorisation with its fill-in thrown away ([Driscoll and Braun, section 8.8](../appendix/sources.md#driscoll-braun-fnc)). The simulator's one stronger preconditioner, a multigrid, is in [Pressure as an unknown, and multigrid](multigrid.md); where iteration would be slow it factorises.
+- **Bodies too large to factorise.** For a large enough body the factors, with all their fill-in, no longer fit in the computer's memory, and iteration is the only way left ([Shewchuk 1994, section 1](../appendix/sources.md#shewchuk-1994)). The bodies of this book are far smaller: [Pressure as an unknown, and multigrid](multigrid.md) measures where the factorisation stops paying, with bricks between 3 and 2 mm on a block and, by estimate, 2.5 to 3 mm on the arm.
+- **Tissue tied to a moving skeleton.** Here the body stood alone. How its equations are joined to those of the skeleton is the subject of [Tissue and skeleton together](coupling.md).
+- **Shapes far from balance.** There the matrix may fail to be positive definite and the bowl is no longer a bowl. What the simulator does then is the subject of [Steps near a saddle](saddles.md).
+
+## Summary
+
+- Each Newton step of a deformable body solves $K d = b$. The matrix is sparse, because each corner shares bricks with at most 26 others, and symmetric, because the forces come from one energy.
+- Elimination, kept as a factorisation, costs the same whatever the stiffnesses are. For a sparse matrix its cost is set by fill-in, and so by the order in which unknowns are removed. On a block of bricks even a good order makes the work grow as the square of the unknowns: halving the bricks multiplies it by 64 to 100.
+- Solving $K d = b$ is finding the bottom of a bowl. Steepest descent zigzags and needs steps in proportion to the condition number; conjugate gradients need steps in proportion to its square root.
+- Tissue that hardly changes volume makes the bowl a narrow valley, and a corner-by-corner preconditioner does not widen it.
+- The simulator factorises on the desktop and uses preconditioned conjugate gradients in the browser.
+
+**Next:** a stiffness matrix that is not positive definite, and what Newton's method should do with it: [Steps near a saddle](saddles.md).

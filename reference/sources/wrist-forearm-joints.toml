@@ -1,0 +1,524 @@
+# Sources for the wrist and the forearm-rotation joints, from research round R18d (reports/r18d-wrist-druj.md),
+# registered when R18 was consolidated on 2026-11-18. Format: see reference/sources/README.md.
+# Entries come from the report's Sources table; ids proposed by earlier reports and reused here
+# are included with their earlier citation. A source used by several R18 reports is entered
+# once, in the file of the first report that lists it. Read depth is as the report records it:
+# 'partial' and search snippets are entered as abstract, and values read only through another
+# paper as not read.
+
+[rainbow2012]
+citation = "Rainbow MJ, Kamal RN, Leventhal E, Akelman E, Moore DC, Wolfe SW, Crisco JJ (2013). In vivo kinematics of the scaphoid, lunate, capitate, and third metacarpal in extreme wrist flexion and extension. J Hand Surg Am 38(2):278–288."
+doi = "10.1016/j.jhsa.2012.10.035"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3557539/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.2 How motion divides between the two joints; 4.3 Is a single fixed centre adequate?; 4.4 Load transmission and cartilage; 5.1 Ranges; 7.3 Bearing on wrist_strength_compared_with_measurements and others. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[stoesser2016]
+citation = "Stoesser H, Padmore CE, Nishiwaki M, Gammon B, Langohr GDG, Johnson JA (2017). Biomechanical evaluation of carpal kinematics during simulated wrist motion. J Wrist Surg 6(2):113–119."
+doi = "10.1055/s-0036-1588025"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5397313/"
+read = "full"
+verified = "2026-11-18"
+licence = "publisher"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints; 9. Validation targets. Read depth as the reports record it: R18d: full."
+
+[leventhal2010]
+citation = "Leventhal EL, Moore DC, Akelman E, Wolfe SW, Crisco JJ (2010). Carpal and forearm kinematics during a simulated hammering task. J Hand Surg Am 35(7):1097–1104."
+doi = "10.1016/j.jhsa.2010.04.021"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2901240/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints; 5.1 Ranges. Read depth as the reports record it: R18d: full."
+
+[akhbari2019]
+citation = "Akhbari B, Moore DC, Laidlaw DH, Weiss APC, Akelman E, Wolfe SW, Crisco JJ (2019). Predicting carpal bone kinematics using an expanded digital database of wrist carpal bone anatomy and kinematics. J Orthop Res 37(12):2661–2670."
+doi = "10.1002/jor.24435"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7376386/"
+read = "full"
+verified = "2026-11-18"
+licence = "paper: author manuscript (no open licence stated); data (the Brown carpal database, simtk.org/projects/carpal-database, DOI 10.18735/50S1-5A30): the MIT licence, 'Copyright (c) 2019, Brown University.', read 2026-11-18 on the SimTK downloads page https://simtk.org/frs/?group_id=1665, where SimTK labels it 'MIT Use Agreement'"
+licence_class = "unknown"
+data_licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.2 How motion divides between the two joints; 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 8.2 Which simplification is justified for an arm moved by its muscles. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv. The Brown carpal database's terms (records round R18, 2026-11-18; the data were not downloaded): the package 'BrownUniversity Carpal Dataset' carries the standard MIT licence text word for word, 'Copyright (c) 2019, Brown University.', with no added condition (no registration, non-commercial or no-redistribution clause in the licence). Its one condition is the MIT one: the copyright notice and permission notice must be included in all copies or substantial portions. The project page separately asks 'Please cite the work if you're using this database.' (cite akhbari2019). SimTK may ask for a login to download; that is the site's, not the licence's. A redistributed copy or a substantial portion must carry the notice; derived values are cited as usual."
+
+[moore2007]
+citation = "Moore DC, Crisco JJ, Trafton TG, Leventhal EL (2007). A digital database of wrist bone anatomy and carpal kinematics. J Biomech 40:2537–2542."
+doi = "10.1016/j.jbiomech.2006.10.041"
+url = "https://doi.org/10.1016/j.jbiomech.2006.10.041"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.3 Is a single fixed centre adequate?; 8.1 What it would take. Read depth as the reports record it: R18d: abstract (agent notes). Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[wolfe2000]
+citation = "Wolfe SW, Neu C, Crisco JJ (2000). In vivo scaphoid, lunate, and capitate kinematics in flexion and in extension. J Hand Surg Am 25(5):860–869."
+url = "https://pubmed.ncbi.nlm.nih.gov/11040301/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints; 8.1 What it would take; 9. Validation targets. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[crisco2005]
+citation = "Crisco JJ, Coburn JC, Moore DC, Akelman E, Weiss APC, Wolfe SW (2005). In vivo radiocarpal kinematics and the dart thrower's motion. J Bone Joint Surg Am 87(12):2729–2740."
+url = "https://pubmed.ncbi.nlm.nih.gov/16322624/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints. Read depth as the reports record it: R18d: abstract (search summary). Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kaufmann2005]
+citation = "Kaufmann R, Pfaeffle J, Blankenhorn B, Stabile K, Robertson D, Goitz R (2005). Kinematics of the midcarpal and radiocarpal joints in radioulnar deviation: an in vitro study. J Hand Surg Am 30:937–942."
+url = "https://pubmed.ncbi.nlm.nih.gov/16182048/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[werner2005dtm]
+citation = "Werner FW, Short WH, Green JK (2005). Changes in patterns of scaphoid and lunate motion during functional arcs of wrist motion induced by ligament division. J Hand Surg Am 30(6):1156–1160."
+doi = "10.1016/j.jhsa.2005.08.005"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1986800/"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Listed in reports/r18d-wrist-druj.md (Sources) without a section citing it by id. Read depth as the reports record it: R18d: full (not used for numbers in the text)."
+
+[andreassen2026]
+citation = "Andreassen TE, Trentadue TP, Thoreson AR, An KN, Kakar S, Zhao KD (2026). Rapid personalized computational modeling of the wrist. Med Eng Phys 147."
+doi = "10.1088/1873-4030/ae8542"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13465003/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.4 Load transmission and cartilage; 6.1 Intrinsic; 6.2 Extrinsic; 8.1 What it would take. Read depth as the reports record it: R18d: full."
+
+[andreassen2026data]
+citation = "Andreassen TE, Trentadue TP, Thoreson AR, An KN, Kakar S, Zhao KD (2026). Rapid Personalized Computational Modeling of the Wrist – Data (bones and 4DCT kinematics, 3 participants)."
+doi = "10.5281/zenodo.18166548"
+url = "https://doi.org/10.5281/zenodo.18166548"
+read = "full"
+verified = "2026-11-18"
+licence = "**CC BY 4.0** for this data record (README \"Licensing\" and Zenodo metadata; record 18353473); the separate model and code records (10.5281/zenodo.18166610, 10.5281/zenodo.18166628) carry a more restrictive licence and are not used)"
+licence_class = "open"
+credit_to = "Andreassen TE, Trentadue TP, Thoreson AR, An KN, Kakar S and Zhao KD (Mayo Clinic)"
+credit_for = "The open four-dimensional CT of three living wrists (Rapid Personalized Computational Modeling of the Wrist – Data, Zenodo 2026, DOI 10.5281/zenodo.18166549), from which the arm's two-row wrist takes its coupling and its re-seated carpus, and an unmodified subset of which is kept in models/ct/andreassen2026/."
+credit = "Andreassen TE, Trentadue TP, Thoreson AR, An KN, Kakar S, Zhao KD. Rapid Personalized Computational Modeling of the Wrist – Data. Zenodo, 2026. DOI 10.5281/zenodo.18166549. Licensed under CC BY 4.0."
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 13. Proposed labs. Read depth as the reports record it: R18d: record read. R19a (2026-11-18) downloaded record 18353473 and analysed it in full: data are CC BY 4.0 and may be used; see reports/r19a-carpal-kinematics.md. The credit fields (book catch-up pass, 2026-11-19) carry the attribution models/ct/andreassen2026/LICENSE-AND-ATTRIBUTION.md asks for, onto the credits page and the closed credits block of the two-row-wrist laboratory."
+
+[formica2012]
+citation = "Formica D, Charles SK, Zollo L, Guglielmelli E, Hogan N, Krebs HI (2012). The passive stiffness of the wrist and forearm. J Neurophysiol 108(4):1158–1166."
+doi = "10.1152/jn.01014.2011"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3424077/"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 3. The proximal radioulnar joint (PRUJ), beyond the annular ligament; 4.3 Is a single fixed centre adequate?; 5.2 Passive stiffness: what resists the wrist when the muscles are relaxed; 9. Validation targets. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[rainbow2015]
+citation = "Rainbow MJ, Kamal RN, Moore DC, Akelman E, Wolfe SW, Crisco JJ (2015). Subject-specific carpal ligament elongation in extreme positions, grip, and the dart thrower's motion. J Biomech Eng 137:111006."
+doi = "10.1115/1.4031580"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4844243/"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 5.3 Which ligaments limit the ends of the range; 6.2 Extrinsic. Read depth as the reports record it: R18d: full."
+
+[rainbow2012dorsal]
+citation = "Rainbow MJ, Crisco JJ, Moore DC, et al. (2012). Elongation of the dorsal carpal ligaments: a computational study of in vivo carpal kinematics. J Hand Surg Am 37:1393–1399."
+doi = "10.1016/j.jhsa.2012.04.025"
+url = "https://doi.org/10.1016/j.jhsa.2012.04.025"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 5.3 Which ligaments limit the ends of the range; 6.2 Extrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[patterson2013]
+citation = "Patterson RM, Yazaki N, Andersen CR, Viegas SF (2013). Prediction of ligament length and carpal diastasis during wrist flexion–extension and after simulated scapholunate instability. J Hand Surg Am 38(3):509–518."
+doi = "10.1016/j.jhsa.2012.12.001"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3583201/"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic; 6.2 Extrinsic. Read depth as the reports record it: R18d: full."
+
+[berger1999]
+citation = "Berger RA, Imeada T, Berglund L, An KN (1999). Constraint and material properties of the subregions of the scapholunate interosseous ligament. J Hand Surg Am 24(5):953–962."
+doi = "10.1053/jhsu.1999.0953"
+url = "https://doi.org/10.1053/jhsu.1999.0953"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[ritt1998]
+citation = "Ritt MJ, Bishop AT, Berger RA, Linscheid RL, Berglund LJ, An KN (1998). Lunotriquetral ligament properties: a comparison of three anatomic subregions. J Hand Surg Am 23:425–431."
+doi = "10.1016/S0363-5023(05)80460-5"
+url = "https://doi.org/10.1016/S0363-5023(05)80460-5"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic. Read depth as the reports record it: R18d: abstract (catalogue). Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[werner2021]
+citation = "Werner FW (2021). Design requirements for scapholunate interosseous ligament reconstruction. J Wrist Surg 10:484–491."
+doi = "10.1055/s-0041-1728802"
+url = "https://doi.org/10.1055/s-0041-1728802"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[scordino2016]
+citation = "Scordino L, Werner FW, Harley BJ (2016). Force in the scapholunate interosseous ligament during 2 simulated pushup positions. J Hand Surg Am 41:624–629."
+doi = "10.1016/j.jhsa.2016.02.010"
+url = "https://doi.org/10.1016/j.jhsa.2016.02.010"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[viegas1999]
+citation = "Viegas SF, Yamaguchi S, Boyd NL, Patterson RM (1999). The dorsal ligaments of the wrist: anatomy, mechanical properties, and function. J Hand Surg Am 24(3):456–468."
+url = "https://pubmed.ncbi.nlm.nih.gov/10357522/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.2 Extrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[netscher1997]
+citation = "Netscher D, Lee M, Thornby J, Polsen C (1997). The effect of division of the transverse carpal ligament on flexor tendon excursion. J Hand Surg Am 22:1016–1024."
+doi = "10.1016/s0363-5023(97)80041-x"
+url = "https://doi.org/10.1016/s0363-5023(97)80041-x"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 7.1 What the retinacula do. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[massaki2013]
+citation = "Massaki AN, Tan J, Huang BK, Chang EY, Trudell DJ, Resnick DL (2013). Extensor retinaculum of the wrist: gross anatomical correlation with MR imaging. Skeletal Radiol 42:1727–1737."
+doi = "10.1007/s00256-013-1739-8"
+url = "https://doi.org/10.1007/s00256-013-1739-8"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d, R18g (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 7.1 What the retinacula do. Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum; 7.3 Build steps. Read depth as the reports record it: R18d: abstract; R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[miyamura2020]
+citation = "Miyamura S, Oka K, Lans J, et al. (2020). Cartilage and subchondral bone distributions of the distal radius. Osteoarthritis Cartilage 28:1572–1580."
+doi = "10.1016/j.joca.2020.08.008"
+url = "https://doi.org/10.1016/j.joca.2020.08.008"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy; 4.4 Load transmission and cartilage; 8.1 What it would take. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[palmer1984]
+citation = "Palmer AK, Werner FW (1984). Biomechanics of the distal radioulnar joint. Clin Orthop 187:26–35."
+doi = "10.1097/00003086-198407000-00005"
+url = "https://doi.org/10.1097/00003086-198407000-00005"
+read = "not read"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics; 4.4 Load transmission and cartilage; 9. Validation targets. Read depth as the reports record it: R18d: as quoted. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[werner1986]
+citation = "Werner FW, Glisson RR, Murphy DJ, Palmer AK (1986). Force transmission through the distal ulna. Handchir Mikrochir Plast Chir 18:304–308."
+url = "https://pubmed.ncbi.nlm.nih.gov/3770570/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics; 9. Validation targets. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[short1987]
+citation = "Short WH, Palmer AK, Werner FW, Murphy DJ (1987). A biomechanical study of distal radial fractures. J Hand Surg Am 12:529."
+doi = "10.1016/s0363-5023(87)80202-2"
+url = "https://doi.org/10.1016/s0363-5023(87)80202-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[harley2015]
+citation = "Harley BJ, Pereria ML, Werner FW, et al. (2015). Force variations in the distal radius and ulna: effect of ulnar variance and forearm motion. J Hand Surg Am 40(2):211-216."
+doi = "10.1016/j.jhsa.2014.10.001"
+url = "https://doi.org/10.1016/j.jhsa.2014.10.001"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.4 Load transmission and cartilage. Read depth as the reports record it: R18d: as summarised. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[ishii1998]
+citation = "Ishii S, Palmer AK, Werner FW, Short WH, Fortino MD (1998). An anatomic study of the ligamentous structure of the TFCC. J Hand Surg Am 23:977–985."
+doi = "10.1016/s0363-5023(98)80003-8"
+url = "https://doi.org/10.1016/s0363-5023(98)80003-8"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[nakamura1996]
+citation = "Nakamura T et al. (1996). Functional anatomy of the triangular fibrocartilage complex. J Hand Surg Br 21:581–586."
+doi = "10.1016/s0266-7681(96)80135-5"
+url = "https://doi.org/10.1016/s0266-7681(96)80135-5"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[nakamura2000tfcc]
+citation = "Nakamura T, Makita A (2000). The proximal ligamentous component of the TFCC. J Hand Surg Br 25:479–486."
+doi = "10.1054/jhsb.1999.0329"
+url = "https://doi.org/10.1054/jhsb.1999.0329"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.2 Which limb is taut when. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[nakamura2001]
+citation = "Nakamura T, Takayama S, Horiuchi Y, Yabe Y (2001). Origins and insertions of the TFCC: a histological study. J Hand Surg Br 26:446–454."
+doi = "10.1054/jhsb.2001.0562"
+url = "https://doi.org/10.1054/jhsb.2001.0562"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[horiuchi2020]
+citation = "Horiuchi S et al. (2020). Anatomical relationship between the radioulnar ligaments and the ulnar styloid. J Anat 237:1032–1039."
+doi = "10.1111/joa.13275"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7704228/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: full."
+
+[yi2026]
+citation = "Yi Z et al. (2026). AI-enhanced quantitative 3D analysis of distal radioulnar ligament insertion footprints. Orthop Surg 18:229–239."
+doi = "10.1111/os.70231"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12862424/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 1.1 Anatomy; 1.2 Which limb is taut when; 1.5 Does it matter for an arm moved by its muscles?; 11. Proposed build steps. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[zhan2025]
+citation = "Zhan et al. (2025). TFC thickness by MRI in asymptomatic adults. J Orthop Surg Res 20:201."
+doi = "10.1186/s13018-025-05618-1"
+url = "https://doi.org/10.1186/s13018-025-05618-1"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: full."
+
+[li2026druj]
+citation = "Li E, Bain GI, MacLean SBM (2026). Kinematics of the distal radioulnar joint: a dynamic CT analysis. J Wrist Surg 15:161–167."
+doi = "10.1055/a-2506-6910"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13002297/"
+read = "full"
+verified = "2026-11-18"
+licence = "publisher, all rights reserved"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy; 1.3 Kinematics. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[tolat1996]
+citation = "Tolat AR, Stanley JK, Trail IA (1996). A cadaveric study of the anatomy and stability of the DRUJ in the coronal and transverse planes. J Hand Surg Br 21:587–594."
+doi = "10.1016/s0266-7681(96)80136-7"
+url = "https://doi.org/10.1016/s0266-7681(96)80136-7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[crowe2020]
+citation = "Crowe MM et al. (2020). In vivo mechanical function of the distal radial ulnar ligaments during rotation of the wrist. J Hand Surg Am 45:1012–1021."
+doi = "10.1016/j.jhsa.2020.06.014"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7655646/"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 1.2 Which limb is taut when; 1.5 Does it matter for an arm moved by its muscles?; 9. Validation targets; 13. Proposed labs. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[xu2009druj]
+citation = "Xu J, Tang JB (2009). In vivo changes in lengths of the ligaments stabilizing the DRUJ. J Hand Surg Am 34:40–45."
+doi = "10.1016/j.jhsa.2008.08.006"
+url = "https://doi.org/10.1016/j.jhsa.2008.08.006"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.2 Which limb is taut when. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[stuart2000]
+citation = "Stuart PR, Berger RA, Linscheid RL, An KN (2000). The dorsopalmar stability of the DRUJ. J Hand Surg Am 25:689–699."
+doi = "10.1053/jhsu.2000.9418"
+url = "https://doi.org/10.1053/jhsu.2000.9418"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.2 Which limb is taut when; 1.5 Does it matter for an arm moved by its muscles?. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kihara1995]
+citation = "Kihara H et al. (1995). The stabilizing mechanism of the DRUJ during pronation and supination. J Hand Surg Am 20:930."
+doi = "10.1016/s0363-5023(05)80139-x"
+url = "https://doi.org/10.1016/s0363-5023(05)80139-x"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.2 Which limb is taut when. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[gofton2004]
+citation = "Gofton WT et al. (2004). Soft-tissue stabilizers of the DRUJ: an in vitro kinematic study. J Hand Surg Am 29:423."
+doi = "10.1016/j.jhsa.2004.01.020"
+url = "https://doi.org/10.1016/j.jhsa.2004.01.020"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.5 Does it matter for an arm moved by its muscles?. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[teule2026]
+citation = "Teule E, Wolters J, Verdonschot N, Hummelink S, van der Heijden B (2026). Dynamic CT-based assessment of ulnar-sided wrist kinematics. J Hand Surg Eur 51:488–498."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12967434/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.3 Kinematics. Read depth as the reports record it: R18d: full. Corrected in joint round 17 (its helper re-read the full text, Table 1): the 15.2 % (IQR 11.6-22.8) range over +/-50 degrees of rotation, in 29 dynamic-CT wrists (59 dominant wrists overall, 58 % women, 31 +/- 10 y), is the travel of the ulnar 'epicentre', where the ulna's long axis meets its distal cortex, as a share of the notch's width (positive: the radius displaced dorsally; static neutral -7.5, 50 degrees of pronation -10.0, 50 of supination +0.2, medians), not a contact centre. The 'modified radioulnar line' runs -11.2 to +11.9 % (range 28.6). Ulnar variance changes 1.1 mm over the rotation."
+
+[oonk2023]
+citation = "Oonk JGM et al. (2023). Forearm rotation axis by 4D CT. J Hand Surg Eur 48:466."
+doi = "10.1177/17531934221142520"
+url = "https://doi.org/10.1177/17531934221142520"
+read = "abstract"
+verified = "2026-11-18"
+licence = "CC BY (Europe PMC flag)"
+licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.3 Kinematics; 3. The proximal radioulnar joint (PRUJ), beyond the annular ligament. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[shiode2024]
+citation = "Shiode R, Miyamura S, Kazui A, Yamamoto M, Miyake J, et al. (2024). Reproduction of forearm rotation dynamic using intensity-based biplane 2D-3D registration matching method. Scientific Reports 14:5518."
+doi = "10.1038/s41598-024-55956-z"
+url = "https://doi.org/10.1038/s41598-024-55956-z"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered from the Sources table of R18d, R18h (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 1.3 Kinematics; 2.1 Tension and length through rotation and load; 2.2 A nonlinear rod law for the central band; 3. The proximal radioulnar joint (PRUJ), beyond the annular ligament; 9. Validation targets and others. Cited in reports/r18h-elbow-followups.md, sections: 4. T5: radial-head travel under muscle load. Read depth as the reports record it: R18d: full; R18h: full (translation results). Values in reference/measurements/i_multi_elbow_r18h.csv, i_multi_wrist_druj_r18d.csv. R18d's table gives the title as 'In vivo kinematics of the interosseous membrane during forearm rotation'; Crossref (2026-11-18) gives the title above for the same DOI, as R18h does. R18d uses it for the interosseous membrane's length change and the radius's axial travel, R18h for the radius's axial travel."
+
+[yamazaki2020tfcc]
+citation = "Yamazaki T, Matsuura Y, Suzuki T, Ohtori S (2020). Measurement of the material properties of the TFCC. J Hand Surg Glob Online 2:90–93."
+doi = "10.1016/j.jhsg.2020.01.002"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8991837/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy; 1.4 Mechanics. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+
+[canham2015]
+citation = "Canham CD et al. (2015). DRUJ reaction force (cadaver). J Hand Surg Am 40:1138."
+doi = "10.1016/j.jhsa.2015.03.005"
+url = "https://doi.org/10.1016/j.jhsa.2015.03.005"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[weber2023]
+citation = "Weber et al. (2023). Muscle activation and DRUJ translation by ultrasound. J Hand Surg Eur 48:762."
+doi = "10.1177/17531934231168299"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10466956/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY-NC"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics. R18d read the abstract; joint round 14's helper read the full text (PMC10466956; reports/joint-round14.md section 3.1). Condition corrected in joint round 15: 40 healthy adults (19 M, 21 F, 34 +/- 8 y), in vivo ultrasound, the forearm in 30 degrees of pronation with 5 kg on the hand, not in neutral; dorsal-palmar translation 4.1 +/- 1.08 mm relaxed and 1.2 +/- 0.5 mm with FCU and ECU active."
+
+[rougereau2022]
+citation = "Rougereau G et al. (2022). Shear-wave elastography of the interosseous membrane. J Hand Surg Eur 47:1134."
+doi = "10.1177/17531934221114301"
+url = "https://doi.org/10.1177/17531934221114301"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 2.1 Tension and length through rotation and load. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[olerud1988]
+citation = "Olerud C, Kongsholm J, Thuomas KA (1988). The congruence of the distal radioulnar joint. A magnetic resonance imaging study. Acta Orthop Scand 59(2):183-185."
+url = "https://www.actaorthop.org/actao/article/download/22731/26659/71237"
+read = "full"
+verified = "2026-11-28"
+licence = "publisher (open archive)"
+licence_class = "unknown"
+notes = "Joint round 17 (its helper read the full text, a PDF). 10 living wrists (5 M, 5 F, 25-62 y), 0.5 T axial MRI in pronation, neutral and supination. Table 1: the distance from the ulnar head's circle centre to the sigmoid notch's volar border 13.6 +/- 1.5 (pronation), 13.2 +/- 1.7 (neutral), 12.3 +/- 2.1 mm (supination), to its dorsal border 12.7, 13.9 +/- 1.3, 14.9 +/- 1.4 mm: the head lies dorsal in the notch in pronation, volar in supination, 1.3-2.2 mm apart (computed here); the radius glides and rolls. Compared with the model's head on its notch in reports/joint-round17.md."
+
+[gordon2006jb]
+citation = "Gordon KD, Pardo RD, Johnson JA, King GJW, Miller TA (2006). Kinematics of the distal radioulnar joint during active and passive forearm rotation: implications for an instrumented implant. J Biomech 39(7):1335-1341."
+doi = "10.1016/j.jbiomech.2005.03.002"
+url = "https://doi.org/10.1016/j.jbiomech.2005.03.002"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Joint round 17 (abstract, read by its helper): 7 cadaver forearms with an instrumented ulnar head implant in a rotation simulator; the distal radio-ulnar joint's reaction 2-10 N through unresisted active and passive rotation, larger in supination. A lead: used to derive the spread of the model's distal radio-ulnar bone space through rotation that its contact may hold (tools/research/jr17/druj_axis.py), not as an acceptance target."
+
+[chen2013druj]
+citation = "Chen YR, Tang JB (2013). In vivo gliding and contact characteristics of the sigmoid notch and the ulna in forearm rotation. J Hand Surg Am 38(8):1513-1519."
+doi = "10.1016/j.jhsa.2013.04.023"
+url = "https://doi.org/10.1016/j.jhsa.2013.04.023"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Joint round 17 (abstract, read by its helper): 8 living right wrists, CT at neutral and six rotations, contact taken as the shortest bone-to-bone distance. The contact travels 4.7 mm on the notch in pronation and 2.3 mm in supination (7.4 and 9.2 mm on the ulnar head), mostly volar-dorsal, most of it between 30 degrees of pronation and 60 of supination; 1.6 mm distal in pronation, 0.7 mm proximal in supination. A lead for the contact's travel."
+
+[gammon2018]
+citation = "Gammon B, Lalone E, Nishiwaki M, Willing R, Johnson J, King GJW, Athwal GS (2018). Arthrokinematics of the distal radioulnar joint measured using intercartilage distance in an in vitro model. J Hand Surg Am 43(3):283.e1-283.e9."
+doi = "10.1016/j.jhsa.2017.08.010"
+url = "https://doi.org/10.1016/j.jhsa.2017.08.010"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Joint round 17 (abstract, read by its helper): 8 cadaver forearms in a simulator, contact from the inter-cartilage distance. The contact centroid moves volarly with supination by 10.5 +/- 2.6 mm (active) and 8.5 +/- 2.6 mm (passive), and 5.7 +/- 2.4 mm proximally (active); the contact area peaks at 10 degrees of supination and is larger in supination. A lead for the contact's travel and area."

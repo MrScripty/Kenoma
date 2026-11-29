@@ -1,0 +1,4 @@
+specimen,sex,side_note,humerus_length_m,humerus_length_orig,humerus_length_orig_unit,radius_length_m,radius_length_orig,radius_length_orig_unit,ulna_length_m,ulna_length_orig,ulna_length_orig_unit,ulna_ap_dimension_at_olecranon_m,ulna_ap_dimension_at_olecranon_orig,ulna_ap_dimension_at_olecranon_orig_unit,radius_of_capitulum_m,radius_of_capitulum_orig,radius_of_capitulum_orig_unit,radius_of_trochlear_groove_m,radius_of_trochlear_groove_orig,radius_of_trochlear_groove_orig_unit,locator,source_id
+M10,male,,0.34,34.0,cm,0.266,26.6,cm,0.289,28.9,cm,0.024,2.4,cm,0.012,1.2,cm,0.008,0.8,cm,"Table 1, p. 20",murray2002
+M5,male,,0.329,32.9,cm,0.251,25.1,cm,0.266,26.6,cm,0.023,2.3,cm,0.011,1.1,cm,0.008,0.8,cm,"Table 1, p. 20",murray2002
+M2,male,"right arm, same cadaver as M3",0.331,33.1,cm,0.24,24.0,cm,0.259,25.9,cm,0.023,2.3,cm,0.011,1.1,cm,0.009,0.9,cm,"Table 1, p. 20",murray2002

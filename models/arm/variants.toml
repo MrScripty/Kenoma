@@ -1,0 +1,280 @@
+# Variants of the model: changes measured against the committed model
+# before the owner adopts them (tissue round 12, the triceps; report
+# docs/plans/accurate-arm-baseline/reports/tissue-round12-triceps.md).
+#
+# Since tissue round 14 a variant may also replace muscles' `size` entries
+# of spec.toml (`[[variants.sizes]]`: the volume factor of the line
+# muscle's peak force). A variant that builds its own tissue.json scales
+# the tissue bodies' surfaces by the same factors, as the committed tissue
+# does since the owner's ruling of 2026-11-19 (the measured sizes are the
+# default); with `atlas_sizes = true` it keeps the atlas's sizes instead
+# (variant `sizes-atlas`, the committed tissue before that ruling). Before
+# that ruling variants with tissue options built their bodies at the atlas
+# sizes, so their earlier reports compare against the atlas-sized tissue.
+#
+# `cargo run -p arm_builder -- --variants` builds each variant into
+# models/arm/variants/<name>/ (not committed): its arm.json and
+# build-report.md, with the fibre entries of spec.toml below replaced, and,
+# when it names tissue options, its tissue.json and tissue-report.md, built
+# from tissue-spec.toml with the entries behind those options. A variant
+# without tissue options uses the committed tissue.json. A measurement reads
+# a variant when KENOMA_VARIANT names it
+# (crates/biomech_arm/tests/common/variant.rs).
+#
+# The options of tissue-spec.toml: `triceps_origins` (each head bound to the
+# humerus only over its origin), `triceps_sheets` (the heads tied through
+# their shared sheets of tendon), `articularis` (the articularis cubiti as
+# its own body); tissue round 11 (R14b; report
+# docs/plans/accurate-arm-baseline/reports/tissue-round11-transverse.md):
+# `aponeurosis_layer` (brachialis's superficial aponeurosis cut from a slab
+# of 1.5 cubes to one layer, soft across), `aponeurosis_membrane` (the same
+# sheet as an embedded membrane), `aponeurosis_membrane_wide` (the membrane
+# over the outer half of each cross-section), `brachial_fascia` (the deep fascia over
+# the flexors' free surfaces, bonded, as an embedded membrane).
+
+[[variants]]
+name = "medial-114"
+note = "The committed model before round P17 (2026-11-17): the medial head of triceps with holzbaur2005's 114 mm, copied from the lateral head. Since round P17 spec.toml has R14a2's 85 mm (medial-85 is now the committed model); this variant rebuilds the old arm.json, so that TISSUE_PATH=legacy with KENOMA_VARIANT=medial-114 reproduces the runs made before. It builds its own tissue.json (own_tissue): the shapes made free of overlap depend on the fibre lengths, and on the six relaxation stages of that time (relax_6_stages; twelve since round P17)."
+own_tissue = true
+tissue = ["relax_6_stages"]
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.114
+source = "holzbaur2005"
+locator = "Table 1, TRImed, which copies the 11.4 cm and 9 degrees holzbaur2005 gives the lateral head: COPIED, no measured medial head registered (murray2000 measured none; ruggiero2016's one donor of 104 years is too old and too few to set it); register finding triceps-medial-copied"
+
+[[variants]]
+name = "medial-85"
+note = "The medial head of triceps with the derived optimal fibre length of R14a2, 85 mm (range 70 to 100; it replaces R14a's composite 75 mm), in place of the 114 mm holzbaur2005 copies from the lateral head; at fixed volume its cross-section, and so its peak force, rises by 114/85 = 1.34. The tissue is the committed one: its fibres take the new length from the line muscle."
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.085
+source = "friden2001deltoid"
+locator = "DERIVED, not a measurement (R14a2, reports/r14a2-triceps-fibre-scaling.md, replacing R14a section 2.5; register finding triceps-medial-copied): 85 mm (range 70 to 100 mm) at the model's 2.7 micrometres, from same-study ratios of the medial head to the lateral and long heads (composites 0.89 and 0.89; ruggiero2016, friden2001deltoid, li2016tong, akima2020) applied to the model's lateral head (89.7 mm, murray2000) and long head, with Akima's panoramic ultrasound; no body-size scaling (son2024, murray2000). Pennation 9 degrees: holzbaur2005, Table 1, TRImed (copied from the lateral head)"
+
+[[variants]]
+name = "medial-70"
+note = "As medial-85 at the low end of R14a2's range, 70 mm."
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.070
+source = "friden2001deltoid"
+locator = "Sensitivity run: the low end of R14a2's derived range (70 to 100 mm). Pennation 9 degrees: holzbaur2005, Table 1, TRImed"
+
+[[variants]]
+name = "medial-100"
+note = "As medial-85 at the high end of R14a2's range, 100 mm."
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.100
+source = "friden2001deltoid"
+locator = "Sensitivity run: the high end of R14a2's derived range (70 to 100 mm). Pennation 9 degrees: holzbaur2005, Table 1, TRImed"
+
+[[variants]]
+name = "origins"
+note = "Change 2 alone: the lateral and medial heads bound to the humerus only over their origins (tissue option `triceps_origins`), with the committed fibre lengths."
+tissue = ["triceps_origins"]
+
+[[variants]]
+name = "sheets"
+note = "Change 3 alone: the heads tied through their shared sheets (tissue option `triceps_sheets`), with the committed origins and fibre lengths."
+tissue = ["triceps_sheets"]
+
+[[variants]]
+name = "articularis"
+note = "Change 4 alone: the articularis cubiti as its own body, carved out of the medial head (tissue option `articularis`), with the committed origins and fibre lengths."
+tissue = ["articularis"]
+
+[[variants]]
+name = "medial-85-origins"
+note = "Changes 1 and 2: medial-85 with each head bound only over its origin."
+tissue = ["triceps_origins"]
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.085
+source = "friden2001deltoid"
+locator = "As in medial-85"
+
+[[variants]]
+name = "medial-85-origins-sheets"
+note = "Changes 1, 2 and 3."
+tissue = ["triceps_origins", "triceps_sheets"]
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.085
+source = "friden2001deltoid"
+locator = "As in medial-85"
+
+[[variants]]
+name = "r14a"
+note = "Changes 1 to 4: R14a's recommendation as built, with R14a2's 85 mm."
+tissue = ["triceps_origins", "triceps_sheets", "articularis"]
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.085
+source = "friden2001deltoid"
+locator = "As in medial-85"
+
+[[variants]]
+name = "aponeurosis-layer"
+note = "Tissue round 11, R14b's first test: brachialis's superficial aponeurosis cut from a slab 1.5 cubes deep to the outermost layer of cubes, its ground substance carrying the measured sheet's stiffness across (1 MPa x 0.5 mm) spread over the layer; along the muscle it keeps the line model's tendon curve."
+tissue = ["aponeurosis_layer"]
+
+[[variants]]
+name = "aponeurosis-membrane"
+note = "Tissue round 11, R14b rank 2: brachialis's superficial aponeurosis as a membrane 0.5 mm thick, 200 MPa along and 1 MPa across, embedded in the surface of its outermost layer and of its tendon of insertion; the layer's cubes are ground substance without fibres."
+tissue = ["aponeurosis_membrane"]
+
+[[variants]]
+name = "fascia"
+note = "Tissue round 11, R14b rank 3 alone: the brachial fascia (0.60 mm, C1 0.30 MPa, fibres 80 MPa at +/-38 deg, longitudinal and circumferential near the elbow) bonded over the free surfaces of both heads of biceps, brachialis and brachioradialis; the aponeurosis as committed."
+tissue = ["brachial_fascia"]
+
+[[variants]]
+name = "aponeurosis-membrane-fascia"
+note = "Tissue round 11, R14b ranks 2 and 3: aponeurosis-membrane with the brachial fascia."
+tissue = ["aponeurosis_membrane", "brachial_fascia"]
+
+[[variants]]
+name = "aponeurosis-wide"
+note = "Tissue round 11: aponeurosis-membrane with the band and its sheet over the outer half of each cross-section of brachialis's distal 75 mm (a quarter turn either side of the direction away from the humerus, against the committed eighth)."
+tissue = ["aponeurosis_membrane_wide"]
+
+[[variants]]
+name = "aponeurosis-wide-fascia"
+note = "Tissue round 11: aponeurosis-wide with the brachial fascia."
+tissue = ["aponeurosis_membrane_wide", "brachial_fascia"]
+
+[[variants]]
+name = "fascia-fibres"
+note = "Tissue round 11: the brachial fascia with a matrix as soft as the capsule's (C1 0.01 MPa), to see what its fibres alone do."
+tissue = ["brachial_fascia_fibres"]
+
+[[variants]]
+name = "vidt-men"
+own_tissue = true
+note = "Tissue round 14: the elbow set (biceps, brachialis, brachioradialis, pronator teres with both heads, triceps) in the proportions of vidt2012's ten older men (Table 3, men's means: 178.7, 111.0, 54.2, 41.2 and 369.1 cm3; 75.6 y, 1.76 m, 81.0 kg; MRI) in place of the committed holzbaur2007vol young adults, keeping the atlas man's total of 669.6 cm3. Biceps 1.6 times brachialis, against 1.0 in the young adults. Triceps is within 0.2 per cent of its share and is not scaled. Muscle volume falls with age, but the shares are size free; this variant is the older reference subject (report reports/tissue-round14-defaults.md). It builds its own tissue.json with the bodies scaled likewise."
+
+[[variants.sizes]]
+muscle = "biceps_long"
+volume_factor = 0.9363
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Biceps (both heads): share 178.7 of 754.2 cm3 = 0.2369; 669.6 x 0.2369 / 169.46 = 0.9363. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "biceps_short"
+volume_factor = 0.9363
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Biceps (both heads): share 178.7 of 754.2 cm3 = 0.2369; 669.6 x 0.2369 / 169.46 = 0.9363. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "brachialis"
+volume_factor = 1.2848
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Brachialis: share 111.0 of 754.2 cm3 = 0.1472; 669.6 x 0.1472 / 76.71 = 1.2848. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "brachioradialis"
+volume_factor = 0.6084
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Brachioradialis: share 54.2 of 754.2 cm3 = 0.0719; 669.6 x 0.0719 / 79.10 = 0.6084. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "pronator_teres"
+volume_factor = 2.1417
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Pronator teres (both heads): share 41.2 of 754.2 cm3 = 0.0546; 669.6 x 0.0546 / 17.08 = 2.1417. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants.sizes]]
+muscle = "pronator_teres_ulnar"
+volume_factor = 2.1417
+source = "vidt2012"
+locator = "Table 3, men's means (10 M, 75.6 y; the pronator teres and triceps rows are kept in the local copy withdrawn by R14n, the derived shares here). Pronator teres (both heads): share 41.2 of 754.2 cm3 = 0.0546; 669.6 x 0.0546 / 17.08 = 2.1417. Elbow set's atlas total 669.6 cm3 kept."
+
+[[variants]]
+name = "sizes-atlas"
+atlas_sizes = true
+note = "The committed tissue before the cleanup pass of 2026-11-19: the tissue bodies at the atlas's sizes (biceps 2.2 times brachialis), with the line muscles at holzbaur2007vol's measured shares. Since the owner's ruling of 2026-11-19 the committed tissue's bodies are scaled to the line muscles' measured sizes (tissue round 14's scaling; tissue round 16's variant sizes-tissue, now the default)."
+
+[[variants]]
+name = "sizes-tissue"
+own_tissue = true
+note = "Tissue rounds 14 and 16: the tissue bodies scaled to the line muscles' measured sizes. The committed model since the owner's ruling of 2026-11-19; kept so that the earlier rounds' commands (KENOMA_VARIANT=sizes-tissue) still run, and built as the committed tissue is."
+
+[[variants]]
+name = "sizes-origin"
+tissue = ["brachialis_origin"]
+note = "Tissue round 16: the measured sizes (the default since 2026-11-19) with brachialis bound to the humerus down to Gray's lower limit (option `brachialis_origin`), its distal fibres ending on the superficial aponeurosis close by (R13a section 3)."
+
+[[variants]]
+name = "septum"
+tissue = ["medial_septum"]
+note = "Tissue round 16 (roadmap step 2): the medial intermuscular septum as a rigid slab on the humerus between the compartments, and the medial head of triceps bound below the radial groove (round 13's band, which failed without the septum)."
+
+[[variants]]
+name = "biceps-slide"
+tissue = ["biceps_groove_slide"]
+note = "Tissue round 16 (roadmap step 2, R18g): the long tendon of biceps not held in the bicipital groove; it slides on the humerus, kept out of it by contact."
+
+[[variants]]
+name = "atlas-origin"
+atlas_sizes = true
+tissue = ["brachialis_origin"]
+note = "Tissue round 16: the tissue at the atlas sizes (the committed tissue before 2026-11-19) with brachialis bound down to Gray's lower limit (option `brachialis_origin`)."
+
+[[variants]]
+name = "ecrl-atlas-size"
+own_tissue = true
+note = "Tissue round 20 (a diagnosis): ECRL, line muscle and body, at the atlas size it had before the forearm share round (factor 1.0, 25.28 cm3, against the share rule's 1.3018), everything else as committed: whether ECRL's growth made the default curl's controller drive harder (tissue round 19, section 5.2)."
+
+[[variants.sizes]]
+muscle = "extensor_carpi_radialis_longus"
+volume_factor = 1.0
+source = "bodyparts3d-2009"
+locator = "The atlas surface FJ1490's own volume, 25.28 cm3: the size before the forearm share round (a diagnosis, not a measurement)."
+
+# Hand H2g (R28a section 7 step 4; report hand-h2g.md): the index's
+# intrinsic muscles with the MCP moment arms of mirakhorlo2016data's
+# measured lines (one donor, F 87 y; derived, n 1) in place of an1983's
+# (through valerocuevas1998, measured at MCP 45 deg). `hand_arms` replaces
+# entries of `[[hand.intrinsics]]` arms_mm.
+[[variants]]
+name = "index-intrinsics-mirakhorlo"
+note = "Hand H2g: the first dorsal interosseous, the first palmar interosseous and the first lumbrical with the index-MCP moment arms of mirakhorlo2016data's lines (R28a section 1.2), against an1983's."
+
+[[variants.hand_arms]]
+muscle = "first_dorsal_interosseous"
+arms_mm = { mcp_flexion = 4.71, mcp_deviation = 9.78 }
+source = "mirakhorlo2016data"
+locator = "DERIVED, n 1 (R28a section 1.2; tools/research/r28a/r28a_thumb_levers.py): the line from the printed via point over the index knuckle to the printed insertion on the proximal phalanx, about the donor's functional index-MCP axes (Table 3, Table 7): abduction 9.78 mm, flexion 4.71 mm; committed: an1983's 6.77 and 2.0 mm at MCP 45 deg"
+
+[[variants.hand_arms]]
+muscle = "first_palmar_interosseous"
+arms_mm = { mcp_flexion = 3.01, mcp_deviation = -7.99 }
+source = "mirakhorlo2016data"
+locator = "DERIVED, n 1 (R28a section 1.2): the donor's palmar interosseous to the index (PI2 in its tables; its first palmar interosseous is absent), the line from its printed via point over the knuckle to its insertion: adduction 7.99 mm, flexion 3.01 mm; committed: an1983's 4.08 and 4.0 mm"
+
+[[variants.hand_arms]]
+muscle = "lumbrical_1"
+arms_mm = { mcp_flexion = 4.90, mcp_deviation = 7.28 }
+source = "mirakhorlo2016data"
+locator = "DERIVED, n 1 (R28a section 1.2): the line from the printed origin (MC2 segment; Table 2: on FDP2) to the printed insertion on the proximal phalanx (no via point printed): radial 7.28 mm, flexion 4.90 mm; committed: 3.84 and 7.0 mm (an1983 through valerocuevas1998)"
+
+# Joint round 20 (reports/joint-round20.md): `carpus_seating` replaces the
+# carpal seating file of spec.toml's `[carpus] seating` (a path from the
+# repository root). The builder re-seats the atlas from it, so every surface
+# measured on the wrist and the hand, and every path over them, follows. The
+# file must record the same ulna as the committed one. A variant without
+# tissue options keeps the committed tissue.json, whose bodies were built on
+# the committed seat.
+[[variants]]
+name = "carpus-ct-bias"
+note = "Staged (joint round 20; the lead's decision 2): the carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1, tools/research/jr19/out_joint_fit_bias_carpus.json). Seating file written by tools/research/jr15/write_seating.py with --fit, --windows tools/research/jr20/out_windows.json and --out. Measured by crates/biomech_arm/tests/joint_round20.rs and the wrist, carpus, DRUJ and grasp tests."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20.json"

@@ -1,0 +1,260 @@
+1-2. registrations (R19a C, B/D)
+
+3. participants' carpi moved to the atlas hand's posture by the two-row coupling
+   P1: atlas hand vs static FE -3.5, RUD +13.0, twist -0.6 deg; proximal row turned FE -11.2, RUD +4.2 deg
+   P2: atlas hand vs static FE -5.3, RUD +7.0, twist +5.3 deg; proximal row turned FE -8.1, RUD +2.3 deg
+   P3: atlas hand vs static FE +4.8, RUD -10.4, twist +0.5 deg; proximal row turned FE +10.2, RUD -3.3 deg
+
+5c. joint-space windows from the participants' static CT (closest vertex distance, mm)
+
+=== variant `whole`: moved as one body ['Scaphoid', 'Lunate', 'Triquetrum', 'Pisiform', 'Trapezium', 'Trapezoid', 'Capitate', 'Hamate']; fixed ['Radius', 'Ulna']
+5a. one-body translation in RCS (x ulnar, y volar, z distal): (-6.1, +2.8, -0.1) mm
+5b. attitude error per bone (target vs atlas, in RCS: FE, RUD, twist; deg)
+   Scaphoid   mean (+25.7, +24.6, -25.5) | 43.8|  per participant (+22, +30, -17) (+23, +19, -30) (+32, +24, -30)  -> re-posed
+   Lunate     mean (+8.1, -1.8, -2.7) |  8.7|  per participant (+8, +0, -2) (+2, -2, -5) (+15, -3, -1)
+   Triquetrum mean (-8.6, +9.1, -1.8) | 12.7|  per participant (-17, +9, -6) (-10, +9, -1) (+1, +9, +1)
+   Pisiform   mean (+5.8, -20.2, -5.4) | 21.7|  per participant (-9, -19, -2) (-1, -23, -13) (+28, -17, -1)  -> re-posed
+   Trapezium  mean (-22.5, -4.9, -3.0) | 23.2|  per participant (-27, -2, +2) (-26, -6, -3) (-14, -7, -8)  -> re-posed
+   Trapezoid  mean (-20.4, +0.6, -3.3) | 20.7|  per participant (-26, +4, +4) (-21, +2, -8) (-15, -4, -6)  -> re-posed
+   Capitate   mean (-0.0, -0.0, -0.0) |  0.0|  per participant (-0, +0, +0) (-0, +0, -0) (+0, -0, -0)
+   Hamate     mean (-13.3, -4.9, +2.5) | 14.4|  per participant (-12, -1, +5) (-8, -2, +8) (-19, -12, -5)  -> re-posed
+   iteration 1: worst violation 3.929 mm
+   iteration 2: worst violation 2.165 mm
+   iteration 3: worst violation 1.754 mm
+   iteration 4: worst violation 1.718 mm
+   iteration 5: worst violation 1.456 mm
+   iteration 6: worst violation 1.337 mm
+   iteration 7: worst violation 1.217 mm
+   iteration 8: worst violation 1.106 mm
+   iteration 9: worst violation 1.014 mm
+   iteration 10: worst violation 0.952 mm
+   iteration 11: worst violation 0.894 mm
+   iteration 12: worst violation 0.860 mm
+   iteration 13: worst violation 0.763 mm
+   iteration 14: worst violation 0.741 mm
+   iteration 15: worst violation 0.685 mm
+   iteration 16: worst violation 0.639 mm
+   iteration 17: worst violation 0.631 mm
+   iteration 18: worst violation 0.599 mm
+   iteration 19: worst violation 0.608 mm
+   iteration 20: worst violation 0.610 mm
+   iteration 21: worst violation 0.598 mm
+   iteration 22: worst violation 0.609 mm
+   iteration 23: worst violation 0.590 mm
+   iteration 24: worst violation 0.622 mm
+   iteration 25: worst violation 0.596 mm
+   iteration 26: worst violation 0.616 mm
+   iteration 27: worst violation 0.595 mm
+   iteration 28: worst violation 0.612 mm
+   iteration 29: worst violation 0.577 mm
+   iteration 30: worst violation 0.607 mm
+   iteration 31: worst violation 0.586 mm
+   iteration 32: worst violation 0.600 mm
+   iteration 33: worst violation 0.583 mm
+   iteration 34: worst violation 0.594 mm
+   iteration 35: worst violation 0.591 mm
+   iteration 36: worst violation 0.588 mm
+   iteration 37: worst violation 0.572 mm
+   iteration 38: worst violation 0.569 mm
+   iteration 39: worst violation 0.566 mm
+   iteration 40: worst violation 0.562 mm
+   iteration 41: worst violation 0.558 mm
+   iteration 42: worst violation 0.541 mm
+   iteration 43: worst violation 0.562 mm
+   iteration 44: worst violation 0.555 mm
+   iteration 45: worst violation 0.551 mm
+   iteration 46: worst violation 0.534 mm
+   iteration 47: worst violation 0.543 mm
+   iteration 48: worst violation 0.528 mm
+   iteration 49: worst violation 0.539 mm
+   iteration 50: worst violation 0.331 mm
+   iteration 51: worst violation 0.562 mm
+   iteration 52: worst violation 0.348 mm
+   iteration 53: worst violation 0.572 mm
+   iteration 54: worst violation 0.329 mm
+   iteration 55: worst violation 0.553 mm
+   iteration 56: worst violation 0.320 mm
+   iteration 57: worst violation 0.540 mm
+   iteration 58: worst violation 0.323 mm
+   iteration 59: worst violation 0.539 mm
+   iteration 60: worst violation 0.310 mm
+   iteration 61: worst violation 0.530 mm
+   iteration 62: worst violation 0.295 mm
+   iteration 63: worst violation 0.524 mm
+   iteration 64: worst violation 0.270 mm
+   iteration 65: worst violation 0.509 mm
+   iteration 66: worst violation 0.256 mm
+   iteration 67: worst violation 0.488 mm
+   iteration 68: worst violation 0.185 mm
+   iteration 69: worst violation 0.431 mm
+   iteration 70: worst violation 0.187 mm
+   iteration 71: worst violation 0.396 mm
+   iteration 72: worst violation 0.195 mm
+   iteration 73: worst violation 0.360 mm
+   iteration 74: worst violation 0.204 mm
+   iteration 75: worst violation 0.114 mm
+   iteration 76: worst violation 0.316 mm
+   iteration 77: worst violation 0.144 mm
+   iteration 78: worst violation 0.089 mm
+   iteration 79: worst violation 0.126 mm
+   iteration 80: worst violation 0.369 mm
+   pair                      atlas   after 5a/5b  re-seated   window
+   Scaphoid-Lunate           -0.05     4.62        2.17      0.61-2.11  OUTSIDE
+   Scaphoid-Trapezium         0.12     1.72        0.76      0.41-0.75  OUTSIDE
+   Scaphoid-Trapezoid         1.68     4.46        0.55      0.22-0.53  OUTSIDE
+   Scaphoid-Capitate         -0.68    -1.70        0.32      0.36-0.55  OUTSIDE
+   Scaphoid-Radius            0.52    -2.62        0.89      0.62-0.91
+   Lunate-Triquetrum         -0.01    -0.01        0.49      0.52-0.78  OUTSIDE
+   Lunate-Capitate            0.16     0.16        0.58      0.52-0.77
+   Lunate-Hamate              0.67     0.19        1.57      0.70-3.86
+   Lunate-Radius              4.81     2.08        0.73      0.78-1.55  OUTSIDE
+   Lunate-Ulna                4.07     6.68        4.60      2.04-4.71
+   Triquetrum-Pisiform       -0.02    -0.11        0.63      0.60-0.86
+   Triquetrum-Capitate        6.05     6.05        4.46      2.09-6.96
+   Triquetrum-Hamate         -0.02    -0.69        0.40      0.40-0.44
+   Pisiform-Hamate            3.44     4.89        5.07      3.83-6.12
+   Trapezium-Trapezoid        0.04    -0.60        0.13      0.12-0.20
+   Trapezoid-Capitate        -0.18    -0.17        0.43      0.07-0.45
+   Capitate-Hamate            0.16    -0.20        0.06      0.07-0.29  OUTSIDE
+   deepest overlap among the ten bones 0.00 mm
+   carpometacarpal gaps after, metacarpals as drawn: {'Trapezium-Mc1': -3.78, 'Trapezoid-Mc2': 1.95, 'Capitate-Mc3': -1.41, 'Hamate-Mc4': -1.41, 'Hamate-Mc5': -1.03, 'Capitate-Mc2': -1.92, 'Trapezium-Mc2': 4.33}
+   carpometacarpal gaps with the metacarpals moved with the capitate (-3.2, +1.7, +2.1): {'Trapezium-Mc1': -1.74, 'Trapezoid-Mc2': 3.9, 'Capitate-Mc3': 0.04, 'Hamate-Mc4': -0.11, 'Hamate-Mc5': -0.72, 'Capitate-Mc2': 0.87, 'Trapezium-Mc2': 2.8}
+   Scaphoid   moved (-4.7, +4.0, +2.9)  turned 43.8 deg  left from target (+1.7, -0.6, -0.2)
+   Lunate     moved (-5.9, -0.0, -2.1)  turned  0.0 deg  left from target (+3.2, -2.9, -0.5)
+   Triquetrum moved (-5.5, +2.2, -1.9)  turned  0.0 deg  left from target (+2.1, +2.0, +1.1)
+   Pisiform   moved (-6.1, +4.0, -0.7)  turned 21.7 deg  left from target (+1.3, +2.4, +3.2)
+   Trapezium  moved (-6.4, +2.5, +0.9)  turned 23.2 deg  left from target (-1.3, -1.5, -2.3)
+   Trapezoid  moved (-4.8, +3.5, -1.5)  turned 20.7 deg  left from target (+0.3, +1.4, -0.2)
+   Capitate   moved (-3.2, +1.7, +2.1)  turned  0.0 deg  left from target (+0.5, -0.7, +1.1)
+   Hamate     moved (-3.0, +2.4, +1.6)  turned 14.4 deg  left from target (+1.7, -2.1, +0.2)
+6. capitate proximal pole (-257.25, -120.72, +802.90); radiocarpal centre (-257.49, -121.32, +801.11); midcarpal (-257.80, -122.08, +798.88)
+
+=== variant `hand`: moved as one body ['Scaphoid', 'Lunate', 'Triquetrum', 'Pisiform']; fixed ['Radius', 'Ulna', 'Capitate']
+5a. one-body translation in RCS (x ulnar, y volar, z distal): (-7.6, +2.3, -1.3) mm
+5b. attitude error per bone (target vs atlas, in RCS: FE, RUD, twist; deg)
+   Scaphoid   mean (+25.7, +24.6, -25.5) | 43.8|  per participant (+22, +30, -17) (+23, +19, -30) (+32, +24, -30)  -> re-posed
+   Lunate     mean (+8.1, -1.8, -2.7) |  8.7|  per participant (+8, +0, -2) (+2, -2, -5) (+15, -3, -1)
+   Triquetrum mean (-8.6, +9.1, -1.8) | 12.7|  per participant (-17, +9, -6) (-10, +9, -1) (+1, +9, +1)
+   Pisiform   mean (+5.8, -20.2, -5.4) | 21.7|  per participant (-9, -19, -2) (-1, -23, -13) (+28, -17, -1)  -> re-posed
+   Trapezium  mean (-22.5, -4.9, -3.0) | 23.2|  per participant (-27, -2, +2) (-26, -6, -3) (-14, -7, -8)  -> re-posed
+   Trapezoid  mean (-20.4, +0.6, -3.3) | 20.7|  per participant (-26, +4, +4) (-21, +2, -8) (-15, -4, -6)  -> re-posed
+   Capitate   mean (-0.0, -0.0, -0.0) |  0.0|  per participant (-0, +0, +0) (-0, +0, -0) (+0, -0, -0)
+   Hamate     mean (-13.3, -4.9, +2.5) | 14.4|  per participant (-12, -1, +5) (-8, -2, +8) (-19, -12, -5)  -> re-posed
+   iteration 1: worst violation 5.407 mm
+   iteration 2: worst violation 4.194 mm
+   iteration 3: worst violation 2.740 mm
+   iteration 4: worst violation 2.461 mm
+   iteration 5: worst violation 2.197 mm
+   iteration 6: worst violation 1.934 mm
+   iteration 7: worst violation 2.046 mm
+   iteration 8: worst violation 1.734 mm
+   iteration 9: worst violation 2.266 mm
+   iteration 10: worst violation 2.819 mm
+   iteration 11: worst violation 1.956 mm
+   iteration 12: worst violation 1.528 mm
+   iteration 13: worst violation 1.368 mm
+   iteration 14: worst violation 1.290 mm
+   iteration 15: worst violation 1.106 mm
+   iteration 16: worst violation 0.879 mm
+   iteration 17: worst violation 0.791 mm
+   iteration 18: worst violation 0.758 mm
+   iteration 19: worst violation 0.757 mm
+   iteration 20: worst violation 0.711 mm
+   iteration 21: worst violation 0.713 mm
+   iteration 22: worst violation 0.685 mm
+   iteration 23: worst violation 0.760 mm
+   iteration 24: worst violation 0.730 mm
+   iteration 25: worst violation 0.734 mm
+   iteration 26: worst violation 0.720 mm
+   iteration 27: worst violation 0.711 mm
+   iteration 28: worst violation 0.692 mm
+   iteration 29: worst violation 0.660 mm
+   iteration 30: worst violation 0.681 mm
+   iteration 31: worst violation 0.618 mm
+   iteration 32: worst violation 0.520 mm
+   iteration 33: worst violation 0.549 mm
+   iteration 34: worst violation 0.494 mm
+   iteration 35: worst violation 0.573 mm
+   iteration 36: worst violation 0.489 mm
+   iteration 37: worst violation 0.466 mm
+   iteration 38: worst violation 0.533 mm
+   iteration 39: worst violation 0.409 mm
+   iteration 40: worst violation 0.476 mm
+   iteration 41: worst violation 0.452 mm
+   iteration 42: worst violation 0.461 mm
+   iteration 43: worst violation 0.444 mm
+   iteration 44: worst violation 0.402 mm
+   iteration 45: worst violation 0.420 mm
+   iteration 46: worst violation 0.374 mm
+   iteration 47: worst violation 0.402 mm
+   iteration 48: worst violation 0.383 mm
+   iteration 49: worst violation 0.368 mm
+   iteration 50: worst violation 0.368 mm
+   iteration 51: worst violation 0.339 mm
+   iteration 52: worst violation 0.378 mm
+   iteration 53: worst violation 0.356 mm
+   iteration 54: worst violation 0.336 mm
+   iteration 55: worst violation 0.353 mm
+   iteration 56: worst violation 0.340 mm
+   iteration 57: worst violation 0.333 mm
+   iteration 58: worst violation 0.357 mm
+   iteration 59: worst violation 0.338 mm
+   iteration 60: worst violation 0.329 mm
+   iteration 61: worst violation 0.336 mm
+   iteration 62: worst violation 0.331 mm
+   iteration 63: worst violation 0.326 mm
+   iteration 64: worst violation 0.329 mm
+   iteration 65: worst violation 0.329 mm
+   iteration 66: worst violation 0.299 mm
+   iteration 67: worst violation 0.322 mm
+   iteration 68: worst violation 0.325 mm
+   iteration 69: worst violation 0.293 mm
+   iteration 70: worst violation 0.327 mm
+   iteration 71: worst violation 0.315 mm
+   iteration 72: worst violation 0.290 mm
+   iteration 73: worst violation 0.322 mm
+   iteration 74: worst violation 0.311 mm
+   iteration 75: worst violation 0.325 mm
+   iteration 76: worst violation 0.307 mm
+   iteration 77: worst violation 0.326 mm
+   iteration 78: worst violation 0.282 mm
+   iteration 79: worst violation 0.326 mm
+   iteration 80: worst violation 0.302 mm
+   pair                      atlas   after 5a/5b  re-seated   window
+   Scaphoid-Lunate           -0.05     4.62        1.07      0.61-2.11
+   Scaphoid-Trapezium         0.12    -1.63        0.13      0.41-0.75  OUTSIDE
+   Scaphoid-Trapezoid         1.68     5.93        0.52      0.22-0.53
+   Scaphoid-Capitate         -0.68     5.91        0.12      0.36-0.55  OUTSIDE
+   Scaphoid-Radius            0.52    -4.29        0.34      0.62-0.91  OUTSIDE
+   Lunate-Triquetrum         -0.01    -0.01        0.74      0.52-0.78
+   Lunate-Capitate            0.16    -0.53        1.10      0.52-0.77  OUTSIDE
+   Lunate-Hamate              0.67     3.44        1.98      0.70-3.86
+   Lunate-Radius              4.81     0.63        0.78      0.78-1.55
+   Lunate-Ulna                4.07     5.52        4.43      2.04-4.71
+   Triquetrum-Pisiform       -0.02    -0.11        0.62      0.60-0.86
+   Triquetrum-Capitate        6.05    -1.30        4.36      2.09-6.96
+   Triquetrum-Hamate         -0.02    -3.28        0.40      0.40-0.44
+   Pisiform-Hamate            3.44     3.24        5.88      3.83-6.12
+   Trapezium-Trapezoid        0.04    -0.60        0.20      0.12-0.20
+   Trapezoid-Capitate        -0.18    -0.17        0.33      0.07-0.45
+   Capitate-Hamate            0.16    -0.20        0.08      0.07-0.29
+   Trapezium-Mc1             -1.07    -1.19       -1.22      -1.07-inf  OUTSIDE
+   Trapezoid-Mc2              0.75    -0.02        2.70      0.00-inf
+   Capitate-Mc3               0.04     0.04        0.04      0.00-inf
+   Hamate-Mc4                 0.57    -0.67        0.65      0.00-inf
+   Hamate-Mc5                -0.12    -1.25       -0.11      -0.12-inf
+   Capitate-Mc2               0.87     0.87        0.87      0.00-inf
+   Trapezium-Mc2             -0.04     0.26        1.17      -0.04-inf
+   deepest overlap among the ten bones 0.00 mm
+   carpometacarpal gaps after, metacarpals as drawn: {'Trapezium-Mc1': -1.22, 'Trapezoid-Mc2': 2.7, 'Capitate-Mc3': 0.04, 'Hamate-Mc4': 0.65, 'Hamate-Mc5': -0.11, 'Capitate-Mc2': 0.87, 'Trapezium-Mc2': 1.17}
+   Scaphoid   moved (-2.0, +1.9, +2.1)  turned 43.8 deg  left from target (+4.4, -2.8, -1.0)
+   Lunate     moved (-4.6, +1.7, -2.2)  turned  0.0 deg  left from target (+4.5, -1.2, -0.7)
+   Triquetrum moved (-2.2, +3.7, -4.3)  turned  0.0 deg  left from target (+5.3, +3.4, -1.2)
+   Pisiform   moved (-6.9, +5.3, -0.5)  turned 21.7 deg  left from target (+0.6, +3.8, +3.5)
+   Trapezium  moved (+0.4, +3.6, +1.6)  turned 23.2 deg  left from target (+5.6, -0.4, -1.6)
+   Trapezoid  moved (-0.9, +1.1, -2.4)  turned 20.7 deg  left from target (+4.1, -1.1, -1.1)
+   Capitate   moved (+0.0, +0.0, -0.0)  turned  0.0 deg  left from target (+3.7, -2.4, -1.0)
+   Hamate     moved (+0.9, -1.8, -1.4)  turned 14.4 deg  left from target (+5.7, -6.4, -2.8)
+6. capitate proximal pole (-253.87, -118.43, +803.92); radiocarpal centre (-254.11, -119.03, +802.14); midcarpal (-254.41, -119.79, +799.91)
+
+wrote <worktree>/models/atlas/bodyparts3d/carpus_seating.json

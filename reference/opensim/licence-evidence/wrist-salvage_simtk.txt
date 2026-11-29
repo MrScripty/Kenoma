@@ -1,0 +1,19 @@
+Nonimpaired and surgically salvaged wrist models (SIMM)
+Read from: https://simtk.org/projects/wristsalvage
+Read on: 2026-11-13
+The text below the rule is verbatim.
+------------------------------------------------------------------------
+This work is available under the Creative Commons Attribution (CCBY) 4.0 license, summarized below. For full legal text, please see https://creativecommons.org/licenses/by/4.0/legalcode
+
+You are free:
+* to Share (to copy and redistribute the material in any medium or format)
+* to Adapt (to remix, transform, and build upon the material)
+for any purpose, even commercially.
+
+Under the following conditions:
+* Attribution - You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.
+* No Additional Restrictions  - You may not apply legal terms or technological measures that legally restrict other from doing anything the license permits.
+
+Notice:
+* Public Domain - You do not have to comply with the license for elements of the material in the public domain or where your use is permitted by an applicable exception or limitation.
+* Warranties - No warranties are given. The license may not give you all of the permissions necessary for your intended use. For example, other rights such as publicity, privacy, or moral rights may limit how you use the material.

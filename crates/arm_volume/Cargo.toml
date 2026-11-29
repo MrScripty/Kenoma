@@ -1,0 +1,19 @@
+[package]
+name = "arm_volume"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Builds a gap-free, overlap-free labelled volume of the arm from the anatomy atlas and measured tissue layers, and extracts one shared surface per interface between two tissues."
+publish = false
+
+[dependencies]
+biomech = { path = "../biomech" }
+biomech_arm = { path = "../biomech_arm" }
+nalgebra.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml = "1"
+
+[lints]
+workspace = true

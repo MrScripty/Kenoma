@@ -1,0 +1,2251 @@
+//! Hand stage H2b: the handle held by the individual phalanges
+//! (`biomech_arm::hand::handle`) and the grip and pinch targets of R22c
+//! section 8 (T-G1 to T-G4, T-P1 and T-P2), on the arm assembled with the
+//! digits (`ArmDefinition::with_hand`). Run with `--nocapture` to see each
+//! comparison printed.
+//!
+//! The strength tests are linear programmes like T-F2's (`hand_h2.rs`): the
+//! muscles of the digits, each at most its capacity in the pose (full
+//! activation, rigid tendon), and the contact forces, which only push, hold
+//! the digits still; the largest grip or pinch they can hold is the answer.
+//! Since hand H2c the grip's posture is measured (`shimawaki2019`, through
+//! [`grip_pose`]) and each phalanx's contact pushes within its friction cone
+//! (μ 0.45, the handle's), not only along its normal.
+//! The joints' own passive moments are left out, as in T-F2 and in H1's grip
+//! (`grasp.rs`), but for the thumb CMC's: since hand H2h its measured
+//! restraint (`kalshoven2024`) enters the thumb's LPs ([`Restraint`]), and the
+//! thumb's strength is also tested against `valerocuevas2003`'s thumb-tip
+//! forces (T-P3) and `li2004block`'s envelope and median block (T-P4, T-P5).
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+mod common;
+
+use std::error::Error;
+
+use biomech::joint::{element_forces, ForceElement, SkeletonState};
+use biomech::model::Tendon;
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::hand::{
+    contact_shares, grip_pose, phalanx, FingerGrip, Handle, HandleContacts, PassiveLaw,
+    PhalanxContact, FINGERS,
+};
+use biomech_arm::Arm;
+use common::TestResult;
+use nalgebra::{DMatrix, DVector, Vector3};
+
+fn hand_arm() -> Result<Arm, Box<dyn Error>> {
+    let definition: ArmDefinition = common::variant::arm_definition()?;
+    Ok(Arm::assemble(definition.with_hand()?, Tendon::Rigid)?)
+}
+
+/// The coordinates of the four fingers.
+fn finger_coordinates(arm: &Arm) -> Result<Vec<usize>, Box<dyn Error>> {
+    let mut out = Vec::new();
+    for finger in FINGERS {
+        for joint in ["mcp_flexion", "mcp_deviation", "pip_flexion", "dip_flexion"] {
+            out.push(
+                arm.coordinate(&format!("{finger}_{joint}"))
+                    .ok_or("no coordinate")?,
+            );
+        }
+    }
+    Ok(out)
+}
+
+/// The muscles that cross any of `coordinates` in pose `q`.
+fn crossing(
+    arm: &Arm,
+    coordinates: &[usize],
+    q: &DVector<f64>,
+) -> Result<Vec<String>, Box<dyn Error>> {
+    let mut out = Vec::new();
+    for muscle in arm.model.muscles() {
+        let state = muscle
+            .path
+            .state(arm.model.skeleton(), q)
+            .map_err(|error| format!("{}: {error}", muscle.name))?;
+        if coordinates
+            .iter()
+            .any(|&c| state.moment_arms[c].abs() > 1e-6)
+        {
+            out.push(muscle.name.clone());
+        }
+    }
+    Ok(out)
+}
+
+/// The generalised force of `force` (world) at `point` on `body`.
+fn generalised(
+    arm: &Arm,
+    body: &str,
+    point: &Vector3<f64>,
+    force: &Vector3<f64>,
+    q: &DVector<f64>,
+) -> Result<DVector<f64>, Box<dyn Error>> {
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(q)?;
+    let link = arm.body(body).ok_or("no body")?.link;
+    let local = kinematics.rotation(link)?.transpose() * (point - kinematics.origin(link)?);
+    Ok(skeleton.point_jacobian(q, link, &local)?.transpose() * force)
+}
+
+/// How near the handle a phalanx's pad must lie, in the measured posture on
+/// the fitted handle, to touch it (judgement: half the pad's 6 mm of soft
+/// tissue, which a grip presses together).
+const REACH: f64 = 3e-3;
+
+/// The fingers at the measured grip posture ([`grip_pose`]: `shimawaki2019`,
+/// interpolated to the 48 mm handle) and the handle placed where it fits
+/// their pads best ([`Handle::fitted`]), with the elbow at 90° (as H1's grip
+/// test).
+fn settled(arm: &Arm) -> Result<(Handle, DVector<f64>), Box<dyn Error>> {
+    let mut q = arm.reference_pose();
+    q[arm.coordinate("elbow_flexion").ok_or("no elbow")?] = 90.0_f64.to_radians();
+    let q = grip_pose(arm, &q)?;
+    let (handle, _) = Handle::of(arm)?.fitted(arm, &q)?;
+    Ok((handle, q))
+}
+
+/// The grip posture with the wrist at `wrist` degrees of flexion.
+fn at_wrist(arm: &Arm, base: &DVector<f64>, wrist: f64) -> Result<DVector<f64>, Box<dyn Error>> {
+    let mut q = base.clone();
+    q[arm.coordinate("wrist_flexion").ok_or("no wrist")?] = wrist.to_radians();
+    Ok(q)
+}
+
+/// The largest grip, the fingers' push on the handle along the squeeze (what
+/// a dynamometer reads), that the finger muscles can hold in pose `q`, with
+/// the muscles named in `blocked` off: the grip, each contact's normal force
+/// and the muscles' forces.
+#[allow(clippy::type_complexity)]
+fn largest_grip(
+    arm: &Arm,
+    handle: &Handle,
+    q: &DVector<f64>,
+    blocked: &[&str],
+    deviation_held: bool,
+    friction: bool,
+) -> Result<(f64, Vec<(PhalanxContact, f64)>, Vec<(String, f64)>), Box<dyn Error>> {
+    let contacts: Vec<PhalanxContact> = handle
+        .contacts(arm, q)?
+        .into_iter()
+        .filter(|c| c.gap < REACH)
+        .collect();
+    let mut coordinates = finger_coordinates(arm)?;
+    if deviation_held {
+        coordinates.retain(|&c| !arm.coordinates[c].name.ends_with("mcp_deviation"));
+    }
+    let muscles = crossing(arm, &coordinates, q)?;
+    let kinematics = arm.model.skeleton().kinematics(q)?;
+    let hand = arm.body("hand").ok_or("no hand")?;
+    let normal = kinematics.rotation(hand.link)? * handle.normal;
+    let axis = kinematics.rotation(hand.link)? * handle.axis;
+    // Each contact pushes within its friction cone, in the plane square to
+    // the handle's axis (hand H2c): along the normal, tilted by ± μ towards
+    // the handle's tangent; μ = 0 leaves the normal alone.
+    let mu = if friction { handle.friction } else { 0.0 };
+    let edges: Vec<(usize, Vector3<f64>)> = contacts
+        .iter()
+        .enumerate()
+        .flat_map(|(k, c)| {
+            let tangent = axis.cross(&c.normal).normalize();
+            [(k, c.normal + tangent * mu), (k, c.normal - tangent * mu)]
+        })
+        .collect();
+    let (m, n) = (muscles.len(), edges.len());
+    let mut rows = DMatrix::zeros(coordinates.len() + 1, m + n);
+    for (j, muscle) in muscles.iter().enumerate() {
+        for (i, &c) in coordinates.iter().enumerate() {
+            rows[(i, j)] = common::moment_arm(arm, muscle, &arm.coordinates[c].name, q)?;
+        }
+    }
+    for (e, (k, direction)) in edges.iter().enumerate() {
+        let contact = &contacts[*k];
+        let push = generalised(arm, &contact.body, &contact.point, direction, q)?;
+        for (i, &c) in coordinates.iter().enumerate() {
+            rows[(i, m + e)] = push[c];
+        }
+        rows[(coordinates.len(), m + e)] = direction.dot(&normal);
+    }
+    let mut goal = DVector::zeros(coordinates.len() + 1);
+    goal[coordinates.len()] = 1.0;
+    let mut upper = Vec::with_capacity(m + n);
+    for muscle in &muscles {
+        upper.push(if blocked.contains(&muscle.as_str()) {
+            0.0
+        } else {
+            common::lp::capacity(arm, muscle, q)?
+        });
+    }
+    upper.extend(std::iter::repeat_n(1e4, n));
+    let (grip, x) = common::lp::largest(&rows, &goal, &upper).ok_or("no solution")?;
+    // Each contact's normal force: the sum over its two edges.
+    let mut normals = vec![0.0; contacts.len()];
+    for (e, (k, _)) in edges.iter().enumerate() {
+        normals[*k] += x[m + e];
+    }
+    let forces = contacts.into_iter().zip(normals).collect();
+    let pattern = muscles.into_iter().zip(x[..m].iter().copied()).collect();
+    Ok((grip, forces, pattern))
+}
+
+/// The intrinsic muscles of the fingers.
+const INTRINSICS: [&str; 13] = [
+    "first_dorsal_interosseous",
+    "first_palmar_interosseous",
+    "second_dorsal_interosseous",
+    "third_dorsal_interosseous",
+    "second_palmar_interosseous",
+    "fourth_dorsal_interosseous",
+    "third_palmar_interosseous",
+    "lumbrical_1",
+    "lumbrical_2",
+    "lumbrical_3",
+    "lumbrical_4",
+    "abductor_digiti_minimi",
+    "flexor_digiti_minimi",
+];
+
+/// The measured grip posture (hand H2c; `shimawaki2019`, 10 men, CT,
+/// interpolated to the 48 mm handle) wraps the handle: placed where it fits
+/// the twelve finger pads best, every phalanx lies within the pad's reach of
+/// it (R22c section 7 step 2: contacts on the phalanges). The model's
+/// finger geometry and the measured posture agree to the printed gaps.
+#[test]
+fn the_measured_grip_posture_wraps_the_handle_with_every_phalanx() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let original = Handle::of(&arm)?;
+    println!(
+        "the handle sits {:.1} mm from the grip landmark, its axis turned {:.1}° from the knuckles' line",
+        (handle.centre - original.centre).norm() * 1e3,
+        handle.axis.angle(&original.axis).to_degrees()
+    );
+    let q = at_wrist(&arm, &base, 0.0)?;
+    for finger in FINGERS {
+        let angle = |j: &str| -> Result<f64, Box<dyn Error>> {
+            Ok(q[arm.coordinate(&format!("{finger}_{j}")).ok_or("no")?].to_degrees())
+        };
+        println!(
+            "{finger}: MCP {:.1}°, PIP {:.1}°, DIP {:.1}° on the 48 mm handle",
+            angle("mcp_flexion")?,
+            angle("pip_flexion")?,
+            angle("dip_flexion")?
+        );
+    }
+    let contacts = handle.contacts(&arm, &q)?;
+    for contact in &contacts {
+        println!("{}: gap {:.2} mm", contact.body, contact.gap * 1e3);
+    }
+    let rms = (contacts.iter().map(|c| c.gap * c.gap).sum::<f64>() / contacts.len() as f64).sqrt();
+    println!("root mean square gap {:.2} mm", rms * 1e3);
+    for finger in FINGERS {
+        for bone in ["proximal", "middle", "distal"] {
+            let body = phalanx(finger, bone);
+            let found = contacts
+                .iter()
+                .find(|c| c.body == body)
+                .ok_or("no contact")?;
+            assert!(
+                found.gap.abs() < REACH,
+                "{body} is {:.1} mm off the handle",
+                found.gap * 1e3
+            );
+        }
+    }
+    Ok(())
+}
+
+/// The knuckles' sideways deviation is held in the grip (judgement): with
+/// the MCP flexed the collateral ligaments' dorsal and middle parts are taut
+/// (`kataoka2011`, `minami1984`, abstracts), and H1's lumped grasp, the
+/// comparison this test repeats, has no deviation; the grip with it left to
+/// the muscles alone is printed.
+///
+/// T-G1 (R22c; odriscoll1992 via mcfarland2023): maximal grip with the wrist
+/// where it is strongest, 402.1 (131.4) N, within 1 SD; weaker with the
+/// wrist in 40° of flexion (H1's test, `grasp.rs`, like for like: elbow at
+/// 90°, the wrist swept from 80° of extension to 60° of flexion, the
+/// largest the finger muscles can hold). Reported: T-G2 the fingers' shares
+/// (talsania1998, amis1987, abstracts: index, middle, ring, little 25, 35,
+/// 26, 15 and 30, 30, 22, 18 per cent), T-G3 which phalanx carries most
+/// (amis1987, abstract: the distal), T-G4 grip with the intrinsics blocked
+/// (kozin1999, abstract: 49 per cent less with median and ulnar blocks).
+#[test]
+fn grip_on_the_phalanges_compared_with_measurements() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let mut best = (0.0_f64, 0.0);
+    println!("wrist flexion: grip force N");
+    for step in -8..=6 {
+        let wrist = 10.0 * f64::from(step);
+        let q = at_wrist(&arm, &base, wrist)?;
+        let (grip, _, _) = largest_grip(&arm, &handle, &q, &[], true, true)?;
+        println!("{wrist:.0}°: {grip:.0}");
+        if grip > best.0 {
+            best = (grip, wrist);
+        }
+    }
+    let (strongest, at) = best;
+    let flexed = largest_grip(
+        &arm,
+        &handle,
+        &at_wrist(&arm, &base, 40.0)?,
+        &[],
+        true,
+        true,
+    )?
+    .0;
+    println!(
+        "strongest {strongest:.0} N at {at:.0}° ({:+.2} SD of 402.1, 131.4); at 40° of flexion {flexed:.0} N, {:.0} per cent weaker",
+        (strongest - 402.1) / 131.4,
+        100.0 * (1.0 - flexed / strongest)
+    );
+    let q = at_wrist(&arm, &base, at)?;
+    let (_, forces, pattern) = largest_grip(&arm, &handle, &q, &[], true, true)?;
+    let normal = arm
+        .model
+        .skeleton()
+        .kinematics(&q)?
+        .rotation(arm.body("hand").ok_or("no hand")?.link)?
+        * handle.normal;
+    let total: f64 = forces.iter().map(|(c, f)| f * c.normal.dot(&normal)).sum();
+    for finger in FINGERS {
+        let share: f64 = forces
+            .iter()
+            .filter(|(c, _)| c.body.starts_with(finger))
+            .map(|(c, f)| f * c.normal.dot(&normal))
+            .sum::<f64>()
+            / total;
+        let phalanges: Vec<String> = forces
+            .iter()
+            .filter(|(c, _)| c.body.starts_with(finger))
+            .map(|(c, f)| format!("{} {f:.0} N", c.body))
+            .collect();
+        println!(
+            "{finger}: {:.0} per cent of the grip; normal forces {}",
+            100.0 * share,
+            phalanges.join(", ")
+        );
+    }
+    println!(
+        "muscles: {}",
+        pattern
+            .iter()
+            .filter(|(_, f)| *f > 0.5)
+            .map(|(m, f)| format!("{m} {f:.0}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    let free = largest_grip(&arm, &handle, &q, &[], false, true)?.0;
+    println!("with the knuckles' deviation free (balanced by the muscles alone) {free:.0} N");
+    let frictionless = largest_grip(&arm, &handle, &q, &[], true, false)?.0;
+    println!(
+        "with the contacts pushing along their normals only (no friction) {frictionless:.0} N"
+    );
+    let blocked = largest_grip(&arm, &handle, &q, &INTRINSICS, true, true)?.0;
+    println!(
+        "with the intrinsics blocked {blocked:.0} N, {:.0} per cent less (kozin1999, abstract: 49 per cent with median and ulnar blocks, 38 with ulnar)",
+        100.0 * (1.0 - blocked / strongest)
+    );
+    assert!(
+        ((strongest - 402.1) / 131.4).abs() < 1.0,
+        "{strongest:.0} N"
+    );
+    assert!(
+        flexed < strongest,
+        "grip with the wrist flexed {flexed:.0} N"
+    );
+    Ok(())
+}
+
+/// A digit's pad point on its distal phalanx, 0.8 of the way from the last
+/// joint to the tip and a pad's thickness volar (judgement: the pulp's
+/// centre), and its volar direction, in pose `q`.
+fn pad(
+    arm: &Arm,
+    distal: &str,
+    tip: &str,
+    q: &DVector<f64>,
+    thickness: f64,
+) -> Result<(Vector3<f64>, Vector3<f64>), Box<dyn Error>> {
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(q)?;
+    let body = arm.body(distal).ok_or("no body")?;
+    let mark = arm
+        .definition
+        .landmarks
+        .iter()
+        .find(|m| m.name == tip)
+        .ok_or("no tip")?;
+    let tip_at = arm.carried(body, &Vector3::from(mark.at), &kinematics)?;
+    let joint = *kinematics.origin(body.link)?;
+    let axis = skeleton
+        .joint_axis(&kinematics, body.link)?
+        .ok_or("fixed")?;
+    let volar = axis.cross(&(tip_at - joint)).normalize();
+    Ok((joint + (tip_at - joint) * 0.8 + volar * thickness, volar))
+}
+
+/// Hand H2g: a pulp as a ball of a pad's thickness about the point 0.8 of
+/// the way from the last joint to the tip on the bone's line (judgement, as
+/// [`pad`]'s point, which is the ball's volar pole), and the volar
+/// direction. Two curved pulps pressing a pinch gauge's two flat jaws push
+/// along the line through the balls' centres (the jaws' normal passes
+/// through each ball's centre), wherever on the pulps they touch.
+fn pulp(
+    arm: &Arm,
+    distal: &str,
+    tip: &str,
+    q: &DVector<f64>,
+    thickness: f64,
+) -> Result<(Vector3<f64>, Vector3<f64>), Box<dyn Error>> {
+    let (at, volar) = pad(arm, distal, tip, q, thickness)?;
+    Ok((at - volar * thickness, volar))
+}
+
+/// Where the thumb pulp's centre must lie to touch the index, and the
+/// contact's normal out of the index towards the thumb.
+type Target = (Vector3<f64>, Vector3<f64>);
+
+/// The thumb pulp centre's miss of the target `on` gives.
+#[allow(clippy::type_complexity)]
+fn pad_gap(
+    arm: &Arm,
+    q: &DVector<f64>,
+    on: &dyn Fn(&DVector<f64>) -> Result<Target, Box<dyn Error>>,
+    thickness: f64,
+) -> Result<Vector3<f64>, Box<dyn Error>> {
+    Ok(on(q)?.0 - pulp(arm, "thumb_distal", "thumb_tip", q, thickness)?.0)
+}
+
+/// Where on the thumb's pulp the contact lies: the angle from the pulp's
+/// volar pole to the contact, degrees (over 90°, the contact is on the
+/// nail's side).
+#[allow(clippy::type_complexity)]
+fn facing_miss(
+    arm: &Arm,
+    q: &DVector<f64>,
+    on: &dyn Fn(&DVector<f64>) -> Result<Target, Box<dyn Error>>,
+    thickness: f64,
+) -> Result<f64, Box<dyn Error>> {
+    let normal = on(q)?.1;
+    let volar = pad(arm, "thumb_distal", "thumb_tip", q, thickness)?.1;
+    Ok(volar.angle(&(-normal)).to_degrees())
+}
+
+/// The tip and palmar pinches' target (hand H2g): the thumb's pulp ball
+/// against the index's, the contact along the line of their centres.
+fn pulp_to_pulp(arm: &Arm, q: &DVector<f64>, thickness: f64) -> Result<Target, Box<dyn Error>> {
+    let index = pulp(arm, "index_distal", "index_tip", q, thickness)?.0;
+    let thumb = pulp(arm, "thumb_distal", "thumb_tip", q, thickness)?.0;
+    let normal = (thumb - index).normalize();
+    Ok((index + normal * 2.0 * thickness, normal))
+}
+
+/// The coordinates `moving` changed from `q` (least change, damped
+/// Gauss–Newton) until the thumb's pad meets the target `on` gives in the
+/// changed pose (hand H2e: the target moves with the index when the index's
+/// coordinates are among them; since hand H2g the pulp's centre, [`pulp`]).
+#[allow(clippy::type_complexity)]
+fn pads_to(
+    arm: &Arm,
+    q: &DVector<f64>,
+    moving: &[usize],
+    on: &dyn Fn(&DVector<f64>) -> Result<Target, Box<dyn Error>>,
+    thickness: f64,
+) -> Result<DVector<f64>, Box<dyn Error>> {
+    let gap = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+        pad_gap(arm, q, on, thickness)
+    };
+    let mut q = q.clone();
+    for _ in 0..80 {
+        let miss = gap(&q)?;
+        if miss.norm() < 1e-6 {
+            break;
+        }
+        let mut jac = DMatrix::zeros(miss.len(), moving.len());
+        for (k, &c) in moving.iter().enumerate() {
+            let mut moved = q.clone();
+            moved[c] += 1e-6;
+            // The pad's approach: minus the gap's change.
+            let column = (miss - gap(&moved)?) / 1e-6;
+            jac.set_column(k, &column);
+        }
+        // Least change: J^T (J J^T + λ I)^-1 miss.
+        let jjt = &jac * jac.transpose() + DMatrix::identity(miss.len(), miss.len()) * 1e-8;
+        let step = jac.transpose()
+            * jjt
+                .lu()
+                .solve(&DVector::from_column_slice(miss.as_slice()))
+                .ok_or("singular")?;
+        let scale = (0.1 / step.amax()).min(1.0);
+        for (k, &c) in moving.iter().enumerate() {
+            let [low, high] = arm.coordinates[c].range;
+            q[c] = (q[c] + step[k] * scale).clamp(low, high);
+        }
+    }
+    Ok(q)
+}
+
+/// How the thumb CMC's measured passive restraint (`kalshoven2024`, laid
+/// in arm.json's `hand.passive`) enters a strength LP (hand H2h).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Restraint {
+    /// Left out, as through hand H2g.
+    Off,
+    /// Its moment in the posture, a fixed load the muscles hold as well.
+    Posed,
+    /// Its moment free within what the joint gives over its measured range
+    /// (about 1 N·m at the ends, where `kalshoven2024` measured the range),
+    /// the second phase keeping it nearest its moment in the posture (the
+    /// least deflection, each newton-metre weighted by the joint's local
+    /// compliance); the posture then deflects to where the joint carries
+    /// it ([`deflected`]).
+    Free,
+}
+
+/// The thumb CMC's measured passive laws: each coordinate and its law
+/// (none is coupled to another in arm.json).
+fn cmc_laws(arm: &Arm) -> Result<Vec<(usize, PassiveLaw)>, Box<dyn Error>> {
+    let hand = arm.definition.hand.as_ref().ok_or("no hand")?;
+    let mut out = Vec::new();
+    for entry in &hand.passive {
+        if entry.coordinate.starts_with("thumb_cmc") {
+            if !entry.coupled.is_empty() {
+                return Err("a coupled CMC law is not handled here".into());
+            }
+            out.push((
+                arm.coordinate(&entry.coordinate).ok_or("no coordinate")?,
+                entry.law.clone(),
+            ));
+        }
+    }
+    Ok(out)
+}
+
+/// A law's coordinate where it carries `moment` (N·m): the law falls
+/// monotonically, so by bisection.
+fn law_inverse(law: &PassiveLaw, moment: f64) -> f64 {
+    let (mut low, mut high) = (-std::f64::consts::PI, std::f64::consts::PI);
+    for _ in 0..100 {
+        let mid = 0.5 * (low + high);
+        if law.moment(mid) > moment {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    0.5 * (low + high)
+}
+
+/// An LP's answer with the CMC's restraint (hand H2h): the largest load,
+/// the muscles' forces and the CMC's passive moment on each restrained
+/// coordinate (N·m).
+struct Restrained {
+    load: f64,
+    forces: Vec<f64>,
+    passive: Vec<(usize, f64)>,
+}
+
+/// The largest `t` with `rows · f + passive = t · goal` over `coordinates`
+/// (the rows' coordinates), `0 ≤ f ≤ upper`, the CMC's passive moment in
+/// pose `q` entering as `restraint` says. `None` when no load is feasible.
+fn restrained(
+    arm: &Arm,
+    q: &DVector<f64>,
+    coordinates: &[usize],
+    rows: &DMatrix<f64>,
+    goal: &DVector<f64>,
+    upper: &[f64],
+    restraint: Restraint,
+) -> Result<Option<Restrained>, Box<dyn Error>> {
+    let laws: Vec<(usize, usize, PassiveLaw)> = cmc_laws(arm)?
+        .into_iter()
+        .filter_map(|(c, law)| {
+            coordinates
+                .iter()
+                .position(|&k| k == c)
+                .map(|row| (row, c, law))
+        })
+        .collect();
+    if restraint == Restraint::Off || laws.is_empty() {
+        return Ok(
+            common::lp::largest(rows, goal, upper).map(|(load, forces)| Restrained {
+                load,
+                forces,
+                passive: Vec::new(),
+            }),
+        );
+    }
+    let mut offset = DVector::zeros(rows.nrows());
+    for (row, c, law) in &laws {
+        offset[*row] = law.moment(q[*c]);
+    }
+    if restraint == Restraint::Posed {
+        return Ok(
+            common::lp::largest_with(rows, goal, &offset, upper).map(|(load, forces)| Restrained {
+                load,
+                forces,
+                passive: laws.iter().map(|(row, c, _)| (*c, offset[*row])).collect(),
+            }),
+        );
+    }
+    // Free: each law's moment moves from its posed value by δ⁺ − δ⁻,
+    // within its moments at the coordinate's range ends.
+    let (m, n) = (rows.nrows(), rows.ncols());
+    let mut extended = DMatrix::zeros(m, n + 2 * laws.len());
+    extended.view_mut((0, 0), (m, n)).copy_from(rows);
+    let mut bounds = upper.to_vec();
+    let mut compliance = Vec::new();
+    for (k, (row, c, law)) in laws.iter().enumerate() {
+        extended[(*row, n + 2 * k)] = 1.0;
+        extended[(*row, n + 2 * k + 1)] = -1.0;
+        let [low, high] = arm.coordinates[*c].range;
+        let now = offset[*row];
+        bounds.push((law.moment(low) - now).max(0.0));
+        bounds.push((now - law.moment(high)).max(0.0));
+        let h = 1e-5;
+        let stiffness = (law.moment(q[*c] - h) - law.moment(q[*c] + h)) / (2.0 * h);
+        compliance.push(1.0 / stiffness.max(1e-3));
+    }
+    let Some((load, first)) = common::lp::largest_with(&extended, goal, &offset, &bounds) else {
+        return Ok(None);
+    };
+    // Second phase: at (just under) that load, the least deflection.
+    let mut cost = DVector::zeros(n + 2 * laws.len());
+    for (k, w) in compliance.iter().enumerate() {
+        cost[n + 2 * k] = -w;
+        cost[n + 2 * k + 1] = -w;
+    }
+    let held = load * (1.0 - 1e-7);
+    let rhs = goal * held - &offset;
+    let columns: Vec<Option<f64>> = bounds.iter().map(|&b| Some(b)).collect();
+    let (load, x) = match common::lp::optimum(&extended, &rhs, &cost, &columns) {
+        Some(x) => (held, x),
+        None => (load, first),
+    };
+    Ok(Some(Restrained {
+        load,
+        forces: x[..n].to_vec(),
+        passive: laws
+            .iter()
+            .enumerate()
+            .map(|(k, (row, c, _))| (*c, offset[*row] + x[n + 2 * k] - x[n + 2 * k + 1]))
+            .collect(),
+    }))
+}
+
+/// Pose `q` with each restrained CMC coordinate moved to where its law
+/// carries the moment found ([`Restrained::passive`]).
+fn deflected(
+    arm: &Arm,
+    q: &DVector<f64>,
+    passive: &[(usize, f64)],
+) -> Result<DVector<f64>, Box<dyn Error>> {
+    let laws = cmc_laws(arm)?;
+    let mut out = q.clone();
+    for (c, moment) in passive {
+        let (_, law) = laws.iter().find(|(k, _)| k == c).ok_or("no law")?;
+        out[*c] = law_inverse(law, *moment);
+    }
+    Ok(out)
+}
+
+/// Hand H2h, decision 2: the muscles' capacity about each balanced
+/// coordinate against what a load asks there. For each coordinate, the
+/// most the muscles can give either way (each at its ceiling on its
+/// lever) and the load's moment at `load` newtons (`goal` per newton);
+/// the largest contributors each way are named.
+fn capacities(
+    arm: &Arm,
+    coordinates: &[usize],
+    muscles: &[String],
+    rows: &DMatrix<f64>,
+    goal: &DVector<f64>,
+    upper: &[f64],
+    load: f64,
+) -> String {
+    let mut out = Vec::new();
+    for (i, &c) in coordinates.iter().enumerate() {
+        let mut parts: Vec<(f64, &str)> = (0..muscles.len())
+            .map(|j| (rows[(i, j)] * upper[j], muscles[j].as_str()))
+            .collect();
+        let plus: f64 = parts.iter().map(|(v, _)| v.max(0.0)).sum();
+        let minus: f64 = parts.iter().map(|(v, _)| v.min(0.0)).sum();
+        parts.sort_by(|a, b| b.0.abs().total_cmp(&a.0.abs()));
+        let top: Vec<String> = parts
+            .iter()
+            .take(3)
+            .filter(|(v, _)| v.abs() > 1e-4)
+            .map(|(v, m)| format!("{} {v:+.2}", m.replace("_pollicis", "")))
+            .collect();
+        out.push(format!(
+            "{} asks {:+.2} N·m, the muscles give {plus:+.2} / {minus:+.2} ({})",
+            arm.coordinates[c].name,
+            goal[i] * load,
+            top.join(", ")
+        ));
+    }
+    out.join("; ")
+}
+
+/// The largest pinch the thumb's and the index finger's muscles can hold
+/// in pose `q`: the thumb pushing the index at `on_index` (on `index_body`)
+/// along `into` (into the index), the index pushing back on the thumb's pad;
+/// with the CMC's restraint as `restraint` says (hand H2h), the CMC's
+/// passive moments last.
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
+fn largest_pinch(
+    arm: &Arm,
+    q: &DVector<f64>,
+    thumb_point: &Vector3<f64>,
+    index_body: &str,
+    on_index: &Vector3<f64>,
+    into: &Vector3<f64>,
+    unbalanced: &[&str],
+    restraint: Restraint,
+) -> Result<(f64, Vec<(String, f64)>, Vec<(usize, f64)>), Box<dyn Error>> {
+    let mut coordinates = Vec::new();
+    for name in PINCH_COORDINATES {
+        if unbalanced.contains(&name) {
+            continue;
+        }
+        coordinates.push(arm.coordinate(name).ok_or("no coordinate")?);
+    }
+    let muscles = crossing(arm, &coordinates, q)?;
+    let on_thumb = generalised(arm, "thumb_distal", thumb_point, &(-into), q)?;
+    let on_finger = generalised(arm, index_body, on_index, into, q)?;
+    let rows = DMatrix::from_fn(coordinates.len(), muscles.len(), |i, j| {
+        common::moment_arm(arm, &muscles[j], &arm.coordinates[coordinates[i]].name, q)
+            .unwrap_or(f64::NAN)
+    });
+    if rows.iter().any(|v| !v.is_finite()) {
+        return Err("a moment arm failed".into());
+    }
+    // rows · f + P (on_thumb + on_finger) = 0.
+    let goal = DVector::from_iterator(
+        coordinates.len(),
+        coordinates.iter().map(|&c| -(on_thumb[c] + on_finger[c])),
+    );
+    let upper = muscles
+        .iter()
+        .map(|m| common::lp::capacity(arm, m, q))
+        .collect::<Result<Vec<_>, _>>()?;
+    let found =
+        restrained(arm, q, &coordinates, &rows, &goal, &upper, restraint)?.ok_or("no solution")?;
+    Ok((
+        found.load,
+        muscles.into_iter().zip(found.forces).collect(),
+        found.passive,
+    ))
+}
+
+/// Hand H2h, decision 2: the pinch's capacity report ([`capacities`]) at
+/// the norm's force.
+#[allow(clippy::too_many_arguments)]
+fn pinch_capacities(
+    arm: &Arm,
+    q: &DVector<f64>,
+    thumb_point: &Vector3<f64>,
+    index_body: &str,
+    on_index: &Vector3<f64>,
+    into: &Vector3<f64>,
+    load: f64,
+) -> Result<String, Box<dyn Error>> {
+    let coordinates: Vec<usize> = PINCH_COORDINATES
+        .iter()
+        .map(|n| arm.coordinate(n).ok_or("no coordinate"))
+        .collect::<Result<_, _>>()?;
+    let thumb_only: Vec<usize> = coordinates[..6].to_vec();
+    let muscles = crossing(arm, &coordinates, q)?;
+    let on_thumb = generalised(arm, "thumb_distal", thumb_point, &(-into), q)?;
+    let on_finger = generalised(arm, index_body, on_index, into, q)?;
+    let rows = DMatrix::from_fn(thumb_only.len(), muscles.len(), |i, j| {
+        common::moment_arm(arm, &muscles[j], &arm.coordinates[thumb_only[i]].name, q).unwrap_or(0.0)
+    });
+    let goal = DVector::from_iterator(
+        thumb_only.len(),
+        thumb_only.iter().map(|&c| -(on_thumb[c] + on_finger[c])),
+    );
+    let upper = muscles
+        .iter()
+        .map(|m| common::lp::capacity(arm, m, q))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(capacities(
+        arm,
+        &thumb_only,
+        &muscles,
+        &rows,
+        &goal,
+        &upper,
+        load,
+    ))
+}
+
+/// Hand H2g, a diagnosis: the pattern's muscles at their ceiling (at least
+/// 99 per cent of what they can exert in pose `q`), each with its force, its
+/// ceiling there, its peak isometric force and its fibres' normalised
+/// length; and the thumb's long flexor and extensors (FPL, EPL), whose
+/// balance holds the IP, whatever they carry.
+fn limits(
+    arm: &Arm,
+    q: &DVector<f64>,
+    pattern: &[(String, f64)],
+) -> Result<String, Box<dyn Error>> {
+    let mut out = Vec::new();
+    for (muscle, force) in pattern {
+        let ceiling = common::lp::capacity(arm, muscle, q)?;
+        let at_ceiling = ceiling > 0.0 && *force >= 0.99 * ceiling;
+        if !(at_ceiling
+            || muscle == "flexor_pollicis_longus"
+            || muscle == "extensor_pollicis_longus")
+        {
+            continue;
+        }
+        let index = arm.muscle(muscle).ok_or("no muscle")?;
+        let p = &arm.model.muscles()[index].parameters;
+        let length = common::path_length(arm, muscle, q)?;
+        let norm = (length - p.tendon_slack_length) / p.optimal_fiber_length;
+        let ip = common::moment_arm(arm, muscle, "thumb_ip_flexion", q).unwrap_or(0.0);
+        out.push(format!(
+            "{muscle}{} {force:.0} of {ceiling:.0} N (peak {:.0} N, fibres at {norm:.2} of optimal; IP lever {:+.1} mm)",
+            if at_ceiling { " at its ceiling," } else { "" },
+            p.max_isometric_force,
+            ip * 1e3
+        ));
+    }
+    Ok(out.join("; "))
+}
+
+/// The conjunct internal rotation the model's CMC axes carry per unit of
+/// flexion and of abduction at the CMC's zero (build report, hand H2e:
+/// 0.363 and 0.425; crisco2015's elevations give 0.358 and 0.423), taken
+/// out of cooney1981's pronation, which is the whole axial rotation, to
+/// give the model's third coordinate.
+const CONJUNCT: [f64; 2] = [0.363, 0.425];
+
+/// The thumb and index posed for a pinch from measured postures (hand
+/// H2c; hand H2e): the index at `index` (MCP flexion, MCP deviation, PIP,
+/// DIP degrees; hand H2h added the deviation), the thumb's CMC at `cmc` (cooney1981's flexion, abduction
+/// and pronation, the pronation less the conjunct rotation the axes carry,
+/// [`CONJUNCT`]) and its MCP flexion, MCP abduction and IP at `thumb`; then
+/// the thumb's six and the index's four coordinates moved by least change
+/// ([`pads_to`]) until the thumb's pad meets the target `on` gives. The
+/// postures come from different people and studies, so the two digits meet
+/// halfway rather than the thumb alone. Returns the pose and how far each
+/// moved coordinate moved from the measured posture (degrees).
+#[allow(clippy::type_complexity)]
+fn posed_pinch(
+    arm: &Arm,
+    index: [f64; 4],
+    cmc: [f64; 3],
+    thumb: [f64; 3],
+    thickness: f64,
+    on: &dyn Fn(&DVector<f64>) -> Result<Target, Box<dyn Error>>,
+) -> Result<(DVector<f64>, Vec<(String, f64)>), Box<dyn Error>> {
+    let rotation = cmc[2] - CONJUNCT[0] * cmc[0] - CONJUNCT[1] * cmc[1];
+    let mut q = arm.reference_pose();
+    for (name, degrees) in [
+        ("elbow_flexion", 90.0),
+        ("index_mcp_flexion", index[0]),
+        ("index_mcp_deviation", index[1]),
+        ("index_pip_flexion", index[2]),
+        ("index_dip_flexion", index[3]),
+        ("thumb_cmc_flexion", cmc[0]),
+        ("thumb_cmc_abduction", cmc[1]),
+        ("thumb_cmc_rotation", rotation),
+        ("thumb_mcp_flexion", thumb[0]),
+        ("thumb_mcp_abduction", thumb[1]),
+        ("thumb_ip_flexion", thumb[2]),
+    ] {
+        let c = arm.coordinate(name).ok_or("no coordinate")?;
+        let [low, high] = arm.coordinates[c].range;
+        q[c] = f64::to_radians(degrees).clamp(low, high);
+    }
+    let measured = q.clone();
+    let names: Vec<&str> = THUMB.iter().copied().chain(INDEX).collect();
+    let moving: Vec<usize> = names
+        .iter()
+        .map(|n| arm.coordinate(n).ok_or("no coordinate"))
+        .collect::<Result<_, _>>()?;
+    let at_measured = pad_gap(arm, &measured, on, thickness)?.norm();
+    println!(
+        "  at the measured postures (the CMC at cooney1981's {cmc:?}°, rotation coordinate {rotation:.1}°) the pulps are {:.1} mm from touching, the contact's line {:.0}° from the thumb pulp's volar pole",
+        at_measured * 1e3,
+        facing_miss(arm, &measured, on, thickness)?
+    );
+    // From the measured posture, and from starts on a grid over the CMC's
+    // ranges about it (hand H2d), so that the search does not stop at a
+    // range's end; of the starts that meet the pad, the posture nearest the
+    // measured one (least summed squared change), or else the nearest
+    // approach.
+    let cmc_index = &moving[..3];
+    let mut best: Option<(bool, f64, DVector<f64>)> = None;
+    for fe in (-2..=2).map(|k| f64::from(k) * 10.0) {
+        for aa in (-2..=2).map(|k| f64::from(k) * 10.0) {
+            for rot in (-2..=2).map(|k| f64::from(k) * 15.0) {
+                let mut start = measured.clone();
+                for (&c, by) in cmc_index.iter().zip([fe, aa, rot]) {
+                    let [low, high] = arm.coordinates[c].range;
+                    start[c] = (measured[c] + by.to_radians()).clamp(low, high);
+                }
+                let found = pads_to(arm, &start, &moving, on, thickness)?;
+                let miss = pad_gap(arm, &found, on, thickness)?.norm();
+                let change: f64 = moving
+                    .iter()
+                    .map(|&c| (found[c] - measured[c]).to_degrees().powi(2))
+                    .sum();
+                // Hand H2g: met only with the contact on the thumb pulp's
+                // volar half (not its nail's side).
+                let met = miss < 1e-4 && facing_miss(arm, &found, on, thickness)? <= 90.0;
+                let better = match &best {
+                    None => true,
+                    Some((was_met, score, _)) => match (met, was_met) {
+                        (true, false) => true,
+                        (false, true) => false,
+                        (true, true) => change < *score,
+                        (false, false) => miss < *score,
+                    },
+                };
+                if better {
+                    best = Some((met, if met { change } else { miss }, found));
+                }
+            }
+        }
+    }
+    let q = best.ok_or("no posture")?.2;
+    let moved = names
+        .iter()
+        .zip(&moving)
+        .map(|(n, &c)| (n.to_string(), (q[c] - measured[c]).to_degrees()))
+        .collect();
+    Ok((q, moved))
+}
+
+/// The coordinates a pinch's muscles balance.
+const PINCH_COORDINATES: [&str; 10] = [
+    "thumb_cmc_flexion",
+    "thumb_cmc_abduction",
+    "thumb_cmc_rotation",
+    "thumb_mcp_flexion",
+    "thumb_mcp_abduction",
+    "thumb_ip_flexion",
+    "index_mcp_flexion",
+    "index_mcp_deviation",
+    "index_pip_flexion",
+    "index_dip_flexion",
+];
+
+/// The index's four coordinates.
+const INDEX: [&str; 4] = [
+    "index_mcp_flexion",
+    "index_mcp_deviation",
+    "index_pip_flexion",
+    "index_dip_flexion",
+];
+
+/// cooney1981's measured CMC postures (19 adults, 9 M and 10 F, 22-39 y,
+/// biplane radiographs; Table III, flexion, abduction, pronation, degrees):
+/// tip pinch 28.0 (13), -18.2 (10), 18.7 (9); lateral (key) pinch 20.5 (10),
+/// -23.2 (5), 13.6 (9). The ISB's first-CMC frame is Cooney's
+/// (wu-isb-upper-limb-2005), which halilaj2013's refines from the saddle's
+/// curvature; since hand H2e the model's CMC axes are laid in it, so the
+/// postures are taken as the model's (Cooney reconstructed his trapezial
+/// frame from the third metacarpal with cadaver offsets, and finds the axial
+/// rotation the least accurate). Cooney measured no pad-to-pad pinch; the
+/// palmar pinch takes the tip pinch's CMC (judgement).
+const COONEY_TIP: [f64; 3] = [28.0, -18.2, 18.7];
+const COONEY_LATERAL: [f64; 3] = [20.5, -23.2, 13.6];
+
+/// The thumb's six coordinates (the CMC's axial rotation since hand H2d).
+const THUMB: [&str; 6] = [
+    "thumb_cmc_flexion",
+    "thumb_cmc_abduction",
+    "thumb_cmc_rotation",
+    "thumb_mcp_flexion",
+    "thumb_mcp_abduction",
+    "thumb_ip_flexion",
+];
+
+/// The pooled norm of men and women, equal weights (derived: the mixture's
+/// mean and SD, its spread including the sexes' difference), kg.
+fn pooled(men: (f64, f64), women: (f64, f64)) -> (f64, f64) {
+    let mean = (men.0 + women.0) / 2.0;
+    let variance = (men.1 * men.1 + women.1 * women.1) / 2.0 + ((men.0 - women.0) / 2.0).powi(2);
+    (mean, variance.sqrt())
+}
+
+/// Hand H2h: the largest push the thumb's muscles can hold along
+/// `direction` at `point` on `body` in pose `q`, balancing `coordinates`
+/// (the muscles crossing them, those in `blocked` off), the CMC's
+/// restraint as `restraint` says; with the muscles and the LP's rows, for
+/// a capacity report.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn thumb_force(
+    arm: &Arm,
+    q: &DVector<f64>,
+    coordinates: &[usize],
+    body: &str,
+    point: &Vector3<f64>,
+    direction: &Vector3<f64>,
+    blocked: &[&str],
+    restraint: Restraint,
+) -> Result<
+    (
+        Option<Restrained>,
+        Vec<String>,
+        DMatrix<f64>,
+        DVector<f64>,
+        Vec<f64>,
+    ),
+    Box<dyn Error>,
+> {
+    let muscles = crossing(arm, coordinates, q)?;
+    let rows = DMatrix::from_fn(coordinates.len(), muscles.len(), |i, j| {
+        common::moment_arm(arm, &muscles[j], &arm.coordinates[coordinates[i]].name, q)
+            .unwrap_or(f64::NAN)
+    });
+    if rows.iter().any(|v| !v.is_finite()) {
+        return Err("a moment arm failed".into());
+    }
+    let upper = muscles
+        .iter()
+        .map(|m| {
+            if blocked.contains(&m.as_str()) {
+                Ok(0.0)
+            } else {
+                common::lp::capacity(arm, m, q)
+            }
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    // The thumb pushes along `direction`; the load pushes it back.
+    let load = generalised(arm, body, point, &(-direction), q)?;
+    let goal = DVector::from_iterator(coordinates.len(), coordinates.iter().map(|&c| -load[c]));
+    let found = restrained(arm, q, coordinates, &rows, &goal, &upper, restraint)?;
+    Ok((found, muscles, rows, goal, upper))
+}
+
+/// A push with the CMC deflected: the push, the pose and the rounds taken.
+type Deflected = (f64, DVector<f64>, usize);
+
+/// Hand H2h: [`thumb_force`] with the CMC free to deflect: solved, the CMC
+/// moved to where its laws carry the moments found ([`deflected`]), the
+/// load's point and direction taken again in the moved pose, until the CMC
+/// moves less than 0.05°. Returns the push, the pose and the rounds.
+#[allow(clippy::too_many_arguments)]
+fn thumb_force_deflected(
+    arm: &Arm,
+    start: &DVector<f64>,
+    coordinates: &[usize],
+    body: &str,
+    point: &Of<'_, Vector3<f64>>,
+    direction: &Of<'_, Vector3<f64>>,
+    blocked: &[&str],
+) -> Result<Option<Deflected>, Box<dyn Error>> {
+    let cmc: Vec<usize> = THUMB[..3]
+        .iter()
+        .map(|n| arm.coordinate(n).ok_or("no coordinate"))
+        .collect::<Result<_, _>>()?;
+    let mut q = start.clone();
+    let mut last = None;
+    for round in 1..=30 {
+        let (found, ..) = thumb_force(
+            arm,
+            &q,
+            coordinates,
+            body,
+            &point(&q)?,
+            &direction(&q)?,
+            blocked,
+            Restraint::Free,
+        )?;
+        let Some(found) = found else {
+            return Ok(None);
+        };
+        let moved = deflected(arm, &q, &found.passive)?;
+        let change = cmc
+            .iter()
+            .map(|&c| (moved[c] - q[c]).to_degrees().abs())
+            .fold(0.0, f64::max);
+        last = Some((found.load, q.clone(), round));
+        if change < 0.05 {
+            break;
+        }
+        q = moved;
+    }
+    Ok(last)
+}
+
+/// The thumb's coordinates' indices, the first `count` of [`THUMB`].
+fn thumb_coordinates(arm: &Arm, count: usize) -> Result<Vec<usize>, Box<dyn Error>> {
+    THUMB[..count]
+        .iter()
+        .map(|n| arm.coordinate(n).ok_or_else(|| "no coordinate".into()))
+        .collect()
+}
+
+/// The thumb posed: every coordinate at its reference but the elbow at
+/// 90°, the wrist at `wrist` degrees of flexion and the thumb's six at
+/// `thumb` (degrees).
+fn thumb_posed(arm: &Arm, wrist: f64, thumb: [f64; 6]) -> Result<DVector<f64>, Box<dyn Error>> {
+    let mut q = arm.reference_pose();
+    q[arm.coordinate("elbow_flexion").ok_or("no elbow")?] = 90.0_f64.to_radians();
+    q[arm.coordinate("wrist_flexion").ok_or("no wrist")?] = wrist.to_radians();
+    for (name, degrees) in THUMB.iter().zip(thumb) {
+        let c = arm.coordinate(name).ok_or("no coordinate")?;
+        let [low, high] = arm.coordinates[c].range;
+        q[c] = degrees.to_radians().clamp(low, high);
+    }
+    Ok(q)
+}
+
+/// Hand H2g, reported (R28a section 4): the thumb's strength without its
+/// IP, as `li2003thumbmotor` measured it (abstract only: 8 adults, the
+/// largest isometric force at the thumb's IP in 16 directions in the
+/// transverse plane; flexion 104.8 (14.2) N, the largest; extension,
+/// abduction and adduction 24.8, 57.2 and 46.2 per cent of it). The force
+/// is applied at the IP's centre, so only the CMC's and MCP's muscles hold
+/// it (the IP balanced with no load). The posture is the CMC's zero with
+/// the MCP and IP straight (judgement: the abstract gives none); flexion is
+/// the way the IP's centre moves as the MCP flexes, abduction the way it
+/// moves as the CMC abducts. Not a test until the full text is read; the
+/// like-for-like test of the same lab's protocol is T-P4
+/// (`the_thumbs_force_envelope_at_its_proximal_phalanx_against_li2004`).
+/// Hand H2h: also with the CMC's restraint in the posture and free to
+/// deflect ([`Restraint`]), and each coordinate's capacity against what
+/// li2003's force asks ([`capacities`]).
+#[test]
+fn the_thumbs_force_at_its_ip_compared_with_li2003() -> TestResult {
+    let arm = hand_arm()?;
+    let mut q = arm.reference_pose();
+    for name in THUMB {
+        q[arm.coordinate(name).ok_or("no coordinate")?] = 0.0;
+    }
+    let coordinates = thumb_coordinates(&arm, 6)?;
+    let skeleton = arm.model.skeleton();
+    let distal = arm.body("thumb_distal").ok_or("no body")?.link;
+    let ip_at = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+        Ok(*skeleton.kinematics(q)?.origin(distal)?)
+    };
+    // The IP centre's motion per radian of MCP flexion and of CMC abduction.
+    let directions = |q: &DVector<f64>| -> Result<(Vector3<f64>, Vector3<f64>), Box<dyn Error>> {
+        let ip = ip_at(q)?;
+        let moved = |name: &str| -> Result<Vector3<f64>, Box<dyn Error>> {
+            let mut turned = q.clone();
+            turned[arm.coordinate(name).ok_or("no coordinate")?] += 1e-6;
+            Ok((ip_at(&turned)? - ip) / 1e-6)
+        };
+        let flexion = moved("thumb_mcp_flexion")?.normalize();
+        let abduction = moved("thumb_cmc_abduction")?;
+        Ok((
+            flexion,
+            (abduction - flexion * flexion.dot(&abduction)).normalize(),
+        ))
+    };
+    let mut found = Vec::new();
+    for (label, sign, use_flexion, measured) in [
+        ("flexion", 1.0, true, 104.8),
+        ("extension", -1.0, true, 104.8 * 0.248),
+        ("abduction", 1.0, false, 104.8 * 0.572),
+        ("adduction", -1.0, false, 104.8 * 0.462),
+    ] {
+        let along = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+            let (flexion, abduction) = directions(q)?;
+            Ok(sign * if use_flexion { flexion } else { abduction })
+        };
+        let direction = along(&q)?;
+        let ip = ip_at(&q)?;
+        let solve = |coordinates: &[usize], restraint: Restraint| -> Result<f64, Box<dyn Error>> {
+            Ok(thumb_force(
+                &arm,
+                &q,
+                coordinates,
+                "thumb_proximal",
+                &ip,
+                &direction,
+                &[],
+                restraint,
+            )?
+            .0
+            .map_or(f64::NAN, |r| r.load))
+        };
+        let force = solve(&coordinates, Restraint::Off)?;
+        let posed = solve(&coordinates, Restraint::Posed)?;
+        let free = thumb_force_deflected(
+            &arm,
+            &q,
+            &coordinates,
+            "thumb_proximal",
+            &ip_at,
+            &along,
+            &[],
+        )?
+        .map_or((f64::NAN, 0), |(f, _, rounds)| (f, rounds));
+        // A diagnosis: with one coordinate held.
+        let mut held = Vec::new();
+        for (skip, name) in THUMB.iter().enumerate() {
+            let keep: Vec<usize> = coordinates
+                .iter()
+                .enumerate()
+                .filter(|&(i, _)| i != skip)
+                .map(|(_, &c)| c)
+                .collect();
+            let f = solve(&keep, Restraint::Off)?;
+            if f.is_finite() {
+                held.push(format!("{name} {f:.1}"));
+            }
+        }
+        let (_, muscles, rows, goal, upper) = thumb_force(
+            &arm,
+            &q,
+            &coordinates,
+            "thumb_proximal",
+            &ip,
+            &direction,
+            &[],
+            Restraint::Off,
+        )?;
+        found.push(format!(
+            "{label} {force:.1} N (li2003thumbmotor {measured:.1}; with the CMC's restraint in the posture {posed:.1}, free to deflect {:.1} in {} rounds; with one held: {}); at li2003's force, by coordinate: {}",
+            free.0,
+            free.1,
+            held.join(", "),
+            capacities(&arm, &coordinates, &muscles, &rows, &goal, &upper, measured)
+        ));
+    }
+    println!(
+        "the thumb's force at its IP, the CMC at zero (a report): {}",
+        found.join("\n  ")
+    );
+    Ok(())
+}
+
+/// Hand H2h, decision 1, the in-vivo check: the CMC's measured passive
+/// restraint (`kalshoven2024`, ten cadavers) against `valerio2024`'s laxity
+/// tests in living thumbs (preprint read in full, CC BY 4.0; 8 adults, 4 M
+/// and 4 F, 20–43 y): the hand on a splint in a neutral position, the
+/// subject relaxed (EMG checked), a force on the metacarpal head's dorsal,
+/// volar, radial or ulnar edge, 5.2 (1.0), 7.8 (3.3), 10.9 (1.2) and 8.0
+/// (2.3) N in flexion, abduction, adduction and extension, turning the
+/// metacarpal 0.10 (0.03), 0.20 (0.09), 0.12 (0.05) and 0.24 (0.06) rad.
+/// The model: from the CMC's zero (judgement: the neutral posture is not
+/// given in the model's frame), the mean force at the metacarpal's head (the
+/// MCP's centre) along the way the head moves as the CMC flexes or abducts
+/// (or the opposite way), held still by the CMC's three passive laws alone
+/// (no muscle); the metacarpal's whole turn against the measured angle,
+/// within 1 SD.
+#[test]
+fn the_cmc_yields_under_valerio2024s_laxity_loads_as_measured() -> TestResult {
+    let arm = hand_arm()?;
+    let q0 = thumb_posed(&arm, 0.0, [0.0; 6])?;
+    let cmc = thumb_coordinates(&arm, 3)?;
+    let laws = cmc_laws(&arm)?;
+    let skeleton = arm.model.skeleton();
+    let (metacarpal, proximal) = (
+        arm.body("thumb_metacarpal").ok_or("no body")?.link,
+        arm.body("thumb_proximal").ok_or("no body")?.link,
+    );
+    let head = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+        Ok(*skeleton.kinematics(q)?.origin(proximal)?)
+    };
+    let moved = |c: usize| -> Result<Vector3<f64>, Box<dyn Error>> {
+        let mut turned = q0.clone();
+        turned[c] += 1e-6;
+        Ok(((head(&turned)? - head(&q0)?) / 1e-6).normalize())
+    };
+    // The CMC's residual: its passive moments and the load's, per coordinate.
+    let residual =
+        |q: &DVector<f64>, force: &Vector3<f64>| -> Result<DVector<f64>, Box<dyn Error>> {
+            let load = generalised(&arm, "thumb_proximal", &head(q)?, force, q)?;
+            Ok(DVector::from_iterator(
+                cmc.len(),
+                cmc.iter().map(|&c| {
+                    let law = laws
+                        .iter()
+                        .find(|(k, _)| *k == c)
+                        .map(|(_, l)| l.moment(q[c]));
+                    law.unwrap_or(0.0) + load[c]
+                }),
+            ))
+        };
+    let mut misses = Vec::new();
+    for (label, along, sign, force, angle, sd) in [
+        ("flexion", 0, 1.0, 5.2, 0.10, 0.03),
+        ("abduction", 1, 1.0, 7.8, 0.20, 0.09),
+        ("adduction", 1, -1.0, 10.9, 0.12, 0.05),
+        ("extension", 0, -1.0, 8.0, 0.24, 0.06),
+    ] {
+        let load = moved(cmc[along])? * (sign * force);
+        // Newton's method on the three CMC coordinates.
+        let mut q = q0.clone();
+        for _ in 0..50 {
+            let r = residual(&q, &load)?;
+            if r.amax() < 1e-9 {
+                break;
+            }
+            let mut jac = DMatrix::zeros(3, 3);
+            for (k, &c) in cmc.iter().enumerate() {
+                let mut step = q.clone();
+                step[c] += 1e-6;
+                jac.set_column(k, &((residual(&step, &load)? - &r) / 1e-6));
+            }
+            let delta = jac.lu().solve(&(-r)).ok_or("singular")?;
+            let scale = (0.05 / delta.amax()).min(1.0);
+            for (k, &c) in cmc.iter().enumerate() {
+                q[c] += delta[k] * scale;
+            }
+        }
+        let kinematics = (skeleton.kinematics(&q0)?, skeleton.kinematics(&q)?);
+        let turn = nalgebra::Rotation3::from_matrix_unchecked(
+            kinematics.1.rotation(metacarpal)? * kinematics.0.rotation(metacarpal)?.transpose(),
+        )
+        .angle();
+        let by: Vec<String> = cmc
+            .iter()
+            .map(|&c| {
+                format!(
+                    "{} {:+.1}°",
+                    arm.coordinates[c].name,
+                    (q[c] - q0[c]).to_degrees()
+                )
+            })
+            .collect();
+        println!(
+            "valerio2024 {label}: {force} N at the metacarpal's head turns it {turn:.3} rad ({:+.2} SD of the living thumbs' {angle} ({sd}) rad); {}",
+            (turn - angle) / sd,
+            by.join(", ")
+        );
+        if (turn - angle).abs() > sd {
+            misses.push(format!("{label} {turn:.3} rad against {angle} ({sd})"));
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// One measured direction: its name, mean and SD (N).
+type Cell = (&'static str, f64, f64);
+
+/// valerocuevas2003's Table 3 (full; 7 adults, 5 F and 2 M, 28.6 (6.5) y;
+/// right dominant thumb): the thumb tip's largest force in five directions
+/// of the distal phalanx's frame, mean and SD (N), in two measured
+/// postures (Table 1: CMC flexion and abduction, MCP flexion and
+/// abduction, IP; clinical angles between the bones' axes).
+const VALERO_TIP: [(&str, [f64; 5], [Cell; 5]); 2] = [
+    (
+        "key",
+        [30.0, 0.0, 17.0, 0.0, 23.0],
+        [
+            ("dorsal", 11.0, 2.2),
+            ("palmar", 51.9, 20.4),
+            ("distal", 65.0, 27.9),
+            ("medial", 21.3, 7.8),
+            ("lateral", 19.5, 4.8),
+        ],
+    ),
+    (
+        "opposition",
+        [24.0, 19.0, 24.0, 6.0, 51.0],
+        [
+            ("dorsal", 11.5, 2.7),
+            ("palmar", 47.8, 27.2),
+            ("distal", 56.0, 34.1),
+            ("medial", 20.7, 6.9),
+            ("lateral", 36.6, 21.5),
+        ],
+    ),
+];
+
+/// Hand H2h, T-P3 (R41a section 2.3; the lead's decision 2): the thumb
+/// tip's largest force in five directions against `valerocuevas2003`'s
+/// Table 3 ([`VALERO_TIP`]), each within 1 SD, beside the pinch norms (it
+/// replaces none of them). It is the thumb's twin of T-F2, the same lab's
+/// protocol for the index.
+///
+/// The protocol, as the paper gives it: wrist 45° extended, ulnar
+/// deviation 0°, forearm neutral, elbow flexed in a trough, the fingers
+/// round a fixed dowel (so the index is not in the loop); a thimble with
+/// 5 mm beads gives a point contact with no tip torque, the force within
+/// about 16° of the plate's normal; best of three 10 s trials. The model:
+/// - the thumb's angles taken as the model's coordinates (judgement: the
+///   paper's are clinical, between bones' axes, with abduction shared 3:1
+///   between CMC and MCP), the CMC's axial rotation at zero (the paper's
+///   CMC has two axes), the wrist at 45° of extension;
+/// - the point load at the pulp's centre ([`pulp`]; judgement: the beads'
+///   places are not given), along each direction exactly (stricter than
+///   the paper's 16°, so the model's force is a lower bound of its
+///   protocol's): palmar the distal phalanx's volar direction, distal along
+///   it, lateral along the IP's axis away from the index, medial and dorsal
+///   the opposites;
+/// - only the thumb's six coordinates balanced, by the muscles crossing
+///   them; the CMC free to deflect under its measured restraint
+///   ([`thumb_force_deflected`]); without it, and with it fixed in the
+///   posture, printed.
+#[test]
+fn the_thumb_tips_force_in_five_directions_against_valerocuevas2003() -> TestResult {
+    let arm = hand_arm()?;
+    let thickness = arm.definition.hand.as_ref().ok_or("no hand")?.handle_pad;
+    let coordinates = thumb_coordinates(&arm, 6)?;
+    let skeleton = arm.model.skeleton();
+    let mut misses = Vec::new();
+    for (posture, angles, cells) in VALERO_TIP {
+        let q = thumb_posed(
+            &arm,
+            -45.0,
+            [angles[0], angles[1], 0.0, angles[2], angles[3], angles[4]],
+        )?;
+        let point = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+            Ok(pulp(&arm, "thumb_distal", "thumb_tip", q, thickness)?.0)
+        };
+        for (label, mean, sd) in cells {
+            let direction = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+                let kinematics = skeleton.kinematics(q)?;
+                let body = arm.body("thumb_distal").ok_or("no body")?;
+                let joint = *kinematics.origin(body.link)?;
+                let mark = arm
+                    .definition
+                    .landmarks
+                    .iter()
+                    .find(|m| m.name == "thumb_tip")
+                    .ok_or("no tip")?;
+                let tip = arm.carried(body, &Vector3::from(mark.at), &kinematics)?;
+                let along = (tip - joint).normalize();
+                let (_, volar) = pad(&arm, "thumb_distal", "thumb_tip", q, thickness)?;
+                let mut lateral = along.cross(&volar).normalize();
+                let index =
+                    *kinematics.origin(arm.body("index_proximal").ok_or("no body")?.link)?;
+                if lateral.dot(&(joint - index)) < 0.0 {
+                    lateral = -lateral;
+                }
+                Ok(match label {
+                    "palmar" => volar,
+                    "dorsal" => -volar,
+                    "distal" => along,
+                    "lateral" => lateral,
+                    _ => -lateral,
+                })
+            };
+            let at = point(&q)?;
+            let toward = direction(&q)?;
+            let fixed = |restraint: Restraint| -> Result<f64, Box<dyn Error>> {
+                Ok(thumb_force(
+                    &arm,
+                    &q,
+                    &coordinates,
+                    "thumb_distal",
+                    &at,
+                    &toward,
+                    &[],
+                    restraint,
+                )?
+                .0
+                .map_or(0.0, |r| r.load))
+            };
+            let (off, posed) = (fixed(Restraint::Off)?, fixed(Restraint::Posed)?);
+            let free = thumb_force_deflected(
+                &arm,
+                &q,
+                &coordinates,
+                "thumb_distal",
+                &point,
+                &direction,
+                &[],
+            )?
+            .map_or((0.0, 0), |(f, _, rounds)| (f, rounds));
+            let (_, muscles, rows, goal, upper) = thumb_force(
+                &arm,
+                &q,
+                &coordinates,
+                "thumb_distal",
+                &at,
+                &toward,
+                &[],
+                Restraint::Off,
+            )?;
+            println!(
+                "T-P3 {posture} {label}: {:.1} N with the CMC free to deflect ({} rounds), {:+.2} SD of valerocuevas2003's {mean} ({sd}) N; without the CMC's restraint {off:.1} N, with it in the posture {posed:.1} N; at the measured force, by coordinate: {}",
+                free.0,
+                free.1,
+                (free.0 - mean) / sd,
+                capacities(&arm, &coordinates, &muscles, &rows, &goal, &upper, mean)
+            );
+            if (free.0 - mean).abs() > sd {
+                misses.push(format!(
+                    "{posture} {label} {:.1} N against {mean} ({sd})",
+                    free.0
+                ));
+            }
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// The force envelope at the thumb's proximal phalanx in `li2004block`'s
+/// protocol, its area (N²) and the largest force each way (flexion,
+/// abduction, extension, adduction; N), with the muscles in `blocked` off
+/// and the CMC free to deflect ([`thumb_force_deflected`]). The protocol
+/// (full, CC BY; 6 men, 26.9 (5.1) y): wrist 20° extended and 0° ulnar
+/// deviation, forearm mid-prone, elbow 90°; the IP braced straight (its
+/// balance dropped); a ring at the middle of the proximal phalanx, the MCP
+/// flexed about 15°; 15 maximal efforts round the plane square to the
+/// thumb, flexion–extension parallel to the palm and abduction–adduction
+/// square to it. The model: the CMC at its zero and the MCP's abduction
+/// at zero (judgement: the paper gives neither); the ring at the midpoint
+/// of the MCP's and IP's centres; flexion the way that point moves as the
+/// MCP flexes, abduction the way it moves as the CMC abducts, both square
+/// to the phalanx; the envelope from 72 directions 5° apart.
+fn li2004_envelope(arm: &Arm, blocked: &[&str]) -> Result<(f64, [f64; 4]), Box<dyn Error>> {
+    let q = thumb_posed(arm, -20.0, [0.0, 0.0, 0.0, 15.0, 0.0, 0.0])?;
+    let coordinates = thumb_coordinates(arm, 5)?;
+    let skeleton = arm.model.skeleton();
+    let (proximal, distal) = (
+        arm.body("thumb_proximal").ok_or("no body")?.link,
+        arm.body("thumb_distal").ok_or("no body")?.link,
+    );
+    let ring = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+        let kinematics = skeleton.kinematics(q)?;
+        Ok((*kinematics.origin(proximal)? + *kinematics.origin(distal)?) / 2.0)
+    };
+    let frame = |q: &DVector<f64>| -> Result<(Vector3<f64>, Vector3<f64>), Box<dyn Error>> {
+        let kinematics = skeleton.kinematics(q)?;
+        let along = (*kinematics.origin(distal)? - *kinematics.origin(proximal)?).normalize();
+        let at = ring(q)?;
+        let moved = |name: &str| -> Result<Vector3<f64>, Box<dyn Error>> {
+            let mut turned = q.clone();
+            turned[arm.coordinate(name).ok_or("no coordinate")?] += 1e-6;
+            let v = (ring(&turned)? - at) / 1e-6;
+            Ok((v - along * along.dot(&v)).normalize())
+        };
+        let flexion = moved("thumb_mcp_flexion")?;
+        let abduction = moved("thumb_cmc_abduction")?;
+        Ok((
+            flexion,
+            (abduction - flexion * flexion.dot(&abduction)).normalize(),
+        ))
+    };
+    let steps = 72;
+    let mut radii = Vec::with_capacity(steps);
+    for k in 0..steps {
+        let angle = std::f64::consts::TAU * k as f64 / steps as f64;
+        let direction = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+            let (flexion, abduction) = frame(q)?;
+            Ok(flexion * angle.cos() + abduction * angle.sin())
+        };
+        let found = thumb_force_deflected(
+            arm,
+            &q,
+            &coordinates,
+            "thumb_proximal",
+            &ring,
+            &direction,
+            blocked,
+        )?;
+        radii.push(found.map_or(0.0, |(f, _, _)| f));
+    }
+    let wedge = (std::f64::consts::TAU / steps as f64).sin() / 2.0;
+    let area: f64 = (0..steps)
+        .map(|k| radii[k] * radii[(k + 1) % steps] * wedge)
+        .sum();
+    Ok((
+        area,
+        [
+            radii[0],
+            radii[steps / 4],
+            radii[steps / 2],
+            radii[3 * steps / 4],
+        ],
+    ))
+}
+
+/// Hand H2h, T-P4 (R41a section 2.3): the thumb's force envelope at its
+/// proximal phalanx with the IP braced, `li2004block`'s protocol
+/// ([`li2004_envelope`]), against its area before the block, 20,628
+/// (7,747) N² (6 men), within 1 SD. It replaces the posture of the
+/// thumb-force-at-the-IP report, a judgement, by a measured protocol.
+#[test]
+fn the_thumbs_force_envelope_at_its_proximal_phalanx_against_li2004() -> TestResult {
+    let arm = hand_arm()?;
+    let (area, quadrants) = li2004_envelope(&arm, &[])?;
+    println!(
+        "T-P4: the envelope's area {area:.0} N² ({:+.2} SD of li2004block's 20,628 (7,747) N²); flexion {:.1}, abduction {:.1}, extension {:.1}, adduction {:.1} N",
+        (area - 20_628.0) / 7_747.0,
+        quadrants[0],
+        quadrants[1],
+        quadrants[2],
+        quadrants[3]
+    );
+    assert!(
+        ((area - 20_628.0) / 7_747.0).abs() <= 1.0,
+        "the envelope's area {area:.0} N²"
+    );
+    Ok(())
+}
+
+/// Hand H2h, T-P5 (R41a section 2.3): `li2004block`'s lower median nerve
+/// block (at the carpal tunnel: abductor pollicis brevis, opponens
+/// pollicis and the superficial head of flexor pollicis brevis) in the
+/// T-P4 protocol. After it the envelope's area was 10,700 (4,474) N², 51.9
+/// per cent of before, the force 27.9 per cent less on average (33.5
+/// flexion, 41.2 abduction, 17.3 adduction, 21.2 extension). The model
+/// with those three off: the area within 1 SD of 10,700 (4,474) N²; the
+/// share kept and each direction's fall printed against the paper's.
+#[test]
+fn the_median_block_takes_its_measured_share_of_the_thumbs_force() -> TestResult {
+    let arm = hand_arm()?;
+    let (before, intact) = li2004_envelope(&arm, &[])?;
+    let (after, blocked) = li2004_envelope(
+        &arm,
+        &[
+            "abductor_pollicis_brevis",
+            "opponens_pollicis",
+            "flexor_pollicis_brevis_superficial",
+        ],
+    )?;
+    let fall = |k: usize| {
+        if intact[k] > 0.0 {
+            100.0 * (1.0 - blocked[k] / intact[k])
+        } else {
+            f64::NAN
+        }
+    };
+    println!(
+        "T-P5: after the median block the envelope's area {after:.0} N² ({:+.2} SD of li2004block's 10,700 (4,474) N²), {:.1} per cent of before (li2004block 51.9); the force falls {:.1} (flexion; li2004block 33.5), {:.1} (abduction; 41.2), {:.1} (extension; 21.2), {:.1} per cent (adduction; 17.3)",
+        (after - 10_700.0) / 4_474.0,
+        if before > 0.0 { 100.0 * after / before } else { f64::NAN },
+        fall(0),
+        fall(1),
+        fall(2),
+        fall(3)
+    );
+    assert!(
+        ((after - 10_700.0) / 4_474.0).abs() <= 1.0,
+        "the blocked envelope's area {after:.0} N²"
+    );
+    Ok(())
+}
+
+/// A pinch's contact in a pose: the thumb's pad point, the index's body,
+/// the point on it and the push into the index.
+type Contact = (Vector3<f64>, &'static str, Vector3<f64>, Vector3<f64>);
+
+/// A pinch whose contact and target follow the pose.
+type Of<'a, T> = dyn Fn(&DVector<f64>) -> Result<T, Box<dyn Error>> + 'a;
+
+/// Hand H2h, decision 1: the pinch with the CMC's passive restraint free
+/// ([`Restraint::Free`]): the largest pinch in the pose, the CMC moved to
+/// where its laws carry the passive moments found ([`deflected`]), the
+/// thumb's MCP and IP and the index's four coordinates moved by least
+/// change until the pads meet again ([`pads_to`]), and again, until the
+/// CMC moves less than 0.05°. Returns the pinch, the pose, the muscles'
+/// forces, the CMC's passive moments and the rounds taken.
+#[allow(clippy::type_complexity)]
+fn deflected_pinch(
+    arm: &Arm,
+    start: &DVector<f64>,
+    contact: &Of<'_, Contact>,
+    on: &Of<'_, Target>,
+    thickness: f64,
+) -> Result<
+    (
+        f64,
+        DVector<f64>,
+        Vec<(String, f64)>,
+        Vec<(usize, f64)>,
+        usize,
+    ),
+    Box<dyn Error>,
+> {
+    let index = |n: &str| arm.coordinate(n).ok_or("no coordinate");
+    let moving: Vec<usize> = [
+        "thumb_mcp_flexion",
+        "thumb_mcp_abduction",
+        "thumb_ip_flexion",
+    ]
+    .into_iter()
+    .chain(INDEX)
+    .map(index)
+    .collect::<Result<_, _>>()?;
+    let cmc: Vec<usize> = THUMB[..3]
+        .iter()
+        .map(|n| index(n))
+        .collect::<Result<_, _>>()?;
+    let mut q = start.clone();
+    let mut last = None;
+    for round in 1..=30 {
+        let (thumb_pad, body, on_index, into) = contact(&q)?;
+        let (force, pattern, passive) = largest_pinch(
+            arm,
+            &q,
+            &thumb_pad,
+            body,
+            &on_index,
+            &into,
+            &[],
+            Restraint::Free,
+        )?;
+        let moved = deflected(arm, &q, &passive)?;
+        let change = cmc
+            .iter()
+            .map(|&c| (moved[c] - q[c]).to_degrees().abs())
+            .fold(0.0, f64::max);
+        last = Some((force, q.clone(), pattern, passive, round));
+        if change < 0.05 {
+            break;
+        }
+        q = pads_to(arm, &moved, &moving, on, thickness)?;
+    }
+    last.ok_or_else(|| "no round".into())
+}
+
+/// nataraj2015's pad-to-pad pinch (13 men, motion capture; mean joint
+/// angles from its own anatomical neutral, as hand H2c read them): the
+/// index's MCP flexion, MCP deviation, PIP and DIP, degrees.
+const NATARAJ_INDEX: [f64; 4] = [38.0, -20.0, 25.0, 15.0];
+
+/// nataraj2015's thumb in the same pinch: MCP flexion, MCP abduction and
+/// IP, degrees.
+const NATARAJ_THUMB: [f64; 3] = [-6.3, -0.4, -3.4];
+
+/// T-P1 and T-P2 (R22c; massywestropp2023, full, 520 adults; 18–25 y: tip
+/// pinch men 6.8 (2.1), women 4.8 (1.7) kg; palmar pinch men 8.5 (2.3),
+/// women 6.5 (1.8) kg; key pinch men 9.8 (2.2), women 7.1 (1.6) kg), each
+/// within 1 SD of the two sexes' pooled norm (the default is the mean of the
+/// measured distribution; the sexes are kept for personalisation). The
+/// pinch gauge's paper gives no digit posture, so the postures are measured
+/// ones from other studies (hand H2c), the thumb's CMC starting at
+/// cooney1981's (hand H2e; [`COONEY_TIP`]), and the thumb and index meeting
+/// by least change from them ([`posed_pinch`]):
+/// - tip pinch (hand H2h, the lead's decision 3: one study's posture for
+///   both digits): the index and the thumb's MCP and IP at nataraj2015's
+///   pad-to-pad pinch ([`NATARAJ_INDEX`], [`NATARAJ_THUMB`]; 13 men).
+///   Its CMC angles (52 (7), 15 (8), 102 (13)°, Euler angles from its own
+///   neutral, the segments' frames aligned) are not in the model's frame,
+///   so the CMC still starts at cooney1981's tip pinch. Before: the index at
+///   chao1989's tip pinch and the thumb at valerocuevas2003's opposition,
+///   three studies of different people. BHaM's single-study tip pinch is
+///   not downloaded (the owner's call);
+/// - palmar (pad to pad) pinch: the index at chao1989's pulp pinch (48°,
+///   50°, 0°), the thumb at nataraj2015's pad-to-pad pinch;
+/// - key pinch: the index at chao1989's key pinch (20°, 35°, 20°), the
+///   thumb at valerocuevas2003's key pinch (MCP 17°, abduction 0°, IP 23°),
+///   its pad on the radial side of the index's middle phalanx, 8 mm out
+///   from the bone's line (judgement), as that paper defines the key pinch.
+///
+/// Hand H2g: the contact is like for like with a gauge's flat jaws. Each
+/// pulp is a ball ([`pulp`]); the force runs along the line through the
+/// balls' centres (tip and palmar) or square to the index's side (key), and
+/// the posture must put the contact on the thumb pulp's volar half.
+///
+/// Hand H2h: the CMC's measured passive restraint is in the LP
+/// ([`Restraint`]). The test is on the model with it free to deflect
+/// ([`deflected_pinch`]); the pinch without it (the LP of hand H2g) and with
+/// it fixed at its moment in the posture are printed, with the deflection
+/// against `kalshoven2024`'s ranges at 1 N·m and cooney1981's spread of
+/// postures (13, 10, 9°), and each thumb coordinate's capacity against what
+/// the norm's force asks ([`capacities`]).
+#[test]
+fn pinch_between_the_thumb_and_the_index_against_the_norms() -> TestResult {
+    let arm = hand_arm()?;
+    let thickness = arm.definition.hand.as_ref().ok_or("no hand")?.handle_pad;
+    let kg = 9.80665;
+    let report_pose = |q: &DVector<f64>, moved: &[(String, f64)]| -> String {
+        moved
+            .iter()
+            .map(|(n, by)| {
+                let c = arm.coordinate(n).unwrap_or(0);
+                format!("{n} {:.1}° (moved {by:+.1}°)", q[c].to_degrees())
+            })
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let pattern_of = |pattern: &[(String, f64)]| -> String {
+        pattern
+            .iter()
+            .filter(|(_, f)| *f > 0.5)
+            .map(|(m, f)| format!("{m} {f:.0} N"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let cmc: Vec<usize> = THUMB[..3]
+        .iter()
+        .map(|n| arm.coordinate(n).ok_or("no coordinate"))
+        .collect::<Result<_, _>>()?;
+    // Tip and palmar pinch: the thumb's pulp on the index's.
+    let pulp_on =
+        |q: &DVector<f64>| -> Result<Target, Box<dyn Error>> { pulp_to_pulp(&arm, q, thickness) };
+    let pulp_contact = |q: &DVector<f64>| -> Result<Contact, Box<dyn Error>> {
+        let centre = pulp(&arm, "index_distal", "index_tip", q, thickness)?.0;
+        let normal = pulp_on(q)?.1;
+        let at = centre + normal * thickness;
+        Ok((at, "index_distal", at, -normal))
+    };
+    // Key pinch: the thumb's pad on the radial side of the index's middle
+    // phalanx.
+    let side_of = |q: &DVector<f64>| -> Result<(Vector3<f64>, Vector3<f64>), Box<dyn Error>> {
+        let kinematics = arm.model.skeleton().kinematics(q)?;
+        let middle = arm.body("index_middle").ok_or("no body")?;
+        let distal = arm.body("index_distal").ok_or("no body")?;
+        let (pip, dip) = (
+            *kinematics.origin(middle.link)?,
+            *kinematics.origin(distal.link)?,
+        );
+        // Radial: from the middle finger's knuckle towards the index's.
+        let towards = *kinematics.origin(arm.body("index_proximal").ok_or("no body")?.link)?
+            - *kinematics.origin(arm.body("middle_proximal").ok_or("no body")?.link)?;
+        let along = (dip - pip).normalize();
+        let radial = (towards - along * along.dot(&towards)).normalize();
+        Ok(((pip + dip) / 2.0 + radial * 0.008, radial))
+    };
+    // Hand H2g: the thumb's pulp ball touches the index's side at the point
+    // its pad met before, so its centre lies a pad's thickness further out.
+    let key_on = |q: &DVector<f64>| -> Result<Target, Box<dyn Error>> {
+        let (side, radial) = side_of(q)?;
+        Ok((side + radial * 2.0 * thickness, radial))
+    };
+    let key_contact = |q: &DVector<f64>| -> Result<Contact, Box<dyn Error>> {
+        let (side, radial) = side_of(q)?;
+        Ok((side + radial * thickness, "index_middle", side, -radial))
+    };
+    let mut misses = Vec::new();
+    #[allow(clippy::type_complexity)]
+    let pinches: [(
+        &str,
+        [f64; 4],
+        [f64; 3],
+        [f64; 3],
+        (f64, f64),
+        (f64, f64),
+        &Of<'_, Target>,
+        &Of<'_, Contact>,
+    ); 3] = [
+        (
+            "tip",
+            NATARAJ_INDEX,
+            COONEY_TIP,
+            NATARAJ_THUMB,
+            (6.8, 2.1),
+            (4.8, 1.7),
+            &pulp_on,
+            &pulp_contact,
+        ),
+        (
+            "palmar",
+            [48.0, 0.0, 50.0, 0.0],
+            COONEY_TIP,
+            NATARAJ_THUMB,
+            (8.5, 2.3),
+            (6.5, 1.8),
+            &pulp_on,
+            &pulp_contact,
+        ),
+        (
+            "key",
+            [20.0, 0.0, 35.0, 20.0],
+            COONEY_LATERAL,
+            [17.0, 0.0, 23.0],
+            (9.8, 2.2),
+            (7.1, 1.6),
+            &key_on,
+            &key_contact,
+        ),
+    ];
+    let laws = cmc_laws(&arm)?;
+    for (name, index, cmc_start, thumb, men, women, on, contact) in pinches {
+        println!("{name} pinch:");
+        let (q, moved) = posed_pinch(&arm, index, cmc_start, thumb, thickness, on)?;
+        let apart = pad_gap(&arm, &q, on, thickness)?.norm();
+        let thumb_side = facing_miss(&arm, &q, on, thickness)?;
+        let index_side = if name == "key" {
+            0.0
+        } else {
+            let centre = pulp(&arm, "index_distal", "index_tip", &q, thickness)?;
+            centre.1.angle(&on(&q)?.1).to_degrees()
+        };
+        println!(
+            "{name} pinch posture: {}; pulps {:.2} mm from touching, the contact {thumb_side:.0}° from the thumb pulp's volar pole and {index_side:.0}° from the index's",
+            report_pose(&q, &moved),
+            apart * 1e3
+        );
+        if apart > 1e-3 || thumb_side > 90.0 || index_side > 90.0 {
+            misses.push(format!(
+                "the {name} pinch's pulps stay {:.1} mm apart, the contact {thumb_side:.0}° and {index_side:.0}° from their volar poles",
+                apart * 1e3
+            ));
+        }
+        let (thumb_pad, body, on_index, into) = contact(&q)?;
+        let (mean, sd) = pooled(men, women);
+        // Hand H2d: in the nearest posture a tendon may lie inside a pulley
+        // (the posture is at the ends of the CMC's ranges); that is reported
+        // as a miss, not an error.
+        let off = match largest_pinch(
+            &arm,
+            &q,
+            &thumb_pad,
+            body,
+            &on_index,
+            &into,
+            &[],
+            Restraint::Off,
+        ) {
+            Ok(found) => found,
+            Err(error) => {
+                println!("{name} pinch: no force computed in that posture ({error})");
+                misses.push(format!("the {name} pinch cannot be computed ({error})"));
+                continue;
+            }
+        };
+        let posed = largest_pinch(
+            &arm,
+            &q,
+            &thumb_pad,
+            body,
+            &on_index,
+            &into,
+            &[],
+            Restraint::Posed,
+        )
+        .map(|found| found.0)
+        .unwrap_or(f64::NAN);
+        println!(
+            "{name} pinch without the CMC's restraint (hand H2g's LP) {:.1} N = {:.2} kg; with its moment in the posture {:.1} N = {:.2} kg; {}",
+            off.0,
+            off.0 / kg,
+            posed,
+            posed / kg,
+            pattern_of(&off.1)
+        );
+        // Hand H2g, a diagnosis: the muscles at their ceiling, and the
+        // pinch's own moment per newton at each thumb coordinate.
+        println!("{name} pinch limits: {}", limits(&arm, &q, &off.1)?);
+        let on_thumb = generalised(&arm, "thumb_distal", &thumb_pad, &(-into), &q)?;
+        println!(
+            "{name} pinch's moment on the thumb per newton (mm, + the coordinate's way): {}",
+            THUMB
+                .iter()
+                .map(|n| arm
+                    .coordinate(n)
+                    .map(|c| format!("{n} {:+.1}", on_thumb[c] * 1e3))
+                    .unwrap_or_default())
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+        // Hand H2h, decision 2: each thumb coordinate's capacity against
+        // what the norm's force asks.
+        println!(
+            "{name} pinch at the norm's {:.1} N, by coordinate: {}",
+            mean * kg,
+            pinch_capacities(&arm, &q, &thumb_pad, body, &on_index, &into, mean * kg)?
+        );
+        // A diagnosis: the pinch with one coordinate at a time held (not
+        // balanced by the muscles), to show which binds; hand H2f: with the
+        // CMC's axial rotation held, which binds next.
+        let mut binding = Vec::new();
+        let mut next = Vec::new();
+        for held_one in PINCH_COORDINATES {
+            if let Ok((held, _, _)) = largest_pinch(
+                &arm,
+                &q,
+                &thumb_pad,
+                body,
+                &on_index,
+                &into,
+                &[held_one],
+                Restraint::Off,
+            ) {
+                binding.push(format!("{held_one} {held:.1}"));
+            }
+            if held_one != "thumb_cmc_rotation" {
+                if let Ok((held, _, _)) = largest_pinch(
+                    &arm,
+                    &q,
+                    &thumb_pad,
+                    body,
+                    &on_index,
+                    &into,
+                    &["thumb_cmc_rotation", held_one],
+                    Restraint::Off,
+                ) {
+                    next.push(format!("{held_one} {held:.1}"));
+                }
+            }
+        }
+        println!(
+            "{name} pinch with one coordinate held (a diagnosis), N: {}",
+            binding.join(", ")
+        );
+        println!(
+            "{name} pinch with the CMC rotation and one more held (a diagnosis), N: {}",
+            next.join(", ")
+        );
+        // Hand H2h, decision 1: the CMC free to deflect under the pinch.
+        let (force, at, pattern, passive, rounds) =
+            match deflected_pinch(&arm, &q, contact, on, thickness) {
+                Ok(found) => found,
+                Err(error) => {
+                    misses.push(format!(
+                        "the {name} pinch with the CMC free cannot be computed ({error})"
+                    ));
+                    continue;
+                }
+            };
+        let deflection: Vec<String> = cmc
+            .iter()
+            .zip(["flexion", "abduction", "rotation"])
+            .zip([13.0, 10.0, 9.0])
+            .map(|((&c, label), spread)| {
+                let moment = passive.iter().find(|(k, _)| *k == c).map_or(0.0, |(_, m)| *m);
+                let [low, high] = arm.coordinates[c].range;
+                let rest = laws
+                    .iter()
+                    .find(|(k, _)| *k == c)
+                    .map_or(0.0, |(_, law)| law_inverse(law, 0.0));
+                format!(
+                    "{label} {:+.1}° from the posture ({:+.2} of cooney1981's {spread}° SD), {:+.1}° from the joint's rest (kalshoven2024's range at 1 N·m {:.1} to {:.1}°), carrying {moment:+.3} N·m",
+                    (at[c] - q[c]).to_degrees(),
+                    (at[c] - q[c]).to_degrees() / spread,
+                    (at[c] - rest).to_degrees(),
+                    low.to_degrees(),
+                    high.to_degrees()
+                )
+            })
+            .collect();
+        let met = pad_gap(&arm, &at, on, thickness)?.norm();
+        let facing = facing_miss(&arm, &at, on, thickness)?;
+        println!(
+            "{name} pinch with the CMC free to deflect ({rounds} rounds): {force:.1} N = {:.2} kg ({:+.2} SD of the pooled {mean:.2} ({sd:.2}) kg; massywestropp2023, 18-25 y: men {} ({}), women {} ({}) kg); the CMC deflects {}; the pulps {:.2} mm from touching, the contact {facing:.0}° from the thumb pulp's volar pole; {}",
+            force / kg,
+            (force / kg - mean) / sd,
+            men.0,
+            men.1,
+            women.0,
+            women.1,
+            deflection.join("; "),
+            met * 1e3,
+            pattern_of(&pattern)
+        );
+        if met > 1e-3 || facing > 90.0 {
+            misses.push(format!(
+                "with the CMC deflected the {name} pinch's pulps stay {:.1} mm apart, the contact {facing:.0}° from the thumb pulp's volar pole",
+                met * 1e3
+            ));
+        }
+        if (force / kg - mean).abs() > sd {
+            misses.push(format!(
+                "{name} pinch {:.2} kg against {mean:.2} ({sd:.2})",
+                force / kg
+            ));
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// The grip law with the contacts on the phalanges (hand H2b): each contact
+/// takes an equal share of the whole hand's measured stiffness (27 N/mm,
+/// dong2013), so that together they keep it; the margin is the friction μ
+/// 0.45 at every contact and the palm's reaction over the load; and the
+/// contacts' pull is the derivative of their energy (a conservative
+/// element). The squeeze the law asks for the curl's 8.5 kg held still in
+/// its worst orientation (S 1.67) is within the grip the fingers can hold.
+#[test]
+fn the_grip_law_shares_its_squeeze_among_the_phalanx_contacts() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let q = at_wrist(&arm, &base, 0.0)?;
+    let contacts = HandleContacts::new(&arm, &handle, &q, REACH)?;
+    let count = contacts.bodies().len();
+    println!(
+        "{count} contacts ({}), {:.2} N/mm each",
+        contacts.bodies().join(", "),
+        contacts.stiffness_each() * 1e-3
+    );
+    assert!((contacts.stiffness_each() * count as f64 - handle.stiffness).abs() < 1e-6);
+    // Pressed in: every finger joint 2° further closed.
+    let mut pressed = q.clone();
+    for finger in FINGERS {
+        for joint in ["mcp_flexion", "pip_flexion", "dip_flexion"] {
+            pressed[arm.coordinate(&format!("{finger}_{joint}")).ok_or("no")?] +=
+                2.0_f64.to_radians();
+        }
+    }
+    let skeleton = arm.model.skeleton();
+    let energy_at = |q: &DVector<f64>| -> Result<f64, Box<dyn Error>> {
+        let kinematics = skeleton.kinematics(q)?;
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        let mut forces = vec![nalgebra::Vector6::zeros(); skeleton.link_count()];
+        Ok(contacts.apply(&state, &mut forces)?.energy)
+    };
+    let kinematics = skeleton.kinematics(&pressed)?;
+    let state = SkeletonState {
+        skeleton,
+        q: &pressed,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    let normals = contacts.normal_forces(&state)?;
+    let elements: Vec<std::sync::Arc<dyn ForceElement>> =
+        vec![std::sync::Arc::new(contacts.clone())];
+    let (on_links, _) = element_forces(&elements, &state)?;
+    let generalized = skeleton.generalized_force(&pressed, &on_links)?;
+    let c = arm.coordinate("index_mcp_flexion").ok_or("no")?;
+    let h = 1e-7;
+    let (mut up, mut down) = (pressed.clone(), pressed.clone());
+    up[c] += h;
+    down[c] -= h;
+    let slope = (energy_at(&up)? - energy_at(&down)?) / (2.0 * h);
+    println!(
+        "pressed 2°: normal forces {} N; at the index MCP {:.4} N m against the energy's slope {:.4}",
+        normals.iter().map(|f| format!("{f:.1}")).collect::<Vec<_>>().join(", "),
+        generalized[c],
+        -slope
+    );
+    assert!(normals.iter().sum::<f64>() > 0.0);
+    assert!((generalized[c] + slope).abs() < 1e-4 * slope.abs().max(1e-3));
+    // The law's squeeze for 8.5 kg, still, in the worst orientation: the
+    // load across the squeeze, S W / (2 μ) (the load along it needs less).
+    let weight = 8.5 * 9.80665;
+    let needed = 1.67 * contacts.needed_squeeze(weight, 0.0);
+    let margin = contacts.contact_margin(&[needed], weight, 0.0);
+    let (grip, _, _) = largest_grip(&arm, &handle, &q, &[], true, true)?;
+    println!(
+        "8.5 kg: the law asks {needed:.0} N of the fingers' contacts (margin {margin:.2}); they can hold {grip:.0} N with the wrist straight"
+    );
+    assert!((margin - 1.67).abs() < 1e-9);
+    assert!(grip > needed, "the fingers cannot hold the curl's squeeze");
+    Ok(())
+}
+
+/// Hand H2e: the contacts' friction (`HandleContacts::with_friction`). With
+/// the pads stuck in a pressed pose, the friction adds nothing there; moved
+/// sideways (the index's knuckle deviated 1°), the stuck pads pull the
+/// finger back, and the restoring moment is at most what μ 0.45 times the
+/// pads' normal forces can give on their levers.
+#[test]
+fn the_stuck_pads_resist_sliding_within_their_friction() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let q = at_wrist(&arm, &base, 0.0)?;
+    let plain = HandleContacts::new(&arm, &handle, &q, REACH)?;
+    let mut pressed = q.clone();
+    for joint in ["mcp_flexion", "pip_flexion", "dip_flexion"] {
+        pressed[arm.coordinate(&format!("index_{joint}")).ok_or("no")?] += 2.0_f64.to_radians();
+    }
+    let stuck = plain.clone().with_friction(&arm, &pressed)?;
+    assert!(stuck.has_friction() && !plain.has_friction());
+    let skeleton = arm.model.skeleton();
+    let deviation = arm.coordinate("index_mcp_deviation").ok_or("no")?;
+    let moment = |contacts: &HandleContacts, q: &DVector<f64>| -> Result<f64, Box<dyn Error>> {
+        let kinematics = skeleton.kinematics(q)?;
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        let elements: Vec<std::sync::Arc<dyn ForceElement>> =
+            vec![std::sync::Arc::new(contacts.clone())];
+        let (on_links, _) = element_forces(&elements, &state)?;
+        Ok(skeleton.generalized_force(q, &on_links)?[deviation])
+    };
+    let at_rest = (moment(&stuck, &pressed)?, moment(&plain, &pressed)?);
+    let mut moved = pressed.clone();
+    moved[deviation] += 1.0_f64.to_radians();
+    let after = (moment(&stuck, &moved)?, moment(&plain, &moved)?);
+    let kinematics = skeleton.kinematics(&moved)?;
+    let state = SkeletonState {
+        skeleton,
+        q: &moved,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    let normal: f64 = plain.normal_forces(&state)?.iter().sum();
+    println!(
+        "index deviation moment, stuck pads against normal only: {:.4} / {:.4} N m in the stuck pose, {:.4} / {:.4} N m deviated 1° (the index's pads press {normal:.1} N)",
+        at_rest.0, at_rest.1, after.0, after.1
+    );
+    assert!(
+        (at_rest.0 - at_rest.1).abs() < 1e-9,
+        "friction in the pose the pads stuck in"
+    );
+    let friction_part = after.0 - after.1;
+    assert!(
+        friction_part < 0.0,
+        "the stuck pads do not pull the finger back"
+    );
+    // Each pad lies within the finger's length (0.1 m) of the knuckle.
+    assert!(friction_part.abs() <= 0.45 * normal * 0.1 + 1e-9);
+    Ok(())
+}
+
+/// Hand H2f: the grip law's steering presses each finger with its measured
+/// share of the squeeze (`kong2005grip`, 24 adults, maximal grip on 45 and
+/// 50 mm cylinders, interpolated to the 48 mm handle; the lead's decision),
+/// not every contact equally far: closed on the handle for the 8.5 kg
+/// curl's 155 N, each finger's summed normal force is its share within half
+/// a percentage point and the contacts push 155 N within 2 per cent (the
+/// steering is exact at squeezes 10 N apart and interpolated between).
+/// Reported: how each finger's force falls on its phalanges, against the
+/// same table's phalanges pooled over the fingers (48 mm, derived: distal
+/// 55, middle 25, proximal 20 per cent of the phalanges').
+#[test]
+fn the_steering_presses_each_finger_in_its_measured_share() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let q = at_wrist(&arm, &base, 0.0)?;
+    let contacts = HandleContacts::new(&arm, &handle, &q, REACH)?;
+    let shares = contact_shares(&arm, &contacts)?;
+    assert!((shares.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+    let grip = FingerGrip::new(&arm, &contacts, &q)?;
+    let squeeze = 155.0;
+    let closed = grip.closed(&q, squeeze);
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(&closed)?;
+    let state = SkeletonState {
+        skeleton,
+        q: &closed,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    let normals = contacts.normal_forces(&state)?;
+    let total: f64 = normals.iter().sum();
+    println!("closed for {squeeze:.0} N: the contacts push {total:.1} N");
+    let mut misses = Vec::new();
+    for finger in FINGERS {
+        let (mut wanted, mut held) = (0.0, 0.0);
+        let mut by_phalanx = Vec::new();
+        for ((body, share), normal) in contacts.bodies().iter().zip(&shares).zip(&normals) {
+            if body.starts_with(finger) {
+                wanted += share;
+                held += normal / total;
+                by_phalanx.push(format!("{body} {normal:.1} N"));
+            }
+        }
+        println!(
+            "{finger}: {:.1} per cent of the squeeze (measured share {:.1}); {}",
+            held * 100.0,
+            wanted * 100.0,
+            by_phalanx.join(", ")
+        );
+        if (held - wanted).abs() > 0.005 {
+            misses.push(format!(
+                "{finger} pushes {:.1} per cent against {:.1}",
+                held * 100.0,
+                wanted * 100.0
+            ));
+        }
+    }
+    assert!(
+        (total - squeeze).abs() < 0.02 * squeeze,
+        "{total:.1} N squeezed"
+    );
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}

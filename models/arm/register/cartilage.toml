@@ -1,0 +1,269 @@
+# Parameter register: models/arm/cartilage-spec.toml (the elbow's cartilage as solid layers).
+# Schema: README.md beside this file.
+
+[[parameter]]
+key = "cartilage-spec.toml:mesh.element_length_mm"
+value = 1.25
+unit = "mm"
+quantity = "Brick size across a cartilage layer's face"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "cartilage-spec.toml:mesh.through"
+value = 2
+unit = "1"
+quantity = "Bricks through a cartilage layer"
+derivation = "numerical"
+how = "Two kept after the convergence test of layer_contact.rs, against R8's three, for cost."
+why = "Mesh setting; the force at a given approach with two is within the stated fraction of that with four."
+evidence = "not applicable"
+
+[[parameter]]
+key = "cartilage-spec.toml:material.youngs_modulus_mpa"
+value = 6.0
+unit = "MPa"
+quantity = "Young's modulus of the cartilage layers (as a neo-Hookean matrix of the same small-strain moduli)"
+derivation = "calibrated"
+how = "kahmann2023 tuned a linear elastic cartilage over 4-16 MPa to the measured axial stiffness of eight cadaveric elbows; 6 MPa fitted best. Taken as published (the calibration is theirs). Since modelling round M-B (2026-11-16, finding cartilage-two-moduli) the elastic foundation uses the same modulus and Poisson's ratio."
+why = "The only modulus fitted to elbow joints; no elbow cartilage tissue test was found."
+evidence = "one source"
+sensitivity = "The layers soften the bone contact that takes most of the valgus moment: laxity at 90 degrees under 2 N m 1.62 degrees with the layers against 1.35 on the foundation (ligament-solid-report.md, round 4, step 4)."
+[[parameter.candidates]]
+source = "kahmann2023"
+cohort = "kahmann2023"
+value = "6 MPa (nu 0.4), best of 4-16 MPa; neo-Hookean after Willing 2013 similar"
+subjects = "8 arms of 4 donors (3 M, 1 F), 78 y (62-89)"
+method = "model fit: subject-specific finite-element models to axial loading to 1000 N"
+used = true
+[[parameter.candidates]]
+source = "shepherd1997"
+cohort = "shepherd1997"
+value = "knee cartilage 4.4-27 MPa at 20 ms"
+subjects = "human knee joints (abstract only)"
+method = "isolated tissue test (indentation)"
+[[parameter.candidates]]
+source = "salinas2023"
+cohort = "salinas2023"
+value = "knee condyle aggregate 0.38-0.78 MPa; instantaneous compressive at 10 % strain 0.69-1.36 MPa; tensile 7.0-22.9 MPa"
+subjects = "5 young healthy donors, 26.2 +/- 5.6 y"
+method = "isolated tissue test"
+[[parameter.candidates]]
+source = "peters2018"
+value = "instantaneous compressive 6.0-11.8 MPa"
+subjects = "secondary: 11 cadavers, 33-80 y"
+method = "review"
+[[parameter.candidates]]
+source = "rahman2018mcl"
+value = "0.7 MPa (the elastic foundation's)"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "kork2024"
+cohort = "kork2024"
+value = "5 MPa"
+subjects = "model of one man, 28 y"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "harris2012"
+cohort = "harris2012"
+value = "hip cartilage neo-Hookean G 13.6 MPa, K 1359 MPa"
+subjects = "models of 10 normal hips"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "loy2018"
+cohort = "loy2018"
+value = "shoulder (nearest upper-limb analogue): equilibrium aggregate modulus HA0 0.32 (SD 0.12) MPa glenoid and humeral head, rising to 3.1-4.8 MPa at 50 % strain"
+subjects = "10 cadaveric fresh-frozen, 9 M, 1 F, 60.2 y"
+method = "other"
+[[parameter.candidates]]
+source = "huang2005"
+cohort = "huang2005"
+value = "shoulder (analogue): equilibrium aggregate modulus 0.145 (SD 0.092) MPa in compression against equilibrium tensile modulus 3.90 (SD 2.97) MPa; 5 donors 51-66 y"
+subjects = "5 cadaveric fresh-frozen, 3 M, 2 F, 57 y"
+method = "other; tensile test, tissue strips"
+
+[[parameter]]
+key = "cartilage-spec.toml:material.poisson_ratio"
+value = 0.4
+unit = "1"
+quantity = "Poisson's ratio of the cartilage layers"
+derivation = "direct"
+how = "The value kahmann2023 fixed while fitting the modulus."
+why = "Paired with the fitted modulus; at 0.4 the layer does not lock."
+evidence = "one source"
+[[parameter.candidates]]
+source = "kahmann2023"
+cohort = "kahmann2023"
+value = "0.4 (fixed)"
+subjects = "8 arms of 4 donors (3 M, 1 F), 78 y (62-89)"
+method = "model fit"
+used = true
+[[parameter.candidates]]
+source = "keenan2009"
+cohort = "keenan2009"
+value = "drained 0.00-0.05"
+subjects = "1 fresh-frozen human knee"
+method = "isolated tissue test"
+[[parameter.candidates]]
+source = "rahman2018mcl"
+value = "0.495"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+
+[[parameter]]
+key = "cartilage-spec.toml:contact.stiffness_pa_per_m"
+value = 1.0e12
+unit = "Pa/m"
+quantity = "Penalty of the frictionless contact between opposing cartilage faces"
+derivation = "numerical"
+how = "About 80 times a millimetre layer's own stiffness per unit area, so the faces overlap by about 1 % of the layers' compression (our arithmetic)."
+why = "A penalty, not a tissue property."
+evidence = "not applicable"
+
+[[parameter]]
+key = "cartilage-spec.toml:contact.reach_mm"
+value = 2.0
+unit = "mm"
+quantity = "Distance within which a point is paired with the opposite face"
+derivation = "numerical"
+how = "Chosen."
+why = "Contact search setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "cartilage-spec.toml:sweep.flexion_deg"
+value = [0.0, 135.0]
+unit = "deg"
+quantity = "Arc of flexion whose swept surfaces the humeral layers cover"
+derivation = "constructed"
+how = "The arc of the passive tests."
+why = "Builds only the cartilage that is pressed in the tests."
+evidence = "constructed only"
+
+[[parameter]]
+key = "cartilage-spec.toml:sweep.margin_deg"
+value = 5.0
+unit = "deg"
+quantity = "Extra arc at each end of the sweep"
+derivation = "chosen"
+how = "Chosen."
+why = "Margin."
+evidence = "constructed only"
+
+[[parameter]]
+key = "cartilage-spec.toml:thickness.trochlea_mm"
+value = [0.87, 1.08, 0.79]
+unit = "mm"
+quantity = "Trochlear cartilage at its anterior, inferior and posterior zones"
+derivation = "direct"
+how = "Zone medians (Appendix 3, Table II), each put at the zone's middle, linear between (constructed placement)."
+why = "Zone values are printed; per-point values only as colour maps."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "0.87, 1.08, 0.79 mm (zone medians)"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "distal humerus median 1.15-1.25 mm"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+[[parameter.candidates]]
+source = "misir2021"
+cohort = "misir2021"
+value = "trochlea 0.51-0.72 mm (means at 13 anterior and inferior points); posterior trochlea 0.13-0.16 mm"
+subjects = "180 living adults (90 M, 90 F), 45.2 +/- 18.3 y (18-79)"
+method = "in vivo imaging (1.5 T MRI, 2 mm slices)"
+note = "About half the cadaveric laser-scan values; printed SDs equal the means at several points."
+
+[[parameter]]
+key = "cartilage-spec.toml:thickness.capitellum_mm"
+value = [1.05, 1.23, 0.67]
+unit = "mm"
+quantity = "Capitellar cartilage at its anterior, inferior and posterior zones"
+derivation = "direct"
+how = "Zone medians, linear between."
+why = "As the trochlea."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "1.05 (IQR 0.88-1.13), 1.23 (1.14-1.36), 0.67 (0.48-0.79) mm"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "distal humerus median 1.15-1.25 mm"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+[[parameter.candidates]]
+source = "misir2021"
+cohort = "misir2021"
+value = "capitellum 0.51-0.59 mm (axial G, H; coronal g, h); men thicker at the most lateral point (median 0.62 against 0.56, p = 0.011)"
+subjects = "180 living adults (90 M, 90 F), 45.2 +/- 18.3 y (18-79)"
+method = "in vivo imaging (1.5 T MRI, 2 mm slices)"
+
+[[parameter]]
+key = "cartilage-spec.toml:thickness.notch_mm"
+value = [1.04, 0.78]
+unit = "mm"
+quantity = "Trochlear notch cartilage at its coronoid and olecranon ends"
+derivation = "direct"
+how = "Means of the two parts, linear between (constructed placement)."
+why = "Measured."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "coronoid 1.04, olecranon 0.78 mm"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "proximal ulna median 1.05-1.06 mm"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+[[parameter]]
+key = "cartilage-spec.toml:thickness.dish_mm"
+value = [0.75, 0.76, 0.79, 0.90, 1.15]
+unit = "mm"
+quantity = "Radial head dish cartilage from its deepest point to the rim"
+derivation = "direct"
+how = "Medians at five points (Appendix 3, Table IV), linear in the angle from the dish's fitted pole."
+why = "Measured."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "0.75, 0.76, 0.79, 0.90, 1.15 mm"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "radial head median 1.03-1.15 mm"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+[[finding]]
+id = "cartilage-thickness-mri-thinner"
+parameters = ["cartilage-spec.toml:thickness.trochlea_mm", "cartilage-spec.toml:thickness.capitellum_mm", "elbow-spec.toml:contact.thickness.trochlea_mm", "elbow-spec.toml:contact.thickness.capitellum_mm"]
+kind = "conflict"
+text = "In vivo MRI of 180 adults (misir2021, 18-79 y, 2 mm slices) gives 0.51-0.72 mm on the anterior and inferior trochlea and capitellum, about half of the cadaveric laser scans the model uses (miyamura2019, 0.79-1.23 mm zone medians, 20 elderly embalmed elbows); its printed SDs equal its means at several points and its 2 mm slices are coarse against a 1 mm layer, so it does not displace the laser scans, but it widens the measured range below the model's values. Men are thicker than women at two lateral points (p < 0.05)."
+[finding.proposal]
+status = "kept 2026-11-16 in modelling round M-B: miyamura2019's laser-scan thicknesses unchanged, as proposed."
+value = "Keep miyamura2019's laser-scan thicknesses (trochlea 0.79-1.08 mm, capitellum 0.67-1.23 mm by zone; 0.96 and 1.08 mm in the foundation)."
+basis = "Chosen by method resolution: laser scanning of exposed cartilage resolves a 1 mm layer; misir2021's 2 mm MRI slices do not, and its SDs equal its means at several points."
+population = "20 embalmed elbows of 12 donors (6 M, 6 F), 86 y (74-95)."
+changes = "None. For later personalisation, misir2021's sex difference (men thicker at two lateral points) is the data to keep."

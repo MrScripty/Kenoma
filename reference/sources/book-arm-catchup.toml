@@ -1,0 +1,65 @@
+# Sources added by the book catch-up pass after the rounds of 2026-11-18
+# (chapters on the grasp and the moving shoulder girdle), registered
+# 2026-11-19. Each bibliographic record was checked against Crossref on that
+# date; the read depth is the one the research round that used the source
+# recorded.
+
+[hiramatsu2015]
+citation = "Hiramatsu Y, Kimura D, Kadota K, Ito T, Kinoshita H (2015). Control of precision grip force in lifting and holding of low-mass objects. PLoS ONE 10(9):e0138506."
+doi = "10.1371/journal.pone.0138506"
+url = "https://doi.org/10.1371/journal.pone.0138506"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by research round R19b (docs/plans/accurate-arm-baseline/reports/r19b-grip-force-control.md, sections 1 and 6); record checked here. Healthy adults keep a grip some 20-50 % above the force at which the object would slip (a safety factor of 1.25-2.0 by R19b's arithmetic); 17 adults lifting 6-200 g objects kept 40-50 % at 100 g and more. Used in arm/grasp.md for the margin the model does not yet keep. R19b (2026-11-19): its grip, friction and safety-margin values at 200 g are in reference/measurements/i_multi_grip_control_contact_r19b.csv."
+
+[westling1984]
+citation = "Westling G, Johansson RS (1984). Factors influencing the force control during precision grip. Experimental Brain Research 53(2):277-284."
+doi = "10.1007/BF00238156"
+url = "https://doi.org/10.1007/BF00238156"
+read = "abstract"
+verified = "2026-11-19"
+licence = "publisher's copyright"
+licence_class = "closed"
+notes = "Abstract read by R19b (section 1.1); record checked here. Grip and load force rise in parallel while an object is lifted, at a ratio adapted to the friction of the surface, with a small safety margin above slip. A lead for arm/grasp.md."
+
+[johansson1987]
+citation = "Johansson RS, Westling G (1987). Signals in tactile afferents from the fingers eliciting adaptive motor responses during precision grip. Experimental Brain Research 66(1):141-154."
+doi = "10.1007/BF00236210"
+url = "https://doi.org/10.1007/BF00236210"
+read = "abstract"
+verified = "2026-11-19"
+licence = "publisher's copyright"
+licence_class = "closed"
+notes = "Abstract read by R19b (section 1.1); record checked here. A slip of the object in the fingers raises the grip by reflex about 74 ms later. A lead for arm/grasp.md. R19b (2026-11-19): the 74 +/- 9 ms slip-response latency from the abstract is a cited fact in reference/measurements/i_multi_grip_control_contact_r19b.csv."
+
+[kolz2020]
+citation = "Kolz CW, Sulkar HJ, Aliaj K, Tashjian RZ, Chalmers PN, Qiu Y, Zhang Y, Foreman KB, Anderson AE, Henninger HB (2020). Reliable interpretation of scapular kinematics depends on coordinate system definition. Gait & Posture 81:183-190."
+doi = "10.1016/j.gaitpost.2020.07.020"
+url = "https://doi.org/10.1016/j.gaitpost.2020.07.020"
+read = "full"
+verified = "2026-11-19"
+licence = "author manuscript in PubMed Central (PMC7484087)"
+licence_class = "open"
+notes = "Read in full by shoulder round 2 (docs/plans/accurate-arm-baseline/reports/shoulder-round2.md, section 2); record checked here. In 51 cadaver scapulae, frames whose lateral axis ends at the acromioclavicular joint or the glenoid centre read 15-17 degrees more protraction than the ISB frame on the acromial angle. Used in arm/shoulder-girdle.md."
+
+[hughes1999]
+citation = "Hughes RE, Johnson ME, O'Driscoll SW, An KN (1999). Age-related changes in normal isometric shoulder strength. American Journal of Sports Medicine 27(5):651-657."
+doi = "10.1177/03635465990270051801"
+url = "https://doi.org/10.1177/03635465990270051801"
+read = "not read"
+verified = "2026-11-19"
+licence = "publisher's copyright"
+licence_class = "closed"
+notes = "Not read: its table of isometric shoulder strength by direction and posture was read second-hand, through the tables of a 2024 review, by shoulder round 2 (docs/plans/accurate-arm-baseline/reports/shoulder-round2.md, section 1.2); record checked here against Crossref. Men of 20-29 years (1.72 m, 76 kg), elbow at 90 degrees; used in arm/shoulder-girdle.md for the moving girdle's strength in every direction (on average 1.02 of theirs), stated as second-hand."
+
+[matsumura2020]
+citation = "Matsumura N, Yamada Y, Oki S, Yoshida Y, Yokoyama Y, Yamada M, Nagura T, Jinzaki M (2020). Three-dimensional alignment changes of the shoulder girdle between the supine and standing positions. Journal of Orthopaedic Surgery and Research 15:406."
+doi = "10.1186/s13018-020-01934-w"
+url = "https://doi.org/10.1186/s13018-020-01934-w"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by shoulder round 2 (section 2); record checked here. 100 volunteers (40 men) scanned lying and standing the same day, angles in the ISB frame on the acromial angle: standing, scapular protraction 30 +/- 6, upward rotation 10 +/- 5, anterior tilt 8 +/- 5, clavicle retraction 23 +/- 5, elevation 7 +/- 4 degrees; lying down changes protraction by about 2 degrees. Used in arm/shoulder-girdle.md."

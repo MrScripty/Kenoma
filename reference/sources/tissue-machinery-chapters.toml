@@ -1,0 +1,40 @@
+# Sources added for the chapters "A muscle from its surface", "Fibres that
+# feel their own speed" and "Tissues that touch" and their laboratories.
+# The sources of the machinery itself are in tissue.toml.
+# Format: see reference/sources/README.md.
+
+[jacobson2013-winding]
+citation = "Jacobson A, Kavan L, Sorkine-Hornung O. Robust inside-outside segmentation using generalized winding numbers. ACM Transactions on Graphics 32(4), article 33, 12 pages, July 2013."
+doi = "10.1145/2461912.2461916"
+url = "https://igl.ethz.ch/projects/winding-number/robust-inside-outside-segmentation-using-generalized-winding-numbers-siggraph-2013-jacobson-et-al.pdf"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in the file (copy hosted by the authors' laboratory)"
+licence_class = "unknown"
+notes = "Read in the text of the PDF: the abstract and section 4 up to the start of 4.3 (the winding number of a closed curve as the number of times it wraps round a point, equation 1; its generalisation to three dimensions as the solid angle the surface subtends at the point, the signed area of its projection onto a unit sphere, divided by 4 pi; the value 1 inside and 0 outside a closed surface; the exact sum over triangles, equation 5, with the solid angle of one triangle after van Oosterom and Strackee, equation 6; and section 4.2, that for a surface with holes or stray pieces the same sum is a smooth function that stays near 1 inside and near 0 outside). The introduction, the hierarchy of section 4.3, the segmentation and the results were not read, and the figures were not seen. The volume, issue and date come from the Crossref record of the DOI. Used for the inside test of the lattice builder (crates/biomech/src/geometry/winding.rs). No number is taken from it."
+
+[bower-solids-contact]
+authors = "Bower A. F."
+title = "Applied Mechanics of Solids, section 5.4.10: Frictionless contact between two elastic spheres"
+year = 2025
+venue = "Electronic text, solidmechanics.org"
+url = "https://solidmechanics.org/Text/Chapter5_4/Chapter5_4.php"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "(c) A.F. Bower (2025); the home page states that the electronic text will continue to be freely available"
+licence_class = "closed"
+notes = "The registered source is section 5.4.10 of the same electronic textbook as bower-solids, read in full as text with its formulas checked in the page's mathematical markup; its figure was not seen and the rest of section 5.4 was not read. The section calls the solution 'the Hertz contact problem after its author'. For two elastic spheres of radii R_A and R_B pressed together by a force P, making contact over a circle of radius a much smaller than either radius, with their centres approaching by h: effective modulus E* = E_A E_B / ((1 - nu_A^2) E_B + (1 - nu_B^2) E_A) and effective radius R* = R_A R_B / (R_A + R_B); a = (3 P R* / (4 E*))^(1/3); h = a^2 / R* = (9 P^2 / (16 R* E*^2))^(1/3), which rearranges to P = (4/3) E* sqrt(R*) h^(3/2); contact pressure p(r) = p0 sqrt(1 - r^2/a^2) with p0 = 3 P / (2 pi a^2); contact stiffness dP/dh = 2 E* a. Both solids are assumed to deform like a half-space. A rigid ball on a flat body is the case E_A and R_B without limit, for which E* = E_B / (1 - nu_B^2) and R* = R_A. A textbook statement of Hertz's result; of Hertz's own paper only three pages were seen (hertz1882), and every formula is taken from this section. Cited by book/src/tissue/contact.md and by the Hertz tests in crates/biomech/tests/tissue_contact.rs, for the force, the contact radius and the peak pressure. It replaced a Wikipedia section as the second citation there on 2026-11-16 (owner: Wikipedia is not cited where an academic source exists)."
+
+[hertz1882]
+authors = "Hertz H."
+title = "Ueber die Berührung fester elastischer Körper"
+year = 1882
+venue = "Journal für die reine und angewandte Mathematik 92:156-171"
+url = "https://gdz.sub.uni-goettingen.de/id/PPN243919689_0092"
+access = "open"
+read = "registry"
+verified = "2026-11-16"
+licence = "Public domain (published 1882; the author died in 1894); digitised by the Göttinger Digitalisierungszentrum"
+licence_class = "open"
+notes = "Checked against the journal volume itself. The Göttingen digitisation of Crelle's journal, volume 92 (METS record PPN243919689_0092), gives the volume's year of issue as 1882 and places 'Ueber die Berührung fester elastischer Körper', by Heinrich Hertz, on pages 156 to 171; EuDML record 148490 agrees. Three page images were read: page 156 (the title, 'Von Herrn Heinrich Hertz', and the opening, which poses the problem of two elastic isotropic bodies touching over a very small part of their surfaces and pressing on each other with a finite force), page 157, and page 171, the last, which ends 'Berlin, Januar 1881'. The rest of the paper was not read and no formula is taken from it; the formulas the book uses are from bower-solids-contact. Used for the date of Hertz's solution in book/src/tissue/contact.md: published in 1882, written by January 1881. Found through the reference list of the encyclopaedia article on contact mechanics, which is not cited."

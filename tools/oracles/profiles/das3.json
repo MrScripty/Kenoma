@@ -1,0 +1,47 @@
+{
+  "name": "das3",
+  "description": "Dynamic Arm Simulator DAS3, OpenSim 4.0 port (11 coordinates, 138 Schutte1993Muscle_Deprecated elements covering the shoulder girdle, glenohumeral joint, elbow and forearm rotation; no wrist muscles). Neutral posture: every coordinate at the model's default value (the model's own resting posture) except those swept. The model's elbow range starts at 5 deg, so the elbow grids start at 5 or 10 deg instead of 0. All angles in degrees.",
+  "model": "reference/_staging/opensim/models/das3/das3.osim",
+  "out_dir": "reference/_staging/opensim/das3",
+  "model_licence": "Apache-2.0 per the LICENSE of github.com/dasproject/DAS3, with an unresolved conflict against the older SimTK terms for the same model; see reference/_staging/opensim/models/das3/SOURCE.txt before these fixtures leave staging.",
+  "parts": ["a", "c", "d", "g"],
+  "muscle_model_variants": ["as_published"],
+  "neutral_posture_deg": {"GH_y": 43.866, "GH_z": 0.0, "GH_yy": -34.657, "EL_x": 5.0, "PS_y": 5.0},
+  "moment_arm_coordinates": ["EL_x", "GH_z", "GH_y", "GH_yy", "PS_y"],
+  "minimum_activation": 0.01,
+  "geometry_sweeps": [
+    {
+      "id": "elbow_sweep",
+      "coordinate": "EL_x",
+      "start_deg": 5.0, "stop_deg": 130.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "GH_z", "values_deg": [0.0, 45.0, 80.0]}
+    },
+    {
+      "id": "shoulder_elevation_sweep",
+      "coordinate": "GH_z",
+      "start_deg": -30.0, "stop_deg": 80.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "EL_x", "values_deg": [5.0, 45.0, 90.0]}
+    },
+    {
+      "id": "axial_rotation_sweep",
+      "coordinate": "GH_yy",
+      "start_deg": -90.0, "stop_deg": 30.0, "step_deg": 10.0,
+      "secondary": {"coordinate": "GH_z", "values_deg": [0.0, 45.0]}
+    },
+    {
+      "id": "forearm_rotation_sweep",
+      "coordinate": "PS_y",
+      "start_deg": 5.0, "stop_deg": 160.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "EL_x", "values_deg": [5.0, 90.0]}
+    }
+  ],
+  "isometric": {
+    "coordinate": "EL_x",
+    "start_deg": 10.0, "stop_deg": 130.0, "step_deg": 10.0,
+    "activations": [0.1, 0.5, 1.0]
+  },
+  "max_moment": {
+    "coordinate": "EL_x",
+    "start_deg": 5.0, "stop_deg": 130.0, "step_deg": 5.0
+  }
+}

@@ -1,0 +1,52 @@
+# Sources for the mathematics-toolkit part of the book.
+# Format: see reference/sources/README.md.
+
+[hartman-apex-calculus]
+authors = "Hartman G.; Bowen J., Jordan A., Vollet C. (editors)"
+title = "APEX Calculus, online edition of 10 May 2017"
+year = 2017
+venue = "Virginia Military Institute; PreTeXt edition hosted by Portland Community College"
+url = "https://spot.pcc.edu/math/APEXCalculus/sec_derivative.html"
+access = "open"
+verified = "2026-11-16"
+read = "full"
+licence = "CC BY-NC 4.0 (stated in the colophon)"
+licence_class = "non-commercial"
+notes = "The cited sections were read in the pages' own text (each page's HTML turned into plain text, its formulas in their TeX source); in each, the definitions, theorems and key ideas and the explanation around them were read, worked examples where they bear on a cited statement, and no exercises. The title page names the author, the three editors and the date; the front matter lists the contributors to the fourth edition. Section 2.1: average velocity over shrinking intervals, the secant lines approaching the tangent line, definition 2.1.6 (the derivative at a point as the limit of the difference quotient), definition 2.1.7 (the tangent line has that slope) and definition 2.1.16 (the derivative function and the notation dy/dx). Section 2.3: theorem 2.3.1 (a constant has derivative 0; the power rule for whole numbers n greater than 0; the derivatives of sine and cosine) and theorem 2.3.4 (sum, difference and constant multiple rules). Section 2.4: theorem 2.4.1 (product rule) and theorem 2.4.12 (derivatives of the trigonometric functions). Section 2.5: theorem 2.5.3 (chain rule) and subsection 2.5.1 (dy/dx = dy/du times du/dx). Section 5.2: definition 5.2.5 (the definite integral as the total signed area). Section 5.3: definition 5.3.12 (Riemann sum), key idea 5.3.14 (left-hand, right-hand and midpoint sums), theorem 5.3.20 (the definite integral is the limit of Riemann sums as the pieces shrink) and the remark that the area under a velocity curve is displacement. Section 5.4: theorems 5.4.6 and 5.4.8 (fundamental theorem of calculus, parts 1 and 2: the derivative of the running integral is the integrand, and the integral is the change in any antiderivative). Section 5.5: key idea 5.5.23 (left-hand, right-hand, trapezoidal, midpoint and Simpson's rules) and theorem 5.5.24 (the trapezoidal rule's error is at most (b-a)^3 K / (12 n^2), K a bound on the size of the second derivative: a bound that falls as one over the square of the number of pieces and is zero for a straight line). Section 10.1: the right hand rule for the coordinate axes (index finger along x, middle finger along y, thumb along z) and definition 10.1.3 (distance in space). Section 10.2: definition 10.2.4 (component form), definition 10.2.9 (sums and multiples computed component by component, in the plane and in space) and the length from the components. Section 10.3: definition 10.3.1 (dot product by components), theorem 10.3.3 (the dot product of a vector with itself is its squared length), theorem 10.3.7 (u.v = |u| |v| cos theta, positive for an acute angle, zero for a right angle, negative for an obtuse one), definition 10.3.12 (orthogonal when the dot product is zero), definition 10.3.17 (orthogonal projection) and key idea 10.3.21 (a vector as the sum of its parts along and across another). Section 10.4: definition 10.4.1 (cross product by components), theorem 10.4.4 (swapping the factors reverses it; it is orthogonal to both), theorem 10.4.5 (|u x v| = |u| |v| sin theta), the right hand rule (index finger along u, middle finger along v, thumb along u x v) and subsection 10.4.2 (its length is the area of the parallelogram the two vectors span). Section 12.3: definition 12.3.2 (partial derivatives, only one variable changing). Section 12.6: definition 12.6.5 (gradient), key idea 12.6.6 (the directional derivative is the dot product of the gradient with a unit vector) and theorem 12.6.7 (the greatest rate of increase is the length of the gradient, along it; the least is minus that length, against it; the gradient is orthogonal to the level curve). The url is that of section 2.1; the other sections are pages of the same site."
+
+[long-keller-active-calculus-multi]
+authors = "Long N., Keller M. T.; Schlicker S., Austin D., Boelkins M. (contributing authors)"
+title = "Active Calculus - Multivariable, second edition"
+year = 2026
+venue = "activecalculus.org"
+url = "https://activecalculus.org/multi/S-Precalc-CrossProduct.html"
+access = "open"
+verified = "2026-11-16"
+read = "full"
+licence = "CC BY-SA 4.0 (stated in the colophon)"
+licence_class = "share-alike"
+notes = "The cited sections were read in the pages' own text (each page's HTML turned into plain text, its formulas in their TeX source): their running text, definitions and key ideas; activities and exercises were not worked. The title page gives the authors, the contributing authors and the date 22 October 2026; the colophon gives the edition and the licence. Section 9.5: an ordered list of vectors u, v, w is right-handed when the fingers of the right hand point along u and curl toward v and the thumb points along w; key idea 9.5.5 (u x v completes a right-handed system with u and v, and is orthogonal to both, shown by multiplying out u.(u x v) into six terms that cancel); key idea 9.5.6 (|u x v| = |u| |v| sin theta); subsection 9.5.4 (the parallelogram formed by u and v). Section 11.4: definition 11.4.4 (first-order partial derivatives). Section 11.8: definition 11.8.3 (directional derivative), theorem 11.8.6, definition 11.8.11 (the gradient is the vector of partial derivatives), key idea 11.8.12 (the directional derivative is the gradient dotted with a unit vector), and subsection 11.8.5: the directional derivative is the length of the gradient times the cosine of the angle from it, so it is zero at right angles to the gradient, which is why the gradient is perpendicular to the level curve, greatest along the gradient, where it equals the gradient's length, and most negative against it. The url is that of section 9.5; section 11.4 is S-mv_deriv-first_order.html and section 11.8 is S-mv_deriv-directional.html on the same site."
+
+[margalit-rabinoff-ila]
+authors = "Margalit D., Rabinoff J., Williams B."
+title = "Interactive Linear Algebra, UBC edition"
+year = 2025
+venue = "University of British Columbia"
+url = "https://personal.math.ubc.ca/~tbjw/ila/index2.html"
+access = "open"
+verified = "2026-11-13"
+licence_class = "unknown"
+read = "abstract"
+notes = "Section 4.1: a matrix as a transformation, with the product of a matrix and a vector as a combination of the columns. Section 4.4: the matrix product as one transformation after another, and that the order matters. Section 4.5: the inverse as the transformation that undoes another. Section 5.1 (subsection 5.1.2, Invertibility Property): a square matrix is invertible if and only if its determinant is not zero. Section 5.3: the determinant as the factor by which a transformation scales volume. Read level: each cited section was checked through a machine-made summary of its page, which confirmed the section titles, the theorem numbers and the statements cited; the full text of the sections was not read. The front page, with the authors, edition and date, was read directly."
+
+[driscoll-braun-fnc]
+authors = "Driscoll T. A., Braun R. J."
+title = "Fundamentals of Numerical Computation, Julia edition"
+year = 2022
+venue = "SIAM"
+url = "https://tobydriscoll.net/fnc-julia/localapprox/fd-converge.html"
+access = "open"
+verified = "2026-11-13"
+licence_class = "unknown"
+read = "full"
+notes = "Section 1.1: double-precision numbers carry about 16 decimal digits. Section 5.5: the error of the forward-difference slope estimate shrinks in proportion to the step, rounding error grows as the step shrinks, and the best step is near the square root of the rounding level. Read for the part on solving, at the same site: section 2.5 (elimination of n equations takes about two thirds of n cubed operations, theorem 2.5.9); section 2.9 (banded matrices, whose factors keep the bandwidth and cost in proportion to n; symmetric positive definite matrices and the Cholesky factorization, which fails exactly when the matrix is not positive definite); section 4.5 (the Jacobian matrix and Newton's method for systems, algorithm 4.5.4); section 6.7 (implicit formulas need a rootfinding iteration in every step, and problems for which they are nevertheless much cheaper are called stiff); section 8.1 (sparse matrices and fill-in); section 8.6 (conjugate gradients, theorem 8.6.6 and the rule of thumb that the iterations needed grow as the square root of the condition number, observation 8.6.7); section 8.8 (preconditioning, the diagonal preconditioner and incomplete factorization). Read for the chapters on real joints: section 3.1, fitting a function to data by making the sum of the squared residuals as small as possible, and the remark that raising a polynomial's degree shrinks the residual while overfitting grows; section 4.3, Newton's method from the tangent line, whose iterations roughly square the error near a root; section 4.5, Newton's method for systems, each step the solution of a linear system; section 4.6, Levenberg's method, whose parameter passes between the Newton step and a short step in the downhill direction, a step being kept if it reduces the residual. Read on 2026-11-16 for the chapter on integrals, at the same site (localapprox/integration.html), in the page's own text: section 5.6, definition 5.6.3 (the trapezoid formula, the area under the piecewise straight line through the values), observation 5.6.6 (it is second-order accurate) and the error expansion that follows (5.6.8 and 5.6.9: doubling the number of pieces divides the leading error term by four), with the worked demonstration in which each tenfold increase in the number of pieces cuts the error about a hundredfold. Not used: the coefficient 1/740 printed for the h^4 term of the Euler-Maclaurin formula (5.6.6), which is 1/720 in the standard statement of that formula."

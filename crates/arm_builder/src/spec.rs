@@ -1,0 +1,736 @@
+//! The hand-written specification (`models/arm/spec.toml`): everything about
+//! the arm that is not measured from the atlas surfaces.
+
+use std::collections::BTreeMap;
+
+use serde::Deserialize;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spec {
+    pub name: String,
+    /// The shoulder girdle as moving bones (`crate::girdle`).
+    #[serde(default)]
+    pub girdle: Option<crate::girdle::GirdleSpec>,
+    pub subject: Subject,
+    pub activation: Activation,
+    pub fibre_dynamics: FibreDynamics,
+    /// Tendon strain at peak force, by name; each muscle names the one that
+    /// applies to it.
+    pub tendons: BTreeMap<String, TendonSpec>,
+    pub segments: Segments,
+    /// Joint coordinates by name.
+    pub coordinates: BTreeMap<String, CoordinateSpec>,
+    /// Atlas files drawn with each body.
+    pub meshes: BTreeMap<String, Vec<String>>,
+    /// Bones that muscles attach to, by name.
+    pub bones: BTreeMap<String, BoneSpec>,
+    /// How close a muscle's surface must come to a bone to count as lying on
+    /// it, in millimetres.
+    pub contact_reach_mm: f64,
+    pub specific_tension: SpecificTension,
+    /// The lumped grasp (stage H1 of R18e).
+    #[serde(default)]
+    pub grasp: Option<GraspSpec>,
+    /// The individual digits (hand stage H2, `crate::hand`).
+    #[serde(default)]
+    pub hand: Option<crate::hand::HandSpec>,
+    /// The two-row wrist (carpus round 1, `crate::carpus`).
+    #[serde(default)]
+    pub carpus: Option<crate::carpus::CarpusSpec>,
+    /// The ulna shortened to the measured ulnar variance (joint round 13,
+    /// `crate::ulna_length`).
+    #[serde(default)]
+    pub ulna: Option<crate::ulna_length::UlnaSpec>,
+    /// Friction where tendons slide in sheaths (R18g), written on the
+    /// surfaces that hold them; used only when asked for.
+    pub sheath_friction: SheathFriction,
+    /// Statements of the fibres' length in one posture, by name; each muscle
+    /// names the one that applies to it.
+    #[serde(default)]
+    pub operating: BTreeMap<String, OperatingSpec>,
+    /// Other models that muscle paths are borrowed from, by name.
+    #[serde(default)]
+    pub borrowed: BTreeMap<String, BorrowedModel>,
+    #[serde(default)]
+    pub muscles: Vec<MuscleSpec>,
+    /// What a reader should know about how the built model compares with
+    /// measurements, for the build report. Each statement is held by a test
+    /// of the `biomech_arm` crate, so that it cannot go stale unnoticed.
+    #[serde(default)]
+    pub findings: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Subject {
+    pub stature_m: f64,
+    pub body_mass_kg: f64,
+    pub description: String,
+    pub source: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Activation {
+    pub activation_time_s: f64,
+    pub deactivation_time_s: f64,
+    pub smoothing: f64,
+    pub source: String,
+    pub note: String,
+}
+
+/// The fibres' force–velocity curve, as the Hill curvature it is fitted to.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FibreDynamics {
+    /// Hill's `a/F₀` that the shortening side of the curve is fitted to.
+    pub hill_curvature: f64,
+    pub source: String,
+    pub note: String,
+    /// The fibres' passive force–length curve, the same for every muscle.
+    pub passive: PassiveSpec,
+}
+
+/// The passive force–length curve's shape and strain at peak force
+/// (`biomech::muscle::curves::PassiveForceLength`).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PassiveSpec {
+    pub shape: f64,
+    pub strain_at_peak_force: f64,
+    /// `measured`, `derived` from measurements by the rule in the note, or
+    /// `assumed` by the source named.
+    pub kind: String,
+    pub source: String,
+    pub note: String,
+}
+
+/// The strain of a group of tendons when they carry the muscle's peak force.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TendonSpec {
+    pub strain_at_peak_force: f64,
+    /// `measured`, `constructed` from measurements by the rule in the note,
+    /// or `assumed` by the source named.
+    pub kind: String,
+    pub source: String,
+    pub note: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Segments {
+    /// Registry id of the body-segment proportions used.
+    pub source: String,
+    /// Centre of mass of the upper arm, as a fraction of the shoulder-to-elbow
+    /// joint-centre length from the shoulder, in place of the source's.
+    pub upper_arm_com_fraction: f64,
+    pub upper_arm_com_note: String,
+    /// Centre of mass of the forearm, as a fraction of the elbow-to-wrist
+    /// joint-centre length from the elbow, in place of the source's.
+    pub forearm_com_fraction: f64,
+    pub forearm_com_note: String,
+    /// Density of muscle, in kg/m³, at which the atlas muscles' tissue in
+    /// the forearm is weighed to divide the soft tissue between the ulna and
+    /// radius bodies (`crate::forearm_soft`).
+    pub muscle_density_kg_m3: f64,
+    /// Skin's and subcutaneous fat's shares of the forearm segment's mass,
+    /// reported beside the division (they are divided as the rest of the
+    /// tissue outside the muscles is).
+    pub forearm_skin_share: f64,
+    pub forearm_fat_share: f64,
+    pub forearm_soft_note: String,
+    /// The masses of the ulna and radius bones themselves, in kilograms,
+    /// which each body carries at its atlas bone's centroid with its
+    /// inertia; the rest of the forearm segment is soft tissue.
+    pub ulna_bone_mass_kg: f64,
+    pub radius_bone_mass_kg: f64,
+    pub forearm_bones_note: String,
+    /// How far the centre of a held object sits in front of the palm, in metres.
+    pub grip_offset_m: f64,
+    pub grip_note: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CoordinateSpec {
+    /// Smallest and largest value, in degrees.
+    pub range_deg: [f64; 2],
+    pub source: String,
+    #[serde(default)]
+    pub note: String,
+}
+
+/// One or more atlas surfaces that muscles attach to, and the body they
+/// belong to.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BoneSpec {
+    pub files: Vec<String>,
+    pub body: String,
+}
+
+/// The force a muscle's fibres give per unit of cross-section.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpecificTension {
+    pub pa: f64,
+    pub source: String,
+    pub note: String,
+}
+
+/// Coulomb friction coefficients of tendons sliding in their sheaths.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SheathFriction {
+    /// A tendon in a synovial sheath or under a pulley.
+    pub synovial: f64,
+    /// A tendon covered by paratenon sliding on bone or a pulley.
+    pub paratenon: f64,
+    pub note: String,
+}
+
+/// The lumped grasp: the four fingers as one body on the knuckles.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraspSpec {
+    /// Atlas files of the second to fifth metacarpals, whose heads place
+    /// the grasp's axis.
+    pub metacarpals: Vec<String>,
+    /// Atlas files of the fingers' phalanges (second to fifth digits).
+    pub phalanges: Vec<String>,
+    /// Of those, the proximal phalanges (they give the knuckles' angle as
+    /// drawn).
+    pub proximal_phalanges: Vec<String>,
+    pub mass_note: String,
+    /// Flexion at the knuckles, degrees: the range and where the fingers
+    /// meet the handle.
+    pub range_deg: [f64; 2],
+    pub range_note: String,
+    pub closure_deg: f64,
+    pub closure_note: String,
+    /// Where the long tendons end on the fingers, along the fingers from
+    /// the knuckles' axis, in metres.
+    pub tendon_end_m: f64,
+    /// A long tendon's first point on the hand is lifted on its side to this
+    /// far outside its pulley at the knuckles, in metres, if the atlas puts
+    /// it within.
+    pub tendon_clear_m: f64,
+    pub tendons: Vec<GraspTendonSpec>,
+    pub intrinsic: IntrinsicSpec,
+    pub handle_diameter_m: f64,
+    pub handle_note: String,
+    pub friction: f64,
+    pub friction_note: String,
+    /// The whole hand's wrap round the handle, as a factor on the two
+    /// contacts' friction capacity.
+    pub wrap: f64,
+    pub wrap_note: String,
+    /// Normal stiffness of the handle contact, N/m.
+    pub contact_stiffness: f64,
+    pub contact_note: String,
+}
+
+/// One long tendon's moment arm at the knuckles.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraspTendonSpec {
+    pub muscle: String,
+    pub moment_arm_m: f64,
+    /// True for a flexor (it passes in front of the knuckles).
+    pub closes: bool,
+    pub source: String,
+    pub note: String,
+}
+
+/// The intrinsic muscles of the fingers lumped into one.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IntrinsicSpec {
+    pub name: String,
+    pub pcsa_m2: f64,
+    pub optimal_fibre_length_m: f64,
+    pub moment_arm_m: f64,
+    /// Where it arises, before the knuckles' axis along the hand, and where
+    /// it ends on the fingers, in metres.
+    pub origin_m: f64,
+    pub insertion_m: f64,
+    pub tendon: String,
+    pub source: String,
+    pub note: String,
+}
+
+/// Another model's bony landmarks, in the frames of its thorax and humerus,
+/// by which its path points are laid on the atlas (see `borrowed.rs`).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BorrowedModel {
+    /// Registry id of the model.
+    pub source: String,
+    pub note: String,
+    pub thorax: ThoraxLandmarks,
+    pub humerus: HumerusLandmarks,
+}
+
+/// Metres, in the other model's thorax frame.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ThoraxLandmarks {
+    /// Jugular notch.
+    pub ij: [f64; 3],
+    /// Spine of the seventh cervical vertebra.
+    pub c7: [f64; 3],
+    /// Spine of the eighth thoracic vertebra.
+    pub t8: [f64; 3],
+    /// Xiphoid process.
+    pub px: [f64; 3],
+}
+
+/// Metres, in the other model's humerus frame.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HumerusLandmarks {
+    pub head_centre: [f64; 3],
+    pub lateral_epicondyle: [f64; 3],
+    pub medial_epicondyle: [f64; 3],
+}
+
+/// A body frame of another model.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FrameName {
+    Thorax,
+    Humerus,
+}
+
+/// A path copied from another model: its points from origin to insertion,
+/// each in one of that model's body frames.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BorrowedPath {
+    /// Name of the entry of `[borrowed]`.
+    pub model: String,
+    pub points: Vec<BorrowedPoint>,
+    /// Metres by which the first point is moved back along the line from
+    /// the second point through it: the path is lengthened on the body its
+    /// first two points are fixed to, so its length changes by this
+    /// constant amount in every pose and its leverage not at all.
+    #[serde(default)]
+    pub extend_origin_m: Option<f64>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BorrowedPoint {
+    pub frame: FrameName,
+    /// Metres, in that frame.
+    pub at: [f64; 3],
+}
+
+/// One muscle–tendon unit: which atlas surface it is, where it attaches,
+/// what it passes around, and its fibre properties.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MuscleSpec {
+    pub name: String,
+    /// Atlas file of the muscle's surface. A muscle the atlas does not draw
+    /// has none, and takes its path from `borrowed` and its peak force
+    /// from its fibre entry.
+    #[serde(default)]
+    pub mesh: Option<String>,
+    /// For a muscle the atlas does not draw: its path in another model.
+    #[serde(default)]
+    pub borrowed: Option<BorrowedPath>,
+    pub origin: AttachSpec,
+    pub insertion: AttachSpec,
+    #[serde(default)]
+    pub via: Vec<ViaSpec>,
+    /// Use the held points of this other muscle (for a head whose tendon the
+    /// atlas draws as part of the other head).
+    #[serde(default)]
+    pub via_same_as: Option<String>,
+    /// Surfaces the path passes around, in order from origin to insertion.
+    #[serde(default)]
+    pub wraps: Vec<WrapSpec>,
+    pub fibres: FibreSpec,
+    /// Name of the entry of `[operating]` that fixes the tendon slack length.
+    pub operating: String,
+    /// Name of the entry of `[tendons]` that gives the tendon's strain at
+    /// peak force.
+    pub tendon: String,
+    /// The rows of the published tables this muscle is compared with in the
+    /// build report.
+    #[serde(default)]
+    pub published: Published,
+    /// Tissue round 14: the factor the atlas surface's volume is scaled by
+    /// to a measured size, for the line muscle's peak force and the tissue
+    /// body's surface alike. `None` keeps the atlas's size.
+    #[serde(default)]
+    pub size: Option<SizeSpec>,
+    /// Carpus round 2: the insertion is a sesamoid with its own body (the
+    /// pisiform, `crate::pisiform`); the path runs on through it along its
+    /// ligaments to the hand. Without the pisiform body in `[carpus]` the
+    /// muscle inserts on the sesamoid as on the hand.
+    #[serde(default)]
+    pub sesamoid: Option<String>,
+    /// Shoulder round 3: this line is one part of a broad muscle drawn as
+    /// one atlas surface (`muscle_parts.rs`). `None` is the whole muscle.
+    #[serde(default)]
+    pub part: Option<PartSpec>,
+    /// Shoulder round 6: this muscle is one of several drawn as separate
+    /// atlas surfaces that make up one measured muscle (the deltoid's three
+    /// parts), and takes its measured share of their cross-section
+    /// (`muscle_parts::cross_section_shares`).
+    #[serde(default)]
+    pub pcsa_share: Option<PcsaShareSpec>,
+    /// The anatomy the entries above encode, in words.
+    pub note: String,
+}
+
+/// One part of a broad muscle drawn as one atlas surface (shoulder round
+/// 3): the origin and insertion areas are each cut into `of` bands of
+/// equal area across the muscle's line of pull, highest first, and this
+/// line runs from band `index` of the one to band `index` of the other,
+/// with `1 / of` of the surface's volume.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PartSpec {
+    pub index: usize,
+    pub of: usize,
+    /// Registry id of the source the division follows.
+    pub source: String,
+    pub note: String,
+}
+
+/// A part's measured share of a muscle's cross-section (shoulder round 6).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PcsaShareSpec {
+    /// The muscles that share, by a common name (every muscle with the same
+    /// `group` is one measured muscle).
+    pub group: String,
+    /// This part's share of the group's cross-section, 0 to 1; the group's
+    /// shares add to 1.
+    pub share: f64,
+    /// Registry id or proposed id.
+    pub source: String,
+    /// How the share was derived.
+    pub locator: String,
+}
+
+/// A muscle's volume relative to its atlas surface's, and where it comes
+/// from (tissue round 14).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SizeSpec {
+    pub volume_factor: f64,
+    /// Registry id.
+    pub source: String,
+    /// How the factor was derived.
+    pub locator: String,
+}
+
+/// Each sized muscle's volume factor, by name.
+pub fn sizes(spec: &Spec) -> std::collections::BTreeMap<String, f64> {
+    spec.muscles
+        .iter()
+        .filter_map(|m| m.size.as_ref().map(|s| (m.name.clone(), s.volume_factor)))
+        .collect()
+}
+
+/// Where a muscle appears in the published tables of muscle volume
+/// (Holzbaur et al. 2007) and of model peak force (Holzbaur et al. 2005).
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Published {
+    /// Abbreviation of the muscle in the volume table.
+    #[serde(default)]
+    pub volume: Option<String>,
+    /// Abbreviations of its compartments in the model's table.
+    #[serde(default)]
+    pub peak_force: Vec<String>,
+}
+
+/// Which part of the contact between a muscle and a bone is the attachment.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Region {
+    /// The whole area where the muscle's surface lies on the bone: a broad,
+    /// fleshy attachment.
+    #[default]
+    Footprint,
+    /// Only the far end of that area: a tendon that runs along the bone
+    /// before it attaches.
+    End,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AttachSpec {
+    pub bone: String,
+    #[serde(default)]
+    pub region: Region,
+    /// Use the attachment point of this other muscle (for heads that join a
+    /// common tendon which the atlas draws as part of the other head).
+    #[serde(default)]
+    pub same_as: Option<String>,
+    /// Carpus round 3: where research places the attachment at another
+    /// distance from a joint's axis than the centre of the atlas's contact
+    /// area, the attachment is the part of that area at the measured
+    /// distance.
+    #[serde(default)]
+    pub from_axis: Option<AxisBandSpec>,
+    /// Shoulder round 4: a measured footprint carried onto the atlas bone
+    /// (`muscle_parts::footprint`), whose bands a part's insertion takes in
+    /// place of the atlas surface's contact area.
+    #[serde(default)]
+    pub footprint: Option<FootprintSpec>,
+}
+
+/// The part of an attachment's contact area furthest from a joint's axis
+/// whose centre lies `distance_mm` from it (carpus round 3).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AxisBandSpec {
+    /// The joint whose axis the distance is measured from; only `elbow`.
+    pub joint: String,
+    /// Perpendicular distance of the attachment from the axis, in mm.
+    pub distance_mm: f64,
+    /// Registry id of the measurement the distance comes from.
+    pub source: String,
+    /// The tissue the attachment continues onto beyond the bone (a septum
+    /// the atlas does not draw), if no part of the bone's area reaches the
+    /// distance.
+    #[serde(default)]
+    pub beyond_bone: Option<String>,
+    pub note: String,
+}
+
+/// A measured attachment area committed as points on an atlas bone.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FootprintSpec {
+    /// Path of the footprint file, from the repository root.
+    pub file: String,
+    /// The footprint's name in that file.
+    pub name: String,
+    /// Registry id of the measurement.
+    pub source: String,
+    /// Shoulder round 5: cut the parts' bands along the footprint's own
+    /// length (its longest spread, front end first) in place of the
+    /// direction across the muscle.
+    #[serde(default)]
+    pub bands_along_length: bool,
+}
+
+/// A point the path is held at, on the muscle's centreline.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ViaSpec {
+    pub bone: String,
+    /// Distance from the muscle's proximal end along its centreline, in millimetres.
+    #[serde(default)]
+    pub from_proximal_end_mm: Option<f64>,
+    /// Or: where the centreline crosses this named level of the limb (see
+    /// `muscles::levels`).
+    #[serde(default)]
+    pub level: Option<String>,
+    /// Carpus round 3: where research places the tendon at another distance
+    /// in front of (positive) or behind the wrist's flexion axis than the
+    /// atlas draws it, the held point is moved square to the forearm and to
+    /// that axis to the measured distance.
+    #[serde(default)]
+    pub palmar_of_wrist_axis: Option<MeasuredOffset>,
+    /// Carpus round 4: the tendon lies in a groove on the ulnar head at a
+    /// measured angle from the styloid; the held point keeps its level and
+    /// is moved round the forearm's axis into the groove.
+    #[serde(default)]
+    pub ulnar_groove: Option<UlnarGrooveSpec>,
+    pub note: String,
+}
+
+/// Where a tendon lies in its groove on the head of the ulna (carpus round
+/// 4): the direction from the forearm's axis to the styloid's tip, turned
+/// towards the radius over the back of the head by `degrees_from_styloid`;
+/// the groove's floor is the ulna's surface in that direction, averaged over
+/// the levels `span_from_tip_mm` proximal to the styloid's tip; the
+/// tendon's centre lies `centre_above_floor_mm` beyond the floor.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UlnarGrooveSpec {
+    pub degrees_from_styloid: f64,
+    pub span_from_tip_mm: [f64; 2],
+    pub centre_above_floor_mm: f64,
+    /// Registry ids.
+    pub source: String,
+    pub note: String,
+}
+
+/// A measured distance, in mm, with its source (carpus round 3).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MeasuredOffset {
+    pub mm: f64,
+    /// Registry id.
+    pub source: String,
+    pub note: String,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum WrapKind {
+    /// A cylinder about the elbow's axis that the path passes in front of.
+    ElbowFront,
+    /// A cylinder about the elbow's axis that the path passes behind.
+    ElbowBack,
+    /// A cylinder about the wrist's flexion axis, on the side of it (front
+    /// or back) on which the tendon lies in the atlas.
+    Wrist,
+    /// A cylinder about the wrist's deviation axis, on the side of it
+    /// (radial or ulnar) on which the tendon lies in the atlas: for a tendon
+    /// that lies beside the wrist, almost on its flexion axis.
+    WristSide,
+    /// A cylinder through the shaft of a long bone at the level of an
+    /// attachment on that bone, along the axis the bone turns about: the
+    /// forearm's rotation axis for the radius and ulna, the humerus's long
+    /// axis for the humerus.
+    Shaft,
+    /// A sphere about the centre of the head of the humerus.
+    Shoulder,
+    /// The head of the humerus joined to its neck (shoulder round 6): the
+    /// shoulder's sphere, and below the circle where it meets the neck, a
+    /// cylinder about the humerus's long axis through the head's centre,
+    /// of the neck's radius (`muscles::head_and_neck`).
+    HeadAndNeck,
+}
+
+/// The two ends of a muscle.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum End {
+    Origin,
+    Insertion,
+}
+
+/// A side of the limb in the atlas pose (arm hanging, palm forward).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Side {
+    Anterior,
+    Posterior,
+    Medial,
+    Lateral,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WrapSpec {
+    pub surface: WrapKind,
+    /// Take the radius measured on this other muscle's centreline.
+    #[serde(default)]
+    pub radius_from: Option<String>,
+    /// Take the radius of this fitted surface of the atlas (a landmark of
+    /// `landmarks.json` that records the radius of its fit).
+    #[serde(default)]
+    pub radius_of: Option<String>,
+    /// For a shaft: the bone.
+    #[serde(default)]
+    pub bone: Option<String>,
+    /// For a shaft: the attachment the cylinder lies under.
+    #[serde(default)]
+    pub about: Option<End>,
+    /// For a shaft: the side of the bone the path passes on its way from the
+    /// span's first point, which fixes the way it winds.
+    #[serde(default)]
+    pub passes: Option<Side>,
+    /// For the wrist: the structure that holds the tendon against the bones
+    /// on both sides of the joint (the extensor retinaculum, the flexor
+    /// retinaculum, a fibro-osseous tunnel), with its sources. The path is
+    /// then held on the cylinder and does not bowstring.
+    #[serde(default)]
+    pub held_by: Option<HeldBy>,
+    /// For an elbow surface: the muscle's layer over the bone where it
+    /// crosses the joint line, measured in living or whole arms. The radius
+    /// is then the bone's surface there, from the axis, plus the gap and
+    /// half the muscle's thickness (muscle refit round), in place of the
+    /// atlas surface's own thickness.
+    #[serde(default)]
+    pub layer: Option<LayerSpec>,
+}
+
+/// A muscle's measured layer over a bone at a joint line.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LayerSpec {
+    /// Thickness of the muscle where it crosses the joint line, in mm.
+    pub thickness_mm: f64,
+    /// Cartilage, capsule and fat between the bone and the muscle, in mm.
+    pub gap_mm: f64,
+    pub source: String,
+    pub note: String,
+    /// An interim radius, in mm, used in place of the layer's while the
+    /// layer rests on too few measurements; the layer's is reported beside
+    /// it and must agree within `interim_sd_mm`.
+    #[serde(default)]
+    pub interim_radius_mm: Option<f64>,
+    #[serde(default)]
+    pub interim_sd_mm: Option<f64>,
+    #[serde(default)]
+    pub interim_source: Option<String>,
+}
+
+/// What holds a tendon on its wrapping surface, and the evidence for it.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HeldBy {
+    pub structure: String,
+    pub note: String,
+}
+
+/// Fibre properties copied from a published table.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FibreSpec {
+    /// Only for a muscle with no atlas surface to measure a volume on:
+    /// its peak force as its source gives it.
+    #[serde(default)]
+    pub peak_force_n: Option<f64>,
+    /// Or, for such a muscle: its volume in cubic metres, measured elsewhere,
+    /// from which its peak force is made by the same rule as the others'.
+    #[serde(default)]
+    pub volume_m3: Option<f64>,
+    /// Registry id and description of where `volume_m3` comes from.
+    #[serde(default)]
+    pub volume_source: Option<String>,
+    #[serde(default)]
+    pub volume_note: Option<String>,
+    pub optimal_fibre_length_m: f64,
+    pub pennation_deg: f64,
+    pub source: String,
+    pub locator: String,
+}
+
+/// A statement of the fibres' length in one posture; it fixes the tendon
+/// slack length.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OperatingSpec {
+    /// Joint coordinates of the posture, in degrees; any not listed are zero.
+    #[serde(default)]
+    pub pose_deg: BTreeMap<String, f64>,
+    /// Fibre length in that posture divided by optimal fibre length.
+    #[serde(default)]
+    pub norm_fibre_length: Option<f64>,
+    /// Or: fibre length divided by optimal fibre length when the path is at
+    /// the middle of its range of length over the ranges of the joints it
+    /// crosses.
+    #[serde(default)]
+    pub middle_of_range: Option<f64>,
+    /// Where that length comes from: `measured` in that posture, `assumed`
+    /// by the source named, `calibrated` against the measurement named, or
+    /// `chosen`.
+    pub kind: String,
+    pub source: String,
+    pub note: String,
+}

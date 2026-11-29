@@ -1,0 +1,55 @@
+# The staged forearm bodies (lane T, stage F0; report R22b, roadmap step 5).
+#
+# `cargo run -p arm_builder` cuts each muscle's atlas surface at its
+# musculotendinous junction, the measured length of free tendon short of
+# its insertion along its line muscle's path in the atlas pose, closes the
+# cut with a flat cap, and writes the body to tissue-forearm.json beside
+# tissue.json, with the interface laws of its pairs from
+# tissue-interfaces.toml. Its tendon runs on from the cap as a line along
+# the line muscle's path to the insertion (biomech::tissue::tendon_line).
+#
+# A staged body is built only when a run asks for it (TISSUE_FOREARM in the
+# tests): the owner's rule is that a part stays staged until its 2 kg curl
+# is met and its checks pass, and is then on by default.
+#
+# `cube_edge_mm`: the edge of the body's own cubes. Every forearm muscle is
+# thinner than the arm's 8 mm cubes (R22b section 7.1), and a body is
+# resolved only from two cubes across its thickness
+# (crates/biomech/tests/tissue_thin_bodies.rs: one cube across or fewer errs
+# by -28 to +152 % against beam theory, two across by +4.8 %).
+
+[[muscles]]
+name = "extensor_carpi_radialis_brevis"
+surface = "FJ1489"
+origin = "humerus"
+insertion = { bone = "third_metacarpal", body = "hand" }
+cube_edge_mm = 3.0
+cube_edge_note = "numerical choice: the atlas ECRB's belly median thickness is 6.6 mm (R14k's census; R22b section 7.1), so 3 mm cubes put two across it (tissue_thin_bodies: two across, +4.8 % against beam theory), at about a third of the cost of 2 mm."
+note = "R22b moves ECRB into stage F1 beside the superficial flexors: the thickest extensor and the bed of ECRL and brachioradialis, the bodies already built. Its origin is held by its tendon of origin from the measured footprint (origin_tendon, tissue round 20)."
+
+# Tissue round 20: research beats the atlas. The atlas draws ECRB's
+# proximal end 4 to 11 mm behind the lateral epicondyle and lying on the
+# humerus from 7 mm below the epicondyle to 25 mm above it, on the lower
+# supracondylar ridge, where bernholt2020 measured ECRL's origin (from
+# 4.2 mm below to 45.2 mm above the epicondyle), not ECRB's, whose footprint
+# runs from the epicondyle down and forward, 5.5 to 18.2 mm in front of it,
+# across the radiocapitellar joint onto the capsule. Bound over the atlas's
+# contact the body was held as if clamped and turned the elbow the wrong way
+# (tissue round 19, section 1.3; this round's report, section 2). ECRB arises
+# by a tendon: the builder cuts the atlas surface through the measured
+# footprint's proximal point, square to the line muscle's first span, keeps
+# the part beyond it (the part above it lies where ECRL arises), and the
+# body is pulled by its tendon of origin from that point to the cap; its
+# contact with the humerus is not bound.
+[muscles.origin_tendon]
+from = "lateral_epicondyle"
+proximal_mm = 0.1
+anterior_mm = 5.5
+medial_mm = 3.7
+source = "bernholt2020"
+note = "Measured: bernholt2020, Table 2 (10 fresh-frozen male arms, 42.2 y, 28-64, full extension and supination, 3-D digitiser; proximodistal along the humeral shaft's axis, mediolateral along the epicondyles, anteroposterior square to both): the most proximal point of ECRB's humeral footprint lies 0.1 mm (95 % CI -3.0 to 3.1) proximal, 5.5 mm (1.0-10.0) anterior and 3.7 mm (-0.8 to 9.0) medial to the lateral epicondyle; the footprint, 237.2 mm2, runs to 20.7 mm distal and 18.2 mm anterior, across the radiocapitellar joint line onto the capsule. JUDGED: the tendon of origin is attached at the footprint's proximal point, where the common extensor origin begins on the epicondyle (cohen2008, abstract: the bony origin beneath the distal-most supracondylar ridge); its distal part, on the capsule, is not modelled (the capsule is not a body). The tendon's slack length is its atlas-pose length at the line muscle's tendon strain, taken from the line muscle's tendon as the insertion's is."
+
+[muscles.tendon_line]
+from_insertion_mm = 114.4
+source = "blaker2026"
+note = "The free tendon of ECRB, from where its aponeurosis ends to the insertion on the base of the third metacarpal: 114.4 mm, the mean of 8 fresh-frozen donors (5 M, 3 F, 49-65 y; our arithmetic from the article's open data set, registry note). The 6 mm by which belly and tendon run side by side (sarosi2026, abstract) is not added."

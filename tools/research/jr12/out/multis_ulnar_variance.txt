@@ -1,0 +1,6 @@
+Not used (joint round 12, section 3.2): the automated reading failed.
+donor 005 (300 HU): ulnar variance -0.00 mm, DRUJ least bone gap 0.33 mm; the radius's track reached the slab's distal end (slab too short)
+donor 006 (300 HU): failed (no dome points)
+donor 007 (300 HU): ulnar variance -4.79 mm, DRUJ least bone gap 0.32 mm, styloid 1.0 mm beyond the dome; axis tilted 12.9 deg from z
+donor 007 (200 HU): -7.81 mm (the radius's track leaks into the carpus)
+donor 007 (400 HU): -4.28 mm

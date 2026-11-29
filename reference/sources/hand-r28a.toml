@@ -1,0 +1,202 @@
+# Sources for research round R28a (reports/r28a-hand-gaps.md, 2026-11-28): the hand's missing
+# measurements (thenar and hypothenar attachments and levers, per-finger strength, pinch EMG and
+# postures, the extensor mechanism's load sharing, hand data sets). Entries marked "helper" were read
+# in full by the round's one helper (told not to fork; it did not) and not re-read by the round's
+# author. Bibliographic details checked against Europe PMC, Zenodo or figshare. Format: see
+# reference/sources/README.md.
+
+[mirakhorlo2016data]
+citation = "Mirakhorlo M, Visser JMA, Goislard de Monsabert BAAX, van der Helm FCT, Maas H, Veeger HEJ (2016). Anatomical parameters for musculoskeletal modeling of the hand and wrist: supplementary material (Suppl2.docx, supplementary tables 1-7). Taylor & Francis figshare."
+doi = "10.6084/m9.figshare.4434791.v1"
+url = "https://tandf.figshare.com/articles/dataset/Anatomical_parameters_for_musculoskeletal_modeling_of_the_hand_and_wrist/4434791"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (figshare record)"
+licence_class = "open"
+credit_to = "Mirakhorlo et al. (2016), figshare"
+credit_for = "The measured origins, insertions and via points of the hand's muscles, with the bony landmarks and joint axes, digitised on one dissected arm (supplementary tables 3, 4 and 7, figshare, DOI 10.6084/m9.figshare.4434791.v1). The staged hand's thenar muscles and flexor pollicis longus take their lines across the thumb's axial rotation from them, and the hypothenar muscles their levers at the little finger's knuckle; the coordinates were changed for the model: mapped onto its own metacarpals by their landmarks and axes and scaled by the bones' lengths (tools/research/r28a/, tools/research/h2g/)."
+credit = "Mirakhorlo M, Visser JMA, Goislard de Monsabert BAAX, van der Helm FCT, Maas H, Veeger HEJ. Anatomical parameters for musculoskeletal modeling of the hand and wrist: supplementary material. Taylor & Francis figshare, 2016. DOI 10.6084/m9.figshare.4434791.v1. Licensed under CC BY 4.0; the coordinates were mapped onto the model's bones and scaled."
+notes = "Supplement of mirakhorlo2016: one fresh-frozen right arm, F 87 y, digitised by Optotrak. Table 3: 24 functional joint axes (direction, pivot point); Table 4: 47 bony landmarks; Table 7: origins, insertions and via points of every muscle, mm from the ulnar styloid (+x radial, +y proximal, +z dorsal, read from the landmarks). Copied as printed by tools/research/r28a/mirakhorlo_tables.py (sha256 08c6f55d...; local copy in local/research-data/r28a/mirakhorlo2016/) to tools/research/r28a/out/. Flagged: FPB deep's second origin (9.1, 124.3, 118.6) is a misprint; FDM's origin and insertion read swapped. R28a: the thenar heads' and FPL's levers about the first metacarpal's long axis are all pronating (+3.0 to +11.1 mm, derived, n 1), 14 of 14 FE/AA signs agree with smutz1998; ADM's little-MCP flexion lever 5.70 mm, FDI's index-MCP abduction lever 9.78 mm (r28a-hand-gaps.md section 1.2). Model input candidate (measured, n 1)."
+
+[havelkova2020data]
+citation = "Havelkova L, Zitka T, Fiala P, Rybarova M, Tupy R, Kalis V (2021). Data for: Geometrical parameters for musculoskeletal modeling of hand. Zenodo."
+doi = "10.5281/zenodo.4485931"
+url = "https://zenodo.org/records/4485931"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "README (30 Jan 2021) and tables read: 16 cadaveric dissections (attachment maps; muscle length, origin, insertion and cross-section dimensions, mean (SD); Table 1: e.g. opponens pollicis origin 22.0 (2.16) x 4.0 (0.82) mm, insertion 39.0 (1.1) x 18.0 (1.1) mm, length 46.0 (4.85) mm) and one cadaver upper limb's MRI, from which origin, insertion and mid-belly surfaces (STL) and k-means line points (.asc) of 25 hand muscle complexes are deposited (muscle_paths_hand.zip, 1.1 MB). No bone surfaces or joint axes are deposited; the 12 intrinsic-muscle point files (thenar, hypothenar, palmar interossei) hold coordinates of tens, the other 37 values under 1.2: a different scale and frame (R28a, computed; the README says centimetres). Table 5 gives points in bone local frames whose relations are not given. Subject metadata not stated. Earlier record 10.5281/zenodo.3685622 (title: Hand muscles attachments: A Geometrical model). R28a: footprint sizes; positions await the bones (data request). Local copy in local/research-data/r28a/havelkova2020/."
+
+[usc-handmri]
+citation = "Wang B, Matcuk G, Barbic J (2020). Hand MRI dataset. University of Southern California."
+url = "https://viterbi-web.usc.edu/~jbarbic/hand-mri-dataset/index.html"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (dataset page and FAQ; commercial use allowed)"
+licence_class = "open"
+notes = "Dataset pages read (not downloaded): 4 living adults (M 28 y 1.80 m 92 kg; F 48 y 1.52 m 52 kg; M 45 y 1.83 m 89 kg; F 26 y 1.78 m 81 kg) x 12 poses = 48 scans; GE 3 T, PD CUBE (TR 1500 ms, TE 25.93 ms), 1 mm slices at 0.5 mm spacing, 25.6 cm field, resampled to 0.5 mm isotropic, 16-bit PNG; no segmentations listed. Each file link redirects to a form; sizes not published. R28a: the route to measuring thenar attachments and the first metacarpal's axial turn in vivo; download is the owner's decision (size, form). Papers: Wang, Matcuk, Barbic 2019 (ACM TOG 38(4)), 2021 (ACM TOG 40(2)); zheng2022hand."
+
+[zheng2022hand]
+citation = "Zheng M, Wang B, Huang J, Barbic J (2022). Simulation of hand anatomy using medical imaging. ACM Transactions on Graphics 41(6):273."
+doi = "10.1145/3550454.3555486"
+url = "https://doi.org/10.1145/3550454.3555486"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Volumetric hand (bones, muscles, tendons, ligaments, fat) matched to usc-handmri; a related paper lists 23 bones, 17 muscles, 10 tendons and 6 ligaments segmented from those scans. Whether the meshes are released was not found (R28a data request)."
+
+[cho2026himdna]
+citation = "Cho SY, Gimm G, Park S, Choi SJ, Kim J, Cho M, Kim J, Kim S (2026). Design and validation of a Hand Interossei Muscle Dynamometer (HIMDNA) for finger abduction and adduction strength. Annals of Biomedical Engineering 54:3669-3684."
+doi = "10.1007/s10439-026-04077-x"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13649930/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "48 healthy adults, 20-39 y (21 M 29.5 (3.8) y, 27 F 29.0 (4.2) y; helper); load cell against the PIP in a fixed frame with a linear guide, hand strapped, forearm 60 deg pronated, elbow 90 deg. Table 2 (re-read in R28a), HIMDNA, M / F: index abduction 23.4 (6.4) / 15.3 (3.8) N (hand-held dynamometer 24.5 (6.6) / 16.1 (3.7)); index adduction 12.1 / 7.0; middle radial 15.9 / 10.3, ulnar 10.8 / 6.7; ring adduction 12.0 / 7.5, abduction 6.9 / 4.5; little adduction 9.7 / 6.0, abduction 12.4 / 8.5 N (helper). R28a: pooled index abduction 18.8 (6.5) N (computed), 1.8 times below sars2018 at the same contact: the norm conflict for the owner."
+
+[pataky2007radioulnar]
+citation = "Pataky TC, Latash ML, Zatsiorsky VM (2007). Finger interaction during maximal radial and ulnar deviation efforts: experimental data and linear neural network modeling. Experimental Brain Research 179:301-312."
+doi = "10.1007/s00221-006-0787-x"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2844444/"
+read = "registry"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "closed"
+notes = "Helper's reading (full): 23 adults (12 F 23.0 (4.0) y, 11 M 25.0 (4.6) y); Nano-17 at the pad, fingers extended. Table 3 single-finger maximal force, flexion / radial / ulnar (N): men index 55.81 / 33.53 / 33.01, middle 50.53 / 32.22 / 25.53, ring 35.87 / 17.21 / 13.41, little 31.58 / 23.37 / 22.95; women index 34.78 / 20.49 / 21.37, middle 28.27 / 19.25 / 12.94, ring 19.88 / 9.80 / 7.08, little 17.89 / 16.03 / 11.80. Table 5 MCP moments (N m), men index radial 2.53, ulnar 2.48; finger length MCP to pad, men, 75.5 / 82.5 / 77.0 / 62.7 mm. R28a: per-finger strength and the abduction norms' spread (reported, not a target)."
+
+[johanson2001thumbemg]
+citation = "Johanson ME, Valero-Cuevas FJ, Hentz VR (2001). Activation patterns of the thumb muscles during stable and unstable pinch tasks. Journal of Hand Surgery (American) 26(4):698-705."
+doi = "10.1053/jhsu.2001.26188"
+url = "https://valerolab.org"
+read = "registry"
+verified = "2026-11-28"
+licence = "author PDF on the lab site; no reuse licence"
+licence_class = "closed"
+notes = "Helper's reading (full, author PDF): 7 adults (5 F, 2 M, 28.6 (6.5) y), fine-wire EMG of 9 thumb muscles at maximal key and opposition pinch, normalised to the larger of the muscle-test MVC and the task peak; wrist extended and ulnarly deviated. Bar charts read to about 3 per cent: key pinch, IP extended, stable task: AdP 73, first dorsal interosseous 59, FPB 55, FPL 44, APL 38, OP 32, EPL 14, APB 7, EPB 6 per cent; opposition: OP 52, APB 48, EPL 43, FPB 58. R28a: patterns to report the pinch solutions against (read off figures; not targets)."
+
+[kerkhof2016thumbemg]
+citation = "Kerkhof FD, Deleu G, D'Agostino P, Vereecke EE (2016). Subject-specific thumb muscle activity during functional tasks of daily life. Journal of Electromyography and Kinesiology 30:131-136."
+doi = "10.1016/j.jelekin.2016.06.009"
+url = "https://lirias.kuleuven.be"
+read = "registry"
+verified = "2026-11-28"
+licence = "KU Leuven repository copy; no reuse licence"
+licence_class = "closed"
+notes = "Helper's reading (full): 11 women, 22.9 (4.8) y; tasks at 80 per cent effort, EMG scaled to each muscle's peak across tasks; APL about 95 per cent in every task; inserting the fine wires cut force by 17.0 (key pinch), 11.3 (power grasp) and 17.9 per cent (jar twist). R28a: caveats on pinch EMG."
+
+[goislard2023forcelength]
+citation = "Goislard de Monsabert B, Caumes M, Berton E, Vigouroux L (2023). Influence of force-length relationship and task-specific constraints on finger force-generating capacities. Annals of Biomedical Engineering 51:2453-2464."
+doi = "10.1007/s10439-023-03276-0"
+url = "https://arxiv.org/abs/2306.12842"
+read = "registry"
+verified = "2026-11-28"
+licence = "accepted manuscript on arXiv (Springer terms)"
+licence_class = "closed"
+notes = "Helper's reading (full): 18 adults (9 M, 9 F), maximal thumb-index pulp pinch; index PIP 38.4 (8.9) deg, DIP 41.6 (9.8) deg, MCP 8-29 deg across conditions; pinch about 25 per cent lower with the wrist flexed. R28a: measured pinch postures (reported)."
+
+[qin2010passive]
+citation = "Qin J, Lee D, Li Z, Chen H, Dennerlein JT (2010). Estimating in vivo passive forces of the index finger muscles: exploring model parameters. Journal of Biomechanics 43:1358-1363."
+doi = "10.1016/j.jbiomech.2010.01.014"
+url = "https://stacks.cdc.gov"
+read = "registry"
+verified = "2026-11-28"
+licence = "CDC Stacks copy marked further reproduction prohibited (local only)"
+licence_class = "closed"
+notes = "Helper's reading (full): 10 adults (6 F, 4 M, 29.9 (6.4) y), index finger relaxed in 18 postures; passive MCP torque 0-1.6 N cm with the wrist neutral, up to 3.5 N cm at 30 deg extension (signs unverified in the text extraction); a Ranney-based model overestimated 4-29 fold. R28a: passive moments are far below active torque, so they do not limit the curl."
+
+[park2020pipextension]
+citation = "Park J, Lee CH, Choi Y, Joo IH, Lee KH, Kim SJ (2020). Extension mechanism of the proximal interphalangeal joint of the human phalanx: a cadaveric biomechanical study. BioMed Research International 2020:7585976."
+doi = "10.1155/2020/7585976"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7327553/"
+read = "registry"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Helper's reading (full): 9 cadaver middle fingers (5 male donors, 72.5 y); slope of load against PIP angle: extrinsic extensor -0.148 against intrinsic -0.117 at MCP 0 deg, -0.147 against -0.104 at MCP 60 deg; EDC contributes more to PIP extension and the intrinsic share falls with MCP flexion (not significant). R28a: the extensor mechanism's sharing varies with posture."
+
+[lee2020fingeremg]
+citation = "Lee SW, Qiu D, Fischer HC, Conrad MO, Kamper DG (2020). Modulation of finger muscle activation patterns across postures is coordinated across all muscle groups. Journal of Neurophysiology 124:330-341."
+doi = "10.1152/jn.00088.2020"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7500380/"
+read = "registry"
+verified = "2026-11-28"
+licence = "PMC copy, no reuse licence"
+licence_class = "closed"
+notes = "Helper's reading (through a fetched page): 10 adults (9 M, 1 F, 38 y), intramuscular EMG at 25 per cent of maximal force, 9 postures, 6 directions; EDC the only muscle above 10 per cent in every direction (32.9 per cent dorsal, 38.1 radial); IP posture changed the pattern, MCP posture did not. R28a: EDC co-activation."
+
+[li2003thumbmotor]
+citation = "Li ZM, Goitz RJ (2003). Biomechanical evaluation of the motor function of the thumb. Technology and Health Care 11(4):233-243."
+doi = "10.3233/thc-2003-11403"
+url = "https://sites.pitt.edu/~msrc/publications/2003/li_11.html"
+read = "abstract"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "8 normal subjects; maximal isometric force at the thumb's IP in 16 directions in the transverse plane: flexion 104.8 (14.2) N, the highest; extension 24.8, abduction 57.2, adduction 46.2 per cent of flexion; envelope area 12,142 (3,149) N2 (abstract). R28a: a thumb strength envelope without the IP (CMC and MCP), to report against; full text is a data request."
+
+[karakostis2021]
+citation = "Karakostis FA, Haeufle D, Anastopoulou I, Moraitis K, Hotz G, Tourloukis V, Harvati K (2021). Biomechanics of the human thumb and the evolution of dexterity. Current Biology 31:1317-1325.e8."
+doi = "10.1016/j.cub.2020.12.041"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7987722/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Opponens pollicis modelled from 3-D landmarks on its trapezial origin and metacarpal insertion entheses (several landmarks per enthesis; Tables S4-S6), flexion at the TMC only; cites smutz1998's opponens flexion lever 12.3-12.9 mm over 20 deg. R28a: lead on attachment landmarks (no axial lever)."
+
+[bourbonnais1991]
+citation = "Bourbonnais D, Duval P (1991). Static dynamometer for the measurement of multidirectional forces exerted by the thumb. Medical & Biological Engineering & Computing 29:413-418."
+doi = "10.1007/bf02441663"
+url = "https://link.springer.com/article/10.1007/BF02441663"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Thumb dynamometer; maximal voluntary torques at the trapeziometacarpal joint and muscle activation in 12 women (search record). R28a: the only lead found on CMC torque capacity (data request)."
+
+[cooney1984opposition]
+citation = "Cooney WP, Linscheid RL, An KN (1984). Opposition of the thumb: an anatomic and biomechanical study of tendon transfers. Journal of Hand Surgery (American) 9:777-786."
+doi = "10.1016/s0363-5023(84)80048-9"
+url = "https://doi.org/10.1016/s0363-5023(84)80048-9"
+read = "not read"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Cited by karakostis2021. Lead: thenar muscle and transfer lines of action about the thumb's axes, possibly including rotation (not read). R28a data request."
+
+[pearlman2004]
+citation = "Pearlman JL, Roach SS, Valero-Cuevas FJ (2004). The fundamental thumb-tip force vectors produced by the muscles of the thumb. Journal of Orthopaedic Research 22:306-312."
+doi = "10.1016/j.orthres.2003.08.001"
+url = "https://doi.org/10.1016/j.orthres.2003.08.001"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Cadaver thumb-tip force vector of each thumb muscle (record). R28a: the per-muscle endpoint test that would check the thumb's levers without an axial moment arm (data request)."
+
+[towles2008]
+citation = "Towles JD, Hentz VR, Murray WM (2008). Use of intrinsic thumb muscles may help to improve lateral pinch function restored by tendon transfer. Clinical Biomechanics 23:387-394."
+doi = "10.1016/j.clinbiomech.2007.11.008"
+url = "https://doi.org/10.1016/j.clinbiomech.2007.11.008"
+read = "registry"
+verified = "2026-11-28"
+licence_class = "closed"
+notes = "Cadaver thumb-tip forces of the intrinsic thumb muscles in lateral pinch (record). R28a data request."
+
+[bindermarkey2017]
+citation = "Binder-Markey BI, Murray WM (2017). Incorporating the length-dependent passive-force generating muscle properties of the extrinsic finger muscles into a wrist and finger biomechanical musculoskeletal model. Journal of Biomechanics 61:250-257."
+doi = "10.1016/j.jbiomech.2017.06.026"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5597339/"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "closed"
+notes = "Proposed in R22c (read in full there): extrinsic slack lengths fitted so Hill-type passive forces reproduce knutson2000's extrinsic MCP moment; PIP and DIP passive curves from Kamper 2002 (no parameters printed); passive data said to exist only for the index (helper, R28a)."
+
+[dogadov2025]
+citation = "Dogadov AA, Valero-Cuevas FJ, Serviere C, Quaine F (2025). The bundles of intercrossing fibers of the extensor mechanism of the fingers greatly influence the transmission of muscle forces. International Journal for Numerical Methods in Biomedical Engineering 41:e70068."
+doi = "10.1002/cnm.70068"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12271525/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0 (numbers cited, no copies)"
+licence_class = "non-commercial"
+notes = "Proposed in R22c (read in full there): the extensor mechanism as a string network solved by minimum potential energy, identified against Hurlbut and Adams 1995's strains; the feasible force set changes with posture and load; in its simplified network the middle-to-distal attachment force ratio is 0.35/0.40 extended, 0.45/0.57 mid-flexion (helper, R28a). Model, not measurement."

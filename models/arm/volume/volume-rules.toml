@@ -1,0 +1,1143 @@
+# The rules the labelled volume of the arm is built from.
+#
+#   cargo run --release -p arm_volume                 # rebuild arm-surfaces.json and volume-report.md
+#   cargo run --release -p arm_volume -- --check      # fail if they differ from a fresh build
+#   cargo run --release -p arm_volume -- --filler atlas --build composite --out DIR
+#
+# The tool (crates/arm_volume) labels every voxel of a box round the arm with
+# exactly one tissue: the atlas bodies first (bones, cartilage, ligaments,
+# muscles; a voxel two bodies claim goes to the one of higher kind, and between
+# two of the same kind to the one it lies deeper in), then the space they leave
+# inside the deep fascia by the [[gap]] rules, then the layers outside it by the
+# [[layer]] rules. Every interface between two labels is then one shared
+# surface. Each value names a registry source (reference/sources/*.toml) or
+# says it is a judgement; research can replace any of them.
+#
+# Levels along the arm: 0 at the shoulder landmark, 1 at the elbow, 2 at the
+# wrist (each the mean of the atlas landmarks named in [landmarks]), measured
+# along the atlas's z, in which the arm hangs straight down.
+
+schema = 1
+
+[grid]
+voxel_mm = 1.0
+surface_cell_mm = 2.0
+margin_mm = 24.0
+# Round V2: widened so that every muscle labelled below is held whole (P22
+# 3.3: the box of round P13, z 765-1345 round the arm's bones and the nine
+# bodies, cut supraspinatus, infraspinatus, subscapularis, pectoralis major,
+# teres major, extensor digitorum, extensor indicis and palmaris longus).
+# From below the end of extensor indicis (atlas z 668.7) and extensor
+# digitorum (678.0) to above the scapula (1349.9) and the clavicle (1355.4);
+# across, round the scapula, the clavicle and every muscle. The phalanges and
+# the thorax are not labelled (not in the committed atlas files): where those
+# muscles' tendons run on the fingers and where the pectoralis and the
+# shoulder blade's muscles lie on the chest, the space round them is labelled
+# as the arm's (filler, fat, skin by the arm's measured rules), which is not
+# the anatomy there; the model's arm is the levels below the axilla.
+z_mm = [660.0, 1365.0]
+box_from = [
+    "humerus", "radius", "ulna", "second_metacarpal", "scapula", "clavicle",
+    "biceps_long", "biceps_short", "brachialis", "brachioradialis", "pronator_teres",
+    "extensor_carpi_radialis_longus", "triceps_long", "triceps_lateral", "triceps_medial",
+    "supraspinatus", "infraspinatus", "subscapularis", "teres_major",
+    "pectoralis_major_clavicular", "pectoralis_major_sternocostal", "pectoralis_major_abdominal",
+    "extensor_digitorum", "extensor_indicis", "palmaris_longus",
+]
+
+[choices]
+# "anatomy": the muscles grow into the space the atlas leaves between them
+# until only the measured filler is left; "atlas": all of that space is filler.
+filler = "anatomy"
+# "atlas": the atlas subject's muscles as drawn; "composite": the muscles with
+# a measured largest cross-section ([[composite]]) scaled to it first.
+build = "atlas"
+
+[landmarks]
+shoulder = ["humeral_head_centre"]
+elbow = ["medial_epicondyle", "lateral_epicondyle"]
+wrist = ["radial_styloid_tip", "ulnar_styloid_tip"]
+
+[overlap]
+# A voxel two bodies claim goes to the one of higher kind (bone, cartilage,
+# ligament, muscle; R13c 6.4), and between two muscles to the one it lies
+# deeper in. The atlas draws some tendons partly inside what they run over
+# or into: the biceps long head's in the intertubercular groove (which the
+# tissue builder's relaxation moved by up to 13 mm) and under the pectoralis
+# major's insertion, the triceps tendon over the built posterior capsule.
+# There the tendon keeps its course and the bone, the built ligament or the
+# other muscle's belly yields, or it would cut the tendon in two. Between two
+# tendons the deeper wins.
+tendon_mm = { value = 3.0, unit = "mm", kind = "assumed", source = "judgement", note = "A muscle no thicker than a 3 mm radius round the voxel is a tendon: the long head's tendon measures 15-20 mm2 in the atlas's sections (about 4.5 mm across), the bellies tens of mm" }
+window_mm = { value = 4.0, unit = "mm", kind = "assumed", source = "judgement", note = "The thickness at a voxel is the muscle's greatest depth within this distance of it along each axis" }
+
+[envelope]
+# The deep fascia's envelope is the union of muscles and bones closed by this
+# radius (R14f 4.1 step 3), with any space it encloses.
+closing_mm = { value = 5.0, unit = "mm", kind = "assumed", source = "judgement", note = "R14f 4.1 step 3: about 5 mm, so that it bridges the notch between biceps and brachialis but not the gap between the compartments; no measurement" }
+
+[surface]
+smoothing_rounds = 12
+cell_clamp = 0.45
+
+[levels]
+# Where MULTIS measured its proximal, central and distal sites, as a share of
+# each segment from its upper end.
+upper_arm = { proximal = 0.27, central = 0.57, distal = 0.84 }
+forearm = { proximal = 0.14, central = 0.55, distal = 0.94 }
+source = "neumann2018"
+note = "Shares of the measured upper-arm length from the shoulder landmark and of the forearm length from the elbow landmark, computed from the MULTIS subjects' tape measures (reference/measurements/g_multi_arm_fat_thickness_open_data_r9b.csv, notes). Here the upper arm runs from the humeral head's centre to the epicondyles and the forearm from the epicondyles to the styloids (judgement: MULTIS's shoulder landmark is the acromion, about 1-2 cm above the head's centre)."
+
+# ---------------------------------------------------------------------------
+# The atlas bodies (BodyParts3D release 4.0, CC BY 4.0) and the bodies the arm's
+# builder constructs (models/arm/cartilage.json, ligaments.json). Kind sets the
+# priority where two claim one voxel: bone, cartilage, ligament, muscle.
+
+[[body]]
+name = "scapula"
+kind = "bone"
+structure = "scapula"
+atlas = "FJ3384"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "clavicle"
+kind = "bone"
+structure = "clavicle"
+atlas = "FJ3362"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "humerus"
+kind = "bone"
+structure = "humerus"
+atlas = "FJ3368"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "ulna"
+kind = "bone"
+structure = "ulna"
+atlas = "FJ3391"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "radius"
+kind = "bone"
+structure = "radius"
+atlas = "FJ3349"
+source = "bodyparts3d-licence"
+
+# The wrist and the bases of the hand, where the forearm's tendons end.
+
+[[body]]
+name = "scaphoid"
+kind = "bone"
+structure = "scaphoid"
+atlas = "FJ3383"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "lunate"
+kind = "bone"
+structure = "lunate"
+atlas = "FJ3374"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "triquetral"
+kind = "bone"
+structure = "triquetral"
+atlas = "FJ3390"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "pisiform"
+kind = "bone"
+structure = "pisiform"
+atlas = "FJ3382"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "trapezium"
+kind = "bone"
+structure = "trapezium"
+atlas = "FJ3388"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "trapezoid"
+kind = "bone"
+structure = "trapezoid"
+atlas = "FJ3389"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "capitate"
+kind = "bone"
+structure = "capitate"
+atlas = "FJ3361"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "hamate"
+kind = "bone"
+structure = "hamate"
+atlas = "FJ3367"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "first_metacarpal"
+kind = "bone"
+structure = "first metacarpal"
+atlas = "FJ3350"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "second_metacarpal"
+kind = "bone"
+structure = "second metacarpal"
+atlas = "FJ3352"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "third_metacarpal"
+kind = "bone"
+structure = "third metacarpal"
+atlas = "FJ3354"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "fourth_metacarpal"
+kind = "bone"
+structure = "fourth metacarpal"
+atlas = "FJ3356"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "fifth_metacarpal"
+kind = "bone"
+structure = "fifth metacarpal"
+atlas = "FJ3358"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "cartilage_trochlea"
+kind = "cartilage"
+structure = "articular cartilage of the trochlea"
+elements = { file = "cartilage.json", part = "cartilage_trochlea" }
+built = "models/arm/cartilage-build-report.md"
+
+[[body]]
+name = "cartilage_capitellum"
+kind = "cartilage"
+structure = "articular cartilage of the capitellum"
+elements = { file = "cartilage.json", part = "cartilage_capitellum" }
+built = "models/arm/cartilage-build-report.md"
+
+[[body]]
+name = "cartilage_notch"
+kind = "cartilage"
+structure = "articular cartilage of the trochlear notch"
+elements = { file = "cartilage.json", part = "cartilage_notch" }
+built = "models/arm/cartilage-build-report.md"
+
+[[body]]
+name = "cartilage_dish"
+kind = "cartilage"
+structure = "articular cartilage of the radial head's dish"
+elements = { file = "cartilage.json", part = "cartilage_dish" }
+built = "models/arm/cartilage-build-report.md"
+
+[[body]]
+name = "annular"
+kind = "ligament"
+structure = "annular ligament"
+elements = { file = "ligaments.json", part = "annular" }
+built = "models/arm/ligament-build-report.md"
+
+[[body]]
+name = "mcl_anterior_bundle"
+kind = "ligament"
+structure = "medial collateral ligament, anterior bundle"
+elements = { file = "ligaments.json", part = "mcl_anterior_bundle" }
+built = "models/arm/ligament-build-report.md"
+
+[[body]]
+name = "mcl_posterior_bundle"
+kind = "ligament"
+structure = "medial collateral ligament, posterior bundle"
+elements = { file = "ligaments.json", part = "mcl_posterior_bundle" }
+built = "models/arm/ligament-build-report.md"
+
+[[body]]
+name = "lcl_radial"
+kind = "ligament"
+structure = "radial collateral ligament"
+elements = { file = "ligaments.json", part = "lcl_radial" }
+built = "models/arm/ligament-build-report.md"
+
+[[body]]
+name = "lcl_lateral_ulnar"
+kind = "ligament"
+structure = "lateral ulnar collateral ligament"
+elements = { file = "ligaments.json", part = "lcl_lateral_ulnar" }
+built = "models/arm/ligament-build-report.md"
+
+[[body]]
+name = "capsule_anterior"
+kind = "ligament"
+structure = "elbow joint capsule, anterior"
+elements = { file = "ligaments.json", part = "capsule_anterior" }
+built = "models/arm/ligament-build-report.md"
+
+[[body]]
+name = "capsule_posterior"
+kind = "ligament"
+structure = "elbow joint capsule, posterior"
+elements = { file = "ligaments.json", part = "capsule_posterior" }
+built = "models/arm/ligament-build-report.md"
+
+[[body]]
+name = "interosseous_membrane"
+kind = "ligament"
+structure = "interosseous membrane of the forearm"
+atlas = "FJ1476"
+source = "bodyparts3d-licence"
+
+# The nine muscles built as deformable bodies (models/arm/tissue-spec.toml).
+
+[[body]]
+name = "biceps_long"
+kind = "muscle"
+structure = "biceps brachii, long head"
+atlas = "FJ1478"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "biceps_short"
+kind = "muscle"
+structure = "biceps brachii, short head"
+atlas = "FJ1512"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "brachialis"
+kind = "muscle"
+structure = "brachialis"
+atlas = "FJ1486"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "brachioradialis"
+kind = "muscle"
+structure = "brachioradialis"
+atlas = "FJ1487"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "pronator_teres"
+kind = "muscle"
+structure = "pronator teres, humeral head"
+atlas = "FJ1474"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_carpi_radialis_longus"
+kind = "muscle"
+structure = "extensor carpi radialis longus"
+atlas = "FJ1490"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "triceps_long"
+kind = "muscle"
+structure = "triceps brachii, long head"
+atlas = "FJ1479"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "triceps_lateral"
+kind = "muscle"
+structure = "triceps brachii, lateral head"
+atlas = "FJ1477"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "triceps_medial"
+kind = "muscle"
+structure = "triceps brachii, medial head"
+atlas = "FJ1480"
+source = "bodyparts3d-licence"
+
+# The other muscles that cross the box (R14f section 1.2 sliced the first 23 of
+# them), labelled so that the nine do not grow into their space.
+
+[[body]]
+name = "deltoid_acromial"
+kind = "muscle"
+structure = "deltoid, acromial part"
+atlas = "FJ1467"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "deltoid_clavicular"
+kind = "muscle"
+structure = "deltoid, clavicular part"
+atlas = "FJ1468"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "deltoid_spinal"
+kind = "muscle"
+structure = "deltoid, spinal part"
+atlas = "FJ1513"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "coracobrachialis"
+kind = "muscle"
+structure = "coracobrachialis"
+atlas = "FJ1488"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "anconeus"
+kind = "muscle"
+structure = "anconeus"
+atlas = "FJ1485"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "pronator_teres_ulnar"
+kind = "muscle"
+structure = "pronator teres, ulnar head"
+atlas = "FJ1516"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "supinator"
+kind = "muscle"
+structure = "supinator"
+atlas = "FJ1505"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_carpi_radialis_brevis"
+kind = "muscle"
+structure = "extensor carpi radialis brevis"
+atlas = "FJ1489"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_digitorum"
+kind = "muscle"
+structure = "extensor digitorum"
+atlas = "FJ1492"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_digiti_minimi"
+kind = "muscle"
+structure = "extensor digiti minimi"
+atlas = "FJ1491"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_carpi_ulnaris_humeral"
+kind = "muscle"
+structure = "extensor carpi ulnaris, humeral head"
+atlas = "FJ1472"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_carpi_ulnaris_ulnar"
+kind = "muscle"
+structure = "extensor carpi ulnaris, ulnar head"
+atlas = "FJ1517"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "abductor_pollicis_longus"
+kind = "muscle"
+structure = "abductor pollicis longus"
+atlas = "FJ1484"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_pollicis_longus"
+kind = "muscle"
+structure = "extensor pollicis longus"
+atlas = "FJ1495"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_pollicis_brevis"
+kind = "muscle"
+structure = "extensor pollicis brevis"
+atlas = "FJ1494"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "extensor_indicis"
+kind = "muscle"
+structure = "extensor indicis"
+atlas = "FJ1493"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_carpi_radialis"
+kind = "muscle"
+structure = "flexor carpi radialis"
+atlas = "FJ1496"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "palmaris_longus"
+kind = "muscle"
+structure = "palmaris longus"
+atlas = "FJ1502"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_carpi_ulnaris_humeral"
+kind = "muscle"
+structure = "flexor carpi ulnaris, humeral head"
+atlas = "FJ1473"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_carpi_ulnaris_ulnar"
+kind = "muscle"
+structure = "flexor carpi ulnaris, ulnar head"
+atlas = "FJ1518"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_digitorum_superficialis_humeroulnar"
+kind = "muscle"
+structure = "flexor digitorum superficialis, humero-ulnar head"
+atlas = "FJ1475"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_digitorum_superficialis_radial"
+kind = "muscle"
+structure = "flexor digitorum superficialis, radial head"
+atlas = "FJ1499"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_digitorum_profundus"
+kind = "muscle"
+structure = "flexor digitorum profundus"
+atlas = "FJ1497"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_pollicis_longus"
+kind = "muscle"
+structure = "flexor pollicis longus"
+atlas = "FJ1498"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "pronator_quadratus"
+kind = "muscle"
+structure = "pronator quadratus"
+atlas = "FJ1503"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "subscapularis"
+kind = "muscle"
+structure = "subscapularis"
+atlas = "FJ1504"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "supraspinatus"
+kind = "muscle"
+structure = "supraspinatus"
+atlas = "FJ1506"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "infraspinatus"
+kind = "muscle"
+structure = "infraspinatus"
+atlas = "FJ1500"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "teres_minor"
+kind = "muscle"
+structure = "teres minor"
+atlas = "FJ1508"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "teres_major"
+kind = "muscle"
+structure = "teres major"
+atlas = "FJ1507"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "pectoralis_major_clavicular"
+kind = "muscle"
+structure = "pectoralis major, clavicular part"
+atlas = "FJ1447"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "pectoralis_major_sternocostal"
+kind = "muscle"
+structure = "pectoralis major, sternocostal part"
+atlas = "FJ1464"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "pectoralis_major_abdominal"
+kind = "muscle"
+structure = "pectoralis major, abdominal part"
+atlas = "FJ1446"
+source = "bodyparts3d-licence"
+
+# The hand's own muscles at the box's lower end.
+
+[[body]]
+name = "abductor_pollicis_brevis"
+kind = "muscle"
+structure = "abductor pollicis brevis"
+atlas = "FJ1483"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_pollicis_brevis_superficial"
+kind = "muscle"
+structure = "flexor pollicis brevis, superficial head"
+atlas = "FJ1514"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_pollicis_brevis_deep"
+kind = "muscle"
+structure = "flexor pollicis brevis, deep head"
+atlas = "FJ1469"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "opponens_pollicis"
+kind = "muscle"
+structure = "opponens pollicis"
+atlas = "FJ1501"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "adductor_pollicis_oblique"
+kind = "muscle"
+structure = "adductor pollicis, oblique head"
+atlas = "FJ1481"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "adductor_pollicis_transverse"
+kind = "muscle"
+structure = "adductor pollicis, transverse head"
+atlas = "FJ1515"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "abductor_digiti_minimi"
+kind = "muscle"
+structure = "abductor digiti minimi"
+atlas = "FJ1466"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_digiti_minimi_brevis"
+kind = "muscle"
+structure = "flexor digiti minimi brevis"
+atlas = "FJ1470"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "opponens_digiti_minimi"
+kind = "muscle"
+structure = "opponens digiti minimi"
+atlas = "FJ1482"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "lumbricals"
+kind = "muscle"
+structure = "lumbricals"
+atlas = "FJ1510"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "dorsal_interossei"
+kind = "muscle"
+structure = "dorsal interossei"
+atlas = "FJ1509"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "palmar_interossei"
+kind = "muscle"
+structure = "palmar interossei"
+atlas = "FJ1511"
+source = "bodyparts3d-licence"
+
+[[body]]
+name = "flexor_retinaculum"
+kind = "ligament"
+structure = "flexor retinaculum of the wrist"
+atlas = "FJ1471"
+source = "bodyparts3d-licence"
+
+# ---------------------------------------------------------------------------
+# The real tissues that fill the space inside the deep fascia that no body
+# claims (R14f sections 1.3 and 3.2), applied in this order.
+
+[[gap]]
+name = "axillary_fat"
+kind = "fat"
+tissue = "axillary fat with its lymph nodes and the axillary vessels and cords (outside the model's arm; R14f 3.2)"
+placement = "fill"
+levels = [[-1.0, 0.20]]
+source = "gray1918"
+note = "R14f 1.2: the atlas leaves 41 % of the section empty at the axilla, where the real tissue is the axillary fat pad. The level 0.20 (about 25 % of the humerus, z 1262) is a judgement: the lowest level at which R14f still reads the axilla."
+
+[[gap]]
+name = "elbow_fat_pads"
+kind = "fat"
+tissue = "the fat pads of the olecranon, coronoid and radial fossae (fibro-adipose folds)"
+placement = "near-bone"
+bone = "humerus"
+reach_mm = { value = 9.6, unit = "mm", kind = "measured", source = "yamamoto2026", note = "Olecranon fossa to the posterior capsule's edge, 90 deg flexion, pronated, 9.6 +/- 1.1 mm (supinated 8.9 +/- 1.1; Table 2); taken as the depth of the fat in front of and behind the distal humerus" }
+levels = [[0.92, 1.12]]
+source = "mercer2007"
+note = "In front of or behind the humerus (within 45 deg of the anterior or posterior direction), in the elbow's levels. Pad volumes are not measured: the volume this rule gives is an output (R14f 4.1 step 7)."
+
+[[gap]]
+name = "elbow_fat"
+kind = "fat"
+tissue = "the fat and loose tissue of the cubital fossa round the biceps tendon, brachial artery and median nerve, and the fat round the olecranon"
+placement = "fill"
+levels = [[0.92, 1.12]]
+source = "konschake2017"
+note = "R14f 1.2: the void at the joint line (42 % of the section) is real and is fat (R14f 4.1 step 8). The levels 0.92-1.12 (z 1073 down to about the radial neck) are a judgement from R14f's table: above them the void is 12-16 %, as along the shaft."
+
+# Tissue round 17 (reports/tissue-round17.md, section 5): the filler's
+# minimum round the neurovascular bundles. Of the space no body claims, the
+# voxels within each vessel's or nerve's radius and a sheath round it are
+# filler, which no muscle grows into; they count toward the intermuscular
+# filler's measured share of their section (crates/arm_volume/src/bundles.rs).
+# The superficial veins (cephalic, median cubital, median antebrachial) lie
+# outside the deep fascia and are not listed; the basilic vein is, for the
+# part of it the atlas draws inside the envelope (it pierces the fascia at
+# mid-arm, gray1918).
+[[gap]]
+name = "neurovascular_bundles"
+kind = "filler"
+tissue = "the neurovascular bundles inside the deep fascia (arteries, the basilic vein above its hiatus and the nerve lines) with a sheath of loose tissue round each"
+placement = "around-bundles"
+levels = [[0.20, 0.92], [1.12, 2.5]]
+sheath_mm = { value = 0.5, unit = "mm", kind = "assumed", source = "judgement", note = "R14f 4.1 step 6: 'wrap each bundle in a 0.5 mm sheath of filler (assumed)'. No thickness of the neurovascular sheath or paraneurium is measured (R18a section 6)." }
+source = "fisse2021"
+note = "The vessels' centrelines and diameters are the repaired BodyParts3D surfaces' own (models/atlas/bodyparts3d/vessels_interim/, reports/vessels-geometry-interim.md; arteries drawn at the outer wall; the atlas's known errors are kept: the ulnar vein runs through the ulnar artery from z 818 to 1024 mm, the medial brachial vein overlaps the brachial artery from z 1020 to 1061 mm, the deep brachial is drawn 3.42 mm across against 2.3 +/- 0.5 mm measured, vandepol2016). The nerves' courses are the nerve lines of models/arm/nerves/nerves.json in the reference pose (nerves round 3; before, R18a's coarse annotated trunks); their sizes are measured cross-sections. The six venae comitantes are their own label, vein_channel (vessels round 4, below). Only empty space is kept unless `displace` says otherwise (tissue round 18, below)."
+
+# Tissue round 18: the vessels displace the muscles the atlas draws over
+# them. Remove this table, or set bundles = "none", for tissue round 17's rule.
+[gap.displace]
+bundles = "vessels"
+keep_tendons = true
+source = "bodyparts3d-2009"
+note = "Research beats the atlas: the vessels' courses and sizes are the repaired BodyParts3D surfaces', checked against measurement by R18b (section 2.1) and reports/vessels-geometry-interim.md (section 3: the brachial artery's sizes and the bifurcation level within the measured ranges, the radial and ulnar arteries about one standard deviation below), while the atlas's muscle surfaces carry no check of where a vessel runs through them. Every muscle voxel within a vessel's tube (its station radius and the 0.5 mm sheath) becomes filler, where the vessel's centreline lies inside the deep fascia's envelope (so that the basilic vein below its hiatus, drawn in the subcutaneous fat, displaces nothing), in this rule's levels; tendon voxels stay (a tendon keeps its course to its bone; judgement). The nerves do not displace: R18a's paths are coarse polylines (the ulnar and musculocutaneous one straight segment each, not snapped to the artery, R18a 2.4 not applied), and a coarse path through a muscle would carve a channel where no nerve runs (judgement). The displaced voxels count toward the filler's measured budget (gallagher2014, which includes the bundles), and the share growth gives each member of a share group its measured volume back elsewhere."
+
+[[gap.bundle]]
+name = "brachial_artery"
+vessel = "FJ2271_brachial_artery.obj"
+note = "In the medial bicipital groove along the medial septum (gray1918; R14f 1.2)."
+
+[[gap.bundle]]
+name = "deep_brachial_artery"
+vessel = "FJ2277_deep_brachial_artery.obj"
+note = "With the radial nerve in the spiral groove (gray1918)."
+
+[[gap.bundle]]
+name = "basilic_vein"
+vessel = "FJ2270_basilic_vein.obj"
+note = "Subfascial above its hiatus at mid-arm; outside the envelope the rule does not act."
+displaces = false
+displace_note = "Tissue round 18: the vein runs in the subcutaneous fat below its hiatus at mid-arm (whose level is not measured, R18b 1.2) and in the whole forearm, yet the atlas draws it through flexor carpi ulnaris (1.32 cm3) and the medial head of triceps (0.67 cm3) with its centreline inside the envelope: there the vessel, not the muscle, is out of place (judgement), so it keeps only empty space."
+
+[[gap.bundle]]
+name = "radial_artery"
+vessel = "FJ2294_radial_artery.obj"
+note = ""
+
+[[gap.bundle]]
+name = "ulnar_artery"
+vessel = "FJ2310_ulnar_artery.obj"
+note = ""
+
+[[gap.bundle]]
+name = "common_interosseous_artery"
+vessel = "FJ2275_common_interosseous_artery.obj"
+note = ""
+
+[[gap.bundle]]
+name = "anterior_interosseous_artery"
+vessel = "FJ2266_anterior_interosseous_artery.obj"
+note = ""
+
+[[gap.bundle]]
+name = "median_nerve"
+nerve = "median"
+area_upper_arm_mm2 = { value = 8.3, unit = "mm2", kind = "measured", source = "fisse2021", note = "Pooled cross-sectional area, upper arm (meta-analysis of 74 studies, 4,186 healthy adults; read in full; R10a section 3)" }
+area_forearm_mm2 = { value = 6.4, unit = "mm2", kind = "measured", source = "fisse2021", note = "Pooled cross-sectional area, forearm" }
+note = "Nerves round 3: the median nerve line (models/arm/nerves/nerves.json) along its course in the reference pose: from the roots through the medial bicipital groove with the brachial artery, between the heads of pronator teres, under the arch of flexor digitorum superficialis to the carpal tunnel (reports/nerves-round1.md, nerves-round2.md). Was R18a's coarse path of 9 annotated points."
+
+[[gap.bundle]]
+name = "ulnar_nerve"
+nerve = "ulnar"
+area_upper_arm_mm2 = { value = 5.9, unit = "mm2", kind = "measured", source = "fisse2021", note = "Pooled cross-sectional area at the elbow: the upper-arm value (6.6 mm2) is printed with a confidence interval that excludes it and is not used (R10a section 3); the elbow's is the nearest valid site" }
+area_forearm_mm2 = { value = 5.2, unit = "mm2", kind = "measured", source = "fisse2021", note = "Pooled cross-sectional area, forearm" }
+note = "Nerves round 3: the ulnar nerve line along its course in the reference pose, through the arcade of Struthers, round its held cylinder behind the medial epicondyle in the cubital tunnel, between the heads of flexor carpi ulnaris to Guyon's canal. Was R18a's coarse path of 5 annotated points (one straight segment from the medial cord to the epicondyle)."
+
+[[gap.bundle]]
+name = "radial_nerve"
+nerve = "radial"
+area_upper_arm_mm2 = { value = 5.08, unit = "mm2", kind = "measured", source = "chen2014radial", note = "Mid-humerus, 5.08 +/- 1.23 mm2, 200 healthy adults (read in full)" }
+area_forearm_mm2 = { value = 5.14, unit = "mm2", kind = "measured", source = "chen2014radial", note = "4 cm above the lateral epicondyle, 5.14 +/- 1.24 mm2; the trunk ends at its division at the elbow" }
+note = "Nerves round 3: the radial nerve line along its course in the reference pose, through the spiral groove and the lateral septum to its division 13.2 mm above the flexion axis (nerves round 2). Was R18a's coarse path of 7 annotated points."
+
+[[gap.bundle]]
+name = "musculocutaneous_nerve"
+nerve = "musculocutaneous"
+area_upper_arm_mm2 = { value = 3.78, unit = "mm2", kind = "measured", source = "bae2021", note = "At the axilla, healthy adults under 40 y, 3.78 +/- 1.25 mm2 (Table 3); no mid-arm value found (R14f)" }
+area_forearm_mm2 = { value = 3.78, unit = "mm2", kind = "measured", source = "bae2021", note = "As in the upper arm: the trunk ends above the elbow as the lateral cutaneous nerve" }
+note = "Nerves round 3: the musculocutaneous nerve line along its course in the reference pose, from the lateral cord through its entry into coracobrachialis to the lateral antebrachial cutaneous exit (straight between the corrected stations: its course between biceps and brachialis is not stationed)."
+
+[[gap.bundle]]
+name = "posterior_interosseous_nerve"
+nerve = "posterior_interosseous"
+area_upper_arm_mm2 = { value = 2.57, unit = "mm2", kind = "derived", source = "chen2014radial", note = "Nerves round 3: the model's division rule (models/arm/nerves/nerves.json, `area_fraction` 0.5 of the radial trunk): half of the radial nerve's 5.14 mm2 4 cm above the lateral epicondyle (chen2014radial). No cross-section of the branch is registered." }
+area_forearm_mm2 = { value = 2.57, unit = "mm2", kind = "derived", source = "chen2014radial", note = "As in the upper arm: the branch starts at the division" }
+note = "Nerves round 3: the posterior interosseous line from the radial nerve's division round its held cylinder through the arcade of Frohse to its exit from supinator; added with the nerve lines (the coarse trunks ended at the division)."
+
+[[gap.bundle]]
+name = "superficial_radial_nerve"
+nerve = "superficial_radial"
+area_upper_arm_mm2 = { value = 2.57, unit = "mm2", kind = "derived", source = "chen2014radial", note = "Nerves round 3: the model's division rule (models/arm/nerves/nerves.json, `area_fraction` 0.5 of the radial trunk): half of the radial nerve's 5.14 mm2 4 cm above the lateral epicondyle (chen2014radial). No cross-section of the branch is registered." }
+area_forearm_mm2 = { value = 2.57, unit = "mm2", kind = "derived", source = "chen2014radial", note = "As in the upper arm: the branch starts at the division" }
+note = "Nerves round 3: the superficial radial line from the division to its emergence between brachioradialis and ECRL and its terminal division; added with the nerve lines."
+
+# Vessels round 4 (reports/neurovascular-volume.md): the deep veins' tubes are
+# their own label, so that their walls are surfaces of the bodies round them
+# (vessels round 3, section 4): the six venae comitantes, each its station
+# radius and the bundles' sheath round it. Listed after the bundles, so that
+# where the atlas draws a vein through an artery (the ulnar vein from z 818 to
+# 1024 mm, the medial brachial vein from z 1020 to 1061 mm) the artery keeps
+# its voxels. The channels count toward the filler's measured share, as the
+# bundles do.
+[[gap]]
+name = "vein_channel"
+kind = "filler"
+tissue = "the channels of the deep veins inside the deep fascia (the brachial, radial and ulnar venae comitantes) with the sheath of loose tissue round each; each vein's lumen follows its tube law (biomech::vessel::tube_law) inside it"
+placement = "around-bundles"
+levels = [[0.20, 0.92], [1.12, 2.5]]
+sheath_mm = { value = 0.5, unit = "mm", kind = "assumed", source = "judgement", note = "As for the neurovascular bundles: R14f 4.1 step 6's 0.5 mm sheath of filler (assumed); no sheath thickness is measured (R18a section 6)." }
+source = "shima1992"
+note = "The venae comitantes' centrelines and station diameters are the repaired vessel set's (models/atlas/bodyparts3d/vessels_interim/centrelines.json): the brachial pair at the measured 2.82 mm (vessels round 3: shima1992, decastrosantos2019), the generated radial vein at 1.30 mm (leclerc2026). biomech_arm::veins reads each station's outside pressure on these walls (tissue-volume.json, `channel_walls`)."
+
+[gap.displace]
+bundles = "vessels"
+keep_tendons = true
+source = "bodyparts3d-2009"
+note = "As for the neurovascular bundles (tissue round 18): research beats the atlas, so the veins' measured channels take the muscle voxels the atlas draws over them, where the centreline runs inside the deep fascia; tendon voxels stay."
+
+[[gap.bundle]]
+name = "medial_brachial_vein"
+vessel = "FJ2341_medial_brachial_vein.obj"
+note = "A brachial vena comitans, rebuilt beside the brachial artery at its own station areas by vessels round 2 (reports/vessels-round2.md); its pair is brachial_vein_lateral."
+
+[[gap.bundle]]
+name = "radial_vein"
+vessel = "FJ2296_radial_vein.obj"
+note = ""
+
+[[gap.bundle]]
+name = "ulnar_vein"
+vessel = "FJ2312_ulnar_vein.obj"
+note = ""
+
+[[gap.bundle]]
+name = "brachial_vein_lateral"
+vessel = "VC_brachial_vein_lateral.obj"
+note = "The second brachial vena comitans, generated by vessels round 2 beside the artery (3.0 mm; reports/vessels-round2.md): the venae comitantes run in pairs (gray1918)."
+
+[[gap.bundle]]
+name = "radial_vein_lateral"
+vessel = "VC_radial_vein_lateral.obj"
+note = "The second radial vena comitans (1.30 mm), vessels round 2."
+
+[[gap.bundle]]
+name = "ulnar_vein_medial"
+vessel = "VC_ulnar_vein_medial.obj"
+note = "The second ulnar vena comitans (1.0 mm, from an abstract), vessels round 2."
+
+[[gap]]
+name = "intermuscular_filler"
+kind = "filler"
+tissue = "loose areolar tissue and intermuscular fat, with the septa and neurovascular bundles not yet separated (R14f 3.2 rows 5, 8 and 9)"
+placement = "grow-to-budget"
+levels = [[0.20, 0.92], [1.12, 2.5]]
+budget = { value = 0.062, low = 0.043, high = 0.081, unit = "1", kind = "computed", source = "gallagher2014", note = "R14f 1.3: at mid-arm the real fillers inside the fascia are about 2.1-3.9 cm2 (neurovascular bundles 0.9 from fisse2021/maruhashi2017/mahler2011, septa 0.4 from tubbs2009, intermuscular fat 0.3-0.7 from gallagher2014, loose layers 0.3-1.8 from iatridis2003/pirri2021crural) of the 48.3 cm2 inside the fascia: 3.0 / 48.3 = 0.062 (0.043-0.081). (R14f 4.1 states 3-6 %, which is the share of the whole section of 68.5 cm2.) Used at every level of the shaft and of the forearm below the elbow; no forearm budget is measured (judgement)." }
+source = "gallagher2014"
+note = "Grown by the nearest muscle along the space (a geodesic in the space, never through another label), section by section, until the measured share is left; with filler = \"atlas\" all of it is filler."
+
+# ---------------------------------------------------------------------------
+# Layers outside the deep fascia's envelope, by thickness, inside out.
+
+[[layer]]
+name = "deep_fascia"
+kind = "fascia"
+tissue = "deep (brachial and antebrachial) fascia"
+thickness = { upper_arm = { anterior = 0.60, lateral = 0.70, posterior = 0.80, medial = 0.70 }, forearm = { anterior = 0.71, lateral = 0.71, posterior = 0.71, medial = 0.71 } }
+source = "pirri2021"
+note = "Brachial fascia 0.60 mm anterior, 0.80 mm posterior; antebrachial 0.70-0.72 mm (25 healthy volunteers, 20-60 y; Tables 2 and 4). Medial and lateral are not measured: the mean of anterior and posterior (judgement). At 1 mm voxels the layer is one voxel thick."
+
+[[layer]]
+name = "subcutaneous_fat"
+kind = "fat"
+tissue = "subcutaneous fat, superficial and deep layers, with the superficial fascia, superficial veins and lymphatics"
+table = { file = "reference/measurements/g_multi_arm_fat_thickness_open_data_r9b.csv", quantity = "subcutaneous fat thickness (uncompressed ultrasound, fat layer only)", group = "{segment}, {side}, {level} level; MULTIS in vivo men aged 18-35 with BMI 18.5-25" }
+source = "neumann2018"
+note = "MULTIS in vivo, men aged 18-35 with BMI 18.5-25 (13 subjects), by side and level; interpolated round the arm and along it. The composite young man (R9b)."
+
+[[layer]]
+name = "skin"
+kind = "skin"
+tissue = "skin (epidermis and dermis)"
+table = { file = "reference/measurements/g_multi_arm_fat_thickness_open_data_r9b.csv", quantity = "skin thickness (ultrasound, epidermis + dermis)", group = "{segment}, {side}, {level} level; MULTIS in vivo men" }
+source = "neumann2018"
+note = "MULTIS in vivo, all men (50 subjects; the young lean subgroup is not tabulated for skin), by side and level."
+
+# ---------------------------------------------------------------------------
+# The composite build: measured largest anatomical cross-sections of young
+# untrained adults (Kobayashi et al. 2026, 11 F + 10 M, MRI, arm extended).
+
+[[composite]]
+muscles = ["biceps_long", "biceps_short"]
+peak_section = { value = 7.2, unit = "cm2", kind = "measured", source = "kobayashi2026", note = "Biceps brachii, both heads together, largest ACSA of the mean profile, incline arm before training (SD 2.6, read by eye from Figure 4)" }
+peak_place = { value = 0.48, unit = "1", kind = "measured", source = "kobayashi2026", note = "48 % of muscle length from the proximal end (+/- 3 % reading error)" }
+
+[[composite]]
+muscles = ["brachialis"]
+peak_section = { value = 8.3, unit = "cm2", kind = "measured", source = "kobayashi2026", note = "Brachialis largest ACSA of the mean profile (SD 2.6)" }
+peak_place = { value = 0.56, unit = "1", kind = "measured", source = "kobayashi2026", note = "56 % from the proximal end; a broad plateau over 50-65 %" }
+
+[[composite]]
+muscles = ["brachioradialis"]
+peak_section = { value = 5.6, unit = "cm2", kind = "measured", source = "kobayashi2026", note = "Brachioradialis largest ACSA of the mean profile (SD 1.7)" }
+peak_place = { value = 0.57, unit = "1", kind = "measured", source = "kobayashi2026", note = "57 % from the proximal end" }
+
+# ---------------------------------------------------------------------------
+# Round V2 (2026-11-18, reports/volume-round2.md): the triceps at the
+# olecranon. P22 (section 2.3) found that the rules above cut the medial head's
+# end back off the olecranon: the atlas draws it inside the ulna, the built
+# posterior capsule and the other heads' tendon, and the bone, the ligament
+# and the tendon (the tendon rule) each won those voxels, leaving it 0.47 cm2
+# of insertion against the atlas build's 6.77.
+
+# The medial head's own deep, muscular insertion. Next to the ulna it keeps
+# the voxels the atlas also draws in the other heads and their common tendon
+# (the deep layer is the medial head's; the common tendon lies superficial to
+# it), and it keeps its overlap with the posterior capsule, into which its
+# deepest fibres insert.
+[[insertion]]
+muscle = "triceps_medial"
+bone = "ulna"
+over = ["triceps_long", "triceps_lateral"]
+against = ["capsule_posterior"]
+depth_mm = { value = 5.0, unit = "mm", kind = "chosen", source = "yamamoto2026", note = "The layer next to the bone that is the medial head's. No thickness of the medial head's deep insertion is measured. Chosen within the measured range of the nearest structure measured: the small muscle bundle deep to the triceps at the olecranon, 4.1 +/- 1.0 mm (pronated) and 6.0 +/- 1.4 mm (supinated) thick by ultrasound at 90 deg flexion (yamamoto2026, Table 2, 10 elbows). The deep insertion is 5.5 +/- 1.3 mm high along the olecranon (wegmann2022)." }
+along = { from = "olecranon_tip", to = "ulnar_styloid_tip", stop_mm = { value = 12.9, unit = "mm", kind = "computed", source = "wegmann2022", note = "The posterior capsule's insertion reaches 7.4 +/- 1.5 mm along the olecranon's axis from its tip and the deep muscular insertion, next beyond it, is 5.5 +/- 1.3 mm high (wegmann2022, Table 1; 82 elbows): 7.4 + 5.5 = 12.9 mm (our arithmetic). Beyond it the bone is the common tendon's (the superficial tendinous insertion). The olecranon's axis is taken to be the ulna's, as in tissue-spec.toml." } }
+source = "wegmann2022"
+note = "The medial head inserts on the olecranon by its own deep, muscular insertion, 138.1 +/- 30.2 mm2 (82 embalmed elbows, 84 y; wegmann2022, read in full), lying between the posterior capsule's insertion (7.4 +/- 1.5 mm from the tip) and the superficial tendinous insertion of the common tendon (218.2 +/- 41.2 mm2). It is muscular to its deep insertion, with a little tendon distally, deep to the common tendon of the long and lateral heads, the two confluent at the bone (madsen2006, abstract, 8 elbows; belentani2009, abstract, 12); a cleavage plane separates the deep (medial head) and superficial (long and lateral) insertions in every specimen (barco2017, full, 10 limbs); Wahlers et al. found no aponeurosis of the medial head, which is muscular almost to the bone (wahlers2026, full). Its deepest fibres reach the posterior capsule (R13a; benes2024 for the articularis cubiti, proposed id). Not yet a rule of the volume: the articularis cubiti as its own label (P18 7.2.3)."
+
+# The common tendon of the three heads as one label. The atlas draws each
+# head's tendon as its own surface, overlapping the others' at the olecranon;
+# between two tendons the deeper voxel won, which split one tendon into three
+# pieces (P13 section 6, P18 3.2). The solver has no tendon bodies, so the
+# long head's body carries the common tendon and the lateral head is tied to
+# it where it ends on it, as the short head of biceps is tied to the long
+# head's (tissue-spec.toml). The medial head inserts on the bone by its own
+# deep insertion (above) and is not tied to the tendon.
+[[tendon]]
+name = "triceps_tendon"
+structure = "common tendon of triceps brachii (long and lateral heads, with the medial head's superficial fibres)"
+muscles = ["triceps_long", "triceps_lateral", "triceps_medial"]
+from_level = { value = 0.89, unit = "1", kind = "chosen", source = "barco2017", note = "The voxels of any head that are tendon by the tendon rule ([overlap]) from 30 mm above the epicondyles' level down (level 1 - 30/284; the upper arm is 284 mm from the humeral head's centre to the epicondyles in the atlas): the last 20-30 mm over which the deep (medial head) and superficial (common tendon) insertions are separate (barco2017, full, 10 limbs; madsen2006, abstract). Above it the heads' aponeuroses (two laminae that join above the elbow, gray1918 pp. 444-445; 115-150 mm long, wahlers2026) stay with their heads." }
+carried_by = "triceps_long"
+ending_on_it = ["triceps_lateral"]
+source = "gray1918"
+note = "The long head's fibres 'pass downward between the two other heads ... and join with them in the tendon of insertion', which inserts 'for the most part into the posterior portion of the upper surface of the olecranon' (gray1918, pp. 444-445). The superficial tendinous insertion measures 218.2 +/- 41.2 mm2 (wegmann2022). Superficially, medial-head fibres insert obliquely into the most medial part of the tendon (barco2017); not tied here."
+
+# The space under the medial head that the solver would see as empty. P22
+# (section 2.3) measured the head's deep face on the posterior capsule label
+# (10.6 cm2) and the fat-pad labels (3.0-5.3 cm2), neither a solver body, over
+# the olecranon fossa. What is there: the posterior fat pad, intracapsular and
+# extrasynovial, filling the fossa (mercer2007: fat pads opposite the
+# olecranon, coronoid and radial fossae in all 28 elbows, 'deformable space
+# fillers'), under the posterior capsule; it moves into the fossa and then up
+# between the triceps and the humerus as the elbow extends, a displaceable
+# filler of the space extension opens (kato2025, full, 40 living elbows). R13c
+# (section 2, row 'Triceps medial head over the olecranon fossa') asks for
+# sliding against a deformable fat body, with no void. The solver has no fat
+# body (P18 4, P22 2.4 item 4), so the fossa's contents are given to it as a
+# rigid surface carried by the humerus: fat confined under the capsule is
+# nearly incompressible, so it carries a load across it to the bone, and it
+# lets the muscle slide, which the solver's frictionless contact with a bone
+# does. The fossa is filled to its rims: in each layer, the space inside the
+# convex hull of the humerus's section (with its cartilage) that the bone does
+# not fill, behind the bone (within 45 deg of straight back), within the
+# measured depth of the fossa's contents. What this leaves out (judgement): the pad's own deformation and
+# motion, and the capsule's folding in extension. Near full extension the
+# olecranon enters the fossa and the pad leaves it (kato2025); the curl runs
+# from 20 to 110 deg, where the fossa is the pad's. The capsule itself
+# (about 1-2.5 mm, the built capsule's 2.5) is not part of the obstacle: it
+# is lax and bulges in extension (built 21 mm off the bones in the atlas
+# pose; ligament-build-report.md), and taut over the trochlea in flexion.
+[[obstacle]]
+name = "olecranon_fossa_fat_pad"
+tissue = "the posterior fat pad of the elbow in the olecranon fossa, under the posterior capsule, as a rigid surface carried by the humerus"
+bone = "humerus"
+with = ["cartilage_trochlea", "cartilage_capitellum"]
+carried_by = "humerus"
+side = "posterior"
+levels = [[0.92, 1.12]]
+reach_mm = { value = 9.6, unit = "mm", kind = "measured", source = "yamamoto2026", note = "From the deepest point of the olecranon fossa to the posterior edge of the joint capsule, 9.6 +/- 1.1 mm by ultrasound at 90 deg flexion, pronated (8.9 +/- 1.1 supinated; 10 elbows of 5 volunteers; Table 2): the depth of the fossa's contents, capsule included." }
+clearance_mm = { value = 2.0, unit = "mm", kind = "chosen", source = "judgement", note = "Kept this far from every muscle in the atlas pose, the tissue builder's contact reach (tissue-spec.toml contact_reach_mm), so that no muscle starts inside it or bound against it; the muscles meet it as they move." }
+source = "mercer2007"
+note = "Carried by the humerus in arm_builder --volume (tissue-volume.json, an obstacle beside the bones); not a label of the volume (the voxels keep their labels: fat pads, capsule, ulna in the atlas pose)."
+
+# Round V2: the muscles' sizes by measured share (P22 section 3.5, items 1 and
+# 3). P22 measured that the atlas draws a biceps 2.2 times its brachialis
+# (share of the elbow set +3.9 and -3.3 SD against holzbaur2007vol), and that
+# growing into the forearm's gap by distance alone took APL, FCU, EDM, EPB,
+# ECU, ECRB, FDS and brachioradialis past their measured means. Each group
+# below sets every member's target as its share of the group; the growth
+# (crates/arm_volume/src/grow.rs) takes the gap nearest first, only for
+# members below their target (and for muscles with no share, as before), and
+# in the `atlas` group a member above its target gives voxels to the members
+# below theirs along the interface between them. Shares from mean volumes and
+# volume fractions are a size-free measure (holzbaur2007vol: each muscle a
+# nearly constant share of the total, r2 0.85; reports/scaling-rule-change.md).
+# Subjects: MRI of the dominant arm, 10 young adults (5 F, 5 M), 28.6 +/- 4.5 y,
+# 1.715 m, 69.2 kg (reference/measurements/g_holzbaur2007vol_table1_subjects.csv).
+
+# The elbow set, as P22 3.5 and lane S1 of 2026-11-18 (the atlas tissue path):
+# targets are each member's share of the members' atlas-surface volumes, so
+# the factors on the atlas volumes are biceps 0.74, brachialis 1.67,
+# brachioradialis 0.71, pronator teres (both heads) 1.97, triceps 1.00.
+[[share]]
+name = "elbow"
+basis = "atlas"
+source = "holzbaur2007vol"
+note = "Volume fractions of the total upper-limb muscle volume, Table 2 (reference/measurements/b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv): BIC 5.6 +/- 0.5, BRA 5.7 +/- 0.7, BRD 2.5 +/- 0.5, PT 1.5 +/- 0.2, TRI 14.5 +/- 0.7 %. The triceps is on its measured share in the atlas (48.9 against 48.7 +/- 2.3 % of the set, +0.09 SD; P22) and is kept as drawn."
+[[share.member]]
+labels = ["biceps_long", "biceps_short"]
+measured = { value = 5.6, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "BIC volume fraction, SD 0.5" }
+[[share.member]]
+labels = ["brachialis"]
+measured = { value = 5.7, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "BRA volume fraction, SD 0.7" }
+[[share.member]]
+labels = ["brachioradialis"]
+measured = { value = 2.5, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "BRD volume fraction, SD 0.5" }
+[[share.member]]
+labels = ["pronator_teres", "pronator_teres_ulnar"]
+measured = { value = 1.5, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "PT volume fraction (both heads), SD 0.2" }
+[[share.member]]
+labels = ["triceps_long", "triceps_lateral", "triceps_medial", "triceps_tendon"]
+measured = { value = 14.5, unit = "%", kind = "measured", source = "holzbaur2007vol", note = "TRI volume fraction (three heads), SD 0.7" }
+fixed = true
+
+# The forearm's other muscles: each grows into the forearm's gap up to its
+# share of the members' voxels and that gap (the gap above the filler's
+# budget in the levels below the elbow), never past it by distance alone; a
+# member already above its share keeps its atlas size. Mean volumes, not the
+# fractions (rounded to 0.1 %, which is 25-50 % of the smallest muscles').
+[[share]]
+name = "forearm"
+basis = "space"
+levels = [[1.12, 2.5]]
+source = "holzbaur2007vol"
+note = "Mean volumes, Table 2 (reference/measurements/b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv), cm3 (SD): ECRL 37.5 (19.0), ECRB 21.6 (9.1), ANC 10.8 (5.2), SUP 19.7 (8.4), PQ 11.2 (5.8), ECU 17.0 (7.4), FCR 34.8 (17.1), FCU 37.1 (13.6), PL 10.0 (3.9), EDC 28.6 (12.7), EDM 7.0 (3.4), EIP 4.2 (1.6), EPL 6.6 (3.4), EPB 4.4 (2.2), FDS 74.2 (27.4), FDP 91.6 (39.3), FPL 17.1 (6.3), APL 11.9 (5.7). The share of a mean is the ratio of the means, not the mean of the subjects' shares (judgement; the table gives fractions only to 0.1 %). Brachioradialis and pronator teres are in the elbow set."
+[[share.member]]
+labels = ["extensor_carpi_radialis_longus"]
+measured = { value = 37.5, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "ECRL" }
+[[share.member]]
+labels = ["extensor_carpi_radialis_brevis"]
+measured = { value = 21.6, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "ECRB" }
+[[share.member]]
+labels = ["anconeus"]
+measured = { value = 10.8, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "ANC" }
+[[share.member]]
+labels = ["supinator"]
+measured = { value = 19.7, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "SUP" }
+[[share.member]]
+labels = ["pronator_quadratus"]
+measured = { value = 11.2, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "PQ" }
+[[share.member]]
+labels = ["extensor_carpi_ulnaris_humeral", "extensor_carpi_ulnaris_ulnar"]
+measured = { value = 17.0, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "ECU (both heads)" }
+[[share.member]]
+labels = ["flexor_carpi_radialis"]
+measured = { value = 34.8, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FCR" }
+[[share.member]]
+labels = ["flexor_carpi_ulnaris_humeral", "flexor_carpi_ulnaris_ulnar"]
+measured = { value = 37.1, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FCU (both heads)" }
+[[share.member]]
+labels = ["palmaris_longus"]
+measured = { value = 10.0, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "PL" }
+[[share.member]]
+labels = ["extensor_digitorum"]
+measured = { value = 28.6, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EDC" }
+[[share.member]]
+labels = ["extensor_digiti_minimi"]
+measured = { value = 7.0, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EDM" }
+[[share.member]]
+labels = ["extensor_indicis"]
+measured = { value = 4.2, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EIP" }
+[[share.member]]
+labels = ["extensor_pollicis_longus"]
+measured = { value = 6.6, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EPL" }
+[[share.member]]
+labels = ["extensor_pollicis_brevis"]
+measured = { value = 4.4, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "EPB" }
+[[share.member]]
+labels = ["flexor_digitorum_superficialis_humeroulnar", "flexor_digitorum_superficialis_radial"]
+measured = { value = 74.2, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FDS (both heads)" }
+[[share.member]]
+labels = ["flexor_digitorum_profundus"]
+measured = { value = 91.6, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FDP" }
+[[share.member]]
+labels = ["flexor_pollicis_longus"]
+measured = { value = 17.1, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "FPL" }
+[[share.member]]
+labels = ["abductor_pollicis_longus"]
+measured = { value = 11.9, unit = "cm3", kind = "measured", source = "holzbaur2007vol", note = "APL" }
+
+[output]
+# The bodies of models/arm/tissue-spec.toml: the nine muscles and the three
+# bones they are kept out of. Their surfaces, and every interface they share,
+# are written to arm-surfaces.json.
+builder_bodies = [
+    "biceps_long", "biceps_short", "brachialis", "brachioradialis", "pronator_teres",
+    "extensor_carpi_radialis_longus", "triceps_long", "triceps_lateral", "triceps_medial",
+    "humerus", "ulna", "radius",
+]

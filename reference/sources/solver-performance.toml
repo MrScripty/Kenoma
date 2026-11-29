@@ -1,0 +1,710 @@
+# Sources for the study of how to make the tissue solver faster: parallel
+# assembly, sparse direct and iterative linear solvers, Newton variants for
+# indefinite Hessians, contact detection and augmentation, warm starts,
+# substructuring, GPU options and mixed precision.
+# Format: see reference/sources/README.md.
+#
+# The study also relies on sources registered elsewhere, which are not
+# registered again here: `faer-0.24`, `badia2018-aggregated-unfitted`,
+# `lsdyna-theory-r14` and `jacobson2013-winding` (tissue and arm files),
+# `simo-laursen-1992`, `hintermueller2002`, `nagtegaal1974`, `simo1985`,
+# `nocedal-wright-2006` and `bonet-wood-2008`.
+#
+# Read levels: "full" is used only where the whole main text was read in the
+# text extracted from the PDF; where a fetched full text was read only in the
+# sections named in the notes, the level is "abstract" and the notes say which
+# sections were read beyond it.
+
+# ---------------------------------------------------------------- Newton variants for indefinite Hessians
+
+[longva2023-pitfalls]
+authors = "Longva A., Löschner F., Fernández-Fernández J. A., Larionov E., Ascher U. M., Bender J."
+title = "Pitfalls of Projection: A study of Newton-type solvers for incremental potentials"
+year = 2023
+venue = "arXiv preprint 2311.14526 [cs.GR], version 1 of 24 November 2023 (under peer review at the time)"
+doi = "10.48550/arXiv.2311.14526"
+url = "https://arxiv.org/abs/2311.14526"
+access = "open"
+read = "full"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "The whole text (sections 1-11 and appendices A-C) was read as extracted from the arXiv PDF; numbers inside figures were read from the extracted text, not the rendered plots. Section 4.1: projecting each element Hessian to positive semi-definiteness (Teran et al. 2005) makes the assembled matrix differ from the Hessian even near a minimum, so Projected Newton loses Newton's affine invariance and local convergence rate. Section 4.2 and figures 1-2: for a swinging beam (Neo-Hookean, nu = 0.40) Projected Newton needs more iterations as resolution grows and as the tolerance is tightened, Newton's count stays almost constant. Section 4.2.3 and figures 3-4: projecting per quadrature point (analytic) needs up to 36% more iterations than projecting the whole element matrix numerically; numerical projection made Hessian assembly about 2.1x costlier for linear tetrahedra. Section 5 and algorithm 1: Project-on-Demand Newton tries a sparse Cholesky of the exact Hessian, falls back to the projected one on failure, and then keeps projecting for at least N = 4 iterations (and whenever the line search returned alpha < 1), because trying the exact Hessian every iteration is 'clearly computationally wasteful'. Section 6 and algorithm 2: Kinetic Newton adds a multiple of the mass matrix and so needs a mass matrix; it does not apply to a massless (quasi-static) problem as stated. Section 7 and algorithm 3: a parameter-free robust Armijo test using the gradient-based estimate of the energy change. Section 10.1: all linear solves by the sparse direct solvers of Intel oneMKL 2023, implementation in Rust with nalgebra. Section 10.4: semidefinite projection 'should not be applied unconditionally'; POD-Newton performed well most reliably. Used for: the estimate that the exact-Hessian attempt can be skipped for a few iterations after a failure, and that the converged equilibrium is unchanged by which positive matrix gives the step."
+
+[chen2024-abs-eigen]
+authors = "Chen H., Liu H.-T. D., Levin D. I. W., Zheng C., Jacobson A."
+title = "Stabler Neo-Hookean Simulation: Absolute Eigenvalue Filtering for Projected Newton"
+year = 2024
+venue = "SIGGRAPH Conference Papers '24 (ACM), Denver, 27 July - 1 August 2024, article pages 1-10"
+doi = "10.1145/3641519.3657433"
+url = "https://arxiv.org/abs/2406.05928"
+access = "open"
+read = "full"
+verified = "2026-11-16"
+licence = "arXiv listing shows CC BY 4.0; the paper carries an ACM publication-rights notice"
+licence_class = "open"
+notes = "Main text read in the text extracted from the arXiv PDF (version 3); references not read. Abstract and section 1: for near-incompressible Neo-Hookean energies, replacing the per-element eigenvalue clamp of Teran et al. (2005) by the absolute value of each eigenvalue is a one-line change that keeps the per-iteration cost. Section 6: the negative twist and flip eigenvalues of the stable Neo-Hookean Hessian grow with lambda (J - 1), so they are large when Poisson's ratio is near 0.5 and the volume changes. Section 7: quasi-static solves, direct sparse Cholesky, Newton decrement below 1e-5 as the stopping test, at most 200 iterations; figures 4-5: the speed-up over clamping grows with Poisson's ratio and volume change, appearing above nu = 0.47 for small volume change; figure 6: on the Thingi10k set, at least comparable on average and better for large stretch, twist and bend; figure 14: the speed-up grows with mesh resolution; figure 18: compared with Project-on-Demand and Kinetic Newton of Longva et al., noting that Project-on-Demand needs an additional Cholesky factorisation to test definiteness. The converged energies and shapes are 'generally consistent' between methods except where one blew up into a different local minimum. Section 8: abs filtering can slightly damp convergence for small deformations, especially in compression. Used for: the expectation that, at the arm's bulk-to-shear ratio of about 2e4 (nu about 0.49998), clamping is the weaker filter."
+
+[chen2024-trust-region-filter]
+authors = "Chen H., Liu H.-T. D., Jacobson A., Levin D. I. W., Zheng C."
+title = "Trust-Region Eigenvalue Filtering for Projected Newton"
+year = 2024
+venue = "SIGGRAPH Asia 2024 Conference Papers (ACM), Tokyo, 3-6 December 2024, article pages 1-10"
+doi = "10.1145/3680528.3687650"
+url = "https://arxiv.org/abs/2410.10102"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record. Beyond the abstract, section 4 (the generalised trust-region step and the adaptive per-element projection), the algorithm listing and the captions of figures 6-8 and tables 1-2 were read in the text extracted from the arXiv PDF (version 1); the rest was not. Section 4: the step -((1 - w) H + w |H_e|)^-1 g covers unprojected Newton (w = 0), clamping (w = 0.5) and absolute-value filtering (w = 1); the adaptive rule uses the trust-region ratio rho between actual and predicted decrease of the previous step and clamps when |rho - 1| < epsilon (epsilon between 0.01 and 0.1), otherwise takes absolute values; figure 7: the rule tends to use abs early and clamping near convergence. Described as a two-line change. Used for: a filter choice that needs no second factorisation."
+
+[teran2005-quasistatic]
+authors = "Teran J., Sifakis E., Irving G., Fedkiw R."
+title = "Robust quasistatic finite elements and flesh simulation"
+year = 2005
+venue = "Proceedings of the 2005 ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA '05), pages 181-190"
+doi = "10.1145/1073368.1073394"
+url = "https://www.math.ucdavis.edu/~jteran/papers/TSIF05.pdf"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence = "Author copy carries the Eurographics Association copyright line; not redistributed"
+licence_class = "closed"
+notes = "Bibliographic details from the Crossref record (the paper also has the Eurographics DOI 10.2312/SCA/SCA05/181-190). Not the same paper as teran2005 (TVCG 2005). Beyond the abstract, sections 1, 3 and 5 and parts of sections 8, 10 and 11 were read in the text extracted from the author's copy. Section 3: the modification 'only alters individual steps towards a minimum of the strain energy and not those minima themselves'. Section 5: definiteness of every element stiffness is sufficient for definiteness of the global matrix; the element fix reduces to a 3x3 symmetric eigenproblem plus 2x2 blocks of dP/dF in the diagonal frame, with negative eigenvalues clamped to zero, in contrast with eigenanalysis or Cholesky of the global matrix. Section 10: a 380K-tetrahedron armadillo reached equilibrium in 80 Newton iterations of 2-3 s each; 10-thousand-element meshes at 5-10 frames per second. Cited by crates/biomech/src/tissue/solid.rs for Curvature::Positive; note that the code clamps the eigenvalues of the whole 24x24 element matrix, which is the 'numerical' projection of Longva et al. (2023, section 4.2.3), not the dP/dF projection of this paper."
+
+[smith2018-stable-nh]
+authors = "Smith B., de Goes F., Kim T."
+title = "Stable Neo-Hookean Flesh Simulation"
+year = 2018
+venue = "ACM Transactions on Graphics 37(2):1-15"
+doi = "10.1145/3180491"
+url = "https://api.openalex.org/works/https://doi.org/10.1145/3180491"
+access = "partial"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that closed-form eigenvalues and eigenvectors of all of the system's components allow the Hessian to be projected directly to semi-positive definiteness, for a Neo-Hookean variant meant for Poisson's ratios near 1/2. The paper itself was not read (the Pixar library address now redirects). Named as the source of analytic per-quadrature-point projection; no formula is taken from it."
+
+[smith2019-analytic-eigen]
+authors = "Smith B., de Goes F., Kim T."
+title = "Analytic Eigensystems for Isotropic Distortion Energies"
+year = 2019
+venue = "ACM Transactions on Graphics 38(1):1-15"
+doi = "10.1145/3241041"
+url = "https://api.openalex.org/works/https://doi.org/10.1145/3241041"
+access = "partial"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that analytic expressions for the eigensystems at each quadrature point of a wide range of isotropic distortion energies let energy Hessians be projected to positive semi-definiteness analytically, replacing a numerical eigendecomposition. No speed-up figure was read; the comparison cited in the study is that of Longva et al. (2023, figure 4). The arm's fibre law is anisotropic, so these isotropic eigensystems cover only its matrix and volumetric parts."
+
+[li2020-ipc]
+authors = "Li M., Ferguson Z., Schneider T., Langlois T., Zorin D., Panozzo D., Jiang C., Kaufman D. M."
+title = "Incremental potential contact: intersection- and inversion-free, large-deformation dynamics"
+year = 2020
+venue = "ACM Transactions on Graphics 39(4), article 49"
+doi = "10.1145/3386569.3392425"
+url = "https://ipc-sim.github.io/file/IPC-paper-350ppi.pdf"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record. Beyond the abstract, sections 4 (barrier-augmented incremental potential, projected Newton, termination, barrier stiffness adaptation, constraint set update and CCD acceleration), the end of section 5 and the first part of section 7 were read in the text extracted from the authors' PDF; the supplement was not read. Section 4: each element and barrier Hessian is projected to PSD (following Teran et al. 2005); termination on the infinity norm of the Newton step scaled by the time step; kappa is adapted per iterate; a homotopy on the barrier distance was tried and found unnecessary, partly because the prior time step gives a good warm start; spatial hash plus distance filtering for the broad phase, and CCD culling gave about 50% speed-up of CCD and about 10% of total time. End of section 5: frictionless IPC needs a single nonlinear solve per time step. Section 7: assembly in parallel with TBB, CHOLMOD with AMD ordering; AMGCL multigrid 'requires extensive parameter tuning' and could not compete in general with the parallel direct solver on these poorly conditioned systems. Used for: the barrier alternative to augmentation loops (which changes the contact model) and the evidence against algebraic multigrid for stiff contact systems. R12b (2026-11-17) read further in the authors' PDF: section 2.1 (admissibility, positivity, injectivity and epsilon-complementarity), section 5 on lagged friction ('we have no guarantee for convergence of lagged friction ... (although we do for stiction)'), sections 8.1-8.2 ('unconditionally robust across all test cases and time steps'), section 9 and Fig. 23 (7,000 nodes and 28,000 tetrahedra: 2.8 s and 6.6 Newton iterations per step on a 4-core i7). The supplement is still not read."
+
+[gast2015-optimization-integrator]
+authors = "Gast T. F., Schroeder C., Stomakhin A., Jiang C., Teran J. M."
+title = "Optimization Integrator for Large Time Steps"
+year = 2015
+venue = "IEEE Transactions on Visualization and Computer Graphics 21(10):1103-1115"
+doi = "10.1109/TVCG.2015.2459687"
+url = "https://api.openalex.org/works/https://doi.org/10.1109/TVCG.2015.2459687"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that recasting backward Euler as a minimisation lets Newton's method be stabilised by standard optimisation techniques, and that simple collisions can be incorporated through constrained minimisation. Longva et al. (2023, section 2) report that the paper flips an ascent Newton direction instead of modifying the Hessian; that is second-hand. Named as the origin of the incremental-potential view the arm's rate-dependent fibre step shares."
+
+[liu-bouaziz-kavan-2017]
+authors = "Liu T., Bouaziz S., Kavan L."
+title = "Quasi-Newton Methods for Real-Time Simulation of Hyperelastic Materials"
+year = 2017
+venue = "ACM Transactions on Graphics 36(3):1-16"
+doi = "10.1145/2990496"
+url = "https://arxiv.org/abs/1604.07378"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that Projective Dynamics is a quasi-Newton method, that L-BFGS updates accelerate it, and that the method is 'typically more than 10 times faster than one iteration of Newton's method'. That comparison is against one Newton iteration per time step for real-time animation, not a solve to a fixed force tolerance; the study does not transfer the factor to the arm."
+
+[conn-gould-toint-2000]
+authors = "Conn A. R., Gould N. I. M., Toint P. L."
+title = "Trust Region Methods"
+year = 2000
+venue = "MPS-SIAM Series on Optimization, Society for Industrial and Applied Mathematics, Philadelphia"
+doi = "10.1137/1.9780898719857"
+url = "https://api.crossref.org/works/10.1137/1.9780898719857"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only; the book was not read. Named as the standard reference for trust-region Newton methods; no claim is taken from it."
+
+[steihaug-1983]
+authors = "Steihaug T."
+title = "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization"
+year = 1983
+venue = "SIAM Journal on Numerical Analysis 20(3):626-637"
+doi = "10.1137/0720042"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/0720042"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that an approximate solution of the trust-region problem may be found by the preconditioned conjugate gradient method, a generalised dogleg, with the convergence properties of dogleg methods. Named for the truncated-CG trust-region option, which needs an iterative linear solver."
+
+# ---------------------------------------------------------------- inexact Newton and continuation
+
+[eisenstat-walker-1996]
+authors = "Eisenstat S. C., Walker H. F."
+title = "Choosing the Forcing Terms in an Inexact Newton Method"
+year = 1996
+venue = "SIAM Journal on Scientific Computing 17(1):16-32"
+doi = "10.1137/0917003"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/0917003"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract states the inexact Newton condition ||F(x_k) + F'(x_k) s_k|| <= eta_k ||F(x_k)|| with forcing term eta_k in [0, 1), says the choice of forcing terms is critical to efficiency and can affect robustness, and that promising choices are given with their local convergence analysed. The formulae for the choices were not read. Applies only if the linear solve becomes iterative."
+
+[dembo-eisenstat-steihaug-1982]
+authors = "Dembo R. S., Eisenstat S. C., Steihaug T."
+title = "Inexact Newton Methods"
+year = 1982
+venue = "SIAM Journal on Numerical Analysis 19(2):400-408"
+doi = "10.1137/0719025"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/0719025"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that inexact Newton methods with relative residuals of the linear solves bounded by a forcing sequence uniformly less than one are locally convergent, and characterises the order of convergence by the rate at which the relative residuals go to zero. Used for: the statement that an inexact linear solve does not move the equilibrium, only the path to it."
+
+[allgower-georg-2003]
+authors = "Allgower E. L., Georg K."
+title = "Introduction to Numerical Continuation Methods"
+year = 2003
+venue = "Classics in Applied Mathematics 45, Society for Industrial and Applied Mathematics, Philadelphia (reprint of the 1990 Springer edition)"
+doi = "10.1137/1.9780898719154"
+url = "https://api.crossref.org/works/10.1137/1.9780898719154"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only; the book was not read. Named as the standard reference for predictor-corrector continuation (an Euler, tangent predictor followed by Newton as corrector), the idea behind an extrapolated or tangent initial guess for each time step; no claim is taken from it."
+
+# ---------------------------------------------------------------- sparse direct solvers and orderings
+
+[davis2016-survey]
+authors = "Davis T. A., Rajamanickam S., Sid-Lakhdar W. M."
+title = "A survey of direct methods for sparse linear systems"
+year = 2016
+venue = "Acta Numerica 25:383-566"
+doi = "10.1017/S0962492916000076"
+url = "https://people.engr.tamu.edu/davis/publications_files/survey_tech_report.pdf"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; read in the authors' technical-report version (April 2016). Beyond the abstract and the table of contents, sections 8.4 (end), 8.6 (symmetric nested dissection) and the start of 9.1 (supernodal Cholesky) were read; the rest was not. Section 8.4: minimum degree works well for many matrices, but nested dissection often works better for matrices from 2D or 3D discretisations; indistinguishable nodes are merged (which is why ordering the 3x3 node blocks rather than single coordinates changes little in the ordering itself). Section 8.6: nested dissection reduced the operation count for an n x n element mesh from O(n^4) (banded) to O(n^3) (George 1973); subgraphs are ordered recursively, by nested dissection when large and minimum degree when small; geometric nested dissection uses the mesh's embedding. Section 9.1: a supernode groups columns of L with the same pattern into a dense trapezoid. Used for: the ordering and supernodal options."
+
+[davis2006-direct-methods]
+authors = "Davis T. A."
+title = "Direct Methods for Sparse Linear Systems"
+year = 2006
+venue = "Fundamentals of Algorithms 2, Society for Industrial and Applied Mathematics, Philadelphia"
+doi = "10.1137/1.9780898718881"
+url = "https://api.crossref.org/works/10.1137/1.9780898718881"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only; the book was not read. Named as the textbook on sparse Cholesky; no claim is taken from it."
+
+[cholmod-2008]
+authors = "Chen Y., Davis T. A., Hager W. W., Rajamanickam S."
+title = "Algorithm 887: CHOLMOD, Supernodal Sparse Cholesky Factorization and Update/Downdate"
+year = 2008
+venue = "ACM Transactions on Mathematical Software 35(3):1-14"
+doi = "10.1145/1391989.1391995"
+url = "https://api.openalex.org/works/https://doi.org/10.1145/1391989.1391995"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that CHOLMOD factorises sparse symmetric positive definite matrices, updates and downdates a sparse Cholesky factorisation, and that its supernodal factorisation relies on LAPACK and level-3 BLAS and 'obtains a substantial fraction of the peak performance of the BLAS'. Licence of the code: see cholmod-licence."
+
+[cholmod-licence]
+authors = "Davis T. A. and co-authors"
+title = "CHOLMOD/Doc/License.txt in the SuiteSparse repository (dev branch)"
+year = 2023
+venue = "SuiteSparse source repository, GitHub"
+url = "https://github.com/DrTimothyAldenDavis/SuiteSparse/blob/dev/CHOLMOD/Doc/License.txt"
+access = "open"
+read = "full"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Read through a fetch of the raw file. Each CHOLMOD module is licensed separately: Check, Cholesky, Utility and Partition under the GNU LGPL version 2.1 or later; Demo, MATLAB, MatrixOps, Modify (update/downdate), Supernodal and Tcov under the GNU GPL version 2 or later; other licences available from the authors. Copyright years 2005-2022 (Utility 2023); no version number in the file. Used for: the licence note that CHOLMOD's supernodal factorisation and its update/downdate are GPL, which would bind the Apache-2.0 Kenoma workspace if linked."
+
+[george1973-nested-dissection]
+authors = "George A."
+title = "Nested Dissection of a Regular Finite Element Mesh"
+year = 1973
+venue = "SIAM Journal on Numerical Analysis 10(2):345-363"
+doi = "10.1137/0710032"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/0710032"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract: for an n x n square-element mesh, banded ordering needs O(n^4) operations and O(n^3) storage; the nested dissection numbering needs O(n^3) operations and O(n^2 log2 n) storage, and every ordering needs at least O(n^3) operations. The result is two-dimensional; the study's statements about three-dimensional meshes are its own estimates."
+
+[karypis-kumar-1998]
+authors = "Karypis G., Kumar V."
+title = "A Fast and High Quality Multilevel Scheme for Partitioning Irregular Graphs"
+year = 1998
+venue = "SIAM Journal on Scientific Computing 20(1):359-392"
+doi = "10.1137/S1064827595287997"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/S1064827595287997"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that the multilevel scheme (heavy-edge coarsening, fast Kernighan-Lin refinement), used to compute fill-reducing orderings, 'produces orderings that have substantially smaller fill than the widely used multiple minimum degree algorithm'. No factor is given in the abstract. The METIS library implements it; see metis-github for its licence."
+
+[metis-github]
+authors = "Karypis Lab"
+title = "METIS - Serial Graph Partitioning and Fill-reducing Matrix Ordering (source repository)"
+year = 2020
+venue = "GitHub repository KarypisLab/METIS"
+url = "https://github.com/KarypisLab/METIS"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence = "Apache License 2.0 (stated in the repository)"
+licence_class = "open"
+notes = "The repository front page was read through a fetch: licensed under the Apache License, Version 2.0, copyright 1998-2020; no release is listed. Used for: the licence note that METIS nested dissection could be linked from Apache-2.0 code (it is C, so a Rust build would need a C compiler)."
+
+[amestoy-davis-duff-1996]
+authors = "Amestoy P. R., Davis T. A., Duff I. S."
+title = "An Approximate Minimum Degree Ordering Algorithm"
+year = 1996
+venue = "SIAM Journal on Matrix Analysis and Applications 17(4):886-905"
+doi = "10.1137/S0895479894278952"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/S0895479894278952"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says AMD uses quotient-graph bounds on the degree, is typically much faster than earlier minimum degree algorithms and gives orderings of comparable quality. It is the default ordering of faer's sparse Cholesky (see faer-0.24)."
+
+[mumps-2001]
+authors = "Amestoy P. R., Duff I. S., L'Excellent J.-Y., Koster J."
+title = "A Fully Asynchronous Multifrontal Solver Using Distributed Dynamic Scheduling"
+year = 2001
+venue = "SIAM Journal on Matrix Analysis and Applications 23(1):15-41"
+doi = "10.1137/S0895479899358194"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/S0895479899358194"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says MUMPS is a multifrontal direct solver for symmetric positive definite, general symmetric and unsymmetric matrices, possibly rank deficient, with dynamic distributed scheduling for numerical pivoting. Named as the multifrontal LDL^T option; licence: see mumps-download."
+
+[mumps-download]
+authors = "MUMPS consortium"
+title = "MUMPS download page"
+year = 2026
+venue = "mumps-solver.org"
+url = "https://mumps-solver.org/index.php?page=dwnld"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CeCILL-C (stated on the page)"
+licence_class = "unknown"
+notes = "The page was read through a fetch: MUMPS is released under the CeCILL-C licence (files CeCILL-C_V1); latest release listed 5.9.2, November 2026. CeCILL-C is a French copyleft licence in the spirit of the LGPL: modifications to MUMPS files stay under it, an application linking it may keep its own licence. Fortran and MPI make it heavy to build from Rust."
+
+[schenk-gaertner-2004]
+authors = "Schenk O., Gärtner K."
+title = "Solving unsymmetric sparse systems of linear equations with PARDISO"
+year = 2004
+venue = "Future Generation Computer Systems 20(3):475-487"
+doi = "10.1016/j.future.2003.07.011"
+url = "https://api.crossref.org/works/10.1016/j.future.2003.07.011"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only (no abstract in OpenAlex); not read. Named as the PARDISO paper. Davis et al. (2016, section 9.2, as found by a search of the survey text, not read in full) describe PARDISO's supernodal right-looking LU with static pivoting and level-3 BLAS."
+
+[onemkl-licence-faq]
+authors = "Intel Corporation"
+title = "Intel oneAPI Math Kernel Library (oneMKL) licence FAQ"
+year = 2026
+venue = "intel.com developer article"
+url = "https://www.intel.com/content/www/us/en/developer/articles/tool/onemkl-license-faq.html"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence = "Intel Simplified Software License (as stated on the page, for oneMKL)"
+licence_class = "unknown"
+notes = "The page was read through a fetch: 'oneMKL is always licensed under the Intel Simplified Software License'; redistribution is allowed per the terms of the ISSL, with no royalty fees and no limits on copies. The ISSL text itself was not read; a search summary (not verified) says it permits binary redistribution without modification. oneMKL is proprietary and binary-only; PARDISO in oneMKL is Intel's version, separate from Panua-Pardiso."
+
+[panua-pardiso]
+authors = "Panua Technologies"
+title = "Panua-Pardiso product page"
+year = 2026
+venue = "panua.ch"
+url = "https://panua.ch/pardiso/"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "The page was read through a fetch: licences are issued as keys by e-mail to a Panua account for a machine fingerprint, for Linux, Windows and Mac; the solver handles positive definite and indefinite symmetric, real, complex and Hermitian systems. The page does not state the price or whether academic use is free. Proprietary."
+
+# ---------------------------------------------------------------- iterative solvers, multigrid, saddle points
+
+[vanek-mandel-brezina-1996]
+authors = "Vaněk P., Mandel J., Brezina M."
+title = "Algebraic multigrid by smoothed aggregation for second and fourth order elliptic problems"
+year = 1996
+venue = "Computing 56(3):179-196"
+doi = "10.1007/BF02238511"
+url = "https://api.crossref.org/works/10.1007/BF02238511"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only; no abstract in OpenAlex and the paper was not read. Named as the origin of smoothed-aggregation AMG; no claim is taken from it."
+
+[baker-kolev-yang-2010]
+authors = "Baker A. H., Kolev T. V., Yang U. M."
+title = "Improving algebraic multigrid interpolation operators for linear elasticity problems"
+year = 2010
+venue = "Numerical Linear Algebra with Applications 17(2-3):495-517"
+doi = "10.1002/nla.688"
+url = "https://api.openalex.org/works/https://doi.org/10.1002/nla.688"
+access = "partial"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that for elasticity the near-nullspace includes the rigid body modes, which classical AMG interpolation does not represent, and proposes interpolation that fits them exactly. Nothing in the abstract addresses near-incompressibility; the study's statement that AMG degrades as the bulk-to-shear ratio grows is its own, supported only by the IPC experience (li2020-ipc, section 7)."
+
+[benzi-golub-liesen-2005]
+authors = "Benzi M., Golub G. H., Liesen J."
+title = "Numerical solution of saddle point problems"
+year = 2005
+venue = "Acta Numerica 14:1-137"
+doi = "10.1017/S0962492904000212"
+url = "https://api.crossref.org/works/10.1017/S0962492904000212"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only; not read. Named as the survey of block preconditioners for mixed displacement-pressure systems; no claim is taken from it."
+
+# ---------------------------------------------------------------- substructuring and model reduction
+
+[farhat-roux-1991]
+authors = "Farhat C., Roux F.-X."
+title = "A method of finite element tearing and interconnecting and its parallel solution algorithm"
+year = 1991
+venue = "International Journal for Numerical Methods in Engineering 32(6):1205-1227"
+doi = "10.1002/nme.1620320604"
+url = "https://api.openalex.org/works/https://doi.org/10.1002/nme.1620320604"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract: the domain is torn into disconnected subdomains joined by Lagrange multipliers at interface nodes; floating subdomains' rigid modes are handled separately; each local problem is solved directly and concurrently; a projected conjugate gradient solves for the multipliers. Used for: the statement that substructuring with direct subdomain solves reproduces the coupled linear solution (to the interface solver's tolerance)."
+
+[fetidp-2001]
+authors = "Farhat C., Lesoinne M., LeTallec P., Pierson K., Rixen D."
+title = "FETI-DP: a dual-primal unified FETI method - part I: A faster alternative to the two-level FETI method"
+year = 2001
+venue = "International Journal for Numerical Methods in Engineering 50(7):1523-1544"
+doi = "10.1002/nme.76"
+url = "https://api.openalex.org/works/https://doi.org/10.1002/nme.76"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says FETI-DP unifies one- and two-level FETI and is numerically scalable and more efficient than earlier FETI solvers when the number of subdomains is very large. Nine bodies is far from that regime."
+
+[craig-bampton-1968]
+authors = "Craig R. R., Bampton M. C. C."
+title = "Coupling of substructures for dynamic analyses"
+year = 1968
+venue = "AIAA Journal 6(7):1313-1319"
+doi = "10.2514/3.4741"
+url = "https://api.crossref.org/works/10.2514/3.4741"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only; not read. Named as the component-mode synthesis for linear dynamics; it truncates interior modes and so approximates the discretisation."
+
+[barbic-james-2005]
+authors = "Barbič J., James D. L."
+title = "Real-Time subspace integration for St. Venant-Kirchhoff deformable models"
+year = 2005
+venue = "ACM Transactions on Graphics 24(3):982-990"
+doi = "10.1145/1073204.1073300"
+url = "https://api.openalex.org/works/https://doi.org/10.1145/1073204.1073300"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract: reduced-coordinate nonlinear models whose internal forces for St. Venant-Kirchhoff material are cubic polynomials in the reduced coordinates with precomputed coefficients, so subspace cost is independent of geometric complexity; bases from modal derivatives or sketching. The reduced solution lies in a subspace and is not the full finite-element equilibrium; the arm's fibre law is not St. Venant-Kirchhoff."
+
+# ---------------------------------------------------------------- contact
+
+[wriggers2006-contact]
+authors = "Wriggers P."
+title = "Computational Contact Mechanics (second edition)"
+year = 2006
+venue = "Springer, Berlin Heidelberg"
+doi = "10.1007/978-3-540-32609-0"
+url = "https://api.crossref.org/works/10.1007/978-3-540-32609-0"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only; the book was not read. Named as the textbook on penalty, Lagrange multiplier and augmented Lagrangian contact; no claim (in particular no typical number of augmentations) is taken from it."
+
+[alart-curnier-1991]
+authors = "Alart P., Curnier A."
+title = "A mixed formulation for frictional contact problems prone to Newton like solution methods"
+year = 1991
+venue = "Computer Methods in Applied Mechanics and Engineering 92(3):353-375"
+doi = "10.1016/0045-7825(91)90022-X"
+url = "https://hal.science/hal-04264964"
+access = "open"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref; OpenAlex lists the open copy at the HAL address, which was not read. Named as the origin of solving displacements and contact multipliers together by a generalised Newton method on an augmented Lagrangian, the alternative to an outer Uzawa loop; the semismooth-Newton view is in hintermueller2002."
+
+[febio-sliding-elastic]
+authors = "FEBio developers (University of Utah and Columbia University)"
+title = "FEBio 4.13 Feature Manual: solid surface interaction sliding-elastic"
+year = 2026
+venue = "febiosoftware.github.io"
+url = "https://febiosoftware.github.io/febio-feature-manual/features/solid_surfaceinteraction_sliding-elastic"
+access = "open"
+read = "full"
+verified = "2026-11-17"
+licence_class = "unknown"
+notes = "The page was read through a fetch. Parameters of FEBio's sliding-elastic contact: laugon (default 0, augmented Lagrangian off, plain penalty), tolerance (default 0.1, on the approximate Lagrange multiplier norm, ending the augmentations), gaptol (default 0, disabled), penalty, auto_penalty, update_penalty, minaug (default 0), maxaug (default 10). Other interfaces list tolerance 0.01. Used for: the comparison that a cap of ten augmentations per step is FEBio's default too, and that FEBio stops augmenting on a relative multiplier change rather than on penetration. R12b (2026-11-17) re-read the whole parameter list: facet-on-facet integration; 'tension' prevents the surfaces separating normally while still allowing sliding; fric_coeff; two_pass; flags for which side of a shell contacts. Used also for: the sliding, non-separating interface law."
+
+[teschner2003-spatial-hashing]
+authors = "Teschner M., Heidelberger B., Müller M., Pomeranets D., Gross M."
+title = "Optimized Spatial Hashing for Collision Detection of Deformable Objects"
+year = 2003
+venue = "Vision, Modeling, and Visualization (VMV 2003), Munich, 19-21 November 2003"
+url = "https://matthias-research.github.io/pages/publications/tetraederCollision.pdf"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Venue and date from the first page of the authors' PDF (no DOI found; page numbers not checked). The abstract, section 1 and the conclusion were read in the extracted text. A hash function maps an implicit uniform grid of small cells to a 1D table, so no global bounding box, octree or BSP is needed; hash function, table size and cell size were tuned; environments of up to 20k tetrahedra handled in real time, independent of the number of objects. Section 1 notes that bounding-volume hierarchies must be updated when objects deform. Used for: the broad-phase alternative on the 8 mm lattice."
+
+[teschner2005-survey]
+authors = "Teschner M., Kimmerle S., Heidelberger B., Zachmann G., Raghupathi L., Fuhrmann A., Cani M.-P., Faure F., Magnenat-Thalmann N., Strasser W., Volino P."
+title = "Collision Detection for Deformable Objects"
+year = 2005
+venue = "Computer Graphics Forum 24(1):61-81"
+doi = "10.1111/j.1467-8659.2005.00829.x"
+url = "https://api.openalex.org/works/https://doi.org/10.1111/j.1467-8659.2005.00829.x"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details, including all eleven authors, from the Crossref record; abstract from the OpenAlex record: a survey of bounding volume hierarchies, distance fields, spatial partitioning, image-space and stochastic methods for deformable collision detection. No claim beyond that is taken from it."
+
+[vandenbergen1997-aabb]
+authors = "van den Bergen G."
+title = "Efficient Collision Detection of Complex Deformable Models using AABB Trees"
+year = 1997
+venue = "Journal of Graphics Tools 2(4):1-13"
+doi = "10.1080/10867651.1997.10487480"
+url = "https://api.openalex.org/works/https://doi.org/10.1080/10867651.1997.10487480"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that an AABB tree can be updated quickly as a model deforms (refitting rather than rebuilding), and that AABB trees are the method of choice for complex deforming models. Used for: refitting the muscle-surface BVH between Newton iterations instead of rebuilding it."
+
+# ---------------------------------------------------------------- parallel assembly and reproducibility
+
+[cecka-lew-darve-2011]
+authors = "Cecka C., Lew A. J., Darve E."
+title = "Assembly of finite element methods on graphics processors"
+year = 2011
+venue = "International Journal for Numerical Methods in Engineering 85(5):640-669"
+doi = "10.1002/nme.2989"
+url = "https://api.openalex.org/works/https://doi.org/10.1002/nme.2989"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract: several strategies for assembling and solving sparse systems with CUDA; 'the GPU coprocessor using single-precision arithmetic achieves speedups of 30 or more in comparison to a well optimized double-precision single core implementation'; the best assembly strategy depends on the polynomial order. The factor compares single precision on the GPU with double precision on one CPU core."
+
+[demmel-nguyen-2013]
+authors = "Demmel J., Nguyen H. D."
+title = "Fast Reproducible Floating-Point Summation"
+year = 2013
+venue = "2013 IEEE 21st Symposium on Computer Arithmetic (ARITH), pages 163-172"
+doi = "10.1109/ARITH.2013.9"
+url = "https://api.openalex.org/works/https://doi.org/10.1109/ARITH.2013.9"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract: dynamic scheduling plus floating-point non-associativity make even parallel sums irreproducible; the proposed summation, built on Rump's error-free transformation, is reproducible independent of summation order with 2n + O(1) or 5n + O(1) flops and two reductions. Used for: the option of order-independent energy sums; a fixed-order reduction over per-element results is the simpler way to keep results identical across thread counts."
+
+["rayon-1.12"]
+citation = "rayon: Simple work-stealing parallelism for Rust, by Josh Stone and Niko Matsakis. Version 1.12.0, as published on crates.io."
+url = "https://crates.io/crates/rayon/1.12.0"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence = "MIT OR Apache-2.0 (stated in the crate manifest)"
+licence_class = "open"
+notes = "Read level: the crate manifest and the documentation comments of ParallelIterator::sum and ::product in src/iter/mod.rs of the copy in the local cargo registry. They say that 'the order in items will be reduced is not specified', so for floating point the results are 'not fully deterministic'. The rest of the crate was not read. Used for: the requirement that the potential and force sums used by the line search be reduced in a fixed order (collect per element, then sum serially or in a fixed tree) if threaded assembly is to keep results identical to the serial build."
+
+# ---------------------------------------------------------------- GPU
+
+[wgsl-2026]
+authors = "W3C GPU for the Web Working Group"
+title = "WebGPU Shading Language (WGSL), W3C Candidate Recommendation Draft, 6 November 2026"
+year = 2026
+venue = "World Wide Web Consortium"
+url = "https://www.w3.org/TR/WGSL/"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "The first 100,000 characters (of about 465,000) were read through a fetch. Floating-point scalar types are f32 and f16, the latter only with the 'f16' enable extension, plus AbstractFloat for constants (sections 3.5.2, 3.8.5, 6.2.4); no f64 type or extension appeared in the part read. Used for: the statement that portable WebGPU compute is single precision."
+
+["wgpu-types-29"]
+citation = "wgpu-types: Common types and utilities for wgpu, the Rust WebGPU implementation. Version 29.0.4, as published on crates.io."
+url = "https://crates.io/crates/wgpu-types/29.0.4"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence = "MIT OR Apache-2.0 (stated in the crate manifest)"
+licence_class = "open"
+notes = "Read level: the documentation of Features::SHADER_F64 in src/features.rs of the copy in the local cargo registry: it 'Enables 64-bit floating point types in SPIR-V shaders', supported on Vulkan only, native only, and 'even when supported by GPU hardware, 64-bit floating point operations are frequently between 16 and 64 times slower than equivalent operations on 32-bit floats'. The rest of the crate was not read."
+
+["cudarc-0.19"]
+citation = "cudarc: Safe and minimal CUDA bindings, for Rust. Version 0.19.10 (published 24 September 2026), as listed on crates.io."
+url = "https://crates.io/crates/cudarc"
+access = "open"
+read = "registry"
+verified = "2026-11-16"
+licence = "MIT OR Apache-2.0 (crates.io record)"
+licence_class = "open"
+notes = "Only the crates.io record (version, licence, description, repository https://github.com/chelsea0x3b/cudarc) was read; the crate's code and documentation were not. Named as the Rust route to CUDA kernels and libraries."
+
+[cudss-docs]
+authors = "NVIDIA Corporation"
+title = "NVIDIA cuDSS documentation (v1.0.0)"
+year = 2026
+venue = "docs.nvidia.com"
+url = "https://docs.nvidia.com/cuda/cudss/latest/index.html"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "The overview page was read through a fetch: a GPU sparse direct solver for real and complex general, symmetric and positive definite matrices, single and double precision (double-double experimental), analysis, factorisation and solve phases with optional refactorisation, uniform batching for many systems with one pattern, hybrid host/device memory and execution modes; v1.0.0 the latest in its release notes. Whether it reports inertia was not stated on the page read."
+
+[cudss-licence]
+authors = "NVIDIA Corporation"
+title = "License Agreement for NVIDIA Math Libraries Software Development Kits (cuDSS)"
+year = 2026
+venue = "docs.nvidia.com"
+url = "https://docs.nvidia.com/cuda/cudss/latest/license.html"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "The page was read through a fetch (as summarised by the fetch tool, not end to end): proprietary NVIDIA terms; binaries and headers may be distributed inside an application that adds material functionality; non-exclusive, non-transferable, no sublicensing; section 2.6 forbids use that would make the SDK subject to an open-source licence; bundled third-party parts carry their own licences (SuiteSparse AMD and COLAMD BSD-3-Clause, METIS Apache-2.0)."
+
+# ---------------------------------------------------------------- mixed precision
+
+[higham2002-accuracy-stability]
+authors = "Higham N. J."
+title = "Accuracy and Stability of Numerical Algorithms (second edition)"
+year = 2002
+venue = "Society for Industrial and Applied Mathematics, Philadelphia"
+doi = "10.1137/1.9780898718027"
+url = "https://api.crossref.org/works/10.1137/1.9780898718027"
+access = "paywalled"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic record from Crossref only; the book was not read. Named as the standard reference on rounding-error analysis of Cholesky and iterative refinement; the condition-number limits used in the study come from carson-higham-2018."
+
+[carson-higham-2017]
+authors = "Carson E., Higham N. J."
+title = "A New Analysis of Iterative Refinement and Its Application to Accurate Solution of Ill-Conditioned Sparse Linear Systems"
+year = 2017
+venue = "SIAM Journal on Scientific Computing 39(6):A2834-A2856"
+doi = "10.1137/17M1122918"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/17M1122918"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract: classical refinement converges if the condition number is safely less than 1/u; GMRES preconditioned by the computed LU factors (GMRES-IR) can deliver normwise relative error of order u for condition numbers of order 1/u and larger, in at most three steps in their experiments with sparse matrices."
+
+[carson-higham-2018]
+authors = "Carson E., Higham N. J."
+title = "Accelerating the Solution of Linear Systems by Iterative Refinement in Three Precisions"
+year = 2018
+venue = "SIAM Journal on Scientific Computing 40(2):A817-A847"
+doi = "10.1137/17M1140819"
+url = "https://eprints.maths.manchester.ac.uk/2629/1/cahi18.pdf"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; read in the published version posted on the Manchester eprints server. Beyond the abstract, Table 1.2 (single precision unit roundoff 2^-24, about 6.0e-8), Table 8.1, section 9 and Table 9.1 were read in the extracted text; the analysis of sections 2-8 was not followed in detail. Table 9.1: LU-based refinement with the factorisation in single and working precision double, residuals in double, is guaranteed to converge for kappa_inf(A) up to 1e8, with forward error of order cond(A, x) * 1e-16; with residuals in quad, double-precision forward error; GMRES-IR with a single-precision factor and quad residuals extends the bound to 1e16. Section 9: the motivation is that single precision runs about twice as fast as double. Used for: the limit a single-precision Cholesky of the arm's stiffness would face."
+
+[higham-mary-2022]
+authors = "Higham N. J., Mary T."
+title = "Mixed precision algorithms in numerical linear algebra"
+year = 2022
+venue = "Acta Numerica 31:347-414"
+doi = "10.1017/S0962492922000022"
+url = "https://api.openalex.org/works/https://doi.org/10.1017/S0962492922000022"
+access = "open"
+read = "abstract"
+verified = "2026-11-16"
+licence = "Open access at Cambridge Core (licence not checked)"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract: a survey of mixed-precision algorithms for factorisations, linear systems and eigenproblems, with iterative refinement and adapting the precision to the data as key ideas, and what is known of their stability. No figure is taken from it."
+
+[buttari-2008-mixed-sparse]
+authors = "Buttari A., Dongarra J., Kurzak J., Luszczek P., Tomov S."
+title = "Using Mixed Precision for Sparse Matrix Computations to Enhance the Performance while Achieving 64-bit Accuracy"
+year = 2008
+venue = "ACM Transactions on Mathematical Software 34(4):1-22"
+doi = "10.1145/1377596.1377597"
+url = "https://api.openalex.org/works/https://doi.org/10.1145/1377596.1377597"
+access = "paywalled"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that combining 32-bit and 64-bit arithmetic can significantly enhance the performance of sparse multifrontal and supernodal direct methods and Krylov methods while keeping 64-bit accuracy. No speed-up factor was read."

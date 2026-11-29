@@ -1,0 +1,1023 @@
+# Sources on the three-dimensional shape, attachment areas and internal architecture of the
+# arm's muscles and tendons: attachment footprints shoulder to wrist, musculotendinous junctions and
+# internal tendons, the biceps' heads and distal tendon, muscle shape along the length and with
+# joint angle and contraction, 3-D fibre arrangement, and open 3-D data sets.
+# Collected 2026-11-16 for docs/plans/accurate-arm-baseline/reports/r10b-muscle-geometry.md.
+# Format: see reference/sources/README.md. Tables: reference/measurements/*_r10b.csv;
+# subject records: reference/measurements/subjects/arm-muscle-geometry.toml.
+#
+# read:   full      body text and tables read directly (Europe PMC full-text XML, PMC or the
+#                   publisher's or an author's open page); the notes say when only parts were read
+#         abstract  only the indexed abstract was read
+# Licences are the articles'; a data set's licence is given separately where it differs. No PDF
+# or data file was committed. Sources used only for data sets carry no table rows.
+
+[nguyen2026-lhb]
+citation = "Nguyen VP, Nguyen HN, Bui DMT, Nguyen TV (2026). Anatomical study of biceps tendon's long head in Vietnamese adults. Revista Cubana de Medicina Militar 55(1):e026077268."
+url = "https://revmedmilitar.sld.cu/index.php/mil/article/download/77268/3437/118630"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-SA 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (journal PDF). 30 shoulders of 15 cold-stored Vietnamese adult cadavers (11 M, 4 F; 67.46 +/- 16.52 y, 21-88). Digital calliper (0.01 mm, 3 readings) at the tendon-labrum junction. The article is CC BY-NC-SA 4.0, so its table values are not copied into the repository: i_multi_arm_muscle_footprints_r10b summarises in our words what the model can use (the long head's origin footprint is about 3 x 11 mm, on the supraglenoid tubercle in 60 % of shoulders and on the labrum alone in the rest, most often centred near 11 o'clock and most often entirely posterior on the labrum), and the rows transcribed in round R10b (Tables 1-4) are kept only locally (reference/sources/README.md, Sources kept only locally). The only footprint dimensions of the long-head origin found this round. Sex not analysed."
+
+[lu2023-lhb]
+citation = "Lu Y, Li Y, Zhang H, Li X, Li F, Jiang C (2023). The correlation between variation of labral attachment and lesions of the long head of the biceps tendon in patients with rotator cuff tears. Orthopaedic Surgery 15(8):1967-1974."
+doi = "10.1111/os.13534"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10432495/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full. 669 living patients at arthroscopic rotator cuff repair (254 M, 415 F; 56.1 +/- 8.7 y). Labral attachment of the long head: entirely posterior 3.4 %, posterior-dominant 12.1 %, equal 84.4 % (Results; Table 1 gives counts by age, sex and side). In vivo, but a patient population; the distribution differs strongly from the cadaver series (vangsness1994, tuoheti2005, nguyen2026-lhb), which it also summarises in its Discussion."
+
+[vangsness1994]
+citation = "Vangsness CT, Jorgenson SS, Watson T, Johnson DL (1994). The origin of the long head of the biceps from the scapula and glenoid labrum. An anatomical study of 100 shoulders. Journal of Bone and Joint Surgery (British) 76(6):951-954."
+doi = "10.1302/0301-620x.76b6.7983126"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7983126%20AND%20SRC:MED&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 105 cadaveric shoulders dissected, with histology. About 50 % of the long-head tendon arises directly from the superior labrum, the rest from the supraglenoid tubercle; the main labral origin is posterior in more than half and the only labral attachment in a quarter; four types. The classic source for the labral/tubercle split; no dimensions in the abstract."
+
+[tuoheti2005]
+citation = "Tuoheti Y, Itoi E, Minagawa H, Yamamoto N, Saito H, Seki N, Okada K, Shimada Y, Abe H (2005). Attachment types of the long head of the biceps tendon to the glenoid labrum and their relationships with the glenohumeral ligaments. Arthroscopy 21(10):1242-1249."
+doi = "10.1016/j.arthro.2005.07.006"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.arthro.2005.07.006%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 101 cadaver shoulders. Entirely posterior 27.7 %, posterior-dominant 55.4 %, equal 16.8 %, anterior 0 %; histologically the biceps fibres attach to the posterior labrum in all types; the macroscopic type follows the attachment height of the IGHL."
+
+[chahla2018]
+citation = "Chahla J, Marchetti DC, Moatshe G, Ferrari MB, Sanchez G, Brady AW, Pogorzelski J, Lebus GF, Millett PJ, LaPrade RF, Provencher MT (2018). Quantitative assessment of the coracoacromial and the coracoclavicular ligaments with 3-dimensional mapping of the coracoid process anatomy: a cadaveric study of surgically relevant structures. Arthroscopy 34(5):1403-1411."
+doi = "10.1016/j.arthro.2017.11.033"
+url = "https://drmillett.com/wp-content/uploads/2018/07/quantitative-assessment-coracoacromial-coracoclavicular-ligaments-3-dimensional-mapping-coracoid-process-anatomy-arthroscopy.pdf"
+read = "full"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Read in full from the PDF hosted on co-author P.J. Millett's own website (journal closed; Unpaywall lists no OA copy). 10 non-paired fresh-frozen shoulders (5 F, 5 M; 52 y, 33-64), portable coordinate measuring arm. Taken: conjoint tendon (short head + coracobrachialis) footprint area 48.9 mm2 [95 % CI 35.6, 62.2] (Table 1), elliptical with the larger diameter transverse, centre 3.0 mm [1.9, 4.2] from the coracoid apex and 41.6 mm from its base (Table 2), plus a 7.1 mm linear insertion along the anterior CAL bundle; pectoralis minor 42 mm2; trapezoid-apex distance differs by sex (M 28.1, F 22.0 mm). The only measured area of the conjoint tendon's coracoid footprint found."
+
+[zielinska2022]
+citation = "Zielinska N, Tubbs RS, Podgorski M, Konschake M, Aragones P, Grzelecki D, Olewnik L (2022). Relationships among coracobrachialis, biceps brachii, and pectoralis minor muscles and their correlation with bifurcated coracoid process. BioMed Research International 2022:8939359."
+doi = "10.1155/2022/8939359"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9001095/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full. 145 formalin-fixed upper limbs (99 F limbs, 81.4 +/- 12.2 y; 46 M limbs, 78.1 +/- 12.0 y; Lodz and Madrid). Table 1 (mm, by sex and side): short-head/conjoint attachment on the coracoid width F 11.91 (3.71), M 13.04 (3.91), thickness 3.25/3.73; short-head tendon width 6.8, thickness 2.1-2.4, length 76-79; short-head belly length F 159.3, M 166.4 (p = 0.0009); coracobrachialis medial and lateral head attachment widths about 8-10 mm; pectoralis minor width differs by sex (p = 0.0015). Origin types: common junction 54 %, independent 15 %, two-headed coracobrachialis straddling the short head 31 % (always with a bifid coracoid). A capsular band from the short-head tendon in 12 females. Spread printed in brackets, type not stated."
+
+[szewczyk2021]
+citation = "Szewczyk B, Polguj M, Paulsen F, Podgorski M, Duparc F, Karauda P, Olewnik L (2021). A proposal for a new classification of coracobrachialis muscle morphology. Surgical and Radiologic Anatomy 43(5):679-688."
+doi = "10.1007/s00276-021-02700-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8105249/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full. 101 formalin-fixed upper limbs (52 L, 49 R), Central European donors 77.1 y (48-95), equal numbers of female and male donors (limb counts 60 F, 41 M from the type counts, our arithmetic); Mitutoyo calliper. Origin: one belly 49.5 %, two heads 42.6 %, three heads 7.9 %; insertion single on the distal third 60.4 %, double (second slip fused with medial triceps) 39.6 %. Table 1 (mean (SD), mm): origin width head 1 F 7.15, M 7.80; origin thickness 2.5; belly length F 103.9, M 113.1; insertion tendon length 40-41; MTJ width 5.0-5.7. Origin type differs by sex (p = 0.0003). No insertion footprint length on the humerus."
+
+[nasr2024]
+citation = "Nasr AY, Youssef RA (2024). Morphological classification, anatomical variations, innervation patterns, musculocutaneous nerve relation of the coracobrachialis muscle: anatomical study and clinical significance. Anatomy & Cell Biology 57(2):194-203."
+doi = "10.5115/acb.24.032"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11184416/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in full. 100 upper limbs of 50 adult cadavers (30 M, 20 F; King Abdulaziz University); age and preservation not reported. Coracobrachialis two-headed in 63 %, one head 22 %, three 12 %, four 3 %, no sex or side difference; insertion into the middle of the anteromedial surface and medial border of the humerus (96 % 'medius' type), tendinous with an aponeurotic expansion in 2 limbs. Arm length coracoid tip to medial epicondyle M 302.1 +/- 12.0, F 275.5 +/- 11.1 mm (p < 0.001). No footprint dimensions. Also read for another part of R10b: Both limbs of 50 cadavers (30 M, 20 F). Coracobrachialis two-headed 63%, single belly 22%, three-headed 12%, four-headed 3%; variant insertions 4%. Coracoid-medial epicondyle length 302.1 +/- 12.0 mm male, 275.5 +/- 11.1 mm female. Note: another R10b agent also lists nasr2024; merge."
+
+[ilayperuma2016]
+citation = "Ilayperuma I, Nanayakkara BG, Hasan R, Uluwitiya SM, Palahepitiya KN (2016). Coracobrachialis muscle: morphology, morphometry and gender differences. Surgical and Radiologic Anatomy 38(3):335-340."
+doi = "10.1007/s00276-015-1564-y"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00276-015-1564-y%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 312 Sri Lankan cadaveric upper limbs. The coracobrachialis arises from the coracoid tip and the lateral, posterior and medial aspects of the short-head tendon; sex differences in all morphometric parameters (length, width, thickness; values not in the abstract); MCN entry 50.62 mm below the coracoid, about arm length / 5. A lead for sex-specific coracobrachialis dimensions if the full text is obtained."
+
+[nasu2019]
+citation = "Nasu H, Baramee P, Kampan N, Nimura A, Akita K (2019). An anatomic study on the origin of the long head of the triceps brachii. JSES Open Access 3(1):5-11."
+doi = "10.1016/j.jses.2019.01.001"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6443837/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full. 64 specimens of 36 Japanese cadavers (11 M, 25 F; 87 y, 73-101), 8 % formalin; 53 specimens of 27 cadavers measured, 18 sectioned for histology. Calliper 0.01 mm, two observers. Long-head origin width 31.2 +/- 4.2 mm on the dorsal and 24.0 +/- 2.7 mm on the costal scapular surface (Table I), V-shaped; fibres also arise above the infraglenoid tubercle along the posterior glenoid rim and posterior labrum; fused with the inferior capsule (axillary pouch) and partly attached directly to the labrum. Enthesis is fibrocartilaginous (uncalcified fibrocartilage with tidemark). Notes the difference from handling2010's 26.9 mm."
+
+[handling2010]
+citation = "Handling MA, Curtis AS, Miller SL (2010). The origin of the long head of the triceps: a cadaveric study. Journal of Shoulder and Elbow Surgery 19(1):69-72."
+doi = "10.1016/j.jse.2009.06.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2009.06.008%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 20 fresh-frozen specimens, mean age 65.8. Long-head tendon width at the scapula 2.69 cm, thickness 0.47 cm laterally and 0.29 cm medially; bony origin extends along the dorsal lateral scapular border; capsular contribution in every specimen, 1.43 cm superior-inferior by 1.01 cm anterior-posterior."
+
+[jenkins2021]
+citation = "Jenkins S, Bordes S, Olewnik L, Haladaj R, Iwanaga J, Loukas M, Dumont AS, Bui CJ, Tubbs RS (2021). The proximal humeral attachment of the lateral head of the triceps brachii: a cadaveric study and potential site for radial nerve compression. Acta Neurochirurgica 163(3):615-618."
+doi = "10.1007/s00701-020-04527-y"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00701-020-04527-y%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 10 fresh-frozen cadavers (20 arms). A band at the proximal humeral attachment of the lateral head at the proximal spiral groove in 15/20; fibrous in 10, grossly muscular (not tendinous) in 5; length 1.54 cm (1.1-2.2), width 0.8 cm (0.5-1.1). The only quantitative item found on the lateral-head origin; no footprint of the lateral or medial head along the humerus was found."
+
+[gabardo2024]
+citation = "Gabardo S, Valencia-Mora M, Coifman I, Calvo E (2024). Surgical anatomical landmarks for arthroscopic repair of subscapularis tendon tears. Clinics in Shoulder and Elbow 27(3):272-277."
+doi = "10.5397/cise.2023.01165"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11393444/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in full. 12 shoulders of 6 Thiel-embalmed cadavers (4 F, 2 M; mean height 162.5 cm, weight 65 kg; age not reported). Subscapularis footprint craniocaudal 37.3 +/- 4.6 mm, maximum width 16 +/- 2.2 mm, wide proximally and tapering distally; upper part tendinous on the lesser tuberosity, lower part muscular down to the humeral neck; bare bone to cartilage 3.2 / 5.4 / 15.9 mm superior / middle / inferior; capsule fused with the tendinous part; uppermost fibres form the fibrocartilaginous floor of the bicipital groove."
+
+[curtis2006]
+citation = "Curtis AS, Burbank KM, Tierney JJ, Scheller AD, Curran AR (2006). The insertional footprint of the rotator cuff: an anatomic study. Arthroscopy 22(6):609.e1."
+doi = "10.1016/j.arthro.2006.04.001"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.arthro.2006.04.001%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 20 fresh-frozen cadavers. Maximum insertion length x width: subscapularis 40 x 20, infraspinatus 29 x 19, supraspinatus 23 x 16, teres minor 29 x 21 mm; horseshoe-shaped insertion tapering from the articular surface superior to inferior; supraspinatus abuts the articular margin."
+
+[dugas2002]
+citation = "Dugas JR, Campbell DA, Warren RF, Robie BH, Millett PJ (2002). Anatomy and dimensions of rotator cuff insertions. Journal of Shoulder and Elbow Surgery 11(5):498-503."
+doi = "10.1067/mse.2002.126208"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1067/mse.2002.126208%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 20 fresh-frozen specimens, 3-space digitiser. Three-tendon greater-tuberosity insertion 6.24 cm2 (SD 2.04); supraspinatus 1.55 cm2 (0.68-2.64, SD 0.66), infraspinatus 1.76 cm2 (SD 0.40); minimum mediolateral width 14.7 mm; no correlation between humeral head size and insertion size."
+
+[mochizuki2008]
+citation = "Mochizuki T, Sugaya H, Uomizu M, Maeda K, Matsuki K, Sekiya I, Muneta T, Akita K (2008). Humeral insertion of the supraspinatus and infraspinatus. New anatomical findings regarding the footprint of the rotator cuff. Journal of Bone and Joint Surgery (American) 90(5):962-969."
+doi = "10.2106/jbjs.g.00427"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18451386%20AND%20SRC:MED&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 113 shoulders of 64 cadavers; 26 for precise footprint measurement. Supraspinatus footprint triangular, 6.9 mm mediolateral x 12.6 mm anteroposterior; infraspinatus trapezoidal, 10.2 x 32.7 mm and reaching the anterolateral highest impression; supraspinatus has a long tendinous anterior half that reaches the lesser tuberosity in 21 %."
+
+[vohra2024]
+citation = "Vohra A, Paul B, Saunders P, Galal Y, Yao S, Hui C, Lederman E, McKee M, Shah A (2024). Anatomic variations of the deltoid muscle insertion: a cadaveric study. JSES International 8(3):546-550."
+doi = "10.1016/j.jseint.2024.01.013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11064717/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full. 8 non-paired fresh-frozen shoulders (6 L, 2 R; 79.5 y, 64-92; sex not reported), digital calliper. Deltoid insertion length 39.45 +/- 9.33 mm; anterior/middle/posterior 47.4/47.9/45.2 mm on one specimen; four insertion patterns including a new 'step-off' pattern (2/8). Discussion summarises Klepps 2004 and Morgan 2006."
+
+[rispoli2009]
+citation = "Rispoli DM, Athwal GS, Sperling JW, Cofield RH (2009). The anatomy of the deltoid insertion. Journal of Shoulder and Elbow Surgery 18(3):386-390."
+doi = "10.1016/j.jse.2008.10.012"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2008.10.012%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 10 fresh-frozen specimens, micro-callipers and acetate grids. Insertion widths anterior 7.3, middle 4.7, posterior 7.8 mm; lengths 70, 48.4, 63.4 mm; tendon plus investing fascia 21.9 mm wide at the top and 13.1 mm at the bottom; continuous with the lateral intermuscular septum and brachialis fascia."
+
+[morgan2006]
+citation = "Morgan SJ, Furry K, Parekh AA, Agudelo JF, Smith WR (2006). The deltoid muscle: an anatomic description of the deltoid insertion to the proximal humerus. Journal of Orthopaedic Trauma 20(1):19-21."
+doi = "10.1097/01.bot.0000187063.43267.18"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1097/01.bot.0000187063.43267.18%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). Bilateral cadaver humeri (number not in abstract). Insertion length 97 mm (83-111), from 61 mm (55-75) to 158 mm (142-172) below the greater tuberosity; occupies 8 %, 39 % and 31 % of the humeral circumference near the top, middle and bottom. Humeral length was recorded but is not in the abstract."
+
+[klepps2004]
+citation = "Klepps S, Auerbach J, Calhon O, Lin J, Cleeman E, Flatow E (2004). A cadaveric study on the anatomy of the deltoid insertion and its relationship to the deltopectoral approach to the proximal humerus. Journal of Shoulder and Elbow Surgery 13(3):322-327."
+doi = "10.1016/j.jse.2003.12.014"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2003.12.014%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 36 cadaveric shoulders. V-shaped tendinous confluence: broad posterior band, narrow separate anterior band of 0.44 cm (anterior fifth); deltoid and pectoralis major insertions as little as 2 mm apart in 31/36. vohra2024 reports from the full text anterior and posterior tendon lengths of 112 and 87 mm."
+
+[herteleer2019]
+citation = "Herteleer M, Vancleef S, Herijgers P, Duflou J, Jonkers I, Vander Sloten J, Nijs S (2019). Variation of the clavicle's muscle insertion footprints - a cadaveric study. Scientific Reports 9:16293."
+doi = "10.1038/s41598-019-52845-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6841722/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full. 14 phenol-preserved cadavers (7 M, 7 F; age not reported), 28 clavicles; CT, laser scan and photogrammetry, footprints on 3D meshes, probabilistic atlas by non-rigid registration. Tables 1-2 give each specimen and sex means: deltoid origin area right M 732 +/- 127, F 657 +/- 147 mm2; left M 784 +/- 168, F 588 +/- 124 (p = 0.030); clavicular pectoralis major right M 740, F 713; left M 766, F 524 mm2; clavicle length about 149-157 mm. Table 3: mean-clavicle areas (deltoid 694/686, pectoralis major 726/645 mm2). Footprints cover about 37 % of the clavicle."
+
+[levasseur2022]
+citation = "LeVasseur MR, Mancini MR, Kakazu R, Cusano A, Spencer MD, Pina MJ, Cote MP, Mazzocca AD (2022). Three-dimensional footprint mapping of the deltoid and trapezius: anatomic pearls for acromioclavicular joint reconstruction. Arthroscopy 38(3):701-708."
+doi = "10.1016/j.arthro.2021.07.016"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.arthro.2021.07.016%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 14 fresh-frozen shoulders of 9 donors, MicroScribe. Anterior deltoid fibres extend 4.0 +/- 1.6 mm below the anteroinferior clavicular ridge and cover 90.9 +/- 7.3 % of the anterior AC capsule; the deltoid origin occupies the lateral 6 cm (37 %) of the clavicle."
+
+[leijnse2008]
+citation = "Leijnse JN, Han SH, Kwon YH (2008). Morphology of deltoid origin and end tendons - a generic model. Journal of Anatomy 213(6):733-742."
+doi = "10.1111/j.1469-7580.2008.01000.x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1111/j.1469-7580.2008.01000.x%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only: Unpaywall lists a PMC copy (PMC2666142) but neither the Europe PMC XML nor the PMC page could be fetched. Qualitative: the deltoid end tendon is a succession of bipennate tendon blades interspaced by unipennate parts, and the origin-tendon lamellae interdigitate with them, segmenting the muscle. Relevant to modelling the deltoid's internal tendons; no numbers."
+
+[bois2020]
+citation = "Bois AJ, Lo IKY (2020). Surgical anatomy of the pectoralis major tendon insertion revisited: relationship to nearby structures and the pectoral eminence for defining the anatomic footprint. JSES International 4(2):324-332."
+doi = "10.1016/j.jseint.2020.02.010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7256899/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full. 21 fresh-frozen shoulders of 15 donors (11 M, 4 F; 75.8 y, 54-94; height 67.2 +/- 3.8 in). Pectoralis major footprint superior-inferior width 68.8 +/- 4.4 mm (61.3-77.0), not correlated with donor height (r = 0.13, p = 0.58); latissimus superior margin 9.4 mm above and anterior deltoid 48.4 mm below the top of the PM insertion; a pectoral eminence at the top in 81 %. Table II compiles 17 earlier studies (weighted mean width 6.3 cm), including Fung 2009 3D modelling, Carey and Owens 2010 and Moatshe 2018 area 148.4 mm2, which are taken as secondary rows."
+
+[ganokroj2022]
+citation = "Ganokroj P, Midtgaard K, Elrick BP, Dey Hazra RO, Douglass BW, Nolte PC, Peebles AM, Fossum BW, Brown JR, Millett PJ, Provencher MT (2022). Qualitative and quantitative anatomy of the humeral attachment of the pectoralis major muscle and structures at risk: a cadaveric study. Orthopaedic Journal of Sports Medicine 10(9):23259671221121333."
+doi = "10.1177/23259671221121333"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9502243/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full. 8 non-paired fresh-frozen male chests (57.9 y, 51-66), coordinate measuring arm. Pectoralis major total footprint length 81.4 mm (95 % CI 71.4-91.3); sternal head 42.1, clavicular head 56.6 mm, overlapping 27.9 mm in a bilaminar insertion (Table 1); tendon length to the MTJ sternal 43.0, clavicular 74.7 mm (Table 2). Male only."
+
+[dancker2017]
+citation = "Dancker M, Lambert S, Brenner E (2017). Teres major muscle - insertion footprint. Journal of Anatomy 230(5):631-638."
+doi = "10.1111/joa.12593"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5382588/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full. 28 forequarters of 14 formaldehyde-phenol embalmed donors (8 M, 6 F; 87 +/- 6 y). Footprints traced, measured by calliper and areas by ImageJ from photographs (Table 1): teres major area 187 +/- 89 mm2, width (along the crest) 42.4 +/- 8.7, thickness 7.4 +/- 2.5 mm; latissimus 94 +/- 37 mm2, 36.5 x 3.7 mm; gap 4.4 mm; LD proximal edge 12.1 mm above TM; TM 49.6 mm below the humeral cartilage. Separate insertions in all; an accessory TM head with a < 3 mm tendon in 50 %. No sex analysis."
+
+[vanbeesel2025]
+citation = "van Beesel J, Melillo S, Vereecke E (2025). 3D reconstruction of shoulder muscles in hominoid primates: correlating scapular attachment areas with muscle volume. Journal of Anatomy 246(5):709-723."
+doi = "10.1111/joa.14199"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11996712/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+credit_to = "van Beesel, Melillo and Vereecke: the open meshes and data of their 2025 study, on Zenodo"
+credit_for = "The rotator cuff attachment meshes and muscle data of their 2025 study (Zenodo record 14063538, CC BY 4.0), from which the model's rotator cuff footprints on the humerus are measured."
+notes = "Read in full. Nine hominoids, of which one human (male, 81 y, UZ Gent; preservation not stated in the part read). Origin areas outlined with pins at dissection, surface-scanned and projected onto CT meshes. Human (Table 2): scapular origin areas supraspinatus 36.7, infraspinatus 65.7, subscapularis 104.5, teres minor 9.1, teres major 9.1 cm2, with measured volumes 36.5, 77.6, 109.2, 17.2, 64.4 cm3. Origin area predicts volume for the three large cuff muscles (r = 0.95 on logs) but not for the teres muscles. Meshes and data on Zenodo (10.5281/zenodo.13381978). n = 1 human: shape reference, not a population value. Also read for another part of R10b: Nine hominoid specimens including one human (ID 36, male, 81 y, UZ Gent). CT plus surface scans during dissection; origin areas marked with pins and rebuilt as polygons on the scapula; muscle volumes rebuilt from surface scans. Table 2 gives origin area, length and volume (reconstructed and experimental) of supraspinatus, infraspinatus, subscapularis, teres minor and teres major. Zenodo record 14063538 (CC BY 4.0, open) holds MeshFiles.zip with .obj meshes of the five muscles, scapula, humerus and attachment sites."
+
+[krogh2017]
+citation = "Krogh TP, Fredberg U, Ammitzbol C, Ellingsen T (2017). Ultrasonographic characteristics of the common extensor tendon of the elbow in asymptomatic individuals: thickness, color Doppler activity, and bony spurs. Orthopaedic Journal of Sports Medicine 5(5):2325967117704186."
+doi = "10.1177/2325967117704186"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5431425/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 3.0"
+licence_class = "non-commercial"
+notes = "Read in full (Europe PMC XML: Methods, Tables 1-3, Results, Discussion). 264 asymptomatic Danish adults (Table 1: 132 women, 132 men; the Results text says 134/134), 20-96 y, mean 50.0 (18.7), height 173.2 (10.1) cm, weight 78.4 (15.4) kg, BMI 26.1 (4.5). Seated, elbow 90 deg, wrist pronated, GE LOGIQ S8 15 MHz. Common extensor tendon thickness (EDC + ECRB + capsule/radial collateral complex) at the epicondylar 'plateau' and 1 cm from the proximal insertion, both arms, by sex (Table 2): plateau dominant 4.87 (0.78) mm, women 4.70, men 5.05. Thickness rose with weight, height (plateau), dominance and Doppler activity; no age effect. Bony spurs at the insertion in 50 % of dominant elbows, rising with age. The best large normative source for the CET's thickness with sex, height, weight and age."
+
+[hung2025]
+citation = "Hung CC, Chen HS, Chang CH, Wang MW, Hung KL, Wang HK (2025). Evaluation and surveillance of lateral elbow tendinopathy in manual workers: identifying elbows at risk. Journal of Medical Ultrasound 33(1):47-53."
+doi = "10.4103/jmu.jmu_22_24"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11978259/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-SA 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (Europe PMC XML; Tables 1-3). 30 manual workers with unilateral lateral elbow tendinopathy and 30 age- and sex-matched healthy controls (13 M, 17 F each; 51.2 y). Aixplorer SL15-4, elbow 90 deg, forearm pronated; CET plateau thickness and SWE Young's modulus. Taken: control CET thickness 4.34 +/- 0.50 mm (Table 3); unaffected 4.88, affected 5.31 mm. Control modulus 269.6 +/- 135.8 kPa (not entered as a row: elastography is outside this brief). Consistent with krogh2017 for a smaller Taiwanese sample."
+
+[tirrell2013]
+citation = "Tirrell TF, Franko OI, Bhola S, Hentzen ER, Abrams RA, Lieber RL (2013). Functional consequence of distal brachioradialis tendon release: a biomechanical study. Journal of Hand Surgery Am 38(5):920-926."
+doi = "10.1016/j.jhsa.2013.01.029"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3640432/"
+read = "full"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "NIH author manuscript, read through WebFetch asked to quote verbatim (Europe PMC gave no XML); numbers taken only from the quoted sentences. 5 fresh-frozen upper limbs (4 F, 1 M; 78 y, 59-88), lateral epicondyle to radial styloid 259 +/- 5 mm. The BR insertion was released stepwise from the styloid tip: elbow torque stayed at 95/90/86 % of intact at 27 +/- 4, 46 +/- 6 and 52 +/- 10 mm and above 80 % to 7 cm; stiffness rose until 18 mm, which the authors read as the proximal end of the bony footprint. The Introduction quotes koh2006 (registered, abstract): insertion 15 mm long, 11 mm wide, ending 17 mm proximal to the styloid tip. Implication for the model: much of the BR force reaches the radius through fascia/periosteum proximal to the bony footprint."
+
+[friden2001-br]
+citation = "Friden J, Albrecht D, Lieber RL (2001). Biomechanical analysis of the brachioradialis as a donor in tendon transfer. Clinical Orthopaedics and Related Research 383:152-161."
+doi = "10.1097/00003086-200102000-00017"
+url = "https://europepmc.org/article/MED/11210949"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 10 specimens for architecture, 8 for passive excursion: the distal tendon was attached to a servomotor (4.9 N) and released from surrounding tissue in 3-cm steps; about 3 mm mobility gained in the first interval, 5.3 mm in each of the next three, 22.2 +/- 2.3 mm in total. Excursion is limited by intermuscular and fascial connections. Fibre lengths (104-180 mm) are already covered by the project and not entered."
+
+[cohen2008]
+citation = "Cohen MS, Romeo AA, Hennigan SP, Gordon M (2008). Lateral epicondylitis: anatomic relationships of the extensor tendon origins and implications for arthroscopic treatment. Journal of Shoulder and Elbow Surgery 17(6):954-960."
+doi = "10.1016/j.jse.2008.02.021"
+url = "https://europepmc.org/article/MED/18619863"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (Unpaywall: closed). 20 fresh-frozen elbows dissected by three investigators (plus 10 for arthroscopic release). The ECRB bony origin lies beneath the distal-most supracondylar ridge, 13 +/- 2 mm long by 7 +/- 2 mm wide; ECRB and EDC converge distal to the radiocapitellar joint; the tendinous origin spans from the top of the capitellum to the midline of the radiocapitellar joint. The full text has its distances to the epicondyle, joint line, LCL and capsule (lead)."
+
+[kacena-merrell2026]
+citation = "Kacena-Merrell C, Ngo S, Chow I (2026). Mapping origins of tendons on the lateral epicondyle. Journal of Hand Surgery Am 51(4):426.e1-426.e7."
+doi = "10.1016/j.jhsa.2025.05.016"
+url = "https://europepmc.org/article/MED/40622317"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 6 cadaveric arms; ECRL, ECRB, EDC, LCL, ECU and anconeus origins measured for height, width and distance from the epicondylar prominence and capsule. Abstract values (mean +/- two standard errors): ECRB 8.3 +/- 0.8 mm proximodistal x 7.6 +/- 0.3 mm anteroposterior, 0 mm from the capsule; EDC 5.1 x 7.3 mm, its distal edge touching the LCL; LCL 10.3 +/- 1.5 mm from the epicondyle. The full text would give ECRL, ECU and anconeus origin sizes (lead)."
+
+[nimura2014]
+citation = "Nimura A, Fujishiro H, Wakabayashi Y, Imatani J, Sugaya H, Akita K (2014). Joint capsule attachment to the extensor carpi radialis brevis origin: an anatomical study with possible implications regarding the etiology of lateral epicondylitis. Journal of Hand Surgery Am 39(2):219-225."
+doi = "10.1016/j.jhsa.2013.11.036"
+url = "https://europepmc.org/article/MED/24480683"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). The ECRB originates purely as tendon; the other extensors as tendon plus muscle. The capsule deep to the anterior ECRB origin attaches by a thin band (3.3 mm wide); posterodistally capsule, annular ligament and supinator form one 10.7 mm wide sheet from the humerus. Specimen count not in the abstract."
+
+[greenbaum1999]
+citation = "Greenbaum B, Itamura J, Vangsness CT, Tibone J, Atkinson R (1999). Extensor carpi radialis brevis. An anatomical analysis of its origin. Journal of Bone and Joint Surgery Br 81(5):926-929."
+doi = "10.1302/0301-620x.81b5.9566"
+url = "https://europepmc.org/article/MED/10530864"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only; Unpaywall lists a bronze PDF at boneandjoint.org.uk but it returned a script page to automated fetches. 40 fresh-frozen specimens, 10 stained: no definitive separation of ECRB and EDC at the osseotendinous junction; no interdigitation with the capsule. Qualitative only."
+
+[bunata2007]
+citation = "Bunata RE, Brown DS, Capelo R (2007). Anatomic factors related to the cause of tennis elbow. Journal of Bone and Joint Surgery Am 89(9):1955-1963."
+doi = "10.2106/JBJS.F.00727"
+url = "https://europepmc.org/article/MED/17768192"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 85 cadaveric elbows: the ECRB humeral origin lies slightly medial and superior to the outer edge of the capitellum; in extension its undersurface rubs on the lateral capitellar edge while the ECRL presses it onto the bone. Qualitative in the abstract; the full text has origin measurements (lead)."
+
+[dragisic2025]
+citation = "Dragisic MV, Hanlon MK, Merrell GA (2025). Mapping origins of tendons on the medial epicondyle to improve treatment of medial epicondylitis: anatomical study. Journal of Hand Surgery Am 50(6):759.e1-759.e5."
+doi = "10.1016/j.jhsa.2024.04.008"
+url = "https://europepmc.org/article/MED/38934996"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). Six cadaver elbows, common flexor tendons and MCL reflected from the medial epicondyle and measured from its posterior and distal ridges. Origins start (from the posterior ridge) and extend anteriorly: FCU 4.2 / 4.8 mm, FCR 4.2 / 7.4 mm, PT 4.6 / 5.7 mm, MCL 10.4 / 5.2 mm. Heights and widths of each origin are in the full text only. No SD in the abstract."
+
+[matsuzawa2021]
+citation = "Matsuzawa K, Edama M, Ikezu M, Kaneko F, Hirabayashi R, Kageyama I (2021). The origin structure of each finger in the flexor digitorum superficialis muscle. Surgical and Radiologic Anatomy 43(1):3-10."
+doi = "10.1007/s00276-020-02522-7"
+url = "https://europepmc.org/article/MED/32564110"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only. 20 elbows. Digits 3-4 of FDS arise from the radius, the anterior and the posterior common tendons; digits 2 and 5 from the ACT, PCT, the anterior oblique ligament and soft tissue. Qualitative; complements otoshi2014 and hoshika2019 (registered)."
+
+[campisi2023]
+citation = "Campisi ES, Johnston ML, Kelly EC, Tran J, Switzer-McIntyre S, Agur AMR (2023). Intramuscular aponeuroses and fiber bundle morphology of the five bellies of flexor digitorum superficialis: a three-dimensional modeling study. Journal of Anatomy 242(6):1003-1011."
+doi = "10.1111/joa.13840"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10184543/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (text; architecture tables not taken). 10 formalin-embalmed specimens (5 M, 5 F; 77.1 +/- 10.6 y), MicroScribe digitisation of every fibre bundle and the aponeuroses, laser-scanned skeleton. Taken as text: FDS has proximal, median and distal intramuscular aponeuroses with defined belly-to-aponeurosis attachments; the third digital belly arises partly from the anterior surface of the middle third of the radius. No aponeurosis lengths or areas printed; the 3-D models themselves are not published as data. Also read for another part of R10b: 10 formalin-embalmed specimens (5 M/5 F, 77.1 +/- 10.6 y, 5 right/5 left), fixed in anatomical position; MicroScribe G2X (0.23 mm), each bundle digitised at 3-4 mm intervals, aponeuroses digitised as perimeter plus surface grid; 492-3625 bundles per specimen. Three intramuscular aponeuroses (proximal from medial epicondyle, median, distal continuous with the FDS3 tendon). FDS3 bundles from the proximal aponeurosis run vertically, those from the radial shaft obliquely. Table 2: FBL, MV, PA, PCSA for proximal belly and FDS2-5. Data on reasonable request."
+
+[campisi2024]
+citation = "Campisi ES, Tran J, Amara CE, Switzer-McIntyre S, Agur AMR (2024). The 3D muscle morphology and intramuscular innervation of the digital bellies of flexor digitorum profundus: clinical implications for botulinum toxin injection sites. Journal of Anatomy 244(4):610-619."
+doi = "10.1111/joa.13986"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10941491/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (text, Table 1). 12 formalin-embalmed specimens (8 M, 4 F; 81.3 +/- 10.0 y), morphology digitised in 7. Each digital belly has one aponeurosis; for bellies 3-5 the superior third is intramuscular (fibres on both faces) and the inferior two-thirds carry fibres on the deep face only; aponeuroses 3-5 fuse distally. Table 1 gives each belly's proximal attachments on the ulna/IOM by thirds. No lengths printed. Also read for another part of R10b: 12 formalin-embalmed specimens (8 M/4 F, 81.3 +/- 10.0 y); morphology digitised in 7, innervation in 5; MicroScribe G2X bundles at 3-4 mm. No architectural numbers; Table 1 gives the bony/membrane origin and aponeurotic insertion of each digital belly. The 2nd belly lies deep to the 3rd-5th and has an independent aponeurosis with fibres on its deep face only; aponeuroses of bellies 3-5 have fibres on both faces in their superior third and on the deep face only in the inferior two-thirds, and fuse distally. Data on reasonable request."
+
+[arnaout2022]
+citation = "Arnaout A, Leclercq C (2022). Fractional lengthening of the forearm flexor muscles: anatomic study. Journal of Hand Surgery Am 47(8):792.e1-792.e5."
+doi = "10.1016/j.jhsa.2021.07.015"
+url = "https://europepmc.org/article/MED/34489137"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 20 fresh cadaveric upper limbs; for every forearm flexor the total and corrected muscle-tendon overlap zones and the 'useful zone' (UZ) at the MTJ were measured with 3-D mapping of the tendon within the fibres. UZ: FCR 3.5 cm, FCU 12.2 cm, FDS 2.7-5.9 cm, FDP 7.6 cm, FPL 6.5 cm. This is the only source found that quantifies how far the internal tendon runs inside each flexor belly; the full text (total overlap zones) is the most valuable lead of this brief."
+
+[sarosi2026]
+citation = "Sarosi A, Burjak D, Taub PJ, Melamed E (2026). Forearm extensor tendon fractional lengthening: an anatomic feasibility study. Journal of Hand Surgery Am 51(4):427.e1-427.e4."
+doi = "10.1016/j.jhsa.2025.08.019"
+url = "https://europepmc.org/article/MED/41065609"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only. Extensor counterpart of arnaout2022: 9 soft-embalmed forearms, total and corrected muscle-tendon overlap zones; useful zone (excluding the distal 2-6 cm) ECRB 0.6, ECRL 0.1, ECU 5.1, EPL 5, EDC 3.6, EDM 3.1, EIP 1.7 cm. Total overlap (internal tendon length) is in the full text only."
+
+[potu2016]
+citation = "Potu BK, Kumar V, Annam S, Sirasanagandla SR (2016). A morphometric study on flexor carpi radialis muscle of the forearm: a cadaveric study. Morphologie 100(328):12-16."
+doi = "10.1016/j.morpho.2015.09.001"
+url = "https://europepmc.org/article/MED/26439769"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only. 37 formalin-embalmed upper limbs. FCR total 27.1 +/- 2.13 cm, belly 12.38 +/- 2.23 cm, tendon 14.99 +/- 2.36 cm; tendon/total 0.55; belly width proximal 1.99, distal 1.59 cm; tendon width 1.59 (as printed) and 0.42 cm. Sex and age not in the abstract."
+
+[yeager2023]
+citation = "Yeager K, Heifner J, Rubio F, Gray R, Orbay J, Mercer D (2023). Flexor carpi radialis tendon insertion onto the trapezial ridge: an anatomic description. Journal of Hand Surgery Global Online 5(1):55-57."
+doi = "10.1016/j.jhsg.2022.09.007"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9870792/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (short report). 42 fresh-frozen specimens (29 female, 66 y, 52-83, 159 lb): the FCR has a fibrous insertion on the trapezial ridge in all, 11.75 +/- 4.14 mm long, in addition to the second-metacarpal insertion (not measured)."
+
+[olewnik2017]
+citation = "Olewnik L, Wysiadecki G, Polguj M, Podgorski M, Jezierski H, Topol M (2017). Anatomical variations of the palmaris longus muscle including its relation to the median nerve - a proposal for a new classification. BMC Musculoskeletal Disorders 18(1):539."
+doi = "10.1186/s12891-017-1901-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5738140/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (text, Tables 1-4). 80 isolated formalin-fixed upper limbs (40 L, 40 R), digital calliper. PL present in 92.5 %; Type I (single tendon to palmar aponeurosis) 78.8 %, Type II (bifid) 12.5 %. Table 4 (Type I, n 63): belly 115.0 (21.6) mm, tendon 155.9 (29.4) mm, tendon width/thickness at the MTJ 3.7/1.7 mm, at insertion 4.4/2.1 mm, forearm length 254.8 (24.3) mm. Tendon/belly ratio 0.50-2.32 (1.4). Donor age and sex not reported."
+
+[zeybek2025]
+citation = "Zeybek N, Gayretli O, Sanliturk YN, Kale A (2025). Morphometric and anatomic characteristics of pronator quadratus muscle. Chinese Journal of Traumatology 28(4):252-256."
+doi = "10.1016/j.cjtee.2024.09.004"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12282155/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (Methods, Tables 1-2). 22 fixed cadavers (14 M, 8 F; 58-79 y), 44 sides. Medians: PQ attachment length on the radius 49.03 mm (F 44.56, M 51.19), on the ulna 48.44 mm, radial styloid to distal edge 11.08 mm, ulnar styloid to distal edge 11.12 mm, width 42.93 mm (F 39.55, M 44.83); radius length 251.68 mm (F 235.91, M 260.7). PQ dimensions correlated with radius length. Medians only, no spread printed."
+
+[benes2026]
+citation = "Benes M, Kachlik D, Gonzalez MR, Kroupa M, Kunc V (2026). Bare area of the proximal radius and its relevance for safe repair of the distal tendon of the biceps brachii muscle. Orthopaedic Journal of Sports Medicine 14(2):23259671251404069."
+doi = "10.1177/23259671251404069"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12864697/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (Methods, Results). 100 formalin-fixed limbs (49 from whole bodies: 32 M, 17 F; 51 of unknown sex), 1000 dry radii, 19 fresh-frozen limbs (6 F, 4 M; 68.4 y) for drilling. The superficial and deep supinator layers insert separately on the radius, leaving a bare area in 56 %: 13.7 +/- 5.2 mm long, 5.1 +/- 1.6 mm wide, 58.7 mm2, from 36.7 to 50.2 mm distal to the radial head; dry-bone groove in 38.3 %. The only quantitative data found on the supinator's radial insertion; the insertion's total length and width are not given."
+
+[park2023-supinator]
+citation = "Park HB, Ryou CH, Kim KH, Kim DH (2023). Ultrasonographic evaluation of the optimal needle position in the supinator muscle. Journal of Clinical Neurology 19(4):376-380."
+doi = "10.3988/jcn.2022.0206"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10329927/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (Methods, Table 1). 31 healthy Korean adults (16 M, 15 F; 62 limbs), height 165.9 +/- 7.9 cm, weight 63.7 kg, BMI 23.0; age not printed. Supine, forearm pronated; supinator thickness at 1-4 cm from the radial head along the radial-head-to-mid-wrist line: 0.9, 4.2, 5.6, 5.4 mm. PIN crosses that line 51.25 +/- 7.0 mm from the radial head."
+
+[thomas2000]
+citation = "Thomas SJ, Yakin DE, Parry BR, Lubahn JD (2000). The anatomical relationship between the posterior interosseous nerve and the supinator muscle. Journal of Hand Surgery Am 25(5):936-941."
+doi = "10.1053/jhsu.2000.16360"
+url = "https://europepmc.org/article/MED/11040309"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only (closed). 31 specimens of 16 cadavers. Supinator in one semicircular layer in 71 %, two layers in 29 % (superficial to the lateral epicondyle, deep to the ulna below the radial notch); PIN leaves the supinator 3.8 +/- 0.9 cm distal to its proximal margin (the muscle's length along the nerve is therefore at least this). Arcade of Frohse values belong to R10a."
+
+[park2025-anconeus]
+citation = "Park CC, Wieland JR, DeAngelis RD, Cevallos ME, Choo AM (2025). Predictable anconeus dimensions with limited influence from patient size: implications for surgical planning and applications. JSES Reviews, Reports, and Techniques 5(3):541-544."
+doi = "10.1016/j.xrrt.2025.04.014"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12277761/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (Methods, Tables I-II). 15 full-body cadavers (9 M, 6 F; 173 cm, 152-185; 71 kg, 59-82; age and preservation not reported), 30 elbows at 90 deg flexion. Anconeus superior border 2.51 +/- 0.36 cm, lateral inferior border (epicondyle to ulna) 8.05 +/- 1.03 cm, ulnar insertion length 7.32 +/- 0.94 cm on the proximal and middle thirds of the ulna. Moderate correlations with height and distal humeral width (Table II). Gives the anconeus insertion length the project lacked (stevens2014 had none)."
+
+[hwang2004]
+citation = "Hwang K, Han JY, Chung IH (2004). Topographical anatomy of the anconeus muscle for use as a free flap. Journal of Reconstructive Microsurgery 20(8):631-636."
+doi = "10.1055/s-2004-861523"
+url = "https://europepmc.org/article/MED/15630659"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only. 34 injected cadaveric upper extremities (Korean): anconeus 73.11 +/- 10.32 mm x 27.39 +/- 3.29 mm, area 2002.48 +/- 33.95 mm2 (SD as printed, implausibly small). Vascular data not taken."
+
+[pereira2013]
+citation = "Pereira BP (2013). Revisiting the anatomy and biomechanics of the anconeus muscle and its role in elbow stability. Annals of Anatomy 195(4):365-370."
+doi = "10.1016/j.aanat.2012.05.007"
+url = "https://europepmc.org/article/MED/22874649"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only. 8 cadavers (51-77 y). The anconeus anterior edge carries an aponeurosis over 70 % of its length; edge length change 0-120 deg flexion 31.7 and 65.3 mm (posterior/anterior). Fibre lengths and moment arm noted but not entered (fibre lengths are out of scope)."
+
+[mcgee2026]
+citation = "McGee JG, Amara C, Tran J, Agur AMR (2026). Functional compartmentalization of the anconeus: a three-dimensional study of muscle morphology and innervation patterns. Journal of Anatomy 249(5):1120-1129."
+doi = "10.1111/joa.70154"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13398567/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (text; architecture tables not taken). 8 formalin-embalmed elbows (Methods: 79 +/- 11 y; abstract: 81 +/- 12 y; sex not reported), elbow extended, forearm supinated, MicroScribe digitisation. Three partitions with distinct attachments; the distal part has an aponeurosis that converges on the lateral epicondyle, superficial proximally and intramuscular distally; the deep part arises from the joint capsule. Volume 3390-11517 mm3. No attachment dimensions printed. Also read for another part of R10b: Agur-lab MicroScribe fibre-bundle digitisation (0.05 mm stated accuracy) plus FARO laser scans, 8 formalin-embalmed elbow specimens (Methods: 79 +/- 11 y; Abstract: 81 +/- 12 y; sex not reported), embalmed in elbow extension and forearm supination. 179 to 750 bundles per specimen. Anconeus splits into proximal (PP, transverse bundles, no aponeurosis), distal (DiP, aponeurosis from lateral epicondyle that is superficial proximally and intramuscular distally with bundles on both faces; bundles become progressively more oblique superior to inferior) and deep part (DeP, from the elbow joint capsule to interosseous membrane and posterior ulna; transverse superiorly, oblique inferiorly). Table 1/2 give FBL, PA, PCSA per part and per DiP division. Data 'available from the corresponding author upon reasonable request'; no point clouds published."
+
+[naredo2024]
+citation = "Naredo E, Murillo-Gonzalez J, Merida Velasco JR, Olivas Vergara O, Kalish RA, Gomez-Moreno C, Garcia-Carpintero Blas E, Fuensalida-Novo G, Canoso JJ (2024). Examining the forearm intersection through palpation and ultrasonography. Diagnostics 14(1):116."
+doi = "10.3390/diagnostics14010116"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10802148/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Methods, Table 1, Results). 5 healthy adults (2 F, 3 M; 40-62 y), dominant side, plus 6 embalmed limbs dissected. Distances from the dorsal radial tubercle along the ECRL/ECRB tendons to the ulnar edge of EPB and the radial edge of APL where these bellies cross: US 3.3 (our arithmetic from Table 1; text prints 3.5) and 7.0 cm. Locates the APL/EPB bellies' distal ends over the radius; ECRL/ECRB MTJ positions were scanned but not reported numerically."
+
+[zhou2022]
+citation = "Zhou J, Frey C, Segovia N, Yao J (2022). Anatomic relationship of extensor indicis proprius and extensor digitorum communis: implications for tendon transfer. World Journal of Orthopedics 13(11):978-985."
+doi = "10.5312/wjo.v13.i11.978"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9685632/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (Tables 1-2). 29 fresh-frozen forearms (20 M, 9 F; 36.4 +/- 12.7 y; text says 19-52, Table 1 lists up to 57). Distal extensor retinaculum to EIP myotendinous junction 16.2 +/- 11.1 mm (2-48), men 18.4, women 11.2. EIP and EDC-index tendon circumferences 9-11 mm."
+
+[kim2020-ei]
+citation = "Kim JY, Seok H, Kim SH, Choi YH, Ahn JY, Lee SY (2020). Ultrasonographic analysis of optimal needle placement for extensor indicis. Annals of Rehabilitation Medicine 44(6):450-458."
+doi = "10.5535/arm.20035"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7808791/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (Tables 1-3). 40 healthy Korean adults (20 M, 20 F; 30.7 +/- 6.8 y; 168.9 +/- 10.8 cm; 64.7 kg), 80 forearms. The EI belly midpoint (half-way between its proximal origin and MTJ, by US) lies 5.50 +/- 0.46 cm proximal to the ulnar head = 22.15 % of forearm length; absolute distance grows with height while the fraction does not (Table 3). Origin and MTJ distances themselves not printed. Low priority; shows that forearm-length scaling holds for this belly."
+
+[walton2015]
+citation = "Walton C, Li Z, Pennings A, Agur A, Elmaraghy A (2015). A 3-Dimensional Anatomic Study of the Distal Biceps Tendon: Implications for Surgical Repair and Reconstruction. Orthopaedic Journal of Sports Medicine 3(6):2325967115585113."
+doi = "10.1177/2325967115585113"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4622363/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 3.0"
+licence_class = "non-commercial"
+notes = "10 formalin-embalmed limbs (7 with data: 6 F, 1 M, age 78.3 +/- 16.2 y), fixed in full extension and supination; fibre bundles, internal and external distal tendon digitised layer by layer (Microscribe, 0.3 mm) and reconstructed in Maya. Table 1: internal tendon length 63.8 +/- 11.6 mm, width 12.0 +/- 4.2 mm; external tendon length 63.0 +/- 9.4, width 6.0 +/- 1.0, thickness 3.0 +/- 0.5 mm (middle third); total 126.7 +/- 10.7 mm. 4/10 bifid tendons in a common sleeve; 90 deg external rotation of the tendon, short-head (medial) fibres become anterior/distal at the tuberosity; a thick central sagittal collagenous band between the heads. Cites Cucca 2010 (SRA 32:371) for belly separation 6/20 and MTJ width 15 +/- 3 mm (not read)."
+
+[attarieh2025]
+citation = "Attarieh P, Nunes JP, Khani S, Negahdar S, Goli A, Nazarirad H, Nazarirad S, Mojtahedi S, Nosaka K, Soori R (2025). Comparison Between Shoulder Flexed and Extended Positions in Elbow Flexion Resistance Training on Regional Hypertrophy and Maximum Strength: Preacher versus Bayesian Cable Curls. European Journal of Sport Science 25:e12279."
+doi = "10.1002/ejsc.12279"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11906226/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "15 untrained young men (25.6 +/- 2.1 y, 77.3 +/- 6.8 kg, 175.1 +/- 5.7 cm). B-mode ultrasound, supine, at 55, 65 and 75% of acromion-cubital fossa distance; biceps thickness measured separately (superficial to deep aponeurosis) from brachialis (aponeurosis to humerus; visible only at 65 and 75%). Table 1 pre values: biceps 28.2/24.5/23.5 mm (proximal to distal), brachialis 5.7 and 11.1 mm; contralateral arm similar. Biceps thickness falls distally while brachialis doubles between 65 and 75%. No regional difference in training response."
+
+[sato2021]
+citation = "Sato S, Yoshida R, Kiyono R, Yahata K, Yasaka K, Nunes JP, Nosaka K, Nakamura M (2021). Elbow Joint Angles in Elbow Flexor Unilateral Resistance Exercise Training Determine Its Effects on Muscle Strength and Thickness of Trained and Non-trained Arms. Frontiers in Physiology 12:734509."
+doi = "10.3389/fphys.2021.734509"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8489980/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY"
+licence_class = "open"
+notes = "32 untrained university students (19 M, 13 F; ~21 y). Combined biceps + brachialis thickness (fascia to humerus) at 50, 60, 70% of acromion-lateral epicondyle distance, supine, forearm supinated, both arms (Table 1). Baseline ~21-24 mm, largest at 70%; dominant arm ~1-2 mm thicker than non-dominant. Training at extended angles produced greatest distal hypertrophy (MT70 +12.8%)."
+
+[zabaleta-korta2023]
+citation = "Zabaleta-Korta A, Fernandez-Pena E, Torres-Unda J, Frances M, Zubillaga A, Santos-Concejero J (2023). Regional Hypertrophy: The Effect of Exercises at Long and Short Muscle Lengths in Recreationally Trained Women. Journal of Human Kinetics 87:259-270."
+doi = "10.5114/jhk/163561"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10407320/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Recreationally trained women aged 18-45 (38 enrolled, 31 finished; Table 1 says n = 32). Ultrasound arm muscle thickness (skin interface to humerus, biceps + brachialis) at 50, 60, 70% of posterior acromion-olecranon distance, right arm, supine. Table 1 pre: 2.13-2.19, 2.30-2.32, 2.68-2.74 cm. Thickness increases distally. Female counterpart to attarieh2025/sato2021; measurement may include subcutaneous tissue."
+
+[szewczyk2022]
+citation = "Szewczyk B, Sanudo JR, Podgorski M, Zielinska N, Pires MB, Aragones P, Olewnik L (2022). A Proposal for a New Classification of the Supernumerary Heads of the Biceps Brachii Muscle. BioMed Research International 2022:1510363."
+doi = "10.1155/2022/1510363"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9054453/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY"
+licence_class = "open"
+notes = "100 formalin-fixed limbs (text also says 101; 52 F, 48 M; mean age 77.9, 53-95; Central European). Types: I two heads 64% (Ia single belly with long head fusing to short head at lower end of intertubercular groove 5%, Ib two bellies joining mid upper arm 59%); II three heads 26%; III four heads 6%; IV five heads 4%. Table 1 caliper dimensions by side and sex: proximal LHBT 133.5 F / 143.9 M mm, SHBT ~80 mm, tendon-belly junction widths ~12 mm and thickness ~2.2 mm, belly lengths LHB 140.7 F / 166.4 M, SHB 153.3 F / 176.7 M (sex differences significant), distal MTJ width 10.8 F / 12.9 M, thickness ~3.2 mm. Table 2 by number of bellies."
+
+[benes2022]
+citation = "Benes M, Kachlik D, Lev D, Kunc V (2022). Accessory heads of the biceps brachii muscle: A systematic review and meta-analysis. Journal of Anatomy 241(2):461-477."
+doi = "10.1111/joa.13666"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9296020/"
+read = "full"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Meta-analysis of 78 studies, 10,603 limbs (77 cadaveric, 1 MRI). Read via WebFetch of the PMC page with verbatim quotes of Results and Table 3 (first 100k characters). Pooled prevalence 9.6% (CI 8-11); single accessory head 8.4%, two 0.2%; humeral origin 6.8%; males 10.2% vs females 7.3%; unilateral 4.4% vs bilateral 2.6%; by continent 7.7% (Europe) to 20% (Australia, 1 study); before 1989 11.5% vs after 8.8%. Licence not stated on page (copyright Anatomical Society)."
+
+[blaker2026]
+citation = "Blaker CL, Ashton DM, Chang D, O'Briain D, Liu Y, Hefferan SA, Hartnell N, Little CB, Clarke EC (2026). The Biomechanical, Biochemical, and Morphological Properties of 31 Human Cadaveric Upper Limb Tendons: An Open Access Data Set. Orthopaedic Journal of Sports Medicine 14:23259671261425673."
+doi = "10.1177/23259671261425673"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13051129/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (the article, as stated in it and in SAGE's Crossref record for the version of record, https://api.crossref.org/works/10.1177/23259671261425673, read 2026-11-16); its data set on Harvard Dataverse (doi 10.7910/DVN/LXN3EH) is CC BY-SA 4.0 (Dataverse API record of the data set, read 2026-11-16)"
+licence_class = "share-alike"
+notes = "The article, read again in full on 2026-11-16 (Europe PMC XML). 8 fresh-frozen donors (5 M, 3 F, 49-65 y), one randomly chosen limb each, 31 tendons per limb. Free tendon length by ruler (1-mm increments), the aponeurosis taken as the free tendon's boundary; ex vivo transverse ultrasound CSA and fitted-ellipse axes reported at the free-tendon centre; tensile tests at 5 % strain/s. Printed regional means (Results, Morphology): free tendon length rotator cuff 14 mm, long head of biceps 89 mm, elbow tendons (distal biceps and brachioradialis) 83 mm, wrist 123 mm, fingers 158 mm, thumb 112 mm; the free tendon is 67 % of the length retrieved outside the rotator cuff (28 % in it); ultrasound CSA rotator cuff 159.89 mm2, elbow 17.39, wrist 15.70, fingers 8.96, thumb 10.79 mm2; distal biceps, brachioradialis and FCU have flatter cross-sections. Elbow tendons: failure load 1166.17 N, UTS 85.16 MPa, failure strain 19.41 %, elastic modulus 629.59 MPa (regional means). The distal triceps could not be isolated as a free tendon because muscle and tendon are integrated along its full length, so only its biochemistry was analysed. The article's per-tendon values are plotted (Figure 1) and tabulated in its open data set on Harvard Dataverse (doi 10.7910/DVN/LXN3EH), which is under CC BY-SA 4.0. Per-tendon means and SDs computed by us from that data set (our arithmetic over the 8 donors): distal biceps free tendon 66.9 mm, CSA 22.2 mm2 (3.8 x 7.5 mm ellipse axes); brachioradialis 100.0 mm, 12.5 mm2; ECRL 178.1 mm, 12.5 mm2; ECRB 114.4 mm, 18.1 mm2; long head of biceps 89.4 mm, 17.0 mm2; donor heights 1.63-1.83 m and masses 49.9-64.9 kg (our conversions). They agree with the printed regional means (distal biceps and brachioradialis average 83.45 mm, printed 83). Derived values like these may contribute to the model; the data set itself is not distributed (reference/sources/README.md, Sources kept only locally)."
+
+[akagi2015]
+citation = "Akagi R, Iwanuma S, Hashizume S, Kanehisa H, Fukunaga T, Kawakami Y (2015). Determination of contraction-induced changes in elbow flexor cross-sectional area for evaluating muscle size-strength relationship during contraction. Journal of Strength and Conditioning Research 29(6):1741-1747."
+doi = "10.1519/JSC.0000000000000793"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1519/jsc.0000000000000793%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "14 young men; MRI elbow flexor CSA at 8 sites (1 cm proximal to 6 cm distal of 60% upper-arm length) at rest and 10-80% MVC. Abstract: CSA changes most at low intensities, little above 60% MVC; contracted CSA larger around the belly and smaller distally than at rest. Closed access (Unpaywall is_oa false); the full text would give CSA per site per contraction level - a key paywalled lead for contraction-induced shape change."
+
+[kobayashi2026]
+citation = "Kobayashi Y, Maeo S, Eihara Y, Ono M, Sato M, Sugiyama T, Kanehisa H, Isaka T (2026). Exercise-specific preferential hypertrophy of individual elbow flexor muscles after incline versus preacher dumbbell curl training. Journal of Sports Sciences 44:3288-3301."
+doi = "10.1080/02640414.2026.2741751"
+url = "https://doi.org/10.1080/02640414.2026.2741751"
+read = "full"
+verified = "2026-11-17"
+licence = "CC BY 4.0 (stated on the article's first page: 'distributed under the terms of the Creative Commons Attribution License (http://creativecommons.org/licenses/by/4.0/)')"
+licence_class = "open"
+notes = "Read in full on 2026-11-17 from the publisher's PDF supplied by the owner (the tandfonline page returns HTTP 403 to our tools). Values in reference/measurements/f_kobayashi2026_elbow_flexor_acsa_profiles.csv. 21 untrained adults (11 F, 10 M; 23.3 +/- 2.1 y; 167.8 +/- 7.4 cm; 63.5 +/- 12.6 kg; all right-dominant), one arm trained with incline and the other with preacher dumbbell curls for 12 weeks. 3 T MRI, supine, arm extended and relaxed; 2.5 mm slices with 2.5 mm gaps, areas traced on every other slice; profiles resampled every 1 % of length. The mean cross-section profiles (Pre and Post, +/- SD) are ONLY in Figure 4, a raster image, so they were not digitised; the peak places and values were read by eye (biceps peak about 48 % of length from the proximal end, about 7.2 cm2 before training; brachialis plateau 50-65 %, about 8.3 cm2; brachioradialis about 57 %, 5.6 cm2). Absolute volumes are only in Figure 3 (raster) and the supplementary tables, which were not obtained. Text gives the volume changes (biceps +22.1 % incline, +18.9 % preacher). Data on request from the corresponding author (S. Maeo)."
+
+[maeo2023]
+citation = "Maeo S, Wu Y, Huang M, Sakurai H, Kusagawa Y, Sugiyama T, Kanehisa H, Isaka T (2023). Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position. European Journal of Sport Science 23(7):1240-1250."
+doi = "10.1080/17461391.2022.2100279"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1080/17461391.2022.2100279%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY (per Unpaywall)"
+licence_class = "open"
+notes = "21 adults; MRI volumes of triceps long head and lateral+medial heads before and after 12 weeks. Abstract: long head +28.5% overhead vs +19.6% neutral. Full text (CC BY, tandfonline/Wiley) blocked (HTTP 403); likely contains triceps head CSA profiles along the humerus."
+
+[wakahara2012]
+citation = "Wakahara T, Miyamoto N, Sugisaki N, Murata K, Kanehisa H, Kawakami Y, Fukunaga T, Yanai T (2012). Association between regional differences in muscle activation in one session of resistance exercise and in muscle hypertrophy after resistance training. European Journal of Applied Physiology 112(4):1569-1576."
+doi = "10.1007/s00421-011-2121-y"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00421-011-2121-y%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "12 + 12 men; MRI triceps CSA along its length before/after 12 weeks; distal region hypertrophied less than middle and proximal. Closed access."
+
+[wakahara2013]
+citation = "Wakahara T, Fukutani A, Kawakami Y, Yanai T (2013). Nonuniform muscle hypertrophy: its relation to muscle activation in training session. Medicine and Science in Sports and Exercise 45(11):2158-2165."
+doi = "10.1249/MSS.0b013e3182995349"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1249/mss.0b013e3182995349%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "12 young men; triceps CSA along its length by MRI, multijoint training; middle regions grew more than the most proximal. Closed access; full text would hold baseline triceps CSA profile along the humerus."
+
+[zhong2008]
+citation = "Zhong X, Epstein FH, Spottiswoode BS, Helm PA, Blemker SS (2008). Imaging two-dimensional displacements and strains in skeletal muscle during joint motion by cine DENSE MR. Journal of Biomechanics 41(3):532-540."
+doi = "10.1016/j.jbiomech.2007.10.026"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2322855/"
+read = "full"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "6 healthy subjects (4 M, 2 F; 24.4 +/- 1.1 y; 1.81 +/- 0.13 m; 74.9 +/- 12.7 kg). Cine DENSE MRI of the biceps long head in an oblique sagittal plane during cyclic active flexion from near extension to 45-90 deg against forearm weight. Read via WebFetch of the PMC author manuscript (Table 1 quoted). Centerline E1 -0.23 +/- 0.07, E2 +0.34 +/- 0.14; anterior E1 -0.15, E2 +0.03: the core of the belly thickens in-plane while the anterior surface shortens uniformly. Complements registered pappas2002 and blemker2005."
+
+[jin2024]
+citation = "Jin Y, Alvarez JT, Suitor EL, Swaminathan K, Chin A, Civici US, Nuckols RW, Howe RD, Walsh CJ (2024). Estimation of joint torque in dynamic activities using wearable A-mode ultrasound. Nature Communications 15(1):5756."
+doi = "10.1038/s41467-024-50038-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11233567/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "10 healthy adults on a dynamometer with A-mode ultrasound over the biceps belly. Text only: biceps thickness barely changes in passive elbow motion but rises with active torque; no tabulated thickness. Only a qualitative row taken."
+
+[boyle2023]
+citation = "Boyle AB, MacLean SB (2023). Classification system for partial distal biceps tendon tears: a descriptive 3-Tesla magnetic resonance imaging study. Clinics in Shoulder and Elbow 26(4):366-372."
+doi = "10.5397/cise.2023.00458"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10698130/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "44 elbows with partial distal biceps tears (36 M, 8 F, 52 y, 34-72) on 3T MRI. 13/44 (30%) bifid tendons with discrete long- and short-head tendons at the insertion; long head inserts on the proximal, short head on the distal footprint, which defines the tear types. Pathological sample."
+
+[stoyanov2026]
+citation = "Stoyanov DS, Kachovski TE, Bratoeva K, Tonchev AB, Kovachev EG, Pavlov SP (2026). From Adult Morphology to Developmental Hypothesis: Variation of the Adult Lateral Wrist Extensors - A Developmental Viewpoint. Journal of Functional Morphology and Kinesiology 11(2):172."
+doi = "10.3390/jfmk11020172"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13214877/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY"
+licence_class = "open"
+notes = "58 embalmed teaching-cadaver limbs (28 L, 30 R); donor age and sex not reported in what we read. Interconnecting tendons between ECRL and ECRB in 16/58 (27.6%): 4 longus-to-brevis only, 4 brevis-to-longus only, 8 both (Table 1); any ECRL/ECRB variation 17/58. Describes how the two radial extensors join each other."
+
+[sakoma2011]
+citation = "Sakoma Y, Sano H, Shinozaki N, Itoigawa Y, Yamamoto N, Ozaki T, Itoi E (2011). Anatomical and functional segments of the deltoid muscle. Journal of Anatomy 218(2):185-190."
+doi = "10.1111/j.1469-7580.2010.01325.x"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3042752/"
+read = "full"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "60 embalmed shoulders from 30 cadavers (15 M, 15 F, mean 82, 68-91) plus 6 elderly volunteers for PET/MRI. Seven intramuscular tendons (A1-A3, M1, P1-P3) define seven deltoid segments; M1 doubled in 6.7%; humeral insertion M-shaped; acromial facet widths 19.5/14.2/17.9 mm. Read via WebFetch extraction of the PMC page (citation checked against Europe PMC)."
+
+[podlasinska2025]
+citation = "Podlasinska M, Landfald IC, Adamczyk Z, Szewczyk B, Olewnik L (2025). The Pronator Teres Muscle Revisited: Morphological Classification, Neurovascular Entrapment, and Surgical Implications. Journal of Clinical Medicine 14(21):7474."
+doi = "10.3390/jcm14217474"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12611085/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Narrative review. Summarises Olewnik et al. cadaveric classification: both pronator teres heads present with median nerve between them ~74%, nerve beneath both heads ~12%, ulnar head absent ~14%. Secondary numbers; primary Olewnik paper not read."
+
+[akagi2011]
+citation = "Akagi R, Iwanuma S, Fukuoka M, Kanehisa H, Fukunaga T, Kawakami Y (2011). Methodological issues related to thickness-based muscle size evaluation. Journal of Physiological Anthropology 30(4):169-174."
+doi = "10.2114/jpa2.30.169"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2114/jpa2.30.169%22&resultType=core&format=json"
+read = "full"
+verified = "2026-11-28"
+licence_class = "unknown"
+notes = "11 young men; MRI elbow flexor CSA, thickness and width from 60% upper-arm length to 5 cm distal, at rest and 30% MVC. Abstract: on contraction thickness rises and width falls at every site. Read in full by R14b (J-STAGE PDF; free access, copyright the society) and again by R27a, which digitised Fig. 3 reproducibly (tools/research/r27a/akagi2011_fig3.py; within 0.044 cm of R14b's by-eye reading): supine, elbow 80 deg, forearm neutral, 30 % MVC; 11 men 22.8 +/- 2.0 y, 172.2 +/- 5.1 cm, 62.8 +/- 5.9 kg; group depth +1.02 to +1.36 cm (+34 to +41 %), width -0.60 to -1.37 cm (-9 to -21 %), CSA +6.8 to +9.5 % at 0-3 cm and +0.8 % at 5 cm. R27a target T-A6."
+
+[akagi2010]
+citation = "Akagi R, Takai Y, Kato E, Wakahara T, Ohta M, Kanehisa H, Fukunaga T, Kawakami Y (2010). Development of an equation to predict muscle volume of elbow flexors for men and women with a wide range of age. European Journal of Applied Physiology 108(4):689-694."
+doi = "10.1007/s00421-009-1269-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00421-009-1269-1%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "72 men, 75 women aged 19-77. Elbow flexor volume (MRI) fell with age while ultrasound thickness did not decline significantly; equation MV = 60.8 MT + 6.48 L - 0.709 age + 51.4 sex - 187.4. Included for task 6 (age/sex scaling), not as a volume source."
+
+[fogg2009]
+citation = "Fogg QA, Hess BR, Rodgers KG, Ashwood N (2009). Distal biceps brachii tendon anatomy revisited from a surgical perspective. Clinical Anatomy 22(3):346-351."
+doi = "10.1002/ca.20786"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1002/ca.20786%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract only: the distal biceps tendon is a series of distinct bands of variable number inside a sheath, variably linked by small oblique bands, separate down to the radius. Number of specimens not read. Closed access."
+
+[marth2024]
+citation = "Marth AA, Sommer S, Kajdi GW, Goller SS, Feiweier T, Sutter R, et al. (2024). Assessment of the supraspinatus muscle fiber architecture with diffusion tensor imaging in healthy volunteers. Insights into Imaging 15. PMC11464712."
+doi = "10.1186/s13244-024-01800-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11464712/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "10 healthy volunteers (5 F/5 M, 32.0 +/- 4.7 y, BMI 23.0 +/- 2.6), 3 sessions each at 3 T, STEAM DTI 64 directions (b 0/450), imaging plane along the intramuscular SSP tendon. PA = angle between the first eigenvector projected onto the oblique axial plane and the hand-drawn tendon line, ROIs in anterior (bipennate, fusiform) and posterior (strap-like) SSP. Results paragraph 1 and Table 2: anterior 15.6 +/- 2.1 deg, posterior 10.7 +/- 0.9 deg; ICC 0.856-0.945 test-retest. 2-D projected angle, not full 3-D."
+
+[zhang2025-cuffatlas]
+citation = "Zhang Y, Lloyd R, Herbert RD, Bilston LE, Bolsterlee B (2025). Prediction of Rotator Cuff Muscle Fibre Orientations Using a Population-Averaged Atlas Generated With Anatomical and Diffusion-Weighted Images. NMR in Biomedicine e70119. PMC12399922."
+doi = "10.1002/nbm.70119"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12399922/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Right shoulders of 11 males (27 +/- 6 y, 176 +/- 7 cm, 71 +/- 9 kg) and 9 females (29 +/- 7 y, 165 +/- 4 cm, 53 +/- 5 kg); mDixon plus DWI; nnU-net segmentation of cuff muscles and bones. A single mixed-sex atlas failed to register (large volume differences), so sex-specific fibre-orientation-distribution atlases were built. Leave-one-out prediction of fibre direction: median angular difference 13.8 deg (males) and 11.2 deg (females); registration angular difference 10.5 and 7.8 deg; worst at muscle boundaries and in subscapularis. Same cohort as zhang2024 (registered). Data: 'available on request ... not publicly available due to privacy or ethical restrictions'."
+
+[zhang2023-subscap]
+citation = "Zhang Y, Herbert RD, Bilston LE, Bolsterlee B (2023). Three-dimensional architecture of the human subscapularis muscle in vivo. Journal of Biomechanics 161:111854."
+doi = "10.1016/j.jbiomech.2023.111854"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jbiomech.2023.111854%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY (per Unpaywall; publisher page returned HTTP 403 to our fetch)"
+licence_class = "open"
+notes = "Abstract only (publisher full text blocked to the fetcher although Unpaywall lists it CC BY). 20 healthy young adults, right shoulder, mDixon plus DTI; anatomically constrained tractography forcing tracts to end on the internal aponeurosis of subscapularis. Whole-muscle means only in abstract (FL 63.6 +/- 5.9 mm, PA 16 +/- 2 deg) - not re-collected here. Lead: full text would give the aponeurosis-constrained method and any regional splits."
+
+[kim2015-ssp]
+citation = "Kim SY, Sachdeva R, Li Z, Lee D, Rosser BW (2015). Change in the Pathologic Supraspinatus: A Three-Dimensional Model of Fiber Bundle Architecture within Anterior and Posterior Regions. BioMed Research International 2015:564825."
+doi = "10.1155/2015/564825"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4564630/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY"
+licence_class = "open"
+notes = "12 formalin-embalmed shoulders (3 M/9 F, 82.1 +/- 10.8 y, range 64-95; Table 1 lists each) with tendon tears in 3 categories of 4 (A partial, B full no retraction, C full with retraction). MicroScribe G2X, 10-60 bundles per layer, each digitised at 10-20 sites from medial to lateral attachment; GH joint at 0 deg. FBL = arc length of a Catmull-Rom spline; PA computed separately at the lateral and the medial attachment as the angle between the end tangent and the axis of the intramuscular tendon. Tables 2-5 give medians (min-max) by region (anterior/posterior) and part (superficial/middle/deep). Category A is the least pathological group (not normal). No data statement."
+
+[kim2007-ssp]
+citation = "Kim SY, Boynton EL, Ravichandiran K, Fung LY, Bleakney R, Agur AM (2007). Three-dimensional study of the musculotendinous architecture of supraspinatus and its functional correlations. Clinical Anatomy 20(6):648-655."
+doi = "10.1002/ca.20469"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1002/ca.20469%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Paywalled (Unpaywall: not OA). Abstract: 10 male formalin-embalmed specimens, 61.9 +/- 16 y, serial dissection and digitisation; SSP has anterior and posterior regions, each with superficial, middle and deep parts; mean PA differs between parts of the anterior region; medial PA differs between superficial and middle/deep parts of the posterior region. No numbers in abstract. This is the reference definition of SSP regions used by kim2015-ssp and wu2024-deepssp."
+
+[fung2009]
+citation = "Fung L, Wong B, Ravichandiran K, Agur A, Rindlisbacher T, Elmaraghy A (2009). Three-dimensional study of pectoralis major muscle and tendon architecture. Clinical Anatomy 22(4):500-508."
+doi = "10.1002/ca.20784"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1002/ca.20784%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Paywalled. Abstract: 11 embalmed specimens, 5 (2 M/3 F) digitised and modelled in Maya, 6 (4 M/2 F) photographed. Bilaminar tendon (longer anterior, shorter posterior layer, continuous inferiorly); uniform clavicular head; sternal head in 6-7 segments, the most inferior folding anteriorly into a trough cradling the next segment; no twisting. Clavicular-head FBL increases superior to inferior; sternal-head FBL greatest in segments 3-5. Mean lateral PA 29.4 +/- 6.9 deg (clavicular) vs 20.6 +/- 2.7 deg (sternal). Key lead for fibre fanning from a broad origin."
+
+[ravichandiran2009]
+citation = "Ravichandiran K, Ravichandiran M, Oliver ML, Singh KS, McKee NH, Agur AM (2009). Determining physiological cross-sectional area of extensor carpi radialis longus and brevis as a whole and by regions using 3D computer muscle models created from digitized fiber bundle data. Computer Methods and Programs in Biomedicine 95(3):203-212."
+doi = "10.1016/j.cmpb.2009.03.002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.cmpb.2009.03.002%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Paywalled. Abstract: 8 formalin-embalmed specimens; 75 +/- 20 (ECRL) and 110 +/- 30 (ECRB) bundles digitised per muscle; superficial ECRL has significantly longer FBL than deep; superficial ECRB has larger PCSA than deep. Regional numbers not in abstract."
+
+[ravichandiran2012]
+citation = "Ravichandiran M, Ravichandiran N, Ravichandiran K, McKee NH, Richardson D, Oliver M, Agur AM (2012). Neuromuscular partitioning in the extensor carpi radialis longus and brevis based on intramuscular nerve distribution patterns: A three-dimensional modeling study. Clinical Anatomy 25(3):366-372."
+doi = "10.1002/ca.21246"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1002/ca.21246%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Paywalled. Abstract: 7 formalin-embalmed specimens (75.7 +/- 15.2 y). ECRL has 2 neuromuscular compartments (superficial, deep); ECRB has 2, 3 or 4 compartments in proximal-to-distal order (5 innervation patterns). Gives compartment geometry only qualitatively."
+
+[lee2015-pa]
+citation = "Lee D, Li Z, Sohail QZ, Jackson K, Fiume E, Agur A (2015). A three-dimensional approach to pennation angle estimation for human skeletal muscle. Computer Methods in Biomechanics and Biomedical Engineering 18(13):1474-1484."
+doi = "10.1080/10255842.2014.917294"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=AUTH:%22Lee%20D%22%20AND%20AUTH:%22Agur%20A%22%20AND%20TITLE:%22pennation%20angle%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Paywalled. The Agur-lab software ('Lee et al. 2015') used by mcgee2026, campisi2023 for FBL/PA/PCSA. Abstract: 3-D PA defined from the geometry of fascicle attachment on digitised cadaveric data, compared with simulated 2-D ultrasound; 2-D vs 3-D differences 1.1-47.1%, ultrasound can under- or over-estimate depending on architecture. Muscle label (owner, 2026-11-17, from R13a): the author-posted preprint's row 'brachialis (BR)', 3.1 +/- 2.2 deg pennation, 182 fascicles, classed fusiform and paired with ECRL, is brachioradialis, not brachialis; use it only for brachioradialis."
+
+[joshi2024]
+citation = "Joshi D, Sohn MH, Dewald JPA, Murray WM, Ingo C (2024). Sensitivity analyses of probabilistic and deterministic DTI tractography methodologies for studying arm muscle architecture. Magnetic Resonance in Medicine. PMC10841115."
+doi = "10.1002/mrm.29862"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10841115/"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Europe PMC XML returned HTTP 500; read through a WebFetch summary with short verbatim quotes (first 100k characters), so depth is recorded as abstract. 10 individuals (66.3 +/- 7.1 y, 3 F), dominant arm, 1.5 T, elbow 165 deg, mid-pronation. Biceps brachii and FCU. At 90 deg turning angle probabilistic fascicle lengths about 25% (BB) and 31% (FCU) longer than deterministic; curvature rises with turning angle and plateaus above 30 deg (deterministic) and 50 deg (probabilistic). Numeric means in figures only. Scripts on Northwestern Arch (10.21985/n2-m3tb-ma67)."
+
+[joshi2025]
+citation = "Joshi D, Hruby A, Dewald JPA, Ingo C (2025). Quantifying structural properties of forearm flexor muscles in individuals with hemiparetic cerebral palsy using diffusion tensor imaging. Physiological Reports 13:e70404. PMC12141930."
+doi = "10.14814/phy2.70404"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12141930/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "30 participants aged 6-40 y (18 F; 14 hemiparetic CP, 16 typically developing; individual ages and sexes in Table 1A), both forearms, 1.5 T, DTI 12 directions b 400, probabilistic tractography in FCR and FDP with aponeurosis identified on T1. Fascicle length normalised to radius or ulna length. Paretic arms: 15.8% shorter normalised fascicles, PA unchanged; TD arms no interlimb difference. Architecture numbers are in figures only."
+
+[kerkhof2018]
+citation = "Kerkhof FD, van Leeuwen T, Vereecke EE (2018). The digital human forearm and hand. Journal of Anatomy 233(5):557-566. PMC6183001."
+doi = "10.1111/joa.12877"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6183001/"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Europe PMC XML returned HTTP 500; read through a WebFetch summary with verbatim quotes, so depth recorded as abstract. One un-embalmed fresh-frozen left forearm and hand of a 60-y man; 7 T MRI (0.38 mm) and CT; manual segmentation of muscle volumes, muscle pathways, bones and cartilage; dissection-derived muscle and tendon parameters (volume, mass, length, PA, PCSA, tendon length) in tables. DICOM and ASCII STL 'can be downloaded at http://www.morphosource.org under project number P419'. No data licence stated in the text read; MorphoSource blocked our fetcher, so the media licence is not verified. Re-used by shang2026. R18e (2026-11-18, reports/r18e-hand.md section 1.1) cites the same paper as `kerkhof2017` and read it in the KU Leuven thesis-chapter version: Table 1 is column-shifted in the deposited PDF's text and was not used, and the printed 'difference (%)' column of Table 3 does not follow from its volumes (R18e recomputes 11.4, 8.0, -7.3, 14.6, -2.4 and 4.8 %). The id kerkhof2018 is kept; kerkhof2017 was not registered."
+
+[fukuda2024]
+citation = "Fukuda N, Konda S, Umehara J, Hirashima M (2024). Efficient musculoskeletal annotation using free-form deformation. Scientific Reports 14. PMC11239816."
+doi = "10.1038/s41598-024-67125-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11239816/fullTextXML"
+read = "full"
+verified = "2026-11-17"
+licence = "CC BY 4.0 (article; stated in the publisher's PDF, read 2026-11-17). The data carry no licence: on request only. (The authors' Seg Muscle plugin for 3D Slicer has its own terms, stated in the Discussion; it is not used here.)"
+licence_class = "open"
+data_licence_class = "closed"
+notes = "Re-read 2026-11-17 in the publisher's PDF supplied by the owner; values in reference/measurements/f_multi_arm_muscle_image_datasets.csv; data request note for the owner in docs/plans/accurate-arm-baseline/reports/fukuda2024-data-request.md. Corresponding author M. Hirashima (NICT CiNet). 88 healthy males (22.7 +/- 2.6 y, 172.0 +/- 5.2 cm, 64.0 +/- 9.1 kg), left upper limb neck to wrist, 3 T T1 VIBE Dixon 1.0 x 1.0 x 1.5 mm. 24-element template (upper arm and shoulder) segmented by an expert in >50 h; tool-assisted labels for 87 participants and expert-refined labels for 20 (about 20 h each); 22 musculoskeletal elements (pectoralis major parts merged). Element list (Fig. 3c): humerus, clavicle, scapula, biceps brachii, brachialis, coracobrachialis, three deltoid parts, triceps brachii, infraspinatus, pectoralis minor, subscapularis, supraspinatus, teres minor, teres major, trapezius, latissimus dorsi, serratus anterior, three pectoralis major parts, rhomboid, levator scapulae; no forearm muscles. Network Dice 78.6 +/- 6.99 % (Expert-20), 80.7 +/- 2.78 % (Tool-87); volume error 15.8 +/- 10.3 cm3 averaged over elements; per-element values in Fig. 6 (vector graphics). 'The data that support the findings of this study are available from the corresponding author on reasonable request.' Largest arm-muscle segmentation set found, but on request only."
+
+[diaz2026-bham]
+citation = "Diaz MT, Benoit AR, Kearney KM, Kelly TF, Lindbeck EM, Tappan I, et al. (2026). A hand biomechanics dataset of kinematics, kinetics, electromyography, and imaging in healthy adults. Scientific Data. PMC13111597."
+doi = "10.1038/s41597-026-06939-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13111597/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0 (article); dataset on Kaggle 10.34740/kaggle/ds/7895310 under CC BY 4.0 (checked by R41a through Kaggle's public API, 2026-11-28; registered as bham2025data)"
+licence_class = "non-commercial"
+notes = "MR subset: 15 participants (46.1 +/- 23.3 y, 7 M/8 F, 12 right-dominant), 3 T axial images shoulder to wrist (3 mm slices); 17 forearm muscles plus radius, ulna and fat manually segmented in 3D Slicer (Table 1). Only the volume table (MuscleVolumeMeasurements.csv) is released: 'The original DICOM files and segmentations are not published due to data privacy requirements.' Scaled OpenSim models (MoBL-ARMS plus ARMS hand) included."
+
+[neumann2018]
+citation = "Neumann EE, Owings TM, Schimmoeller T, Nagle TF, Colbrunn RW, Landis B, Jelovsek JE, Wong T, Bena J, Erdemir A (2018). Reference data on thickness and mechanics of tissue layers and anthropometry of musculoskeletal extremities. Scientific Data 5:180193."
+doi = "10.1038/sdata.2018.193"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6154283/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (article); SimTK Multis downloads listed under 'CC BY 4.0 Use Agreement'"
+licence_class = "open"
+notes = "Multis in vivo set: 100 adults (50 M/50 F), right upper arm, forearm, upper leg, lower leg; per-subject age, sex, ethnicity, race, activity level, height and mass recorded (Table 1 data dictionary; summary statistics not read). Instrumented ultrasound gives skin, fat and muscle thickness at anterior/posterior/medial/lateral sites at proximal/central/distal levels plus indentation. Muscle is one layer: no individual arm muscles segmented, no MRI in vivo. Related registered sources: neumann2023, doherty2022. Fat round F2 (2026-11-16) read the Data Records and Technical Validation sections and processed the static archive (archive.simtk.org/multis, doi 10.18735/S5R97F, CC BY 4.0, open HTTP without login): every subject's Configuration/{id}.xml (age, sex, height, mass, race, activity, limb lengths and circumferences) and the 2,400 upper-arm and forearm TissueThickness/UltrasoundManual XML files (skin, fat, muscle thickness and probe force of three frames per trial); per-site, per-sex and per-BMI summaries and a regression are in g_multi_arm_fat_thickness_open_data_r9b (computed here). Repeatability (paper): intra-observer fat 0.49 +/- 1.19 mm, inter-observer 0.78 +/- 1.10 mm; force below 2.2 N in anatomical trials."
+
+[schimmoeller2020]
+citation = "Schimmoeller T, Neumann EE, Owings TM, Nagle TF, Colbrunn RW, Landis B, et al., Erdemir A (2020). Reference data on in vitro anatomy and indentation response of tissue layers of musculoskeletal extremities. Scientific Data 7. PMC6962198."
+doi = "10.1038/s41597-020-0358-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6962198/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (article)"
+licence_class = "open"
+notes = "Multis in vitro set: right arm and leg of 9 donors (4 F/5 M, mean 51.6 y, range 39-65; BMI mean 23, range 19-25; BMI 18-29 inclusion), fresh-frozen, whole arm in a neutral fixture. CT 0.6 mm (NIfTI) and 3 T T1 MRI with and without fat saturation (2 mm slices, 1 mm gap, 0.5 mm in-plane), ultrasound thickness and indentation at 24 sites per limb, registration-marker STLs. Only spherical markers were segmented; no muscles segmented in the release."
+
+[park2018-vkphantom]
+citation = "Park JS, Jung YW, Choi HD, Lee AK (2018). VK-phantom male with 583 structures and female with 459 structures, based on the sectioned images of a male and a female, for computational dosimetry. Journal of Radiation Research 59. PMC5967521."
+doi = "10.1093/jrr/rry024"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5967521/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0 (article)"
+licence_class = "non-commercial"
+notes = "Visible Korean voxel phantoms: male 583 structures (1 mm voxels from 0.2 mm sectioned images), female 459. Tables 2-3 list voxel count and mass (density 1090 kg/m3 for muscle) of each named muscle, including biceps, brachialis, brachioradialis, triceps, deltoid, cuff, pronators, supinator, wrist extensors and flexors. Single subjects; whole-muscle masses only, so not collected as rows (volumes already gathered). Female table has implausibly small brachioradialis (6.25 g) and a separate 0.75 g 'biceps brachii (long head)', so segmentation completeness varies. Distribution of the phantom files not stated in the parts read."
+
+[shin2012-vkh]
+citation = "Shin DS, Chung MS, Park JS, Park HS, Lee S, Moon YL, Jang HG (2012). Portable document format file showing the surface models of cadaver whole body. Journal of Korean Medical Science 27(8):849-. PMC3410230."
+doi = "10.3346/jkms.2012.27.8.849"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3410230/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 3.0 (article)"
+licence_class = "non-commercial"
+notes = "Visible Korean male cadaver: 'age, 33 yr; cause of death, pneumonia; height, 1.64 m; weight, 55 kg'. 642 surface models, about three-quarters from 286 muscles and 187 bones, including an 'Upper limb (Right)' bookmark. Distributed as one 73 MB 3-D PDF (Adobe Reader, Windows) from anatomy.co.kr, 'free and does not require registration'. Meshes are reduced and locked inside PDF; full-resolution Mimics/STL data not stated as downloadable."
+
+[pallareslopez2026]
+citation = "Pallares-Lopez R, Folgado D, Magana-Salgado U, Rosendorf J, Ryu E, Feigin-Almon M, Gamboa H, Daniel L, Anthony BW, Namburi P (2026). A multimodal biomechanics dataset with synchronized kinematics and internal tissue motions during reaching. Scientific Data 13:709. PMC13149674. Data: Figshare 10.6084/m9.figshare.31030252."
+doi = "10.1038/s41597-026-07019-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13149674/fullTextXML"
+read = "full"
+verified = "2026-11-17"
+licence = "CC BY 4.0 (article and Figshare dataset; both stated in the publisher's PDF, Data availability and licence footer, read 2026-11-17)"
+licence_class = "open"
+notes = "Re-read 2026-11-17 in the publisher's PDF supplied by the owner; values in reference/measurements/f_multi_arm_muscle_image_datasets.csv. Data: https://doi.org/10.6084/m9.figshare.31030252 (dataset.csv, data.zip with one HDF5 and one MP4 per participant, about 2 GB; not downloaded). Code: https://github.com/RogerPallares/reaching-dataset (licence not read). Probe muscle thickness (humerus to fat) 13.4 +/- 4.6 mm. 36 adults (26.1 +/- 7.3 y; 15 M, 19 F, 2 non-binary; 171.6 +/- 9.0 cm; 65.4 +/- 10.8 kg). Transverse B-mode ultrasound video of triceps and brachialis during slow reaching with 11 frame-tracked points (humerus, inside each muscle, intermuscular boundary), 5-marker motion capture, EMG, accelerometry. Not a 3-D segmentation, but open validation data for in-plane deformation of the upper-arm muscles."
+
+[shang2026]
+citation = "Shang RG, Xie SY, Liao LQ, Qin GZ, Zhu XY, Wang ZH, Xie JH, et al. (2026). Development, validation, and biomechanical evaluation of a high-fidelity finite element model of the forearm musculoskeletal system. BMC Musculoskeletal Disorders. PMC13001280."
+doi = "10.1186/s12891-026-09672-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13001280/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0 (article)"
+licence_class = "non-commercial"
+notes = "Forearm FE model (672,411 linear tetrahedra) built from the MorphoSource CT/MRI of the 60-y male fresh-frozen left forearm (= kerkhof2018 data), 18 forearm muscles segmented in Mimics; tendons, ligaments and cartilage drawn in SolidWorks from Primal Pictures and literature; validated against one 60-y male embalmed specimen. Isotropic linear elastic. No model download stated in the parts read."
+
+[kim2025-shoulderseg]
+citation = "Kim B, Gandomkar Z, McKay MJ, Seitz AL, Wesselink EO, Cass B, Young AA, Linklater JM, Szajer J, Subbiah K, Elliott JM, Weber KA (2025). Developing a three-dimensional convolutional neural network for automated full-volume multi-tissue segmentation of the shoulder ... Journal of Shoulder and Elbow Surgery 34(9):2224-2238."
+doi = "10.1016/j.jse.2024.12.033"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2024.12.033%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Abstract: Dixon shoulder MRI, U-Net trained on 80 (37 M/43 F, 55.8 +/- 15.6 y) and tested on 25 (15 M/10 F, 56.6 +/- 19.7 y) clinical scans; individual cuff muscles plus surrounding tissues incl. teres major; DSC >= 0.89 except teres minor 0.86. Data sharing not read."
+
+[totalsegmentator-v3]
+citation = "Wasserthal J et al. TotalSegmentator (code README, master branch) and Zenodo datasets 'Dataset with segmentations of 117 important anatomical structures in 1939 CT images' (v3.0.0, 2026-09-10) and 'TotalSegmentator MRI dataset: 1296 MRI images with segmentations for 50 anatomical regions' (v3.0.0)."
+doi = "10.5281/zenodo.22688904"
+url = "https://zenodo.org/api/records/6802613"
+read = "full"
+verified = "2026-11-16"
+licence = "Datasets CC BY 4.0 (Zenodo); code Apache-2.0 for open tasks; thigh_shoulder_muscles and appendicular_bones tasks need a separate (free non-commercial) licence"
+licence_class = "non-commercial"
+notes = "README: 'total' CT and 'total_mr' contain humerus, scapula, clavicle only - no arm muscles, no radius/ulna. Licensed subtask thigh_shoulder_muscles (CT and MR) segments deltoid, supraspinatus, infraspinatus, subscapularis, coracobrachial, trapezius, pectoralis minor, serratus anterior, teres major, triceps brachii; abdominal_muscles (open) has pectoralis major, serratus anterior, latissimus dorsi within T4-L4 only. The released datasets contain only the 'total' structures (MRI record says it 'does not contain the structures of other TotalSegmentator MRI subtasks'). Clinical scans; meta.csv per image (contents not checked)."
+
+[vhp-nlm-terms]
+citation = "U.S. National Library of Medicine. Visible Human Project: Getting the data (web page)."
+url = "https://www.nlm.nih.gov/research/visible/getting_data.html"
+read = "full"
+verified = "2026-11-16"
+licence = "NLM Terms and Conditions (replaced the NLM Data License in July 2019); no registration"
+licence_class = "unknown"
+notes = "'As of July 2019, the NLM Data License has been replaced by Terms and Conditions'; 'No registration is required'. Male: CT 1 mm axial, MRI, cryosection photos 1 mm (2048 x 1216); female cryosections 0.33 mm. No segmentation supplied by NLM; subject age/height not on this page. Download via datadiscovery.nlm.nih.gov."
+
+[itis-vf2-licence]
+citation = "IT'IS Foundation (2024). Terms and Conditions of User License Virtual Family v2.0 (LicenseAgreementv2-0_2024.pdf); Virtual Population overview page."
+url = "https://itis.swiss/assets/Downloads/VirtualPopulation/License_Agreements/LicenseAgreementv2-0_2024.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "Custom: free, non-exclusive, non-transferable, unlimited term; no redistribution of model data or derivatives"
+licence_class = "unknown"
+notes = "Clause 2.1 'free license'; 2.3.2 'The Model Data or works derived from the Model Data must not be distributed or redistributed in the original form or in any modified or updated form'; 2.3.3 faces and genitals disguised in images; 2.3.5 no military use; 2.3.8 cite Gosselin 2014. Covers 4 CAD models (Ella, Duke, Billie, Thelonious) in 22 tissue groups. Overview: V3.1 has >300 tissues; V4.x 'include detailed subdivisions of muscles'; their licence and price are not on the page (contact virtualpopulation@itis.swiss)."
+
+[kneifl2023-darus]
+citation = "Kneifl J, Rosin D, Avci O, Roehrle O, Fehr J (2023). Continuum-mechanical Forward Simulation Results of a Human Upper-limb Model Under Varying Muscle Activations. DaRUS dataset."
+doi = "10.18419/darus-3302"
+url = "https://b2find.eudat.eu/dataset/467047ed-781c-5ac0-82c3-c7b6f5e17e30"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "B2FIND/DaRUS record: FE results (HDF5) of an upper-arm model from the Visible Human Male: humerus, radius, ulna, elbow hinge, five muscles (triceps, anconeus, biceps, brachialis, brachioradialis); element and node positions, stresses and node connectivity at equilibrium per activation; Python loader. Gives the mesh topology of the Stuttgart (Roehrle) arm model under CC BY. Companion DaRUS-3795 (PerSiVal biceps surrogate data). R12d (2026-11-17) read the DaRUS landing page (https://darus.uni-stuttgart.de/, dataset doi:10.18419/darus-3302): licence CC BY 4.0 confirmed; files arm_dataset.hdf5 (7.1 GB), load_data.py and README.md; the geometry is 'modeled after the Visible Human Male dataset'. Linear tetrahedra, 52,188-272,313 per muscle (avci-rohrle-2024). CORRECTION (owner, 2026-11-17): this is not an original source but a simulated data set: forward-simulation results on a finite-element geometry modelled after the Visible Human Male. Use it to compare simulations (this project's against Stuttgart's), not as anatomical data, and not as a second, independent subject or geometry; R10b, R12d and the R12 synthesis carry a correction note where they called it one. Not downloaded (7.1 GB)."
+
+[dsem-simtk]
+citation = "Delft Shoulder and Elbow Model SimTK project page (downloads CWRU upper limb model, DSEM-4-3, Shoulder movements database)."
+url = "https://simtk.org/projects/dsem"
+read = "registry"
+verified = "2026-11-16"
+licence = "DSEM-4-3 and CWRU model: 'Custom Use Agreement' (text not shown); Shoulder movements database: MIT"
+licence_class = "unknown"
+data_licence_class = "open"
+notes = "Download names only; agreement text sits behind a download_confirm page. DSEM geometry comes from one cadaver (kleinbreteler1999, registered). Not opened."
+
+[z-anatomy]
+citation = "Z-Anatomy (Vinent L, Kervyn G, et al.). Open-source 3D anatomy atlas; repository LluisV/Z-Anatomy and Z-Anatomy/The-blend."
+url = "https://github.com/LluisV/Z-Anatomy"
+read = "registry"
+verified = "2026-11-16"
+licence = "CC BY-SA 4.0"
+licence_class = "share-alike"
+notes = "Description only, as COMMON.md requires. Repository: 'This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License'; models downloadable as .blend and FBX. Web search summary says it builds on BodyParts3D (registered bodyparts3d-2009, bodyparts3d-licence); not verified at the source."
+
+[openanatomy]
+citation = "Open Anatomy Project (Surgical Planning Laboratory), atlas index page."
+url = "https://www.openanatomy.org/"
+read = "registry"
+verified = "2026-11-16"
+licence_class = "unknown"
+notes = "Six atlases listed (Mauritanian thoracic, SPL/NAC brain, liver, inner ear, knee, abdomen); none of the upper limb. No licence statement on the index page."
+
+[myo-sim]
+citation = "MyoHub. myo_sim: MyoSuite musculoskeletal models (MyoArm 38 DoF 63 muscles, MyoHand 23 DoF 39 muscles, MyoElbow legacy). README, main branch."
+url = "https://raw.githubusercontent.com/MyoHub/myo_sim/main/README.md"
+read = "registry"
+verified = "2026-11-16"
+licence = "Apache 2.0"
+licence_class = "open"
+notes = "README does not say how muscles are represented or which meshes are included. No fibre or volumetric muscle data seen. R18e (2026-11-18, reports/r18e-hand.md section 6) read the READMEs (models/arm/README.md, README_hand.md) and the LICENSE in full: MyoHand is derived from MoBL-ARMS and 2nd-Hand; Apache 2.0. Owner, 2026-11-18 (records round R18): MyoHand and the ARMS hand model may be downloaded later as local-only check sources, git-ignored under local/, to compare our model against; their files and values copied from them are never included in the public dataset or committed. Not downloaded yet."
+

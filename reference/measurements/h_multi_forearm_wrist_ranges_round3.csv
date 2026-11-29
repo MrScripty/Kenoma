@@ -1,0 +1,24 @@
+quantity,group,value,unit,spread,spread_type,n,condition,locator,read_depth,note,source_id
+wrist radial deviation (active),all,28.5,deg,not reported,spread type not stated,300,"forearm pronated, palm on table",Discussion,full,overall mean as stated in the discussion,kitsoulis2010
+wrist ulnar deviation (active),all,45,deg,not reported,spread type not stated,300,"forearm pronated, palm on table",Discussion,full,overall mean as stated in the discussion,kitsoulis2010
+"wrist radial deviation, left hand (active)",all,29.0,deg,8.3,SD,300,forearm pronated,Table 5,full,range 11-64,kitsoulis2010
+"wrist total radioulnar deviation arc, left hand (active)",all,74.7,deg,15.8,SD,300,forearm pronated,Table 1,full,range 38-135,kitsoulis2010
+"wrist radial deviation, right hand (active)",non-manual workers,27.5,deg,7.8,SD,262,forearm pronated,Table 11,full,,kitsoulis2010
+"wrist radial deviation, left hand (active)",non-manual workers,28.5,deg,7.6,SD,262,forearm pronated,Table 6,full,,kitsoulis2010
+"wrist total radioulnar deviation arc, right hand (active)",non-athletes,73.3,deg,14.4,SD,217,forearm pronated,Table 9,full,,kitsoulis2010
+"wrist total radioulnar deviation arc, right hand (active)",athletes,80.0,deg,14.9,SD,83,forearm pronated,Table 9,full,,kitsoulis2010
+wrist ulnar deviation (active),all,39,deg,not reported,spread type not stated,162,"seated, forearm on table",Results 3.1 ('approximately 39'),full,"approximate, read off Figure 12 by the authors",almaskari2026
+wrist radial deviation (active),all,19,deg,not reported,spread type not stated,162,,Results 3.1 ('approximately 19'),full,approximate,almaskari2026
+"inter-rater ICC, ulnar deviation",men,0.434,1,0.225-0.601,95 % CI,81,,Table 1,full,poor agreement in men,almaskari2026
+"inter-rater ICC, radial deviation",men,0.36,1,0.070-0.575,95 % CI,81,,Table 1,full,,almaskari2026
+forearm pronation (active),all,73.54,deg,4.35,SD,60,"seated, arm at side, universal goniometer",Table 2,full,cited fact,behnoush2016
+forearm supination (active),all,67.15,deg,7.09,SD,60,"seated, arm at side, universal goniometer",Table 2,full,cited fact,behnoush2016
+"forearm pronation (active, dominant)",all,80,deg,not reported,spread type not stated,352,universal goniometer,Abstract,abstract,,zwerus2019
+"forearm supination (active, dominant)",all,87,deg,not reported,spread type not stated,352,universal goniometer,Abstract,abstract,,zwerus2019
+passive minus active range,all,3 to 5,deg,not reported,spread type not stated,352,all elbow and forearm motions,Abstract,abstract,"pROM larger than aROM, p < 0.001",zwerus2019
+wrist radial deviation,"men, non-dominant",16.3,deg,not reported,spread type not stated,not read,forearm fully supinated,Abstract,abstract,,fan2019
+wrist radial deviation,"men, non-dominant",24.6,deg,not reported,spread type not stated,not read,forearm fully pronated,Abstract,abstract,,fan2019
+wrist radial deviation,"men, dominant",15.4,deg,not reported,spread type not stated,not read,forearm fully supinated,Abstract,abstract,,fan2019
+wrist radial deviation,"men, dominant",23.9,deg,not reported,spread type not stated,not read,forearm fully pronated,Abstract,abstract,,fan2019
+wrist ulnar deviation,"women, non-dominant",44.6,deg,not reported,spread type not stated,not read,forearm fully supinated,Abstract,abstract,,fan2019
+wrist ulnar deviation,"women, non-dominant",33.2,deg,not reported,spread type not stated,not read,forearm fully pronated,Abstract,abstract,,fan2019

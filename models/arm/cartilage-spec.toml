@@ -1,0 +1,45 @@
+# The elbow's joint cartilage as solid layers (issue I39, round 3).
+#
+# `cargo run -p arm_builder` combines this file with the fitted joint
+# surfaces of the real elbow (elbow.json, built from elbow-spec.toml) and
+# writes cartilage.json and cartilage-build-report.md beside it. Every
+# `source` is an id in the registry reference/sources/. A value chosen or
+# constructed for this model says so in its note. The layers are an option
+# of the real elbow (ElbowOptions::cartilage); by default it keeps its
+# elastic foundation. What the layers do is reported in
+# ligament-solid-report.md (round 3).
+
+name = "Elbow cartilage layers on the fitted joint surfaces of BodyParts3D release 4.0"
+
+[mesh]
+element_length_mm = 1.25
+through = 2
+note = "Chosen. Each layer is cut into bricks about 1.25 mm across its face and two through its thickness (0.3 to 0.6 mm thick). R8 section 6.8 asks for at least three through the thickness; two were kept after the convergence test of crates/biomech/src/tissue/layer_contact.rs (a bonded layer pressed by another: the force at a given approach with two bricks through is within the stated fraction of that with four), and because the elbow's statics search balances the layers about eleven times for every step it takes, so that the count sets the cost of every test (ligament-solid-report.md, round 3, gives both). The bricks keep a mean volume ratio each (crates/biomech/src/tissue/element.rs); at Poisson's ratio 0.4 the layer does not lock."
+
+[material]
+youngs_modulus_mpa = 6.0
+poisson_ratio = 0.4
+source = "kahmann2023"
+note = "Kahmann et al. 2023 (read in full, author manuscript) built subject-specific finite-element models of eight cadaveric elbows loaded axially to 1000 N, with the cartilage linear elastic, Poisson's ratio fixed at 0.4, and Young's modulus tuned over 4 to 16 MPa to the measured joint stiffness: 6 MPa fitted best; a neo-Hookean cartilage (after Willing et al. 2013) gave similar results. It is a fitted short-time modulus (compare the knee's 4.4 to 27 MPa at 20 ms, shepherd1997, abstract), not an elbow tissue test. Since modelling round M-B (2026-11-16; register finding cartilage-two-moduli) the elastic foundation uses the same E and nu (elbow-spec.toml, contact.material), in place of rahman2018mcl's 0.7 MPa and 0.495, so that the two models of the joint surfaces describe one material. Used here as a neo-Hookean matrix of the same small-strain shear modulus, E / 2(1 + nu) = 2.14 MPa, and bulk modulus, E / 3(1 - 2 nu) = 10 MPa (our arithmetic)."
+
+[contact]
+stiffness_pa_per_m = 1.0e12
+reach_mm = 2.0
+note = "Chosen. Frictionless penalty contact between the two articular faces of a pair (the measured friction of cartilage is 0.001 to 0.006, R8 section 4). The penalty is about 80 times a millimetre layer's own stiffness per unit area (its confined modulus, 12.9 MPa, over its thickness; our arithmetic), so the faces overlap by about 1 % of the layers' compression. A point is paired with the face opposite it when it lies within 2 mm of it."
+
+[sweep]
+flexion_deg = [0.0, 135.0]
+margin_deg = 5.0
+note = "Constructed. Each humeral layer covers the part of its fitted bone surface that the opposite layer passes over as the forearm turns about the flexion axis from 0 to 135 degrees (the arc of the passive tests), 5 degrees more each way; the trochlea's layer is as wide along its axis as the notch. The cartilage of the humerus beyond that, of the intermediate (capitello-trochlear) region between the two fitted surfaces and of the radial head's circumference, is not built: nothing presses on it in these tests. Each forearm layer covers the patch over which the elastic foundation acts (elbow-spec.toml), as the mate of the humeral layer in the atlas pose, the elbow's clearance off it."
+
+[thickness]
+trochlea_mm = [0.87, 1.08, 0.79]
+capitellum_mm = [1.05, 1.23, 0.67]
+notch_mm = [1.04, 0.78]
+dish_mm = [0.75, 0.76, 0.79, 0.90, 1.15]
+[thickness.humeral]
+source = "miyamura2019"
+note = "Medians of 20 elderly embalmed elbows by laser scanning (Miyamura et al. 2019, Appendix 3, Table II; read in full): trochlea 0.87 mm in its anterior zone, 1.08 mm inferior and 0.79 mm posterior; capitellum 1.05, 1.23 and 0.67 mm. Each zone's median is put at its middle (straight in front, straight below and straight behind, square to the joint's axis) and the thickness runs straight between them, constant beyond (constructed: the paper gives per-point values only as colour maps). Each layer's deep face is the fitted bone surface (the elbow's cartilage surface less its mean thickness, 0.96 and 1.08 mm, elbow-spec.toml)."
+[thickness.forearm]
+source = "miyamura2019"
+note = "Trochlear notch: the means of its coronoid and olecranon parts, 1.04 and 0.78 mm (Results; read in full), at its anterior and posterior ends, straight between (constructed). Dish of the radial head: the medians at its deepest point and a quarter, a half, three quarters of the way and at the rim of its circumference, 0.75, 0.76, 0.79, 0.90 and 1.15 mm (Appendix 3, Table IV), straight between by the angle from the dish's pole (constructed: the dish's pole is the fitted one)."

@@ -1,0 +1,10 @@
+# `cargo measure`: the tests in the optimised `measure` profile (see the
+# workspace `Cargo.toml`) with the tissue's threads on, for the long ignored
+# measurements, for example
+#
+#     cargo measure -p biomech_arm --test tissue_lift -- --ignored --nocapture measure
+#
+# Its results are the same bit for bit as those of `cargo test`, about three
+# times sooner. `RAYON_NUM_THREADS` sets the number of threads.
+[alias]
+measure = ["test", "--profile", "measure", "--features", "biomech/parallel"]

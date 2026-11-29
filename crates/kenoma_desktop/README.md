@@ -1,0 +1,165 @@
+# kenoma_desktop
+
+The native desktop application for Kenoma. It builds one binary, `kenoma`, that draws the teaching laboratories from `biomech_labs` in a window and renders their 3D scenes with wgpu.
+
+## Purpose
+
+The plan (`docs/plans/accurate-arm-baseline/plan.md`, decision D2) calls for two thin front ends over one physics implementation. This is the native one. Its 3D viewport is written to be reused by the later full-arm workspace, where dozens of deforming meshes are updated every frame.
+
+## Responsibility
+
+This crate owns:
+
+- the application window and its layout;
+- the 3D viewport: camera, GPU rendering, label overlay;
+- the conversion from a lab's scene description to drawables;
+- the player for recorded tissue runs (it reads the files with `biomech_arm`'s readers and owns no format);
+- running a lab in real time (play, step, reset) and showing its errors;
+- headless rendering to PNG and the window smoke run.
+
+It does not own any physics, any lab content, or the meaning of a lab's description. Those live in `crates/biomech` and `crates/biomech_labs`. The browser viewer (`book/src/labs/lab.js`) is the reference for how a lab should look; where this crate copies a number from it (palette, arrow proportions, camera field of view, lighting) the code says so.
+
+## Layout of the code
+
+| Module | What it does | Depends on |
+| --- | --- | --- |
+| `scene3d` | Renders solids, lines and persistent meshes into an offscreen texture; orbit camera; label placement maths | wgpu, glam, bytemuck |
+| `theme` | Colours by role for light and dark | `biomech_labs::view::Role` |
+| `lab_scene` | Turns `view::Item` values into `scene3d` drawables, placements of named surfaces, and labels | `scene3d`, `theme` |
+| `session` | One open lab, its named surfaces and its run state | `biomech_labs` |
+| `viewport` | The viewport as an egui widget: input, texture, labels; holds a lab's named surfaces on the GPU | `scene3d`, `lab_scene`, egui |
+| `plots` | One `egui_plot` plot per `PlotSpec` | egui_plot |
+| `replay` | The player for recorded tissue runs (`.kenrun`, with `.kenstress`): loading and checking the files (a stress file's run identity, the recorded load), bones placed from the recorded joint angles, playback, stress colour scales, the cut plane with filled cut faces, picking, the in-app and the desktop's own open dialogs, and its interface | `biomech_arm` readers, `biomech` kinematics, `biomech_labs::arm_bone_surfaces`, `viewport`, egui, earcut, rfd |
+| `fonts` | egui's fonts, with DejaVu Sans (`assets/fonts/`) for the stress quantities' symbols (λ̄, w̄′) | egui |
+| `workbench` | The whole interface; needs a GPU device but no window | the above |
+| `app` | The eframe window hosting the workbench; the smoke run | eframe |
+| `gpu`, `headless` | A device with no surface; screenshots made with it | wgpu, png |
+| `cli` | Command-line parsing | — |
+
+## Invariants
+
+- `scene3d` does not refer to `biomech_labs`, egui or eframe. Anything lab-specific belongs in `lab_scene`; anything egui-specific in `viewport`.
+- The window and the headless path draw through the same `Viewport` and `Workbench` code, so a screenshot shows what the window shows.
+- The colour target is `Rgba8Unorm` holding sRGB-encoded values. egui displays such a texture unchanged and a PNG stores the same bytes.
+- A lab error (`LabError`) is shown in the notice line and pauses playback. Nothing in the crate calls `unwrap` or `expect`, and there is no `unsafe`.
+- A resizable egui panel takes the size of its contents. Panel contents here always claim the panel's full size; `tests/headless.rs` checks that no panel changes size over 40 frames.
+- A lab's named surfaces (`Lab::assets`, for example the bones of the arm) are uploaded once, by `Viewport::set_assets`, when the lab is opened. A frame only says where each one is (`Item::Asset`), which becomes one draw call with a model transform; nothing is uploaded again while the lab runs. A frame that places a surface the lab did not list is an error (`ViewportError::UnknownAsset`), not a missing picture. Surfaces that change shape still arrive whole in each frame as `Item::Mesh` and are updated in place.
+
+## Running
+
+```sh
+cargo run -p kenoma_desktop --release           # open the window
+target/release/kenoma --list-labs               # print lab names
+target/release/kenoma --help
+```
+
+In the 3D view: drag to rotate, scroll to zoom, right-drag or Shift-drag to move. Click the view to give it keyboard focus, then use the arrow keys to rotate, `+` and `-` to zoom and Home to reset. The theme buttons at the top right choose light, dark, or the system preference.
+
+### Headless commands
+
+These need a GPU adapter but no display.
+
+```sh
+# The lab's 3D view with its labels, after pressing Step 20 times:
+target/release/kenoma --screenshot force --steps 20 --out /tmp/force.png
+
+# Options: image size, dark theme, and the whole window instead of only the 3D view.
+target/release/kenoma --screenshot time-stepping --steps 40 --dark \
+    --size 1920x1080 --window --out /tmp/window.png
+```
+
+`--steps N` presses the Step button N times; each press advances the lab by six of its frame intervals. `--size` defaults to `1280x800`. Labels are drawn into the image by egui, running without a window; no sidecar file is written. The command prints what it wrote, the simulated time, how many labels are in view, and the adapter used.
+
+### Window smoke run
+
+```sh
+target/release/kenoma --smoke-frames 60
+```
+
+This opens the real window, shows every lab in turn (playing) for 60 frames in total, closes, and prints a one-line report. It exits 0 only if every frame was drawn, the 3D viewport rendered in every frame, every listed lab was shown, and no lab or draw error occurred. It proves that the windowed path starts and draws on this machine; it does not check what the frames look like.
+
+### Replaying a recorded run
+
+A tissue run writes its recording where `TISSUE_RECORDING_OUT` says (the committed one is `models/arm/recordings/elbow-curl.kenrun`) and, with `TISSUE_STRESS_OUT`, its stress beside it (`.kenstress`). Open them from the window ("Open a recording…", drawn in the window, or "Open with the system dialog…", the desktop's own file chooser, above the lab list) or from the command line:
+
+```sh
+target/release/kenoma --replay models/arm/recordings/elbow-curl.kenrun [--stress run.kenstress]
+# Rendered without a window: frame 20, coloured by pressure, cut open from the side,
+# the value under pixel (490, 200) printed.
+target/release/kenoma --replay run.kenrun --stress run.kenstress --frame 20 \
+    --colour pressure --cut side,50 --pointer 490,200 --out /tmp/replay.png
+# The window, playing the run for 120 frames, then closing (exit 0 only if every frame drew).
+target/release/kenoma --replay run.kenrun --smoke-frames 120
+```
+
+Without `--stress`, a `.kenstress` of the same name beside the recording is opened. The player shows recorded frames only (no blending between frames); the muscles' triangles come from `models/arm/tissue.json` and the bones are placed from the recorded joint angles by the arm's kinematics, every unrecorded joint held at its atlas angle. Stress colours follow P6: active fibre stress first, viridis for one-signed and cool–warm for signed quantities, the range from the 1st to the 99th percentile over the whole run. A recording made with another tissue definition, or a stress file whose muscles, vertex counts or frame times differ from the recording's, is refused with the reason. A stress file of format version 2 names the recording it was written with (its format version and the SHA-256 of its bytes) and is refused beside any other; a version 1 stress file names none and opens with a warning. A recording of format version 2 states the load the arm carried (mass, landmark, gravity, any other external force), which the readouts show; a version 1 recording still opens, with the load "not recorded". A cut removes everything on one side of the plane exactly at the plane and fills each surface's cut face. A stress file of format version 3 (round P17) also holds each body's lattice, the recovered stress at its nodes and the raw stress of each brick: with a stress quantity chosen, the muscles' cut faces are then coloured by the stress inside, recovered or raw as chosen under "Cut", and pointing at a face reads both (`replay::inside`). With an older stress file, and for the contact pressures and the bones, the face is drawn in one darker shade: it shows the section's shape, not the stress inside.
+
+### When there is no GPU
+
+Every command that renders exits with status 1 and a message naming the cause when no usable adapter exists. `WGPU_BACKEND` and `WGPU_POWER_PREF` select the backend and adapter, as for any wgpu program.
+
+## Tests
+
+```sh
+cargo test -p kenoma_desktop
+```
+
+- Unit tests (no GPU): camera fitting and projection against hand-computed values, item-to-drawable conversion, label placement, plot series styling, session behaviour, command-line parsing.
+- `tests/scene3d_gpu.rs`: the renderer on a real GPU — shading, depth, blending order, line thickness, and a 500,000-triangle mesh deformed for several frames without reallocating its buffers.
+- `tests/viewport_gpu.rs`: lab meshes kept on the GPU between frames; named surfaces uploaded once, moved and scaled by their transform, and replaced when another lab is opened.
+- `tests/headless.rs`: every lab rendered to a PNG, as a viewport and as a whole window, in both themes.
+- `tests/arm_labs.rs`: the three whole-arm labs — every bone uploaded once and drawn in every frame over thirty steps, bone- and muscle-coloured pixels present in both themes, and the arm still drawn with every joint at either end of its range. The pictures are written to `target/tmp/arm-lab-screenshots/`.
+
+If the machine has no GPU adapter, each GPU test prints a line beginning `SKIPPED` to the terminal and returns without asserting anything. The line is written past the test harness's output capture, so it is visible in a normal `cargo test` run.
+
+## The mesh path, measured
+
+`Renderer::update_mesh_vertices` is the per-frame path for deforming surfaces. Positions and normals are separate tightly packed buffers, so a solver's position array is uploaded as it is; triangles are never re-sent; colour and placement travel in a shared instance buffer, so each mesh is one draw call with no per-mesh bind group.
+
+One measurement, so the design is not only an argument: a 500,000-triangle, 251,001-vertex mesh, release build, NVIDIA RTX 5090 Laptop GPU over Vulkan, 256×256 target. Recomputing normals on the CPU and queueing the 6 MB upload took 3.3 ms per frame; with the draw submitted, 3.5 ms. This is CPU time up to submission, for one mesh, on one machine. It is not a frame-time budget, and GPU time was not measured. To repeat it:
+
+```sh
+cargo test -p kenoma_desktop --release --test scene3d_gpu a_half_million
+```
+
+## Dependencies
+
+Versions are those resolved in `Cargo.lock`. Licences are as declared in each crate's metadata. All are declared in the workspace `Cargo.toml` and built with default features off unless a feature is listed.
+
+| Crate | Version | Licence | Features | Used for |
+| --- | --- | --- | --- | --- |
+| eframe | 0.35.0 | MIT OR Apache-2.0 | `wgpu_no_default_features`, `x11`, `wayland`, `default_fonts`, `accesskit` | The window, event loop and egui integration |
+| egui | 0.35.0 | MIT OR Apache-2.0 | `default_fonts` | The interface; also run without a window for screenshots |
+| egui-wgpu | 0.35.0 | MIT OR Apache-2.0 | — | Showing the viewport texture in egui; painting egui for screenshots |
+| egui_plot | 0.36.0 | MIT OR Apache-2.0 | — | Plots |
+| wgpu | 29.0.4 | MIT OR Apache-2.0 | `vulkan`, `gles`, `wgsl`, `std` | 3D rendering |
+| bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | `derive` | Viewing vertex and instance arrays as bytes for upload |
+| glam | 0.30.10 | MIT OR Apache-2.0 | `serde` (workspace setting) | Vectors and matrices for the camera and transforms |
+| png | 0.18.1 | MIT OR Apache-2.0 | — | Writing screenshots; reading them back in tests |
+| pollster | 0.4.0 | Apache-2.0/MIT | — | Waiting for wgpu's adapter and device requests in headless mode |
+| thiserror | 2.0.21 | MIT OR Apache-2.0 | — | Error types |
+
+Why these versions:
+
+- **eframe 0.35 / egui_plot 0.36.** The project builds with Rust 1.92. eframe 0.36 and later require Rust 1.95; 0.35.0 is the newest release that builds. egui_plot 0.36.0 is the release built on egui 0.35.
+- **wgpu 29.** egui-wgpu 0.35 is built against wgpu 29, and the two must be the same release for the device and textures to be shared. wgpu 30 exists and will come with a later eframe.
+- **pollster 0.4.** eframe already uses 0.4, so this adds no second copy. 1.0 exists.
+- **glam 0.30.** The workspace's existing version.
+
+Feature choices:
+
+- `wgpu_no_default_features` instead of eframe's `wgpu` feature, so that only the Vulkan and OpenGL ES backends are compiled rather than every backend wgpu has.
+- `x11` and `wayland` both, because Linux desktops ship either.
+- `accesskit`, so widget names and roles (and the viewport's description) reach assistive technology. This has not been tested with a screen reader.
+
+Licence notes. The Linux build links 297 crates in total. By their declared metadata all are under permissive licences (MIT, Apache-2.0, Zlib, BSD, ISC, Unicode-3.0, CC0), with one point to act on before distributing a binary: `default_fonts` embeds four fonts through `epaint_default_fonts` (declared `(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0`). That crate ships the Ubuntu Font Licence text for Ubuntu-Light, the SIL Open Font License text for NotoEmoji, and separate licence files for Hack and the emoji icon font; a distributed binary needs those notices alongside it. For the other crates only the declared metadata was checked; their licence files were not read.
+
+## Known limits
+
+- **Lab grouping.** The lab list is in book order but has no part headings, because `biomech_labs` exposes only a flat `names()`.
+- **System theme on X11.** The windowing layer reports no light/dark preference on X11, so at start-up the application asks the desktop: the freedesktop settings portal, then GTK's `color-scheme`, then the GTK theme name (Xfce's setting, then GTK's), where a name containing "dark" means dark. This is a guess when only the theme name answers, and it is read once, at start-up. On Wayland the windowing layer's own report is used.
+- **Label weight.** The browser viewer draws force, velocity and accent labels in bold. egui's default fonts have no bold face, so here they are coloured but not bold.
+- **Arrow labels.** The browser viewer always raises an arrow's label 14 px above its tip. Here the label is also kept off the arrow head, whatever size the head is drawn at, and goes below the tip of an arrow that points down the screen.
+- **Transparent surfaces.** Items that are not fully opaque are sorted by the distance from the camera to their centre and drawn without writing depth. Two translucent surfaces that pass through each other will not blend correctly where they cross.
+- **Lines** are anti-aliased only by multisampling (4 samples per pixel).
+- **The smoke run** checks that frames are drawn, not what they contain. What the window contains is checked by the `--window` screenshots, which run the same interface code without a window.

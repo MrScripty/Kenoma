@@ -1,0 +1,716 @@
+# Parameter register: constants in the builder, the muscle model and the tissue and ligament
+# code that carry a source id (or a published model's value) and shape the model.
+# Keys: code:<path>::<name>. Schema: README.md beside this file. Constants that are only
+# numerical tolerances and carry no source are not listed.
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/unit.rs::MuscleParameters.max_contraction_velocity"
+value = 10.0
+unit = "optimal fibre lengths per second"
+quantity = "Maximum shortening velocity of every line muscle (and the tissue fibres)"
+derivation = "direct"
+how = "OpenSim 4.6 default of the De Groote-Fregly muscle (reference/muscle-models/constants.toml), equal to thelen2003's young-adult value."
+why = "The model's muscle formulation is taken whole from that model."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "degroote2016"
+cohort = "degroote2016"
+value = "10 L0/s (default)"
+subjects = "model parameter"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "thelen2003"
+value = "10 L0/s young, 8 L0/s old (about 70 y), assumed"
+subjects = "model parameters for young and old adults"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "millard2013"
+value = "5.32-9.86 L0/s fitted to rat soleus"
+subjects = "rat soleus"
+method = "model fit"
+[[parameter.candidates]]
+source = "hauraix2015"
+cohort = "hauraix2015"
+value = "gastrocnemius medialis fascicle shortening 0.188-0.433 m/s (absolute, not normalised)"
+subjects = "31 participants"
+method = "in vivo imaging (ultrafast ultrasound)"
+[[parameter.candidates]]
+source = "bottinelli1996"
+cohort = "bottinelli1996"
+value = "Vmax temperature dependence Q10 5.88 (12-22 C)"
+subjects = "human skinned single fibres"
+method = "isolated muscle or fibre experiment"
+[[parameter.candidates]]
+source = "jones2006"
+cohort = "jones2006"
+value = "Human adductor pollicis in vivo at 37 C: Hill a/F0 0.22 +/- 0.02 (SE); Vmax 673 +/- 20 deg/s (angular, not per L0); normalised peak tetanic relaxation rate -10.3 +/- 0.38 s^-1"
+subjects = "9 living adults as in the Abstract and Table 1 (7 in the Methods: 22-55 y, 4 M)"
+method = "in vivo dynamometry"
+[[parameter.candidates]]
+source = "degens2025"
+cohort = "degens2025"
+value = "Human vastus lateralis skinned fibres at 15 C: Vmax 0.37 (type I) and 0.94 (type II) fibre lengths/s; a/Po 0.066 and 0.099 (SEM 0.003)"
+subjects = "living, number not reported in the text read"
+method = "isolated muscle or fibre experiment"
+[[parameter.candidates]]
+source = "james2025"
+cohort = "james2025"
+value = "Arm/shoulder muscles (biceps, deltoid, triceps, ECRB pooled): type I fibres 47 % by number (SD 10-11) in both sexes, type II 56-61 % by area"
+subjects = "compilation of living biopsies: 90 men and 75 women for fibre-type counts"
+method = "literature compilation"
+[[parameter.candidates]]
+source = "larsson1993"
+cohort = "larsson1993"
+value = "Lead: human single-fibre Vmax by MHC type (values in full text not read)"
+subjects = "living"
+method = "isolated muscle or fibre experiment"
+note = "abstract only"
+[[parameter.candidates]]
+source = "gilliver2009"
+cohort = "gilliver2009"
+value = "Lead: human skinned fibre Vmax and a/P0 vary two- to threefold within a fibre type (15 C); the per-type means are in degens2025"
+subjects = "living"
+method = "isolated muscle or fibre experiment"
+note = "abstract only"
+[[parameter.candidates]]
+source = "srinivasan2007"
+cohort = "srinivasan2007"
+value = "Lead: fibre-type-weighted Vmax estimates for 14 human shoulder-crossing muscles (values not read)"
+subjects = "4 cadaveric, preservation not read, 4 M, 0 F, 50 y"
+method = "histology"
+note = "abstract only"
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/unit.rs::MuscleParameters.passive_force_length"
+value = 0.6
+unit = "strain"
+quantity = "Fibre strain at which passive force equals the maximum isometric force (the code's default curve, shape 4; the arm's line muscles take persad2021's shape 9.86 and strain 0.50 from spec.toml [fibre_dynamics.passive] since passive round M1)"
+derivation = "direct"
+how = "OpenSim 4.6 default; thelen2003's young value."
+why = "Part of the adopted muscle formulation."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "thelen2003"
+value = "0.6 young, 0.5 old (assumed, citing earlier models)"
+subjects = "model parameters"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "persad2021"
+cohort = "persad2021"
+value = "gracilis passive stress 27.8 kPa at 59 % fibre strain (3.63 um sarcomeres); 1.6 kPa at 15 %"
+subjects = "11 patients during free-functioning gracilis transfer"
+method = "intraoperative measurement"
+[[parameter.candidates]]
+source = "debruin2014"
+cohort = "debruin2014-controls"
+value = "Human FCU (controls): passive slack at sarcomere length 2.44-2.49 um; passive stress about 55 (fibre) / 37 (fascicle) kPa at 3.0 um and about 181 / 147 kPa at 4.0 um (20 C, stress-relaxed)"
+subjects = "controls: 10 living, 3 M, 7 F, 44.8 y; cerebral palsy patients: 29 living, 15 M, 14 F, 19 y"
+method = "histology; isolated muscle or fibre experiment"
+[[parameter.candidates]]
+source = "lieber2025"
+cohort = "lieber2025"
+value = "Human gracilis in vivo: muscle-tendon slack length is 81 % of the modelled value and shorter than the optimal-length MTU length, i.e. passive force begins below optimal fibre length"
+subjects = "living patients of bindermarkey2023 and persad2021 (number not stated in the perspective)"
+method = "intraoperative measurement; model fit"
+[[parameter.candidates]]
+source = "bindermarkey2023"
+cohort = "bindermarkey2023"
+value = "Human gracilis in situ: active length-tension curve fits the sliding-filament prediction with optimal fibre length 12.9 cm; specific tension 171 kPa (abstract)"
+subjects = "living"
+method = "intraoperative measurement"
+note = "abstract only"
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/unit.rs::MuscleParameters.tendon_strain_at_one_norm_force"
+value = 0.049
+unit = "strain"
+quantity = "Tendon strain at which tendon force equals the maximum isometric force, for every tendon"
+derivation = "direct"
+how = "OpenSim 4.6 default of the De Groote-Fregly muscle: the value MuscleParameters::new gives, which the OpenSim comparisons and the labs use. The arm model gives each muscle its own value instead (spec.toml:tendons.*, modelling round M-A, 2026-11-16), keeping this default only for brachialis and the shoulder (spec.toml:tendons.unmeasured)."
+why = "Part of the adopted muscle formulation; no arm-specific value has been chosen."
+evidence = "several sources"
+sensitivity = "Sets how much each tendon stretches; the whole-arm run with stretching tendons strayed up to 1.06 degrees at the wrist against 0.12 with rigid tendons (spec.toml findings)."
+[[parameter.candidates]]
+source = "degroote2016"
+cohort = "degroote2016"
+value = "0.049 (OpenSim default)"
+subjects = "model parameter"
+method = "software source code"
+used = true
+[[parameter.candidates]]
+source = "thelen2003"
+value = "0.04 (assumed)"
+subjects = "model parameter"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "ward2006"
+cohort = "ward2006"
+value = "1.2 (SD 0.38) % at predicted P0 (PCSA x 22.5 N/cm2)"
+subjects = "39 finger flexor tendons of 5 fresh-frozen cadaveric specimens"
+method = "tensile test, tendon or muscle-tendon unit (37 C saline)"
+[[parameter.candidates]]
+source = "loren1995"
+cohort = "loren1995"
+value = "1.78 % (ECRL) to 3.68 % (FCU) at predicted P0"
+subjects = "human wrist tendons (abstract only)"
+method = "tensile test, tendon or muscle-tendon unit"
+[[parameter.candidates]]
+source = "murata2008"
+cohort = "murata2008"
+value = "lateral triceps tendon strain 8.2 (SD 1.7) % at maximal voluntary contraction"
+subjects = "9 healthy men, 28 +/- 4 y, 172.1 +/- 5.4 cm"
+method = "in vivo imaging (ultrasound) with dynamometry"
+[[parameter.candidates]]
+source = "maganaris2002"
+cohort = "maganaris2002"
+value = "gastrocnemius tendon 4.9 (SD 1.0) % at maximal isometric load"
+subjects = "6 men (abstract only)"
+method = "in vivo imaging (ultrasound) with dynamometry"
+[[parameter.candidates]]
+source = "magnusson2003"
+cohort = "magnusson2003"
+value = "free Achilles tendon 8 (SD 1.2) % at maximal effort"
+subjects = "5 subjects (abstract only)"
+method = "in vivo imaging (ultrasound) with dynamometry"
+
+[[parameter.candidates]]
+source = "calkins2026"
+cohort = "calkins2026"
+value = "distal biceps tendon elongation at 100 % MVC 11.3, 10.1, 9.0 (SD 3.0) mm over a resting length of 79.2, 78.6, 78.8 mm: 14.3, 12.8, 11.4 % (our arithmetic on the means; menses, follicular, luteal)"
+subjects = "8 living young women (23.9 +/- 4.4 y, 166.3 cm, 62.4 kg), no hormonal contraception"
+method = "in vivo imaging (ultrasound of the muscle-tendon junction) with dynamometry"
+note = "Strain here is the displacement of the distal muscle-tendon junction over the resting junction-to-tuberosity length; tendon force is estimated from hand force, lever arm and the tendon moment arm measured at rest."
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/curves.rs::ACTIVE"
+value = "three Gaussian-like terms, OpenSim 4.6 DeGrooteFregly2016Muscle.h lines 950-961"
+unit = "1"
+quantity = "Coefficients of the active force-length curve"
+derivation = "direct"
+how = "Copied from OpenSim 4.6 (reference/muscle-models/constants.toml)."
+why = "The adopted formulation."
+evidence = "one source"
+[[parameter.candidates]]
+source = "degroote2016"
+cohort = "degroote2016"
+value = "b1-b4 of the three terms"
+subjects = "model"
+method = "software source code"
+used = true
+[[parameter.candidates]]
+source = "sanchez2015"
+cohort = "sanchez2015-healthy-subjects"
+value = "Human single motor unit twitch (posterior deltoid, 1 subject): contraction time 71 +/- 4 ms, half-relaxation 117 +/- 8 ms (SD, 5 twitches); relaxed sarcomere length 3.10 um in biceps near full extension and 3.25 um in brachioradialis at 17 deg flexion"
+subjects = "healthy subjects: 12 living, 7 M, 5 F; post-stroke patients: 4 living, 2 M, 2 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "gokhin2012"
+cohort = "gokhin2012"
+value = "Human thin filaments 1.19-1.37 um (deltoid, pectoralis major; 4 patients): optimum sarcomere length 2.38-2.94 um and zero active force at 4.03-4.39 um, i.e. at about 1.55-1.63 optimal lengths"
+subjects = "4 living, 2 M, 2 F"
+method = "histology"
+[[parameter.candidates]]
+source = "lieber2025"
+cohort = "lieber2025"
+value = "Human gracilis in vivo: muscle-tendon slack length is 81 % of the modelled value and shorter than the optimal-length MTU length, i.e. passive force begins below optimal fibre length"
+subjects = "living patients of bindermarkey2023 and persad2021 (number not stated in the perspective)"
+method = "intraoperative measurement; model fit"
+[[parameter.candidates]]
+source = "bindermarkey2023"
+cohort = "bindermarkey2023"
+value = "Human gracilis in situ: active length-tension curve fits the sliding-filament prediction with optimal fibre length 12.9 cm; specific tension 171 kPa (abstract)"
+subjects = "living"
+method = "intraoperative measurement"
+note = "abstract only"
+[[parameter.candidates]]
+source = "wang2025"
+cohort = "wang2025"
+value = "Human gracilis in vivo (19 patients): whole-muscle active force-length follows the sliding-filament sarcomere curve once normalised to each patient's fibre length (79.7 % of variance)"
+subjects = "19 living"
+method = "intraoperative measurement; model fit"
+note = "abstract only"
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/curves.rs::PASSIVE_SHAPE"
+value = 4.0
+unit = "1"
+quantity = "Exponential shape factor of the passive force-length curve"
+derivation = "direct"
+how = "OpenSim 4.6 De Groote-Fregly value."
+why = "The adopted formulation."
+evidence = "one source"
+[[parameter.candidates]]
+source = "degroote2016"
+cohort = "degroote2016"
+value = "kPE 4.0"
+subjects = "model"
+method = "software source code"
+used = true
+[[parameter.candidates]]
+source = "thelen2003"
+value = "kPE 5"
+subjects = "model"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "debruin2014"
+cohort = "debruin2014-controls"
+value = "Human FCU (controls): passive slack at sarcomere length 2.44-2.49 um; passive stress about 55 (fibre) / 37 (fascicle) kPa at 3.0 um and about 181 / 147 kPa at 4.0 um (20 C, stress-relaxed)"
+subjects = "controls: 10 living, 3 M, 7 F, 44.8 y; cerebral palsy patients: 29 living, 15 M, 14 F, 19 y"
+method = "histology; isolated muscle or fibre experiment"
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/curves.rs::MIN_NORM_FIBER_LENGTH"
+value = 0.2
+unit = "optimal fibre lengths"
+quantity = "Normalised fibre length at which the passive curve is zero"
+derivation = "direct"
+how = "OpenSim 4.6 De Groote-Fregly value."
+why = "The adopted formulation."
+evidence = "one source"
+[[parameter.candidates]]
+source = "degroote2016"
+cohort = "degroote2016"
+value = "0.2"
+subjects = "model"
+method = "software source code"
+used = true
+[[parameter.candidates]]
+source = "debruin2014"
+cohort = "debruin2014-controls"
+value = "Human FCU (controls): passive slack at sarcomere length 2.44-2.49 um; passive stress about 55 (fibre) / 37 (fascicle) kPa at 3.0 um and about 181 / 147 kPa at 4.0 um (20 C, stress-relaxed)"
+subjects = "controls: 10 living, 3 M, 7 F, 44.8 y; cerebral palsy patients: 29 living, 15 M, 14 F, 19 y"
+method = "histology; isolated muscle or fibre experiment"
+[[parameter.candidates]]
+source = "lieber2025"
+cohort = "lieber2025"
+value = "Human gracilis in vivo: muscle-tendon slack length is 81 % of the modelled value and shorter than the optimal-length MTU length, i.e. passive force begins below optimal fibre length"
+subjects = "living patients of bindermarkey2023 and persad2021 (number not stated in the perspective)"
+method = "intraoperative measurement; model fit"
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/curves.rs::TENDON"
+value = [0.2, 1.0, 0.2]
+unit = "1"
+quantity = "Tendon curve constants c1, c2, c3"
+derivation = "direct"
+how = "De Groote et al. 2016 Table 1, as in OpenSim 4.6."
+why = "The adopted formulation."
+evidence = "one source"
+[[parameter.candidates]]
+source = "degroote2016"
+cohort = "degroote2016"
+value = "c1 0.2, c2 1.0, c3 0.2"
+subjects = "model"
+method = "model parameters as published"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/curves.rs::VELOCITY"
+value = [-0.3211346127989808, -8.149, -0.374, 0.8825327733249912]
+unit = "1"
+quantity = "Force-velocity constants d1-d4"
+derivation = "direct"
+how = "The published force-velocity curve (degroote2016), kept as the muscle model's default and for the OpenSim comparisons (decision D1). The arm model carries its own curve, fitted to jones2006's a/F0 = 0.22 (spec.toml:fibre_dynamics.hill_curvature, modelling round M-A, 2026-11-16)."
+why = "The adopted formulation."
+evidence = "one source"
+[[parameter.candidates]]
+source = "degroote2016"
+cohort = "degroote2016"
+value = "d1-d4"
+subjects = "model"
+method = "software source code"
+used = true
+[[parameter.candidates]]
+source = "jones2006"
+cohort = "jones2006"
+value = "Human adductor pollicis in vivo at 37 C: Hill a/F0 0.22 +/- 0.02 (SE); Vmax 673 +/- 20 deg/s (angular, not per L0); normalised peak tetanic relaxation rate -10.3 +/- 0.38 s^-1"
+subjects = "9 living adults as in the Abstract and Table 1 (7 in the Methods: 22-55 y, 4 M)"
+method = "in vivo dynamometry"
+[[parameter.candidates]]
+source = "degens2025"
+cohort = "degens2025"
+value = "Human vastus lateralis skinned fibres at 15 C: Vmax 0.37 (type I) and 0.94 (type II) fibre lengths/s; a/Po 0.066 and 0.099 (SEM 0.003)"
+subjects = "living, number not reported in the text read"
+method = "isolated muscle or fibre experiment"
+[[parameter.candidates]]
+source = "gilliver2009"
+cohort = "gilliver2009"
+value = "Lead: human skinned fibre Vmax and a/P0 vary two- to threefold within a fibre type (15 C); the per-type means are in degens2025"
+subjects = "living"
+method = "isolated muscle or fibre experiment"
+note = "abstract only"
+
+[[parameter]]
+key = "code:crates/biomech/src/tissue/weiss_maker.rs::knee_mcl"
+value = "C1 1.44 MPa, C3 0.57 MPa, C4 48, C5 467.1 MPa, lambda* 1.062, K 100 C1"
+unit = "Pa, 1"
+quantity = "The Weiss-Maker constants built into the tissue code (the same as ligament-spec.toml [law])"
+derivation = "analogue"
+how = "gardiner2003 as quoted by ellis2006; see the ligament-spec.toml:law.* entries for the candidates."
+why = "A named constructor of the law; the spec supplies the values the builder uses."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "ellis2006"
+value = "as above"
+subjects = "8 male cadaveric knees (secondary: quoting gardiner2003)"
+method = "model fit"
+used = true
+
+[[parameter]]
+key = "code:crates/arm_builder/src/clearance.rs::GLENOHUMERAL_ELEVATION_DEG"
+value = 130.0
+unit = "deg"
+quantity = "Largest humeral elevation a shoulder blade fixed to the trunk can stand for"
+derivation = "constructed"
+how = "30 + (180 - 30) x 2/3: the 2 : 1 glenohumeral to scapular ratio beyond 30 degrees that ackland2008 imposed on its rig, applied to the 180 degrees of whole-arm abduction of moromizato2016 (our arithmetic)."
+why = "Separates postures the fixed blade can and cannot represent when paths are checked against bones."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "ackland2008"
+cohort = "ackland2008"
+value = "2 : 1 glenohumeral to scapular rotation beyond 30 degrees, imposed by the test rig (not measured)"
+subjects = "8 fresh-frozen upper extremities, 81-98 y"
+method = "cadaver tendon excursion"
+used = true
+[[parameter.candidates]]
+source = "moromizato2016"
+value = "shoulder abduction 179.8 degrees"
+subjects = "42 young Okinawan men"
+method = "goniometry"
+used = true
+[[parameter.candidates]]
+source = "ludewig2009"
+cohort = "ludewig2009"
+value = "measured scapulohumeral rhythm (h_shoulder_rhythm_measured)"
+subjects = "12 subjects, 29.3 +/- 6.8 y"
+method = "in vivo kinematics (bone pins)"
+
+[[parameter]]
+key = "code:crates/arm_builder/src/clearance.rs::OVERLAP"
+value = 0.002
+unit = "m"
+quantity = "Depth of humerus in blade or clavicle beyond which a posture is not one a living shoulder takes"
+derivation = "chosen"
+how = "The spacing of the atlas bone surfaces."
+why = "A tolerance of the atlas."
+evidence = "constructed only"
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/tissue_arm.rs::PAIR_PENALTY_SCALE"
+value = 0.1
+unit = "1"
+quantity = "Scale factor of the penalty contact between muscles"
+derivation = "numerical"
+how = "The LS-DYNA penalty formulation's default, also used by webb2014's finite-element shoulder muscles."
+why = "A contact penalty setting."
+evidence = "not applicable"
+[[parameter.candidates]]
+source = "lsdyna-theory-r14"
+value = "0.10 ('normally defaulted')"
+subjects = "not applicable"
+method = "software source code"
+used = true
+[[parameter.candidates]]
+source = "webb2014"
+cohort = "webb2014"
+value = "0.1"
+subjects = "MRI-based finite-element models of the deltoid and rotator cuff"
+method = "finite-element model"
+
+[[parameter]]
+key = "code:crates/arm_builder/src/ligaments/capsule.rs::TEL_MEASURED"
+value = 0.0668
+unit = "m"
+quantity = "Mean transepicondylar line length against which kamineni2015's capsule heights are scaled to the atlas"
+derivation = "direct"
+how = "kamineni2015's mean line."
+why = "Scales measured heights to the atlas subject's elbow."
+evidence = "one source"
+[[parameter.candidates]]
+source = "kamineni2015"
+value = "66.8 mm"
+subjects = "22 cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech/src/muscle/activation.rs::AFTER_MAXIMAL_EFFORT"
+value = 1.58
+unit = "ratio of potentiated to rested twitch force"
+quantity = "Potentiation of an evoked twitch just after a maximal voluntary effort (used by the twitch test only)"
+derivation = "direct"
+how = "kohn2018: single twitches evoked over the biceps belly of 11 young men grew from 22.1 to 34.9 N after a maximal effort, 0.103 to 0.163 of the maximal voluntary force, a factor of 1.58. ASSUMPTION (the owner's ruling of 2026-11-19, to be labelled as such): the factor multiplies the fibres' active state and the product is capped at full activation, min(1.58 a, 1); no source measures how potentiation behaves near full activation, and the cap only keeps the active state physical. The twitch test (crates/biomech_arm/tests/muscle_dynamics.rs) uses pulses that stay below the cap except at their peak."
+why = "arney2025's doublets were evoked at rest just after each maximal effort, so like for like the model's twitch is potentiated."
+evidence = "one source"
+sensitivity = "The pulse needed to reach the young men's share of their maximum and, through it, the half-relaxation time the deactivation time is fitted to."
+[[parameter.candidates]]
+source = "kohn2018"
+value = "twitch 22.1 to 34.9 N after maximal effort, 0.103 to 0.163 of MVC: factor 1.58; the cap at full activation is an assumption"
+subjects = "11 young men, 23 y"
+method = "in vivo stimulation"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/strength.rs::Delp1996Deviation"
+value = 0.30
+unit = "activation"
+quantity = "Finger muscles' activation in the wrist-deviation strength comparisons (delp1996): flexors 0.30 (range 0-0.65), extensors 0.15 (0.10-0.36)"
+derivation = "chosen"
+how = "JUDGED (R19c; the owner's ruling of 2026-11-19 to mark it so): no study has recorded finger-muscle EMG in a maximal wrist-deviation effort. The finger flexors are taken at 0.30 and the finger extensors at 0.15, inside ranges read from related tasks (flexors 0-0.65, extensors 0.10-0.36; R19c section on deviation). The measured values in the same protocol are rezende2023's co-contraction of the ulnar-deviating finger extensors in radial pulls (0.63) and of FCR in ulnar pulls (0.26), and the voluntary activation 0.96 (arney2025, kohn2018)."
+why = "delp1996's subjects held their fingers free and no finger EMG was recorded, so a value had to be judged; full activation of the finger muscles (the earlier rule) gave half the ulnar-deviation moment."
+evidence = "constructed only"
+sensitivity = "Wrist ulnar and radial deviation strength against delp1996 and the other studies (atlas_forearm.rs wrist_strength_compared_with_measurements and wrist_strength_compared_with_every_isometric_study_of_men; strength_refit.rs): the finger muscles gave 7.4 of the 15.0 N m of ulnar deviation under the full rule (reports/muscle-refit-round.md)."
+[[parameter.candidates]]
+source = "rezende2023"
+value = "co-contraction in wrist deviation: finger extensors 63 % in radial pulls, FCR 26 % in ulnar pulls; no finger flexor EMG"
+subjects = "22 adults, 14 F, 8 M, 24.5 y"
+method = "in vivo EMG"
+
+[[finding]]
+id = "tendon-strain-generic"
+kind = "evidence argues for another value"
+parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.tendon_strain_at_one_norm_force"]
+text = "Every tendon of the arm takes 4.9 % strain at its maximum isometric force (the OpenSim default). The arm's own measurements differ by tendon and method: 1.2 +/- 0.4 % (finger flexors) and 1.8-3.7 % (wrist movers) in cadaveric tendons loaded to a predicted P0 (ward2006, loren1995; P0 from 22.5 N/cm2, less than half the model's 50.8 N/cm2), and 8.2 +/- 1.7 % in the living lateral triceps at maximal contraction (murata2008). The forearm tendons are stiffer and the triceps tendon more compliant than the default by more than the spreads."
+[finding.proposal]
+status = "applied, 2026-11-16: a per-muscle tendon strain in the spec, builder and model file: forearm 3-5 %, biceps 11 %, triceps 8.2 %, brachialis and shoulder 4.9 %"
+value = "Tendon-specific strains at peak force instead of one 4.9 %: about 3-5 % for the forearm and hand tendons, about 8-11 % for the distal biceps and triceps tendons."
+basis = "Constructed from the measurements: the in vitro forearm strains (ward2006 1.2 %, loren1995 1.8-3.7 %) were reckoned at P0 = PCSA x 22.5 N/cm2; at the model's 50.8 N/cm2 the same tendons would carry 2.26 times the force, about 2.7 % and 4.1-8.4 % if linear (our arithmetic). The living elbow tendons stretch 8.2 +/- 1.7 % (murata2008, triceps) and about 11-14 % (calkins2026, biceps, 8 women). One code constant cannot hold both; this needs a per-muscle parameter."
+population = "Forearm: cadaveric tendons (ward2006, 5 per tendon; loren1995). Elbow: living young adults (murata2008; calkins2026, 8 women of 24 y; smart2021, 9 men of 22 y)."
+changes = "Every tendon length at load: the_whole_arm_moves_a_held_kilogram_with_stretching_tendons and tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target (atlas_shoulder.rs), the elbow curls and the tendon-stretch labs; stiffer forearm tendons make the wrist's fibre lengths follow the joint more closely."
+
+[[finding]]
+id = "muscle-constants-assumed"
+kind = "conflict"
+parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.max_contraction_velocity", "code:crates/biomech/src/muscle/unit.rs::MuscleParameters.passive_force_length"]
+text = "The maximum shortening velocity (10 L0/s) and passive strain at F0 (0.6) are assumptions of published models, not measurements; the only fits in the registry are of rat soleus (millard2013, 5.3-9.9 L0/s, depending on the model form), and thelen2003's old-adult set (8 L0/s, 0.5) is itself an assumption. The one human passive measurement registered (persad2021, gracilis in vivo) reaches 27.8 kPa at 59 % strain, about 5 % of the model's 508 kPa peak stress at that strain under a 0.6 rule (our arithmetic), so the 0.6 rule makes passive muscle far stiffer than that measurement. Joint round 19 (reports/joint-round19.md section 3): with the relaxed muscles' passive tension in the elbow's balance the arm's elbow is 2.66 N m/rad stiff about its rest (72.8 deg, wiegner1986 73 +/- 10), against 0.96 +/- 0.40 (wiegner1986, 19 adults) and 1.20 +/- 0.17 (howell1993, 13): the whole arm read like for like, 2.8 times too stiff under the 0.6 rule."
+[finding.proposal]
+status = "kept, 2026-11-16: 10 L0/s and passive strain 0.6 kept, as proposed; passive curve applied, 2026-11-28 (passive round M1, the lead's decision 1; reports/passive-m1.md): persad2021's gracilis read against sarcomere length / 2.7 micrometres, shape 9.86 and strain 0.50 at F0 (derived; its transfer to arm muscles judged), for every line muscle; with the measured operating lengths of triceps (murray2000, kleinbreteler1996: measured in cadavers, not assumed; R29b), biceps (adkins2021pnas) and brachioradialis (murray2005isb) the relaxed elbow meets wiegner1986's rest, the pooled wiegner1986 + howell1993 stiffness and chen1986. The curve is extrapolated above l = 1.34. The 3-D tissue keeps the published curve; Vmax 10 L0/s kept."
+value = "Keep 10 L0/s for the composite; passive strain at F0 kept at 0.6 pending a whole-muscle human measurement of an arm muscle."
+basis = "Chosen. Vmax: no fibre-length-normalised human value at body temperature was found; single fibres at 15 C give 0.37 (type I) and 0.94 (type II) L/s (degens2025), and with arm muscles about 47 % type I by number (james2025) a fibre-type weighting needs the temperature correction (bottinelli1996 Q10 5.88) that has not been read for 37 C. Passive: the evidence conflicts by scale: FCU fibres and fascicles reach a skinned-fibre specific tension at strains of 0.38-0.46 (debruin2014, 10 controls; stiffer than 0.6) while the whole gracilis in vivo is far softer (persad2021) and slack below L0 (lieber2025); 0.6 lies between."
+population = "Living adults' biopsies (debruin2014 controls: 10, 3 M, 7 F, 44.8 y; degens2025 vastus lateralis) and gracilis patients (persad2021)."
+changes = "Passive round M1: every line muscle's passive force (the relaxed elbow, the strength comparisons, the curls' passive work, the wrist's passive moments, the hand)."
+
+[[finding]]
+id = "tendon-strain-biceps-in-vivo"
+parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.tendon_strain_at_one_norm_force"]
+kind = "evidence argues for another value"
+text = "A second in vivo arm tendon now joins murata2008's triceps (8.2 +/- 1.7 %): the distal biceps tendon of 8 young women elongates 9.0-11.3 mm (SD 3.0) at maximal voluntary flexion over a resting length of about 79 mm (calkins2026), 11-14 % by our arithmetic on the means, with a linear-region stiffness of 100-122 N/mm. Both living arm tendons stretch two to three times the 4.9 % the model gives every tendon, and five to ten times the cadaveric forearm tendons loaded to a predicted P0 (ward2006, loren1995). The in vivo strains are junction displacement over resting tendon length, with force estimated from moment arms at rest, and the in vitro strains depend on an assumed specific tension of 22.5 N/cm2; the spread between in vivo and in vitro values is larger than either study's SD."
+[finding.proposal]
+status = "applied, 2026-11-16: biceps 11 %, triceps 8.2 % (as tendon-strain-generic)"
+value = "As tendon-strain-generic: about 8-11 % at peak force for the distal biceps and triceps tendons."
+basis = "Pooled over the two living arm tendons: murata2008 8.2 +/- 1.7 % (triceps) and calkins2026 11-14 % (biceps; junction displacement over resting length, our arithmetic on the means); the lower end is preferred because junction displacement includes aponeurosis stretch."
+population = "Living young adults (murata2008; calkins2026, 8 women, 23.9 y)."
+changes = "The biceps and triceps tendons stretch two to three times as far: elbow strength at the ends of the range (elbow_strength_compared_with_frey_law_2012), the curls and fixed_end_contraction lab's tendon stretch."
+
+[[finding]]
+id = "force-velocity-curvature"
+kind = "evidence argues for another value"
+parameters = ["code:crates/biomech/src/muscle/curves.rs::VELOCITY"]
+text = "The adopted force-velocity curve is as curved as a Hill hyperbola with a/F0 0.42-0.48 (our arithmetic: a/F0 = x F/(1 - x - F) on the code's curve at 0.1-0.7 of maximum shortening velocity, F 0.745 to 0.120). Human muscle measured in vivo at body temperature is about twice as curved: a/F0 0.22 +/- 0.02 (SE) in the adductor pollicis of 9 adults (jones2006, 37 C, stimulated), with earlier human values of 0.14-0.23 quoted there; Hill's frog sartorius gives 0.25 (hill1938-paper); human skinned fibres at 15 C are more curved still (0.066 type I, 0.099 type II; degens2025). The model therefore gives more force during shortening than these measurements (at 0.3 Vmax 0.41 of F0 against about 0.30 for a/F0 0.22; our arithmetic). No elbow-flexor curvature has been read (Wilkie 1950 was blocked)."
+[finding.proposal]
+status = "applied, 2026-11-16: the arm's own curve fitted to a/F0 = 0.22 (jones2006); the published VELOCITY kept for the OpenSim comparisons"
+value = "Refit the four VELOCITY constants to a Hill curvature a/F0 of about 0.22-0.25 over 0-1 Vmax on the shortening side."
+basis = "Direct from the one in vivo human value at body temperature (jones2006, 0.22 +/- 0.02 SE, n 9) with Hill's 0.25 as the upper bound; fibre values at 15 C are left out for temperature."
+population = "9 living adults (adductor pollicis; the Methods print 7, 22-55 y, 4 M), 37 C."
+changes = "Concentric force at every speed falls (by about a quarter at 0.3 Vmax): the curl and lift tests (atlas_lift.rs, real_elbow.rs the_real_elbow_curls_the_weight_like_the_hinged_arm..., tissue_lift.rs), the whole-arm reaching tests, and any comparison with freylaw2012's velocity rows; isometric tests are unchanged."
+
+[[finding]]
+id = "active-curve-width"
+kind = "evidence argues for another value"
+parameters = ["code:crates/biomech/src/muscle/curves.rs::ACTIVE"]
+text = "Thin-filament lengths of human deltoid and pectoralis major (1.19-1.37 um, 4 arthroplasty patients; gokhin2012) put zero active force at 4.03-4.39 um, about 1.55-1.63 optimal lengths (their arithmetic over a 2.48-2.84 um plateau). The adopted curve still gives 0.17 at 1.55, 0.12 at 1.60 and 0.10 at 1.63 L0 (our evaluation of the code's coefficients), so its descending limb is wider than filament overlap allows. The registered gollapudi2009 abstract found human fibres broader than the sliding-filament prediction, and in vivo the gracilis follows the sliding-filament curve once normalised (wang2025, bindermarkey2023; abstracts), so the evidence on width is mixed."
+[finding.proposal]
+status = "kept, 2026-11-16: the adopted active curve kept, as proposed"
+value = "Keep the adopted curve; if refitted, make active force reach zero near 1.6 L0 on the descending limb."
+basis = "Chosen: the filament-overlap bound (gokhin2012, full text) and the broader fibre curves (gollapudi2009, abstract) disagree; only fibre lengths beyond 1.5 L0 are affected."
+population = "4 living patients (shoulder arthroplasty biopsies; gokhin2012)."
+changes = "Only muscles stretched beyond 1.5 L0: the long-length ends of fibre_lengths_stay_within_reach_over_the_ranges_of_motion and shoulder_fibre_lengths_over_the_ranges_of_motion, and strength at the ends of each range."
+
+# Vessels round 3 (reports/vessels-round3.md): the brachial venae comitantes' calibre and the veins' tube law.
+
+[[parameter]]
+key = "code:tools/meshes/repair_bp3d_vessels.py::BRACHIAL_VEIN"
+value = 2.8159
+unit = "mm"
+quantity = "Lumen diameter of each brachial vena comitans 5 cm above the epicondylar line (the medial atlas vein scaled to it there, the lateral generated vein at it throughout)"
+derivation = "pooled"
+how = "Subject-weighted mean of the two full-text measurements: shima1992's 2.7 mm at site A' (59 sides, the two sides' SDs pooled, 0.75 mm) and decastrosantos2019's 3.5 mm (10 patients); pooled SD with the between-study spread 0.80 mm."
+why = "Research beats the atlas (5.35 mm median of stations); the default is the mean of the measured distribution."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "shima1992"
+value = "2.7 +/- 0.8 mm (right), 2.7 +/- 0.7 mm (left) at A'; 2.6 / 2.5 +/- 0.9 on the epicondylar line"
+subjects = "31 embalmed cadavers, 59 sides (of 52: 43 M 9 F, 19-95 y, mean 62.3)"
+method = "inner circumference of a 2-3 mm ring under a stereo microscope, diameter = circumference / pi"
+used = true
+[[parameter.candidates]]
+source = "decastrosantos2019"
+value = "3.5 +/- 0.77 mm"
+subjects = "10 living haemodialysis patients (6 M 4 F, 8-74 y, mean 37.5)"
+method = "preoperative colour duplex mapping; posture, tourniquet and level not reported"
+used = true
+[[parameter.candidates]]
+source = "kadiwar2021"
+value = "median 2.8 mm"
+subjects = "63 healthy volunteers"
+method = "portable ultrasound (preprint abstract)"
+note = "cross-check only"
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::oue2017_brachial"
+value = 0.0
+unit = "A0 3.6092 mm2, dA 4.5331 mm2, pc 21.552 mmHg, cs 0.00677 mm2/mmHg"
+quantity = "A vein's distension branch: lumen area against cuff pressure c, A(c) = A0 + dA tanh(c/pc) + cs c (CuffFit), evaluated at the cuff pressure of each transmural pressure p >= 0, c = (p + tissue pressure + 0.3 mmHg) / 0.95 (neurovascular round 3), and used as a ratio to the area at the reference transmural pressure"
+derivation = "pooled"
+how = "Least-squares fit (rms 0.031 mm2) to the subject-weighted mean of oue2017's two resting brachial-vein curves (Fig. 2A CON, 8 men; Fig. 3A Rest, 13 adults), 10-58 mmHg cuff pressure, read off the figures by tools/research/vessels3/oue2017_tube_law.py. Its axis is the paper's cuff pressure (the methods: intravenous pressure not verified directly); it is converted to the transmural pressure by halliwill1999's intravenous = 0.95 cuff - 0.3 mmHg and ryder1944's tissue pressure (reports/neurovascular-volume-3.md section 2)."
+why = "The only measured pressure-area curve of a single arm vein; Shapiro's power law does not follow it."
+evidence = "one source"
+[[parameter.candidates]]
+source = "oue2017"
+value = "CSA 5.7 to 10.3 mm2 (men) and 5.7 to 7.4 mm2 (mixed) from 10 to 58 mmHg cuff pressure"
+subjects = "21 healthy young adults (11 M 10 F, about 21.5 y), semi-recumbent or supine, at rest"
+method = "B-mode 5-6 cm above the elbow during cuff deflation at 1 mmHg/s"
+cohort = "oue2017"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::thalhammer_collapse_stiffness"
+value = 0.0841
+unit = "mmHg"
+quantity = "K_p of the collapse branch, A(p) = A(0) (1 - p/K_p)^(-2/3) for p < 0"
+derivation = "calibrated"
+how = "Set so that the lumen is at 10 % of its zero-pressure area (judgement: 'fully compressed' on ultrasound) 3.5 cmH2O below zero transmural pressure: the one-SD agreement of the compressing probe pressure with the venous pressure in thalhammer2007."
+why = "No arm-vein tube law through collapse is published; the exponent -3/2 is Shapiro's (lotti2024, toro2022)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "thalhammer2007"
+value = "compression pressure against central venous pressure: bias -0.1 +/- 3.5 cmH2O"
+subjects = "50 ICU patients; healthy subjects against invasive forearm venous pressure (r 0.95)"
+method = "controlled compression sonography at the forearm (abstract)"
+used = true
+[[parameter.candidates]]
+source = "bassez2001"
+value = "six-parameter law through collapse (not read)"
+subjects = "living human leg veins"
+method = "abstract only"
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::REFERENCE_VENOUS_PRESSURE_MMHG"
+value = 11.3
+unit = "mmHg"
+quantity = "Resting antecubital venous pressure, supine, arm at heart level: the pressure at which a vein has its measured (reference) size; less TISSUE_PRESSURE it is the tube law's reference transmural pressure, 9.27 mmHg"
+derivation = "direct"
+how = "As printed."
+why = "The one value found with the posture stated."
+evidence = "one source"
+[[parameter.candidates]]
+source = "shoemaker1999"
+value = "11.3 +/- 1.9 mmHg supine; 4.55 +/- 1.3 at 70 deg head-up tilt"
+subjects = "6 adults"
+method = "antecubital venous catheter, arm at heart level (abstract)"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/channel.rs::upright"
+value = 4.55
+unit = "mmHg"
+quantity = "Antecubital venous pressure upright (70 deg head-up tilt), arm at heart level"
+derivation = "direct"
+how = "As printed."
+why = "The tissue model's arm hangs, so the upright pressure plus the column below the shoulder is the veins' pressure."
+evidence = "one source"
+[[parameter.candidates]]
+source = "shoemaker1999"
+value = "4.55 +/- 1.3 mmHg"
+subjects = "6 adults"
+method = "antecubital venous catheter (abstract)"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/veins.rs::REACH"
+value = 2.0
+unit = "mm"
+quantity = "How far beyond a vein's wall and sheath a body's surface counts as the channel's wall"
+derivation = "chosen"
+how = "About two voxels of the volume (1 mm)."
+why = "No measurement; the surfaces of the atlas bodies lie near but not on the vessels."
+evidence = "constructed only"
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/veins.rs::INSIDE_FILL"
+value = 0.5
+unit = "1"
+quantity = "Share of tissue in a lattice cube for a vein station there to count as inside the body"
+derivation = "chosen"
+how = "Half."
+why = "A rule of this project."
+evidence = "constructed only"
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::TISSUE_PRESSURE"
+value = 2.03
+unit = "mmHg"
+quantity = "Tissue pressure about an arm vein: outside every free vein in the arm (biomech_arm::veins::INTERSTITIAL) and about oue2017's brachial vein in converting the tube law's axis, so that it cancels wherever a vein is open"
+derivation = "direct"
+how = "27.60 +/- 3.98 (SE) mmH2O = 2.03 mmHg (SD 1.76, derived), as printed."
+why = "The only full-text measurement found of the pressure round an arm vein, by the vein itself: a collapsed, freely collapsible vein's pressure is the tissue pressure about it. Neurovascular round 3, the lead's decision, replacing wiig1983's 0 mmHg (abstract only, skin). The transfer from the forearm's subcutaneous veins to the deep veins' sheaths is a judgement."
+evidence = "one source"
+[[parameter.candidates]]
+source = "ryder1944"
+value = "27.60 +/- 3.98 (SE) mmH2O, 2.03 mmHg; Burch and Sodeman's injection method 23.60 +/- 3.14 mmH2O (1.74 mmHg), not significantly different"
+subjects = "normal individuals, 36 readings (sex, age not given); Burch and Sodeman's 10 readings"
+method = "collapsed-vein method, dorsum of the forearm, supine, forearm above the atrium, direct needle manometry (full, Table I)"
+used = true
+[[parameter.candidates]]
+source = "wiig1983"
+value = "0.0 mmHg (wick), -3.1 mmHg (micropuncture)"
+subjects = "skin (abstract)"
+method = "wick and micropipette"
+used = false
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::HALLIWILL_SLOPE"
+value = 0.95
+unit = "1"
+quantity = "Intravenous pressure per unit collecting-cuff pressure during cuff deflation (with HALLIWILL_OFFSET_MMHG = -0.3 mmHg): converts oue2017's cuff axis to the intravenous pressure"
+derivation = "direct"
+how = "As printed: intravenous = (-0.3 +/- 0.7) + (0.95 +/- 0.02) x cuff mmHg, r 0.99."
+why = "oue2017 relied on it and did not measure the intravenous pressure; the same deflation protocol."
+evidence = "one source"
+[[parameter.candidates]]
+source = "halliwill1999"
+value = "0.95 +/- 0.02 x cuff - 0.3 +/- 0.7 mmHg"
+subjects = "not in the abstract"
+method = "antecubital intravenous catheter against the upper-arm collecting cuff (abstract)"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/veins.rs::INTERSTITIAL"
+value = 2.03
+unit = "mmHg"
+quantity = "Pressure outside a vein with no tissue body near it, and the floor of a wall station's reading"
+derivation = "direct"
+how = "biomech::vessel::tube_law::TISSUE_PRESSURE (ryder1944), the same value the tube law's axis takes."
+why = "Neurovascular round 3: the measured tissue pressure about an arm vein, read in full, replacing wiig1983's wick value (abstract)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "ryder1944"
+value = "2.03 mmHg"
+subjects = "normal individuals, 36 readings"
+method = "collapsed-vein method (full)"
+used = true
+
+# Nerves round 3: the bed's ground moving with the tissue round the nerve.
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/nerves/ground.rs::TISSUE_REACH"
+value = 2.5
+unit = "mm"
+quantity = "How far beyond a nerve's own radius a tissue body's surface counts as the nerve's bed, for the bed's ground"
+derivation = "chosen"
+how = "The deep veins' wall rule: the 0.5 mm sheath of the volume rules (assumed, R14f 4.1) and 2 mm, about two voxels of the volume."
+why = "No measurement; the atlas bodies' surfaces lie near but not on the nerves, and the same rule as the veins keeps the bundles' readings alike."
+evidence = "constructed only"
+sensitivity = "In the living bed the tissue ground changes the recorded curl's excursions by at most 0.25 mm (tests/nerves.rs, the_bed_moves_with_the_tissue_on_the_recorded_curl)."

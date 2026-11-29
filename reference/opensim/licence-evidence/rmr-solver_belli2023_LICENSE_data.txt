@@ -1,0 +1,13 @@
+Thoracoscapular model variants in github.com/ComputationalBiomechanicsLab/rmr-solver (Belli et al. 2023)
+Read from: https://raw.githubusercontent.com/ComputationalBiomechanicsLab/rmr-solver/d40ebd8ba658633993e531e408c0d96df30ff367/LICENSE_data
+Read on: 2026-11-13
+The text below the rule is verbatim.
+------------------------------------------------------------------------
+Data and musculoskeletal models employed in this repository are licensed  under CC BY 4.0 Use Agreement terms.
+
+Copyright (c) 2023, the authors. authors: Italo Belli, Sagar Joshi, J. Micah Prendergast, Irene Beck, Cosimo dell Santina, Luka Peternel, Ajay Seth.
+
+For full legal text of the license see: https://creativecommons.org/licenses/by/4.0/legalcode
+
+
+The data and musculoskeletal models contained in this repository are a modification of the original ones available at: https://simtk.org/projects/thoracoscapular#

@@ -1,0 +1,45 @@
+ulna shortened 3.85 mm, head seated 0.00 mm towards the radius along (-1.000, -0.001, +0.012) (RCS)
+   step 1: 15 of 17 inside, worst 1.978 mm
+   step 2: 15 of 17 inside, worst 1.776 mm
+   step 3: 14 of 17 inside, worst 1.584 mm
+   step 4: 14 of 17 inside, worst 1.411 mm
+   step 5: 15 of 17 inside, worst 1.251 mm
+   step 6: 15 of 17 inside, worst 1.090 mm
+   step 7: 16 of 17 inside, worst 0.930 mm
+   step 8: 15 of 17 inside, worst 0.768 mm
+   step 9: 15 of 17 inside, worst 0.595 mm
+   step 10: 15 of 17 inside, worst 0.416 mm
+   step 11: 15 of 17 inside, worst 0.235 mm
+   step 12: 16 of 17 inside, worst 0.067 mm
+   step 13: 17 of 17 inside, worst 0.000 mm
+pair | adopted (carpus round 1) | re-seated here | CT window | inside
+Scaphoid-Lunate | 2.09 | 2.08 | 0.61-2.11 | yes
+Scaphoid-Trapezium | 0.41 | 0.62 | 0.41-0.75 | yes
+Scaphoid-Trapezoid | 0.24 | 0.50 | 0.22-0.53 | yes
+Scaphoid-Capitate | 0.38 | 0.39 | 0.36-0.55 | yes
+Scaphoid-Radius | 0.64 | 0.77 | 0.62-0.91 | yes
+Lunate-Triquetrum | 0.77 | 0.73 | 0.52-0.78 | yes
+Lunate-Capitate | 0.73 | 0.73 | 0.52-0.77 | yes
+Lunate-Hamate | 1.08 | 1.53 | 0.70-3.86 | yes
+Lunate-Radius | 1.51 | 0.81 | 0.78-1.55 | yes
+Lunate-Ulna | 3.14 | 4.68 | 2.04-4.71 | yes
+Triquetrum-Pisiform | 0.62 | 0.63 | 0.60-0.86 | yes
+Triquetrum-Capitate | 4.69 | 4.40 | 2.09-6.96 | yes
+Triquetrum-Hamate | 0.40 | 0.41 | 0.40-0.44 | yes
+Pisiform-Hamate | 5.41 | 5.17 | 3.83-6.12 | yes
+Trapezium-Trapezoid | 0.20 | 0.18 | 0.12-0.20 | yes
+Trapezoid-Capitate | 0.44 | 0.42 | 0.07-0.45 | yes
+Capitate-Hamate | 0.08 | 0.10 | 0.07-0.29 | yes
+17 of 17 inside
+distal radio-ulnar space: model 2.40 mm; CT 0.28, 0.12, 0.25 (mean 0.22)
+   Scaphoid   moved (+1.84, +0.39, -0.50) mm (RCS) from the adopted pose; from the CT target (+1.84, -0.73, -0.34) (2.01; adopted 1.13)
+   Lunate     moved (+2.21, -2.99, -1.69) mm (RCS) from the adopted pose; from the CT target (+3.16, -2.91, -0.41) (4.32; adopted 1.60)
+   Triquetrum moved (+0.77, -0.03, -0.03) mm (RCS) from the adopted pose; from the CT target (+2.21, +1.99, +1.38) (3.28; adopted 2.85)
+   Pisiform   moved (+0.03, +0.13, -0.01) mm (RCS) from the adopted pose; from the CT target (+1.42, +2.48, +3.23) (4.31; adopted 4.24)
+   Trapezium  moved (+0.67, -0.21, -0.95) mm (RCS) from the adopted pose; from the CT target (-1.19, -1.37, -2.72) (3.27; adopted 2.82)
+   Trapezoid  moved (+0.96, +0.16, -0.42) mm (RCS) from the adopted pose; from the CT target (+0.35, +1.44, -0.30) (1.51; adopted 1.42)
+   Capitate   moved (+1.16, -1.03, +0.42) mm (RCS) from the adopted pose; from the CT target (+0.52, -1.06, +1.19) (1.68; adopted 1.00)
+   Hamate     moved (+0.94, +0.12, +0.32) mm (RCS) from the adopted pose; from the CT target (+1.69, -2.07, +0.21) (2.68; adopted 2.32)
+deepest overlap among the ten bones 0.00 mm
+carpometacarpal spaces, metacarpals moved with the capitate: {'Trapezium-Mc1': -1.56, 'Trapezoid-Mc2': 4.3, 'Capitate-Mc3': 0.04, 'Hamate-Mc4': -0.02, 'Hamate-Mc5': -0.53, 'Capitate-Mc2': 0.87, 'Trapezium-Mc2': 3.41}
+wrote <worktree>/models/atlas/bodyparts3d/carpus_seating_jr15.json

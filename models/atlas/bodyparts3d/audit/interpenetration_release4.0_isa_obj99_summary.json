@@ -1,0 +1,43 @@
+{
+ "release": "release4.0_isa_obj99",
+ "elements": 138,
+ "pairs_with_bounding_box_overlap_tested": 1611,
+ "interpenetrating_pairs": 437,
+ "by_kind": {
+  "muscle-muscle": {
+   "pairs": 146,
+   "deeper_than_1mm": 56,
+   "deeper_than_5mm": 2
+  },
+  "bone-muscle": {
+   "pairs": 204,
+   "deeper_than_1mm": 76,
+   "deeper_than_5mm": 6
+  },
+  "muscle-other": {
+   "pairs": 26,
+   "deeper_than_1mm": 14,
+   "deeper_than_5mm": 4
+  },
+  "bone-other": {
+   "pairs": 20,
+   "deeper_than_1mm": 4,
+   "deeper_than_5mm": 0
+  },
+  "bone-bone": {
+   "pairs": 40,
+   "deeper_than_1mm": 6,
+   "deeper_than_5mm": 0
+  },
+  "other-other": {
+   "pairs": 1,
+   "deeper_than_1mm": 0,
+   "deeper_than_5mm": 0
+  }
+ },
+ "depth_floor_m": 5e-05,
+ "max_samples_per_ordered_pair": null,
+ "skipped_subgroups": [],
+ "volume_samples": 20000,
+ "seconds": 2280.6
+}

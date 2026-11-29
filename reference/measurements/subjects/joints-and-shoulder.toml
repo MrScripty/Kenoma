@@ -1,0 +1,1539 @@
+# Subject and method records for the joint tables: h_joint_axes_and_frames, h_joint_range_of_motion,
+# h_latissimus_dorsi_seth2019, h_sarcomere_lengths_in_situ and the three h_shoulder_rhythm tables.
+# Schema: README.md in this directory. Written 2026-11-15 (data round 1, issue I40) from the registry
+# notes, the tables' own subject columns and the R5 and R6 reports, with abstracts re-read from Europe PMC
+# and six open full texts re-read where the basis says so. holzbaur2005 and saul2015, which also have rows
+# in h_shoulder_rhythm_models, are recorded with their b_ tables.
+
+[cdc-normal-rom-men-20-44]
+source = "cdc-normal-rom"
+tables = ["h_joint_range_of_motion"]
+rows = "rows of men aged 20-44 (n 114)"
+provenance = "primary"
+read = "full"
+n_subjects = 114
+n_specimens = 114
+subject_type = ["living"]
+age_y = { mean = 32.6, sd = "not recorded", min = 20, max = 44, note = "mean computed from the public-use data set; 20 and 44 are the group's bounds" }
+height_m = { mean = 1.771, sd = 0.098, min = "not recorded", max = "not recorded", note = "computed from the public-use data set" }
+body_mass_kg = { mean = 82.4, sd = 14.1, min = "not recorded", max = "not recorded", note = "computed from the public-use data set" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 114, female = 0, unit = "subjects" }
+side = "mean of left and right per subject, or right side only (each row says which)"
+dominance = "not recorded"
+condition = "healthy volunteers (convenience sample; exclusion criteria in the Methods document; BMI above 35 excluded)"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "passive range by universal goniometer, read to the nearest degree by physical therapists; the table's rows are the mean of left and right sides per subject, or the right side alone where the row says so"
+basis = "Registry notes and table rows (CDC page, Methods and Materials and Sample Tables documents and the public-use data set read in full on 2026-11-14); group sizes, mean age, stature and mass were computed then from the public-use data set and are recorded in the table's population column. Not re-read in this round."
+population = "USA"
+
+[cdc-normal-rom-women-20-44]
+source = "cdc-normal-rom"
+tables = ["h_joint_range_of_motion"]
+rows = "rows of women aged 20-44 (n 143)"
+provenance = "primary"
+read = "full"
+n_subjects = 143
+n_specimens = 143
+subject_type = ["living"]
+age_y = { mean = 32.1, sd = "not recorded", min = 20, max = 44, note = "mean computed from the public-use data set; 20 and 44 are the group's bounds" }
+height_m = { mean = 1.642, sd = 0.078, min = "not recorded", max = "not recorded", note = "computed from the public-use data set" }
+body_mass_kg = { mean = 62.8, sd = 11.2, min = "not recorded", max = "not recorded", note = "computed from the public-use data set" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 0, female = 143, unit = "subjects" }
+side = "mean of left and right per subject, or right side only (each row says which)"
+dominance = "not recorded"
+condition = "healthy volunteers (convenience sample; exclusion criteria in the Methods document; BMI above 35 excluded)"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "passive range by universal goniometer, read to the nearest degree by physical therapists; the table's rows are the mean of left and right sides per subject, or the right side alone where the row says so"
+basis = "Registry notes and table rows (CDC page, Methods and Materials and Sample Tables documents and the public-use data set read in full on 2026-11-14); group sizes, mean age, stature and mass were computed then from the public-use data set and are recorded in the table's population column. Not re-read in this round."
+population = "USA"
+
+[cdc-normal-rom-men-45-69]
+source = "cdc-normal-rom"
+tables = ["h_joint_range_of_motion"]
+rows = "rows of men aged 45-69 (n 96)"
+provenance = "primary"
+read = "full"
+n_subjects = 96
+n_specimens = 96
+subject_type = ["living"]
+age_y = { mean = 55.6, sd = "not recorded", min = 45, max = 69, note = "mean computed from the public-use data set; 45 and 69 are the group's bounds" }
+height_m = { mean = 1.777, sd = 0.062, min = "not recorded", max = "not recorded", note = "computed from the public-use data set" }
+body_mass_kg = { mean = 85.8, sd = 12.1, min = "not recorded", max = "not recorded", note = "computed from the public-use data set" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 96, female = 0, unit = "subjects" }
+side = "mean of left and right per subject, or right side only (each row says which)"
+dominance = "not recorded"
+condition = "healthy volunteers (convenience sample; exclusion criteria in the Methods document; BMI above 35 excluded)"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "passive range by universal goniometer, read to the nearest degree by physical therapists; the table's rows are the mean of left and right sides per subject, or the right side alone where the row says so"
+basis = "Registry notes and table rows (CDC page, Methods and Materials and Sample Tables documents and the public-use data set read in full on 2026-11-14); group sizes, mean age, stature and mass were computed then from the public-use data set and are recorded in the table's population column. Not re-read in this round."
+population = "USA"
+
+[cdc-normal-rom-women-45-69]
+source = "cdc-normal-rom"
+tables = ["h_joint_range_of_motion"]
+rows = "rows of women aged 45-69 (n 123)"
+provenance = "primary"
+read = "full"
+n_subjects = 123
+n_specimens = 123
+subject_type = ["living"]
+age_y = { mean = 56.5, sd = "not recorded", min = 45, max = 69, note = "mean computed from the public-use data set; 45 and 69 are the group's bounds" }
+height_m = { mean = 1.637, sd = 0.077, min = "not recorded", max = "not recorded", note = "computed from the public-use data set" }
+body_mass_kg = { mean = 67.9, sd = 11.7, min = "not recorded", max = "not recorded", note = "computed from the public-use data set" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 0, female = 123, unit = "subjects" }
+side = "mean of left and right per subject, or right side only (each row says which)"
+dominance = "not recorded"
+condition = "healthy volunteers (convenience sample; exclusion criteria in the Methods document; BMI above 35 excluded)"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "passive range by universal goniometer, read to the nearest degree by physical therapists; the table's rows are the mean of left and right sides per subject, or the right side alone where the row says so"
+basis = "Registry notes and table rows (CDC page, Methods and Materials and Sample Tables documents and the public-use data set read in full on 2026-11-14); group sizes, mean age, stature and mass were computed then from the public-use data set and are recorded in the table's population column. Not re-read in this round."
+population = "USA"
+
+[cdc-normal-rom-all]
+source = "cdc-normal-rom"
+tables = ["h_joint_range_of_motion"]
+rows = "rows of the whole sample, children included (n 674)"
+provenance = "primary"
+read = "full"
+n_subjects = 674
+n_specimens = 674
+subject_type = ["living"]
+age_y = { mean = 33.35, sd = 19.44, min = 2, max = 69, note = "printed in the CDC Sample Tables document" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = "not recorded", female = "not recorded", unit = "subjects", note = "53.6 % female per the Soucie et al. 2011 abstract, as the table's population column quotes it (secondary)" }
+side = "right side or mean of both, as each row says"
+dominance = "not recorded"
+condition = "healthy volunteers (convenience sample; exclusion criteria in the Methods document; BMI above 35 excluded)"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "passive range by universal goniometer, read to the nearest degree by physical therapists; the table's rows are the mean of left and right sides per subject, or the right side alone where the row says so"
+basis = "Registry notes and table rows (CDC page, Methods and Materials and Sample Tables documents and the public-use data set read in full on 2026-11-14); group sizes, mean age, stature and mass were computed then from the public-use data set and are recorded in the table's population column. Not re-read in this round."
+population = "USA"
+
+[moromizato2016-men]
+source = "moromizato2016"
+tables = ["h_joint_range_of_motion"]
+rows = "rows of men (n 42)"
+provenance = "primary"
+read = "full"
+n_subjects = 42
+n_specimens = 42
+subject_type = ["living"]
+age_y = { mean = 21.4, sd = 1.9, min = 20, max = 29 }
+height_m = { mean = 1.689, sd = 0.077, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 61.1, sd = 9.3, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = { mean = 19.4, sd = 6.1, min = "not reported", max = "not reported", note = "computed by the authors from skinfold thicknesses" }
+sex = { male = 42, female = 0, unit = "subjects" }
+side = "average of the two sides (Table 1); side differences in Table 3"
+dominance = "determined by questionnaire; counts not reported"
+condition = "healthy volunteers without joint disease or history of orthopaedic joint surgery"
+preparation = "not applicable"
+method_class = ["goniometry", "anthropometry"]
+method_detail = "Passive range of motion of 31 motions over the whole body by goniometer (OG Giken), four observers; Table 1 values are the average of dominant and non-dominant sides; measuring posture per motion not described; dominance from a questionnaire; height, weight and skinfolds by standard anthropometry, body fat percentage computed from skinfolds (Nagamine-Suzuki density formula)."
+basis = "Full text re-read 2026-11-15 from Europe PMC (PMC5045662): Methods (Subjects) and Table 1."
+population = "volunteers living on Okinawa Island, Japan"
+
+[moromizato2016-women]
+source = "moromizato2016"
+tables = ["h_joint_range_of_motion"]
+rows = "rows of women (n 36)"
+provenance = "primary"
+read = "full"
+n_subjects = 36
+n_specimens = 36
+subject_type = ["living"]
+age_y = { mean = 20.8, sd = 1.2, min = 20, max = 25 }
+height_m = { mean = 1.569, sd = 0.052, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 51.8, sd = 6.4, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = { mean = 22.1, sd = 3.3, min = "not reported", max = "not reported", note = "computed by the authors from skinfold thicknesses" }
+sex = { male = 0, female = 36, unit = "subjects" }
+side = "average of the two sides (Table 1); side differences in Table 3"
+dominance = "determined by questionnaire; counts not reported"
+condition = "healthy volunteers without joint disease or history of orthopaedic joint surgery"
+preparation = "not applicable"
+method_class = ["goniometry", "anthropometry"]
+method_detail = "Passive range of motion of 31 motions over the whole body by goniometer (OG Giken), four observers; Table 1 values are the average of dominant and non-dominant sides; measuring posture per motion not described; dominance from a questionnaire; height, weight and skinfolds by standard anthropometry, body fat percentage computed from skinfolds (Nagamine-Suzuki density formula)."
+basis = "Full text re-read 2026-11-15 from Europe PMC (PMC5045662): Methods (Subjects) and Table 1."
+population = "volunteers living on Okinawa Island, Japan"
+
+[chung1986]
+source = "chung1986"
+tables = ["h_joint_range_of_motion"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 120
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = "not read", sd = "not read", min = 20, max = 49 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = "not read", unit = "subjects", note = "both sexes, pooled in the abstract's values; 'males had a smaller range of motion than female'" }
+side = "both sides measured; 'right side showed a smaller range of motion than the left' (abstract); values pooled"
+dominance = "not read"
+condition = "normal adults"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "ACTIVE wrist range of motion with an ordinary goniometer; flexion, extension, radial and ulnar deviation, both sexes pooled."
+basis = "Registry notes (abstract read on KoreaMed); not re-read in this round (not indexed in Europe PMC)."
+population = "Korean adults"
+
+[gill2020]
+source = "gill2020"
+tables = ["h_joint_range_of_motion"]
+rows = "the table holds the right-shoulder rows of men (all men, and men aged 20-24, 25-29, 30-34); n per row in its n column"
+provenance = "primary"
+read = "full"
+n_subjects = 2404
+n_specimens = 2404
+subject_type = ["living"]
+age_y = { mean = 45.8, sd = 17.3, min = 20, max = 91, note = "whole analysed cohort, both sexes; the rows are men only, by five-year group" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 1237, female = 1167, unit = "subjects", note = "female count is 2404 less 1237 (our arithmetic)" }
+side = "right and left measured; the rows are the right shoulder"
+dominance = "recorded by question ('What is your dominant hand?'); results by dominance in Table 4; counts not recorded here"
+condition = "community-dwelling adults with no history of shoulder pain or stiffness and not told they had rheumatoid arthritis"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "ACTIVE flexion and abduction standing, Plurimeter-V inclinometer, nearest degree; external rotation with the arm at the side and elbow bent, judged visually to 5 degrees; single measurement."
+basis = "Full text re-read 2026-11-15 from Europe PMC (PMC7549223): Methods (Participants) and Results first paragraph; registry notes."
+population = "North West Adelaide Health Study cohort, South Australia (Stage 2, 2004-2006)"
+
+[lendner2019]
+source = "lendner2019"
+tables = ["h_joint_range_of_motion"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 306
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "adults with no evidence of wrist pathology"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "Wrist range of motion by goniometer compared with an iPhone gyroscope application; posture and whether active or passive not read."
+basis = "Abstract read 2026-11-15 from Europe PMC (PMID 28918662); the registry depth is 'not read' because the values in the table were seen only through an automated page summary."
+population = "Caucasian participants (abstract)"
+notes = "An automated summary of the PMC page (not read directly) gave 171 participants aged 18-80 (mean 45.9, SD 20.2), 50 % male; those figures are not entered as values."
+
+[ryu1991]
+source = "ryu1991"
+tables = ["h_joint_range_of_motion"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 40
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 20, female = 20, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "normal subjects"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "goniometry"]
+method_detail = "Biaxial wrist electrogoniometer during a battery of activities of daily living; the rows are functional requirements, not anatomical limits."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[crisco2011]
+source = "crisco2011"
+tables = ["h_joint_axes_and_frames", "h_joint_range_of_motion"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 6
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh-frozen cadaver wrists; further preparation not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Moment-rotation behaviour under unconstrained moments of +/-2 N m in 24 directions through a jig on a materials testing machine; rotation of the metacarpals relative to the forearm."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows. The PMC full text could not be downloaded directly."
+notes = "An automated summary of the full text (not read directly) gave three pairs from one female and two male donors aged 59, 62 and 65; the table's population column repeats that; those figures are not entered as values."
+
+[wu-isb-upper-limb-2005]
+source = "wu-isb-upper-limb-2005"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["not applicable"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["standard or definition"]
+method_detail = "ISB recommendation on joint coordinate systems of the shoulder, elbow, wrist and hand; definitions, not measurements."
+basis = "Registry notes (sections 2 and 3 read in full)."
+
+[bottlang2000]
+source = "bottlang2000"
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry", "joints/stability"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 7
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["joint-level cadaver test"]
+method_detail = "Electromagnetic motion tracking of passive elbow flexion; instantaneous screw displacement axes; varus-valgus laxity under 0.5 N m."
+basis = "Registry notes (read in full from a scanned copy; not an official open copy); not re-read in this round. The notes record 'seven cadaver specimens' but not their preservation, age or sex."
+
+[deland1987]
+source = "deland1987"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 5
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh autopsy elbow specimens; further preparation not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Flexion-extension of the specimens to find the average axis of rotation; carrying angle against flexion."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[duck2003]
+source = "duck2003"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Screw displacement axes of the ulnohumeral joint during active (simulated) and passive flexion, forearm pronated and supinated; repeatability."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+notes = "The abstract as re-read does not name the specimen type; the registry notes and the table row describe cadaver elbows."
+
+[ericson2003]
+source = "ericson2003"
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "normal elbows"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "Radiostereometric analysis of the elbow's flexion axis in vivo, analysed at 30 degree increments."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[london1981]
+source = "london1981"
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "8 elbows (4 cadaver, 4 living)"
+subject_type = ["living", "cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "normal elbows"
+preparation = "not read"
+method_class = ["in vivo imaging", "cadaver imaging"]
+method_detail = "True lateral roentgenograms by a special technique through flexion."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[morrey1976]
+source = "morrey1976"
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 2
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Three-dimensional passive motion of two elbows obtained post mortem; carrying angle against flexion."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[stokdijk1999]
+source = "stokdijk1999"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "right"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "Six-degree-of-freedom electromagnetic tracking of the right forearm against the upper arm in flexion-extension; mean optimal instantaneous helical axis."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[paraskevas2004]
+source = "paraskevas2004"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 600
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = "not read", unit = "subjects", note = "men and women reported separately; counts not in the abstract" }
+side = "not read"
+dominance = "angle greater on the dominant side (abstract); counts not read"
+condition = "students"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "Carrying angle in full extension as the supplement of the angle between the long axes of arm and forearm."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[yilmaz2005]
+source = "yilmaz2005"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 1275
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = 22.87, sd = 15.99, min = 2, max = 91 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 631, female = 644, unit = "subjects" }
+side = "both"
+dominance = "right-dominant and left-dominant groups reported separately; counts not in the abstract"
+condition = "healthy volunteers, children included"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "Carrying angle with a universal full-circle manual goniometer, dominant and non-dominant elbows."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[zampagni2008]
+source = "zampagni2008"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 37
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["anthropometry", "in vivo kinematics"]
+method_detail = "Carrying angle in full extension with a three-dimensional digitiser (electrogoniometer); reliability."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[vanroy2005]
+source = "vanroy2005"
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = 40
+subject_type = ["living"]
+age_y = { mean = 25, sd = "not read", min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 10, female = 10, unit = "subjects" }
+side = "both elbows (left and right averaged over three recordings each)"
+dominance = "not read"
+condition = "volunteers without a history of elbow pathology"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "goniometry"]
+method_detail = "Electromagnetic tracking (Flock of Birds) and protractor goniometer; carrying angle against flexion."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[tay2010]
+source = "tay2010"
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "both forearms"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "CT of both forearms in maximum and 60 degrees of pronation and supination; finite helical axes."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[matsuki2010]
+source = "matsuki2010"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 37, sd = "not read", min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 5, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "Lateral fluoroscopy with 3D-2D registration during forearm rotation from maximum supination to maximum pronation, elbow flexed about 45 degrees."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[nakamura1999]
+source = "nakamura1999"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "right forearms"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Axial MRI at the proximal, middle and distal forearm in five rotation positions."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[hollister1994]
+source = "hollister1994"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh anatomic specimen forearms; further preparation not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Mechanical axis finder locating the forearm's axis of rotation."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[neu2001]
+source = "neu2001"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = "not read", unit = "subjects", note = "the abstract compares males and females but gives no counts" }
+side = "not read"
+dominance = "not read"
+condition = "uninjured wrists"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "CT in seven wrist positions with markerless bone registration; helical axes of the capitate against the radius."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[sommer1980]
+source = "sommer1980"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "right wrists"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["in vivo kinematics", "model fit"]
+method_detail = "Nonlinear least-squares fit of a universal joint with skew-oblique revolutes to measured wrist motion."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+notes = "The abstract says 'the right wrists of five subjects'; the table row calls them living subjects."
+
+[youm1978]
+source = "youm1978"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "6 cadaver wrists, 6 volunteers' wrists, 100 wrists on roentgenograms"
+subject_type = ["cadaveric fresh", "living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "normal wrists"
+preparation = "fresh cadaver wrists, forearm fixed in full pronation, metal markers in the metacarpals, radius and carpal bones"
+method_class = ["cadaver imaging", "in vivo imaging", "in vivo kinematics"]
+method_detail = "Planar roentgenography with metal markers (cadavers) and of volunteers, light-emitting diode trajectories, and posteroanterior roentgenograms of 100 normal wrists."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[boileau1997]
+source = "boileau1997"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Three-dimensional geometry of the proximal humerus by a digitised measuring device linked to a computer."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[hertel2002]
+source = "hertel2002"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 200
+subject_type = ["skeletal (dry bone)"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "macerated humeri (dry bone)"
+method_class = ["cadaver dissection measurement", "cadaver imaging"]
+method_detail = "Direct measurement and standardised radiographs of the proximal humerus; percentiles of head radius, inclination, offsets, retrotorsion."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+notes = "Macerated bone."
+
+[iannotti1992]
+source = "iannotti1992"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "140 shoulders (96 cadaver, 44 MRI of living patients)"
+subject_type = ["cadaveric, preservation not read", "living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "shoulders 'representative of a given population of patients'"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "in vivo imaging"]
+method_detail = "Direct measurement of humeral and glenoid articular surfaces in cadavers and on MRI of living patients; head size correlated with height in men and women."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[robertson2000]
+source = "robertson2000"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 30
+n_specimens = 60
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 15, female = 15, unit = "donors" }
+side = "both (thirty pairs)"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver imaging"]
+method_detail = "CT of cadaveric humeri and three-dimensional computer models; extramedullary and intramedullary morphology."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+population = "specimens from the Midwestern United States"
+
+[meskers1998]
+source = "meskers1998"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "36 sets of scapula and humerus"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "model fit"]
+method_detail = "Digitised scapular landmarks and glenoid and humeral head surfaces; spheres fitted; linear regression of the rotation centre on five landmarks."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[veeger1997]
+source = "veeger1997"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 4
+n_specimens = 5
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "five upper extremity specimens from four fresh cadavers; anthropometric measures were taken for each cadaver (values not in the abstract)"
+method_class = ["joint-level cadaver test", "cadaver dissection measurement"]
+method_detail = "3Space electromagnetic tracking of humerus, ulna and radius; instantaneous rotation centre and axes; attachments digitised after dissection; results given for one specimen."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[veeger2000]
+source = "veeger2000"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 4
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh cadaver arms fixed at the scapula; dissected afterwards and the glenoid and humeral head digitised"
+method_class = ["joint-level cadaver test", "cadaver dissection measurement"]
+method_detail = "Kinematic rotation centre from instantaneous helical axes against a sphere fitted to the glenoid."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[stokdijk2000]
+source = "stokdijk2000"
+tables = ["h_joint_axes_and_frames"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "1 subject measured 10 times; 10 subjects measured by two observers"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy subjects"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "model fit"]
+method_detail = "Electromagnetic tracking of the humerus against the scapula; rotation centre by regression, sphere fit and helical axes."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[ward2006cuff]
+source = "ward2006cuff"
+tables = ["h_joint_axes_and_frames", "h_sarcomere_lengths_in_situ", "b_ward2006cuff_table1_rotator_cuff_architecture"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 89, sd = "not reported", min = "not reported", max = "not reported", note = "printed '89 +/- 12 years' without saying whether the spread is an SD or an SE (the paper's tables give mean +/- SE)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 5, female = 5, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "shoulders free of arthritis, tendon disruption or other visible disorders"
+preparation = "fresh-frozen cadavers; humerus transected below the deltoid insertion, deltoid removed, scapula and proximal humerus freed from the chest wall with the cuff intact; positioned in 0 degrees of abduction, flexion and lateral rotation and immersed in 10 % buffered formaldehyde for 72 h; fibre bundles dissected after fixation"
+method_class = ["cadaver muscle architecture", "model fit"]
+method_detail = "Muscle mass, length, fibre length, pennation and PCSA (Sacks and Roy method); sarcomere length by laser diffraction on three bundles per region; humeral head (anatomic neck) diameter 4.42 (0.37) cm; operating ranges modelled from published excursion data (Otis et al.), scaled to a 51 mm head."
+basis = "Full text re-read 2026-11-15 from the author laboratory's PDF: Materials and Methods, first paragraph, and Discussion ('body mass was not available for any of the specimens'). Height and BMI were not found in the text searched."
+notes = "The humeral head diameter is the only size measure of the specimens. Data round 2 (Methods re-read 2026-11-15): it is the anteroposterior diameter of the humeral head, instrument not stated; the method cell of h_joint_axes_and_frames, which said 'not described', and the population cells that printed the spreads as SD were corrected."
+
+[nikooyan2011]
+source = "nikooyan2011"
+tables = ["h_joint_axes_and_frames", "h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model"]
+age_y = { mean = 57, sd = "not applicable", min = "not applicable", max = "not applicable", note = "the one cadaver whose shoulder and elbow data the model holds" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 1, female = 0, unit = "donors" }
+side = "right arm (table population column)"
+dominance = "not reported"
+condition = "a 'muscular' male cadaver"
+preparation = "not recorded"
+method_class = ["model parameters as published", "cadaver dissection measurement"]
+method_detail = "Delft Shoulder and Elbow Model: landmarks, wrapping cylinders and elbow and forearm axes (Tables 1-3) from cadaver studies of one specimen; optimal sarcomere length 2.7 um assumed (Walker and Schrodt 1974, not read). The table's axis-to-landmark distances and angles are this project's arithmetic on the printed tables."
+basis = "Full text re-read 2026-11-15 from Europe PMC (PMC3223593): Materials and methods (Anatomical data)."
+notes = "The paper also measured one patient (male, 64 y, 163 cm, 85 kg) with a shoulder hemi-arthroplasty to evaluate the model; none of the table's rows come from him."
+
+[lieber1994]
+source = "lieber1994"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = "not read"
+subject_type = ["living", "cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients undergoing surgery (indication not in the abstract)"
+preparation = "cadaver tendons: preparation not read"
+method_class = ["intraoperative measurement", "tensile test, tendon or muscle-tendon unit"]
+method_detail = "ECRB sarcomere length by intraoperative laser diffraction, wrist moved from full extension to full flexion; biopsies for filament lengths by electron microscopy; in a separate cadaver study ECRB tendons loaded to predicted maximum tetanic tension to estimate tendon strain."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+notes = "The table's rows of tendon strain come from the separate cadaver study, whose specimens the abstract does not describe."
+
+[lieber1996fcu]
+source = "lieber1996fcu"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients with radial nerve palsy undergoing FCU-to-EDC tendon transfer"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "FCU sarcomere length by intraoperative laser diffraction before and after transfer, wrist and digits flexed and extended."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[lieber1997fcu]
+source = "lieber1997fcu"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients with radial nerve palsy undergoing FCU-to-ECRL tendon transfer"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "FCU sarcomere length by intraoperative laser diffraction with the elbow in 20 degrees of flexion, wrist flexed and extended, before and after transfer (mean +/- SEM)."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[lieber1997jeb]
+source = "lieber1997jeb"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 7
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients (indication not in the abstract)"
+preparation = "not applicable"
+method_class = ["intraoperative measurement", "model fit"]
+method_detail = "ECRB and ECRL sarcomere length change per degree of wrist flexion by intraoperative laser diffraction, with biomechanical modelling."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[lieber2005br]
+source = "lieber2005br"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "8 (in situ); 4 (slack)"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients operated on (indication not in the abstract; the table calls them brachioradialis tendon-transfer patients)"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "Brachioradialis sarcomere length by laser diffraction in situ with the elbow fully extended and the forearm in neutral rotation (n 8), and under slack conditions (n 4); passive properties measured intraoperatively with a servomotor."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[ljung1999]
+source = "ljung1999"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients (indication not in the abstract)"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "ECRB sarcomere length by intraoperative laser diffraction in four combinations of wrist neutral or ulnar deviation and forearm neutral or pronation."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[murray2006]
+source = "murray2006"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 11
+n_specimens = 12
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "tetraplegia after cervical spinal cord injury; brachioradialis-to-FPL tendon transfer"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "Brachioradialis sarcomere length by intraoperative laser diffraction after transfer; posture not in the abstract."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[friden1998]
+source = "friden1998"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "22 tendon transfers (15 FCU, 4 ECRL, 3 brachioradialis)"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients undergoing tendon transfer about the wrist"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "Sarcomere length by intraoperative laser diffraction after the transfer was tensioned by traditional guidelines."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[chang1999]
+source = "chang1999"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 7
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "model fit"]
+method_detail = "Isometric elbow flexion torque at eight joint positions on a Cybex dynamometer, fitted with a muscle model to give optimum muscle lengths and muscle stress; model-derived, not a sarcomere measurement."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[gollapudi2009]
+source = "gollapudi2009"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "chemically skinned type-I single fibres"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Isometric force of chemically skinned human type-I fibres at different sarcomere lengths in separate maximal activations; passive force-length."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows. The abstract does not name the muscle or the donors."
+
+[burkholder2001]
+source = "burkholder2001"
+tables = ["h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Review of published sarcomere length operating ranges across species; the table of ranges by muscle was not read."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows. Subject fields of the compiled studies are in the paper's table, not read."
+
+[langenderfer2004]
+source = "langenderfer2004"
+tables = ["h_sarcomere_lengths_in_situ", "k_multi_triceps_r14a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver muscle architecture"]
+method_detail = "Musculoskeletal parameters of shoulder and elbow muscles in a cadaver model; 120 laser-diffraction sarcomere lengths per muscle; bootstrap power analysis."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[kleinbreteler1999]
+source = "kleinbreteler1999"
+tables = ["h_latissimus_dorsi_seth2019", "h_sarcomere_lengths_in_situ"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["cadaveric embalmed"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 1, female = 0, unit = "donors" }
+side = "right shoulder"
+dominance = "not read"
+condition = "not read"
+preparation = "embalmed"
+method_class = ["cadaver muscle architecture", "cadaver dissection measurement"]
+method_detail = "Origins and insertions of 104 elements of 16 shoulder muscles digitised; optimal fibre length from laser-diffraction sarcomere lengths, tendon length and PCSA; abduction simulated in seven positions."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[bogduk1998]
+source = "bogduk1998"
+tables = ["h_latissimus_dorsi_seth2019"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Fascicular anatomy of latissimus dorsi by dissection: size, attachments and orientation of each fascicle; force from PCSA times a coefficient."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[garner2001]
+source = "garner2001"
+tables = ["h_latissimus_dorsi_seth2019"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model"]
+age_y = "not read"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = { male = 1, female = 0, unit = "donors" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Upper limb model of 13 degrees of freedom and 42 muscle bundles built from CT and colour cryosection images of the Visible Human Male cadaver; obstacle-set paths."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+notes = "Built on the one Visible Human Male cadaver; his age, stature and mass are not in the abstract."
+
+[seth2019]
+source = "seth2019"
+tables = ["h_latissimus_dorsi_seth2019", "h_shoulder_rhythm_holzbaur_computed", "h_shoulder_rhythm_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Thoracoscapular shoulder model (OpenSim): latissimus dorsi bundles, markers, wrap ellipsoid and girdle joints read from the model file; muscle paths and architecture based on Klein Breteler et al. 1999, bundles of van der Helm 1994 aggregated, paths adjusted to the cadaver moment arms of Ackland 2008."
+basis = "Registry notes; full text re-read 2026-11-15 from Europe PMC (PMC6856649) for subjects."
+notes = "The model's muscle data come from one embalmed male's right shoulder (kleinbreteler1999). The paper's motion and EMG comparison used the dominant right shoulder of one healthy 26-year-old woman (162 cm, 52 kg); none of the table rows come from her."
+
+[seth2016]
+source = "seth2016"
+tables = ["h_shoulder_rhythm_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy (one subject's bone-pin data from Ludewig's laboratory)"
+preparation = "not applicable"
+method_class = ["model fit", "model parameters as published"]
+method_detail = "Scapulothoracic joint model (ellipsoid, four coordinates) scaled to one healthy subject's bone-pin marker data for three shoulder tasks; inverse kinematics marker error 1.85 mm."
+basis = "Full text re-read 2026-11-15 from Europe PMC (PMC4712143), searched for subject terms; the bone-pin subject's age, sex and size were not found."
+
+[stanford-va-upper-limb-model]
+source = "stanford-va-upper-limb-model"
+tables = ["h_shoulder_rhythm_holzbaur_computed", "h_shoulder_rhythm_models"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "OpenSim 1.x model file of Holzbaur et al. 2005: girdle joints, couplers, axes and coordinate ranges read from the file; the computed table applies the file's couplers in ISB angles."
+basis = "Registry notes and table rows (model file read in full)."
+notes = "The table rows describe the model as bones digitised from one cadaver (humerus, radius, ulna) and commercial bone models scaled to a 50th percentile male (Holzbaur 2005); the file does not say whose girdle data its couplers came from."
+
+[mobl-arms-model]
+source = "mobl-arms-model"
+tables = ["h_shoulder_rhythm_models"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "OpenSim 4.1 MoBL-ARMS benchmarking file (Saul et al. 2015): girdle joints, axes, couplers and coordinate ranges read from the file."
+basis = "Registry notes and table rows (model file read in full)."
+notes = "Built on the Holzbaur 2005 kinematics (stanford-va-upper-limb-model)."
+
+[ludewig2009]
+source = "ludewig2009"
+tables = ["h_shoulder_rhythm_measured"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = { mean = 29.3, sd = 6.8, min = 22, max = 41 }
+height_m = { mean = 1.74, sd = "not recorded", min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 77.5, sd = "not recorded", min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 7, female = 5, unit = "subjects" }
+side = "3 right and 9 left shoulders"
+dominance = "mostly the non-dominant shoulder"
+condition = "without shoulder abnormality"
+preparation = "transcortical bone pins in clavicle, scapula and humerus (living subjects)"
+method_class = ["in vivo kinematics"]
+method_detail = "Electromagnetic sensors (miniBIRD, 100 Hz) on bone pins; thorax sensor on the sternum; flexion, scapular-plane and coronal abduction analysed to 120 degrees of humerothoracic elevation; ISB-based axes. Some rows have n 11."
+basis = "Registry notes and table population column (body text and Table I read in full on PMC, 2026-11-14); the full text could not be downloaded in this round (PMC browser check)."
+notes = "The online Appendix of per-angle values was not read."
+
+[kolz2021-young]
+source = "kolz2021"
+tables = ["h_shoulder_rhythm_measured"]
+rows = "rows of the <35 y group, and with kolz2021-older the four rows of both groups"
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 right shoulders; 9 analysed per motion"
+subject_type = ["living"]
+age_y = { mean = 26, sd = 3, min = "not reported", max = "not reported" }
+height_m = { mean = 1.714, sd = 0.111, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 60.9, sd = 13.1, min = "not reported", max = "not reported" }
+bmi = { mean = 20.6, sd = 3.4, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 5, female = 5, unit = "subjects" }
+side = "right shoulders"
+dominance = "all right-hand dominant"
+condition = "healthy; BMI 30 or less; no gross shoulder abnormality, surgery or pain"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "Biplane fluoroscopy at 100 Hz with CT-based bone models of scapula and humerus; torso by skin markers; static poses and active scapular-plane abduction and rotations."
+basis = "Full text re-read 2026-11-15 from Europe PMC (PMC7924070): Methods (Participants) and Results (Demographics)."
+population = "recruited from the University of Utah"
+
+[kolz2021-older]
+source = "kolz2021"
+tables = ["h_shoulder_rhythm_measured"]
+rows = "rows of the >45 y group, and with kolz2021-young the four rows of both groups"
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 right shoulders; 9 analysed per motion"
+subject_type = ["living"]
+age_y = { mean = 58, sd = 7, min = "not reported", max = "not reported" }
+height_m = { mean = 1.731, sd = 0.069, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 79.0, sd = 13.9, min = "not reported", max = "not reported" }
+bmi = { mean = 26.2, sd = 3.4, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 5, female = 5, unit = "subjects" }
+side = "right shoulders"
+dominance = "all right-hand dominant"
+condition = "healthy; BMI 30 or less; no gross shoulder abnormality, surgery or pain"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "Biplane fluoroscopy at 100 Hz with CT-based bone models of scapula and humerus; torso by skin markers; static poses and active scapular-plane abduction and rotations."
+basis = "Full text re-read 2026-11-15 from Europe PMC (PMC7924070): Methods (Participants) and Results (Demographics)."
+population = "recruited from the University of Utah"
+
+[mcclure2001]
+source = "mcclure2001"
+tables = ["h_shoulder_rhythm_measured"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 5, female = 3, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "two 1.6 mm bone pins in the scapular spine (living subjects)"
+method_class = ["in vivo kinematics"]
+method_detail = "3-D motion sensor on scapular bone pins, thorax sensor at T3, humeral cuff; active scapular-plane elevation."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[braman2009]
+source = "braman2009"
+tables = ["h_shoulder_rhythm_measured"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "asymptomatic"
+preparation = "electromagnetic sensors rigidly fixed to bone pins (living subjects)"
+method_class = ["in vivo kinematics"]
+method_detail = "Unconstrained raising and lowering of the arm; ratio of glenohumeral elevation to scapular upward rotation."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows. The PMC full text refused automated access."
+
+[poppen-walker-1976]
+source = "poppen-walker-1976"
+tables = ["h_shoulder_rhythm_measured"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 12
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "normal subjects (15 patients were also studied; not in the table's rows)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Roentgenograms during abduction in the plane of the scapula; glenohumeral to scapulothoracic ratio and instant centre."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+
+[xu2014]
+source = "xu2014"
+tables = ["h_shoulder_rhythm_measured"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 38
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "model fit"]
+method_detail = "118 static postures over the right hand's reach; regression of clavicle and scapula Euler angles on humerus orientation (with or without age, gender and anthropometry), fitted on 26 participants and validated on 12."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
+notes = "The table's row is the validation set of 12."
+
+[xu2016]
+source = "xu2016"
+tables = ["h_shoulder_rhythm_measured"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 14
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "model fit"]
+method_detail = "Measured orientations of humerus, clavicle and scapula over 118 postures used to evaluate six published regression rhythms."
+basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."

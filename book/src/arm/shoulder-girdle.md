@@ -1,0 +1,106 @@
+# The moving shoulder girdle
+
+**The question.** When the arm is raised, the shoulder blade and the collar bone move too. How far, from what resting position, and what holds the shoulder joint together at the ends of its range?
+
+The arm model of [Stage 3](../muscle/whole-arm-1d.md) fixed the shoulder blade and the collar bone to the trunk, as the atlas draws them, and let only the humerus turn. Put your hand on the top of your other shoulder and raise that arm: the shoulder blade turns under your hand, and the collar bone rises. Raising the arm overhead is shared between the shoulder joint and the **shoulder girdle**, the collar bone and shoulder blade that carry the arm on the trunk. Leaving that out changes which muscles can raise the arm and how long they are. This chapter builds the moving girdle the model has, and says why it is not yet the model's default.
+
+By the end you will be able to work out the shoulder blade's angles for a raised arm, say what frame those angles are read in, and say what the capsule of the shoulder does.
+
+## The idea, in small steps
+
+**Angles of a bone against the trunk.** The International Society of Biomechanics (ISB) defines each girdle bone's attitude by three turns against a frame fixed in the **thorax**, the chest ([Wu et al. 2005](../appendix/sources.md#wu-isb-upper-limb-2005)). For the shoulder blade:
+
+- **protraction**: the blade turning forward round the chest, about a vertical axis;
+- **upward rotation**: the blade turning so that the socket faces up, as it does when the arm is raised;
+- **posterior tilt**: the top of the blade tipping back, negative when it tips forward.
+
+The collar bone has **retraction**, its outer end swinging back, and **elevation**, its outer end rising. Each set of three angles is taken in a fixed order (Y, then X, then Z), because turns in three dimensions do not commute ([Turning in three dimensions](../skeleton/rotation.md)).
+
+**The frame matters.** The shoulder blade's frame needs a line across the blade. ISB draws it from the root of the blade's spine to the **acromial angle**, the back corner of the acromion. Some studies draw it instead to the acromioclavicular joint, or to the centre of the socket. In 51 shoulder blades, frames ending at the acromioclavicular joint or the socket read 15 to 17° more protraction than the ISB frame ([Kolz et al. 2020](../appendix/sources.md#kolz2020)). Measured angles can be put together only in one frame.
+
+**The resting posture.** The model's frame is the ISB one. In it, a composite of the studies that stood people up or re-expressed their data in that frame gives, as mean (standard deviation) in degrees:
+
+| | Protraction | Upward rotation | Posterior tilt | Clavicle retraction | Clavicle elevation |
+|---|---|---|---|---|---|
+| Measured composite | 28.7 (7.0) | 9.9 (5.4) | −8.3 (5.7) | 22.6 (5.2) | 6.9 (3.9) |
+| Atlas, as drawn | 15.5 | 17.1 | −14.4 | 21.2 | 16.6 |
+| Model at rest | 22.9 | 9.4 | −12.8 | 15.1 | 9.7 |
+
+The composite weights by number of people 100 standing volunteers scanned by CT ([Matsumura et al. 2020](../appendix/sources.md#matsumura2020)), 20 people whose static scans were re-expressed in the ISB frame ([Kolz et al. 2021, data](../appendix/sources.md#kolz2021data)), and, for the collar bone, 11 people measured with pins in their bones ([Ludewig et al. 2009](../appendix/sources.md#ludewig2009)).
+
+**Why the model does not rest at the composite.** A shoulder blade lies on the ribs. In the atlas, its inferior angle and the root of its spine lie 8.8 and 12.7 mm from the ribs. Turned to the composite's angles about the joint with the collar bone, they would stand 14.2 and 25.3 mm off: the blade would stick out from the back. The model's resting posture is the one nearest the composite, in standard deviations, that keeps the blade's two corners at their atlas distances. Every angle is within 1.5 standard deviations of the composite; the largest miss is the collar bone's retraction, 1.44 standard deviations short.
+
+**The rhythm.** As the arm rises, each angle changes by a fixed number of degrees per degree of the arm's **elevation** $e$, its angle from the trunk's vertical. From the arm's flexion $f$ and abduction $a$,
+
+$$e = \arccos(\cos f \cos a).$$
+
+The model's coefficients, a composite of measured rhythms, are 0.32 for the blade's upward rotation, 0.02 for protraction, 0.20 for posterior tilt, 0.15 for the collar bone's retraction, 0.07 for its elevation and 0.25 for its turn about its own length. The tilt is the top of the measured range, 0.03 to 0.20, where the composite has 0.10. It is chosen to keep the blade on the ribs, below. Each angle starts from the resting posture at the atlas arm's own elevation, $e_0 = 11.06°$:
+
+$$\text{angle}(e) = \text{angle at rest} + k\,(e - e_0).$$
+
+In words: the girdle follows the arm, by its own fixed share of each degree. Close to the trunk the rhythm is made to start smoothly, so that the bones do not jerk when the arm passes the vertical.
+
+**The gliding surface.** The shoulder blade slides over the ribs on a layer of loose tissue. The model stands for the ribs' outer surface with an **ellipsoid**, a sphere stretched by different amounts along three axes, fitted to the outer points of the atlas's right ribs 1 to 9 and enlarged until 95 % of those points lie inside it, as other shoulder models fit one to each subject's ribs ([Seth et al. 2016](../appendix/sources.md#seth2016)). Its semi-axes are 110.2 mm forward, 234.1 mm up and 149.0 mm to the side. Two points of the blade, the lower corner (AI, the inferior angle) and the root of the spine (TS), are watched against it. With the composite's tilt of 0.10 the lower corner rose 34 mm off the surface by 150° of raise, the blade standing out from the back; with 0.20 it stays between 1.6 and 17.8 mm off over 0 to 150°, and the root of the spine between 6.4 and 8.0 mm. Serratus anterior, which runs from the ribs round the side of the chest to the blade's inner border, wraps the ellipse that is the surface's section at its own height. Its three lines now pass at most 3.0, 6.8 and 0.8 mm inside the ribs over the shoulder's ranges.
+
+**Driven, not free.** The collar bone turns at the joint with the breastbone and the shoulder blade at the joint with the collar bone; the head of the humerus rides with the blade. None of these adds a coordinate: each is a **driven joint**, whose angles are set by the arm's coordinates. The humerus keeps its orientation against the trunk, so the shoulder's three coordinates mean what they meant.
+
+**The shoulder blade's own muscles.** With the blade moving, the muscles that move it can act. The model has ten: the three parts of trapezius, the rhomboids major and minor, levator scapulae, three parts of serratus anterior and pectoralis minor, each built from the atlas surfaces like every other muscle. The upper and lower trapezius and the lower part of serratus anterior turn the blade up and so help raise the arm; the rhomboids, levator scapulae and pectoralis minor turn it down.
+
+Serratus anterior is the one whose fibres were measured part by part. In one dissected shoulder, of a man of 56, the fibre bundles of each part were measured, and their sarcomere lengths with them ([Klein Breteler 1996](../appendix/sources.md#kleinbreteler1996), published with its data in [Veeger and van der Helm 2024](../appendix/sources.md#veeger2024-4tu)). The model takes that shoulder's optimal fibre lengths for its three parts, 8.47, 11.02 and 16.43 cm, and its places of attachment, carried onto the atlas by matching seven bony landmarks. The lower and middle parts then work where the dissected shoulder's did with the arm at the side: the lower at 0.96 of its optimal length, the middle at 1.09. The upper part cannot: in the dissected shoulder its straight span from rib to blade is shorter than its own fibres, which a straight line cannot hold, so it sits at 0.74 of its optimal length against the measured 0.89.
+
+**The capsule.** The **joint capsule** of the shoulder is a sleeve of fibrous tissue round the joint, thickened into bands called the glenohumeral ligaments. It is slack through most of the range and pulls only near its ends. The model has six tension-only lines for it, each with its measured tissue law. One shoulder, its capsule alone, was turned outward to 52° by 3 N·m with the arm 60° from the side of the shoulder blade ([Moore et al. 2010](../appendix/sources.md#moore2010)); a second reached 57° ([Drury et al. 2011](../appendix/sources.md#drury2011)). With their measured tissue laws the six lines hold only about 0.55 N·m there. Moore and co-authors found that a model of the capsule as one continuous sheet matched its measured strains and a model of separate bands did not ([Moore et al. 2010](../appendix/sources.md#moore2010)). Their cross-sections are therefore multiplied by 5.02, so that they hold 3.0 N·m at 54.7°: a calibration, standing in for the sheet between the bands, kept until the capsule is built as a sheet.
+
+## A worked example
+
+Raise the arm 90° to the side, from the atlas's resting pose.
+
+- **Elevation:** with the arm's flexion at $-1.3°$, $e = \arccos(\cos 1.3° \times \cos 90°) = 90.0°$.
+- **Upward rotation:** $9.4 + 0.32 \times (90.0 - 11.06) = 9.4 + 25.3 = 34.7°$.
+- **Clavicle retraction:** $15.1 + 0.15 \times 78.9 = 26.9°$.
+- **Share of the shoulder joint:** of the 78.9° the arm rose, the blade turned upward 25.3°; the rest, about two thirds, happened between the humerus and the blade.
+
+## Try it
+
+The laboratory raises the arm to the side with the girdle moving. **Shoulder: turn inward** turns the arm about its own length, against the capsule.
+
+<kenoma-lab name="shoulder-girdle"></kenoma-lab>
+
+1. **Check the worked example.** The lab opens with the arm raised 90°. The blade's upward rotation reads 34.7° and the collar bone's retraction 26.9°; the head of the humerus has moved 25.0 mm from rest.
+2. **The resting posture.** Lower the arm to 11.0°, the atlas's own pose. The five angles read the model's resting posture: 22.9, 9.4, −12.8, 15.1 and 9.7°.
+3. **Predict, then check: overhead.** Before raising the arm to 150°, predict the upward rotation. It is 53.9°, and the head of the humerus has moved 50.4 mm. The plot sets the model's rhythm beside the measured ratio: 2.2° at the shoulder joint for each degree the blade turns upward ([Ludewig et al. 2009](../appendix/sources.md#ludewig2009)).
+4. **The capsule at the ends.** At 45° of raise, turn the arm inward 30°: the capsule pulls nothing. Turn it outward, to −80°: the capsule's lines tighten and hold it back. The plot shows the capsule silent across the middle of the range and stiffening at its ends.
+
+## Check against measurement
+
+**What a held arm measures.** A strength test holds the arm still against a measuring arm and records the moment the person's muscles put on it. The moment that holds the humerus is the moment about the **glenohumeral joint**, the ball and socket between the head of the humerus and the shoulder blade. Under the rhythm the shoulder's three coordinates measure the humerus against the trunk, and every degree of the arm's elevation turns the blade by a fixed share. A muscle that turns the blade up, such as the lower trapezius, then raises the arm's coordinate through that gearing, though it does not pull on the humerus at all. Reckoned about the coordinate, the model's own size raises the arm sideways at 60° with 38.0 N·m; reckoned about the glenohumeral joint, with the blade held where the rhythm puts it, with 29.6 N·m, and the blade's own muscles carry nothing. The second is the one a strength test measures, so it is the one compared.
+
+**Strength.** Driven as the men drove their muscles (0.96 of full activation, [Stage 3](../muscle/whole-arm-1d.md)), with the girdle fixed, the model raises the arm sideways with 0.62 of the strength of five men measured with the arm 60° from the side, and pulls it down with 1.04 times theirs ([Holzbaur et al. 2007](../appendix/sources.md#holzbaur2007mom)). With the girdle moving and its own muscles, the ratios are 0.67 and 1.09 about the coordinate, and 0.52 and 1.05 about the glenohumeral joint. Against the strength of young men in six directions and several postures (Hughes et al. 1999, read second-hand through a later review; [Hughes et al. 1999](../appendix/sources.md#hughes1999)), the moving girdle averages 1.07 of theirs, from 0.61 in turning the arm inward at 90° of raise to 1.51 in turning it outward at 15°. Holzbaur's men were stronger than Hughes's at 60° of raise, and pooled over four studies of 30 men in all, each man counted once ([Stage 3](../muscle/whole-arm-1d.md)), the moving girdle holds 0.68 of their strength in raising the arm sideways and 1.12 in pulling it down, about the glenohumeral joint. The 0.68 lies 0.01 inside one pooled standard deviation of the men, and it rests on the deltoid's part shares measured in three elderly donors.
+
+**The capsule.** It is silent at rest and in the middle of the range, and holds 3.0 N·m of outward turn at 54.7°, against the 52 and 57° of the two shoulders measured; the factor of 5.02 was set to make it so.
+
+## Built, but not the default
+
+The moving girdle is part of the model. Compared like for like, about the glenohumeral joint, its shoulder holds 0.52 and 1.05 of Holzbaur's men's strength, 0.85 and 1.08 of Hughes's young men's and 0.68 and 1.12 of the four studies pooled, and supraspinatus's fibres stay within their working range, 0.42 to 1.47 of optimal, where with the girdle fixed they shorten to 0.38. It is not yet the arm every other chapter uses, for these reasons:
+
+- **Three moment arms have the wrong sign.** Against cadaver measurements of 34 moment arms of the shoulder's muscles ([Ackland et al. 2008](../appendix/sources.md#ackland2008)), the lower part of infraspinatus raising the arm sideways and the middle and lower parts of subscapularis at the start of raising it forward turn the arm the wrong way; with the girdle fixed, two do. The upper part of infraspinatus raises the arm sideways at 28° with 2.7 mm of leverage about the arm's elevation, against 13.4 mm measured, because the blade turns with the arm; whether the measured shoulders' blades were still at that angle has not been read.
+- **Strength against Holzbaur's men.** About the glenohumeral joint the moving girdle raises their arms sideways with 0.52 of their strength.
+- **Serratus anterior.** Its lower part runs from 0.50 to 0.98 of its optimal length over the shoulder's ranges, 0.96 at the side as measured, and in the whole-arm movement of [Stage 3](../muscle/whole-arm-1d.md) the passively stretched fibres give up 3.68 J. The upper part sits at 0.74 of optimal at the side, against 0.89 measured.
+- **The capsule rests on a calibration**, the factor of 5.02.
+- **The resting posture is a fit**, with the collar bone 1.44 standard deviations short of its measured retraction, and the rhythm's 0.20 of posterior tilt is interim, kept until the resting posture and the rhythm are fitted together.
+
+## What this model leaves out
+
+- **One rhythm for every direction.** The girdle moves the same way whether the arm is raised forward or to the side; people differ by plane of raise, and from person to person by 6 to 21° ([Xu et al. 2016, abstract](../appendix/sources.md#xu2016)).
+- **Load.** Holding a weight does not change the rhythm.
+- **The shoulder blade held on the ribs.** The blade follows its rhythm, which keeps it near the gliding surface but does not hold it there; serratus anterior wraps the surface's section, while the lower trapezius and rhomboid major still pass up to 8.2 and 10.7 mm inside the rib cage.
+- **The capsule as a sheet.** It is six lines with a calibrated cross-section.
+- **The humerus's head rising in its socket.** The shoulder joint is a ball joint.
+
+## Summary
+
+- The shoulder blade's angles are measured against the thorax in the ISB frame; frames drawn to other landmarks read 15 to 17° more protraction, so studies must be put in one frame before they are combined.
+- The model's girdle rests in the posture nearest the measured composite that keeps the blade on the ribs, and turns by fixed coefficients per degree of the arm's elevation: 0.32 of upward rotation, 0.20 of posterior tilt, an interim value, to keep the blade near the ribs' gliding surface, 0.15 of the collar bone's retraction.
+- Ten muscles of the shoulder blade act once it moves; the capsule's six lines pull only near the ends of the range.
+- A strength test measures the moment about the glenohumeral joint, and the model compares that. With the girdle moving the shoulder's strength averages 1.07 of young men's in sixteen directions and 0.68 and 1.12 of four studies' men pooled; three cuff moment arms with the wrong sign, its strength against Holzbaur's men and a calibrated capsule are among the reasons the moving girdle is built but not the default.
+
+**Next:** [Fitting the arm to a person](scaling.md) asks how the model is made someone else's size.

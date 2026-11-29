@@ -1,0 +1,47 @@
+{
+  "name": "thoracoscapular_seth2019",
+  "description": "Seth et al. 2019 thoracoscapular shoulder model (17 coordinates, 33 Millard2012EquilibriumMuscle actuators; shoulder girdle and glenohumeral muscles plus triceps long head and both biceps heads). Neutral posture: thorax, clavicle and scapula coordinates stay at the model's default values (they satisfy the acromioclavicular point constraint); the glenohumeral, elbow and forearm coordinates named below are set to zero (arm at the side). All angles in degrees.",
+  "model": "reference/_staging/opensim/models/thoracoscapular-seth2019/ThoracoscapularShoulderModel.osim",
+  "out_dir": "reference/_staging/opensim/thoracoscapular-seth2019",
+  "model_licence": "CC BY 4.0 per the SimTK release of the model; see reference/_staging/opensim/models/thoracoscapular-seth2019/SOURCE.txt. Fixtures that reproduce the model's parameters carry the same attribution requirement.",
+  "parts": ["a", "c", "d", "g"],
+  "muscle_model_variants": ["as_published"],
+  "neutral_posture_deg": {"plane_elv": 0.0, "shoulder_elv": 0.0, "axial_rot": 0.0, "elbow_flexion": 0.0, "pro_sup": 0.0},
+  "moment_arm_coordinates": ["elbow_flexion", "shoulder_elv", "plane_elv", "axial_rot", "pro_sup"],
+  "minimum_activation": 0.01,
+  "geometry_sweeps": [
+    {
+      "id": "elbow_sweep",
+      "coordinate": "elbow_flexion",
+      "start_deg": 0.0, "stop_deg": 130.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "shoulder_elv", "values_deg": [0.0, 45.0, 90.0]}
+    },
+    {
+      "id": "shoulder_elevation_sweep",
+      "coordinate": "shoulder_elv",
+      "start_deg": 0.0, "stop_deg": 145.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "plane_elv", "values_deg": [0.0, 30.0, 90.0]}
+    },
+    {
+      "id": "axial_rotation_sweep",
+      "coordinate": "axial_rot",
+      "start_deg": -60.0, "stop_deg": 60.0, "step_deg": 10.0,
+      "secondary": {"coordinate": "shoulder_elv", "values_deg": [30.0, 90.0]}
+    },
+    {
+      "id": "forearm_rotation_sweep",
+      "coordinate": "pro_sup",
+      "start_deg": -90.0, "stop_deg": 90.0, "step_deg": 10.0,
+      "secondary": {"coordinate": "elbow_flexion", "values_deg": [0.0, 90.0]}
+    }
+  ],
+  "isometric": {
+    "coordinate": "elbow_flexion",
+    "start_deg": 0.0, "stop_deg": 130.0, "step_deg": 10.0,
+    "activations": [0.1, 0.5, 1.0]
+  },
+  "max_moment": {
+    "coordinate": "elbow_flexion",
+    "start_deg": 0.0, "stop_deg": 130.0, "step_deg": 5.0
+  }
+}

@@ -1,0 +1,5 @@
+axis | styloid tip beyond the central dome, 0.5 mm samples (vertices) | angle to the radius's shaft (deg)
+the radius's distal-shaft axis (the CT wrists' rule) | 2.08 (1.78) | 0.0
+the ulna's principal axis | 0.44 (0.52) | 8.3
+the seated forearm axis | -0.00 (-0.00) | 12.5
+the radius frame's distal axis | 1.22 (0.73) | 4.5

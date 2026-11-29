@@ -1,0 +1,96 @@
+# Subject and method records for the rows of shoulder round 1
+# (reference/measurements/i_shoulder_girdle_round1.csv;
+# docs/plans/accurate-arm-baseline/reports/shoulder-round1-girdle.md).
+# Format: see tools/book/sources.py (check_subjects). The fields repeat the
+# records of h_shoulder_rhythm_measured (joints-and-shoulder.toml) and
+# i_multi_shoulder_joints_r18c (r18-joints-and-hand.toml) for the same sources.
+
+[shoulder-round1-ludewig2009]
+source = "ludewig2009"
+tables = ["i_shoulder_girdle_round1"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = { mean = 29.3, sd = 6.8, min = 22, max = 41 }
+height_m = { mean = 1.74, sd = "not recorded", min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 77.5, sd = "not recorded", min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 7, female = 5, unit = "subjects" }
+side = "3 right and 9 left shoulders"
+dominance = "mostly the non-dominant shoulder"
+condition = "without shoulder abnormality"
+preparation = "transcortical bone pins in clavicle, scapula and humerus (living subjects)"
+method_class = ["in vivo kinematics"]
+method_detail = "Electromagnetic sensors on bone pins; Table I angles with the arm at the side, relaxed standing; ISB-based axes. Clavicle rows n 11."
+basis = "As the ludewig2009 record of joints-and-shoulder.toml; used here for the composite resting posture."
+
+[shoulder-round1-kolz2021data]
+source = "kolz2021data"
+tables = ["i_shoulder_girdle_round1"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = "20 right shoulders"
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 10, female = 10, unit = "subjects" }
+side = "right shoulders"
+dominance = "all right-hand dominant"
+condition = "healthy; BMI 30 or less; no gross shoulder abnormality, surgery or pain"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "Biplane fluoroscopy at 100 Hz with CT bone models; the static arm-at-side trial (elbow at 90 degrees) re-analysed by r14m from the open pose files, with the laboratory frame standing in for the thorax."
+basis = "r14m section 3.2 (the data set's subject_demographics.csv holds per-subject age, height and mass, not transcribed here)."
+notes = "Two groups of ten (26 +/- 3 y and 58 +/- 7 y, 5 men and 5 women each; kolz2021-young and kolz2021-older records)."
+
+[shoulder-round1-koh2005]
+source = "koh2005"
+tables = ["i_shoulder_girdle_round1"]
+provenance = "primary"
+read = "full"
+n_subjects = 23
+n_specimens = 83
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 47, max = 95 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 13, female = 10 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Bone-ligament-bone tension of AC, CC and SC ligaments at 0.1 %/s and 15,000-40,000 %/s from 33 shoulders (a two-page ISB abstract with a table)."
+basis = "As the koh2005 record of r18-joints-and-hand.toml; interim source by the owner's approval of 2026-11-18."
+
+[shoulder-round1-bodyparts3d]
+source = "bodyparts3d-2009"
+tables = ["i_shoulder_girdle_round1"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 1, female = 0 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Measured by this project on the BodyParts3D 4.0 male atlas meshes (crates/arm_builder/src/girdle.rs and the atlas_shoulder tests)."
+basis = "Shoulder round 1 builder output (models/arm/build-report.md) and test output."
+notes = "Values of the atlas and of the model built on it, not of a population."

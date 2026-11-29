@@ -1,0 +1,26 @@
+{
+ "isa": {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+  "archive_bytes": 142903898,
+  "etag": "\"8848a5a-4dd48ec9df000\"",
+  "last_modified": "Wed, 22 May 2013 06:46:24 GMT",
+  "entry_count": 2234,
+  "central_directory_offset": 142733851,
+  "central_directory_bytes": 170025,
+  "central_directory_sha256": "edde15c7c5f34b2b9743935fb3c1873cce3a9789164427ddf8343c879bcde96b",
+  "end_record_sha256": "0f6688d48623420b5f59f5bd91304895193883f6727af9fca3dff66fec8ca99e",
+  "observed_utc": "2026-11-14T00:56:38.070252+00:00"
+ },
+ "partof": {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/partof_BP3D_4.0_obj_99.zip",
+  "archive_bytes": 64888505,
+  "etag": "\"3de1eb9-4dd48e9fe8d00\"",
+  "last_modified": "Wed, 22 May 2013 06:45:40 GMT",
+  "entry_count": 1258,
+  "central_directory_offset": 64789049,
+  "central_directory_bytes": 99434,
+  "central_directory_sha256": "699958b22b8facffc7a939ddfd650737694e8887ef4df9f1c57bc9c221d16ad5",
+  "end_record_sha256": "05e9977bf9d3c3d024a309c13e5a04799ddf3b086e58c49da2f172366208ccf6",
+  "observed_utc": "2026-11-14T00:56:39.656403+00:00"
+ }
+}

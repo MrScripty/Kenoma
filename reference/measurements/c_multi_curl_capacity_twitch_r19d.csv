@@ -1,0 +1,15 @@
+quantity,group,value,unit,spread,spread_type,n,condition,locator,read_depth,note,source_id
+one-arm dumbbell curl 1RM,"trained men, 30.2 y, 1.806 m, 83.8 kg",22.6,kg,5.7,SD,12,standing; supinated; 0.5-1 kg increments,Table 1,full,CC BY 4.0,nuzzo2023
+dumbbell curl 1RM over body mass,"trained men, 30.2 y",0.27,ratio,0.05,SD,12,as above,Table 1,full,CC BY 4.0,nuzzo2023
+repetitions to failure at 60 % 1RM,trained men,12.3,repetitions,4.4,SD,12,"dumbbell curl; 2 s up, 1 s pause, 2 s down",Table 1,full,CC BY 4.0,nuzzo2023
+repetitions to failure at 80 % 1RM,trained men,6.5,repetitions,2.7,SD,12,as above,Table 1,full,CC BY 4.0,nuzzo2023
+dumbbell biceps curl 1RM,"trained men, 25.4 y, 1.774 m, 86.9 kg",22.73,kg,4.22,SD,11,standing; supinated; range 16-30 kg,Table 1,full,CC BY,parpa2025
+"arm curl 1RM (both arms, bar)","well-trained men, 23.7 y, 1.787 m, 78.7 kg",44.8,kg,9.3,SD,30,bar,Table 2,full,CC BY,massini2022
+"elbow flexion peak torque at 15 deg, 60 deg/s","men, 24.2 y, 1.801 m, 81.5 kg",41.2,N m,11.0,SD,30,Biodex; supinated; gravity subtracted,Table 4,full,cited fact: a cell missing from c_freylaw2012_table4_5_elbow_torque_angle_velocity,freylaw2012
+"elbow flexion peak torque at 40 deg, 60 deg/s",men,43.9,N m,10.4,SD,30,as above,Table 4,full,cited fact,freylaw2012
+"elbow flexion peak torque at 15 deg, 120 deg/s",men,36.1,N m,9.5,SD,30,as above,Table 4,full,cited fact,freylaw2012
+"elbow flexion peak torque at 15 deg, 180 deg/s",men,32.1,N m,9.5,SD,30,as above,Table 4,full,cited fact,freylaw2012
+mean torque in maximal-velocity lifts of 20 % MVIC,"young men, 24.0 y",34.4,N m,4.9,SD,14,Biodex isotonic; 80 deg range from 10 deg; mean 184.3 deg/s,Table 2,full,CC BY 4.0,arney2025
+young men's elbow flexion MVIC,"young men, 24.0 y",75.3,N m,66.1-79.1,bounds,14,derived from the pooled means assuming the same age ratio in each sex,Results 3.3,full,"computed by us (R19d, tools/research/r19d); not printed by the source",arney2025
+"elbow flexor single twitch over MVC, resting","men, 23 y",0.103,ratio,,,11,biceps-belly stimulation; supinated; elbow 110 deg included,Table 1 and Abstract,full,computed by us (R19d) from the printed means,kohn2018
+"elbow flexor single twitch over MVC, potentiated","men, 23 y",0.163,ratio,,,11,as above,Table 1 and Abstract,full,computed by us (R19d) from the printed means,kohn2018

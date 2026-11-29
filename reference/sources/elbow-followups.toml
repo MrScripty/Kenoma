@@ -1,0 +1,174 @@
+# Sources for elbow follow-ups from P20 and joint round 4, from research round R18h (reports/r18h-elbow-followups.md),
+# registered when R18 was consolidated on 2026-11-18. Format: see reference/sources/README.md.
+# Entries come from the report's Sources table; ids proposed by earlier reports and reused here
+# are included with their earlier citation. A source used by several R18 reports is entered
+# once, in the file of the first report that lists it. Read depth is as the report records it:
+# 'partial' and search snippets are entered as abstract, and values read only through another
+# paper as not read.
+
+[kodek2003]
+citation = "Kodek T, Munih M (2003). Quantification of shoulder and elbow passive moments in the sagittal plane as a function of adjacent angle fixations. Technology and Health Care 11:89–103."
+url = "https://robolab.si/wp-content/uploads/Publication/Pages/before_2010/03_Kodek_THC.pdf"
+read = "full"
+verified = "2026-11-18"
+licence = "© IOS Press (numbers only)"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 1.2 What is measured. Read depth as the reports record it: R18h: full. Values in reference/measurements/i_multi_elbow_r18h.csv."
+
+[eastman2022]
+citation = "Eastman J, White H, Evans J, Augsburger S, Wallace J, Riley S, Iwinski H (2022). What is the minimum torque required to obtain passive elbow end range of motion? Gait & Posture (volume and pages not read)."
+doi = "10.1016/j.gaitpost.2022.02.010"
+url = "https://pubmed.ncbi.nlm.nih.gov/35190315/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: Summary; 1.2 What is measured; 1.3 Reading; 1.4 Model and test; 6. The brief's items, per tissue. Read depth as the reports record it: R18h: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_elbow_r18h.csv."
+
+[verbruggen2007]
+citation = "Verbruggen JPAM, Sternstein W, Blum J, Rommens PM, Stapert JWJL (2007). Compression-locked nailing of the humerus: a mechanical analysis. Acta Orthopaedica 78(1):143–150."
+doi = "10.1080/17453670610013556"
+url = "https://doi.org/10.1080/17453670610013556"
+read = "full"
+verified = "2026-11-18"
+licence = "© Taylor & Francis (numbers only; served openly by actaorthop.org)"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 5. Solitro's valgus rig: what held the humerus and the flexion. Read depth as the reports record it: R18h: full (Methods, Results). Values in reference/measurements/i_multi_elbow_r18h.csv."
+
+[zhao2022]
+citation = "Zhao W, Guo Y, Xu C, Pei G, Basnet S, Pei Y, Su X (2022). Distal humerus morphological analysis of Chinese individuals: a statistical shape modeling approach. Orthopaedic Surgery 14."
+doi = "10.1111/os.13492"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9531077/"
+read = "full"
+verified = "2026-11-18"
+licence = "open access (licence not read)"
+licence_class = "unknown"
+notes = "Registered from the Sources table of R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 2.3 What is measured; 2.4 Reading and recommendation; 6. The brief's items, per tissue. Read depth as the reports record it: R18h: full (radii passages). Values in reference/measurements/i_multi_elbow_r18h.csv."
+
+[vasileiou2026]
+citation = "Vasileiou PK, Samolis A, Kalogirou D, Koutserimpas C, et al. (2026). Three-dimensional distal humerus morphometry using an axis-constrained reference framework: sexual dimorphism and articular scaling. Annals of Anatomy 152882."
+doi = "10.1016/j.aanat.2026.152882"
+url = "https://pubmed.ncbi.nlm.nih.gov/42413631/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 2.3 What is measured; 2.4 Reading and recommendation. Read depth as the reports record it: R18h: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[minata2008]
+citation = "Minata T, Safran MR, McGarry MH, Abe M, Lee TQ (2008). Elbow valgus laxity may result in an overestimation of apparent shoulder external rotation during physical examination. Am J Sports Med 36(5):978–982."
+doi = "10.1177/0363546507313086"
+url = "https://pubmed.ncbi.nlm.nih.gov/18272796/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 5. Solitro's valgus rig: what held the humerus and the flexion. Read depth as the reports record it: R18h: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[gordon2006]
+citation = "Gordon KD, Kedgley AE, Ferreira LM, King GJ, Johnson JA (2006). Effect of simulated muscle activity on distal radioulnar joint loading in vitro. J Orthop Res 24(7):1395–1404."
+doi = "10.1002/jor.20138"
+url = "https://doi.org/10.1002/jor.20138"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered from the Sources table of R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 4. T5: radial-head travel under muscle load. Read depth as the reports record it: R18h: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[pediatric2024]
+citation = "Biomechanical simulation of radial head subluxation in cadaveric pediatric elbows (2024/2025)."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12088284/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Registered from the Sources table of R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 4. T5: radial-head travel under muscle load. Read depth as the reports record it: R18h: full (abstract-level summary and Results). Values in reference/measurements/i_multi_elbow_r18h.csv. Id kept as R18h proposed it; the report asks for it to be renamed to its first author once the record is read."
+
+[galik2007]
+citation = "Galik K, Baratz ME, Butler AL, Dougherty J, Cohen MS, Miller MC (2007). The effect of the annular ligament on kinematics of the radial head. J Hand Surg Am 32(8):1218-1224."
+doi = "10.1016/j.jhsa.2007.06.008"
+url = "https://doi.org/10.1016/j.jhsa.2007.06.008"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed in reports/r16-pb-footprints-annular.md and reused by R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: Summary; 4. T5: radial-head travel under muscle load; 6. The brief's items, per tissue. Read depth as the reports record it: R16: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[baeyens2006]
+citation = "Baeyens JP, Van Glabbeek F, Goossens M, Gielen J, Van Roy P, Clarys JP (2006). In vivo 3D arthrokinematics of the proximal and distal radioulnar joints during active pronation and supination. Clin Biomech 21 Suppl 1:S9-S12."
+doi = "10.1016/j.clinbiomech.2005.09.008"
+url = "https://doi.org/10.1016/j.clinbiomech.2005.09.008"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed in reports/r16-pb-footprints-annular.md and reused by R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 4. T5: radial-head travel under muscle load. Read depth as the reports record it: R16: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[saengsirinavin2022b]
+citation = "Saengsirinavin P, Ratanalekha R, Wechasil J, Jongthanakamol T, Sriratanavudhi C, et al. (2022). Anatomic study of the medial collateral ligament in Thai population: a cadaveric study of 56 elbows. Indian Journal of Orthopaedics 56(8):1417-1423."
+doi = "10.1007/s43465-022-00648-x"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9283635/"
+read = "full"
+verified = "2026-11-18"
+licence = "© Indian Orthopaedics Association (no open licence)"
+licence_class = "closed"
+notes = "Proposed in reports/r16-pb-footprints-annular.md and reused by R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 3.1 Geometry; 6. The brief's items, per tissue. Read depth as the reports record it: R16: full."
+
+[pollock2009]
+citation = "Pollock JW, Brownhill J, Ferreira LM, McDonald CP, Johnson JA, King GJ (2009). Effect of the posterior bundle of the medial collateral ligament on elbow stability. J Hand Surg Am 34(1):116-123."
+doi = "10.1016/j.jhsa.2008.09.016"
+url = "https://doi.org/10.1016/j.jhsa.2008.09.016"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed in reports/r16-pb-footprints-annular.md and reused by R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 3.2 What the bundle can contribute; 6. The brief's items, per tissue. Read depth as the reports record it: R16: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kim2011]
+citation = "Kim HJ, Yi JH, Jung JW, Cho DW, van Riet R, Jeon IH (2011). Influence of forearm rotation on proximal radioulnar joint congruency and translational motion using computed tomography and computer-aided design technologies. J Hand Surg Am 36(5):811-815."
+doi = "10.1016/j.jhsa.2011.01.043"
+url = "https://pubmed.ncbi.nlm.nih.gov/21527137/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed in reports/r17-radial-head-valgus.md and reused by R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 4. T5: radial-head travel under muscle load; 6. The brief's items, per tissue. Read depth as the reports record it: R17: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[omori2016]
+citation = "Omori S, Miyake J, Oka K, Tanaka H, Yoshikawa H, Murase T (2016). In vivo three-dimensional elbow biomechanics during forearm rotation. J Shoulder Elbow Surg 25(1):112-119."
+doi = "10.1016/j.jse.2015.07.002"
+url = "https://pubmed.ncbi.nlm.nih.gov/26422527/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+licence_class = "closed"
+notes = "Proposed in reports/r17-radial-head-valgus.md and reused by R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 4. T5: radial-head travel under muscle load. Read depth as the reports record it: R17: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[eckstein1993]
+citation = "Eckstein F, Löhe F, Schulte E, Müller-Gerbl M, Milz S, Putz R (1993). Physiological incongruity of the humero-ulnar joint: a functional principle of optimized stress distribution acting upon articulating surfaces? Anat Embryol 188:449–455."
+doi = "10.1007/BF00190139"
+url = "https://epub.ub.uni-muenchen.de/7856/"
+read = "full"
+verified = "2026-11-18"
+licence = "© Springer-Verlag 1993; open-access repository copy, no licence stated"
+licence_class = "closed"
+notes = "Proposed in reports/r15-radial-head-dish.md and reused by R18h (consolidated 2026-11-18). Cited in reports/r18h-elbow-followups.md, sections: 3.3 What carries Solitro's slope, then; 3.4 Recommendation. Read depth as the reports record it: R15: full."
+
+[giannicola2015]
+citation = "Giannicola G, Sedati P, Cinotti G, Bullitta G, Polimanti D (2015). The ulnar greater sigmoid notch “coverage angle”: bone and cartilage contribution. Magnetic resonance imaging anatomic study on 78 elbows. J Shoulder Elbow Surg 24(12):1934–1938."
+doi = "10.1016/j.jse.2015.06.006"
+url = "https://doi.org/10.1016/j.jse.2015.06.006"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed (Elsevier); numbers only"
+licence_class = "closed"
+notes = "Joint round 7 adopted its median cartilage overhangs past the bony notch (6° at the olecranon, 9° at the coronoid) as model inputs, because the MULTIS MRI (3 mm slices) could not resolve them. Read at abstract depth only (joint round 6 reported 39 healthy elbows; the title says 78 elbows), so this is a one-source, abstract-level input: obtain the full text (data-requests) or a sub-millimetre cartilage scan to confirm. Register: models/arm/register/elbow.toml."
+
+[haque2024]
+citation = "Haque SMA et al. (2024). Morphometric study of the olecranon fossa of dry adult human humerus. Mymensingh Med J 33(2):356-359."
+url = "https://pubmed.ncbi.nlm.nih.gov/38557510/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Joint round 17 (abstract, read by its helper; PMID 38557510): 100 dry Bangladeshi humeri (43 right, 57 left; sex not stated). Olecranon fossa width 24.24 +/- 2.52 / 24.51 +/- 2.69 mm, vertical diameter 16.86 +/- 2.62 / 17.07 +/- 2.91 mm, maximum depth 13.44 +/- 1.69 / 13.12 +/- 1.73 mm (right / left). A lead, printed beside the model's fossa patch (tools/research/jr17/olecranon_contact.py)."

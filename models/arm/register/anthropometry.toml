@@ -1,0 +1,1705 @@
+# Parameter register: models/anthropometry/segments.toml (body-segment proportions of the arm).
+# Schema: README.md beside this file. The de Leva male values are the ones the model uses
+# (crates/biomech/src/anthropometry.rs, DE_LEVA_1996_MALE, read by crates/arm_builder/src/skeleton.rs);
+# the female values serve the scaling lab and the Clauser values comparison only.
+# Written 2026-11-15 (data round 2, issue I40). No value here is a proposal.
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.group.subjects"
+value = 100
+unit = "count"
+quantity = "Number of men in de Leva's (Zatsiorsky's) group"
+derivation = "direct"
+how = "As printed by deleva1996 (p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature))."
+why = "A description of the measured group, kept so that its proportions can be read against its subjects."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "100 count"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.group.mean_age_years"
+value = 24
+unit = "y"
+quantity = "Mean age of the group"
+derivation = "direct"
+how = "As printed by deleva1996 (p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature))."
+why = "A description of the measured group, kept so that its proportions can be read against its subjects."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "24 y"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.group.mean_stature_m"
+value = 1.741
+unit = "m"
+quantity = "Mean stature of the group, by which segment lengths are made fractions of stature"
+derivation = "direct"
+how = "As printed by deleva1996 (p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature))."
+why = "A description of the measured group, kept so that its proportions can be read against its subjects."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "1.741 m"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.group.mean_body_mass_kg"
+value = 73.0
+unit = "kg"
+quantity = "Mean body mass of the group"
+derivation = "direct"
+how = "As printed by deleva1996 (p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature))."
+why = "A description of the measured group, kept so that its proportions can be read against its subjects."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "73.0 kg"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.mean_length_mm"
+value = 281.7
+unit = "mm"
+quantity = "Mean upper arm length of the group, shoulder joint centre to elbow joint centre"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns M)."
+why = "Divided by the group's stature it gives the segment's share of stature where the arm is scaled to a person; the atlas arm takes its lengths from its own bones."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "281.7 mm"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.mass_percent_of_body_mass"
+value = 2.71
+unit = "% of body mass"
+quantity = "Upper arm mass as a share of body mass"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns M); the model multiplies it by the subject's body mass."
+why = "The adjusted Zatsiorsky data are the largest living sample with joint-centre ends, which is how the atlas arm's segments are bounded; the cadaver values agree within their spread."
+evidence = "several sources"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "2.71 % of body mass"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "2.63 (SD 0.22, range 2.2-3.1) % of body mass"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+note = "Segment ends at bony landmarks, not joint centres; the mass is of the dissected segment."
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "2.8 % of body mass"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: glenohumeral axis to elbow axis; secondary."
+
+[[parameter.candidates]]
+source = "saul2015"
+value = "humerus body 1.99757 kg of a 75 kg model (2.66 %, our arithmetic)"
+subjects = "not applicable (model of a nominal 50th percentile male, 1.77 m, 75 kg)"
+method = "model parameters as published"
+cohort = "saul2015"
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "chambers2011"
+cohort = "chambers2011"
+value = "DXA upper-arm CoM 10.5-14.0 % more proximal than de Leva's prediction in all eight older-adult groups; forearm CoM 1.2-3.6 % more proximal"
+subjects = "83 living, 41 M, 42 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "merrill2019"
+cohort = "merrill2019"
+value = "de Leva's fractions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (upper-arm mass) and 39.7 % (upper-arm k) in 280 working adults"
+subjects = "280 living, 132 M, 148 F, 44.9 y"
+method = "anthropometry; in vivo imaging"
+[[parameter.candidates]]
+source = "smith2018"
+cohort = "smith2018-men"
+value = "upper arm 3.08 (SD 0.42) % BM, CoM 39.8 (2.3) %; forearm 1.68 (0.33) %, 42.8 (1.7) %; hand 0.71 (0.16) %, sexes pooled, surface-scan planes not joint centres"
+subjects = "men: 62 living, 62 M, 0 F, 34 y; women: 33 living, 0 M, 33 F, 32 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "cheng2000"
+cohort = "cheng2000"
+value = "upper arm 4.0 % of body mass (MRI, 8 Chinese men; abstract)"
+subjects = "8 living, 8 M, 0 F, 26 y"
+method = "in vivo imaging"
+note = "abstract only"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_proximal_end_percent_of_length"
+value = 57.72
+unit = "% of segment length"
+quantity = "Distance of the upper arm's centre of mass from its proximal end, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns M)."
+why = "Joint-centre ends match the atlas arm's segments; the other sources use other ends."
+evidence = "several sources"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "57.72 % of length from the shoulder joint centre"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "43.6 % from the proximal end"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: glenohumeral axis to elbow axis; secondary."
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "51.30 % of acromion-radiale length from the acromion (Table 19)"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+note = "Bony-landmark ends; not directly comparable."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "chambers2011"
+cohort = "chambers2011"
+value = "DXA upper-arm CoM 10.5-14.0 % more proximal than de Leva's prediction in all eight older-adult groups; forearm CoM 1.2-3.6 % more proximal"
+subjects = "83 living, 41 M, 42 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "merrill2019"
+cohort = "merrill2019"
+value = "de Leva's fractions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (upper-arm mass) and 39.7 % (upper-arm k) in 280 working adults"
+subjects = "280 living, 132 M, 148 F, 44.9 y"
+method = "anthropometry; in vivo imaging"
+[[parameter.candidates]]
+source = "smith2018"
+cohort = "smith2018-men"
+value = "upper arm 3.08 (SD 0.42) % BM, CoM 39.8 (2.3) %; forearm 1.68 (0.33) %, 42.8 (1.7) %; hand 0.71 (0.16) %, sexes pooled, surface-scan planes not joint centres"
+subjects = "men: 62 living, 62 M, 0 F, 34 y; women: 33 living, 0 M, 33 F, 32 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "durkin2003"
+cohort = "durkin2003"
+value = "see the table"
+subjects = "living"
+method = "in vivo imaging"
+note = "abstract only"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_sagittal_percent_of_length"
+value = 28.5
+unit = "% of segment length"
+quantity = "Radius of gyration of the upper arm about the sagittal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "28.5 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "32.2 % of length (one radius about the centre of mass, axis not split)"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: glenohumeral axis to elbow axis; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_transverse_percent_of_length"
+value = 26.9
+unit = "% of segment length"
+quantity = "Radius of gyration of the upper arm about the transverse axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "26.9 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "32.2 % of length (one radius about the centre of mass, axis not split)"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: glenohumeral axis to elbow axis; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_longitudinal_percent_of_length"
+value = 15.8
+unit = "% of segment length"
+quantity = "Radius of gyration of the upper arm about the longitudinal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "15.8 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.forearm.mean_length_mm"
+value = 268.9
+unit = "mm"
+quantity = "Mean forearm length of the group, elbow joint centre to wrist joint centre"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns M)."
+why = "Divided by the group's stature it gives the segment's share of stature where the arm is scaled to a person; the atlas arm takes its lengths from its own bones."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "268.9 mm"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.forearm.mass_percent_of_body_mass"
+value = 1.62
+unit = "% of body mass"
+quantity = "Forearm mass as a share of body mass"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns M); the model multiplies it by the subject's body mass."
+why = "The adjusted Zatsiorsky data are the largest living sample with joint-centre ends, which is how the atlas arm's segments are bounded; the cadaver values agree within their spread."
+evidence = "several sources"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "1.62 % of body mass"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "1.61 (SD 0.15, range 1.4-1.9) % of body mass"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+note = "Segment ends at bony landmarks, not joint centres; the mass is of the dissected segment."
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "1.6 % of body mass"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: elbow axis to ulnar styloid; secondary."
+
+[[parameter.candidates]]
+source = "saul2015"
+value = "ulna 1.1053 + radius 0.23359 kg of a 75 kg model (1.79 %, our arithmetic)"
+subjects = "not applicable (model of a nominal 50th percentile male, 1.77 m, 75 kg)"
+method = "model parameters as published"
+cohort = "saul2015"
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "merrill2019"
+cohort = "merrill2019"
+value = "de Leva's fractions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (upper-arm mass) and 39.7 % (upper-arm k) in 280 working adults"
+subjects = "280 living, 132 M, 148 F, 44.9 y"
+method = "anthropometry; in vivo imaging"
+[[parameter.candidates]]
+source = "smith2018"
+cohort = "smith2018-men"
+value = "upper arm 3.08 (SD 0.42) % BM, CoM 39.8 (2.3) %; forearm 1.68 (0.33) %, 42.8 (1.7) %; hand 0.71 (0.16) %, sexes pooled, surface-scan planes not joint centres"
+subjects = "men: 62 living, 62 M, 0 F, 34 y; women: 33 living, 0 M, 33 F, 32 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "durkin2003"
+cohort = "durkin2003"
+value = "see the table"
+subjects = "living"
+method = "in vivo imaging"
+note = "abstract only"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.forearm.com_from_proximal_end_percent_of_length"
+value = 45.74
+unit = "% of segment length"
+quantity = "Distance of the forearm's centre of mass from its proximal end, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns M)."
+why = "Joint-centre ends match the atlas arm's segments; the other sources use other ends."
+evidence = "several sources"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "45.74 % of length from the elbow joint centre"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "43.0 % from the proximal end"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: elbow axis to ulnar styloid; secondary."
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "38.96 % of radiale-stylion length from radiale (Table 21)"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+note = "Bony-landmark ends; not directly comparable."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "chambers2011"
+cohort = "chambers2011"
+value = "DXA upper-arm CoM 10.5-14.0 % more proximal than de Leva's prediction in all eight older-adult groups; forearm CoM 1.2-3.6 % more proximal"
+subjects = "83 living, 41 M, 42 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "smith2018"
+cohort = "smith2018-men"
+value = "upper arm 3.08 (SD 0.42) % BM, CoM 39.8 (2.3) %; forearm 1.68 (0.33) %, 42.8 (1.7) %; hand 0.71 (0.16) %, sexes pooled, surface-scan planes not joint centres"
+subjects = "men: 62 living, 62 M, 0 F, 34 y; women: 33 living, 0 M, 33 F, 32 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_sagittal_percent_of_length"
+value = 27.6
+unit = "% of segment length"
+quantity = "Radius of gyration of the forearm about the sagittal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "27.6 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "30.3 % of length (one radius about the centre of mass, axis not split)"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: elbow axis to ulnar styloid; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "chambers2011"
+cohort = "chambers2011"
+value = "DXA upper-arm CoM 10.5-14.0 % more proximal than de Leva's prediction in all eight older-adult groups; forearm CoM 1.2-3.6 % more proximal"
+subjects = "83 living, 41 M, 42 F"
+method = "in vivo imaging"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_transverse_percent_of_length"
+value = 26.5
+unit = "% of segment length"
+quantity = "Radius of gyration of the forearm about the transverse axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "26.5 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "30.3 % of length (one radius about the centre of mass, axis not split)"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: elbow axis to ulnar styloid; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_longitudinal_percent_of_length"
+value = 12.1
+unit = "% of segment length"
+quantity = "Radius of gyration of the forearm about the longitudinal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "12.1 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.hand.mean_length_mm"
+value = 86.2
+unit = "mm"
+quantity = "Mean hand length of the group, wrist joint centre to third metacarpale (knuckle of the middle finger)"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns M)."
+why = "Divided by the group's stature it gives the segment's share of stature where the arm is scaled to a person; the atlas arm takes its lengths from its own bones."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "86.2 mm"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.hand.mass_percent_of_body_mass"
+value = 0.61
+unit = "% of body mass"
+quantity = "Hand mass as a share of body mass"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns M); the model multiplies it by the subject's body mass."
+why = "The adjusted Zatsiorsky data are the largest living sample with joint-centre ends, which is how the atlas arm's segments are bounded; the cadaver values agree within their spread."
+evidence = "several sources"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "0.61 % of body mass"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "0.65 (SD 0.08, range 0.5-0.8) % of body mass"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+note = "Segment ends at bony landmarks, not joint centres; the mass is of the dissected segment."
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "0.6 % of body mass"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: wrist axis to knuckle II of the middle finger; secondary."
+
+[[parameter.candidates]]
+source = "saul2015"
+value = "hand 0.5819 kg of a 75 kg model (0.78 %, our arithmetic)"
+subjects = "not applicable (model of a nominal 50th percentile male, 1.77 m, 75 kg)"
+method = "model parameters as published"
+cohort = "saul2015"
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.hand.com_from_proximal_end_percent_of_length"
+value = 79.0
+unit = "% of segment length"
+quantity = "Distance of the hand's centre of mass from its proximal end, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns M)."
+why = "Joint-centre ends match the atlas arm's segments; the other sources use other ends."
+evidence = "several sources"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "79.0 % of length from the wrist joint centre"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "50.6 % from the proximal end"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: wrist axis to knuckle II of the middle finger; secondary."
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "18.02 % of stylion-metacarpale III length, measured from metacarpale III (Table 22)"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+note = "Bony-landmark ends; not directly comparable."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_sagittal_percent_of_length"
+value = 62.8
+unit = "% of segment length"
+quantity = "Radius of gyration of the hand about the sagittal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "62.8 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "29.7 % of length (one radius about the centre of mass, axis not split)"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: wrist axis to knuckle II of the middle finger; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_transverse_percent_of_length"
+value = 51.3
+unit = "% of segment length"
+quantity = "Radius of gyration of the hand about the transverse axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "51.3 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+
+[[parameter.candidates]]
+source = "duarte_bmc_bsp"
+value = "29.7 % of length (one radius about the centre of mass, axis not split)"
+subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Winter's table"
+method = "cadaver dissection measurement (as tabulated by Winter)"
+cohort = "duarte_bmc_bsp"
+note = "Ends: wrist axis to knuckle II of the middle finger; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_longitudinal_percent_of_length"
+value = 40.1
+unit = "% of segment length"
+quantity = "Radius of gyration of the hand about the longitudinal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns M)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Sets the mass, centre of mass or inertia of this segment of the atlas arm (DE_LEVA_1996_MALE in crates/biomech/src/anthropometry.rs, used by crates/arm_builder/src/skeleton.rs) and so the gravity torque every lifting result works against (spec findings, Strength)."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "40.1 % of length"
+subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-men"
+used = true
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.group.subjects"
+value = 15
+unit = "count"
+quantity = "Number of women in de Leva's (Zatsiorsky's) group"
+derivation = "direct"
+how = "As printed by deleva1996 (p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature; the caption prints the stature as '173.5 m', read here as 1.735 m))."
+why = "A description of the measured group, kept so that its proportions can be read against its subjects."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "15 count"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.group.mean_age_years"
+value = 19
+unit = "y"
+quantity = "Mean age of the group"
+derivation = "direct"
+how = "As printed by deleva1996 (p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature; the caption prints the stature as '173.5 m', read here as 1.735 m))."
+why = "A description of the measured group, kept so that its proportions can be read against its subjects."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "19 y"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.group.mean_stature_m"
+value = 1.735
+unit = "m"
+quantity = "Mean stature of the group, by which segment lengths are made fractions of stature"
+derivation = "direct"
+how = "As printed by deleva1996 (p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature; the caption prints the stature as '173.5 m', read here as 1.735 m))."
+why = "A description of the measured group, kept so that its proportions can be read against its subjects."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "1.735 m"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.group.mean_body_mass_kg"
+value = 61.9
+unit = "kg"
+quantity = "Mean body mass of the group"
+derivation = "direct"
+how = "As printed by deleva1996 (p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature; the caption prints the stature as '173.5 m', read here as 1.735 m))."
+why = "A description of the measured group, kept so that its proportions can be read against its subjects."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "61.9 kg"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.upper-arm.mean_length_mm"
+value = 275.1
+unit = "mm"
+quantity = "Mean upper arm length of the group, shoulder joint centre to elbow joint centre"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns F)."
+why = "Divided by the group's stature it gives the segment's share of stature where the arm is scaled to a person; the atlas arm takes its lengths from its own bones."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "275.1 mm"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.upper-arm.mass_percent_of_body_mass"
+value = 2.55
+unit = "% of body mass"
+quantity = "Upper arm mass as a share of body mass"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns F); the model multiplies it by the subject's body mass."
+why = "The adjusted Zatsiorsky data are the largest living sample with joint-centre ends, which is how the atlas arm's segments are bounded; the cadaver values agree within their spread."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "2.55 % of body mass"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.upper-arm.com_from_proximal_end_percent_of_length"
+value = 57.54
+unit = "% of segment length"
+quantity = "Distance of the upper arm's centre of mass from its proximal end, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns F)."
+why = "Joint-centre ends match the atlas arm's segments; the other sources use other ends."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "57.54 % of length from the shoulder joint centre"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.upper-arm.gyration_radius_sagittal_percent_of_length"
+value = 27.8
+unit = "% of segment length"
+quantity = "Radius of gyration of the upper arm about the sagittal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "27.8 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.upper-arm.gyration_radius_transverse_percent_of_length"
+value = 26.0
+unit = "% of segment length"
+quantity = "Radius of gyration of the upper arm about the transverse axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "26.0 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.upper-arm.gyration_radius_longitudinal_percent_of_length"
+value = 14.8
+unit = "% of segment length"
+quantity = "Radius of gyration of the upper arm about the longitudinal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Upper arm', columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "14.8 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.forearm.mean_length_mm"
+value = 264.3
+unit = "mm"
+quantity = "Mean forearm length of the group, elbow joint centre to wrist joint centre"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns F)."
+why = "Divided by the group's stature it gives the segment's share of stature where the arm is scaled to a person; the atlas arm takes its lengths from its own bones."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "264.3 mm"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.forearm.mass_percent_of_body_mass"
+value = 1.38
+unit = "% of body mass"
+quantity = "Forearm mass as a share of body mass"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns F); the model multiplies it by the subject's body mass."
+why = "The adjusted Zatsiorsky data are the largest living sample with joint-centre ends, which is how the atlas arm's segments are bounded; the cadaver values agree within their spread."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "1.38 % of body mass"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.forearm.com_from_proximal_end_percent_of_length"
+value = 45.59
+unit = "% of segment length"
+quantity = "Distance of the forearm's centre of mass from its proximal end, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns F)."
+why = "Joint-centre ends match the atlas arm's segments; the other sources use other ends."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "45.59 % of length from the elbow joint centre"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.forearm.gyration_radius_sagittal_percent_of_length"
+value = 26.1
+unit = "% of segment length"
+quantity = "Radius of gyration of the forearm about the sagittal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "26.1 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.forearm.gyration_radius_transverse_percent_of_length"
+value = 25.7
+unit = "% of segment length"
+quantity = "Radius of gyration of the forearm about the transverse axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "25.7 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.forearm.gyration_radius_longitudinal_percent_of_length"
+value = 9.4
+unit = "% of segment length"
+quantity = "Radius of gyration of the forearm about the longitudinal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Forearm' (first part of the table), columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "9.4 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.hand.mean_length_mm"
+value = 78.0
+unit = "mm"
+quantity = "Mean hand length of the group, wrist joint centre to third metacarpale (knuckle of the middle finger)"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns F)."
+why = "Divided by the group's stature it gives the segment's share of stature where the arm is scaled to a person; the atlas arm takes its lengths from its own bones."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "78.0 mm"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.hand.mass_percent_of_body_mass"
+value = 0.56
+unit = "% of body mass"
+quantity = "Hand mass as a share of body mass"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns F); the model multiplies it by the subject's body mass."
+why = "The adjusted Zatsiorsky data are the largest living sample with joint-centre ends, which is how the atlas arm's segments are bounded; the cadaver values agree within their spread."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "0.56 % of body mass"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.hand.com_from_proximal_end_percent_of_length"
+value = 74.74
+unit = "% of segment length"
+quantity = "Distance of the hand's centre of mass from its proximal end, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns F)."
+why = "Joint-centre ends match the atlas arm's segments; the other sources use other ends."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "74.74 % of length from the wrist joint centre"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.hand.gyration_radius_sagittal_percent_of_length"
+value = 53.1
+unit = "% of segment length"
+quantity = "Radius of gyration of the hand about the sagittal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "53.1 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.hand.gyration_radius_transverse_percent_of_length"
+value = 45.4
+unit = "% of segment length"
+quantity = "Radius of gyration of the hand about the transverse axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "45.4 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:de-leva-1996.female.hand.gyration_radius_longitudinal_percent_of_length"
+value = 33.5
+unit = "% of segment length"
+quantity = "Radius of gyration of the hand about the longitudinal axis through its centre of mass, as a share of its length"
+derivation = "direct"
+how = "As printed (Table 4, p. 1228, row 'Hand' (first part of the table), columns F)."
+why = "The only registered source that gives the radius about each of three axes."
+evidence = "one source"
+sensitivity = "Used only by the proportional-scaling lab (crates/biomech_labs/src/labs/skeleton/scaling.rs); the atlas arm does not use it."
+
+[[parameter.candidates]]
+source = "deleva1996"
+value = "33.5 % of length"
+subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
+method = "anthropometry"
+cohort = "deleva1996-women"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.group.subjects"
+value = 13
+unit = "count"
+quantity = "Number of male cadavers dissected by Clauser et al."
+derivation = "direct"
+how = "As printed (Abstract; Table 8, p. 37)."
+why = "A description of the measured group; the Clauser values are used only for comparison and for the spread between individuals."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "13 count"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.group.age_years_mean"
+value = 49.31
+unit = "y"
+quantity = "Mean age of the cadavers"
+derivation = "direct"
+how = "As printed (Abstract; Table 8, p. 37)."
+why = "A description of the measured group; the Clauser values are used only for comparison and for the spread between individuals."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "49.31 y"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.group.age_years_min"
+value = 28.0
+unit = "y"
+quantity = "Youngest cadaver"
+derivation = "direct"
+how = "As printed (Abstract; Table 8, p. 37)."
+why = "A description of the measured group; the Clauser values are used only for comparison and for the spread between individuals."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "28.0 y"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.group.age_years_max"
+value = 74.0
+unit = "y"
+quantity = "Oldest cadaver"
+derivation = "direct"
+how = "As printed (Abstract; Table 8, p. 37)."
+why = "A description of the measured group; the Clauser values are used only for comparison and for the spread between individuals."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "74.0 y"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.group.body_mass_kg_mean"
+value = 66.52
+unit = "kg"
+quantity = "Mean body mass"
+derivation = "direct"
+how = "As printed (Abstract; Table 8, p. 37)."
+why = "A description of the measured group; the Clauser values are used only for comparison and for the spread between individuals."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "66.52 kg"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.group.body_mass_kg_sd"
+value = 8.7
+unit = "kg"
+quantity = "SD of body mass"
+derivation = "direct"
+how = "As printed (Abstract; Table 8, p. 37)."
+why = "A description of the measured group; the Clauser values are used only for comparison and for the spread between individuals."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "8.7 kg"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.group.stature_cm_mean"
+value = 172.72
+unit = "cm"
+quantity = "Mean stature"
+derivation = "direct"
+how = "As printed (Abstract; Table 8, p. 37)."
+why = "A description of the measured group; the Clauser values are used only for comparison and for the spread between individuals."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "172.72 cm"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.group.stature_cm_sd"
+value = 5.94
+unit = "cm"
+quantity = "SD of stature"
+derivation = "direct"
+how = "As printed (Abstract; Table 8, p. 37)."
+why = "A description of the measured group; the Clauser values are used only for comparison and for the spread between individuals."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "5.94 cm"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.upper-arm.mass_percent_of_body_mass_mean"
+value = 2.63
+unit = "% of body mass"
+quantity = "Upper arm mass as a share of body mass, mean over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 19, p. 52, variable 166 'Upper arm weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "2.63 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.upper-arm.mass_percent_of_body_mass_sd"
+value = 0.22
+unit = "% of body mass"
+quantity = "Upper arm mass as a share of body mass, sd over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 19, p. 52, variable 166 'Upper arm weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "0.22 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.upper-arm.mass_percent_of_body_mass_min"
+value = 2.2
+unit = "% of body mass"
+quantity = "Upper arm mass as a share of body mass, min over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 19, p. 52, variable 166 'Upper arm weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "2.2 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.upper-arm.mass_percent_of_body_mass_max"
+value = 3.1
+unit = "% of body mass"
+quantity = "Upper arm mass as a share of body mass, max over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 19, p. 52, variable 166 'Upper arm weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "3.1 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.forearm.mass_percent_of_body_mass_mean"
+value = 1.61
+unit = "% of body mass"
+quantity = "Forearm mass as a share of body mass, mean over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 21, p. 54, variable 168 'Forearm weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "1.61 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.forearm.mass_percent_of_body_mass_sd"
+value = 0.15
+unit = "% of body mass"
+quantity = "Forearm mass as a share of body mass, sd over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 21, p. 54, variable 168 'Forearm weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "0.15 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.forearm.mass_percent_of_body_mass_min"
+value = 1.4
+unit = "% of body mass"
+quantity = "Forearm mass as a share of body mass, min over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 21, p. 54, variable 168 'Forearm weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "1.4 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.forearm.mass_percent_of_body_mass_max"
+value = 1.9
+unit = "% of body mass"
+quantity = "Forearm mass as a share of body mass, max over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 21, p. 54, variable 168 'Forearm weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "1.9 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.hand.mass_percent_of_body_mass_mean"
+value = 0.65
+unit = "% of body mass"
+quantity = "Hand mass as a share of body mass, mean over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 22, p. 55, variable 169 'Hand weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "0.65 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.hand.mass_percent_of_body_mass_sd"
+value = 0.08
+unit = "% of body mass"
+quantity = "Hand mass as a share of body mass, sd over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 22, p. 55, variable 169 'Hand weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "0.08 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.hand.mass_percent_of_body_mass_min"
+value = 0.5
+unit = "% of body mass"
+quantity = "Hand mass as a share of body mass, min over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 22, p. 55, variable 169 'Hand weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "0.5 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[parameter]]
+key = "anthropometry/segments.toml:clauser-1969.hand.mass_percent_of_body_mass_max"
+value = 0.8
+unit = "% of body mass"
+quantity = "Hand mass as a share of body mass, max over the 13 cadavers"
+derivation = "direct"
+how = "As printed (Table 22, p. 55, variable 169 'Hand weight / body wt')."
+why = "Comparison and spread only; the model uses de Leva's value."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "clauser1969"
+value = "0.8 %"
+subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
+method = "cadaver dissection measurement (segments weighed)"
+cohort = "clauser1969"
+used = true
+
+[[finding]]
+id = "upper-arm-centre-of-mass"
+parameters = ["anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_proximal_end_percent_of_length"]
+kind = "conflict"
+text = "The atlas arm puts the upper arm's centre of mass 57.72 % of the way from the shoulder joint centre to the elbow joint centre (de Leva's adjustment of Zatsiorsky's 100 living men, gamma-ray scanning). Dempster's cadavers as tabulated by Winter put it at 43.6 % from the glenohumeral axis, and Clauser's 13 embalmed cadavers at 51.3 % (SD 2.7) of acromion-radiale length from the acromion. The forearm's values are closer (45.74 against 43.0 and 38.96 %). The three use different segment ends, so part of the 14-point spread is definition, but the spread is about five times Clauser's SD and no registered source measures the upper arm's centre of mass between joint centres a second time. The shoulder's gravity torque from the upper arm is proportional to it."
+[finding.proposal]
+status = "applied, 2026-11-16: 57.72 to 50.1 % in the arm model (spec.toml:segments.upper_arm_com_fraction, as upper-arm-centre-of-mass-dxa); this table keeps de Leva's published value"
+value = "About 50 % of the shoulder-to-elbow joint-centre length (as upper-arm-centre-of-mass-dxa)."
+basis = "De Leva's 57.72 % reduced by the within-subject DXA difference of chambers2011's men (13.25 %, n-weighted over four groups; our arithmetic); every other method read (Dempster 43.6, Clauser 51.3, ae1992 52.9 and okada1996 54.9 % of acromion-to-elbow) lies on the same side of de Leva, though with other segment ends."
+population = "41 living men of 65-86 y (chambers2011, DXA); young men (ae1992) in direction only."
+changes = "As upper-arm-centre-of-mass-dxa."
+
+[[finding]]
+id = "forearm-centre-of-mass"
+kind = "evidence argues for another value"
+parameters = ["anthropometry/segments.toml:de-leva-1996.male.forearm.com_from_proximal_end_percent_of_length"]
+text = "De Leva puts the forearm's centre of mass 45.74 % of the elbow-to-wrist joint-centre length from the elbow. Living series with the same joint-centre ends put it nearer the elbow: 41.5 % (SD 2.0) in 215 young Japanese men by the geometric method (ae1992), 42.7 % in 90 men of 75 y (okada1996), and 44.1-44.7 % by DXA in 41 men of 65-86 y (chambers2010, frontal plane); a surface-scan series with plane ends gives 42.8 % (smith2018, 95 adults). ae1992's young men lie about two of its SDs below de Leva. The long-axis radius of gyration agrees (ae1992 11.5 %, SD 1.2, against 12.1 %)."
+[finding.proposal]
+status = "applied, 2026-11-16: 45.74 to 42.9 % in the arm model (spec.toml:segments.forearm_com_fraction); this table keeps de Leva's published value"
+value = "42.9 % of the elbow-to-wrist joint-centre length for the composite man."
+basis = "Pooled, n-weighted, over the young men with joint-centre ends: ae1992 41.5 % (n 215) and de Leva 45.74 % (n 100): (41.5*215 + 45.74*100)/315 = 42.85 % (our arithmetic). The older series (okada1996, chambers2010) are kept for personalisation; with them the mean is 43.0 %."
+population = "315 living young men: 215 Japanese university athletes of 19.9 y (geometric method from photographs) and de Leva's 100 men of 24 y (gamma-ray scanning)."
+changes = "The forearm's gravity torque at the elbow falls by about 6 % and its inertia about the elbow by a little more: the elbow's holding activations in the lift and hold tests (atlas_lift.rs, atlas_shoulder.rs whole-arm hold), anthropometry.rs in crates/biomech if it pins de Leva's value."
+
+[[finding]]
+id = "upper-arm-centre-of-mass-dxa"
+kind = "evidence argues for another value"
+parameters = ["anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_proximal_end_percent_of_length"]
+text = "Measured by DXA in 83 adults of 65-86 y, the upper arm's centre of mass lies 10.5-14.0 % (relative) nearer the shoulder than de Leva's coefficients predict for the same people, in all eight sex, age and obesity groups (chambers2011; men 12.9-14.0 %, n 41); chambers2010 gives about 50 % of the acromion-to-elbow length in its men. The geometric method gives 52.9 % of acromion-to-elbow length in 215 young men (ae1992) and 54.9 % in 90 older men (okada1996). Together with Dempster (43.6 %) and Clauser (51.3 %) every method read places the upper arm's centre of mass proximal to de Leva's 57.72 %, though the segment ends differ between methods."
+[finding.proposal]
+status = "applied, 2026-11-16: 57.72 to 50.1 % in the arm model (spec.toml:segments.upper_arm_com_fraction); this table keeps de Leva's published value"
+value = "About 50 % of the shoulder-to-elbow length (de Leva's 57.72 % less chambers2011's 13.25 % relative difference in men)."
+basis = "Constructed from the one within-subject comparison with de Leva: the n-weighted mean of chambers2011's four male groups, (13.99*7 + 12.89*10 + 13.07*14 + 13.33*10)/41 = 13.25 %, gives 57.72 x (1 - 0.1325) = 50.1 % (our arithmetic). This supersedes the part-B proposal for upper-arm-centre-of-mass."
+population = "41 living men of 65-86 y, DXA (chambers2011); supported in direction by young men (ae1992, 215, geometric method)."
+changes = "The upper arm's gravity torque at the shoulder falls by about 13 %: shoulder holding activations in the whole-arm tests (atlas_shoulder.rs) and shoulder_strength demand; anthropometry tests that pin de Leva's coefficients."

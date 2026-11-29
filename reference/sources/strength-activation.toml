@@ -1,0 +1,262 @@
+# Sources for strength tests, co-activation, curl capacity, twitches and flexor moment arms, from research rounds R19c, R19d and R20a, the muscle round (twitch and curl) and line-model round 2 (wrist),
+# registered in the records round of 2026-11-19. Format: see reference/sources/README.md.
+# Read depth is as the reports record it: a part of a text, a search snippet or a congress abstract's
+# summary is entered as abstract unless the whole short text was read; values read only through
+# another paper as not read. A source read by a round's research helper (a subagent) says so.
+# Citations, DOIs and titles were checked against Crossref, Europe PMC or DataCite on 2026-11-19.
+
+[buchanan1993]
+citation = "Buchanan TS, Moniz MJ, Dewald JPA, Rymer WZ (1993). Estimation of muscle forces about the wrist joint during isometric tasks using an EMG coefficient method. Journal of Biomechanics 26(4-5):547-560."
+doi = "10.1016/0021-9290(93)90016-8"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19c-strength-test-activation.md, reports/line-model-round2-wrist.md. Read depth as the reports record it: R19c: abstract (via an index); line-model round 2 (wrist): abstract, a lead. Details checked against Crossref on 2026-11-19."
+
+[rezende2023]
+citation = "Rezende MAG, Akinnola OO, Kedgley AE (2023). Uniformity of performance during the collection of maximum voluntary contraction tasks for the muscles of the forearm."
+doi = "10.1101/2023.03.29.534788"
+url = "https://doi.org/10.1101/2023.03.29.534788"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY-ND 4.0 (bioRxiv preprint)"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19c-strength-test-activation.md. Read depth as the reports record it: R19c: text and Figures 2-3 (values read off box plots). Details checked against Crossref on 2026-11-19."
+
+[bazzucchi2006]
+citation = "Bazzucchi I, Sbriccoli P, Marzattinocci G, Felici F (2006). Coactivation of the elbow antagonist muscles is not affected by the speed of movement in isokinetic exercise. Muscle & Nerve 33(2):191-199."
+doi = "10.1002/mus.20462"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19c-strength-test-activation.md. Read depth as the reports record it: R19c: abstract. Details checked against Crossref on 2026-11-19."
+
+[cadigan2017]
+citation = "Cadigan EWJ, Collins BW, Philpott DTG, Kippenhuck G, Brenton M, Button DC (2017). Maximal Voluntary Activation of the Elbow Flexors Is under Predicted by Transcranial Magnetic Stimulation Compared to Motor Point Stimulation Prior to and Following Muscle Fatigue. Frontiers in Physiology 8:707."
+doi = "10.3389/fphys.2017.00707"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5611415/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19c-strength-test-activation.md. Read depth as the reports record it: R19c: full (EMG results paragraph). Details checked against Crossref on 2026-11-19."
+
+[kohn2018]
+citation = "Kohn S, Smart RR, Jakobi JM (2018). Voluntary activation and twitch potentiation of the elbow flexors across supinated, neutral, and pronated forearm orientations. Physiological Reports 6(1):e13560."
+doi = "10.14814/phy2.13560"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5789656/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19c-strength-test-activation.md, reports/r19d-curl-capacity-twitch.md, reports/muscle-round-twitch-curl.md. Read depth as the reports record it: R19c and R19d: full; muscle round (twitch and curl): as R19d. Details checked against Crossref on 2026-11-19. Cited in crates/biomech/src/muscle/activation.rs, crates/biomech_arm/tests/muscle_dynamics.rs."
+
+[finsen2005]
+citation = "Finsen L, Søgaard K, Graven‐Nielsen T, Christensen H (2005). Activity patterns of wrist extensor muscles during wrist extensions and deviations. Muscle & Nerve 31(2):242-251."
+doi = "10.1002/mus.20237"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19c-strength-test-activation.md. Read depth as the reports record it: R19c: abstract (low forces only; not used). Details checked against Crossref on 2026-11-19."
+
+[forman2019]
+citation = "Forman DA, Forman GN, Robathan J, Holmes MWR (2019). The influence of simultaneous handgrip and wrist force on forearm muscle activity. Journal of Electromyography and Kinesiology 45:53-60."
+doi = "10.1016/j.jelekin.2019.02.004"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19c-strength-test-activation.md. Read depth as the reports record it: R19c: abstract (0-40 % efforts only; not used). Details checked against Crossref on 2026-11-19."
+
+[todd2003]
+citation = "Todd G, Taylor JL, Gandevia SC (2003). Measurement of voluntary activation of fresh and fatigued human muscles using transcranial magnetic stimulation. The Journal of Physiology 551(2):661-671."
+doi = "10.1113/jphysiol.2003.044099"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2343213/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "publisher's free PMC copy; licence not checked"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md, reports/muscle-round-twitch-curl.md. Read depth as the reports record it: R19d: the methods (stimulation, posture) read in the full text; Table 1 seen only in a garbled copy and not used; entered as abstract because only part was read. Muscle round (twitch and curl): as R19d. Details checked against Crossref on 2026-11-19. Cited in crates/biomech_arm/tests/muscle_dynamics.rs."
+
+[nuzzo2023]
+citation = "Nuzzo JL, Pinto MD, Nosaka K (2023). Muscle strength and activity in men and women performing maximal effort biceps curl exercise on a new machine that automates eccentric overload and drop setting. European Journal of Applied Physiology 123(6):1381-1396."
+doi = "10.1007/s00421-023-05157-9"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10191922/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md. Read depth as the reports record it: R19d: full (methods, Table 1). Details checked against Crossref on 2026-11-19."
+
+[parpa2025]
+citation = "Parpa K, Vasiliou A, Michaelides M, Govindasamy K, Chernov A, Intziegianni K (2025). An Exploratory Study of Biceps Brachii Electromyographic Activity During Traditional Dumbbell Versus Bayesian Cable Curls. Muscles 4(4):45."
+doi = "10.3390/muscles4040045"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12550948/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md. Read depth as the reports record it: R19d: full (methods, Table 1). Details checked against Crossref on 2026-11-19."
+
+[massini2022]
+citation = "Massini DA, Macedo AG, Almeida TAF, Espada MC, Santos FJ, Castro EA, Ferreira DCP, Neiva CM, Pessôa Filho DM (2022). Single- and Multi-Joint Maximum Weight Lifting Relationship to Free-Fat Mass in Different Exercises for Upper- and Lower-Limbs in Well-Trained Male Young Adults. International Journal of Environmental Research and Public Health 19(7):4020."
+doi = "10.3390/ijerph19074020"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8997733/"
+read = "full"
+verified = "2026-11-19"
+licence = "CC BY"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md. Read depth as the reports record it: R19d: full (Table 2, participants). Details checked against Crossref on 2026-11-19."
+
+[sato2022]
+citation = "Sato S, Yoshida R, Murakoshi F, Sasaki Y, Yahata K, Nosaka K, Nakamura M (2022). Effect of daily 3‐s maximum voluntary isometric, concentric, or eccentric contraction on elbow flexor strength. Scandinavian Journal of Medicine & Science in Sports 32(5):833-843."
+doi = "10.1111/sms.14138"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md. Read depth as the reports record it: R19d: abstract (a lead: torque at 20, 55 and 90 degrees). Details checked against Crossref on 2026-11-19."
+
+[philippou2004]
+citation = "Philippou A, Bogdanis GC, Nevill AM, Maridaki M (2004). Changes in the angle-force curve of human elbow flexors following eccentric and isometric exercise. European Journal of Applied Physiology 93(1-2):237-244."
+doi = "10.1007/s00421-004-1209-z"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md. Read depth as the reports record it: R19d: abstract (a lead). Details checked against Crossref on 2026-11-19."
+
+[hasan1985]
+citation = "Hasan Z, Enoka RM (1985). Isometric torque-angle relationship and movement-related activity of human elbow flexors: implications for the equilibrium-point hypothesis. Exp Brain Res 59(3):441-450."
+url = "https://pubmed.ncbi.nlm.nih.gov/4029320/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md. Read depth as the reports record it: R19d: abstract (a lead). Details checked against Europe PMC on 2026-11-19. No DOI found in Europe PMC or a Crossref search; PubMed record linked."
+
+[hubal2005]
+citation = "Hubal MJ, Gordish-Dressman H, Thompson PD, Price TB, Hoffman EP, Angelopoulos TJ, Gordon PM, Moyna NM, Pescatello LS, Visich PS, Zoeller RF, Seip RL, Clarkson PM (2005). Variability in muscle size and strength gain after unilateral resistance training. Med Sci Sports Exerc 37(6):964-972."
+url = "https://pubmed.ncbi.nlm.nih.gov/15947721/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md. Read depth as the reports record it: R19d: abstract (a lead: untrained 1RM baselines). Details checked against Europe PMC on 2026-11-19. No DOI found in Europe PMC or a Crossref search; PubMed record linked."
+
+[kuxhaus2009]
+citation = "Kuxhaus L, Schimoler PJ, Vipperman JS, Miller MC (2009). Validation of a Feedback-Controlled Elbow Simulator Design: Elbow Muscle Moment Arm Measurement. Journal of Medical Devices 3(3):031002."
+doi = "10.1115/1.3191725"
+url = "https://d-scholarship.pitt.edu/35339/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "repository: 'Copyright not evaluated'"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r20a-flexor-moment-arms-extension.md. Read depth as the reports record it: R20a: abstract (repository record); the PDF was blocked to automated download. Details checked against Crossref on 2026-11-19. Crossref lists the authors as Kuxhaus, Schimoler, Vipperman, Miller; R20a printed Schimoler first. R20a's copy: the Pitt repository record d-scholarship.pitt.edu/35339."
+
+[mechtenberg2022]
+citation = "Mechtenberg M, Grimmelsmann N, Meyer HG, Schneider A (2022). Manual and semi-automatic determination of elbow angle-independent parameters for a model of the biceps brachii distal tendon based on ultrasonic imaging. PLOS ONE 17(10):e0275128."
+doi = "10.1371/journal.pone.0275128"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9536606/"
+read = "abstract"
+verified = "2026-11-19"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r20a-flexor-moment-arms-extension.md. Read depth as the reports record it: R20a: the first 100,000 characters of the full text read (the lever is modelled, not measured); entered as abstract because only part was read. Details checked against Crossref on 2026-11-19."
+
+[pigeon1996]
+citation = "Pigeon P, Yahia L, Feldman AG (1996). Moment arms and lengths of human upper limb muscles as functions of joint angles. Journal of Biomechanics 29(10):1365-1370."
+doi = "10.1016/0021-9290(96)00031-0"
+read = "not read"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r20a-flexor-moment-arms-extension.md. Read depth as the reports record it: R20a: not read (a lead). Details checked against Crossref on 2026-11-19."
+
+[vanzuylen1988]
+citation = "van Zuylen EJ, van Velzen A, van der Gon JJD (1988). A biomechanical model for flexion torques of human arm muscles as a function of elbow angle. Journal of Biomechanics 21(3):183-190."
+doi = "10.1016/0021-9290(88)90168-6"
+read = "not read"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r20a-flexor-moment-arms-extension.md. Read depth as the reports record it: R20a: not read (a lead; compiled in murray1995 Table 4); DOI completed from Crossref here. Details checked against Crossref on 2026-11-19. R20a printed no DOI; it was taken from a Crossref search."
+
+[liu2014]
+citation = "Liu A, Liu B, Lu L, Chen G, Yu D, Zhu L, Guo R, Dang R, Jiang H (2014). Architectural properties of the neuromuscular compartments in selected forearm skeletal muscles. Journal of Anatomy 225(1):12-18."
+doi = "10.1111/joa.12193"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4089342/"
+read = "full"
+verified = "2026-11-19"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): full (Table 1), read by the round's research helper and not re-read; a 2015 erratum exists, not checked. Details checked against Crossref on 2026-11-19. A 2015 erratum exists and was not checked. R26a (2026-11-28): Table 1 re-read through page summaries of the PMC text (all ten compartments; FCU and ECU agree with the earlier reading), in reference/measurements/b_liu2014_table1_forearm_compartment_architecture.csv. The 2015 erratum (doi 10.1111/joa.12310, PMC4450949) records the change from 2.2 to 2.7 um normalisation: Table 1 is at 2.7 um, the abstract's numbers at 2.2. Fixation: formalin perfusion through the brachial artery for 4 weeks (page summary; the line-model round 2 reading says formalin-fixed). R26a pools FCR, FCU, ECRB and ECU at n 10."
+
+[friden2004]
+citation = "Fridén J, Lovering RM, Lieber RL (2004). Fiber length variability within the flexor carpi ulnaris and flexor carpi radialis muscles: implications for surgical tendon transfer. The Journal of Hand Surgery 29(5):909-914."
+doi = "10.1016/j.jhsa.2004.04.028"
+url = "http://web.archive.org/web/2015id_/http://muscle.ucsd.edu/More_HTML/papers/2004/pdf/jhs9-04.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "not stated (copyright 2004 American Society for Surgery of the Hand; copy posted by the author's laboratory, read through the Internet Archive)"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): abstract (a lead: FCU normalised fibre length 63.1 (4.0) mm, n 10). Details checked against Crossref on 2026-11-19. R30a (2026-11-28), full text: 10 fresh cadaveric specimens (sex and age not stated); wrist and elbow moment arms by tendon excursion over a 1-2 rad arc, forearm rotation not stated; muscles fixed flattened in 10 % formalin for 72 h in a position corresponding to the supinated forearm and extended elbow; about 9 fibre bundles from each of six regions; sarcomere length by laser diffraction; lengths normalised to 2.7 um. Mean fibre length over regions FCR 62.6 +/- 2.1 mm, FCU 63.1 +/- 4.0 mm (mean +/- SEM, n 10); proximal FCU fibres longer and distal shorter than FCR's; the authors suggest earlier series sampled the distal FCU. Table 1 (mean +/- SEM): muscle length FCR 158.5 +/- 10.0, FCU 236.5 +/- 5.4 mm; mass 20.2 +/- 2.5 and 25.9 +/- 2.4 g; wrist moment arm 12.4 +/- 0.6 and 10.6 +/- 0.6 mm; elbow moment arm 3.0 +/- 0.4 and 0.0 +/- 0.0 mm. Pennation measured but not tabulated. Could not split FCU into two heads. Pooled in reports/r30a-wrist-ulnar.md (tools/research/r30a/r30a_wrist_ulnar.py)."
+
+[smeulders2010]
+citation = "Smeulders MJC, van den Berg S, Oudeman J, Nederveen AJ, Kreulen M, Maas M (2010). Reliability of in vivo determination of forearm muscle volume using 3.0 T magnetic resonance imaging. Journal of Magnetic Resonance Imaging 31(5):1252-1255."
+doi = "10.1002/jmri.22153"
+read = "abstract"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): abstract (FCU 31.0 (11.5), ECU 16.4 (7.7) mL). Details checked against Crossref on 2026-11-19."
+
+[greybe2013]
+citation = "Greybe D, Boland M, Mithraratne K (2013). Congress abstract, upper-limb session (cb-upper-limb.03). XXIV Congress of the International Society of Biomechanics, Natal."
+url = "https://media.isbweb.org/images/conferences/isb-congresses/2013/oral/cb-upper-limb.03.pdf"
+read = "full"
+verified = "2026-11-19"
+licence = "conference abstract; no licence stated"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): full (the congress abstract), read by the round's research helper."
+
+[adkins2017]
+citation = "Adkins AN, Franks PW, Murray WM (2017). Demonstration of extended field-of-view ultrasound’s potential to increase the pool of muscles for which in vivo fascicle length is measurable. Journal of Biomechanics 63:179-185."
+doi = "10.1016/j.jbiomech.2017.08.012"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5648603/"
+read = "full"
+verified = "2026-11-19"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): full (ECU fascicle length in vivo), read by the round's research helper. Details checked against Crossref on 2026-11-19."
+
+[eng2007]
+citation = "Eng CM, Abrams GD, Smallwood LR, Lieber RL, Ward SR (2007). Muscle geometry affects accuracy of forearm volume determination by magnetic resonance imaging (MRI). Journal of Biomechanics 40(14):3261-3266."
+doi = "10.1016/j.jbiomech.2007.04.005"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2083633/"
+read = "full"
+verified = "2026-11-19"
+licence = "NIH author manuscript"
+licence_class = "unknown"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): full (MRI against dissection for FCU; no volumes). Details checked against Crossref on 2026-11-19. Line-model round 2 (wrist) printed no DOI; it was taken from Europe PMC for PMC2083633."
+
+[brand1993]
+citation = "Brand PW, Hollister AM (1993). Clinical Mechanics of the Hand, 2nd ed. St Louis: Mosby."
+url = "https://openlibrary.org/works/OL1825538W"
+read = "not read"
+verified = "2026-11-19"
+licence = "book; copyright"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/line-model-round2-wrist.md. Read depth as the reports record it: line-model round 2 (wrist): not read; its values read off gonzalez1997 Fig. 3 and garland2018 Fig. 2."
+
+[tsunoda1993]
+citation = "Tsunoda N, O'Hagan F, Sale DG, MacDougall JD (1993). Elbow flexion strength curves in untrained men and women and male bodybuilders. European Journal of Applied Physiology and Occupational Physiology 66(3):235-239."
+doi = "10.1007/bf00235099"
+read = "not read"
+verified = "2026-11-19"
+licence = "closed"
+licence_class = "closed"
+notes = "Registered on 2026-11-19 (records round after R19-R20) from the Sources table of reports/r19d-curl-capacity-twitch.md. Read depth as the reports record it: R19d: named as a lead in section 2 (a second torque-angle study of men's elbow flexion), not read; R19d's Access needed asks for it. DOI from a Crossref search. Details checked against Crossref on 2026-11-19."

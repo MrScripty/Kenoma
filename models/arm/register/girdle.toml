@@ -1,0 +1,676 @@
+# Parameter register: the shoulder girdle of spec.toml ([girdle]), shoulder
+# round 1 (2026-11-18; docs/plans/accurate-arm-baseline/reports/shoulder-round1-girdle.md).
+# Schema: README.md. Kept apart from arm.toml so the girdle's entries stay
+# together; the keys are spec.toml's.
+
+[[parameter]]
+key = "spec.toml:girdle.rest.scapula_protraction.*"
+value = "28.7 (SD 7.0)"
+unit = "deg"
+quantity = "Scapular protraction (ISB internal rotation) against the thorax with the arm at the side: the composite target of the resting-posture fit, and its spread"
+derivation = "pooled"
+how = "Shoulder round 2: every study's scapula in the ISB frame on the acromial angle, as the model's: matsumura2020 (upright CT, n 100, 30 SD 6; not yet registered) and kolz2021data re-expressed in that frame (22.3, SD 10.7, n 20; tools/research/shoulder2/kolz_static_isb.py), weighted by number. ludewig2009 (AC-joint frame, 41.1) is left out; its frame reads about 15 deg more (kolz2020). Adopted 22.9 (-0.83 SD). Round 1: 39.1 (SD 9.9) from ludewig2009 and kolz2021data in their own frames."
+why = "The two bone-level studies of the arm at the side; owner's approval of 2026-11-18 to re-pose the girdle to measured rest angles."
+evidence = "several sources"
+sensitivity = "Applied as it is, the scapula stands 39-46 mm off the atlas ribs (shoulder round 1, section 1)."
+
+[[parameter.candidates]]
+source = "ludewig2009"
+value = "41.1 deg (SE 2)"
+subjects = "12 living (7 M 5 F), 29 y"
+method = "bone pins and electromagnetic sensors, standing, Table I"
+cohort = "shoulder-round1-ludewig2009"
+used = true
+
+[[parameter.candidates]]
+source = "kolz2021data"
+value = "37.9 deg (SD 11.3)"
+subjects = "20 living (10 M 10 F), 26 and 58 y"
+method = "biplane fluoroscopy, static arm-at-side trial, lab frame as thorax (r14m)"
+cohort = "shoulder-round1-kolz2021data"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.rest.scapula_upward_rotation.*"
+value = "9.9 (SD 5.4)"
+unit = "deg"
+quantity = "Scapular upward rotation with the arm at the side: composite target and spread"
+derivation = "pooled"
+how = "Shoulder round 2: matsumura2020 standing 10 (SD 5, n 100) and kolz2021data in the AA frame 9.2 (SD 7.1, n 20), weighted by number; adopted 9.4. Round 1: -1.9 (SD 7.9) from the studies' own frames."
+why = "As for protraction; the two disagree by 11.7 degrees, more than either spread."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "ludewig2009"
+value = "5.4 deg (SE 1)"
+subjects = "12 living, 29 y"
+method = "bone pins, Table I"
+cohort = "shoulder-round1-ludewig2009"
+used = true
+
+[[parameter.candidates]]
+source = "kolz2021data"
+value = "-6.3 deg (SD 9.5)"
+subjects = "20 living, 26 and 58 y"
+method = "biplane fluoroscopy, static trial (r14m)"
+cohort = "shoulder-round1-kolz2021data"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.rest.scapula_posterior_tilt.*"
+value = "-11.6 (SD 7.2)"
+unit = "deg"
+quantity = "Scapular posterior tilt (negative anterior) with the arm at the side: composite target and spread"
+derivation = "pooled"
+how = "Weighted mean of ludewig2009's -13.5 (n 12) and kolz2021data's -10.4 (n 20); pooled SD. Adopted -13.2 (-0.22 SD); the atlas has -14.4."
+why = "As for protraction."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "ludewig2009"
+value = "anterior tilt 13.5 deg (SE 2)"
+subjects = "12 living, 29 y"
+method = "bone pins, Table I"
+cohort = "shoulder-round1-ludewig2009"
+used = true
+
+[[parameter.candidates]]
+source = "kolz2021data"
+value = "-10.4 deg (SD 7.4)"
+subjects = "20 living, 26 and 58 y"
+method = "biplane fluoroscopy, static trial (r14m)"
+cohort = "shoulder-round1-kolz2021data"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.rest.clavicle_*"
+value = "retraction 19.2 (SD 6.6), elevation 5.9 (SD 3.3)"
+unit = "deg"
+quantity = "Clavicle retraction and elevation against the thorax with the arm at the side: composite targets and spreads"
+derivation = "direct"
+how = "ludewig2009 Table I (n 11), SD as SE times root 11. Adopted retraction 11.6 (-1.15 SD), elevation 5.7 (-0.06 SD)."
+why = "The only bone-level measurement of the clavicle at rest read."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "ludewig2009"
+value = "retraction 19.2 (SE 2), elevation 5.9 (SE 1)"
+subjects = "11 living (one excluded for a rotated sensor)"
+method = "bone pins, Table I"
+cohort = "shoulder-round1-ludewig2009"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.rhythm.*"
+value = "upward rotation 0.32, protraction 0.02, posterior tilt 0.20, clavicle retraction 0.15, elevation 0.07, posterior axial rotation 0.25"
+unit = "deg/deg"
+quantity = "The shoulder rhythm: change of each girdle angle per degree of humerothoracic elevation"
+derivation = "pooled"
+how = "r14m section 3.3's composite (judgement) from kolz2021 (0.30), ludewig2009 (0.29-0.32 and the changes over the range), holzbaur2005's file (0.32), robertlachaine2013 (proposed id) and kolz2021data (0.38, upper bound). Posterior tilt: shoulder round 3 (2026-11-19) takes 0.20, the top of the composite's measured range (0.03-0.20), in place of 0.10, chosen so that the scapula's inferior angle and the root of its spine stay on the scapulothoracic gliding surface (RMS change of their distances from it over 0-150 degrees 3.5 mm, against 12.7 with 0.10; reports/shoulder-round3.md section 4)."
+why = "I21, approved 2026-11-16; owner's 2026-11-18 instruction to use r14m's composite."
+evidence = "several sources"
+sensitivity = "Any regression rhythm misses individual angles by 6 to 21 degrees RMS (xu2016)."
+
+[[parameter.candidates]]
+source = "kolz2021"
+value = "upward rotation 0.30 deg/deg (thorax-referenced Table 1)"
+subjects = "20 living, 26 and 58 y"
+method = "biplane fluoroscopy, scapular-plane abduction"
+used = true
+
+[[parameter.candidates]]
+source = "ludewig2009"
+value = "glenohumeral to scapular ratio 2.1-2.4; clavicle +16 deg retraction, +6 elevation, 31 posterior rotation over the range"
+subjects = "12 living, 29 y"
+method = "bone pins"
+used = true
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "upward rotation 0.32 deg/deg; clavicle slopes 2 to 3 times the bone-pin changes"
+subjects = "a model"
+method = "model file (de Groot and Brand regressions)"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[inferior_glenohumeral_*].veronda_westmann.*"
+value = "anterior band C1 0.36 MPa, C2 4.6, 14 x 1.8 mm; posterior band C1 0.16 MPa, C2 9.3, 16 x 1.0 mm"
+unit = "MPa; -; mm"
+quantity = "Veronda-Westmann coefficients and cross-sections of the inferior glenohumeral ligament's bands"
+derivation = "direct"
+how = "Averaged-curve fits of the anterior band (rainis2012) and of the axillary pouch for the posterior band (voycheck2010, no posterior-band fit read); band widths and thicknesses from nourissat2024."
+why = "R18c section 2.4's constitutive data, approved 2026-11-18."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "rainis2012"
+value = "C1 0.36 MPa, C2 4.6 (averaged curve); per specimen 0.71 +/- 0.51, 3.2 +/- 1.8"
+subjects = "6 cadaveric (4 M 2 F), 57 y"
+method = "uniaxial tension at 10 mm/min"
+used = true
+
+[[parameter.candidates]]
+source = "voycheck2010"
+value = "axillary pouch C1 0.16 MPa, C2 9.3 (averaged curve)"
+subjects = "20 cadaveric (10 F 10 M), 53 y"
+method = "uniaxial tension to about 15 per cent"
+used = true
+
+[[parameter.candidates]]
+source = "nourissat2024"
+value = "anterior band 47 x 14 x 1.8 mm; posterior band 54 x 16 x about 1 mm"
+subjects = "12 cadaveric (8 M 4 F), 74 y"
+method = "dissection and calliper"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[inferior_glenohumeral_*].length_mm"
+value = "anterior 47, posterior 54"
+unit = "mm"
+quantity = "The bands' lengths, which place their humeral ends"
+derivation = "direct"
+how = "nourissat2024's mean lengths, met in the first taut posture by moving the humeral end along the head (the anterior band's search stopped at its 40-degree bound with 47.2 mm)."
+why = "The only measured band lengths read."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "nourissat2024"
+value = "47 +/- 6 and 54 +/- 7 mm"
+subjects = "12 cadaveric, 74 y"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[*_glenohumeral].*_clock"
+value = "glenoid 12.6, 2.2, 3.8, 8.2; humerus 1.3, 2.9, 4.6, 8.25"
+unit = "clock hours"
+quantity = "Footprint clock positions of the glenohumeral ligaments on the glenoid and the humerus (12 superior, 3 anterior)"
+derivation = "direct"
+how = "Middles of dekker2020's ranges (SGHL 12:30-12:45 and 12:55-1:40; MGHL 1:50-2:35 and 2:10-3:35; AB 3:30-4:05 and 4:05-5:10) and nourissat2024's (PB 7:35-8:50 and 7:40-8:50)."
+why = "Measured footprints; R18c section 2.3."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "dekker2020"
+value = "clock ranges per ligament"
+subjects = "cadaveric shoulders (abstract)"
+method = "dissection and 3-D digitising"
+used = true
+
+[[parameter.candidates]]
+source = "nourissat2024"
+value = "posterior band 7:35-8:50 (glenoid), 7:40-8:50 (humerus)"
+subjects = "12 cadaveric, 74 y"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[coracohumeral].*"
+value = "humerus 12.3; 36.7 N/mm; 29.9 mm; taut at 40 ER adducted"
+unit = "clock hours; N/mm; mm; deg"
+quantity = "The coracohumeral ligament line: humeral footprint, stiffness, length and taut posture"
+derivation = "direct"
+how = "Stiffness boardman1996; length R18c's derived 29.9 mm (menze2025's per-strain stiffness against boardman1996's); footprint dekker2020 (11:55-12:40); taut posture izumi2011 (strain only adducted and externally rotated, from 40 degrees)."
+why = "R18c sections 2.3 and 2.4."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "boardman1996"
+value = "36.7 N/mm"
+subjects = "cadaveric shoulders"
+method = "tensile test, bone-ligament-bone"
+used = true
+
+[[parameter.candidates]]
+source = "izumi2011"
+value = "strain 5.7-7.9 per cent from 40 deg ER to maximum, adducted"
+subjects = "9 cadaveric (abstract)"
+method = "strain gauge"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[superior_glenohumeral].*"
+value = "12.6 and 1.3; 17.4 N/mm; 31.6 mm; taut at 40 ER adducted"
+unit = "clock hours; N/mm; mm; deg"
+quantity = "The superior glenohumeral ligament line"
+derivation = "direct"
+how = "Stiffness boardman1996; length R18c's derived 31.6 mm; footprints dekker2020; taut posture chosen as the coracohumeral ligament's (izumi2011)."
+why = "R18c sections 2.3 and 2.4."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "boardman1996"
+value = "17.4 N/mm"
+subjects = "cadaveric shoulders"
+method = "tensile test, bone-ligament-bone"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[middle_glenohumeral].*"
+value = "anterior band's C1 0.36 MPa, C2 4.6 over 16.4 x 1.8 mm; taut at 45 abduction, 60 ER"
+unit = "MPa; -; mm; deg"
+quantity = "The middle glenohumeral ligament line"
+derivation = "analogue"
+how = "The anterior band's fit (rainis2012) over the MGHL's humeral attachment width (dekker2020) and the anterior band's thickness (nourissat2024); taut posture chosen (massimini2012: it lengthens most at maximal ER)."
+why = "No test of the MGHL itself was read."
+evidence = "analogue only"
+
+[[parameter.candidates]]
+source = "rainis2012"
+value = "anterior band C1 0.36 MPa, C2 4.6"
+subjects = "6 cadaveric, 57 y"
+method = "uniaxial tension"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[posterior_capsule].*"
+value = "C1 0.34 MPa, C2 8.5 over 20 x 2.22 mm; 9.5 o'clock; taut at 90 flexion, 45 IR"
+unit = "MPa; -; mm; clock hours; deg"
+quantity = "The posterior capsule line"
+derivation = "direct"
+how = "voycheck2010's posterior-capsule fit; thickness ciccone2000; width, clock position and taut posture chosen."
+why = "R18c section 2.4; no measured taut angle read."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "voycheck2010"
+value = "posterior capsule C1 0.34 MPa, C2 8.5 (averaged curve)"
+subjects = "18 cadaveric, 53 y"
+method = "uniaxial tension"
+used = true
+
+[[parameter.candidates]]
+source = "ciccone2000"
+value = "posterior thickness 2.22 mm"
+subjects = "8 cadaveric (abstract)"
+method = "histology"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.arch_radius_mm"
+value = 4.5
+unit = "mm"
+quantity = "Radius of the coracoacromial arch's cylinder"
+derivation = "constructed"
+how = "Half the acromion's 9 mm thickness (vonschroeder2001, abstract)."
+why = "A cylinder that fills the acromion's thickness under its underside."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "vonschroeder2001"
+value = "acromion 48 x 22 mm, 9 mm thick"
+subjects = "15 pairs (abstract)"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.articular_margin_deg"
+value = 75.0
+unit = "deg"
+quantity = "Arc from the head's articular centre at which capsule lines without a measured length meet the humerus"
+derivation = "chosen"
+how = "Chosen; amadi2008 (abstract) has the capsular insertion on a plane 14.5 degrees to the articular margin, not converted to an arc."
+why = "No measured arc was read."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[*].taut_deg[0].*"
+value = "chosen postures for the MGHL and posterior capsule; measured for the others (entries above)"
+unit = "deg"
+quantity = "Taut postures of the capsule lines"
+derivation = "chosen"
+how = "See each line's entry; where none was measured the posture is chosen and labelled in spec.toml."
+why = "Zero-load lengths need a posture."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[*].length_mm"
+value = "SGHL 31.6, CHL 29.9 (derived); bands 47 and 54 (nourissat2024)"
+unit = "mm"
+quantity = "Line lengths that place the humeral ends"
+derivation = "constructed"
+how = "R18c's derived lengths for the SGHL and CHL; nourissat2024 for the bands."
+why = "Places each line so that its stiffness law applies to the length it was measured at."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "menze2025"
+value = "per-strain stiffness 550 and 1099 N (SGHL, CHL)"
+subjects = "a model"
+method = "model parameters; with boardman1996 they imply 31.6 and 29.9 mm (R18c, derived)"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[*].*_clock"
+value = "see the glenohumeral entry; posterior capsule 9.5 (chosen)"
+unit = "clock hours"
+quantity = "Clock positions not covered above"
+derivation = "chosen"
+how = "The posterior capsule between the posterior band and the superior structures."
+why = "No measured footprint read."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[*].stiffness_n_per_mm"
+value = "SGHL 17.4, CHL 36.7"
+unit = "N/mm"
+quantity = "Linear stiffness of the SGHL and CHL lines"
+derivation = "direct"
+how = "boardman1996 via R18c section 2.4."
+why = "Measured structural stiffness."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "boardman1996"
+value = "SGHL 17.4, CHL 36.7 N/mm"
+subjects = "cadaveric shoulders"
+method = "tensile test, bone-ligament-bone"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.joint_contact_mm"
+value = 4.0
+unit = "mm"
+quantity = "Distance from the manubrium or scapula within which clavicle vertices form a joint's patch"
+derivation = "chosen"
+how = "R6's patch rule; 4 mm covers the atlas AC joint's 1.1 mm least gap and the SC joint's interpenetration."
+why = "The joint centres are centroids of these patches."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.carried_reach_mm"
+value = 10.0
+unit = "mm"
+quantity = "Distance from a girdle bone within which a muscle's origin moves with it"
+derivation = "chosen"
+how = "Chosen; the farthest origin carried is subscapularis's at 8.8 mm (a centroid of a broad origin inside the fossa)."
+why = "Origins on a bone lie on or near its surface."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.rib_weight_per_mm2"
+value = 4.0
+unit = "1/mm^2"
+quantity = "Weight of AI's and TS's change in distance from the ribs against squared z-scores of the angles in the resting-posture fit"
+derivation = "chosen"
+how = "Half a millimetre weighs as one standard deviation; the fit then holds both distances to 0.1 mm."
+why = "The scapula must lie on the ribs; the angles may move within the people measured."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.linear_from_deg"
+value = 10.0
+unit = "deg"
+quantity = "Elevation below which the rhythm follows the square of the elevation"
+derivation = "numerical"
+how = "Chosen so that the girdle's motion is smooth where the arm hangs (a rhythm linear in elevation has a kink at zero)."
+why = "No measured shape below 14 to 20 degrees (kolz2021data starts at 20)."
+evidence = "not applicable"
+
+[[parameter]]
+key = "spec.toml:girdle.extension_scale_deg"
+value = 10.0
+unit = "deg"
+quantity = "Scale of the smooth rule that keeps the girdle near rest in extension"
+derivation = "numerical"
+how = "Flexion below zero counts as f exp(f/10 deg): R6's chosen rule (girdle at rest in extension) made smooth."
+why = "No measured girdle motion in extension was analysed (Kolz IRaB trials not read)."
+evidence = "not applicable"
+
+# Shoulder round 2 (2026-11-18; docs/plans/accurate-arm-baseline/reports/shoulder-round2.md).
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_fit.*"
+value = "3 N m at 60 deg of glenohumeral abduction and 54.7 deg of external rotation"
+unit = "N m, deg"
+quantity = "The capsule's measured restraint of external rotation (capsule and coracohumeral ligament only), the target of the capsule's sheet factor"
+derivation = "pooled"
+how = "moore2010's 52 deg and drury2011's 57.3 deg at 3 N m in two male shoulders on the same rig, averaged: 54.7 deg."
+why = "The only capsule-only torque-angle points read in full."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "moore2010"
+value = "52 deg ER at 3 N m, 60 deg abduction"
+subjects = "1 male cadaver shoulder, 45 y"
+method = "robot with a force-moment sensor, capsule and coracohumeral ligament only"
+used = true
+
+[[parameter.candidates]]
+source = "drury2011"
+value = "57.3 deg ER at 3 N m, 60 deg abduction"
+subjects = "1 male cadaver shoulder, 66 y (and Moore's, 51.8 deg)"
+method = "same rig and FE models"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[*].taut_gh*"
+value = "nourissat2024's fully-taut angles against the glenoid; izumi2011's 40 deg ER for SGHL and CHL; chosen 45 deg / 60 deg ER for the MGHL"
+unit = "deg"
+quantity = "Postures against the scapula in which the capsule lines are taut (found on the moving girdle)"
+derivation = "direct"
+how = "nourissat2024 (full): anterior band fully taut at 97 deg ER adducted and 81 deg ER at 90 deg abduction; posterior band at 64 deg IR adducted and 87 deg of abduction in neutral rotation. These are end-of-stretch angles."
+why = "Cadaver angles are glenohumeral; shoulder round 1 applied them to the model's humerothoracic coordinates."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "nourissat2024"
+value = "AB 97 and 81 deg ER; PB 64 deg IR and 87 deg abduction"
+subjects = "12 fresh-frozen shoulders, 8 M 4 F, 74 y"
+method = "manual loading to full stretch, judged visually"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[*].strain_free_gh.*"
+value = "60 deg abduction, 10 deg external rotation"
+unit = "deg"
+quantity = "The anterior lines' strain-free posture against the scapula"
+derivation = "direct"
+how = "The capsule inflated to 5.2 kPa at 60 deg abduction and 10 deg ER is the strain-free reference of moore2010 and drury2011."
+why = "The only measured strain-free state of the capsule."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "moore2010"
+value = "60 deg abduction, 10 deg ER"
+subjects = "1 male cadaver shoulder, 45 y"
+method = "inflated capsule as the strain-free reference"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[coracohumeral].slack_deg*"
+value = "45 and 90 deg of flexion, 90 deg of abduction"
+unit = "deg"
+quantity = "Postures in which the coracohumeral ligament carries no strain"
+derivation = "direct"
+how = "izumi2011 (abstract): strain only adducted and externally rotated, zero at 90 deg abduction and in flexion; the flexion angles are chosen."
+why = "Without them the single line pulled 76 N in mid-range."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "izumi2011"
+value = "no strain at 90 deg abduction or in flexion"
+subjects = "9 cadavers"
+method = "strain gauge"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].fibres.optimal_fibre_length_m"
+value = "force-weighted DAS3 element lengths (see each muscle's locator); serratus anterior 0.0847, 0.1102, 0.1643 m"
+unit = "m"
+quantity = "Optimal fibre lengths of the girdle's own muscles"
+derivation = "pooled"
+how = "Force-weighted mean of the das3.osim elements of each part (chadwick2014), whose architecture is Klein Breteler's cadaver's; bounded by the atlas path where longer than DAS3's fibre share of it. Shoulder round 4: serratus anterior's three divisions take Klein Breteler's measured values directly (kleinbreteler1996, cited through the CC0 deposit veeger2024-4tu), PCSA-weighted over parts 10-12, 4-9 and 1-3, unbounded (reports/shoulder-round4.md section 1)."
+why = "The only sarcomere-normalised set covering every part; ruggiero2016's fascicles are shorter than the muscles' spans. For serratus the bound left the lower part at 1.59 of optimal at rest (R21a)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "serratus anterior parts 1-3, 4-9, 10-12: 16.43, 11.02, 8.47 cm (Table C2, PCSA-weighted)"
+subjects = "1 embalmed man, 56 y, right side"
+method = "fibre bundles by ruler, laser diffraction of sarcomere lengths, normalised to 2.7 micrometres"
+used = true
+
+[[parameter.candidates]]
+source = "chadwick2014"
+value = "das3.osim element optimal fibre lengths"
+subjects = "1 embalmed man (kleinbreteler1999)"
+method = "laser diffraction of sarcomere lengths, model file"
+used = true
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "trapezius 5.0, serratus 3.1, rhomboid major 5.8, pectoralis minor 9.0 cm"
+subjects = "1 embalmed woman, 104 y"
+method = "fascicle samples normalised to 2.7 micrometres"
+used = false
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].fibre_share_of_path"
+value = "0.73 to 0.885 (trapezius, rhomboids, levator scapulae, pectoralis minor; serratus anterior unbounded since shoulder round 4)"
+unit = "1"
+quantity = "The share of the muscle-tendon length that is fibre in the DAS3 elements of each girdle muscle"
+derivation = "constructed"
+how = "Optimal fibre length over optimal fibre length plus tendon slack length in das3.osim, force-weighted over the elements of each part."
+why = "Bounds a fibre measured in another body by the atlas path's length."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "chadwick2014"
+value = "das3.osim L0 and tendon slack lengths"
+subjects = "1 embalmed man"
+method = "model file"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].fibres.pennation_deg"
+value = "serratus 16.8, pectoralis minor 11.8, others 0"
+unit = "deg"
+quantity = "Pennation of the girdle's own muscles"
+derivation = "direct"
+how = "ruggiero2016 where its value fits the muscle's form; none for trapezius and levator scapulae, as in every shoulder model read."
+why = "The only measurement read."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "ruggiero2016"
+value = "serratus 16.8, pectoralis minor 11.8, rhomboids 0, trapezius 43.5 deg"
+subjects = "1 embalmed woman, 104 y"
+method = "goniometer"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].share"
+value = "0.130, 0.287, 0.583"
+unit = "1"
+quantity = "Shares of the serratus anterior surface's volume given to its three divisions"
+derivation = "constructed"
+how = "In proportion to PCSA (webb2018, secondary: 1.3, 2.2, 3.0 cm2) times the optimal fibre lengths (8.47, 11.02, 16.43 cm; shoulder round 4, before 9.5, 10.4, 16.4 and 0.146, 0.271, 0.583)."
+why = "The atlas draws serratus anterior as one surface."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].insertion.height"
+value = "0.8-1, 0.3-0.8, 0-0.3"
+unit = "fraction of the scapula's height"
+quantity = "The bands of the scapula's height the serratus divisions insert in"
+derivation = "constructed"
+how = "webb2018's divisions (superior angle, medial border, inferior angle) as bands of height."
+why = "Splits one atlas surface's insertion."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].origin.*"
+value = "midline 5 mm; serratus digitations 20 mm"
+unit = "mm"
+quantity = "Rules for the girdle muscles' origin areas on the atlas"
+derivation = "chosen"
+how = "The surface within 5 mm of the midline counts for the nuchal and supraspinous ligaments; for serratus anterior the 20 mm of each rib's contact furthest from the insertion is the digitation."
+why = "The atlas draws no ligaments, and serratus lies on every rib it crosses."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].origin.measured.at"
+value = "serratus_anterior_inferior (0.1446, 1.1723, 0.1396) m; serratus_anterior_middle (0.1183, 1.2872, 0.1066) m; serratus_anterior_superior (0.0882, 1.3288, 0.0883) m"
+unit = "m"
+quantity = "The serratus anterior's rib attachments, mapped from a measured cadaver onto the atlas thorax"
+derivation = "constructed"
+how = "PCSA-weighted centre of each division's rib nodes in Klein Breteler's file (l1091_2024.dsp; lower: parts 1-3, nodes 129, 132, 135; middle: parts 4-9, nodes 138 to 153; upper: parts 10-12, nodes 156, 159, 162), mapped by a similarity fit of the seven landmarks the file holds (IJ, SC, AC, GH, AA, TS, AI; scale 0.902, RMS 11.8 mm). Elliptic radii on the atlas gliding surface 1.02, 0.96 and 0.97. tools/research/shoulder4/serratus_origin.py (lower, reports/shoulder-round4.md section 1.2) and tools/research/shoulder5/serratus_origins.py (middle and upper, reports/shoulder-round5.md section 1)."
+why = "The atlas surface's band of digitations put the origin 55.5 mm higher and further back, leaving the path 105 mm at rest against the cadaver's 154-160 mm (research beats the atlas, owner 2026-11-19)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "rib nodes of parts 1-3 (cm, Delft frame): (13.80, -20.98, 3.53), (13.27, -18.84, 1.49), (12.42, -15.90, 0.24)"
+subjects = "1 embalmed man, 56 y, right side"
+method = "digitised attachments, Delft parameter file (veeger2024-4tu, CC0)"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.serratus_inferior.norm_fibre_length"
+value = 0.96
+unit = "1"
+quantity = "Lower serratus anterior fibre length over optimal with the arm at the side"
+derivation = "direct"
+how = "Laser-diffraction sarcomere lengths of parts 1-3 (means 2.57, 2.57, 2.63 micrometres) over 2.7, PCSA-weighted; the builder sets the tendon slack so the fibres are at this length in the reference pose with the girdle at rest."
+why = "The only measured serratus operating length; no in vivo serratus fascicle study was found (R21a)."
+evidence = "one source"
+sensitivity = "Sets the lower serratus's tendon slack (5.7 mm) and its range over the shoulder's ranges (0.50-0.98)."
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "0.96 (0.95-0.97), Table C2"
+subjects = "1 embalmed man, 56 y, right side, humerus 6.4 deg from the anatomical position"
+method = "laser diffraction of sarcomere lengths"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.serratus_middle.norm_fibre_length"
+value = 1.09
+unit = "1"
+quantity = "Middle serratus anterior fibre length over optimal with the arm at the side"
+derivation = "direct"
+how = "Laser-diffraction sarcomere lengths of parts 4-9 (means 2.43 to 3.33 micrometres) over 2.7, PCSA-weighted; the builder sets the tendon slack so the fibres are at this length in the reference pose with the girdle at rest (shoulder round 5)."
+why = "The only measured serratus operating length; on Klein Breteler's mapped rib attachment the path (122.8 mm at the side) can hold it, with a 7.0 mm tendon against her 0 to 11 mm."
+evidence = "one source"
+sensitivity = "Sets the middle serratus's tendon slack (7.0 mm) and its range over the shoulder's ranges (0.90-1.09)."
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "1.09 (0.90-1.23 over parts), Table C2"
+subjects = "1 embalmed man, 56 y, right side, humerus 6.4 deg from the anatomical position"
+method = "laser diffraction of sarcomere lengths"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.serratus_superior.norm_fibre_length"
+value = 0.89
+unit = "1"
+quantity = "Upper serratus anterior fibre length over optimal with the arm at the side (recorded, not used)"
+derivation = "direct"
+how = "Laser-diffraction sarcomere lengths of parts 10-12 (means 2.20 to 2.77 micrometres) over 2.7, PCSA-weighted."
+why = "Recorded for the owner: on the mapped rib attachment the upper part's path is 54.8 mm at the side, and 0.89 needs about 72 mm. The cadaver's own straight span (64.3 mm) is shorter than its fibres there (7.5 cm), so a line cannot carry it; the upper part keeps the middle-of-range rule (0.70 at the side; reports/shoulder-round5.md section 1)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "0.89 (0.81-1.03 over parts), Table C2"
+subjects = "1 embalmed man, 56 y, right side, humerus 6.4 deg from the anatomical position"
+method = "laser diffraction of sarcomere lengths"
+used = false
+
+[[parameter]]
+key = "spec.toml:girdle.muscles[*].insertion.measured.at"
+value = "serratus_anterior_superior (0.0277, 1.3269, 0.0701) m"
+unit = "m"
+quantity = "The upper serratus anterior's scapular attachment, mapped from a measured cadaver onto the atlas scapula"
+derivation = "constructed"
+how = "PCSA-weighted centre of the scapular nodes of parts 10-12 in Klein Breteler's file (l1091_2024.dsp; nodes 155, 158, 161), mapped by round 4's similarity fit of seven landmarks (scale 0.902, RMS 11.8 mm), then put on the nearest point of the atlas scapula's triangles (10.4 mm from the mapped point; the costal side, 0.86 of the scapula's height). tools/research/shoulder6/serratus_insertion.py (10 of 10), reports/shoulder-round6.md section 5."
+why = "Research beats the atlas (owner 2026-11-19): the atlas surface's contact centre lay 7.6 mm away. The path at the side grows from 54.8 to 58.3 mm; the fibres from 0.70 to 0.74 of optimal against 0.89 measured."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "scapular nodes 155, 158, 161 of parts 10-12, PCSA 0.63, 0.23, 1.12 cm2"
+subjects = "1 embalmed man, 56 y, right side"
+method = "digitised attachments, Delft parameter file (veeger2024-4tu, CC0)"
+used = true

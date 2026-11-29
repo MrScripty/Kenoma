@@ -19,3 +19,39 @@ target
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# Local tool installs (OpenSim oracle environment, Lean toolchain)
+/.tools/
+
+# Agent worktrees and local assistant state
+/.claude/
+
+# Python bytecode
+__pycache__/
+
+# Citations kept only locally (issue I15): see reference/sources/README.md.
+/reference/sources/extra-citations
+/reference/sources/extra-citations.*
+
+# Working copies of research downloads. What is kept has been promoted to
+# models/ and reference/; the rest (including atlas files whose licence is
+# unresolved) must not be committed.
+/models/_staging/
+/reference/_staging/
+
+# Local-only material that may not be distributed: share-alike data, BodyParts3D release 3.0 (issue I48)
+/local/
+
+# Model variants built from models/arm/variants.toml (cargo run -p arm_builder -- --variants)
+/models/arm/variants/
+
+# Scans are never committed (owner, 2026-11-28): MRI, CT and X-ray volumes, slices
+# and slice images stay in local/research-data/ (see tools/research/local_root.py).
+*.nii
+*.nii.gz
+*.dcm
+*.nrrd
+*.mha
+*.mhd
+*.npy
+/tools/research/refit/*.png
