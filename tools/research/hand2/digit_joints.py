@@ -8,8 +8,8 @@ sha256-checked by tools/research/r19a/r19a_lib.py) and measures every joint with
 r22c_ct_hand.py, whose functions are imported unchanged: two-sphere axes of the PIP, DIP, thumb MCP and IP
 heads, a sphere over the finger metacarpal heads, principal axes of the bones).
 
-What the table holds, per participant and as the mean of the three hands (the model's default; owner's data
-policy), each in the frame of one bone so that the builder can lay the digit out straight on the atlas:
+What the table holds, per participant (with each hand's sex and age) and as the mean of the three hands with
+the sexes weighted equally (the model's default; owner's data policy and the owner's rule of 2026-11-29), each in the frame of one bone so that the builder can lay the digit out straight on the atlas:
 
   Bone frame (e1, e2, e3): e1 the bone's long axis (principal axis of least inertia, pointed distal), e2 the
   volar direction made perpendicular to e1, e3 = e1 x e2 (radial for the fingers of a right hand). The volar
@@ -33,8 +33,8 @@ policy), each in the frame of one bone so that the builder can lay the digit out
   every hand bone:    volume (the 8 carpals, 5 metacarpals, 14 phalanges), for the mass split
 
 With the phalanges straight (each frame equal to the metacarpal's) these give the model's zero pose: R22c
-section 7, "phalanges straight along the CT axes". The mean of a direction is the normalised mean of the three
-unit vectors. Lengths are millimetres; nothing is scaled here (the builder scales by the third metacarpal).
+section 7, "phalanges straight along the CT axes". The mean of a direction is the normalised weighted mean of
+the three unit vectors (P2, the man, 0.5; P1 and P3 0.25 each). Lengths are millimetres; nothing is scaled here (the builder scales by the third metacarpal).
 """
 import json
 import math
@@ -248,22 +248,33 @@ def volumes(p):
     return out
 
 
-def mean_of(values):
-    """Mean of a nested structure of numbers and 3-vectors; directions (keys ending 'axis') renormalised."""
+def sex_weights(participants):
+    """Each hand's weight in the default, the sexes weighted equally whatever their n (the owner's rule of
+    2026-11-29): 1 / (2 n_sex) each, or 1 / n when only one sex is present. With andreassen2026data's three
+    hands (P1 F, P2 M, P3 F): P2 0.5, P1 and P3 0.25 each (as tools/research/h2i/h2i_cmc_axes.py)."""
+    sexes = [C.H.PARTICIPANTS[p]["sex"] for p in participants]
+    if len(set(sexes)) == 1:
+        return [1.0 / len(sexes)] * len(sexes)
+    return [1.0 / (len(set(sexes)) * sexes.count(x)) for x in sexes]
+
+
+def mean_of(values, w):
+    """Weighted mean (weights w, summing to 1) of a nested structure of numbers and 3-vectors; directions
+    (keys ending 'axis') renormalised."""
     first = values[0]
     if isinstance(first, dict):
-        return {k: (mean_axis([v[k] for v in values]) if k.endswith("axis") else mean_of([v[k] for v in values]))
+        return {k: (mean_axis([v[k] for v in values], w) if k.endswith("axis") else mean_of([v[k] for v in values], w))
                 for k in first}
     if isinstance(first, list):
-        return [H.mean([v[i] for v in values]) for i in range(len(first))]
-    return H.mean(values)
+        return [sum(wi * v[i] for wi, v in zip(w, values)) for i in range(len(first))]
+    return sum(wi * v for wi, v in zip(w, values))
 
 
-def mean_axis(vs):
+def mean_axis(vs, w):
     # orient each like the first (the scripts orient + as flexion already; this guards the saddle's axes)
     ref = vs[0]
     vs = [v if H.dot(v, ref) >= 0 else H.scale(v, -1) for v in vs]
-    return H.unit([H.mean([v[i] for v in vs]) for i in range(3)])
+    return H.unit([sum(wi * v[i] for wi, v in zip(w, vs)) for i in range(3)])
 
 
 def rounded(x):
@@ -278,10 +289,12 @@ def build():
     per = {}
     for p in "123":
         per[p] = {"fingers": finger_rows(p), "thumb": thumb_row(p), "volume_mm3": volumes(p)}
+    # Hand H2j: the sexes weighted equally (owner, 2026-11-29); until H2j the plain mean of the three hands.
+    w = sex_weights("123")
     mean = {
-        "fingers": {name: mean_of([per[p]["fingers"][name] for p in "123"]) for name in FINGERS.values()},
-        "thumb": mean_of([per[p]["thumb"] for p in "123"]),
-        "volume_mm3": mean_of([per[p]["volume_mm3"] for p in "123"]),
+        "fingers": {name: mean_of([per[p]["fingers"][name] for p in "123"], w) for name in FINGERS.values()},
+        "thumb": mean_of([per[p]["thumb"] for p in "123"], w),
+        "volume_mm3": mean_of([per[p]["volume_mm3"] for p in "123"], w),
     }
     return {
         "schema_version": "1.0",
@@ -297,7 +310,10 @@ def build():
         "participants": {p: {"sex": C.H.PARTICIPANTS[p]["sex"], "age_y": C.H.PARTICIPANTS[p]["age"],
                              "side": "right", "method": "static CT, hand flat (andreassen2026data)"}
                          for p in "123"},
-        "default": "mean of the three hands (n = 3: 2 F, 1 M, 29-39 y)",
+        "default": "mean of the three hands (n = 3: 2 F, 1 M, 29-39 y), the sexes weighted equally (the owner's "
+                   "rule of 2026-11-29: P2 0.5, P1 and P3 0.25 each; until hand H2j the plain mean); a direction is "
+                   "the normalised weighted mean of the unit vectors",
+        "weights": {p: wi for p, wi in zip("123", w)},
         "mean": rounded(mean),
         "per_participant": rounded(per),
     }
