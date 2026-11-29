@@ -3372,7 +3372,7 @@ Branch `worktree-agent-ab128b9ff88490e26` from `feature/accurate-arm-baseline` a
   - the line curl's fibre work +2.2 J and its peak joint force 472 → 407 N;
   - the held kilogram's quotes re-pinned.
 - **New failure from the extrapolated curve:** the tenodesis test (`extensor_indicis` over 5 F0 at 60° of wrist flexion).
-- **The 2 kg tissue curl,** run once: CURL_LEDGER.
+- **The 2 kg tissue curl,** run once: MET (110.0°, 0.01° off) but strays 2.98° (0.96° on the committed recording) and fails its contact check (1.57 mm into a muscle); the controller's error estimate is −28.6 N·m (−15.0) and brachialis ends at 0.80. The controller reckons with the softer line curve, while the bodies keep the published one. Counts: 19,793 iterations (×1.44). It was not re-recorded (tissue round 20 re-records).
 - **Checks:**
   - workspace 1,459 passed, 37 failed (7 this round's, listed; 5 of the base's fixed; geometry ×7 environmental);
   - clippy clean; `arm_builder --check` passes; `sources.py check` ok; book built; labcheck 112 / 0; `proofs/check.sh` OK (134).

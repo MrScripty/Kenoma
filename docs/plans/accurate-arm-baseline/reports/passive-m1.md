@@ -46,6 +46,7 @@ Sources:
    - **The strength refit:** RMS z 1.78 → 1.68; the factor fitted with every study counted once 1.033 → 1.020.
    - **The twitch:** with 0.068 s it relaxed in 69.6 ms (+0.33 SD). The deactivation time was re-fitted by its own rule: 0.068 → **0.063 s**.
    - **The curl (line model):** the fibres do 2.2 J more work (8.60 → 10.84 J), and the joint carries less (472 → 407 N at the peak).
+   - **The 2 kg tissue curl,** run once: still MET (110.0°), but it strays 2.98° (0.96° on the committed recording) and its contact check fails (1.57 mm into a muscle, limit 1 mm). The controller now reckons with the softer line curve, while the bodies keep the published one (section 5.5).
    - **The tenodesis test fails.** `extensor_indicis` finds no equilibrium below 5 F0: the curve's extrapolation beyond its measured range (l ≤ 1.34). See section 7.
 
 ## 1. Built
@@ -185,7 +186,33 @@ Run on the pre-merge tree; output in `tools/research/m1/out_rigs_slack.txt`.
 
 ### 5.5 The curl
 
-CURL_PLACEHOLDER
+Run once on the merged tree (`tissue_lift`, `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, measure profile, `--features biomech/parallel`, 8 threads, `nice -n 10`, 45 W, under another lane's tissue run). It wrote to `/tmp`; the committed recording is untouched, and tissue round 20 re-records it.
+
+A baseline run on the same base was not possible in the time: see section 8. The comparison is with the committed recording's run, soft-tissue ST1 section 5.1, C: filler on, merged, 45 W. Since C, the base has also taken R26b, carpus round 4 and the H2g/H2h hand rounds, so **the differences are not this round's alone**.
+
+| | C (ST1, committed recording) | **M1, run once** |
+|---|---|---|
+| Claim | MET, peak 110.2°, 0.07° off | **MET**, peak 110.0°, 0.01° off (−0.011 rad/s) |
+| Stray: lead-in; from the move's start | 1.27°; 0.96° | 0.51°; **2.98°** (the tissue elbow lags: 102.6° against 104.8° at 1.00 s, 106.3° against 109.2° at 1.10 s) |
+| End: wanted; model-error estimate; tissue; line muscles in the tissue's state | 6.75; −15.04; 5.75; 20.61 N·m | 7.19; **−28.63**; 5.60; **34.45** N·m |
+| Brachialis activation at the end, tissue / line | 0.55 / – | **0.800** / 0.168 |
+| Into bone; paired muscles; deepest overlap | 0.40; 0.40; 0.35 mm | 0.40; **1.57 mm**; 0.56 mm (pronator teres in brachialis at 1.10 s) |
+| Work: tissue, line muscles beside the bodies; skeleton gained | – | 10.179, 0.897; 10.406 J (unaccounted +0.0000 J) |
+| Counts: searches; iterations; assemblies; line-search trials | 759; 13,719; 14,478; 40,771 | 1,342; 19,793; 21,135; 46,459 (×1.77; ×1.44; ×1.46; ×1.14) |
+| Iterations a solve (345 solves) | 27.3 | 33.4 |
+| Peak memory | – | 599 MB |
+| Test verdict | passed | **FAILED**: a contact point went 1.57 mm into a muscle (limit 1 mm) |
+
+**Reading (judgement).**
+- The claim (a 2 kg curl to 110°) is met, but the run strays three times as far and its contact check fails.
+- The controller's estimate of the model's error doubles, to −28.6 N·m. It reckons with the line model, now on `persad2021`'s softer curve, while the tissue bodies' fibres keep the published, stiffer curve (section 2). Their relaxed antagonists resist more than the controller expects, and brachialis ends at 0.80 activation.
+- The base's other changes since C were not separated from this one.
+- **For the tissue lane:**
+  - the controller and the bodies now use different passive curves;
+  - `tissue.json`'s biceps origin moved with the line fibre length (140.4 → 154.2 mm);
+  - the 1.57 mm penetration.
+
+  The question of which curve the tissue should take is section 9, item 3.
 
 ## 6. The strength suites and what else moved (decision 6; measured, base → M1, z in SD)
 
