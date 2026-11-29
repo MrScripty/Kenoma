@@ -1049,8 +1049,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // and 341.4 N before; 261.7, 324.6 and 319.6 N before R26a's forearm
     // fibre lengths, merged later the same day).
     let weight = 2.0 * 9.80665;
-    // 261.4, 322.7 and 318.3 N before R26b's pronator teres.
-    for (bend, force) in [(110.0, 261.2), (60.0, 321.3), (25.0, 316.0)] {
+    // 261.4, 322.7 and 318.3 N before R26b's pronator teres; 261.2, 321.3
+    // and 316.0 N before carpus round 4 held ECU in its groove on the ulnar
+    // head (re-pinned by integration lane I1, 2026-11-28).
+    for (bend, force) in [(110.0, 261.3), (60.0, 322.7), (25.0, 317.1)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
