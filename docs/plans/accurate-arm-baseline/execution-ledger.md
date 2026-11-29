@@ -3419,3 +3419,14 @@ Report: `reports/neurovascular-volume-3.md`. Branch `worktree-agent-a3d69e127e67
 - **Two-way in the curl:** stays staged; the `TissueElbow::follow` change (`&mut Self` callback, or a pre-step hook) is written up for the tissue owner (report section 4).
 - **Checks:** workspace 1,468 passed, 32 failed (2 this lane's Mihata assertions; 30 from the merged base, listed); clippy clean; `arm_builder --check` passes; **`--volume --check` fails from the base's `000ca2ea`** (fibre lengths; not regenerated here); `sources.py check` 2,342 ok; book built; labcheck 112 / 0.
 - **Book items:** `book-pass-numbers.md`, "From neurovascular round 3"; `arm/limits.md` nerves row. Roadmap rows and step 10. Data requests 1.NV3 and the Mihata authors' bead coordinates.
+
+## 2026-11-29 — Book lane W6: the book brought up to passive round M1, neurovascular round 3 and tissue round 20
+
+Report: `reports/book-w6.md`. Branch `worktree-agent-a30cb0497575c2269`, from `dc2af0ef1`. Low-resource mode, one helper (the tissue and nerve chapters).
+
+- **Passive elbow:** `joints/passive-elbow.md` rewritten for M1 (the passive pull the default; 0.73 / 1.03 / 2.24 N·m, 57.3°, 0.515 N·m/rad, all pass and low; the fragility; the curve's extrapolation; Frey-Law and tenodesis failing). `real-elbow.md`, `tendon.md`, `force-length.md`, `activation.md`, `whole-arm-1d.md`, `grasp.md`, `anatomy.md`, `evidence.md` updated; dated notes where a lab's readings were not re-read.
+- **Disagreements and limits:** the count is T20's run on `4f2c6b0f` (1,468 passed, 32 failed: 19 against measurement, 12 chapter-number, 1 desktop); new entries for Frey-Law, tenodesis, H2h's thumb tests, joint round 20's CT windows, both Mihata assertions; the stiffness and the triceps body now pass.
+- **Tissue and nerves (helper):** the re-recorded curl (0.10°, 2.14°, −23.1 N·m, the 177.5 / 8.8 N mismatch) in four chapters; the long head on Wegmann's insertion; ECRB's tendon of origin and staged curl; vessels' 60° / 110° sweep.
+- **CI:** `appendix/build.md` says where the checks run since 2026-11-29 (the simulator's tests locally).
+- **Checks:** `sources.py check` 2,437 ok; `mdbook build book` builds. Not run: `./book/build.sh`, labcheck, tests.
+- **For the lead:** two pinned quotes to re-pin (`arm_part` medial tendon 0.0237 → 0.0203; `arm_catchup` grip 412 → 406) and six stale lab quotes listed in the report, section 3. Numbers: `book-pass-numbers.md`, "W6".

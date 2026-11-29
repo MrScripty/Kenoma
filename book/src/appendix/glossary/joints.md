@@ -158,7 +158,7 @@
 
 **Stiffness against squeezing** — the stiffness of a layer that is squeezed through its thickness and cannot spread sideways; Young's modulus multiplied by $(1-\nu)/((1+\nu)(1-2\nu))$, where $\nu$ is Poisson's ratio.
 
-**Strain at $F_0$** — in a muscle's passive force–length curve, the stretch beyond optimal length at which the passive force reaches the muscle's greatest active force; 0.6 in the model.
+**Strain at $F_0$** — in a muscle's passive force–length curve, the stretch beyond optimal length at which the passive force reaches the muscle's greatest active force: 0.50 for the arm's line muscles since passive round M1, from a measured whole human muscle; 0.6 in the published curve the simulator keeps as its default.
 
 **Styloid process of the ulna** — the small spike at the end of the ulna's head on the little-finger side of the wrist.
 
@@ -177,3 +177,5 @@
 **Ulnar variance** — how far the end of the ulna's head lies short of (negative) or beyond (positive) the end of the radius beside it, along the radius's shaft.
 
 **Weighted misfit** — the sum of the squared residuals (SD scores) of a set of relations; making it least is weighted least squares.
+
+**Weightless posture** — the posture a relaxed body takes when floating weightless, as in orbit; the model's reading of it has the shoulder flexed 36° and abducted 49°.
