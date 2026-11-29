@@ -102,6 +102,12 @@ pub struct PisiformDefinition {
     /// far the rule would move it).
     pub fit_rms: f64,
     pub fit_greatest: f64,
+    /// Carpus round 7: the ligaments' slack length (metres; their span at
+    /// the neutral wrist). Flexor carpi ulnaris's last span goes slack
+    /// below it (`MuscleDefinition::slack_end`); `None`, it is tendon at
+    /// every length.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ligament_slack: Option<f64>,
     pub note: String,
 }
 

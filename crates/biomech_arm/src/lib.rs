@@ -275,6 +275,15 @@ fn body_links(
 
 fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath, ArmError> {
     let path = path_on(&muscle.name, &muscle.points, &muscle.wraps, bodies)?;
+    let path = match muscle.slack_end {
+        None => path,
+        Some(length) => path
+            .with_slack_end(length)
+            .map_err(|source| ArmError::Path {
+                muscle: muscle.name.clone(),
+                source,
+            })?,
+    };
     if muscle.parts.is_empty() {
         return Ok(path);
     }

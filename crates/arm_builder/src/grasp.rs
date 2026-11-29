@@ -263,6 +263,7 @@ pub fn build(
     let front = in_front * intrinsic.moment_arm_m;
     let intrinsic_muscle = MuscleDefinition {
         parts: Vec::new(),
+        slack_end: None,
         name: intrinsic.name.clone(),
         peak_force: round(peak_force),
         optimal_fibre_length: intrinsic.optimal_fibre_length_m,

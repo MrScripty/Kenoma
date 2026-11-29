@@ -103,6 +103,9 @@ pub struct MusclePath {
     wraps: Vec<PathWrap>,
     cams: Vec<Cam>,
     parts: Vec<PathPart>,
+    /// The last span is a ligament of this length (metres) that goes slack
+    /// when its ends come closer ([`Self::with_slack_end`]).
+    slack_end: Option<f64>,
 }
 
 #[derive(Debug, thiserror::Error, PartialEq)]
@@ -119,6 +122,10 @@ pub enum PathError {
     WrapOutOfRange { after_point: usize, points: usize },
     #[error("a cam refers to wrap {wrap}, which is not a held spool of the path")]
     CamWithoutSpool { wrap: usize },
+    #[error(
+        "a slack end needs a positive length and a straight last span (no wrap after point {after_point})"
+    )]
+    SlackEnd { after_point: usize },
     #[error(transparent)]
     Wrap(#[from] WrapError),
     #[error(transparent)]
@@ -196,6 +203,7 @@ impl MusclePath {
             wraps,
             cams: Vec::new(),
             parts: Vec::new(),
+            slack_end: None,
         })
     }
 
@@ -212,6 +220,35 @@ impl MusclePath {
         }
         self.cams = cams;
         Ok(self)
+    }
+
+    /// The same path with its last span a ligament that goes slack (carpus
+    /// round 7: the pisohamate and pisometacarpal ligaments, flexor carpi
+    /// ulnaris's continuation beyond the pisiform). While the span is at
+    /// least `length` long it is part of the tendon, as any span. When its
+    /// ends come closer the ligament is slack: the path's length counts
+    /// `length` for it, so that the length stays continuous, and the span
+    /// pulls on neither end, so that the tension ends at the last-but-one
+    /// point. The moment arm stays `−∂L/∂q` on either side (with a corner at
+    /// the switch). The ligament is inextensible, as the tendon of a
+    /// rigid-tendon path. The last span must be straight (no wrap).
+    pub fn with_slack_end(mut self, length: f64) -> Result<Self, PathError> {
+        let after_point = self.points.len() - 2;
+        if !(length > 0.0 && length.is_finite())
+            || self
+                .wraps
+                .iter()
+                .any(|item| item.after_point == after_point)
+        {
+            return Err(PathError::SlackEnd { after_point });
+        }
+        self.slack_end = Some(length);
+        Ok(self)
+    }
+
+    /// The slack end's length, if the path has one ([`Self::with_slack_end`]).
+    pub fn slack_end(&self) -> Option<f64> {
+        self.slack_end
     }
 
     /// The same path with parts added ([`PathPart`]).
@@ -427,6 +464,15 @@ impl MusclePath {
         for index in 0..world.len() - 1 {
             let (a, b) = (self.points[index].link, self.points[index + 1].link);
             let (from, to) = (world[index], world[index + 1]);
+            // A slack ligament at the end counts its length and pulls on
+            // nothing (`with_slack_end` refuses a wrap on this span).
+            if let Some(slack) = self.slack_end {
+                if index + 2 == world.len() && (to - from).norm() < slack {
+                    length += slack;
+                    polyline.push(to);
+                    continue;
+                }
+            }
             let items: Vec<(usize, &PathWrap)> = self
                 .wraps
                 .iter()
