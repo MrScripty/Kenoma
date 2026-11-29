@@ -136,6 +136,8 @@
 
 **Law of cosines** — the rule that gives the third side of a triangle from the other two sides and the angle between them.
 
+**Least turn (of a wrap)** — the smallest angle a muscle path's wrap round a cylinder may take; the wrap is chosen between it and one full turn more, so a path whose wrap falls below its least turn jumps to a whole extra turn.
+
 **Length factor** — the value of the active force–length curve at the fibre's present length.
 
 **Ligament** — a band of fibrous tissue that joins bone to bone across a joint. It pulls only when stretched.
@@ -224,6 +226,8 @@
 
 **Reference pose** — the pose in which the geometry of a model is written down.
 
+**Relaxed moment** — the joint moment of every muscle at rest, from passive fibre force alone; dynamometer studies such as Frey-Law's subtract the relaxed torque from each peak, and the model's comparisons with them subtract its relaxed moment.
+
 **Residual force enhancement** — the higher steady force of a fibre that has just been stretched while active, compared with the same fibre held at that length throughout.
 
 **Retinaculum** — a band of dense connective tissue that crosses a group of tendons and is fastened to the bones on either side, holding the tendons against the bones where they pass a joint.
@@ -235,6 +239,8 @@
 **Sarcomere-length normalisation** — scaling a measured fibre to the length it would have at a standard sarcomere length, 2.7 µm in the arm model, so that fibres fixed at different stretches can be compared.
 
 **Series elastic element** — the spring in line with the fibres in a Hill-type model; it stands for the tendon.
+
+**Set angle and measured angle** — the angle a dynamometer is set to, and the joint's own angle measured during the contraction; under a maximal effort the two can differ by 20° near the straight elbow.
 
 **Share rule** — a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or itself measured.
 
