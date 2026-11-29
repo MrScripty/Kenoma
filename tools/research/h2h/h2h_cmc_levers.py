@@ -40,6 +40,8 @@ lever here is derived. The levers about the MCP and IP are not touched.
 Run from the repository root:
     python3 -I tools/research/h2h/h2h_cmc_levers.py
     python3 -I tools/research/h2h/h2h_cmc_levers.py --check models/arm/spec.toml
+    python3 -I tools/research/h2h/h2h_cmc_levers.py --write models/arm/spec.toml   # hand H2i
+    python3 -I tools/research/h2h/h2h_cmc_levers.py --own-line [...]   # H2i variant, not the default
 The check exits 1 if the spec's CMC flexion and abduction arms differ from this script's by more
 than 0.05 mm (EPL's, EPB's and APL's paths across the axial rotation follow their own pulleys, so
 their F and r_L move a little when the arms change; the build is iterated to a fixed point).
@@ -75,6 +77,7 @@ MEASURED_LINE = {
     "flexor_pollicis_brevis_superficial",
     "flexor_pollicis_brevis_deep",
 }
+OWN_LINE = False
 CHAIN = ["thumb_cmc", "thumb_cmc_abducted", "thumb_metacarpal", "thumb_proximal", "thumb_distal"]
 
 
@@ -175,6 +178,13 @@ def derive(arm, shift=0.0):
         force = unit(sub(proximal, distal))
         # The model's own lever about the axial rotation at the CMC's zero (m).
         r_l = dot(e_l, cross(sub(distal, p_rot), force))
+        if OWN_LINE and name in MEASURED_LINE:
+            # Hand H2i, a variant (not the default): the line of action from the muscle's own origin
+            # on the hand (the path's first point; mirakhorlo2016data's origin mapped by the hand's
+            # bones) to the same point on the metacarpal, the anatomical line at the CMC's zero. The
+            # laid segment's proximal point is the donor's origin seen from the donor's metacarpal,
+            # which lies 40-56 deg about the long axis from it (hand-h2i.md section 3).
+            force = unit(sub(paths[name][0][1], distal))
         m_c = add(add(scale(e_f, r_f * 1e-3), scale(e_a, r_a * 1e-3)), scale(e_l, r_l))
         fe = dot(u_fe, add(m_c, cross(sub(c, p_fe), force))) * 1e3
         aa = dot(u_aa, add(m_c, cross(sub(c, p_aa), force))) * 1e3
@@ -193,6 +203,10 @@ def derive(arm, shift=0.0):
 
 
 def main(argv):
+    global OWN_LINE
+    if "--own-line" in argv:
+        OWN_LINE = True
+        argv = [a for a in argv if a != "--own-line"]
     with open(ARM) as fh:
         arm = json.load(fh)
     levers, geometry = derive(arm)
@@ -207,6 +221,28 @@ def main(argv):
         print(f"{name:36s} {s[0]:+6.2f}/{s[2]:+6.2f} {r_l:+7.2f} {fe:+7.2f}/{aa:+7.2f}  "
               f"{fe0:+6.2f}/{aa0:+6.2f} {low[name][0]:+6.2f}/{low[name][1]:+6.2f} "
               f"{high[name][0]:+6.2f}/{high[name][1]:+6.2f}")
+    if len(argv) > 2 and argv[1] == "--write":
+        # Hand H2i: rewrite the spec's CMC flexion and abduction arms with this script's (the
+        # build is then rerun until --check finds no difference: EPL's, EPB's and APL's paths
+        # follow their own pulleys).
+        import re
+        with open(argv[2]) as fh:
+            lines = fh.read().split("\n")
+        name, changed = None, 0
+        for k, line in enumerate(lines):
+            m = re.match(r'^name = "([a-z_]+)"$', line)
+            if m:
+                name = m.group(1)
+            if name in levers and line.startswith("arms_mm = {"):
+                fe, aa = levers[name][0], levers[name][1]
+                new = re.sub(r"cmc_flexion = -?[0-9.]+", f"cmc_flexion = {fe:.2f}", line)
+                new = re.sub(r"cmc_abduction = -?[0-9.]+", f"cmc_abduction = {aa:.2f}", new)
+                changed += new != line
+                lines[k] = new
+        with open(argv[2], "w") as fh:
+            fh.write("\n".join(lines))
+        print(f"spec written: {changed} lines changed")
+        return 0
     if len(argv) > 2 and argv[1] == "--check":
         with open(argv[2], "rb") as fh:
             spec = tomllib.load(fh)

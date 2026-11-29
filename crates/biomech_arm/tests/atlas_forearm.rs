@@ -792,8 +792,11 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
         );
         deviations.push((model - mean) / sd);
     }
-    // Extension within one standard deviation of the ten men's mean, radial
-    // deviation within one and a half.
+    // Extension within one standard deviation of the ten men's mean. Radial
+    // and ulnar deviation are checked in Delp's own posture (forearm
+    // palm-horizontal, three wrist angles) by
+    // `wrist_deviation_strength_compared_with_delp_1996_in_its_posture`
+    // (carpus round 5); the thumb-up sweep above is printed for comparison.
     //
     // Failing from modelling round M-A (issue I47) to the line-model round
     // wrist-hand: extension peaked at 11.5 N·m at 45° of extension, +2.1
@@ -805,7 +808,6 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     // cylinders the model's peak is 7.6 N·m at 45°, +0.3 SD, as R18d
     // derived (7.3 to 7.9 N·m).
     assert!(deviations[1].abs() < 1.0, "extension {deviations:?}");
-    assert!(deviations[2].abs() < 1.5, "radial {deviations:?}");
     // The measured extension moment was nearly constant from 30° of flexion
     // to 70° of extension; the model's stays within 30 per cent of its peak
     // from 30° of flexion to 60° of extension, and has fallen to 60 per cent
@@ -818,11 +820,17 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
             "extension {found:.1} N·m at {angle}°"
         );
     }
-    // Flexion, re-baselined with extension when the flexor tendons were held
-    // in the carpal tunnel and FCR's tunnel (line-model round wrist-hand).
-    // The measured moment was greatest at 40° of flexion; there the model
-    // holds what the men did (15.7 N·m, +0.95 SD; 17.6, +1.5 SD, with the
-    // flexors free to bowstring). But the model's flexion moment goes on
+    // Flexion at 40°, the angle where the ten men's average curve peaked, is
+    // compared with that curve's own value there (11.1 N·m, Fig. 2's 95 per
+    // cent interval giving the spread) by
+    // `wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean`
+    // (carpus round 5). Until then it was compared here with the mean of
+    // each man's own peak (12.2, SD 3.7), which is not the value of the mean
+    // curve at any angle: each man peaked somewhere between 0° and 70° of
+    // flexion, and the mean of the peaks lies above the mean curve's peak.
+    // Line-model round wrist-hand found 15.7 N·m there (+0.95 SD of the
+    // peaks; 17.6, +1.5 SD, with the flexors free to bowstring). The model's
+    // flexion moment goes on
     // rising as the wrist extends, to a peak at 50° of extension about two
     // standard deviations above the men's peak, where theirs fell. Holding
     // the tendons did not move that peak (19.3 against 19.2 N·m): with the
@@ -839,22 +847,16 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     let (mean, sd, _, _) = peak("wrist flexors")?;
     let at_measured_peak = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", 40.0)])?;
     let (found, _) = strength(&arm, "wrist_flexion", &at_measured_peak)?;
-    println!("flexion at 40° of flexion: {found:.1} N·m | {mean} ({sd})");
-    assert!(((found - mean) / sd).abs() < 1.0, "{found:.1} N·m at 40°");
+    println!(
+        "flexion at 40° of flexion: {found:.1} N·m | the men's own peaks {mean} ({sd}), shown \
+         only (the measured comparison is the mean curve's, below)"
+    );
     // The flexion peak itself is checked against the measurement at the end
     // of this test (tissue round 14).
     let full_extension = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", -79.0)])?;
     let (passive_flexion, _) = passive(&arm, "wrist_flexion", &full_extension)?;
     println!("passive flexion moment at full extension: {passive_flexion:.1} N·m | 1.2 measured");
     assert!((0.8..=2.0).contains(&passive_flexion));
-    // Ulnar deviation. With every muscle fully active it was above the
-    // strongest of the ten men (+3.8 SD; +2.5 after carpus round 2), and
-    // the window here held that excess (1.5 to 3.0 SD) so that a change
-    // was noticed. With the fingers free and their muscles driven as R19c
-    // judges (muscle refit round) the excess was the finger muscles' (7.4
-    // N·m of 15.0), and the check is the measured one, within one standard
-    // deviation, as extension's.
-    assert!(deviations[3].abs() < 1.0, "ulnar {deviations:?}");
     // The flexion peak against the measurement (restored in tissue round 14
     // at the owner's direction; checked last so that it hides none of the
     // checks above). The ten men's mean flexion moment peaked at 40° of
@@ -873,6 +875,330 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
         "the model's flexion peak is at {at_flexion}° (measured: 40° of flexion)"
     );
     assert!(deviations[0].abs() < 1.0, "flexion {deviations:?}");
+    Ok(())
+}
+
+/// Student's t at 97.5 per cent with nine degrees of freedom: Delp's ten
+/// men's 95 per cent confidence interval is the mean ± t SD / √10.
+const T_975_DF9: f64 = 2.262;
+
+#[test]
+fn wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean() -> TestResult {
+    // Delp, Grierson & Buchanan (1996), like for like (carpus round 5). The
+    // model is one average man, so at a wrist angle it is compared with the
+    // ten men's mean moment at that angle: the ensemble average of their
+    // curves (Fig. 2; Methods, p. 1372: the moment curves were "ensemble
+    // averaged to obtain the average flexion and extension moment curve").
+    // The average flexion moment was greatest at 40° of flexion, 11.1 N·m
+    // (Results, p. 1372). The 12.2 N·m (SD 3.7) the wrist strength test
+    // compared before is the mean of each man's own peak, reached anywhere
+    // between 0° and 70° of flexion; it is not the mean moment at 40°, and
+    // it lies above it.
+    //
+    // The spread at 40°: Fig. 2's 95 per cent confidence interval, read from
+    // the page image as 8.49-13.73 N·m, is the mean ± t SD / √10 with t of
+    // nine degrees of freedom, so SD = 3.66 N·m (derived; with 1.96 in place
+    // of t it would be 4.23). The window is the old check's, within one
+    // standard deviation.
+    //
+    // The posture is Delp's for flexion: shoulder abducted 90° (no wrist
+    // muscle crosses the shoulder), elbow 90°, wrist at 0° of deviation,
+    // forearm "held in 90° of supination" from Delp's 0°, the palm parallel
+    // to the ground: thumb up, the model's 0° (R30a: palm down is Delp's
+    // 0°, since 90° of supination from palm up is out of range). The muscles
+    // are driven as `Protocol::Delp1996FlexionExtension` says. Delp held the
+    // interphalangeal joints flexed with rubber bands; the hand is one rigid
+    // body here with the fingers as the atlas draws them, so that is not
+    // matched (reports/carpus-round5.md).
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let curve = measurements("c_delp1996_fig2_flexion_moment_by_wrist_angle.csv")?;
+    let index = arm.coordinate("wrist_flexion").ok_or("no wrist flexion")?;
+    let [extended, flexed] = arm.coordinates[index].range.map(f64::to_degrees);
+    let model = |angle: f64| -> Result<f64, Box<dyn Error>> {
+        let q = pose(
+            &arm,
+            &[
+                ("elbow_flexion", 90.0),
+                ("forearm_pronation", 0.0),
+                ("wrist_deviation", 0.0),
+                ("wrist_flexion", angle),
+            ],
+        )?;
+        Ok(strength_as(
+            &arm,
+            "wrist_flexion",
+            &q,
+            Protocol::Delp1996FlexionExtension,
+        )?
+        .0)
+    };
+    println!("wrist flexion angle: model N·m | the ten men's mean (Fig. 2) | men");
+    for found in &curve {
+        let angle = number(found, "wrist_angle_deg")?;
+        let inside = angle.clamp(extended, flexed);
+        println!(
+            "{angle:.0}°: {:.1}{} | {:.1} | {}",
+            model(inside)?,
+            if (inside - angle).abs() < 1e-9 {
+                String::new()
+            } else {
+                format!(" (at the model's limit, {inside:.0}°)")
+            },
+            number(found, "moment_mean_Nm")?,
+            found.get("n_subjects").map_or("", String::as_str)
+        );
+    }
+    let at_40 = curve
+        .iter()
+        .find(|row| row.get("wrist_angle_deg").map(String::as_str) == Some("40"))
+        .ok_or("no 40° row")?;
+    let mean = number(at_40, "moment_mean_Nm")?;
+    let (low, high) = (
+        number(at_40, "ci95_low_Nm")?,
+        number(at_40, "ci95_high_Nm")?,
+    );
+    let men = number(at_40, "n_subjects")?;
+    let sd = (high - low) / 2.0 * men.sqrt() / T_975_DF9;
+    let found = model(40.0)?;
+    let z = (found - mean) / sd;
+    println!(
+        "flexion at 40° of flexion: model {found:.2} N·m | the men's mean {mean} (SD {sd:.2}, from \
+         the 95 per cent interval {low}-{high}) | {z:+.2} SD"
+    );
+    assert!((sd - 3.66).abs() < 0.01, "SD {sd:.3}");
+    assert!(z.abs() < 1.0, "{found:.1} N·m at 40°, {z:+.2} SD");
+    Ok(())
+}
+
+#[test]
+fn wrist_deviation_strength_compared_with_delp_1996_in_its_posture() -> TestResult {
+    // Delp, Grierson & Buchanan (1996), like for like (R30a section 4.3;
+    // carpus round 5). The deviation trials were made "in neutral
+    // pronation-supination", Delp's 0°, with "the volar surface of the
+    // hand ... parallel to the ground" (p. 1371): palm down, about 90°
+    // pronated from thumb up (judged by R30a, since the flexion trials' "90°
+    // of supination" from palm up would be out of range). The model's
+    // forearm stops at 76.9° of pronation (`cdc-normal-rom`), 13° short; it
+    // is put there (judged), and palm up (its supination limit) is printed
+    // as the other reading. Delp measured at three wrist angles only, the
+    // wrist at 0° of flexion: neutral and each man's limits, on average 29°
+    // radial and 35° ulnar (Table 1). The model's range ends at 24° radial,
+    // where it is put (judged). The fingers were free; the muscles are
+    // driven as `Protocol::Delp1996Deviation` says.
+    //
+    // The checks: the greatest of the model's three moments each way
+    // against the mean of each man's greatest of his three (ulnar 9.5, SD
+    // 2.2; radial 11, SD 2), with the windows the thumb-up sweep had (one
+    // standard deviation for ulnar, one and a half for radial); and the
+    // model's ulnar moment at the neutral wrist against the ten men's mean
+    // there (Table 1, 9.1 N·m; no SD is printed, so the peak's 2.2 is taken,
+    // judged), within one.
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let table = measurements("c_delp1996_wrist_isometric_moments.csv")?;
+    let value = |quantity: &str, position: &str, group: &str, column: &str| {
+        delp_value(&table, quantity, position, group, column)
+    };
+    let angles = delp_deviation_angles(&arm)?;
+    let forearm = arm
+        .coordinate("forearm_pronation")
+        .ok_or("no forearm coordinate")?;
+    let [supinated, pronated] = arm.coordinates[forearm].range.map(f64::to_degrees);
+    let mut results = Vec::new();
+    for (label, pronation) in [
+        ("palm down (the test)", pronated),
+        ("palm up (the other reading)", supinated),
+        ("thumb up (the earlier test's posture)", 0.0),
+    ] {
+        let found = delp_deviation_moments(&arm, pronation, &angles)?;
+        println!("forearm {label}, {pronation:.1}° of pronation:");
+        println!("  wrist: model ulnar | measured mean (range); model radial | measured");
+        for ((position, angle), (ulnar, radial)) in angles.iter().zip(&found) {
+            let measured = |group: &str| -> Result<String, Box<dyn Error>> {
+                Ok(format!(
+                    "{} ({}-{})",
+                    value(
+                        "maximum isometric moment",
+                        position,
+                        group,
+                        "moment_mean_Nm"
+                    )?,
+                    value("maximum isometric moment", position, group, "moment_min_Nm")?,
+                    value("maximum isometric moment", position, group, "moment_max_Nm")?
+                ))
+            };
+            println!(
+                "  {position} ({angle:.0}°): {ulnar:.2} | {}; {radial:.2} | {}",
+                measured("ulnar deviators")?,
+                measured("radial deviators")?
+            );
+        }
+        results.push(found);
+    }
+    let found = &results[0];
+    let greatest_ulnar = found.iter().map(|(ulnar, _)| *ulnar).fold(0.0, f64::max);
+    let greatest_radial = found.iter().map(|(_, radial)| *radial).fold(0.0, f64::max);
+    let neutral_ulnar = found[1].0;
+    let peak = |group: &str| -> Result<(f64, f64), Box<dyn Error>> {
+        Ok((
+            value(
+                "peak maximum isometric moment",
+                "over radial-ulnar",
+                group,
+                "moment_mean_Nm",
+            )?,
+            value(
+                "peak maximum isometric moment",
+                "over radial-ulnar",
+                group,
+                "moment_sd_Nm",
+            )?,
+        ))
+    };
+    let (ulnar_mean, ulnar_sd) = peak("ulnar deviators")?;
+    let (radial_mean, radial_sd) = peak("radial deviators")?;
+    let neutral_mean = value(
+        "maximum isometric moment",
+        "neutral",
+        "ulnar deviators",
+        "moment_mean_Nm",
+    )?;
+    let z_ulnar = (greatest_ulnar - ulnar_mean) / ulnar_sd;
+    let z_radial = (greatest_radial - radial_mean) / radial_sd;
+    let z_neutral = (neutral_ulnar - neutral_mean) / ulnar_sd;
+    println!(
+        "palm down: greatest ulnar {greatest_ulnar:.2} N·m | {ulnar_mean} ({ulnar_sd}) | \
+         {z_ulnar:+.2} SD; greatest radial {greatest_radial:.2} | {radial_mean} ({radial_sd}) | \
+         {z_radial:+.2} SD; ulnar at the neutral wrist {neutral_ulnar:.2} | {neutral_mean} \
+         ({ulnar_sd}, judged) | {z_neutral:+.2} SD"
+    );
+    assert!(z_ulnar.abs() < 1.0, "ulnar {z_ulnar:+.2} SD");
+    assert!(z_neutral.abs() < 1.0, "ulnar at neutral {z_neutral:+.2} SD");
+    assert!(z_radial.abs() < 1.5, "radial {z_radial:+.2} SD");
+    Ok(())
+}
+
+/// A value of `delp1996`'s table: the first row whose quantity and wrist
+/// position start as given, for the muscle group.
+fn delp_value(
+    table: &[HashMap<String, String>],
+    quantity: &str,
+    position: &str,
+    group: &str,
+    column: &str,
+) -> Result<f64, Box<dyn Error>> {
+    let found = table
+        .iter()
+        .find(|row| {
+            row.get("quantity").is_some_and(|q| q.starts_with(quantity))
+                && row
+                    .get("wrist_position")
+                    .is_some_and(|p| p.starts_with(position))
+                && row.get("muscle_group").map(String::as_str) == Some(group)
+        })
+        .ok_or_else(|| format!("no {quantity} at {position} for {group}"))?;
+    number(found, column)
+}
+
+/// `delp1996`'s three wrist positions for deviation (Table 1): full
+/// radial, neutral and full ulnar deviation, at the ten men's mean limits
+/// (29° radial, 35° ulnar) inside the model's range (it ends at 24°
+/// radial; judged).
+fn delp_deviation_angles(arm: &Arm) -> Result<[(&'static str, f64); 3], Box<dyn Error>> {
+    let deviation = arm
+        .coordinate("wrist_deviation")
+        .ok_or("no deviation coordinate")?;
+    let [radial_limit, ulnar_limit] = arm.coordinates[deviation].range.map(f64::to_degrees);
+    Ok([
+        ("full radial", (-29.0_f64).max(radial_limit)),
+        ("neutral", 0.0),
+        ("full ulnar", 35.0_f64.min(ulnar_limit)),
+    ])
+}
+
+/// The model's ulnar and radial moments (N·m, both positive when they pull
+/// their way) at `delp1996`'s deviation posture: elbow 90°, the forearm at
+/// `pronation` degrees, the wrist at 0° of flexion and at each angle, the
+/// muscles driven as `Protocol::Delp1996Deviation` says.
+fn delp_deviation_moments(
+    arm: &Arm,
+    pronation: f64,
+    angles: &[(&str, f64)],
+) -> Result<Vec<(f64, f64)>, Box<dyn Error>> {
+    angles
+        .iter()
+        .map(|(_, angle)| {
+            let q = pose(
+                arm,
+                &[
+                    ("elbow_flexion", 90.0),
+                    ("forearm_pronation", pronation),
+                    ("wrist_flexion", 0.0),
+                    ("wrist_deviation", *angle),
+                ],
+            )?;
+            strength_as(arm, "wrist_deviation", &q, Protocol::Delp1996Deviation)
+        })
+        .collect()
+}
+
+#[test]
+fn wrist_deviation_moments_at_delp_1996_s_three_positions_lie_in_the_ten_men_s_ranges() -> TestResult
+{
+    // Delp, Grierson & Buchanan (1996), Table 1, like for like (carpus round
+    // 5): the ten men's moments at each of the three wrist positions they
+    // were measured at, each way, in the posture of
+    // `wrist_deviation_strength_compared_with_delp_1996_in_its_posture`
+    // (palm down at the model's pronation limit, judged; the wrist at 0° of
+    // flexion; Delp's mean limits inside the model's range). Table 1 prints
+    // each mean with the least and greatest of the ten men and no SD, so the
+    // model, one average man, is asked to lie within the ten men's range at
+    // each of the six (no window is judged). The full-ulnar row of the ulnar
+    // deviators is printed with its mean (2.8) below its least value (2.3);
+    // the range is taken as printed. The model's moments at 30° and 40° of
+    // ulnar deviation (the ten men's limits ran from 30° to 40°) are printed
+    // beside it.
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let table = measurements("c_delp1996_wrist_isometric_moments.csv")?;
+    let angles = delp_deviation_angles(&arm)?;
+    let forearm = arm
+        .coordinate("forearm_pronation")
+        .ok_or("no forearm coordinate")?;
+    let pronated = arm.coordinates[forearm].range[1].to_degrees();
+    let found = delp_deviation_moments(&arm, pronated, &angles)?;
+    println!("position, group: model N·m | measured mean (least-greatest) | inside");
+    let mut outside = Vec::new();
+    for ((position, angle), (ulnar, radial)) in angles.iter().zip(&found) {
+        for (group, model) in [("ulnar deviators", ulnar), ("radial deviators", radial)] {
+            let read = |column: &str| {
+                delp_value(&table, "maximum isometric moment", position, group, column)
+            };
+            let (mean, least, greatest) = (
+                read("moment_mean_Nm")?,
+                read("moment_min_Nm")?,
+                read("moment_max_Nm")?,
+            );
+            let inside = (least..=greatest).contains(model);
+            println!(
+                "{position} ({angle:.0}°), {group}: {model:.2} | {mean} ({least}-{greatest}) | {}",
+                if inside { "yes" } else { "NO" }
+            );
+            if !inside {
+                outside.push(format!("{group} at {position}: {model:.2} N·m"));
+            }
+        }
+    }
+    let beside =
+        delp_deviation_moments(&arm, pronated, &[("30° ulnar", 30.0), ("40° ulnar", 40.0)])?;
+    for ((label, _), (ulnar, radial)) in [("30° ulnar", 30.0), ("40° ulnar", 40.0)]
+        .iter()
+        .zip(&beside)
+    {
+        println!("beside, at {label}: ulnar {ulnar:.2}, radial {radial:.2} N·m");
+    }
+    assert!(
+        outside.is_empty(),
+        "outside the ten men's range: {outside:?}"
+    );
     Ok(())
 }
 

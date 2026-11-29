@@ -27,6 +27,7 @@ pub mod hand;
 pub mod ligament_solids;
 pub mod nerves;
 pub mod olecranon_stop;
+pub mod passive_range;
 pub mod radial_play;
 pub mod real_elbow;
 mod scaling;
@@ -767,6 +768,9 @@ impl Arm {
             skeleton = skeleton.with_drives(carpus_drives)?;
         }
 
+        if let Some(to) = definition.fibres.passive.measured_to {
+            positive("fibres", "passive curve's measured range", to)?;
+        }
         let activation = &definition.activation;
         let mut muscles = Vec::with_capacity(muscle_definitions.len());
         for muscle in &muscle_definitions {

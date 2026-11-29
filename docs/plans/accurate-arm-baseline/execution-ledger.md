@@ -3467,3 +3467,75 @@ Report: `reports/quotes-q1.md`. Branch `worktree-agent-a377b1ed81afb7154`, from 
 - **Newly pinned:** the whole-arm and elbow-strength laboratories' steps (two new tests), the remeshing chapter's steps 2, 4 and 5, beside-the-bodies at 20° and its moment arms, the scaling chapter's pulling-down band, the radial wrist extensors' activations (`atlas_shoulder`).
 - **Measured miss uncovered:** `grip_strength_against_measurement_and_the_flexed_wrist` now fails on its own: the bent wrist is 18 % weaker (406 → 332 N), outside the 20–30 % window around the measured 27 %. Its quotes had stopped the test first; they moved to `grip_strength_as_the_grasp_chapter_quotes_it`. Added to `accuracy/disagreements.md` and `arm/limits.md`.
 - **Checks:** all of `biomech_labs` (one failure, the grip above); `atlas_shoulder` (one failure, supraspinatus, known); clippy on `biomech_labs` and `biomech_arm`, all targets, clean; `sources.py check` 2,465 ok; the book built (the WebAssembly from the shared target, `mdbook build` to a scratch directory; see the report) and labcheck on it, 112 laboratories, 0 failed. Numbers: `book-pass-numbers.md`, "Q1".
+
+## 2026-11-29 — Carpus round 5: the wrist tests like for like; the bias-corrected carpal seat judged by them
+
+Branch `worktree-agent-a0b4c05ed2133d0b4`, from `feature/accurate-arm-baseline` at `dc2af0ef`. Report: `reports/carpus-round5.md`. 45 W CPU limit, load about 16. No helper.
+
+- **`delp1996` re-read** (page images): the 12.2 N·m (SD 3.7) is the mean of each man's own peak (0–70° of flexion); the mean curve at 40° is 11.1 N·m. Fig. 2 digitised (`c_delp1996_fig2_flexion_moment_by_wrist_angle.csv`); SD at 40° 3.66 from its 95 % interval (derived).
+- **New like-for-like tests** (`atlas_forearm.rs`): flexion at 40° against 11.1 (3.66), committed +1.35 SD, staged +1.67 (both fail); deviation palm down at Delp's three positions (R30a 4.3), ulnar peak −1.83 / −1.45 (both fail), radial passes on both; Table 1's six moments against the ten men's ranges, 3 of 6 outside on each seat. The old 40° and thumb-up deviation checks were removed from `wrist_strength_compared_with_measurements` (the 40° value is printed).
+- **`carpus_round5.rs`:** FCU's lever against `loren1996`'s neutral fit and R30a's pooled mean (2 SD), FCU's sarcomere length at full flexion against `lieber2002` (1 SD; row and subject record added). Both pass on both seats.
+- **Decision: `carpus-ct-bias` stays staged.** It fails one claim the committed seat passes: the radial moment at full ulnar deviation (−1.25 N·m against 1.4–12.4; committed 4.61), because FCU stays an ulnar deviator past 30° (committed −17.3 mm at 30°, staged +8.3; `loren1996` crosses at 21.4°). The adoption was built, checked (`--check`, `--volume --check`) and committed (`57aa2f28`), then reverted (`ae10105e`) when the Table 1 test was added (`47b389f7`).
+- **For a later adoption:** the tissue bodies and `tissue-volume.json` rebuild; `elbow-curl.kenrun` needs re-recording (long run, not done); a stopped partial workspace run on the adopted state showed 12 more failures (whole-arm held kilogram ×4, real-elbow curl energy, bone strain, 7 chapter quotes).
+- **Checks:** workspace 1,470 passed, 35 failed (3 this round's new measured tests; 32 the base's, listed in the report, one of them the headless render, environmental), 124 ignored; clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,437 ok; book built; labcheck 112 / 0.
+- **Records:** roadmap step 7 (carpus round 5 and next), `book-pass-numbers.md` "From carpus round 5".
+- **After merging `c5c2c41d`** (no model change): Q1's re-pins clear 11 of the lab failures; `arm_catchup`'s flexed-wrist grip (Q1's exposed miss) still fails; `sources.py check` 2,465 ok; book built.
+
+## 2026-11-29 — Hand round H2i: where the model lays crisco2015's thumb CMC axes
+
+Branch `worktree-agent-ac38e7854d4d6ebc6` from `feature/accurate-arm-baseline` at `dc2af0ef` (GitHub's main after the 2026-11-29 rewrite), the base merged again at the end (`3f0952a4`). Report: `reports/hand-h2i.md`. No helper. CPU 45 W; no wall time compared.
+
+- **Definition reconstructed** (`crisco2015` Methods and Results re-read; `halilaj2013` read in full, its entry raised from "registry"; `hollister1992` abstract): a trapezium-only frame (saddle point; Z along the ulnar-radial principal direction); FE in the trapezium, AA in the metacarpal. `digit_joints.py`'s CT frame matches it.
+- **Measured before:** the model's axes had Crisco's directions (FE 65.5-70.5° / 20-22° in frames carried from the three CT trapezia onto the model's trapezium) but not his place: FE pierced X-Y at x +6.0 to +6.9 mm (Crisco −2.1 (1.6)), 8.1 mm off, outside the trapezium and 4 mm through MC1's base; AA 4.7 mm off (z +2.8 to +4.4 against −0.6 (1.5)), outside MC1. Cause: the frame was carried through the CT's second metacarpal (hand H2c).
+- **Fix (derived):** the frame and axes carried from each CT trapezium onto the atlas trapezium by a similarity registration (RMS 1.57-1.59 mm), the mean of three with the sexes weighted equally (owner, 2026-11-29); `models/ct/andreassen2026/thumb_cmc_on_atlas_trapezium.json`, `[hand.thumb] cmc_axes`, `CmcOnTrapezium` in the builder; the axes follow the trapezium's carpal seat. Now within Crisco's spread in every carried frame; axes 54.0°, 9.7 mm; conjunct 0.358 / 0.422.
+- **H2h's "adducting APB":** the donor-posture line H2g laid for the axial lever (52-79° round MC1 from the model's own origin), not the axes; about the model's own line APB flexes and abducts.
+- **Levers:** H2h's transform rerun unchanged to a fixed point (`h2h_cmc_levers.py --write`, new; `--own-line`, a variant, not adopted). T-M1 passes.
+- **Tests, before → after (measured misses, none loosened):** pinches without restraint 0 / 0 / 0 → 0.54 / 1.10 / 0.69 kg; free 0.62 / 1.87 / 0.91 kg with the pads apart → 0.96 / 0.74 / 0.69 kg with the pads met (CMC deflection 3-5 → 0-1.2 SD); T-P3 1 → 3 of 10; T-P4 5,514 → 9,392 N² (−1.45 SD); T-P5 2,227 → 3,638 N² (−1.58 SD); `valerio2024` +2.5-10.0 → +2.7-10.4 SD; T-F2 unchanged. Remaining causes: the thumb MCP's judged sideways axis (3.6× short), CMC flexion (1.6-2.0×), the index's extensors at their ceiling, the cadaver CMC law.
+- **Found for the carpus lane:** the seated trapezium overlaps MC1's base by up to 3.4 mm at the atlas posture.
+- **Curl:** not re-run; not needed for this change (binds on the fingers' FDS, no thumb contact).
+- **Default:** H1. No H1 number moves.
+- **Checks:** workspace 1,484 passed, 24 failed (6 the hand's, all failing before; 18 the base's, listed in the report); clippy clean; `arm_builder --check` passes; the table's and the levers' `--check` pass; `sources.py check` ok; book built; labcheck 112 / 0.
+- **Open:** the lead's question on the line in H2h's transform (report section 6); the CT digit table's plain mean of 2 F and 1 M under the owner's new sex rule (for `digit_joints.py`'s owner).
+
+## 2026-11-29 — Carpus round 6: FCU's lever through the pisiform; the pisiform's measured motion staged
+
+Branch `worktree-agent-a7a93f51e4c24d2b3`, from `feature/accurate-arm-baseline` at `c5c2c41d`, the base merged at the end (`62d190de`, H2i). Report: `reports/carpus-round6.md`. One research helper (literature; it found and fetched the Brown carpal database). 45 W CPU limit; no wall time compared.
+
+- **Diagnosis:** the committed FCU crossing at 27° is a path artefact: the span from the pisiform's pole to the hook–fifth-metacarpal midpoint shrinks from 10 to 1 mm by 28° of ulnar deviation and flips, because the pisiform rides on the row. The Brown database (60 wrists) holds the pole-to-hook distance within 2 mm of 13.8 mm.
+- **Data:** the Brown carpal database (`akhbari2019`, MIT; `tools/research/cr6/fetch_brown.sh`, `MANIFEST.md`; local only) and `moojen2001` read in full through the authors' thesis (`moojen2003thesis`, new). Derived (`pisiform_kinematics.py`): the pisiform's coupling, sexes weighted equally, 0.729 / −0.040 / 0.067 / 0.289 (the row 0.69 / −0.63 / 0.03 / 0.31 in the same data). Moojen's Table VI-I is `i_pisiform_motion.csv`; subject records added; the coefficients registered.
+- **Built, staged:** `[carpus] pisiform_coupling` with `pisiform_measured` (about the radiocarpal centre; a translation-fitted centre was tried and not kept); variants `pisiform-measured`, `carpus-ct-bias-pisiform`. The pisiform note's "0.0 mm" ligament length fixed (9.2 mm; `arm.json` note only).
+- **New measured tests** (`carpus_round6.rs`): Moojen's pisiform turns (row rule fails 6 of 32; measured passes), the pisohamate span against Brown (fails on all four configurations; 4 bins with the measured pisiform, 6 committed), FCU's flexion lever against Loren and the pooled mean (passes on all), FCU's zero crossing against 18.7–23.2° (fails on all; none to 40° with the measured pisiform).
+- **Decision: nothing adopted.** The measured pisiform (jr15 + P) passes the ulnar peak (−0.47 SD), Table 1's neutral ulnar moment and Moojen, but fails Table 1's two full-ulnar claims (8.46 and −1.86 N·m), which the committed model passes only through the artefact: an owner question. `carpus-ct-bias` stays staged; with the pisiform it also fails FCU at 20° (+2.14 SD). No recording needs re-recording.
+- **For the lead (H2i):** the MC1 base lies inside the trapezium 3.37 mm at the drawn posture on jr15 and 3.92 mm on jr20 (4.12 and 4.79 at 30° of adduction).
+- **Checks:** workspace 1,485 passed, 27 failed (3 this round's new measured tests; 24 the base's, listed in the report), 124 ignored; clippy clean; `arm_builder --check` passes (`--volume` unaffected); `pisiform_kinematics.py --check` matches; `sources.py check` ok; book and labcheck in the report.
+- **Records:** roadmap step 7 (carpus round 6 and next); `book-pass-numbers.md` "From carpus round 6".
+
+## 2026-11-29 — Passive round M2: like-for-like elbow strength, a `pinter2010` test and the passive curve's extrapolation flag
+
+Branch `worktree-agent-abaf85bfb885ed441`, from `feature/accurate-arm-baseline` at `7a2f491c`, merged with `aace7ce5` (carpus round 6) at the end. Report: `reports/passive-m2.md`. No helper. 45 W; measure profile only.
+
+- **Frey-Law like for like:** the model's relaxed moment at each angle is subtracted, as Frey-Law subtracted each angle's relaxed torque (`strength::relaxed_moment`, `strength_less_relaxed`; also in `strength_refit` and the flexor sweep). Flexion at 15°: 29.0 N·m, −2.03 SD → 27.9 N·m, **−2.11 SD (still FAILS)**. The relaxed moment there is +1.11 N·m, mostly brachioradialis. Refit factor 1.0198 → 1.0196.
+- **`pinter2010`:** Fig. 3 read from the PDF's vector drawing (`tools/research/m2/pinter2010_fig3.py`, 3 of 3 checks; Table 2's signs recovered, derived) into `c_pinter2010_fig3_table1_elbow_torque_angle.csv`, with a subject record.
+  - Printed: Frey-Law at Pinter's measured angles; set 15° → 35°, −1.09 SD; all ten within 1.1 SD.
+  - New tests in Pinter's posture against measured angles: **flexion FAILS** at −2.08 SD (TH45 104°), agreeing near extension (+0.64 at 32°); **extension FAILS** at +3.27 SD (20°), because the model's extension torque is nearly flat with angle.
+- **The flag:** `spec.toml [fibre_dynamics.passive] measured_to = 1.344` → `arm.json`; `biomech_arm::passive_range` flags muscle, pose and l. The strength helpers, the grasp tenodesis test and a new test over the committed curl recording print it. Flagged: brachioradialis near full extension (≤ 1.42), the triceps' long head at the end of flexion with the arm abducted (≤ 1.44), extensor indicis with the fingers closed and the wrist flexed 60° (1.39–1.42, 0.11 F0). The curve is unchanged.
+- **Found:** the tenodesis test's thrown error is at grasp 0° (fingers open), where the extensors' knuckle pulleys (`least_turn` +45°) wind a full extra turn: extensor indicis jumps by 46 mm (l 1.23 → 2.01). This is a wrap artefact for the hand/grasp lane, not the curve. Not fixed.
+- **Data requests:** `knutson2000` and passive force beyond l 1.34 were already listed; annotated. None sent.
+- **Checks:**
+  - workspace before the merge: 1,488 passed, 26 failed (the 2 new `pinter2010` tests; 24 the base's, as H2i lists), 125 ignored;
+  - after the merge, the focused suites rerun: carpus round 6's own 3 failures added, nothing else changed;
+  - clippy clean; `arm_builder --check` passes; `sources.py check` 2,467 ok; book built; labcheck 112 / 0.
+- **Records:** roadmap (passive round M2); `book-pass-numbers.md` "From passive round M2"; register `spec.toml:fibre_dynamics.passive.measured_to`.
+
+## 2026-11-29 — Book lane W7: the book brought up to carpus rounds 5 and 6, hand round H2i and passive round M2
+
+Branch `worktree-agent-a5cd9a3caf0a8629f`, from `feature/accurate-arm-baseline` at `e7cafe53`. Report: `reports/book-w7.md`. No helper. Low-resource mode: no cargo, no `./book/build.sh`, no labcheck.
+
+- **Wrist (`arm/carpus.md`, rewritten from FCU on):** Delp's like-for-like tests (mean curve 11.1 N·m, SD 3.66 derived as a worked example; +1.35 / −1.83 SD; Table 1 3 of 6); the two full-ulnar Table 1 rows described as passes from a fault (owner rule 2026-11-29); FCU's crossing as a path artefact; the pisiform's measured turns (Brown, sexes equal; Moojen) described as being adopted (carpus round 7), with carpus round 6's runs of the option quoted as such; the re-seat staged on FCU's lever at 20° (+2.14 SD); the MC1–trapezium overlap.
+- **Elbow (`whole-arm-1d`, `passive-elbow`, `disagreements`, `limits`, `evidence`, `trust`):** Frey-Law like for like, −2.11 SD (29.0 / −2.03 as built); the set-angle reading (−1.09, judged, printed); the two `pinter2010` tests; the elbow-strength lab's unsubtracted curve stated as a limitation in its step 1, with the lab change proposed in the report.
+- **Hand (`grasp`, `thumb`, `disagreements`, `force-length`):** tenodesis put on the extensors' `least_turn` wrap artefact (found; being corrected in H2j); H2i's pinches, thumb tests and four reasons.
+- **Disagreements count:** H2i, carpus round 6 and M2's own counts; 29 expected on the merged tree (28 against measurement), not run in one piece.
+- **Glossary:** artefact, confidence interval, ensemble average, pass from a fault, least turn, relaxed moment, set and measured angle, hook of the hamate; pisiform updated.
+- **Chapter-number tests:** no pinned number changed.
+- **Checks:** `sources.py check` 2,467 ok; `sources.py render` and `mdbook build book` build. The full book build and labcheck were not run.
+- **Records:** `book-pass-numbers.md` "W7".

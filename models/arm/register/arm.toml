@@ -1329,6 +1329,24 @@ method = "intraoperative measurement"
 used = true
 
 [[parameter]]
+key = "spec.toml:fibre_dynamics.passive.measured_to"
+value = 1.344
+unit = "1"
+quantity = "Longest normalised fibre length at which the line muscles' passive curve was measured; beyond it the curve is an extrapolation and every pose that reaches it is flagged (biomech_arm::passive_range)"
+derivation = "direct"
+how = "Passive round M2 (the lead's decision after R43a, 2026-11-29): persad2021's longest joint configuration, JC4, 3.63 +/- 0.07 um (SD or SE not stated) over the 2.7 um the model's fibre lengths are normalised to: 1.344."
+why = "No human whole-muscle passive force has been measured beyond it for any muscle (R43a section 2.1, searched); the decision is to flag the extrapolation, not to fit it."
+evidence = "one source"
+sensitivity = "None on the model's numbers: it only decides which muscles are flagged."
+
+[[parameter.candidates]]
+source = "persad2021"
+value = "JC4: 3.63 +/- 0.07 um, 27.8 +/- 5.5 kPa"
+subjects = "11 patients with brachial plexus injury (10 M, 1 F), 33 +/- 12 y; the transferred gracilis healthy"
+method = "intraoperative measurement"
+used = true
+
+[[parameter]]
 key = "spec.toml:operating.anconeus.pose_deg.elbow_flexion"
 value = 90.0
 unit = "deg"
@@ -7573,6 +7591,90 @@ derivation = "direct"
 how = "From the cadaver ulnar (0.14) to radial (0.40) split of kaufmann2005, which contains R19a's 0.27 to 0.37."
 why = "The widest measured span."
 evidence = "several sources"
+
+# ---------------------------------------------------------------- carpus round 6
+
+[[parameter]]
+key = "spec.toml:carpus.pisiform_coupling.fe_per_fe"
+value = 0.7294
+unit = "1"
+quantity = "Pisiform flexion against the radius per unit of wrist flexion (staged: used only with pisiform_measured)"
+derivation = "direct"
+how = "Fitted through zero over 438 positions of 60 wrists of the Brown carpal database, the mean of the women's (0.744) and the men's (0.714) fits (tools/research/cr6/pisiform_kinematics.py; reports/carpus-round6.md)."
+why = "The only open per-position pisiform kinematics; moojen2001's 11 living wrists are kept as the independent check (carpus_round6.rs). The flexion side is 0.65 and the extension side 0.89; one slope is kept."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "akhbari2019"
+value = "0.7294 (women 0.744, men 0.714; SE by wrist 0.03 and 0.02)"
+subjects = "30 healthy adults (15 F, 15 M; 21-28 y where recorded), 60 wrists"
+method = "static CT in many positions, bones registered to the neutral scan"
+used = true
+
+[[parameter.candidates]]
+source = "moojen2001"
+value = "33.0 (SD 9.3) at 60 degrees of flexion, 46.0 (2.5) at 60 of extension"
+subjects = "5 healthy adults' right wrists"
+method = "spiral CT, voxel matching"
+used = false
+
+[[parameter]]
+key = "spec.toml:carpus.pisiform_coupling.fe_per_rud"
+value = -0.0403
+unit = "1"
+quantity = "Pisiform flexion against the radius per unit of wrist ulnar deviation (negative: extension)"
+derivation = "direct"
+how = "As fe_per_fe: women -0.080, men -0.000 (SE by wrist 0.05 and 0.03)."
+why = "The proximal row extends 0.63 to 0.70 per degree of ulnar deviation (andreassen2026data; the Brown row 0.63); the pisiform does not (moojen2001: 3.4 degrees at 20 of ulnar deviation, SD 9.0)."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "akhbari2019"
+value = "-0.0403 (women -0.080, men -0.000)"
+subjects = "30 healthy adults, 60 wrists"
+method = "static CT"
+used = true
+
+[[parameter]]
+key = "spec.toml:carpus.pisiform_coupling.rud_per_fe"
+value = 0.0671
+unit = "1"
+quantity = "Pisiform ulnar deviation against the radius per unit of wrist flexion"
+derivation = "direct"
+how = "As fe_per_fe: women 0.026, men 0.109 (SE by wrist 0.03 and 0.02)."
+why = "Small; moojen2001 has the pisiform deviating radially in both flexion and extension (2.1 to 8.4 degrees), which a linear term cannot follow."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "akhbari2019"
+value = "0.0671 (women 0.026, men 0.109)"
+subjects = "30 healthy adults, 60 wrists"
+method = "static CT"
+used = true
+
+[[parameter]]
+key = "spec.toml:carpus.pisiform_coupling.rud_per_rud"
+value = 0.2885
+unit = "1"
+quantity = "Pisiform ulnar deviation against the radius per unit of wrist ulnar deviation"
+derivation = "direct"
+how = "As fe_per_fe: women 0.211, men 0.366 (SE by wrist 0.06 and 0.04)."
+why = "Agrees with moojen2001 (5.6 degrees at 20 of ulnar deviation, SD 4.9); less than the row's 0.32 and the triquetrum's 0.43 in the same data."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "akhbari2019"
+value = "0.2885 (women 0.211, men 0.366)"
+subjects = "30 healthy adults, 60 wrists"
+method = "static CT"
+used = true
+
+[[parameter.candidates]]
+source = "moojen2001"
+value = "0.28 per degree (5.6 degrees at 20 of ulnar deviation); 0.57 in radial deviation (11.3 at 20)"
+subjects = "9 to 10 healthy adults' right wrists"
+method = "spiral CT, voxel matching"
+used = false
 
 # ---------------------------------------------------------------- shoulder round 3
 
