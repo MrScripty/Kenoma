@@ -13,7 +13,6 @@ use std::error::Error;
 
 use biomech::joint::{element_forces, SkeletonState};
 use biomech::model::Tendon;
-use biomech::muscle::curves::passive_force_length;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::hand::{phalanx, FINGERS};
 use biomech_arm::Arm;
@@ -978,11 +977,11 @@ fn relaxed(arm: &Arm, finger: &str, q: &DVector<f64>) -> Result<DVector<f64>, Bo
             }
             let height = p.optimal_fiber_length * p.pennation_at_optimal.sin();
             let fibre = (along * along + height * height).sqrt();
-            let passive = passive_force_length(
-                fibre / p.optimal_fiber_length,
-                p.passive_strain_at_one_norm_force,
-            )
-            .0 * p.max_isometric_force
+            let passive = p
+                .passive_force_length
+                .value(fibre / p.optimal_fiber_length)
+                .0
+                * p.max_isometric_force
                 * along
                 / fibre;
             for (k, &c) in coordinates.iter().enumerate() {

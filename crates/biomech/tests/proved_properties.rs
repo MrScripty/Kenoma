@@ -32,8 +32,8 @@ use biomech::ligament::LigamentLaw;
 use biomech::multibody::{Joint, LinkSpec, Multibody, MultibodyError};
 use biomech::muscle::activation::activation_rate;
 use biomech::muscle::curves::{
-    active_force_length, force_velocity, force_velocity_inverse, passive_energy,
-    passive_force_length, tendon_energy, tendon_force, tendon_length,
+    active_force_length, force_velocity, force_velocity_inverse, tendon_energy, tendon_force,
+    tendon_length, PassiveForceLength,
 };
 use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::{MusclePath, PathError, PathPoint, PathWrap, Sliding};
@@ -100,8 +100,23 @@ fn simpson(f: impl Fn(f64) -> f64, a: f64, b: f64) -> f64 {
 
 /// Tendon strain parameters sampled; the model's default is 0.049.
 const TENDON_STRAINS: [f64; 4] = [0.02, 0.033, 0.049, 0.1];
-/// Passive strain parameters sampled; the model's default is 0.6.
-const PASSIVE_STRAINS: [f64; 4] = [0.3, 0.45, 0.6, 0.9];
+/// Passive strain parameters sampled; the published curve's is 0.6 and the
+/// arm's line muscles' 0.50 (passive round M1).
+const PASSIVE_STRAINS: [f64; 5] = [0.3, 0.45, 0.5, 0.6, 0.9];
+/// Passive shapes sampled: the published curve's 4 and the arm's 9.86.
+const PASSIVE_SHAPES: [f64; 2] = [4.0, 9.86];
+
+/// Every sampled passive curve.
+fn passive_curves() -> impl Iterator<Item = PassiveForceLength> {
+    PASSIVE_SHAPES.into_iter().flat_map(|shape| {
+        PASSIVE_STRAINS
+            .into_iter()
+            .map(move |strain_at_one| PassiveForceLength {
+                shape,
+                strain_at_one,
+            })
+    })
+}
 /// Sum of the three peak coefficients `b1` of `ACTIVE` in `curves.rs`.
 const ACTIVE_PEAK_SUM: f64 = 0.8150671134243542 + 0.433004984392647 + 0.1;
 /// The fibre length at which the width `b3 + b4 * l` of the second Gaussian of
@@ -238,11 +253,11 @@ fn tendon_energy_is_the_area_under_tendon_force() {
 // Kenoma.Muscle.passiveForceLength_strictMono
 #[test]
 fn passive_force_rises_strictly_with_length() {
-    for strain in PASSIVE_STRAINS {
+    for curve in passive_curves() {
         let mut last = f64::NEG_INFINITY;
         for l in grid(0.0, 2.0, 4000) {
-            let now = passive_force_length(l, strain).0;
-            assert!(now > last, "strain {strain}: not increasing at l = {l}");
+            let now = curve.value(l).0;
+            assert!(now > last, "{curve:?}: not increasing at l = {l}");
             last = now;
         }
     }
@@ -251,25 +266,31 @@ fn passive_force_rises_strictly_with_length() {
 // Kenoma.Muscle.passiveForceLength_reference_points
 #[test]
 fn passive_force_is_zero_at_a_fifth_and_one_at_the_strain_parameter() {
-    for strain in grid(0.2, 1.2, 200) {
-        assert_eq!(passive_force_length(0.2, strain).0, 0.0, "strain {strain}");
-        assert!(
-            (passive_force_length(1.0 + strain, strain).0 - 1.0).abs() < 1e-12,
-            "strain {strain}"
-        );
+    for shape in PASSIVE_SHAPES {
+        for strain_at_one in grid(0.2, 1.2, 200) {
+            let curve = PassiveForceLength {
+                shape,
+                strain_at_one,
+            };
+            assert_eq!(curve.value(0.2).0, 0.0, "{curve:?}");
+            assert!(
+                (curve.value(1.0 + strain_at_one).0 - 1.0).abs() < 1e-12,
+                "{curve:?}"
+            );
+        }
     }
 }
 
 // Kenoma.Muscle.hasDerivAt_passiveForceLength
 #[test]
 fn passive_force_slope_is_its_derivative() {
-    for strain in PASSIVE_STRAINS {
+    for curve in passive_curves() {
         for l in grid(0.3, 1.8, 300) {
-            let numeric = central(|x| passive_force_length(x, strain).0, l, 1e-6);
-            let slope = passive_force_length(l, strain).1;
+            let numeric = central(|x| curve.value(x).0, l, 1e-6);
+            let slope = curve.value(l).1;
             assert!(
                 (numeric - slope).abs() < 1e-6 * slope.abs().max(1.0),
-                "strain {strain}, l = {l}: numeric {numeric}, slope {slope}"
+                "{curve:?}, l = {l}: numeric {numeric}, slope {slope}"
             );
         }
     }
@@ -278,20 +299,20 @@ fn passive_force_slope_is_its_derivative() {
 // Kenoma.Muscle.passiveEnergy_antiderivative
 #[test]
 fn passive_energy_is_the_area_under_passive_force() {
-    for strain in PASSIVE_STRAINS {
-        assert_eq!(passive_energy(0.2, strain), 0.0, "strain {strain}");
+    for curve in passive_curves() {
+        assert_eq!(curve.energy(0.2), 0.0, "{curve:?}");
         for l in grid(0.25, 1.7, 145) {
-            let force = passive_force_length(l, strain).0;
-            let numeric = central(|x| passive_energy(x, strain), l, 1e-6);
+            let force = curve.value(l).0;
+            let numeric = central(|x| curve.energy(x), l, 1e-6);
             assert!(
                 (numeric - force).abs() < 1e-7 * force.abs().max(1.0),
-                "strain {strain}, l = {l}: dE/dl {numeric}, force {force}"
+                "{curve:?}, l = {l}: dE/dl {numeric}, force {force}"
             );
-            let energy = passive_energy(l, strain);
-            let area = simpson(|x| passive_force_length(x, strain).0, 0.2, l);
+            let energy = curve.energy(l);
+            let area = simpson(|x| curve.value(x).0, 0.2, l);
             assert!(
                 (energy - area).abs() < 1e-7 * energy.abs().max(1.0),
-                "strain {strain}, l = {l}: energy {energy}, area {area}"
+                "{curve:?}, l = {l}: energy {energy}, area {area}"
             );
         }
     }

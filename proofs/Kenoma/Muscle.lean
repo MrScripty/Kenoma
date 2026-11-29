@@ -209,56 +209,60 @@ theorem tendonEnergy_antiderivative {ε : ℝ} (hε : 0 < ε) (l : ℝ) :
   field_simp
   ring
 
-/-! ## Passive force–length curve (`curves.rs::passive_force_length`, `passive_energy`) -/
+/-! ## Passive force–length curve (`curves.rs::PassiveForceLength`)
 
-/-- `PASSIVE_SHAPE` in `curves.rs`. -/
-def passiveShape : ℝ := 4.0
+The curve has two constants, its shape `k` and its strain at peak force `s`
+(`PassiveForceLength::shape`, `strain_at_one`). The published curve
+(`PassiveForceLength::DE_GROOTE_2016`, the free functions
+`passive_force_length` and `passive_energy`) has `k = 4`; the arm's line
+muscles take their own (passive round M1: `k = 9.86`, `s = 0.50`). Every
+theorem below holds for every positive shape and strain. -/
+
 /-- `MIN_NORM_FIBER_LENGTH` in `curves.rs`. -/
 def minNormFiberLength : ℝ := 0.2
 
-/-- `rate` in `passive_force_length`. -/
-def passiveRate (s : ℝ) : ℝ := passiveShape / s
-/-- `offset` in `passive_force_length`. -/
-def passiveOffset (s : ℝ) : ℝ := exp (passiveRate s * (minNormFiberLength - 1.0))
-/-- `denominator` in `passive_force_length`. -/
-def passiveDenominator (s : ℝ) : ℝ := exp passiveShape - passiveOffset s
+/-- `rate` in `PassiveForceLength::value`. -/
+def passiveRate (k s : ℝ) : ℝ := k / s
+/-- `offset` in `PassiveForceLength::value`. -/
+def passiveOffset (k s : ℝ) : ℝ := exp (passiveRate k s * (minNormFiberLength - 1.0))
+/-- `denominator` in `PassiveForceLength::value`. -/
+def passiveDenominator (k s : ℝ) : ℝ := exp k - passiveOffset k s
 
-/-- `passive_force_length(l, strain_at_one).0`. -/
-def passiveForceLength (l s : ℝ) : ℝ :=
-  (exp (passiveRate s * (l - 1.0)) - passiveOffset s) / passiveDenominator s
+/-- `PassiveForceLength { shape: k, strain_at_one: s }.value(l).0`. -/
+def passiveForceLength (l k s : ℝ) : ℝ :=
+  (exp (passiveRate k s * (l - 1.0)) - passiveOffset k s) / passiveDenominator k s
 
-/-- `passive_force_length(l, strain_at_one).1`: the slope the Rust function returns. -/
-def passiveForceLengthSlope (l s : ℝ) : ℝ :=
-  passiveRate s * exp (passiveRate s * (l - 1.0)) / passiveDenominator s
+/-- `PassiveForceLength { shape: k, strain_at_one: s }.value(l).1`: the slope the
+Rust function returns. -/
+def passiveForceLengthSlope (l k s : ℝ) : ℝ :=
+  passiveRate k s * exp (passiveRate k s * (l - 1.0)) / passiveDenominator k s
 
-/-- `passive_energy(l, strain_at_one)`. -/
-def passiveEnergy (l s : ℝ) : ℝ :=
-  ((exp (passiveRate s * (l - 1.0)) - passiveOffset s) / passiveRate s
-      - passiveOffset s * (l - minNormFiberLength)) / passiveDenominator s
+/-- `PassiveForceLength { shape: k, strain_at_one: s }.energy(l)`. -/
+def passiveEnergy (l k s : ℝ) : ℝ :=
+  ((exp (passiveRate k s * (l - 1.0)) - passiveOffset k s) / passiveRate k s
+      - passiveOffset k s * (l - minNormFiberLength)) / passiveDenominator k s
 
-lemma passiveShape_eq : passiveShape = 4 := by unfold passiveShape; norm_num
-
-lemma passiveRate_pos {s : ℝ} (hs : 0 < s) : 0 < passiveRate s := by
+lemma passiveRate_pos {k s : ℝ} (hk : 0 < k) (hs : 0 < s) : 0 < passiveRate k s := by
   unfold passiveRate
-  rw [passiveShape_eq]
-  positivity
+  exact div_pos hk hs
 
-lemma passiveDenominator_pos {s : ℝ} (hs : 0 < s) : 0 < passiveDenominator s := by
-  have hr := passiveRate_pos hs
+lemma passiveDenominator_pos {k s : ℝ} (hk : 0 < k) (hs : 0 < s) :
+    0 < passiveDenominator k s := by
+  have hr := passiveRate_pos hk hs
   unfold passiveDenominator passiveOffset
-  rw [sub_pos, exp_lt_exp, passiveShape_eq]
+  rw [sub_pos, exp_lt_exp]
   have h : minNormFiberLength - 1.0 = -(4 / 5 : ℝ) := by unfold minNormFiberLength; norm_num
   rw [h]
   nlinarith
 
 /-- **Passive fibre force rises strictly with fibre length.** Rust item:
-`muscle::curves::passive_force_length`. -/
-theorem passiveForceLength_strictMono {s : ℝ} (hs : 0 < s) :
-    StrictMono (fun l => passiveForceLength l s) := by
+`muscle::curves::PassiveForceLength::value`. -/
+theorem passiveForceLength_strictMono {k s : ℝ} (hk : 0 < k) (hs : 0 < s) :
+    StrictMono (fun l => passiveForceLength l k s) := by
   intro a b hab
-  have hr := passiveRate_pos hs
-  have hd := passiveDenominator_pos hs
-  have hexp : exp (passiveRate s * (a - 1.0)) < exp (passiveRate s * (b - 1.0)) :=
+  have hr := passiveRate_pos hk hs
+  have hd := passiveDenominator_pos hk hs
+  have hexp : exp (passiveRate k s * (a - 1.0)) < exp (passiveRate k s * (b - 1.0)) :=
     exp_lt_exp.mpr (by nlinarith)
   simp only [passiveForceLength]
   rw [div_lt_div_iff_of_pos_right hd]
@@ -266,47 +270,47 @@ theorem passiveForceLength_strictMono {s : ℝ} (hs : 0 < s) :
 
 /-- **The passive curve passes through its two defining points.** It is exactly
 zero at normalised fibre length 0.2 and exactly one at a fibre strain equal to
-the strain parameter. Rust item: `muscle::curves::passive_force_length`. -/
-theorem passiveForceLength_reference_points {s : ℝ} (hs : 0 < s) :
-    passiveForceLength minNormFiberLength s = 0 ∧ passiveForceLength (1 + s) s = 1 := by
+the strain parameter. Rust item: `muscle::curves::PassiveForceLength::value`. -/
+theorem passiveForceLength_reference_points {k s : ℝ} (hk : 0 < k) (hs : 0 < s) :
+    passiveForceLength minNormFiberLength k s = 0 ∧ passiveForceLength (1 + s) k s = 1 := by
   constructor
   · simp [passiveForceLength, passiveOffset]
   · have h1 : (1 : ℝ) + s - 1.0 = s := by norm_num
-    have h : passiveRate s * (1 + s - 1.0) = passiveShape := by
+    have h : passiveRate k s * (1 + s - 1.0) = k := by
       rw [h1]
       unfold passiveRate
       field_simp
     unfold passiveForceLength
     rw [h]
-    exact div_self (passiveDenominator_pos hs).ne'
+    exact div_self (passiveDenominator_pos hk hs).ne'
 
-lemma hasDerivAt_passiveExponent (l s : ℝ) :
-    HasDerivAt (fun l : ℝ => passiveRate s * (l - 1.0)) (passiveRate s) l := by
-  simpa using ((hasDerivAt_id l).sub_const 1.0).const_mul (passiveRate s)
+lemma hasDerivAt_passiveExponent (l k s : ℝ) :
+    HasDerivAt (fun l : ℝ => passiveRate k s * (l - 1.0)) (passiveRate k s) l := by
+  simpa using ((hasDerivAt_id l).sub_const 1.0).const_mul (passiveRate k s)
 
-/-- **The slope returned by `passive_force_length` is the derivative of the
+/-- **The slope returned by `PassiveForceLength::value` is the derivative of the
 multiplier.** The tissue fibre law uses this slope as its stiffness. Rust item:
-`muscle::curves::passive_force_length` (second component). -/
-theorem hasDerivAt_passiveForceLength (l s : ℝ) :
-    HasDerivAt (fun l => passiveForceLength l s) (passiveForceLengthSlope l s) l := by
-  have h := (((hasDerivAt_passiveExponent l s).exp).sub_const (passiveOffset s)).div_const
-    (passiveDenominator s)
+`muscle::curves::PassiveForceLength::value` (second component). -/
+theorem hasDerivAt_passiveForceLength (l k s : ℝ) :
+    HasDerivAt (fun l => passiveForceLength l k s) (passiveForceLengthSlope l k s) l := by
+  have h := (((hasDerivAt_passiveExponent l k s).exp).sub_const (passiveOffset k s)).div_const
+    (passiveDenominator k s)
   convert h using 1
   unfold passiveForceLengthSlope
   ring
 
-/-- **`passive_energy` is the area under the passive curve from its zero.** Its
-derivative with respect to length is the passive force, and it is zero at
-normalised length 0.2. Rust item: `muscle::curves::passive_energy`. -/
-theorem passiveEnergy_antiderivative {s : ℝ} (hs : 0 < s) (l : ℝ) :
-    HasDerivAt (fun l => passiveEnergy l s) (passiveForceLength l s) l ∧
-      passiveEnergy minNormFiberLength s = 0 := by
-  have hr : passiveRate s ≠ 0 := (passiveRate_pos hs).ne'
+/-- **`PassiveForceLength::energy` is the area under the passive curve from its
+zero.** Its derivative with respect to length is the passive force, and it is
+zero at normalised length 0.2. Rust item: `muscle::curves::PassiveForceLength::energy`. -/
+theorem passiveEnergy_antiderivative {k s : ℝ} (hk : 0 < k) (hs : 0 < s) (l : ℝ) :
+    HasDerivAt (fun l => passiveEnergy l k s) (passiveForceLength l k s) l ∧
+      passiveEnergy minNormFiberLength k s = 0 := by
+  have hr : passiveRate k s ≠ 0 := (passiveRate_pos hk hs).ne'
   refine ⟨?_, by simp [passiveEnergy, passiveOffset]⟩
-  have h := (((((hasDerivAt_passiveExponent l s).exp).sub_const (passiveOffset s)).div_const
-      (passiveRate s)).sub
-    (((hasDerivAt_id l).sub_const minNormFiberLength).const_mul (passiveOffset s))).div_const
-      (passiveDenominator s)
+  have h := (((((hasDerivAt_passiveExponent l k s).exp).sub_const (passiveOffset k s)).div_const
+      (passiveRate k s)).sub
+    (((hasDerivAt_id l).sub_const minNormFiberLength).const_mul (passiveOffset k s))).div_const
+      (passiveDenominator k s)
   convert h using 1
   unfold passiveForceLength
   field_simp

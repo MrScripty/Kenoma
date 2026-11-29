@@ -5,7 +5,7 @@
 
 use std::error::Error;
 
-use biomech::muscle::curves::{active_force_length, passive_force_length};
+use biomech::muscle::curves::active_force_length;
 use biomech_arm::Arm;
 use nalgebra::{DMatrix, DVector};
 
@@ -114,6 +114,6 @@ pub fn capacity(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box<dy
     let fibre = (along * along + height * height).sqrt();
     let norm = fibre / p.optimal_fiber_length;
     let active = active_force_length(norm).0;
-    let passive = passive_force_length(norm, p.passive_strain_at_one_norm_force).0;
+    let passive = p.passive_force_length.value(norm).0;
     Ok(p.max_isometric_force * (active + passive) * along / fibre)
 }

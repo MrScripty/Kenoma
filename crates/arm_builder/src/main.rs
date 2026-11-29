@@ -51,7 +51,8 @@ use std::process::ExitCode;
 use biomech::model::Tendon;
 use biomech::muscle::curves::ForceVelocity;
 use biomech_arm::definition::{
-    ActivationDefinition, ArmDefinition, FibreDynamicsDefinition, Subject, SCHEMA,
+    ActivationDefinition, ArmDefinition, FibreDynamicsDefinition, PassiveCurveDefinition, Subject,
+    SCHEMA,
 };
 use biomech_arm::{Arm, ArmError};
 
@@ -128,6 +129,15 @@ fn fibre_dynamics(spec: &spec::FibreDynamics) -> Result<FibreDynamicsDefinition,
             spec.hill_curvature, spec.note
         ),
         source: spec.source.clone(),
+        passive: PassiveCurveDefinition {
+            shape: spec.passive.shape,
+            strain_at_peak_force: spec.passive.strain_at_peak_force,
+            note: format!(
+                "{} ({}). {}",
+                spec.passive.kind, spec.passive.source, spec.passive.note
+            ),
+            source: spec.passive.source.clone(),
+        },
     })
 }
 
@@ -418,6 +428,13 @@ fn arm_report(
         definition.fibres.force_velocity,
         definition.fibres.note
     ));
+    report.push_str(&format!(
+        "- Passive force–length curve (source `{}`): shape {}, strain {} at peak force. {}\n",
+        definition.fibres.passive.source,
+        definition.fibres.passive.shape,
+        definition.fibres.passive.strain_at_peak_force,
+        definition.fibres.passive.note
+    ));
     report.push_str("\n## Muscles\n\n");
     for note in &built.notes {
         report.push_str("- ");
@@ -475,9 +492,7 @@ fn write_drawn_ulna(
             &as_drawn
         }
     };
-    let text = ulna
-        .obj(&read(&source)?)
-        .map_err(BuildError::Atlas)?;
+    let text = ulna.obj(&read(&source)?).map_err(BuildError::Atlas)?;
     let path = arm_directory.join(ulna_length::DRAWN);
     if let Some(directory) = path.parent().filter(|_| !check) {
         std::fs::create_dir_all(directory).map_err(|source| BuildError::Write {
