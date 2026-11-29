@@ -1045,9 +1045,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // re-fitted to 0.063 s; quotes of the model, re-pinned): before it
         // 0.39°, 0.06°, 8.85 and 7.99 J, infraspinatus 0.45. The arm gains
         // more because its relaxed muscles store and give back far less
-        // passive energy on the softer curve.
+        // passive energy on the softer curve. Carpus round 7 (the pisiform
+        // turned as measured and re-seated on the Brown carpal database,
+        // which re-sets flexor carpi ulnaris's tendon; quotes of the model,
+        // re-pinned): before it 0.10° (0.0911 with the measured pisiform on
+        // the atlas seat).
         strayed: 0.41,
-        ended: 0.10,
+        ended: 0.09,
         work: 11.40,
         lost: 0.87,
         gained: 10.53,
@@ -1217,9 +1221,11 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // (persad2021's passive curve, the measured operating lengths of
         // triceps, biceps and brachioradialis, the deactivation time 0.063 s;
         // quotes of the model, re-pinned): before it 0.29°, 0.02°, 9.31, 8.44
-        // and 0.23 J, the middle deltoid 0.38.
+        // and 0.23 J, the middle deltoid 0.38. Carpus round 7 (the measured
+        // and re-seated pisiform; quotes of the model, re-pinned): before it
+        // 0.06°.
         strayed: 0.44,
-        ended: 0.06,
+        ended: 0.05,
         work: 11.87,
         lost: 0.87,
         gained: 11.01,
@@ -1336,6 +1342,10 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // over-reckoning of a stretched relaxed extensor is smaller; re-pinned):
     // it ends 3.8° off towards the little finger and strays 14.6° at most;
     // until then it ended 11.6° off towards the thumb.
+    // Carpus round 7 (the pisiform turned by its measured coupling and
+    // re-seated on the Brown carpal database, which re-sets flexor carpi
+    // ulnaris's tendon; re-pinned): it ends 2.1° off and strays 13.8°; until
+    // then 3.8° and 14.6°.
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1345,8 +1355,8 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     println!("wrist deviation ended {ended:.2}° from the target, strayed {strayed:.2}°");
     // The reckoning's error is still plain: with the tendons reckoned as
     // stretched the same run settles within 0.11° (the test above).
-    assert!((3.3..=4.3).contains(&ended), "ended {ended:.2}°");
-    assert!((14.1..=15.1).contains(&strayed), "strayed {strayed:.2}°");
+    assert!((1.6..=2.6).contains(&ended), "ended {ended:.2}°");
+    assert!((13.3..=14.3).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 

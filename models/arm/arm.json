@@ -1852,7 +1852,7 @@
       "name": "flexor_carpi_ulnaris",
       "peak_force": 210.5208557609,
       "optimal_fibre_length": 0.051,
-      "tendon_slack_length": 0.2268014732,
+      "tendon_slack_length": 0.222259613,
       "pennation": 0.2094395102,
       "tendon_strain_at_peak_force": 0.05,
       "points": [
@@ -1875,25 +1875,25 @@
         {
           "body": "pisiform",
           "at": [
-            0.1357405996,
-            0.7996901436,
-            0.2419715899
+            0.1354704635,
+            0.7989722789,
+            0.2400605354
           ]
         },
         {
           "body": "pisiform",
           "at": [
-            0.1342610325,
-            0.7943387015,
-            0.2431662618
+            0.135080564,
+            0.7931942115,
+            0.2421411874
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1345110037,
-            0.7864385471,
-            0.2477948583
+            0.1345596291,
+            0.7865974925,
+            0.2478942294
           ]
         }
       ],
@@ -1921,7 +1921,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 249.6 to 303.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 243.9 to 300.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -1941,7 +1941,7 @@
       "name": "flexor_carpi_ulnaris_ulnar",
       "peak_force": 164.2329972302,
       "optimal_fibre_length": 0.051,
-      "tendon_slack_length": 0.1666793357,
+      "tendon_slack_length": 0.1621374756,
       "pennation": 0.2094395102,
       "tendon_strain_at_peak_force": 0.05,
       "points": [
@@ -1964,25 +1964,25 @@
         {
           "body": "pisiform",
           "at": [
-            0.1357405996,
-            0.7996901436,
-            0.2419715899
+            0.1354704635,
+            0.7989722789,
+            0.2400605354
           ]
         },
         {
           "body": "pisiform",
           "at": [
-            0.1342610325,
-            0.7943387015,
-            0.2431662618
+            0.135080564,
+            0.7931942115,
+            0.2421411874
           ]
         },
         {
           "body": "hand",
           "at": [
-            0.1345110037,
-            0.7864385471,
-            0.2477948583
+            0.1345596291,
+            0.7865974925,
+            0.2478942294
           ]
         }
       ],
@@ -2010,7 +2010,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 194.6 to 238.5 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 188.9 to 235.2 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -5422,7 +5422,7 @@
       "friction": 0.45,
       "wrap": 1.22,
       "stiffness": 27000.0,
-      "damping": 135.0867686591
+      "damping": 135.086768659
     },
     "provenance": [
       {
@@ -15660,24 +15660,24 @@
         0.258521
       ],
       "coupling": {
-        "fe_per_fe": 0.61,
-        "fe_per_rud": -0.7,
-        "rud_per_fe": 0.0,
-        "rud_per_rud": 0.32
+        "fe_per_fe": 0.7294,
+        "fe_per_rud": -0.0403,
+        "rud_per_fe": 0.0671,
+        "rud_per_rud": 0.2885
       },
       "distal_pole": [
-        0.1342610325,
-        0.7943387015,
-        0.2431662618
+        0.135080564,
+        0.7931942115,
+        0.2421411874
       ],
       "ligament_end": [
-        0.1345110037,
-        0.7864385471,
-        0.2477948583
+        0.1345596291,
+        0.7865974925,
+        0.2478942294
       ],
-      "fit_rms": 0.0056256043,
-      "fit_greatest": 0.015375819,
-      "note": "Derived (carpus round 2, item 5; crates/arm_builder/src/pisiform.rs). The pisiform is its own body, the sesamoid of flexor carpi ulnaris: FCU inserts on it and runs on from its distal pole along the pisohamate and pisometacarpal ligaments, 9.2 mm, to the middle of the hook of the hamate and the palmar base of the fifth metacarpal (11.1 mm apart) on the hand (R18d section 4.1). It rides on the triquetrum with the proximal row (R19a section 5.5), by the row's coupling about the radiocarpal centre; the path's ligament stretch is taken as the tendon's. Sensitivity (judgement): if the pisiform kept the triquetrum's attitude and its contact with the pisotriquetral facet (8 triquetrum vertices within 3 mm of it) and slid on the facet as far as keeps the ligaments at their length, it would move up to 15.4 mm from the row over four fifths of the wrist's ranges (81 poses); two driven turns fitted to that rule (flexion 0.602 per degree of wrist flexion and -0.323 per degree of ulnar deviation, ulnar deviation 0.132 and 0.213, about a centre 2.8 mm from the radiocarpal centre) leave its vertices 5.41 mm (root mean square) and 13.86 mm (greatest) from the rule."
+      "fit_rms": 0.0063874786,
+      "fit_greatest": 0.0156151501,
+      "note": "Derived (carpus round 2, item 5; crates/arm_builder/src/pisiform.rs). The pisiform is its own body, the sesamoid of flexor carpi ulnaris: FCU inserts on it and runs on from its distal pole along the pisohamate and pisometacarpal ligaments, 8.8 mm, to the middle of the hook of the hamate and the palmar base of the fifth metacarpal (11.0 mm apart) on the hand (R18d section 4.1). It turns by its own measured coupling (carpus round 6, `pisiform_measured`; akhbari2019, moore2007): 0.729 of a degree of flexion per degree of wrist flexion and -0.040 per degree of ulnar deviation, 0.067 and 0.288 of a degree of ulnar deviation, about the radiocarpal centre; the path's ligament stretch is taken as the tendon's. Measured (computed; tools/research/cr6/pisiform_kinematics.py, out_pisiform_kinematics.json). The pisiform's turn against the radius per degree of the capitate's, attitude-vector components about the anatomical flexion and deviation axes, fitted through zero over 438 positions of 60 wrists of 30 healthy volunteers (15 women, 15 men, 21 to 28 years where recorded; in vivo static CT, each bone registered to its neutral scan) in the Brown carpal database (MIT licence), the mean of the women's and the men's fits: flexion 0.744 and 0.714 per degree of wrist flexion (SE by wrist 0.03 and 0.02), -0.080 and -0.000 per degree of ulnar deviation (0.05, 0.03); ulnar deviation 0.026 and 0.109 per degree of flexion, 0.211 and 0.366 per degree of ulnar deviation (0.06, 0.04). The row (scaphoid and lunate) fitted alike gives 0.69, -0.63, 0.03 and 0.31, beside the 0.61, -0.70, 0 and 0.32 measured in andreassen2026data, so the pisiform does not extend with the row in ulnar deviation (-0.04 against -0.70) and turns towards the ulna a little less. moojen2001 (11 living wrists, spiral CT; read in its author's thesis) agrees: at 20 degrees of ulnar deviation the pisiform deviates 5.6 degrees and extends 3.4, the triquetrum 13.9 and 20.1. Its flexion is not linear: 0.65 per degree on the flexion side and 0.89 on the extension side (one slope is kept). The centre is the radiocarpal centre, the row's (judged): the measurement does not set one, since the rule leaves the pisiform's vertices 3.6 to 3.9 mm (root mean square) from the measured ones for every centre tried, against 4.5 mm for riding with the row (the committed rule). About it the pisiform's centroid moves 0.09 mm proximally per degree of ulnar deviation, where 0.14 is measured, and 0.05 ulnarly, where 0.16 is measured (it slides on the triquetrum, which no single centre gives). A centre fitted to that translation in the measured wrists and carried to the atlas pisiform (12.4 mm proximal, 25.3 radial and 5.7 dorsal of its centroid, scaled by size) was tried and not kept: it spoils FCU's flexion lever in extension (0.6 mm at 60 degrees, loren1996 12.3) and the pisohamate span (reports/carpus-round6.md). Sensitivity (judgement): if the pisiform kept the triquetrum's attitude and its contact with the pisotriquetral facet (3 triquetrum vertices within 3 mm of it) and slid on the facet as far as keeps the ligaments at their length, it would move up to 18.7 mm from the row over four fifths of the wrist's ranges (81 poses); two driven turns fitted to that rule (flexion 0.492 per degree of wrist flexion and -0.319 per degree of ulnar deviation, ulnar deviation 0.112 and 0.709, about a centre 11.6 mm from the radiocarpal centre) leave its vertices 5.48 mm (root mean square) and 16.63 mm (greatest) from the rule."
     },
     "seated": [
       {
@@ -16275,9 +16275,9 @@
           ]
         ],
         "translation": [
-          0.0852056273,
-          -0.0371003054,
-          0.3067500911
+          0.0854446411,
+          -0.0387162562,
+          0.305021601
         ]
       },
       {
@@ -16404,7 +16404,7 @@
         "of": "hand_seated",
         "kind": "derived",
         "source": "andreassen2026data",
-        "note": "Derived (carpus round 2, item 1, the owner's approval of 2026-11-19; reports/carpus-round2.md section 1). The atlas hand sits 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal of where three living wrists' static CT put it on the radius (andreassen2026data; carpus-round1.md section 2.3); re-seated by joint round 15's weighted fit together with the corrected ulna (joint-round15.md section 7). Every surface is measured where the seated wrist has it (crates/arm_builder/src/hand_seat.rs): each carpal bone at its adopted pose (carpus_seating_jr15.json, adopted: carpus round 1's poses, the scaphoid, pisiform, trapezium, trapezoid and hamate re-posed, each translated by the fit), the metacarpals, phalanges and flexor retinaculum moved with the capitate, the forearm bones as drawn, and the surfaces of the muscles that end on the hand or the carpus moved by a share of the hand's move that rises linearly along the forearm from none at the lunate's proximal pole (the radiocarpal joint) to all at the midcarpal centre (judgement: no source measures how the soft tissue over the carpus follows a re-seated hand); every other surface as drawn. A muscle's volume, and so its peak force, is that of its surface as drawn. The wrist centre, the knuckle, the tendons' attachments on the hand and every surface measured on the hand follow. The hand moved by (-4.03, -2.56, -0.01) mm in atlas axes (4.77 mm); the muscles ending on the hand take the move from -9.1 to 2.4 mm along the forearm from the atlas's radiocarpal centre."
+        "note": "Derived (carpus round 2, item 1, the owner's approval of 2026-11-19; reports/carpus-round2.md section 1). The atlas hand sits 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal of where three living wrists' static CT put it on the radius (andreassen2026data; carpus-round1.md section 2.3); re-seated by joint round 15's weighted fit together with the corrected ulna (joint-round15.md section 7). Every surface is measured where the seated wrist has it (crates/arm_builder/src/hand_seat.rs): each carpal bone at its adopted pose (carpus_seating_cr7.json, adopted: carpus round 1's poses, the scaphoid, pisiform, trapezium, trapezoid and hamate re-posed, each translated by joint round 15's fit, and the pisiform moved again by carpus round 7 to the Brown carpal database's relations), the metacarpals, phalanges and flexor retinaculum moved with the capitate, the forearm bones as drawn, and the surfaces of the muscles that end on the hand or the carpus moved by a share of the hand's move that rises linearly along the forearm from none at the lunate's proximal pole (the radiocarpal joint) to all at the midcarpal centre (judgement: no source measures how the soft tissue over the carpus follows a re-seated hand); every other surface as drawn. A muscle's volume, and so its peak force, is that of its surface as drawn. The wrist centre, the knuckle, the tendons' attachments on the hand and every surface measured on the hand follow. The hand moved by (-4.03, -2.56, -0.01) mm in atlas axes (4.77 mm); the muscles ending on the hand take the move from -9.1 to 2.4 mm along the forearm from the atlas's radiocarpal centre."
       },
       {
         "of": "series",

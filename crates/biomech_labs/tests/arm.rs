@@ -1217,16 +1217,19 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     // arm in one dimension". Pinned in Q1 (2026-11-29) on passive round M1's
     // model; the chapter printed, from before it, 82.59 N·m (+1.77 SD) and
     // 47.80 N·m (−0.25 SD), 64.58 N·m and 0.782, 78.45 N·m at 1.6 m, and at
-    // 110° both heads of biceps among the smaller muscles.
+    // 110° both heads of biceps among the smaller muscles. Re-pinned in carpus
+    // round 7 (the pisiform turned as measured and re-seated on the Brown
+    // carpal database, which re-sets the tendon of flexor carpi ulnaris, an
+    // elbow flexor too): before it 87.52 N·m (+2.16 SD), 68.18 and 82.17 N·m.
     let mut quotes = Quotes::default();
     let mut lab = create("elbow-strength")?;
     let frame = lab.frame();
     let bending = readout(&frame, "Bending: largest torque")?;
-    quotes.check("bending, N·m", bending, 87.52, 2);
+    quotes.check("bending, N·m", bending, 87.66, 2);
     quotes.check(
         "bending, SD",
         readout(&frame, "Bending: model above the mean by")?,
-        2.16,
+        2.17,
         2,
     );
     quotes.check(
@@ -1244,14 +1247,14 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     lab.set("mass", 65.0)?;
     lab.set("stature", 1.72)?;
     let own = readout(&lab.frame(), "Bending: largest torque")?;
-    quotes.check("own size, N·m", own, 68.18, 2);
+    quotes.check("own size, N·m", own, 68.28, 2);
     quotes.check("own size ÷ men's size", own / bending, 0.779, 3);
     lab.set("mass", 81.5)?;
     lab.set("stature", 1.6)?;
     quotes.check(
         "1.6 m, N·m",
         readout(&lab.frame(), "Bending: largest torque")?,
-        82.17,
+        82.28,
         2,
     );
     lab.set("stature", 1.801)?;

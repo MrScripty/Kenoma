@@ -179,7 +179,7 @@ The arm is given a task on which it can be compared with the hinged arm of Stage
 | Largest departure from the wanted bend | 0.022° | 0.019° |
 | Bend at the end | 110.00° | 110.00° |
 | Work done by the muscle fibres | 10.835 J | 10.901 J |
-| Time steps taken | 896 | 2,215 |
+| Time steps taken | 894 | 2,214 |
 
 The curl succeeds as it did on the hinge. The fibres do under 1% more work. The joint stays together: the slides stay within 1.13 mm and the tip and twist within 2.3°. The deepest overlap of the cartilage is 22.8% of its thickness. The real elbow needs more than twice as many time steps, because cartilage is a very stiff spring ([Stiff equations and implicit steps](../solving/stiff-steps.md)).
 
