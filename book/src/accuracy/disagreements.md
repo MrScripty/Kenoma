@@ -11,7 +11,7 @@ Each entry gives:
 - the cause, in the reports' own words where they have one;
 - what is planned.
 
-Everything here is as the reports of 28 November 2026 give it, and the count below is that of the last run of every test on the merged model that evening. By the end you will be able to say, for each region of the arm, which comparisons fail, which part of the model each points to, and which failures belong to parts that are staged rather than on by default.
+Everything here is as the reports of 28 and 29 November 2026 give it. The full count below is the last run of every test on the merged model, on the evening of 28 November; the rounds of 29 November counted on their own branches, and their counts follow it. By the end you will be able to say, for each region of the arm, which comparisons fail, which part of the model each points to, and which failures belong to parts that are staged rather than on by default.
 
 ## How many tests fail
 
@@ -29,7 +29,24 @@ Everything here is as the reports of 28 November 2026 give it, and the count bel
 
 **Since that count** (the quote lane Q1, 29 November 2026): the laboratories' chapter-number tests were re-measured on the merged model and their chapters rewritten to match. One of them had hidden a comparison with measurement: the grip test checked the chapter's quote before it checked the grip with the wrist bent, and the quote's failure stopped it there. With the quotes moved to a test of their own, the bent-wrist grip fails against measurement (below). The full count was not run again.
 
-So **20 tests are known to fail against measurement on the merged model**: the 19 of that count and the bent-wrist grip. None fails against another form of the model itself. The relaxed elbow's stiffness, which failed before, now passes (below). Every test the run ignores (long measurements, and options such as the seated elbow) was left out of the count; the ignored ones below are as their rounds report them.
+**The rounds of 29 November 2026** each ran every test on their own branch, merged with the rounds before them:
+
+- **hand round H2i**, after merging carpus round 5 and Q1: 1,484 passed, 24 failed and 124 ignored. Carpus round 5's three like-for-like wrist tests were among the failures; Q1's re-pins had cleared 11 chapter-number failures;
+- **carpus round 6**, after merging H2i: 1,485 passed, 27 failed and 124 ignored. Its three new tests of the pisiform and flexor carpi ulnaris are the difference;
+- **passive round M2**, before merging carpus round 6: 1,488 passed, 26 failed and 125 ignored. Its two new tests against `pinter2010` are the difference. After the merge it re-ran only the suites the merge touched.
+
+- **hand round H2j**, after merging passive round M2 and carpus round 6, and with its fix of the grasp's extensor paths (the tenodesis test passes): 1,490 passed, 29 failed and 125 ignored; its one chapter-number failure (the real elbow's curl, whose adaptive step count moved from 2,215 to 2,200) was then re-pinned.
+
+So the merged model fails 28 tests: **27 against measurement**, and the check of the desktop application. The 27 are:
+
+- at the wrist's muscles, 11: the wrist's strength in three tests (the passive moment at full extension, the studies of men, Holzbaur's men), Delp's three like-for-like tests, two flexors' fibre ranges, extensor carpi ulnaris as the forearm turns, and the pisiform's turns, the pisohamate span and flexor carpi ulnaris's change of sign;
+- the wrist's bones against CT, 2;
+- at the elbow, 3: bending strength at 15°, and the bending and straightening curves against `pinter2010`;
+- at the shoulder, 1;
+- in the hand, 8: the default hand's squeeze and its grip with the wrist bent, and the staged hand's six;
+- in the nerves, 2.
+
+None fails against another form of the model itself. The relaxed elbow's stiffness, which failed before, now passes (below). Every test the run ignores (long measurements, and options such as the seated elbow) was left out of the count; the ignored ones below are as their rounds report them.
 
 **Earlier counts.** The reports of 28 November 2026 give different counts. They counted different things, at different points in the day.
 
@@ -42,17 +59,31 @@ Some comparisons are **ignored** in the ordinary test run: they are long, or the
 
 ## The wrist's muscles (the default line model)
 
-**Tilting the wrist towards the little finger** (`atlas_forearm`, `wrist_strength_compared_with_measurements`).
+**Delp's ten men, like for like** (`atlas_forearm`; three tests new in carpus round 5).
 
-- *Measured:* 9.5 (SD 2.2) N·m at 20° of ulnar deviation, in 10 men ([Delp et al. 1996](../appendix/sources.md#delp1996)). The test asks for the model within one standard deviation.
-- *Model:* 7.0 N·m. R26b and the book pass give −1.16 SD. Carpus round 4, after placing extensor carpi ulnaris in its groove, gives −1.13 SD.
-- *Cause:* the reports disagree. R26b put it on extensor carpi ulnaris's leverage: "17–18 mm in the model against 23–29 mm in every measurement". Carpus round 4 then read a third series, about 17.5 to 19.5 mm in eight arms ([Nichols et al. 2015](../appendix/sources.md#nichols2015), read off its figures), so the measurements span 17.5 to 29.3 mm, and "the brief's '23–29 mm in every measurement' does not hold". With the tendon in its groove, its leverage rose from 18.1 to 20.2 mm, yet the strength moved by only 0.05 N·m. Carpus round 4 concludes that "ECU's lever is not the whole shortfall". The rest lies with flexor carpi ulnaris: its leverage, 14.0 mm at 20°, falls to −5 mm at 28°, and its fibres sit short, at 0.77 of optimal under load.
-- *Planned:* flexor carpi ulnaris's fibres measured during surgery sit longer, but placing them there would raise the wrist's passive moment beyond its measurement (R26b). No round is assigned; carpus round 4 names flexor carpi ulnaris's leverage and fibre lengths as the remaining candidates.
+- *Measured:* ten healthy men aged 23 to 33 ([Delp et al. 1996](../appendix/sources.md#delp1996), re-read from its page images). Bending: the mean curve's 11.1 N·m at 40° of flexion, with an SD of 3.66 N·m derived from the figure's 95 % interval. Tilting: palm down, at three wrist angles only, with Table 1's means and ranges.
+- *Model* (carpus round 5): bending at 40°, 16.0 N·m, +1.35 SD (`wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean`); the greatest tilt towards the little finger, 5.48 N·m against 9.5 (2.2), −1.83 SD, and the same at the neutral wrist, −1.65 SD (`wrist_deviation_strength_compared_with_delp_1996_in_its_posture`); 3 of Table 1's 6 values inside the ten men's ranges (`wrist_deviation_moments_at_delp_1996_s_three_positions_lie_in_the_ten_men_s_ranges`). Tilting towards the thumb passes (−0.21 SD). All three tests fail.
+- *Cause:* bending, the shape: the model's flexors are strongest with the wrist bent back, the men's with it bent forward, and the men's fingers were held flexed where the default hand has no finger joints. Tilting, flexor carpi ulnaris (below). Two of the three Table 1 values inside their ranges, both at full tilt towards the little finger, are inside only because of a fault in flexor carpi ulnaris's path. By the owner's rule of 29 November 2026 they are not passes.
+- *Planned:* the measured pisiform, which removes the fault, is being adopted (carpus round 7). In carpus round 6's runs of it, the greatest tilt passes (−0.47 SD) and the two full-tilt values fall outside their ranges (8.46 N·m against 2.3 to 7.3; −1.86 N·m against 1.4 to 12.4). [The wrist as two rows of bones](../arm/carpus.md#the-strength-tests-made-like-for-like) gives the tables.
+
+**Flexor carpi ulnaris and the pisiform** (`carpus_round6`; three tests new in carpus round 6).
+
+- *The pisiform's turns* (`pisiform_turns_compared_with_moojen_2001_in_living_wrists`): against 11 living wrists ([Moojen et al. 2001](../appendix/sources.md#moojen2001)), 6 of 32 comparisons fail beyond 2 SD, by up to 4.9 SD, because the model carries the pisiform with the row.
+- *The pisohamate span* (`the_pisohamate_span_keeps_its_length_as_in_the_brown_database`): in 60 living wrists the pisiform's pole stays within 2 mm of its neutral distance from the hook of the hamate ([Akhbari et al. 2019](../appendix/sources.md#akhbari2019)); the model's span fails in 6 of 12 postures.
+- *The change of sign* (`fcu_deviation_lever_changes_sign_where_loren_1996_measured`): flexor carpi ulnaris's tilting lever crosses zero at 27.3°, against a window of 18.7° to 23.2° about Loren's 21.4° ([Loren et al. 1996](../appendix/sources.md#loren1996)).
+- *Cause* (carpus round 6): the crossing is an artefact of the path. Carried on the row, the pisiform lets the muscle's last span shrink from 10 mm to 1 mm and flip.
+- *Planned:* the measured pisiform, being adopted (carpus round 7). In carpus round 6's runs of it the turns pass and the span fails in 4 postures; the lever no longer crosses zero before 40°, so the crossing test still fails, now without the fault. A ligament continuation that can go slack (judged; not built) might give the measured collapse.
+
+**The wrist's passive moment** (`atlas_forearm`, `wrist_strength_compared_with_measurements`).
+
+- *Measured:* the relaxed wrist's flexing moment at full extension, 1.2 N·m ([Delp et al. 1996](../appendix/sources.md#delp1996), as R30a reads it); the test asks for 0.8 to 2.0 N·m.
+- *Model:* 0.3 N·m (carpus rounds 5 and 6). It has failed since passive round M1 gave the line muscles the softer measured passive curve. The two strength checks this test held until carpus round 5 moved to the like-for-like tests above.
+- *Cause and plan:* not traced.
 
 **Bending the wrist, against every study of men** (`wrist_strength_compared_with_every_isometric_study_of_men`).
 
 - *Measured:* the isometric studies of men in the registry, of 6 to 27 men each, each compared in its own posture. The register's finding `wrist-strength-across-studies` lists them, with their subjects.
-- *Model:* weighted across the studies, extension −1.87 SD and flexion +1.14 SD (R26b, the book pass), or −1.79 and +1.13 (carpus round 4).
+- *Model:* weighted across the studies, extension −1.62 SD on the committed model (carpus rounds 5 and 6). R26b gave −1.87 for extension and +1.14 for flexion, carpus round 4 −1.79 and +1.13.
 - *Cause:* not separated. The register's finding records that the studies themselves differ by about a factor of two in extension.
 - *Planned:* no round is assigned.
 
@@ -89,10 +120,18 @@ Some comparisons are **ignored** in the ordinary test run: they are long, or the
 
 **Bending strength near the straight arm** (`atlas_arm`, `elbow_strength_compared_with_frey_law_2012`; new in passive round M1).
 
-- *Measured:* the greatest bending torque of 30 men at five elbow angles ([Frey-Law et al. 2012](../appendix/sources.md#freylaw2012)), the model scaled to their size. The test asks for the model within 2 SD at every angle.
-- *Model:* 29.0 N·m at 15° against 56.4 (13.5): −2.03 SD. It was −1.84 before the round. The other four angles pass ([Stage 3](../muscle/whole-arm-1d.md)).
-- *Cause* (passive round M1): the biceps' measured operating length, 1.307 at 25° from eight living arms, replaced a calibrated value that "had been fitted to this test". Research lane R29b foresaw it.
+- *Measured:* the greatest bending torque of 30 men at five elbow angles ([Frey-Law et al. 2012](../appendix/sources.md#freylaw2012)), the model scaled to their size. Frey-Law subtracted each angle's relaxed torque from the peaks, and since passive round M2 the test subtracts the model's relaxed moment too. The test asks for the model within 2 SD at every angle.
+- *Model:* 27.9 N·m at 15° against 56.4 (13.5): −2.11 SD like for like (29.0 N·m and −2.03 SD as built; −1.84 before passive round M1). The other four angles pass ([Stage 3](../muscle/whole-arm-1d.md)).
+- *Cause* (passive round M1): the biceps' measured operating length, 1.307 at 25° from eight living arms, replaced a calibrated value that "had been fitted to this test". Research lane R29b foresaw it. The subtraction makes it slightly worse: the relaxed muscles' pull there is only 1.11 N·m, so passive force cannot explain a shortfall of about 28 N·m (passive round M2).
+- *A likelier reading* (passive round M2, a judgement): Frey-Law's 15° is the dynamometer's set angle. In the one study that photographed the elbow during each contraction, a set 15° was a measured 35° ([Pinter et al. 2010](../appendix/sources.md#pinter2010)). Mapped to the measured angles, every Frey-Law point lies within 1.1 SD, 15° at −1.09 SD. That transfer between two postures is judged, so it is printed beside the test and does not replace it.
 - *Planned:* none decided. Whether the calibrated value that remains, for brachialis, pronator teres's humeral head and extensor carpi radialis longus, should be re-fitted by its own criterion now that biceps is measured, or kept until brachialis is measured, is the owner's question.
+
+**The elbow's torque against its measured angle** (`atlas_arm`, `elbow_flexion_torque_angle_shape_compared_with_pinter_2010` and `elbow_extension_torque_angle_shape_compared_with_pinter_2010`; new in passive round M2).
+
+- *Measured:* 11 adults, 6 men and 5 women aged 22 to 44, the upper arm level at shoulder height and the elbow's angle photographed during every contraction ([Pinter et al. 2010](../appendix/sources.md#pinter2010)). Each person's torques are given as a share of their own average over the 20 contractions in that direction, so the curves compare shape, not size. The tests ask for every point within 2 SD.
+- *Model* (passive round M2, in Pinter's posture, normalised as Pinter normalised): bending fails at −2.08 SD, at 104° with the upper arm brought 44° forward, and agrees near the straight arm (+0.64 SD at 32°). Straightening fails at +3.27 SD at 20°: the model's straightening torque falls only from 32.3 to 26.7 N·m between 20° and 116°, where living elbows rise to a peak near 50 to 60° and fall again.
+- *Cause* (passive round M2, a judgement): for straightening, the triceps' operating lengths in this posture are the place to look; the triceps' operating length has been measured only in cadavers. Not the passive curve.
+- *Planned:* a living triceps' operating length (a data request).
 
 **One that now passes: the relaxed elbow's stiffness** (`real_elbow_round19`, `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`). It failed at +4.3 SD, with the relaxed muscles' passive pull an option. Passive round M1 gave the line muscles a passive curve measured on a whole human muscle and gave three muscles measured operating lengths, and made the pull the default. The model is now 0.515 N·m per radian stiff against the pooled 1.06 ± 0.34 of 32 adults (−1.60 SD), and rests at 57.3° against 73 ± 10° (−1.57 SD). Both pass, low; one standard error on the triceps' cadaver sarcomere length fails one or the other ([Why a relaxed elbow resists](../joints/passive-elbow.md)). Printed beside the test, the slope over Howell's own window is 0.395 against 1.20 ± 0.17, −4.7 SD; it is not a test, because the window differs.
 
@@ -116,7 +155,7 @@ The first is a relation of the weighted fit; since joint round 20 the joint spac
 
 - *The ulna's head, side to side:* after the fit it still sits 2.8 SD towards the little finger of the three scanned wrists ([Andreassen et al. 2026, data](../appendix/sources.md#andreassen2026data)). Seating it further would close the joint between radius and ulna.
 - *The joint spaces corrected for CT's bias* (joint round 19): only 3 of the built model's 18 spaces lie inside the corrected windows, and its misfit against the corrected targets is 318.5. Re-seating the carpus reaches 10 of 18 at a misfit of 84.6, but moves its bones up to 4.5 mm and leaves the space between radius and lunate 0.9 mm short. Not adopted; the owner's decision.
-- *As tests* (`joint_round20`, joint round 20): the carpal spaces fail on the committed model, 3 of 17 inside, and the distal radio-ulnar joint's space reads 0.02 mm against its window of 1.10 to 1.42 mm. A re-seated carpus, staged as a variant, puts 14 of 17 inside, but makes a measured wrist-strength check that passes start failing (flexion at 40°, +0.95 to +1.27 SD), so it stays staged. The radio-ulnar space fails on every seat tried and waits for bones reshaped from CT.
+- *As tests* (`joint_round20`, joint round 20): the carpal spaces fail on the committed model, 3 of 17 inside, and the distal radio-ulnar joint's space reads 0.02 mm against its window of 1.10 to 1.42 mm. A re-seated carpus, staged as a variant, puts 14 of 17 inside. It stays staged because it fails a like-for-like measured check that the committed model passes. Carpus round 5 found the moment towards the thumb at full tilt towards the little finger (−1.25 N·m against 1.4 to 12.4). Carpus round 6 then showed that the committed model passes that check only through a fault, and with the measured pisiform on both seats found another: flexor carpi ulnaris's lever at 20° of tilt (+2.14 SD on the re-seat, +1.96 on the committed seat). The radio-ulnar space fails on every seat tried and waits for bones reshaped from CT.
 
 ## The hand
 
@@ -153,16 +192,16 @@ The default hand, H1, closes four lumped fingers on a handle. The hand with ever
 **The staged hand's pinches** (`hand_h2_grip`, `pinch_between_the_thumb_and_the_index_against_the_norms`).
 
 - *Measured:* the pooled norms of men and women aged 18 to 25 ([Massy-Westropp et al. 2023](../appendix/sources.md#massywestropp2023)): tip 5.80 (2.16) kg, palmar 7.50 (2.29) kg, key 8.45 (2.35) kg.
-- *Model* (H2g): tip 0.27 kg (−2.57 SD), palmar 0.47 kg (−3.07 SD), key 0.00 kg (−3.60 SD). Hand round H2h reads 0.00 kg for every pinch with no restraint at the thumb base; with the restraint's posture held fixed, no pinch is feasible.
-- *Cause* (H2g): "The thumb's base cannot balance a load." Pushed at its middle joint, the model's thumb holds 1 to 17 N where 8 adults held 26 to 105 N ([Li et al. 2003](../appendix/sources.md#li2003thumbmotor), abstract). The long thumb flexor is not the limit: it carries 22 to 27 N of a 126 to 162 N ceiling. The joints' own passive moments are left out of the hand's balance.
-- *Planned:* the thumb base's measured passive restraint ([Kalshoven et al. 2024](../appendix/sources.md#kalshoven2024)), built in H2h and found too compliant (below), and a tip-pinch posture from one study instead of three.
+- *Model* (hand round H2i, with the thumb base yielding under its cadaver restraint): tip 0.96 kg (−2.24 SD), palmar 0.74 kg (−2.95 SD), key 0.69 kg (−3.30 SD). Before H2i the tip pinch was 0.62 kg with the pads 14.2 mm apart; now the pads meet. With no restraint at the thumb base the pinches are 0.54, 1.10 and 0.69 kg, where H2h read 0.00 kg for every one.
+- *Cause* (H2i): the thumb base's two axes had been laid from the wrong bone. They belong to the trapezium, but the model carried them through the second metacarpal, and they landed 8.1 mm from where Crisco measured them. Laid on the trapezium itself, every thenar muscle flexes the base, and the pinches rose. They still fail, for four reasons H2i names: the thumb knuckle's sideways balance is 3.6 times short in the tip pinch, on an axis that is chosen, not measured; the base's flexion is 1.6 to 2.0 times short; in the tip and key pinches the index finger's extensors are at their full strength; and the cadaver restraint ([Kalshoven et al. 2024](../appendix/sources.md#kalshoven2024)) is softer than living thumbs.
+- *Planned:* the thumb knuckle's sideways axis, the base's living restraint, and the index's extensors (the forearm lane).
 
 **The staged thumb's forces and laxity** (`hand_h2_grip`, four tests added in hand round H2h, all failing).
 
-- *The thumb tip's force in five directions* (T-P3): 9 of 10 cells fail, 0.8 to 3.2 SD low.
-- *The thumb's force envelope at its first phalanx* (T-P4): 5,403 N² against 20,628 (7,747), −1.97 SD; and *the share a median-nerve block takes* (T-P5): 2,265 N² after the block, −1.89 SD.
-- *The thumb base's laxity in living thumbs* (`valerio2024`): the cadaver restraint laws let the base turn 0.37 to 0.62 rad under the loads at which living thumbs turned 0.10 to 0.24 rad (+2.5 to +10 SD).
-- *Cause* (H2h): the cadaver laws of the thumb base are 2 to 6 times more compliant than a living, relaxed thumb; with the restraint free, the base swings out of the pinch posture.
+- *The thumb tip's force in five directions* (T-P3): 3 of 10 cells within one SD (1 of 10 before hand round H2i).
+- *The thumb's force envelope at its first phalanx* (T-P4): 9,392 N² against 20,628 (7,747), −1.45 SD (−1.95 before H2i); and *the share a median-nerve block takes* (T-P5): 3,638 N² after the block, −1.58 SD (−1.89).
+- *The thumb base's laxity in living thumbs* (`valerio2024`): the cadaver restraint law lets the base turn 0.39 to 0.64 rad under the loads at which living thumbs turned 0.10 to 0.24 rad (+2.7 to +10.4 SD). This test reads the cadaver law, not the axes; it moved slightly away because the base's flexion axis now lies about 41 mm from the knuckle, against 39.2.
+- *Cause* (H2h, H2i): the cadaver laws of the thumb base are 2 to 6 times more compliant than a living, relaxed thumb. Every thumb strength moved towards measurement when the axes were laid on the trapezium, and none of the four remaining reasons above is an axis placement.
 
 **The staged hand in the 8.5 kg curl** (`hand_h2_curl`, ignored): it stops at the start, with nine muscles of the hand at their ceiling. What binds is still the little and ring fingers' slips of the superficial flexor, which belong to the fibre-length rounds (R26a, R26b).
 
@@ -206,10 +245,10 @@ Other disagreements are printed, not asserted as tests. The tissue arm's control
 
 ## Summary
 
-- The last run on the merged model, on 28 November 2026, counts 32 failing tests: 19 against measurement, 12 chapter-number tests and one check of the desktop application. None compares the model with another form of itself any longer. Since then the laboratories' chapter-number tests have been re-pinned, and that uncovered a twentieth failure against measurement: the grip with the wrist bent.
-- At the wrist: ulnar deviation strength, strength across studies and against Holzbaur's men, two flexors' fibre ranges, extensor carpi ulnaris's leverage as the forearm turns, and the carpal and radio-ulnar spaces against bias-corrected CT.
-- At the elbow: bending strength at 15° (new, from the measured biceps). The relaxed elbow's stiffness now passes, low. At the shoulder: supraspinatus with the blade fixed. The seated elbow's rigs, axes and carrying angle fail in ignored tests.
-- In the hand: the default grasp's squeeze, its grip with the wrist bent (found in Q1) and its tenodesis (new, where the passive curve is extrapolated), and the staged hand's fingertip forces, pinches, thumb forces and laxity, and curl. In the nerves: Mihata's elbow and wrist series, whose cause lies in the nerve's path.
-- Each failure is kept failing. The causes known point mostly at parts chosen without measurement, or measured only in part: the middle-of-range rule, the passive curve beyond its measured range, the fixed extensor shares, the thumb base's cadaver laws, the nerve's path behind the elbow.
+- The last full run on the merged model, on 28 November 2026, counted 32 failing tests: 19 against measurement, 12 chapter-number tests and one check of the desktop application. The chapter-number tests have since been re-pinned. With the rounds of 29 November the merged model is expected to fail 29: 28 against measurement, and the desktop check. That count has not been run in one piece.
+- At the wrist: Delp's three like-for-like tests, the passive moment at full extension, strength across studies and against Holzbaur's men, two flexors' fibre ranges, extensor carpi ulnaris's leverage as the forearm turns, the pisiform's turns, the pisohamate span and flexor carpi ulnaris's change of sign, and the carpal and radio-ulnar spaces against bias-corrected CT. Two of Delp's values passed only through a fault in flexor carpi ulnaris's path; the measured pisiform that removes it is being adopted.
+- At the elbow: bending strength at 15° (−2.11 SD like for like), and the torque's shape against measured angles in `pinter2010`, bending and straightening. The relaxed elbow's stiffness now passes, low. At the shoulder: supraspinatus with the blade fixed. The seated elbow's rigs, axes and carrying angle fail in ignored tests.
+- In the hand: the default grasp's squeeze, its grip with the wrist bent (its tenodesis, which failed from a wrap that wound a full extra turn, passes since hand round H2j), and the staged hand's fingertip forces, pinches (now 0.5 to 0.7 kg), thumb forces and laxity, and curl. In the nerves: Mihata's elbow and wrist series, whose cause lies in the nerve's path.
+- Each failure is kept failing. The causes known point mostly at parts chosen without measurement, or measured only in part: the middle-of-range rule, the pisiform carried on the row, the fixed extensor shares, the thumb base's cadaver laws, the triceps' operating length, the nerve's path behind the elbow.
 
 **Next:** the part on shapes built from numbers: [A muscle from a few numbers](../shapes/swept-sections.md).

@@ -79,13 +79,13 @@ There is no laboratory for the staged thumb yet.
 | Pronation per degree of CMC flexion and of abduction | 0.358 and 0.423 | 0.358 and 0.422 | passes |
 | Leverage at the CMC of all eight thumb muscles (projected onto Smutz's own axes), and FPL's at the MCP and IP | Smutz; Franko, within 2 SD | within 2 SD, with Smutz's signs | passes |
 | The thenar muscles' and FPL's twist about the metacarpal | one dissected arm, within a band | inside the band | passes (a check of the construction) |
-| Tip pinch | 5.80 (SD 2.16) kg | 0.54 kg with the CMC yielding (0.62 kg, and the pads apart, before the axes were moved) | **fails** |
-| Palmar pinch | 7.50 (SD 2.29) kg | 0.51 kg | **fails** |
-| Key pinch | 8.45 (SD 2.35) kg | 0.72 kg | **fails** |
-| The thumb tip's force in five directions, two postures ([Valero-Cuevas et al. 2003](../appendix/sources.md#valerocuevas2003), 7 adults) | 11 to 65 N | 10.5 to 49.5 N with the CMC yielding | **fails** in 8 of 10 |
-| The force envelope at the first phalanx, the IP braced ([Li et al. 2004](../appendix/sources.md#li2004block), 6 men) | 20,628 (SD 7,747) N² | 9,728 N² | **fails**, −1.41 SD |
-| The same after a median nerve block | 10,700 (SD 4,474) N² | 4,337 N² | **fails**, −1.42 SD |
-| The CMC's turn under laxity loads in living thumbs ([Valerio et al. 2024](../appendix/sources.md#valerio2024)) | 0.10 to 0.24 rad | 0.39 to 0.64 rad | **fails** |
+| Tip pinch | 5.80 (SD 2.16) kg | 0.54 kg with the CMC yielding, −2.44 SD (0.62 kg, and the pads 14.2 mm apart, before the axes were moved) | **fails** |
+| Palmar pinch | 7.50 (SD 2.29) kg | 0.51 kg, −3.05 SD | **fails** |
+| Key pinch | 8.45 (SD 2.35) kg | 0.72 kg, −3.29 SD | **fails** |
+| The thumb tip's force in five directions, two postures ([Valero-Cuevas et al. 2003](../appendix/sources.md#valerocuevas2003), 7 adults) | 11 to 65 N | 10.5 to 49.5 N with the CMC yielding | **fails** in 8 of 10 (9 of 10 before the axes were moved) |
+| The force envelope at the first phalanx, the IP braced ([Li et al. 2004](../appendix/sources.md#li2004block), 6 men) | 20,628 (SD 7,747) N² | 9,728 N² (5,514 before the axes were moved) | **fails**, −1.41 SD (−1.95) |
+| The same after a median nerve block | 10,700 (SD 4,474) N² | 4,337 N² (2,227 before) | **fails**, −1.42 SD (−1.89) |
+| The CMC's turn under laxity loads in living thumbs ([Valerio et al. 2024](../appendix/sources.md#valerio2024)) | 0.10 to 0.24 rad | 0.39 to 0.64 rad (+2.7 to +10.3 SD) | **fails**; it tests the cadaver law, not the axes |
 | The thumb's force at its IP | [Li and Goitz 2003, abstract](../appendix/sources.md#li2003thumbmotor) | below | reported |
 
 **The twist, before and after.** At the CMC's zero, in millimetres, pronation positive:
@@ -134,6 +134,15 @@ In living, relaxed thumbs the metacarpal turns 0.10 to 0.24 rad under 5 to 11 N 
 
 ## Why the pinches still fail
 
+**With the axes in place** (hand round H2i; numbers since hand round H2j). Taken one coordinate at a time, the tip pinch at its norm's 56.9 N asks four things the model cannot give, and none of them is where an axis lies; the other pinches are alike:
+
+1. **The thumb's knuckle, sideways.** The pinch asks +3.08 N·m of the MCP's sideways balance and the muscles give +0.80, 3.8 times short. That axis is chosen square to the flexion axis, not measured (Hollister's measured axis, above, would change the demand by at most about a third), and in the tip and palmar pinches the search for a posture ends at that joint's chosen limit of ±10°.
+2. **The base's flexion.** It asks +4.92 N·m and the muscles give +3.98, 1.24 times short, where it was 4.8 times short before the axes were moved and 1.7 times before the muscles' own lines were used. The palmar pinch is 1.4 times short and the key pinch 1.2 times. Most of it is the adductor: its flexion about Crisco's axis is set mostly by Smutz's abduction lever for it, −18.8 (SD 15.4) mm, and one standard deviation would move it by 12 mm.
+3. **The index finger.** In the tip and key pinches the index's long extensors are at their full strength, extensor digitorum at 33 of 33 N and extensor indicis at 35 of 35 N. Holding any index coordinate still raises the tip pinch from 5.3 N to 7.2 to 9.7 N; holding a thumb coordinate changes nothing. That is the index fingertip's shortfall of [The fingers](fingers.md), and it belongs to the forearm's extensors, not the thumb.
+4. **The base's restraint.** The cadaver law is 2.7 to 10.4 standard deviations softer than living thumbs ("The joint's own restraint", above).
+
+No lever was changed to make a pinch pass.
+
 **Not FPL.** In the tip and palmar pinches FPL carries 22 to 27 N, where it could carry 126 to 162 N, its fibres at 0.75 to 1.01 of their optimal length, on IP levers of 12.5 to 16.9 mm that pass their test. The long flexor has strength to spare.
 
 **Not the twist alone.** Before the twist was corrected, the axial rotation was held still in a test pinch, as if some muscle had unlimited leverage about it. The tip pinch then rose only to 17.1 N, 1.7 kg. Even a perfect twist could not bring the pinches within a standard deviation.
@@ -172,6 +181,7 @@ Without any contact geometry at all, the model's thumb base holds 1 to 17 N wher
 - **The thumb MCP's sideways axis.** It is chosen square to the flexion axis and the bone, where Hollister measured it tilted and carried by the phalanx.
 - **The gauge's thickness.** The jaws have no thickness.
 - **The thumb in the grip.** H2's thumb does not take part in holding a handle.
+- **The metacarpal's seat on the trapezium.** The axes now ride on the trapezium, which the wrist rounds re-posed, but the first metacarpal still moves with the capitate. At the posture the atlas draws, 20 of its base's 93 corners lie inside the trapezium, up to 3.37 mm deep, and turning about the axes keeps the overlap 2.7 to 4.1 mm deep over 30° either way (1.2 mm at 30° of abduction). The CMC has no bone contact, so no test reads it; the metacarpal should be seated where the trapezium's seat puts it ([The wrist as two rows of bones](carpus.md)).
 
 ## Summary
 

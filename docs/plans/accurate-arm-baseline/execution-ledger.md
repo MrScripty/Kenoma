@@ -3527,6 +3527,19 @@ Branch `worktree-agent-abaf85bfb885ed441`, from `feature/accurate-arm-baseline` 
   - clippy clean; `arm_builder --check` passes; `sources.py check` 2,467 ok; book built; labcheck 112 / 0.
 - **Records:** roadmap (passive round M2); `book-pass-numbers.md` "From passive round M2"; register `spec.toml:fibre_dynamics.passive.measured_to`.
 
+## 2026-11-29 — Book lane W7: the book brought up to carpus rounds 5 and 6, hand round H2i and passive round M2
+
+Branch `worktree-agent-a5cd9a3caf0a8629f`, from `feature/accurate-arm-baseline` at `e7cafe53`. Report: `reports/book-w7.md`. No helper. Low-resource mode: no cargo, no `./book/build.sh`, no labcheck.
+
+- **Wrist (`arm/carpus.md`, rewritten from FCU on):** Delp's like-for-like tests (mean curve 11.1 N·m, SD 3.66 derived as a worked example; +1.35 / −1.83 SD; Table 1 3 of 6); the two full-ulnar Table 1 rows described as passes from a fault (owner rule 2026-11-29); FCU's crossing as a path artefact; the pisiform's measured turns (Brown, sexes equal; Moojen) described as being adopted (carpus round 7), with carpus round 6's runs of the option quoted as such; the re-seat staged on FCU's lever at 20° (+2.14 SD); the MC1–trapezium overlap.
+- **Elbow (`whole-arm-1d`, `passive-elbow`, `disagreements`, `limits`, `evidence`, `trust`):** Frey-Law like for like, −2.11 SD (29.0 / −2.03 as built); the set-angle reading (−1.09, judged, printed); the two `pinter2010` tests; the elbow-strength lab's unsubtracted curve stated as a limitation in its step 1, with the lab change proposed in the report.
+- **Hand (`grasp`, `thumb`, `disagreements`, `force-length`):** tenodesis put on the extensors' `least_turn` wrap artefact (found; being corrected in H2j); H2i's pinches, thumb tests and four reasons.
+- **Disagreements count:** H2i, carpus round 6 and M2's own counts; 29 expected on the merged tree (28 against measurement), not run in one piece.
+- **Glossary:** artefact, confidence interval, ensemble average, pass from a fault, least turn, relaxed moment, set and measured angle, hook of the hamate; pisiform updated.
+- **Chapter-number tests:** no pinned number changed.
+- **Checks:** `sources.py check` 2,467 ok; `sources.py render` and `mdbook build book` build. The full book build and labcheck were not run.
+- **Records:** `book-pass-numbers.md` "W7".
+
 ## 2026-11-29 — Hand round H2j: the thumb levers' own line, the CT table's sex weights, the MCP sideways axis, the CMC's flexion shortfall
 
 Branch `worktree-agent-a3b1ef3f8c322222e` from `feature/accurate-arm-baseline` at `7a2f491c`. Report: `reports/hand-h2j.md`. One research helper (the thumb MCP axis literature). CPU 45 W; no wall time compared.

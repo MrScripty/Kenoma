@@ -4,6 +4,8 @@
 
 **Aggregate** — a brick wholly inside an embedded body together with the cut bricks at the surface whose outer corners are tied to it.
 
+**Artefact (of a model)** — a result that comes from how the model is built rather than from the anatomy it stands for, such as flexor carpi ulnaris's lever flipping because the pisiform was carried on the wrong bone.
+
 **ArtiSynth** — a widely used open toolkit for simulating muscles and bones, whose manual advises how to keep volume in tetrahedra and in hexahedra.
 
 **Asymptotic range** — the brick sizes small enough for the error to behave as $C\,h^p$; an order read from larger bricks means nothing.
@@ -17,6 +19,8 @@
 **Chapter-number test** — a test that pins a number the model gives, or reads a number from a chapter, so that the book stays in step with the model; it does not compare the model with a measurement.
 
 **Checkerboard** — a spurious pattern of pressure that alternates from brick to brick in elements with one pressure per brick; also, for one brick, its own pressure less the mean of its corners' averaged pressures.
+
+**Confidence interval (95 %)** — the band within which a group's true mean lies with 95 % confidence; for $n$ people its half-width is $t$ times the standard deviation over $\sqrt{n}$, with $t = 2.262$ for ten.
 
 **Conforming** — said of a mesh whose element faces follow the body's surface, so that no element is cut by it.
 
@@ -35,6 +39,8 @@
 **Element-free Galerkin method** — a meshless method whose weights are built by moving least squares from the nodes near each point.
 
 **Energy norm** — for a strain field, twice its stored energy added up over the body; the energy-norm error is the energy norm of the computed strain less the exact one, divided by the energy norm of the exact strain.
+
+**Ensemble average** — the mean of several subjects' curves taken point by point, at each angle, as against the mean of each subject's own peak wherever it fell.
 
 **Extrapolation** — using a fitted curve beyond the range of the measurements it was fitted to. The arm's passive curve was measured to 1.34 times optimal length; beyond that it is extrapolated.
 
@@ -79,6 +85,8 @@
 **Order of convergence** — the power $p$ in an error of $C\,h^p$: halving the bricks divides the error by $2^p$.
 
 **Parameter register** — the record, one entry per number of the model's specifications, of each value, every candidate source with its subjects and method, and the rule that chose the value (`models/arm/register/`).
+
+**Pass from a fault** — a measured check that passes only because of a modelling fault. By the owner's rule (29 November 2026) it is not a pass: when measured anatomy removes the fault, the anatomy is adopted after a confirming run and the check is reported as the failure it is.
 
 **Patch** — the bricks round one node.
 
