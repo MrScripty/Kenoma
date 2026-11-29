@@ -2364,6 +2364,8 @@ No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged
 
 - **Glossary** (check `glossary/` first): **sesamoid** (a small bone inside a tendon; the thumb MCP has two, and Hollister's sideways axis passes between them); **weighting the sexes equally** (a mean of 2 women and 1 man counts the man as much as the two women together).
 - **A possible worked example:** why a test that inverts a transform must use the transform's own line: T-M1 with the old line fails FPL's sign by −0.71 mm while the same levers, inverted with their own line, return Smutz's numbers to 0.01 mm (report section 1.2).
+- `accuracy/disagreements.md`: the default hand's tenodesis now passes (hand round H2j fixed the grasp extensors' full-turn wrap); move its entry to the resolved items and take it off the counts (the hand's 8 become 7), alongside M2's own count changes. `arm/grasp.md` and `joints/passive-elbow.md` were updated this round.
+- `joints/real-elbow.md`: the grasped curl's time steps 2,215 → 2,200 (updated this round; the test re-pinned).
 - `arm/fingers.md` or the hand chapter where the CT digit table is described: the default is now the sex-weighted mean (P2 0.5, P1 and P3 0.25); the CT-to-atlas scale 1.0745 (was 1.0685), the index links 46.06 / 24.56 / 20.7 mm (report section 2).
 
 ## From hand round H2i (`reports/hand-h2i.md`)

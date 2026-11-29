@@ -16,6 +16,7 @@ Lane H, round H2j, 2026-11-29. Base: `feature/accurate-arm-baseline` at `7a2f491
 | 2. The thumb tests, own line → sex weights | Free pinches 0.92 / 1.33 / 0.69 → **0.54 / 0.51 / 0.72 kg**. T-P3 2 of 10. T-P4 9,728 N² (−1.41 SD). T-P5 4,337 N² (−1.42 SD). `valerio2024` +2.7 to +10.3 SD. T-M1 passes. T-F2 is the same to 0.4 N. The free palmar pinch's 1.33 kg came with the CMC abducted −30.7° from the posture (−3.07 of Cooney's SD), so it was not a valid pinch. The free pinches move by tenths of a kilogram with sub-millimetre geometry changes (section 4). |
 | 3. The thumb MCP's sideways axis | **A measured axis exists but cannot be laid yet.** `hollister1995` (cadaver axis finder): the AA axis is "related to the proximal phalanx passing between the sesamoids", and "Neither axis is perpendicular to the phalanges". Its numbers survive only second-hand: `santos2006dh` Table I gives α 80 (9)°, β 74 (8)°, t/T 0.45 (0.08), l/L 0.83 (0.13), and `bullock2012assumptions` gives 84.8 (12.2)° between the two axes. The 2-D projections in which α and β are measured, and the ends from which the fractions are measured, are defined only in Hollister's closed full text. No in-vivo or CT measurement of this axis was found. **Not laid; a data request.** Derived bound: an axis tilted and offset by the measured amounts would change the tip pinch's sideways demand (3.08 N·m) by at most about 30%; the shortfall is 3.8×. So the axis is not what holds the pinch back. |
 | 4. CMC flexion short (now 1.2–1.4×) | **Most likely measured cause: the adductor pollicis's lever about Crisco's flexion axis.** Crisco's FE axis lies 80% along Smutz's abduction direction (u_FE · e_A = 0.80). So the adductor's CMC flexion about it is set mostly by Smutz's adductor abduction lever, −18.8 (SD 15.4) mm, n 7; one SD moves it by 12.3 mm. The transform gives the adductor +2.1 / +3.2 mm (oblique / transverse). The donor's measured straight line (`mirakhorlo2016data`, n 1) gives +13.9 / +15.9 mm. At the adductor's 4.0 cm² that difference would be about +2.8 N·m, more than the 0.8–1.8 N·m shortfall. Not fixed; Smutz's per-specimen values are a data request. |
+| Added (lead, from passive round M2) | **The grasp extensors' full-turn wrap, fixed** (section 6). The builder centred each knuckle pulley's turn window on the hand's and fingers' lines (about 180° at the open hand). The wrap measures the turn between the tendon's own end points, only 41–68° for the extensors, so at grasp 0–4° extensor digitorum (and indicis at 0–0.2°) wound a full turn more (+46 mm). The window is now centred on the end points' own turns; only `least_turn` moves in arm.json. The new continuity test failed before (a 46.46 mm jump) and passes. **Tenodesis now passes** (resting grasp 0.0 → 85.0° from wrist 60° flexed to 60° extended). The real elbow's grasped curl changed only its adaptive step count (2,215 → 2,200), which was re-pinned. |
 | Default | **H1 stays the default.** No H1 number moved, and no test was loosened. |
 
 ## 1. The force line in H2h's transform
@@ -260,7 +261,54 @@ So extensor digitorum fell below its window's start at grasp 0–4°, and extens
 
 ## 7. Checks
 
-See below (the final runs, after merging the base with passive round M2).
+**Merges:** the base was merged after the hand work (`144a4b51`: passive round M2 and carpus round 6). The ledger conflict was append-only, and both sides were kept. The hand tests re-run after the merge gave the same numbers as section 2.
+
+**Hand tests** (measure profile, final):
+- `hand_h2`: 11 passed, 1 failed: T-F2, with unchanged numbers.
+- `hand_h2_grip`: 6 passed, 5 failed: the pinches, T-P3, T-P4, T-P5 and `valerio2024`. These are the same five as before the round. All are measured misses, and none was loosened.
+- `grasp`: 9 passed, 1 failed, 1 ignored.
+  - The new continuity test passes.
+  - Tenodesis passes.
+  - The failure is the base's `a_held_weight_needs_a_squeeze_the_finger_flexors_make`.
+
+**Workspace tests** (`cargo test --workspace --profile measure --no-fail-fast`):
+- **Before the base merge:** 1,484 passed, 24 failed, 124 ignored. That is H2i's list exactly: the hand's 6, which failed before too, and the base's 18.
+- **After the merge and the wrap fix:** 1,490 passed, 29 failed, 125 ignored. Against H2i's 24:
+  - **gone:** tenodesis, fixed here;
+  - **new from the base, 5:**
+    - passive round M2's two `pinter2010` shape tests;
+    - carpus round 6's three measured misses: `pisiform_turns_compared_with_moojen_2001_in_living_wrists`, `the_pisohamate_span_keeps_its_length_as_in_the_brown_database` and `fcu_deviation_lever_changes_sign_where_loren_1996_measured`;
+  - **new from this round, 1:** `the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up`.
+    - Its pinned adaptive step count went from 2,215 to 2,200. Every other quoted number matched to its digits.
+    - Isolated by swapping arm.json keys: with the base's `grasp` key it gives 2,215, with this round's 2,200, so the cause is the windows' rounding.
+    - Re-pinned with a comment, and the chapter table updated (`joints/real-elbow.md`). It now passes.
+- **So the final count is 28 failures.** None is new from this round, and none was loosened.
+- **The 28:**
+  - the hand's 6 (T-F2 and the five thumb tests);
+  - the held-weight squeeze;
+  - wrist strength ×3;
+  - carpus round 5's 3 and round 6's 3;
+  - ECU's deviation arm;
+  - fibre lengths ×2;
+  - Frey-Law;
+  - Pinter ×2;
+  - grip with the wrist bent;
+  - the CT windows ×2;
+  - the ulnar strains ×2;
+  - `every_lab_renders_as_a_whole_window` (headless; environmental).
+
+**Other checks:**
+- `cargo clippy --profile measure -p arm_builder -p biomech_arm --all-targets -- -D warnings`: clean, before and after the wrap fix.
+- rustfmt on the changed Rust files.
+- `arm_builder --check`: passes (exit 0), before and after the merge and the wrap fix.
+- `arm_builder --volume --check`: not run; nothing the volume reads changed.
+- Data checks: `h2h_cmc_levers.py --check` and `h2g_thenar_map.py --check` give 0 differences; `h2i_cmc_axes.py --check` and `digit_joints.py` match.
+- `python3 tools/book/sources.py check`: 2,471 sources ok (after the merge).
+- `./book/build.sh`: built.
+- `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed, before and after the merge.
+- Proofs: not touched.
+
+**Build:** the measure profile only.
 
 ## Sources
 
