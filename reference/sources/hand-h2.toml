@@ -67,18 +67,19 @@ citation = "Crisco JJ, Halilaj E, Moore DC, Patel T, Weiss APC, Ladd AL (2015). 
 doi = "10.1016/j.jhsa.2014.10.062"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4306611/"
 read = "full"
-verified = "2026-11-27"
+verified = "2026-11-29"
 licence = "NIH author manuscript (NIHMS651805), no reuse licence"
 licence_class = "unknown"
-notes = "44 subjects in vivo (20 M, 24 F, 18-75 y): the mean FE and AA helical axes of the first metacarpal in the trapezial frame (+x volar, +y proximal, +z radial; FE 63 deg radial of dorsal, elevated 21 deg proximally, through 3.1 mm proximal and 2.1 mm dorsal of the origin; AA 4 deg ulnar of volar, elevated 25 deg distally, through 9.2 mm distal and 0.6 mm ulnar), 124 (19) deg and 9.2 (2.5) mm apart; about 16 deg internal and 18 deg external conjunct rotation over the ranges. The H2 thumb CMC's axes (tools/research/hand2/digit_joints.py)."
+notes = "44 subjects in vivo (20 M, 24 F, 18-75 y): the mean FE and AA helical axes of the first metacarpal in the trapezial frame (+x volar, +y proximal, +z radial; FE 63 deg radial of dorsal, elevated 21 deg proximally, through 3.1 mm proximal and 2.1 mm dorsal of the origin; AA 4 deg ulnar of volar, elevated 25 deg distally, through 9.2 mm distal and 0.6 mm ulnar), 124 (19) deg and 9.2 (2.5) mm apart; about 16 deg internal and 18 deg external conjunct rotation over the ranges. The H2 thumb CMC's axes (tools/research/hand2/digit_joints.py). Hand H2i (2026-11-29, Methods and Results re-read): azimuth 'within' and elevation 'out of the trapezial articular plane (X-Z)', 0 deg azimuth on +x; each axis located where it intersects the frame's planes; motions from the extreme positions (helical axes); 'The extension-flexion axis was located in the trapezium and the abduction-adduction axis was located in the metacarpal'; no metacarpal frame is defined; ranges 45 (15) and 42 (10) deg; translation 3.3 (1.9) mm ulnar along the FE axis and 0.6 (1.7) mm dorsal along the AA axis. The model's axes are laid on the atlas trapezium through the CT trapezia since H2i (tools/research/h2i/h2i_cmc_axes.py)."
 
 [halilaj2013]
 citation = "Halilaj E, Rainbow MJ, Got CJ, Moore DC, Crisco JJ (2013). A thumb carpometacarpal joint coordinate system based on articular surface geometry. Journal of Biomechanics 46:1031–1034."
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3594374/"
-read = "registry"
-verified = "2026-11-27"
+read = "full"
+verified = "2026-11-29"
+licence = "NIH author manuscript (NIHMS439586), no reuse licence"
 licence_class = "unknown"
-notes = "The trapezial coordinate system crisco2015 uses (its reference 28), built from the principal directions of the articular surface's curvature; rebuilt on the CT trapezia from R22c's saddle fit (judgement: the patch's centroid stands for the saddle's inflection point)."
+notes = "The trapezial coordinate system crisco2015 uses (its reference 28), built from the principal directions of the articular surface's curvature; rebuilt on the CT trapezia from R22c's saddle fit (judgement: the patch's centroid stands for the saddle's inflection point). Hand H2i (2026-11-29, read in full through the PMC OAI service): 24 healthy dominant hands (12 M 38.7 (11.7) y, 12 F 43.2 (15.8) y), clinical CT in a neutral posture; a fifth-order polynomial fitted to each manually traced articular surface, its saddle point the origin; the mean principal directions within 3 mm of it, i for the ulnar-radial axis and k for the dorsal-volar; Z_TPM = i_TPM (ulnar to radial), Y_TPM = Z_TPM x k_TPM (distal to proximal), X_TPM = Y_TPM x Z_TPM (dorsal to volar); X_MC1 = i_MC1, Y_MC1 = k_MC1 x X_MC1, Z_MC1 = X_MC1 x Y_MC1; flexion-extension about Z_TPM (an axis that pierces the trapezium), abduction-adduction about X_MC1 (one that pierces the metacarpal), the axial rotation about the floating axis; the neutral where the two frames are aligned. Earlier frames sought 'to align the flexion/extension axis with the concavity and the adduction/abduction axis with the convexity'. Sensitivity to the traced surface 0.7 (0.7) deg and 0.2 (0.1) mm; between subjects 3.1 (2.7) deg and 0.9 (0.5) mm. Hand H2i: confirms the frame digit_joints.py builds (z along the trapezium's concave direction)."
 
 [bk2024]
 citation = "B K et al. (2024). Normative finger active range of motion in 390 hands."
