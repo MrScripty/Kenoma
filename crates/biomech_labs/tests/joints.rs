@@ -1052,7 +1052,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // 261.4, 322.7 and 318.3 N before R26b's pronator teres; 261.2, 321.3
     // and 316.0 N before carpus round 4 held ECU in its groove on the ulnar
     // head (re-pinned by integration lane I1, 2026-11-28).
-    for (bend, force) in [(110.0, 261.3), (60.0, 322.7), (25.0, 317.1)] {
+    // Re-pinned in Q1 (2026-11-29) after passive round M1 (the relaxed
+    // muscles on the measured passive curve): 261.3, 322.7 and 317.1 N
+    // before. At 110° it is the 170 N at which the arm's curl now ends.
+    for (bend, force) in [(110.0, 169.8), (60.0, 259.7), (25.0, 234.4)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
@@ -1079,10 +1082,13 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     assert!(
         // 248.6 and 386.5 N before R26a.
         // 246.8 and 389.9 N before R26b.
-        (least - 246.7).abs() < 1.5 && (most - 363.9).abs() < 1.5,
+        // 246.7 and 363.9 N, more than twelve and less than twenty times
+        // the weight, before passive round M1 (re-pinned in Q1, 2026-11-29);
+        // the least is now at 140°, the most at 40°.
+        (least - 144.6).abs() < 1.5 && (most - 272.9).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
-    assert!(least > 12.0 * weight && most < 20.0 * weight);
+    assert!(least > 7.0 * weight && most < 14.0 * weight);
     // With the muscles holding the weight the posterior bundle reaches 8.3 %
     // (re-measured in the cleanup pass of 2026-11-19; 8.5 % before carpus
     // round 2 and the muscle refit, 8.3 % before tissue round 14)
@@ -1097,7 +1103,8 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         // 8.54 since the book pass of 2026-11-28 (8.30 before it; 8.51
         // before the cleanup pass).
         // 8.49 since R26a (8.54 before).
-        (strained - 8.49).abs() < 0.05,
+        // 8.59 since passive round M1 (re-pinned in Q1, 2026-11-29).
+        (strained - 8.59).abs() < 0.05,
         "holding at 140°: {strained} %"
     );
     assert!(

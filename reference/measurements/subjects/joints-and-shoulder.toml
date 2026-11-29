@@ -1000,6 +1000,29 @@ method_class = ["intraoperative measurement"]
 method_detail = "FCU sarcomere length by intraoperative laser diffraction with the elbow in 20 degrees of flexion, wrist flexed and extended, before and after transfer (mean +/- SEM)."
 basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry notes and table rows."
 
+[lieber2002]
+source = "lieber2002"
+tables = ["h_sarcomere_lengths_in_situ"]
+rows = "The row of the normally innervated FCU of the radial-palsy patients."
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "patients with radial nerve palsy undergoing FCU tendon transfer (FCU normally innervated)"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "FCU sarcomere length by intraoperative laser diffraction of a fibre bundle 5 cm proximal to the wrist crease, elbow about 20 degrees flexed, wrist fully flexed; mean +/- SE (Fig. 1: SEM). Forearm rotation not stated."
+basis = "Full text read by R30a (2026-11-28; registry notes); the row added in carpus round 5."
+
 [lieber1997jeb]
 source = "lieber1997jeb"
 tables = ["h_sarcomere_lengths_in_situ"]

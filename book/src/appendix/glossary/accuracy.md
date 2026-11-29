@@ -20,6 +20,8 @@
 
 **Conforming** — said of a mesh whose element faces follow the body's surface, so that no element is cut by it.
 
+**Continuous integration (CI)** — checks a project's hosting service runs by itself on every change. Kenoma's build the book, exercise every laboratory in a browser, check the source registry, the builder's reproducibility and the lints, and build the proofs; since 29 November 2026 they do not run the simulator's tests, which are run locally.
+
 **Converge** — said of a method whose answers approach one value as its bricks, or steps, are made smaller.
 
 **Cubes of a body's own** — a lattice finer than the arm's for one thin body; possible because bodies meet only at their surfaces, so no ties between lattices are needed.
@@ -33,6 +35,8 @@
 **Element-free Galerkin method** — a meshless method whose weights are built by moving least squares from the nodes near each point.
 
 **Energy norm** — for a strain field, twice its stored energy added up over the body; the energy-norm error is the energy norm of the computed strain less the exact one, divided by the energy norm of the exact strain.
+
+**Extrapolation** — using a fitted curve beyond the range of the measurements it was fitted to. The arm's passive curve was measured to 1.34 times optimal length; beyond that it is extrapolated.
 
 **Fibre tension** — the part of the Cauchy stress the fibres carry, $\bar\lambda\,w'(\bar\lambda)/J$, split into an active part (made because the fibres are switched on) and a passive part.
 

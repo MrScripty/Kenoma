@@ -253,6 +253,12 @@ pub struct ThumbSpec {
     pub distal: String,
     pub trapezium: String,
     pub second_metacarpal: String,
+    /// Hand H2i: crisco2015's trapezial frame and CMC axes carried onto
+    /// the atlas trapezium (`thumb_cmc_on_atlas_trapezium.json`, written by
+    /// `tools/research/h2i/h2i_cmc_axes.py`), in the trapezium file's own
+    /// atlas millimetres: what is fixed in the trapezium is laid on it.
+    pub cmc_axes: String,
+    pub cmc_axes_note: String,
     pub cmc_flexion_deg: [f64; 2],
     pub cmc_abduction_deg: [f64; 2],
     /// The CMC's axial rotation (hand H2d), internal rotation (pronation)
@@ -610,6 +616,46 @@ impl Table {
 
     fn volume(&self, bone: &str) -> Result<f64, BuildError> {
         self.number(&["volume_mm3", bone])
+    }
+}
+
+/// Hand H2i: the thumb CMC's trapezial frame and axes in the atlas
+/// trapezium's own millimetres (the table's `mean`), laid where the
+/// trapezium is: through its carpal seat, when the hand is seated, and the
+/// atlas's world transform.
+struct CmcOnTrapezium {
+    table: Table,
+    rotation: Matrix3<f64>,
+    translation: Vector3<f64>,
+}
+
+impl CmcOnTrapezium {
+    fn read(root: &Path, path: &str, atlas: &Atlas, trapezium: &str) -> Result<Self, BuildError> {
+        let table = Table::read(root, path)?;
+        let (rotation, translation) = atlas
+            .seat()
+            .and_then(|seat| seat.placements().get(trapezium).copied())
+            .unwrap_or((Matrix3::identity(), Vector3::zeros()));
+        Ok(Self {
+            table,
+            rotation,
+            translation,
+        })
+    }
+
+    fn raw(&self, key: &str) -> Result<Vector3<f64>, BuildError> {
+        self.table.vector(&[key], &Matrix3::identity())
+    }
+
+    /// A point of the table, in the world frame (metres).
+    fn point(&self, key: &str) -> Result<Vector3<f64>, BuildError> {
+        let seated = self.rotation * self.raw(key)? + self.translation;
+        Ok(crate::atlas::to_world_axes() * seated * MM)
+    }
+
+    /// A direction of the table, in the world frame.
+    fn direction(&self, key: &str) -> Result<Vector3<f64>, BuildError> {
+        Ok((crate::atlas::to_world_axes() * self.rotation * self.raw(key)?).normalize())
     }
 }
 
@@ -1079,8 +1125,28 @@ pub fn build(
     let second_base = second.centroid + second.long * second.low;
     let on_second =
         |key: &str| table.vector(&["thumb", "metacarpal", "in_second", key], &second_frame);
-    let fe_point = second_base + on_second("fe_point")? * (scale * MM);
-    let fe_axis = on_second("fe_axis")?.normalize();
+    // Hand H2i: the trapezial frame and crisco2015's axes are laid on the
+    // atlas trapezium itself, carried from the three CT trapezia by a
+    // similarity registration of each CT bone onto the atlas bone
+    // (`thumb.cmc_axes`), and they follow the trapezium's carpal seat. Laid
+    // from the CT's second metacarpal (hand H2c to H2h) the FE axis missed
+    // the trapezium and ran through the first metacarpal's base, 8 mm volar
+    // and distal of where crisco2015 puts it on this trapezium; the build
+    // note reports how far the old placement lies from the new.
+    let on_trapezium = CmcOnTrapezium::read(root, &thumb.cmc_axes, atlas, &thumb.trapezium)?;
+    let old_fe_point = second_base + on_second("fe_point")? * (scale * MM);
+    let old_fe_axis = on_second("fe_axis")?.normalize();
+    let fe_point = on_trapezium.point("fe_point")?;
+    let fe_axis = on_trapezium.direction("fe_axis")?;
+    {
+        let off = old_fe_point - fe_point;
+        notes.push(format!(
+            "Hand (H2i): the thumb CMC's frame and axes are crisco2015's laid on the three CT trapezia and carried onto the atlas trapezium by registering each CT bone onto it ({}); laid from the CT's second metacarpal, as until hand H2h, the FE axis lay {:.1}° and {:.1} mm from where it lies on the trapezium.",
+            thumb.cmc_axes_note,
+            old_fe_axis.angle(&fe_axis).to_degrees(),
+            (off - fe_axis * off.dot(&fe_axis)).norm() / MM
+        ));
+    }
     let ct_first = on_second("first_long_axis")?.normalize();
     notes.push(format!(
         "Hand (H2c): the atlas draws its first metacarpal {:.1}° from its second (long axes); the CT hands' mean lies {:.1}° from it, and the atlas's first metacarpal is {:.1}° from where the CT's would lie on the atlas's second.",
@@ -1115,17 +1181,17 @@ pub fn build(
     // trapezium's (`halilaj2013`'s frame, in which crisco2015's axes are
     // laid). Two turns can align the metacarpal's long axis with the
     // trapezium's proximal axis; the turn about it that is left is reported.
-    let trapezium_y = on_second("trapezium_y_axis")?.normalize();
+    let trapezium_y = on_trapezium.direction("trapezium_y_axis")?;
     // Hand H2e: crisco2015's AA axis is a line in the trapezial frame, so
     // it is laid where it lies with the metacarpal at the CMC's neutral (on
-    // the hand, from the CT's second metacarpal, as the FE axis), and
+    // the trapezium since hand H2i, as the FE axis), and
     // carried back to the posture the atlas draws by the flexion that
     // neutral needs. Before, it was laid through the CT scan's first
     // metacarpal on the atlas's, which the atlas draws 17.6° from where the
     // CT's would lie, and its conjunct rotation came out 0.63 rather than
     // the 0.42 its 25° elevation carries.
-    let aa_at_neutral = on_second("aa_axis_at_neutral")?.normalize();
-    let aa_point_at_neutral = second_base + on_second("aa_point_at_neutral")? * (scale * MM);
+    let aa_at_neutral = on_trapezium.direction("aa_axis_at_neutral")?;
+    let aa_point_at_neutral = on_trapezium.point("aa_point_at_neutral")?;
     let (fe_to_neutral, aa_to_neutral) =
         cmc_neutral(&fe_axis, &aa_at_neutral, &(-e1), &trapezium_y)?;
     let back = rotation_about(&fe_axis, -fe_to_neutral);
@@ -1138,7 +1204,7 @@ pub fn build(
     // the first metacarpal along its i, the AA axis). Hand H2e: it is
     // aligned with the trapezium's x; before the table's trapezial frame
     // was corrected it was aligned with its z, which then lay where x lies.
-    let trapezium_x = on_second("trapezium_x_axis")?.normalize();
+    let trapezium_x = on_trapezium.direction("trapezium_x_axis")?;
     let mut volar_mc = t("metacarpal", "saddle_aa_axis")?.normalize();
     if volar_mc.dot(&trapezium_x) < 0.0 {
         volar_mc = -volar_mc;
@@ -1238,7 +1304,7 @@ pub fn build(
     let angle_between = fe_axis.angle(&aa_axis).to_degrees();
     let normal = fe_axis.cross(&aa_axis).normalize();
     notes.push(format!(
-        "Hand (H2): thumb CMC axes (crisco2015's mean axes on the CT trapezia: since hand H2e the FE axis on the hand, fixed in the trapezium, and the AA axis where it lies at the CMC's neutral) {:.1}° apart and {:.1} mm apart at their closest; FE flexion moves the metacarpal's head ({:.2}, {:.2}, {:.2}) per radian in the hand's (distal, palmar, radial) axes and AA abduction ({:.2}, {:.2}, {:.2}); drawn at MCP {:.1}° flexion and {:.1}° abduction, IP {:.1}°; links {:.1} (FE axis to MCP), {:.1}, {:.1} mm.",
+        "Hand (H2): thumb CMC axes (crisco2015's mean axes, since hand H2i carried from the CT trapezia onto the atlas trapezium: the FE axis fixed in it, the AA axis where it lies at the CMC's neutral) {:.1}° apart and {:.1} mm apart at their closest; FE flexion moves the metacarpal's head ({:.2}, {:.2}, {:.2}) per radian in the hand's (distal, palmar, radial) axes and AA abduction ({:.2}, {:.2}, {:.2}); drawn at MCP {:.1}° flexion and {:.1}° abduction, IP {:.1}°; links {:.1} (FE axis to MCP), {:.1}, {:.1} mm.",
         angle_between,
         (aa_point - fe_point).dot(&normal).abs() / MM,
         fe_axis.cross(&(mcp - fe_point)).dot(&along) / MM,
