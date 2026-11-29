@@ -3376,3 +3376,18 @@ Branch `worktree-agent-ab128b9ff88490e26` from `feature/accurate-arm-baseline` a
 - **Checks:**
   - workspace 1,459 passed, 37 failed (7 this round's, listed; 5 of the base's fixed; geometry ×7 environmental);
   - clippy clean; `arm_builder --check` passes; `sources.py check` ok; book built; labcheck 112 / 0; `proofs/check.sh` OK (134).
+
+## 2026-11-28 — Neurovascular lane, round 3: the radial groove on bone, Mihata like for like, the vein law on a transmural axis
+
+Report: `reports/neurovascular-volume-3.md`. Branch `worktree-agent-a3d69e127e6782188`, from `26fc146d`, merged with the working branch at `a8bdc746` (`64fb93c8`) before the checks. No helper. Timings at 45 W, load 10–25.
+
+- **Nerves (R31a's plan):** the radial spiral groove grounded on the bones (`carlan2007`, `qawasmi2023rn`, `gray1918` pp. 444, 943); the triceps ground kept as a sensitivity (`TissueBinding::with_ground`); embedding labels fixed (`Fascia::MedialSheath`, the lateral septum's piercing and interval, Gray p. 445, the pronator teres caveat).
+- **`mihata2025` at Table 3's posture** (maximum supination and wrist extension): **+6.39 % against 9.3 ± 2.6 — FAIL**, band unchanged. No-slide bound **0 %** (both gauge ends humerus-carried); segments uniform 6.39 % against 6.4 → 14.1; from slack +8.14 / +14.53 against −4.6 / +4.7; 45° beads 6.39 %. The shortfall is the path behind the medial epicondyle, not the bed.
+- **Mihata Tables 4 and 5 like for like (new tests):** wrist **0.12 % against 2.8 ± 1.9 — FAIL**; forearm 0.01 % against −0.1 ± 0.5, pass. The unlike wrist print (+0.09 %) removed.
+- **`suwannaphisit2021` printed:** 0.13–0.17 mm (cadaver, opened) and 3.6–10.6 mm (frictionless) against 1.2–3.4 mm.
+- **Veins (R40a):** `oue2017`'s axis is the cuff pressure (its methods). Converted like for like: intravenous 0.95 × cuff − 0.3 (`halliwill1999`) less the tissue pressure, 2.03 mmHg (`ryder1944`, full, 36 readings), which also replaces `wiig1983`'s 0 as the arm's `INTERSTITIAL`. It cancels in an open vein: hanging +29.4 % at site A′ (was 30.9), the law +34.5 % at 23 mmHg (was 36.6), 31.5–34.7 % at the probe 0–6 cm above the elbow (new test); R40a's 36.9 % reproduces only with the tissue pressure on the model's side alone (not like for like). Site A′ 0.212 / 0.210 m below the humeral head. A held vein pushes with its excess over the tissue pressure. Lab, chapter, chapter-number tests and register updated.
+- **Arm re-run** (`measure_the_deep_veins_on_their_channel_walls`, 2,148 s): resting 2.82 mm and hanging +29.4 % pass; at 0.30 straight from rest 2 of 39 brachial stations held (9.0 / 5.7 mmHg).
+- **Curl-angle sweep `VEIN_ANGLES=60,110`:** 15,409 s; 60° measured (bending alone holds 17 wall stations; the forearm pairs' linear room goes negative, to −14.4 × the free lumen); **turning to 110° did not converge** (0.887 N after 400 iterations).
+- **Two-way in the curl:** stays staged; the `TissueElbow::follow` change (`&mut Self` callback, or a pre-step hook) is written up for the tissue owner (report section 4).
+- **Checks:** workspace 1,468 passed, 32 failed (2 this lane's Mihata assertions; 30 from the merged base, listed); clippy clean; `arm_builder --check` passes; **`--volume --check` fails from the base's `000ca2ea`** (fibre lengths; not regenerated here); `sources.py check` 2,342 ok; book built; labcheck 112 / 0.
+- **Book items:** `book-pass-numbers.md`, "From neurovascular round 3"; `arm/limits.md` nerves row. Roadmap rows and step 10. Data requests 1.NV3 and the Mihata authors' bead coordinates.
