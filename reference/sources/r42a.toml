@@ -1,0 +1,186 @@
+# Research lane R42a (2026-11-29): the ulnar nerve's course round the elbow, its regional strain and
+# excursion with flexion, the cubital tunnel's narrowing, and the room round the arm's veins at large
+# flexion (docs/plans/accurate-arm-baseline/reports/r42a-ulnar-course.md).
+# Format: see reference/sources/README.md. "R42a helper" marks what the lane's one research helper
+# read and the lane did not re-read. Numbers from non-commercial or all-rights-reserved texts are
+# cited only; nothing of them is copied. Downloads sit in the main checkout's git-ignored
+# local/research-data/r42a/.
+
+[james2011]
+citation = "James J, Sutton LG, Werner FW, Basu N, Allison MA, Palmer AK (2011). Morphology of the cubital tunnel: an anatomical and biomechanical study with implications for treatment of ulnar nerve compression. The Journal of Hand Surgery (Am) 36(12):1988-1995."
+doi = "10.1016/j.jhsa.2011.09.014"
+url = "https://pubmed.ncbi.nlm.nih.gov/22051231/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a (abstract, PubMed). 11 fresh-frozen cadaver arms (sex, age not in the abstract), medial elbow dissection; the cubital tunnel retinaculum's (CuTR) thickness measured; after excising it, the elongation of the anterior and posterior sides of the ulnar nerve and the CuTR's origin-to-insertion length at 15, 30, 45, 90, 120 and 135 deg of flexion; the tunnel's surface digitised in 3-D at 15, 45, 90 and 135 deg. Both lengths rose with flexion, both greater at 90/120/135 than at 15 or 30 deg; tunnel area less at 135 than at 45 or 90 deg; the CuTR begins to stretch at 60 deg. No values in the abstract (data request). A lead."
+
+[green1999]
+citation = "Green JR, Rayan GM (1999). The cubital tunnel: anatomic, histologic, and biomechanical study. Journal of Shoulder and Elbow Surgery 8(5):466-470."
+doi = "10.1016/s1058-2746(99)90078-2"
+url = "https://pubmed.ncbi.nlm.nih.gov/10543601/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a (abstract, PubMed). 19 cadaver elbows; pressure in the cubital tunnel at the medial epicondyle and 3 cm distal to it at several flexion angles: it rose with flexion at all three levels and was greater distally, under the common flexor aponeurosis between FCU and FDS (present in all), than in the fibro-osseous tunnel; releasing the arcuate ligament lowered the proximal pressure only. No values in the abstract. A lead."
+
+[apfelberg1973]
+citation = "Apfelberg DB, Larson SJ (1973). Dynamic anatomy of the ulnar nerve at the elbow. Plastic and Reconstructive Surgery 51(1):76-81."
+url = "https://pubmed.ncbi.nlm.nih.gov/4347108/"
+read = "registry"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a (PubMed record only, no abstract). Reviews quote it for the medial epicondyle-olecranon distance growing about 5 mm per 45 deg of flexion and for the nerve's elongation at the elbow; neither value was seen in the source, so none is taken (data request: library)."
+
+[yang2013]
+citation = "Yang SN, Yoon JS, Kim SJ, Kang HJ, Kim SH (2013). Movement of the ulnar nerve at the elbow: a sonographic study. Journal of Ultrasound in Medicine 32(10):1747-1752."
+doi = "10.7863/ultra.32.10.1747"
+url = "https://pubmed.ncbi.nlm.nih.gov/24065255/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a (abstract). Living: 26 patients with ulnar neuropathy and 13 controls (sex, age not in the abstract); ultrasound with the elbow extended, then flexed (angle not given); distances from the nerve to skin, medial epicondyle and olecranon tip at the tunnel's inlet, and to skin and the olecranon recess at its outlet. Displacement towards the medial epicondyle at the inlet, extension to flexion: controls 1.76 +/- 1.51 mm, patients 4.22 +/- 3.79 mm (mean +/- SD). A lead: a living check that a stable nerve stays within about 2 mm of its groove position."
+
+[nakagawa2026]
+citation = "Nakagawa T, Yasui Y, Kawabata K, Sasahara J, Inui T, Nei M, Konno Y, Kawano H, Miyamoto W (2026). Marked increase in anterior ulnar nerve displacement at >=90 deg of elbow flexion in healthy children. JBJS Open Access 11(2):e26.00115."
+doi = "10.2106/JBJS.OA.26.00115"
+url = "https://pubmed.ncbi.nlm.nih.gov/42299374/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not checked (PMC13259555)"
+licence_class = "unknown"
+notes = "R42a (abstract). 74 healthy children (144 elbows), 7-12 y; dynamic ultrasound at 0, 30, 60, 90 and 120 deg, the nerve normal, subluxated or dislocated relative to the medial epicondyle. Stable in more than 97 % at 0 and 30 deg; unstable in 60.4 % at 90 deg (50.0 % subluxation, 10.4 % dislocation) and 94.4 % at 120 deg (54.2 %, 40.3 %); female sex OR 3.61 (1.50-8.67) and generalised laxity OR 2.61. Children, so not the adult default; recorded for the angle dependence and the subject metadata (sex, laxity)."
+
+[cornelson2019]
+citation = "Cornelson SM, Sclocco R, Kettner NW (2019). Ulnar nerve instability in the cubital tunnel of asymptomatic volunteers. Journal of Ultrasound 22(3):337-344."
+doi = "10.1007/s40477-019-00370-9"
+url = "https://pubmed.ncbi.nlm.nih.gov/30864003/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed (PMC6704215, not open access)"
+licence_class = "closed"
+notes = "R42a (abstract). 42 asymptomatic adults (84 elbows), 25 M 17 F, 22-40 y; ultrasound in three elbow positions (angles not in the abstract). Instability (subluxation or dislocation) in 56 % of subjects. A lead for the adult rate by ultrasound, which is much higher than vandenberg2013's healthy controls (11.4 %)."
+
+[saeki2026]
+citation = "Saeki T, Murakami Y, Iwase H, Yamamoto M (2026). Dynamic analysis of nerves around the elbow using magnetic resonance imaging-derived three-dimensional modeling. Journal of Shoulder and Elbow Surgery, online ahead of print."
+doi = "10.1016/j.jse.2026.07.006"
+url = "https://pubmed.ncbi.nlm.nih.gov/42462959/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a (abstract). 15 healthy volunteers (11 M 4 F, ages not in the abstract), 3 T MRI (T1 VIBE fat-suppressed) at 0, 45 and 90 deg of flexion; bone and nerve 3-D models registered on the humerus (shaft-axis and flexion-axis methods) and averaged per angle. Median-ulnar nerve distance 20 mm proximal to the medial epicondyle: 35.3, 33.6, 33.3 mm at 0, 45, 90 deg (P 0.201); lateral epicondyle to PIN 29.7, 31.2, 34.7 mm (P 0.001). The only living 3-D trajectory of the ulnar nerve through flexion found; its averaged models are a data request. A lead."
+
+[przyklenk2024]
+citation = "Przyklenk A, Hackl M, Leschinger T, Ott N, Harbrecht A, Muller LP, Wegmann K (2024). Comprehensive analysis and classification of retrocondylar ulnar groove morphology using CT imaging in an average population of adults. Surgical and Radiologic Anatomy 46(4):473-482."
+doi = "10.1007/s00276-024-03297-x"
+url = "https://europepmc.org/article/PMC/PMC10995007"
+read = "full"
+verified = "2026-11-29"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R42a (full, Europe PMC XML in local/research-data/r42a/groove2024/). 400 elbow CT scans without bony damage (232 M, mean 42.5 y; 168 F, 47.3 y), slices <= 1 mm. Retrocondylar ulnar groove angle (at its deepest point, between the lines to the concave-convex transitions) in four axial planes: M1 mid-height of the medial epicondyle 168.1 +/- 13.6 deg, M2 midway 144.8 +/- 16.7, M3 the groove's most proximal point 108.9 +/- 18.5, M4 the epicondyle's most distal point 96.8 +/- 20.2 (mean +/- SD, Table 1); larger (flatter) in men at M3 and M4. No groove depth or radius is given; the trans-epicondylar distance and epicondyle offset and height are shown only as box plots. A measured shape check for the model's humerus groove, not a radius."
+
+[munro2024]
+citation = "Munro SR, Mac Dermott KA, Keet K (2024). The anatomical variations of the cubital tunnel in a South African body donor sample. Surgical and Radiologic Anatomy 46(6):777-785."
+doi = "10.1007/s00276-024-03327-8"
+url = "https://europepmc.org/article/PMC/PMC11161423"
+read = "full"
+verified = "2026-11-29"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R42a (full, Europe PMC XML in local/research-data/r42a/munro2024/). 60 elbows of 30 embalmed (formalin) donors, 17 M 13 F; elbow angle not controlled (formalin limits the range). Roof formed by the cubital tunnel retinaculum in 95 %, by anconeus epitrochlearis in 5 %. Roof length (straight line, medial epicondyle to olecranon) 32.1 +/- 4.8 mm (20.2-44.1, n 60), men 34.1 +/- 4.1, women 29.6 +/- 4.6 (P < 0.001); width 23.4 mm (n 48); thickness median 0.18 mm (n 49); tunnel diameter median 7.9 mm (n 48) (Tables 3-5). Nerve diameter (median 1.5 mm) is shrunk by fixation and not taken. Its Table 8 lists anconeus epitrochlearis in 5.0-13.3 % of five other series."
+
+[bauknight2024]
+citation = "Bauknight J, Shah HA, Fouad C, Schimoler PJ, Miller MC, Yetter W, Tang P (2024). Assessment of ulnar nerve tension directed towards understanding cubital tunnel syndrome. Journal of Hand and Microsurgery 16(4):100068."
+doi = "10.1016/j.jham.2024.100068"
+url = "https://pubmed.ncbi.nlm.nih.gov/39234376/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed (PMC11369738, not open access)"
+licence_class = "closed"
+notes = "R42a (abstract). 8 fresh-frozen limbs (humeral shaft to wrist); the nerve clamped to the humerus 8 cm above the medial epicondyle and to a load cell 8 cm below, the soft tissue between left intact, then excised 1 cm at a time; tension through full flexion with 0, 2.5 and 5 % distal distraction. Tension greatest when clamped 4-6 cm distal to the epicondyle (P < 0.01): the tethers that resist the nerve's slide lie within the forearm's first 6 cm. No values in the abstract. A lead."
+
+[salihov2022]
+citation = "Salihov MR, Midaev AI, Fomin NF (2022). Safe arthroscopic approaches for epicondylitis: topographic-anatomical study. Traumatology and Orthopedics of Russia 28(4):148-158."
+doi = "10.17816/2311-2905-1977"
+url = "https://journal.rniito.org/jour/article/view/1977"
+read = "full"
+verified = "2026-11-29"
+licence = "CC BY-NC-ND 4.0 (numbers only)"
+licence_class = "non-commercial"
+notes = "R42a helper (full article page). 30 unfixed cadaver elbows (16 F 14 M, 22-65 y); the axillary artery injected with lead white, lateral radiographs at 0, 90 and 120 deg; checked against 30 living 3 T MRIs at 0 deg (16 M 14 F, 44.0 +/- 6.3 y). Brachial artery to the anterior humerus, median (Q1-Q3), mm, at 0/90/120 deg: 5 cm above the joint line 26.9 / 28.6 / 27.8; at the joint line 15.3 / 16.8 / 15.8; at the radial neck 19.7 / 21.4 / 20.8; MRI at the joint line 15.7, not different. No veins measured. The helper notes internal errors in the paper's epicondylar-line values. The only numbers found for the cubital fossa's neurovascular bundle at large flexion."
+
+[enad2011]
+citation = "Enad J, Douglas T (2011). Position of brachial artery with changing elbow flexion: implications for arthroscopy (SS-49). Arthroscopy 27(5 Suppl)."
+doi = "10.1016/j.arthro.2011.03.053"
+url = "https://doi.org/10.1016/j.arthro.2011.03.053"
+read = "not read"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a helper: the publisher refused the fetch (HTTP 403); a search-engine excerpt of the meeting abstract gives 11 fresh-frozen elbows, barium in the artery, fluoroscopy, artery to coronoid 16.7, 18.7, 21.4, 22.8, 24.7 mm at 0/30/60/90/110 deg and to the distal humerus 12.2, 17.7, 21.2, 21.7, 21.2 mm, no spread. Not verified at source, so a lead only (data request: library)."
+
+[hackl2015]
+citation = "Hackl M, Lappen S, Burkhart KJ, Leschinger T, Scaal M, Muller LP, Wegmann K (2015). Elbow positioning and joint insufflation substantially influence median and radial nerve locations. Clinical Orthopaedics and Related Research 473(11):3627-3634."
+doi = "10.1007/s11999-015-4442-3"
+url = "https://pubmed.ncbi.nlm.nih.gov/26152782/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not checked (PMC4586229)"
+licence_class = "unknown"
+notes = "R42a helper (abstract). 11 fresh-frozen elbows, nerves marked with radiopaque thread, 3-D radiographic scans in extension and at 90 deg. Median nerve to the coronoid tip 5.4 +/- 1.3 mm in extension, 9.1 +/- 2.3 mm at 90 deg, 12.6 +/- 3.6 mm at 90 deg insufflated; radial nerve to the radial head 4.7 +/- 1.8, 7.7 +/- 2.7, 11.9 +/- 3.0 mm (SD). A lead for the anterior bundle's position with flexion."
+
+[miller1995]
+citation = "Miller CD, Jobe CM, Wright MH (1995). Neuroanatomy in elbow arthroscopy. Journal of Shoulder and Elbow Surgery 4(3):168-174."
+doi = "10.1016/S1058-2746(05)80047-3"
+url = "https://pubmed.ncbi.nlm.nih.gov/7552673/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a helper (abstract). Six cadaver pairs frozen at 90 deg and one pair in extension, sectioned at 5 mm. At 90 deg with insufflation the median nerve lay 12 mm and the radial nerve 6 mm from bone; extension brought the nerves closer to bone. Vessels not reported in the abstract. A lead."
+
+[berger2024]
+citation = "Berger C, Brandhorst P, Asen E, Grallert S, Treskatsch S, Weigeldt M (2024). Impact of arm position compared to tourniquet and general anesthesia on peripheral vein width in supine adult patients. BMC Anesthesiology 24:379."
+doi = "10.1186/s12871-024-02765-6"
+url = "https://europepmc.org/article/PMC/PMC11494795"
+read = "full"
+verified = "2026-11-29"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "R42a helper (full). 57 surgical patients (30 F), 40 [27-51] y, BMI 24.2; supine, the arm outstretched (elbow extended, angle not stated), shoulder retroflexion 0, 30 deg and maximum; 8-18 MHz ultrasound, anterior-posterior diameter. Awake, no tourniquet, median [IQR]: cubital vein 3.9 [3.4-5.1] mm at 0 deg, 4.2 [3.7-5.1] at 30, 4.2 [3.6-4.9] at maximum (n.s.); with a 60 mmHg tourniquet 4.8 [4.1-5.7]; mid-forearm cephalic 1.1 [0.9-1.4] mm. An extension-only baseline; no flexion."
+
+[moore2014anae]
+citation = "Moore AE, Muirhead JC, Sharples K, Stringer MD (2014). The effect of upper limb position on ultrasonographic arterial flow to the ulnar nerve. Anaesthesia 69(4):356-361."
+doi = "10.1111/anae.12543"
+url = "https://pubmed.ncbi.nlm.nih.gov/24641641/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a helper (abstract). 38 conscious adults, Doppler; the straight arm at 30 deg abduction against 120 deg of elbow flexion. Pulsatility index, mean (SD): inferior ulnar collateral artery 3.36 (0.86) -> 3.04 (0.94); posterior ulnar recurrent artery 3.14 (0.81) -> 3.64 (1.05). Arterial flow continued at 120 deg. A lead: the arteries round the cubital tunnel stay open in deep flexion."
+
+[antonio2025]
+citation = "Antonio AM, Vicente TCA, Diaz TF, Sousa EGX, Nakagawa FT, Borges CM, Elias RM (2025). Impact of load and movement on arteriovenous fistula flow. The Journal of Vascular Access 26(6):1996-2001."
+doi = "10.1177/11297298251313584"
+url = "https://pubmed.ncbi.nlm.nih.gov/39878166/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a helper (abstract). 23 dialysis patients (14 M), 53 +/- 13 y; ultrasound fistula flow at rest and during elbow flexion (angle not given), with and without 2 kg. Proximal flow 4355 (2470-7233) mL/min at rest, not changed by flexion. Arterialised veins at high pressure, so not a model of a normal vein. A lead."
+
+[battaglia2002]
+citation = "Battaglia TC, Armstrong DG, Schwend RM (2002). Factors affecting forearm compartment pressures in children with supracondylar fractures of the humerus. Journal of Pediatric Orthopaedics 22(4):431-439."
+doi = "10.1097/01241398-200207000-00004"
+url = "https://pubmed.ncbi.nlm.nih.gov/12131436/"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "R42a helper (abstract). 29 children with supracondylar fractures; pressures in the deep volar, superficial volar and dorsal forearm compartments at 1/6 and 1/3 of forearm length. Flexion beyond 90 deg raised the pressures significantly; deep volar highest and higher nearer the elbow. No values per angle in the abstract; injured arms. A lead that forearm tissue pressure rises past 90 deg."

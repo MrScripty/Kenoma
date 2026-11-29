@@ -3419,3 +3419,17 @@ Report: `reports/neurovascular-volume-3.md`. Branch `worktree-agent-a3d69e127e67
 - **Two-way in the curl:** stays staged; the `TissueElbow::follow` change (`&mut Self` callback, or a pre-step hook) is written up for the tissue owner (report section 4).
 - **Checks:** workspace 1,468 passed, 32 failed (2 this lane's Mihata assertions; 30 from the merged base, listed); clippy clean; `arm_builder --check` passes; **`--volume --check` fails from the base's `000ca2ea`** (fibre lengths; not regenerated here); `sources.py check` 2,342 ok; book built; labcheck 112 / 0.
 - **Book items:** `book-pass-numbers.md`, "From neurovascular round 3"; `arm/limits.md` nerves row. Roadmap rows and step 10. Data requests 1.NV3 and the Mihata authors' bead coordinates.
+
+## 2026-11-29 — Research lane R42a: the ulnar nerve's course round the elbow, its regional strain, the cubital tunnel, vein room at flexion
+
+Research lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a3c6c5879b6973333` from `dc2af0ef` (`feature/accurate-arm-baseline`, equal to GitHub's `main`). Report: `reports/r42a-ulnar-course.md`. One helper (the vein question).
+
+- **Where the path lengthens:** every source puts the elbow's lengthening and the strain peak behind the medial epicondyle and in the 2–4 cm above it (`toby1998`, `grewal2000` 23 %, `mahan2015` 28 ± 1 %, `nagashima2021` 10.5 mm at 2 cm, `novak2012` 0 / 7 ± 3 / 2 ± 2 mm at 0 / 3 / 14 cm). The model's whole turn lies distal to its tunnel station, hence NV3's no-slide bound of 0.
+- **Mihata re-read by segment (Tables 1–3, full):** the slackest segment in extension is next to the tunnel (−9.2 ± 3.7 SEM %); the most stretched at 90° are 1–3 cm above it (+8.9, +7.6 %). Table 1's wrist gliding at 90° supinated rises 1.9 → 5.4 mm distally: a full-text like-for-like test of the model's Table 4 failure.
+- **Tunnel:** roof 32.1 ± 4.8 mm (`munro2024`, 60 embalmed elbows; men 34.1, women 29.6); retinaculum +45 % to full flexion (`schuind1995`), stretching from 60° (`james2011`); groove angle 168 → 97° (`przyklenk2024`, 400 CTs); no groove radius or nerve-to-axis distance found. Area −30 to −41 %, nerve −33 to −50 % at 135° (`gelberman1998`).
+- **Instability:** 37 % by examination (`calfee2010`), 11–56 % by ultrasound in healthy adults; default stays stable (judged), metadata only.
+- **Veins (helper):** no study measures any arm vein at more than one elbow angle. `salihov2022` (30 unfixed cadavers): the brachial bundle moves 1.5–1.7 mm away from the humerus 0 → 90° and back only 0.6–1.0 mm by 120°, so the negative linear room is an artefact; vein closure at flexion stays unmeasured.
+- **Proposals:** start the wrap on the epicondyle's groove above the tunnel station (anatomy lane), then waviness in the slack region, then re-test the wrist series before touching the cadaver bed; a non-negative vein room. Tests T1–T12 (report 6.2); none loosened.
+- **Registry:** 18 new in `reference/sources/r42a.toml`; R42a notes on 18 entries (`mihata2025`'s Tables 1–3 per segment, `nagashima2022` re-read in full).
+- **Data requests:** `data-requests.md` 1.R42a and two section 5 rows (vein areas at 0–140°; the nerve's in vivo 3-D path).
+- **Checks:** `sources.py check` 2,455 ok; `sources.py render` and `mdbook build book` ran clean (katex version note only). The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
