@@ -2430,7 +2430,7 @@ Measured on the model at the round's hand-back, unless marked otherwise. B2's "p
 Written into the book on 2026-11-29. Every number below is quoted in a chapter and comes from a merged report or a merged test's pinned output; none was re-measured. "M1" is `reports/passive-m1.md`, "NV3" `reports/neurovascular-volume-3.md`, "T20" `reports/tissue-round20-ecrb.md`. *Derived* marks this lane's arithmetic on reported numbers.
 
 **`joints/passive-elbow.md`** (rewritten from "The relaxed muscles' passive pull" on)
-- Persad's curve in the model's form: shape 9.86, strain 0.50 (R29a's fit 0.499); f(1.0) 5 × 10⁻⁵, f(1.2) 0.0027, f(1.34) 0.084, f(1.5) 1, f(1.6) ≈ 7; published curve f(1.0) 0.018, f(1.5) 0.62 (M1 section 2).
+- Persad's curve in the model's form: shape 9.86, strain 0.50 (R29a's fit 0.499); f(1.0) 5 × 10⁻⁵, f(1.2) 0.0027, f(1.34) 0.043 (R43a correction; was 0.084), f(1.5) 1, f(1.6) ≈ 7; published curve f(1.0) 0.018, f(1.5) 0.62 (M1 section 2).
 - Operating lengths: triceps 0.789 at 10°, 2.131 µm over 6 arms; biceps 1.307 at 25°, shoulder abducted 85°, 3.53 µm over 8 (derived: (7 × 3.59 + 3.10)/8); brachioradialis 1.42, 3.83 µm over 19 limbs (M1 section 3).
 - Pooled target 1.06 ± 0.34 (32 adults); window 0.37–1.75 against 0.16–1.76 (M1 section 4).
 - Capsule 1.12 mm adopted; the joint alone beyond straight 0.00 / 0.12 / 0.76 N·m (M1 section 4, `real_elbow_round18`); rigs' misfit 44.21 against 44.31 (M1 section 5.4).

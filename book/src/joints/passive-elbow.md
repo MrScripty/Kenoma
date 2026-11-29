@@ -123,7 +123,7 @@ which reaches $F_0$ at $l = 1.50$ (**derived**). The model writes it in the publ
 
 $$f(l) = \frac{e^{9.86\,(l-1)/0.50} - e^{9.86\,(0.2-1)/0.50}}{e^{9.86} - e^{9.86\,(0.2-1)/0.50}}.$$
 
-It gives $5 \times 10^{-5}$ of $F_0$ at $l = 1$, 0.0027 at 1.2, 0.084 at 1.34, 1 at 1.5 and about 7 at 1.6. The published curve gives 0.018 at $l = 1$ and 0.62 at 1.5. So the measured curve is far softer at moderate stretch, and much steeper beyond.
+It gives $5 \times 10^{-5}$ of $F_0$ at $l = 1$, 0.0027 at 1.2, 0.043 at 1.34, 1 at 1.5 and about 7 at 1.6. The published curve gives 0.018 at $l = 1$ and 0.62 at 1.5. So the measured curve is far softer at moderate stretch, and much steeper beyond.
 
 Fibre and fascicle curves exist for an arm muscle, flexor carpi ulnaris ([de Bruin et al. 2014](../appendix/sources.md#debruin2014)). But a whole muscle is several times stiffer than its fascicles ([Binder-Markey et al. 2021](../appendix/sources.md#bindermarkey2021)), so they are not like for like with a line muscle.
 

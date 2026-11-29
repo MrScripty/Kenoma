@@ -81,7 +81,7 @@ This is the simulator's default curve, and the one this chapter's examples use. 
 
 | $\widetilde l$ | 1.0 | 1.2 | 1.34 | 1.5 | 1.6 |
 |---|---|---|---|---|---|
-| $f_p$, the arm's line muscles | $5 \times 10^{-5}$ | 0.0027 | 0.084 | 1 | about 7 |
+| $f_p$, the arm's line muscles | $5 \times 10^{-5}$ | 0.0027 | 0.043 | 1 | about 7 |
 
 It was measured only up to 1.34; beyond that it is an extrapolation. The default curve stays for the comparisons with the published OpenSim models, and for the fibres of the 3-D tissue.
 
