@@ -1,6 +1,6 @@
 # Joint round 20: the bias-corrected joint spaces as a measured test, the re-seated carpus staged
 
-Written on 2026-11-28 by lane J. The round was started on `worktree-agent-a5c526ca405db50b5` and stopped early (commit `52c080c8`, its status note), then resumed and finished on `worktree-agent-a42f77b9ab86e3c7e`. That branch was fast-forwarded to `feature/accurate-arm-baseline`, merged the stopped round, and was merged forward to `70218ee0` before the final checks. That merge changed no model, spec or wrist test.
+Written on 2026-11-28 by lane J. The round was started on `worktree-agent-a5c526ca405db50b5` and stopped early (commit `52c080c8`, its status note), then resumed and finished on `worktree-agent-a42f77b9ab86e3c7e`. That branch was fast-forwarded to `feature/accurate-arm-baseline` and merged the stopped round. It was merged forward to `70218ee0` before the final checks, and to `64dbd230` (publish preparation) at the end. Neither merge changed a model, spec or wrist test.
 
 Sources:
 - the lead's brief of 2026-11-28 (decisions 1–4, unchanged on resuming);
@@ -361,7 +361,19 @@ They are like-for-like disagreements (section 1) and are not loosened.
 - **`node tools/labcheck/labcheck.mjs`:** 112 laboratories, 0 failed.
 - **Proofs:** not touched.
 
-### 7.3 Runs and disk
+### 7.3 After merging `64dbd230` (publish preparation)
+
+That merge moved Andreassen's original meshes to `local/` and changed no Rust code. Re-run after it:
+- `write_seating.py --check`, default and staged: both match;
+- `windows.py --check`: matches, and `centroids.py` gives the same output;
+- `arm_builder --check`: passes;
+- `joint_round20`: the same 2 passes and 2 measured failures;
+- `sources.py check`: 2,425 sources ok;
+- `./book/build.sh`: built.
+
+The ledger conflict (both entries appended at its end) was resolved by keeping both. The workspace was not re-run after this merge, since no crate changed.
+
+### 7.4 Runs and disk
 
 - One long run at a time, at `nice -n 10`: the builder, the variant, the suites on both seats, the workspace, clippy.
 - Only the measure profile was built for the tests. `target/` is 11 GB.
