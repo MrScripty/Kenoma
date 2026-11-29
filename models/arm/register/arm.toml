@@ -127,11 +127,11 @@ note = "abstract only"
 
 [[parameter]]
 key = "spec.toml:activation.deactivation_time_s"
-value = 0.068
+value = 0.063
 unit = "s"
 quantity = "Deactivation time constant of first-order activation dynamics"
 derivation = "calibrated"
-how = "Re-fitted in carpus round 3 (2026-11-19) to 0.068 s (the fit gives 0.0683 s): brachioradialis and pronator teres, at rest in the elbow during the twitch, moved to their measured attachment distances, and the same twitch then relaxed to half in 69.9 ms at 0.075 s. Before that, re-fitted in the cleanup pass of 2026-11-19 (the owner's ruling: like for like with arney2025's young men). Set so that an evoked twitch of the model's biceps and brachialis (the muscles a current over the biceps reaches, todd2003), in arney2025's posture (shoulder flexed 50 deg, elbow 90 deg, forearm supinated), potentiated by kohn2018's 1.58 (ASSUMPTION: the potentiated active state is capped at full activation, min(1.58 a, 1); register code.toml, AFTER_MAXIMAL_EFFORT), with the excitation pulse (3.4 ms) set so that the peak is 0.201 of the young men's voluntary maximal torque (arney2025's doublet 15.1 N m over their derived 75.3 N m; R19d), relaxes from its peak to half in the same young men's 66.1 ms (arney2025 Table 3: SD 10.6, n 14). The fit (crates/biomech_arm/tests/muscle_dynamics.rs, fit_the_deactivation_time_to_the_young_mens_half_relaxation) gives 0.0746 s, taken as 0.075 s (66.3 ms); with the muscle model's 0.060 s the same twitch relaxes to half in 58.1 ms. Before: 0.085 s (modelling round M-A, 2026-11-16, finding relaxation-slower-than-deactivation), fitted with a twitch of biceps alone, unpotentiated, at 0.228 of the men's pooled maximum, to the young adults' pooled 76.9 ms: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18), (66.1*14 + 105.5*14 + 63*18)/46 (our arithmetic); with the muscle round's like-for-like twitch that value relaxed in 72.0 ms. Before that, 0.060 s (degroote2016, assumed)."
+how = "Re-fitted in carpus round 3 (2026-11-19) to 0.068 s (the fit gives 0.0683 s): brachioradialis and pronator teres, at rest in the elbow during the twitch, moved to their measured attachment distances, and the same twitch then relaxed to half in 69.9 ms at 0.075 s. Before that, re-fitted in the cleanup pass of 2026-11-19 (the owner's ruling: like for like with arney2025's young men). Set so that an evoked twitch of the model's biceps and brachialis (the muscles a current over the biceps reaches, todd2003), in arney2025's posture (shoulder flexed 50 deg, elbow 90 deg, forearm supinated), potentiated by kohn2018's 1.58 (ASSUMPTION: the potentiated active state is capped at full activation, min(1.58 a, 1); register code.toml, AFTER_MAXIMAL_EFFORT), with the excitation pulse (3.4 ms) set so that the peak is 0.201 of the young men's voluntary maximal torque (arney2025's doublet 15.1 N m over their derived 75.3 N m; R19d), relaxes from its peak to half in the same young men's 66.1 ms (arney2025 Table 3: SD 10.6, n 14). The fit (crates/biomech_arm/tests/muscle_dynamics.rs, fit_the_deactivation_time_to_the_young_mens_half_relaxation) gives 0.0746 s, taken as 0.075 s (66.3 ms); with the muscle model's 0.060 s the same twitch relaxes to half in 58.1 ms. Before: 0.085 s (modelling round M-A, 2026-11-16, finding relaxation-slower-than-deactivation), fitted with a twitch of biceps alone, unpotentiated, at 0.228 of the men's pooled maximum, to the young adults' pooled 76.9 ms: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18), (66.1*14 + 105.5*14 + 63*18)/46 (our arithmetic); with the muscle round's like-for-like twitch that value relaxed in 72.0 ms. Before that, 0.060 s (degroote2016, assumed). Re-fitted in passive round M1 (2026-11-28) to 0.063 s (the fit gives 0.0631 s), after the line muscles took persad2021's passive curve and the biceps its measured operating length; with 0.068 s the twitch then relaxed to half in 69.6 ms."
 why = "The measured relaxation of human arm muscle, not the muscle model's assumed constant, matched to the same young men whose doublet share sets the twitch's size; it lies above the muscle model's 0.060 s because the model's twitch relaxes more slowly than activation alone (the fibres are stretched as the tendon recoils). Women and older adults relax more slowly (arney2025: young women 105.5, older men 94.0, older women 109.9 ms); the value is for young men."
 evidence = "several sources"
 
@@ -1126,11 +1126,11 @@ used = true
 
 [[parameter]]
 key = "spec.toml:operating.brachioradialis.norm_fibre_length"
-value = 1.4
+value = 1.42
 unit = "1"
 quantity = "Brachioradialis fibre length over optimal with the elbow fully extended, forearm neutral"
 derivation = "pooled"
-how = "Sarcomere lengths at full extension, n-weighted: lieber2005br 3.90 um (n 8, abstract) and murray2006's native 3.7 +/- 0.3 um (n 12, second-hand through adkins2021fphys): 3.78 um, divided by the 2.7 um the fibre lengths are normalised to: 1.40 (our arithmetic). Modelling round M-A, 2026-11-16 (finding sarcomere-normalisation-mismatch); before, 3.90 over 2.80 um, 1.393."
+how = "Passive round M1 (2026-11-28; R29b section 3.4): sarcomere lengths during surgery at full extension, n-weighted: murray2005isb 3.78 (SD 0.27) um in 11 limbs (first-hand) and lieber2005br 3.90 (SD 0.27) um in 8 (abstract): 3.83 um over the 2.7 um the fibre lengths are normalised to, 1.418, taken as 1.42 (our arithmetic). Before: lieber2005br with murray2006's second-hand 3.7 um (n 12), 1.40."
 why = "One normalisation (2.7 um) for fibre lengths and operating lengths, and both intraoperative series."
 evidence = "several sources"
 
@@ -1169,19 +1169,26 @@ subjects = "8 fresh-frozen cadaveric arms (5 M, 3 F), 49-65 y"
 method = "cadaver dissection measurement"
 note = "R10b. The brachioradialis means are computed by us from the authors' CC BY-SA 4.0 data set (doi 10.7910/DVN/LXN3EH); the data set itself is not distributed (reference/sources/README.md, Sources kept only locally). The regional means are as printed (Results, Morphology). Bears on this value through the tendon slack length it sets; see finding brachioradialis-tendon-length."
 
+[[parameter.candidates]]
+source = "murray2005isb"
+value = "3.78 (SD 0.27) um, 3.39-4.15, elbow about 0-20 deg, forearm and wrist neutral (full abstract)"
+subjects = "11 limbs of tetraplegic patients"
+method = "intraoperative measurement"
+used = true
+
 [[parameter]]
 key = "spec.toml:operating.triceps.pose_deg.elbow_flexion"
 value = 10.0
 unit = "deg"
 quantity = "Elbow posture at which the triceps fibre length is stated"
 derivation = "direct"
-how = "10 deg, the posture of Murray et al. 2000's assumption."
+how = "10 deg, murray2000's reading of its specimens fixed in extension (judged; kleinbreteler1996 states no elbow angle)."
 why = "As for the flexors."
 evidence = "one source"
 
 [[parameter.candidates]]
 source = "murray2000"
-value = "sarcomere length assumed at 10 deg"
+value = "the extended specimens' angle taken as 10 deg"
 subjects = "10 unembalmed upper extremities of 9 cadavers (5 male, 5 female specimens; Table 1)"
 method = "model parameters as published"
 cohort = "murray2000"
@@ -1189,20 +1196,20 @@ used = true
 
 [[parameter]]
 key = "spec.toml:operating.triceps.norm_fibre_length"
-value = 0.75
+value = 0.789
 unit = "1"
 quantity = "Triceps fibre length over optimal at 10 deg of elbow flexion"
-derivation = "chosen"
-how = "Murray et al. 2000's assumed 2.1 um over 2.8 um (0.75) for the long and lateral heads, applied also to the medial head."
-why = "No measured triceps sarcomere length at a known angle is registered; the published assumption is the only stated value."
-evidence = "constructed only"
-sensitivity = "Sets the three triceps tendon slack lengths; the model holds 0.57 of Holzbaur 2007's men's elbow extension moment (0.44-0.74) and 34-36 N m against Frey-Law's 40-53 N m (spec findings)."
+derivation = "pooled"
+how = "Passive round M1 (2026-11-28; R29b sections 3.1 and 7): measured in cadavers, not assumed: 2.13 um in the long and lateral heads of 5 frozen-thawed arms fixed in extension (murray2000 Fig. 2B) and 2.135 um in the long head of one embalmed man (kleinbreteler1996 Table C2, through veeger2024-4tu), pooled by number 2.131 um over 2.7 um, 0.789 (our arithmetic); the medial head takes it (judged). Before: 2.1 / 2.8 = 0.75, murray2000's figure rounded and over its 2.8 um."
+why = "The only triceps sarcomere lengths at a stated posture; no living or intraoperative value is published (data request)."
+evidence = "several sources"
+sensitivity = "Carries most of the relaxed elbow's stiffness about rest: one standard error (0.050) either way moves the rest angle or the stiffness outside 2 SD of living elbows (reports/passive-m1.md section 5.3)."
 
 [[parameter.candidates]]
 source = "murray2000"
-value = "assumed 2.1 um at 10 deg (long and lateral heads), optimal 2.8 um"
-subjects = "assumption, not a measurement"
-method = "model parameters as published"
+value = "measured 2.13 um (long and lateral heads) in the 5 specimens fixed in extension, 2.40 um in 3 flexed about 90 deg (Fig. 2B); the elbow angle of 'extended' taken as 10 deg"
+subjects = "10 unembalmed upper extremities of 9 cadavers (5 male, 5 female specimens; Table 1)"
+method = "cadaver dissection measurement"
 cohort = "murray2000"
 used = true
 
@@ -1213,6 +1220,113 @@ subjects = "11 subjects"
 method = "in vivo imaging"
 cohort = "nelson2016"
 note = "Direction only; no sarcomere length."
+
+[[parameter.candidates]]
+source = "kleinbreteler1996"
+value = "long head 2.17, 2.17, 2.10, 2.10 um in four parts (Table C2), elbow angle not stated (judged extended)"
+subjects = "1 embalmed man, 57 y"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.biceps.norm_fibre_length"
+value = 1.307
+unit = "1"
+quantity = "Biceps fibre length over optimal at 25 deg of elbow flexion with the shoulder abducted 85 deg"
+derivation = "pooled"
+how = "Passive round M1 (2026-11-28; R29b section 3.2): in vivo sarcomere lengths of the long head, n-weighted: adkins2021pnas 3.59 um (7 non-paretic arms of stroke survivors) and sanchez2015 3.10 um (1 subject): 3.53 um over 2.7 um, 1.307 (our arithmetic). Both heads take it."
+why = "The only in vivo arm-muscle sarcomere lengths at a stated pose; it replaces the elbow flexors' strength calibration for the biceps."
+evidence = "several sources"
+sensitivity = "Sets the biceps' tendon slack lengths: elbow flexion strength near extension (Frey-Law at 15 deg moved from -1.84 to -2.03 SD) and the biceps' passive pull."
+
+[[parameter.candidates]]
+source = "adkins2021pnas"
+value = "3.59 um at 25 deg of elbow flexion, shoulder abducted 85 deg, horizontally flexed 10 deg, forearm mid-rotation"
+subjects = "7 non-paretic arms of stroke survivors (5 M, 2 F), 59 +/- 10 y"
+method = "in vivo imaging"
+used = true
+
+[[parameter.candidates]]
+source = "sanchez2015"
+value = "biceps 3.10 um at about 15 deg of elbow flexion"
+subjects = "1 healthy subject"
+method = "in vivo imaging"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.biceps.pose_deg.elbow_flexion"
+value = 25.0
+unit = "deg"
+quantity = "Elbow posture at which the biceps fibre length is stated"
+derivation = "direct"
+how = "adkins2021pnas's measuring posture."
+why = "The posture of the measurement."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "adkins2021pnas"
+value = "elbow 25 deg"
+subjects = "7 non-paretic arms of stroke survivors"
+method = "in vivo imaging"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.biceps.pose_deg.shoulder_abduction"
+value = 85.0
+unit = "deg"
+quantity = "Shoulder abduction at which the biceps fibre length is stated"
+derivation = "direct"
+how = "adkins2021pnas's measuring posture; its 10 deg of horizontal flexion is not represented (judged small) and the forearm is at the model's zero, mid-rotation."
+why = "The posture of the measurement."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "adkins2021pnas"
+value = "shoulder abducted 85 deg, horizontally flexed 10 deg"
+subjects = "7 non-paretic arms of stroke survivors"
+method = "in vivo imaging"
+used = true
+
+[[parameter]]
+key = "spec.toml:fibre_dynamics.passive.shape"
+value = 9.86
+unit = "1"
+quantity = "Exponential shape of the line muscles' passive force-length curve"
+derivation = "constructed"
+how = "Passive round M1 (2026-11-28; R29a section 1.3): persad2021's two in vivo gracilis points (1.60 kPa at 3.24 um, 27.8 kPa at 3.63 um) as force over PCSA x 58.7 N/cm2 against sarcomere length / 2.7 um fit f = exp(-9.860 + 19.77 (l - 1)): the curve's shape 9.86 (derived). Its transfer from the gracilis to every arm muscle is judged; it is extrapolated above l = 1.34."
+why = "The only human whole-muscle passive curve on the line model's own axes; fibre and fascicle curves are not like for like with a whole-muscle element (bindermarkey2021)."
+evidence = "one source"
+sensitivity = "Every line muscle's passive force: the relaxed elbow (rest, stiffness), the curls' passive work, the wrist's passive moments; above l = 1.5 it exceeds F0 (reports/passive-m1.md section 7)."
+
+[[parameter.candidates]]
+source = "persad2021"
+value = "1.60 +/- 0.42 kPa at 3.24 um, 27.8 +/- 5.5 kPa at 3.63 um; PCSA 6.8 cm2"
+subjects = "11 patients with brachial plexus injury (10 M, 1 F), 33 +/- 12 y; the transferred gracilis healthy"
+method = "intraoperative measurement"
+used = true
+
+[[parameter.candidates]]
+source = "degroote2016"
+value = "shape 4, strain 0.6 (assumed)"
+subjects = "not applicable (model constant)"
+method = "model parameters as published"
+
+[[parameter]]
+key = "spec.toml:fibre_dynamics.passive.strain_at_peak_force"
+value = 0.5
+unit = "strain"
+quantity = "Fibre strain at which the line muscles' passive force equals the maximum isometric force"
+derivation = "constructed"
+how = "As the shape (persad2021's fit): F0 is reached at l = 1.499, taken as 0.50 (the lead's decision 1 of 2026-11-28)."
+why = "As the shape."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "persad2021"
+value = "F0 at l = 1.499 of the fit (derived)"
+subjects = "11 patients with brachial plexus injury"
+method = "intraoperative measurement"
+used = true
 
 [[parameter]]
 key = "spec.toml:operating.anconeus.pose_deg.elbow_flexion"

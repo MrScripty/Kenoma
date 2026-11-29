@@ -216,7 +216,7 @@ The curve has two constants, its shape `k` and its strain at peak force `s`
 (`PassiveForceLength::DE_GROOTE_2016`, the free functions
 `passive_force_length` and `passive_energy`) has `k = 4`; the arm's line
 muscles take their own (passive round M1: `k = 9.86`, `s = 0.50`). Every
-theorem below holds for every positive shape and strain. -/
+statement below holds for every positive shape and strain. -/
 
 /-- `MIN_NORM_FIBER_LENGTH` in `curves.rs`. -/
 def minNormFiberLength : ℝ := 0.2
@@ -645,7 +645,9 @@ structure MuscleParameters where
   pennationAtOptimal : ℝ
   /-- `max_contraction_velocity`, optimal fibre lengths per second. -/
   maxContractionVelocity : ℝ
-  /-- `passive_strain_at_one_norm_force`. -/
+  /-- `passive_force_length.shape`. -/
+  passiveShape : ℝ
+  /-- `passive_force_length.strain_at_one`. -/
   passiveStrain : ℝ
   /-- `tendon_strain_at_one_norm_force`. -/
   tendonStrain : ℝ
@@ -671,7 +673,7 @@ def cosPennation (lMT F : ℝ) : ℝ := P.alongTendon lMT F / P.fiberLength lMT 
 fibre velocity `v`, in units of the maximum isometric force:
 `a * active_force_length(x) * force_velocity(v) + passive_force_length(x)`. -/
 def fibreForce (a x v : ℝ) : ℝ :=
-  a * activeForceLength x * forceVelocity v + passiveForceLength x P.passiveStrain
+  a * activeForceLength x * forceVelocity v + passiveForceLength x P.passiveShape P.passiveStrain
 
 /-- The fibre force along the tendon, in units of the maximum isometric force,
 when the tendon carries the normalised force `F` and is not changing length:
@@ -763,9 +765,9 @@ lemma continuousOn_equilibriumResidual (P : MuscleParameters)
   have hfv : Continuous forceVelocity := by
     rw [continuous_iff_continuousAt]
     exact fun v => (hasDerivAt_forceVelocity v).continuousAt
-  have hpassive : Continuous (fun l => passiveForceLength l P.passiveStrain) := by
+  have hpassive : Continuous (fun l => passiveForceLength l P.passiveShape P.passiveStrain) := by
     rw [continuous_iff_continuousAt]
-    exact fun l => (hasDerivAt_passiveForceLength l P.passiveStrain).continuousAt
+    exact fun l => (hasDerivAt_passiveForceLength l P.passiveShape P.passiveStrain).continuousAt
   have hforce : ContinuousOn (P.fibreForceAlongTendon lMT vMT a) (Icc lo hi) := by
     unfold fibreForceAlongTendon fibreForce
     exact (((continuousOn_const.mul hactive).mul (hfv.comp_continuousOn hvel)).add
@@ -885,7 +887,7 @@ Rust item: `muscle::unit::MuscleParameters::tendon_force_rate`. -/
 theorem tendonForceRate_balances (P : MuscleParameters) {a cosα : ℝ} (x F : ℝ)
     (ha : 0 < a) (hcos : cosα ≠ 0) :
     P.fibreForce a x (forceVelocityInverse
-        ((F / cosα - passiveForceLength x P.passiveStrain) / (a * activeForceLength x)))
+        ((F / cosα - passiveForceLength x P.passiveShape P.passiveStrain) / (a * activeForceLength x)))
       * cosα = F := by
   have hact : 0 < activeForceLength x := (activeForceLength_bounds x).1
   have hne : a * activeForceLength x ≠ 0 := (mul_pos ha hact).ne'
