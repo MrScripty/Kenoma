@@ -261,7 +261,7 @@ So extensor digitorum fell below its window's start at grasp 0–4°, and extens
 
 ## 7. Checks
 
-**Merges:** the base was merged after the hand work (`144a4b51`: passive round M2 and carpus round 6). The ledger conflict was append-only, and both sides were kept. The hand tests re-run after the merge gave the same numbers as section 2.
+**Merges:** the base was merged after the hand work (`144a4b51`: passive round M2 and carpus round 6). The ledger conflict was append-only, and both sides were kept. The hand tests re-run after the merge gave the same numbers as section 2. The base was merged once more at the end (`928aeb40`: book lane W7, chapters only). Its conflicts in `arm/thumb.md`, `arm/grasp.md`, `joints/passive-elbow.md`, `accuracy/disagreements.md` and the ledger were resolved by keeping W7's text with this round's numbers and the tenodesis fix; `disagreements.md`'s counts now read 28 failures, 27 against measurement. `sources.py check` (2,471), the book and labcheck (112, 0 failed) were re-run after it; nothing a test reads changed.
 
 **Hand tests** (measure profile, final):
 - `hand_h2`: 11 passed, 1 failed: T-F2, with unchanged numbers.
