@@ -130,7 +130,7 @@ That is about **4 GB to download and about 7 GB installed** (estimate). Torch 2.
 - **Integrated GPU:** Intel Arrow Lake-S.
 - **CPU:** Core Ultra 9 275HX, 24 cores.
 - **RAM:** 62 GB, 27 GB available.
-- **Disks:** the repo disk `/media/jeremy/OrangeCream` has **57 GB free** (3.1 TB, 99 % used); the system disk has **16 GB free**. pip, uv, torch and TotalSegmentator all cache in `~` by default. `UV_CACHE_DIR`, `PIP_CACHE_DIR`, `TORCH_HOME`, `TOTALSEG_HOME_DIR` and `nnUNet_raw`, `nnUNet_preprocessed` and `nnUNet_results` must all point under `.tools/` or `local/`.
+- **Disks:** the repository disk has **57 GB free** (3.1 TB, 99 % used); the system disk has **16 GB free**. pip, uv, torch and TotalSegmentator all cache in `~` by default. `UV_CACHE_DIR`, `PIP_CACHE_DIR`, `TORCH_HOME`, `TOTALSEG_HOME_DIR` and `nnUNet_raw`, `nnUNet_preprocessed` and `nnUNet_results` must all point under `.tools/` or `local/`.
 - **Already installed:** `.tools/` holds micromamba (26 MB), mamba-root (887 MB), opensim-env (287 MB, with numpy 2.4.6), cargo, Lean and `uv` in `~/.local/bin`. The system Python has no numpy, scipy, nibabel, pydicom, SimpleITK or torch.
 
 **Recommendation** (judgement):

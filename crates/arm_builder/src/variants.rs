@@ -58,6 +58,12 @@ struct Variant {
     /// joint (the entry's other moment arms kept).
     #[serde(default)]
     hand_arms: Vec<HandArmChange>,
+    /// Joint round 20: the carpal seating file (`[carpus] seating` of
+    /// `spec.toml`) replaced, from the repository root. The atlas is seated
+    /// again from it, so every surface measured on the wrist and the hand
+    /// follows; the file must record the same ulna as the committed one.
+    #[serde(default)]
+    carpus_seating: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -168,6 +174,20 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             intrinsic.source = change.source.clone();
             intrinsic.note = format!("Variant `{}`: {}", variant.name, change.locator);
         }
+        let reseated = match &variant.carpus_seating {
+            Some(path) => {
+                let carpus = spec.carpus.as_mut().ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "variant `{}`: spec.toml has no [carpus] to re-seat",
+                        variant.name
+                    ))
+                })?;
+                carpus.seating.clone_from(path);
+                Some(crate::prepared_atlas(root, &spec)?)
+            }
+            None => None,
+        };
+        let atlas = reseated.as_ref().unwrap_or(atlas);
         let (mut definition, skeleton, built) = crate::arm_definition(atlas, &spec)?;
         let out = arm_directory.join("variants").join(&variant.name);
         std::fs::create_dir_all(&out).map_err(|source| BuildError::Write {

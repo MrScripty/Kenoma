@@ -257,11 +257,20 @@ fn on_cubes(
             let traction = -(n.transpose() * sigma * n)[(0, 0)];
             let pressure = -sigma.trace() / 3.0;
             // Lamé (incompressible, plane strain): the traction p on the
-            // pressed surface and nil on the other; the pressure p a²/(b² −
-            // a²) everywhere with the wall pressed, p b²/(b² − a²) with the
-            // outside pressed
+            // pressed surface and nil on the other. The stress's constant
+            // part is A = p a²/(b² − a²) with the wall pressed (hoop
+            // tension) and A = −p b²/(b² − a²) with the outside pressed, and
+            // the pressure (positive in compression) is −A everywhere:
+            // −p a²/(b² − a²) and +p b²/(b² − a²). Until 2026-11-28 the wall
+            // pressed case printed +p a²/(b² − a²), which moved only its
+            // printed pressure and deviator parts, not the totals asserted
+            // below (`reports/r34a-traction-recovery.md`, section 1).
             let (a2, b2) = (INNER * INNER, OUTER * OUTER);
-            let exact_pressure = PRESSURE * if pressed_wall { a2 } else { b2 } / (b2 - a2);
+            let exact_pressure = if pressed_wall {
+                -PRESSURE * a2 / (b2 - a2)
+            } else {
+                PRESSURE * b2 / (b2 - a2)
+            };
             let side = if on_wall { 0 } else { 1 };
             let exact = if on_wall == pressed_wall {
                 PRESSURE

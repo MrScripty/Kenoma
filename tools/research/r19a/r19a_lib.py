@@ -25,8 +25,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "r14"))
+sys.path.insert(0, os.path.join(HERE, ".."))
 from r19a_inputs import SHA256  # noqa: E402
 import linalg  # noqa: E402
+from local_root import research_data  # noqa: E402
 
 CARPALS = ["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate"]
 PARTICIPANTS = {  # andreassen2026 (full) Table 1 and section 2.1
@@ -43,9 +45,12 @@ PARTICIPANTS = {  # andreassen2026 (full) Table 1 and section 2.1
 FILE_NAME = {("3", "Trapezium"): "Trapezoid", ("3", "Trapezoid"): "Trapezium"}
 
 
-# The CC BY 4.0 subset committed to the repository (carpal, radius and ulna smoothed meshes and every
-# transform CSV; models/ct/andreassen2026/manifest.json). Scripts read it when no data directory is given.
+# The dataset's committed record (README, licence, manifest.json with every file's sha256, the derived
+# digit_joints_h2.json). Its meshes and transforms are not committed (owner, 2026-11-28: third-party data the
+# model's code does not read stays local): they are read from LOCAL, which r19a_fetch.py fills. Scripts pass
+# COMMITTED when no data directory is given; _checked then finds the files under LOCAL.
 COMMITTED = os.path.abspath(os.path.join(HERE, "..", "..", "..", "models", "ct", "andreassen2026"))
+LOCAL = research_data("andreassen2026")
 
 
 def data_dir_from(args):
@@ -54,10 +59,14 @@ def data_dir_from(args):
 
 
 def _checked(data_dir, rel):
-    # A download by r19a_fetch.py keeps the files under extracted/; the committed copy under original/.
-    p = os.path.join(data_dir, "extracted", rel)
-    if not os.path.exists(p):
-        p = os.path.join(data_dir, "original", rel)
+    # A download by r19a_fetch.py keeps the files under extracted/; a copy laid out as the manifest lists them
+    # under original/. The named directory first, then the git-ignored local download.
+    tried = [os.path.join(d, sub, rel) for d in (data_dir, LOCAL) for sub in ("extracted", "original")]
+    p = next((c for c in tried if os.path.exists(c)), None)
+    if p is None:
+        raise SystemExit(f"{rel}: not found (looked in {data_dir} and {LOCAL}). The Andreassen 2026 data are not "
+                         f"in git; fetch them once with: python3 -I tools/research/r19a/r19a_fetch.py "
+                         f"local/research-data/andreassen2026")
     with open(p, "rb") as fh:
         b = fh.read()
     h = hashlib.sha256(b).hexdigest()

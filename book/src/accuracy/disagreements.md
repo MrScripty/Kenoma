@@ -11,15 +11,28 @@ Each entry gives:
 - the cause, in the reports' own words where they have one;
 - what is planned.
 
-Everything here is as the reports of 28 November 2026 give it. By the end you will be able to say, for each region of the arm, which comparisons fail, which part of the model each points to, and which failures belong to parts that are staged rather than on by default.
+Everything here is as the reports of 28 November 2026 give it, and the count below is that of one run of every test on the merged model the same evening. By the end you will be able to say, for each region of the arm, which comparisons fail, which part of the model each points to, and which failures belong to parts that are staged rather than on by default.
 
 ## How many tests fail
 
-The reports of 28 November 2026 give different counts. They counted different things, at different points in the day.
+**The count on the merged model** (integration lane I1, 28 November 2026, commit `26fc146d`, every test that is not ignored, in one run): 1,466 passed, 24 failed and 122 were ignored. Of the 24:
+
+- **11 compare the model with a measurement.** They are left failing:
+  - at the wrist, 5: ulnar deviation strength, strength across the studies of men, strength against Holzbaur's men, two flexors' fibre ranges (one test), and extensor carpi ulnaris as the forearm turns;
+  - at the shoulder, 1: supraspinatus with the blade fixed;
+  - at the elbow, 1: the relaxed elbow's stiffness, an option;
+  - in the hand, 3: the default hand's squeeze, and the staged hand's fingertip forces and pinches;
+  - in the nerves, 1: the ulnar nerve in Mihata's opened bed.
+- **2 compare the model with another form of itself:** a muscle held at both ends against its line, and the welded hand against the grip law (below).
+- **11 were chapter-number tests.** None compared with a measurement. Ten read numbers that two merged rounds had moved: carpus round 4, which held extensor carpi ulnaris in its groove and so changed the elbow's and the wrist's torques, and soft-tissue round ST1, which raised the loose tissue's shear stiffness from 10⁶ to 2 × 10⁶ Pa/m. The eleventh read a sentence a book lane had reworded. The lane re-measured each number, wrote it into its chapter and its test, and all eleven now pass.
+
+So **13 tests fail on the merged model: 11 against measurement and 2 against the model itself.** Every test the run ignores (long measurements, and options such as the seated elbow) was left out of the count; the ignored ones below are as their rounds report them.
+
+**Earlier counts.** The reports of 28 November 2026 give different counts. They counted different things, at different points in the day.
 
 - **The book pass**, run on the merged model at commit `32d4e8f1`: 1,420 tests passed, 12 failed and 117 were ignored. By then every **chapter-number test** had been re-pinned to the merged model. A chapter-number test pins a number the model gives, or reads a number from a chapter, rather than comparing with a measurement. The book pass's 12 failures are all comparisons with measurement or with the line model.
 - **The modelling lanes**, earlier the same day, each on their own branch: joint round 19 counted 34 failures, hand round H2g 32, carpus round 4 37 (34 after its own re-pins), R26b 33 after its re-pins, and the soft-tissue round ST1 34. Their counts include about twenty chapter-number tests that the book pass later re-pinned.
-- **After the book pass's run**, three rounds merged. Hand round H2g made the index finger's sideways test pass. Carpus round 4 added a failing test of extensor carpi ulnaris as the forearm turns. The neurovascular round asserted Mihata's nerve comparison, which fails. The neurovascular round did not run the workspace tests, and ST1 did not re-run them after its last merge, so no single run has counted the tests on the merged model since.
+- **After the book pass's run**, three rounds merged. Hand round H2g made the index finger's sideways test pass. Carpus round 4 added a failing test of extensor carpi ulnaris as the forearm turns. The neurovascular round asserted Mihata's nerve comparison, which fails. The neurovascular round did not run the workspace tests, and ST1 did not re-run them after its last merge. The integration run above is the first count on the merged model since.
 
 Some comparisons are **ignored** in the ordinary test run: they are long, or they test a part that is an option, such as the seated elbow. Several of them fail too, in the same places as their rounds report. They are listed below with the rest, marked as ignored.
 
@@ -73,7 +86,7 @@ Some comparisons are **ignored** in the ordinary test run: they are long, or the
 **The relaxed elbow's stiffness** (`real_elbow_round19`, `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`; the relaxed muscles' passive pull is an option, not the default).
 
 - *Measured:* 0.96 ± 0.40 N·m per radian about the elbow's rest, in 19 adults ([Wiegner & Watts 1986](../appendix/sources.md#wiegner1986)), and 1.20 ± 0.17 in 13 ([Howell et al. 1993](../appendix/sources.md#howell1993)). R29a proposes the two pooled, 1.06 ± 0.34 in 32 adults, as the test's target. On 28 November 2026 the test still compared with the first study alone.
-- *Model:* 2.66 N·m per radian: +4.3 SD against the first study (joint round 19), +4.7 SD against the proposed pooled target (R29a). The same option meets the other two measured checks: the rest angle, 72.8° against 73 ± 10°, and the moments beyond straight in ten men ([Chen 1986](../appendix/sources.md#chen1986)).
+- *Model:* 2.66 N·m per radian: +4.3 SD against the first study (joint round 19), +4.7 SD against the proposed pooled target (R29a). On the merged model, after carpus round 4, the integration run reads 2.69 N·m per radian about 72.9°, also +4.3 SD against the first study. The same option meets the other two measured checks: the rest angle, 72.8° against 73 ± 10°, and the moments beyond straight in ten men ([Chen 1986](../appendix/sources.md#chen1986)).
 - *Cause* (joint round 19): "The line model's passive force–length rule (strain 0.6 at F0) is too stiff in mid-range." R29a adds that the triceps carries 62 % of that stiffness, on an operating length it called assumed. R29b corrected that: the 2.1 µm was measured in cadavers, and what remains unmeasured is the triceps' sarcomere length in a living arm ([Tendon](../muscle/tendon.md#research-update-the-models-tendon-slack-lengths)).
 - *Planned* (R29a): pool the target; then adopt the one measured human passive curve, which predicts 0.29 N·m per radian (−2.2 SD) and would fail low, or wait for a measured triceps operating length. Choosing an unmeasured curve that would pass was ruled out ([Where the numbers come from](evidence.md)). The choice is the owner's. [Why a relaxed elbow resists](../joints/passive-elbow.md) explains the three checks.
 
@@ -158,13 +171,13 @@ Other disagreements are printed, not asserted as tests. The tissue arm's curl ge
 
 ## What this page leaves out
 
-- **One run of everything.** No single run on the merged model has counted every test since the book pass. The next full run will settle the count.
+- **The ignored tests.** The integration run counted every test that is not ignored. The ignored ones, 122 of them, take minutes to hours each or test an option; they were not re-run, and their failures here are as their rounds last reported them.
 - **The other comparisons in the ignored suites.** Joint round 17 lists further failing functions in the seated elbow's older rig suites, by name only. Only the readings the reports print are given here.
 - **Causes that are guesses.** Where a report marks its cause as a judgement, so does this page. Where no report gives a cause, none is given.
 
 ## Summary
 
-- The book pass counted 12 failing tests on 28 November 2026, all comparisons with measurement or with the line model. The lanes' counts the same day, 32 to 37, include chapter-number tests the book pass re-pinned. Since then one test has come to pass and two failing ones have been added.
+- One run on the merged model, on 28 November 2026, counts 13 failing tests: 11 against measurement (wrist 5, shoulder 1, elbow 1, hand 3, nerves 1) and 2 against the model itself. Its 11 failing chapter-number tests were re-measured and now pass. The book pass's earlier 12 differ by one test that came to pass and two that were added.
 - At the wrist: ulnar deviation strength, strength across studies and against Holzbaur's men, two flexors' fibre ranges, and extensor carpi ulnaris's leverage as the forearm turns.
 - At the shoulder: supraspinatus with the blade fixed. At the elbow: the relaxed elbow's stiffness (an option), and the seated elbow's rigs, axes and carrying angle (an option, ignored tests).
 - In the hand: the default grasp's squeeze, and the staged hand's fingertip forces, pinches and curl. In the nerves: Mihata's opened bed.

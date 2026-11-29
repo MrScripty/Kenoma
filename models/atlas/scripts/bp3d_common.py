@@ -47,6 +47,10 @@ def _repository_root(path):
 
 REPOSITORY = _repository_root(ATLAS)
 LOCAL = pathlib.Path(os.environ.get('KENOMA_LOCAL', REPOSITORY / 'local'))
+# The archive's web pages and the release directory's README, release note and figure: read as
+# evidence, pinned by sha256 in audit/, never committed (owner, 2026-11-28: saved third-party pages
+# stay local). Only the part lists and the CC BY 4.0 legal code are kept under SOURCES.
+LOCAL_DOCUMENTS = LOCAL / 'research-data' / 'bodyparts3d-4.0-documents'
 RELEASE3_LABEL = 'release3.0_obj95'
 RELEASE3_DATA = LOCAL / 'bodyparts3d-release3' / DATA.relative_to(REPOSITORY)
 RELEASE3_SOURCES = RELEASE3_DATA / 'sources' / 'release3'

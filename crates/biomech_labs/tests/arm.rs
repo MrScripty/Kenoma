@@ -1554,7 +1554,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let work = readout(&end, "Work done by the active fibres")?;
     quotes.check("fibre work, J", work, 8.61, 2); // R26b was 8.57; R26a was 8.59; was 8.62; 8.95 before the cleanup pass of 2026-11-19; 8.69 before tissue round 14; 8.67 before the line-model round wrist-hand; // 9.51; 8.58 before P17's 85 mm medial head
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("stretch, J", stretch, -2.64, 2); // R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("stretch, J", stretch, -2.63, 2); // -2.64 before carpus round 4 (ECU in its groove; re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
     quotes.check("energy gained, J", gained, 7.90, 2); // R26b was 7.86; R26a was 7.89; was 7.91; 8.25 before the cleanup pass; 7.98 before tissue round 14; 7.96 before the line-model round wrist-hand; // 8.80; 7.87
     let lost = readout(&end, "Energy lost to joint damping")?;
@@ -1588,7 +1588,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let radial = peak(brachioradialis, 0.0, 1.0);
     quotes.check("brachioradialis in the lift", radial, 0.13, 2); // 0.12 before the cleanup pass; 0.18 before tissue round 14; 0.28; 0.17
     quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.14, 2); // 0.12 before the cleanup pass; 0.18 before tissue round 14; 0.28
-    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.20, 2); // R26b was 0.19 (0.1950 now); was 0.20; 0.25 before the cleanup pass; 0.16 before tissue round 14; 0.22
+    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.19, 2); // 0.20 before carpus round 4 (0.1948 now; re-pinned by integration lane I1, 2026-11-28); R26b was 0.19 (0.1950 now); was 0.20; 0.25 before the cleanup pass; 0.16 before tissue round 14; 0.22
     quotes.check("biceps long at 110°", biceps_end, 0.09, 2); // was 0.10; 0.12 before the cleanup pass; 0.17 before tissue round 14; 0.16 before the line-model round wrist-hand; // 0.09
 
     // Step 4: no weight.
@@ -1599,7 +1599,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let height = readout(&end, "Gained as height")?;
     quotes.check("no weight: height, J", height, 2.97, 2); // was 2.98; 2.95 before the cleanup pass; 3.04
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("no weight: stretch, J", stretch, -2.64, 2); // R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("no weight: stretch, J", stretch, -2.63, 2); // -2.64 before carpus round 4 (re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("no weight: damping loss, J", lost, 0.70, 2);
 

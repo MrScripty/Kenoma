@@ -12,10 +12,12 @@ printed (`ok` or `MISMATCH`), ends with a count and exits with status 1 if anyth
     python3 -I tools/research/r19a/r19a_atlas_carpus.py local/research-data/andreassen2026       # ~4 min
     python3 -I tools/research/r19a/r19a_arithmetic.py                                            # <1 s
 
-**Committed copy (carpus round 1, 2026-11-18).** The owner approved committing the CC BY 4.0 subset the two
-analysis scripts read (every transform CSV and the smoothed meshes of the carpals, radius and ulna; 6.5 MB) to
-`models/ct/andreassen2026/` with its licence, attribution and manifest. Run either analysis script with no data
-directory and it reads that copy (same sha256 checks); a directory given on the command line still wins.
+**Local copy (since 2026-11-28).** From carpus round 1 (2026-11-18) to 2026-11-28 the subset the scripts read
+was committed under `models/ct/andreassen2026/original/`. Under the owner's rule that third-party data the
+model's code does not read stay out of the repository, only its licence, attribution and manifest remain there.
+Run any analysis script with no data directory and it reads `local/research-data/andreassen2026/` (found from
+a worktree too, or `$KENOMA_LOCAL`; same sha256 checks), and stops with the fetch command if the files are
+missing; a directory given on the command line still wins.
 
 ## Data
 

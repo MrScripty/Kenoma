@@ -7,19 +7,21 @@
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
+mod common;
+
 use std::error::Error;
 
 use biomech::model::Tendon;
 use biomech::spatial::rotation_about;
 use biomech_arm::carpus::{CarpusDefinition, PISIFORM, PROXIMAL_ROW};
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use biomech_arm::Arm;
 use nalgebra::{DVector, Matrix3, Rotation3, Vector3};
 
-type TestResult = Result<(), Box<dyn Error>>;
+use common::TestResult;
 
 fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
-    Ok(serde_json::from_str(ATLAS_ARM_JSON)?)
+    common::variant::arm_definition()
 }
 
 fn carpus(definition: &ArmDefinition) -> Result<CarpusDefinition, Box<dyn Error>> {
@@ -70,7 +72,7 @@ fn degrees(r: &Matrix3<f64>) -> f64 {
 
 #[test]
 fn the_default_wrist_has_the_proximal_row_and_no_new_freedom() -> TestResult {
-    let two_row = Arm::atlas(Tendon::Rigid)?;
+    let two_row = common::variant::arm(Tendon::Rigid)?;
     let rigid = Arm::assemble(definition()?.with_rigid_wrist(), Tendon::Rigid)?;
     assert!(two_row.body(PROXIMAL_ROW).is_some());
     assert!(rigid.body(PROXIMAL_ROW).is_none());
@@ -153,7 +155,7 @@ fn beside_the_row_every_tendon_path_but_fcus_and_ecus_is_the_rigid_wrists() -> T
 fn the_proximal_row_follows_the_measured_coupling() -> TestResult {
     let definition = definition()?;
     let carpus = carpus(&definition)?;
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let (af, ad) = (
         Vector3::from(carpus.flexion_axis).normalize(),
         Vector3::from(carpus.deviation_axis).normalize(),
@@ -287,7 +289,7 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
 /// wraps re-derived for the two joints no path passes inside a cylinder.
 #[test]
 fn in_series_the_hand_keeps_its_orientation_and_its_centre_travels() -> TestResult {
-    let series = Arm::atlas(Tendon::Rigid)?;
+    let series = common::variant::arm(Tendon::Rigid)?;
     assert!(definition()?.carpus.ok_or("no carpus")?.series);
     let rigid = Arm::assemble(definition()?.with_rigid_wrist(), Tendon::Rigid)?;
     let mut travel = 0.0_f64;

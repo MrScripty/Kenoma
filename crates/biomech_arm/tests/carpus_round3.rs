@@ -30,7 +30,7 @@ const HELD: [&str; 5] = [
 
 #[test]
 fn beside_the_row_a_held_tendon_is_a_pulley_of_its_cylinders_radius() -> TestResult {
-    let definition: ArmDefinition = serde_json::from_str(biomech_arm::ATLAS_ARM_JSON)?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
     let arm = Arm::assemble(definition.with_wrist_beside_row(), Tendon::Rigid)?;
     for muscle in HELD {
         let radius = arm

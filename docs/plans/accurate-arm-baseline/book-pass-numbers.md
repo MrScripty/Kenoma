@@ -2287,6 +2287,38 @@ New chapter `arm/bone-shapes.md` (between `arm/shape-variation.md` and `arm/bone
 
 **Also changed:** `arm/limits.md` ("Checking against imaging": four comparisons, a line on the staged mean bones, 4.4–4.7 %); `arm/shape-variation.md`'s Next line; 28 terms in `glossary/arm.md`, with "Mean shape" and "Shape mode" widened to bones; "Hounsfield unit" in `glossary/joints.md`.
 
+## From integration lane I1 (the merged model's first full count; `reports/integration-2026-11-28.md`)
+
+**Done by I1, 2026-11-28** (each value re-measured on the merged base `26fc146d`, measure profile, from the lab readouts and test prints; old → new). Causes: carpus round 4's ECU groove (`e4ee4249`) for the line-model numbers; ST1's `LOOSE_TISSUE_SHEAR_STIFFNESS` 1e6 → 2e6 for the strips.
+
+- **`arm/anatomy.md`**, joint-levers steps 1, 3 and 7: positive side 83.34 → 83.40 N·m; ECU at 20° −12.47 → −12.36 mm; ECU about wrist flexion, thumb up −4.555 → −5.783 mm, palm up −6.849 → −6.483 mm. The two "awaits re-measurement" notes removed.
+- **`muscle/whole-arm-1d.md`**: step 8 (whole-arm lab) the same ECU readings, −4.555 → −5.783 and −6.849 → −6.483 mm, the old values kept in the text; weight-curl steps 2–4: stretch −2.64 → −2.63 J (with and without the weight), brachialis at 110° 0.20 → 0.19.
+- **`arm/scaling.md`**: the worked table 68.19 → 68.24, by hand 76.47 → 76.53, model 76.32 → 76.38, 0.976 → 0.977; straightening 35.56 → 35.55, by hand 39.88 → 39.87 (39.86 and 0.640 unchanged); steps 1, 3, 4, 6: 76.32 → 76.38, 77.50 → 77.56 N·m, 1.302 → 1.303, means 1.104 → 1.105 and 0.976 → 0.977 (1.015, 1.068 and 2.56 unchanged); the table's wrist-back column 0.62/0.79/0.58/0.91/0.80/mean 0.74 → 0.63/0.80/0.59/0.92/0.82/0.75.
+- **`solving/line-and-tissue.md`**: the lines' moment 12.5 → 12.6 N·m (12.553), their share 19 % → 19.5 % (written "20 % (19.5 %)"); 51.7, 7.15, 2.4 and the three moment arms unchanged.
+- **`joints/real-elbow.md`**: step 7, at 60° 321 → 323 N; the curl table 8.593/8.684 → 8.595/8.686 J, 884/2,074 → 883/2,097 steps; slides 1.17 → 1.16 mm; peak 471 → 472 N, 417/65 → 418/66 N, 24.0 → 24.1 times; held at 25° 316 → 317 N; the energy table 8.684 → 8.686 J, 7.975 → 7.977 J (twice); cartilage 27.2 → 27.1 mJ; the summary's 471 → 472 N.
+- **`interfaces/interface-laws.md`**: k_t's derivation rewritten for R14i's 2 × 10⁶ Pa/m (iatridis2003, osamura2007, bernabei2016 and the MR-elastography slip bound; R13c's 10⁶ named as the value until ST1); the worked example's slip 0.07 → 0.03 mm; step 3: 1 → 2 kPa per mm, 0.300 → 0.228 mm, 12.0 → 12.4 mN, 224 → 268 Pa; step 4: 5.2 → 5.3 mN, 0.282 → 0.204 mm at 1000 Pa ("close to the 0.228 mm at 300 Pa").
+- **`joints/fitting-to-ct.md`**: no change; the test now quotes the book lane's reworded sentence (4.65° unchanged).
+- **`accuracy/disagreements.md`**: the merged model's count (1,466 passed, 24 failed, 122 ignored; 13 left failing after the re-pins: 11 against measurement, 2 against the model itself), and the relaxed elbow's 2.69 N·m/rad.
+
+**Not re-measured (left as they were):** `real-elbow.md`'s welded-hand peak (443 N, "about 28 N" from the finger muscles) and its range 247–364 N (the test's ±1.5 N windows pass; the exact readings were not printed); `scaling.md`'s 0.87 and 0.72 with co-contraction (no test prints them); `line-and-tissue.md`'s 31.2 N·m for the bodies at 20° (the bodies do not include ECU).
+## From joint round 20 (the bias-corrected joint spaces as a measured test, the re-seated carpus staged; `reports/joint-round20.md`)
+
+No chapter quotes a number this round moved: the defaults are unchanged. For the book pass:
+
+- **`joints/fitting-to-ct.md`, the CT spaces** (with joint round 19's item):
+  - The model's carpal spaces are now tested against the CT wrists' spaces corrected for the CT edge's bias (`joint_round20.rs`). The committed carpus fits 3 of 17, the re-seated one 14 of 17.
+  - The re-seat stays an option because it makes the wrist's flexion moment at 40° too large (16.9 N·m against Delp's 12.2 ± 3.7).
+  - The smaller atlas bones cannot open every joint and still sit where the persons' larger bones sit. The distal row ends about 0.5 mm beyond the three wrists' range.
+- **Wrist-strength chapter, "Why ulnar deviation is weak":** the staged seat raises the ulnar moment from 7.0 to 7.8 N·m at 20°. Wait for carpus round 5's like-for-like Delp test before writing numbers.
+- **Glossary** (check `glossary/` first): **propagated uncertainty**, the uncertainty of a correction carried into the window it moves.
+## From hand round H2h (`reports/hand-h2h.md`)
+
+No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged hand) was updated this round: new sections "A lever belongs to its axis" and "The joint's own restraint", the check table (pinches 0.00 kg, T-P3, T-P4, T-P5, the in-vivo laxity), the thenar sizes, "What is next" and the summary. For the book pass:
+
+- `arm/fingers.md` (staged hand): a paragraph "A sharing law, built and set aside" added after "Two measurements that conflict" (`valerocuevas2007`'s law, staged; Lee's sharing is inverse statics).
+- **Glossary** (check `glossary/` first): **moment arm about an axis** (a lever belongs to the axis it was measured about); **laxity test** (a small load on a relaxed joint, the turn it causes).
+- **A possible worked example:** re-expressing a lever, u · (m + (c − p) × F), with the adductor's numbers (report section 1.1).
+
 ## From own-mesh round 2b (`reports/ownmesh-stage2b.md`): the hand bones from MULTIS CT
 
 For `arm/bone-shapes.md` (B1's chapter), a section on the hand bones, and for `joints/fitting-to-ct.md`:

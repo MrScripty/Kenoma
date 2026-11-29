@@ -1,4 +1,7 @@
 name: Kenoma educational book
+# The education book is kept in education/ but no longer published: GitHub Pages
+# shows the book in book/ (.github/workflows/book.yml; owner, 2026-11-28). This
+# workflow still builds and checks it; it has no Pages deployment.
 on:
   push:
     branches: [main, 'education/**']
@@ -7,12 +10,6 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths: ['README.md', 'education/**', 'browser/**', 'crates/human_*/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/education.yml']
   workflow_dispatch:
-    inputs:
-      publish:
-        description: 'Deploy checked main artifact to GitHub Pages after review'
-        required: true
-        type: boolean
-        default: false
 permissions:
   contents: read
 concurrency:
@@ -291,22 +288,3 @@ jobs:
           name: kenoma-education-checked
           path: education/dist/
           include-hidden-files: true
-      - name: Prepare Pages artifact only for an explicit main publication
-        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
-        with:
-          path: education/dist/
-  deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy exact checked artifact
-        id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

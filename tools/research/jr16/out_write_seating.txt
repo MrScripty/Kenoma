@@ -18,4 +18,4 @@ Trapezoid-Capitate | 0.44 | 0.23 | 0.07-0.45 | yes
 Capitate-Hamate | 0.08 | 0.23 | 0.07-0.29 | yes
 15 of 17 inside
 distal radio-ulnar space 0.02 mm (CT 0.12-0.28)
-wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a6fdab4a7a35f56b2/models/atlas/bodyparts3d/carpus_seating_jr15.json; seat -2.3031, -0.7785, 0.4571 atlas mm, world [0.0007784877537160489, 0.00045714866369298923, 0.002303098329771844] m; hand 4.77 mm from the atlas
+wrote <worktree>/models/atlas/bodyparts3d/carpus_seating_jr15.json; seat -2.3031, -0.7785, 0.4571 atlas mm, world [0.0007784877537160489, 0.00045714866369298923, 0.002303098329771844] m; hand 4.77 mm from the atlas
