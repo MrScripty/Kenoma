@@ -77,8 +77,8 @@ secrets, and the attributions are now complete.
 
 - No tokens, keys or credentials in tracked files or the built book (pattern scan of the 4,386 tracked files and `target/book`).
 - No personal e-mail address of the owner in the chapters, the registry or the built book. The owner's commit address appears 12 times in tracked `education/` review files that are already public on `main`, and as the author of commits. Third-party addresses appear in the reports and registry exactly as printed in papers or on data pages (NICT, UC Berkeley, Pretoria, UNR, IT'IS).
-- Owner paths (`/media/jeremy/...`, `/home/jeremy/...`) appear in 14 tracked files: `docs/plans/accurate-arm-baseline/{data-requests.md, execution-ledger.md}` and the reports `p6-stress-display.md`, `r12-synthesis.md`, `r12b-membranes-tendons-contact.md`, `r18h-elbow-followups.md` and `r22a-own-mesh-pipeline.md`; three older plans already on `main`; and four `tools/research/jr13`, `jr15`, `jr16` output logs. None is in the book.
-- **The locally built `biomech_wasm_bg.wasm` contains absolute home paths** (Rust panic locations: `/home/jeremy/.cargo/registry`, `.rustup`, and the worktree path). A CI build would contain `/home/runner/...` instead, so this matters only if a local build is ever uploaded (P5).
+- Owner paths (`/media/<user>/...`, `/home/<user>/...`) appear in 14 tracked files: `docs/plans/accurate-arm-baseline/{data-requests.md, execution-ledger.md}` and the reports `p6-stress-display.md`, `r12-synthesis.md`, `r12b-membranes-tendons-contact.md`, `r18h-elbow-followups.md` and `r22a-own-mesh-pipeline.md`; three older plans already on `main`; and four `tools/research/jr13`, `jr15`, `jr16` output logs. None is in the book.
+- **The locally built `biomech_wasm_bg.wasm` contains absolute home paths** (Rust panic locations: `~/.cargo/registry`, `.rustup`, and the worktree path). A CI build would contain `/home/runner/...` instead, so this matters only if a local build is ever uploaded (P5).
 
 ## 4. The Pages build
 

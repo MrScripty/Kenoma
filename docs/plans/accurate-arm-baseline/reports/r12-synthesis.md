@@ -1051,7 +1051,7 @@ Gathered from the four reports and grouped, with duplicates removed. R12b §5 as
 **F3. Data the owner must fetch or request.** (R12d §4, R10b)
 
 - `kobayashi2026` cross-sections are CC BY but blocked to the fetchers. NICT's 88-man arm MRI set (`fukuda2024`) is on request.
-- **Recommendation:** download `kobayashi2026` manually into `/home/jeremy/Downloads/medical kenoma` now, since it is the main validation for step 15. Request the NICT data only when personalisation begins.
+- **Recommendation:** download `kobayashi2026` manually into the owner's downloads folder now, since it is the main validation for step 15. Request the NICT data only when personalisation begins.
 
 **F4. May external tools serve as offline references?** (R12a §8, R12d §5.2)
 
