@@ -1958,18 +1958,48 @@ fn measure_the_triceps_tendon_on_the_olecranon_in_the_recorded_curl() -> TestRes
     let elbow = build(2.0)?;
     let tissue = common::variant::tissue()?;
     let definition = &elbow.arm.definition;
-    let tip = definition
-        .landmarks
-        .iter()
-        .find(|mark| mark.name == "olecranon")
-        .map(|mark| Vector3::from(mark.at))
-        .ok_or("no olecranon landmark")?;
+    let landmark = |name: &str| {
+        definition
+            .landmarks
+            .iter()
+            .find(|mark| mark.name == name)
+            .map(|mark| Vector3::from(mark.at))
+            .ok_or(format!("no {name} landmark"))
+    };
+    let drawn_tip = landmark("olecranon")?;
     let ulna_bone = tissue
         .bones
         .iter()
         .find(|bone| bone.name == "ulna")
         .ok_or("no ulna")?;
     let ulna_mesh = ulna_bone.surface.mesh()?;
+    // Tissue round 20: joint round 16 extended the olecranon's tip 3.56 mm
+    // beyond the landmark (the drawn bone's tip). `TISSUE_TIP=built` takes
+    // the tip as built, the ulna's vertex farthest toward the elbow along
+    // the ulna's axis (olecranon to ulnar styloid), as the tissue builder
+    // measures the footprints from it; unset, the landmark, as in ST1.
+    let tip = match std::env::var("TISSUE_TIP").as_deref() {
+        Ok("built") => {
+            let axis = (landmark("ulnar_styloid")? - drawn_tip)
+                .try_normalize(1e-12)
+                .ok_or("the ulna's landmarks coincide")?;
+            let built = ulna_mesh
+                .vertices()
+                .iter()
+                .min_by(|a, b| a.dot(&axis).total_cmp(&b.dot(&axis)))
+                .copied()
+                .ok_or("no ulna vertices")?;
+            println!(
+                "the olecranon's tip as built: {:.2} mm from the landmark, {:.2} mm beyond it along \
+                 the ulna's axis",
+                (built - drawn_tip).norm() * 1e3,
+                (drawn_tip - built).dot(&axis) * 1e3
+            );
+            built
+        }
+        Ok(other) => return Err(format!("TISSUE_TIP: `{other}` is not `built`").into()),
+        Err(_) => drawn_tip,
+    };
     let ulna_tree = biomech::geometry::bvh::Bvh::build(&ulna_mesh)?;
     let carrier = elbow.arm.body(&ulna_bone.body).ok_or("no ulna body")?;
     let (link, reference) = (carrier.link, carrier.reference_origin);
