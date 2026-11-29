@@ -373,9 +373,13 @@ fn atlas_file(relative: &str) -> PathBuf {
         .join(relative)
 }
 
-/// An atlas part as shipped: coordinates in millimetres.
+/// An atlas part as shipped: coordinates in millimetres. Read from the model's
+/// own BodyParts3D 4.0 copy (byte-identical to the copies the education book
+/// carried until 2026-11-28).
 fn atlas_mesh(element: &str) -> MeshResult {
-    let path = atlas_file(&format!("sources/bodyparts3d/{element}.obj"));
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../models/atlas/bodyparts3d/original/release4.0_isa_obj99")
+        .join(format!("{element}.obj"));
     Ok(parse_obj(&std::fs::read_to_string(path)?)?)
 }
 
