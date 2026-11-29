@@ -26,8 +26,8 @@ use biomech::geometry::mesh::TriangleMesh;
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_definition::{
-    AttachedTo, AttachmentDefinition, PairLaw, PairLawDefinition, StagedBodies,
-    TendonLineDefinition, TissueDefinition, TissueMuscleDefinition, TISSUE_SCHEMA,
+    AttachedTo, AttachmentDefinition, OriginTendonDefinition, PairLaw, PairLawDefinition,
+    StagedBodies, TendonLineDefinition, TissueDefinition, TissueMuscleDefinition, TISSUE_SCHEMA,
 };
 use biomech_arm::Arm;
 use nalgebra::Vector3;
@@ -57,7 +57,28 @@ struct StagedSpec {
     cube_edge_mm: f64,
     cube_edge_note: String,
     tendon_line: TendonLineSpec,
+    /// Lane T, round 20: a tendon of origin from a measured place on the
+    /// bone to the body, in place of binding the body's contact with it.
     #[serde(default)]
+    origin_tendon: Option<OriginTendonSpec>,
+    #[serde(default)]
+    note: String,
+}
+
+/// Where a staged body's tendon of origin is attached, measured from the
+/// lateral epicondyle in the humerus's anatomical axes: proximal along the
+/// humerus's axis (from the middle of the epicondyles to the centre of the
+/// head), medial along the epicondyles' line made square to it, anterior
+/// square to both (toward the capitellum's side of the epicondyle).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OriginTendonSpec {
+    /// Only `lateral_epicondyle` (an atlas landmark).
+    from: String,
+    proximal_mm: f64,
+    anterior_mm: f64,
+    medial_mm: f64,
+    source: String,
     note: String,
 }
 
@@ -315,6 +336,63 @@ fn cut_place(
     )))
 }
 
+/// The direction of the line muscle `name`'s first span, from its origin
+/// toward its next point, in the atlas pose.
+fn first_span(assembled: &Arm, name: &str) -> Result<Vector3<f64>, BuildError> {
+    let index = assembled
+        .muscle(name)
+        .ok_or_else(|| BuildError::Spec(format!("the arm has no muscle `{name}`")))?;
+    let line = &assembled.model.muscles()[index];
+    let kinematics = assembled
+        .model
+        .skeleton()
+        .kinematics(&assembled.reference_pose())
+        .map_err(|error| BuildError::Spec(format!("{name}: {error}")))?;
+    let point = |i: usize| {
+        let p = line.path.points().get(i).ok_or_else(|| {
+            BuildError::Spec(format!("{name}: the line muscle's path has one point"))
+        })?;
+        kinematics
+            .point(p.link, &p.location)
+            .map_err(|error| BuildError::Spec(format!("{name}: {error}")))
+    };
+    (point(1)? - point(0)?)
+        .try_normalize(1e-12)
+        .ok_or_else(|| BuildError::Spec(format!("{name}: its first span has no length")))
+}
+
+/// The place of a staged body's tendon of origin on the humerus, in the
+/// world frame of the atlas pose.
+fn origin_tendon(
+    atlas: &Atlas,
+    spec: &OriginTendonSpec,
+    name: &str,
+) -> Result<OriginTendonDefinition, BuildError> {
+    if spec.from != "lateral_epicondyle" {
+        return Err(BuildError::Spec(format!(
+            "{name}: a tendon of origin is placed from `lateral_epicondyle`, not `{}`",
+            spec.from
+        )));
+    }
+    let lateral = atlas.landmark("lateral_epicondyle")?;
+    let up = crate::tissue::humerus_axis(atlas)?;
+    let across = atlas.landmark("medial_epicondyle")? - lateral;
+    let medial = (across - up * across.dot(&up))
+        .try_normalize(1e-12)
+        .ok_or_else(|| BuildError::Atlas("the epicondyles lie on the humerus's axis".into()))?;
+    let mut anterior = up.cross(&medial);
+    if (atlas.landmark("capitellum_centre")? - lateral).dot(&anterior) < 0.0 {
+        anterior = -anterior;
+    }
+    let at = lateral
+        + (up * spec.proximal_mm + anterior * spec.anterior_mm + medial * spec.medial_mm) * 1e-3;
+    Ok(OriginTendonDefinition {
+        at: [rounded(at.x), rounded(at.y), rounded(at.z)],
+        source: spec.source.clone(),
+        note: spec.note.clone(),
+    })
+}
+
 /// Builds `tissue-forearm.json` and its report from the staged spec and the
 /// interface table, beside the committed `tissue.json` (read from
 /// `arm_directory`, which must be built first).
@@ -345,9 +423,50 @@ pub fn build(
             .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", staged.name)))?;
         let from_insertion = staged.tendon_line.from_insertion_mm * 1e-3;
         let (at, toward_origin, first) = cut_place(&assembled, arm, &staged.name, from_insertion)?;
-        let (cut_mesh, cap, loops) = cut(&mesh, &at, &toward_origin, 2e-4)?;
+        // Lane T, round 20: a body with a tendon of origin is first cut at
+        // the tendon's place, square to the line muscle's first span, and
+        // keeps the part beyond it; the cap of that cut is its origin.
+        let origin_tendon = match &staged.origin_tendon {
+            Some(spec) => Some(origin_tendon(atlas, spec, &staged.name)?),
+            None => None,
+        };
+        let (start_mesh, proximal) = match &origin_tendon {
+            Some(tendon) => {
+                let place = Vector3::new(tendon.at[0], tendon.at[1], tendon.at[2]);
+                let along = first_span(&assembled, &staged.name)?;
+                let (kept, cap, _) = cut(&mesh, &place, &along, 2e-4)?;
+                let kept = as_written(&kept, &staged.name)?;
+                let cap: Vec<Vector3<f64>> = cap.iter().map(|&v| kept.vertices()[v]).collect();
+                (kept, Some(cap))
+            }
+            None => (mesh.clone(), None),
+        };
+        let (cut_mesh, cap, loops) = cut(&start_mesh, &at, &toward_origin, 2e-4)?;
         let cut_mesh = as_written(&cut_mesh, &staged.name)?;
         let surface = Surface::new(cut_mesh);
+        // The proximal cap's vertices in the twice-cut surface (the second
+        // cut moves none of them).
+        let proximal_cap: Option<Vec<usize>> = match &proximal {
+            Some(points) => Some(
+                points
+                    .iter()
+                    .map(|p| {
+                        surface
+                            .mesh
+                            .vertices()
+                            .iter()
+                            .position(|q| (q - p).norm() < 1e-6)
+                            .ok_or_else(|| {
+                                BuildError::Spec(format!(
+                                    "{}: the origin's cap is lost by the cut at the junction",
+                                    staged.name
+                                ))
+                            })
+                    })
+                    .collect::<Result<_, _>>()?,
+            ),
+            None => None,
+        };
         let bone = committed
             .bones
             .iter()
@@ -359,7 +478,10 @@ pub fn build(
             .surface
             .mesh()
             .map_err(|error| BuildError::Atlas(format!("{}: {error}", bone.name)))?;
-        let origin = surface.touching(&Bone::new(&bone.name, vec![bone_mesh])?, reach);
+        let origin = match &proximal_cap {
+            Some(cap) => cap.clone(),
+            None => surface.touching(&Bone::new(&bone.name, vec![bone_mesh])?, reach),
+        };
         if origin.is_empty() {
             return Err(BuildError::Spec(format!(
                 "{}: its surface does not touch the {}",
@@ -378,7 +500,7 @@ pub fn build(
              the line, {loops} loop(s); cap {:.1} mm² over {} vertices; the body {:.2} cm³ of \
              the whole surface's {:.2} cm³ (the line muscle's volume, at the size factor \
              {factor}, {:.2} cm³, sets its peak force). Origin on the {}: {:.2} cm² over {} \
-             vertices (the surface within {} mm of the bone). Cubes of {} mm: {}",
+             vertices ({}). Cubes of {} mm: {}",
             staged.name,
             staged.surface,
             staged.tendon_line.from_insertion_mm,
@@ -391,7 +513,19 @@ pub fn build(
             staged.origin,
             area(&origin) * 1e4,
             origin.len(),
-            reach * 1e3,
+            origin_tendon.as_ref().map_or(
+                format!("the surface within {} mm of the bone", reach * 1e3),
+                |tendon| format!(
+                    "the cap of a cut through its tendon of origin's place on the {}, square to \
+                     the line muscle's first span; not bound: the tendon runs from ({:.1}, {:.1}, \
+                     {:.1}) mm to the cap ({})",
+                    staged.origin,
+                    tendon.at[0] * 1e3,
+                    tendon.at[1] * 1e3,
+                    tendon.at[2] * 1e3,
+                    tendon.source
+                )
+            ),
             staged.cube_edge_mm,
             staged.cube_edge_note
         );
@@ -408,11 +542,18 @@ pub fn build(
                 },
                 vertices: indices(&origin),
                 area: rounded(area(&origin)),
-                rule: format!(
-                    "the whole area within {} mm of the {}",
-                    reach * 1e3,
-                    bone.name
-                ),
+                rule: match &origin_tendon {
+                    None => format!(
+                        "the whole area within {} mm of the {}",
+                        reach * 1e3,
+                        bone.name
+                    ),
+                    Some(tendon) => format!(
+                        "the cap of the cut through the place of its tendon of origin on the {} \
+                         ({}), square to the line muscle's first span; not bound",
+                        bone.name, tendon.source
+                    ),
+                },
                 enthesis: false,
             },
             insertion: AttachmentDefinition {
@@ -440,6 +581,7 @@ pub fn build(
                 note: staged.tendon_line.note.clone(),
             }),
             cube_edge: Some(staged.cube_edge_mm * 1e-3),
+            origin_tendon,
         });
         if !staged.note.is_empty() {
             let _ = writeln!(report, "  {}", staged.note);

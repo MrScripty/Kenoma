@@ -157,11 +157,22 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             bones: true,
             muscles: MuscleContact::Near,
         },
-        &BodySettings::with_spacing(spacing),
+        // Tissue round 20: `TISSUE_FILLER=on|off`, as in `tissue_lift.rs`
+        // (soft-tissue round ST1's filler, on by default).
+        &BodySettings {
+            filler: common::filler(true)?,
+            ..BodySettings::with_spacing(spacing)
+        },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
+        // `SOLVER_ITERATIONS` allows each search more iterations (round 20:
+        // the first balance with ECRB held by its tendon of origin).
         &SolveSettings {
             force_tolerance: common::solver::force_tolerance()?
                 .unwrap_or(SolveSettings::default().force_tolerance),
+            max_iterations: std::env::var("SOLVER_ITERATIONS")
+                .ok()
+                .and_then(|text| text.parse().ok())
+                .unwrap_or(SolveSettings::default().max_iterations),
             ..SolveSettings::default()
         },
         ElbowSettings {

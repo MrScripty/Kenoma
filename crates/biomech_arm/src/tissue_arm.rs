@@ -336,6 +336,12 @@ pub struct BodySettings {
 /// cubes gives 9.8, 10.4 and 11.5 N·m (tissue round 17, section 1).
 pub const ENTHESIS_REACH: f64 = 0.5;
 
+/// Lane T, round 20: the length of a tendon of origin's path beyond its
+/// place on the bone, a stub on the same bone that gives the path a
+/// direction and adds a constant length (numerical; any length gives the
+/// same forces, since the stub's pulls on the bone cancel).
+pub const ORIGIN_TENDON_STUB: f64 = 1e-3;
+
 impl BodySettings {
     /// The settings used throughout with cubes of edge `spacing`.
     pub fn with_spacing(spacing: f64) -> Self {
@@ -601,6 +607,10 @@ pub struct MuscleBody {
     /// as a line ([`biomech::tissue::tendon_line`]), its body index not yet
     /// set; `None` for a body that reaches its insertion.
     pub tendon_line: Option<TendonLine>,
+    /// Lane T, round 20: the tendon of origin from the origin's bone to the
+    /// origin's vertices ([`crate::tissue_definition::OriginTendonDefinition`]),
+    /// its body index not yet set; `None` for a body bound at its origin.
+    pub origin_tendon: Option<TendonLine>,
     /// The thin sheets the body carries (tissue round 11), in its own
     /// numbering of nodes: an aponeurosis in place of a slab of cubes
     /// ([`AponeurosisDefinition::membrane`]) and the deep fascia over its
@@ -955,6 +965,10 @@ impl MuscleBody {
             (&muscle.origin, &origin, &mut origin_bound),
             (&muscle.insertion, &insertion, &mut insertion_bound),
         ] {
+            // Lane T, round 20: an origin held by its tendon is not bound.
+            if std::ptr::eq(end, &muscle.origin) && muscle.origin_tendon.is_some() {
+                continue;
+            }
             match &end.on {
                 AttachedTo::Bone { body, .. } => {
                     let carrier = arm.body(body).ok_or_else(|| TissueArmError::UnknownBody {
@@ -1043,23 +1057,37 @@ impl MuscleBody {
             )?),
             None => None,
         };
+        let origin_tendon = match &muscle.origin_tendon {
+            Some(definition) => Some(Self::origin_tendon(
+                arm,
+                muscle,
+                definition,
+                &line,
+                (&mesh, &surface),
+            )?),
+            None => None,
+        };
         // The body's own tendons carry the rest of the line muscle's
-        // tendon: its slack length less the line's (step 6 of the module
+        // tendon: its slack length less the lines' (step 6 of the module
         // description, with `L_s` the remainder).
-        let body_line = match &tendon_line {
-            Some(tendon) => {
-                let mut remainder = line;
-                remainder.parameters.tendon_slack_length -= tendon.law.slack_length;
-                if remainder.parameters.tendon_slack_length <= 0.0 {
-                    return Err(TissueArmError::TendonLineTooLong {
-                        muscle: name.clone(),
-                        line: tendon.law.slack_length,
-                        whole: line.parameters.tendon_slack_length,
-                    });
-                }
-                remainder
+        let lines_slack: f64 = tendon_line
+            .iter()
+            .chain(&origin_tendon)
+            .map(|tendon| tendon.law.slack_length)
+            .sum();
+        let body_line = if lines_slack > 0.0 {
+            let mut remainder = line;
+            remainder.parameters.tendon_slack_length -= lines_slack;
+            if remainder.parameters.tendon_slack_length <= 0.0 {
+                return Err(TissueArmError::TendonLineTooLong {
+                    muscle: name.clone(),
+                    line: lines_slack,
+                    whole: line.parameters.tendon_slack_length,
+                });
             }
-            None => line,
+            remainder
+        } else {
+            line
         };
         let facts = Self::facts(
             muscle,
@@ -1174,8 +1202,84 @@ impl MuscleBody {
             station_of_cube,
             laws,
             tendon_line,
+            origin_tendon,
             sheets,
         })
+    }
+
+    /// Lane T, round 20: the tendon of origin of `muscle`, from
+    /// `definition.at` on the origin's bone to the centre (by area) of the
+    /// origin's vertices. Its path beyond is a millimetre on the same bone,
+    /// so that it pulls the bone only at its place. It takes the line
+    /// muscle's tendon curve and peak force, and the line muscle's tendon
+    /// strain in its atlas-pose balance, as [`Self::tendon_line`] does.
+    fn origin_tendon(
+        arm: &Arm,
+        muscle: &TissueMuscleDefinition,
+        definition: &crate::tissue_definition::OriginTendonDefinition,
+        line: &LineFacts,
+        (mesh, surface): (&TriangleMesh, &EmbeddedSurface),
+    ) -> Result<TendonLine, TissueArmError> {
+        let AttachedTo::Bone { body, .. } = &muscle.origin.on else {
+            return Err(TissueArmError::NoOrigin {
+                muscle: muscle.name.clone(),
+            });
+        };
+        let carrier = arm.body(body).ok_or_else(|| TissueArmError::UnknownBody {
+            owner: muscle.name.clone(),
+            body: body.clone(),
+        })?;
+        let path_error = |source| TissueArmError::Path {
+            muscle: muscle.name.clone(),
+            source,
+        };
+        let at = Vector3::new(definition.at[0], definition.at[1], definition.at[2]);
+        let area: f64 = muscle
+            .origin
+            .vertices
+            .iter()
+            .map(|&v| surface.areas[v as usize])
+            .sum();
+        let end: Vec<_> = muscle
+            .origin
+            .vertices
+            .iter()
+            .map(|&v| (surface.points[v as usize], surface.areas[v as usize] / area))
+            .collect();
+        let centre: Vector3<f64> = muscle
+            .origin
+            .vertices
+            .iter()
+            .map(|&v| mesh.vertices()[v as usize] * (surface.areas[v as usize] / area))
+            .sum();
+        // The path's second point a millimetre further from the end, on the
+        // same bone: the path's length is then constant and its forces on
+        // the bone cancel.
+        let away = (at - centre)
+            .try_normalize(1e-12)
+            .ok_or_else(|| TissueArmError::NoOrigin {
+                muscle: muscle.name.clone(),
+            })?;
+        let point = |p: Vector3<f64>| biomech::path::PathPoint {
+            link: carrier.link,
+            location: p - carrier.reference_origin,
+        };
+        let path = biomech::path::MusclePath::with_wraps(
+            vec![point(at), point(at + away * ORIGIN_TENDON_STUB)],
+            Vec::new(),
+        )
+        .map_err(path_error)?;
+        let tendon = TendonLine {
+            body: 0,
+            end,
+            path,
+            law: TendonLaw {
+                peak_force: line.parameters.max_isometric_force,
+                slack_length: ((centre - at).norm() + ORIGIN_TENDON_STUB) / line.norm_tendon_length,
+                strain_at_peak_force: line.parameters.tendon_strain_at_one_norm_force,
+            },
+        };
+        Ok(tendon)
     }
 
     /// Lane T, stage F0: the tendon of a body cut at its junction, carried
@@ -1932,8 +2036,12 @@ pub struct BodyInfo {
 /// Iterations allowed to each solve that removes the starting overlap. With
 /// the fibres held still and nearly relaxed the tangent stiffness is
 /// indefinite for most of such a search, which then advances slowly; a
-/// hundred or two iterations are common, once, before a run begins.
-pub const SETTLING_ITERATIONS: usize = 400;
+/// hundred or two iterations are common, once, before a run begins. Tissue
+/// round 20: a body held only by its tendons (ECRB with its tendon of
+/// origin) first slides to its place in the coupled arm, which took 1,261
+/// iterations; 2,000 leaves room, and a search that balances sooner is
+/// unchanged (the default's first balance takes 197).
+pub const SETTLING_ITERATIONS: usize = 2000;
 
 /// How the assembled bodies are solved and how hard contact pushes back.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -2297,6 +2405,7 @@ impl TissueArm {
         // Lane T, stage F0: each body's tendon line with its lattice, and
         // where each body's origin lies (for a pair bonded near it).
         let mut lines = Vec::new();
+        let mut origin_lines = Vec::new();
         let mut origins: Vec<Vec<Vector3<f64>>> = Vec::new();
         for (((muscle, body), distance), sheet_tied) in
             chosen.iter().zip(built).zip(distances).zip(sheet_tied)
@@ -2415,6 +2524,7 @@ impl TissueArm {
             });
             let start = body.lattice.nodes().to_vec();
             lines.push(body.tendon_line.map(|line| (line, body.lattice.clone())));
+            origin_lines.push(body.origin_tendon.map(|line| (line, body.lattice.clone())));
             origins.push(
                 muscle
                     .origin
@@ -2476,8 +2586,10 @@ impl TissueArm {
         };
         // Lane T, stage F0: tendons carried on as lines, and the pairs with
         // laws of their own.
-        for (index, entry) in lines.into_iter().enumerate() {
-            if let Some((mut line, lattice)) = entry {
+        // The insertions' lines first, so that a body's first tendon state
+        // is its insertion's (its pull, `balance_cap::body_pulls`).
+        for (index, (inserted, origin)) in lines.into_iter().zip(origin_lines).enumerate() {
+            for (mut line, lattice) in inserted.into_iter().chain(origin) {
                 line.body = index;
                 tissue.add_tendon_line(line, &lattice)?;
             }

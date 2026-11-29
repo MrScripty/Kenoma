@@ -363,15 +363,25 @@ kind = "chosen"
 source = "herbert1995"
 note = "No length of the brachialis aponeurosis has been measured (R14g, table of section 1.4; R10b). Chosen on the volume's surfaces as the reach, of 75, 110 and 140 mm, at which the body alone and fully active pulls the largest share of its line muscle at 90 degrees (0.28, 0.40, 0.30; reports/tissue-round16.md, section 3); its fibres still run from the humerus onto the aponeurosis on the side away from the bone (herbert1995)."
 
+# Tissue round 20 (reports/tissue-round20-ecrb.md, section 6): the long
+# head over the measured superficial insertion's place and length. From the
+# capsule's end (7.4 mm) on, the rule bound 459 mm2, twice Wegmann's
+# 218 +/- 41 mm2, over the deep insertion as well.
 [[footprints]]
 muscle = "triceps_long"
 from = "olecranon_tip"
 
 [footprints.start]
-value_mm = 7.4
+value_mm = 14.7
+kind = "derived"
+source = "wegmann2022"
+note = "DERIVED from measurements: the long head inserts by the superficial tendinous insertion, the common tendon of the long and lateral heads; the medial head's deep, muscular insertion lies between it and the posterior capsule's (wegmann2022, Discussion; madsen2006, abstract). Wegmann et al. 2022 (read in full; 82 paired formalin-embalmed elbows of 41 donors, 20 M and 21 F, 84 +/- 9 y; calibrated photographs, Table 1) measure the olecranon's height, from its tip to the most dorsal point of the triceps insertion, 26.7 +/- 2.3 mm, and the superficial insertion's greatest proximodistal height 12.0 +/- 1.5 mm, so the superficial insertion begins 26.7 - 12.0 = 14.7 mm from the tip (our arithmetic). Keener et al. 2010 (keener2010, abstract only; 36 elbows of 23 cadavers) measure 14.8 mm from the olecranon tip to the tendon's footprint. The olecranon's axis is taken to be the ulna's, from the tip as built. Until tissue round 20 the start was the posterior capsule's end, 7.4 +/- 1.5 mm (wegmann2022), and the rule bound 459 mm2."
+
+[footprints.length]
+value_mm = 12.0
 kind = "measured"
 source = "wegmann2022"
-note = "The posterior capsule's insertion on the olecranon reaches 7.4 +/- 1.5 mm along the olecranon's axis from its tip (82 elbows, Table 1); the triceps insertions lie beyond it, the deep muscular one next and then the superficial tendinous one. The olecranon's axis is taken to be the ulna's."
+note = "The superficial tendinous insertion's greatest proximodistal height, 12.0 +/- 1.5 mm (range 7.2-16.4; Wegmann et al. 2022, Table 1, 82 elbows): the footprint spans 14.7 to 26.7 mm from the tip, ending at the most dorsal point of the insertion (the olecranon's height). Its measured area is 218.2 +/- 41.2 mm2 (Table 1); keener2010 (abstract) gives 13.4 mm by 20.9 mm for the tendon proper."
 
 [[footprints]]
 muscle = "triceps_lateral"

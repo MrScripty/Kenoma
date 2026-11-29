@@ -1631,7 +1631,24 @@ No chapter number moves: H1 is still the default, and the grasp, grip-strength a
   - **floating axis:** the ISB's middle axis, square to the first and the last;
   - **friction cone:** the directions in which a contact can push without slipping.
 
+## From tissue round 20 (ECRB's cost, its tendon of origin, the triceps footprints after joint round 16; `reports/tissue-round20-ecrb.md`)
+
+- **Wherever the book says the radial extensors (ECRB, ECU, ED) "assist extension" of the elbow, or that their elbow moment arm is unmeasured** (`arm/anatomy.md`, I29c): `ettema1998`'s three embalmed arms give ECRB a flexion moment arm in every arm at 60, 85 and 110° of flexion (0.7–13.9, 1.3–17.0, 3.4–19.7 mm; means 5.7, 9.9, 13.0 mm), and ECU one too (1.3–15.9 mm). The line model gives ECRB +6.4, +13.1, +17.7 mm.
+- **Tissue chapter, attachments** (where binding an origin over its contact is described): a muscle that arises by a tendon from a small footprint cannot be bound over the atlas's contact without being clamped. ECRB's body, bound over 31 mm of the humerus behind and above the lateral epicondyle (where ECRL arises, `bernholt2020`), extended the elbow (−10.7 mm at 60°); held by a tendon of origin from Bernholt's measured footprint it flexes it, +4.2, +4.9, +4.7 mm at 60, 85, 110° half active, within Ettema's arms. A proposed figure: the force line along the belly behind the axis for the clamp, through the footprint for the tendon.
+- **Tissue chapter, "Where a muscle becomes a line"** (round 19's item): the same tendon line now also serves at the origin, its path a millimetre stub on the bone.
+- **Triceps footprints** (wherever `wegmann2022`'s 7.4 mm is quoted): measured from the olecranon's tip *as built* (joint round 16 extended it 3.56 mm). The long head's insertion is now bound over 459 mm² (7.7–18.3 mm from the tip), the lateral head's 217 mm², the medial head's 751 mm² (were 250, 161, 677 mm²). Round 17's "254 mm², within the measured 218 ± 41" is out of date.
+- **The long triceps' body against its line** (`a_muscle_held_at_both_ends…`): 0.878 and 0.945 half active at 11.9 and 60° on 5 mm cubes.
+- **Solving chapters, a thin body's cost** (`solving/saddles.md` or the cost section): with a staged ECRB on 3 mm cubes the 12 steps take 338 iterations against 218: the first search of 10 of 12 steps fails at its start (an inverted brick from the extrapolated start), each assembly costs 1.2–1.5 times as much, 2.08 factorisations an iteration against 1.68, and one nearly empty corner node of ECRB holds the largest residual in 117 of the 338 iterations. Counts; wall times at the 30 W power setting only.
+- **Glossary** (check first): **tendon of origin**; **clamp** (a bound footprint that carries a couple).
+
 **Done in the book pass, 2026-11-28** (checked): as the H2 build round.
+
+**Added when tissue round 20 resumed (2026-11-28, evening; not yet in the book):**
+
+- **Triceps footprints, again** (supersedes the 459 mm² item above): the long head is bound over `wegmann2022`'s superficial tendinous insertion, 14.7 to 26.7 mm from the tip as built (26.7 − 12.0, derived; `keener2010` 14.8 mm). On the atlas it binds 140 mm², 14.7–18.3 mm, because the atlas's long head ends 18–20 mm from the tip; on the labelled volume 221 mm² (Wegmann 218 ± 41 mm²). The body test reads 0.860 and 0.963.
+- **The long head alone at 60°, half active** (a caution for any figure of the triceps body's lever): with the measured footprint the tendon lies on the olecranon over 7.7–14.7 mm and the body's lever is 16.5 mm (line 21.8 mm; `murray2002`'s peak 23 ± 3 mm, 18–28); bound from the capsule's end it was 21.1 mm.
+- **Solving chapters, what made the curl dear:** a binding over 459 mm² next to the extended olecranon cost the first balance 4.5 times its iterations and 18 times its line-search trials, and the curl to 0.66 s 2.1 times round 19's. With the measured footprint the curl takes 12,340 iterations (round 19: 12,763); to 0.66 s 2,606 (2,106). A 10⁻⁵ change of one solver constant moves the 12 steps' count by 12–27 %.
+- **Staged ECRB's curl to the end:** motion met (0.12° off, stray 1.21°), contact not (1.06 mm between kept pairs; ECRL in ECRB 1.83 mm); 16,000 iterations against the default's 12,340, the hold's last 0.3 s 3.3 times. Replaces round 19's "stopped at 1.235 s" figures once the book describes the staged body.
 
 ## From hand round H2d (`reports/hand-h2d.md`)
 

@@ -299,26 +299,57 @@ method = "cadaver dissection measurement"
 
 [[parameter]]
 key = "tissue-spec.toml:footprints[triceps_long].start.value_mm"
-value = 7.4
+value = 14.7
 unit = "mm"
-quantity = "Start of the triceps insertion beyond the posterior capsule, from the olecranon tip"
+quantity = "Start of the long head's insertion (the superficial tendinous insertion), from the olecranon tip as built"
 derivation = "direct"
-how = "wegmann2022 Table 1; the olecranon's axis taken to be the ulna's."
-why = "No binding over the capsule's insertion next to the tip."
+how = "wegmann2022 Table 1: the olecranon's height to the most dorsal point of the insertion, 26.7 (SD 2.3) mm, less the superficial insertion's height, 12.0 (SD 1.5) mm (our arithmetic, tissue round 20); keener2010 (abstract) measures 14.8 mm from the tip to the tendon's footprint. The olecranon's axis taken to be the ulna's. Until tissue round 20, 7.4 mm (the posterior capsule's end), which bound 459 mm2 against the superficial insertion's 218 (SD 41) mm2."
+why = "The long head inserts by the superficial tendinous insertion; the medial head's deep insertion lies between it and the capsule (wegmann2022, madsen2006). Research beats the atlas, whose contact runs from the capsule's end."
 evidence = "several sources"
 [[parameter.candidates]]
 source = "wegmann2022"
 cohort = "wegmann2022"
-value = "posterior capsule insertion reaches 7.4 (SD 1.5) mm from the tip"
-subjects = "82 paired formalin-embalmed elbows of 41 donors, 84 +/- 9 y"
-method = "cadaver dissection measurement"
+value = "olecranon height 26.7 (SD 2.3) mm; superficial insertion height 12.0 (SD 1.5) mm; so 14.7 mm"
+subjects = "82 paired formalin-embalmed elbows of 41 donors (20 M, 21 F), 84 +/- 9 y"
+method = "cadaver dissection measurement (calibrated photographs)"
 used = true
+[[parameter.candidates]]
+source = "keener2010"
+cohort = "keener2010"
+value = "olecranon tip to triceps tendon footprint 14.8 mm"
+subjects = "36 elbows of 23 cadavers (abstract only)"
+method = "cadaver dissection measurement"
+note = "abstract only"
 [[parameter.candidates]]
 source = "barco2017"
 cohort = "barco2017"
 value = "capsule footprint starts 4 mm from the tip and is 6.8 mm long (ends about 10.8 mm)"
 subjects = "10 fresh-frozen limbs, 72.4 +/- 11.9 y"
 method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[triceps_long].length.value_mm"
+value = 12.0
+unit = "mm"
+quantity = "Proximodistal length of the long head's insertion (the superficial tendinous insertion)"
+derivation = "direct"
+how = "wegmann2022 Table 1, the superficial insertion's greatest height along the olecranon's axis, 12.0 (SD 1.5) mm, range 7.2-16.4; it ends at the olecranon's height, 26.7 mm from the tip. The atlas's contact ends 18.3 mm from the tip, so 140 mm2 is bound (Wegmann's area 218.2, SD 41.2, mm2)."
+why = "The measured footprint's place and length (tissue round 20)."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "wegmann2022"
+cohort = "wegmann2022"
+value = "superficial insertion height 12.0 (SD 1.5) mm; area 218.2 (SD 41.2) mm2"
+subjects = "82 paired formalin-embalmed elbows of 41 donors (20 M, 21 F), 84 +/- 9 y"
+method = "cadaver dissection measurement (calibrated photographs)"
+used = true
+[[parameter.candidates]]
+source = "keener2010"
+cohort = "keener2010"
+value = "tendon-proper footprint 13.4 mm long by 20.9 mm wide"
+subjects = "36 elbows of 23 cadavers (abstract only)"
+method = "cadaver dissection measurement"
+note = "abstract only"
 
 [[parameter]]
 key = "tissue-spec.toml:footprints[triceps_lateral].start.value_mm"
@@ -1141,3 +1172,66 @@ derivation = "numerical"
 how = "Two cubes across the atlas ECRB's 6.6 mm median belly thickness (R14k's census): from two cubes across, a clamped and guided strip of the muscles' ground substance is within 5 % of beam theory (crates/biomech/tests/tissue_thin_bodies.rs); the body alone's convergence is in the lane T stage F0 report."
 why = "A body one cube thick or less cannot bend across itself; finer cubes in this body alone cost little beside the nine bodies."
 evidence = "not applicable"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].origin_tendon.proximal_mm"
+value = 0.1
+unit = "mm"
+quantity = "Place of ECRB's tendon of origin on the humerus: proximal of the lateral epicondyle (tissue round 20)"
+derivation = "direct"
+how = "bernholt2020, Table 2: the most proximal point of ECRB's humeral footprint from the lateral epicondyle, in the humerus's anatomical axes (proximodistal along the shaft, mediolateral along the epicondyles, anteroposterior square to both); laid on the atlas from its lateral epicondyle with the builder's humerus axis (epicondyles' middle to the head's centre) and the epicondyles' line."
+why = "ECRB arises by a tendon; bound over the atlas's contact, which lies behind the epicondyle and above it where ECRL arises, the body was clamped and extended the elbow. The tendon of origin is attached where the measured footprint begins (judged: the footprint's proximal point; its capsular part is not modelled)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal point of the ECRB footprint 0.1 mm (95 % CI -3.0 to 3.1) proximal of the lateral epicondyle; footprint 237.2 mm2, to 20.7 mm distal and 18.2 mm anterior"
+subjects = "10 fresh-frozen non-paired arms, all male, 42.2 y (28-64)"
+method = "3-D coordinate measuring device, elbow in full extension and supination"
+used = true
+[[parameter.candidates]]
+source = "cohen2008"
+value = "bony origin beneath the distal-most supracondylar ridge, 13 +/- 2 by 7 +/- 2 mm (abstract)"
+subjects = "20 fresh-frozen elbows"
+method = "dissection"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].origin_tendon.anterior_mm"
+value = 5.5
+unit = "mm"
+quantity = "Place of ECRB's tendon of origin on the humerus: anterior of the lateral epicondyle (tissue round 20)"
+derivation = "direct"
+how = "bernholt2020, Table 2: the most proximal point of ECRB's humeral footprint from the lateral epicondyle, in the humerus's anatomical axes (proximodistal along the shaft, mediolateral along the epicondyles, anteroposterior square to both); laid on the atlas from its lateral epicondyle with the builder's humerus axis (epicondyles' middle to the head's centre) and the epicondyles' line."
+why = "ECRB arises by a tendon; bound over the atlas's contact, which lies behind the epicondyle and above it where ECRL arises, the body was clamped and extended the elbow. The tendon of origin is attached where the measured footprint begins (judged: the footprint's proximal point; its capsular part is not modelled)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal point of the ECRB footprint 5.5 mm (95 % CI 1.0 to 10.0) anterior of the lateral epicondyle; footprint 237.2 mm2, to 20.7 mm distal and 18.2 mm anterior"
+subjects = "10 fresh-frozen non-paired arms, all male, 42.2 y (28-64)"
+method = "3-D coordinate measuring device, elbow in full extension and supination"
+used = true
+[[parameter.candidates]]
+source = "cohen2008"
+value = "bony origin beneath the distal-most supracondylar ridge, 13 +/- 2 by 7 +/- 2 mm (abstract)"
+subjects = "20 fresh-frozen elbows"
+method = "dissection"
+
+[[parameter]]
+key = "tissue-forearm-spec.toml:muscles[extensor_carpi_radialis_brevis].origin_tendon.medial_mm"
+value = 3.7
+unit = "mm"
+quantity = "Place of ECRB's tendon of origin on the humerus: medial of the lateral epicondyle (tissue round 20)"
+derivation = "direct"
+how = "bernholt2020, Table 2: the most proximal point of ECRB's humeral footprint from the lateral epicondyle, in the humerus's anatomical axes (proximodistal along the shaft, mediolateral along the epicondyles, anteroposterior square to both); laid on the atlas from its lateral epicondyle with the builder's humerus axis (epicondyles' middle to the head's centre) and the epicondyles' line."
+why = "ECRB arises by a tendon; bound over the atlas's contact, which lies behind the epicondyle and above it where ECRL arises, the body was clamped and extended the elbow. The tendon of origin is attached where the measured footprint begins (judged: the footprint's proximal point; its capsular part is not modelled)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal point of the ECRB footprint 3.7 mm (95 % CI -0.8 to 9.0) medial of the lateral epicondyle; footprint 237.2 mm2, to 20.7 mm distal and 18.2 mm anterior"
+subjects = "10 fresh-frozen non-paired arms, all male, 42.2 y (28-64)"
+method = "3-D coordinate measuring device, elbow in full extension and supination"
+used = true
+[[parameter.candidates]]
+source = "cohen2008"
+value = "bony origin beneath the distal-most supracondylar ridge, 13 +/- 2 by 7 +/- 2 mm (abstract)"
+subjects = "20 fresh-frozen elbows"
+method = "dissection"

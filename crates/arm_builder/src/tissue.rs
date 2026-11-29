@@ -581,6 +581,7 @@ fn muscle_definition(
         fascia: None,
         tendon_line: None,
         cube_edge: None,
+        origin_tendon: None,
     })
 }
 
@@ -747,7 +748,7 @@ fn ulna_axis(atlas: &Atlas) -> Result<Vector3<f64>, BuildError> {
 /// frame whose proximal–distal axis runs through the centres of rings
 /// digitised on the shaft; this line through the bone's ends is taken for
 /// it.
-fn humerus_axis(atlas: &Atlas) -> Result<Vector3<f64>, BuildError> {
+pub(crate) fn humerus_axis(atlas: &Atlas) -> Result<Vector3<f64>, BuildError> {
     let middle =
         0.5 * (atlas.landmark("lateral_epicondyle")? + atlas.landmark("medial_epicondyle")?);
     (atlas.landmark("humeral_head_centre")? - middle)
@@ -1405,7 +1406,12 @@ fn build_from(
     let axis = ulna_axis(atlas)?;
     let up_humerus = humerus_axis(atlas)?;
     let coronoid = coronoid_tip(atlas, ulna)?;
-    let olecranon = atlas.landmark("olecranon_tip")?;
+    // Tissue round 20: footprints are measured from the tip of the
+    // olecranon as built, which joint round 16 extended 3.56 mm (the
+    // landmark is the drawn bone's). Measured from the drawn tip, the
+    // triceps heads were left free over the extended beak, which pressed
+    // their tendons off it (tissue round 20's report, section 4).
+    let olecranon = atlas.on_built_ulna(&atlas.landmark("olecranon_tip")?);
     let lateral_epicondyle = atlas.landmark("lateral_epicondyle")?;
     let epicondyles = 0.5 * (lateral_epicondyle + atlas.landmark("medial_epicondyle")?);
     let radial_styloid = atlas.landmark("radial_styloid_tip")?;
