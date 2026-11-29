@@ -996,56 +996,20 @@ fn wrist_deviation_strength_compared_with_delp_1996_in_its_posture() -> TestResu
     let arm = common::variant::arm(Tendon::Rigid)?;
     let table = measurements("c_delp1996_wrist_isometric_moments.csv")?;
     let value = |quantity: &str, position: &str, group: &str, column: &str| {
-        table
-            .iter()
-            .find(|row| {
-                row.get("quantity").is_some_and(|q| q.starts_with(quantity))
-                    && row
-                        .get("wrist_position")
-                        .is_some_and(|p| p.starts_with(position))
-                    && row.get("muscle_group").map(String::as_str) == Some(group)
-            })
-            .ok_or_else(|| format!("no {quantity} at {position} for {group}").into())
-            .and_then(|row| number(row, column))
+        delp_value(&table, quantity, position, group, column)
     };
+    let angles = delp_deviation_angles(&arm)?;
     let forearm = arm
         .coordinate("forearm_pronation")
         .ok_or("no forearm coordinate")?;
-    let deviation = arm
-        .coordinate("wrist_deviation")
-        .ok_or("no deviation coordinate")?;
     let [supinated, pronated] = arm.coordinates[forearm].range.map(f64::to_degrees);
-    let [radial_limit, ulnar_limit] = arm.coordinates[deviation].range.map(f64::to_degrees);
-    // Delp's mean limits (Table 1's footnotes), inside the model's range.
-    let angles = [
-        ("full radial", (-29.0_f64).max(radial_limit)),
-        ("neutral", 0.0),
-        ("full ulnar", 35.0_f64.min(ulnar_limit)),
-    ];
-    let moments = |pronation: f64| -> Result<Vec<(f64, f64)>, Box<dyn Error>> {
-        angles
-            .iter()
-            .map(|(_, angle)| {
-                let q = pose(
-                    &arm,
-                    &[
-                        ("elbow_flexion", 90.0),
-                        ("forearm_pronation", pronation),
-                        ("wrist_flexion", 0.0),
-                        ("wrist_deviation", *angle),
-                    ],
-                )?;
-                strength_as(&arm, "wrist_deviation", &q, Protocol::Delp1996Deviation)
-            })
-            .collect()
-    };
     let mut results = Vec::new();
     for (label, pronation) in [
         ("palm down (the test)", pronated),
         ("palm up (the other reading)", supinated),
         ("thumb up (the earlier test's posture)", 0.0),
     ] {
-        let found = moments(pronation)?;
+        let found = delp_deviation_moments(&arm, pronation, &angles)?;
         println!("forearm {label}, {pronation:.1}° of pronation:");
         println!("  wrist: model ulnar | measured mean (range); model radial | measured");
         for ((position, angle), (ulnar, radial)) in angles.iter().zip(&found) {
@@ -1110,6 +1074,131 @@ fn wrist_deviation_strength_compared_with_delp_1996_in_its_posture() -> TestResu
     assert!(z_ulnar.abs() < 1.0, "ulnar {z_ulnar:+.2} SD");
     assert!(z_neutral.abs() < 1.0, "ulnar at neutral {z_neutral:+.2} SD");
     assert!(z_radial.abs() < 1.5, "radial {z_radial:+.2} SD");
+    Ok(())
+}
+
+/// A value of `delp1996`'s table: the first row whose quantity and wrist
+/// position start as given, for the muscle group.
+fn delp_value(
+    table: &[HashMap<String, String>],
+    quantity: &str,
+    position: &str,
+    group: &str,
+    column: &str,
+) -> Result<f64, Box<dyn Error>> {
+    let found = table
+        .iter()
+        .find(|row| {
+            row.get("quantity").is_some_and(|q| q.starts_with(quantity))
+                && row
+                    .get("wrist_position")
+                    .is_some_and(|p| p.starts_with(position))
+                && row.get("muscle_group").map(String::as_str) == Some(group)
+        })
+        .ok_or_else(|| format!("no {quantity} at {position} for {group}"))?;
+    number(found, column)
+}
+
+/// `delp1996`'s three wrist positions for deviation (Table 1): full
+/// radial, neutral and full ulnar deviation, at the ten men's mean limits
+/// (29° radial, 35° ulnar) inside the model's range (it ends at 24°
+/// radial; judged).
+fn delp_deviation_angles(arm: &Arm) -> Result<[(&'static str, f64); 3], Box<dyn Error>> {
+    let deviation = arm
+        .coordinate("wrist_deviation")
+        .ok_or("no deviation coordinate")?;
+    let [radial_limit, ulnar_limit] = arm.coordinates[deviation].range.map(f64::to_degrees);
+    Ok([
+        ("full radial", (-29.0_f64).max(radial_limit)),
+        ("neutral", 0.0),
+        ("full ulnar", 35.0_f64.min(ulnar_limit)),
+    ])
+}
+
+/// The model's ulnar and radial moments (N·m, both positive when they pull
+/// their way) at `delp1996`'s deviation posture: elbow 90°, the forearm at
+/// `pronation` degrees, the wrist at 0° of flexion and at each angle, the
+/// muscles driven as `Protocol::Delp1996Deviation` says.
+fn delp_deviation_moments(
+    arm: &Arm,
+    pronation: f64,
+    angles: &[(&str, f64)],
+) -> Result<Vec<(f64, f64)>, Box<dyn Error>> {
+    angles
+        .iter()
+        .map(|(_, angle)| {
+            let q = pose(
+                arm,
+                &[
+                    ("elbow_flexion", 90.0),
+                    ("forearm_pronation", pronation),
+                    ("wrist_flexion", 0.0),
+                    ("wrist_deviation", *angle),
+                ],
+            )?;
+            strength_as(arm, "wrist_deviation", &q, Protocol::Delp1996Deviation)
+        })
+        .collect()
+}
+
+#[test]
+fn wrist_deviation_moments_at_delp_1996_s_three_positions_lie_in_the_ten_men_s_ranges() -> TestResult
+{
+    // Delp, Grierson & Buchanan (1996), Table 1, like for like (carpus round
+    // 5): the ten men's moments at each of the three wrist positions they
+    // were measured at, each way, in the posture of
+    // `wrist_deviation_strength_compared_with_delp_1996_in_its_posture`
+    // (palm down at the model's pronation limit, judged; the wrist at 0° of
+    // flexion; Delp's mean limits inside the model's range). Table 1 prints
+    // each mean with the least and greatest of the ten men and no SD, so the
+    // model, one average man, is asked to lie within the ten men's range at
+    // each of the six (no window is judged). The full-ulnar row of the ulnar
+    // deviators is printed with its mean (2.8) below its least value (2.3);
+    // the range is taken as printed. The model's moments at 30° and 40° of
+    // ulnar deviation (the ten men's limits ran from 30° to 40°) are printed
+    // beside it.
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let table = measurements("c_delp1996_wrist_isometric_moments.csv")?;
+    let angles = delp_deviation_angles(&arm)?;
+    let forearm = arm
+        .coordinate("forearm_pronation")
+        .ok_or("no forearm coordinate")?;
+    let pronated = arm.coordinates[forearm].range[1].to_degrees();
+    let found = delp_deviation_moments(&arm, pronated, &angles)?;
+    println!("position, group: model N·m | measured mean (least-greatest) | inside");
+    let mut outside = Vec::new();
+    for ((position, angle), (ulnar, radial)) in angles.iter().zip(&found) {
+        for (group, model) in [("ulnar deviators", ulnar), ("radial deviators", radial)] {
+            let read = |column: &str| {
+                delp_value(&table, "maximum isometric moment", position, group, column)
+            };
+            let (mean, least, greatest) = (
+                read("moment_mean_Nm")?,
+                read("moment_min_Nm")?,
+                read("moment_max_Nm")?,
+            );
+            let inside = (least..=greatest).contains(model);
+            println!(
+                "{position} ({angle:.0}°), {group}: {model:.2} | {mean} ({least}-{greatest}) | {}",
+                if inside { "yes" } else { "NO" }
+            );
+            if !inside {
+                outside.push(format!("{group} at {position}: {model:.2} N·m"));
+            }
+        }
+    }
+    let beside =
+        delp_deviation_moments(&arm, pronated, &[("30° ulnar", 30.0), ("40° ulnar", 40.0)])?;
+    for ((label, _), (ulnar, radial)) in [("30° ulnar", 30.0), ("40° ulnar", 40.0)]
+        .iter()
+        .zip(&beside)
+    {
+        println!("beside, at {label}: ulnar {ulnar:.2}, radial {radial:.2} N·m");
+    }
+    assert!(
+        outside.is_empty(),
+        "outside the ten men's range: {outside:?}"
+    );
     Ok(())
 }
 
