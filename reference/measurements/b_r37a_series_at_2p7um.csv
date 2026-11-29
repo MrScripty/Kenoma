@@ -1,0 +1,38 @@
+source_id,row_key,muscle,n,optimal_fibre_length_cm_at_2p7um,sd_cm_at_2p7um,pcsa_cm2,pennation_deg,sarcomere_length_um,derivation,locator
+lieber1992,PQ,pronator quadratus,8,2.8227,0.6943,2.07,10,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,EDC I,extensor digitorum communis to the index,8,6.9955,1.2497,0.52,3,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,EDC M,extensor digitorum communis to the middle finger,5,7.2409,0.9605,1.02,3,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,EDC R,extensor digitorum communis to the ring finger,7,6.2591,0.5845,0.86,3,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,EDC S,extensor digitorum communis to the small finger,6,6.5045,1.5632,0.40,2,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,EDQ,extensor digiti quinti (extensor digiti minimi),7,6.7500,1.2014,0.64,3,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,EIP,extensor indicis proprius,6,5.8909,0.6914,0.56,6,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,EPL,extensor pollicis longus,7,5.4000,0.8442,0.98,6,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,PL,palmaris longus,6,6.3818,0.9319,0.69,4,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,FPL,flexor pollicis longus,9,5.5227,0.7732,2.08,7,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+lieber1992,BR,brachioradialis,8,14.8500,2.8811,1.33,2,,fibre length x 2.7/2.2; SD = SEM x sqrt(n),"Table I, p. 791"
+jacobson1992,AbPL,abductor pollicis longus,9,7.1305,0.9082,1.93,7.5,,fibre length and SD x 2.7/2.2 (2.2 um derived: not printed),"Table I, p. 806"
+jacobson1992,EPB,extensor pollicis brevis,9,6.7500,0.9205,0.47,7.2,,fibre length and SD x 2.7/2.2 (2.2 um derived: not printed),"Table I, p. 806"
+friden2001deltoid,posterior deltoid,posterior deltoid,7,13.2948,2.2288,5.1,0,,fibre length x 2.7/2.5; SD = SEM x sqrt(7) (3 of 10 specimens excluded from fibre lengths),"Table 2, p. 151"
+friden2001deltoid,triceps medial head,triceps medial head,7,6.9660,1.0858,,14.5,,fibre length x 2.7/2.5; SD = SEM x sqrt(7) (3 of 10 specimens excluded from fibre lengths),"Table 2, p. 151"
+friden2001deltoid,triceps lateral head,triceps lateral head,7,7.1820,1.5430,39.2,8.3,,fibre length x 2.7/2.5; SD = SEM x sqrt(7) (3 of 10 specimens excluded from fibre lengths),"Table 2, p. 151"
+friden2001deltoid,triceps long head,triceps long head,7,9.2124,2.7145,,6.3,,fibre length x 2.7/2.5; SD = SEM x sqrt(7) (3 of 10 specimens excluded from fibre lengths),"Table 2, p. 151"
+viladieguez2026,deltoid anterior,deltoid anterior,12,12.1420,1.5762,4.53,9.31,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,deltoid middle,deltoid middle,12,10.1970,2.8717,15.12,5.00,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,deltoid posterior,deltoid posterior,12,11.3910,2.3729,5.00,10.00,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,supraspinatus,supraspinatus,12,5.6460,0.9630,7.51,9.69,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,infraspinatus,infraspinatus,12,7.5980,1.4064,12.64,11.81,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,teres minor,teres minor,12,7.2450,1.3960,3.52,6.81,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,subscapularis,subscapularis,12,6.3640,1.2713,19.09,13.33,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,teres major,teres major,12,10.7360,2.8613,7.26,9.09,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,pectoralis major clavicular,pectoralis major clavicular,12,13.8070,2.8648,2.54,25.69,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+viladieguez2026,pectoralis major sternocostal,pectoralis major sternocostal,12,16.2960,2.7124,5.30,31.94,,normalised to 2.7 um by the authors; SD = SE x sqrt(12) (per-muscle n assumed 12),Table 1 (PMC13814345)
+langenderfer2006,supraspinatus anterior,supraspinatus,10,7.2321,1.4464,1.36,10,2.91,"optimal fascicle length and SD x 2.7/2.8; sarcomere length as printed (fixed, excised fascicles)",Table 2 (PMC1540460)
+langenderfer2006,supraspinatus middle,supraspinatus,10,8.1000,1.4464,1.27,12,2.91,"optimal fascicle length and SD x 2.7/2.8; sarcomere length as printed (fixed, excised fascicles)",Table 2 (PMC1540460)
+langenderfer2006,supraspinatus posterior,supraspinatus,10,8.0036,1.2536,0.97,11,2.95,"optimal fascicle length and SD x 2.7/2.8; sarcomere length as printed (fixed, excised fascicles)",Table 2 (PMC1540460)
+langenderfer2006,infraspinatus superior,infraspinatus,10,7.8107,1.6393,1.83,17,3.02,"optimal fascicle length and SD x 2.7/2.8; sarcomere length as printed (fixed, excised fascicles)",Table 2 (PMC1540460)
+langenderfer2006,infraspinatus superior-middle,infraspinatus,10,8.0036,1.7357,1.80,15,3.07,"optimal fascicle length and SD x 2.7/2.8; sarcomere length as printed (fixed, excised fascicles)",Table 2 (PMC1540460)
+langenderfer2006,infraspinatus inferior-middle,infraspinatus,10,9.1607,2.4107,2.08,18,3.02,"optimal fascicle length and SD x 2.7/2.8; sarcomere length as printed (fixed, excised fascicles)",Table 2 (PMC1540460)
+langenderfer2006,infraspinatus inferior,infraspinatus,10,9.1607,2.5071,1.47,19,2.91,"optimal fascicle length and SD x 2.7/2.8; sarcomere length as printed (fixed, excised fascicles)",Table 2 (PMC1540460)
+langenderfer2006,teres minor whole,teres minor,10,8.1000,1.8321,2.02,11,2.66,"optimal fascicle length and SD x 2.7/2.8; sarcomere length as printed (fixed, excised fascicles)",Table 2 (PMC1540460)
+llewellyn2008,fingers fully flexed,extensor digitorum,3,,,,,3.2633,"mean of the three subjects' means (each 7-17 trials); wrist braced, angle not stated",Results and Fig. 4 legend
+llewellyn2008,fingers fully extended,extensor digitorum,3,,,,,3.1100,"mean of the three subjects' means (each 7-17 trials); wrist braced, angle not stated",Results and Fig. 4 legend
