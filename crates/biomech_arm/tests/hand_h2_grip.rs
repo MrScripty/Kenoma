@@ -1027,6 +1027,9 @@ fn thumb_force(
     Ok((found, muscles, rows, goal, upper))
 }
 
+/// A push with the CMC deflected: the push, the pose and the rounds taken.
+type Deflected = (f64, DVector<f64>, usize);
+
 /// Hand H2h: [`thumb_force`] with the CMC free to deflect: solved, the CMC
 /// moved to where its laws carry the moments found ([`deflected`]), the
 /// load's point and direction taken again in the moved pose, until the CMC
@@ -1040,7 +1043,7 @@ fn thumb_force_deflected(
     point: &Of<'_, Vector3<f64>>,
     direction: &Of<'_, Vector3<f64>>,
     blocked: &[&str],
-) -> Result<Option<(f64, DVector<f64>, usize)>, Box<dyn Error>> {
+) -> Result<Option<Deflected>, Box<dyn Error>> {
     let cmc: Vec<usize> = THUMB[..3]
         .iter()
         .map(|n| arm.coordinate(n).ok_or("no coordinate"))
@@ -1219,12 +1222,15 @@ fn the_thumbs_force_at_its_ip_compared_with_li2003() -> TestResult {
     Ok(())
 }
 
+/// One measured direction: its name, mean and SD (N).
+type Cell = (&'static str, f64, f64);
+
 /// valerocuevas2003's Table 3 (full; 7 adults, 5 F and 2 M, 28.6 (6.5) y;
 /// right dominant thumb): the thumb tip's largest force in five directions
 /// of the distal phalanx's frame, mean and SD (N), in two measured
 /// postures (Table 1: CMC flexion and abduction, MCP flexion and
 /// abduction, IP; clinical angles between the bones' axes).
-const VALERO_TIP: [(&str, [f64; 5], [(&str, f64, f64); 5]); 2] = [
+const VALERO_TIP: [(&str, [f64; 5], [Cell; 5]); 2] = [
     (
         "key",
         [30.0, 0.0, 17.0, 0.0, 23.0],
