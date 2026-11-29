@@ -962,7 +962,7 @@
     {
       "atlas_file": "FJ1490",
       "insertion": {
-        "area": 0.0000201,
+        "area": 9.4e-6,
         "on": {
           "bone": {
             "body": "hand",
@@ -970,7 +970,7 @@
           }
         },
         "rule": "the far 15 mm (along the surface from the origin) of the area within 2 mm of the second_metacarpal",
-        "vertices": [378,381,415,420,421,429,431]
+        "vertices": [378,414,431]
       },
       "internal_tendon": {
         "face": {

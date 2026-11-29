@@ -268,13 +268,16 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
             assert_eq!(bone.translation, capitate.translation, "{file}");
         }
     }
-    // The hand moved 4.77 mm: carpus round 1's 5.25 mm (section 2.3), then
+    // The hand moved 4.88 mm: carpus round 1's 5.25 mm (section 2.3), then
     // re-seated by joint round 15's weighted fit with the corrected ulna
     // (4.98 mm), then by joint round 16's re-fit with the olecranon free
-    // (carpus_seating_jr15.json, hand_translation_rcs_mm).
+    // (4.77 mm, carpus_seating_jr15.json), then by joint round 19's fit
+    // against the bias-corrected CT spaces, adopted in carpus round 5
+    // (carpus_seating_jr20.json, hand_translation_rcs_mm). A quote of the
+    // model's own seat, re-pinned with it; variant `carpus-jr15` gives 4.77.
     let moved = Vector3::from(capitate.translation).norm();
     println!("the hand moved {:.2} mm", moved * 1e3);
-    assert!((moved * 1e3 - 4.77).abs() < 0.05);
+    assert!((moved * 1e3 - 4.88).abs() < 0.05);
     for bone in &carpus.seated {
         let r = Matrix3::from_fn(|i, j| bone.rotation[i][j]);
         assert!((r.transpose() * r - Matrix3::identity()).abs().max() < 1e-3);

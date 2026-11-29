@@ -63,8 +63,9 @@ pub fn arm_definition() -> Result<ArmDefinition, Box<dyn Error>> {
 
 /// The arm assembled from [`arm_definition`] with the girdle fixed, as
 /// `Arm::atlas` assembles the committed one (joint round 20: the wrist,
-/// carpus, DRUJ and grasp tests read the model through this, so that
-/// `KENOMA_VARIANT=carpus-ct-bias` measures the staged carpal seat).
+/// carpus, DRUJ and grasp tests read the model through this, so that a
+/// variant's carpal seat can be measured; `KENOMA_VARIANT=carpus-jr15` is
+/// the seat before carpus round 5).
 pub fn arm(tendon: Tendon) -> Result<Arm, Box<dyn Error>> {
     Ok(Arm::assemble(arm_definition()?, tendon)?)
 }

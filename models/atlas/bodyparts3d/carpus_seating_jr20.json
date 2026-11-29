@@ -12,7 +12,7 @@
   "koff2003"
  ],
  "units": "mm; atlas axes (x toward the subject's left, y toward the back, z up)",
- "meaning": "Staged, not the default (joint round 20). The carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), with the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1): every carpal's adopted pose of carpus_seating.json translated by that fit. `ulna` is the built model's, so the arm builder's checks against biomech_arm::forearm_paths hold. `gaps_mm` windows are the bias-corrected ones (tools/research/jr20/out_windows.json). Built as the variant `carpus-ct-bias` (models/arm/variants.toml).",
+ "meaning": "The default since carpus round 5 (reports/carpus-round5.md; staged by joint round 20). The carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), with the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1): every carpal's adopted pose of carpus_seating.json translated by that fit. `ulna` is the built model's, so the arm builder's checks against biomech_arm::forearm_paths hold. `gaps_mm` windows are the bias-corrected ones (tools/research/jr20/out_windows.json). Named by spec.toml's `[carpus] seating`; joint round 15's seat is the variant `carpus-jr15` (models/arm/variants.toml).",
  "ulna": {
   "shortening_mm": 3.911,
   "seat_atlas_mm": [

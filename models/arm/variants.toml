@@ -274,7 +274,10 @@ locator = "DERIVED, n 1 (R28a section 1.2): the line from the printed origin (MC
 # file must record the same ulna as the committed one. A variant without
 # tissue options keeps the committed tissue.json, whose bodies were built on
 # the committed seat.
+#
+# Carpus round 5 (reports/carpus-round5.md) made joint round 20's staged seat (variant `carpus-ct-bias`,
+# carpus_seating_jr20.json) the default; the seat before it is kept here as `carpus-jr15`.
 [[variants]]
-name = "carpus-ct-bias"
-note = "Staged (joint round 20; the lead's decision 2): the carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1, tools/research/jr19/out_joint_fit_bias_carpus.json). Seating file written by tools/research/jr15/write_seating.py with --fit, --windows tools/research/jr20/out_windows.json and --out. Measured by crates/biomech_arm/tests/joint_round20.rs and the wrist, carpus, DRUJ and grasp tests."
-carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20.json"
+name = "carpus-jr15"
+note = "The default from joint round 15 to carpus round 5: the carpus re-seated by joint round 15's weighted fit against the raw CT joint spaces (tools/research/jr15/joint_reseat.py, write_seating.py; carpus_seating_jr15.json). Carpus round 5 replaced it with joint round 20's bias-corrected seat after the like-for-like wrist tests (reports/carpus-round5.md). Its tissue.json is the committed one, built on the new seat."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr15.json"

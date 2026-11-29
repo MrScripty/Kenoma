@@ -14,8 +14,8 @@ closest-surface gap (`carpus_reseat.gap`) against the corrected ulna, and prints
 Joint round 20 (reports/joint-round20.md): `--fit FILE` reads another `joint_fit.py --write` output instead of
 `out_joint_fit.json`, `--out FILE` writes (or with `--check` compares) that seating file instead, and `--windows
 FILE` (`../jr20/out_windows.json`) records and prints each space against its bias-corrected window (the window's
-propagated uncertainty included) instead of the raw CT range. The staged seat of the bias-corrected fit is
-`--fit ../jr19/out_joint_fit_bias_carpus.json --windows ../jr20/out_windows.json --out
+propagated uncertainty included) instead of the raw CT range. The seat of the bias-corrected fit, the default
+since carpus round 5, is `--fit ../jr19/out_joint_fit_bias_carpus.json --windows ../jr20/out_windows.json --out
 models/atlas/bodyparts3d/carpus_seating_jr20.json`.
 """
 import json
@@ -141,14 +141,16 @@ def main():
         out["report"] = "docs/plans/accurate-arm-baseline/reports/joint-round20.md"
         out["sources"] = out["sources"] + ["trentadue2024", "miyamura2020", "moore2011carpal", "podolsky2019",
                                            "koff2003"]
-        out["meaning"] = ("Staged, not the default (joint round 20). The carpus re-seated by the joint fit against "
+        out["meaning"] = ("The default since carpus round 5 (reports/carpus-round5.md; staged by joint round 20). "
+                          "The carpus re-seated by the joint fit against "
                           "the CT joint spaces corrected for the CT surfaces' bias (joint round 19, "
                           "tools/research/jr19/out_ct_bias.json; derived), with the ulna held at the built model's "
                           "correction (joint_fit.py --ct-bias --hold-built --only 1): every carpal's adopted pose of "
                           "carpus_seating.json translated by that fit. `ulna` is the built model's, so the arm "
                           "builder's checks against biomech_arm::forearm_paths hold. `gaps_mm` windows are the "
-                          "bias-corrected ones (tools/research/jr20/out_windows.json). Built as the variant "
-                          "`carpus-ct-bias` (models/arm/variants.toml).")
+                          "bias-corrected ones (tools/research/jr20/out_windows.json). Named by spec.toml's "
+                          "`[carpus] seating`; joint round 15's seat is the variant `carpus-jr15` "
+                          "(models/arm/variants.toml).")
     text = json.dumps(out, indent=1) + "\n"
     if "--check" in sys.argv:
         with open(out_path) as fh:
