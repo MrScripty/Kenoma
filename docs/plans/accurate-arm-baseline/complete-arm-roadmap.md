@@ -167,6 +167,8 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - *Open (owner):* the interim lever against the MRI layer; retiring the Holzbaur-only fit test; the refit's weighting; re-pinning the held windows; the judged activations; the lab's controller driving past the voluntary 0.96 (the model now raises 11.0 kg where the measured mean man raises 8.8); the tissue specification's tension (tissue lane).
   - *Next:* more MULTIS donors for the brachialis layer; `seo2008`'s grip-level table as a like-for-like check; the near-extension elbow shortfall is not leverage (`akagi2012`, an in-vivo study near extension).
 
+- **Integration I1** (2026-11-28, `reports/integration-2026-11-28.md`). This is the merged model's first full count: 13 tests fail, 11 against measurement (wrist 5, shoulder 1, elbow 1, hand 3, nerves 1) and 2 against the model itself. Its 11 failing chapter-number tests were re-pinned. Lesson for every round: a change to the line model's forearm paths (here carpus round 4's ECU groove) moves elbow and wrist torques quoted in five chapters, so a round that moves a path re-runs `biomech_labs` before it merges.
+
 ## Rules carried by every round
 
 - Values come from research. Where research is silent, a value is derived from simulation plus known values and labelled as derived.
