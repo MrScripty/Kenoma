@@ -2542,3 +2542,12 @@ Measured on 2026-11-29 on `feature/accurate-arm-baseline` at `aabbb6aa` (M1, NV3
 - Free attachments: 0.31 % (0.32), the humerus patch −12 % (14 %). At 8 mm: 644 triangles (650), −11.4 % (−11.1), 4.77 mm (5.39). One iteration: 5,232, 3.09 mm, 24.8 % (5,210, 25.0 %). Ten: 2,266, 1.46 % (2,242, 1.78 %). At 3 mm: 4,162, −1.9 %, 2.14 mm (4,152, 2.40 mm). Steps 2, 4 (the count) and 5 are newly pinned.
 
 **`accuracy/disagreements.md`, `arm/limits.md`**: the bent-wrist grip added as a failure against measurement (20 known on the merged model; the full count was not run again).
+
+## From carpus round 5 (the wrist tests like for like; `reports/carpus-round5.md`)
+
+No model value changed (the staged seat was adopted and reverted). For the book pass:
+
+- **Wrist-strength chapter:** Delp's 12.2 N·m (SD 3.7) is the mean of each man's own peak, reached between 0° and 70° of flexion; the mean curve peaks at 11.1 N·m at 40° (Fig. 2). Any chapter that compares the model's 40° value with 12.2 should compare it with 11.1 (model 16.0 N·m, +1.35 SD).
+- **"Why ulnar deviation is weak":** Delp's deviation trials were palm down and at three wrist angles only. In that posture the model gives 5.5 N·m at the neutral wrist against 9.1 (the earlier thumb-up sweep gave 7.2 at 20°).
+- **`joints/fitting-to-ct.md`** (replaces joint round 20's second bullet): the re-seated carpus stays an option because, with it, FCU stays an ulnar deviator past 30° of ulnar deviation and the wrist loses its radial moment at full ulnar deviation (−1.25 N·m against the ten men's 1.4–12.4), not because of the flexion moment at 40° (that fails on both seats once compared like for like).
+- **Glossary** (check `glossary/` first): **ensemble average**, the mean of several subjects' curves taken angle by angle, as against the mean of each subject's own peak.

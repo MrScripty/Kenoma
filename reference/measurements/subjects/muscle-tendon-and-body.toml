@@ -422,13 +422,13 @@ population = "French volunteers recruited by advertisement and through the Frenc
 
 [delp1996]
 source = "delp1996"
-tables = ["c_delp1996_wrist_isometric_moments", "c_multi_strength_test_activation_r19c"]
+tables = ["c_delp1996_wrist_isometric_moments", "c_delp1996_fig2_flexion_moment_by_wrist_angle", "c_multi_strength_test_activation_r19c"]
 provenance = "primary"
 read = "full"
 n_subjects = 10
 n_specimens = 10
 subject_type = ["living"]
-age_y = "not recorded"
+age_y = { mean = "not reported", sd = "not reported", min = 23, max = 33 }
 sex = { male = 10, female = 0, unit = "subjects" }
 height_m = "not recorded"
 body_mass_kg = "not recorded"
@@ -439,8 +439,8 @@ dominance = "not recorded"
 condition = "healthy adults"
 preparation = "not applicable"
 method_class = ["in vivo dynamometry"]
-method_detail = "Maximum isometric wrist flexion-extension and radial-ulnar deviation moments against wrist angle; peaks and ranges and Table 1 transcribed, the moment-angle figure not digitised."
-basis = "Registry notes (image-only scan read visually)."
+method_detail = "Maximum isometric wrist flexion-extension and radial-ulnar deviation moments against wrist angle, hand cast at the distal metacarpals on a six-axis load cell whose axis was aligned with the capitate; flexion-extension every 20 deg over the central 120 deg and every 10 deg beyond, forearm 90 deg supinated from palm-horizontal, interphalangeal joints held flexed by rubber bands; deviation at neutral and at each subject's limits, forearm palm-horizontal, fingers free. Peaks, ranges and Table 1 transcribed; the flexion curve of Fig. 2 digitised in carpus round 5 (means, and the 95 per cent confidence interval at 40 deg)."
+basis = "Registry notes (image-only scan read visually); Methods and Fig. 2 re-read from page images in carpus round 5 (2026-11-29), where the ages 23-33 are printed."
 
 [freylaw2012-men]
 source = "freylaw2012"
