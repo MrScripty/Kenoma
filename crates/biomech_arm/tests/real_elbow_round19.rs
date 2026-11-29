@@ -13,7 +13,7 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::forearm_paths::ForearmPaths;
 use biomech_arm::real_elbow::{ElbowDefinition, ElbowOptions, Loads, RealElbow, RelaxedMuscles};
-use biomech_arm::ATLAS_ARM_JSON;
+use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::DVector;
 
@@ -86,7 +86,21 @@ fn elbow(
     relaxed: RelaxedMuscles,
     tendon: Tendon,
 ) -> Result<RealElbow, Box<dyn Error>> {
-    let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    elbow_of(
+        serde_json::from_str(ATLAS_ARM_JSON)?,
+        groups,
+        relaxed,
+        tendon,
+    )
+}
+
+/// As [`elbow`], from the arm `arm`.
+fn elbow_of(
+    mut arm: ArmDefinition,
+    groups: &[&str],
+    relaxed: RelaxedMuscles,
+    tendon: Tendon,
+) -> Result<RealElbow, Box<dyn Error>> {
     arm.gravity = [0.0; 3];
     let definition: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
     Ok(RealElbow::assemble(
@@ -194,18 +208,33 @@ fn the_relaxed_elbow_resists_hyperextension_as_living_arms_do() -> TestResult {
 /// angle over the balances within 30° of rest, as `wiegner1986` read it),
 /// in `posture`.
 fn rest_and_stiffness(elbow: &RealElbow, posture: Posture) -> Result<(f64, f64), Box<dyn Error>> {
+    rest_and_slope(elbow, posture, &[1.0, -1.0], 30.0)
+}
+
+/// The rest angle (degrees of flexion) and the least-squares stiffness
+/// (N·m/rad) over the balances reached from rest by moments in the
+/// `directions` given (1 extending, -1 flexing), up to `window` degrees from
+/// rest. The moments rise in steps of 0.025 N·m (passive round M1: fine
+/// enough to give a slope of a dozen points or more on each side of an
+/// elbow a fifth as stiff as round 19's, which took 0.125 N·m steps).
+fn rest_and_slope(
+    elbow: &RealElbow,
+    posture: Posture,
+    directions: &[f64],
+    window: f64,
+) -> Result<(f64, f64), Box<dyn Error>> {
     let flexion = elbow.coordinates.flexion;
     let start = pose(elbow, posture)?;
     let rest = reached(elbow, &start, 0.0)?.ok_or("no rest")?;
     let mut points = vec![(rest[flexion], 0.0)];
-    for direction in [1.0, -1.0] {
+    for &direction in directions {
         let mut from = rest.clone();
-        for step in 1..=8 {
-            let moment = direction * 0.125 * f64::from(step);
+        for step in 1..=200 {
+            let moment = direction * 0.025 * f64::from(step);
             let Some(q) = reached(elbow, &from, moment)? else {
                 break;
             };
-            if (q[flexion] - rest[flexion]).abs() > 30f64.to_radians() {
+            if (q[flexion] - rest[flexion]).abs() > window.to_radians() {
                 break;
             }
             points.push((q[flexion], moment));
@@ -230,7 +259,25 @@ fn rest_and_stiffness(elbow: &RealElbow, posture: Posture) -> Result<(f64, f64),
 /// 107 ± 10° between upper arm and forearm, so 73 ± 10° of flexion, and
 /// the stiffness about it 0.96 ± 0.40 N·m/rad, linear within ±30°.
 const WIEGNER_REST: (f64, f64) = (73.0, 10.0);
-const WIEGNER_STIFFNESS: (f64, f64) = (0.96, 0.40);
+
+/// The relaxed elbow's stiffness about its rest, pooled like for like
+/// (R29a section 2.2; passive round M1, the lead's decision 3): `wiegner1986`
+/// (0.96 ± 0.40, 19 adults, ±30° about rest) and `howell1993` (1.20 ±
+/// 0.17, 13 adults of 22–32 y, 6 M 7 F, over the first 50° of extension
+/// from neutral, the arm and forearm in the horizontal plane), both
+/// EMG-checked, relaxed, quasi-static, horizontal-plane, upper arm at
+/// shoulder height: the subject-weighted mean, with the pooled SD including
+/// the spread between the studies, 1.06 ± 0.34 N·m/rad, n 32. It replaces
+/// `wiegner1986` alone (0.96 ± 0.40): the ±2 SD window narrows from
+/// 0.16–1.76 to 0.37–1.75; it is not loosened.
+const POOLED_STIFFNESS: (f64, f64) = (1.06, 0.34);
+
+/// References printed beside the pooled target, not tested: `wu2018catch`
+/// (9 men, 51 ± 25 y; a tangent at 70° of flexion, the shoulder abducted
+/// 75°; the ± may be an SE) and `vandervelden2022` (20 controls; one fit
+/// over the whole range, no EMG; a median).
+const WU_STIFFNESS: (f64, f64) = (0.97, 0.46);
+const VANDERVELDEN_MEDIAN: f64 = 0.63;
 
 /// Joint round 19: with the relaxed muscles' passive tension, the elbow
 /// with no moment on it rests where relaxed living elbows do, without
@@ -241,25 +288,37 @@ fn the_relaxed_elbow_rests_where_living_elbows_do() -> TestResult {
     let (rest, stiffness) = rest_and_stiffness(&model, CHEN)?;
     let (mean, sd) = WIEGNER_REST;
     println!(
-        "rest {rest:.1}° of flexion (wiegner1986 {mean} ± {sd}); stiffness {stiffness:.2} N·m/rad"
+        "rest {rest:.1}° of flexion (wiegner1986 {mean} ± {sd}, z {:+.2}); \
+         stiffness {stiffness:.3} N·m/rad",
+        (rest - mean) / sd
     );
     assert!((rest - mean).abs() <= 2.0 * sd, "rest {rest:.1}°");
     Ok(())
 }
 
-/// Joint round 19: about its rest angle the relaxed elbow is as stiff as
-/// relaxed living elbows (`wiegner1986`, mean ± 2 SD; `howell1993`: 1.20 ±
-/// 0.17 N·m/rad over the first 50° of extension from neutral, 13 adults,
-/// beside it). The muscles' passive curve and their slack lengths set it.
+/// Joint round 19, with passive round M1's target: about its rest angle the
+/// relaxed elbow is as stiff as relaxed living elbows (the pooled
+/// `wiegner1986` + `howell1993` target, mean ± 2 SD). The muscles' passive
+/// curve and their slack lengths set it. The slope over `howell1993`'s own
+/// window (the first 50° of extension from rest) and the references are
+/// printed beside it.
 #[test]
 fn the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest() -> TestResult {
     let model = elbow(&[], RelaxedMuscles::Passive, Tendon::Rigid)?;
     let (rest, stiffness) = rest_and_stiffness(&model, CHEN)?;
-    let (mean, sd) = WIEGNER_STIFFNESS;
-    println!("stiffness {stiffness:.2} N·m/rad about {rest:.1}° (wiegner1986 {mean} ± {sd})");
+    let (_, extending) = rest_and_slope(&model, CHEN, &[1.0], 50.0)?;
+    let (mean, sd) = POOLED_STIFFNESS;
+    println!(
+        "stiffness {stiffness:.3} N·m/rad about {rest:.1}° (pooled {mean} ± {sd}, z {:+.2}); \
+         over the first 50° of extension from rest {extending:.3} (howell1993 1.20 ± 0.17); \
+         references: wu2018catch {} ± {}, vandervelden2022 median {VANDERVELDEN_MEDIAN}",
+        (stiffness - mean) / sd,
+        WU_STIFFNESS.0,
+        WU_STIFFNESS.1
+    );
     assert!(
         (stiffness - mean).abs() <= 2.0 * sd,
-        "stiffness {stiffness:.2} N·m/rad, living elbows {mean} ± {sd}"
+        "stiffness {stiffness:.3} N·m/rad, living elbows {mean} ± {sd}"
     );
     Ok(())
 }
@@ -369,6 +428,94 @@ fn passive_muscles_survey() -> TestResult {
         for (name, tension, moment) in parts.iter().take(8) {
             println!("  {name}: {tension:.2} N, {moment:+.3} N·m");
         }
+    }
+    Ok(())
+}
+
+/// The triceps heads, whose operating length R29b derived from cadavers.
+const TRICEPS: [&str; 3] = ["triceps_long", "triceps_lateral", "triceps_medial"];
+
+/// The arm with the triceps heads' tendon slack lengths re-derived by the
+/// builder's rule (`arm_builder::muscles::operating_length`: the path length
+/// in the stated pose less the fibres at `norm` of optimal length along the
+/// path) for the elbow at `angle` degrees of flexion, everything else at
+/// zero, in place of the built 0.789 at 10°. Done as a change from the built
+/// value, so that the builder's own pose and path cancel.
+fn with_triceps_at(angle: f64, norm: f64) -> Result<ArmDefinition, Box<dyn Error>> {
+    let mut definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+    let flexion = arm.coordinate("elbow_flexion").ok_or("no elbow_flexion")?;
+    let length = |name: &str, degrees: f64| -> Result<f64, Box<dyn Error>> {
+        let mut q = DVector::zeros(arm.coordinates.len());
+        q[flexion] = degrees.to_radians();
+        let muscle = arm
+            .model
+            .muscles()
+            .iter()
+            .find(|m| m.name == name)
+            .ok_or(format!("no {name}"))?;
+        Ok(muscle.path.state(arm.model.skeleton(), &q)?.length)
+    };
+    for name in TRICEPS {
+        let path_change = length(name, angle)? - length(name, 10.0)?;
+        let muscle = definition
+            .muscles
+            .iter_mut()
+            .find(|m| m.name == name)
+            .ok_or(format!("no {name}"))?;
+        let (l0, alpha) = (muscle.optimal_fibre_length, muscle.pennation);
+        let along = |n: f64| ((n * l0).powi(2) - (l0 * alpha.sin()).powi(2)).sqrt();
+        muscle.tendon_slack_length += path_change - (along(norm) - along(BUILT_TRICEPS));
+    }
+    Ok(definition)
+}
+
+/// The triceps' built operating length (`spec.toml [operating.triceps]`):
+/// 2.131 µm / 2.7 µm at 10° of flexion.
+const BUILT_TRICEPS: f64 = 0.789;
+
+/// Passive round M1: how fragile the full balance's verdicts are to the
+/// triceps' judged angle ("extended" taken as 10°) and to one standard
+/// error of its cadaver mean (R29b section 4.1: SD about 0.33 µm read off
+/// `murray2000` Fig. 2B, n 6, so SE 0.135 µm, 0.050 of 2.7 µm; judged).
+/// Each variant re-derives the triceps' tendon slack lengths only.
+#[test]
+#[ignore = "a survey for the report (a few minutes)"]
+fn passive_balance_fragility_survey() -> TestResult {
+    let se = 0.33 / 6f64.sqrt() / 2.7;
+    let (rest_mean, rest_sd) = WIEGNER_REST;
+    let (mean, sd) = POOLED_STIFFNESS;
+    for (label, angle, norm) in [
+        ("as built: 0.789 at 10°", 10.0, BUILT_TRICEPS),
+        ("'extended' = 0°", 0.0, BUILT_TRICEPS),
+        ("'extended' = 20°", 20.0, BUILT_TRICEPS),
+        ("n - 1 SE", 10.0, BUILT_TRICEPS - se),
+        ("n + 1 SE", 10.0, BUILT_TRICEPS + se),
+    ] {
+        let model = elbow_of(
+            with_triceps_at(angle, norm)?,
+            &[],
+            RelaxedMuscles::Passive,
+            Tendon::Rigid,
+        )?;
+        let (rest, stiffness) = rest_and_stiffness(&model, CHEN)?;
+        let points = curve(&model, CHEN)?;
+        let beyond: Vec<String> = [5.0, 10.0, 15.0]
+            .iter()
+            .map(|&a| {
+                let (m, s) = chen1986(a);
+                moment_at(&points, a).map_or("none".into(), |found| {
+                    format!("{found:.2} ({:+.2})", (found - m) / s)
+                })
+            })
+            .collect();
+        println!(
+            "{label} (n {norm:.3}): rest {rest:.1}° ({:+.2} SD), stiffness {stiffness:.3} N·m/rad \
+             ({:+.2} SD); beyond straight 5/10/15°: {}",
+            (rest - rest_mean) / rest_sd,
+            (stiffness - mean) / sd,
+            beyond.join(" / ")
+        );
     }
     Ok(())
 }

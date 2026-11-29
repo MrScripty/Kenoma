@@ -1337,7 +1337,12 @@ impl MuscleBody {
             pennation_at_optimal: parameters.pennation_at_optimal,
             reference_norm_length: line.norm_fibre_length,
             belly_length: regions.belly_length,
-            passive_strain_at_peak: parameters.passive_strain_at_one_norm_force,
+            // The tissue's fibre law keeps the published passive curve
+            // (shape 4, strain 0.6): passive round M1 gave the line muscles
+            // `persad2021`'s whole-muscle curve, which is not like for like
+            // with a continuum's fibres (`reports/passive-m1.md` section 2).
+            passive_strain_at_peak: biomech::muscle::curves::PassiveForceLength::DE_GROOTE_2016
+                .strain_at_one,
             max_shortening_velocity: parameters.max_contraction_velocity,
             force_velocity: parameters.force_velocity,
         };

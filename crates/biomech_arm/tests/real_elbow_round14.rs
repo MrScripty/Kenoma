@@ -36,7 +36,7 @@ fn model(paths: ForearmPaths) -> Result<RealElbow, Box<dyn Error>> {
         Tendon::Rigid,
         &ElbowOptions {
             forearm: Some(paths),
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
     )?)
 }

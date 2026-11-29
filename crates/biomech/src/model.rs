@@ -14,7 +14,7 @@ use nalgebra::{DVector, Vector6};
 use crate::joint::{element_forces, ElementError, ElementKind, ForceElement, SkeletonState};
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
 use crate::muscle::activation::activation_rate;
-use crate::muscle::curves::{passive_energy, tendon_energy};
+use crate::muscle::curves::tendon_energy;
 use crate::muscle::unit::{MuscleError, MuscleParameters, MuscleState};
 use crate::path::{MusclePath, PathError, PathState};
 use crate::sheath_friction::{SheathFriction, SheathFrictionError, SheathFrictionFailure};
@@ -722,7 +722,7 @@ impl Model {
                 * tendon_energy(1.0 + state.tendon_strain, p.tendon_strain_at_one_norm_force);
             passive_fibre += p.max_isometric_force
                 * p.optimal_fiber_length
-                * passive_energy(state.norm_fiber_length, p.passive_strain_at_one_norm_force);
+                * p.passive_force_length.energy(state.norm_fiber_length);
         }
         let passive = self.passive_forces(&q, &qd)?;
         Ok(Energy {

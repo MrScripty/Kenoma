@@ -2327,3 +2327,53 @@ For `arm/bone-shapes.md` (B1's chapter), a section on the hand bones, and for `j
 - MULTIS reads the narrow joints 0.5–0.9 mm wider than Andreassen's 0.2 mm CT (e.g. lunate–triquetrum 1.34 ± 0.29 against 0.52–0.78 mm). MULTIS's own CT bias by joint round 19's rules is 0.39 mm (Andreassen 0.98). This is a worked example of "like for like": the same correction rule applied to each CT's own readings. Source: section 4.
 - The cadaver wrists sit in 20° mean ulnar deviation (9–29°); the wide spaces vary with posture (triquetrum–capitate 4.90 ± 2.40 mm). Source: section 3.
 - Stage 2's `bone_shape --check` reproduces all seven files byte for byte; the measurement check on all nine fits is complete. Source: section 1.
+
+
+## From passive round M1 (the relaxed muscles' passive tension; `reports/passive-m1.md`)
+
+Measured on the model at the round's hand-back, unless marked otherwise. B2's "planned" sections are now done: the model has the curve and the operating lengths.
+
+**`muscle/force-length.md`, "Research update: which passive curve?"** The model now uses `persad2021`'s curve for every line muscle: shape 9.86, strain 0.50 at F0 (derived; the transfer to the arm is judged). The 3-D tissue's fibre law keeps the published 0.6 / 4 curve. 31 of the 48 tabulated muscles exceed l = 1.34 somewhere in their joints' ranges, 11 exceed 1.5 and 4 exceed 1.6 (report section 7).
+
+**`muscle/tendon.md`, "Research update: the model's tendon slack lengths"** (report section 3)
+- The triceps is labelled measured: 0.789 at 10°. Its slack lengths are 153.8 → 148.4, 95.4 → 91.8 and 20.3 mm (medial; it was 23.7).
+- Biceps 1.307 at 25° with the shoulder abducted 85° (its own entry): long head 215.3 → 203.9, short head 169.3 → 172.2 mm.
+- Brachioradialis 1.42: 78.6 → 75.1 mm. Brachialis is calibrated, unchanged.
+- The anatomy chapter's triceps medial tendon slack length (`arm_part` test `the_tendons_and_forces_the_anatomy_chapter_singles_out`) is 0.0236728 → 0.0202871 m.
+
+**`joints/passive-elbow.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`, `arm/limits.md`** (report sections 5.1–5.3)
+- `Passive` is the default.
+- Rest 72.8 → 57.3° (−1.57 SD of `wiegner1986`).
+- Stiffness 2.66 → 0.515 N·m/rad, against the pooled 1.06 ± 0.34 (n 32; −1.60 SD). The stiffness disagreement is resolved.
+- Beyond straight: 2.49 / 3.77 / 6.07 → 0.73 / 1.03 / 2.24 N·m (−1.44 / −1.24 / −1.03 SD).
+- Over `howell1993`'s window the slope is 0.395 against 1.20 ± 0.17 (printed, −4.7 SD).
+- Fragility: "extended" = 0° gives a rest −1.99 SD; 20° gives a stiffness −1.91; −1 SE gives a stiffness −2.11 (fails); +1 SE gives a rest −2.34 (fails).
+- Carriers at 0°: brachioradialis 25.4 N (+0.35 of +0.47 N·m), brachialis 5.3 N, biceps long head 2.4 N.
+- Postures: to the side 61.7° and 0.69; hanging 97.5° and 0.20; the weightless posture 72.9° and 0.36.
+- The joint alone (`real_elbow_round18`): 0.00 / 0.12 / 0.76 N·m with the 1.12 mm capsule.
+- New disagreement: Frey-Law flexion at 15°, −1.84 → −2.03 SD.
+
+**`joints/real-elbow.md` ("Stage 4: the real elbow"), the curl's quotes** (report section 6.4)
+- 0.022° and 0.019°; 10.835 and 10.901 J; 896 and 2215 steps; 1.13 mm; 2.3°; 22.8 %.
+- 407 N at 37°, 383 and 37 N; 170 N; 20.7 and 8.7 times the weight.
+- 0.705 and 0.004 J; 10.191 J; 2.4 and 16.2 mJ.
+
+**`muscle/whole-arm-1d.md`, the held kilogram**
+- Rigid tendons: 0.41°, 0.10°, 11.40, 0.87 and 10.53 J; infraspinatus 0.46, the deltoid's middle and front 0.39 and 0.51.
+- Stretching tendons: 0.44°, 0.06°, 11.87, 0.87, 11.01 and 0.40 J; 0.44, 0.39, 0.50.
+- The slack-reckoned wrist ends 3.8° off (11.6° before) and strays 14.6°.
+- The medial head of triceps runs 0.751–1.050 of optimal.
+
+**The muscle dynamics chapters:** the deactivation time 0.068 → 0.063 s (re-fitted; the twitch relaxes in 66.0 ms; the published 0.060 s gives 64.1 ms).
+
+**Strength chapters** (report section 6)
+- Frey-Law flexion 29.0 / 45.7 / 64.8 / 68.8 / 55.7 N·m, extension 38.7 / 41.9 / 44.4 / 45.5 / 43.7.
+- Holzbaur's ratios: flexion 0.93, extension 0.74.
+- The refit: factor 1.020 (SE 0.101), RMS z 1.68.
+- Grip 405.8 N.
+
+**Lab tests failing on chapter quotes** (left for this pass):
+- `arm_catchup` grip "412" → 406 N at −80°;
+- `arm_part` joint levers "45.6 mm, 14.76 N·m" (the biceps' force at its new slack length);
+- `arm` weight-curl fibre work 8.61 → 10.88 J;
+- `interfaces_remesh` triangles 2320 → 2346: `tissue.json`'s biceps origin areas follow the line muscle's fibre length, 140.4 → 154.2 mm.

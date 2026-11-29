@@ -180,7 +180,7 @@ pub fn muscles(facts: &Value, skeleton: &Skeleton) -> Result<Vec<Muscle>, Box<dy
             get("pennation_angle_at_optimal")?,
         );
         parameters.max_contraction_velocity = get("max_contraction_velocity")?;
-        parameters.passive_strain_at_one_norm_force =
+        parameters.passive_force_length.strain_at_one =
             get("passive_fiber_strain_at_one_norm_force")?;
         parameters.tendon_strain_at_one_norm_force = get("tendon_strain_at_one_norm_force")?;
         let mut points = Vec::new();

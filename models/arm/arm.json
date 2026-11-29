@@ -13,7 +13,7 @@
   ],
   "activation": {
     "activation_time_s": 0.015,
-    "deactivation_time_s": 0.068,
+    "deactivation_time_s": 0.063,
     "smoothing": 10.0,
     "source": "arney2025"
   },
@@ -25,7 +25,13 @@
       0.8915987161
     ],
     "note": "The muscle model's form fitted to Hill's hyperbola with a/F0 = 0.22 over the shortening side, with the published curve's 1.794 at the maximum lengthening velocity. Measured: a/F0 = 0.22 (SE 0.02) for the stimulated adductor pollicis of living adults at 37 degrees C (registry id jones2006; earlier human values of 0.14 to 0.23 are quoted there), the one human value at body temperature registered; Hill's frog sartorius gives 0.25 (hill1938-paper), the upper end of the range; human skinned fibres at 15 degrees C are more curved (degens2025) and are left out for temperature. The muscle model's published curve (degroote2016) behaves like a/F0 of 0.42 to 0.48 and gives 0.41 of the isometric force at 0.3 of the maximum shortening velocity, against about 0.30 on this one. The lengthening side keeps the published curve's 1.79 at the maximum lengthening velocity, which no registered human measurement contradicts. The published curve itself is kept for the comparisons with OpenSim (crates/biomech/tests/opensim_arm.rs). No elbow-flexor curvature has been read.",
-    "source": "jones2006"
+    "source": "jones2006",
+    "passive": {
+      "shape": 9.86,
+      "strain_at_peak_force": 0.5,
+      "note": "derived (persad2021). Passive round M1 (the lead's decision 1 of 2026-11-28; R29a section 1.3): the one human whole-muscle passive curve on the line model's own axes, persad2021's gracilis (in vivo, 11 patients with brachial plexus injury whose transferred gracilis is healthy, 10 M 1 F, 33 +/- 12 y; a buckle transducer on the distal tendon in 4 joint configurations, sarcomere length from a proximal biopsy, PCSA 6.8 cm2): 1.60 +/- 0.42 kPa at 3.24 micrometres and 27.8 +/- 5.5 kPa at 3.63. Read as force over PCSA x 58.7 N/cm2 against sarcomere length / 2.7 micrometres (the normalisation of the model's fibre lengths and operating lengths), the two points give f = exp(-9.860 + 19.77 (l - 1)), so in the curve's form a shape of 9.86 and a strain at peak force of 0.499, taken as 0.50 (derived). It is measured only up to l = 1.34; above that it is an extrapolation. Its transfer from the gracilis to every arm muscle is judged: no arm muscle has a whole-muscle passive curve measured in humans, and fibre and fascicle curves (debruin2014) are not like for like with a whole-muscle element (bindermarkey2021). Read against muscle-length strain the same data rise at 6.49 per unit strain, near the curve this replaces (shape 4, strain 0.6, assumed, degroote2016: rate 6.67); the sarcomere reading is taken because the model's tendon slack lengths come from sarcomere lengths (judged). The tissue bodies' fibre law keeps the published curve (crates/biomech_arm/src/tissue_arm.rs).",
+      "source": "persad2021"
+    }
   },
   "bodies": [
     {
@@ -422,7 +428,7 @@
       "name": "biceps_long",
       "peak_force": 358.706927768,
       "optimal_fibre_length": 0.116,
-      "tendon_slack_length": 0.2153230317,
+      "tendon_slack_length": 0.2038549878,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.11,
       "points": [
@@ -534,9 +540,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "calibrated",
-          "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.23 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With that round's other changes, and the model scaled with its fibres lengthened with stature, no value from 1.00 to 1.30 met the criterion: at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24. Scaled by the rule of 2026-11-17 (optimal fibre lengths kept at every size; registry ids son2024 and murray2000) and with the 85 mm medial head of triceps of round P17, every value from 1.10 to 1.30 meets it, the best being 1.93 standard deviations low in flexion at 15 degrees for 1.20 to 1.23 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012, rerun 2026-11-18), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.08 low there."
+          "kind": "measured",
+          "source": "adkins2021pnas",
+          "note": "The path length in the stated pose less the fibres at 1.307 of optimal length. Measured in vivo (passive round M1, the lead's decision 2; R29b section 3.2): the long head's sarcomere length by second-harmonic microendoscopy, passive and EMG-checked, 3.59 micrometres in 7 non-paretic arms of stroke survivors (5 M, 2 F, 59 +/- 10 y) with the elbow at 25 degrees, the shoulder abducted 85 degrees and horizontally flexed 10 degrees and the forearm in mid-rotation (registry id adkins2021pnas), and 3.10 at about 15 degrees in one healthy subject (sanchez2015), weighted by number 3.53 / 2.7 = 1.307 (our arithmetic). Both heads take it (the short head is unmeasured). The pose is the model's elbow at 25 degrees and shoulder abducted 85 degrees with the forearm at zero (mid-rotation); the 10 degrees of horizontal flexion is not represented (judged small). It replaces the strength calibration of the elbow flexors' entry for the biceps; brachialis, pronator teres (humeral head) and ECRL keep that entry, being unmeasured."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -556,7 +562,7 @@
       "name": "biceps_short",
       "peak_force": 244.3902088169,
       "optimal_fibre_length": 0.132,
-      "tendon_slack_length": 0.1692623027,
+      "tendon_slack_length": 0.1721721775,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.11,
       "points": [
@@ -660,9 +666,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "calibrated",
-          "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.23 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With that round's other changes, and the model scaled with its fibres lengthened with stature, no value from 1.00 to 1.30 met the criterion: at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24. Scaled by the rule of 2026-11-17 (optimal fibre lengths kept at every size; registry ids son2024 and murray2000) and with the 85 mm medial head of triceps of round P17, every value from 1.10 to 1.30 meets it, the best being 1.93 standard deviations low in flexion at 15 degrees for 1.20 to 1.23 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012, rerun 2026-11-18), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.08 low there."
+          "kind": "measured",
+          "source": "adkins2021pnas",
+          "note": "The path length in the stated pose less the fibres at 1.307 of optimal length. Measured in vivo (passive round M1, the lead's decision 2; R29b section 3.2): the long head's sarcomere length by second-harmonic microendoscopy, passive and EMG-checked, 3.59 micrometres in 7 non-paretic arms of stroke survivors (5 M, 2 F, 59 +/- 10 y) with the elbow at 25 degrees, the shoulder abducted 85 degrees and horizontally flexed 10 degrees and the forearm in mid-rotation (registry id adkins2021pnas), and 3.10 at about 15 degrees in one healthy subject (sanchez2015), weighted by number 3.53 / 2.7 = 1.307 (our arithmetic). Both heads take it (the short head is unmeasured). The pose is the model's elbow at 25 degrees and shoulder abducted 85 degrees with the forearm at zero (mid-rotation); the 10 degrees of horizontal flexion is not represented (judged small). It replaces the strength calibration of the elbow flexors' entry for the biceps; brachialis, pronator teres (humeral head) and ECRL keep that entry, being unmeasured."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -749,7 +755,7 @@
           "of": "tendon_slack_length",
           "kind": "calibrated",
           "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.23 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With that round's other changes, and the model scaled with its fibres lengthened with stature, no value from 1.00 to 1.30 met the criterion: at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24. Scaled by the rule of 2026-11-17 (optimal fibre lengths kept at every size; registry ids son2024 and murray2000) and with the 85 mm medial head of triceps of round P17, every value from 1.10 to 1.30 meets it, the best being 1.93 standard deviations low in flexion at 15 degrees for 1.20 to 1.23 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012, rerun 2026-11-18), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.08 low there."
+          "note": "The path length in the stated pose less the fibres at 1.23 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With that round's other changes, and the model scaled with its fibres lengthened with stature, no value from 1.00 to 1.30 met the criterion: at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24. Scaled by the rule of 2026-11-17 (optimal fibre lengths kept at every size; registry ids son2024 and murray2000) and with the 85 mm medial head of triceps of round P17, every value from 1.10 to 1.30 meets it, the best being 1.93 standard deviations low in flexion at 15 degrees for 1.20 to 1.23 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012, rerun 2026-11-18), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.08 low there. Passive round M1 (the lead's decision 2 of 2026-11-28): the biceps has its own measured entry ([operating.biceps]); this one now sets brachialis, the humeral head of pronator teres and ECRL, which stay calibrated, and with the biceps measured its criterion no longer holds (flexion at 15 degrees 2.03 standard deviations low, reports/passive-m1.md). It was not re-fitted."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -769,7 +775,7 @@
       "name": "brachioradialis",
       "peak_force": 190.5997193632,
       "optimal_fibre_length": 0.173,
-      "tendon_slack_length": 0.0785850636,
+      "tendon_slack_length": 0.0751250636,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -835,8 +841,8 @@
         {
           "of": "tendon_slack_length",
           "kind": "measured",
-          "source": "lieber2005br",
-          "note": "The path length in the stated pose less the fibres at 1.4 of optimal length. Pooled. Sarcomere length measured during surgery with the elbow fully extended and the forearm in neutral rotation: 3.90 micrometres (SD 0.27) in 8 patients (registry id lieber2005br; abstract only) and 3.7 (SD 0.3) in 12 tendon-transfer patients (murray2006, as quoted by adkins2021fphys; second-hand), weighted by number (3.90 x 8 + 3.7 x 12)/20 = 3.78 micrometres, divided by the 2.70 micrometres the fibre lengths are normalised to: 1.40 (our arithmetic). One healthy subject's 3.25 micrometres at 17 degrees (sanchez2015) points lower. Before, 3.90 over 2.80 (lieber1994), 1.393; the 2.80 and the 2.7 both trace to lieber1994's filament lengths, and 2.7 is the normalisation of the fibre-length table (register finding sarcomere-normalisation-mismatch)."
+          "source": "murray2005isb",
+          "note": "The path length in the stated pose less the fibres at 1.42 of optimal length. Pooled (passive round M1, the lead's decision 2; R29b section 3.4). Sarcomere length measured during surgery, the elbow fully extended (about 0 to 20 degrees, 10 in its figure) and the forearm and wrist in neutral: 3.78 micrometres (SD 0.27, 3.39 to 4.15) in 11 limbs of tetraplegic patients, first-hand (registry id murray2005isb, full abstract), and 3.90 (SD 0.27) in 8 patients (lieber2005br; abstract only), weighted by number (3.90 x 8 + 3.78 x 11)/19 = 3.83 micrometres, divided by the 2.70 micrometres the fibre lengths are normalised to: 1.418, taken as 1.42 (our arithmetic). murray2005isb's 11 limbs replace the second-hand 3.7 (SD 0.3, 12 patients; murray2006 as quoted by adkins2021fphys) of the earlier pool, which gave 1.40. One healthy subject's 3.25 micrometres at 17 degrees (sanchez2015) points lower."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -948,7 +954,7 @@
           "of": "tendon_slack_length",
           "kind": "calibrated",
           "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.23 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With that round's other changes, and the model scaled with its fibres lengthened with stature, no value from 1.00 to 1.30 met the criterion: at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24. Scaled by the rule of 2026-11-17 (optimal fibre lengths kept at every size; registry ids son2024 and murray2000) and with the 85 mm medial head of triceps of round P17, every value from 1.10 to 1.30 meets it, the best being 1.93 standard deviations low in flexion at 15 degrees for 1.20 to 1.23 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012, rerun 2026-11-18), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.08 low there."
+          "note": "The path length in the stated pose less the fibres at 1.23 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With that round's other changes, and the model scaled with its fibres lengthened with stature, no value from 1.00 to 1.30 met the criterion: at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24. Scaled by the rule of 2026-11-17 (optimal fibre lengths kept at every size; registry ids son2024 and murray2000) and with the 85 mm medial head of triceps of round P17, every value from 1.10 to 1.30 meets it, the best being 1.93 standard deviations low in flexion at 15 degrees for 1.20 to 1.23 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012, rerun 2026-11-18), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.08 low there. Passive round M1 (the lead's decision 2 of 2026-11-28): the biceps has its own measured entry ([operating.biceps]); this one now sets brachialis, the humeral head of pronator teres and ECRL, which stay calibrated, and with the biceps measured its criterion no longer holds (flexion at 15 degrees 2.03 standard deviations low, reports/passive-m1.md). It was not re-fitted."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -1426,7 +1432,7 @@
           "of": "tendon_slack_length",
           "kind": "calibrated",
           "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.23 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With that round's other changes, and the model scaled with its fibres lengthened with stature, no value from 1.00 to 1.30 met the criterion: at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24. Scaled by the rule of 2026-11-17 (optimal fibre lengths kept at every size; registry ids son2024 and murray2000) and with the 85 mm medial head of triceps of round P17, every value from 1.10 to 1.30 meets it, the best being 1.93 standard deviations low in flexion at 15 degrees for 1.20 to 1.23 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012, rerun 2026-11-18), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.08 low there."
+          "note": "The path length in the stated pose less the fibres at 1.23 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With that round's other changes, and the model scaled with its fibres lengthened with stature, no value from 1.00 to 1.30 met the criterion: at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24. Scaled by the rule of 2026-11-17 (optimal fibre lengths kept at every size; registry ids son2024 and murray2000) and with the 85 mm medial head of triceps of round P17, every value from 1.10 to 1.30 meets it, the best being 1.93 standard deviations low in flexion at 15 degrees for 1.20 to 1.23 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012, rerun 2026-11-18), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.08 low there. Passive round M1 (the lead's decision 2 of 2026-11-28): the biceps has its own measured entry ([operating.biceps]); this one now sets brachialis, the humeral head of pronator teres and ECRL, which stay calibrated, and with the biceps measured its criterion no longer holds (flexion at 15 degrees 2.03 standard deviations low, reports/passive-m1.md). It was not re-fitted."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4825,7 +4831,7 @@
       "name": "triceps_long",
       "peak_force": 583.6941074269,
       "optimal_fibre_length": 0.134,
-      "tendon_slack_length": 0.1538188494,
+      "tendon_slack_length": 0.1483908212,
       "pennation": 0.2094395102,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -4904,9 +4910,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "assumed",
+          "kind": "measured",
           "source": "murray2000",
-          "note": "The path length in the stated pose less the fibres at 0.75 of optimal length. The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head."
+          "note": "The path length in the stated pose less the fibres at 0.789 of optimal length. Measured in cadavers (passive round M1, the lead's decision 2; R29b sections 3.1 and 7, which corrected the earlier label 'assumed'): 2.13 micrometres in the long and lateral heads of 5 frozen-thawed arms fixed in extension (murray2000 Fig. 2B, laser diffraction, 12 readings per fascicle) and 2.135 micrometres in the long head of one embalmed man of 57 years (kleinbreteler1996 Table C2, through the CC0 deposit veeger2024-4tu), pooled by number 2.131 / 2.7 = 0.789 (our arithmetic). Judged: the elbow angle of 'extended' is taken as 10 degrees (murray2000's choice; Klein Breteler's is unstated); the medial head takes the long and lateral heads' value; cadaver sarcomere lengths stand for living ones (living flexors read 9 to 30 per cent longer than cadaver ones, R29b section 3.3; no living triceps sarcomere length is published, data request). Before: 2.1 / 2.8 = 0.75, murray2000's figure rounded and divided by its 2.8 micrometres rather than the model's 2.7."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4920,7 +4926,7 @@
       "name": "triceps_lateral",
       "peak_force": 847.1880736983,
       "optimal_fibre_length": 0.09,
-      "tendon_slack_length": 0.09536461,
+      "tendon_slack_length": 0.0917796985,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -4985,9 +4991,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "assumed",
+          "kind": "measured",
           "source": "murray2000",
-          "note": "The path length in the stated pose less the fibres at 0.75 of optimal length. The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head."
+          "note": "The path length in the stated pose less the fibres at 0.789 of optimal length. Measured in cadavers (passive round M1, the lead's decision 2; R29b sections 3.1 and 7, which corrected the earlier label 'assumed'): 2.13 micrometres in the long and lateral heads of 5 frozen-thawed arms fixed in extension (murray2000 Fig. 2B, laser diffraction, 12 readings per fascicle) and 2.135 micrometres in the long head of one embalmed man of 57 years (kleinbreteler1996 Table C2, through the CC0 deposit veeger2024-4tu), pooled by number 2.131 / 2.7 = 0.789 (our arithmetic). Judged: the elbow angle of 'extended' is taken as 10 degrees (murray2000's choice; Klein Breteler's is unstated); the medial head takes the long and lateral heads' value; cadaver sarcomere lengths stand for living ones (living flexors read 9 to 30 per cent longer than cadaver ones, R29b section 3.3; no living triceps sarcomere length is published, data request). Before: 2.1 / 2.8 = 0.75, murray2000's figure rounded and divided by its 2.8 micrometres rather than the model's 2.7."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -5001,7 +5007,7 @@
       "name": "triceps_medial",
       "peak_force": 442.988409209,
       "optimal_fibre_length": 0.085,
-      "tendon_slack_length": 0.0236728001,
+      "tendon_slack_length": 0.0202870504,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -5066,9 +5072,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "assumed",
+          "kind": "measured",
           "source": "murray2000",
-          "note": "The path length in the stated pose less the fibres at 0.75 of optimal length. The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head."
+          "note": "The path length in the stated pose less the fibres at 0.789 of optimal length. Measured in cadavers (passive round M1, the lead's decision 2; R29b sections 3.1 and 7, which corrected the earlier label 'assumed'): 2.13 micrometres in the long and lateral heads of 5 frozen-thawed arms fixed in extension (murray2000 Fig. 2B, laser diffraction, 12 readings per fascicle) and 2.135 micrometres in the long head of one embalmed man of 57 years (kleinbreteler1996 Table C2, through the CC0 deposit veeger2024-4tu), pooled by number 2.131 / 2.7 = 0.789 (our arithmetic). Judged: the elbow angle of 'extended' is taken as 10 degrees (murray2000's choice; Klein Breteler's is unstated); the medial head takes the long and lateral heads' value; cadaver sarcomere lengths stand for living ones (living flexors read 9 to 30 per cent longer than cadaver ones, R29b section 3.3; no living triceps sarcomere length is published, data request). Before: 2.1 / 2.8 = 0.75, murray2000's figure rounded and divided by its 2.8 micrometres rather than the model's 2.7."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -14430,13 +14436,13 @@
     "tendon_slack_lengths": [
       {
         "muscle": "biceps_long",
-        "tendon_slack_length": 0.2196913771,
-        "note": "The fixed-girdle value 215.3 mm changed by the change the moving girdle makes to its length in the calibration pose (+4.4 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
+        "tendon_slack_length": 0.213384212,
+        "note": "The fixed-girdle value 203.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+9.5 mm), so that the fibres keep the operating length of the calibration (`biceps`)."
       },
       {
         "muscle": "biceps_short",
-        "tendon_slack_length": 0.1720881051,
-        "note": "The fixed-girdle value 169.3 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.8 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
+        "tendon_slack_length": 0.1801928947,
+        "note": "The fixed-girdle value 172.2 mm changed by the change the moving girdle makes to its length in the calibration pose (+8.0 mm), so that the fibres keep the operating length of the calibration (`biceps`)."
       },
       {
         "muscle": "deltoid_clavicular",
@@ -14530,8 +14536,8 @@
       },
       {
         "muscle": "triceps_long",
-        "tendon_slack_length": 0.1577635162,
-        "note": "The fixed-girdle value 153.8 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.9 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
+        "tendon_slack_length": 0.152335488,
+        "note": "The fixed-girdle value 148.4 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.9 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
       }
     ],
     "wraps": [

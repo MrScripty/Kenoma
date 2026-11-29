@@ -1,6 +1,6 @@
 //! The three factors of the fibre force model, multiplied and added in front of the reader.
 
-use biomech::muscle::curves::{active_force_length, force_velocity, passive_force_length};
+use biomech::muscle::curves::{active_force_length, force_velocity};
 use biomech::muscle::unit::{MuscleError, MuscleParameters, MuscleState};
 
 use super::support::{
@@ -190,8 +190,7 @@ impl Lab for FibreForceLab {
         let (activation, speed) = (self.panel.get("activation"), self.panel.get("speed"));
         let length_factor = active_force_length(self.length).0;
         let speed_factor = force_velocity(speed).0;
-        let passive_factor =
-            passive_force_length(self.length, self.muscle.passive_strain_at_one_norm_force).0;
+        let passive_factor = self.muscle.passive_force_length.value(self.length).0;
         let active_part = activation * length_factor * speed_factor;
         let (active_force, passive_force, force) =
             self.state()
@@ -310,7 +309,7 @@ impl Lab for FibreForceLab {
             String::new()
         };
         let passive_points: Vec<[f64; 2]> = sample(SHORTEST, LONGEST, 140, |l| {
-            passive_force_length(l, self.muscle.passive_strain_at_one_norm_force).0
+            self.muscle.passive_force_length.value(l).0
         })
         .into_iter()
         .filter(|point| point[1] <= PASSIVE_PLOT_LIMIT)
