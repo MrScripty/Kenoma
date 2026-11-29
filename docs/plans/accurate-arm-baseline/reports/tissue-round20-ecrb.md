@@ -187,6 +187,83 @@ The scratch scripts and logs were in the worktree's `target/runs/`, deleted at t
 5. For P20: the three remedies of section 1.2, measured on the 12 steps with ECRB staged.
 6. The checks of section 6.
 
+## 9. Resumed (2026-11-28, evening, 45 W)
+
+The round resumed on a free machine (load 10–30 from other lanes' builds; every timing below at 45 W). Setup: `feature/accurate-arm-baseline` fast-forwarded, the wound-down branch (`worktree-agent-aa5504e69adbc1923`, 12 commits) merged (one conflict, `solver_cost.rs`: P20's `force-tolerance` and this round's `SOLVER_ITERATIONS` both kept), and the base merged again before the curls (hand H2h, the carpus CT-bias variant, research rounds R36a–R41a; no model change but `arm.json`'s thumb). Scratch files in the worktree's `target/r20/`, not committed.
+
+### 9.1 The builder after the base merge
+
+`cargo run -p arm_builder` and `-- --volume` on the merged base reproduced every committed output byte for byte (the merge's `spec.toml` and `arm.json` changes do not reach the tissue). `--check` and `--volume --check` pass.
+
+### 9.2 The long triceps over its measured footprint (the lead's decision)
+
+**The measurement.** `wegmann2022` (read in full; 82 paired formalin-embalmed elbows of 41 donors, 20 M, 21 F, 84 ± 9 y; calibrated photographs, Table 1): the posterior capsule inserts over 7.4 ± 1.5 mm from the tip, then the medial head's deep muscular insertion (5.5 ± 1.3 mm), then the superficial tendinous insertion of the long and lateral heads, 12.0 ± 1.5 mm high and 218.2 ± 41.2 mm² in area, ending at the olecranon's height, 26.7 ± 2.3 mm from the tip. So the long head's insertion begins 26.7 − 12.0 = **14.7 mm** from the tip *(our arithmetic)*; `keener2010` (abstract, 36 elbows) measures 14.8 mm from the tip to the tendon's footprint. The footprint is now `start` 14.7 mm (derived), `length` 12.0 mm (measured), from the tip as built (`tissue-spec.toml`, registered in `register/tissue.toml`).
+
+**What it binds** (measured, builder):
+
+| Surfaces | Before (from the capsule's end) | Now (the measured footprint) | Wegmann |
+|---|---|---|---|
+| atlas (`tissue.json`, the default) | 459 mm², 81 vertices, 7.7–18.3 mm | **140 mm²**, 39 vertices, 14.7–18.3 mm | 218 ± 41 mm², 14.7–26.7 mm |
+| the labelled volume (`tissue-volume.json`) | 420 mm², 7.5–24.2 mm | **221 mm²**, 74 vertices, 14.7–24.2 mm | |
+
+On the atlas the place is the measured one but the area is 1.9 SD below Wegmann's mean: **the atlas's long head ends 18–20 mm from the tip** (a probe of the surfaces, `target/r20/scripts/tri_probe.py`: no vertex of the body lies beyond 20 mm), where the measured insertion runs to 26.7 mm. On the volume's surfaces, which reach 24.2 mm, size and place both match. Extending the atlas tendon is not done here **(judgement: a geometry change for the volume path or a later round)**.
+
+**The triceps body test** (`a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone`, 5 mm cubes, half active): **passes**, body over line **0.860** at 11.9° and **0.963** at 60° (0.878 and 0.945 with the 459 mm² binding, re-measured on this base). Nothing was loosened.
+
+**A consequence to weigh (measured, `measure_how_a_body_turns_the_elbow`, long head alone, 5 mm, 60°, half active):**
+
+| | 459 mm² from the capsule's end | 140 mm² measured footprint | Line muscle |
+|---|---|---|---|
+| moment on the forearm | −5.13 N·m | **−3.86 N·m** | −5.59 N·m |
+| insertion pull, its lever | 242.7 N, −21.1 mm | 247.3 N, **−16.5 mm** | 257.0 N, −21.8 mm |
+| contact on the ulna | 0 N | 30.8 N (centre of pressure 12.4 mm along) | — |
+
+Freed between the capsule's end and the superficial insertion, the tendon lies on the olecranon over 7.7–14.7 mm, and the line of the whole body moves 4–5 mm toward the axis at every station from the belly's last third on. `murray2002` (10 arms) measures triceps's peak extension moment arm 23 ± 3 mm (18–28 mm) at 44° (31–62°): **the alone-body's 16.5 mm lies below that range; with the 459 mm² binding it lay within it.** In the curl the triceps are relaxed (activation 0.01), so the curl hardly sees it; a triceps-driven test would. In vivo the tendon there lies on the medial head's deep insertion and the deep bundle (`yamamoto2026`), which the single-body test leaves out **(judgement: the like-for-like check is the three heads together, not the long head alone)**.
+
+**T-B1** (ST1's bursa check, read from the new recording, section 9.4): see the table there.
+
+### 9.3 What made the default curl dear: the setup and 12 steps (counts)
+
+`solver_cost.rs` `measure_the_curl_setup_and_its_first_steps`, `TISSUE_PATH=near`, 8 threads, 45 W, on this branch's code with the tissue swapped (`KENOMA_VARIANT`, directories under `models/arm/variants/`, not committed): the default with the measured footprint; the tissue as committed before it (459 mm², from the tip as built); the tissue built with this round's two triceps changes undone (from the drawn tip, 250 mm², round 19's rule); that with pronator teres as before R26b (its two lines' fibre and tendon lengths and peak forces from `eca6931c^`'s `arm.json`, its origin from that `tissue.json`); and that with the filler off (`TISSUE_FILLER`, now read by the cost check too). Two runs repeat with the Levenberg–Marquardt shift perturbed by 10⁻⁵ (`lm=100.001`) to show the noise.
+
+| Tissue | First balance: iterations, trials | Turning to 20°: iterations, factorisations, trials | 12 steps: iterations, factorisations, trials |
+|---|---|---|---|
+| round 19 (`af85a62f`, 30 W, section 1.1) | 299, 505 | 852, 2,148, 2,264 | 218, 367, 376 |
+| **measured footprint (default now)** | 408, 735 | 1,337, 3,486, 3,503 | **220**, 409, 392 |
+| — the same, `lm=100.001` | 390, 667 | 1,180, 3,062, 3,118 | 193, 322, 317 |
+| **459 mm² from the built tip** (committed before) | **1,072**, 6,713 | **1,651**, 3,951, 10,348 | **395**, 748, 2,284 |
+| from the drawn tip (round 19's rule) | 239, 362 | 937, 2,186, 2,586 | 360, 730, 1,072 |
+| — the same, `lm=100.001` | 235, 396 | 1,074, 2,457, 3,250 | 264, 481, 617 |
+| — with pronator teres before R26b | 274, 462 | 793, 1,813, 2,349 | 272, 481, 741 |
+| — and the filler off | 292, 491 | 814, 1,858, 2,689 | 260, 477, 710 |
+
+- **The noise:** a 10⁻⁵ change of one constant moves the 12 steps by 12–27 % and the turning by 12–15 %, so differences smaller than about a fifth are not resolved by single runs.
+- **The 459 mm² binding is what made the default dear.** Against round 19's rule it took 4.5 times the first balance's iterations and 18 times its line-search trials, 1.6–1.8 times the turning's and 1.1–1.5 times the steps' iterations (2–4 times their trials). The stopped default of section 5.2 (first balance 483 s, 4,393 iterations to 0.66 s) ran on it.
+- **R26b's pronator teres and the filler:** within the noise (turning 793–814 against 937–1,074; steps 260–272 against 264–360).
+- **Joint rounds 16 and 17, R26a and the rest of the base:** the drawn-tip tissue with pronator teres restored costs what round 19's did (274 / 793 / 272 against 299 / 852 / 218), so together they are within the noise. Not separated further.
+- **The measured footprint** costs less than the 459 mm² binding everywhere, but its first balance (390–408) and turning (1,180–1,337) remain 1.2–1.7 times the drawn-tip tissue's: the tendon freed over the olecranon settles onto it. Its steps are the cheapest measured.
+
+### 9.4 The default 2 kg curl on the merged base
+
+`tissue_lift.rs` `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near`, `TISSUE_VERBOSE=1`, 8 threads, 45 W, load 10–20, the measured footprint, base `8b48da7b` + `2f041e18`.
+
+- **MET:** the elbow ends **0.04°** from 110°, strays at most 1.24° from the move's start on (1.33° in the lead-in); a contact point 0.61 mm into bone (`triceps_lateral` in the humerus at 0.88 s), the pairs kept apart within 0.71 mm, the deepest overlap of surfaces 0.40 mm; all within the 1 mm the curl asserts. Energy accounted to 0.0000 J.
+- **Cost (counts):** **12,340 iterations** (round 19's default 12,763; P20's new default 10,267–12,439), 13,275 assemblies, 27,023 factorisations, 26,078 line-search trials, 935 searches; 340 steps in 4,035 s (11.9 s a step, 45 W). Per step's own counts (the measure section 5.2 used): to 0.3 s **820** (round 19 953; the stopped run 1,516), to 0.66 s **2,606** (2,106; 4,393), the whole curl 6,203. **The doubling is gone**; to 0.66 s it is 1.24 times round 19's, inside P20's band of about a fifth.
+- **The controller** (wanted / model-error estimate / tissue moment / line muscles in the tissue's state): at 0.80 s +8.57 / −7.85 / +7.02 / +15.42 N·m (round 19: +10.88 / −8.12 / 6.43 / 16.95); at 1.20 s +8.02 / **−15.19** / +5.44 / 21.56 (round 19: −19.77 and 27.15; P19's base −12.46 and 19.02).
+- **At the end** (activation; body pull): biceps long 0.270, 34.8 N; short 0.233, 17.8 N; **brachialis 0.582, 186.4 N**; brachioradialis 0.401, 66.6 N; ECRL 0.186, 36.5 N (round 19: 0.312, 0.268, 0.670 and 141.9 N, 0.460, 0.220). The activations are 1.15 times P19's base's, not round 19's 1.33, and brachialis pulls more than in round 18 (171.0 N) **(judgement: question 3's "worse with the share rule" was, at least in part, the run-to-run branch P20 found, the long head of biceps against brachialis; see 9.6)**.
+- **Not recorded by this run:** the recording's relative path failed to open after the curl (the test runs in the crate's directory), so the run's numbers above stand but `elbow-curl.kenrun` is written by the re-run of section 9.7, made last so that a merged M1 is recorded once.
+
+### 9.5 ECRB's staged curl, to the end
+
+Same settings with `TISSUE_FOREARM=extensor_carpi_radialis_brevis`, the same base as 9.4 (before M1), 19:43–22:11 at 45 W, load 8–12 (the `ecrl-atlas-size` curl ran beside it from 21:47, on the owner's word).
+
+- **The first balance: 161 s** (with the 459 mm² triceps binding it had taken 1,261 + 73 iterations and 1,278 s); turning 627 s.
+- **Motion met:** ends 0.12° from 110°, strays 1.21° from the move's start (1.25° in the lead-in).
+- **Contact not met:** a contact point 0.79 mm into bone (`triceps_lateral` in the humerus at 1.18 s); **the pairs kept apart reach 1.06 mm** (the curl asserts under 1 mm; the default 0.71 mm); the deepest overlap of surfaces **1.83 mm, ECRL in ECRB at 1.00 s** (the default 0.40 mm). The run then stopped in the bone-strain budget (`NoMuscle("extensor_carpi_radialis_brevis")`: the line model the budget uses had only the nine elbow muscles; fixed in `tissue_lift.rs`, `d3688a42`, compiled but not run with a staged body), so no recording was written; the contact assertion that follows would have failed at 1.06 mm.
+- **Cost (counts), against the default (9.4):** 16,000 iterations (12,340; ×1.30), 1,214 searches (935), 17,214 assemblies (13,275), 33,042 factorisations (27,023), 31,689 trials (26,078). Per step: to 0.66 s 3,041 (2,606), to the end 9,705 (6,203); **the hold's last 0.3 s 2,263 against 688 (×3.3)**, where round 19 also found ECRB dearest. Steps' wall time 8,086 s (23.8 s a step; the default 11.9 s, a different load).
+- **ECRB itself:** at the end activation 0.097, body pull 19.3 N (its line in the same state 23.1 N). The others hardly move: brachialis 0.590 and 186.8 N (default 0.582, 186.4 N); the model-error estimate at 1.20 s −15.75 N·m (−15.19).
+- **Not made default** (the owner's rule: the curl must meet its checks): the contact between ECRB and ECRL exceeds the 1 mm limit. ECRB's measured elbow test (section 2.3) still passes. **(judgement)** The pair presses where the share rule grew ECRL by 30 % (section 3.2); whether the two bodies' shapes as built leave room for that is the first thing to measure (`measure_where_the_recorded_bodies_overlap` on a recorded ECRB curl, now that it can be recorded).
+
 ## Sources
 
 Registry ids used: `ettema1998`, `bernholt2020` (its note gains Table 2's ECRB and EDC points), `cohen2008`, `bunata2007`, `an1981`, `amis1979`, `lieber1997acta`, `ramsay2009`, `holzbaur2005`, `holzbaur2007vol`, `wegmann2022`, `blaker2026`, `murray2002`. New sources: none (the helper's search found no new primary measurement; the MoBL-ARMS model file it read, the ESM of doi:10.1186/s12938-016-0291-x, was used for one model number quoted above and is not registered).
