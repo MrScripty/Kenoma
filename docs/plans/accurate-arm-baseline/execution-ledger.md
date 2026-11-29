@@ -3217,3 +3217,21 @@ Research only, low-resource mode (no cargo, builds, tests or simulations). Branc
 - **Gaps:** notes added to ranks 15, 16, 18 and 21.
 - **Data requests:** listed, not sent. Sections 1.R38a (5 rows), 2 (3), 4 (3) and 5 (2).
 - **Checks:** `sources.py check` and `mdbook build book` were run. The full book build (`book/build.sh`), labcheck and workspace tests were not run.
+
+## 2026-11-28 — Hand round H2h (resumed): the thumb CMC's levers about its own axes, its restraint, like-for-like thumb tests
+
+Branch `worktree-agent-a428565fe3e03cd97`: the working branch fast-forwarded, the first part's `6a76f5a7` and `a2929a70` merged, R41a merged, the base merged again at the end (`67d9f764`). Report: `reports/hand-h2h.md`. The lead's decisions 1-5 and the coordinator's after R41a (levers first, never tuned; T-M1 like for like; R41a's sizes; T-P3-T-P5; keep the restraint). CPU 45 W.
+
+- **Baseline confirmed** before any change: 0.27 / 0.47 / 0.00 kg, 0.6 / 16.8 / 4.2 / 1.4 N. `lp::optimum` (general simplex; `largest_with` laid on it with the same pivots).
+- **Levers (derived):** `smutz1998`'s CMC levers re-expressed about the model's `crisco2015` axes through each tendon's moment about the CMC's centre, offsets included (`tools/research/h2h/h2h_cmc_levers.py`, fixed point, `--check` 0 differences). T-M1 projects the built levers onto Smutz's axes and passes. Result: no-restraint pinches 0.00 / 0.00 / 0.00 kg, IP forces all 0 N; the muscles give +1.0 N·m of CMC flexion against the tip pinch's 4.7. The donor's lines about the model's axes give APB −15.8 mm of abduction: the axes' placement is the next question.
+- **Sizes (R41a, derived):** APB 1.03, FPB 0.99, OP 1.63, ADM 1.40, FDM 0.78 cm²; AdP 4.00 with its note corrected.
+- **CMC restraint:** off / posed / free (two-phase LP, deflection, pads re-met). Posed is infeasible in every pinch; free swings the CMC 39-60° (3-5 of `cooney1981`'s SD) and loses the contact. `valerio2024` (in vivo, new test): the model turns 0.37-0.62 rad against 0.10-0.24 (fails). `kalshoven2024`'s entry corrected (vol 168, title, protocol).
+- **New tests, all failing (measured misses):** T-P3 (`valerocuevas2003` Table 3, 9 of 10 cells), T-P4 (`li2004block` envelope 5,403 against 20,628 (7,747) N²), T-P5 (blocked 2,265 against 10,700 (4,474)), the valerio check.
+- **Capacity by coordinate:** the thumb MCP's sideways balance is short about 3× with either set of levers.
+- **Tip pinch posture:** `nataraj2015` for the index and the thumb's MCP and IP; the CMC still from `cooney1981` (Nataraj's frame not in the model; `nataraj2013a` not read). BHaM not used.
+- **Extensor network:** a load-dependent law from `valerocuevas2007` (`h2h_network_law.py`), staged: no measurement it was not built from exists; `lee2008-extensor` printed only.
+- **Curl:** still stops at t = 0; 8 at the ceiling (FDM freed); little MCP shortfall 0.079 → 0.042 N·m.
+- **Default:** H1. No H1 number moves. No test loosened.
+- **Registered:** `reference/sources/hand-h2h.toml` (8 entries).
+- **Checks:** report section 10.
+

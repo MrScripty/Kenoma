@@ -2286,3 +2286,12 @@ New chapter `arm/bone-shapes.md` (between `arm/shape-variation.md` and `arm/bone
 **"What stage 3 will do"**: `ownmesh-stage2.md` section 6 (span 27.85 against 27.46 ± 1.52). The two owner questions are named in the chapter only as pending choices.
 
 **Also changed:** `arm/limits.md` ("Checking against imaging": four comparisons, a line on the staged mean bones, 4.4–4.7 %); `arm/shape-variation.md`'s Next line; 28 terms in `glossary/arm.md`, with "Mean shape" and "Shape mode" widened to bones; "Hounsfield unit" in `glossary/joints.md`.
+
+## From hand round H2h (`reports/hand-h2h.md`)
+
+No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged hand) was updated this round: new sections "A lever belongs to its axis" and "The joint's own restraint", the check table (pinches 0.00 kg, T-P3, T-P4, T-P5, the in-vivo laxity), the thenar sizes, "What is next" and the summary. For the book pass:
+
+- `arm/fingers.md` (staged hand): a paragraph "A sharing law, built and set aside" added after "Two measurements that conflict" (`valerocuevas2007`'s law, staged; Lee's sharing is inverse statics).
+- **Glossary** (check `glossary/` first): **moment arm about an axis** (a lever belongs to the axis it was measured about); **laxity test** (a small load on a relaxed joint, the turn it causes).
+- **A possible worked example:** re-expressing a lever, u · (m + (c − p) × F), with the adductor's numbers (report section 1.1).
+
