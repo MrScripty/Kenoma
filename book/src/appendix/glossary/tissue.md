@@ -12,6 +12,8 @@
 
 **Bulk modulus** — the pressure needed for each unit of the fraction of volume lost, written $\kappa$, in pascals; a large value means a material that is hard to squeeze.
 
+**Clamp (of a bound origin)** — an origin bound to bone over a wide patch, which can carry a twisting load as well as a pull, so that the line of the muscle's force need not pass through the origin, as a tendon's must.
+
 **Connected piece** — a part of the tissue inside a brick any bit of which can be reached from any other without leaving the tissue or the brick.
 
 **Contact reach** — the distance, 2 mm in the arm, within which a muscle's surface counts as lying on a bone; the part of the surface within it is where an attachment is looked for.

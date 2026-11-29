@@ -2424,3 +2424,64 @@ Measured on the model at the round's hand-back, unless marked otherwise. B2's "p
 - `arm_part` joint levers "45.6 mm, 14.76 N·m" (the biceps' force at its new slack length);
 - `arm` weight-curl fibre work 8.61 → 10.88 J;
 - `interfaces_remesh` triangles 2320 → 2346: `tissue.json`'s biceps origin areas follow the line muscle's fibre length, 140.4 → 154.2 mm.
+
+## W6 (book pass for passive round M1, neurovascular round 3 and tissue round 20; `reports/book-w6.md`)
+
+Written into the book on 2026-11-29. Every number below is quoted in a chapter and comes from a merged report or a merged test's pinned output; none was re-measured. "M1" is `reports/passive-m1.md`, "NV3" `reports/neurovascular-volume-3.md`, "T20" `reports/tissue-round20-ecrb.md`. *Derived* marks this lane's arithmetic on reported numbers.
+
+**`joints/passive-elbow.md`** (rewritten from "The relaxed muscles' passive pull" on)
+- Persad's curve in the model's form: shape 9.86, strain 0.50 (R29a's fit 0.499); f(1.0) 5 × 10⁻⁵, f(1.2) 0.0027, f(1.34) 0.084, f(1.5) 1, f(1.6) ≈ 7; published curve f(1.0) 0.018, f(1.5) 0.62 (M1 section 2).
+- Operating lengths: triceps 0.789 at 10°, 2.131 µm over 6 arms; biceps 1.307 at 25°, shoulder abducted 85°, 3.53 µm over 8 (derived: (7 × 3.59 + 3.10)/8); brachioradialis 1.42, 3.83 µm over 19 limbs (M1 section 3).
+- Pooled target 1.06 ± 0.34 (32 adults); window 0.37–1.75 against 0.16–1.76 (M1 section 4).
+- Capsule 1.12 mm adopted; the joint alone beyond straight 0.00 / 0.12 / 0.76 N·m (M1 section 4, `real_elbow_round18`); rigs' misfit 44.21 against 44.31 (M1 section 5.4).
+- The table: 0.73 / 1.03 / 2.24 N·m (−1.44 / −1.24 / −1.03 SD); rest 57.3° (−1.57); stiffness 0.515 (−1.60); before: 2.49 / 3.77 / 6.07, 72.8°, 2.66 (+4.7 against the pooled target) (M1 section 5.1, summary table).
+- Worked example: r = (1.03 − 7.08)/4.86 = −1.24; (0.515 − 1.06)/0.34 = −1.60; against Wiegner alone (0.515 − 0.96)/0.40 = −1.11 (derived); 1.03 is "a seventh" of 7.08 (derived).
+- Printed: Howell's window 0.395 against 1.20 ± 0.17 (−4.7 SD); `wu2018catch` 0.97 ± 0.46; `vandervelden2022` median 0.63 (M1 section 5.1).
+- Survey: 57.3° / 0.52; 57.5° / 0.49; 61.7° / 0.69; 97.5° / 0.20; weightless posture (shoulder flexed 36°, abducted 49°) 72.9° / 0.36; `kim2019nbp` 58°, `mount2003nbp` about 69° (M1 section 5.2).
+- Who pulls: +0.47 N·m at 0°, brachioradialis 25.4 N (+0.35), brachialis 5.3 N, biceps long 2.4 N; at 30° 9.3 N, +0.25 of +0.26; triceps under 1 N; old curve brachialis 79 N (M1 section 5.2).
+- Beyond straight: 22.4° at 6 N·m, 64° at 8 N·m, 83° at 20 N·m; 26° at 12 N·m hanging or to the side (M1 section 5.2).
+- Extrapolation: 31 of 48 beyond 1.34, 11 beyond 1.5, 4 beyond 1.6: ECRB 1.61, FCR 1.62, palmaris longus 1.63, triceps long 1.70 (shoulder abducted 150°, elbow 145°) (M1 section 7).
+- R29b's hinge estimate 55.1° and 0.44 (M1 section 5.1).
+- Fragility table: SE 0.050; 0° 53.1° (−1.99) / 0.662 (−1.17); 20° 61.3° (−1.17) / 0.409 (−1.91); 0.739: 64.5° (−0.85) / 0.342 (−2.11) fails; 0.839: 49.6° (−2.34) / 0.821 (−0.70) fails (M1 section 5.3).
+- Elsewhere: Frey-Law 15° −1.84 → −2.03 SD; curl fibre work 8.60 → 10.84 J, joint 472 → 407 N; deactivation 0.068 → 0.063 s (M1 summary).
+
+**`joints/real-elbow.md`** (the passive paragraph; the curl and energy tables): the numbers M1 already listed above for "Stage 4" (0.022° / 0.019°, 10.835 / 10.901 J, 896 / 2,215 steps, 1.13 mm, 2.3°, 22.8 %, 407 N at 37°, 383 / 37 N, 170 N, 20.7 and 8.7 times, 0.705 / 0.004 J, 10.191 J, 2.4 / 16.2 mJ), as pinned in `real_elbow.rs` (`GRASPED`). The lab holding at 110°: 170 N (T20 section 9.7, the `joints` failure reads 169.8 N). "Under 1 % more work" and "about twenty-one times" derived. The lab's 25° and 60° holding forces and the welded-weight peak (443 N) are **removed, not re-read**.
+
+**`muscle/whole-arm-1d.md`**
+- Measured slack-length entries: brachioradialis 3.78 ± 0.27 µm × 11 + 3.90 × 8 = 3.83 µm, 1.42; biceps 1.307; triceps 0.789; "fifteen paths" (derived count: 10 before + 2 biceps + 3 triceps).
+- Frey-Law table, driven as the men (M1 section 6.1): flexion 29.0 / 45.7 / 64.8 / 68.8 / 55.7 N·m (−2.03 / −1.16 / +0.14 / +0.67 / −0.05 SD); extension 38.7 / 41.9 / 44.4 / 45.5 / 43.7 (−0.13 / −0.59 / −0.62 / −0.45 / −0.16). The fully-active column is **removed** (not re-printed). 0.42 = 29.0 / 68.8 (derived).
+- Holzbaur's five men: 0.93 and 0.74 (M1 section 6.2).
+- The held kilogram, rigid tendons: 0.10°, 11.40 J, 0.87 J, 10.53 J, 0.41°; deltoid front 0.51, infraspinatus superior 0.46, deltoid middle 0.39 (`atlas_shoulder.rs`, M1 re-pins). Stretching tendons: 0.44°, 0.06°, 11.87, 0.87, 11.01 J, tendons 0.40 J; 0.47 J more work (derived).
+- The slack-reckoned wrist: ends 3.8° off towards the little finger, strays 14.6° (was 11.6° towards the thumb) (`atlas_shoulder.rs`).
+- Medial triceps tendon 20.3 mm (M1 section 3).
+- The weight-curl lab note: fibre work 10.88 J (M1's book-pass items, `arm` weight-curl test).
+
+**`muscle/tendon.md`, `muscle/force-length.md`, `muscle/activation.md`**
+- Slack lengths 148 / 92 / 204 / 20 / 75 mm (M1 section 3, rounded); 153.8 → 148.4, 95.4 → 91.8, 23.7 → 20.3, 215.3 → 203.9, 169.3 → 172.2, 78.6 → 75.1 mm.
+- The twitch: 69.6 ms with 0.068 s (+0.33 SD, 66.1 ± 10.6); re-fitted 0.063 s, 66.0 ms; 0.060 s gives 64.1 ms (M1 section 6.3).
+
+**`arm/grasp.md`**: grip 406 N, +0.03 SD (M1 section 6.3, 405.8 N; `arm_catchup` reads 406 N at −80°); tenodesis: extensor indicis no balance below 5 F0 at 60° of wrist flexion (M1 section 7).
+
+**`arm/anatomy.md`**: the medial head's tendon 20.3 mm; the note on 215.3 → 203.9, 153.8 → 148.4, 78.6 → 75.1 mm (M1 section 3).
+
+**`accuracy/disagreements.md`**: 1,468 passed, 32 failed on `4f2c6b0f` (T20 section 9.7), 123 ignored (NV3 section 5); 19 against measurement, 12 chapter-number tests, 1 desktop check (this lane's count from T20's list); T-P3 9 of 10 cells, 0.8–3.2 SD low; T-P4 5,403 N² against 20,628 (7,747), −1.97; T-P5 2,265 N², −1.89; `valerio2024` 0.37–0.62 against 0.10–0.24 rad, +2.5 to +10 SD; cadaver laws 2–6 times more compliant (hand-h2h.md summary and section 5); joint round 20: 3 of 17, 0.02 mm against 1.10–1.42, 14 of 17 on the variant, +0.95 → +1.27 SD (joint-round20.md summary); Mihata 6.39 % (Table 3), 0.12 % against 2.8 ± 1.9 (Table 4), 0.01 % against −0.1 ± 0.5 (Table 5), 7.03 % intact, segments 6.4 → 14.1 % (NV3 sections 1.2–1.4); T-B1 4.47 / 5.29 mm, long head on bone from 0.85 s (85°), tendon 3–9 mm above the tip's first 5 mm (T20 section 9.6); triceps 0.860 / 0.963, 3.56 mm (T20 sections 4, 9.2); lateral triceps 177.5 N against 8.8 N (T20 section 9.6); model error −23.1 N·m (T20 section 9.6).
+
+**`arm/limits.md`**: ECRB 1.06 mm (T20 section 9.5); T-B1 4.47–5.29 mm; veins measured to 60° (NV3 section 3); the relaxed-elbow item as above; the curl 0.10°, 2.14°, −23.1 against −16.2 N·m (T20 section 9.6); calibrated: 63 ms, the three-path operating length and −2.03 SD.
+
+**`arm/scaling.md`**: a note only (0.87 → 0.93, 0.72 → 0.74); the table and lab readings are **not re-read**.
+
+**`accuracy/evidence.md`**: capsule adopted; Mihata 6.39 %; z examples −1.60 and −1.11 (derived).
+
+**`appendix/build.md`**: CI since 2026-11-29 (commit `a38ce86bc`: the simulator's tests over 25 minutes on a hosted runner; `.github/workflows/book.yml` steps).
+
+**From the helper (tissue and nerve chapters)**
+- T20 section 9.6 (the recorded default): 0.10°, 2.14°, 0.92 / 0.80 / 0.75 mm, 18,346 iterations, 4,881 s at 45 W, −23.1 N·m at 1.70 s (pre-M1 −16.2 N·m, stray 1.24°), end activations 0.416 / 0.254 / 0.672 / 0.471 / 0.203, brachialis 191.1 N, lateral triceps 177.5 N against 8.8 N. Section 9.4: 12,340 iterations (round 19 12,763).
+- T20 section 9.2: 14.7–26.7 mm, 12.0 ± 1.5, 26.7 ± 2.3, 7.4 ± 1.5 mm; Keener 14.8 mm; 140 / 221 / 218 ± 41 mm²; the atlas long head ends 18–20 mm from the tip; 0.860 / 0.963; lever 16.5 / 21.8 / 21.1 mm; Murray 23 ± 3 (18–28) mm. Section 4: 217 and 751 mm²; 3.56 mm.
+- T20 section 9.3: ×4.5 iterations, ×18 trials, 4,393 against 2,106 to 0.66 s; noise 12–27 %. Section 9.5: 0.12°, 1.21°, 1.06 / 1.83 mm at 1.00 s, 16,000 against 12,340 (×1.30), ×3.3 in the last 0.3 s. Sections 2.2–2.3: −0.96 N·m, 10.7 mm, 31 mm, 10–12 mm; tendon of origin 12.6–12.9 mm on a 1 mm stub; +4.2 / +4.9 / +4.7 mm; means 5.7 / 9.9 / 13.0 mm; 0.80 / 0.82 of the line. Section 3.2: ECRL 30 % larger.
+- `muscle/load-sharing.md`: BA/BL 1.62 and BR/BL 1.13 (derived from 0.672 / 0.416 and 0.471 / 0.416).
+- NV3 section 2.4: biceps long −470 mmHg mean (−1,714 / +725). Section 3: 6 + 11 stations held at 60°, up to 29 mmHg, room to −14.4 ×, 0.887 N after 400 iterations at 110°, two-way −2.7 / +4.9 %, up to 1.1 mmHg.
+
+**Chapter-number tests that pin a changed quote** (for the lead; not run here):
+- `biomech_labs/tests/arm_part.rs`, `the_tendons_and_forces_the_anatomy_chapter_singles_out`: pins 0.0237 m in the test; the chapter now says 20.3 mm (the model's 0.0202871).
+- `biomech_labs/tests/arm_catchup.rs`, `grip_strength_against_measurement_and_the_flexed_wrist`: pins 412.0; the chapter now says 406 N.
+- Not changed, still stale and pinned (values not in any report): `arm_part` joint levers (45.57 mm, 323.8 N, 14.76 N·m and the table's other rows, 83.40 / −40.00 N·m); `arm.rs` weight curl (8.61 J; the lab's other readings); `interfaces_remesh.rs` 2,320 triangles (M1 read 2,346, T20's run 2,360); `joints.rs` real-elbow holding forces (261.3 / 322.7 / 317.1 N and 246.7 / 363.9 N; T20 read 169.8 N at 110°); `arm/scaling.md`'s table (`fit_to_person…`); the elbow-strength lab's steps (82.59 N·m etc.); whole-arm-1d's worked example (215.32 mm, 323.84 N).
