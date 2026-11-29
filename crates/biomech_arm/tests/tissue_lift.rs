@@ -270,7 +270,10 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
 /// The line model the tissue elbow is compared with: the nine muscles that
 /// have bodies, on the same skeleton with the same weight.
 fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
-    let tissue = common::variant::atlas_tissue()?;
+    // With the staged forearm bodies of `TISSUE_FOREARM` (tissue round 20:
+    // the bone-strain budget applies each recorded body's pull along its
+    // line muscle, so a staged body needs its line here too).
+    let tissue = common::solver::staged_forearm(common::variant::atlas_tissue()?)?;
     let definition: ArmDefinition = common::variant::arm_definition()?;
     let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
     let definition = held_line_definition(
