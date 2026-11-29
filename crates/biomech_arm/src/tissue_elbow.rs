@@ -1033,11 +1033,16 @@ impl TissueElbow {
     /// the plan's first angle): at every step the line model's controller
     /// is asked for excitations, the activations follow them, and skeleton
     /// and tissue are advanced together. `each` is given the sample after
-    /// every step, and the elbow itself, to record what it wants.
+    /// every step, and the elbow itself, to record what it wants or to set
+    /// what the next step's tissue solve reads (tissue round 21, for
+    /// neurovascular round 3's two-way vein load: the vein channels of
+    /// `biomech::tissue::coupled::WallChannel`, whose venous pressures move
+    /// with the curl, set with `bodies.tissue.set_channels` between steps).
+    /// A callback that only reads leaves the run as it was.
     pub fn follow(
         &mut self,
         plan: &CurlPlan,
-        mut each: impl FnMut(&ElbowSample, &Self) -> Result<(), ElbowError>,
+        mut each: impl FnMut(&ElbowSample, &mut Self) -> Result<(), ElbowError>,
     ) -> Result<Vec<ElbowSample>, ElbowError> {
         let base = self.settings.time_step;
         let steps = (plan.length() / base).round() as usize;
