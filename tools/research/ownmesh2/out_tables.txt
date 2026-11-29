@@ -165,29 +165,29 @@ Own-mesh stage 2: shape models of the humerus, ulna and radius, MULTIS in vitro 
 ## Measurement check: stage 1's rules on surfaces sampled 0.5 mm apart
 voxels: stage 1's readings (n 9); fits: the fitted templates (n 9); surfaces: stage 1's meshes, measured as the fits (the donors with a surfaces case); STOP 250: stage 1's partial-volume band (largest change over 004, 008, 012); mean shape - fits in SD of the fits
 quantity | voxels mean +/- SD | fits mean +/- SD | fits - voxels, largest |.| (donor) | fit - surface by donor | surface - voxels by donor | STOP 250 | mean shape | mean shape - fits (SD) | atlas
-Humerus maximum length H1 (largest chord, proximal to distal tenth) | 324.0 +/- 33.6 | 281.4 +/-  (n 1) | 0.05 (004) | 004 -0.05 | 004 -0.00 | 0.29 | 323.9 |  | 309.8
-Humerus extent along its principal axis | 323.5 +/- 33.5 | 280.9 +/-  (n 1) | 0.06 (004) | 004 -0.05 | 004 -0.00 | 0.23 | 323.5 |  | 309.4
-Humeral head sphere radius (GH fit) | 24.80 +/- 2.37 | 22.69 +/-  (n 1) | 0.05 (004) | 004 -0.44 | 004 +0.39 | 0.31 | 25.07 |  | 23.27
-Transepicondylar width (R22a rule) | 65.7 +/- 6.9 | 63.4 +/-  (n 1) | 0.62 (004) | 004 +0.01 | 004 -0.64 | 0.28 | 64.9 |  | 63.2
-Trochlear groove least radius (R24a rule) | 9.88 +/- 1.03 | 9.53 +/-  (n 1) | 0.26 (004) | 004 -0.02 | 004 +0.28 | 0.19 | 10.12 |  | 8.27
-Capitellum sphere radius (R24b rule) | 11.50 +/- 1.30 | 11.57 +/-  (n 1) | 0.18 (004) | 004 +0.07 | 004 +0.11 | 0.51 | 12.13 |  | 10.09
-Ulna M1 (extent along its principal axis) | 266.3 +/- 25.7 | 237.0 +/-  (n 1) | 0.11 (004) | 004 +0.15 | 004 -0.04 | 0.16 | 266.2 |  | 255.1
-Ulna maximum chord | 266.5 +/- 25.7 | 237.1 +/-  (n 1) | 0.14 (004) | 004 +0.17 | 004 -0.03 | 0.17 | 266.3 |  | 255.3
-Radius M1 (extent along its principal axis) | 248.9 +/- 25.4 | 219.1 +/-  (n 1) | 0.43 (004) | 004 -0.11 | 004 -0.32 | 0.50 | 248.6 |  | 237.5
-Radius maximum chord | 249.5 +/- 25.5 | 219.8 +/-  (n 1) | 0.45 (004) | 004 -0.01 | 004 -0.44 | 0.41 | 249.3 |  | 238.4
-Ulna M1 - radius M1 | 17.40 +/- 2.48 | 17.84 +/-  (n 1) | 0.54 (004) | 004 +0.26 | 004 +0.28 | 0.34 | 17.64 |  | 17.60
-Ulnar styloid beyond the dome, ulna's axis (jr13 rule) | 2.54 +/- 1.79 | 0.31 +/-  (n 1) | 0.05 (004) | 004 -0.19 | 004 +0.24 | 3.17 | 0.66 |  | 0.44
-Ulnar styloid beyond the dome, ulna's axis (neck rule) | 1.90 +/- 1.60 | 0.31 +/-  (n 1) | 0.05 (004) | 004 -0.16 | 004 +0.22 | 1.35 | 0.00 |  | 0.59
-Ulnar styloid beyond the dome, radius's distal-shaft axis (jr13 rule) (posture) | 2.74 +/- 1.81 | 0.57 +/-  (n 1) | 0.08 (004) | 004 +0.01 | 004 +0.08 | 4.57 | 0.57 |  | 2.08
-Ulnar variance (jr13 rule) (posture) | -0.92 +/- 2.90 | 2.79 +/-  (n 1) | 1.04 (004) | 004 -0.18 | 004 -0.86 | 1.25 | -0.84 |  | 2.76
-Radial styloid beyond the distal rim (jr13 rule) (posture) | 7.92 +/- 1.79 | 8.31 +/-  (n 1) | 2.78 (004) | 004 +0.57 | 004 +2.21 | 2.62 | 6.16 |  | 7.71
-Olecranon tip beyond the radial head's top, ulna's axis (posture) | 29.75 +/- 1.72 | 29.89 +/-  (n 1) | 0.45 (004) | 004 +0.31 | 004 +0.14 | 0.27 | 30.09 |  | 22.86
-Coronoid tip beyond the radial head's top, ulna's axis (+ distal) (posture) | -2.35 +/- 0.92 | -2.42 +/-  (n 1) | 0.36 (004) | 004 -0.03 | 004 -0.33 | 0.28 | -2.25 |  | 1.07
-Coronoid tip beyond the radial head's rim plane (Doornberg rule) (posture) | -2.30 +/- 1.19 | -1.92 +/-  (n 1) | 0.00 (004) | 004 -0.14 | 004 +0.14 | 0.40 | -1.89 |  | -0.08
-Olecranon tip to coronoid tip, ulna's axis | 27.40 +/- 1.51 | 27.47 +/-  (n 1) | 0.09 (004) | 004 +0.28 | 004 -0.19 | 0.11 | 27.85 |  | 23.93
-Trochlear notch arc (deg) | 190.2 +/- 7.8 | 179.5 +/-  (n 1) | 5.89 (004) | 004 +0.53 | 004 -6.42 | 1.10 | 180.0 |  | 187.7
-Flexion axis to forearm axis (deg) (posture) | 86.8 +/- 2.7 | 85.1 +/-  (n 1) | 0.13 (004) | 004 +0.52 | 004 -0.40 | 0.77 | 89.0 |  | 80.0
-Forearm rotation proxy (deg) (posture) | 63 +/- 33 | 23 +/-  (n 1) | 0.96 (004) | 004 +0.40 | 004 -1.36 | 0.87 | 59 |  | 18
+Humerus maximum length H1 (largest chord, proximal to distal tenth) | 324.0 +/- 33.6 | 324.1 +/- 33.6 (n 9) | 0.44 (010) | 004 -0.05, 008 -0.18, 012 -0.00 | 004 -0.00, 008 +0.28, 012 +0.12 | 0.29 | 323.9 | -0.00 | 309.8
+Humerus extent along its principal axis | 323.5 +/- 33.5 | 323.6 +/- 33.5 (n 9) | 0.46 (010) | 004 -0.05, 008 -0.23, 012 -0.06 | 004 -0.00, 008 +0.33, 012 +0.19 | 0.23 | 323.5 | -0.00 | 309.4
+Humeral head sphere radius (GH fit) | 24.80 +/- 2.37 | 24.83 +/- 2.39 (n 9) | 0.54 (008) | 004 -0.44, 008 -0.92, 012 -0.53 | 004 +0.39, 008 +0.38, 012 +0.18 | 0.31 | 25.07 | +0.10 | 23.27
+Transepicondylar width (R22a rule) | 65.7 +/- 6.9 | 65.2 +/- 7.0 (n 9) | 0.67 (006) | 004 +0.01, 008 -0.01, 012 -0.08 | 004 -0.64, 008 -0.62, 012 -0.51 | 0.28 | 64.9 | -0.03 | 63.2
+Trochlear groove least radius (R24a rule) | 9.88 +/- 1.03 | 10.11 +/- 1.03 (n 9) | 0.49 (012) | 004 -0.02, 008 -0.07, 012 -0.05 | 004 +0.28, 008 +0.12, 012 +0.54 | 0.19 | 10.12 | +0.01 | 8.27
+Capitellum sphere radius (R24b rule) | 11.50 +/- 1.30 | 11.57 +/- 1.41 (n 9) | 0.24 (010) | 004 +0.07, 008 -0.02, 012 -0.07 | 004 +0.11, 008 -0.09, 012 +0.25 | 0.51 | 12.13 | +0.40 | 10.09
+Ulna M1 (extent along its principal axis) | 266.3 +/- 25.7 | 266.4 +/- 25.7 (n 9) | 0.37 (005) | 004 +0.15, 008 +0.07, 012 -0.00 | 004 -0.04, 008 +0.09, 012 +0.20 | 0.16 | 266.2 | -0.01 | 255.1
+Ulna maximum chord | 266.5 +/- 25.7 | 266.6 +/- 25.7 (n 9) | 0.26 (005) | 004 +0.17, 008 +0.07, 012 -0.05 | 004 -0.03, 008 +0.06, 012 +0.20 | 0.17 | 266.3 | -0.01 | 255.3
+Radius M1 (extent along its principal axis) | 248.9 +/- 25.4 | 248.8 +/- 25.5 (n 9) | 0.43 (004) | 004 -0.11, 008 -0.08, 012 -0.06 | 004 -0.32, 008 -0.18, 012 +0.12 | 0.50 | 248.6 | -0.01 | 237.5
+Radius maximum chord | 249.5 +/- 25.5 | 249.4 +/- 25.6 (n 9) | 0.45 (004) | 004 -0.01, 008 -0.17, 012 -0.04 | 004 -0.44, 008 -0.03, 012 +0.08 | 0.41 | 249.3 | -0.00 | 238.4
+Ulna M1 - radius M1 | 17.40 +/- 2.48 | 17.65 +/- 2.57 (n 9) | 0.54 (004) | 004 +0.26, 008 +0.15, 012 +0.06 | 004 +0.28, 008 +0.27, 012 +0.07 | 0.34 | 17.64 | -0.00 | 17.60
+Ulnar styloid beyond the dome, ulna's axis (jr13 rule) | 2.54 +/- 1.79 | 2.16 +/- 1.37 (n 9) | 1.39 (005) | 004 -0.19, 008 -0.18, 012 -0.08 | 004 +0.24, 008 -0.91, 012 -0.20 | 3.17 | 0.66 | -1.10 | 0.44
+Ulnar styloid beyond the dome, ulna's axis (neck rule) | 1.90 +/- 1.60 | 1.63 +/- 1.14 (n 9) | 2.06 (005) | 004 -0.16, 008 -0.23, 012 -0.03 | 004 +0.22, 008 +0.19, 012 -0.24 | 1.35 | 0.00 | -1.43 | 0.59
+Ulnar styloid beyond the dome, radius's distal-shaft axis (jr13 rule) (posture) | 2.74 +/- 1.81 | 2.46 +/- 1.42 (n 9) | 1.41 (008) | 004 +0.01, 008 -0.80, 012 -0.20 | 004 +0.08, 008 -0.61, 012 +0.17 | 4.57 | 0.57 | -1.34 | 2.08
+Ulnar variance (jr13 rule) (posture) | -0.92 +/- 2.90 | -0.73 +/- 2.45 (n 9) | 1.71 (005) | 004 -0.18, 008 -0.00, 012 -1.59 | 004 -0.86, 008 -0.53, 012 +0.77 | 1.25 | -0.84 | -0.04 | 2.76
+Radial styloid beyond the distal rim (jr13 rule) (posture) | 7.92 +/- 1.79 | 7.86 +/- 1.32 (n 9) | 2.78 (004) | 004 +0.57, 008 -0.87, 012 +1.54 | 004 +2.21, 008 +0.13, 012 -1.07 | 2.62 | 6.16 | -1.29 | 7.71
+Olecranon tip beyond the radial head's top, ulna's axis (posture) | 29.75 +/- 1.72 | 29.92 +/- 1.69 (n 9) | 0.45 (004) | 004 +0.31, 008 +0.06, 012 +0.29 | 004 +0.14, 008 +0.14, 012 -0.05 | 0.27 | 30.09 | +0.11 | 22.86
+Coronoid tip beyond the radial head's top, ulna's axis (+ distal) (posture) | -2.35 +/- 0.92 | -2.54 +/- 0.99 (n 9) | 0.42 (010) | 004 -0.03, 008 +0.06, 012 +0.04 | 004 -0.33, 008 -0.06, 012 +0.32 | 0.28 | -2.25 | +0.30 | 1.07
+Coronoid tip beyond the radial head's rim plane (Doornberg rule) (posture) | -2.30 +/- 1.19 | -2.16 +/- 1.36 (n 9) | 0.72 (012) | 004 -0.14, 008 +0.15, 012 +0.36 | 004 +0.14, 008 +0.14, 012 +0.37 | 0.40 | -1.89 | +0.19 | -0.08
+Olecranon tip to coronoid tip, ulna's axis | 27.40 +/- 1.51 | 27.38 +/- 1.76 (n 9) | 0.60 (012) | 004 +0.28, 008 +0.12, 012 +0.33 | 004 -0.19, 008 +0.08, 012 +0.26 | 0.11 | 27.85 | +0.27 | 23.93
+Trochlear notch arc (deg) | 190.2 +/- 7.8 | 186.8 +/- 8.9 (n 9) | 5.89 (004) | 004 +0.53, 008 +0.71, 012 +0.36 | 004 -6.42, 008 -2.36, 012 -2.84 | 1.10 | 180.0 | -0.76 | 187.7
+Flexion axis to forearm axis (deg) (posture) | 86.8 +/- 2.7 | 86.7 +/- 2.4 (n 9) | 1.79 (008) | 004 +0.52, 008 -0.78, 012 +0.07 | 004 -0.40, 008 -1.01, 012 +0.52 | 0.77 | 89.0 | +0.96 | 80.0
+Forearm rotation proxy (deg) (posture) | 63 +/- 33 | 62 +/- 33 (n 9) | 2.87 (010) | 004 +0.40, 008 -1.88, 012 -1.49 | 004 -1.36, 008 +2.52, 012 +0.61 | 0.87 | 59 | -0.08 | 18
 
 ## The joint fit's relations (`../jr15/joint_fit.py`) on the mean shape
   difference: target 17.2 +/- 3.17 | mean shape 17.64 (+0.14 SD) | atlas 17.60 (+0.13 SD)
@@ -196,7 +196,7 @@ Forearm rotation proxy (deg) (posture) | 63 +/- 33 | 23 +/-  (n 1) | 0.96 (004) 
   radius_m1: target 240.2 +/- 13.0 | mean shape 248.60 (+0.65 SD) | atlas 237.49 (-0.21 SD)
   ulna_m1: target 257.5 +/- 13.0 | mean shape 266.25 (+0.67 SD) | atlas 255.08 (-0.19 SD)
   head_coronoid: target 0.57 +/- 0.74 | mean shape -2.25 (-3.80 SD) | atlas 1.07 (+0.68 SD)
-  radial styloid beyond the distal rim: target 7.23 +/- 1.6 | mean shape 6.16 (-0.67 SD) | atlas 7.71 (+0.30 SD)
+  radial styloid beyond the distal rim: target 7.92 +/- 1.79 | mean shape 6.16 (-0.98 SD) | atlas 7.71 (-0.12 SD)
   olecranon tip beyond the radial head's top, ulna's axis: target 29.78 +/- 1.65 | mean shape 30.09 (+0.19 SD) | atlas 22.86 (-4.19 SD)
   coronoid tip beyond the radial head's top, ulna's axis: target -2.32 +/- 0.94 | mean shape -2.25 (+0.08 SD) | atlas 1.07 (+3.61 SD)
   coronoid tip beyond the head's rim plane (R24b's Doornberg rule): target -2.42 +/- 1.12 | mean shape -1.89 (+0.47 SD) | atlas -0.08 (+2.09 SD)
