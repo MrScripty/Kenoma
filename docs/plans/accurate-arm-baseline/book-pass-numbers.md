@@ -2485,3 +2485,60 @@ Written into the book on 2026-11-29. Every number below is quoted in a chapter a
 - `biomech_labs/tests/arm_part.rs`, `the_tendons_and_forces_the_anatomy_chapter_singles_out`: pins 0.0237 m in the test; the chapter now says 20.3 mm (the model's 0.0202871).
 - `biomech_labs/tests/arm_catchup.rs`, `grip_strength_against_measurement_and_the_flexed_wrist`: pins 412.0; the chapter now says 406 N.
 - Not changed, still stale and pinned (values not in any report): `arm_part` joint levers (45.57 mm, 323.8 N, 14.76 N·m and the table's other rows, 83.40 / −40.00 N·m); `arm.rs` weight curl (8.61 J; the lab's other readings); `interfaces_remesh.rs` 2,320 triangles (M1 read 2,346, T20's run 2,360); `joints.rs` real-elbow holding forces (261.3 / 322.7 / 317.1 N and 246.7 / 363.9 N; T20 read 169.8 N at 110°); `arm/scaling.md`'s table (`fit_to_person…`); the elbow-strength lab's steps (82.59 N·m etc.); whole-arm-1d's worked example (215.32 mm, 323.84 N).
+- All of these were re-measured and re-pinned in Q1 (below).
+
+## Q1 (the laboratories' chapter quotes re-pinned after passive round M1; `reports/quotes-q1.md`)
+
+Measured on 2026-11-29 on `feature/accurate-arm-baseline` at `aabbb6aa` (M1, NV3, T20, W6 and R43a merged), release build, 45 W. Every number is the model's own output, read from the laboratory or the test, and is pinned by the test named. *Derived* marks this lane's arithmetic on those numbers. Values in brackets are what the chapter or the test held before.
+
+**`muscle/whole-arm-1d.md`, "A worked example" and the whole-arm laboratory's steps** (`biomech_labs/tests/arm.rs`, `whole_arm_worked_example_and_steps_read_as_the_chapter_says`, new)
+- Biceps long at 90°: path 314.90 mm; tendon slack length 203.85 mm (215.32); fibre 111.05 mm (derived); 0.9573 of optimal (0.8584); $f_l$ 0.9832 (0.8958); $f_p$ 0.00002 (0.0070; the arm's passive curve at 0.957, derived); force 352.70 N (323.84), 98 % of 358.71 N (derived); moment arm 45.57 mm; torque 16.07 N·m (14.76).
+- At 30°: 1.279 of optimal (1.180), 229.4 N (320.3), 20.75 mm, 4.762 N·m (6.646); "about two thirds" and "under a third" (derived).
+- Forearm −75°: 304.2 mm, 48.00 mm (unchanged). Shoulder forward 60°: 305.7 mm, 0.878 of optimal (0.779), 11.07 mm.
+
+**`arm/anatomy.md`, "A worked example" and step 1** (`arm_part.rs`, `joint_levers_reproduces_the_worked_example`; the bar label in `joint_levers_compares_elbow_peaks_with_murray_2002` and `joint_levers_lays_its_chart_out_for_a_phone`)
+- biceps long 45.57 mm, 352.7 N, 16.07 N·m (323.8, 14.76); brachioradialis 73.59 mm, 190.5 N, 14.02 N·m (194.5, 14.31); brachialis 26.82 mm, 825.2 N, 22.13 N·m (834.5, 22.38); triceps long −21.76 mm, 571.8 N, −12.44 N·m (573.1, −12.47). The three readings of the table's prose still hold (derived ratios 0.23, 0.63, 2.74, 0.48).
+- Both sides, fully active: 83.37 and −38.30 N·m (83.40, −40.00). Bar label "45.6 mm, 16.07 N·m" (14.76).
+- The medial head of triceps' tendon 20.3 mm (`the_tendons_and_forces_the_anatomy_chapter_singles_out`; 0.0203 m, was 0.0237).
+
+**`muscle/whole-arm-1d.md`, "Try it: strength at each angle"** (`arm.rs`, `elbow_strength_steps_read_as_the_chapter_says`, new)
+- At the men's size, 90°: bending 87.52 N·m, +2.16 SD (82.59, +1.77); straightening 48.72 N·m, −0.17 SD (47.80, −0.25).
+- At the model's own size 68.18 N·m, 0.779 of it (64.58, 0.782); at 1.6 m 82.17 N·m (78.45).
+- Shares at 15°: brachialis 36 %, biceps long 24 %, short 18 % (37, 23, 17). At 110°: brachialis 33 %, brachioradialis 23 %, biceps long 7 %, the short head among the smaller muscles (35, 24; both heads among the smaller).
+
+**`muscle/whole-arm-1d.md`, "Try it: raising a weight" and "Check: the energy account"** (`arm.rs`, `weight_curl_gives_the_numbers_its_chapter_quotes`)
+- Step 2: fibre work 10.88 J (8.61); stretch −0.36 J (−2.63); energy gained 10.17 J (7.90); damping 0.71 J; height 10.54 J. The account closes to 0.00002 J in 10.88 J.
+- The passive curve at 1.2 of optimal: 0.3 % of $F_0$ against the published curve's 7 % (from `muscle/force-length.md`'s table, 0.0027 and 0.069).
+- Step 3: at 20° brachialis 0.19 (0.04; newly pinned), biceps long 0.08 (0.03); in the lift biceps long 0.27 (0.20), brachioradialis 0.13; at 110° brachialis 0.16 (0.19), brachioradialis 0.11 (0.14), biceps long 0.10 (0.09).
+- Step 4, no weight: 3.31 J (1.04); stretch −0.36 J (−2.63); damping 0.71 J (0.70); height 2.97 J.
+- Step 5, 0.5 s: 11.60 J (9.32), 1.42 J, 0.47° (0.28), biceps long 0.54 (0.50).
+- Step 6, stretching tendons: 0.02° (0.01), 10.93 J (8.86), 10.23 J (8.15).
+- Step 7, 8.5 kg: 35.47 J (33.20), 0.02°; at the ceiling in the lift: brachialis 0.375 s (0.25), biceps long 0.16 s (never, peak 0.94; the assertion that it never reaches the ceiling became a pinned quote), short head 0.13 s (printed); brachialis ends at 0.52 (0.59); in 0.5 s the run stops at 0.02 s, 6.1 N·m short (2.1).
+
+**`muscle/whole-arm-1d.md`, all seven joints** (`biomech_arm/tests/atlas_shoulder.rs`, `the_whole_arm_moves_a_held_kilogram_to_a_target_pose`, grasped hand, newly asserted): the radial wrist extensors' largest activations 0.19 (longus) and 0.12 (brevis) (0.13 to 0.15 before M1).
+
+**`arm/scaling.md`** (`arm_part.rs`, `fit_to_person_reproduces_the_worked_example`, `fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold`, `fit_to_person_steps_read_as_the_chapter_says`)
+- Worked example: own size 71.61 and 36.55 N·m (68.24, 35.55); by hand 80.31 and 40.99 N·m (asserted; 76.53, 39.87); model 80.19 and 40.99 N·m (76.38, 39.86); ratios 1.025 and 0.658 (0.977, 0.640); "2.5 % harder" (derived).
+- Holzbaur's five men driven as they drove: 0.93 and 0.74 (M1 section 6.2; as `muscle/whole-arm-1d.md` quotes them).
+- Step 2: raising sideways 0.55 to 0.90 (0.54 to 0.87); pulling down 1.10 to 1.27 (1.11 to 1.29; newly pinned).
+- Step 3: M4 81.62 N·m against M1 80.19, 1.018 (77.56, 76.38, 1.015); "1.8 %" (derived).
+- Step 4: F5 81.62 N·m, 2.69 times (2.56). Step 5: one man's dot, M4's, above the model's point (two before).
+- Step 6: M2 1.369 → 1.123 (1.303 → 1.068); means 1.162 → 1.028 (1.105 → 0.977).
+- The men's table: M1 0.57 / 1.18 / 1.03 / 0.66 / 1.02 / 0.66; M2 0.90 / 1.23 / 1.37 / 0.83 / 1.02 / 0.84; M3 0.70 / 1.11 / 1.14 / 1.02 / 0.81 / 0.62; M4 0.55 / 1.10 / 0.99 / 0.61 / 1.06 / 0.96; M5 0.66 / 1.27 / 1.28 / 0.86 / 1.56 / 0.86; mean 0.68 / 1.18 / 1.16 / 0.80 / 1.09 / 0.79. Men above 1: bending 4 (3), straightening 1, M3 (0). The model errs one way for all five men in three columns (four before): it straightens more strongly than M3 by 2 %, and bends less strongly than M4 by under 1 %. Spreads 1.4 / 1.7 / 1.9 (unchanged).
+- The women's table: F1 2.20 / 1.12; F2 1.51 / 0.94; F3 1.65 / 1.31; F4 1.73 / 1.20; F5 2.69 / 1.61.
+
+**`arm/grasp.md`** (`arm_catchup.rs`, `grip_strength_as_the_grasp_chapter_quotes_it`, new; the measured checks stay in `grip_strength_against_measurement_and_the_flexed_wrist`)
+- Strongest 406 N at −80° (412); 332 N with the wrist bent 40° toward the palm (328); 18 % weaker (derived; 20 % before), against 27 % measured: **the measured test fails** (window 20–30 %, kept).
+
+**`solving/line-and-tissue.md`** (`arm_catchup.rs`, `beside_the_bodies_reproduces_the_worked_example`)
+- At 110°: bodies 54.8 N·m (51.7), lines 12.4 N·m (12.6), 18.5 % (19.5 %; the lab's readout), holding 7.15 N·m. The lines' moment arms 17.7 (printed 17.8), 11.1 and 9.7 mm (newly pinned).
+- At 20°: lines 2.3 N·m (2.4), bodies 28.5 N·m (31.2; newly pinned), 7 %.
+
+**`joints/real-elbow.md`** (`joints.rs`, `the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured`)
+- Holding 2 kg: 169.8 N at 110°, 259.7 at 60°, 234.4 at 25° (261.3, 322.7, 317.1); over the bends 144.6 N (140°) to 272.9 N (40°) (246.7 to 363.9); 154 N at 10° (read, not pinned); seven to fourteen times the weight (twelve to twenty). The posterior bundle at 140°, holding: 8.59 % (8.49), printed 8.6 %.
+
+**`interfaces/remeshing.md`** (`interfaces_remesh.rs`, `the_laboratory_reproduces_the_chapter`)
+- Default: 2,360 triangles, 1,180 corners (2,320, 1,160); median edge 4.05 mm (4.07); longest 6.38 mm (9.04); 51.8°; 1.40 % under 20° (1.64); 2.66 mm (2.70); −3.12 % (−3.32); offset 0.138 mm (0.148). The atlas: 1,416, 48.22 mm (48.23), 53.1 % under 10° (53.0), 80.3 %, 16,860 mm². A 40 mm ball's sink between points 6.4 mm apart: 0.13 mm (derived; 0.26 mm at 9.0 mm).
+- Free attachments: 0.31 % (0.32), the humerus patch −12 % (14 %). At 8 mm: 644 triangles (650), −11.4 % (−11.1), 4.77 mm (5.39). One iteration: 5,232, 3.09 mm, 24.8 % (5,210, 25.0 %). Ten: 2,266, 1.46 % (2,242, 1.78 %). At 3 mm: 4,162, −1.9 %, 2.14 mm (4,152, 2.40 mm). Steps 2, 4 (the count) and 5 are newly pinned.
+
+**`accuracy/disagreements.md`, `arm/limits.md`**: the bent-wrist grip added as a failure against measurement (20 known on the merged model; the full count was not run again).

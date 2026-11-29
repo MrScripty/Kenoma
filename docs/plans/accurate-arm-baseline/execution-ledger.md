@@ -3458,3 +3458,12 @@ Report: `reports/r43a-passive-long-lengths.md`. Branch `worktree-agent-a5c4207c7
 - **Correction:** `passive-m1.md` section 2's f(1.34) = 0.084 should be 0.043 (0.084 is at l 1.374).
 - **Sources:** 10 new in `reference/sources/r43a.toml`. **Data requests:** sections 1.R43a (8 rows), 4 (2) and 5 (2, plus the passive-force row extended); none sent.
 - **Checks:** `r43a_passive.py` 5 of 5; `sources.py check` ok; `mdbook build book` run. Not run: `./book/build.sh`, labcheck, any cargo build or test.
+
+## 2026-11-29 — Quote lane Q1: the laboratories' chapter quotes re-pinned after passive round M1
+
+Report: `reports/quotes-q1.md`. Branch `worktree-agent-a377b1ed81afb7154`, from `aabbb6aa`. No helper. Release build in the main checkout's shared `target/`, 45 W.
+
+- **Re-pinned (the model's own outputs):** 12 failing chapter-number tests in five `biomech_labs` files (`arm`, `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`). Nine chapters rewritten to match, with their worked arithmetic; W6's six "awaiting re-measurement" notes removed. Prose that changed meaning rewritten: the weight curl's energy account (the stretched fibres now give back 0.36 J, not 2.63 J), the scaling chapter's "errs the same way" (three columns, not four), the joint-levers and whole-arm worked examples (352.7 N, 16.07 N·m).
+- **Newly pinned:** the whole-arm and elbow-strength laboratories' steps (two new tests), the remeshing chapter's steps 2, 4 and 5, beside-the-bodies at 20° and its moment arms, the scaling chapter's pulling-down band, the radial wrist extensors' activations (`atlas_shoulder`).
+- **Measured miss uncovered:** `grip_strength_against_measurement_and_the_flexed_wrist` now fails on its own: the bent wrist is 18 % weaker (406 → 332 N), outside the 20–30 % window around the measured 27 %. Its quotes had stopped the test first; they moved to `grip_strength_as_the_grasp_chapter_quotes_it`. Added to `accuracy/disagreements.md` and `arm/limits.md`.
+- **Checks:** all of `biomech_labs` (one failure, the grip above); `atlas_shoulder` (one failure, supraspinatus, known); clippy on `biomech_labs` and `biomech_arm`, all targets, clean; `sources.py check` 2,465 ok; the book built (the WebAssembly from the shared target, `mdbook build` to a scratch directory; see the report) and labcheck on it, 112 laboratories, 0 failed. Numbers: `book-pass-numbers.md`, "Q1".
