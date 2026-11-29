@@ -817,8 +817,8 @@ fn line_bed(
     let mut last = 0;
     let mut roof_at: Option<usize> = None;
     let mut inserts: Vec<(usize, Vector3<f64>)> = Vec::new();
-    for k in 1..n {
-        let Some(prefix) = prefixes[k].as_ref() else {
+    for (k, prefix) in prefixes.iter().enumerate().take(n).skip(1) {
+        let Some(prefix) = prefix.as_ref() else {
             if roof_at.replace(k).is_some() || k + 1 == n {
                 return Err(problem(
                     "a roof station needs a station of a bone after it, and one roof per span"
