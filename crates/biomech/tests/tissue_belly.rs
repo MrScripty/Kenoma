@@ -119,8 +119,7 @@ fn line_force(muscle: &BellyArchitecture, change: f64, activation: f64) -> f64 {
     let extent = reference + change / muscle.optimal_fibre_length;
     let length = (extent * extent + width * width).sqrt();
     muscle.peak_force
-        * (activation * active_force_length(length).0
-            + muscle.passive.value(length).0)
+        * (activation * active_force_length(length).0 + muscle.passive.value(length).0)
         * extent
         / length
 }

@@ -514,7 +514,11 @@ pub fn build(
             .map_err(|error| BuildError::Atlas(format!("a bone: {error}")))?;
         let pushed = tissue_overlap::push_out(&surface.mesh, &ends, &committed_meshes)?;
         let in_bone = |mesh: &TriangleMesh| -> Result<f64, BuildError> {
-            Ok(tissue_overlap::deepest(&[mesh.clone()], &[ends.clone()], &bone_meshes)?[0].0)
+            Ok(
+                tissue_overlap::deepest(std::slice::from_ref(mesh), &[ends.clone()], &bone_meshes)?
+                    [0]
+                .0,
+            )
         };
         let (bone_before, bone_after) = (in_bone(&surface.mesh)?, in_bone(&pushed.mesh)?);
         let pushed_note = format!(
