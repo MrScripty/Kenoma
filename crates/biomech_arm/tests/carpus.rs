@@ -21,7 +21,7 @@ use nalgebra::{DVector, Matrix3, Rotation3, Vector3};
 use common::TestResult;
 
 fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
-    Ok(common::variant::arm_definition()?)
+    common::variant::arm_definition()
 }
 
 fn carpus(definition: &ArmDefinition) -> Result<CarpusDefinition, Box<dyn Error>> {

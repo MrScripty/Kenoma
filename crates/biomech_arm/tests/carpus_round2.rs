@@ -29,7 +29,7 @@ const DEVIATION_SWEEP: [f64; 9] = [-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.
 const FCU: [&str; 2] = ["flexor_carpi_ulnaris", "flexor_carpi_ulnaris_ulnar"];
 
 fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
-    Ok(common::variant::arm_definition()?)
+    common::variant::arm_definition()
 }
 
 /// The forms of the wrist compared, by name.

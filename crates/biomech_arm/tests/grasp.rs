@@ -19,7 +19,7 @@ use common::{moment_arm, pose, strength_as, TestResult};
 use nalgebra::DVector;
 
 fn definition() -> Result<ArmDefinition, Box<dyn Error>> {
-    Ok(common::variant::arm_definition()?)
+    common::variant::arm_definition()
 }
 
 /// The arm with the grasp added.
