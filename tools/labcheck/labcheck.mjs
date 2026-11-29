@@ -156,7 +156,11 @@ const EXERCISE = `(async () => {
 const chrome = spawn(findChrome(), [
   '--remote-debugging-port=0', `--user-data-dir=${join(out, '.profile')}`, '--no-first-run', '--hide-scrollbars',
   '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
-  '--window-size=1300,1000', 'about:blank',
+  '--window-size=1300,1000',
+  // GitHub's Ubuntu 24.04 runners forbid the unprivileged user namespaces
+  // Chromium's sandbox needs; the runner is a throwaway VM serving our own site.
+  ...(process.env.CI === 'true' ? ['--no-sandbox'] : []),
+  'about:blank',
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 
 let failures = 0;
@@ -171,7 +175,7 @@ try {
       const match = text.match(/DevTools listening on (ws:\/\/\S+)/);
       if (match) done(match[1]);
     });
-    chrome.on('exit', () => fail(new Error('Chromium exited before it was ready')));
+    chrome.on('exit', (code) => fail(new Error(`Chromium exited (code ${code}) before it was ready:\n${text.slice(-2000)}`)));
     setTimeout(() => fail(new Error('Chromium did not start within 20 s')), 20000);
   });
   const browser = await connect(endpoint);

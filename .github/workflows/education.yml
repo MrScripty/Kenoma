@@ -138,11 +138,12 @@ jobs:
           echo "$PWD/.tools/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
       - name: Build and test the isolated poser and its browser ABI
         run: |
-          rustup toolchain install 1.90.0 --profile minimal --target wasm32-unknown-unknown
-          rustup default 1.90.0
+          rustup toolchain install 1.92.0 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.92.0
           cargo install wasm-bindgen-cli --version 0.2.129 --locked
           ../browser/simple-graph/build.sh
-          cargo test --locked --workspace
+          # The education crates only; the simulator's tests run in book.yml.
+          cargo test --locked -p human_core -p human_persistence -p human_wasm -p human_surface -p human_rig
           npm ci --prefix ../browser/simple-graph --ignore-scripts --no-audit --no-fund
           npm --prefix ../browser/simple-graph test
           export PLAYWRIGHT_MODULE="$(python3 -c 'from pathlib import Path; import playwright; print(Path(playwright.__file__).parent / "driver/package/index.mjs")')"
