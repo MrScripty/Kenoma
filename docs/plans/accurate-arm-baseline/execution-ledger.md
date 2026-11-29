@@ -3496,3 +3496,14 @@ Branch `worktree-agent-ac38e7854d4d6ebc6` from `feature/accurate-arm-baseline` a
 - **Default:** H1. No H1 number moves.
 - **Checks:** workspace 1,484 passed, 24 failed (6 the hand's, all failing before; 18 the base's, listed in the report); clippy clean; `arm_builder --check` passes; the table's and the levers' `--check` pass; `sources.py check` ok; book built; labcheck 112 / 0.
 - **Open:** the lead's question on the line in H2h's transform (report section 6); the CT digit table's plain mean of 2 F and 1 M under the owner's new sex rule (for `digit_joints.py`'s owner).
+
+## 2026-11-29 — Hand round H2j: the thumb levers' own line, the CT table's sex weights, the MCP sideways axis, the CMC's flexion shortfall
+
+Branch `worktree-agent-a3b1ef3f8c322222e` from `feature/accurate-arm-baseline` at `7a2f491c`. Report: `reports/hand-h2j.md`. One research helper (the thumb MCP axis literature). CPU 45 W; no wall time compared.
+
+- **Own line the default (lead's decision):** `h2h_cmc_levers.py` takes F for the thenar heads and FPL from the muscle's own origin; levers changed ≤ 5.1 mm, fixed point in one round. T-M1 as written failed (FPL's sign; OP and APB flexion +2.35 / +2.16 SD) because its projection inverted the transform with the old line; inverted with the same line it passes to 0.01 mm. The target and window are unchanged.
+- **CT digit table:** `digit_joints.py` weights the sexes equally (P2 0.5, P1, P3 0.25), weights recorded, sex per hand kept; the mean moved ≤ 1.0 mm and 2.3°; arm.json (`hand` key only), the thenar map (0 differences) and the levers (fixed point, 2 rounds) rebuilt.
+- **Thumb tests, before → final (measured misses, none loosened):** free pinches 0.96 / 0.74 / 0.69 → 0.54 / 0.51 / 0.72 kg; CMC flexion capacity, tip, +2.97 → +3.98 N·m (asked 4.92; 1.7 → 1.24× short); T-P3 3 → 2 of 10; T-P4 −1.45 → −1.41 SD; T-P5 −1.58 → −1.42 SD; `valerio2024` unchanged; T-M1 passes; T-F2 unchanged. The free pinches swing with sub-millimetre geometry (the palmar pinch's 1.33 kg on the way came with the CMC abducted 3 SD).
+- **MCP sideways axis:** measured only by `hollister1995` (closed; its numbers second-hand through `santos2006dh` and `bullock2012assumptions`, in undefined projections); not laid; data request. Derived bound: a measured tilt and offset change the pinch's sideways demand by ≤ about 30%, against a 3.8× shortfall.
+- **CMC flexion's likely measured cause:** the adductor's Smutz abduction lever (−18.8 (15.4) mm) sets most of its flexion about Crisco's axis (u_FE · e_A = 0.80); the transform gives +2–3 mm, the donor's measured line +14–16 mm. Not tuned; data request for Smutz's per-specimen values.
+- **Default:** H1. No H1 number moves. Curl not re-run (binds on the fingers' FDS).

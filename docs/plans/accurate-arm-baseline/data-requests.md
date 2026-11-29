@@ -436,6 +436,14 @@ Listed, not sent.
 | Persad LS et al. (2023) J Biomech 159:111798 (`persad2023`); Binder-Markey BI et al. (2023) J Physiol 601:1817 (`bindermarkey2023`) | [10.1016/j.jbiomech.2023.111798](https://doi.org/10.1016/j.jbiomech.2023.111798) | Per-patient passive force and sarcomere length at the four configurations: how far beyond 3.63 um the longest patients went | R43a section 1 | library, or the authors |
 | Fridén J, Lieber RL (2003). Muscle Nerve 27:157 (`friden2003`) | [10.1002/mus.10247](https://doi.org/10.1002/mus.10247) | Normal upper-extremity fibres' passive stress against sarcomere length, and the range reached (shape only; fibre scale) | R43a section 2.1 | library |
 
+### 1.H2j From hand round H2j (the thumb CMC's force line, the CT table's sex weights, the thumb MCP's sideways axis, `hand-h2j.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Hollister A et al. (1995). Clin Orthop Relat Res 320:188 (`hollister1995`), full text | [10.1097/00003086-199511000-00031](https://doi.org/10.1097/00003086-199511000-00031) | The thumb MCP's measured abduction axis: the 2-D projections its angles (80 (9)° and 74 (8)°, through `santos2006dh`) are measured in, the ends its fractions (t/T 0.45, l/L 0.83) are measured from, n, sex and age; needed to lay the axis on the model's bones | H2j 3 | library |
+| Giurintano DJ et al. (1995). Med Eng Phys 17:297 (`giurintano1995`) | [10.1016/1350-4533(95)90855-6](https://doi.org/10.1016/1350-4533(95)90855-6) | Hollister's MCP and IP axes as link parameters (offsets, twists): the same axis in a layable form | H2j 3 | library |
+| `smutz1998`, full text: the adductor pollicis's CMC moment arms per specimen and the posture they were measured in | | The adductor's abduction lever (−18.8 (15.4) mm) sets most of its flexion about the model's CMC flexion axis; one SD moves it 12 mm. Per-specimen values and the posture would say whether the CMC's flexion shortfall is in the data's spread | H2j 4 | library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

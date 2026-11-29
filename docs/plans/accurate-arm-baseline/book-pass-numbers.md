@@ -2358,6 +2358,14 @@ No chapter quotes a number this round moved: the defaults are unchanged. For the
   - The smaller atlas bones cannot open every joint and still sit where the persons' larger bones sit. The distal row ends about 0.5 mm beyond the three wrists' range.
 - **Wrist-strength chapter, "Why ulnar deviation is weak":** the staged seat raises the ulnar moment from 7.0 to 7.8 N·m at 20°. Wait for carpus round 5's like-for-like Delp test before writing numbers.
 - **Glossary** (check `glossary/` first): **propagated uncertainty**, the uncertainty of a correction carried into the window it moves.
+## From hand round H2j (`reports/hand-h2j.md`)
+
+No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged hand) was updated this round: the check table (pinches 0.54 / 0.51 / 0.72 kg; T-P3 2 of 10, 10.5 to 49.5 N; T-P4 9,728 N², −1.41 SD; T-P5 4,337 N², −1.42 SD), the own line in the levers' re-expression ("The abductor's adducting line explained"), Hollister's measured MCP sideways axis and its bound ("The thumb's knuckle"), "What is next" (CMC flexion 1.2 to 1.4× short, the adductor's Smutz abduction lever) and "What this model leaves out". For the book pass:
+
+- **Glossary** (check `glossary/` first): **sesamoid** (a small bone inside a tendon; the thumb MCP has two, and Hollister's sideways axis passes between them); **weighting the sexes equally** (a mean of 2 women and 1 man counts the man as much as the two women together).
+- **A possible worked example:** why a test that inverts a transform must use the transform's own line: T-M1 with the old line fails FPL's sign by −0.71 mm while the same levers, inverted with their own line, return Smutz's numbers to 0.01 mm (report section 1.2).
+- `arm/fingers.md` or the hand chapter where the CT digit table is described: the default is now the sex-weighted mean (P2 0.5, P1 and P3 0.25); the CT-to-atlas scale 1.0745 (was 1.0685), the index links 46.06 / 24.56 / 20.7 mm (report section 2).
+
 ## From hand round H2i (`reports/hand-h2i.md`)
 
 No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged hand) was updated this round: a new section "Where the axes lie on the bones", the axes' numbers (54.0°, 9.7 mm; 0.358 and 0.422 per unit; the atlas posture 12.8°, −12.3°, −4.1°), the check table (a new row for where the axes pierce Crisco's planes; pinches 0.96 / 0.74 / 0.69 kg; T-P3 3 of 10; T-P4 9,392 N²; T-P5 3,638 N²; valerio 0.39-0.64 rad), the restraint's deflection, "What is next" and the summary. For the book pass:
